@@ -15,7 +15,8 @@ import { Rng } from "../core/rng.ts";
 import { bottomAt, depthAt, type Bottom } from "../coast/coast.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { reachTo } from "./chart.ts";
-import { FATHOM, armingWords, keepCast } from "./lead.ts";
+import { FATHOM, armingWords, keepCast, type Cast } from "./lead.ts";
+import { noteCast } from "./chart-notes.ts";
 import { issueOrder } from "./orders.ts";
 import { ours, seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 
@@ -69,8 +70,9 @@ export function stepDeepSea(world: World, v: Vessel): GameEvent[] {
   const bottom: Bottom | undefined = fathoms === null ? undefined : bottomAt(world, at);
   v.sounded = { t: world.t, fathoms, ...(bottom ? { bottom } : {}) };
   const reckoned = v === ours(world) && world.reckoned ? reckonedOf(world) : null;
-  keepCast(v, { t: world.t, x: at.x, y: at.y, fathoms, ...(bottom ? { bottom } : {}), ...(reckoned ? { reckoned } : {}) });
-  if (reckoned) reachTo(world, reckoned);
+  const cast: Cast = { t: world.t, x: at.x, y: at.y, fathoms, ...(bottom ? { bottom } : {}), ...(reckoned ? { reckoned } : {}) };
+  keepCast(v, cast);
+  if (reckoned) { reachTo(world, reckoned); noteCast(world, cast, DEEP_LINE_FATHOMS); }
   return [{ t: world.t, type: "DeepSounding", significance: 2, data: { fathoms, ...(bottom ? { bottom } : {}), x: at.x, y: at.y } }];
 }
 

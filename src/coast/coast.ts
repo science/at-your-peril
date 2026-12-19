@@ -89,7 +89,48 @@ export const DEFAULT_EPOCH = Date.UTC(1796, 2, 18, 8);
  * What the lookups need of the world (orders' World has it): where it lies, its coast if any, the time, and
  * `epoch`, the Unix milliseconds (Greenwich) at game time 0, which sets the day's tide (DEFAULT_EPOCH if none).
  */
-export interface Coastal { origin: LatLon; coast?: Coast; t: number; epoch?: number }
+export interface Coastal { origin: LatLon; coast?: Coast; t: number; epoch?: number; chartNotes?: readonly ChartNote[] }
+
+/**
+ * A cast of the lead written onto the captain's chart (T103, the user, 2026-12-18): where the master reckoned she was,
+ * in the coast's own plane (m), the depth reduced to low water (m below datum) and the bottom the arming brought up. A
+ * cast of no bottom is `deeper`: the water there is at least `depth`. Written only while he is sure of her place
+ * (orders/chart-notes.ts); read before the old survey by the chart's lookups, `chartSays` and `chartBottoms`.
+ */
+export interface ChartNote { t: number; x: number; y: number; depth: number; deeper?: true; bottom?: Bottom }
+
+/** A cast written on the chart stands for the water within this of it (m): half a cable, an ESTIMATE. */
+export const NOTE_RADIUS = 100;
+const noteIndex = new WeakMap<readonly ChartNote[], { n: number; cells: Map<string, ChartNote[]> }>();
+
+/** The note nearest a point in the coast's plane within NOTE_RADIUS, if any: from an index kept by the list and its length. */
+function noteNear(notes: readonly ChartNote[] | undefined, p: Pt): ChartNote | undefined {
+  if (!notes?.length) return undefined;
+  let index = noteIndex.get(notes);
+  if (!index || index.n !== notes.length) {
+    const cells = new Map<string, ChartNote[]>();
+    for (const n of notes) {
+      const key = `${Math.floor(n.x / NOTE_RADIUS)},${Math.floor(n.y / NOTE_RADIUS)}`;
+      const list = cells.get(key);
+      if (list) list.push(n); else cells.set(key, [n]);
+    }
+    noteIndex.set(notes, (index = { n: notes.length, cells }));
+  }
+  const bx = Math.floor(p.x / NOTE_RADIUS), by = Math.floor(p.y / NOTE_RADIUS);
+  let best: ChartNote | undefined, bd = NOTE_RADIUS;
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+    for (const n of index.cells.get(`${bx + dx},${by + dy}`) ?? []) {
+      const r = Math.hypot(p.x - n.x, p.y - n.y);
+      if (r <= bd) { bd = r; best = n; }
+    }
+  }
+  return best;
+}
+
+/** The note written on the captain's chart nearest a world position, within NOTE_RADIUS (T103). */
+export function chartNoteAt(world: Coastal, pt: Pt): ChartNote | undefined {
+  return world.coast && world.chartNotes?.length ? noteNear(world.chartNotes, inCoast(world, world.coast, pt)) : undefined;
+}
 
 interface Pt { x: number; y: number }
 
@@ -162,7 +203,14 @@ export function chartedDepth(world: Coastal, pt: Pt): number {
  */
 export function chartSays(world: Coastal, pt: Pt): number {
   const coast = world.coast;
-  return coast ? depthOn(world, coast.chart ?? coast, pt) : Infinity;
+  if (!coast) return Infinity;
+  const chart = coast.chart ?? coast, note = chartNoteAt(world, pt);
+  if (!note) return depthOn(world, chart, pt);
+  // His own cast stands for the water about it; a rock the chart marks there still stands.
+  const p = inCoast(world, chart, pt);
+  let d = note.deeper ? Math.max(gridDepth(chart, p), note.depth) : note.depth;
+  for (const danger of dangersNear(chart, p)) d = Math.min(d, danger.least);
+  return d;
 }
 
 /** The rocks the captain's chart shows, in the coast's plane: the period chart's, or the survey's. */
@@ -206,13 +254,15 @@ export function bottomNotation(kinds: readonly Bottom[]): string | null {
 
 /** The kinds the captain's chart marks at a world position, the main first: the period chart's, or the survey's. */
 export function chartBottoms(world: Coastal, pt: Pt): Bottom[] {
-  const coast = world.coast;
+  const coast = world.coast, noted = chartNoteAt(world, pt)?.bottom;
+  if (noted) return [noted];
   return coast ? bottomsAt({ ...world, coast: coast.chart ?? coast }, pt) : ["unknown"];
 }
 
 /** The kind of bottom the captain's chart marks at a world position: the period chart's, or the survey's. */
 export function chartBottom(world: Coastal, pt: Pt): Bottom {
-  const coast = world.coast;
+  const coast = world.coast, noted = chartNoteAt(world, pt)?.bottom;
+  if (noted) return noted;
   return coast ? bottomOn(world, coast.chart ?? coast, pt) : "unknown";
 }
 

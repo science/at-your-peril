@@ -70,7 +70,7 @@ import { keepOrderBook, type OrderSection } from "./order-book.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import type { LatLon } from "../core/geo.ts";
-import type { Coast } from "../coast/coast.ts";
+import type { ChartNote, Coast } from "../coast/coast.ts";
 import { stepBatteries, type Battery } from "./battery.ts";
 import { commandBattery } from "./battery-commander.ts";
 import { watchFurnaces } from "./furnace.ts";
@@ -240,6 +240,8 @@ export interface World {
   reckoned?: Reckoned;
   /** What is pencilled on our captain's chart (chart.ts); begun with the first mark. */
   chart?: ChartRecord;
+  /** Our own casts written onto the captain's chart while the master was sure of her place (chart-notes.ts, T103). */
+  chartNotes?: ChartNote[];
   /** The captain's orders and how they stand, as he has been told (order-book.ts); begun at the first step. */
   orderBook?: OrderSection[];
   /** A level's briefing aims where it has no written orders: they stand, and are not judged. */

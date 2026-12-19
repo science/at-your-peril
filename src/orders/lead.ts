@@ -19,6 +19,7 @@ import { bottomAt, chartSays, depthAt, tideHeight, type Bottom } from "../coast/
 import { Rng } from "../core/rng.ts";
 import { doubtOf, reckonedOf } from "./dead-reckoning.ts";
 import { reachTo } from "./chart.ts";
+import { noteCast } from "./chart-notes.ts";
 import { ours, seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 
 /** A fathom (m). */
@@ -176,8 +177,9 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   }
   v.sounded = { t: world.t, fathoms, ...(fathoms !== null ? { bottom: lead.bottom! } : {}) };
   const reckoned = v === ours(world) ? reckonedOf(world) : null;
-  keepCast(v, { t: world.t, x: at.x, y: at.y, fathoms, ...(fathoms !== null ? { bottom: lead.bottom! } : {}), ...(reckoned ? { reckoned } : {}) });
-  if (reckoned) reachTo(world, reckoned);
+  const cast: Cast = { t: world.t, x: at.x, y: at.y, fathoms, ...(fathoms !== null ? { bottom: lead.bottom! } : {}), ...(reckoned ? { reckoned } : {}) };
+  keepCast(v, cast);
+  if (reckoned) { reachTo(world, reckoned); noteCast(world, cast, LINE_FATHOMS); }
   return events;
 }
 
