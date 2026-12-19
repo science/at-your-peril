@@ -107,6 +107,42 @@ To mend, the coordinator's defaults:
 
 Help: none (no new words). When it reaches main, tell the coordinator.
 
+### T115. The clock left stopped after orders (at-your-peril-4b) (the user's UAT, 2026-12-19)
+
+The user: "The ship stayed in pause mode repeatedly despite my recent orders. Figure out why it was pausing so much
+(or never started the game clock maybe, despite my giving orders)."
+
+From the user's journal (`journal/2026-12-19T19-46-36-first-command.jsonl`, seed 21311), the clock stopped for
+four reasons:
+
+1. **An order on deck never starts the clock.** The game opens stopped and waits for the first order
+   (session.ts, `clock.paused = true`). A helm or sail order resumes it ("an order answers the call for orders"),
+   but an order on deck (colours, quarters, the boats, the guns, the remedies) returns at
+   `if (!others) return deckSaid;` without `resume`. The user's first two orders, French colours and quarters,
+   left it stopped; only the third, a course, started it.
+2. **It stopped again half a second later,** for the merchants closing (`MerchantCloses`, sig 1, and the master's
+   ducklings line). That is T114's fault; with T114 they come minutes later.
+3. **A question left unanswered keeps it stopped.** "Belay that" paused the game to ask "Belay which?". The next
+   line, "belay readying the cutter", was neither an answer nor an order carried out (the parser asked a question
+   of its own), and "go below" is a game command: the clock stood at 19 s of game time for two and a half minutes
+   of the user's, until "x1" started it.
+4. **Nothing showed it was stopped.** The prompt is "captain>" running or stopped; ⚑ comes only with an event.
+
+The coordinator's defaults:
+
+1. Every order the captain gives starts the clock, an order on deck as much as a helm or sail order, and any order
+   of a sequence.
+2. A question the game stopped for (belay which, an officer's question, a parser's "Beg pardon"): when the next
+   line is not an answer, the question is dropped as now and the clock goes on, unless that line stops it itself
+   (pause) or asks a new question.
+3. The prompt says when the clock is stopped: `captain (stopped)>`, and `captain>` while it runs. The help's time
+   topic and `docs/player/time.md` say so.
+4. A REPL test of the user's own opening lines: colours, quarters quietly and a course, then a belay question
+   left unanswered, the clock running after each.
+
+75's T112 changes `src/cli/main.ts` too (one-start worktree): git merges the two, but say to 75 what you change
+there. When it reaches main, tell the coordinator.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
