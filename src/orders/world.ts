@@ -94,7 +94,7 @@ import { stepExercise, type Boarding, type Exercise, type ExerciseEvent, type Pi
 import { noteFinish, stepBoard, type Board } from "../exercise/board.ts";
 import { boatSeen } from "./boat-seen.ts";
 import { TRIM_GROUPS, type ShipClass, type ShipState } from "../ship/types.ts";
-import { beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
+import { BECALMED, beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
 import { createSea, stepSea, type SeaState } from "../weather/sea-state.ts";
 import { createWind, currentWind, stepWind, type WindState } from "../weather/wind.ts";
 import type { CrewEvent } from "../crew/events.ts";
@@ -1045,7 +1045,9 @@ function watchFor(world: World, tel: Telemetry): GameEvent[] {
   const manoeuvring = ours(world).crew.manoeuvre !== null;
   // A sail set aback or shivering on purpose (by the captain, or the master laying her aboard) is no surprise.
   const onPurpose = Object.values(ours(world).ship.trim).some((tr) => tr.mode !== "auto");
-  w.abackFor = !manoeuvring && !onPurpose && tel.drawingDrive < 0 && !bracingRound(world, tel.awa) ? w.abackFor + DT : 0;
+  // With no wind (a flat calm, she turned by her sweeps) nothing is aback, whatever the sails' angle (sweeps.md).
+  const calm = envOf(world).wind.speed < BECALMED;
+  w.abackFor = !manoeuvring && !onPurpose && !calm && tel.drawingDrive < 0 && !bracingRound(world, tel.awa) ? w.abackFor + DT : 0;
   if (w.abackFor === TAKEN_ABACK_AFTER) events.push({ t, type: "TakenAback", significance: 3 });
   if ((world.objects.length || world.ships.length > 1) && Math.round(t / DT) % CLOSE_QUARTERS_EVERY === 0) events.push(...closeQuarters(world));
   return events;

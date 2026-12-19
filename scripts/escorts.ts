@@ -3,9 +3,12 @@
  * the sloop's scripted plans, with the escorts as now and under the commodore's orders, in umpires' and real damage,
  * seed by seed; what came of each game, and each group summed.
  *
- *   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated] [--lugger-whole]
+ *   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated] [--lugger-whole] [--calm]
  *
  * `--lugger-whole` gives the lugger her mainmast (sprung in the level): an experiment for the user's question.
+ * `--calm` takes the wind away and flattens the sea from the start (sweeps.md, the measure): the sloop orders "out sweeps"
+ * before anything else and relieves the men when the first lieutenant asks; the French sweep by their own rule (S7).
+ * Every game says which ships ever had their sweeps out: in one where none did, nothing of the sweeps ran.
  *
  * Plans: `ruse` (the demo script: the Marie-Jeanne taken under French colours, then the brig and the lugger on their
  * beams), `straight` (our colours, firing as they bear, the brig then the lugger on their beams), `lugger-first` (the
@@ -43,6 +46,8 @@ export interface Game {
   quarter: number; raking: number;
   /** The brig's signals to the lugger, and how long each took to be answered (s); null, not answered. */
   signals: (number | null)[];
+  /** The ships that ever had their sweeps out, and how many of the sloop's were shot away. */
+  swept: string[]; sweepsBroken: number;
 }
 
 const ship = (w: World, id: string) => w.ships.find((v) => v.id === id)!;
@@ -52,14 +57,23 @@ const over = (w: World) => (beaten(w, "vigilante") && beaten(w, "furet")) || !!s
 const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
 
 /** Play one game: the plan's lines, a minute at a time, watching the lugger and the guns. */
-export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real", escorts: "as-now" | "coordinated", tell?: (line: string, said: string[]) => void, o: { luggerWhole?: boolean } = {}): Game {
-  const run = (line: string) => { const said = execute(s, line); tell?.(line, said); return said; };
+export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real", escorts: "as-now" | "coordinated", tell?: (line: string, said: string[]) => void, o: { luggerWhole?: boolean; calm?: boolean } = {}): Game {
+  const swept = new Set<string>();
+  const run = (line: string) => {
+    const said = execute(s, line);
+    tell?.(line, said);
+    for (const v of w.ships) if (v.sweeps) swept.add(v.id);
+    // In a calm, the men at the sweeps relieved when the first lieutenant asks, as a player would.
+    if (said.some((l) => l.includes("The men at the sweeps are tiring"))) { const y = execute(s, "yes"); tell?.("yes", y); }
+    return said;
+  };
   const r = startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null, escorts });
   if ("error" in r) throw new Error(r.error);
   const s: Session = r.session, w = s.clock.world;
   w.damage = damage;
   // An experiment, for the user's question whether she should sail whole (the-escorts-together.md): her mainmast not sprung.
   if (o.luggerWhole) for (const sail of Object.values(ship(w, "furet").ship.sails)) if (sail) sail.lost = false;
+  if (o.calm) { w.wind.meanSpeed = 0; w.wind.gust = 0; w.sea.waveHeight = 0; }
   const end = w.t + LIMIT * 60, order: string[] = [];
   let firstGun: number | null = null, quarter = 0, raking = 0;
   const minute = () => {
@@ -89,6 +103,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     until(() => beaten(w, id), 150);
   };
 
+  if (o.calm) say("out sweeps");
   if (plan === "ruse") {
     for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns", "keep station on the Marie-Jeanne's larboard beam, half a cable off"]) say(line);
     until(() => state(w, "marie-jeanne") === "struck", 60);
@@ -114,6 +129,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     plan, seed, damage, escorts, outcome: won ? "won" : lost ? "lost" : "unfinished", beaten: order,
     ourMen: menOut(ours(w)), theirMen: { vigilante: menOut(brig), furet: menOut(furet) },
     fight: firstGun === null ? null : (w.t - firstGun) / 60, par: parMet(w), quarter, raking, signals,
+    swept: [...swept], sweepsBroken: ours(w).sweeps?.broken ?? 0,
   };
 }
 
@@ -124,7 +140,8 @@ const f1 = (x: number) => (Number.isNaN(x) ? "-" : x.toFixed(1));
 /** One game in a line. */
 export function gameLine(g: Game): string {
   const sig = g.signals.length ? ` signals ${g.signals.map((x) => (x === null ? "unread" : `${Math.round(x)}s`)).join(",")}` : "";
-  return `  seed ${String(g.seed).padStart(2)}: ${g.outcome.padEnd(10)} beaten [${g.beaten.join(", ")}] our men ${g.ourMen}, brig ${g.theirMen.vigilante}, lugger ${g.theirMen.furet}; fight ${g.fight === null ? "-" : `${g.fight.toFixed(0)} min`}${g.par ? "; par" : ""}; lugger on quarter ${g.quarter} min, raking ${g.raking} min${sig}`;
+  const sw = g.swept.length ? `; swept: ${g.swept.join(", ")}${g.sweepsBroken ? ` (${g.sweepsBroken} of ours shot away)` : ""}` : "";
+  return `  seed ${String(g.seed).padStart(2)}: ${g.outcome.padEnd(10)} beaten [${g.beaten.join(", ")}] our men ${g.ourMen}, brig ${g.theirMen.vigilante}, lugger ${g.theirMen.furet}; fight ${g.fight === null ? "-" : `${g.fight.toFixed(0)} min`}${g.par ? "; par" : ""}; lugger on quarter ${g.quarter} min, raking ${g.raking} min${sig}${sw}`;
 }
 
 /** A group summed: wins, losses, unfinished, our men, the fights' length, par, the lugger's work. */
@@ -132,7 +149,8 @@ export function summary(gs: Game[]): string {
   const won = gs.filter((g) => g.outcome === "won"), lost = gs.filter((g) => g.outcome === "lost");
   const fights = won.map((g) => g.fight).filter((x): x is number => x !== null);
   const lugFirst = won.filter((g) => g.beaten[0] === "furet").length;
-  return `  won ${won.length}, lost ${lost.length} (${lost.map((g) => g.seed).join(", ") || "none"}), unfinished ${gs.length - won.length - lost.length}; our men out mean ${f1(mean(gs.map((g) => g.ourMen)))}; won fights median ${f1(median(fights))} min, mean ${f1(mean(fights))}; par ${gs.filter((g) => g.par).length}; lugger beaten first in ${lugFirst} of the wins; lugger on quarter mean ${f1(mean(gs.map((g) => g.quarter)))} min (reached in ${gs.filter((g) => g.quarter > 0).length}), raking mean ${f1(mean(gs.map((g) => g.raking)))} min`;
+  const swept = gs.filter((g) => g.swept.length).length;
+  return `  swept in ${swept} of ${gs.length}; won ${won.length}, lost ${lost.length} (${lost.map((g) => g.seed).join(", ") || "none"}), unfinished ${gs.length - won.length - lost.length}; our men out mean ${f1(mean(gs.map((g) => g.ourMen)))}; won fights median ${f1(median(fights))} min, mean ${f1(mean(fights))}; par ${gs.filter((g) => g.par).length}; lugger beaten first in ${lugFirst} of the wins; lugger on quarter mean ${f1(mean(gs.map((g) => g.quarter)))} min (reached in ${gs.filter((g) => g.quarter > 0).length}), raking mean ${f1(mean(gs.map((g) => g.raking)))} min`;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -143,11 +161,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const modes = opt("--escorts", "as-now,coordinated").split(",") as Game["escorts"][];
   const whole = args.includes("--lugger-whole");
   if (whole) args.splice(args.indexOf("--lugger-whole"), 1);
+  const calm = args.includes("--calm");
+  if (calm) args.splice(args.indexOf("--calm"), 1);
   const plans = (args.length ? args : [...PLANS]) as PlanName[];
   for (const plan of plans) for (const damage of damages) for (const escorts of modes) {
-    console.log(`${plan}, ${damage} damage, escorts ${escorts}${whole ? ", the lugger's mainmast whole" : ""}:`);
+    console.log(`${plan}, ${damage} damage, escorts ${escorts}${whole ? ", the lugger's mainmast whole" : ""}${calm ? ", a flat calm" : ""}:`);
     const gs: Game[] = [];
-    for (const seed of seeds) { const g = playGame(plan, seed, damage, escorts, undefined, { luggerWhole: whole }); gs.push(g); console.log(gameLine(g)); }
+    for (const seed of seeds) { const g = playGame(plan, seed, damage, escorts, undefined, { luggerWhole: whole, calm }); gs.push(g); console.log(gameLine(g)); }
     console.log(summary(gs));
   }
 }

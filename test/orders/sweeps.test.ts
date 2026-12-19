@@ -307,3 +307,18 @@ describe("sweeps shot away (S5)", () => {
     expect(sweepsPush(v, 0, 0, w.t)).toBeCloseTo(half / 2, 6);
   });
 });
+
+describe("no wind, nothing aback", () => {
+  it("turning by her sweeps in a flat calm, she is never reported taken aback", () => {
+    const w = becalmed(ALBATROSS), v = ours(w);
+    w.wind.meanSpeed = 0; w.wind.gust = 0;
+    outSweeps(w, v);
+    run(w, ALBATROSS.sweeps!.outSeconds + 1);
+    const seen: string[] = [];
+    for (const heading of [180, 0, 270, 90]) {
+      setHelmOrder(v.crew.helm, { kind: "course", heading });
+      for (let i = 0; i < 2 * 300; i++) seen.push(...stepWorld(w).map((e) => e.type));
+    }
+    expect(seen).not.toContain("TakenAback");
+  });
+});
