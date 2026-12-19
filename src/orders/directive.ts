@@ -193,7 +193,7 @@ export type DeckIntent =
   /** A gun fired with no shot to leeward (friendship) or to windward (a challenge) (the-convoy-orders.md, 6). */
   | { kind: "gun"; to: "leeward" | "windward" }
   /** Yaw to bring the broadside to bear on a vessel, the guns firing as they bear, and come back (T97; src/orders/yaw.ts). */
-  | { kind: "yaw"; target?: string }
+  | { kind: "yaw"; target?: string; /** Each time the broadside is ready, as a standing order (T107 part 3; yaw-fire.ts). */ each?: true }
   /** Shift the chase guns to the bow or stern ports, or back to their broadside ports (chasers.md). */
   | { kind: "chasers"; port: "bow" | "stern" | "back" }
   /** The hand lead (the-coast.md, section 4): kept going with a man in the chains or one in each, a single cast, or stopped. */

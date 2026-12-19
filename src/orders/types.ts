@@ -126,6 +126,8 @@ export type OrderSpec =
   | { kind: "deep-sea-lead" }
   /** The anchorage's day left to the officers (T109): the level over as the gale blown out. */
   | { kind: "leave-the-day" }
+  /** Yawing to fire beyond the guns' best work, the captain's yes (T107 part 3): held until the range changes band. */
+  | { kind: "yaw-beyond" }
   /** Hail a struck vessel to send her own boat (her-boat.ts, T62): the first lieutenant's offer, carried out as the order on deck. */
   | { kind: "hail-boat"; vessel: string }
   /** Draw the charges in the guns and load with this shot (guns.ts, drawAndLoad): the first lieutenant's offer (T91). */

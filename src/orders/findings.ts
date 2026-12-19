@@ -110,6 +110,9 @@ export const FINDINGS = {
   // The first lieutenant's (T96, item 4; the user's fight with the Vigilante): firing as they bear at a vessel beyond the
   // range at which most of our broadside does good work; he says how close to go. Each ten minutes it holds is a matter.
   "beyond-good-work": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },
+  // The first lieutenant's (T107 part 3): yawing to fire as the broadside is ready, she lies beyond the guns' best
+  // work; shall the master yaw her and fire at this range? Asked once in each spell in that band.
+  "yaw-beyond": { role: "first-lieutenant", nature: "opportunity", about: "quarters", closedBy: "cause", reask: ONCE },
   // The signal midshipman's (midshipman.ts): a hoist he cannot read, lying where he could not read
   // one, and our recall unanswered. A change of sail or course does not answer them.
   "signal-unread": { role: "signal-midshipman", nature: "objective", about: "signals", closedBy: "cause" },

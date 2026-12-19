@@ -55,6 +55,7 @@ import { REACH as BATTERY_REACH } from "./battery-commander.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
 import { leaveTheDayOffered } from "./convoy.ts";
+import { yawFireChecks } from "./yaw-fire.ts";
 import { tackleOf } from "./anchors.ts";
 
 export interface LieutenantState {
@@ -133,7 +134,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const out: Seen[] = [];
   const time = timeAtRisk(world);
   if (time) out.push(time);
-  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world), ...handsChecks(world), ...towChecks(world), ...herBoatChecks(world), ...convoyChecks(world), ...repelChecks(world), ...batteryChecks(world));
+  out.push(...boardChecks(world), ...quartersChecks(world), ...yawFireChecks(world), ...pumpsChecks(world), ...handsChecks(world), ...towChecks(world), ...herBoatChecks(world), ...convoyChecks(world), ...repelChecks(world), ...batteryChecks(world));
   if (masterConning(world)) { l.reckoning = null; l.danger = null; l.progress = null; return out; }
   const next = nextWaypoint(world);
   // His reckoning, when there is something in the sea she could reach within it.

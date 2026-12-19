@@ -37,6 +37,7 @@
  * The guns belong to a ship (people-aboard.md, M2): every order takes the ship last, and with none it
  * means ours, as `issueOrder` does. `stepGuns` works one ship's guns; the world step works every ship's.
  */
+import type { YawFire } from "./yaw-fire.ts";
 import type { GunReports } from "./gun-reports.ts";
 import { CAST_LOOSE_S, LOAD_S, PORTS_S, POINT_S, RUN_OUT_S, RUN_OUT_UPHILL_S, SECURE_S, crewPace, drillPace, gunnerySkill } from "../crew/gun-drill.ts";
 import type { Aim } from "../crew/laying.ts";
@@ -179,6 +180,8 @@ export interface GunsState {
   fire?: "as-they-bear" | "chasers" | "by-broadside" | null;
   /** Firing by broadsides (T107): the sides whose broadside the first lieutenant has said is ready, till it is fired. */
   readyTold?: Partial<Record<GunSide, true>>;
+  /** Yawing to fire as the broadside is ready (T107 part 3; yaw-fire.ts): the standing order, while firing by broadsides. */
+  yawFire?: YawFire;
   chasePort?: "bow" | "stern" | null;
   /**
    * Free fire and its range (T96 item 4): `any`, as they bear on any armed enemy, each side at the nearest its guns bear on;

@@ -743,6 +743,26 @@ men). Words and offers only; no fight changes (golden: all 21 unchanged).
 - **Tests:** `test/orders/mast-reports.test.ts`; the seed 7 straight fight in `first-command-strategies.test.ts` now
   expects the carpenter silent on masts when no strike signified (its strikes took 2 to 3%).
 
+### T107 part 3: yawing to fire as the broadside is ready (2026-12-18, yaw-fire worktree; on 4b's yaw)
+
+- **The order:** "yaw to fire as the broadside is ready" is the yaw intent with `each: true`; `yawToFire`
+  (`src/orders/yaw-fire.ts`) lays the guns on her, orders fire by broadsides, and keeps `GunsState.yawFire`.
+- **Each step** (`stepYawFire`, after `stepYaw` in `stepWorld`): ended by any other fire order (`fire` no longer
+  "by-broadside"). Otherwise the broadside on the side she lies toward ready (`broadsideReady`), not bearing already,
+  and the range within the guns' best work (`goodWork`), the master yaws her (4b's `yaw`; the standing order put
+  back after it, as `yaw` orders fire as they bear) and says so (`YawToFire`, routine): "I'll yaw her to NW to bring
+  the starboard broadside to bear, sir, and come back to N once it's fired." 4b's `YawDone` says the return. A yaw
+  refused (the wind) is said once and not tried for 60 s.
+- **The bands** (`yawBand`): within `goodWork` ("good"), beyond it within the gun captains' reach (`AT_WILL_REACH`
+  times `gunReach`, "beyond"), or beyond every gun ("out", nothing fired or asked). In "beyond" the first lieutenant
+  asks (`yaw-beyond`, once per spell in the band: `matter` carries `bandSince`); yes (`acceptYawBeyond`, from the
+  session) holds until the band changes. "Effective range" in the ticket is taken as the guns' best work: beyond
+  `withinWill` a held broadside would not fire at all.
+- **Words:** `gunOrdersWords` and status add the yaw; help `firing`; `docs/player/gunnery.md`. Parser: `YAW_EACH` in
+  the lexicon; Jev and model queued with the yaw's entry in `rerecord-queue.md`.
+- **Tests:** `test/orders/yaw-fire.test.ts`; the REPL in `test/cli/gun-questions.test.ts`; fixture groups `yaw-each`,
+  `yaw-each-hoy`.
+
 ### T107 parts 1 and 2: firing by broadsides, and the broadside ready (2026-12-18, broadsides worktree)
 
 The user: "holding the guns for a broadside when you have to veer is necessary tactics when the enemy is ahead ... being

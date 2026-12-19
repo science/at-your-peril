@@ -19,6 +19,7 @@ import { recallToGuns } from "../orders/recall.ts";
 import { sectionName } from "../ship/ship.ts";
 import { orderWreck } from "../orders/wreck.ts";
 import { yaw } from "../orders/yaw.ts";
+import { yawToFire } from "../orders/yaw-fire.ts";
 import { showsLights } from "../orders/clarity.ts";
 import { leadOrder } from "../orders/lead.ts";
 import { deepSeaLead } from "../orders/deep-sea.ts";
@@ -962,6 +963,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "guns") return gunsAnswer(world, order.work, order.side);
   if (order.kind === "yaw") {
     const id = order.target ?? gunTarget(world)?.id;
+    if (order.each) return [id ? yawToFire(world, id) : "Yaw to fire on which vessel, sir?"];
     return [id ? yaw(world, id) : "Yaw to bring the guns to bear on which vessel, sir?"];
   }
   if (order.kind === "load") return order.fresh ? freshAnswer(world, order.side, order.shot) : loadAnswer(world, order.shot, order.side);

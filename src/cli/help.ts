@@ -978,7 +978,8 @@ ${more("gunnery.md")}`,
                               Also: fire on the cask as they bear, open fire, fire at her
   fire a broadside            (or give her a broadside): every ready gun of that side, together
   fire by broadsides          (or hold your fire for a broadside): each side waits till every gun is
-                              ready ("Starboard broadside ready, sir"), fires together, and reloads
+                              ready ("Starboard broadside ready, sir"), fires together, and reloads.
+                              Yaw to fire as the broadside is ready: the master yaws her for each
   aim at her rigging          (or aim high), her hull (aim low), her decks; none given, by the shot
   cease firing                (or cease fire, hold your fire)
   engage her                  as they bear, closing on her quarter first; engaging another ends it.
@@ -986,8 +987,8 @@ ${more("gunnery.md")}`,
                               ("bear up and rake her"), range up on her beam (a cable off), and yaw:
                               turned till she lies abeam, and back the moment the guns have fired
 
-The guns need something to fire at, the mark or a ship: "There's nothing to fire at, sir." Naming
-another: "We're laid on the cask, sir." Any wording will do, through an officer too.
+The guns need something to fire at, the mark or a ship ("There's nothing to fire at, sir"). Any
+wording will do, through an officer too.
 
 A gun's captain knows where his gun throws its shot, and lays it for the range he judges. He
 misjudges it more the farther she is, and keeps his misjudgement from round to round until he
@@ -996,9 +997,8 @@ In a broadside the officer of each deck judges the fall as a whole and corrects 
 tells you: "Short, sir. I've told them to give it more elevation." With blank powder the umpire
 calls where the shot would have fallen, and they correct the same.
 
-The heel tilts the guns with the deck, and the carriage gives only about 9 degrees up and 4
-down: heeled toward her, the low side cannot reach far and falls short; heeled away, the high
-side cannot depress onto her close aboard and fires over.
+The heel tilts the guns with the deck (the carriage gives about 9 degrees up, 4 down): heeled
+toward her, the low side falls short; heeled away, the high side fires over her close aboard.
 
 In a seaway he waits for the roll, a few seconds at most: for her hull, as she comes upright;
 for her rigging, as his side rises. Fired early or late, the roll throws the shot high or low; a

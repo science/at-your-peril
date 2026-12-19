@@ -174,6 +174,12 @@ lines only. Listed in `WAITING_FOR_RERECORD`. To add just before the run:
   moment to give the hoy our broadside and then resume the chase".
 - Tests: `["yaw_to_fire", "yaw"]` in `test/command/deck-jev.test.ts`, `["yaw", "yaw"]` in
   `test/command/model.test.ts`. Then remove `yaw` from `WAITING_FOR_RERECORD`.
+- **The standing yaw (T107 part 3, 75):** the intent gains `each?: true`, "yaw to fire as the broadside is ready" (fire
+  by broadsides, the master yawing her for each, `src/orders/yaw-fire.ts`). The lexicon reads it (`YAW_EACH` in
+  `deck-lexicon.ts`, fixture groups `yaw-each` and `yaw-each-hoy`, lexicon lines only). For the re-record: after Jev's
+  `yaw_to_fire` and the model's `yaw`, set `each` when `YAW_EACH` matches the clause (as `BY_BROADSIDES_SAID` does
+  for fire), and add Jev and model lines to `yaw-each` ("bring her round to give them each broadside as soon as it's
+  loaded, then back on course"; "every time a broadside is ready, yaw and let them have it").
 
 ### Take a departure, and where is a place the orders name (the landing at the chart, overnight 2026-12-17)
 

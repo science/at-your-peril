@@ -1188,7 +1188,16 @@ const GUN_FRAMES: RegExp[] = [
  * abeam, the guns firing as they bear, and comes back. With no vessel named, or "her", the one the guns are laid on.
  */
 const YAW_FRAME = /^yaw(?: her| the ship)?(?: (?:to|and) (?:fire|give (?:her|him) (?:a |our )?broadside|bring (?:the |our )?(?:(?:starboard|larboard|port) )?(?:guns|broadside|battery) to bear))?(?: (?:on|at|upon|towards|toward|into) (.+))?$/;
+/**
+ * "Yaw to fire as the broadside is ready", "yaw and fire each broadside as it's ready" (T107 part 3): the clause that
+ * makes the yaw a standing order, taken out before the yaw itself is read.
+ */
+const YAW_EACH = / (?:as|when|whenever|each time|every time) (?:the |each |every |our |a |her )?broadsides? (?:is |are |comes? )?ready\b| (?:each|every) broadside as (?:it is|it's|they are|they're) ready\b/;
 function readYaw(said: string, ctx: ParseContext): DeckIntent | null {
+  if (/^yaw\b/.test(said) && YAW_EACH.test(said)) {
+    const yawed = readYaw(said.replace(YAW_EACH, "").trim(), ctx);
+    return yawed?.kind === "yaw" ? { ...yawed, each: true } : null;
+  }
   const m = YAW_FRAME.exec(said);
   if (!m) return null;
   if (!m[1]) return { kind: "yaw" };

@@ -299,7 +299,7 @@ function workingGuns(st: GunsState, v: Vessel, side: GunSide): GunSpec[] {
 }
 
 /** Every working gun of a side loaded, run out and ready: its broadside is ready (T107). */
-function broadsideReady(st: GunsState, v: Vessel, side: GunSide, t: number): boolean {
+export function broadsideReady(st: GunsState, v: Vessel, side: GunSide, t: number): boolean {
   const guns = workingGuns(st, v, side);
   return guns.length > 0 && guns.every((g) => ready(st, g, t));
 }

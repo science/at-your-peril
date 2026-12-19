@@ -2725,6 +2725,47 @@
       "model": []
     },
     {
+      "id": "yaw-each",
+      "section": "deck",
+      "status": "active",
+      "canonical": "yaw to fire as the broadside is ready",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "yaw",
+          "each": true
+        }
+      },
+      "lexicon": [
+        "yaw to fire as the broadside is ready",
+        "yaw and fire each broadside as it's ready",
+        "yaw her to fire whenever a broadside is ready",
+        "yaw to fire each time the broadside is ready"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "yaw-each-hoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "yaw to fire on the hoy as each broadside is ready",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "yaw",
+          "target": "hoy",
+          "each": true
+        }
+      },
+      "lexicon": [
+        "yaw to fire on the hoy as each broadside is ready",
+        "yaw and fire at the hoy every time the broadside is ready"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "beam-hoy",
       "section": "station",
       "status": "active",
