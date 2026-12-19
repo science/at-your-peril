@@ -703,10 +703,19 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
   let loadedNow = false;
   const held: Record<GunSide, number> = { larboard: 0, starboard: 0 };
   const idle = new Set<string>(); // held in by the sea, or too few men to work: not waited for in a report
-  // Her roll and her crew's skill are the same for every gun at this moment: each worked out once, when first wanted.
+  // Her roll is the same for every gun at this moment, and her crew's skill for every gun of one crew (a crew that flags
+  // serves slower, K2): each worked out once, when first wanted.
   let amplitude: number | undefined, drill: number | undefined;
+  const drills = v.nerve ? new Map<string, number>() : undefined;
   const awash = (g: GunSpec) => awashIn(amplitude ??= rollAt(t, v.cls, v.ship, envOf(world, v.ship), v.id).amplitude, v, g);
-  const pace = (g: GunSpec) => paceAt(v, st, g, drill ??= drillPace(gunSkill(v)), t);
+  const drillOf = (g: GunSpec): number => {
+    if (!drills) return (drill ??= drillPace(gunSkill(v)));
+    const crew = crewOf(v, g);
+    let d = drills.get(crew);
+    if (d === undefined) drills.set(crew, (d = drillPace(gunSkill(v, g))));
+    return d;
+  };
+  const pace = (g: GunSpec) => paceAt(v, st, g, drillOf(g), t);
   for (const g of arm) {
     const s = st.state[g.id]!;
     if (s.dismounted) { s.stage = "secured"; s.want = "secured"; s.load = false; s.busy = null; s.loaded = null; continue; }

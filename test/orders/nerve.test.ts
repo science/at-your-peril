@@ -11,7 +11,7 @@ import type { GameEvent } from "../../src/orders/types.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { repelBoarders, REPEL_FACTOR, REPEL_READY_S, takenAfter } from "../../src/orders/repel.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
-import { ensureGuns, gunPace, gunSkill } from "../../src/orders/guns.ts";
+import { ensureGuns, gunPace, gunSkill, stepGuns } from "../../src/orders/guns.ts";
 import { boardedShock, boardOrdered, brokenShare, groupsAtQuarters, gunStruckShock, liftNerve, nerveShock, shockOdds, whereOf, BREAKING_S, QUIET_S, RECOVER_S, VICTORY_LIFT } from "../../src/orders/nerve.ts";
 import { nerveWords } from "../../src/present/text.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
@@ -70,6 +70,20 @@ describe("our nerve in action (K2)", () => {
     expect(g.nerve).toBeLessThan(FLAGGING);
     expect(g.state).toBe("flagging");
     expect(gunSkill(v, gun)).toBeLessThan(skill);
+  });
+
+  it("a flagging crew's guns are served slower at the guns' own step, not only laid worse (ce's measure, 2026-12-19)", () => {
+    const w = atQuarters(), v = ours(w), { crew, gun } = crewAndGun(w);
+    const st = ensureGuns(v);
+    for (const s of Object.values(st.state)) { s.busy = null; s.load = true; s.loaded = null; }
+    v.nerve!.groups[crew.id]!.state = "flagging";
+    stepGuns(w, v);
+    const job = (id: string) => st.state[id]!.busy!;
+    const mine = job(gun.id);
+    const other = v.cls.armament!.find((g) => g.kind === gun.kind && g.side === gun.side && !crew.guns!.includes(g.id)
+      && job(g.id) && job(g.id).to === mine.to && !!job(g.id).load === !!mine.load)!;
+    expect(other).toBeDefined();
+    expect(mine.until - w.t).toBeGreaterThan((job(other.id).until - w.t) * 1.02);
   });
 
   it("a poor company wears faster than a good one under the same losses", () => {
