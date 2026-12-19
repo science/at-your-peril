@@ -37,6 +37,10 @@ import { gunsOf } from "./guns.ts";
 import { shotAllowed, withinWill } from "./firing.ts";
 import { factsOf, heelAgainst, reachOf, sideBearing } from "./tactics.ts";
 import { sightOf } from "./sight.ts";
+import { armedEnemy } from "./enemies.ts";
+import { COURSES } from "../crew/manoeuvres.ts";
+import { sailsInHand } from "../crew/sail-handling.ts";
+import { beaufortForce } from "../weather/beaufort.ts";
 import { presetSet } from "../ship/ship.ts";
 import { trialInHand } from "../exercise/board.ts";
 import { bearingFrom as bearingBetween, distanceWords, stationPoint } from "../exercise/orders.ts";
@@ -240,6 +244,8 @@ function quartersChecks(world: World): Seen[] {
     return [noticed("to-quarters", { grace: TO_QUARTERS_GRACE, facts: { object: id, name: o?.name ?? id }, matter: ex.trial, proposal: { kind: "quarters", beat: "to" } })];
   }
   const fight = clearedForAction(world) ? [rakeComing(world), heelAgainstGuns(world), beyondGoodWork(world)].filter((x): x is Seen => x !== null) : [];
+  const fighting = fightingSail(world);
+  if (fighting) fight.push(fighting);
   const allowance = allowanceFired(world);
   if (allowance) fight.push(allowance);
   if (engaged(world) || world.grapple?.phase === "boarding" || enemyInSight(world) || batteryInReach(world)) return fight;
@@ -363,6 +369,60 @@ function rakeComing(world: World): Seen | null {
     facts: { name: spokenName(world, her.id) ?? her.ship.name, rake, now: f.sheRakes ? "yes" : "no", ...(best ? { alter: `${POINTS_WORDS[n]} to ${best.turn > 0 ? "starboard" : "larboard"}` } : {}) },
     matter: her.id,
     proposal: best ? { kind: "steer", heading: Math.round(best.h) } : null,
+  });
+}
+
+/** Within this of an armed enemy, closing, the master offers fighting sail (T125: "as they near gun range"; ESTIMATE, a mile). */
+export const FIGHTING_SAIL_RANGE = NAUTICAL_MILE;
+
+/**
+ * The sails she hauls up or takes in for action (T125; docs/references/fighting-sail.md): the courses, kept out of the
+ * guns' flash and off the deck, and the topgallants and royals, which want men aloft. A brig, whose boom mainsail is
+ * her main lower sail, hauls up only her fore course. Those of them set or being set.
+ */
+export function fightingSailOff(v: Vessel): { courses: string[]; light: string[] } {
+  const brig = v.cls.sails.some((s) => s.id === "spanker" && s.mast === "main");
+  const meant = sailsInHand(v.crew.sails, v.ship, v.cls);
+  const set = (id: string) => meant[id]?.stage === "set" && !v.ship.sails[id]?.lost && !v.ship.sails[id]?.split;
+  const courses = (brig ? ["fore-course"] : COURSES).filter(set);
+  const light = v.cls.sails.filter((s) => /-(?:topgallant|royal)$/.test(s.id) && set(s.id)).map((s) => s.id);
+  return { courses, light };
+}
+
+/**
+ * The master (T125): at quarters, an armed enemy of war within a mile and closing, and her courses set, he offers to
+ * haul them up and take in the topgallants. Not in light airs, not working for the weather gauge, and not in chase of
+ * one who runs from us (the courses are her speed). Asked once a fight.
+ */
+function fightingSail(world: World): Seen | null {
+  const me = ours(world), q = me.quarters;
+  if (!q || beaufortForce(toKnots(world.wind.meanSpeed)) <= 1) return null;
+  const { courses, light } = fightingSailOff(me);
+  if (!courses.length) return null;
+  const spec = me.order?.spec;
+  if (spec?.kind === "keep-station" && spec.weather) return null;
+  const mine = sightOf(world, me, me);
+  if (!mine) return null;
+  const wind = { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) };
+  let near: { v: Vessel; range: number } | null = null;
+  for (const v of world.ships) {
+    if (!armedEnemy(world, me, v) || world.convoy?.vessels.some((c) => c.id === v.id && c.role === "merchant")) continue;
+    const seen = sightOf(world, me, v);
+    if (!seen || seen.lost !== undefined) continue;
+    const f = factsOf(mine, seen, wind, world.t);
+    if (f.range > FIGHTING_SAIL_RANGE || f.closingKn <= 0) continue;
+    // In chase of her as she runs: her way carries her from us.
+    const chasing = (spec?.kind === "chase" && spec.how !== "rake" || spec?.kind === "make-for") && spec.target === v.id;
+    if (chasing && seen.east * (seen.x - mine.x) + seen.north * (seen.y - mine.y) > 0) continue;
+    if (!near || f.range < near.range) near = { v, range: f.range };
+  }
+  if (!near) return null;
+  const sails = [...courses, ...light];
+  return noticed("fighting-sail", {
+    due: world.t,
+    facts: { name: spokenName(world, near.v.id) ?? near.v.ship.name, light: light.length ? "yes" : "no", fore: courses.length === 1 && courses[0] === "fore-course" ? "yes" : "no" },
+    matter: `fight ${q.since}`,
+    proposal: { kind: "handle-sail", work: "clew-up", sails, name: light.length ? "the courses and the topgallants" : "the courses" },
   });
 }
 

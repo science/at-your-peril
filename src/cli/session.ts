@@ -79,7 +79,7 @@ import { COURSES } from "../crew/manoeuvres.ts";
 import { agoWords, canvasOut, declinedWords, describeOrder, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
 import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
-import { CLEAR_FOR_ACTION } from "../orders/quarters.ts";
+import { CLEAR_FOR_ACTION, enemyInSight } from "../orders/quarters.ts";
 import { contextFor, type ParseContext } from "../command/context.ts";
 import { findObject } from "../objects/objects.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
@@ -1645,6 +1645,11 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "make-sail": return `Aye aye, sir: ${spec.preset}. All hands to ${presetArea(ours(world).cls, spec.preset) < canvas ? "shorten" : "make"} sail.`;
     case "carry-sail": return "Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves.";
     case "handle-sail": {
+      // The courses let fall again at quarters with an enemy in sight (T125): he obeys, and would have them up again.
+      if (spec.work === "set" && spec.sails.some((id) => COURSES.includes(id)) && ours(world).quarters && enemyInSight(world)) {
+        const them = spec.sails.length > 1 || /courses/.test(spec.name) ? "them" : "it";
+        return `Let fall ${spec.name}, aye aye, sir. I'll have ${them} up again before we fire, if I may.`;
+      }
       const words = sailWorkWords(spec.work, spec.name).order;
       return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.${spec.work === "let-fly" ? " Let go the sheets!" : ""}`;
     }

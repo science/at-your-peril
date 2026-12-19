@@ -118,6 +118,16 @@ export const LANDSMAN_WORDS: readonly LandsmanWord[] = [
     note: "We take in sail, sir.",
   },
   {
+    // T125 (the user, 2026-12-19: "set fighting tops or similar"): "fighting sail" is a 1600s term, and "fighting
+    // tops" and "battle sails" none (docs/references/fighting-sail.md); the period's order is the courses hauled up and
+    // the topgallants taken in, leaving topsails, jib and spanker.
+    id: "fighting-sail",
+    said: /^(?:(?:make|set|go to|shorten (?:sail )?to|get (?:her )?(?:in|under)|put (?:her )?(?:in|under)) )?(?:(?:the |her )?fighting (?:sails?|canvas|tops)|battle sails?)$/,
+    sea: "haul up the courses and take in the topgallants",
+    word: "haul up the courses",
+    note: "For action we haul up the courses and take in the topgallants, sir: she fights under her topsails, jib and spanker.",
+  },
+  {
     id: "launch",
     said: /^(?:launch|put out|drop|put down|get out|put in the water) (?:the |a |our )?(boat|cutter|jolly boat|launch|pinnace|barge|yawl|gig)$/,
     sea: "hoist out the $1",

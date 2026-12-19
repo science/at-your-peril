@@ -1,0 +1,102 @@
+/**
+ * T125, fighting sail (the user, 2026-12-19; docs/references/fighting-sail.md): as she nears gun range of an armed
+ * enemy she means to fight, the master offers to haul up the courses and take in the topgallants; let fall again in
+ * action, he obeys and says he would have them up again before she fires.
+ */
+import { describe, expect, it } from "vitest";
+import { startLevel } from "../../src/cli/game.ts";
+import { execute, type Session } from "../../src/cli/session.ts";
+import { keepKnown } from "../../src/orders/known.ts";
+import { beatToQuarters } from "../../src/orders/quarters.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { CABLE } from "../../src/core/units.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+
+function play(): Session {
+  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null, par: false });
+  if ("error" in r) throw new Error(r.error);
+  return r.session;
+}
+const say = (s: Session, line: string) => execute(s, line).join("\n");
+const courses = (w: World) => ["fore-course", "main-course"].map((id) => ours(w).ship.sails[id]?.stage);
+
+/** At quarters under plain sail, the Vigilante `cables` off on our bow, knowing us for an enemy and standing toward us. */
+function closing(s: Session, cables = 8): World {
+  const w = s.clock.world, us = ours(w), vig = w.ships.find((v) => v.id === "vigilante")!;
+  issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+  for (let i = 0; i < 240 && us.crew.sails.plan !== null; i++) stepWorld(w);
+  beatToQuarters(w);
+  const h = (us.ship.heading * Math.PI) / 180;
+  Object.assign(vig.ship, { x: us.ship.x + Math.sin(h) * cables * CABLE, y: us.ship.y + Math.cos(h) * cables * CABLE, heading: (us.ship.heading + 180) % 360 });
+  Object.assign(w.convoy!.vessels.find((x) => x.id === "vigilante")!, { believes: "enemy" });
+  keepKnown(w, us);
+  return w;
+}
+/** Step until the master asks about the courses (at most two minutes); his question. */
+function asked(s: Session, w: World): string | undefined {
+  const kind = () => w.officers.inquiry?.kind as string | undefined;
+  for (let i = 0; i < 240 && kind() !== "fighting-sail"; i++) {
+    stepWorld(w);
+    if (kind() && kind() !== "fighting-sail") say(s, "no");
+  }
+  return kind() === "fighting-sail" ? say(s, "status") && execute(s, "resume").join("\n") : undefined;
+}
+
+describe("the master offers fighting sail as she nears an enemy's guns", () => {
+  it("asks to haul up the courses and take in the topgallants; yes clews them up (a brig: her fore course)", () => {
+    const s = play(), w = closing(s);
+    expect(courses(w)).toEqual(["set", "set"]);
+    expect(asked(s, w)).toMatch(/master: The Vigilante is within a mile and closing, sir\. Shall I haul up the fore course and take in the topgallants\?/i);
+    expect(say(s, "yes")).toMatch(/aye aye, sir/i);
+    for (let i = 0; i < 240; i++) stepWorld(w);
+    expect(courses(w)).toEqual(["gear", "set"]);
+    expect(ours(w).ship.sails["fore-topgallant"]?.stage).not.toBe("set");
+  });
+
+  it("told no, he does not ask again this fight", () => {
+    const s = play(), w = closing(s);
+    expect(asked(s, w)).toBeDefined();
+    say(s, "no");
+    let again = 0;
+    for (let i = 0; i < 1200; i++) again += stepWorld(w).filter((e) => e.type === "Inquiry" && e.data?.kind === "fighting-sail").length;
+    expect(again).toBe(0);
+    expect(courses(w)).toEqual(["set", "set"]);
+  });
+
+  it("not with the enemy more than a mile off, nor when not at quarters", () => {
+    const s = play(), w = closing(s, 14);
+    for (let i = 0; i < 120; i++) stepWorld(w);
+    expect(w.officers.findings.some((f) => f.kind === "fighting-sail")).toBe(false);
+    const t = play(), v = closing(t);
+    ours(v).quarters = null;
+    for (let i = 0; i < 120; i++) stepWorld(v);
+    expect(v.officers.findings.some((f) => f.kind === "fighting-sail")).toBe(false);
+  });
+});
+
+describe("the courses let fall in action", () => {
+  it("he obeys, and says he would have them up again before she fires", () => {
+    const s = play(), w = closing(s, 4);
+    say(s, "haul up the courses");
+    for (let i = 0; i < 240; i++) stepWorld(w);
+    expect(say(s, "let fall the courses")).toMatch(/^Mr Penhallow \(Master\): Let fall the courses, aye aye, sir\. I'll have them up again before we fire, if I may\.$/m);
+  });
+
+  it("out of action, the plain answer", () => {
+    const s = play();
+    say(s, "haul up the courses");
+    for (let i = 0; i < 240; i++) stepWorld(s.clock.world);
+    expect(say(s, "let fall the courses")).not.toMatch(/before we fire/);
+  });
+});
+
+describe("the player's own words", () => {
+  it("'make fighting sail' is answered in the period's words, and the word of it said once", () => {
+    const s = play();
+    say(s, "set plain sail");
+    for (let i = 0; i < 240; i++) stepWorld(s.clock.world);
+    const first = say(s, "make fighting sail");
+    expect(first).toMatch(/Haul up the courses/);
+    expect(first).toMatch(/For action we haul up the courses and take in the topgallants, sir/);
+  });
+});

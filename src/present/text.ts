@@ -969,7 +969,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
-  "battery-height": "a battery on a height", "battery-low": "a battery low or without works", "run-out": "running out the guns", "draw-shot": "another shot in the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "cables-unbent": "the cables not bent in soundings", "slip-offered": "an enemy in sight at anchor", "spring-offered": "a battery bearing on her at anchor, or an enemy at anchor the broadside does not bear on", "riding-sail": "sail or helm ordered at anchor", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "leave-the-day": "the rest of the day left to the officers", "rake-coming": "being raked", "beyond-good-work": "firing beyond our guns' good work", "yaw-beyond": "yawing to fire beyond the guns' best work", "heel-against": "the heel against the guns",
+  "battery-height": "a battery on a height", "battery-low": "a battery low or without works", "run-out": "running out the guns", "draw-shot": "another shot in the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "cables-unbent": "the cables not bent in soundings", "slip-offered": "an enemy in sight at anchor", "spring-offered": "a battery bearing on her at anchor, or an enemy at anchor the broadside does not bear on", "riding-sail": "sail or helm ordered at anchor", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "leave-the-day": "the rest of the day left to the officers", "rake-coming": "being raked", "beyond-good-work": "firing beyond our guns' good work", "yaw-beyond": "yawing to fire beyond the guns' best work", "heel-against": "the heel against the guns", "fighting-sail": "the courses set as she closes an enemy",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
@@ -1055,7 +1055,8 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
       if (p.down) return f.foe ? ["Shall I strike them below all the same?", "Shall I strike the spare topsails below?"] : ["Shall I have them struck down into the sail room?", "Shall I strike the spare topsails below?"];
       return [`Shall I have ${f.plural === "yes" ? "them" : "it"} bent? About ${roughMinutes(Number(f.seconds))}${f.men ? `, with ${countWords(Number(f.men))} men off the sails` : ""}.`, `Shall I have ${f.plural === "yes" ? "them" : "it"} bent?`];
     case "shiver": return p.groups.length === 1 && p.groups[0] === "spanker" ? q(`Shall I brail up ${p.name}`) : q(`Shall I shiver ${p.name}`);
-    case "handle-sail": if (f.balance) {
+    case "handle-sail": if (f.fore || f.light) { const ask = fightingSailAsk(f); return [ask, ask]; }
+      if (f.balance) {
       const doing = doingWords(f.balance, f.name ?? "sail", f.foreAft === "yes"); // "hauling down the flying jib": asked as "Shall I haul down the flying jib"
       return q(`Shall I ${doing.replace(/^(\w+)ing /, (_m, v: string) => `${BASE_VERB[v] ?? v} `)}`);
     }
@@ -1096,6 +1097,11 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "carry-sail": return q("Shall the master make all the sail she'll bear");
     default: return q(`Shall we ${describeOrder(p)}`);
   }
+}
+
+/** The master's offer of fighting sail (T125): the courses, or a brig's fore course, and the topgallants if set. */
+function fightingSailAsk(f: Record<string, string>): string {
+  return `Shall I haul up the ${f.fore === "yes" ? "fore course" : "courses"}${f.light === "yes" ? " and take in the topgallants" : ""}?`;
 }
 
 /** "hauling" → "haul": the verbs of balanceDoing. */
@@ -1379,6 +1385,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "beyond-good-work":
       if (f.range === f.good) return `${capital(theOf(f.name!))} is just beyond our ${f.guns}' good work, ${f.good}, sir: they'll do little past it. Shall we close her to ${f.close}?`;
       return `${capital(theOf(f.name!))} is ${f.range} off, sir, beyond our ${f.guns}' good work: they'll do little past ${f.good}. Shall we close her to ${f.close}?`;
+    case "fighting-sail":
+      return `${capital(theOf(f.name!))} is within a mile and closing, sir. ${fightingSailAsk(f)}`;
     case "heel-against":
       return `She's heeling too much for the ${f.side} guns to reach ${f.name ? `the ${f.name}` : "her"}, sir.${proposed ? ` Shall I shorten sail to ${proposed}?` : ""}`;
     case "pressed-hard":

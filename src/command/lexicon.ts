@@ -227,6 +227,15 @@ const FRAMES: Frame[] = [
   { verb: "handle-sail", phrases: ["set"], read: sailWork("set", true) },
   { verb: "handle-sail", phrases: ["sheet home", "loose and set", "sheet home and hoist"], read: sailWork("set") },
   { verb: "handle-sail", phrases: ["let fly", "let go"], read: sailWork("let-fly") },
+  // The courses hauled up for action and let fall again (T125; docs/references/fighting-sail.md): "up courses", "let
+  // fall the foresail", "haul aboard the tacks" (the tack hauled down brings the course's weather clew to the deck).
+  { verb: "handle-sail", phrases: ["up"], read: (rest, ctx) => (COURSES_SAILS.test(rest) ? sailWork("clew-up")(rest, ctx) : null) },
+  { verb: "handle-sail", phrases: ["let fall"], read: sailWork("set") },
+  { verb: "handle-sail", phrases: ["haul aboard", "board"], read: (rest) => {
+    const m = /^(?:the )?(?:(fore|main) )?tacks?$|^(?:the )?fore and main tacks$/.exec(rest);
+    if (!m) return null;
+    return { kind: "handle-sail", work: "set", sails: m[1] ? `${m[1]} course` : "courses" };
+  } },
   { verb: "handle-sail", phrases: ["reef", "take a reef in", "put a reef in"], read: sailWork("reef") },
   {
     // Every taking-in begins with a spill, so "spill the sails and set topsails" is the plan alone.
@@ -762,6 +771,9 @@ const FRAMES: Frame[] = [
  * the studding sails are set as the plan "all sail". "Let fly the topgallant sheets" names the
  * topgallants by their sheets.
  */
+/** The courses, or one of them, by the words "up" takes (T125): nothing else is hauled up by "up" alone. */
+const COURSES_SAILS = /^(?:the )?(?:courses|foresail|mainsail|fore course|main course)$/;
+
 function sailWork(work: SailWork, plansFirst = false) {
   return (rest: string, ctx: ParseContext): SlotResult => {
     if (rest === "") return plansFirst ? null : { missing: "Which sails, sir?" };

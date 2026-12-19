@@ -1389,7 +1389,8 @@
       "lexicon": [
         "haul up the courses",
         "clew up the courses",
-        "haul up the lower sails"
+        "haul up the lower sails",
+        "up courses"
       ],
       "jev": [
         "get the courses hauled up"
@@ -1436,7 +1437,9 @@
       "lexicon": [
         "set the courses",
         "sheet home the courses",
-        "set courses"
+        "set courses",
+        "let fall the courses",
+        "haul aboard the tacks"
       ],
       "jev": [
         "let's have the courses drawing again"
@@ -9603,6 +9606,34 @@
       "model": [
         "the wreck's pounding our side, cut it all away now"
       ]
+    },
+    {
+      "id": "landsman-fighting-sail",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "make fighting sail",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "handle-sail",
+          "work": "clew-up",
+          "sails": "courses"
+        },
+        "then": {
+          "intent": {
+            "kind": "handle-sail",
+            "work": "furl",
+            "sails": "topgallants"
+          }
+        }
+      },
+      "lexicon": [
+        "make fighting sail",
+        "set fighting tops",
+        "battle sails"
+      ],
+      "jev": [],
+      "model": []
     },
     {
       "id": "landsman-points-left",
