@@ -3,6 +3,19 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-18 (the ship's company plan, K0: defaults for the user to overrule)
+
+- **The company's first steps are planned around nerve in action** (`the-ships-company-plan.md`, the user's
+  direction that a popular captain the crew believes in wins fights): groups from the quarter bill with quality,
+  confidence and belief; nerve per group at quarters, worn by losses, raking and fatigue and broken at shocks; the
+  period's remedies as orders; the enemy's nerve read by `strike.ts`; the treatment ledger with the career's spirits
+  and regard as its views; then the officers' skills, confidence and drill, and the first promotions. Plan only.
+- **Behind `--nerve`, off by default,** until the user's playtest of the first command: nothing that changes a
+  fight's difficulty is turned on before it.
+- **Treatment cuts both ways** (`docs/references/ships-company-research.md`): fair and firm builds belief; a tyrant
+  and a slack captain both lose it. **The popular captain's edge is the game's premise,** modest beside the crew's
+  quality, since no period source measures it.
+
 ## 2026-12-18 (sweeps, built where they cannot move a fight)
 
 - **Sweeps are built in two halves** (the user's word through the coordinator): first everything that cannot move a

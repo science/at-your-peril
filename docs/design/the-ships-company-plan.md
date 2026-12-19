@@ -155,6 +155,27 @@ groups' belief, `regard` the officers' rapport, so the scenes and outcomes alrea
 Reports on the ship's mood (the first lieutenant's, the surgeon's frank talk, the coxswain's gossip) say why, from
 the ledger's causes, filtered by each reporter's rapport. The god view shows the true values and the ledger.
 
+**Treatment cuts both ways** (the research note, section 2). In 1797 the men resented pay, short-weighted food, the
+sick neglected, no leave and particular oppressive officers more than flogging itself; arbitrary punishment was the
+spark of the one extreme case (the *Hermione*, whose captain threatened to flog the last man off the yard); and
+Brenton, an officer at the Nore, held that slack captains lost their ships as often as cruel ones. So belief is not
+"punish less": the men like a smart captain who is fair, despise a slack one, and hate a tyrant. The ledger's kinds
+carry that: a punishment for a real fault, given within the rules, is firm and fair; one for nothing, or past them,
+is a grudge; a fault let pass is slackness, noticed by the good men first.
+
+**Punishment** is the captain's, between missions and at sea in reports, never shown: the period's limit was twelve
+lashes without a court martial (the 1790 Regulations), widely exceeded; lieutenants could not flog; stopping grog
+and disrating were the lesser punishments, and disrating cost a man nothing in health and much in the men's eyes.
+Desertion in port, a complaint to the admiral and, at the extreme, the officers turned ashore (Spithead) are where a
+bad record shows outside a fight.
+
+**Belief and fighting.** The user's direction is that the crew who believes in its captain wins fights. The record
+supports the other half of it directly: crews new to their captain broke twice in the morale note (*Formidable*'s at
+first, until Troude showed his resolve, and *Chesapeake*'s, whose captain "was but very slightly acquainted with his
+crew"), and belief shows in the period's own signs: volunteers for the boats, cheers before an enterprise, plate given
+at paying-off. No period source measures that a popular captain's crew fought better; the game takes it as its
+premise, and keeps its weight modest beside the crew's quality, which the record shows decides most.
+
 ### 6. The officers' skills as modifiers
 
 `ships-company.md` section 2's rule, "no skill without a consumer". The first skills are those whose consumers are
@@ -184,6 +205,14 @@ another ship); and, rarely, take a man from the lower deck onto the quarterdeck 
 first named hand comes from nerve itself: a man of the core who fought on when his group broke, if an officer who
 saw it tells the captain (the two gates of `ships-company.md` section 6). Named hands in full (traits, placing them,
 their weight in the casualty draw) stay in the later steps.
+
+The period's gates (the research note, section 4): ordinary needs a year at sea, able three years, a midshipman's
+or master's mate's rating three years; petty officers' ratings are the captain's to give and the cheapest reward he
+has; a boatswain's or gunner's warrant follows a year as a petty officer and the captain's word; the captain cannot
+appoint an officer himself, and only a commander-in-chief abroad fills a vacancy with an acting order. A rise from
+the lower deck to a commission took years, a patron and a deed (O'Byrne's eight cases took eight to sixteen years),
+and the gunroom might slight the man afterwards. Followers (coxswain, favoured petty officers, midshipmen) move with
+the captain from ship to ship, which the career already has for the coxswain.
 
 ## Steps, each ending playable
 
@@ -221,7 +250,11 @@ by default until the user turns it on.
   rate and an officer to recommend, and the next mission played with the change.
 
 Later, as `ships-company.md` has them: named hands in full, losses from above and threads to recover them, the
-scene engine's aboard scenes, the cutting out (its research now in the note), scenes ashore and the NPC cast.
+scene engine's aboard scenes, the cutting out, scenes ashore and the NPC cast. The cutting out's research is now in
+the note (section 3: the *Hermione* retaken in 1799, the *Chevrette* in 1801, the *Cerbère* in 1800 and the
+*Gamo* in 1801), with its beats and the risk each answered: leave from the admiral, secrecy, dress and password,
+boats in tow and arriving together, discovery, each boat's task (cables, sails, helm), the fight on deck, getting
+out, and the rewards. Nerve is what those beats read for the boats' parties, which is why it comes first.
 
 ## Fit with the architecture
 
@@ -264,6 +297,10 @@ now (so the umpires' are not moved). The career save carries the company between
    1905 writer.
 7. **The first skills are those with consumers fixed today** (first lieutenant, officers of the quarters, master,
    surgeon); the rest of `ships-company.md`'s list waits for its consumers.
+8. **Treatment cuts both ways:** fair and firm builds belief, a tyrant and a slack captain both lose it (Brenton,
+   the 1797 petitions).
+9. **The popular captain's edge is the game's premise,** modest beside the crew's quality, since no period source
+   measures it; a crew new to its captain starts with less, which the record does show.
 
 ## Questions for the user (for the morning interview)
 
@@ -280,3 +317,6 @@ now (so the umpires' are not moved). The career save carries the company between
    later.
 6. **A man from the lower deck to the quarterdeck:** how rare? Recommended: once in a career at most, from a named
    hand with a deed told and an officer's recommendation.
+7. **How much does belief weigh beside quality?** No period source measures a popular captain's edge (the research
+   note, section 2), so it is the game's premise. Recommended: a loved captain moves a crew about one band (an
+   ordinary crew breaks like a good one), a hated one about one band down; quality stays the larger part.
