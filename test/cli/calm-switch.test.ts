@@ -48,6 +48,27 @@ describe("--calm: the first command in a flat calm", () => {
     expect(execute(r.session, "status").join("\n")).toMatch(/force 0[^|]*\| becalmed \|/);
   });
 
+  it("the opening says a flat calm, not light airs; without it, light airs", () => {
+    const r = startLevel("first-command", { ...OPTS, calm: true });
+    if ("error" in r) throw new Error(r.error);
+    expect(r.lines.join("\n")).toContain("steering north in a flat calm at daybreak");
+    expect(r.lines.join("\n")).not.toContain("light airs");
+    const own = startLevel("first-command", { ...OPTS });
+    if ("error" in own) throw new Error(own.error);
+    expect(own.lines.join("\n")).toContain("steering north in light airs at daybreak");
+  });
+
+  it("the merchants that take us for a friend would come to us, but lie becalmed: no coming about", () => {
+    const r = startLevel("first-command", { ...OPTS, calm: true });
+    if ("error" in r) throw new Error(r.error);
+    execute(r.session, "hoist french colours");
+    let said = "";
+    for (let i = 0; i < 5 && !said.includes("friend"); i++) said += execute(r.session, "wait 1").join("\n");
+    expect(said).toMatch(/Marie-Jeanne and Deux Frères take us for a friend, sir, and would come to us, but they lie becalmed\./);
+    expect(said).not.toContain("made sail and are standing towards us");
+    expect(said).not.toContain("come about");
+  });
+
   it("is kept in the REPL's record and played again by the replay; a header without it is the level's own weather", () => {
     const r = startLevel("first-command", { ...OPTS, calm: true });
     if ("error" in r) throw new Error(r.error);

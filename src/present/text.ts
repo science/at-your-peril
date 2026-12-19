@@ -554,7 +554,10 @@ function eventWords(e: GameEvent, world: World): string | null {
         : d.why === "a strike" ? `She has seen ${theOf(d.struck ?? "merchant")} strike to us.` : d.why === "the private signal" ? "She has had no answer to her private signal." : "She has seen what we are.";
       return `${capital(String(d.name))} has hoisted her colours and is clearing for action, sir. ${why}`;
     }
-    case "MerchantCloses": return (d.vessels as string[] | undefined ?? []).length > 1
+    case "MerchantCloses": if (d.becalmed) return (d.vessels as string[] | undefined ?? []).length > 1
+      ? `${capital(String(d.name))} take us for a friend, sir, and would come to us, but they lie becalmed.`
+      : `${capital(String(d.name))} takes us for a friend, sir, and would come to us, but she lies becalmed.`;
+    return (d.vessels as string[] | undefined ?? []).length > 1
       ? `${capital(String(d.name))} have made sail and are standing towards us, sir. They take us for a friend.`
       : `${capital(String(d.name))} has made sail and is standing towards us, sir. She takes us for a friend.`;
     case "MerchantsComeToUs": return "Look at 'em come about, sir, like ducklings to the old duck. They'll find they've mistook their mother, and the Pelicans will make 'em welcome.";

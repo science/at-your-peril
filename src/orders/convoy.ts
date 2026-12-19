@@ -26,7 +26,7 @@ import { bearingTo, rangeTo } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
-import { beaufortForce } from "../weather/beaufort.ts";
+import { BECALMED, beaufortForce } from "../weather/beaufort.ts";
 import { coasterSail } from "./coaster.ts";
 import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
@@ -904,8 +904,10 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
   if (closers.length) {
     const names = closers.map((v) => v.ship.name);
     const name = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!;
-    out.push(ev(w, "MerchantCloses", 1, { vessel: closers[0]!.id, vessels: closers.map((v) => v.id), name }));
-    if (!c.remarked) {
+    // In a flat calm they would come to us and cannot: no sweeps (the user: merchants' sweeps not now), no wind.
+    const becalmed = w.wind.meanSpeed < BECALMED;
+    out.push(ev(w, "MerchantCloses", 1, { vessel: closers[0]!.id, vessels: closers.map((v) => v.id), name, ...(becalmed ? { becalmed: true } : {}) }));
+    if (!c.remarked && !becalmed) {
       c.remarked = true;
       out.push(ev(w, "MerchantsComeToUs", 2, { vessel: closers[0]!.id, name: names[0]! }));
     }

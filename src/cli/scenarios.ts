@@ -1,4 +1,5 @@
 /** Scenario set-ups for the REPL and the demo. */
+import { BECALMED } from "../weather/beaufort.ts";
 import { raidDescribed, raidLevel, type RaidDay } from "./raid-level.ts";
 import { pilotageTrial } from "./pilotage-level.ts";
 import { APOLLO } from "../ship/classes/apollo.ts";
@@ -174,6 +175,8 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "HMS Pelican, 18, brig-sloop, steering north in light airs at daybreak. The fog is breaking up: a sail three miles to the north-east, "
       + "and more beyond. Ask what you make of her (what do you make of the Vigilante?); help first-command for how the French "
       + "judge you, help colours for the ruse; status for the prizes and the daylight left.",
+    // Played in a flat calm (--calm), the opening says so.
+    describeWorld: (w) => w.wind.meanSpeed < BECALMED ? SCENARIOS["first-command"]!.describe.replace("in light airs", "in a flat calm") : SCENARIOS["first-command"]!.describe,
     create: (seed?: number) => createFirstCommand(seed ?? 1),
   },
   // Sea trials (src/exercise/trials.ts): off Plymouth, wind north-east force 4.
