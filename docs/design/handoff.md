@@ -874,6 +874,26 @@ Not done: the firing's `at` is still 0, so "belay that" after "fire as they bear
   past the line (dead astern behind the eye, the diagonals in front). `main.ts`'s `place` hands each thing with an edge
   to the keeper; a vessel and her light share an id, and the vessel's marker is the one drawn. Tests:
   `test/deck/edge-hold.test.ts`; the deck browser tests' marker checks pass unchanged.
+- **T127, mends from the agent's UAT of the evening (ce, the coordinator's decisions).** The report is
+  `docs/review/agent-uat-2026-12-19-pm.md`.
+  - The plot (`tools/deck/src/plot.ts`): under `MEET_LEAST_KN` (1.5) of our way there is no `meet`, and the words are
+    "(we have no way on to meet her)". `main.ts` is untouched.
+  - The slack ship as a ceiling: `slackAllows(v, preset)` and `showySail` in `judgement.ts`.
+    - `recommendSail` passes the allowed presets to `judgeSail` whenever ours is slack.
+    - `planSpeeds` filters by it.
+    - So `stationLimits`' ceiling and plans hold no topgallant, royal or studding sail. The speed keeper, closing and
+      keeping station therefore never order one, and `sailEndsSlack` (called by `issueOrder` for any sail order)
+      never sees the master's own.
+    - It was the speed keeper's "all sail" that ended the slack ship unsaid in the UAT.
+    - `disguise.ts`'s `isShowy` now uses `showySail`.
+  - `status` (`session.ts`, after the colours) names the people below and the slack ship.
+  - The cheer (`orderDisguise`, case "wave") is refused unless `colours(me)` is a nation not ours. Four T120 tests
+    now hoist French colours first.
+  - Reports said twice (`gun-reports.ts`):
+    - `GunReports.of`: the bore and gone state and the forecast begin again for a new enemy.
+    - `lastBore`: `GunsBear` carries `named` when the ship is not the last said to bear, and the words name her.
+    - The forecast said again because she is later than reckoned (`later`) now needs other words, as `sooner` did.
+    - The T30 test that expected a second "in a minute" now expects none.
 
 ### The re-record of 2026-12-19, before the UAT (2026-12-19, rerecord-morning worktree, session 48)
 
