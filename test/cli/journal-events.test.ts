@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { journalReport, readJournal, readRecords } from "../../src/cli/journal.ts";
-import { submit } from "../../src/cli/session.ts";
+import { studyFromPage, submit } from "../../src/cli/session.ts";
 
 const tmp = () => join(mkdtempSync(join(tmpdir(), "ayp-journal-")), "j.jsonl");
 
@@ -49,5 +49,29 @@ describe("the journal's record of the game", () => {
     expect(report).toContain("Major events");
     expect(report).toContain("At the end");
     expect(report).toContain("Pelican");
+  });
+
+  it("journals each study the deck page asks for, with what was shown or why not, and the report lists them and the studies dropped (T126)", async () => {
+    const file = tmp();
+    const s = firstCommand(file);
+    await submit(s, "wait 1");
+    const w = s.clock.world, us = w.ships[0]!;
+    const id = Object.keys(us.known?.list ?? {}).find((k) => us.known!.list[k]!.kind === "vessel" && us.known!.list[k]!.deck)!;
+    studyFromPage(s, `study ${id} steady`);
+    studyFromPage(s, "study nobody");
+    const recs = readRecords(readFileSync(file, "utf8")).filter((r) => r.rec === "study");
+    expect(recs).toHaveLength(2);
+    expect(recs[0]).toMatchObject({ line: `study ${id} steady`, vessel: id });
+    expect(recs[0]!.rec === "study" && recs[0]!.shown).toMatchObject({ course: expect.any(Number), speedKn: expect.any(Number) });
+    expect(recs[1]).toMatchObject({ line: "study nobody", why: expect.stringMatching(/No vessel/) });
+    // Not lines the captain typed.
+    expect(readJournal(readFileSync(file, "utf8")).map((r) => r.line)).toEqual(["wait 1"]);
+    // And a study dropped, as the book raises it.
+    const dropped = { rec: "event" as const, t: 700, type: "StudyDropped", sig: 0, data: { vessel: id, why: "heading" } };
+    const report = journalReport([readJournal(readFileSync(file, "utf8"))], [[...readRecords(readFileSync(file, "utf8")), dropped]]);
+    expect(report).toContain("Studies through the glass (2 asked, 1 shown, 1 dropped)");
+    expect(report).toMatch(new RegExp(`study ${id} steady: steering`));
+    expect(report).toMatch(/study nobody: not shown, \(No vessel/);
+    expect(report).toMatch(new RegExp(`00:11:40 dropped, ${id}: heading`));
   });
 });

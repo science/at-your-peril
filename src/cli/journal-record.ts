@@ -45,7 +45,9 @@ export interface VesselRecord {
 export type JournalRecord =
   | { rec: "start"; t: number; scenario: string | null; seed: number | null; damage?: string; escorts?: string; calm?: true; nerve?: true; ships: VesselRecord[] }
   | { rec: "event"; t: number; type: string; sig: number; by?: string; text?: string; data?: Record<string, unknown> }
-  | { rec: "state"; t: number; wind: { from: number; kn: number }; ships: VesselRecord[] };
+  | { rec: "state"; t: number; wind: { from: number; kn: number }; ships: VesselRecord[] }
+  /** A study the deck page asked for as the glass was held on her (T126): what it showed, or why not. */
+  | { rec: "study"; t: number; wall: string; line: string; vessel: string; shown?: { course: number; speedKn: number; sails: string | null; harm?: string }; why?: string };
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 

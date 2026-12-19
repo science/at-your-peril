@@ -119,6 +119,25 @@ describe("studying a ship through the glass", () => {
     sail(w, 5);
     expect(ours(w).known!.list.brig!.studied).toBeUndefined();
   });
+
+  it("says why it dropped one: keepStudy gives the reason, and the book raises StudyDropped with it (T126)", async () => {
+    const { stepWorld } = await import("../../src/orders/world.ts");
+    const w = withBrig(1);
+    studyHer(w, "brig");
+    const k = ours(w).known!.list.brig!;
+    her(w).ship.heading = 270 + 15;
+    expect(keepStudy(w, her(w), k)).toBe("heading");
+    expect(keepStudy(w, her(w), k)).toBeNull();
+    her(w).ship.heading = 270;
+    studyHer(w, "brig");
+    applyPreset(her(w).ship, her(w).cls, "topsails");
+    const events = [];
+    for (let i = 0; i < 20; i++) events.push(...stepWorld(w));
+    const dropped = events.filter((e) => e.type === "StudyDropped");
+    expect(dropped).toHaveLength(1);
+    expect(dropped[0]!.data).toMatchObject({ vessel: "brig", why: "sails" });
+    expect(dropped[0]!.significance).toBe(0);
+  });
 });
 
 describe("the study in the captain's frame and as a game control", () => {

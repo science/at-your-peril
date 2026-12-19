@@ -149,7 +149,8 @@ the hands stand and work.
   the water, or "no harm to be seen". The figures are good but not exact: worse the further off she
   is and the dimmer the air, and a little worse if the glass was not steadied with the left button.
   Beyond two miles her sails are too far off to make out. The lines stay about 30 seconds and are
-  gone sooner if she alters course, changes her speed or her sail. She may sway out of the middle
+  gone sooner if she alters course, changes her speed or her sail; keep the glass on her and she is
+  studied again two seconds later, as often as she alters. She may sway out of the middle
   for a moment without the hold beginning again. The same can be typed: `study the brig` (`harm`
   for her harm).
 - **The study's plot**, to the right of the binnacle, comes up with a study and fades with its

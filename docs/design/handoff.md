@@ -641,6 +641,33 @@ Not done: the firing's `at` is still 0, so "belay that" after "fire as they bear
   `test/cli/prize-waiting.test.ts`'s case. It now gives way only to a matter he would raise now (`comeDue` in
   `stepOfficers`, officers.ts, with `mayRaise`).
 
+### T124, T122 and T126: the boat bound for her, our boat alongside named, the glass asking again (2026-12-19, belay-boat worktree, ce)
+
+- **T124** (the user's UAT: "asking me to do what I just asked to do"). `boatBoundFor(world, vessel)` in
+  `src/orders/boats.ts` is the one rule for "a boat of ours is bound for her". It counts the ship laying her aboard; a
+  boat hoisted out, or waiting her turn, to go to her or on to her; a boat's officer with her as his prize (not lying by
+  her) or as his next errand; and the ship's possess signal flying for her, read or not. The first lieutenant's
+  prize-waiting offer (`convoyChecks`) and the convoy's `awaitsPossession` both read it. A boat sent on from tow is
+  counted through her officer's prize. No signal has a way to call a boat's attention, so nothing is said of a possess
+  signal left unread. Test: `test/orders/possession.test.ts`, the last describe.
+- **T122** (the user's UAT, amended: the cutter in the water must at least be labelled, with her side plain).
+  `sightOf` (`src/present/captain-frame.ts`) no longer skips our boat on her boat rope: she is in the frame named as any
+  vessel, kept in sight while alongside even under the rail, with `SeenThing.alongside` ("larboard" or "starboard", from
+  the rope's `y`). The deck page (`tools/deck/src/main.ts`) writes "alongside to larboard" in place of a range, on her
+  label and her edge marker, and draws no wake for her alongside. She is drawn at her size, as any thing in the frame;
+  from the quarterdeck she lies abreast the main mast, about 25 degrees on the bow, and the bulwark hides most of her.
+  Tests: `test/present/captain-frame.test.ts` ("our boat in the water"), the deck browser test at the end of
+  `test/deck/e2e.test.ts` (picture `19-cutter-alongside.png` with `DECK_SHOTS`).
+- **T126** (the user's UAT: the Furet never studied, re-aimed or not). Not reproduced by replay; the likely cause is that
+  `keepStudy` drops a study when she alters a point, a knot or her sail, the Furet was manoeuvring hard, and the page
+  asked once a hold. Now `GlassHold.update` (`tools/deck/src/study.ts`) takes whether her frame entry carries a study,
+  and while she stays held with none, asks again at most once every `HOLD_S` (with `harm` once the harm was asked).
+  `keepStudy`'s tolerance is unchanged; it now returns why it dropped one, and the book raises `StudyDropped`
+  (significance 0, `{vessel, why}`: gone, age, heading, speed, sails, masts, struck). The page's studies, which bypass
+  `submit`, are journalled by `studyFromPage` (`src/cli/session.ts`, called by the viz server) as `rec: "study"` rows
+  with what was shown or the refusal; `journal.ts`'s report lists both under "Studies through the glass". Tests:
+  `test/deck/study.test.ts`, `test/orders/study.test.ts`, `test/cli/journal-events.test.ts`.
+
 ### The re-record of 2026-12-19, before the UAT (2026-12-19, rerecord-morning worktree, session 48)
 
 - **What changed, and where:** Jev and the model now read every order queued since 2026-12-13: 49 Jev verbs

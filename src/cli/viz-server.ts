@@ -41,7 +41,7 @@ import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
 import { bottomErrors, chartErrors, coastGrid } from "../inspect/coast-grid.ts";
 import { pageBuilt } from "./page-age.ts";
 import { predict } from "../inspect/predict.ts";
-import { execute, submit, type Session } from "./session.ts";
+import { studyFromPage, submit, type Session } from "./session.ts";
 
 /** What a deck page may send as a study: "study <vessel> [harm] [steady]". */
 const STUDY_LINE = /^study [\w-]+( harm| steady)*$/;
@@ -238,7 +238,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
       if (msg.type === "command" && typeof msg.line === "string") command(msg.line);
       // The glass held on a vessel (the-captains-view.md, "Studying a ship through the glass"): a game control kept in
       // the command log, answered on her in the frame and not in words, so a hold does not fill the words panel.
-      else if (msg.type === "study" && typeof msg.line === "string" && STUDY_LINE.test(msg.line)) { execute(session, msg.line); dirty = true; flush(); }
+      else if (msg.type === "study" && typeof msg.line === "string" && STUDY_LINE.test(msg.line)) { studyFromPage(session, msg.line); dirty = true; flush(); }
     });
   });
 

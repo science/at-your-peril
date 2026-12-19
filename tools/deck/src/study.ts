@@ -32,8 +32,11 @@ export function centred(things: readonly { id: string; x: number; y: number }[],
 
 /**
  * The hold on one vessel: fed each frame with the real seconds since the last, whether the glass is up, which
- * vessel is in its middle, and whether the left button holds it steady. Returns the line to send, if any: each is
- * sent once a hold, and she must leave the middle (or the glass come down) to be studied again.
+ * vessel is in its middle, whether the left button holds it steady, and whether her entry in the frame carries a
+ * study. Returns the line to send, if any: each is sent once a hold, and she must leave the middle (or the glass come
+ * down) to be studied again; but held on, with her study gone from the frame (the game drops one when she alters
+ * course, speed or sail: T126, the user's Furet, never studied as she manoeuvred), it is asked again, at most once
+ * every `HOLD_S`.
  */
 export class GlassHold {
   private id: string | null = null;
@@ -41,8 +44,10 @@ export class GlassHold {
   private sent = 0;
   private steady = true;
   private away = 0;
+  /** The hold's seconds at the last line sent. */
+  private lastSent = 0;
 
-  update(dt: number, glass: boolean, middle: string | null, steady: boolean): string | null {
+  update(dt: number, glass: boolean, middle: string | null, steady: boolean, studied?: boolean): string | null {
     if (!glass) { this.id = null; this.held = 0; this.sent = 0; return null; }
     if (middle === null && this.id !== null) {
       // Swayed out of the middle: held still, unless she is gone longer than the grace.
@@ -56,8 +61,12 @@ export class GlassHold {
     this.held += dt;
     this.steady &&= steady;
     const how = this.steady ? " steady" : "";
-    if (this.sent < 1 && this.held >= HOLD_S) { this.sent = 1; return `study ${middle}${how}`; }
-    if (this.sent < 2 && this.held >= HARM_S) { this.sent = 2; return `study ${middle} harm${how}`; }
+    if (this.sent < 1 && this.held >= HOLD_S) { this.sent = 1; this.lastSent = this.held; return `study ${middle}${how}`; }
+    if (this.sent < 2 && this.held >= HARM_S) { this.sent = 2; this.lastSent = this.held; return `study ${middle} harm${how}`; }
+    if (this.sent >= 1 && studied === false && this.held - this.lastSent >= HOLD_S) {
+      this.lastSent = this.held;
+      return `study ${middle}${this.sent >= 2 ? " harm" : ""}${how}`;
+    }
     return null;
   }
 

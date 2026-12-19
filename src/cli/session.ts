@@ -64,7 +64,7 @@ import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KIND
 import { lastSignal } from "../orders/midshipman.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
-import { eventRecord, startRecord, stateRecord, STATE_EVERY } from "./journal-record.ts";
+import { eventRecord, startRecord, stateRecord, STATE_EVERY, type JournalRecord } from "./journal-record.ts";
 import { helpFor } from "./help.ts";
 import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWords, stationPoint, trialOrders } from "../exercise/orders.ts";
 import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStation, PARTS, progressNow, trialInHand } from "../exercise/board.ts";
@@ -1145,6 +1145,26 @@ function stationWord(cmd: string, rest: string[]): Where | null {
 type Rub = { all: true } | { older: number } | { mark: string } | { name: string };
 
 const SPAN: Record<string, number> = { minute: 60, hour: 3600, day: 86400 };
+
+/**
+ * A study the deck page asks for as the glass is held on her (T126): carried out as the typed control is, and journalled
+ * with what it showed or why not, since the page's studies are not lines the captain typed (the user's Furet, never
+ * studied, could not be told from the journal). The words it gives back are not shown: the frame carries the study.
+ */
+export function studyFromPage(s: Session, line: string): string[] {
+  const out = execute(s, line);
+  if (s.journal) {
+    const world = s.clock.world, words = line.trim().split(/\s+/).slice(1).filter((w) => w !== "harm" && w !== "steady");
+    const vessel = words.join(" ");
+    const shown = captainFrame(world).things.find((t) => t.id === vessel)?.study;
+    const rec: JournalRecord = {
+      rec: "study", t: world.t, wall: new Date(s.journal.now()).toISOString(), line, vessel,
+      ...(shown && out.length && !out[0]!.startsWith("(") ? { shown: { course: shown.course, speedKn: shown.speedKn, sails: shown.sails, ...(shown.harm !== undefined ? { harm: shown.harm } : {}) } } : { why: out.join(" ") || "nothing shown" }),
+    };
+    appendFileSync(s.journal.file, JSON.stringify(rec) + "\n");
+  }
+  return out;
+}
 
 /**
  * "study <vessel> [harm] [steady]": a vessel held in the middle of the glass (the-captains-view.md, "Studying a ship

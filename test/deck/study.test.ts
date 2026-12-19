@@ -48,6 +48,25 @@ describe("the hold", () => {
     expect(h.progress()).toBe(1);
   });
 
+  it("held on, asks again when her study is gone from the frame, at most once every HOLD_S (T126: the Furet's study dropped as she manoeuvred)", () => {
+    const h = new GlassHold();
+    const run = (seconds: number, studied: boolean) => {
+      const out: string[] = [];
+      for (let t = 0; t < seconds - 1e-9; t += 0.1) { const l = h.update(0.1, true, "furet", true, studied); if (l) out.push(l); }
+      return out;
+    };
+    expect(run(HOLD_S + 0.05, false)).toEqual(["study furet steady"]);
+    // The study is a moment coming back on her in the frame: not asked again in that moment.
+    expect(run(0.5, false)).toEqual([]);
+    // Kept, the harm is asked for at HARM_S as before.
+    expect(run(HARM_S - HOLD_S, true)).toEqual(["study furet harm steady"]);
+    // Dropped (she altered course): asked again HOLD_S after the last line sent, and not sooner, the harm with it.
+    expect(run(HOLD_S - 0.6, false)).toEqual([]);
+    expect(run(HOLD_S * 2 + 0.1, false)).toEqual(["study furet harm steady", "study furet harm steady"]);
+    // Kept, nothing is sent.
+    expect(run(20, true)).toEqual([]);
+  });
+
   it("starts afresh on another vessel", () => {
     const h = new GlassHold();
     feed(h, 1.5, "brig");

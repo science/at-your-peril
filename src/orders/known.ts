@@ -123,7 +123,11 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
     k.deck = seen.deck > 0;
     k.masthead = seen.masthead > 0;
     // A study through the glass (study.ts) is dropped when she changes, or it is old.
-    if (k.studied) keepStudy(world, world.ships.find((x) => x.id === k!.id), k);
+    // Dropped, the book says so, for the journal (T126: the user's Furet, never studied, as she manoeuvred).
+    if (k.studied) {
+      const why = keepStudy(world, world.ships.find((x) => x.id === k!.id), k);
+      if (why && ours) events.push({ t: world.t, type: "StudyDropped", significance: 0, data: { vessel: k.id, why } });
+    }
     if (by) {
       k.last = lastSeen(world, v, target, by);
       takeFigure(v, k, world.t);

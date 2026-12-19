@@ -117,11 +117,26 @@ export function studyHer(world: World, id: string, opts: { steady?: boolean; har
   return { ok: true, study: s };
 }
 
-/** Drop a study when she has changed, or it is old (called as the book is kept). */
-export function keepStudy(world: World, her: Vessel | undefined, k: { studied?: Study }): void {
+/** Why a study was dropped (T126): she is gone, it is old, or she has altered course, speed, sail, masts or struck. */
+export type StudyDropped = "gone" | "age" | "heading" | "speed" | "sails" | "masts" | "struck";
+
+/** Drop a study when she has changed, or it is old (called as the book is kept): why, or null if it is kept (or none). */
+export function keepStudy(world: World, her: Vessel | undefined, k: { studied?: Study }): StudyDropped | null {
   const s = k.studied;
-  if (!s) return;
-  if (!her || world.t - s.t > STUDY_KEPT_S) { delete k.studied; return; }
+  if (!s) return null;
+  const why = droppedFor(world, her, s);
+  if (why) delete k.studied;
+  return why;
+}
+
+function droppedFor(world: World, her: Vessel | undefined, s: Study): StudyDropped | null {
+  if (!her) return "gone";
+  if (world.t - s.t > STUDY_KEPT_S) return "age";
   const now = baseOf(world, her), b = s.base;
-  if (Math.abs(angleDiff(b.heading, now.heading)) > POINT || Math.abs(now.speedKn - b.speedKn) > 1 || now.set !== b.set || now.masts > b.masts || (now.struck && !b.struck)) delete k.studied;
+  if (Math.abs(angleDiff(b.heading, now.heading)) > POINT) return "heading";
+  if (Math.abs(now.speedKn - b.speedKn) > 1) return "speed";
+  if (now.set !== b.set) return "sails";
+  if (now.masts > b.masts) return "masts";
+  if (now.struck && !b.struck) return "struck";
+  return null;
 }

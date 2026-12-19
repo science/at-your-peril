@@ -773,7 +773,9 @@ function stepHold(f: PovFrame, now: number): void {
     }
     middle = centred(pts, window.innerWidth, window.innerHeight);
   }
-  const line = glassHold.update(dt, look.glass && onDeck, middle, buttonDown);
+  // Her study gone from the frame while she is held (the game dropped it as she altered), the hold asks again (T126).
+  const studied = middle !== null && !!f.things.find((t) => t.id === middle)?.study;
+  const line = glassHold.update(dt, look.glass && onDeck, middle, buttonDown, studied);
   if (line && ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line }));
 }
 

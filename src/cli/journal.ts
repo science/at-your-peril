@@ -84,6 +84,17 @@ function gameReport(recs: JournalRecord[], n: number | null): string[] {
   out.push("", `Events${head}: ${events.length}, ${[...kinds].sort((a, b) => b[1] - a[1]).map(([k, c]) => `${k} ${c}`).join(", ") || "none"}.`);
   out.push("", `Major events${head} (${major.length}):`);
   for (const e of major) out.push(`  ${clock(e.t)} ${e.type}: ${e.text ?? JSON.stringify(e.data ?? {})}`);
+  // The glass (T126): each study the deck page asked for and what it showed, and each study the book dropped, in order.
+  const studies = recs.filter((r): r is Extract<JournalRecord, { rec: "study" }> => r.rec === "study");
+  const drops = events.filter((e) => e.type === "StudyDropped");
+  if (studies.length || drops.length) {
+    out.push("", `Studies through the glass${head} (${studies.length} asked, ${studies.filter((r) => r.shown).length} shown, ${drops.length} dropped):`);
+    const rows = [
+      ...studies.map((r) => ({ t: r.t, text: `${r.line}: ${r.shown ? `steering ${Math.round(r.shown.course)}°, ${r.shown.speedKn} kn, ${r.shown.sails ?? "sails not made out"}${r.shown.harm ? `, ${r.shown.harm}` : ""}` : `not shown, ${r.why}`}` })),
+      ...drops.map((e) => ({ t: e.t, text: `dropped, ${String(e.data?.vessel)}: ${String(e.data?.why)}` })),
+    ].sort((a, b) => a.t - b.t);
+    for (const r of rows) out.push(`  ${clock(r.t)} ${r.text}`);
+  }
   const last = recs.filter((r): r is Extract<JournalRecord, { rec: "state" }> => r.rec === "state").at(-1);
   if (last) {
     out.push("", `At the end${head} (${clock(last.t)}; wind from ${last.wind.from}°, ${last.wind.kn} kn):`);
