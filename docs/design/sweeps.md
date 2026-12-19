@@ -1,0 +1,196 @@
+# Sweeps: rowing her in a calm
+
+Status: plan, 2026-12-18 (at-your-peril-ce). The user said yes after T98 (`tickets.md`, T97's report from 4b): "Sweeps
+for brig-sloops, gun-brigs and luggers: yes, after T98, from a plan in the repo." The coordinator handed it to ce on
+2026-12-18. Build after 4b's T98 and T105 measure has landed, so that this does not move the fight figures under it.
+The research is in `docs/references/sweeps.md`.
+
+## What the user asked, and why it matters
+
+A brig-sloop, a gun-brig and a lugger carried **sweeps**: long, heavy oars worked by several men each through small
+ports low in her side. In a calm, the sails do nothing and the rudder does nothing either, because no water passes it.
+Sweeps were then the only way to move her or turn her.
+
+In the first command this matters. The Albatross carries carronades, which hit hard close in and are weak at long
+range. The French gun-brig *Vigilante* carries long guns, which reach further. In a calm today, the Albatross lies
+where the wind left her, and a long-gun enemy at the right range can pound her with nothing she can do. That is the
+*Seagull*'s fight of 1808: she swept in to close the Danish *Lougen*, who "knowing that a long range suited her best"
+had opened fire from afar. Her sweeps were shot away, she could not turn, and she was lost.
+
+## Today
+
+- No class has sweeps. A ship becalmed lies still, or drifts with the tide.
+- The master does not offer to get her under way when the wind is under a knot (`BECALMED` in
+  `src/orders/officers.ts`): nothing would fill her sails, and he has nothing else to offer.
+- The ship's boats can row (`src/orders/boat-officer.ts`, `OARS_KN`). A boat towing the ship is the tow
+  (`src/orders/tow.ts`); towing by boats in a calm is not built and is not part of this plan.
+- Work parties (`src/orders/parties.ts`) draw men from their stations. At quarters they come from the hands to spare,
+  then from the gun crews, aftmost first. A gun crew under half its men cannot work its gun. The pumps and the bending
+  of spare sails use them.
+- A force from outside her, such as a tow line or a cable, is a **pull** (`ShipState.pulls`), summed in the sailing
+  step with its turning moment about her centre (`src/sailing/step.ts`).
+
+## The model
+
+### Which ships
+
+A class gets a `sweeps` entry in its `ShipClass`: how many sweeps, men to each, the minutes to get them out and to lay
+them in, and her speed in a flat calm with every sweep manned. ESTIMATES, from the research note:
+
+- **The Albatross brig-sloop:** 16 sweeps, 3 men each (48 men), 4 minutes out, 2 minutes in, 2 knots.
+- **The gun-brig** (the *Vigilante*'s class): 12 sweeps, 3 men each (36 men), 3 minutes out, 1½ in, 1¾ knots.
+- **The lugger** (the *Furet*'s): 12 sweeps, 2 men each (24 men), 2 minutes out, 1 in, 2½ knots. Luggers were light
+  and built to row.
+- **Not now:** the frigates, the cutter, and the chasse-marée merchants. See "Questions" for the merchants.
+
+### How the sweeps drive her
+
+Sweeps out and manned, she has a forward push, a **pull** at her centre like the tow line's. The push:
+
+- **is set per class** so that in a flat calm with every sweep manned she settles at her calm speed. A test calibrates
+  it, as the sail tables are calibrated.
+- **falls with her speed through the water**, to nothing at 4 knots. A sweep's blade pushes only while it moves aft
+  faster than she moves ahead. So the sweeps add to the sails in a light air, and add nothing once the sails draw.
+  This is the *Wizard*'s chase, where the *Requin* under sail alone drew away from her sweeping.
+- **goes with the men.** Fewer men give less push. Her speed then goes with the square root of the men: half the men,
+  about 0.7 of the speed. That is the *Pasley* out-pulled by a xebec with more sweeps and more men.
+- **falls in a sea**, from full at half a metre of sea to nothing at a metre and a half.
+
+### How the sweeps turn her
+
+With sweeps out, the helm's order still says where she is to head, and the sweeps do the turning when the rudder
+cannot. The men on the side away from the turn pull, and those on the other back their sweeps. That gives a turning
+moment about her centre, as large as the rudder's moment would be at 2 knots. It is calibrated so that the Albatross
+turns 90 degrees in about three minutes in a flat calm. Once she is heading where the helm wants, both sides pull
+again. This is the *Entreprenante* "getting round" by her starboard sweeps.
+
+### Men, and the guns they come from
+
+The sweeps are a work party, `"sweeps"`, drawn like the pumps' party:
+
+- **Not at quarters**, the watch rows. Nothing else is thinned.
+- **At quarters**, the men come from the hands to spare first, then from the gun crews, aftmost first. A gun crew
+  under half its men falls silent. The Albatross's 48 men at the sweeps leave several of her carronades unworked.
+  This is the real price: the *Brevdrageren*'s small crew "nearly exhausted by their labour at the guns and at the
+  sweeps".
+- **"Lay in the sweeps"** releases the party, and the men go back to their guns.
+
+Getting them out takes the class's minutes. She has no push until they are out, and a minute's work goes on each
+order to lay them in. A sweep that the ship's own guns need to fire through is not a question here: the sweep ports
+lie between the gunports.
+
+### Sweeps shot away
+
+In action the sweeps can be shot away (the *Seagull*, the *Milbrook*). A ball that strikes her side between the
+gunports, in a ruling of the umpires or in real damage, can break a sweep with the chance the side's sweeps cover of
+it. Each sweep broken takes its men's share of the push. With every sweep gone she can neither move nor turn in a
+calm. The first lieutenant tells it: "They've shot away three of the sweeps, sir."
+
+## The orders
+
+Every order goes through the parser (`command-system.md`, "Every order goes through the parser"):
+
+- **The intent:** `{ kind: "sweeps", out: boolean }`.
+- **The lexicon:** "out sweeps", "get the sweeps out", "man the sweeps", "sweep her" for out; "in sweeps", "lay in
+  the sweeps", "unship the sweeps", "secure the sweeps" for in.
+- **The fixtures:** lines in every tier. The Jev verb and the model's kind are queued in `docs/review/rerecord-queue.md`,
+  and the intent is listed in `WAITING_FOR_RERECORD` until the paid re-record.
+- **The master answers:**
+  - "Aye aye, sir. Out sweeps." Then, when they are out: "Sweeps out and manned, sir." At quarters, the first
+    lieutenant names what that costs, as he does for the pumps: "The after guns' crews are at the sweeps, sir: four
+    guns can't be worked."
+  - "In sweeps, aye." Then: "Sweeps laid in, sir."
+- **Refusals,** in the master's words:
+  - Her class has none: "She has no sweeps, sir."
+  - In a breeze where they will not serve (she is making more than 4 knots under sail): "She's going faster than we
+    could pull her, sir."
+  - In a sea that will not let them row: "We'll not pull her in this sea, sir."
+  - Every sweep shot away: "We've no sweeps left, sir."
+- **Help:** a `sweeps` topic in `src/cli/help.ts`, and a section in `docs/player/sails.md`, then
+  `npx tsx src/cli/help.ts --write`.
+
+## What the officers say, and when
+
+The officers speak up only when the sweeps matter: the wind has died, and the captain has given her an order that means
+her to move.
+
+- **The master, becalmed.** Where today he says nothing because the wind is under a knot (`BECALMED`), and she has an
+  order to move (a course, to make for or intercept a vessel, to keep station), with less than half a knot of way:
+  "She'll not answer her helm in this, sir. Shall I get the sweeps out?" The proposal is the `sweeps` order. He does not
+  offer while she is anchored, aground, or lying to on purpose (hove to, or lying by a prize or a boat).
+- **The master, a breeze coming.** Sweeps out, and she is making more than 3 knots under sail: "The sails are doing
+  the work now, sir. Lay in the sweeps?" The proposal is the order to lay them in.
+- **The first lieutenant, at quarters in a calm.** An enemy is within the reach of her long guns and beyond the
+  reach of our carronades, and we are not sweeping: "She has the range of us, sir, and there's no wind to close her.
+  We might sweep down on her, if you'll spare the after guns' crews." The proposal is the `sweeps` order. This uses his
+  watch on the captain's aims (`src/orders/lieutenant.ts`) and the rule that decides when a matter is raised again.
+- **The first lieutenant, the sweeps shot away,** as above.
+
+## The French get them too
+
+The coded commanders (`src/orders/commander.ts`, `routines.ts`) and the opposing captain's rules
+(`captain-rules.ts`) get the same choice. They read what they would know, as every commander does.
+
+- **The *Vigilante*, a gun-brig with long guns,** in a calm, with the Albatross closing by her sweeps: she sweeps
+  away, to hold the range at which her long guns reach and our carronades do not. This is the *Lougen*'s choice.
+- **The *Furet*, a lugger,** in a calm: she sweeps onto the Albatross's quarter, where our broadside cannot bear. That
+  is the Danish gunboats that "swept up, and, taking a position on each quarter, raked the Seagull at every shot".
+- **Escorting:** an escort becalmed away from the convoy she covers sweeps toward it.
+- They pay the same price: men at the sweeps are not at the guns.
+
+## What the god view and the deck page show
+
+Each new system lands with its god-view layer and a demo script (CLAUDE.md, "How the work is done"):
+
+- **The god view:** sweeps drawn out from her sides while they are out, shorter on the side that is backing when she
+  turns. Her party's men in the inspector, with the guns they have silenced. The same for the French.
+- **The captain's view** (`tools/deck`): the sweeps drawn as long oars through her sides, ours and any vessel in sight,
+  since a ship under sweeps is plain to see.
+- **The demo script** (`test/cli/sweeps-demo.test.ts`): the Albatross becalmed with the *Vigilante* at long range. The
+  master offers the sweeps; the captain beats to quarters and orders them out; the first lieutenant names the guns lost;
+  she closes into carronade range; a breeze comes; the master offers to lay them in.
+
+## Steps, test-first
+
+Each step lands when green. No step changes a game in which no ship has her sweeps out, so the golden hashes stay as
+they are until step 6, when the officers first offer them.
+
+- **S0, the research note:** `docs/references/sweeps.md`. Written with this plan.
+- **S1, the push.** `ShipClass.sweeps` for the three classes. A pull while they are out, falling with speed and with
+  the sea, set so that each class reaches its calm speed within a quarter knot in a flat calm in ten minutes. Tests:
+  each class's calm speed; half the men about 0.7 of it; nothing at 4 knots; nothing in a sea of 1.5 m; golden unchanged.
+- **S2, the turning.** With sweeps out and no way, the helm's course turns her by the sweeps. Test: the Albatross turns
+  90 degrees in about three minutes, and holds her heading after.
+- **S3, the party.** Out and in take the class's minutes. The men come from the watch, or at quarters from the hands to
+  spare and then the after guns. In sweeps releases them. Tests: the party's men; the guns silenced at quarters; no push
+  until they are out.
+- **S4, the orders through the parser.** The intent, the lexicon, the fixtures, the master's answers and refusals; the
+  Jev verb and the model's kind queued for the re-record; the help topic and the guide. `test/command/coverage.test.ts`
+  holds the first five.
+- **S5, sweeps shot away.** In the umpires' rulings and in real damage; the first lieutenant's report; she cannot turn
+  in a calm with them all gone.
+- **S6, the officers.** The master's offer when becalmed, and to lay them in when a breeze comes; the first lieutenant's
+  at quarters when the enemy has the range of us.
+- **S7, the French.** The commanders and the coded captain sweep in a calm by the rules above. A test plays the first
+  command in a calm at a few seeds and checks that the *Vigilante* holds her range and the *Furet* takes our quarter.
+- **S8, the god view, the deck page and the demo script.** The layers above, and the demo as the acceptance test.
+
+## Questions, with the answer this plan takes until told otherwise
+
+1. **Tiring.** The *Wizard*'s crew were "fatigued" after hours at the sweeps. Not at quarters the watches relieve each
+   other, so a steady pace is fair. At quarters there are no spells. The plan leaves tiring out. The alternative is to
+   have the push fall to three quarters after an hour at quarters.
+2. **Half the sweeps.** Should the captain be able to man only some of the sweeps at quarters, to keep more guns
+   working ("man the forward sweeps")? The plan says no: all or none. Half the men would give about 0.7 of the speed,
+   which is worth having, but it is another order and another choice to explain.
+3. **The merchants.** Chasse-marées carried sweeps too. A merchant sweeping away from a becalmed brig changes the
+   convoy fight a good deal. The plan leaves them out; they could come after the escorts' sweeps are played.
+4. **A level for it.** The demo script needs a calm. The plan builds the demo on a test world: the first command's
+   ships, made calm. The alternative is a short level of its own, "becalmed", in the level menu.
+5. **Boats towing her.** Towing a becalmed ship by her boats was common. It is not in this plan.
+
+## Not in this plan
+
+- Towing by boats in a calm (question 5).
+- Frigates' sweeps. Some frigates had them, but the user's decision names brig-sloops, gun-brigs and luggers.
+- The gunboat as a class.
