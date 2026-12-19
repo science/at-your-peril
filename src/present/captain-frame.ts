@@ -195,6 +195,11 @@ export interface SeenThing {
   hidden: number;
   /** The range the deck judges it at (nm, rounded the coarser the further off: `judgedRange`), or null when hull down. Never the true range. */
   range: number | null;
+  /**
+   * A boat of ours lying alongside on her boat rope (T122, the user's UAT): the side of us she lies on. Her people know
+   * it; it is not a thing to be made out. She is in the frame however little of her shows over the rail.
+   */
+  alongside?: "larboard" | "starboard";
   /** The colours she shows, when made out (model 4). */
   colours?: Nation;
   /** A vessel whose rig is made out: her heel, her yards and which sails are set (by sail id); her flags. */
@@ -355,8 +360,11 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     things.push({ id: o.id, kind: o.motion ? "vessel" : "mark", name: o.name, shape: o.kind satisfies ObjectKind, dx: o.x - at.x, dy: o.y - at.y, heading: o.heading, height: o.height, clarity: s.clarity, air: s.air, hidden: s.hidden, range: judgedRange(world, me, o.id) });
   }
   for (const v of world.ships) {
-    if (v === me || me.boatRope?.vessel === v.id) continue;
-    const target = vesselTarget(v), s = seeing(world, me, "deck", target);
+    if (v === me) continue;
+    // Our boat on her boat rope (T122): marked where she lies and on which side, seen or not over the rail.
+    const rope = me.boatRope?.vessel === v.id ? me.boatRope : null;
+    const target = vesselTarget(v), s0 = seeing(world, me, "deck", target);
+    const s = rope && s0.clarity <= 0 ? { ...s0, clarity: 1, air: Math.max(s0.air, 1), hidden: 0 } : s0;
     if (s.clarity <= 0) continue;
     const named = knownByName(world, me, v.id);
     const k = me.known?.list[v.id];
@@ -379,6 +387,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
       if (flying.length) base.hoists = flying;
     }
     if (k?.studied) base.study = studySeen(k.studied);
+    if (rope) base.alongside = rope.y > 0 ? "starboard" : "larboard";
     things.push(base);
   }
   things.sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy) || (a.id < b.id ? -1 : 1));

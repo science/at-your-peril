@@ -576,8 +576,9 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   const sternAt = bodyToScene(-(model.shape.hull.lwl / 2) * v.scale, 0, 0, yawOf(t.heading));
   const sx = x + sternAt[0] + water.x, sz = z + sternAt[2] + water.z;
   w.track.add(sx, sz, f.t);
-  v.bow.update(t.shape === "sail" ? 0 : w.track.speed());
-  w.mesh.mesh.visible = Math.hypot(t.dx, t.dy) < 9000;
+  // Alongside on her boat rope she makes no wake of her own (T122): she goes as we go, in our water.
+  v.bow.update(t.shape === "sail" || t.alongside ? 0 : w.track.speed());
+  w.mesh.mesh.visible = !t.alongside && Math.hypot(t.dx, t.dy) < 9000;
   if (w.mesh.mesh.visible) w.mesh.update(w.track, { x: sx, z: sz }, model.shape.hull.beam * v.scale, f.t, water, waterLine);
   const sails: Record<string, SailLook> = {};
   const set = new Set(t.set ?? model.shape.sails.map((s) => s.id));
@@ -701,7 +702,8 @@ function drawLabels(f: PovFrame): void {
   if (look.names) {
     for (const t of f.things) {
       // The range as the deck judges it, never the true one; none when she is hull down.
-      const at = offsetToScene(t.dx, t.dy), range = t.range === null ? "hull down" : rangeWords(t.range);
+      // Our boat alongside (T122): which side of us she lies, plain at a glance, not a range.
+      const at = offsetToScene(t.dx, t.dy), range = t.alongside ? `alongside to ${t.alongside}` : t.range === null ? "hull down" : rangeWords(t.range);
       const top = Math.max(t.height, 3) + 2;
       // Every thing the ship knows, vessel or mark, is marked at the edge when out of the picture or the glass.
       const edge = { id: t.id, name: capital(t.name), words: range, dx: t.dx, dy: t.dy };

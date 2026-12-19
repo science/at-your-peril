@@ -242,3 +242,30 @@ describe("the wind for the deck's dial (the user's UAT, 2026-12-17)", () => {
     expect(f.told.wind.force).toBe(beaufortForce(toKnots(w.wind.meanSpeed)));
   });
 });
+
+describe("our boat in the water (T122, the user's UAT: 'it seems like the cutter should get a label like any other ship')", () => {
+  it("from the moment she is afloat alongside she is in the frame, named, with the side she lies on", async () => {
+    const { frigateAtSea } = await import("../orders/support.ts");
+    const { hoistOut, FIRST_CUTTER } = await import("../../src/orders/boats.ts");
+    const w = frigateAtSea({ preset: "bare poles", heading: 0, windKn: 8.5, speedKn: 0 });
+    hoistOut(w);
+    sail(w, 900, (types) => types.includes("BoatInWater"));
+    const t = captainFrame(w).things.find((x) => x.id === FIRST_CUTTER);
+    expect(t).toMatchObject({ kind: "vessel", name: "the cutter" });
+    // The wind from the north, her head north: the wind dead ahead, she comes to the side the master names her lee.
+    const side = ours(w).boatRope!.y > 0 ? "starboard" : "larboard";
+    expect(t!.alongside).toBe(side);
+    expect(Math.sign(t!.dx * Math.cos(0) - t!.dy * Math.sin(0))).toBe(side === "starboard" ? 1 : -1);
+  });
+
+  it("veered astern or away, she is a vessel as any other, with no side", async () => {
+    const { frigateAtSea } = await import("../orders/support.ts");
+    const { hoistOut, FIRST_CUTTER } = await import("../../src/orders/boats.ts");
+    const w = frigateAtSea({ preset: "bare poles", heading: 0, windKn: 8.5, speedKn: 0 });
+    hoistOut(w);
+    sail(w, 900, (types) => types.includes("BoatInWater"));
+    ours(w).boatRope = null;
+    const t = captainFrame(w).things.find((x) => x.id === FIRST_CUTTER);
+    expect(t?.alongside).toBeUndefined();
+  });
+});

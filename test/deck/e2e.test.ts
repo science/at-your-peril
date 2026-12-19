@@ -992,3 +992,45 @@ describe.skipIf(!RUN)("the Fix tool on the chart in the browser (the coordinator
     expect(errors).toEqual([]);
   }, 30_000);
 });
+
+describe.skipIf(!RUN)("our boat in the water, named on her side (T122, the user's UAT)", () => {
+  let browser: Browser, page: Page, server: VizServer;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
+    const { createWorld, stepWorld } = await import("../../src/orders/world.ts");
+    const { APOLLO } = await import("../../src/ship/classes/apollo.ts");
+    const { hoistOut } = await import("../../src/orders/boats.ts");
+    // Hove to, the wind on her starboard bow: the cutter goes in under the lee, to larboard.
+    const w = createWorld({ cls: APOLLO, name: "Apollo", preset: "bare poles", heading: 330, speedKn: 0, wind: { from: 0, kn: 8.5 }, seed: 1, weatherliness: 0.5 } as never);
+    hoistOut(w);
+    for (let i = 0; i < 2400 && w.ships.length < 2; i++) stepWorld(w);
+    const session = createSession(w, { seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("names the cutter where she lies alongside and says which side; looking forward, her name is on the larboard hand", async () => {
+    const label = () => page.evaluate(() => [...document.querySelectorAll("#labels .label")].map((e) => ({ text: e.textContent ?? "", x: e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2 })).find((l) => /^The cutter/.test(l.text)));
+    await page.evaluate(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = -70; });
+    await page.waitForFunction(() => [...document.querySelectorAll("#labels .label")].some((e) => /^The cutter alongside to larboard/.test(e.textContent ?? "")), undefined, { timeout: 10_000 });
+    expect((await label())!.x).toBeLessThan(1400 / 2 + 200);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: join(SHOTS, "19-cutter-alongside.png") }); }
+    // Looking aft over the starboard quarter she is out of the picture: a marker on the edge says where.
+    await page.evaluate(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = 150; });
+    await page.waitForFunction(() => [...document.querySelectorAll("#labels .label.edge")].some((e) => /The cutter alongside to larboard/.test(e.textContent ?? "")), undefined, { timeout: 10_000 });
+    expect(errors).toEqual([]);
+  }, 30_000);
+});
