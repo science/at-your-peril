@@ -185,7 +185,7 @@ So the rate stays ×1, and to the four above:
 75's T112 changes `src/cli/main.ts` too (one-start worktree): git merges the two, but say to 75 what you change
 there. When it reaches main, tell the coordinator.
 
-### T116. Crossing the deck lowers the glass (at-your-peril-48) (the user's UAT, 2026-12-19)
+### T116. Crossing the deck lowers the glass (at-your-peril-21; was 48) (the user's UAT, 2026-12-19)
 
 The user: "moving to a new ship position while the telescope is on, should disable the telescope view and then move
 to the new position."
@@ -199,7 +199,7 @@ down. The browser test (`./scripts/test.sh deck`) for crossing the deck with the
 and the player guide's page on the deck, wherever they say the glass stays up, say it comes down. When it reaches
 main, tell the coordinator.
 
-### T117. No study through our own ship (at-your-peril-48, after T116) (the user's UAT, 2026-12-19)
+### T117. No study through our own ship (at-your-peril-21, after T116; was 48) (the user's UAT, 2026-12-19)
 
 The user: "I was able to get a fix on the Marie-Jeanne while viewing through her from behind the bowsprit. Maybe
 this type of detail is for the future (I think it probably is) but it's a clear bug to fix eventually. If it's easy
@@ -256,7 +256,7 @@ Rules, the coordinator's:
 
 When it reaches main, tell the coordinator.
 
-### T119. Seeing past our own sails (at-your-peril-48, after T116 and T117) (the user, 2026-12-19, UAT and interview)
+### T119. Seeing past our own sails (at-your-peril-21, after T116 and T117; was 48) (the user, 2026-12-19, UAT and interview)
 
 The user: "we can see very little of the sea when under full sail. is that accurate for the captain of a ship like
 this? I would imagine in a real ship, the captain can easily move his head and body so he can see more of the sea
