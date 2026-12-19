@@ -94,6 +94,13 @@ describe("veer to fire, as the yaw (T108, W6)", () => {
     expect(readHoy("veer off and fire on the hoy").reply).toEqual(readHoy("yaw and fire on the hoy").reply);
   });
 
+  it("as she's ready, the standing yaw (75's each)", () => {
+    const a = readHoy("veer to fire on the hoy as she's ready");
+    expect(a.reply).toEqual(readHoy("yaw to fire on the hoy as each broadside is ready").reply);
+    expect(a.reply.kind === "directive" && a.reply.directive.intent).toMatchObject({ kind: "yaw", each: true });
+    expect(readHoy("veer and fire on the hoy as they bear").reply).toEqual(readHoy("yaw and fire on the hoy").reply);
+  });
+
   it("leaves the cable's veer to the anchor's order", () => {
     expect(seaLine("veer to sixty fathoms")).toBeNull();
     expect(read("veer to sixty fathoms").landsman).toBeUndefined();
