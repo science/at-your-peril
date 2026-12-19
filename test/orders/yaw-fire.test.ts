@@ -15,6 +15,9 @@ import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { acceptYawBeyond, yawBand } from "../../src/orders/yaw-fire.ts";
+import { AT_WILL_REACH } from "../../src/orders/firing.ts";
+import { gunReach } from "../../src/orders/tactics.ts";
+import { GUN_KINDS } from "../../src/ship/guns.ts";
 import { lieutenantChecks } from "../../src/orders/lieutenant.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
@@ -116,6 +119,13 @@ describe("yawing to fire as the broadside is ready (T107 part 3)", () => {
     place(w, 40, ((good + will) / 2) / CABLE);
     run(w, 1);
     expect(gunsOf(ours(w)).yawFire?.beyond).toBeUndefined();
+  });
+
+  it("the band ends where the held broadside would still fire: three quarters of the side within the gun captains' range, the carronades', not the long six's (the agent's UAT, 2026-12-19)", () => {
+    const w = ahead(40, 1.5);
+    carryOutDeck(w, { kind: "yaw", target: "vigilante", each: true });
+    const carronade = AT_WILL_REACH * gunReach(GUN_KINDS["carronade-32"]!);
+    expect(yawBand(w)!.will).toBeCloseTo(carronade, 0);
   });
 
   it("fire as they bear, or cease fire, ends it", () => {

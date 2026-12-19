@@ -289,7 +289,7 @@ export function fireByBroadside(world: World, v: Vessel = ours(world)): FireAnsw
 }
 
 /** A broadside fires when this share of the side's working guns bears and is within range (T107; ESTIMATE). */
-const BROADSIDE_SHARE = 0.75;
+export const BROADSIDE_SHARE = 0.75;
 
 /** A side's working guns: at its ports and wanted out, mounted, and manned. */
 function workingGuns(st: GunsState, v: Vessel, side: GunSide): GunSpec[] {

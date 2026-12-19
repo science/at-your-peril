@@ -756,8 +756,8 @@ men). Words and offers only; no fight changes (golden: all 21 unchanged).
   back after it, as `yaw` orders fire as they bear) and says so (`YawToFire`, routine): "I'll yaw her to NW to bring
   the starboard broadside to bear, sir, and come back to N once it's fired." 4b's `YawDone` says the return. A yaw
   refused (the wind) is said once and not tried for 60 s.
-- **The bands** (`yawBand`): within `goodWork` ("good"), beyond it within the gun captains' reach (`AT_WILL_REACH`
-  times `gunReach`, "beyond"), or beyond every gun ("out", nothing fired or asked). In "beyond" the first lieutenant
+- **The bands** (`yawBand`): within `goodWork` ("good"), beyond it within the reach of three quarters of the
+  guns (`AT_WILL_REACH` times `gunReach`, `BROADSIDE_SHARE`: where a held broadside still fires; "beyond"), or beyond every gun ("out", nothing fired or asked). In "beyond" the first lieutenant
   asks (`yaw-beyond`, once per spell in the band: `matter` carries `bandSince`); yes (`acceptYawBeyond`, from the
   session) holds until the band changes. "Effective range" in the ticket is taken as the guns' best work: beyond
   `withinWill` a held broadside would not fire at all.

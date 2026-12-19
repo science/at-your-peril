@@ -14,7 +14,7 @@ import { compassName, norm180 } from "../core/angles.ts";
 import { GUN_KINDS, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { noticed } from "./findings.ts";
 import type { Seen } from "./officers.ts";
-import { AT_WILL_REACH, broadsideReady, fireByBroadside, setGunTarget } from "./firing.ts";
+import { AT_WILL_REACH, BROADSIDE_SHARE, broadsideReady, fireByBroadside, setGunTarget } from "./firing.ts";
 import { goodWork, reachWords } from "./gun-range.ts";
 import { gunsOf } from "./guns.ts";
 import { atQuarters } from "./quarters.ts";
@@ -61,7 +61,10 @@ export function yawBand(world: World, v: Vessel = ours(world)): { band: YawBand;
   if (!her) return null;
   const range = Math.hypot(her.x - v.ship.x, her.y - v.ship.y), st = gunsOf(v);
   const good = goodWork(v, heldShot(v)).m;
-  const will = Math.max(0, ...(v.cls.armament ?? []).filter((g) => !st.state[g.id]?.dismounted).map((g) => AT_WILL_REACH * gunReach(GUN_KINDS[g.kind]!)));
+  // The held broadside fires once BROADSIDE_SHARE of it bears within the gun captains' range (firing.ts): the reach that
+  // share of the guns has, not the longest gun's (the agent's UAT, 2026-12-19: the long six's, where no broadside fired).
+  const reaches = (v.cls.armament ?? []).filter((g) => !st.state[g.id]?.dismounted).map((g) => AT_WILL_REACH * gunReach(GUN_KINDS[g.kind]!)).sort((a, b) => b - a);
+  const will = reaches[Math.max(0, Math.ceil(reaches.length * BROADSIDE_SHARE) - 1)] ?? 0;
   return { band: range <= good ? "good" : range <= will ? "beyond" : "out", range, good, will, name: her.name };
 }
 
