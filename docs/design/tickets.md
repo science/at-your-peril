@@ -77,6 +77,20 @@ Four faults, all to mend:
    as clear away. "Make ready", "prepare" and "get ready" likewise. Lexicon first; the Jev and model lines go into
    `docs/review/rerecord-queue.md` for the next paid re-record (no paid run now).
 
+5. **"Ready the cutter" in full (the user's UAT, 2026-12-19: "Is the idea of getting the cutter ready not a real
+   command any more (not launching it, but getting the crew ready and armed, having the officer assigned, and the
+   cutter ready to put in)?").** It never was under those words: "ready the cutter" had no fixture line, and Jev read
+   it as hoisting out (p 0.91). "Clear away the cutter" (T37) readies the boat alone. So readying a boat is: cleared
+   away as T37, and her crew mustered at the side, armed (cutlasses and pistols, a musket for every other man), with
+   her officer named in the first lieutenant's answer ("The cutter's cleared away, sir, her crew mustered and armed,
+   Mr Lisle to command."). The coordinator's defaults: the boat's crew come off their stations as a party
+   (`src/orders/parties.ts`) and the answer says which guns or work lose them; a boat readied is hoisted out from the
+   hook on, and the "man the boat" stage takes a quarter of its time (the men are at the side and armed); the officer
+   named is the one `boatToSend` would send, and he goes with her when she is sent; "secure the cutter" stands the
+   party down and they return to their stations. "Clear away the cutter" stays the boat alone, and "ready", "make
+   ready", "prepare", "get ready" and "have ... ready" are the full readying. Lexicon, help (`help boats`) and
+   `docs/player/` now; the Jev and model lines into the re-record queue.
+
 Tests: the user's four lines as a REPL test, and each stage of the hoist-out belayed. Help: the `belay` topic and
 `docs/player/` say the boat can be belayed and what "belay that" means. When it reaches main, tell the coordinator.
 
