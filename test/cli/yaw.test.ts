@@ -84,6 +84,12 @@ describe("yawing to fire (T97)", () => {
     expect(ours(w).yaw).toBeUndefined();
   }, 120_000);
 
+  it("she beyond the reach of every gun of that side, he does not yaw (the agent's UAT, 2026-12-19: eight and a half cables off in a calm)", () => {
+    const w = ahead(40, 9);
+    expect(carryOutDeck(w, { kind: "yaw", target: "vigilante" }).join(" ")).toMatch(/She's nine cables off, sir, beyond the reach of our starboard guns: a yaw would fire nothing\./);
+    expect(ours(w).yaw).toBeUndefined();
+  }, 120_000);
+
   it("she on our beam already, he says so and does not turn", () => {
     const w = ahead(90);
     const said = carryOutDeck(w, { kind: "yaw", target: "vigilante" }).join(" ");

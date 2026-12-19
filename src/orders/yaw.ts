@@ -13,7 +13,8 @@
  */
 import { compassName, norm180, norm360 } from "../core/angles.ts";
 import { dodgeWithin } from "../crew/station.ts";
-import { fireAsTheyBear, setGunTarget } from "./firing.ts";
+import { fireAsTheyBear, setGunTarget, withinWill } from "./firing.ts";
+import { reachWords } from "./gun-range.ts";
 import { gunsOf } from "./guns.ts";
 import type { GunSide } from "../ship/guns.ts";
 import { issueOrders } from "./orders.ts";
@@ -70,6 +71,9 @@ export function yaw(world: World, id: string): string {
   if (twa < us.crew.weatherliness.closeHauledTwa) return `She'll not lie ${compassName(heading)} with the wind where it is, sir: the ${side} broadside won't come to bear on her by a yaw.`;
   const st = gunsOf(us), guns = (us.cls.armament ?? []).filter((g) => g.side === side && st.state[g.id]?.loaded && st.state[g.id]?.stage === "run-out").map((g) => g.id);
   if (!guns.length) return `None of the ${side} guns is loaded and run out, sir: a yaw would fire nothing.`;
+  // Beyond every gun of that side the gun captains would not fire (the agent's UAT, 2026-12-19): no yaw for nothing.
+  const range = Math.hypot(her.x - us.ship.x, her.y - us.ship.y), spec = (id: string) => us.cls.armament!.find((g) => g.id === id)!;
+  if (!guns.some((id) => withinWill(spec(id), range))) return `She's ${reachWords(range)} off, sir, beyond the reach of our ${side} guns: a yaw would fire nothing.`;
   setGunTarget(world, id);
   fireAsTheyBear(world);
   const conned = dodgeWithin(us.crew, heading, world.t, YAW_LIMIT_S);
