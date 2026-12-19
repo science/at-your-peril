@@ -19,6 +19,7 @@ import { runTo } from "../../src/time/controller.ts";
 import type { OrderSpec } from "../../src/orders/types.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
 import { TEST_ORIGIN } from "./support.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 
 /**
  * A straight sandy shore along y = 0, eight kilometres long: dry land to the south, deepening northward by `slope`
@@ -84,6 +85,15 @@ describe("a lee shore: the master's anchor, let go in time (T100)", () => {
     // Early: with five minutes and more before she would be on the shoal water.
     expect(Number((q!.data!.facts as Record<string, string>).seconds)).toBeGreaterThan(300);
     expect(v.ship.aground).toBeFalsy();
+  });
+
+  it("making for a place in the orders, he says how far off it the anchor leaves her, and the boats' pull (the coordinator's default 7, 2026-12-19)", () => {
+    const w = offTheShore({ set: 1.5 }), v = w.ships[0]!;
+    w.levelOrders = { id: "test", from: "the admiral", lines: [], places: [{ id: "cove", name: "the cove", x: v.ship.x, y: v.ship.y + 7000 }] };
+    issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
+    const { q } = untilLeeShore(w, 1800);
+    expect(q).toBeDefined();
+    expect(describeEvent(q!, w)).toMatch(/ Anchored here she'd lie [a-z ]+ miles off the cove: [a-z ]+ for the boats to pull it\. Shall I bring her to an anchor while there's room\?$/);
   });
 
   it("never lets go of his own accord: told no, she stands on, and once too close he says clawing off is the only course", () => {

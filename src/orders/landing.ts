@@ -187,6 +187,8 @@ export type LandingAnswer = { ok: true; due?: number } | { ok: false; why: "not 
  */
 /** The pace her officer reckons on, pulling (m/s): a cutter's under muffled oars. */
 const PULL_RECKONED = 2.5 * 0.514444 * MUFFLED;
+/** A boat's pull, the oars not muffled (m/s): two and a half knots. */
+export const PULL_PLAIN = 2.5 * 0.514444;
 /** What he allows over his reckoning for the beach and the surf (s). ESTIMATE. */
 const DUE_ALLOWED = 1800;
 /** He names the time to the half hour, later rather than sooner (s). */

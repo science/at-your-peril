@@ -1234,7 +1234,9 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       if (f.close === "yes") {
         return `${losing} We're too close in to anchor now: in ${fm} fathoms she'd want ${cable} fathoms of cable, and there's not the room under our lee to veer it and let the anchor bite. Letting go here won't hold her, sir: clawing off is the only course.`;
       }
-      return end(`${losing} We've ${fm} fathoms here, and room yet to veer ${cable} fathoms of cable.`);
+      // Making for a place in the orders: how far off it the anchor leaves her, and the boats' pull (default 7, 2026-12-19).
+      const off = f.place ? ` Anchored here she'd lie ${rangeWords(byEye(Number(f.offNm)))} off ${f.place}: ${aboutWords(Number(f.pullS))} for the boats to pull it.` : "";
+      return end(`${losing} We've ${fm} fathoms here, and room yet to veer ${cable} fathoms of cable.${off}`);
     }
     case "enemy-shot": {
       // Told from what arrived of her shot, or in the sham fight from the umpires' ruling (enemy-fire.ts, T106).

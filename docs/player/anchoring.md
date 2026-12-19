@@ -21,7 +21,9 @@ people do the heaving.
   for her drift while she is rounded to. "She's losing ground to leeward, sir: at this rate she'll be on the land in
   about twenty minutes. We've nine fathoms here, and room yet to veer forty-five fathoms of cable. Shall I bring her
   to an anchor while there's room?" With the cables not bent, he offers to bend them first, which takes ten minutes
-  of that room. Let go early: once she is too close in for the cable she needs, he says "Letting go here won't hold
+  of that room. Making for a place in your orders, he adds how far off it the anchor would leave her and how long the
+  boats would take to pull it: "Anchored here she'd lie three and a half miles off the cove under the cape: about an
+  hour and a half for the boats to pull it." Let go early: once she is too close in for the cable she needs, he says "Letting go here won't hold
   her, sir: clawing off is the only course", and then it is sail and the helm. He never lets go unless you say so.
   Asked "what would you advise?", he says this first. He judges it by the land while it is in sight; at night or in
   thick weather, out of sight of it, only by his reckoning and the lead, so keep the lead going on a dark lee shore:

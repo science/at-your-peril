@@ -18,6 +18,8 @@
  */
 import { doubtMargin, reckonedOf, widenDoubt } from "./dead-reckoning.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
+import { PULL_PLAIN } from "./landing.ts";
+import { placeTarget } from "./level-orders.ts";
 import { POINT, norm180, norm360 } from "../core/angles.ts";
 import { chartDangers, chartSays, coastPoint, DEFAULT_EPOCH, tideHeight, tideTurns } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
@@ -576,6 +578,20 @@ export function anchorRoom(world: World, v: Vessel, losing: number, byLand = tru
  * too short for the depth, he says letting go won't hold her and clawing off is the only course (a level worse, so said
  * after a no). Not hove to (setting-down is that), coming to, at anchor or aground.
  */
+/**
+ * Making for a place in the orders, how far off it an anchor here leaves her, and the boats' pull to it (the
+ * coordinator's default 7, from the agent's UAT, 2026-12-19: anchored three and a half miles off the cove, and the
+ * boats pulled it in and out).
+ */
+function makingFor(world: World, v: Vessel): { place: string; offNm: string; pullS: string } | Record<string, never> {
+  const spec = v.order?.spec;
+  if (spec?.kind !== "make-for") return {};
+  const at = placeTarget(world, spec.target);
+  if (!at) return {};
+  const off = Math.hypot(at.x - v.ship.x, at.y - v.ship.y);
+  return { place: spec.name, offNm: (off / NAUTICAL_MILE).toFixed(2), pullS: String(Math.round(off / PULL_PLAIN)) };
+}
+
 function leeShore(world: World, v: Vessel): Seen | null {
   if (v.crew.moored || v.comingTo || tackleOf(v).some((a) => a.where === "down")) { delete v.leeRoom; return null; }
   const notes = (v.leeRoom ??= []);
@@ -608,6 +624,7 @@ function leeShore(world: World, v: Vessel): Seen | null {
   const facts = {
     seconds: String(Math.round(seconds)), fathoms: String(Math.round(want.depth / FATHOM)), cable: String(Math.round(want.cable / FATHOM / 5) * 5),
     ground: last.land ? "land" : "shoal", ...(fits ? {} : { close: "yes" }), ...(fits && want.unbent ? { unbent: "yes" } : {}),
+    ...(fits ? makingFor(world, v) : {}),
   };
   const proposal: OrderSpec | null = !fits ? null
     : { kind: "anchor", deck: want.unbent ? { kind: "anchor", what: "bend" } : { kind: "anchor", what: "come-to", anchor: want.anchor.id } };
