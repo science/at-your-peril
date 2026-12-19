@@ -9,6 +9,7 @@
 import { advancePitch } from "../sailing/pitch.ts";
 import { stepPrizes, type PrizeMaster } from "./prizes.ts";
 import type { Party } from "./parties.ts";
+import type { Company, NerveState } from "../crew/company.ts";
 import { stepSweeps, type SweepsAt } from "./sweeps.ts";
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
@@ -300,6 +301,13 @@ export interface Vessel {
   parties?: Party[];
   /** Her sweeps, once ordered out (docs/design/sweeps.md; src/orders/sweeps.ts). Absent until then. */
   sweeps?: SweepsAt;
+  /**
+   * Her company's tempers by quarter-bill group (the-ships-company-plan.md, K1; crew/company.ts): absent at par, set by the
+   * career's spirits for ours and by a French crew's draw for hers. Read through `companyOf` (orders/company.ts).
+   */
+  company?: Company;
+  /** Her groups' nerve at quarters (K2, orders/nerve.ts): only with nerve on (--nerve), from beating to quarters. */
+  nerve?: NerveState;
   /** Her people mustered to repel boarders, and since when (repel.ts, T82): absent unless they are. */
   repelling?: { since: number };
   /** Her anchors as they stand (anchors.ts, anchoring.md M2): absent until first asked for. */

@@ -504,6 +504,17 @@ const FRAMES: Frame[] = [
     read: nothing({ kind: "ask", about: "losses" }),
   },
   {
+    // The people's mood (the-ships-company-plan.md, K1): the first lieutenant's word of the company and its belief in the captain.
+    verb: "ask",
+    phrases: ["how are the people", "how are the men", "how are the hands", "how is the crew", "how is the ship's company", "how are the ship's company",
+      "how are the people taking it", "how are the men taking it", "what is the mood of the people", "what's the mood of the people", "what is the mood of the men",
+      "what's the mood of the men", "what is the mood on the lower deck", "what's the mood on the lower deck", "the mood of the people", "the mood of the men",
+      "how do the people stand", "what do the people think of me", "what do the men think of me", "what do the people think of their captain",
+      "are the men in good heart", "are the people in good heart", "are the men happy", "are the people happy", "the people's spirits", "the men's spirits",
+      "how are the people's spirits", "how are the men's spirits", "what kind of company have we", "what sort of company have we", "what are the people like"],
+    read: nothing({ kind: "ask", about: "people" }),
+  },
+  {
     // Our damage, as it has been reported (playtest 2026-12-11): the first lieutenant says what has been told.
     verb: "ask",
     phrases: ["what is our damage", "what's our damage", "our damage", "damage report", "report damage", "report the damage", "what damage have we taken",

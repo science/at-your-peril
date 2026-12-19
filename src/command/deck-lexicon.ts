@@ -1775,6 +1775,8 @@ const WORK_OPENERS = new Set(["is", "are", "how", "what", "what's", "whats", "wh
 const WORK_OPENS_SO: Record<string, string[]> = { have: ["we", "you", "they"], will: ["they", "he", "it", "the", "she"] };
 const WORK_WORDS = new Set(["work", "working", "workers", "party", "parties", "crew", "crews", "hands", "men", "people", "doing", "busy", "employed",
   "fishing", "fished", "fothering", "fothered", "knotting", "knotted", "mending", "mended", "bending", "pumping", "progress"]);
+/** The people as a work word: alone, with nothing of their work, they ask the company's mood (K1). */
+const PEOPLE_WORDS = new Set(["crew", "crews", "hands", "men", "people"]);
 const WORK_FILL = new Set(["the", "a", "an", "is", "are", "at", "it", "on", "in", "of", "now", "still", "yet", "sir", "going", "go", "goes", "getting", "get", "along",
   "how", "long", "longer", "until", "till", "before", "done", "finished", "will", "be", "being", "been", "what", "who", "our", "any", "there", "all", "much", "more",
   "left", "to", "do", "does", "they", "them", "their", "we", "us", "me", "many", "far", "has", "have", "got", "hand", "with", "by", "he", "his", "mr", "that", "this",
@@ -1790,6 +1792,8 @@ export function readWorkQuestion(text: string): { kind: "ask"; about: "work"; jo
   const clause = words.join(" ");
   const job = workJob(clause);
   if (!words.some((w) => WORK_WORDS.has(w)) && !job?.section) return null;
+  // The people named and nothing of their work ("how are the men?") is their mood, of the company (K1); "what are the men at?" is work.
+  if (!job && words.every((w) => !WORK_WORDS.has(w) || PEOPLE_WORDS.has(w)) && !words.includes("at")) return null;
   return job ? { kind: "ask", about: "work", job } : { kind: "ask", about: "work" };
 }
 

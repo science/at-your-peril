@@ -13,6 +13,23 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### How are the people? (T111, K1; the user's go-ahead 2026-12-18 night)
+
+Intent `{ kind: "ask", about: "people" }` (`ASK_ABOUT` gains "people"): the first lieutenant's word of the company's
+quality and its belief in the captain (`peopleAnswer`, `src/orders/company.ts`). Read by the lexicon now (fixture group
+`ask-people`, lexicon lines only). The work question no longer takes "how are the men?" (people words alone, with
+nothing of their work and no "at"): `readWorkQuestion`.
+- Jev: a verb `ask_people` (QUESTION_VERBS, kind "ask"), described: "Ask the first lieutenant how the ship's company
+  are, their mood and their belief in the captain, not what work they are at: 'how are the people?', 'what's the mood
+  on the lower deck?', 'what do the men think of me?'." `decide.ts`: `case "ask_people": return ok({ kind: "ask",
+  about: "people" });`, and its wording "tell you how the people are".
+- The model: a kind `ask-people` (to `ask`), its line beside "ask-losses": "\"ask-people\": how our ship's company
+  are, their spirits and their regard for the captain (\"how are the people?\", \"are the men in good heart?\"), not
+  the work they are at (\"ask-work\") nor our losses"; `model.ts`: `case "ask-people": return { kind: "ask", about:
+  "people" };`, and "ask-people" in the no-order reason's list of questions that are orders.
+- Jev and model lines for `ask-people`: jev "how do the hands stand towards me, mr ashby", "is the lower deck
+  content"; model "tell me honestly how the ship's company feel about their captain".
+
 ### Words aboard: a landsman's word taken (T108, the user, 2026-12-18)
 
 No new intent, verb or kind: the orders are the game's own. The lexicon reads a landsman's line with the sea's words

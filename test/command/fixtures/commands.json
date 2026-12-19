@@ -5548,6 +5548,29 @@
       ]
     },
     {
+      "id": "ask-people",
+      "section": "deck",
+      "status": "active",
+      "canonical": "how are the people?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "people"
+        }
+      },
+      "lexicon": [
+        "how are the people?",
+        "how are the men?",
+        "what's the mood of the people?",
+        "Mr Ashby, how is the ship's company?",
+        "what do the men think of me?",
+        "are the men in good heart?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-well",
       "section": "deck",
       "status": "active",

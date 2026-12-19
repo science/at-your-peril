@@ -142,6 +142,12 @@ Type `papers` at the level menu, or in a scene, to read your papers:
 
 How people stand with you, how a yard deals with you and your people's spirits are never shown
 as a number. You learn it from what they say and do.
+
+At sea, ask the first lieutenant "how are the people?" (or "what's the mood on the lower deck?").
+He gives his word of the company, prime seamen or a raw lot, and of how they stand toward you:
+"They'll do their duty, sir", "They think well of you, sir, and of the ship", or "There's muttering
+on the lower deck, sir". A first lieutenant who stands ill with you keeps the mood to himself and
+says only that they are well enough.
 For a UAT, `npx tsx src/cli/career.ts show --save <name>` prints the numbers behind the papers.
 
 ## Practice

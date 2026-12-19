@@ -97,6 +97,7 @@ import { conOf } from "../orders/con.ts";
 import { conLine, handsWords, intentions, replyWithHands, underWayAim, whoHasTheShip } from "../present/con.ts";
 import { gunsInHand } from "../present/guns-state.ts";
 import { lossesAnswer } from "../orders/damage.ts";
+import { peopleAnswer } from "../orders/company.ts";
 import { lastPumps, pumpsWords, stopPumpsWords, wellAnswer } from "../orders/water.ts";
 import { repairWords } from "../orders/repairs.ts";
 import { workAnswer, workStatus } from "../orders/work.ts";
@@ -652,6 +653,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "signal") return [...deckSaid, lastSignalWords(lastSignal(world))];
       if (compiled.ask === "guns") return [...deckSaid, gunsInHand(world, compiled.side)];
       if (compiled.ask === "losses") return [...deckSaid, ...lossesAnswer(world)];
+      if (compiled.ask === "people") return [...deckSaid, ...peopleAnswer(world)];
       if (compiled.ask === "well") return [...deckSaid, ...wellAnswer(world)];
       if (compiled.ask === "damage") return [...deckSaid, ...damageReport(world)];
       if (compiled.ask === "sight") return [...deckSaid, spoken("master", sightAnswer(world))];

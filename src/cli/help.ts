@@ -1493,7 +1493,7 @@ The day ends when all is struck or gone (a struck escort within two miles holds 
 while a boat is on its way to her), at the evening fog, or when an escort boards you beaten
 (three in five down, or disabled; her boarders muster first: "repel boarders" holds them off).
 ${more("first-command.md")}`,
-    examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "lay the Marie-Jeanne aboard", "fire at the Vigilante as they bear", "how many men have we lost?", "damage report", "what work is in hand?", "is a crew fishing the mainmast?", "sound the well", "man the pumps", "fother the leak", "fish the mainmast", "send men back to the guns", "shift work crews back to the starboard guns", "repair the damage", "haul off and refit", "what vessels are in sight?", "how many prizes have we?", "hail the Vigilante to send her boat", "where are our boats?", "prepare to repel boarders"], commands: ["status"] },
+    examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "lay the Marie-Jeanne aboard", "fire at the Vigilante as they bear", "how many men have we lost?", "how are the people?", "damage report", "what work is in hand?", "is a crew fishing the mainmast?", "sound the well", "man the pumps", "fother the leak", "fish the mainmast", "send men back to the guns", "shift work crews back to the starboard guns", "repair the damage", "haul off and refit", "what vessels are in sight?", "how many prizes have we?", "hail the Vigilante to send her boat", "where are our boats?", "prepare to repel boarders"], commands: ["status"] },
   },
   {
     id: "career", title: "Your career", aliases: ["papers", "skip", "background", "birth", "scenes", "interlude", "standing", "letters"],
@@ -1537,7 +1537,8 @@ answer to d'Auvergne's private letter. Nothing goes in the Gazette: the service 
 Your papers (type papers at the menu or in a scene): your commission, your name in the service,
 the letters kept, your accounts, the people you know and how each stands with you, the yards
 that refit you, your people's spirits, and the ship. How people stand is never a number: you
-learn it from what they say and do.
+learn it from what they say and do. At sea, "how are the people?": the first lieutenant's word
+of the company and how they stand toward you, unless he stands ill with you himself.
 For UAT, npx tsx src/cli/career.ts show --save <name> prints the numbers behind it.
 
 The first command chosen from the menu after your career has gone past it is practice:
