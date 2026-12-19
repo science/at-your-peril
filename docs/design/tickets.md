@@ -298,7 +298,7 @@ offer's own. A wreck is still not a day's end (mission-2-joined.md, Decided here
   strongest first: a stronger escort (a corvette, or a second brig), French gunners at a British average crew's
   figure, prize crews from the guns, the alarm reaching the escorts sooner. A coded player acting only on
   `perceive()` is not built.
-- The paid re-record waits until after this UAT (the user): one run before the next, with the UAT's missed phrasings.
+- The paid re-record is the last step before each UAT sequence (the user, standing rule): the coordinator asks for it once the order-bearing landings are on main, so the play has Jev and the model knowing every new order. Phrasings the UAT finds missing go into the next pre-UAT run.
 
 **T100 is built** (75; on main): the master's lee-shore offer while the room holds the scope, and the remark when it
 does not, judged by the land only while it is in sight, else by his reckoning and the lead.
