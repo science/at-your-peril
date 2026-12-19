@@ -49,12 +49,25 @@ const BEARS_WITHIN = 25;
 export function turnBack(v: Vessel): { spec: OrderSpec; words: string } | null {
   const { crew } = v, spec = v.order?.spec;
   if (crew.station?.conned) return null;
+  // In the minute of a turn (from a rake, or a yaw), the order queued after it, not the turn's heading (the agent's UAT,
+  // 2026-12-19: "come back to ENE", the turn's heading, and the chase lost).
+  const next = spec?.kind === "steer" && spec.forS !== undefined && v.queue?.after === v.order!.id ? v.queue.specs[0] : undefined;
+  if (next) return backTo(next);
   if (crew.manoeuvre?.kind === "heave-to" || spec?.kind === "heave-to") return { spec: { kind: "heave-to" }, words: "heave her to again" };
   if (spec && spec.kind !== "steer" && spec.kind !== "full-and-by") return null;
   if (spec?.kind === "steer" && spec.distanceNm !== undefined) return null;
   const helm = crew.helm.order;
   if (helm.kind === "course") return { spec: { kind: "steer", heading: Math.round(helm.heading) }, words: `come back to ${compassName(helm.heading)}` };
   if (helm.kind === "wind") return { spec: { kind: "full-and-by" }, words: "bring her to the wind again" };
+  return null;
+}
+
+/** The words for going back to an order queued after a turn; null for one not gone back to so (a route, laying her aboard). */
+function backTo(next: OrderSpec): { spec: OrderSpec; words: string } | null {
+  if (next.kind === "heave-to") return { spec: next, words: "heave her to again" };
+  if (next.kind === "full-and-by") return { spec: next, words: "bring her to the wind again" };
+  if (next.kind === "steer" && next.forS === undefined && next.distanceNm === undefined) return { spec: next, words: `come back to ${compassName(next.heading)}` };
+  if (next.kind === "make-for" || next.kind === "chase") return { spec: next, words: "take up the chase again" };
   return null;
 }
 

@@ -14,7 +14,7 @@ import { CABLE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { captainOf } from "../../src/orders/captain.ts";
 import { runOut } from "../../src/orders/guns.ts";
-import { issueOrder } from "../../src/orders/orders.ts";
+import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
@@ -47,6 +47,16 @@ function ahead(off: number, cables = 1.5): World {
 }
 
 describe("yawing to fire (T97)", () => {
+  it("begun in the minute of a turn from a rake, the yaw comes back to what the turn would have, the chase, not to the turn's heading (the agent's UAT, 2026-12-19)", () => {
+    const w = ahead(40);
+    const chase = { kind: "chase" as const, target: "vigilante", name: "Vigilante", how: "pursue" as const };
+    issueOrders(w, [{ kind: "steer", heading: 10, forS: 60 }, chase]);
+    run(w, 2);
+    const said = carryOutDeck(w, { kind: "yaw", target: "vigilante" }).join(" ");
+    expect(said).toMatch(/take up the chase again/);
+    expect(ours(w).yaw?.back?.spec).toMatchObject({ kind: "chase", target: "vigilante" });
+  });
+
   it("she lying forty degrees on our bow, he yaws until she is abeam, the guns fire as they bear, and he comes back at once", () => {
     const w = ahead(40), from = w.t;
     const said = carryOutDeck(w, { kind: "yaw", target: "vigilante" }).join(" ");
