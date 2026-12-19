@@ -138,6 +138,17 @@ a misreading of "forward/aft":
   *Reindeer* by 1814 carried 16 × 24-pounder carronades, 2 × 6-pounders and a 12-pounder carronade
   boat gun "because of her age and weakness" (Secondary: Wikipedia, citing James 1837, vol. 6, pp.
   428–32). For 1805–1808 the 32-pounder carronade is right.
+- **Why the 24s (T99, a first search 2026-12-18).** The sources found give the reason as the hull,
+  not the sailing. The Diligence class's 32-pounder carronades "proved too heavy for these
+  vessels", and most were given 24s (Secondary: Wikipedia, "Diligence-class brig-sloop"). The
+  *Reindeer* had 24s "because of her age and weakness" (above). Neither source says how the
+  weight showed: strained frames, opened seams and leaks, or the side worked by the recoil, are
+  the likely ways. No period figure for it was found. The model's own weighing (T99) makes the
+  swap worth under a tenth of a knot and a tenth of a degree of heel, with the shot counted she is
+  a little less stiff. So a choice of 24s that mattered at sea would rest on the hull's strength
+  over a commission (strain, leaks, a weaker ship as she ages), not on her speed or stiffness in a
+  single fight. Unverified beyond these two secondary sources; Admiralty letters or the class's
+  history in Winfield would be the next to read.
 - **A carronade** is a short, light, large-bore iron gun on a slide mounting, firing a heavy ball
   with a small charge. It hits very hard at short range and is weak at long range. Its ranges are in
   gunnery.md, 4.3, with Douglas's warning that the 1798 table overrates it; section 6 below adds the
