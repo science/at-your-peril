@@ -30,6 +30,7 @@ function struck(s: Session, fight: boolean): World {
   const vig = w.ships.find((v) => v.id === "vigilante")!, cvVig = w.convoy!.vessels.find((x) => x.id === "vigilante")!;
   if (fight) {
     beatToQuarters(w);
+    w.officers.silenced.push("fighting-sail"); // the master's offer of fighting sail (T125), asked first closing her
     Object.assign(vig.ship, { x: us.ship.x, y: us.ship.y + 3 * CABLE });
     Object.assign(cvVig, { believes: "enemy" });
   } else Object.assign(vig.ship, { x: us.ship.x + 40 * CABLE * 10, y: us.ship.y });

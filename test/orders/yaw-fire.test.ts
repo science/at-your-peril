@@ -37,6 +37,7 @@ function ahead(off: number, cables: number): World {
   captainOf(her)!.fighting = false;
   us.colours = "british";
   w.officers.silenced.push("spares-below"); // the spare topsails' question, asked first at quarters
+  w.officers.silenced.push("fighting-sail"); // the master's offer of fighting sail (T125), asked first closing her
   beatToQuarters(w);
   run(w, CLEAR_FOR_ACTION + 1);
   issueOrder(w, { kind: "steer", heading: 0 });
