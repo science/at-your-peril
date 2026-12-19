@@ -984,7 +984,7 @@ ${more("gunnery.md")}`,
   engage her                  as they bear, closing on her quarter first; engaging another ends it.
                               Also: take the weather gauge, keep her on our starboard beam, rake her
                               ("bear up and rake her"), range up on her beam (a cable off), and yaw:
-                              turned till she lies abeam, guns firing, and back after 90 seconds
+                              turned till she lies abeam, and back the moment the guns have fired
 
 The guns need something to fire at, the mark or a ship: "There's nothing to fire at, sir." Naming
 another: "We're laid on the cask, sir." Any wording will do, through an officer too.

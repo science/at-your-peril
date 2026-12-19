@@ -345,11 +345,14 @@ Four orders for the master in action (the-masters-close-orders.md):
   side before he has turned across her wake, he works round onto the quarter we are now on: we have
   not crossed her stern until he has. Only an enemy is raked: "She's no enemy of ours, sir."
 - **Yaw.** `yaw`, `yaw to bring the guns to bear`, `yaw and fire on the brig`. Chasing a ship that
-  lies forward of the beam, he turns her until the ship lies abeam, the guns firing as they bear, for
-  a minute and a half, and then comes back: to the course or the wind she was steering, hove to
-  again, or to his station on her. It loses ground on her each time. With no ship named, it is the
-  one the guns are laid on. At quarters only. If she already lies on the beam, he says so; if the
-  turn would put her inside the wind, he says she will not lie that course.
+  lies forward of the beam, he turns her until the ship lies abeam, the guns firing as they bear, and
+  the moment every gun of that side that was loaded has fired he puts the helm over and comes back:
+  to the course or the wind she was steering, hove to again, the chase taken up again, or his
+  station on her. "The starboard guns have fired, sir. I'll come back to N." It loses a little ground
+  each time. If the guns have not all fired half a minute after she lies abeam, he brings her back
+  anyway and says how many would fire. With no ship named, it is the one the guns are laid on. At
+  quarters only, with guns on that side loaded and run out. If she already lies on the beam, he says
+  so; if the turn would put her inside the wind, he says she will not lie that course.
 
 Keeping station on an armed enemy or closing her, at quarters, he never lets her lose the way she needs to
 answer her helm: he carries fighting sail (topsails) at least, and keeps three knots or more. Where her

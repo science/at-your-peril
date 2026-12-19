@@ -9,6 +9,7 @@ import { RAIDERS_NAME } from "../orders/raid-ashore.ts";
 import { aboutWords, numberWords, possessive, withinWords } from "../core/words.ts";
 import { partyMen, partyOf } from "../orders/parties.ts";
 import { mastWork } from "../orders/work.ts";
+import { yawDoneWords } from "../orders/yaw.ts";
 import { SMALL_HEEL } from "../orders/gun-reports.ts";
 import { nameOfSails, sailWorkWords, type SailWork } from "../ship/groups.ts";
 import { stormName } from "../ship/storm.ts";
@@ -577,6 +578,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return d.officer && !d.boatName ? `${her} has struck, sir! Every boat that could take a prize crew is away.`
         : `${her} has struck, sir! Send the ${d.boatName ?? "cutter"}, and ${who} will take possession of her.`;
     }
+    case "YawDone": return yawDoneWords(d as Parameters<typeof yawDoneWords>[0]);
     case "BackOnCourse": return d.wind ? "Back on the wind, sir." : `Back on ${compassWords(Number(d.heading))}, sir.`;
     case "GivingWay": return `${d.up ? "Bearing up" : "Luffing"} to clear the ${d.name ?? "cutter"}, sir.`;
     case "BoatAnswersSignal": return `The ${d.name ?? "cutter"} answers our signal, sir.`;

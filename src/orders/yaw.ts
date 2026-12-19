@@ -4,22 +4,40 @@
  * broadside bore, fired, and came back to his course, losing ground by it (the Endymion "kept her position by yawing"
  * on the President's quarter, Roosevelt ch. VIII; Douglas held that a broadside so fired did little).
  *
- * "Yaw" has the master turn her until the vessel lies abeam on the side she is on, for YAW_S, the guns firing as they
- * bear on her, and then come back: to the course or the wind she was steering, or hove to again; within a station he
- * cons, back to his station (as his turn from a rake, ticket T20). Under any other order in hand (a chase, laying her
- * aboard) the turn is made and the helm is the captain's after it.
+ * "Yaw" has the master turn her until the vessel lies abeam on the side she is on, the guns firing as they bear on her,
+ * and put the helm over at once when every gun of that side loaded at the order has fired (the user, 2026-12-18: "90
+ * seconds would likely lose all the ground gained in a chase"): back to the course or the wind she was steering, hove
+ * to again, the chase taken up again, or within a station he cons, his station (as his turn from a rake, T20). Under
+ * any other order in hand the helm is the captain's after it. Held abeam no more than YAW_HOLD_S, and never brought to
+ * bear in YAW_LIMIT_S, he brings her back and says why.
  */
 import { compassName, norm180, norm360 } from "../core/angles.ts";
 import { dodgeWithin } from "../crew/station.ts";
 import { fireAsTheyBear, setGunTarget } from "./firing.ts";
+import { gunsOf } from "./guns.ts";
+import type { GunSide } from "../ship/guns.ts";
 import { issueOrders } from "./orders.ts";
 import { atQuarters } from "./quarters.ts";
 import { trackedVessel } from "./tracked.ts";
-import type { OrderSpec } from "./types.ts";
+import type { GameEvent, OrderSpec } from "./types.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
-/** How long she is held on the yaw (s): the turn, and the guns firing as they bear (ESTIMATE). */
-export const YAW_S = 90;
+/** The most she is held abeam waiting for the guns to fire (s; ESTIMATE): a gun that has not fired by then will not. */
+export const YAW_HOLD_S = 30;
+/** The most the yaw is held with her never brought to bear (s; ESTIMATE). */
+export const YAW_LIMIT_S = 120;
+
+/** The yaw in hand (`Vessel.yaw`): at whom, the side, the guns loaded at the order and those fired, and what she goes back to. */
+export interface YawTask {
+  target: string;
+  side: GunSide;
+  guns: string[];
+  fired: string[];
+  from: number;
+  abeamAt?: number;
+  conned: boolean;
+  back?: { spec: OrderSpec; words: string };
+}
 /** Her broadside bears within this of abeam (deg): the guns' training either side of square (GunKind.train). */
 const BEARS_WITHIN = 25;
 
@@ -45,17 +63,73 @@ export function yaw(world: World, id: string): string {
   if (!atQuarters(world)) return "We're not at quarters, sir: the guns would not fire. Beat to quarters first.";
   const her = trackedVessel(world, id);
   if (!her) return "I can't see her, sir.";
-  const bearing = (Math.atan2(her.x - us.ship.x, her.y - us.ship.y) * 180) / Math.PI;
-  const rel = norm180(bearing - us.ship.heading), side = rel >= 0 ? "starboard" : "larboard";
+  const rel = relOf(us, her), side: GunSide = rel >= 0 ? "starboard" : "larboard";
   if (Math.abs(Math.abs(rel) - 90) <= BEARS_WITHIN) return `She bears on our ${side} broadside already, sir.`;
   const heading = Math.round(norm360(us.ship.heading + rel - (rel >= 0 ? 90 : -90)));
   const twa = Math.abs(norm180(world.wind.meanDir + world.wind.veer - heading));
   if (twa < us.crew.weatherliness.closeHauledTwa) return `She'll not lie ${compassName(heading)} with the wind where it is, sir: the ${side} broadside won't come to bear on her by a yaw.`;
+  const st = gunsOf(us), guns = (us.cls.armament ?? []).filter((g) => g.side === side && st.state[g.id]?.loaded && st.state[g.id]?.stage === "run-out").map((g) => g.id);
+  if (!guns.length) return `None of the ${side} guns is loaded and run out, sir: a yaw would fire nothing.`;
   setGunTarget(world, id);
   fireAsTheyBear(world);
-  const turn = `Aye aye, sir: I'll yaw her to ${compassName(heading)} to bring the ${side} broadside to bear, the guns firing as they bear`;
-  if (dodgeWithin(us.crew, heading, world.t, YAW_S)) return `${turn}, and then take up our station on her again.`;
-  const back = turnBack(us);
-  issueOrders(world, [{ kind: "steer", heading, forS: YAW_S }, ...(back ? [back.spec] : [])]);
-  return back ? `${turn}, and then ${back.words}.` : `${turn}. The helm's yours after, sir.`;
+  const conned = dodgeWithin(us.crew, heading, world.t, YAW_LIMIT_S);
+  const back = conned ? null : turnBack(us) ?? chaseAgain(us);
+  if (!conned) issueOrders(world, [{ kind: "steer", heading, forS: YAW_LIMIT_S }, ...(back ? [back.spec] : [])]);
+  us.yaw = { target: id, side, guns, fired: [], from: world.t, conned, ...(back ? { back } : {}) };
+  const then = conned ? "take up our station on her again" : back ? back.words : "give you back the helm";
+  return `Aye aye, sir: I'll yaw her to ${compassName(heading)} to bring the ${side} broadside to bear, and as soon as the guns have fired, ${then}.`;
 }
+
+/** Her bearing from us, relative to our head (deg, + to starboard). */
+function relOf(us: Vessel, her: { x: number; y: number }): number {
+  return norm180((Math.atan2(her.x - us.ship.x, her.y - us.ship.y) * 180) / Math.PI - us.ship.heading);
+}
+
+/** Chasing her (make for, intercept): the chase taken up again after the yaw. */
+function chaseAgain(v: Vessel): { spec: OrderSpec; words: string } | null {
+  const spec = v.order?.spec;
+  return spec && (spec.kind === "make-for" || spec.kind === "chase") ? { spec, words: "take up the chase again" } : null;
+}
+
+/**
+ * The yaw in hand, each step: the guns loaded at the order that have fired; she come abeam; and when every one has
+ * fired, or YAW_HOLD_S after she came abeam, or she is lost, or YAW_LIMIT_S with her never brought to bear, he puts the
+ * helm over at once for what she was doing, and says why.
+ */
+export function stepYaw(world: World, v: Vessel): GameEvent[] {
+  const y = v.yaw;
+  if (!y) return [];
+  const st = gunsOf(v);
+  for (const id of y.guns) if (!y.fired.includes(id) && !st.state[id]?.loaded) y.fired.push(id);
+  const her = trackedVessel(world, y.target, v);
+  if (her && Math.abs(Math.abs(relOf(v, her)) - 90) <= BEARS_WITHIN && (relOf(v, her) >= 0) === (y.side === "starboard")) y.abeamAt ??= world.t;
+  const t = world.t;
+  const why = !her ? "lost" : y.fired.length === y.guns.length ? "fired"
+    : y.abeamAt !== undefined && t >= y.abeamAt + YAW_HOLD_S ? "unfired" : t >= y.from + YAW_LIMIT_S ? "never" : null;
+  if (!why) return [];
+  delete v.yaw;
+  let back: string;
+  if (y.conned) {
+    if (v.crew.station?.dodge) v.crew.station.dodge.until = t;
+    back = "take up our station on her again";
+  } else if (y.back) {
+    issueOrders(world, [y.back.spec], v);
+    back = y.back.words;
+  } else {
+    issueOrders(world, [{ kind: "steer", heading: Math.round(norm360(v.ship.heading)) }], v);
+    back = "steady her as she goes: the helm's yours";
+  }
+  return [{ t, type: "YawDone", significance: 1, data: { why, side: y.side, fired: y.fired.length, of: y.guns.length, back } }];
+}
+
+/** The master's words as the yaw ends. */
+export function yawDoneWords(d: { why: string; side: string; fired: number; of: number; back: string }): string {
+  const then = `I'll ${d.back}.`;
+  switch (d.why) {
+    case "fired": return `The ${d.side} guns have fired, sir. ${capital(then)}`;
+    case "unfired": return `${d.fired ? `Only ${d.fired} of the ${d.side} guns would fire` : `None of the ${d.side} guns would fire`}, sir, and I'll not hold her off her course for them. ${capital(then)}`;
+    case "lost": return `I've lost sight of her, sir. ${capital(then)}`;
+    default: return `She won't come to bear, sir. ${capital(then)}`;
+  }
+}
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

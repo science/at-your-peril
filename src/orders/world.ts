@@ -17,6 +17,7 @@ import { stepRepairs, type RepairResult, type RepairWork } from "./repairs.ts";
 import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
 import { stepGuns, type GunsState } from "./guns.ts";
 import { ceaseFiring, gunnerySeen, stepFiring } from "./firing.ts";
+import { stepYaw, type YawTask } from "./yaw.ts";
 import { stepShot, type Gunnery } from "./shot.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
 import { stepBacking, stepStopping, type Backing } from "./deck.ts";
@@ -260,6 +261,8 @@ export interface Vessel {
   crew: CrewState;
   /** How many orders she has been given (orders.ts, `issueOrder`): our officers reckon again on ours alone. */
   ordered?: number;
+  /** A yaw to fire in hand (T97; yaw.ts): the master brings her back once her guns have fired. */
+  yaw?: YawTask;
   /** The helm/manoeuvre order in force, and the sail order in force. */
   order: Order | null;
   sailOrder: Order | null;
@@ -678,6 +681,8 @@ export function stepWorld(world: World): GameEvent[] {
     events.push(...stepQuarters(world, me));
     events.push(...stepGuns(world, me));
     events.push(...stepFiring(world, me));
+    // A yaw to fire: back at once when her guns have fired (T97; yaw.ts).
+    if (me.yaw) events.push(...stepYaw(world, me));
   }
   events.push(...stepSignalGun(world));
   if (events.some((e) => e.type === "ShotsFired" || e.type === "SignalGunFired")) world.lastGun = { t, x: me.ship.x, y: me.ship.y };
