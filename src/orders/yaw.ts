@@ -90,7 +90,7 @@ function relOf(us: Vessel, her: { x: number; y: number }): number {
 }
 
 /** Chasing her (make for, intercept): the chase taken up again after the yaw. */
-function chaseAgain(v: Vessel): { spec: OrderSpec; words: string } | null {
+export function chaseAgain(v: Vessel): { spec: OrderSpec; words: string } | null {
   const spec = v.order?.spec;
   return spec && (spec.kind === "make-for" || spec.kind === "chase") ? { spec, words: "take up the chase again" } : null;
 }

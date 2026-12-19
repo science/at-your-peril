@@ -35,7 +35,7 @@ import { sailWorkWords } from "../ship/groups.ts";
 import { carryOutDeck, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
 import { colours, nationOf, showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directive.ts";
-import { turnBack } from "../orders/yaw.ts";
+import { chaseAgain, turnBack } from "../orders/yaw.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, norm180, parseCompass } from "../core/angles.ts";
 import { DODGE_S, dodgeWithin } from "../crew/station.ts";
@@ -807,7 +807,11 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
     return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} for the minute, and then ${then}.`)]);
   }
   // With no station, the turn is for the minute and then back to the helm order in force (T83: hove to, she sailed on).
-  const back = dodge?.kind === "steer" ? turnBack(ours(world)) : null;
+  // In the middle of a yaw, what the yaw would have gone back to, the yaw given up; chasing her, the chase again (the
+  // agent's UAT, 2026-12-19: "steer ENE for the minute, and then come back to ENE", the yaw's heading, and the chase lost).
+  const yawing = dodge?.kind === "steer" && ours(world).yaw && !ours(world).yaw!.conned ? ours(world).yaw! : null;
+  if (yawing) delete ours(world).yaw;
+  const back = dodge?.kind === "steer" ? (yawing ? yawing.back ?? null : turnBack(ours(world)) ?? chaseAgain(ours(world))) : null;
   if (dodge?.kind === "steer" && back) {
     issueOrders(world, [{ ...dodge, forS: DODGE_S }, back.spec]);
     return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} for the minute, and then ${back.words}.`)]);

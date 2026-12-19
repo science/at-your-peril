@@ -10,7 +10,7 @@ import { norm180 } from "../../src/core/angles.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { showColours } from "../../src/orders/colours.ts";
-import { issueOrder } from "../../src/orders/orders.ts";
+import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
 
@@ -92,6 +92,40 @@ describe("yes to the master's offer to dodge a rake (ticket T20 b)", () => {
     run(w, 5);
     offer(w, Math.round((ours(w).ship.heading + 315) % 360));
     expect(execute(s, "yes").join("\n")).toMatch(/for the minute, and then close (?!Vigilante)[^.]+ again\./);
+  });
+
+  it("chasing her, he turns for the minute and takes up the chase again (the agent's UAT, 2026-12-19: 'The helm is yours')", () => {
+    const w = scene();
+    const s = createSession(w, { autoPause: "off" });
+    issueOrder(w, { kind: "chase", target: "vigilante", name: "Vigilante", how: "pursue" });
+    run(w, 5);
+    const away = Math.round((ours(w).ship.heading + 315) % 360);
+    offer(w, away);
+    const said = execute(s, "yes").join("\n");
+    expect(said).toMatch(/for the minute, and then take up the chase again\./);
+    run(w, 30);
+    expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: away });
+    run(w, 60);
+    expect(ours(w).order?.spec).toMatchObject({ kind: "chase", target: "vigilante" });
+  });
+
+  it("in the middle of a yaw, the turn comes back to what the yaw would have, not to the yaw's heading (the agent's UAT, 2026-12-19: 'steer ENE for the minute, and then come back to ENE')", () => {
+    const w = scene();
+    const s = createSession(w, { autoPause: "off" });
+    const chase = { kind: "chase" as const, target: "vigilante", name: "Vigilante", how: "pursue" as const };
+    issueOrder(w, chase);
+    run(w, 5);
+    const yawTo = Math.round((ours(w).ship.heading + 90) % 360);
+    issueOrders(w, [{ kind: "steer", heading: yawTo, forS: 120 }, chase]);
+    ours(w).yaw = { target: "vigilante", side: "larboard", guns: [], fired: [], from: w.t, conned: false, back: { spec: chase, words: "take up the chase again" } };
+    run(w, 2);
+    const away = Math.round((yawTo + 45) % 360);
+    offer(w, away);
+    const said = execute(s, "yes").join("\n");
+    expect(said).toMatch(/for the minute, and then take up the chase again\./);
+    expect(ours(w).yaw).toBeUndefined();
+    run(w, 90);
+    expect(ours(w).order?.spec).toMatchObject({ kind: "chase", target: "vigilante" });
   });
 
   it("with no station in force, it is the captain's helm", () => {
