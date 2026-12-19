@@ -200,6 +200,10 @@ entry there, and here change only the line it changes.
   rigging, flags), wakes (`wake.ts`), her people at their posts stepping out of the captain's line
   of sight (`crew.ts`, `figures.ts`), the marks (`marks3d.ts`), sound (`sound.ts`, F9), and a click
   naming a thing in the order line; its "As built" and the questions file say what was chosen.
+- **Built 2026-12-18, words aboard** (`words-aboard.md`, T108): an order in a landsman's word ("two points to the
+  left", "speed up", "stop") is carried out and answered in the sea's ("Two points to larboard, aye aye, sir."), the
+  word of it once a game (`src/command/landsman.ts`, `src/cli/sea-words.ts`); "turn her round" asks tack or wear;
+  `help aboard`. "Veer to fire" as the yaw waits on 4b's yaw.
 - **Built 2026-12-11, bow and stern chasers** (`chasers.md`): each class's chase guns
   (`ShipClass.chasers`) shifted to the bow or stern ports by "shift guns to the bow ports"
   (`src/orders/chasers.ts`), bearing ahead or astern and laid on the pitch under "fire as they

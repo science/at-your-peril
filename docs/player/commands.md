@@ -62,6 +62,7 @@ Type help <topic> for any of these:
   record     keep the orders to replay a game exactly; the journal of what you typed
   viz        watch the whole truth in the browser while you play
   dev        direct control of rudder, sails and wind, for testing
+  aboard     say it as a landsman and it is done; the officer answers in the sea's word
   terms      larboard, points, cables, close-hauled and other words of the sea
 
 The player guide: docs/player/README.md
@@ -1914,6 +1915,41 @@ Direct control, bypassing the crew. For testing; not part of play.
 More: docs/player/dev-mode.md
 ```
 
+## help aboard: Words aboard: a landsman's word, and the sea's
+
+Also found by: words aboard, landsman, landsman's, left, right, modern, kitchen, bedroom, upstairs, downstairs. The guide's page: [Words aboard: a landsman's word, and the sea's](words-aboard.md).
+
+```text
+WORDS ABOARD
+
+You may give an order in a landsman's or a modern word. When its meaning is plain it is carried
+out, and the officer answers in the sea's word. The first time in a game you use each word, he
+adds a word of it ("We say larboard aboard ship, sir."); after that only the sea's word.
+
+  you say                          the sea says
+  left, right (a side or a turn)   larboard, starboard   "two points to the left"
+  speed up, go faster              make more sail
+  slow down, take down the sails   take in sail (shorten sail)
+  take down all the sails          take in all sail (bare poles)
+  stop                             heave to
+  reverse, back up                 lay all aback
+  go straight ahead                steady as she goes
+  put up more sails, raise sails   make more sail
+  launch the boat                  hoist out the boat
+  go downstairs, go to my bedroom  go below (the cabin)
+  go upstairs                      go on deck
+
+Where the word has two sea meanings, or no amount, he asks:
+  turn her round        Turn her round, sir? Tack or wear?   (answer tack or wear)
+  turn left             How far to larboard, sir?           (answer "two points", "ten degrees")
+
+"Port" for the larboard side is the sea's word too in 1796 ("port the helm"), and is taken without
+remark. "Right ahead" is the sea's own. A line the game reads as typed is never changed: "stop
+her" lays her aback, "stop firing" ceases fire. Beware "port the helm": the tiller goes to
+larboard and her head to starboard, as the period gave it. "Turn left" turns her head left.
+More: docs/player/words-aboard.md
+```
+
 ## help terms: Sea terms
 
 Also found by: glossary, terms, larboard, points, tack, cable, beam. The guide's page: [Sea terms](glossary.md).
@@ -1921,7 +1957,8 @@ Also found by: glossary, terms, larboard, points, tack, cable, beam. The guide's
 ```text
 SEA TERMS (a few; the guide has more)
 
-  larboard, starboard         left and right, facing forward ("port" is understood too)
+  larboard, starboard         left and right, facing forward ("port" is understood too;
+                              "left" and "right" are taken, and answered: help aboard)
   bow, quarter, beam          ahead, behind, and square to her side
   a point                     a compass point: 11¼°. Thirty-two make the circle.
   a cable                     a tenth of a nautical mile, about 200 yards

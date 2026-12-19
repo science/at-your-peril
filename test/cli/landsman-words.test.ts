@@ -52,6 +52,16 @@ describe("the officer answers a landsman's order in the sea's word (T108)", () =
     expect(execute(s, "two points")).toEqual(["Master: Two points to larboard, aye aye, sir. We say larboard aboard ship, sir."]);
   });
 
+  it("going below and on deck by a landsman's word: done, and the word of it once", () => {
+    const s = atSea();
+    const below = execute(s, "go downstairs");
+    expect(below).toEqual([...execute(atSea(), "go below"), "Officer of the watch: We say below aboard ship, sir."]);
+    s.clock.world.t += 120;
+    expect(execute(s, "go upstairs").at(-1)).toBe("Officer of the watch: We say on deck, sir.");
+    s.clock.world.t += 120;
+    expect(execute(s, "go downstairs").at(-1)).not.toMatch(/We say/);
+  });
+
   it("the journal keeps the landsman's words, and its report lists them", async () => {
     const file = join(mkdtempSync(join(tmpdir(), "ayp-landsman-")), "j.jsonl");
     const s = createSession(frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5 }), { autoPause: "off", scenario: "test", seed: 1, journal: { file } });

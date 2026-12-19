@@ -13,6 +13,23 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### Words aboard: a landsman's word taken (T108, the user, 2026-12-18)
+
+No new intent, verb or kind: the orders are the game's own. The lexicon reads a landsman's line with the sea's words
+put in (`src/command/landsman.ts`, `landsmans` in `interpret.ts`); Jev and the model read the captain's own words, and
+the session finds the landsman's words in the line for the officer's word of them. Fixture section `landsman`
+(groups `landsman-points-left` to `landsman-turn-left`), lexicon lines only. To add just before the run:
+- Jev's descriptions: nothing to change; the verbs' examples may gain one landsman's phrasing each where it fits
+  (`alter_course`: "two points to the left"; `heave_to`: "stop the ship"; `make_sail`: "go faster"), which changes
+  Jev's requests, so only together with the rest.
+- The model's prompt: one line, "The captain may use a landsman's or a modern word (left and right for larboard and
+  starboard, 'speed up' for make more sail, 'stop' for heave to): read it as the sea's order; where it has two sea
+  meanings ('turn her round': tack or wear) ask which."
+- Jev and model lines: `landsman-points-left` ("swing her a couple of points left"), `landsman-faster` ("give her more
+  speed", "we need to go faster than this"), `landsman-stop` ("bring the ship to a stop right here"),
+  `landsman-turn-round` ("turn us around and go back", model only: the officer asks tack or wear),
+  `landsman-guns-left` ("shoot the left side guns at her").
+
 ### Firing by broadsides (T107, the user, 2026-12-18)
 
 No new intent, verb or kind. The fire intent gains `how: "by-broadside"`, the standing order ("fire by broadsides", "hold

@@ -85,7 +85,7 @@ import { findMark } from "../command/slots.ts";
 import { normalise } from "../command/normalise.ts";
 import { correctSlips, VALUE_WORDS } from "../command/slips.ts";
 import { inSeaWords } from "./sea-words.ts";
-import { landsmanAsk, seaLine } from "../command/landsman.ts";
+import { landsmanAsk, landsmanPlace, landsmanRow, seaLine } from "../command/landsman.ts";
 import type { Reply } from "../command/reply.ts";
 import { AUTO_PAUSE_MODES, MAX_RATE, MIN_RATE, advance, isRate, createClock, pause, resume, runUntil, type AutoPause, type Clock } from "../time/controller.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
@@ -902,7 +902,16 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? compress(s, NEXT_LIMIT, true) : [spoken("master", "Very good, sir.")];
   if (cmd === "help" || cmd === "?") return [helpFor(arg)];
   const to = stationWord(cmd, rest);
-  if (to) return goToStation(s, to);
+  if (to) {
+    // Words aboard (T108): "go downstairs" is going below; the officer of the watch says the sea's word once a game.
+    const place = landsmanPlace([cmd, ...rest].join(" ")), went = goToStation(s, to);
+    if (!place?.note) return went;
+    note(s, { landsman: [place.id] });
+    const told = (s.seaWordsSaid ??= new Set());
+    if (told.has(place.id)) return went;
+    told.add(place.id);
+    return [...went, spoken("officer-of-the-watch", landsmanRow(place.id)!.note!)];
+  }
   const rub = eraseWords(cmd, rest);
   if (rub) return erase(s, rub);
   if (cmd === "study" && rest.length) return studyCommand(s, rest);
@@ -1001,7 +1010,7 @@ function stationWord(cmd: string, rest: string[]): Where | null {
   const words = [cmd, ...rest].join(" ");
   if (words === "go below" || words === "below") return "below";
   if (words === "go on deck" || words === "on deck") return "deck";
-  return null;
+  return landsmanPlace(words)?.to ?? null;
 }
 
 /** What the captain rubs out (the-chart-table.md, model 4). */

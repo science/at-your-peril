@@ -146,12 +146,30 @@ export const LANDSMAN_ASKS: readonly LandsmanAsk[] = [
   },
 ];
 
+/**
+ * Going below and coming on deck in a landsman's words: the game's own controls (`below`, `on deck`), not orders, so
+ * the session reads these itself. "Go to my cabin" is the sea's word already, and is taken without remark.
+ */
+export const LANDSMAN_PLACES: readonly { id: string; said: RegExp; to: "below" | "deck"; word: string; note?: string }[] = [
+  { id: "downstairs", said: /^(?:go )?(?:down ?stairs|down the stairs)$/, to: "below", word: "below", note: "We say below aboard ship, sir." },
+  { id: "bedroom", said: /^(?:go )?to (?:my |the )?(?:bedroom|bed room|room|office|study)$|^go to bed$/, to: "below", word: "the cabin", note: "Your cabin, sir: we say below, to the cabin." },
+  { id: "cabin", said: /^(?:go )?(?:to |into )?(?:my |the )?cabin$/, to: "below", word: "below" },
+  { id: "upstairs", said: /^(?:go )?(?:up ?stairs|up the stairs)$/, to: "deck", word: "on deck", note: "We say on deck, sir." },
+];
+
+/** Where a landsman's words for going below or on deck would take the captain, and the row; null if they are not such. */
+export function landsmanPlace(text: string): (typeof LANDSMAN_PLACES)[number] | null {
+  return LANDSMAN_PLACES.find((p) => p.said.test(text)) ?? null;
+}
+
 /** A row by its id, words or question: the sea's word and the officer's word of it (a question has no word of it). */
 export function landsmanRow(id: string): { id: string; word: string; note?: string } | undefined {
   const row = LANDSMAN_WORDS.find((r) => r.id === id);
   if (row) return { id, word: row.word, note: row.note };
   const ask = LANDSMAN_ASKS.find((a) => a.id === id);
-  return ask && { id, word: ask.word };
+  if (ask) return { id, word: ask.word };
+  const place = LANDSMAN_PLACES.find((p) => p.id === id);
+  return place && { id, word: place.word, ...(place.note ? { note: place.note } : {}) };
 }
 
 /** The sea's line for a landsman's: each row's words put in, and the rows used; null if there are none. */

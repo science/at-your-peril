@@ -56,3 +56,18 @@ period sources for each word, is `docs/references/words-aboard.md`.
 4. **"Floor" is answered "the deck"**: to a sea officer the floor was the ship's bottom (Smyth), so the officer says
    so the first time.
 5. **The once-a-game word is kept in the session,** not the career: each day at sea is a game.
+
+## As built (2026-12-18)
+
+W0 to W5 are built; W6 waits on 4b's yaw.
+
+- The officer's answer: where it begins "Aye aye, sir" the sea's line goes before it ("Two points to larboard, aye
+  aye, sir."); where it already names the sea's word ("Heave to, aye aye, sir.") it is left as it is; any other answer
+  has the sea's line said first. The word of it follows on the same line, once a game for each landsman's word.
+- The officer's question carries no word of it: the word comes with the order he is then given.
+- Going below and on deck ("go downstairs", "go to my bedroom", "go upstairs") are the game's own controls, not
+  orders, so the session reads them itself (`LANDSMAN_PLACES`); the officer of the watch says the sea's word once.
+  "Go to my cabin" is the sea's already.
+- "Kitchen" and "floor" are in the research note, not the table: no order of the game names a place to cook or the
+  deck, so there is nothing yet to carry out.
+- The help topic is `help aboard` ("words" already finds `help speech`).

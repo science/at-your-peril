@@ -593,6 +593,27 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T108: words aboard, a landsman's word taken and answered in the sea's (2026-12-18, words-aboard worktree)
+
+- **Plan:** `docs/design/words-aboard.md`; research `docs/references/words-aboard.md` (Falconer 1780, Smyth 1867,
+  the Admiralty circular of 22 November 1844 on "port").
+- **The table:** `src/command/landsman.ts`: `LANDSMAN_WORDS` (rows put into the sea's words: left and right, faster,
+  slower, stop, reverse, straight, the sails up and down, launching the boat), `LANDSMAN_ASKS` (turn her round: tack
+  or wear; a turn with no amount: how far), `LANDSMAN_PLACES` (downstairs, bedroom, upstairs: the game's own
+  controls for going below and on deck, read in `stationWord`).
+- **The reading:** `landsmans` in `src/command/interpret.ts`, after the lexicon fails as typed; `Interpretation.landsman`
+  (`words`, `sea`, `asked`). Jev and the model read the captain's own words; the session finds the table's words in the
+  line (`seaLine`) for the word of it.
+- **The answer:** `inSeaWords` in `src/cli/sea-words.ts`, from `run` in `session.ts` (`runLine` is the old `run`):
+  "Aye aye, sir" becomes "Two points to larboard, aye aye, sir"; the note once a game per word (`Session.seaWordsSaid`).
+  "How far to larboard?" is completed by `Session.askedHowFar`.
+- **The journal:** `JournalRow.landsman`; the report's "Landsman's words" section.
+- **Fixtures:** section `landsman` in the commands fixture, lexicon lines only; the Jev and model lines are queued in
+  `docs/review/rerecord-queue.md`.
+- **Not built yet:** "veer to fire" as the yaw (W6), once 4b's yaw (`{ kind: "yaw" }`) is on `main`.
+- **Found:** normalise drops a leading "right" as an opener ("right, heave to"), so "right a point" cannot be read;
+  "turn a point right" can.
+
 ### T103: the old chart misleads more, and learns from the captain's casts (2026-12-18, chart-learns worktree)
 
 The plan and what was decided are in `the-coast.md`, "T103"; Faden read for CB0 is in the research note, section 3.

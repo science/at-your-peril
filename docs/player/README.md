@@ -69,7 +69,9 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
    what the French come to know.
 30. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
 31. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-32. [Command reference](commands.md): the in-game help, every topic, word for word.
+32. [Words aboard](words-aboard.md): an order in a landsman's word is carried out, and answered in
+   the sea's.
+33. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

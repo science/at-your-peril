@@ -13,6 +13,17 @@ settled questions.
   own resistance there give the force, so a change to a hull keeps the speeds true (`docs/design/sweeps.md`).
 - **The first lieutenant offers to sweep down on an enemy when her broadside at that range outweighs ours**, not when
   her long guns merely outreach our carronades: the Albatross has long sixes too.
+## 2026-12-18 (words aboard, T108)
+
+- **A landsman's word is taken, and answered in the sea's** (the user, 2026-12-18; `words-aboard.md`). The lexicon
+  reads a line it cannot read as typed with the landsman's words put into the sea's (`src/command/landsman.ts`); a
+  line read as typed is never rewritten. The officer's answer names the sea's word, and once a game for each word he
+  adds "We say larboard aboard ship, sir." He never refuses for the words. Where a word has two sea meanings ("turn
+  her round") he asks "Tack or wear?"; "turn left" with no amount is asked "How far to larboard, sir?".
+- **"Port" is not corrected** (Falconer, 1780: "Port is also a name given, on some occasions, to the larboard"; the
+  Admiralty made it the only word on 22 November 1844). "Right ahead" is the sea's own (Smyth, RIGHT).
+- **"Veer to fire" lives in the landsman's table** as "yaw to fire" (agreed with 75 for T107): the yaw's frames read
+  "yaw" only, and bare "veer" keeps its reading (to wear, or to pay out cable).
 
 ## 2026-12-18 (the staging pipeline: the smoke set, measured)
 
