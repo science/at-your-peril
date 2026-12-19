@@ -36,14 +36,28 @@ describe("her choice of shot (raking-fire.md, R5)", () => {
     }
   });
 
-  it("loads round shot beyond it if eager; chain at her rigging, within four cables, if careful", () => {
-    const eager = shamFight({ x: 0, y: 600, heading: 90, speedKn: 6, captain: { temperament: "eager" } });
-    run(eager.w, 8);
-    expect(nextShot(eager.circe, "starboard")).toBe("round");
-    const careful = shamFight({ x: 0, y: 600, heading: 90, speedKn: 6, captain: { temperament: "careful" } });
+  // A careful captain goes by the French manual (T105 item 5, the user's decision 2026-12-18): his broadside laid at
+  // her hull and fired as his side rises; chain at her rigging only within two cables (Douglas's 400 m for dismantling
+  // shot), every gun of the broadside with the one kind of shot. Before, he laid round and chain at her rigging out to
+  // four cables (docs/review/mast-hits-2026-12-18.md).
+  it("loads round shot at her hull beyond a cable and a half, eager or careful; a careful captain fires as his side rises", () => {
+    for (const temperament of ["eager", "careful"] as const) {
+      const { w, circe } = shamFight({ x: 0, y: 600, heading: 90, speedKn: 6, captain: { temperament } });
+      run(w, 8);
+      expect(nextShot(circe, "starboard"), temperament).toBe("round");
+      expect(circe.guns!.aim, temperament).toBe("hull");
+      expect(!!circe.guns!.rising, temperament).toBe(temperament === "careful");
+    }
+  });
+
+  it("a careful captain loads chain at her rigging within two cables, outside the grape's cable and a half", () => {
+    const careful = shamFight({ x: 0, y: 340, heading: 90, speedKn: 6, captain: { temperament: "careful" } });
     run(careful.w, 8);
     expect(nextShot(careful.circe, "starboard")).toBe("chain");
     expect(careful.circe.guns!.aim).toBe("rigging");
+    const eager = shamFight({ x: 0, y: 340, heading: 90, speedKn: 6, captain: { temperament: "eager" } });
+    run(eager.w, 8);
+    expect(nextShot(eager.circe, "starboard")).toBe("round");
   });
 
   it("loads round shot to rake her, at any range (Douglas: single shot and full charges for raking fire)", () => {

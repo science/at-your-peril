@@ -405,7 +405,8 @@ function windowIn(world: World, v: Vessel, side: GunSide, aim: Aim): number | nu
   if (rollAt(t, v.cls, v.ship, env, v.id).amplitude < SMOOTH) return t;
   let a = t - DT, b = t;
   const ra = at(a), rb = at(b);
-  const crosses = aim === "rigging" ? ra < 0 && rb >= 0 : (ra < 0 && rb >= 0) || (ra > 0 && rb <= 0);
+  const rising = aim === "rigging" || !!v.guns?.rising;
+  const crosses = rising ? ra < 0 && rb >= 0 : (ra < 0 && rb >= 0) || (ra > 0 && rb <= 0);
   if (!crosses) return null;
   for (let i = 0; i < 20; i++) {
     const m = (a + b) / 2;

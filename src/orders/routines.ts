@@ -13,7 +13,7 @@ import type { Look, Plan } from "./captain.ts";
 import { bestRange } from "./captain-rules.ts";
 import { leash, quarterBeam, raking, recalled, UNDER_LEE } from "./consort.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, setGunTarget, wantedOut, runOutAndFire } from "./firing.ts";
-import { gunsOf, loadWith } from "./guns.ts";
+import { ensureGuns, gunsOf, loadWith } from "./guns.ts";
 import type { ShotKind } from "../ship/guns.ts";
 import { issueOrder, issueOrders } from "./orders.ts";
 import { closestApproaches } from "./reckoning.ts";
@@ -440,20 +440,25 @@ export function runRoutine(l: Look): RoutineStatus {
   }
 }
 
-/** Chain shot is loaded for her rigging within this range (m; raking-fire.md, R5; ESTIMATE). */
-const CHAIN_REACH = 4 * CABLE;
+/**
+ * Chain shot is loaded for her rigging within this range (m; T105 item 5, the user's decision 2026-12-18): Douglas's
+ * 400 m for dismantling shot, about two cables. It was four (raking-fire.md, R5).
+ */
+const CHAIN_REACH = 2 * CABLE;
 
 /**
- * His shot and aim (raking-fire.md, R5): round shot to rake her, at any range (Douglas: single shot
- * and full charges for raking fire); else grape inside a cable and a half, laid on her deck; else
- * round at her hull if he is eager, or at her rigging if careful, with chain within its reach.
+ * His shot and aim (raking-fire.md, R5; T105 item 5): round shot to rake her, at any range (Douglas: single shot
+ * and full charges for raking fire); else grape inside a cable and a half, laid on her deck; else round at her hull,
+ * but for a careful captain's chain at her rigging within its reach. Every gun of a broadside takes the one kind of
+ * shot (the user: a mix of chain and ball is an advanced tactic for later, for either side). A careful captain fires as
+ * his side rises (`GunsState.rising`, set in `workGuns`), the French manual's rule.
  */
 export function shotAndAim(l: Look): { shot: ShotKind; aim: "hull" | "rigging" } {
   const { c, f } = l;
   if (f.iRake || f.iWillRake) return { shot: "round", aim: "hull" };
   if (f.range <= CLOSE) return { shot: "grape", aim: "hull" };
-  if (c.temperament === "eager") return { shot: "round", aim: "hull" };
-  return { shot: f.range <= CHAIN_REACH ? "chain" : "round", aim: "rigging" };
+  if (c.temperament === "careful" && f.range <= CHAIN_REACH) return { shot: "chain", aim: "rigging" };
+  return { shot: "round", aim: "hull" };
 }
 
 /**
@@ -467,6 +472,9 @@ export function workGuns(l: Look): void {
   if (!clearedForAction(world, v)) return;
   const st = gunsOf(v);
   if (st.target !== c.enemy) setGunTarget(world, c.enemy, v);
+  // A careful captain fires by the French manual, as his side rises (T105 item 5).
+  if (c.temperament === "careful") ensureGuns(v).rising = true;
+  else if (v.guns?.rising) delete v.guns.rising;
   // The chase guns (the-convoy-orders.md, 11): shifted to the bow with her ahead, chasing, or to the stern with
   // her astern, fleeing; back when she draws abeam. Laid on her rigging, to slow her. Never in an exercise.
   const chasing = world.exercise ? null : workChasers(l);

@@ -541,11 +541,14 @@ and how fast it was going, so that what you do decides the result.
     left alongside pounds her side and stoves a plank by the waterline every four minutes, which the
     carpenter plugs as he plugs a shot hole.
   - Each shot has its work. Round shot is the hull's. Chain and bar do a quarter as much to a mast
-    and four times as much to rigging and sails, and in the hull they seldom go through a side.
-    Grape and canister barely scratch a mast, cut rigging less often than chain, and hardly hole a
-    sail; close in they put out the men in her tops; through her stern they sweep her deck.
+    and three to four times as much to rigging, and hole a sail several times as much; in the hull
+    they seldom go through a side. Grape and canister barely scratch a mast and cut rigging less
+    often than chain; close in they put out the men in her tops; through her stern they sweep her
+    deck.
   - The *Circe*'s captain loads grape inside a cable and a half, round shot to rake you at any
-    range, and, if he is careful, chain at your rigging within four cables.
+    range, and otherwise round shot at your hull. If he is careful he goes by the French manual:
+    chain at your rigging within two cables, and every gun fired as his side rises, so that a ball
+    that misses your hull may take your rigging. Every gun of a broadside has the one kind of shot.
   - Winning the exchange, he goes in to a cable and a quarter to finish you with grape, whatever
     range he fought at before: when you are clearly the worse hurt, when your people have fallen
     lately at twice his rate, or when your fire has slackened by half while he hurts you. He

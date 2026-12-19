@@ -141,6 +141,12 @@ export interface GunsState {
    * the tests that measure them (ragged fire, gunnery.md Decided here). Never set in play.
    */
   steady?: boolean;
+  /**
+   * The French rule (Douglas 1829, pp. 173-4 and 245-6): every gun fires only as her side rises, whatever its aim,
+   * "because, in the rising motion, the shot which miss the hull may take effect in the rigging". A careful French
+   * captain's (T105 item 5). Left out, a gun laid at her hull fires as the side passes level either way.
+   */
+  rising?: boolean;
   /** Every gun's state, by its id in her class's armament. */
   state: Record<string, GunState>;
   /** Guns held in because their ports are awash, by side, as last told to the captain. */
