@@ -183,6 +183,31 @@ down. The browser test (`./scripts/test.sh deck`) for crossing the deck with the
 and the player guide's page on the deck, wherever they say the glass stays up, say it comes down. When it reaches
 main, tell the coordinator.
 
+### T117. No study through our own ship (at-your-peril-48, after T116) (the user's UAT, 2026-12-19)
+
+The user: "I was able to get a fix on the Marie-Jeanne while viewing through her from behind the bowsprit. Maybe
+this type of detail is for the future (I think it probably is) but it's a clear bug to fix eventually. If it's easy
+to do this geometry now then feel free to farm it out as a ticket; otherwise roadmap item."
+
+It is easy now, and in the page alone: `stepHold` (`tools/deck/src/main.ts`) takes the vessel nearest the middle of
+the raised glass (`centred`, study.ts) and holds it 2 s for a study, with no test of what lies between. The page has
+our own ship drawn, and `hitAt` already casts a ray against her (`own.root`).
+
+To change, the coordinator's defaults:
+
+1. Before a vessel counts as in the middle, cast rays from the eye to a few points on her (her hull at the
+   waterline and amidships, and halfway up her masts). If every ray strikes our own ship nearer than she is, she
+   is hidden and is not studied: the hold does not start, or stops as if she had left the middle.
+2. What blocks: the hull and bulwarks, the masts, yards, bowsprit and jib-boom, and the sails set. What does not:
+   the rigging lines, the flags (already left out with the glass up), the people (they step aside, crew.ts).
+3. A hidden vessel gets one line under the glass, once per hold: "(Our own headsails are in the way.)" or the
+   part that blocks her ("the foremast", "the bowsprit", "the mainsail"), so the captain knows to move along the deck.
+4. The page alone: the game's own sight (known.ts, what the officers and lookouts see) is untouched. A browser
+   test with a vessel dead ahead seen from the quarterdeck behind the foresails, and seen again from the
+   forecastle.
+
+When it reaches main, tell the coordinator.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
