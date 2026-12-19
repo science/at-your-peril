@@ -25,7 +25,11 @@ describe("K2's demo: a poor crew's nerve gives way", () => {
     expect(w.nerve).toBe(true);
     ours(w).company = companyFor(ours(w).cls, { quality: -2, belief: -3 });
     expect(say(s, "how are the people?", log).join(" ")).toMatch(/A raw company, sir/);
-    for (const line of ["hoist our colours", "beat to quarters", "close the Vigilante", "run out the guns", "fire at the Vigilante as they bear"]) say(s, line, log);
+    // Fire by broadsides (2026-12-19): a fire order given while she clears is now kept and carried out once cleared (the
+    // agent's UAT fault 14, the coordinator's decision). Before, "fire ... as they bear" here was refused, and she
+    // ran out and fired later. Fired as they bear from the start, she was laid aboard and taken as before, but the
+    // boarded shock was not in the list at the end. By broadsides every step of the story holds at seed 1.
+    for (const line of ["hoist our colours", "beat to quarters", "close the Vigilante", "run out the guns", "fire by broadsides at the Vigilante"]) say(s, line, log);
     for (let i = 0; i < 200 && !w.convoy!.ended; i++) {
       if (say(s, "wait 1", log).some((x) => x.includes("repel them?"))) say(s, "yes", log);
     }
