@@ -11,6 +11,7 @@ import { stepPrizes, type PrizeMaster } from "./prizes.ts";
 import type { Party } from "./parties.ts";
 import type { Company, NerveState } from "../crew/company.ts";
 import { stepSweeps, type SweepsAt } from "./sweeps.ts";
+import { stepNerve } from "./nerve.ts";
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { boardingQuarry, holdPrize, stepBoardPrize, type PrizeBoarding } from "./board-prize.ts";
@@ -145,6 +146,8 @@ export interface World {
   nerve?: true;
   /** Our captain wounded and carried below (--nerve; wounded.ts): out of the fight for the rest of the mission. */
   wounded?: Wound;
+  /** Each ship's own dice for her people's nerve (nerve.ts, K2), so nothing else's chance is moved. */
+  nerveDice?: Record<string, Rng>;
   /** Real damage: each ship's own dice for who of her men struck are killed (damage.ts), so the umpires' are not moved. */
   casualtyDice?: Record<string, Rng>;
   /**
@@ -729,6 +732,8 @@ export function stepWorld(world: World): GameEvent[] {
   const ruled = stepRulings(world, shot);
   events.push(...ruled.ours);
   for (const [id, list] of ruled.aboard) aboard.get(id)?.push(...list);
+  // Each ship's people at quarters: worn by their losses, broken at a shock (--nerve; the-ships-company-plan.md, K2).
+  if (world.nerve) events.push(...stepNerve(world));
   // The batteries ashore take their strikes, and slacken or fall silent (batteries.md, model 3).
   if (world.batteries) {
     events.push(...stepBatteries(world, shot));

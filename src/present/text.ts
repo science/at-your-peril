@@ -500,6 +500,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SweepsIn": return "Sweeps laid in, sir.";
     case "SweepsToQuarters": return toQuartersWords(d as unknown as SweepsOrder);
     case "SweepsShotAway": return shotAwayWords(Number(e.data?.n), Number(e.data?.left));
+    case "NerveChanged": return nerveWords(String(d.state), String(d.where), d.most === true);
     case "TowFast": return d.ours === false ? `The ${d.byName} has the ${d.name} in tow, sir.` : `The tow is fast, sir: the ${d.name} is in tow.`;
     case "TowSailShortened": return `I've shortened sail for the tow, sir: ${d.preset}.`;
     case "TowParted": return `The tow has parted, sir! The ${d.name} is adrift.`;
@@ -1926,4 +1927,26 @@ function surfWords(m: number): string {
   if (m < 0.6) return "a foot or two";
   const halves = Math.round(m * 2) / 2;
   return halves === 1 ? "a metre" : `${halves % 1 ? `${numberWords(Math.floor(halves))} and a half` : numberWords(halves)} metres`;
+}
+
+/**
+ * The first lieutenant's word of the people at quarters as their nerve goes (the-ships-company-plan.md, K2): never a
+ * number, only what he sees. The guns are named where they stand ("the after guns"), the sail trimmers and the marines
+ * by name; when half the people have gone below, they are looking aft for the colours to come down.
+ */
+export function nerveWords(state: string, where: string, most: boolean): string {
+  const guns = /\bguns\b/.test(where), Where = where.charAt(0).toUpperCase() + where.slice(1);
+  const aft = most ? " The people are looking aft, sir. They'll not stand much more." : "";
+  switch (state) {
+    case "flagging":
+      return guns ? `The men at ${where} are flagging, sir: they're slow in serving them.` : `${Where} are flagging, sir.`;
+    case "breaking":
+      return where === "the sail trimmers" ? "The waist is thinning, sir: men going below!" : `Men leaving ${where} for the hatchways, sir!`;
+    case "broken":
+      return (guns ? `They're running below, sir! ${Where} are silent.` : `${Where} have gone below, sir.`) + aft;
+    case "rallied":
+      return `The men are coming back up to ${where}, sir.`;
+    default:
+      return `${Where}: ${state}, sir.`;
+  }
 }

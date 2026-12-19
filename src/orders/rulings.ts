@@ -32,6 +32,8 @@ import { mastStation, planSailArea } from "../ship/ship.ts";
 import { overTheSide } from "./wreck.ts";
 import { hullOutline } from "../ship/outline.ts";
 import { billFor } from "../crew/quarter-bill.ts";
+import { nerveWork } from "../crew/company.ts";
+import { rakedShock } from "./nerve.ts";
 import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
 import { gunOf } from "./battery.ts";
 import type { MastId, ShipClass, TrimGroupId } from "../ship/types.ts";
@@ -654,7 +656,7 @@ function noteSilent(world: World, v: Vessel): void {
 /** Bring the ship into line with her rulings: the groups' numbers, her hands, her rigging, her steering. */
 export function enforce(world: World, v: Vessel): void {
   const r = v.rulings;
-  if (!r && !v.parties) return;
+  if (!r && !v.parties && !v.nerve) return;
   const bill = billFor(v.cls);
   // Men out of action, and men away in a work party (parties.ts): both gone from their station.
   const gone = (id: string) => (r?.out[id] ?? 0) + menAway(v, id);
@@ -692,7 +694,9 @@ export function enforce(world: World, v: Vessel): void {
       else if (st.men) delete st.men[g.id];
     }
   }
-  const trimmers = bill.groups.find((g) => g.id === "sail-trimmers")?.men ?? 0, outT = gone("sail-trimmers");
+  // The sail trimmers gone below as they break (K2) are gone from the braces too.
+  const trimmers = bill.groups.find((g) => g.id === "sail-trimmers")?.men ?? 0;
+  const outT = v.nerve ? trimmers - (trimmers - gone("sail-trimmers")) * nerveWork(v.nerve, "sail-trimmers") : gone("sail-trimmers");
   if (outT > 0 && trimmers > 0) v.ship.crew.hands = Math.max(0.1, (trimmers - outT) / trimmers);
   else delete v.ship.crew.hands;
   if (!r) return;
@@ -773,10 +777,12 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
   }
   for (const v of world.ships) {
     const r = v.rulings;
-    if (!r) { if (v.parties) enforce(world, v); continue; }
+    if (!r) { if (v.parties || v.nerve) enforce(world, v); continue; }
     const fresh = byShip.get(v) ?? [];
     repair(world, v);
     enforce(world, v);
+    // A raking shot that struck men: a shock to the guns and the braces it swept along (K2; nerve off, nothing).
+    if (v.nerve && fresh.some((x) => x.raking && x.men > 0)) rakedShock(world, v, Object.keys(v.nerve.groups).filter((id) => id !== "marines"));
     // Real damage: no umpire; each harm is told by the officer whose matter it is, when he would know it (damage.ts).
     if (world.damage === "real") {
       if (fresh.length) noteFindings(world, v, fresh);

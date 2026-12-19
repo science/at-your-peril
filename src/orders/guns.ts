@@ -44,6 +44,7 @@ import type { Aim } from "../crew/laying.ts";
 import type { Fall } from "./shot.ts";
 import type { Shot } from "./firing.ts";
 import { billFor, type QuarterBill } from "../crew/quarter-bill.ts";
+import { nerveSkill, nerveWork } from "../crew/company.ts";
 import { rollAt } from "../sailing/roll.ts";
 import { maskedByWreck } from "./wreck.ts";
 import { stepChasers, type ChasePort } from "./chasers.ts";
@@ -314,8 +315,9 @@ const crewOf = (v: Vessel, g: GunSpec) => billOf(v.cls).crewOf[g.id]!;
  * their laying and firing (firing.ts). Today the ship's one figure for every gun; skill by gun crew
  * (ships-company.md, KR1) and the umpires' rulings (gunnery.md, D8) come in here.
  */
-export function gunSkill(v: Vessel, _g?: GunSpec): number {
-  return gunnerySkill(v.ship.crew);
+export function gunSkill(v: Vessel, g?: GunSpec): number {
+  // A crew that flags serves slower and lays worse (the-ships-company-plan.md, K2): only with nerve aboard (--nerve).
+  return gunnerySkill(v.ship.crew) * (g && v.nerve ? nerveSkill(v.nerve, crewOf(v, g)) : 1);
 }
 
 /**
@@ -339,7 +341,8 @@ export function crewlessGuns(v: Vessel, side?: GunSide): number {
 /** gunPace with the drill's pace for her crew's skill given: worked out once a step for all her guns (T16). */
 function paceAt(v: Vessel, st: GunsState, g: GunSpec, drill: number, t?: number): number | null {
   const bill = billOf(v.cls), crew = bill.crewOf[g.id]!, full = fullCrews(bill)[crew]!;
-  const men = crewPace(st.men?.[crew] ?? full, full);
+  // Men gone below as a crew breaks (K2) are gone from the gun; a guard at the hatchways holds some of them.
+  const men = crewPace(v.nerve ? Math.round((st.men?.[crew] ?? full) * nerveWork(v.nerve, crew)) : st.men?.[crew] ?? full, full);
   if (men === null) return null;
   const tired = t !== undefined && v.sweeps?.tired ? v.sweeps.tired[crew] : undefined;
   return tired !== undefined && t! < tired ? (men * drill) / TIRED_LOADING : men * drill;

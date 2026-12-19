@@ -1,0 +1,153 @@
+/**
+ * Our nerve in action (the-ships-company-plan.md, K2; the research in docs/references/morale-in-action.md): with nerve
+ * on (--nerve), each group at quarters holds while it serves its guns, wears down as its men and the ship's fall, and
+ * at a shock may break, all at once: its guns served slower, then men gone below and the guns silent but for a core.
+ * Off, nothing of it exists and nothing changes.
+ */
+import { describe, expect, it } from "vitest";
+import { companyFor, FLAGGING } from "../../src/crew/company.ts";
+import { billFor } from "../../src/crew/quarter-bill.ts";
+import { ensureGuns, gunPace, gunSkill } from "../../src/orders/guns.ts";
+import { brokenShare, groupsAtQuarters, liftNerve, nerveShock, whereOf, BREAKING_S } from "../../src/orders/nerve.ts";
+import { nerveWords } from "../../src/present/text.ts";
+import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
+import { rulingsOf } from "../../src/orders/rulings.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { frigateAtSea, sail } from "./support.ts";
+
+/** Our frigate at quarters, cleared for action, with nerve on (or not). */
+function atQuarters(o: { nerve?: boolean; seed?: number; quality?: number } = {}): World {
+  const w = frigateAtSea({ preset: "bare poles", windKn: 10, speedKn: 0, heading: 90, seed: o.seed ?? 1 });
+  if (o.nerve !== false) w.nerve = true;
+  if (o.quality !== undefined) ours(w).company = companyFor(ours(w).cls, { quality: o.quality });
+  beatToQuarters(w);
+  sail(w, CLEAR_FOR_ACTION + 1);
+  return w;
+}
+
+/** A gun crew's id, and one of its guns. */
+const crewAndGun = (w: World) => {
+  const g = billFor(ours(w).cls).groups.find((x) => x.kind === "gun-crew" && x.id === "upper-12")!;
+  return { crew: g, gun: ours(w).cls.armament!.find((x) => x.id === g.guns![0])! };
+};
+
+/** Men struck at a group, as the rulings record them. */
+const strike = (w: World, group: string, men: number) => {
+  const r = rulingsOf(ours(w));
+  r.out[group] = (r.out[group] ?? 0) + men;
+};
+
+describe("our nerve in action (K2)", () => {
+  it("off, nothing of it exists: no nerve aboard at quarters, and the guns as they were", () => {
+    const w = atQuarters({ nerve: false });
+    expect(ours(w).nerve).toBeUndefined();
+    expect(groupsAtQuarters(w, ours(w))).toEqual([]);
+  });
+
+  it("on, every group that could leave its work has nerve at quarters, holding and fresh", () => {
+    const w = atQuarters();
+    const groups = groupsAtQuarters(w, ours(w));
+    expect(groups.map((g) => g.id)).toContain("upper-12");
+    expect(groups.map((g) => g.id)).toContain("sail-trimmers");
+    expect(groups.map((g) => g.id)).not.toContain("officers");
+    for (const g of groups) expect(g).toMatchObject({ nerve: 1, state: "holding" });
+  });
+
+  it("wears down as a group's men fall, and flags: its guns served slower and laid worse", () => {
+    const w = atQuarters(), v = ours(w), { crew, gun } = crewAndGun(w);
+    const skill = gunSkill(v, gun);
+    strike(w, crew.id, Math.round(crew.men * 0.25));
+    sail(w, 2);
+    const g = groupsAtQuarters(w, v).find((x) => x.id === crew.id)!;
+    expect(g.nerve).toBeLessThan(FLAGGING);
+    expect(g.state).toBe("flagging");
+    expect(gunSkill(v, gun)).toBeLessThan(skill);
+  });
+
+  it("a poor company wears faster than a good one under the same losses", () => {
+    const nerveAt = (quality: number) => {
+      const w = atQuarters({ quality }), { crew } = crewAndGun(w);
+      strike(w, crew.id, 2);
+      sail(w, 2);
+      return groupsAtQuarters(w, ours(w)).find((x) => x.id === crew.id)!.nerve;
+    };
+    expect(nerveAt(-2)).toBeLessThan(nerveAt(0));
+    expect(nerveAt(0)).toBeLessThan(nerveAt(2));
+  });
+
+  it("a fresh group never breaks at a shock; a worn one may, and then goes below and its guns fall silent", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const fresh = atQuarters({ seed });
+      expect(nerveShock(fresh, ours(fresh), "captain-down")).toEqual([]);
+      sail(fresh, 2);
+      expect(groupsAtQuarters(fresh, ours(fresh)).every((g) => g.state === "holding")).toBe(true);
+    }
+
+    // Worn to the edge, the shock breaks it: over a minute the men go below, and its guns are silent but for a core.
+    const w = atQuarters(), v = ours(w), { crew, gun } = crewAndGun(w);
+    strike(w, crew.id, Math.round(crew.men * 0.3));
+    sail(w, 2);
+    let broke = false;
+    for (let i = 0; i < 30 && !broke; i++) { nerveShock(w, v, "captain-down"); sail(w, 1); broke = groupsAtQuarters(w, v).find((x) => x.id === crew.id)!.state !== "flagging"; }
+    expect(broke).toBe(true);
+    sail(w, BREAKING_S + 2);
+    expect(groupsAtQuarters(w, v).find((x) => x.id === crew.id)!.state).toBe("broken");
+    expect(gunPace(v, ensureGuns(v), gun)).toBeNull();
+    expect(brokenShare(v)).toBeGreaterThan(0);
+  });
+
+  it("a guard at the hatchways holds men at their quarters: a broken crew still serves its guns", () => {
+    const w = atQuarters(), v = ours(w), { crew, gun } = crewAndGun(w);
+    v.nerve!.guard = 1;
+    v.nerve!.groups[crew.id] = { nerve: 0, state: "broken", since: w.t };
+    sail(w, 1);
+    expect(gunPace(v, ensureGuns(v), gun)).not.toBeNull();
+  });
+
+  it("a lift raises a group's nerve, and lapses when it is given a time", () => {
+    const w = atQuarters(), v = ours(w), { crew } = crewAndGun(w);
+    strike(w, crew.id, Math.round(crew.men * 0.25));
+    sail(w, 2);
+    const worn = groupsAtQuarters(w, v).find((x) => x.id === crew.id)!.nerve;
+    liftNerve(w, v, "all", 0.3, w.t + 60);
+    sail(w, 2);
+    expect(groupsAtQuarters(w, v).find((x) => x.id === crew.id)!.nerve).toBeGreaterThan(worn);
+    sail(w, 70);
+    expect(groupsAtQuarters(w, v).find((x) => x.id === crew.id)!.nerve).toBeCloseTo(worn, 2);
+  });
+
+  it("the officers struck down is a shock, once", () => {
+    const w = atQuarters(), v = ours(w);
+    strike(w, "officers", Math.ceil(billFor(v.cls).groups.find((g) => g.id === "officers")!.men * 0.4));
+    sail(w, 2);
+    expect(v.nerve!.shocks.filter((s) => s.kind === "officers-down")).toHaveLength(1);
+    sail(w, 10);
+    expect(v.nerve!.shocks.filter((s) => s.kind === "officers-down")).toHaveLength(1);
+  });
+
+  it("the retreat ends it", () => {
+    const w = atQuarters(), v = ours(w);
+    expect(v.nerve).toBeDefined();
+    v.quarters = undefined;
+    stepWorld(w);
+    expect(v.nerve).toBeUndefined();
+  });
+});
+
+describe("the first lieutenant tells it (K2)", () => {
+  it("names the guns where they stand, and the people looking aft when most have gone below", () => {
+    const w = atQuarters();
+    expect(whereOf(ours(w), ["upper-12", "upper-13"])).toBe("the after guns");
+    expect(whereOf(ours(w), ["upper-1", "quarterdeck-2"])).toBe("the forward guns and the quarterdeck guns");
+    expect(nerveWords("flagging", "the after guns", false)).toBe("The men at the after guns are flagging, sir: they're slow in serving them.");
+    expect(nerveWords("breaking", "the sail trimmers", false)).toBe("The waist is thinning, sir: men going below!");
+    expect(nerveWords("broken", "the after guns", true)).toMatch(/^They're running below, sir! The after guns are silent\. The people are looking aft/);
+  });
+
+  it("is told as our people flag, with the game's own event", () => {
+    const w = atQuarters(), { crew } = crewAndGun(w);
+    strike(w, crew.id, Math.round(crew.men * 0.25));
+    const events = stepWorld(w);
+    expect(events.find((e) => e.type === "NerveChanged")?.data).toMatchObject({ state: "flagging", groups: [crew.id], where: "the after guns" });
+  });
+});

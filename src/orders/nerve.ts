@@ -1,0 +1,244 @@
+/**
+ * Nerve in action (docs/design/the-ships-company-plan.md, K2; the research, docs/references/morale-in-action.md): with
+ * nerve on (--nerve, `world.nerve`), every ship at quarters has a nerve for each group that could leave its work (the
+ * gun crews, the sail trimmers, the marines). The pure rules are in src/crew/company.ts.
+ *
+ * - **Worn down** by the share of the group's own men struck, and of the ship's, against how far its temper will bear
+ *   (`breakShare`); by jolts that pass off (a shock, a group beside it breaking); by fatigue (men back from the sweeps).
+ * - **Flagging** below FLAGGING: its guns served slower and laid worse.
+ * - **Breaking** at a shock, by a roll whose odds rise as nerve falls (a fresh group never breaks), or of itself when
+ *   nerve is spent: over BREAKING_S its men go below, but for a core (CORE), and its guns fall silent.
+ * - **Broken**: gone below. A guard at the hatchways (`NerveState.guard`, K3) holds its share at their quarters.
+ * - **Rallied** when lifted (K3's remedies, `liftNerve`) back above RALLY: men coming back up, flagging again.
+ *
+ * Shocks are raised by `nerveShock` from anywhere (the captain struck down, ce's wounded.ts; the officers down and a
+ * raking shot, here; a boarding, 4b's K4), and rolled by each ship's own dice, so the umpires' are not moved. With
+ * nerve off nothing here runs, and nothing aboard has nerve.
+ */
+import { Rng } from "../core/rng.ts";
+import {
+  BREAKING_S, breakShare, CORE, FLAGGING, NERVE_KINDS, workShare,
+  type GroupNerve, type NerveState, type NerveStateName, type ShockKind,
+} from "../crew/company.ts";
+import { billFor, type GroupKind } from "../crew/quarter-bill.ts";
+import { companyOf } from "./company.ts";
+import { atQuarters } from "./quarters.ts";
+import type { GameEvent } from "./types.ts";
+import { seedFor, type Vessel, type World } from "./world.ts";
+
+export { BREAKING_S, CORE, FLAGGING };
+
+/** How much a group's own losses weigh in its strain against the ship's (ESTIMATES): its own men fall around it. */
+export const OWN_WEIGHT = 0.6;
+export const SHIP_WEIGHT = 0.4;
+/** A jolt passes off over this long (s, ESTIMATE). */
+export const JOLT_S = 300;
+/** Every shock jolts the groups it reaches by this much (ESTIMATE). */
+export const SHOCK_JOLT = 0.1;
+/** A group breaking jolts the rest by this much: panic is "proverbially infectious" (James, vol. 2, p. 150; ESTIMATE). */
+export const CONTAGION = 0.1;
+/** Men back from the sweeps, tired, bear this much more strain (ESTIMATE; Diligent's 30 hours at the sweeps). */
+export const FATIGUE = 0.05;
+/** The officers' share struck down that is a shock (ESTIMATE): most of the officers down. */
+export const OFFICERS_DOWN = 0.3;
+/** A broken or breaking group lifted back above this rallies (ESTIMATE). */
+export const RALLY = FLAGGING + 0.15;
+/** A flagging group lifted back above this holds again (ESTIMATE): a little above FLAGGING, so it does not flicker. */
+export const STEADY = FLAGGING + 0.05;
+
+/**
+ * Each shock's odds of breaking a group at the end of its nerve (ESTIMATES): times (1 - nerve) squared, so a fresh
+ * group never breaks and a worn one often does. The research's section 4: the officers falling is the strongest single
+ * driver, then boarding, then explosions, fire and burst guns; raking breaks the guns it sweeps.
+ */
+export const SHOCK_ODDS: Readonly<Record<ShockKind, number>> = {
+  "captain-down": 0.7, "officers-down": 0.5, boarded: 0.6, "board-ordered": 0.5, fire: 0.5, "gun-burst": 0.4, raked: 0.3,
+};
+
+/** One group at quarters, as K3 and K4 read it. */
+export interface GroupAtQuarters {
+  id: string;
+  kind: GroupKind;
+  men: number;
+  nerve: number;
+  state: NerveStateName;
+}
+
+/** Each ship's own dice for her nerve (seeded once from the world and her name), so nothing else's chance is moved. */
+function dice(world: World, v: Vessel): Rng {
+  return ((world.nerveDice ??= {})[v.id] ??= new Rng(seedFor(world.rng, `${v.id}:nerve`)));
+}
+
+/** Her nerve at quarters, begun fresh: every group that could leave its work, holding. */
+function begin(world: World, v: Vessel): NerveState {
+  const groups: Record<string, GroupNerve> = {};
+  for (const g of billFor(v.cls).groups) if (NERVE_KINDS.includes(g.kind)) groups[g.id] = { nerve: 1, state: "holding", since: world.t };
+  return { groups, shocks: [] };
+}
+
+/** A group's nerve now, from its losses, the ship's, its jolts, its fatigue and its lifts, against its temper. */
+export function nerveNow(world: World, v: Vessel, id: string): number {
+  const g = v.nerve?.groups[id];
+  if (!g) return 1;
+  const bill = billFor(v.cls), out = v.rulings?.out ?? {};
+  const men = bill.groups.find((x) => x.id === id)?.men ?? 1;
+  const own = Math.min(1, (out[id] ?? 0) / Math.max(1, men));
+  const ship = Math.min(1, Object.values(out).reduce((n, x) => n + x, 0) / Math.max(1, v.cls.complement));
+  const tired = v.sweeps?.tired?.[id] !== undefined && world.t < v.sweeps.tired[id]! ? FATIGUE : 0;
+  const strain = OWN_WEIGHT * own + SHIP_WEIGHT * ship + tired;
+  const temper = companyOf(v).groups[id] ?? { quality: 0, confidence: 0, belief: 0 };
+  const jolt = (g.jolts ?? []).reduce((n, j) => n + j.amount * Math.max(0, 1 - (world.t - j.at) / JOLT_S), 0);
+  const lift = (g.lifts ?? []).reduce((n, l) => n + (l.until === undefined || world.t < l.until ? l.amount : 0), 0);
+  return Math.min(1, Math.max(0, 1 - strain / breakShare(temper) - jolt + lift));
+}
+
+/** Her groups at quarters, with their nerve and state (K3's remedies and K4's striking read these); none with nerve off. */
+export function groupsAtQuarters(world: World, v: Vessel): GroupAtQuarters[] {
+  if (!v.nerve) return [];
+  const bill = billFor(v.cls);
+  return Object.entries(v.nerve.groups).map(([id, g]) => {
+    const q = bill.groups.find((x) => x.id === id)!;
+    return { id, kind: q.kind, men: q.men, nerve: nerveNow(world, v, id), state: g.state };
+  });
+}
+
+/** The share of her men at quarters in groups broken or breaking (K4: "have most of her groups broken?"). */
+export function brokenShare(v: Vessel): number {
+  if (!v.nerve) return 0;
+  const bill = billFor(v.cls);
+  let all = 0, gone = 0;
+  for (const [id, g] of Object.entries(v.nerve.groups)) {
+    const men = bill.groups.find((x) => x.id === id)?.men ?? 0;
+    all += men;
+    if (g.state === "broken" || g.state === "breaking") gone += men;
+  }
+  return all ? gone / all : 0;
+}
+
+/**
+ * Lift a group's nerve, or every group's ("all"), by `amount` (negative lowers), lapsing at `until` if given (K3's
+ * remedies: an officer sent, a cheer, the colours declared). Felt at the next step. Nothing with nerve off.
+ */
+export function liftNerve(world: World, v: Vessel, group: string | "all", amount: number, until?: number): void {
+  if (!v.nerve) return;
+  for (const [id, g] of Object.entries(v.nerve.groups)) {
+    if (group !== "all" && id !== group) continue;
+    (g.lifts ??= []).push(until === undefined ? { amount } : { amount, until });
+  }
+}
+
+/**
+ * A shock: each group it reaches (`groups`, or all) is jolted, and rolls by the ship's own dice whether it breaks, at
+ * odds that rise as its nerve falls (SHOCK_ODDS times (1 - nerve) squared). A group that breaks jolts the rest. Nothing
+ * with nerve off or the ship not at quarters. Returns the groups that broke.
+ */
+export function nerveShock(world: World, v: Vessel, kind: ShockKind, data: { groups?: string[] } = {}): string[] {
+  const n = v.nerve;
+  if (!world.nerve || !n) return [];
+  n.shocks.push({ t: world.t, kind });
+  const rng = dice(world, v), broke: string[] = [];
+  for (const [id, g] of Object.entries(n.groups)) {
+    if (data.groups && !data.groups.includes(id)) continue;
+    const nerve = nerveNow(world, v, id);
+    (g.jolts ??= []).push({ amount: SHOCK_JOLT, at: world.t });
+    if (g.state !== "holding" && g.state !== "flagging") continue;
+    if (rng.next() < SHOCK_ODDS[kind] * (1 - nerve) ** 2) { breakGroup(world, g); broke.push(id); }
+  }
+  for (const id of broke) for (const [other, g] of Object.entries(n.groups)) if (other !== id) (g.jolts ??= []).push({ amount: CONTAGION, at: world.t });
+  return broke;
+}
+
+function breakGroup(world: World, g: GroupNerve): void {
+  g.state = "breaking";
+  g.since = world.t;
+}
+
+/** A change of state in a step, for the officers' words. */
+interface Change { id: string; to: NerveStateName | "rallied" }
+
+/**
+ * Each step, with nerve on: every ship at quarters has her groups' nerve worn and their states moved; at the retreat
+ * it ends. Our ship's changes are told by the first lieutenant.
+ */
+export function stepNerve(world: World): GameEvent[] {
+  if (!world.nerve) return [];
+  const events: GameEvent[] = [];
+  for (const v of world.ships) {
+    if (v.cls.boat) continue;
+    if (!atQuarters(world, v)) { delete v.nerve; continue; }
+    const n = (v.nerve ??= begin(world, v));
+    officersDown(world, v, n);
+    const changes: Change[] = [];
+    for (const [id, g] of Object.entries(n.groups)) {
+      // Lifts lapsed and jolts passed off are dropped.
+      if (g.lifts) { g.lifts = g.lifts.filter((l) => l.until === undefined || world.t < l.until); if (!g.lifts.length) delete g.lifts; }
+      if (g.jolts) { g.jolts = g.jolts.filter((j) => world.t - j.at < JOLT_S); if (!g.jolts.length) delete g.jolts; }
+      const nerve = nerveNow(world, v, id), was = g.state;
+      if (was === "holding" && nerve < FLAGGING) move(world, g, "flagging");
+      else if (was === "flagging" && nerve >= STEADY) move(world, g, "holding");
+      else if (was === "flagging" && nerve <= 0) breakGroup(world, g);
+      else if (was === "breaking" && nerve >= RALLY) move(world, g, "flagging");
+      else if (was === "breaking" && world.t - g.since >= BREAKING_S) move(world, g, "broken");
+      else if (was === "broken" && nerve >= RALLY) move(world, g, "flagging");
+      if (g.state !== was) changes.push({ id, to: (was === "breaking" || was === "broken") && g.state === "flagging" ? "rallied" : g.state });
+      const work = workShare(g, world.t, n.guard ?? 0);
+      if (work < 1) g.work = work; else delete g.work;
+    }
+    if (v === world.ships[0] && changes.length) events.push(...told(world, v, changes));
+  }
+  return events;
+}
+
+function move(world: World, g: GroupNerve, to: NerveStateName): void {
+  g.state = to;
+  g.since = world.t;
+}
+
+/** Most of her officers struck down: a shock, once. */
+function officersDown(world: World, v: Vessel, n: NerveState): void {
+  if (n.shocks.some((s) => s.kind === "officers-down")) return;
+  const men = billFor(v.cls).groups.find((g) => g.kind === "officers")?.men ?? 0;
+  if (men && (v.rulings?.out.officers ?? 0) / men >= OFFICERS_DOWN) nerveShock(world, v, "officers-down");
+}
+
+/** A raking shot that swept men from her guns: a shock to the crews it swept (rulings.ts calls it). */
+export function rakedShock(world: World, v: Vessel, groups: string[]): void {
+  if (groups.length) nerveShock(world, v, "raked", { groups });
+}
+
+/** The changes told, one event for each state reached, naming the groups (NerveChanged; text.ts words them). */
+function told(world: World, v: Vessel, changes: Change[]): GameEvent[] {
+  const by = new Map<Change["to"], string[]>();
+  for (const c of changes) by.set(c.to, [...(by.get(c.to) ?? []), c.id]);
+  const out: GameEvent[] = [];
+  for (const [to, ids] of by) {
+    if (to === "holding") continue;
+    const significance = to === "flagging" || to === "rallied" ? 2 : 3;
+    out.push({ t: world.t, type: "NerveChanged", significance, data: { state: to, groups: ids, where: whereOf(v, ids), most: brokenShare(v) >= 0.5 } });
+  }
+  return out;
+}
+
+/**
+ * Where the groups are, as an officer names them: "the after guns", "the forecastle guns", "the sail trimmers", "the
+ * marines". Gun crews by their deck, and on the upper deck by thirds from forward.
+ */
+export function whereOf(v: Vessel, ids: string[]): string {
+  const bill = billFor(v.cls);
+  const upper = bill.groups.filter((g) => g.kind === "gun-crew" && g.id.startsWith("upper-")).length;
+  const names = new Set<string>();
+  for (const id of ids) {
+    if (id === "sail-trimmers") { names.add("the sail trimmers"); continue; }
+    if (id === "marines") { names.add("the marines"); continue; }
+    const [deck, num] = id.split("-");
+    if (deck === "quarterdeck") names.add("the quarterdeck guns");
+    else if (deck === "forecastle") names.add("the forecastle guns");
+    else {
+      const k = Number(num), third = upper ? (k - 1) / upper : 0;
+      names.add(third < 1 / 3 ? "the forward guns" : third < 2 / 3 ? "the guns in the waist" : "the after guns");
+    }
+  }
+  const list = [...names];
+  return list.length <= 1 ? (list[0] ?? "the people") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`;
+}
+

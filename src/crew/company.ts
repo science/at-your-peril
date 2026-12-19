@@ -84,6 +84,10 @@ export interface GroupNerve {
   since: number;
   /** Lifts and lowerings given it (K3's remedies, liftNerve), each lapsing at `until` if it has one. */
   lifts?: { amount: number; until?: number }[];
+  /** Jolts it has had (a shock, a group beside it breaking), each passing off over JOLT_S from `at`. */
+  jolts?: { amount: number; at: number }[];
+  /** The share of its men at their work (K2's step): 1 but when it breaks; read by the guns and the braces. */
+  work?: number;
 }
 
 /** A ship's nerve at quarters (K2), absent when the game is played without nerve (--nerve off) or she is not at quarters. */
@@ -102,3 +106,34 @@ export type ShockKind = "captain-down" | "officers-down" | "raked" | "gun-burst"
 
 /** The groups that have nerve at quarters: those who could leave their work for the hatchways. */
 export const NERVE_KINDS: readonly GroupKind[] = ["gun-crew", "sail-trimmers", "marines"];
+
+/** Below this nerve a group flags: its guns served slower and laid worse (ESTIMATE). */
+export const FLAGGING = 0.45;
+/** A flagging, breaking or broken crew's skill at its guns against its own (ESTIMATE): slower, and laid worse. */
+export const FLAG_SKILL = 0.8;
+/** A breaking group's men go below over this long (s, ESTIMATE): "most of the men went below together". */
+export const BREAKING_S = 60;
+/**
+ * The share of a broken group that fights on (ESTIMATE): the research's core of 8 to 20 men in a ship of 100 to 300
+ * (morale-in-action.md, section 6). Below half a gun's crew its guns fall silent (gun-drill.ts, crewPace).
+ */
+export const CORE = 0.2;
+
+/** The share of a group's men at their work: all but as it breaks, a guard at the hatchways holding its share of those going. */
+export function workShare(g: GroupNerve, t: number, guard = 0): number {
+  if (g.state === "holding" || g.state === "flagging") return 1;
+  const going = (1 - CORE) * (1 - Math.min(1, Math.max(0, guard)));
+  const gone = g.state === "broken" ? 1 : Math.min(1, Math.max(0, (t - g.since) / BREAKING_S));
+  return 1 - going * gone;
+}
+
+/** A group's skill at its guns against its own: lower once it flags (K2). 1 with no nerve aboard. */
+export function nerveSkill(n: NerveState | undefined, group: string): number {
+  const g = n?.groups[group];
+  return !g || g.state === "holding" ? 1 : FLAG_SKILL;
+}
+
+/** The share of a group's men at their work (K2's step keeps it); 1 with no nerve aboard. */
+export function nerveWork(n: NerveState | undefined, group: string): number {
+  return n?.groups[group]?.work ?? 1;
+}
