@@ -357,6 +357,30 @@ To change, the coordinator's defaults:
 
 T118's plot may sit beside the dial: keep the two apart in the drawing. When it reaches main, tell the coordinator.
 
+### T122. Our boat in the water is seen and named (at-your-peril-ce, after T113) (the user's UAT, 2026-12-19)
+
+The user: "when the cutter is dropped in the water (happened just now) I can't see it. Previous plays have shown me
+the mast at least over the deck/railing. Is that because the first LT announced prematurely (bug) or because I can no
+longer see it at all when lashed? In either case, it seems like the cutter should get a label like any other ship as
+soon as it goes in the water."
+
+Not a premature report: the captain's frame leaves out the boat lying on our boat rope
+(`src/present/captain-frame.ts`, `sightOf`: `if (v === me || me.boatRope?.vessel === v.id) continue;`, since CV5).
+So from the moment she is in the water alongside until she casts off she is not drawn at all, mast included; the
+earlier plays showed her once she was away or towing.
+
+To change, the coordinator's defaults:
+
+1. Our boat in the water is in the frame from the moment she is afloat: on the boat rope alongside, towing astern,
+   or away. Drawn at her size where she lies (alongside, under our side: her mast and the men in her showing over
+   the rail as the eye and the heel allow).
+2. She is labelled as any vessel is, "the cutter" (her own name for each boat), with her marker at the edge when out
+   of the picture, and clickable to put her name in the order line.
+3. Kept from clutter: alongside she is drawn without her wake; the god view is unchanged. The officers' words for
+   her are unchanged.
+4. A deck browser picture of the cutter on the boat rope with her label, and the captain-frame test of a boat
+   alongside. When it reaches main, tell the coordinator.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
