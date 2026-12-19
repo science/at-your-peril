@@ -13,7 +13,8 @@
  * - **A fix** by cross bearings on two charted marks the deck has in sight, the bearings read to the
  *   degree, and only where the lines cross at 30° to 150°. The master takes one at the turn of each
  *   glass (every half hour), and the reckoning starts again from it. The captain's brief takes one
- *   too (CT4).
+ *   too (CT4). On the bay by day the charted points of the land serve as marks, each quarter hour
+ *   (T103); at night they do not, and a level opening in the dark opens with his doubt from daylight.
  * - **Nothing drawn at random.** His error is what he cannot know (the current) and what he cannot
  *   read finer (the log's tenth, the wake's quarter point, the compass's degree). Error by chance
  *   comes with the officers' skill (milestone 3).
@@ -22,7 +23,10 @@
  */
 import { norm180, POINT } from "../core/angles.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
-import { chartBottom, chartSays, tideHeight } from "../coast/coast.ts";
+import { chartBottom, chartSays, depthAt, tideHeight } from "../coast/coast.ts";
+import { BAY_OF_SAINT_BRIEUC, PLACES, placeAt } from "../coast/places.ts";
+import { lightsShow, luxAt } from "../weather/light.ts";
+import { eyeOf, lightNow, momentOf, seeingFrom } from "./clarity.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 /** The hand line's length (fathoms): as lead.ts's LINE_FATHOMS, which imports this module. */
 const LINE_FATHOMS = 20;
@@ -40,6 +44,21 @@ export const LOG_EVERY = 3600;
 const SPEED_CHANGED_KN = 1;
 /** Bearings read to the degree; the two lines must cross at no less than this, and no more than its supplement (deg). */
 const FIX_CUT = 30;
+/**
+ * The bay's charted points are borne at a finer cut than this (deg): ashore the points are few, and two points close
+ * together, cut at 15°, still fix her within a cable or two from a couple of miles off (the error is worked into his
+ * doubt of the fix). Decided here (T103): the buoys keep FIX_CUT, as the trials were measured with it.
+ */
+const COAST_CUT = 15;
+/** A bearing read to the degree (rad): what a fix's doubt is worked from. */
+const BEARING_READ = Math.PI / 180;
+/** On a coast by day he fixes her this often (s), as well as at the glass (T103): "at least every quarter hour". */
+const COAST_FIX_EVERY = 900;
+/** What stands on a charted point above the ground it is on, a signal post, a fort or a church tower (m): an ESTIMATE. */
+const POINT_STANDS = 10;
+/** How far back he looks for the last of daylight when a level opens in the dark (s), and in what steps. */
+const DAYLIGHT_WITHIN = 24 * 3600;
+const DAYLIGHT_STEP = 300;
 
 export interface Fix {
   t: number;
@@ -47,6 +66,8 @@ export interface Fix {
   y: number;
   /** The two charted marks the bearings were taken of. */
   marks: [string, string];
+  /** What he allows at it (m): a cable, or more where the marks are far or their bearings cut fine. */
+  doubt: number;
 }
 
 export interface Reckoned {
@@ -81,7 +102,7 @@ export interface Doubt {
   /** The seconds since then that she lay at anchor or aground, when no set carries her (the anchor is the fix). */
   held?: number;
   /** The point: his own fix by cross bearings, the captain's departure, the land last seen by name, or where he began. */
-  by: { kind: "fix" } | { kind: "departure" } | { kind: "land"; name: string } | { kind: "start" } | { kind: "lead" };
+  by: { kind: "fix" } | { kind: "departure" } | { kind: "land"; name: string } | { kind: "start" } | { kind: "lead" } | { kind: "daylight" };
 }
 
 /** Of the distance run, what a good reckoning may be out (a mile in twenty, Moore and Hutchinson's allowance): an ESTIMATE. */
@@ -131,6 +152,7 @@ export function widenDoubt(world: World, atLeast: number): void {
 export function doubtWords(world: World, sir = true): string {
   const d = world.reckoned?.doubt, within = withinWords(doubtOf(world)), s = sir ? ", sir" : "";
   if (d?.by.kind === "land") return `No fix since we lost ${d.by.name}${s}: I'd not swear to her within ${within}.`;
+  if (d?.by.kind === "daylight") return `No fix since daylight${s}: I'd not swear to her within ${within}.`;
   const at = clockTime(d?.t ?? world.t); // no reckoning begun yet (a level just set up): her departure is now
   if (d?.by.kind === "fix") return `By the fix at ${at}, within ${within}${s}.`;
   if (d?.by.kind === "lead") return `By the soundings at ${at}, within ${within}${s}.`;
@@ -170,7 +192,22 @@ function shiftHeld(world: World, dx: number, dy: number): void {
 export function beginReckoning(world: World): void {
   if (world.reckoned) return;
   const s = ours(world).ship;
-  world.reckoned = { x: s.x, y: s.y, log: heave(world), fix: null, departure: { t: world.t, x: s.x, y: s.y }, doubt: { t: world.t, base: 0, run: 0, by: { kind: "start" } } };
+  world.reckoned = { x: s.x, y: s.y, log: heave(world), fix: null, departure: { t: world.t, x: s.x, y: s.y }, doubt: openingDoubt(world) };
+}
+
+/**
+ * His doubt as a level opens: none where she begins, as a rule (he knows his departure). On a coast in the dark (T103,
+ * the user, 2026-12-18: "at night, nonexistent"), as it stands from his last fix by the land at the last of daylight: a
+ * cable then, and the set he cannot know for every hour since. Decided here: the set only, not the run, which no level
+ * that opens in the dark says.
+ */
+function openingDoubt(world: World): Doubt {
+  if (world.coast && lightsShow(lightNow(world))) {
+    const now = momentOf(world);
+    for (let back = DAYLIGHT_STEP; back <= DAYLIGHT_WITHIN; back += DAYLIGHT_STEP)
+      if (!lightsShow(luxAt(world.origin, now - back * 1000))) return { t: world.t - back, base: FIX_DOUBT, run: 0, by: { kind: "daylight" } };
+  }
+  return { t: world.t, base: 0, run: 0, by: { kind: "start" } };
 }
 
 /** Heave the log: her speed through the water to a tenth of a knot, and the wake's angle to a quarter point. */
@@ -204,7 +241,7 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
   const fast = lyingFastHere(ours(world));
   if (fast && !r.fast) {
     const fix = takeFix(world);
-    if (fix) { shiftHeld(world, fix.x - r.x, fix.y - r.y); r.x = fix.x; r.y = fix.y; r.fix = fix; r.doubt = { t: world.t, base: FIX_DOUBT, run: 0, by: { kind: "fix" } }; }
+    if (fix) fixHer(world, fix);
     r.log = { t: world.t, kn: 0, leeway: 0 };
   }
   r.fast = fast;
@@ -237,10 +274,20 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
       events.push({ t: world.t, type: "ReckonedByLead", significance: 2, data: { dx: off.dx, dy: off.dy, doubt: off.doubt, ...(off.nearest ? { nearest: true } : {}), ...(off.cast?.fathoms != null ? { castFm: off.cast.fathoms, chartFm: off.cast.chart } : {}) } });
     }
   }
-  if (dt > 0 && Math.floor(world.t / GLASS) !== Math.floor((world.t - dt) / GLASS)) {
+  const turn = (every: number) => Math.floor(world.t / every) !== Math.floor((world.t - dt) / every);
+  if (dt > 0 && (turn(GLASS) || (world.coast && turn(COAST_FIX_EVERY)))) {
     const fix = takeFix(world);
-    if (fix) { shiftHeld(world, fix.x - r.x, fix.y - r.y); r.x = fix.x; r.y = fix.y; r.fix = fix; r.doubt = { t: world.t, base: FIX_DOUBT, run: 0, by: { kind: "fix" } }; }
+    if (fix) fixHer(world, fix);
   }
+}
+
+/** His reckoning starts again from a fix: she is where it puts her, what he keeps in its frame moved with her, his doubt the fix's. */
+export function fixHer(world: World, fix: Fix): void {
+  beginReckoning(world);
+  const r = world.reckoned!;
+  shiftHeld(world, fix.x - r.x, fix.y - r.y);
+  r.x = fix.x; r.y = fix.y; r.fix = fix;
+  r.doubt = { t: world.t, base: fix.doubt, run: 0, by: { kind: "fix" } };
 }
 
 /** At anchor (an anchor down and not merely leading) or aground: she does not move over the ground. */
@@ -255,20 +302,37 @@ function lyingFastHere(v: Vessel): boolean {
  */
 export function takeFix(world: World): Fix | null {
   const me = ours(world), s = me.ship, list = me.known?.list ?? {};
-  const marks = world.objects.filter((o) => !o.motion && list[o.id]?.deck);
+  const marks: { id: string; x: number; y: number; cut: number }[] = [
+    ...world.objects.filter((o) => !o.motion && list[o.id]?.deck).map((o) => ({ id: o.id, x: o.x, y: o.y, cut: FIX_CUT })),
+    ...pointsMadeOut(world).map((p) => ({ ...p, cut: COAST_CUT })),
+  ];
   const bearings = marks.map((o) => ({ o, b: Math.round((Math.atan2(o.x - s.x, o.y - s.y) * 180) / Math.PI) }));
   let best: { a: (typeof bearings)[number]; b: (typeof bearings)[number]; square: number } | null = null;
   for (let i = 0; i < bearings.length; i++) {
     for (let j = i + 1; j < bearings.length; j++) {
       const cut = Math.abs(norm180(bearings[i]!.b - bearings[j]!.b));
-      if (cut < FIX_CUT || cut > 180 - FIX_CUT) continue;
+      const least = Math.max(bearings[i]!.o.cut, bearings[j]!.o.cut);
+      if (cut < least || cut > 180 - least) continue;
       const square = Math.sin((cut * Math.PI) / 180);
       if (!best || square > best.square) best = { a: bearings[i]!, b: bearings[j]!, square };
     }
   }
   if (!best) return null;
   const at = crossing(best.a.o, best.a.b, best.b.o, best.b.b);
-  return { t: world.t, x: at.x, y: at.y, marks: [best.a.o.id, best.b.o.id] };
+  const far = Math.max(Math.hypot(best.a.o.x - s.x, best.a.o.y - s.y), Math.hypot(best.b.o.x - s.x, best.b.o.y - s.y));
+  return { t: world.t, x: at.x, y: at.y, marks: [best.a.o.id, best.b.o.id], doubt: Math.max(FIX_DOUBT, (far * BEARING_READ) / best.square) };
+}
+
+/**
+ * The bay's charted points (places.ts) the deck makes out plainly now, by day only (T103): a headland's signal post, a
+ * fort, a town's tower, each standing on its ground, made out at all by the one rule of sight (as the land watch's). At night a dark shore gives no bearing to
+ * fix by.
+ */
+function pointsMadeOut(world: World): { id: string; x: number; y: number }[] {
+  if (world.coast?.name !== BAY_OF_SAINT_BRIEUC || lightsShow(lightNow(world))) return [];
+  const me = ours(world), eye = { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") };
+  return PLACES.map((p) => ({ id: p.id, ...placeAt(world, p.id) })).filter((p) =>
+    seeingFrom(world, eye, { ...p, height: Math.max(0, -depthAt(world, p)) + POINT_STANDS }).hull > 0);
 }
 
 /** Where the lines drawn back from two marks, each on the bearing it was seen at, meet. */

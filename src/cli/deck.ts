@@ -74,6 +74,7 @@ import { oneSlip } from "../command/slips.ts";
 import { reachOf } from "../orders/tactics.ts";
 import { enemyOf } from "../orders/gun-reports.ts";
 import { anchorAnswer } from "./anchor-deck.ts";
+import { PLACES } from "../coast/places.ts";
 
 /** Whether our ship has a mizzen mast (a brig has not). */
 const hasMizzen = (world: World): boolean => ours(world).cls.sails.some((x) => x.mast === "mizzen");
@@ -208,7 +209,8 @@ function positionFigures(world: World): string {
   const at = reckonedOf(world), r = world.reckoned;
   const g = toLatLon(world.origin, at);
   const head = `By account, sir, ${formatLat(g.lat)}, ${formatLon(g.lon)}`;
-  const markName = (id: string) => world.objects.find((o) => o.id === id)?.name ?? id;
+  // A buoy or mark boat by its name, a point of the land by its own (a fix by the land, T103).
+  const markName = (id: string) => world.objects.find((o) => o.id === id)?.name ?? PLACES.find((p) => p.id === id)?.name ?? id;
   const from = r?.fix
     ? { x: r.fix.x, y: r.fix.y, words: `the fix at ${clockTime(r.fix.t)} by cross bearings on ${list(r.fix.marks.map(markName))}`, at: "at the fix" }
     : r?.departure ? { x: r.departure.x, y: r.departure.y, words: `our departure at ${clockTime(r.departure.t)}`, at: "at our departure" } : null;

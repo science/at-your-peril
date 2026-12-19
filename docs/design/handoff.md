@@ -695,6 +695,15 @@ after a run in under way is still a cable or two out (the log's lag), so the cha
 water: the raid demo's captain declines them unless the lead has found under ten fathoms. Not done: an anchor let go
 as the answer to setting down on a lee shore; the deep-sea lead (the hand line is twenty fathoms).
 
+T103's reckoning (2026-12-18, for 21's chart notes): by day on the bay he fixes her by cross bearings on the charted
+points (`PLACES`) the deck makes out at all (`pointsMadeOut`), each quarter hour as well as at the glass; points cut
+at 15° (`COAST_CUT`), buoys still at 30°; each fix carries its own doubt, a degree's error at the farther mark over the
+cut's sine, at least a cable (`Fix.doubt`); `fixHer` takes a fix the same way for the glass, lying fast and "plot our
+position". A level that opens in the dark on a coast opens with his doubt from the last of daylight (`openingDoubt`,
+`by: daylight`; raid-night opens "within half a mile"). Found: under the usual four miles' visibility (the land
+watch's rule too) only the shore within about two miles gives fixes; off Erquy only the cape and the town serve. Test:
+`test/orders/reckoning-coast.test.ts`.
+
 Step 3 (2026-12-18): about one tack in seven of a French captain's is mishandled, the spanker left for the old tack
 (`judgeHands`, `STAYS_MISHANDLED` in `captain.ts`; `spankerLeft` in `manoeuvres.ts`), drawn from his own `stays:<id>`
 dice. A brig hangs in stays and is round in 8 to 11 minutes; a frigate barely notices. Test:

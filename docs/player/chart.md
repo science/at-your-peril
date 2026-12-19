@@ -70,6 +70,13 @@ she knew it.
   fresh chart.
 - **The master pencils her position** at each turn of the half-hour glass, whether you are below
   or not: fixed by cross bearings when he could take them, otherwise by his reckoning.
+- **On the coast by day** he fixes her each quarter hour as well, by cross bearings on the bay's
+  charted points the deck can make out: a headland's signal post, a fort, a town's tower, within
+  about four miles in the usual weather. Two points close together will serve if their bearings
+  cross at fifteen degrees or more, and he allows for it: his fix is good to a cable, or more where
+  the points are far or their bearings cut fine. Within a couple of miles of the shore, by day, his
+  reckoning is as good as a fix. At night the dark shore gives no bearing to fix by, and only the
+  lead can set him right.
 - **A sail reported while you are below** (sighted, made out, lost or seen again) is pencilled as
   it is reported.
 - **Nothing is rubbed out but by you.** A vessel pencilled again keeps her earlier marks, so her
@@ -175,8 +182,8 @@ sight lies, he answers from where he reckons the ship is. A reckoning that has d
 
 Ask him on deck or below, "what's our position?" or "where are we?", and he gives her latitude and
 longitude by account, then how far she has run and how that bears from the last point he was sure
-of: his last fix, named by the two buoys it was taken on, or her departure, where his reckoning
-began. "By account, sir, 50°02′N, 4°19′W: 2.3 miles SSE of our departure at 08:00." It is his
+of: his last fix, named by the two buoys or points of land it was taken on ("by cross bearings on
+Erquy and the Cap d'Erquy"), or her departure, where his reckoning began. "By account, sir, 50°02′N, 4°19′W: 2.3 miles SSE of our departure at 08:00." It is his
 reckoning, not the truth, and as wrong as his reckoning is.
 
 On a coast he also says how far he would trust it, and he says the same when you ask where a place
@@ -186,7 +193,10 @@ at a fix or at a position you give him off the chart, and a tenth of the distanc
 bearing and a distance judged by eye. It grows by a mile in twenty of the distance run, and by
 a fifth of a knot of a tide or current he cannot know, for every hour since. A departure you give
 him brings it down again ("Within a cable or two, by that."). Making a landfall, he tells you it
-at the start. On deck, the shore drawn from his reckoning can be that far out.
+at the start. A level that opens in the dark opens with his doubt as it stands from his last fix by
+the land at the last of daylight, a fifth of a knot more for each hour since: "No fix since
+daylight, sir: I'd not swear to her within half a mile." On deck, the shore drawn from his
+reckoning can be that far out.
 
 A prudent master widens his margins by his doubt. The way he lays among the shoals keeps a cable
 off them, and, where there is room, half his doubt more, up to a mile. Ordered in closer against

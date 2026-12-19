@@ -23,7 +23,7 @@
  */
 import { onDeck } from "./cabin.ts";
 import { CABLE } from "../core/units.ts";
-import { GLASS, reckonedOf, takeFix } from "./dead-reckoning.ts";
+import { fixHer, GLASS, reckonedOf, takeFix } from "./dead-reckoning.ts";
 import type { LatLon } from "../core/geo.ts";
 import { graticuleOf } from "../coast/period-chart.ts";
 import { nameOf, type Known } from "./known.ts";
@@ -124,7 +124,7 @@ function plotPosition(world: World, by: PencilBy): void {
   const me = ours(world), r = world.reckoned;
   const fix = by === "glass" ? (r?.fix && r.fix.t === world.t ? r.fix : null) : takeFix(world);
   const was = reckonedOf(world);
-  if (fix && r && by !== "glass") { r.x = fix.x; r.y = fix.y; r.fix = fix; }
+  if (fix && r && by !== "glass") fixHer(world, fix);
   const at = fix ?? reckonedOf(world);
   // At the glass he pencils nothing if she lies within a cable of her last position still on the chart (at anchor,
   // hove to): the marks would only pile up on one spot. A fix where that was reckoned is pencilled all the same.

@@ -53,7 +53,7 @@ describe("what's our position? (T5)", () => {
     run(s, 60);
     const w = s.clock.world;
     const [a, b] = w.objects.filter((o) => !o.motion).slice(0, 2);
-    w.reckoned!.fix = { t: w.t, x: w.reckoned!.x - 300, y: w.reckoned!.y - 900, marks: [a!.id, b!.id] };
+    w.reckoned!.fix = { t: w.t, x: w.reckoned!.x - 300, y: w.reckoned!.y - 900, marks: [a!.id, b!.id], doubt: 185 };
     const out = say(s, "what's our position?");
     expect(out).toMatch(/miles [NESW][NESWbyt ]* of the fix at \d\d:\d\d by cross bearings on /);
     expect(out).toContain(a!.name!);
