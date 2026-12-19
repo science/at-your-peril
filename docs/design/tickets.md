@@ -510,6 +510,39 @@ fight under and below which the master will not take her in action. What is miss
 
 When it reaches main, tell the coordinator.
 
+### T126. Glass studies: asked again while held, and written to the journal (at-your-peril-ce) (the user's UAT, 2026-12-19)
+
+The user: "I'm noticing that for some reason I can't get a heading/ speed reading on the furet via telescope but I can
+for vigilante and saint-anne. You may be able to check current logs to figure out why. Or add telemetry to logs so we
+can find this problem in the future." And: "I dropped the glass, repointed it in a new direction and then drew it back
+to show the furet and still couldn't get a reading, but it was only maybe 15 seconds later. But now I'm trying with
+some amount of game clock advanced and it's still happening."
+
+What was found (an agent's replay of the user's game, seed 85595, 2026-12-19): **not reproduced.** Replayed at the
+user's orders and game times, a study every 30 s of game time: the Furet was studied 87 times in 89 (twice the captain
+was below), every study in the frame at once, 72 still there 40 s later; the Vigilante and the Sainte-Anne the same
+or worse. The deck page the user played, run headless and aimed at her, sent "study furet" and showed "steering EbS,
+½ kn". No other vessel competes for the glass's middle.
+
+Two faults found, to mend:
+
+1. **A study dropped is never asked again.** `keepStudy` (`src/orders/study.ts`) drops a study when she changes
+   course by a point, speed by a knot, or her sails. Between about t=2100 and 2400 of the user's game the Furet
+   manoeuvred hard (her heading 151, 110, 113, 156, 228, 265, and plain sail set), so a study then was dropped within
+   5 to 20 game seconds, under a second of real time at ×5 to ×20. The page (`GlassHold`, `tools/deck/src/study.ts`)
+   sends one study per hold and never again, so the reading flashes or never shows. Mend: while a vessel stays held,
+   the page sends "study <id>" again whenever her frame entry has no `study`, at most once per `HOLD_S` (2 s). The
+   one-point tolerance in `keepStudy` stays.
+2. **No page study reaches the journal.** The journal is written by `submit()` (`src/cli/session.ts`); the deck's
+   study lines come through `viz-server.ts` (`msg.type === "study"`), which calls `execute()` directly. Mend: journal
+   each study line from the page, with its result (the course and speed shown, or the refusal's reason), and an
+   event when `keepStudy` drops a study, with its reason (heading, speed, sails, masts, struck, age). `journal.ts`'s
+   report lists them. Then the next time a reading does not come, the journal says why.
+
+48's T117 changes `stepHold` in `tools/deck/src/main.ts` (rays before a vessel counts as held): agree the split with
+48. A unit test of the re-send, and a journal test of the study lines. When it reaches main, tell the coordinator,
+and say whether the user should look out for anything on their next play.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
