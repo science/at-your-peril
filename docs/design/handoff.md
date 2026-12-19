@@ -623,6 +623,56 @@ The user's UAT of 2026-12-19 (tickets.md). Both are the deck page's alone; the g
     is studied. With the check switched off, the first fails ("study brig" sent): proved red.
   - The cost: three rays a picture, and only with the glass up and a vessel in its middle. three.js tests every
     triangle of a mesh whose bounding sphere a ray meets (there is no spatial index); the hull's sides have the most.
+### T125: fighting sail (2026-12-19, fighting-sail worktree, session 4b)
+
+The user: "set fighting tops or similar"; the research is `docs/references/fighting-sail.md`. The coordinator's six
+defaults, all built:
+
+- **The words** (`src/command/lexicon.ts`, `landsman.ts`). "up courses" (and "up foresail"), "let fall the courses" or
+  one course, "haul aboard the tacks" (or the fore or main tack) are `handle-sail` clew-up or set. The player's "make
+  fighting sail", "fighting tops", "battle sails" are rewritten by the landsman row `fighting-sail` to "haul up the
+  courses and take in the topgallants", two orders, the master's note of the period's term once a game. Fixture groups
+  `haul-up-courses`, `set-courses`, `landsman-fighting-sail`. No new intent, Jev verb or model kind; the queue entry is
+  in `docs/review/rerecord-queue.md`, taken by 75 for the next run.
+- **The master's offer** (`fightingSail` in `src/orders/lieutenant.ts`; kind `fighting-sail`, harm, reask ONCE,
+  `stops: true`). At quarters, the courses set (or being set), an armed man-of-war (not a convoy merchant) in sight within
+  a mile and closing (`FIGHTING_SAIL_RANGE`), above light airs (force 2 or more), not keeping the weather gauge and not
+  chasing her while her way carries her from us. "The Vigilante is within a mile and closing, sir. Shall I haul up the
+  fore course and take in the topgallants?" The matter is the spell at quarters, so once a fight. A yes clews up the
+  courses and the topgallants and royals in one `handle-sail`. A brig (her boom mainsail on the main mast) hauls up
+  her fore course only (`fightingCourses`, `src/orders/fighting-sail.ts`).
+- **The courses let fall in action** (`acknowledge` in `src/cli/session.ts`): at quarters with an enemy in sight, "Let
+  fall the courses, aye aye, sir. I'll have them up again before we fire, if I may." Out of action the plain answer.
+- **A course afire** (`coursesNearGuns`, `courseAfire` in `src/orders/fire.ts`, called from `stepWorld` after every
+  ship's firing). Each gun fired, blank or live, may set alight each course set in her own ship or in a ship within
+  musket shot (`MUSKET_SHOT`, a cable): `COURSE_FIRE_PER_GUN` 0.001, on each ship's own dice (`course-fire:<id>`), so no
+  other chance moves. The sail is split (a spare may be bent); a `Fire` with `aloft` is found at once, size 1 to 3, and
+  six men are drawn from the sail trimmers as party `fire:<sail>`, released when it is out. At FIRE_SPREADING it comes
+  down on deck ("The fire's come down on deck, sir!") and is an ordinary fire. Ours told: "The fore course is afire,
+  sir! I've men from the sails at it."
+- **The French** (`sailOrders` in `src/orders/routines.ts`, also after giving up a chase in `captain.ts`): within a
+  mile, above light airs (3 kn) and not crowding sail, a coded captain's fighting canvas is set and his courses clewed
+  up. `Plan.sail` stays the preset's name and `Plan.coursesUp` says the courses are up. A lugger has no courses.
+
+**Measured** (20 seeds each; before on main f604b32):
+- The coded sham fights (`src/cli/match.ts --pairing coded`): the Apollo won 18 before, 20 after (seeds 2 and 11 turned);
+  the fight ended on average 63 min after 08:00 before, 54 after; the Circe's men out 60 on average before, 76 after.
+- The first command (`scripts/escorts.ts`'s `playGame`, plans `ruse` and `straight`, escorts coordinated, with a
+  wrapper counting the lines said): wins before and after, ruse umpires 18 and 18, ruse real 18 and 20, straight
+  umpires 18 and 18, straight real 19 and 20. The won fights' median minutes before and after: ruse umpires 46.6 and
+  47.4, ruse real 56.8 and 48.4, straight umpires 39.9 and 39.5, straight real 45.7 and 48.8.
+- The fire: the scripted sloop never hauls up her courses (the offer stands unanswered), so all 80 games are fights
+  under courses. At 0.0005 a gun a course of ours burnt in 8 of 80; at 0.001, 16 of 80, one in five as the default
+  asked; one of those came down on deck.
+
+**Tests moved by the French fighting under topsails:** `first-command-demo` (the Furet strikes a cable off, beyond
+hail: the script takes the master's offer to close and hails); `first-command-real` (the wait before closing the
+Vigilante 1 to 3; every wait from 0 to 8 passes but 1); `nerve-demo` (seed 1 to 2: at seed 1 the raw company now beats
+the Vigilante); `escorts-together` (seed 4 to 2); `prize-waiting` and `yaw-fire` silence the new offer, asked first as
+she closes; `haul-crowd` reads `Plan.sail` as before.
+
+Not done: a burnt sail is told only for ours (another ship's is lost unseen); the courses are not wetted before action
+(Masefield's practice); the sham fight's umpires do not rule fire.
 
 ### Audit of the found-and-not-mended list (2026-12-19, audit worktree, session 21)
 
