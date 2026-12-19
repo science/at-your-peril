@@ -41,6 +41,15 @@ export function edgeOf(off: number, p: Projected, w: number, h: number): Edge {
   return dy < 0 ? "bottom" : "top";
 }
 
+/**
+ * How high above the water a thing's name is marked (m): over her masthead, at least 5 m; our own boat alongside at her
+ * gunwale, just over our rail where she lies (the agent's UAT, 2026-12-19: in a brig-sloop the cutter's masthead mark
+ * stood above the picture, and her marker said ▲ for a boat in the water beside us).
+ */
+export function markHeight(t: { height: number; alongside?: string }): number {
+  return t.alongside ? 1.5 : Math.max(t.height, 3) + 2;
+}
+
 const ARROW: Record<Edge, string> = { left: "◀", right: "▶", top: "▲", bottom: "▼" };
 
 /** A marker's words: the arrow toward her on the side she lies, her name, and her range or how long since she was seen. */

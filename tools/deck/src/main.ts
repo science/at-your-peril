@@ -11,7 +11,7 @@ import { createFeed } from "./feed.ts";
 import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
-import { edgeText, inPicture, offView, placeMarkers, type Edge } from "./edges.ts";
+import { edgeText, inPicture, markHeight, offView, placeMarkers, type Edge } from "./edges.ts";
 import { EdgeHold, type Sighted } from "./edge-hold.ts";
 import { dialPoint, horizontalField, noGoZone, onDial, viewWedge, windArrow, windWords } from "./wind.ts";
 import { studyPlot, type Plot } from "./plot.ts";
@@ -710,7 +710,7 @@ function drawLabels(f: PovFrame): void {
       // The range as the deck judges it, never the true one; none when she is hull down.
       // Our boat alongside (T122): which side of us she lies, plain at a glance, not a range.
       const at = offsetToScene(t.dx, t.dy), range = t.alongside ? `alongside to ${t.alongside}` : t.range === null ? "hull down" : rangeWords(t.range);
-      const top = Math.max(t.height, 3) + 2;
+      const top = markHeight(t);
       // Every thing the ship knows, vessel or mark, is marked at the edge when out of the picture or the glass.
       const edge = { id: t.id, name: capital(t.name), words: range, dx: t.dx, dy: t.dy };
       place(t.id, at[0], at[1] + top, at[2], `${esc(capital(t.name))} <small>${range}</small>${studyHtml(t)}`, "", Math.hypot(t.dx, t.dy), edge);

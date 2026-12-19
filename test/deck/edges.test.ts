@@ -117,3 +117,12 @@ describe("markers placed on the edges", () => {
     expect(at.get("a")!.y).toBe(H - 4 - 22);
   });
 });
+
+describe("where a thing's name is marked above her (markHeight)", () => {
+  it("over her masthead for a vessel apart; our boat alongside at her gunwale, just over our rail (the agent's UAT, 2026-12-19: in a brig-sloop her masthead mark stood above the picture, '▲ The cutter alongside to starboard')", async () => {
+    const { markHeight } = await import("../../tools/deck/src/edges.ts");
+    expect(markHeight({ height: 20 })).toBe(22);
+    expect(markHeight({ height: 1 })).toBe(5);
+    expect(markHeight({ height: 9, alongside: "starboard" })).toBe(1.5);
+  });
+});
