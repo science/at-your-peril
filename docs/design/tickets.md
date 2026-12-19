@@ -543,6 +543,27 @@ Two faults found, to mend:
 48. A unit test of the re-send, and a journal test of the study lines. When it reaches main, tell the coordinator,
 and say whether the user should look out for anything on their next play.
 
+### T127. Mends from ce's agent UAT of the afternoon (at-your-peril-ce) (the coordinator, 2026-12-19, from `docs/review/agent-uat-2026-12-19-pm.md`)
+
+The user away; these are faults in what was built today, not new design. The coordinator's decisions:
+
+1. **The plot's meeting course at no speed** (T118): hove to at half a knot it says "meet her steering NE in 7 h".
+   Under 1½ knots of our own way the dashed course and its words are left out, and the words say "(we have no way
+   on to meet her)". The nearest points stay.
+2. **The slack ship ended unseen** (T120): the master's own "all sail" for "close the Marie-Jeanne" ended it four
+   minutes after it was ordered, and nobody said so. The slack ship is a ceiling on the master's own sail work, as
+   fighting sail is a floor: under it he closes or keeps station without topgallants or studding sails. Only the
+   captain's own order to set them (or carry sail, or make all sail) ends it, and the master says so then, as now.
+3. **The disguise not in the status** (T120): `status` names the people below and the slack ship while they hold.
+4. **Wave and cheer under our own colours** (T120): with our own colours flying, or none, the first lieutenant does
+   not carry it out: "Wave and cheer them, sir? They can see our own colours." The people below and the slack ship
+   are allowed under any colours (they do no harm), but the doubt they slow is only a merchant's under false colours.
+5. **Reports said twice** ("will bear in two minutes" twice in a minute; "Larboard guns bear" twice in six minutes):
+   find why each was raised again and keep one report until what it reports has changed.
+
+Held for the user (ce's (c)): the master never on station on a merchant under 2½ knots, the known ladder limit (21's
+audit, items 5 and 6). When it reaches main, tell the coordinator, and add each to the UAT guide's afternoon section.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
