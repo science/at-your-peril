@@ -10,6 +10,11 @@ Research behind it: `docs/references/the-brest-fleet-1796.md`. It covers what sa
 watch, how slowly the news travelled, the weather day by day from Wolfe Tone's journal, and Bantry Bay. It is
 cited below as "the note", by section.
 
+The coast of phase 1 has its own note, `docs/references/the-iroise.md` (at-your-peril-21, 2026-12-19): Faden's
+directions from the Four to the Raz, the dangers and leading marks, the tide at Brest and the streams of the Raz,
+the Four, the Fromveur and the Goulet, and how the inshore watch was kept in the sources' own words (Howe's
+instructions of 1795, Pellew at the masthead, the guard at single anchor in Bertheaume, the period's ruses).
+
 ## Decided here (for the user to overrule)
 
 The questions at the end go to the morning interview. Until the user answers, the plan stands on these:
@@ -312,7 +317,10 @@ Each item is engine or content that does not exist today, unless marked built.
 1. **The Iroise coast**: Brest road, the Goulet, Camaret and Bertheaume bays, Saint-Mathieu, Ushant, the
    Black Rocks, the Raz and the Saints. **And south-west Ireland**: Mizen Head to Dursey Island, Bantry Bay,
    Bear Island, Crookhaven, and Cape Clear to Cork as a coastline only. Through the pipeline built for
-   Saint-Brieuc (`the-coast.md`), with the tides and streams for each.
+   Saint-Brieuc (`the-coast.md`), with the tides and streams for each. For the Iroise, `the-iroise.md` has
+   Faden verbatim, six sets of leading marks for `directions.ts`, Brest as the reference port (its tide fitted
+   from REFMAR, as Saint-Quay's was), the streams timed by high water at Brest, and a grid of about 69 by 67
+   km including Douarnenez bay, about 1.6 times Saint-Brieuc's.
 2. **More than one coast in a game, and open sea between.** Today a world has one coast grid. The passage
    needs either several grids with deep water between, or a coast swapped at a leg's end. Decide in the
    coast's step.
@@ -398,6 +406,8 @@ So the officers' skills that mission 3 needs come with phase 4, not phase 1.
 - **Phase 1: the Iroise.** The coast from the pipeline. More than one coast in a game, or the swap. The guard
   frigates in Bertheaume bay. **Playable:** `brest-watch`, a day's watch off the Goulet: stand in, count the
   road, and get away from the guard frigates.
+  Its sources and proposals are in `the-iroise.md`: the sloop's station by the wind, the guard in
+  Bertheaume, the count from the masthead, and the period's own ruses.
 - **Phase 2: the fleet and the night.** The fleet, its commander, divisions, level of detail, night signals
   ours and theirs, and the *Séduisant*. **Playable:** `the-fleet-sails`, the night of the 16th from 3 p.m.
   to dawn: shadow, count, make the ruse or not, and keep off the Saints.
