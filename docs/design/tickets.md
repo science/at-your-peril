@@ -198,10 +198,11 @@ To change, the coordinator's defaults:
 1. Before a vessel counts as in the middle, cast rays from the eye to a few points on her (her hull at the
    waterline and amidships, and halfway up her masts). If every ray strikes our own ship nearer than she is, she
    is hidden and is not studied: the hold does not start, or stops as if she had left the middle.
-2. What blocks: the hull and bulwarks, the masts, yards, bowsprit and jib-boom, and the sails set. What does not:
-   the rigging lines, the flags (already left out with the glass up), the people (they step aside, crew.ts).
-3. A hidden vessel gets one line under the glass, once per hold: "(Our own headsails are in the way.)" or the
-   part that blocks her ("the foremast", "the bowsprit", "the mainsail"), so the captain knows to move along the deck.
+2. What blocks: the hull and bulwarks, the masts, yards, bowsprit and jib-boom. What does not: the sails (amended
+   by the user's T119: with the glass up they are see-through), the rigging lines, the flags (already left out with
+   the glass up), the people (they step aside, crew.ts).
+3. A hidden vessel gets one line under the glass, once per hold, naming the part that blocks her ("(The foremast
+   is in the way.)", "the bowsprit", "the bulwark"), so the captain knows to move along the deck.
 4. The page alone: the game's own sight (known.ts, what the officers and lookouts see) is untouched. A browser
    test with a vessel dead ahead seen from the quarterdeck behind the foresails, and seen again from the
    forecastle.
@@ -238,6 +239,41 @@ Rules, the coordinator's:
    `the-captains-view.md` ("Studying a ship through the glass") say so. No new order words.
 
 When it reaches main, tell the coordinator.
+
+### T119. Seeing past our own sails (at-your-peril-48, after T116 and T117) (the user, 2026-12-19, UAT and interview)
+
+The user: "we can see very little of the sea when under full sail. is that accurate for the captain of a ship like
+this? I would imagine in a real ship, the captain can easily move his head and body so he can see more of the sea
+than on the ship as currently designed? ... maybe in telescope mode the sails become partially see-through?
+Consider what seems like good UX for this problem."
+
+The period: a captain stood at the weather rail or on a gun slide, not well inboard; he leaned out to look under the
+foot of the course, went a few ratlines up the weather shrouds, and in action fought with the courses clewed up
+("fighting sail"), partly to see. The page puts him 1.8 m inboard (`INBOARD`, stations.ts) at one of four fixed
+places, with no way to shift his head, so our own sails hide far more than they would.
+
+The user chose three (AskUserQuestion, 2026-12-19):
+
+1. **With the glass up, our sails are see-through and never block a study.** Our sails inside the glass's round
+   field are drawn about 35% opaque. T117 changes with it: only the hull, bulwarks, masts, yards, bowsprit and
+   jib-boom block a study; sails do not.
+2. **Sails fade where the eye rests.** Without the glass, when the gaze rests about a second on sea hidden by our
+   sails, those sails fade to about 40% opaque where they cross the line of sight, as the crew already step out of
+   it (`dwellStep`, `crew.ts`); looking away brings them back over half a second or so. The sails' sound and
+   motion are unchanged; only the drawing.
+3. **A fifth place: the weather shrouds.** A few ratlines up the weather main shrouds (the mizzen in a ship with
+   one), about 3 m above the deck, outboard of the rail: under the topsail's foot and over the course. "You go up
+   into the weather shrouds." Its own key with the other four (stations.ts: a key chosen by the page's keymap, and
+   in the Page Up and Page Down walk), on the weather side as the wind is; a tack or wear brings him down to the
+   quarterdeck, the weather side. Not while below.
+
+**For the roadmap, not now (the user):** leaning out over the rail, a key held to put the eye half a metre outboard
+of the side, "a possible future UX enhancement for the roadmap, depending on further play testing." Kept in
+`roadmap.md` under the captain's view.
+
+Tests: the deck's browser test for each (a vessel hidden by our sails studied through the glass; the fade after a
+rest; the view from the shrouds); unit tests for the station's place and the fade's timing. The player guide's page
+on the deck, `help` on the deck's keys and `the-captains-view.md` say so. When it reaches main, tell the coordinator.
 
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
