@@ -83,6 +83,10 @@ Every figure below is an ESTIMATE unless it says otherwise.
   half on the gun-brig; two and one on the lugger.
 - **Turning.** Rowing one side and backing the other turns her on the spot (the *Entreprenante*). No rate was found.
   The game calibrates it so that the Albatross turns 90 degrees in about three minutes in a flat calm.
+- **Tiring** (the user's choice: one figure for the party). No figure was found. Men swept for twelve hours (the
+  *Renard*) and fifty (the *Pitt*) in spells; without spells they were "nearly exhausted" (the *Brevdrageren*). The game
+  takes a quarter off the push after an hour without relief (about 0.87 of the speed), and a tenth more time to load
+  for half an hour for a gun crew with men back from the sweeps.
 - **A sea.** Rowing a heavy oar through a port low in the side is poor work in a swell. No figure was found. The game
   has the sweeps' push fall away from full in a sea of half a metre to nothing in a sea of a metre and a half.
 - **Shot.** Sweeps were shot away in action (the *Seagull*, the *Milbrook*). Without them she can neither move nor

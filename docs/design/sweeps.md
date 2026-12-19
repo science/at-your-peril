@@ -1,6 +1,7 @@
 # Sweeps: rowing her in a calm
 
-Status: plan, 2026-12-18 (at-your-peril-ce). The user said yes after T98 (`tickets.md`, T97's report from 4b): "Sweeps
+Status: plan, 2026-12-18 (at-your-peril-ce), with the user's answers of the same day (passed on by the coordinator) in
+"Decided". The user said yes after T98 (`tickets.md`, T97's report from 4b): "Sweeps
 for brig-sloops, gun-brigs and luggers: yes, after T98, from a plan in the repo." The coordinator handed it to ce on
 2026-12-18. Build after 4b's T98 and T105 measure has landed, so that this does not move the fight figures under it.
 The research is in `docs/references/sweeps.md`.
@@ -41,7 +42,7 @@ them in, and her speed in a flat calm with every sweep manned. ESTIMATES, from t
 - **The gun-brig** (the *Vigilante*'s class): 12 sweeps, 3 men each (36 men), 3 minutes out, 1½ in, 1¾ knots.
 - **The lugger** (the *Furet*'s): 12 sweeps, 2 men each (24 men), 2 minutes out, 1 in, 2½ knots. Luggers were light
   and built to row.
-- **Not now:** the frigates, the cutter, and the chasse-marée merchants. See "Questions" for the merchants.
+- **Not now:** the frigates, the cutter, and the chasse-marée merchants (the user: merchants not now).
 
 ### How the sweeps drive her
 
@@ -55,6 +56,10 @@ Sweeps out and manned, she has a forward push, a **pull** at her centre like the
 - **goes with the men.** Fewer men give less push. Her speed then goes with the square root of the men: half the men,
   about 0.7 of the speed. That is the *Pasley* out-pulled by a xebec with more sweeps and more men.
 - **falls in a sea**, from full at half a metre of sea to nothing at a metre and a half.
+- **falls as the men tire.** After an hour at the sweeps the party's push falls by a quarter (`SWEEP_FATIGUE`, one
+  figure for the party; ESTIMATE). Her speed then falls to about 0.87 of what it was. The source is the
+  *Brevdrageren*'s small crew, "nearly exhausted by their labour at the guns and at the sweeps", and the *Wizard*'s
+  "fatigued" crew after a night's sweeping. Fresh men at the sweeps, or a spell with them laid in, end it (below).
 
 ### How the sweeps turn her
 
@@ -66,6 +71,10 @@ again. This is the *Entreprenante* "getting round" by her starboard sweeps.
 
 ### Men, and the guns they come from
 
+The captain mans **all the sweeps or half of them** (the user, 2026-12-18). Half means every other sweep on each side,
+so she still goes straight. Half the men give half the push, and about 0.7 of the speed, and take half the men from the
+guns.
+
 The sweeps are a work party, `"sweeps"`, drawn like the pumps' party:
 
 - **Not at quarters**, the watch rows. Nothing else is thinned.
@@ -74,6 +83,20 @@ The sweeps are a work party, `"sweeps"`, drawn like the pumps' party:
   This is the real price: the *Brevdrageren*'s small crew "nearly exhausted by their labour at the guns and at the
   sweeps".
 - **"Lay in the sweeps"** releases the party, and the men go back to their guns.
+
+### Tiring, and relieving the men
+
+An hour after the party last came fresh to the sweeps, the push falls by `SWEEP_FATIGUE`, and the first lieutenant asks
+whether to rest them or relieve them (below). Either ends the tiring:
+
+- **Relieving** ("relieve the men at the sweeps") sends the party back and draws fresh men in their place. Not at
+  quarters, the watch below comes up. At quarters, the fresh men come from the gun crews that are still whole, so other
+  guns fall silent, and the tired men go back to the guns they came from. The sweeps keep pulling while the men change
+  over.
+- **Resting** is laying the sweeps in. After a quarter of an hour's spell the same men are fresh again.
+- **Tired men at the guns.** For half an hour after they leave the sweeps, a gun crew that has men back from them loads
+  a little slower: a tenth more time to load (ESTIMATE). This is the *Brevdrageren*'s "labour at the guns and at the
+  sweeps".
 
 Getting them out takes the class's minutes. She has no push until they are out, and a minute's work goes on each
 order to lay them in. A sweep that the ship's own guns need to fire through is not a question here: the sweep ports
@@ -90,22 +113,27 @@ calm. The first lieutenant tells it: "They've shot away three of the sweeps, sir
 
 Every order goes through the parser (`command-system.md`, "Every order goes through the parser"):
 
-- **The intent:** `{ kind: "sweeps", out: boolean }`.
-- **The lexicon:** "out sweeps", "get the sweeps out", "man the sweeps", "sweep her" for out; "in sweeps", "lay in
-  the sweeps", "unship the sweeps", "secure the sweeps" for in.
+- **The intent:** `{ kind: "sweeps", work: "out" | "half" | "in" | "relieve" }`.
+- **The lexicon:** "out sweeps", "get the sweeps out", "man the sweeps", "sweep her" for out; "man half the sweeps",
+  "out half the sweeps" for half; "in sweeps", "lay in the sweeps", "unship the sweeps", "secure the sweeps", "rest the
+  men at the sweeps" for in; "relieve the men at the sweeps", "fresh hands to the sweeps" for relieve. "Man all the
+  sweeps" with half manned brings the rest out.
 - **The fixtures:** lines in every tier. The Jev verb and the model's kind are queued in `docs/review/rerecord-queue.md`,
   and the intent is listed in `WAITING_FOR_RERECORD` until the paid re-record.
 - **The master answers:**
   - "Aye aye, sir. Out sweeps." Then, when they are out: "Sweeps out and manned, sir." At quarters, the first
     lieutenant names what that costs, as he does for the pumps: "The after guns' crews are at the sweeps, sir: four
     guns can't be worked."
+  - Half: "Half the sweeps, aye." At quarters the first lieutenant names the guns, fewer than for all.
   - "In sweeps, aye." Then: "Sweeps laid in, sir."
+  - Relieve: "Fresh hands to the sweeps, aye." At quarters the first lieutenant names the guns the fresh men leave.
 - **Refusals,** in the master's words:
   - Her class has none: "She has no sweeps, sir."
   - In a breeze where they will not serve (she is making more than 4 knots under sail): "She's going faster than we
     could pull her, sir."
   - In a sea that will not let them row: "We'll not pull her in this sea, sir."
   - Every sweep shot away: "We've no sweeps left, sir."
+  - Relieve with no sweeps out: "The sweeps are in, sir."
 - **Help:** a `sweeps` topic in `src/cli/help.ts`, and a section in `docs/player/sails.md`, then
   `npx tsx src/cli/help.ts --write`.
 
@@ -124,6 +152,9 @@ her to move.
   reach of our carronades, and we are not sweeping: "She has the range of us, sir, and there's no wind to close her.
   We might sweep down on her, if you'll spare the after guns' crews." The proposal is the `sweeps` order. This uses his
   watch on the captain's aims (`src/orders/lieutenant.ts`) and the rule that decides when a matter is raised again.
+- **The first lieutenant, the men tiring.** An hour after they came fresh to the sweeps: "The men at the sweeps are
+  tiring, sir. Shall I relieve them, or rest them a spell?" The proposal is the order to relieve them; "rest them" lays
+  the sweeps in. If the captain lets it pass, he raises it again by the rule that decides when a matter is raised again.
 - **The first lieutenant, the sweeps shot away,** as above.
 
 ## The French get them too
@@ -161,36 +192,39 @@ they are until step 6, when the officers first offer them.
   each class's calm speed; half the men about 0.7 of it; nothing at 4 knots; nothing in a sea of 1.5 m; golden unchanged.
 - **S2, the turning.** With sweeps out and no way, the helm's course turns her by the sweeps. Test: the Albatross turns
   90 degrees in about three minutes, and holds her heading after.
-- **S3, the party.** Out and in take the class's minutes. The men come from the watch, or at quarters from the hands to
-  spare and then the after guns. In sweeps releases them. Tests: the party's men; the guns silenced at quarters; no push
-  until they are out.
+- **S3, the party.** Out, half and in take the class's minutes. The men come from the watch, or at quarters from the
+  hands to spare and then the after guns. In sweeps releases them. Tests: the party's men, all and half; the guns
+  silenced at quarters, fewer for half; half the sweeps about 0.7 of the speed; no push until they are out.
+- **S3b, tiring.** The push falls by `SWEEP_FATIGUE` an hour after the men came fresh; relieving draws fresh men, from
+  other guns at quarters; a quarter hour laid in rests them; tired men load a tenth slower for half an hour. Tests for
+  each.
 - **S4, the orders through the parser.** The intent, the lexicon, the fixtures, the master's answers and refusals; the
   Jev verb and the model's kind queued for the re-record; the help topic and the guide. `test/command/coverage.test.ts`
   holds the first five.
 - **S5, sweeps shot away.** In the umpires' rulings and in real damage; the first lieutenant's report; she cannot turn
   in a calm with them all gone.
 - **S6, the officers.** The master's offer when becalmed, and to lay them in when a breeze comes; the first lieutenant's
-  at quarters when the enemy has the range of us.
+  at quarters when the enemy has the range of us, and when the men tire.
 - **S7, the French.** The commanders and the coded captain sweep in a calm by the rules above. A test plays the first
   command in a calm at a few seeds and checks that the *Vigilante* holds her range and the *Furet* takes our quarter.
 - **S8, the god view, the deck page and the demo script.** The layers above, and the demo as the acceptance test.
 
-## Questions, with the answer this plan takes until told otherwise
+## Decided (the user, 2026-12-18, passed on by the coordinator)
 
-1. **Tiring.** The *Wizard*'s crew were "fatigued" after hours at the sweeps. Not at quarters the watches relieve each
-   other, so a steady pace is fair. At quarters there are no spells. The plan leaves tiring out. The alternative is to
-   have the push fall to three quarters after an hour at quarters.
-2. **Half the sweeps.** Should the captain be able to man only some of the sweeps at quarters, to keep more guns
-   working ("man the forward sweeps")? The plan says no: all or none. Half the men would give about 0.7 of the speed,
-   which is worth having, but it is another order and another choice to explain.
-3. **The merchants.** Chasse-marées carried sweeps too. A merchant sweeping away from a becalmed brig changes the
-   convoy fight a good deal. The plan leaves them out; they could come after the escorts' sweeps are played.
-4. **A level for it.** The demo script needs a calm. The plan builds the demo on a test world: the first command's
-   ships, made calm. The alternative is a short level of its own, "becalmed", in the level menu.
-5. **Boats towing her.** Towing a becalmed ship by her boats was common. It is not in this plan.
+1. **Tiring: yes, simply.** After about an hour at the sweeps the speed falls by a share, and the first lieutenant asks
+   to rest or relieve them. Men fresh from the sweeps load a little slower. One fatigue figure for the party, marked
+   ESTIMATE, citing the *Brevdrageren*'s crew "nearly exhausted". (Built as above: `SWEEP_FATIGUE`, a quarter of the
+   push; a tenth more time to load for half an hour.)
+2. **Half the sweeps: yes.** "Man half the sweeps" or all: speed by the square root of the men, about 70% at half, with
+   fewer guns silent.
+3. **The merchants' sweeps: not now.**
+4. **The demo:** the first command made calm, on a test world. No new level.
+5. **Boats towing her: later.** It is the next piece after this plan (below).
 
 ## Not in this plan
 
-- Towing by boats in a calm (question 5).
+- **Towing by her boats in a calm: the next piece** (the user, 2026-12-18: later). Her boats ahead on a tow line, pulling
+  her head round or along, built on the tow (`src/orders/tow.ts`) and the boats' oars (`OARS_KN` in
+  `src/orders/boat-officer.ts`).
 - Frigates' sweeps. Some frigates had them, but the user's decision names brig-sloops, gun-brigs and luggers.
 - The gunboat as a class.
