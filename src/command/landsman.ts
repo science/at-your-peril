@@ -27,6 +27,8 @@ export interface LandsmanAsk {
   /** The whole normalised line (after the rows' words are put in). */
   said: RegExp;
   question: string;
+  /** The order asked about, when it is one ("How far to larboard?" is a steer). */
+  verb?: IntentKind;
   options?: IntentKind[];
   /** The captain's answer made whole: "two points" after "How far to larboard, sir?" is "two points to larboard". */
   complete?: (answer: string, m: RegExpExecArray) => string;
@@ -135,6 +137,7 @@ export const LANDSMAN_ASKS: readonly LandsmanAsk[] = [
     id: "how-far",
     said: new RegExp(`^${TURN} (?:to )?(larboard|starboard)$`),
     question: "How far to $1, sir?",
+    verb: "steer",
     complete: (answer, m) => `${answer.replace(/[.!?]+$/, "").trim()} to ${m[1]}`,
   },
 ];

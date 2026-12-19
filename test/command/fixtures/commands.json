@@ -8974,6 +8974,306 @@
       "model": [
         "the wreck's pounding our side, cut it all away now"
       ]
+    },
+    {
+      "id": "landsman-points-left",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "two points to the left",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "relative",
+            "deg": -22.5
+          }
+        }
+      },
+      "lexicon": [
+        "two points to the left",
+        "alter course two points to the left",
+        "turn two points left",
+        "bring her two points to the left"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "landsman-point-right",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "a point to the right",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "relative",
+            "deg": 11.25
+          }
+        }
+      },
+      "lexicon": [
+        "a point to the right",
+        "come a point to the right",
+        "turn a point right",
+        "turn her a point to the right"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "landsman-degrees-left",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "left ten degrees",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "relative",
+            "deg": -10
+          }
+        }
+      },
+      "lexicon": [
+        "left ten degrees",
+        "turn ten degrees to the left"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "landsman-guns-left",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "fire the left guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "broadside",
+          "side": "larboard"
+        }
+      },
+      "lexicon": [
+        "fire the left guns",
+        "fire the left broadside",
+        "give her the left broadside"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "landsman-faster",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "speed up",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "shift-sail",
+          "by": "more"
+        }
+      },
+      "lexicon": [
+        "speed up",
+        "go faster",
+        "faster",
+        "more speed",
+        "pick up speed",
+        "put up more sails",
+        "raise the sails"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "landsman-slower",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "slow down",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "shift-sail",
+          "by": "less"
+        }
+      },
+      "lexicon": [
+        "slow down",
+        "slow her down",
+        "go slower",
+        "reduce speed",
+        "take down the sails",
+        "lower the sails"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "landsman-full-speed",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "full speed ahead",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "shift-sail",
+          "by": "more"
+        }
+      },
+      "lexicon": [
+        "full speed ahead",
+        "full speed"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "landsman-stop",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "stop",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "heave-to"
+        }
+      },
+      "lexicon": [
+        "stop",
+        "halt",
+        "full stop",
+        "come to a stop",
+        "stop here"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "landsman-reverse",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "reverse",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "stop"
+        }
+      },
+      "lexicon": [
+        "reverse",
+        "back up",
+        "go backwards"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "landsman-straight",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "go straight ahead",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "relative",
+            "deg": 0
+          }
+        }
+      },
+      "lexicon": [
+        "go straight ahead",
+        "keep going straight",
+        "straight on",
+        "go straight"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "landsman-all-sails-down",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "take down all the sails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-sail",
+          "preset": "bare poles"
+        }
+      },
+      "lexicon": [
+        "take down all the sails",
+        "lower all sails",
+        "take down every sail"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "landsman-launch",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "launch the boat",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hoist",
+          "way": "out",
+          "boat": "first-cutter"
+        }
+      },
+      "lexicon": [
+        "launch the boat",
+        "launch the cutter",
+        "put out the boat",
+        "put the boat in the water"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "landsman-turn-round",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "turn her round",
+      "expect": {
+        "kind": "clarify"
+      },
+      "lexicon": [
+        "turn her round",
+        "turn around",
+        "turn back",
+        "go back",
+        "turn the ship around"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "landsman-turn-left",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "turn left",
+      "expect": {
+        "kind": "clarify",
+        "verb": "steer"
+      },
+      "lexicon": [
+        "turn left",
+        "turn right",
+        "steer left",
+        "go left"
+      ],
+      "jev": [],
+      "model": []
     }
   ]
 }

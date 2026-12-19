@@ -109,7 +109,7 @@ function landsmans(line: string, ctx: ParseContext): Interpretation | null {
   const words = [...(sea?.used.map((u) => u.id) ?? []), ...(asked && !sea ? [asked.ask.id] : [])];
   if (asked) {
     const question = asked.ask.question.replace(/\$(\d)/g, (_, k: string) => asked.m[Number(k)] ?? "");
-    const reply: Reply = { kind: "clarify", question, ...(asked.ask.options ? { options: [...asked.ask.options] } : {}) };
+    const reply: Reply = { kind: "clarify", question, ...(asked.ask.verb ? { verb: asked.ask.verb } : {}), ...(asked.ask.options ? { options: [...asked.ask.options] } : {}) };
     return { text, clauses: [text], reply, unresolved: false, tier: "lexicon", landsman: { words } };
   }
   if (!sea) return null;

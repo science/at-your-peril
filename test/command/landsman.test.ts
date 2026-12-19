@@ -68,7 +68,7 @@ describe("the lexicon reads a landsman's order as the sea's (T108)", () => {
     expect(round.reply).toEqual({ kind: "clarify", question: "Turn her round, sir? Tack or wear?", options: ["tack", "wear"] });
     expect(round.landsman?.words).toEqual(["turn-round"]);
     const left = read("turn left");
-    expect(left.reply).toMatchObject({ kind: "clarify", question: "How far to larboard, sir?" });
+    expect(left.reply).toEqual({ kind: "clarify", question: "How far to larboard, sir?", verb: "steer" });
     expect(left.landsman?.words).toEqual(["left"]);
   });
 });
