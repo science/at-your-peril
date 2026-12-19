@@ -1,0 +1,72 @@
+/**
+ * No study through our own ship (T117, the user's UAT, 2026-12-19). Rays from the eye to a few points on the vessel
+ * in the middle of the glass: if every one strikes a part of our own ship nearer than she is, she is hidden and is
+ * not studied. Only the parts tagged here block: the hull's sides and bulwarks, the masts with their tops, the yards,
+ * the bowsprit and jib-boom (ship3d.ts tags them). The sails do not (T119: with the glass up they are see-through),
+ * nor the rigging's lines, the flags, the people or the small fittings on deck. The page's alone: what the game's
+ * officers and lookouts see (known.ts) is untouched.
+ */
+import * as THREE from "three";
+
+/** A part's words, or how to name it from where the ray strikes it (in the ship's own axes: x forward, y up). */
+export type PartName = string | ((at: THREE.Vector3) => string);
+
+const KEY = "blocksGlass";
+
+/** Tag a part of our ship, and every mesh it holds, as standing in the glass's way. Returns it. */
+export function blocks<O extends THREE.Object3D>(o: O, part: PartName): O {
+  o.traverse((x) => { if (x instanceof THREE.Mesh) x.userData[KEY] = part; });
+  return o;
+}
+
+/** The tagged meshes of a ship, with the ship whose axes name a part. */
+export interface Blockers { root: THREE.Object3D; meshes: THREE.Mesh[] }
+
+export function blockersOf(root: THREE.Object3D): Blockers {
+  const meshes: THREE.Mesh[] = [];
+  root.traverse((x) => { if (x instanceof THREE.Mesh && x.userData[KEY] !== undefined) meshes.push(x); });
+  return { root, meshes };
+}
+
+/** Whether it is drawn: it and everything it hangs from shown (a mast carried away is hidden, guns run in, ...). */
+function shown(o: THREE.Object3D | null): boolean {
+  for (let x = o; x; x = x.parent) if (!x.visible) return false;
+  return true;
+}
+
+const ray = new WeakMap<Blockers, THREE.Raycaster>();
+
+/** The part nearest the eye on the way to `to`, short of it, or null if the way is clear. */
+function blockerOn(b: Blockers, eye: THREE.Vector3, to: THREE.Vector3): string | null {
+  const dir = to.clone().sub(eye);
+  const far = dir.length();
+  if (far === 0) return null;
+  let r = ray.get(b);
+  if (!r) { r = new THREE.Raycaster(); ray.set(b, r); }
+  r.set(eye, dir.normalize());
+  r.near = 0;
+  r.far = far;
+  const hit = r.intersectObjects(b.meshes, false).find((h) => shown(h.object));
+  if (!hit) return null;
+  const part = hit.object.userData[KEY] as PartName;
+  return typeof part === "string" ? part : part(b.root.worldToLocal(hit.point.clone()));
+}
+
+/**
+ * Hidden behind our own ship: the part in the way of the first ray, if every ray from the eye to her points is
+ * blocked; null if any one is clear (she shows somewhere, and the glass makes her out).
+ */
+export function hiddenBehind(eye: THREE.Vector3, points: readonly THREE.Vector3[], b: Blockers): string | null {
+  let first: string | null = null;
+  for (const p of points) {
+    const part = blockerOn(b, eye, p);
+    if (part === null) return null;
+    first ??= part;
+  }
+  return first;
+}
+
+/** The line under the glass, once a hold: "(The foremast is in the way.)". */
+export function inTheWay(part: string): string {
+  return `(The ${part} is in the way.)`;
+}

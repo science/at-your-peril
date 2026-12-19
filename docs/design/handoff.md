@@ -593,6 +593,37 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T116 and T117: the glass lowered to cross the deck, and no study through our own ship (2026-12-19, glass-sight worktree, session 21)
+
+The user's UAT of 2026-12-19 (tickets.md). Both are the deck page's alone; the game is untouched.
+
+- **T116.** Crossing the deck with the glass up (Alt+W/A/S/D, the number pad, Page Up and Down) lowers it first, as Tab
+  does (`lowerGlass`, in the station-key handler of `tools/deck/src/main.ts`), the eye looking where it did before the
+  glass came up, and it stays down at the new place. `relevel`, which levelled the glass again from the new height of
+  eye, is gone. A study under way ends with the lowering, as `GlassHold` already did when the glass came down. The deck
+  browser test "raises the glass level on the horizon ... and goes to the taffrail" says so, and ends at the taffrail
+  as before so the tests after it start where they did. T119's fifth place (ce) comes through the same handler.
+- **T117.** `tools/deck/src/blocked.ts`, pure and unit tested (`test/deck/blocked.test.ts`): parts of our ship are
+  tagged as standing in the glass's way (`blocks`, a name or a function of where the ray strikes, kept in each mesh's
+  `userData`), gathered once when she is built (`blockersOf`), and `hiddenBehind` casts a ray from the eye to each
+  point on her; she is hidden if every ray strikes a shown, tagged part short of her, and the part named is the
+  nearest on the first ray. `stepHold` (main.ts) asks it for the vessel `centred` finds, at three points (`herPoints`:
+  her waterline, her side at 15% of her height up to 2.5 m, and halfway up her masts); hidden, she does not count as in
+  the middle, and `inTheWay` gives one line a hold ("(The mizzenmast is in the way.)").
+  - **What blocks** (`ship3d.ts`): the hull's sides and bulwarks ("the bow" forward of 0.4 of her length, else "the
+    bulwark"); each mast section and, for our own ship only, that mast's caps, tops and crosstrees in a kit of their own
+    ("the foremast"; "the mast" in a vessel with one); each yard with its furled sail ("the fore yard" for a course,
+    else "the fore topsail yard"); the bowsprit, its outer half "the jib-boom". **What does not:** the sails (T119), the
+    rigging's lines, the flags, the people, and the deck's small fittings (the rail's cap and nettings, the boats on the
+    booms, the capstan, the binnacle), left out for simplicity. A part not drawn (a mast carried away) does not block.
+  - Ships in sight keep one merged kit of tops for all their masts, so they draw no more than before; our own has a
+    few more meshes (one tops kit a mast).
+  - The browser test ("no study through our own ship", its own game): a brig lying a mile dead ahead, the glass held on
+    her from the taffrail (on the centreline): no study, and "(The mizzenmast is in the way.)"; from the forecastle she
+    is studied. With the check switched off, the first fails ("study brig" sent): proved red.
+  - The cost: three rays a picture, and only with the glass up and a vessel in its middle. three.js tests every
+    triangle of a mesh whose bounding sphere a ray meets (there is no spatial index); the hull's sides have the most.
+
 ### Audit of the found-and-not-mended list (2026-12-19, audit worktree, session 21)
 
 The coordinator's direction: measure each item on CLAUDE.md's "Found and not yet mended" list on main, strike what no

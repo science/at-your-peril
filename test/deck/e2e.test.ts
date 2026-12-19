@@ -964,6 +964,72 @@ describe.skipIf(!RUN)("the glass held on a ship studies her (the user's UAT of t
   });
 });
 
+describe.skipIf(!RUN)("no study through our own ship (T117, the user's UAT, 2026-12-19)", () => {
+  let browser: Browser, page: Page, server: VizServer, session: Session;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    const { addVessel, stepWorld } = await import("../../src/orders/world.ts");
+    const { ALBATROSS } = await import("../../src/ship/classes/albatross.ts");
+    const { estimateWeatherliness } = await import("../../src/orders/orders.ts");
+    const { frigateAtSea } = await import("../orders/support.ts");
+    const w = frigateAtSea({ seed: 1 }), me = ours(w).ship;
+    // A brig lying a mile dead ahead of us, broadside on.
+    const h = me.heading * Math.PI / 180;
+    addVessel(w, { id: "brig", cls: ALBATROSS, name: "Vigilante", preset: "plain sail", heading: (me.heading + 90) % 360, speedKn: 0, x: me.x + 1852 * Math.sin(h), y: me.y + 1852 * Math.cos(h), weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 13) });
+    for (const v of w.ships) delete v.known;
+    for (let i = 0; i < 60; i++) stepWorld(w);
+    session = createSession(w, { scenario: "hidden", seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  /** Keep the eye on her for a while, with the glass up: the hold needs 2 s of her in the middle. */
+  const holdOnHer = async (ms: number) => {
+    for (let i = 0; i < ms / 250; i++) {
+      await page.evaluate(() => {
+        const d = (window as unknown as { __deck: { look: { yaw: number }; latest(): { own: { heading: number }; things: { id: string; dx: number; dy: number }[] } } }).__deck, f = d.latest();
+        const b = f.things.find((t) => t.id === "brig")!;
+        d.look.yaw = ((Math.atan2(b.dx, b.dy) * 180) / Math.PI - f.own.heading + 540) % 360 - 180;
+      });
+      await page.waitForTimeout(250);
+    }
+  };
+  const words = () => page.evaluate(() => (window as unknown as { __deck: { words(): string[] } }).__deck.words());
+
+  it("from the taffrail, dead astern of her masts, the glass makes nothing of her and says what is in the way", async () => {
+    await page.keyboard.press("Alt+KeyS");
+    await holdOnHer(500);
+    await page.keyboard.press("Tab");
+    await holdOnHer(3500);
+    expect(session.history.map((h) => h.line)).not.toContain("study brig");
+    const told = (await words()).filter((l) => / is in the way\.\)$/.test(l));
+    expect(told).toEqual(["(The mizzenmast is in the way.)"]);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "16c-hidden.png") }); }
+    expect(errors).toEqual([]);
+  });
+
+  it("from the forecastle, clear of the bowsprit, she is studied", async () => {
+    await page.keyboard.press("Alt+KeyW"); // the glass comes down as he goes (T116)
+    await holdOnHer(500);
+    await page.keyboard.press("Tab");
+    await holdOnHer(3500);
+    expect(session.history.map((h) => h.line)).toContain("study brig");
+    expect(errors).toEqual([]);
+  });
+});
+
 describe.skipIf(!RUN)("the Fix tool on the chart in the browser (the coordinator's item 5)", () => {
   let browser: Browser, page: Page, server: VizServer, session: Session;
   const errors: string[] = [];

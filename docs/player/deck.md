@@ -160,6 +160,9 @@ the hands stand and work.
   glass on her again to see them again, the clock stopped or not. She may sway out of the middle
   for a moment without the hold beginning again. The same can be typed: `study the brig` (`harm`
   for her harm).
+  The glass cannot study a ship through your own: if your hull, a mast, a yard or the bowsprit stands
+  between you and every part of her, nothing is made out, and a line says what is in the way ("(The
+  mizzenmast is in the way.)"). Move along the deck. Your own sails do not block a study.
 - **The study's plot**, to the right of the binnacle, comes up with a study and fades with its
   lines: a small dial, bow up like the wind dial, of how she and you stand. You are the white dot
   at the centre and she the amber one where she bears, each with an arrow along her course, the

@@ -18,6 +18,7 @@ import { levelsOf, mastAt, standingRigging, yardRigging } from "./rigging.ts";
 import { CLOTH_TILE, PLANK_TILE, grating, planks, sailcloth, sidePlanks } from "./textures.ts";
 import { buildFlags, type Flags } from "./flags.ts";
 import { HAMMOCKS, nettingAt, sheerAt } from "./rail.ts";
+import { blocks } from "./blocked.ts";
 
 /** How each sail stands, as the page knows it. */
 export interface SailLook {
@@ -127,8 +128,11 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   // Masts in sections, so a section carried away can be taken out.
   const mastMat = lambert(COLORS.mast);
   const sections: { mast: string; level: number; mesh: THREE.Mesh }[] = [];
-  const spars = new Kit();
+  // The caps, tops and crosstrees: one kit for a ship in sight, one a mast for our own, kept with its mast as one
+  // part in the glass's way (blocked.ts, T117).
+  const shared = new Kit();
   for (const m of shape.masts) {
+    const spars = o.own ? new Kit() : shared;
     let from = h.open ? 0.2 : h.deck - 0.2;
     const L = levelsOf(shape, m);
     m.tops.forEach((top, level) => {
@@ -140,7 +144,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       mesh.position.set(mastAt(shape, m, mid), mid, 0);
       mesh.rotation.z = (m.rake * Math.PI) / 180; // raked aft: the head toward −x
       shadows(mesh, true, false);
-      root.add(mesh);
+      root.add(blocks(mesh, mastWord(shape, m.id)));
       sections.push({ mast: m.id, level, mesh });
       // The cap at the head of each section but the last.
       if (level < m.tops.length - 1) {
@@ -161,6 +165,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       for (const dx of [-0.5, 0.35]) box(spars, "darkWood", 0.12, 2 * L.crossHalf, 0.12, cx + dx, 0, L.crosstrees!);
       for (const dy of [-0.3, 0.3]) box(spars, "darkWood", 1.4, 0.12, 0.14, cx - 0.1, dy, L.crosstrees!);
     }
+    if (o.own) for (const mesh of addKit(spars)) blocks(mesh, mastWord(shape, m.id));
   }
   let bowsprit: THREE.Mesh | null = null;
   if (shape.bowsprit) {
@@ -170,9 +175,11 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
     bowsprit = new THREE.Mesh(g, mastMat);
     bowsprit.position.set((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, 0);
     bowsprit.rotation.z = -Math.atan2(to[0] - from[0], to[1] - from[1]);
-    root.add(bowsprit);
+    // Its outer half is the jib-boom, to the captain looking for what is in his way (T117).
+    const cap = (from[0] + to[0]) / 2;
+    root.add(blocks(bowsprit, (at) => (at.x > cap ? "jib-boom" : "bowsprit")));
   }
-  addKit(spars);
+  if (!o.own) addKit(shared);
 
   // The standing rigging, and the ratlines on a ship near enough to show them.
   const rig = standingRigging(shape);
@@ -218,6 +225,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       fg.translate(0, r * 1.2, 0);
       furl = new THREE.Mesh(fg, furlMat);
       yard.add(furl);
+      blocks(yard, yardWord(shape, s));
     }
     return { shape: s, meshes, yard, furl };
   });
@@ -433,6 +441,16 @@ interface HullKit {
 }
 
 /** Where the wheel stands: abaft the mizzen on the quarterdeck, or well aft in a ship with none. */
+/** A mast in the captain's words: the foremast, the mainmast, the mizzenmast; a vessel with one, the mast. */
+function mastWord(shape: ShipShape, id: string): string {
+  return shape.masts.length === 1 ? "mast" : `${id}mast`;
+}
+
+/** A yard in his words: a course's is the fore or main yard, the rest by their sail (the fore topsail yard). */
+function yardWord(shape: ShipShape, s: SailShape): string {
+  return s.id.endsWith("-course") ? `${s.mast} yard` : `${s.id.replace(/-/g, " ")} yard`;
+}
+
 function wheelPlace(shape: ShipShape): { x: number; z: number } {
   const h = shape.hull;
   const mizzen = shape.masts.find((m) => m.id === "mizzen" && m.tops.length >= 3);
@@ -522,7 +540,9 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
     // the hull's colours, the inside of the bulwarks in red ochre, as the navy painted them.
     const outside = k.lambert(0xffffff, { side: THREE.BackSide, vertexColors: true, map: sidePlanks() });
     const inside = k.lambert(COLORS.inside);
-    root.add(k.shadows(new THREE.Mesh(g, outside), false, true), k.shadows(new THREE.Mesh(g, inside), false, true));
+    // In the glass's way (T117): her bows forward, the bulwark elsewhere.
+    const side = (at: THREE.Vector3) => (at.x > 0.4 * shape.hull.lwl ? "bow" : "bulwark");
+    root.add(blocks(k.shadows(new THREE.Mesh(g, outside), false, true), side), blocks(k.shadows(new THREE.Mesh(g, inside), false, true), side));
   }
   // The ports of the upper deck, black in the band; their lids open when the guns are out (not shown).
   const fit = new Kit();

@@ -459,6 +459,17 @@ asks and shows.
   `study <vessel id>`. Held on for 5 s in all, it sends `study <vessel id> harm`. Each is sent once
   a hold; she must leave the middle to be studied again. If the left button is held (the glass
   steadied) it adds `steady`. Steadying is not required; it makes the study better.
+- **Not through our own ship** (T117, the user's UAT, 2026-12-19). Before she counts as in the
+  middle, rays go from the eye to three points on her: her waterline, her side, and halfway up her
+  masts (`tools/deck/src/blocked.ts`). If every one strikes a part of our own ship short of her, she
+  is hidden: no hold begins, and one line under the glass, once a hold, names the nearest part in the
+  way ("(The mizzenmast is in the way.)"). Only these parts block: the hull's sides and bulwarks (the
+  bow forward of 0.4 of her length), each mast with its tops, the yards with their furled sails, and
+  the bowsprit, whose outer half is the jib-boom. The sails do not (T119: with the glass up they are
+  see-through), nor the rigging's lines, the flags, the people, or the small fittings on deck (the
+  rail's nettings, the boats on the booms, the capstan), which are left out for simplicity. A part
+  carried away or not drawn does not block. The page's alone: the game's own sight (`known.ts`) is
+  untouched.
 - **A game control, not an order:** `study` is typed-command style, like `erase mark`, kept in the
   command log so a replay reproduces it, and not sent to the parser. It is accepted only for a
   vessel in sight from our deck (`clarity` > 0), not a boat of ours, with the captain on deck.

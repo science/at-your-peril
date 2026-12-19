@@ -32,6 +32,7 @@ import type { LandSheet } from "../../../src/present/land.ts";
 import { LandView } from "./land3d.ts";
 import { ChartPage } from "./chart-view.ts";
 import { STATIONS, nextStation, stationAt, stationForKey, weatherSide } from "./stations.ts";
+import { blockersOf, hiddenBehind, inTheWay, type Blockers } from "./blocked.ts";
 import { buildCrew, type Crew } from "./figures.ts";
 import { asideOf, dwellStep } from "./crew.ts";
 import { BowMesh, Track, WakeMesh, wakeMaterial } from "./wake.ts";
@@ -195,6 +196,10 @@ let steadyAt = 0;
  */
 const glassHold = new GlassHold();
 let holdAt = 0;
+/** The parts of our own ship that stand in the glass's way (blocked.ts, T117), gathered when she is built. */
+let ownBlockers: Blockers | null = null;
+/** The vessel last told hidden behind our ship, so the line comes once a hold. */
+let toldHidden: string | null = null;
 const studyShown = new StudyShown();
 /**
  * The deck's pace (pace.ts): the motion clock the waves and her sway run on, quickened at most a little
@@ -383,6 +388,7 @@ function drawFrame(f: PovFrame, wall: number): void {
     if (own) { scene.remove(own.root); own.dispose(); ownBow?.dispose(); }
     if (crew) crew.dispose();
     own = buildShip(shape, { own: true });
+    ownBlockers = blockersOf(own.root);
     ownBow = new BowMesh(wakeMat, shape.hull.outline, shape.hull.lwl);
     own.root.add(ownBow.mesh);
     crew = buildCrew(shape, { shadows: true });
@@ -784,14 +790,30 @@ function stepHold(f: PovFrame, now: number): void {
       if (p.z > 1) continue;
       pts.push({ id: t.id, x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight });
     }
-    middle = centred(pts, window.innerWidth, window.innerHeight);
-  }
+    const seen = centred(pts, window.innerWidth, window.innerHeight);
+    // Hidden behind our own hull, a mast, a yard or the bowsprit, she is not studied (T117): rays from the eye to her
+    // waterline, her side and halfway up her masts, every one struck short of her. Told once a hold.
+    const t = seen === null ? undefined : f.things.find((x) => x.id === seen);
+    const hidden = t && ownBlockers ? hiddenBehind(camera.position, herPoints(t), ownBlockers) : null;
+    if (hidden !== null) {
+      if (toldHidden !== seen) { addWords([inTheWay(hidden)]); toldHidden = seen; }
+    } else {
+      toldHidden = null;
+      middle = seen;
+    }
+  } else toldHidden = null;
   // Her study gone from the frame while she is held (the game dropped it as she altered), the hold asks again (T126).
   const studied = middle !== null && !!f.things.find((t) => t.id === middle)?.study;
   const line = glassHold.update(dt, look.glass && onDeck, middle, buttonDown, studied);
   // A hold completed shows what was made out of her afresh, even the same study with the clock stopped.
   if (line) studyShown.asked(line.split(" ")[1]!, now);
   if (line && ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line }));
+}
+
+/** The points of a vessel the glass looks for (scene): her waterline, her side and halfway up her masts. */
+function herPoints(t: SeenThing): THREE.Vector3[] {
+  const [x, y, z] = offsetToScene(t.dx, t.dy), h = Math.max(t.height, 3);
+  return [0.3, Math.min(2.5, 0.15 * h), 0.5 * h].map((up) => new THREE.Vector3(x, y + up, z));
 }
 
 /** What the glass made out of her, under her name, for 30 s of real time from when it first came (study.ts). */
