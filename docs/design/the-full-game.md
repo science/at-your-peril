@@ -168,6 +168,7 @@ was the exception.
 Later, an advanced tactic for both sides (the user, 2026-12-18, not built now): a broadside loaded
 with a mix of shot, some guns with chain and the rest with round, as the French manual prescribed
 (two guns a side with chain). Until then every gun of a broadside carries one kind of shot, for
+the French as for the player (`docs/design/tickets.md`, T105).
 
 Later (the user, 2026-12-18, not built now): **a broadside's shock, and striking rather than be raked.**
 Period accounts call a full broadside devastating to an enemy's spirit, and a ship with her stern open to a
@@ -186,7 +187,6 @@ additions, for her captain's decision, both scaled by his resolve:
 Research first: period instances of ships striking to a salvo or to a rake threatened, for the figures. Tune
 after the first command's playtest, since it shortens fights. The shock to our own people belongs to the
 ship's company (pillar 2), not to this.
-the French as for the player (`docs/design/tickets.md`, T105).
 
 ### 2. The ship's company: unit cohesion, the heart of the game
 
