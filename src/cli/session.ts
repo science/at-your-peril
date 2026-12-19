@@ -42,6 +42,7 @@ import { DODGE_S, dodgeWithin } from "../crew/station.ts";
 import { ourSailAnswer, whichAnswer } from "./deck.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
+import { captainDown } from "../orders/wounded.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
 import { levelAim, noteCaptain } from "../orders/level-orders.ts";
 import { orderBookOf, type Told } from "../orders/order-book.ts";
@@ -1068,6 +1069,7 @@ function eraseWords(cmd: string, rest: string[]): Rub | null {
  */
 function directionsWords(s: Session, which?: string): string[] {
   const world = s.clock.world, c = stationOf(world);
+  if (captainDown(world)) return [NO_CHART];
   if (c.at !== "below" || c.moving) return ["(The sailing directions are below. Go below to read them.)"];
   const sets = world.coast ? directionsFor(world.coast.name) : [];
   if (!sets.length) return ["(The sailing directions say nothing of this coast.)"];
@@ -1079,11 +1081,14 @@ function directionsWords(s: Session, which?: string): string[] {
   return [`${d.title.toUpperCase()}: ${sourceWords(d)}`, "", ...readDirections(d).flatMap((p, i) => (i ? ["", p] : [p])), ...(master ? ["", spoken("master", master)] : [])];
 }
 
+const NO_CHART = "(There is no chart in the cockpit: it is in your cabin, with the master.)";
+
 const rubbedOut = (n: number) => `(Rubbed out ${n} mark${n === 1 ? "" : "s"}.)`;
 
 /** The eraser, at the chart table only. The printed buoys are ink. */
 function erase(s: Session, rub: Rub): string[] {
   const world = s.clock.world, c = stationOf(world);
+  if (captainDown(world)) return [NO_CHART];
   if (c.at !== "below" || c.moving) return ["(The chart is below. Go below to work on it.)"];
   if ("all" in rub) { const n = eraseAll(world); return [n ? rubbedOut(n) : "(There is no pencil on the chart.)"]; }
   if ("older" in rub) { const n = eraseOlderThan(world, rub.older); return [n ? rubbedOut(n) : "(Nothing on the chart is so old.)"]; }
@@ -1119,6 +1124,7 @@ function howTheyStand(world: World): string[] {
 /** The chart in words (the text game's chart table): each pencil mark by its number, with the time written beside it. */
 function chartWords(s: Session): string[] {
   const world = s.clock.world, c = stationOf(world);
+  if (captainDown(world)) return [NO_CHART];
   if (c.at !== "below" || c.moving) return ["(The chart is below. Go below to work on it.)"];
   const marks = chartOf(world).marks, head = `The chart, ${clockTime(world.t)}.`;
   const lead = castsWords(world);
@@ -1149,6 +1155,8 @@ function markWords(m: PencilMark, own: PencilMark | undefined): string {
 /** The captain goes below to the chart, or up on deck. The officer of the watch has the deck while he is below. */
 function goToStation(s: Session, to: Where): string[] {
   const world = s.clock.world, was = stationOf(world);
+  // Wounded (--nerve; wounded.ts): in the cockpit for the rest of the mission.
+  if (captainDown(world)) return [to === "deck" ? "(The surgeon will not hear of it: you are to lie still in the cockpit.)" : "(You are below, in the cockpit.)"];
   const went = goTo(world, to);
   if (!went.ok) return [was.moving ? `(You are on your way ${to === "below" ? "below" : "on deck"}.)` : `(You are ${to === "below" ? "below" : "on deck"}.)`];
   return to === "below" ? [spoken("officer-of-the-watch", "Aye aye, sir. I have the deck.")] : ["(Going on deck.)"];
@@ -1156,19 +1164,22 @@ function goToStation(s: Session, to: Where): string[] {
 
 /** The line at a stop while he is below: the time, and her head by the tell-tale compass; nothing the cabin cannot see. */
 function belowLine(world: World): string {
-  const c = stationOf(world), where = c.moving ? `on the ladder, going ${c.moving.to === "below" ? "below" : "on deck"}` : "below at the chart";
-  return `${clockTime(world.t)} | ${compassName(ours(world).ship.heading)} by the tell-tale compass | ${where}`;
+  const c = stationOf(world), hurt = captainDown(world);
+  const where = hurt ? (c.moving ? "being carried below, wounded" : "in the cockpit, wounded") : c.moving ? `on the ladder, going ${c.moving.to === "below" ? "below" : "on deck"}` : "below at the chart";
+  // The cockpit has no tell-tale compass: it hangs in his cabin.
+  return hurt ? `${clockTime(world.t)} | ${where}` : `${clockTime(world.t)} | ${compassName(ours(world).ship.heading)} by the tell-tale compass | ${where}`;
 }
 
 /** Below, `status` gives only what the cabin knows: the tell-tale compass, the master's last heave of the log, the orders he gave. */
 function statusBelow(s: Session): string[] {
   const world = s.clock.world, c = stationOf(world), v = perceive(world);
-  const where = c.moving ? `On the ladder, going ${c.moving.to === "below" ? "below" : "on deck"}.` : "Below, at the chart table.";
+  const hurt = captainDown(world);
+  const where = hurt ? (c.moving ? "Being carried below, wounded." : "In the cockpit, wounded.") : c.moving ? `On the ladder, going ${c.moving.to === "below" ? "below" : "on deck"}.` : "Below, at the chart table.";
   // The master's last heave of the log, each hour and at each change, kept on the slate he works his reckoning from
   // (21's pickup, 2026-12-18); before he has hove it, the log as the captain left the deck.
   const hove = world.reckoned?.log, last = hove && (!c.log || hove.t >= c.log.t) ? hove : c.log;
   const log = last ? ` The log gave ${last.kn} knots${"drift" in last && last.drift ? ", her drift," : ""} at ${clockTime(last.t)}.` : "";
-  const lines = [`${where} ${clockTime(world.t)}. Heading ${compassName(ours(world).ship.heading)} by the tell-tale compass.${log}`];
+  const lines = [hurt ? `${where} ${clockTime(world.t)}.` : `${where} ${clockTime(world.t)}. Heading ${compassName(ours(world).ship.heading)} by the tell-tale compass.${log}`];
   const orders = [v.order, v.sailOrder].filter(Boolean).join("; ");
   lines.push(`Orders: ${orders || "none"}`);
   lines.push(`${s.clock.paused ? "Paused" : `Time ×${s.clock.rate}`}, auto-pause ${s.clock.autoPause}.`);

@@ -43,6 +43,7 @@ import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { hotBall } from "./fire.ts";
 import { DT, seedFor, type Vessel, type World } from "./world.ts";
+import { strikeCaptain } from "./wounded.ts";
 
 // --- Whether it goes through -------------------------------------------------------------------
 
@@ -224,6 +225,8 @@ export interface Ruling {
   rakedFrom?: "astern" | "ahead";
   raking?: boolean;
   men: number;
+  /** With --nerve, the stretch of her deck its men were struck along (wounded.ts reads it for the captain). */
+  swept?: { deck: string; u0: number; u1: number };
   /** The first gun it dismounted; `guns`, every one, in order along its sweep. */
   gun?: string;
   guns?: string[];
@@ -519,6 +522,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const ruling: Ruling = { ...base, raking: raking || face === "stern", sweep: { from: { ...sw.from }, to: { ...sw.to } } };
     if (ruling.raking) ruling.rakedFrom = face === "bow" ? "ahead" : "astern";
     ruling.men = putOut(rng, v, r, groupsNear(cls, sw.deck, sw.u0, sw.u1), poisson(rng, meanMen(cls, s, s.shot, pellets)));
+    if (world.nerve && ruling.men) ruling.swept = { deck: sw.deck, u0: sw.u0, u1: sw.u1 };
     if (!multi) {
       // Down the sweep: the guns in its way, and the lower masts, which stop it.
       for (const o of inSweep(cls, sw, d)) {
@@ -554,6 +558,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     if (!multi) return null;
     const u = Number(s.u), open: Deck = (cls.armament ?? []).some((g) => g.deck === "quarterdeck" || g.deck === "forecastle") ? "spar" : "upper";
     const ruling: Ruling = { ...base, kind: "deck", men: putOut(rng, v, r, groupsNear(cls, open, u - OVER_RAIL_SPAN, u + OVER_RAIL_SPAN), poisson(rng, SPLINTERS.ball * pellets)) };
+    if (world.nerve && ruling.men) ruling.swept = { deck: open, u0: u - OVER_RAIL_SPAN, u1: u + OVER_RAIL_SPAN };
     r.log.push(ruling);
     return ruling;
   }
@@ -775,6 +780,9 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
     // Real damage: no umpire; each harm is told by the officer whose matter it is, when he would know it (damage.ts).
     if (world.damage === "real") {
       if (fresh.length) noteFindings(world, v, fresh);
+      // The captain among the men struck on his deck (--nerve; wounded.ts).
+      const down = world.nerve && fresh.length ? strikeCaptain(world, v, fresh.filter((x) => x.swept).map((x) => ({ ...x.swept!, men: x.men, by: x.by }))) : null;
+      if (down) tell(v.id, down);
       noteSilent(world, v);
       for (const e of tellFindings(world, v)) tell(v.id, e);
       for (const e of stepWater(world, v, DT)) tell(v.id, e);

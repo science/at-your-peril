@@ -1,0 +1,71 @@
+/**
+ * The captain wounded and carried below (T111; docs/design/the-captain-wounded.md), behind --nerve: a man put out of
+ * action on her open deck near where the captain stands may be the captain. He is carried below to the cockpit, the
+ * first lieutenant has the ship, and he cannot come on deck again in this mission.
+ */
+import { describe, expect, it } from "vitest";
+import { stepRulings } from "../../src/orders/rulings.ts";
+import { stationOf } from "../../src/orders/cabin.ts";
+import { captainDown, CAPTAIN_AT } from "../../src/orders/wounded.ts";
+import { ours, type GameEvent, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { engaged, sail } from "./support.ts";
+
+/** Grape over our rail from the target, `u` m forward of midships: as shot.ts reports a strike on our deck. */
+function overRail(w: World, u: number): GameEvent {
+  const t = w.ships.find((v) => v.id === "target")!;
+  return {
+    t: w.t, type: "ShotStruck", significance: 0,
+    data: { by: "target", gun: "upper-larboard-7", target: ours(w).id, shot: "grape", notional: false, speed: 400, from: { x: t.ship.x, y: t.ship.y }, pellets: 9, part: "deck", u },
+  };
+}
+
+/** A real fight: real damage, and the ship's company on unless `nerve` is false. */
+function fight(nerve = true): World {
+  const w = engaged({ south: 300 });
+  w.damage = "real";
+  if (nerve) w.nerve = true;
+  return w;
+}
+
+/** Strike her deck at `u` up to `n` times, or until he is down; what was told aboard ours. */
+function rake(w: World, u: number, n: number): GameEvent[] {
+  const out: GameEvent[] = [];
+  for (let i = 0; i < n && !captainDown(w); i++) {
+    out.push(...stepRulings(w, [overRail(w, u)]).ours);
+  }
+  return out;
+}
+
+describe("the captain wounded and carried below (--nerve)", () => {
+  it("grape sweeping the quarterdeck where he stands strikes him down at last; he is carried below to the cockpit", () => {
+    const w = fight(), at = CAPTAIN_AT * ours(w).cls.hull.lwl;
+    const said = rake(w, at, 400);
+    expect(captainDown(w)).toBe(true);
+    const e = said.find((x) => x.type === "CaptainWounded");
+    expect(e?.significance).toBe(3);
+    expect(describeEvent(e!, w)).toMatch(/captain's (hit|down)/i);
+    expect(describeEvent(e!, w)).toMatch(/I have the ship/);
+    // On his way below, carried; there in the time it takes.
+    expect(stationOf(w).moving?.to).toBe("below");
+    sail(w, 120);
+    expect(stationOf(w)).toMatchObject({ at: "below", moving: null });
+  });
+
+  it("is never struck by grape far forward of where he stands", () => {
+    const w = fight();
+    rake(w, ours(w).cls.hull.lwl * 0.4, 400);
+    expect(captainDown(w)).toBe(false);
+  });
+
+  it("without --nerve, never; and the umpires' dice are not moved by the draw", () => {
+    const off = fight(false), on = fight(), at = CAPTAIN_AT * ours(off).cls.hull.lwl;
+    // Forty strikes the same in both: the men put out the same, whether or not the captain was among them.
+    for (let i = 0; i < 40; i++) {
+      const a = stepRulings(off, [overRail(off, at)]).ours, b = stepRulings(on, [overRail(on, at)]).ours.filter((e) => e.type !== "CaptainWounded");
+      expect(a.map((e) => e.type)).toEqual(b.map((e) => e.type));
+    }
+    expect(ours(off).rulings!.out).toEqual(ours(on).rulings!.out);
+    expect(captainDown(off)).toBe(false);
+  });
+});

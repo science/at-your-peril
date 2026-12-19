@@ -1,0 +1,87 @@
+/**
+ * The captain wounded and carried below (T111; docs/design/the-captain-wounded.md), behind `--nerve`.
+ *
+ * - **Struck:** with real damage and `world.nerve`, each man put out of action on her open deck near where the
+ *   captain stands may be the captain: `CAPTAIN_SHARE` for a man at his very place, less with each metre away, none
+ *   past `CAPTAIN_REACH`. The open deck is the quarterdeck where she has one, else her upper deck. The draw is by her
+ *   own dice (`casualtyDice`), so the umpires' dice, and the men struck, are the same as with it off.
+ * - **Carried below:** to the cockpit, `CARRY_S` on the way. He is out of the fight for the rest of the mission: he
+ *   cannot come on deck again, and has no chart there. The first lieutenant has the ship.
+ * - **Immortal** (the user, 2026-12-18: "just like Aubrey in the books"): never killed, and well again by the next
+ *   mission. Nothing of the wound is kept in the career yet.
+ */
+import { Rng } from "../core/rng.ts";
+import type { ShipClass } from "../ship/types.ts";
+import { onDeck, stationOf } from "./cabin.ts";
+import type { GameEvent } from "./types.ts";
+import { ours, seedFor, type Vessel, type World } from "./world.ts";
+
+/** Where he stands, as a share of her waterline length forward of midships: aft, by the wheel and the companion (ESTIMATE). */
+export const CAPTAIN_AT = -0.35;
+/** A man struck within this many metres of him, fore and aft, may be him (ESTIMATE). */
+export const CAPTAIN_REACH = 5;
+/**
+ * The chance that a man put out of action at the captain's very place is the captain (ESTIMATE): set so that the coded
+ * captain is struck down in about one first command in five (the-captain-wounded.md, W4 measures it).
+ */
+export const CAPTAIN_SHARE = 0.04;
+/** Carried down three ladders to the cockpit (s; ESTIMATE). */
+export const CARRY_S = 60;
+
+/** The wound: when, and by whose shot. */
+export interface Wound {
+  t: number;
+  by: string;
+}
+
+/** Our captain is wounded and below for the rest of the mission. */
+export function captainDown(world: World): boolean {
+  return !!world.wounded;
+}
+
+/** The deck the captain stands on: the quarterdeck where she has one, else her upper deck (a flush-decked brig). */
+export function captainDeck(cls: ShipClass): "spar" | "upper" {
+  return (cls.armament ?? []).some((g) => g.deck === "quarterdeck") ? "spar" : "upper";
+}
+
+/** How near a stretch of her deck swept comes to him: 1 at his place, falling to 0 at `CAPTAIN_REACH` off. */
+export function nearCaptain(cls: ShipClass, swept: { deck: string; u0: number; u1: number }): number {
+  if (swept.deck !== captainDeck(cls)) return 0;
+  const at = CAPTAIN_AT * cls.hull.lwl, lo = Math.min(swept.u0, swept.u1), hi = Math.max(swept.u0, swept.u1);
+  const off = at < lo ? lo - at : at > hi ? at - hi : 0;
+  return Math.max(0, 1 - off / CAPTAIN_REACH);
+}
+
+/** A stretch of our deck swept and the men it put out: each may be the captain. */
+export interface Swept {
+  deck: string;
+  u0: number;
+  u1: number;
+  men: number;
+  by: string;
+}
+
+/**
+ * One step's harm on our deck: is the captain among the men struck? If so he is wounded and carried below, and the
+ * first lieutenant says so. Only ours, only on deck, only with real damage and `--nerve`.
+ */
+export function strikeCaptain(world: World, v: Vessel, swept: readonly Swept[]): GameEvent | null {
+  if (!world.nerve || world.damage !== "real" || v !== ours(world) || world.wounded || !onDeck(world)) return null;
+  let by: string | null = null;
+  for (const s of swept) {
+    const p = CAPTAIN_SHARE * nearCaptain(v.cls, s);
+    if (p <= 0) continue;
+    const dice = ((world.casualtyDice ??= {})[`${v.id}:captain`] ??= new Rng(seedFor(world.rng, `${v.id}:captain`)));
+    for (let i = 0; i < s.men && !by; i++) if (dice.chance(p, "captain.struck")) by = s.by;
+    if (by) break;
+  }
+  return by ? woundCaptain(world, by) : null;
+}
+
+/** Our captain wounded by `by`'s shot: carried below to the cockpit, `CARRY_S` on the way. */
+export function woundCaptain(world: World, by: string): GameEvent {
+  world.wounded = { t: world.t, by };
+  const c = stationOf(world);
+  world.cabin = { ...c, at: "deck", moving: { to: "below", from: world.t, arrives: world.t + CARRY_S } };
+  return { t: world.t, type: "CaptainWounded", significance: 3, data: { by } };
+}

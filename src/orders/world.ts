@@ -113,6 +113,7 @@ import { closestApproaches, type Approach } from "./reckoning.ts";
 import { streamAt } from "../coast/streams.ts";
 import { stepAlarm, watchPosts, type AlarmState } from "./alarm.ts";
 import { placeTarget, stepLevelOrders, type LevelOrders } from "./level-orders.ts";
+import type { Wound } from "./wounded.ts";
 
 export type { GameEvent, Order } from "./types.ts";
 
@@ -142,6 +143,8 @@ export interface World {
    * remedies and the captain struck down. Off (absent) by default, so nothing the user plays changes until it is on.
    */
   nerve?: true;
+  /** Our captain wounded and carried below (--nerve; wounded.ts): out of the fight for the rest of the mission. */
+  wounded?: Wound;
   /** Real damage: each ship's own dice for who of her men struck are killed (damage.ts), so the umpires' are not moved. */
   casualtyDice?: Record<string, Rng>;
   /**

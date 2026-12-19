@@ -1305,7 +1305,8 @@ const chartPage = new ChartPage($<HTMLCanvasElement>("chart"), $("chart-orders")
   fill: (line) => { const input = $<HTMLInputElement>("cmd-input"); input.value = line; input.focus(); },
 });
 function showStation(c: PovFrame["captain"] | undefined): void {
-  const below = !!c && (c.at === "below" || c.to !== null), atTable = !!c && c.at === "below" && c.to === null;
+  // Wounded (--nerve), he is in the cockpit: no chart there (the-captain-wounded.md).
+  const below = !!c && (c.at === "below" || c.to !== null), atTable = !!c && c.at === "below" && c.to === null && !c.wounded;
   $("below").hidden = !below;
   if (!below && connected) $("conn").textContent = "on deck";
   document.body.classList.toggle("at-chart", atTable);
@@ -1315,7 +1316,9 @@ function showStation(c: PovFrame["captain"] | undefined): void {
   $("chart-orders").hidden = !atTable;
   $("chart-tools").hidden = !atTable;
   $("below-words").hidden = atTable;
-  $("below-words").textContent = c!.to === "below" ? "Going below…" : "Going on deck…";
+  $("below-words").textContent = c!.wounded
+    ? (c!.to ? "Carried below…" : "In the cockpit, under the surgeon's hands. Your orders go up to the first lieutenant.")
+    : c!.to === "below" ? "Going below…" : "Going on deck…";
 }
 const push = feed.push.bind(feed);
 feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused; push(frame, rate, paused); };
