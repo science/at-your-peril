@@ -6,6 +6,9 @@
 
     npm start first-command -- --nerve
 
+To try a raw crew, or one that hates its captain, add `--company quality,belief` (0 is
+ordinary, about -3 to +3): `--company -2,-3` is a raw crew that does not believe in you.
+
 Your people are not guns that fire until they are struck. At quarters each gun crew (the men
 of a pair of guns), the sail trimmers and the marines has its own nerve. It wears down as men
 fall about them and elsewhere in the ship, with each shock, and over a long fight.
