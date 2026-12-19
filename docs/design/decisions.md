@@ -55,6 +55,16 @@ settled questions.
   not poor captain's tactics"). The guns well below an average British crew, the sails from well below to average,
   the officers about average (`docs/design/french-crews.md`; no period rate of fire was found, so ESTIMATES). Only the
   first command's escorts; the sham fight's Circe and our own ship are unchanged.
+- **The yaw comes back the moment the guns have fired** (the user: "90 seconds would likely lose all the ground gained
+  in a chase"), held abeam no more than 30 s (ESTIMATE) if they do not, the master saying why.
+- **Sails are holed by the size of the shot and split by the wind's strain** (T105 item 4, the user's choice): a
+  set area of canvas a hit over the sail's area, and holed canvas weaker under the rig-loads model, not a fixed share
+  of any sail and a fixed count to split it.
+- **The careful French captain fights by the French manual** (T105 item 5): his broadside at the hull, fired as his
+  side rises; chain only within two cables. One kind of shot in a broadside; a mix of chain and ball is an advanced
+  tactic for later, for both sides (the user).
+- **Grape over a low rail strikes the men on deck** (T105 item 6): a band 0.8 m above the rail (ESTIMATE); round shot
+  over the rail is left as an idea.
 
 ## 2026-12-18 (the staging pipeline: the smoke set, measured)
 

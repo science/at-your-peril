@@ -925,8 +925,11 @@ straight fight's test moved to seed 1 (the brig strikes within three hours at se
 the coded match's seed 9 to 11 (won in 143 minutes). The close fight's words: "range up on her beam" and "come up on
 her weather beam" (a station on her beam, a cable off unless a distance is said), "crowd sail", "shake out the reefs",
 "bear up and rake her", and a new order on deck, "yaw" (`src/orders/yaw.ts`, the master: she turns till the vessel
-lies abeam, the guns firing as they bear, for 90 s, and comes back to her course, her station or lying to; the turn
-back shared with the turn from a rake, `turnBack`). The yaw intent's Jev verb and model kind wait in
+lies abeam, the guns firing as they bear, and the moment every gun of that side loaded at the order has fired he puts
+the helm over for her course, the wind, lying to, the chase or his station (the user: "90 seconds would likely lose all
+the ground gained in a chase"); abeam 30 s with guns unfired (`YAW_HOLD_S`), or never brought to bear in 120 s, he
+brings her back and says why (`stepYaw`, `Vessel.yaw`, the master's event `YawDone`); no gun of that side loaded and
+run out, he does not yaw. The turn back is shared with the turn from a rake, `turnBack`). The yaw intent's Jev verb and model kind wait in
 `docs/review/rerecord-queue.md`. Tests: `test/crew/gun-drill.test.ts`, `test/cli/yaw.test.ts`.
 
 The measure of the fair fight, 20 seeds in real damage, escorts together (`scripts/escorts.ts`): the ruse won 13
@@ -943,6 +946,28 @@ spread, the range misjudged, sail jobs and bracing, the helm's wander. The share
 training (`CrewSkill.stays`, `staysMishandled`), a quarter at 0.1 to one in twenty at 0.5; a crew not drawn keeps one
 in seven. The god view's captain panel shows each crew (`MindFrame.crew`). The Circe and our own ship are unchanged.
 Tests: `test/ship/crews.test.ts`, `test/inspect/mind.test.ts`.
+
+### T105 items 4 to 6: sails holed by size, the French manual, grape over the rail (2026-12-18, batteries worktree)
+
+From the investigation `docs/review/mast-hits-2026-12-18.md`, the user's choices. Item 4: a round holes a sail by its
+hole over the sail's area (`HOLE_M2` in `src/orders/rulings.ts`: round 0.5 m², chain 3, bar 2, grape's round 0.5;
+other guns by the ball's weight to the two thirds), not a fixed share of any sail; holed canvas keeps
+`holedStrength(h) = max(0.2, 1 - 3h)` of its strength (`src/sailing/canvas.ts`), which divides the drawing canvas's
+stress and, square-rooted, the flogging canvas's wind limit in `src/sailing/step.ts`, so the rig-loads model splits
+it in a breeze; shot to rags (`RAGS`, half its canvas) a sail is shot away. Item 5: `shotAndAim` (routines.ts) loads
+round at the hull beyond the grape's cable and a half, eager or careful; a careful captain loads chain at the rigging
+only within two cables, and fires only as his side rises (`GunsState.rising`, read by `windowIn` in firing.ts; Douglas
+1829 on the French rule). One kind of shot in a broadside; mixed loads are for later, for either side. Item 6: a band
+`OVER_RAIL` (0.8 m, ESTIMATE) above the rail over her plan is her people on deck (strike part `deck` in
+`src/ballistics/strike.ts`, not stopping the ball; the side stops only its own balls of a cone); grape and canister
+through it put out 0.4 men a ball near where it crossed (ruling kind `deck`); round shot over the rail is not ruled.
+The umpire: "Our grape over the Circe's rail, sir." Tests: `test/orders/sail-holes.test.ts`,
+`test/orders/captain.test.ts`, `test/orders/over-the-rail.test.ts`.
+
+Found: item 4 alone moves the coded sham fight from 20 of 20 won to 17 (the Apollo beaten at seeds 2, 7 and 11; with
+item 5 taken out the same seeds), put to the user through the coordinator before the match tests' seeds are moved. The tests moved with these items: the first command's demo waits 7 minutes before closing the Vigilante
+(1, 2, 4, 6, 7, 8 win and hail the Furet), working up's sham fight answers its officers, and the imperfect captain's
+range is measured over the first 400 s.
 
 ### The pickup from the career is the career's day (J6, 2026-12-18, batteries worktree)
 
