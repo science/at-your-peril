@@ -401,7 +401,8 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (o.inquiry) return said;
 
   const due = o.findings
-    .filter((f) => t >= f.dueAt && mayRaise(o, f, t, inAction))
+    // The captain below wounded (--nerve): what an officer would propose is the first lieutenant's to decide, not put to him.
+    .filter((f) => t >= f.dueAt && mayRaise(o, f, t, inAction) && !(world.wounded && f.proposal))
     .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature]);
   const f = due[0];
   if (!f) return said;

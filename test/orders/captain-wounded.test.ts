@@ -118,3 +118,15 @@ describe("the first lieutenant fights her (--nerve)", () => {
     expect(after.map((e) => describeEvent(e, w)).join("\n")).toMatch(/none fighting us.*orders/i);
   });
 });
+
+describe("with the captain in the cockpit, the deck does not put to him what is the first lieutenant's", () => {
+  it("no change of the con is told him, and no officer asks him a question, while the first lieutenant fights her", () => {
+    const w = fight();
+    w.ships.find((v) => v.id === "target")!.officer = createCaptain(ours(w).id);
+    woundCaptain(w, "target");
+    const said: GameEvent[] = [];
+    for (let i = 0; i < 20 * 60 * 2; i++) said.push(...stepWorld(w));
+    expect(captainOf(ours(w))?.enemy).toBe("target");
+    expect(said.filter((e) => e.type === "HandsChanged" || e.type === "Inquiry").map((e) => describeEvent(e, w))).toEqual([]);
+  });
+});

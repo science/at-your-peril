@@ -26,7 +26,7 @@ export const CAPTAIN_REACH = 5;
  * The chance that a man put out of action at the captain's very place is the captain (ESTIMATE): set so that the coded
  * captain is struck down in about one first command in five (the-captain-wounded.md, W4 measures it).
  */
-export const CAPTAIN_SHARE = 0.04;
+export const CAPTAIN_SHARE = 0.065;
 /** Carried down three ladders to the cockpit (s; ESTIMATE). */
 export const CARRY_S = 60;
 /** A midshipman runs an order up from the cockpit to the first lieutenant, in action (s; ESTIMATE). */
@@ -87,6 +87,7 @@ export function strikeCaptain(world: World, v: Vessel, swept: readonly Swept[]):
 /** Our captain wounded by `by`'s shot: carried below to the cockpit, `CARRY_S` on the way. */
 export function woundCaptain(world: World, by: string): GameEvent {
   world.wounded = { t: world.t, by };
+  world.officers.inquiry = null; // a question put to him goes unanswered: the first lieutenant decides now
   const c = stationOf(world);
   world.cabin = { ...c, at: "deck", moving: { to: "below", from: world.t, arrives: world.t + CARRY_S } };
   return { t: world.t, type: "CaptainWounded", significance: 3, data: { by } };

@@ -821,7 +821,8 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...wearAndTear(world, me, tel));
   events.push(...watchFor(world, tel));
   events.push(...updateOrders(world, me, crewEvents, tel));
-  const changed = handsChanged(t, hands, conOf(world, me), events);
+  // The captain below wounded (--nerve) is not conning her: who has the helm is the first lieutenant's business.
+  const changed = world.wounded ? null : handsChanged(t, hands, conOf(world, me), events);
   if (changed) events.push(changed);
   events.push(...stepOfficers(world, events, tel, DT));
   // Making for a place in the orders, the master stands in no closer than the lead allows (shoal-stop.ts).

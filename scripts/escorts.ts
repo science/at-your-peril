@@ -5,6 +5,9 @@
  *
  *   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated] [--lugger-whole] [--calm] [--nerve] [--quality N] [--belief N]
  *
+ * `--nerve` also lets the captain be struck down (the-captain-wounded.md, W4): once he is, the plan gives no more orders,
+ * and the first lieutenant fights her; each game says when he fell.
+ *
  * `--lugger-whole` gives the lugger her mainmast (sprung in the level): an experiment for the user's question.
  * `--calm` takes the wind away and flattens the sea from the start (sweeps.md, the measure): the sloop orders "out sweeps"
  * before anything else and relieves the men when the first lieutenant asks; the French sweep by their own rule (S7).
@@ -31,6 +34,7 @@ import { rakeOf, reachOf } from "../src/orders/tactics.ts";
 import { ours, type World } from "../src/orders/world.ts";
 import { flatCalm } from "../src/weather/wind.ts";
 import { companyFor } from "../src/crew/company.ts";
+import { captainDown } from "../src/orders/wounded.ts";
 import { seedsOf } from "./ways.ts";
 
 export const PLANS = ["ruse", "straight", "lugger-first"] as const;
@@ -60,6 +64,8 @@ export interface Game {
   nerve?: { flagged: number; broke: number; shocks: string[] };
   /** With --nerve: each escort's groups that ever broke (K4), and why each struck. */
   hers?: Record<string, { broke: number; why: string | null }>;
+  /** With --nerve: minutes after the first gun that the captain was struck down; absent if he was not. */
+  wounded?: number;
 }
 
 const ship = (w: World, id: string) => w.ships.find((v) => v.id === id)!;
@@ -83,7 +89,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     for (const id of Object.keys(herBroke)) for (const [g, n] of Object.entries(ship(w, id).nerve?.groups ?? {})) if (n.state === "breaking" || n.state === "broken") herBroke[id]!.add(g);
     for (const x of ours(w).nerve?.shocks ?? []) if (!shocks.includes(`${x.kind}@${Math.round(x.t / 60)}`)) shocks.push(`${x.kind}@${Math.round(x.t / 60)}`);
     // In a calm, the men at the sweeps relieved when the first lieutenant asks, as a player would.
-    if (said.some((l) => l.includes("The men at the sweeps are tiring"))) { const y = execute(s, "yes"); tell?.("yes", y); }
+    if (!captainDown(w) && said.some((l) => l.includes("The men at the sweeps are tiring"))) { const y = execute(s, "yes"); tell?.("yes", y); }
     return said;
   };
   const r = startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null, escorts });
@@ -111,7 +117,8 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     }
   };
   const until = (done: () => boolean, limit: number) => { const stop = Math.min(end, w.t + limit * 60); while (!done() && !over(w) && w.t < stop) minute(); };
-  const say = (line: string) => { if (!over(w) && w.t < end) run(line); };
+  // Struck down (--nerve), the captain's plan is done: the first lieutenant fights her.
+  const say = (line: string) => { if (!over(w) && w.t < end && !captainDown(w)) run(line); };
   const engage = (name: string) => {
     const id = name.toLowerCase();
     if (beaten(w, id)) return;
@@ -156,6 +163,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     swept: [...swept], sweepsBroken: ours(w).sweeps?.broken ?? 0,
     ...(o.nerve ? { nerve: { flagged: flagged.size, broke: broke.size, shocks } } : {}),
     ...(o.nerve ? { hers: Object.fromEntries(Object.entries(herBroke).map(([id, b]) => [id, { broke: b.size, why: ship(w, id).rulings?.beaten?.why ?? null }])) } : {}),
+    ...(w.wounded ? { wounded: (w.wounded.t - (firstGun ?? w.wounded.t)) / 60 } : {}),
   };
 }
 
@@ -166,10 +174,11 @@ const f1 = (x: number) => (Number.isNaN(x) ? "-" : x.toFixed(1));
 /** One game in a line. */
 export function gameLine(g: Game): string {
   const sig = g.signals.length ? ` signals ${g.signals.map((x) => (x === null ? "unread" : `${Math.round(x)}s`)).join(",")}` : "";
+  const hurt = g.wounded !== undefined ? `; captain struck down ${g.wounded.toFixed(0)} min into the fight` : "";
   const sw = g.swept.length ? `; swept: ${g.swept.join(", ")}${g.sweepsBroken ? ` (${g.sweepsBroken} of ours shot away)` : ""}` : "";
   const hv = g.hers ? `; hers: ${Object.entries(g.hers).map(([id, h]) => `${id} ${h.broke} broke${h.why ? `, struck (${h.why})` : ""}`).join("; ")}` : "";
   const nv = (g.nerve ? `; nerve: ${g.nerve.flagged} flagged, ${g.nerve.broke} broke${g.nerve.shocks.length ? ` (shocks ${g.nerve.shocks.join(", ")})` : ""}` : "") + hv;
-  return `  seed ${String(g.seed).padStart(2)}: ${(g.lostBy ? `${g.outcome} (${g.lostBy})` : g.outcome).padEnd(10)} beaten [${g.beaten.join(", ")}] our men ${g.ourMen}, brig ${g.theirMen.vigilante}, lugger ${g.theirMen.furet}; fight ${g.fight === null ? "-" : `${g.fight.toFixed(0)} min`}${g.par ? "; par" : ""}; lugger on quarter ${g.quarter} min, raking ${g.raking} min${sig}${sw}${nv}`;
+  return `  seed ${String(g.seed).padStart(2)}: ${(g.lostBy ? `${g.outcome} (${g.lostBy})` : g.outcome).padEnd(10)} beaten [${g.beaten.join(", ")}] our men ${g.ourMen}, brig ${g.theirMen.vigilante}, lugger ${g.theirMen.furet}; fight ${g.fight === null ? "-" : `${g.fight.toFixed(0)} min`}${g.par ? "; par" : ""}; lugger on quarter ${g.quarter} min, raking ${g.raking} min${sig}${sw}${nv}${hurt}`;
 }
 
 /** A group summed: wins, losses, unfinished, our men, the fights' length, par, the lugger's work. */
@@ -177,9 +186,9 @@ export function summary(gs: Game[]): string {
   const won = gs.filter((g) => g.outcome === "won"), lost = gs.filter((g) => g.outcome === "lost");
   const fights = won.map((g) => g.fight).filter((x): x is number => x !== null);
   const lugFirst = won.filter((g) => g.beaten[0] === "furet").length;
-  const swept = gs.filter((g) => g.swept.length).length;
+  const swept = gs.filter((g) => g.swept.length).length, hurt = gs.filter((g) => g.wounded !== undefined);
   const nv = gs.some((g) => g.nerve) ? `; nerve: a group broke in ${gs.filter((g) => (g.nerve?.broke ?? 0) > 0).length} of ${gs.length}, flagged in ${gs.filter((g) => (g.nerve?.flagged ?? 0) > 0).length}` : "";
-  return `  swept in ${swept} of ${gs.length}${nv}; won ${won.length}, lost ${lost.length} (${lost.map((g) => g.seed).join(", ") || "none"}), unfinished ${gs.length - won.length - lost.length}; our men out mean ${f1(mean(gs.map((g) => g.ourMen)))}; won fights median ${f1(median(fights))} min, mean ${f1(mean(fights))}; par ${gs.filter((g) => g.par).length}; lugger beaten first in ${lugFirst} of the wins; lugger on quarter mean ${f1(mean(gs.map((g) => g.quarter)))} min (reached in ${gs.filter((g) => g.quarter > 0).length}), raking mean ${f1(mean(gs.map((g) => g.raking)))} min`;
+  return `  swept in ${swept} of ${gs.length}${nv}; won ${won.length}, lost ${lost.length} (${lost.map((g) => g.seed).join(", ") || "none"}), unfinished ${gs.length - won.length - lost.length}; our men out mean ${f1(mean(gs.map((g) => g.ourMen)))}; won fights median ${f1(median(fights))} min, mean ${f1(mean(fights))}; par ${gs.filter((g) => g.par).length}; lugger beaten first in ${lugFirst} of the wins; lugger on quarter mean ${f1(mean(gs.map((g) => g.quarter)))} min (reached in ${gs.filter((g) => g.quarter > 0).length}), raking mean ${f1(mean(gs.map((g) => g.raking)))} min${hurt.length ? `; captain struck down in ${hurt.length} (won ${hurt.filter((g) => g.outcome === "won").length}, lost ${hurt.filter((g) => g.outcome === "lost").length})` : ""}`;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

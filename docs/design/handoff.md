@@ -642,6 +642,29 @@ needs". Research: `docs/references/morale-in-action.md`, `ships-company-research
     longer takes people words alone.
 - **Measure:** `./scripts/test.sh escorts straight --seeds 1-10 --damage real --escorts coordinated --nerve
   [--quality N] [--belief N]`.
+### T111: the captain wounded and carried below, W0 to W4 (2026-12-18 night, reckoning-adrift worktree, ce)
+
+- **Plan and status:** `docs/design/the-captain-wounded.md` (its "As built" and W4 say what was built and measured), the
+  ship's company plan's question 4 (`the-ships-company-plan.md`, 21's). All of it behind `--nerve`, off by default;
+  golden unchanged with it off.
+- **The switch:** `world.nerve`, from `--nerve` in `args.ts`, `LevelOptions`, `play.ts new`, the log's header
+  (`CommandLogHeader.nerve`), the journal's start record and `replayJournal`. 21's K1 and K2 read the same flag.
+- **The wound:** `src/orders/wounded.ts`. `Ruling.swept` (set in `rule()` only with `world.nerve`), read by
+  `strikeCaptain` from `stepRulings` for our ship under real damage; `casualtyDice["<id>:captain"]`, so the umpires'
+  dice do not move. `world.wounded` (`Wound`), `captainDown(world)`, event `CaptainWounded`. The station stays `below`;
+  the session refuses the deck and the chart, the status says "In the cockpit, wounded"; `PovFrame.captain.wounded`, and
+  the deck page shows the cockpit.
+- **The first lieutenant:** `stepWounded`, in `stepWorld` before our ship's commander: a coded `Captain` (as par's
+  Apollo) against the nearest ship fighting us; `LieutenantEngages` when he turns to the next or has none left.
+  While the captain is down no `HandsChanged` is raised and no officer's proposal is asked.
+- **Orders from below:** `Session.runner` and `carryUp` (`session.ts`, from `onStep`): an understood order carried out
+  `RUNNER_S` later with the reply it was understood by, never logged twice. `Wound.held` set by any order but a
+  question; intent `discretion` ("fight her as you see fit", lexicon only, queued in `rerecord-queue.md`) clears it.
+- **The measure:** `scripts/escorts.ts --nerve` (the plan stops ordering once he is down). At `CAPTAIN_SHARE` 0.065 he
+  falls in 8 of 40 first commands; 7 of those won.
+- **Found:** a test that drives a wound by hand calls `woundCaptain`. The coded captain on our ship would call
+  `standDown` when his enemy strikes, which beats the retreat; `stepWounded` runs first and turns him to the next ship,
+  or clears him. Nerve's shock at his fall (21's `nerveShock(world, v, "captain-down")`) waits for K2.
 
 ### T108: words aboard, a landsman's word taken and answered in the sea's (2026-12-18, words-aboard worktree)
 
