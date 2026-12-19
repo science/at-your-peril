@@ -83,6 +83,7 @@ import { bestResult, MARK_PASS, type Grade, type TaskResult } from "../exercise/
 import { PARTS, trialInHand } from "../exercise/board.ts";
 import { accomplishedTasks } from "../exercise/progress.ts";
 import { partyMen } from "../orders/parties.ts";
+import { FATIGUE_AFTER, sweepsPush } from "../orders/sweeps.ts";
 
 export const FRAME_VERSION = 1;
 
@@ -737,6 +738,11 @@ export interface ShipFrame {
    * (s); then the sails waiting on the sailmaker ("sailmaker:<sail>"), seconds of his work left. Absent when none.
    */
   work?: { id: string; men: number; done?: number; left?: number }[];
+  /**
+   * Her sweeps, once ordered out (sweeps.md; added 2026-12-18, absent before and in a ship that never had them out): how
+   * they stand, all or half manned, whether the men are tired, and their push along her keel now (N).
+   */
+  sweeps?: { state: "going out" | "pulling" | "laying in" | "in"; manned: "all" | "half"; tired: boolean; push: number };
   /** Her own nation, when set (added 2026-12-10, the-first-command.md, F; absent: British). */
   nation?: Nation;
   /** The colours she shows, null when hauled down (added 2026-12-10; absent until she first hoists any). */
@@ -1224,6 +1230,15 @@ function mindAndDamage(world: World, v: Vessel): Pick<ShipFrame, "mind" | "damag
   return out;
 }
 
+/** How her sweeps stand (ShipFrame.sweeps): nothing until they are first ordered out. */
+function sweepsFrame(world: World, v: Vessel): Pick<ShipFrame, "sweeps"> {
+  const s = v.sweeps;
+  if (!s) return {};
+  const state = s.laidIn !== undefined ? (world.t >= s.laidIn ? "in" : "laying in") : world.t >= s.ready ? "pulling" : "going out";
+  const push = state === "pulling" ? Math.round(sweepsPush(v, v.ship.u, world.sea.waveHeight, world.t)) : 0;
+  return { sweeps: { state, manned: s.manned, tired: world.t - s.fresh >= FATIGUE_AFTER && state !== "in", push } };
+}
+
 /** The work in hand: the parties drawn off their stations, and the sailmaker's sails (ShipFrame.work). */
 function workFrame(v: Vessel): Pick<ShipFrame, "work"> {
   const done = (id: string) => v.repairs?.work.find((w) => w.id === id)?.done;
@@ -1344,6 +1359,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(crew.task?.kind === "alongside" ? { alongside: alongsideFrame(world, crew.task, ship) } : {}),
     ...mindAndDamage(world, v),
     ...workFrame(v),
+    ...sweepsFrame(world, v),
     ...anchorFrames(world, v),
     ...(v.wrecks?.length ? { wrecks: v.wrecks.map((w) => ({ mast: w.mast, side: w.side, aft: w.aft, fore: w.fore, cdA: v.ship.dragging?.find((d) => d.id === w.id)?.cdA ?? 0, since: w.since, clearAt: w.clearAt })) } : {}),
     ...(crew.speed ? { speedKept: { kn: crew.speed.kn, spill: spillFrame(crew.speed.keeper), cannot: crew.speed.keeper.cannot } } : {}),

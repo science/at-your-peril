@@ -17,6 +17,7 @@ import { partyMen, partyOf } from "../../src/orders/parties.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { ensureGuns, gunPace } from "../../src/orders/guns.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
 import { F5_WEATHERLINESS } from "./support.ts";
 
 const PRESET: Record<string, string> = { lugger: "fore lug and mizzen" };
@@ -212,5 +213,23 @@ describe("tired men at the guns (S3b)", () => {
     const rested = gunPace(v, st, g)!;
     expect(gunPace(v, st, g, w.t)).toBeCloseTo(rested / TIRED_LOADING);
     expect(gunPace(v, st, g, w.t + TIRED_FOR)).toBeCloseTo(rested);
+  });
+});
+
+describe("the god view (S8, the frame)", () => {
+  it("each ship's frame says how her sweeps stand: going out, pulling with their push, the men tired, laid in", () => {
+    const w = becalmed(ALBATROSS), v = ours(w);
+    const frame = () => snapshot(w).ships[0]!.sweeps;
+    expect(frame()).toBeUndefined();
+    outSweeps(w, v, "half");
+    expect(frame()).toEqual({ state: "going out", manned: "half", tired: false, push: 0 });
+    run(w, ALBATROSS.sweeps!.outSeconds + 3600);
+    const f = frame()!;
+    expect(f).toMatchObject({ state: "pulling", manned: "half", tired: true });
+    expect(f.push).toBeGreaterThan(0);
+    inSweeps(w, v);
+    expect(frame()).toMatchObject({ state: "laying in", push: 0 });
+    run(w, ALBATROSS.sweeps!.inSeconds + 1);
+    expect(frame()).toMatchObject({ state: "in" });
   });
 });
