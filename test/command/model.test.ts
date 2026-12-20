@@ -297,4 +297,8 @@ describe("the kinds taught at the re-record of 2026-12-19", () => {
     expect(deck("rally", "the after guns")).toEqual(intent({ kind: "rally", how: "officer", to: "after guns" }));
     expect(deck("discretion")).toEqual(intent({ kind: "discretion" }));
   });
+
+  it("the disguise under false colours (T120)", () => {
+    for (const how of ["wave", "below", "hail-french", "slack", "up", "end"]) expect(deck("disguise", how)).toEqual(intent({ kind: "disguise", how }));
+  });
 });

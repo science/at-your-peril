@@ -344,6 +344,15 @@ describe("the verbs taught at the re-record of 2026-12-19, their values read fro
     expect(read("the fight is his to manage now", jev("use_discretion"))).toEqual(exact({ kind: "discretion" }));
   });
 
+  it("the disguise under false colours (T120)", () => {
+    expect(read("get the lads at the rail waving like long lost cousins", jev("disguise_ship"))).toEqual(exact({ kind: "disguise", how: "wave" }));
+    expect(read("get most of the crew off the deck so we look short-handed", jev("disguise_ship"))).toEqual(exact({ kind: "disguise", how: "below" }));
+    expect(read("shout something to them in their own language", jev("disguise_ship"))).toEqual(exact({ kind: "disguise", how: "hail-french" }));
+    expect(read("handle the ship badly on purpose so she seems like a trader", jev("disguise_ship"))).toEqual(exact({ kind: "disguise", how: "slack" }));
+    expect(read("get everyone back up top", jev("disguise_ship"))).toEqual(exact({ kind: "disguise", how: "up" }));
+    expect(read("stop pretending, we're done with that", jev("disguise_ship"))).toEqual(exact({ kind: "disguise", how: "end" }));
+  });
+
   it("the readings mended after the live run of 2026-12-19", () => {
     expect(read("just man every other oar so we keep some guns going", jev("sweeps"))).toEqual(exact({ kind: "sweeps", work: "half" }));
     expect(read("the breeze is back, bring the oars inboard", jev("sweeps"))).toEqual(exact({ kind: "sweeps", work: "in" }));
