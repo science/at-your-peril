@@ -128,6 +128,17 @@ Vigilante" is answered "Vigilante has struck, sir."
 
 ## Firing
 
+There are four ways of firing. The first three are standing orders: they stand until another is given or fire
+ceases. The fourth is one broadside, now.
+
+- **As they bear** (`fire as they bear`): each gun on its own, as soon as it is ready and she lies in its arc.
+- **By broadsides, kept up** (`fire by broadsides`): each side together, of itself, as soon as it bears, and again
+  as soon as it is reloaded.
+- **Held for your word** (`stand by to fire`): loaded and run out, and nothing fired until you say `fire`.
+- **One broadside now** (`fire a broadside`).
+
+`how are we firing?`, `what's the status of the guns?` and the status line name the way the guns are firing.
+
 - `fire as they bear` (or `fire as you bear`, `open fire`, `fire on the cask as they bear`, `fire
   the great guns as they bear`). The standing order, as Broke gave it: each gun fires
   as soon as it is loaded, run out and pointed and she lies in its arc. Give it early, before she
@@ -140,15 +151,28 @@ Vigilante" is answered "Vigilante has struck, sir."
   broadside fired, sir: twenty-two guns." If they are still running out, or none bears, you are
   told.
 - `fire by broadsides` (or `hold your fire for a broadside`, `fire broadsides as they are ready`). A
-  standing order, as `fire as they bear` is: each side holds its fire until every gun of it that can
-  be worked is loaded and run out. Then the first lieutenant says so ("Starboard broadside ready,
-  sir"), once each time. The broadside fires together when most of it bears on her within the gun
-  captains' range, at the moment in the roll, and the side reloads and holds again. This is the order
+  standing order, as `fire as they bear` is, and kept up without a word from you: "Fire by broadsides,
+  aye aye, sir: each side together as she bears, and again as soon as they're loaded." Each side holds
+  its fire until every gun of it that can be worked is loaded and run out (a gun with under half its
+  crew left cannot be, and is not waited for). The broadside fires together when most of it bears on
+  her within the gun captains' range, at the moment in the roll, and the side reloads and holds again.
+  The first lieutenant says a broadside is ready only of the side she lies on, and only while it waits
+  for her to bear: "Larboard broadside ready, sir: it goes as soon as she bears." This is the order
   for when she must turn to bring her guns to bear, with the enemy ahead: the whole broadside is
   ready for the moment she lies across. The report stops the game only under aggressive auto-pause.
   `fire as they bear` goes back to each gun firing in its own time. `how are we firing?` (or
   `what are we aiming at?`) says which. Name the vessel to lay the guns on her as well: `fire by
   broadsides at the Vigilante`.
+- `stand by to fire` (or `stand by to fire a broadside`, `stand by for a broadside`, `hold your fire till I
+  give the word`, `fire on my word`, `on my word`, `load and hold`, `wait for my word to fire`). The guns
+  held for your word: "Stand by to fire, aye aye, sir: the guns loaded and run out, and held for your
+  word." Nothing fires of itself. Once the side she lies on is ready, the first lieutenant says "Larboard
+  guns ready, sir: on your word"; once it bears, "Larboard guns bear, sir!", which stops the game, as the
+  moment is yours. Then `fire` (or `fire now`, `give fire`, `fire a broadside`) fires the broadside, and
+  the guns load and hold again. A bare `fire` is read so only while the guns are held; otherwise you are
+  asked which you mean. `fire as they bear` or `fire by broadsides` ends it. (Falconer's exercise of 1780
+  ends "Point your guns", then "Fire"; "stand by" is the period's word for being ready at an order, used
+  of the guns here as our inference.)
 - `yaw to fire as the broadside is ready` (or `yaw and fire each broadside as it's ready`, `yaw to fire
   on the brig whenever a broadside is ready`, `fire by broadsides at the brig, yawing as each broadside is
   ready`). Fire by broadsides, and let the master bring each

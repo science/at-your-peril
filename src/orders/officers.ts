@@ -654,7 +654,7 @@ export function offerQuarters(world: World, matter = "boarders asked after"): vo
  * The captain ordered fire with no gun run out (every-order-understood.md, O1): the first lieutenant
  * offers to run out `side`, and then to fire as ordered. Not at quarters, he offers to beat to quarters.
  */
-export function offerRunOut(world: World, side: GunSide, then: "as-they-bear" | "broadside" | "by-broadside"): void {
+export function offerRunOut(world: World, side: GunSide, then: "as-they-bear" | "broadside" | "by-broadside" | "held"): void {
   world.officers.inquiry = {
     ...ofKind("run-out"), facts: { side }, proposal: { kind: "guns", work: "run-out", side, then },
     at: world.t, matter: "fire with none run out", offered: true,
@@ -682,7 +682,7 @@ export const COLOURS_ASK_AGAIN = 600;
  * lieutenant asks whether to hoist our own first. Yes hoists them and fires; no fires under the
  * colours flying. Asked within COLOURS_ASK_AGAIN, he does not ask: returns false and the guns fire.
  */
-export function offerOwnColours(world: World, flying: Nation | null, then: { how: "as-they-bear" | "broadside" | "by-broadside" | "warning"; side?: GunSide; target?: string } | { how: "chasers"; port?: "bow" | "stern"; target?: string }): boolean {
+export function offerOwnColours(world: World, flying: Nation | null, then: { how: "as-they-bear" | "broadside" | "by-broadside" | "held" | "warning"; side?: GunSide; target?: string } | { how: "chasers"; port?: "bow" | "stern"; target?: string }): boolean {
   const o = world.officers;
   if (o.coloursAskedAt !== undefined && world.t - o.coloursAskedAt < COLOURS_ASK_AGAIN) return false;
   o.coloursAskedAt = world.t;
@@ -751,7 +751,7 @@ export function offerColoursOnAlarm(world: World, name: string): GameEvent | nul
 }
 
 /** The captain ordered fire before beating to quarters: the first lieutenant offers to beat to quarters. */
-export function offerQuartersToFire(world: World, then?: { how: "as-they-bear" | "broadside" | "by-broadside"; side?: GunSide }): void {
+export function offerQuartersToFire(world: World, then?: { how: "as-they-bear" | "broadside" | "by-broadside" | "held"; side?: GunSide }): void {
   world.officers.inquiry = {
     ...ofKind("to-quarters"), facts: {}, proposal: { kind: "quarters", beat: "to", ...(then ? { then } : {}) },
     at: world.t, matter: "fire before quarters", offered: true,

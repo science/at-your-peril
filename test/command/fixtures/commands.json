@@ -3108,7 +3108,8 @@
         "what are we aiming at?",
         "what shot are the guns loaded with?",
         "how are the guns laid?",
-        "how are we firing?"
+        "how are we firing?",
+        "what's the status of the guns"
       ],
       "jev": [
         "is there a charge in any of our guns still",
@@ -4524,6 +4525,30 @@
         "fire by broadsides at the hoy",
         "hold your fire for a broadside on the hoy",
         "fire broadsides into the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "fire-held",
+      "section": "deck",
+      "status": "active",
+      "canonical": "stand by to fire a broadside",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "held"
+        }
+      },
+      "lexicon": [
+        "stand by to fire a broadside",
+        "stand by for a broadside",
+        "hold your fire till I give the word",
+        "fire on my word",
+        "on my word",
+        "load and hold",
+        "wait for my word to fire"
       ],
       "jev": [],
       "model": []

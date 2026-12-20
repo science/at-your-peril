@@ -96,13 +96,13 @@ export type OrderSpec =
    */
   | { kind: "match-course"; target: string; name: string }
   /** Beat to quarters, or beat the retreat (orders/quarters.ts): done at once, alongside the orders in force. */
-  | { kind: "quarters"; beat: "to" | "retreat"; then?: { how: "as-they-bear" | "broadside" | "by-broadside"; side?: GunSide } }
+  | { kind: "quarters"; beat: "to" | "retreat"; then?: { how: "as-they-bear" | "broadside" | "by-broadside" | "held"; side?: GunSide } }
   /**
    * Work a side's guns (orders/guns.ts), done at once alongside the orders in force: for now, run them
    * out and then fire as they bear or a broadside, the first lieutenant's offer accepted
    * (every-order-understood.md, O1).
    */
-  | { kind: "guns"; work: "run-out"; side: GunSide; then?: "as-they-bear" | "broadside" | "by-broadside" }
+  | { kind: "guns"; work: "run-out"; side: GunSide; then?: "as-they-bear" | "broadside" | "by-broadside" | "held" }
   /**
    * Cease firing (orders/firing.ts, ceaseFiring), done at once alongside the orders in force: the first
    * lieutenant's offer accepted when the shot allowed at the mark have been fired. The captain's own
@@ -146,7 +146,7 @@ export type OrderSpec =
    * Show these colours, done at once (orders/colours.ts), and then fire as ordered: the first lieutenant's
    * offer when the captain orders fire under false colours (the-first-command.md, "False colours").
    */
-  | { kind: "colours"; show: ColoursOrder; then?: { how: "as-they-bear" | "broadside" | "by-broadside" | "warning"; side?: GunSide; target?: string } | { how: "chasers"; port?: "bow" | "stern"; target?: string } | { how: "possess"; target: string; boat: string } | { how: "lay-aboard"; target: string; name: string } | { how: "hail"; target: string } }
+  | { kind: "colours"; show: ColoursOrder; then?: { how: "as-they-bear" | "broadside" | "by-broadside" | "held" | "warning"; side?: GunSide; target?: string } | { how: "chasers"; port?: "bow" | "stern"; target?: string } | { how: "possess"; target: string; boat: string } | { how: "lay-aboard"; target: string; name: string } | { how: "hail"; target: string } }
   /**
    * When the hands hook on to a boat being hoisted in (crew/boats.ts, BoatWork.hookOn): once the way is off
    * the ship, or at once. Done as said, alongside the orders in force: the first lieutenant's question

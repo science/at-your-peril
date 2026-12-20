@@ -1066,10 +1066,33 @@ function readFreeFire(words: string[], ctx: ParseContext): DeckIntent | null {
  */
 export const BY_BROADSIDES = /^(?:fire|firing|we will fire|we'll fire) (?:by|in) (?:full )?broadsides?$|^(?:hold|hold your|hold our|hold the|reserve your|reserve the) (?:fire|guns) (?:for|till|until) (?:a |the |each |every |full )?(?:full )?broadsides?(?: (?:is|are) ready)?$|^fire (?:full )?broadsides(?: (?:as|when) (?:they are|they're|the guns are|each is|it is|it's) ready)?$|^fire (?:each|every) broadside (?:as|when) (?:it is|it's|they are|the guns are) ready$/;
 
+/**
+ * A broadside held for the captain's word (T130, 3; the user: "load for a broadside but hold on captain's orders"):
+ * "stand by to fire a broadside", "hold your fire till I give the word", "on my word", "load and hold". "Stand by" is
+ * the period's word for being ready to act at an order ("stand by to anchor", anchors.md); its use for the guns is an
+ * inference, as is "on my word". "Hold your fire" alone is cease firing; "hold your fire for a broadside" is firing by
+ * broadsides (T107).
+ */
+export const HELD_FOR_WORD = new RegExp([
+  "^stand by(?: to fire| for)? (?:a |the |your |our )?(?:full )?broadside$",
+  "^stand by to fire$",
+  "^stand by (?:your |our )?guns$",
+  "^(?:hold|hold your|hold our|hold the) (?:fire|guns|broadside) (?:till|until|for) (?:i give (?:my |you )?(?:word|order)|my (?:word|order|command))$",
+  "^(?:fire )?on my (?:word|order|command)$",
+  "^load(?: and)? (?:run out )?(?:and )?(?:hold|wait for my (?:word|order|command))(?: to fire)?$",
+  "^wait for my (?:word|order|command)(?: to fire)?$",
+].join("|"));
+/** The word of command to fire, alone (T130). */
+const FIRE_WORD = /^(?:fire|fire now|now fire|give fire)$/;
+
 function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
   const said = words.join(" ");
   if (CEASE_WORDS.includes(said)) return { kind: "cease-fire" };
   if (BY_BROADSIDES.test(said)) return { kind: "fire", how: "by-broadside" };
+  if (HELD_FOR_WORD.test(said)) return { kind: "fire", how: "held" };
+  // The word itself (Falconer's eighth word of command, gunnery.md 5.1), with the guns held for it: a broadside now, on
+  // the side she lies on. Else a bare "fire" is asked which (fixture group fire-which).
+  if (ctx.heldForWord && FIRE_WORD.test(said)) return { kind: "fire", how: "broadside" };
   // "Fire by broadsides at the Vigilante": the standing order with the vessel the guns are laid on (the agent's UAT, 2026-12-19).
   const at = / (?:at|on|into) (?!(?:it|they|them|the guns)\b)(.+)$/.exec(said);
   if (at && BY_BROADSIDES.test(said.slice(0, at.index).replace(/ broadside$/, " broadsides"))) {
@@ -1753,7 +1776,7 @@ export const BOAT_IDS = new Set(Object.values(BOAT_WORDS));
 const ASK_OPENERS = new Set(["are", "is", "which", "how", "what", "what's", "whats", "why", "do", "does", "have", "has", "any", "report", "tell"]);
 /** Openers that begin orders too ("have the guns loaded", "tell the guns to load"): a question only so. */
 const ASK_OPENS_SO: Record<string, string[]> = { have: ["we"], has: ["we"], tell: ["me", "us"], report: ["the", "me", "us"] };
-const ASK_HOLD = new Set(["loaded", "load", "round", "rounds", "charge", "charges", "charged", "shot", "powder", "cartridge", "cartridges", "empty", "state", "ammunition", "fired", "left",
+const ASK_HOLD = new Set(["loaded", "load", "round", "rounds", "charge", "charges", "charged", "shot", "powder", "cartridge", "cartridges", "empty", "state", "status", "ammunition", "fired", "left",
   // Whether they can be worked (T19: "why are the guns not firing?", "how many guns can we work?").
   "firing", "silent", "work", "worked", "working", "manned",
   // "How many guns can we fight?" (T82).

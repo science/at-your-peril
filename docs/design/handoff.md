@@ -593,6 +593,80 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T128: the wear that went the tacking way (2026-12-19, wear-way worktree, session 21)
+
+The user's UAT of the first command (tickets.md T128): the brig stalled under "full and by" at 232° with the wind from
+200°, went astern, and "wear ship" brought her round the tacking way, the master saying nothing. The journal's replay
+drifts before the stall, so each part was reproduced with a fixture in `test/orders/support.ts`.
+
+- **Part 1, a wear with no way on** (`src/crew/manoeuvres.ts`, `test/orders/no-way-on.test.ts`, fixture
+  `brigInTheWind`). A wear begun at under half a metre a second and more than a point inside the closest she lies
+  (griped up, or in irons), or one that gathers sternway so in "up helm", is cast: the master says so once (CrewEvent
+  `NoWayOn`), the head yards and headsails go aback and the helm stays up (the helmsman shifts it astern) until the wind
+  is abaft the beam or she has way. If her head goes through the wind instead she is round the tacking way: he says so
+  (`CameRoundTacking`) and goes to "let go and haul" to bring her to there. Hove to she lies at her mark, so a wear
+  from hove to is untouched (the golden script's wear after "heave to" is unchanged). A tack in that state needs
+  nothing new: `questionOrders` already asks (will-miss-stays) before it is begun, and a missed stays is paid off as
+  out-of-irons.md has it. A first version also cast a tack and fired after heaving to; it rewrote the out-of-irons
+  tests and nearly every golden scenario, and was narrowed to this.
+- **Part 2, full and by with braces cut** (`src/crew/full-and-by.ts` `heldOff`, `src/orders/full-and-by.ts`
+  `keepFull`, `test/orders/full-and-by-cut.test.ts`, fixture `brigBracesCut`). The cause: `fouled` holds a mast's
+  yards where they were; squared, at 56° off the wind they lie hard aback, the main and the boom mainsail drive her up,
+  35° of weather helm cannot hold her, and she gripes up and stops. The balance watch (`balance.ts`) sees only sails
+  and spars lost, not cut braces. Now "full and by" (a helm order `{ kind: "wind", full: true }`) is held each step,
+  for every ship, as close as she lies with every set square yard of a fouled group giving at least half (`DRAWS`,
+  ESTIMATE) of its best drive at its cut brace, at the apparent wind of that course. Our master says it once
+  (`FullAndByHeldOff`: "The fore braces are cut, sir: the fore yards won't brace up, and she'll lie no nearer the wind
+  than NW by N full and by till they're knotted."), and again when they are knotted (`FullAndByAgain`). With the fore
+  yards squared the brig lies about 125° to 135° off the wind; braced up before they were cut, she is not held off at
+  all. Fore-and-aft sails on cut sheets are not read: they lift rather than lie aback. Frames now carry `full: true` in
+  the helm order; the golden check's printed lines are unchanged.
+- **Part 3, studding sails close-hauled** (`src/orders/officers.ts`, the carry block and `shiftSail`; `shiftWords` in
+  `src/present/text.ts`; `test/orders/studding-close-hauled.test.ts`, fixture `brigCarrying`). Who set them: the
+  master under "all the sail she can carry". `judgeSail` itself is right (close-hauled it picks all plain sail); he
+  judged only with no sail work in hand, and an "all sail" begun on the quarter took five minutes, so they went on
+  going up after "full and by". Now, with a plan being made, he judges again 30 s after a change of wind or course
+  (not in stays), against `crew.sails.target`. The words go by the point of sail she is on now: close-hauled "now we're
+  close-hauled: they'll not draw with the wind forward", reaching "now the wind's come forward to the beam: they'll do
+  no good there", abaft the beam "she'll go as well under ... with the wind on the quarter".
+- Not done: the balance watch still ignores cut braces when she is not full and by (under a course order the helmsman
+  fights the aback yards as before).
+### T130: the broadside orders, plainly (2026-12-19 night, broadside-modes worktree, session 4b)
+
+The user's UAT: "fire broadsides" was read as firing by broadsides, but the larboard side, the one engaged, never
+fired in two minutes, and only the disengaged side was said ready. The user also wanted a second kind: "load for a
+broadside but hold on captain's orders".
+
+**The fault.** `workingGuns` (`src/orders/firing.ts`) counted every gun wanted out, mounted and manned by its own
+side's crews. A gun whose crew is under half its men (`crewPace` null: killed, wounded, gone below as nerve breaks)
+cannot be loaded or run out, but was still counted, so `broadsideReady` never came true for that side. In the user's
+game 29 men were down with nerve on; "fire a broadside" then fired seven of the eight larboard guns, the eighth that
+gun. The journal could not be replayed to the very moment (the replay drifts from the live game even on its own
+code, 410 m against the 174 m logged), so the test builds the case: one larboard gun fired and short of its crew.
+Now a gun with `gunPace` null is not a working gun unless it is loaded and run out already.
+
+**The words.** "Fire by broadsides, aye aye, sir: each side together as she bears, and again as soon as they're
+loaded." `BroadsideReady` is said after the guns have fired or not this step (`tellReady`): only of the side the
+target lies on (`relativeBearing`), and, firing by broadsides, only while the side waits on her bearing (`sideBears`
+false): "Larboard broadside ready, sir: it goes as soon as she bears."
+
+**Held for the captain's word** (`GunsState.fire` "held", `holdForWord`): both sides loaded and run out, nothing
+fired. Once the side she lies on is ready, "Larboard guns ready, sir: on your word" (`BroadsideReady` with `held`);
+once it bears, "Larboard guns bear, sir!" (`BroadsideBears`, in `stops.ts`'s DECIDE_NOW, stopping normal
+auto-pause). "Fire a broadside" fires it, the mode stays, and `readyTold` and `bearsTold` are cleared so he says it
+again. `how: "held"` runs through every fire order's carriers (quarters, run out, colours, the offers). The status
+line and `gunOrdersWords` say "held for your word".
+
+**The words read.** `HELD_FOR_WORD` in `deck-lexicon.ts` (the deck reader drops "the", so no pattern needs it);
+`HELD_SAID` in `slots.ts` after Jev's fire verbs and `cease_fire`, and the model's `fire-broadside` and `cease-fire`.
+A bare "fire" (also "fire now", "give fire") is a broadside only with `ParseContext.heldForWord`; otherwise the old
+clarify (`fire-which`) stands. "What's the status of the guns" is read by the lexicon (`ASK_HOLD` gains "status").
+No new Jev verb or model kind; the lines to record are in `rerecord-queue.md`, T130.
+
+Period words: Falconer's exercise (gunnery.md, 5.1) has "Point your guns" then "Fire". "Stand by" for the guns and
+"on my word" are inferences. Help `firing` lists the four ways; `docs/player/gunnery.md` has them at the head of
+"Firing".
+
 ### T116 and T117: the glass lowered to cross the deck, and no study through our own ship (2026-12-19, glass-sight worktree, session 21)
 
 The user's UAT of 2026-12-19 (tickets.md). Both are the deck page's alone; the game is untouched.

@@ -16,6 +16,8 @@ import { carryOutDeck } from "../../src/cli/deck.ts";
 import { gunOrdersWords } from "../../src/present/gun-answers.ts";
 import { interrupts } from "../../src/time/controller.ts";
 import { F5_WEATHERLINESS, frigateAtSea } from "./support.ts";
+import { billFor } from "../../src/crew/quarter-bill.ts";
+import { CABLE } from "../../src/core/units.ts";
 
 /** Our frigate lying heading east at quarters, her starboard guns run out, and a target 400 m south of her. */
 function laidOn(): World {
@@ -79,25 +81,71 @@ describe("fire by broadsides (T107, 1)", () => {
   });
 });
 
-describe("the broadside ready (T107, 2)", () => {
-  it("the first lieutenant says when a held broadside is ready, once each time; aggressive auto-pause only", () => {
-    const w = laidOn();
+describe("the broadside ready (T107, 2; T130, 2: said of the side that bears, when it waits on her)", () => {
+  /** Heading east, both sides run out, the enemy `cables` off at `off` degrees off our bow (negative: to larboard). */
+  function lying(off: number, cables: number): World {
+    const w = frigateAtSea({ preset: "bare poles", windKn: 8, speedKn: 0, heading: 90 });
+    const r = ((90 + off) * Math.PI) / 180;
+    addVessel(w, { id: "enemy", cls: APOLLO, name: "Furieuse", preset: "bare poles", heading: 90, speedKn: 0, x: Math.sin(r) * cables * CABLE, y: Math.cos(r) * cables * CABLE, weatherliness: F5_WEATHERLINESS });
+    beatToQuarters(w);
+    setGunTarget(w, "enemy");
+    run(w, clearingTime(w, ours(w)) + 1);
+    runOut(w, "larboard");
+    runOut(w, "starboard");
+    return w;
+  }
+
+  it("ready on the side she lies on, but not bearing yet: said once, and that it goes as she bears; aggressive auto-pause only", () => {
+    const w = lying(-15, 3);
     fireByBroadside(w);
-    const es = run(w, 600);
-    const ready = es.filter((e) => e.type === "BroadsideReady");
-    const fired = volleys(es);
-    expect(ready.length).toBe(fired.length + (ready.length > fired.length ? 1 : 0));
-    expect(describeEvent(ready[0]!, w)).toBe("First lieutenant: Starboard broadside ready, sir.");
-    // Each comes before its broadside, and not twice before one.
-    for (let i = 0; i < fired.length; i++) expect(ready[i]!.t).toBeLessThanOrEqual(fired[i]!.t);
+    const ready = run(w, 300).filter((e) => e.type === "BroadsideReady");
+    expect(ready.map((e) => e.data?.side)).toEqual(["larboard"]);
+    expect(describeEvent(ready[0]!, w)).toBe("First lieutenant: Larboard broadside ready, sir: it goes as soon as she bears.");
     expect(isRoutine(ready[0]!)).toBe(true);
     expect(interrupts(ready[0]!, 1, "normal")).toBe(false);
     expect(interrupts(ready[0]!, 1, "aggressive")).toBe(true);
+  });
+
+  it("never of the side away from her; a side that bears when it is ready fires, unannounced, and again when reloaded", () => {
+    const w = lying(-90, 1);
+    fireByBroadside(w);
+    const es = run(w, 600);
+    expect(es.filter((e) => e.type === "BroadsideReady")).toEqual([]);
+    const fired = volleys(es);
+    expect(fired.length).toBeGreaterThanOrEqual(2);
+    expect(es.filter((e) => e.type === "ShotsFired").every((e) => e.data?.side === "larboard" && e.data?.broadside)).toBe(true);
   });
 
   it("not said firing as they bear", () => {
     const w = laidOn();
     fireAsTheyBear(w);
     expect(run(w, 400).filter((e) => e.type === "BroadsideReady")).toEqual([]);
+  });
+});
+
+describe("the engaged side's broadsides kept up (T130, 1: the user's game, the larboard side never fired)", () => {
+  /** Heading east, the larboard guns run out, the enemy a cable off on the larboard beam. */
+  function abeam(): World {
+    const w = frigateAtSea({ preset: "bare poles", windKn: 8, speedKn: 0, heading: 90 });
+    addVessel(w, { id: "enemy", cls: APOLLO, name: "Furieuse", preset: "bare poles", heading: 90, speedKn: 0, x: 0, y: CABLE, weatherliness: F5_WEATHERLINESS });
+    beatToQuarters(w);
+    setGunTarget(w, "enemy");
+    run(w, clearingTime(w, ours(w)) + 1);
+    runOut(w, "larboard");
+    return w;
+  }
+
+  it("a gun whose crew is gone does not hold the side's broadside: the rest fire together", () => {
+    const w = abeam(), v = ours(w);
+    fireAsTheyBear(w);
+    expect(volleys(run(w, 30)).length).toBeGreaterThan(0);
+    // Fired and reloading, one larboard gun loses most of its crew (killed, wounded, gone below).
+    const gun = (v.cls.armament ?? []).find((g) => g.side === "larboard" && !v.guns!.state[g.id]!.chase && !v.guns!.state[g.id]!.loaded)!;
+    expect(gun).toBeDefined();
+    const crew = billFor(v.cls).crewOf[gun.id]!;
+    (v.guns!.men ??= {})[crew] = 1;
+    fireByBroadside(w);
+    const es = run(w, 300);
+    expect(volleys(es).some((f) => f.broadside)).toBe(true);
   });
 });

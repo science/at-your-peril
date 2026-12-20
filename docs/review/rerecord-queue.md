@@ -71,6 +71,25 @@ just before the run:
   the foresail and mainsail", model "we need the speed, let fall the courses again"; `landsman-fighting-sail` jev "put
   her under fighting sail", model "strip her down to fighting canvas before we close".
 
+### T130: a broadside held for the captain's word (4b, 2026-12-19 night)
+
+No new intent kind, Jev verb or model kind: the held broadside is the `fire` intent with `how: "held"`, as firing by
+broadsides (T107) is `how: "by-broadside"`, its words deciding inside the broadside's verb and kind. The lexicon reads
+"stand by to fire (a broadside)", "stand by for a broadside", "hold your fire till I give the word", "fire on my word",
+"on my word", "load and hold" and "wait for my word to fire" (fixture group `fire-held`, lexicon lines only). After Jev's
+`fire_broadside`, `fire_as_they_bear` or `cease_fire`, and the model's `fire-broadside` or `cease-fire`, words matching
+`HELD_SAID` (`src/command/slots.ts`) make it held. A bare "fire" with the guns held is read by the lexicon as a broadside
+now (`ParseContext.heldForWord`); otherwise it is still asked which (`fire-which`). The lexicon now also reads the
+user's "what's the status of the guns" (`ask-guns`). To add just before the run:
+
+- The model's prompt, beside firing by broadsides: "'Stand by to fire', 'on my word', 'hold your fire till I give the
+  word' or 'load and hold' is fire-broadside with those words in its detail: the guns held loaded and run out for the
+  captain's word. 'Hold your fire' alone is still cease-fire."
+- Jev's `fire_broadside` examples may gain "stand by to fire a broadside" and "on my word", which changes Jev's
+  requests, so only together with the rest.
+- Lines to record: `fire-held` jev "have the guns ready and wait for my word to fire", "nobody fires until I give the
+  word"; model "load, run out and hold everything for my order", "stand by the guns, and fire only when I say".
+
 ## Done
 
 ### The re-record of 2026-12-19 (branch worktree-rerecord-morning, run 2026-12-19)

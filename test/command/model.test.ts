@@ -90,6 +90,9 @@ describe("the orders on deck from the model", () => {
     // Firing by broadsides, the standing order (T107): the broadside's kind, its words deciding.
     expect(deck("fire-broadside", "hold the guns for a full broadside each time")).toEqual(intent({ kind: "fire", how: "by-broadside" }));
     expect(deck("fire-broadside", "starboard")).toEqual(intent({ kind: "fire", how: "broadside", side: "starboard" }));
+    // Held for the captain's word (T130, 3): the broadside's kind or cease fire, its words deciding.
+    expect(deck("fire-broadside", "stand by and wait for my word")).toEqual(intent({ kind: "fire", how: "held" }));
+    expect(deck("cease-fire", "not a gun fires until I give the word")).toEqual(intent({ kind: "fire", how: "held" }));
   });
 
   it("backs several masts, lays all aback, and reads 'at once' (laying-aback.md, L5)", () => {

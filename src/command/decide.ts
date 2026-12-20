@@ -13,7 +13,7 @@ import { findDistance as findRun } from "../core/distance.ts";
 import { herVessel, VESSEL_KINDS, whichVessel, type ParseContext } from "./context.ts";
 import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
-import { findAmount, findDistance, findKnots, findMark, findOffPlace, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, BY_BROADSIDES_SAID, readGain, readStationWords, type StationWords } from "./slots.ts";
+import { findAmount, findDistance, findKnots, findMark, findOffPlace, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, BY_BROADSIDES_SAID, HELD_SAID, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { findPlaceAsked } from "./lexicon.ts";
 import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, TOW_ASTERN, findChaserPort, findColours, findFiringChasers, findColoursDown, findOwnUp, findFresh, findGunSide, findParty, findPrizeSteps,
@@ -453,6 +453,8 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
       if (WARNING_WORDS.test(clause)) return ok({ kind: "fire", how: "warning", ...at });
       // Firing by broadsides, the standing order (T107), has no verb of its own (rerecord-queue.md): its words decide.
       if (BY_BROADSIDES_SAID.test(clause)) return ok({ kind: "fire", how: "by-broadside", ...at });
+      // Nor a broadside held for the captain's word (T130, 3).
+      if (HELD_SAID.test(clause)) return ok({ kind: "fire", how: "held", ...at });
       // The chase guns named are fired alone, whichever fire verb Jev chose (ticket T14: "fire the bow guns" too).
       const chasers = findFiringChasers(clause);
       if (chasers) return ok({ kind: "fire", how: "chasers", ...chasers, ...at });
@@ -474,7 +476,8 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
       const aim = findAim(clause);
       return aim ? ok({ kind: "aim", aim }) : ask("Her hull, her decks, or her rigging, sir?");
     }
-    case "cease_fire": return ok({ kind: "cease-fire" });
+    // Holding fire till the captain's word is not ceasing fire (T130, 3): the guns are held loaded and run out.
+    case "cease_fire": return ok(HELD_SAID.test(clause) ? { kind: "fire", how: "held" } : { kind: "cease-fire" });
     case "grapple": return ok({ kind: "grapple" });
     case "cast_off_grapnels": return ok({ kind: "cast-off" });
     case "boarders_away": {

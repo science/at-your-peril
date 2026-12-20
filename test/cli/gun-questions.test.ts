@@ -72,9 +72,21 @@ describe("the gunnery questions in the user's game (seed 27205)", () => {
   it("fire by broadsides (T107): answered, kept on the guns, how we are firing, and fire as they bear again", () => {
     const s = userGame();
     for (const l of ["beat to quarters", "wait 6", "run out the guns", "wait 1", "fire at vigilante as they bear", "yes"]) execute(s, l);
-    expect(execute(s, "hold your fire for a broadside").join("\n")).toMatch(/\(1st Lieut\.\): Fire by broadsides, aye aye, sir: each side holds its fire till every gun is loaded and run out, and I'll tell you when a broadside is ready\./);
+    expect(execute(s, "hold your fire for a broadside").join("\n")).toMatch(/\(1st Lieut\.\): Fire by broadsides, aye aye, sir: each side together as she bears, and again as soon as they're loaded\./);
     expect(s.clock.world.ships[0]!.guns!.fire).toBe("by-broadside");
     expect(execute(s, "how are we firing?").join("\n")).toMatch(/firing by broadsides\./);
+    expect(execute(s, "fire as they bear").join("\n")).toMatch(/Fire as they bear, aye aye, sir\./);
+    expect(s.clock.world.ships[0]!.guns!.fire).toBe("as-they-bear");
+  });
+
+  it("held for the captain's word (T130, 3): stand by, how we are firing, the word 'fire', and fire as they bear again", () => {
+    const s = userGame();
+    for (const l of ["beat to quarters", "wait 6", "run out the guns", "wait 1", "fire at vigilante as they bear", "yes"]) execute(s, l);
+    expect(execute(s, "stand by to fire a broadside").join("\n")).toMatch(/\(1st Lieut\.\): Stand by to fire, aye aye, sir: the guns loaded and run out, and held for your word\./);
+    expect(s.clock.world.ships[0]!.guns!.fire).toBe("held");
+    expect(execute(s, "how are we firing?").join("\n")).toMatch(/held for your word\./);
+    expect(execute(s, "fire").join("\n")).toMatch(/\(1st Lieut\.\): Fire a broadside, aye aye, sir!|No gun of the (?:larboard|starboard) side bears on her, sir\.|aren't loaded and run out/);
+    expect(s.clock.world.ships[0]!.guns!.fire).toBe("held");
     expect(execute(s, "fire as they bear").join("\n")).toMatch(/Fire as they bear, aye aye, sir\./);
     expect(s.clock.world.ships[0]!.guns!.fire).toBe("as-they-bear");
   });

@@ -2,7 +2,7 @@
  * What normal auto-pause stops the clock for (T115, the user's UAT, 2026-12-19: "The game should start and not pause
  * over and over with repeated 'what about this?' unless in aggressive autopause"): only where the captain must decide
  * now. Trouble (significance 3) stops it in every mode but off (controller.ts); besides that, the enemy opening fire on
- * us, a hard blow, a mast lost, a ship striking, a new sail, an officer's question that cannot wait, an order with an
+ * us, a hard blow, a mast lost, a ship striking, a new sail, an officer's question that cannot wait, a broadside held for his word bearing (T130), an order with an
  * aim reached, a boat's signal executed with the captain conning, and the end of a trial, a day or a level. Everything else is told, and the game runs on; aggressive auto-pause stops as it did.
  */
 import { FINDINGS, type FindingSpec } from "./findings.ts";
@@ -13,7 +13,7 @@ import { isRoutine, type GameEvent } from "./world.ts";
  * sail, a strike, an end; and a boat's signal read by the midshipman (the user, 2026-12-08: "only the midshipman's
  * info needs to pause"; signal-stops.test.ts).
  */
-const DECIDE_NOW = new Set(["Fast", "GrapnelsGivenUp", "SignalRead", "OpenedFire", "BatteryOpened", "Sighted", "ChaseSighted", "MerchantStruck", "RuledBeaten", "Finished", "ExerciseFailed", "ConvoyEnded", "ServiceEnded", "DayEnded", "RaidEnded"]);
+const DECIDE_NOW = new Set(["Fast", "GrapnelsGivenUp", "SignalRead", "OpenedFire", "BatteryOpened", "Sighted", "ChaseSighted", "MerchantStruck", "RuledBeaten", "Finished", "ExerciseFailed", "ConvoyEnded", "ServiceEnded", "DayEnded", "RaidEnded", "BroadsideBears"]);
 
 type MastAway = { mast?: string; away?: boolean; what?: string };
 

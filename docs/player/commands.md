@@ -1077,33 +1077,32 @@ More: docs/player/gunnery.md
 Also found by: fire, broadside, bear, aim, cease, heel, roll, elevation, range, engage, rake, gauge. The guide's page: [Firing the guns](gunnery.md).
 
 ```text
-FIRING THE GUNS
+FIRING THE GUNS: four ways (the first three stand till another is given or fire ceases)
 
-  fire as they bear           the standing order: each gun fires as soon as it is loaded, run out
-                              and pointed, and she lies in its arc (about 25 degrees either side
-                              of the beam) and within reach. "No gun bears on her yet" if none does.
-                              With none run out, the first lieutenant offers to run them out.
+  fire as they bear           each gun fires as soon as it is loaded, run out and pointed, and she
+                              lies in its arc (about 25 degrees either side of the beam) and within
+                              reach. With none run out, the first lieutenant offers to run them out.
                               Also: fire on the cask as they bear, open fire, fire at her
-  fire a broadside            (or give her a broadside): every ready gun of that side, together
-  fire by broadsides          (or hold your fire for a broadside): each side waits till every gun is
-                              ready ("... ready, sir"), fires together, and reloads. "At the brig"
-                              lays them on her. "Yaw as each broadside is ready": a yaw for each.
+  fire by broadsides          kept up, of himself: each side fires together as soon as it bears, and
+                              again when reloaded. "Broadside ready" only while it waits on her
+                              bearing. "At the brig" lays them on her; "yaw as each broadside is
+                              ready" yaws her for each. Also: hold your fire for a broadside
+  stand by to fire            held for your word: loaded and run out, nothing fired. "Larboard guns
+                              ready, sir: on your word", then "Larboard guns bear, sir!" (the clock
+                              stops). "Fire" fires the broadside, and they load and hold again.
+                              Also: stand by to fire a broadside, on my word, load and hold
+  fire a broadside            once, now: every ready gun of the side she lies on (or the one named)
   aim at her rigging          (or aim high), her hull (aim low), her decks; none given, by the shot
   cease firing                (or cease fire, hold your fire)
   engage her                  as they bear, closing on her quarter first; engaging another ends it.
                               Also: take the weather gauge, keep her on our starboard beam, rake her
-                              ("bear up and rake her"), range up on her beam (a cable off), and yaw:
-                              turned till she lies abeam (or the other side), back once fired
+                              ("bear up and rake her"), range up on her beam (a cable off), and yaw
 
-The guns need something to fire at, the mark or a ship ("There's nothing to fire at, sir"). Any
-wording will do, through an officer too.
+The guns need something to fire at, the mark or a ship. Any wording will do, through an officer too.
 
-A gun's captain knows where his gun throws its shot, and lays it for the range he judges. He
-misjudges it more the farther she is, and keeps his misjudgement from round to round until he
-sees where his shot falls: then he takes part of the miss out of it, a well-drilled crew more.
-In a broadside the officer of each deck judges the fall as a whole and corrects every gun, and
-tells you: "Short, sir. I've told them to give it more elevation." With blank powder the umpire
-calls where the shot would have fallen, and they correct the same.
+A gun's captain lays his gun for the range he judges, misjudging it more the farther she is, and
+corrects as he sees his shot fall. In a broadside the officer of each deck judges the fall as a
+whole and corrects every gun: "Short, sir. I've told them to give it more elevation."
 
 The heel tilts the guns with the deck (the carriage gives about 9 degrees up, 4 down): heeled
 toward her, the low side falls short; heeled away, the high side fires over her close aboard.
@@ -1112,14 +1111,13 @@ In a seaway he waits for the roll, a few seconds at most: for her hull, as she c
 for her rigging, as his side rises. Fired early or late, the roll throws the shot high or low; a
 well-drilled crew errs less. A broadside has one error for every gun; as they bear, each its own.
 A gun fired is sponged, loaded and run out again while it is wanted out: a round in two minutes
-for an average crew, about 70 seconds for a crack one.
+for an average crew, about 70 seconds for a crack one. A gun with under half its crew is silent.
 
 Each shot then flies: a long gun's ball a second or two to her at 500 yards, a carronade's
-slower, and shorter than the gun captain's table promises. It goes through her sails, into her
-hull or a mast, or grazes the sea and skips on. Grape and canister spread, laid at her upper
-works; round shot between wind and water. Blank shot flies the same, for the umpires.
+slower. It goes through her sails, into her hull or a mast, or grazes the sea and skips on.
+Grape and canister spread, laid at her upper works; round shot between wind and water.
 
-status names the target and the standing order. In the god view, the "fall of shot (table)" and
+status names the target and the way of firing. In the god view, the "fall of shot (table)" and
 "shot in flight" layers draw where each shot was laid, where it fell, and what it struck.
 More: docs/player/gunnery.md
 ```

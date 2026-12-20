@@ -176,11 +176,14 @@ export interface GunsState {
   loadWhenCleared?: { shot?: ShotKind; side?: GunSide; /** The charges in them drawn first (T91). */ draw?: true };
   /**
    * The standing order to fire as they bear: every gun, or the chase guns alone (ticket T14), at `chasePort` or every chase
-   * port; or by broadsides (T107), each side holding till every working gun of it is ready, then firing together.
+   * port; or by broadsides (T107), each side holding till every working gun of it is ready, then firing together; or
+   * held for the captain's word (T130, 3), loaded and run out, a broadside fired only at "fire".
    */
-  fire?: "as-they-bear" | "chasers" | "by-broadside" | null;
-  /** Firing by broadsides (T107): the sides whose broadside the first lieutenant has said is ready, till it is fired. */
+  fire?: "as-they-bear" | "chasers" | "by-broadside" | "held" | null;
+  /** Firing by broadsides (T107), or held (T130): the sides whose broadside the first lieutenant has said is ready, till it is fired. */
   readyTold?: Partial<Record<GunSide, true>>;
+  /** Held for the captain's word (T130, 3): the sides he has said bear, till fired. */
+  bearsTold?: Partial<Record<GunSide, true>>;
   /** Yawing to fire as the broadside is ready (T107 part 3; yaw-fire.ts): the standing order, while firing by broadsides. */
   yawFire?: YawFire;
   chasePort?: "bow" | "stern" | null;

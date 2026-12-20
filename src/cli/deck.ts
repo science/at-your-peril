@@ -48,7 +48,7 @@ import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
 import { castLoose, chasersReadyIn, crewlessGuns, drawAndLoad, ensureGuns, gunsOf, manSide, heldOtherThan, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
-import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireByBroadside, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
+import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireByBroadside, holdForWord, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { cablesWords, countWords } from "../present/view.ts";
@@ -859,7 +859,7 @@ function fireChasersAnswer(world: World, port?: "bow" | "stern", target?: string
   }
 }
 
-function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "by-broadside" | "warning", side?: GunSide, target?: string, free: { any?: true; within?: "effective" } = {}): string[] {
+function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "by-broadside" | "held" | "warning", side?: GunSide, target?: string, free: { any?: true; within?: "effective" } = {}): string[] {
   if (how === "warning") return warningAnswer(world, target);
   // Out of a trial (whose orders name the target), a vessel named is the one the guns are laid on (the-first-command.md).
   const named = target && !world.exercise ? trackedVessel(world, target) ?? world.batteries?.find((b) => b.id === target) : null;
@@ -874,12 +874,14 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "by-broads
   if (notOurColours(world, gunsOf(us).target) && offerOwnColours(world, flying, { how, ...(side ? { side } : {}) })) {
     return [inquiryWords(world.officers.inquiry!, world)];
   }
-  const r: FireAnswer = how === "broadside" ? fireBroadside(world, side) : how === "by-broadside" ? fireByBroadside(world, us) : fireAsTheyBear(world, us, free);
+  const r: FireAnswer = how === "broadside" ? fireBroadside(world, side) : how === "by-broadside" ? fireByBroadside(world, us) : how === "held" ? holdForWord(world, us) : fireAsTheyBear(world, us, free);
   if (r.ok) {
     const boat = boatInTheWay(world, side);
     if (how === "broadside") return [`${side ? `Fire the ${side} broadside, aye aye, sir!` : "Fire a broadside, aye aye, sir!"}${boat}`];
-    // Firing by broadsides (T107): each side holds till every gun of it is ready, and he says when.
-    if (how === "by-broadside") return [`Fire by broadsides, aye aye, sir: each side holds its fire till every gun is loaded and run out, and I'll tell you when a broadside is ready.${boat}`];
+    // Firing by broadsides (T107): he fires each side together as she bears, of himself (T130, 2: said plainly).
+    if (how === "by-broadside") return [`Fire by broadsides, aye aye, sir: each side together as she bears, and again as soon as they're loaded.${boat}`];
+    // Held for the captain's word (T130, 3).
+    if (how === "held") return [`Stand by to fire, aye aye, sir: the guns loaded and run out, and held for your word.${boat}`];
     if (r.broadsideIn) {
       // Only the chase guns are out (T19): they fire as they bear, and he offers to run out the broadside.
       offerRunOut(world, r.broadsideIn, "as-they-bear");
@@ -892,7 +894,7 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "by-broads
   }
   switch (r.why) {
     case "not at quarters":
-      offerQuartersToFire(world, how === "broadside" ? { how, ...(side ? { side } : {}) } : how === "by-broadside" ? { how } : { how: "as-they-bear" });
+      offerQuartersToFire(world, how === "broadside" ? { how, ...(side ? { side } : {}) } : how === "by-broadside" || how === "held" ? { how } : { how: "as-they-bear" });
       return ["We're not at quarters, sir. Shall I beat to quarters? Then I'll run out and fire as you order."];
     case "none out":
       offerRunOut(world, r.side, how);
@@ -900,7 +902,7 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "by-broads
     case "clearing": {
       // Kept, and carried out once she is cleared, as fire ordered with the drum is (the agent's UAT, 2026-12-19).
       us.quarters!.then = { how, ...(side ? { side } : {}) };
-      const as = how === "broadside" ? `fire ${side ? `the ${side} broadside` : "a broadside"}` : how === "by-broadside" ? "fire by broadsides" : "fire as they bear";
+      const as = how === "broadside" ? `fire ${side ? `the ${side} broadside` : "a broadside"}` : how === "by-broadside" ? "fire by broadsides" : how === "held" ? "hold them for your word" : "fire as they bear";
       return [`Aye aye, sir: once she's cleared for action, in ${clearingWords(world)}, I'll run out and ${as}.`];
     }
     case "no target": return [!world.exercise && Object.keys(vesselNames(world)).length ? "At which vessel, sir? Name her, and the guns will be laid on her." : "There's nothing to fire at, sir."];
@@ -955,7 +957,7 @@ function fireOnceHoisted(world: World): string[] {
   world.officers.inquiry = null;
   if (!then) return [];
   if (then.how === "chasers") return carryOutDeck(world, { kind: "fire", how: "chasers", ...(then.port ? { port: then.port } : {}), ...(then.target ? { target: then.target } : {}) });
-  if (then.how === "as-they-bear" || then.how === "broadside" || then.how === "by-broadside" || then.how === "warning") {
+  if (then.how === "as-they-bear" || then.how === "broadside" || then.how === "by-broadside" || then.how === "held" || then.how === "warning") {
     return carryOutDeck(world, { kind: "fire", how: then.how, ...(then.side ? { side: then.side } : {}), ...(then.target ? { target: then.target } : {}) });
   }
   return [];

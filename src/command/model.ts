@@ -14,7 +14,7 @@ import { BOAT_IDS, TOW_ASTERN, findAim, findAskedSide, findAtOnce, findBacking, 
 import { herVessel, type ParseContext } from "./context.ts";
 import type { Reply } from "./reply.ts";
 import { canonicalSails } from "../ship/groups.ts";
-import { BY_BROADSIDES_SAID, findSails, findStationDistance } from "./slots.ts";
+import { BY_BROADSIDES_SAID, HELD_SAID, findSails, findStationDistance } from "./slots.ts";
 import { normalise } from "./normalise.ts";
 import { findPlaceAsked } from "./lexicon.ts";
 
@@ -306,13 +306,14 @@ function deckIntent(o: Order, ctx?: ParseContext): Intent | { missing: IntentKin
       return { kind: "fire", how: "as-they-bear", ...(o.mark ? { target: o.mark } : any ? { any } : {}), ...(within ? { within } : {}) };
     }
     case "engage": return o.mark ? { kind: "fire", how: "engage", target: o.mark } : { kind: "fire", how: "engage" };
-    case "fire-broadside": if (BY_BROADSIDES_SAID.test(words)) return o.mark ? { kind: "fire", how: "by-broadside", target: o.mark } : { kind: "fire", how: "by-broadside" }; // the standing order (T107)
+    case "fire-broadside": if (HELD_SAID.test(words)) return o.mark ? { kind: "fire", how: "held", target: o.mark } : { kind: "fire", how: "held" }; // held for his word (T130)
+      if (BY_BROADSIDES_SAID.test(words)) return o.mark ? { kind: "fire", how: "by-broadside", target: o.mark } : { kind: "fire", how: "by-broadside" }; // the standing order (T107)
       return sided(o.mark ? { kind: "fire", how: "broadside", target: o.mark } : { kind: "fire", how: "broadside" });
     case "aim-guns": {
       const aim = findAim(words);
       return aim ? { kind: "aim", aim } : { missing: "aim" };
     }
-    case "cease-fire": return { kind: "cease-fire" };
+    case "cease-fire": return HELD_SAID.test(words) ? { kind: "fire", how: "held" } : { kind: "cease-fire" }; // held for his word (T130)
     case "grapple": return { kind: "grapple" };
     case "cast-off-grapnels": return { kind: "cast-off" };
     case "boarders-away": {

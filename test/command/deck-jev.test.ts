@@ -213,6 +213,13 @@ describe("the orders on deck, Jev naming them", () => {
       expect(read("let each broadside go as soon as it is ready", jev("fire_as_they_bear"))).toEqual(exact({ kind: "fire", how: "by-broadside" }));
     });
 
+    it("a broadside held for the captain's word, read from the words after a fire verb or cease fire (T130, 3)", () => {
+      expect(read("have the guns ready and wait for my word to fire", jev("fire_broadside"))).toEqual(exact({ kind: "fire", how: "held" }));
+      expect(read("stand by to give her a broadside, gentlemen", jev("fire_as_they_bear"))).toEqual(exact({ kind: "fire", how: "held" }));
+      expect(read("nobody fires until I give the word", jev("cease_fire"))).toEqual(exact({ kind: "fire", how: "held" }));
+      expect(read("hold your fire, men", jev("cease_fire"))).toEqual(exact({ kind: "cease-fire" }));
+    });
+
     it("a tow is our own ship's unless a prize is told to take it (the user, 2026-12-11)", () => {
       expect(read("make the hoy fast astern and tow her", jev("tow"))).toEqual(exact({ kind: "tow", what: "take", vessel: "hoy" }));
       expect(read("signal all prizes to take the hoy along in tow", jev("tow"))).toEqual(exact({ kind: "signal-vessel", to: "prizes", steps: [{ kind: "tow", vessel: "hoy" }] }));

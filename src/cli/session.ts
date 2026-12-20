@@ -1694,7 +1694,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "under-way": return underWayReply(world);
     case "back-sails": return spec.when === "now" ? "Aback at once, aye aye, sir." : spec.when === "shiver" ? "Aye aye, sir: shivering." : `Aye aye, sir: ${spec.name} first.`;
     case "guns": {
-      const then = spec.then === "as-they-bear" ? ", and fire as they bear" : spec.then === "broadside" ? ", and fire a broadside when they are out" : spec.then === "by-broadside" ? ", and fire by broadsides" : "";
+      const then = spec.then === "as-they-bear" ? ", and fire as they bear" : spec.then === "broadside" ? ", and fire a broadside when they are out" : spec.then === "by-broadside" ? ", and fire by broadsides" : spec.then === "held" ? ", and hold them for your word" : "";
       return `Run out the ${spec.side} guns, aye aye, sir${then}. They'll be run out in ${secondsWords(gunsReadyIn(world, spec.side))}.`;
     }
   }
