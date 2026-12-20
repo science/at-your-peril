@@ -98,6 +98,14 @@ tack and fill away and steer W."
     and the after sails lift until she is on her course.
 - `wear` (or `wear ship`): turn the other way, the stern through the wind. It takes longer and
   loses ground to leeward, but it always works.
+  - With no way on her, lying well inside the closest she will sail (griped up into the wind, or in
+    irons), the helm will not pay her off, and going astern it turns her the wrong way. The master
+    says so: "She has no way on her, sir: she won't pay off. I'll cast her head with the head yards
+    aback, and wear her when she has way." The head yards and headsails go aback and the helm is
+    shifted while she goes astern, until her head is off the wind; then she wears as usual.
+  - If her head comes through the wind all the same, she is round on the other tack the tacking
+    way, and he brings her to there: "She's come round on the other tack, sir: through the wind,
+    not before it. I'll bring her to on this tack."
 - Taken aback while the master has the work (sailing the course, beating to a mark), he boxes
   her off in the same way. When you are conning her yourself he does not: you are told she has
   sternway, and getting her off the wind is yours to order (`get her under way` or `wear` will do

@@ -89,7 +89,7 @@ Manoeuvres:
                               a heavy swell; the master warns you first if he thinks she will,
                               says so if he can't promise she'll stay, and gets her out of irons
                               himself if she does)
-  wear | wear ship            turn away from the wind, stern through it (slower, always works)
+  wear | wear ship            stern through the wind: slower, always works (no way on: he casts her)
   heave to                    stop her, sails set against each other: the after yards are laid
                               aback to take her way off (under two knots in about a minute),
                               then she lies to under the main topsail. In a fresh breeze the
