@@ -138,7 +138,7 @@ describe("in the game", () => {
     const w = s.clock.world;
     execute(s, "beat to quarters");
     holed(w, [false]);
-    execute(s, "man the pumps");
+    execute(s, "put eight men on the pumps from the guns"); // the hands to spare kept free for the carpenter (T131)
     const said = execute(s, "wait 11").join("\n");
     expect(said).toContain("Mr Ashby (1st Lieut.): The carpenter begs for hands, sir: there's a shot hole below he can't come at. Shall I give him twelve of the hands to spare to fother it?");
     const yes = execute(s, "yes").join("\n");

@@ -18,7 +18,7 @@ import { FISH_BELOW, untold } from "./damage.ts";
 import { spokenName } from "./known.ts";
 import { fullPumpCrew, menAtPumps, SOUND_S, wellDepth } from "./water.ts";
 import { FOTHER_MEN, RIGGING_MEN, sailmakerQueue, sectionName, spareFor } from "./repairs.ts";
-import { menToSpare, partyOf } from "./parties.ts";
+import { menToSpare, partyOf, surplusLeft, trimmersFree } from "./parties.ts";
 import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { goodWork, reachWords } from "./gun-range.ts";
@@ -271,11 +271,15 @@ function pumpsChecks(world: World): Seen[] {
   const me = ours(world), s = me.rulings?.sounded;
   if (world.damage !== "real" || !s || !s.rising || world.t - s.t >= SOUND_S) return [];
   if (menAtPumps(me) >= fullPumpCrew(me.cls)) return [];
+  // Whom he would send (T131): the hands to spare, with the sail trimmers that can be spared, if they will do; else the
+  // after guns' crews, and yes takes them from the guns as asked.
+  const need = fullPumpCrew(me.cls) - menAtPumps(me), spare = surplusLeft(me), free = spare + trimmersFree(me);
+  const whom = !atQuarters(world) ? "the watch" : spare >= need ? "the hands to spare" : free >= need ? "the hands to spare and some of the sail trimmers" : "the after guns' crews";
   return [noticed("pumps-wanted", {
     due: world.t,
-    facts: { well: wellDepth(s.feet), whom: atQuarters(world) ? "the after guns' crews" : "the watch", ...(s.rising > 1 ? { again: "yes" } : {}) },
+    facts: { well: wellDepth(s.feet), whom, ...(s.rising > 1 ? { again: "yes" } : {}) },
     matter: String(s.t),
-    proposal: { kind: "pumps", from: "guns" },
+    proposal: whom === "the after guns' crews" ? { kind: "pumps", from: "guns" } : { kind: "pumps" },
   })];
 }
 

@@ -105,6 +105,9 @@ export const FINDINGS = {
   // The first lieutenant's, for the carpenter (real-damage.md, step 4b): the well gaining at a sounding and
   // the pumps not fully manned. Each sounding is a matter of its own, so he asks again at the next.
   "pumps-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },
+  // The first lieutenant's (T131, the user: "spare hands, and ask"): men ordered to the pumps, the hands to spare and the
+  // sail trimmers all at work, he asks before he takes the rest from the guns. Yes takes them; no leaves the guns manned.
+  "pumps-from-guns": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
   // The first lieutenant's, for the carpenter (the-convoy-orders.md, 7): a shot hole he cannot come at and no
   // sail fothered over it, or a mast wounded and not fished; he begs for hands. Closed when the work is in hand.
   "hands-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause", reask: ONCE }, // declined, again only when worse (T81, 11)

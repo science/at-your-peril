@@ -11,6 +11,7 @@ import { execute, type Session } from "../../src/cli/session.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { quarterBill } from "../../src/crew/quarter-bill.ts";
 import { ensureGuns, gunPace } from "../../src/orders/guns.ts";
+import { drawParty, drawSurplus, menAway, trimmersFree } from "../../src/orders/parties.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { enforce, rulingsOf } from "../../src/orders/rulings.ts";
 import { noteFindings } from "../../src/orders/damage.ts";
@@ -49,26 +50,39 @@ describe("the pumps", () => {
     expect(fullPumpCrew(cls)).toBe(8);
   });
 
-  it("at quarters, men come from the after guns' crews: the aftmost gun is left unworked; secured, they go back", () => {
+  it("from the guns, at quarters: men above each crew's working half go first, so every gun is worked, the after ones slower; secured, they go back", () => {
     const w = createFirstCommand(1);
     const us = ours(w);
     beatToQuarters(w);
     ensureGuns(us);
-    const r = manPumps(w, us, undefined, "guns");
-    expect(r).toMatchObject({ ok: true, men: 8, from: "guns" });
-    expect(menAtPumps(us)).toBe(8);
-    enforce(w, us);
-    const st = ensureGuns(us);
+    const st0 = ensureGuns(us);
     const guns = us.cls.armament!;
     const aftmost = guns.reduce((a, g) => (g.number > a.number ? g : a));
     const foremost = guns.reduce((a, g) => (g.number < a.number ? g : a));
-    expect(gunPace(us, st, aftmost)).toBeNull();
-    expect(gunPace(us, st, foremost)).not.toBeNull();
+    const full = gunPace(us, st0, aftmost)!;
+    const r = manPumps(w, us, undefined, "guns");
+    expect(r).toMatchObject({ ok: true, men: 8, from: "guns", silenced: 0 });
+    expect(menAtPumps(us)).toBe(8);
+    enforce(w, us);
+    const st = ensureGuns(us);
+    expect(gunPace(us, st, aftmost)).toBeGreaterThan(full);
+    expect(gunPace(us, st, foremost)).toBe(gunPace(us, st0, foremost));
     const taken = quarterBill(us.cls).groups.filter((g) => g.kind === "gun-crew").reduce((n, g) => n + (g.men - (st.men?.[g.id] ?? g.men)), 0);
     expect(taken).toBe(8);
     expect(stopPumps(w, us)).toBe(8);
     enforce(w, us);
-    expect(gunPace(us, ensureGuns(us), aftmost)).not.toBeNull();
+    expect(gunPace(us, ensureGuns(us), aftmost)).toBe(full);
+  });
+
+  it("with no station named, the hands to spare first, then the sail trimmers that can be spared; the guns' crews are not touched (T131)", () => {
+    const w = createFirstCommand(1);
+    const us = ours(w);
+    beatToQuarters(w);
+    expect(manPumps(w, us)).toMatchObject({ ok: true, from: "order", men: 8, spare: 8, trimmers: 0, short: 0 });
+    stopPumps(w, us);
+    drawSurplus(w, us, "rigging", 17);
+    expect(manPumps(w, us, 12)).toMatchObject({ ok: true, from: "order", men: 9, spare: 0, trimmers: 9, short: 3 });
+    expect(quarterBill(us.cls).groups.filter((g) => g.kind === "gun-crew").every((g) => menAway(us, g.id) === 0)).toBe(true);
   });
 
   it("from the sail trimmers, her sail work is slower; not at quarters, the watch pumps and nothing else changes", () => {
@@ -113,18 +127,18 @@ describe("the carpenter presses for men", () => {
     rulingsOf(us).holes!.forEach((h) => (h.unreachable = true));
   }
 
-  it("at a sounding gaining, the first lieutenant asks for the after guns' crews; again at the next; yes mans the pumps", () => {
+  it("at a sounding gaining, the first lieutenant asks for the hands to spare; again at the next; yes mans the pumps (T131)", () => {
     const s = play();
     const w = s.clock.world;
     execute(s, "beat to quarters");
     holed(w, 3);
     const first = execute(s, "wait 10").join("\n");
-    expect(first).toMatch(/Mr Ashby \(1st Lieut\.\): The carpenter's asking for men at the pumps, sir: \w+ feet[\w ]* in the well and gaining\. Shall I send him the after guns' crews\?/);
+    expect(first).toMatch(/Mr Ashby \(1st Lieut\.\): The carpenter's asking for men at the pumps, sir: \w+ feet[\w ]* in the well and gaining\. Shall I send him the hands to spare\?/);
     execute(s, "no");
     const second = execute(s, "wait 10").join("\n");
     expect(second).toMatch(/The carpenter's asking for men at the pumps again, sir/);
     const yes = execute(s, "yes").join("\n");
-    expect(yes).toMatch(/Eight men to the pumps, aye aye, sir, from the after guns' crews\./);
+    expect(yes).toMatch(/Eight men to the pumps, aye aye, sir, of the hands to spare\./);
     expect(menAtPumps(ours(w))).toBe(8);
   });
 
@@ -135,10 +149,49 @@ describe("the carpenter presses for men", () => {
     expect(execute(s, "secure the pumps").join("\n")).toContain("Secure the pumps, aye aye, sir:");
     expect(menAtPumps(ours(w))).toBe(0);
     execute(s, "beat to quarters");
-    expect(execute(s, "put ten men on the pumps").join("\n")).toContain("Ten men to the pumps, aye aye, sir, from the after guns' crews.");
+    expect(execute(s, "put ten men on the pumps").join("\n")).toContain("Ten men to the pumps, aye aye, sir, of the hands to spare.");
     expect(execute(s, "send the waisters to the pumps").join("\n")).toContain("The pumps have their full crews, sir"); // ten there, full crews eight
     execute(s, "secure the pumps");
     expect(execute(s, "send the waisters to the pumps").join("\n")).toContain("Eight men to the pumps, aye aye, sir, from the sail trimmers.");
+  });
+
+  it("the hands to spare all at work, he asks before he takes men from the guns; yes takes them, no leaves the guns manned (T131)", () => {
+    const s = play();
+    const w = s.clock.world, us = ours(w);
+    execute(s, "beat to quarters");
+    drawSurplus(w, us, "rigging", 17);
+    drawParty(w, us, "fother", trimmersFree(us), "trimmers");
+    const asked = execute(s, "man the pumps").join("\n");
+    expect(asked).toContain("The hands to spare are all at work, sir. Shall I take eight from the after guns' crews? Every pair would keep a crew, the slower for it.");
+    expect(menAtPumps(us)).toBe(0);
+    execute(s, "no");
+    expect(menAtPumps(us)).toBe(0);
+    execute(s, "man the pumps");
+    expect(execute(s, "yes").join("\n")).toContain("Eight men to the pumps, aye aye, sir, from the after guns' crews.");
+    expect(menAtPumps(us)).toBe(8);
+  });
+
+  it("asked of the guns past every crew's working half, he names the pairs it would leave without crews (T131)", () => {
+    const s = play();
+    const w = s.clock.world, us = ours(w);
+    execute(s, "beat to quarters");
+    drawSurplus(w, us, "rigging", 17);
+    drawParty(w, us, "fother", trimmersFree(us), "trimmers");
+    drawParty(w, us, "boat", 18, "guns"); // every crew at its working half
+    expect(execute(s, "put four men on the pumps").join("\n")).toContain("Shall I take four from the after guns' crews? That would leave the two aftermost pairs of guns without crews.");
+  });
+
+  it("a side named: one crew works each pair, he says so, and goes on in order (T131)", () => {
+    const s = play();
+    execute(s, "beat to quarters");
+    expect(execute(s, "put four men on the pumps from the starboard guns").join("\n")).toContain(
+      "The starboard guns have no crews of their own, sir: one crew works each pair. Four men to the pumps, aye aye, sir, of the hands to spare.");
+  });
+
+  it("'send the idlers to the pumps' is the hands to spare (T131)", () => {
+    const s = play();
+    execute(s, "beat to quarters");
+    expect(execute(s, "send the idlers to the pumps").join("\n")).toContain("Eight men to the pumps, aye aye, sir, of the hands to spare.");
   });
 
   it("men at the pumps with no hole in her make no water and take none out", () => {

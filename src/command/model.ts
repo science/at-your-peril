@@ -8,7 +8,7 @@
  */
 import { z } from "zod";
 import type { DeckKind, Intent, IntentKind } from "../orders/directive.ts";
-import { BOAT_IDS, TOW_ASTERN, findAim, findAskedSide, findAtOnce, findBacking, findBoat, findChaserPort, findColours, findFresh, findGunSide, findParty, findPrizeSteps, findRepair,
+import { BOAT_IDS, TOW_ASTERN, findAim, findAskedSide, findAtOnce, findBacking, findBoat, findChaserPort, findColours, findFresh, findGunSide, findParty, findRepairParty, findPrizeSteps, findRepair,
   findRuse, findShot, findSignalGunSide, findTrimGroups, QUIET, workJob,
   anchorValues, departureValues, findFreeFire, findGunKind, findYawEach, landingValues, manGunsValues, rallyValues, showLightValues, stormValues, sweepsValues } from "./deck-lexicon.ts";
 import { herVessel, type ParseContext } from "./context.ts";
@@ -462,7 +462,7 @@ function deckIntent(o: Order, ctx?: ParseContext): Intent | { missing: IntentKin
     }
     case "repair": {
       const what = findRepair(words);
-      return what ? { kind: "repair", ...what, ...findParty(words) } : { missing: "repair" };
+      return what ? { kind: "repair", ...what, ...findRepairParty(words) } : { missing: "repair" };
     }
     case "save-wreck": return { kind: "wreck", how: "save" };
     case "cut-away-wreck": return { kind: "wreck", how: "cut" };

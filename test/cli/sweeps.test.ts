@@ -57,7 +57,7 @@ describe("the sweeps, ordered on deck", () => {
     const all = execute(s, "out sweeps");
     expect(words(all)).toContain("Out sweeps, aye aye, sir.");
     const fl = words(all).find((l) => l.startsWith("The after guns"))!;
-    expect(fl).toMatch(/^The after guns' crews are at the sweeps, sir\. That leaves the (\w+) aftermost guns a side without crews\.$/);
+    expect(fl).toMatch(/^The after guns' crews are at the sweeps, sir\. That leaves the (\w+) aftermost pairs of guns without crews\.$/);
     expect(who(all, fl)).toBe("first lieutenant");
     expect(words(execute(s, "man half the sweeps"))).toEqual(["Half the sweeps, aye aye, sir: the rest of the men back to their stations."]);
   });
@@ -73,7 +73,7 @@ describe("the sweeps, ordered on deck", () => {
     execute(s, "beat to quarters");
     let said = "";
     for (let i = 0; i < 4 && !said.includes("at the sweeps"); i++) said += execute(s, "wait 1").join("\n") + "\n";
-    expect(words(said.split("\n")).join("\n")).toMatch(/The after guns' crews are at the sweeps, sir\. That leaves the \w+ aftermost guns a side without crews\./);
+    expect(words(said.split("\n")).join("\n")).toMatch(/The after guns' crews are at the sweeps, sir\. That leaves the \w+ aftermost pairs of guns without crews\./);
     expect(partyOf(us, "sweeps")!.from.watch ?? 0).toBe(0);
     expect(fromGuns()).toBeGreaterThan(0);
     expect(partyMen(partyOf(us, "sweeps"))).toBe(sweepsMen(us, "all"));
@@ -179,7 +179,8 @@ describe("the officers offer the sweeps when they matter (S6)", () => {
     expect(waitFor(s, "tiring", 75)).toContain("tiring");
     const yes = words(execute(s, "yes")).join(" ");
     expect(yes).toContain("Fresh hands to the sweeps, aye aye, sir.");
-    expect(yes).toMatch(/Fresh men from the after guns' crews are at the sweeps, sir\. That leaves the \w+ aftermost guns a side without crews\./);
+    // Only the pairs this draw leaves without a crew are named (T131 item 5), not those the sweeps already had.
+    expect(yes).toMatch(/Fresh men from the after guns' crews are at the sweeps, sir\. That leaves the (?:aftermost pair of guns without a crew|\w+ aftermost pairs of guns without crews)\./);
   });
 
   it("at quarters in a calm, a French brig with long guns beyond our carronades' reach: the first lieutenant offers to sweep down on her", () => {

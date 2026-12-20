@@ -6361,6 +6361,48 @@
       ]
     },
     {
+      "id": "pumps-side",
+      "section": "deck",
+      "status": "active",
+      "canonical": "put four men on the pumps from the starboard guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "pumps",
+          "men": 4,
+          "from": "guns",
+          "side": "starboard"
+        }
+      },
+      "lexicon": [
+        "put four men on the pumps from the starboard guns",
+        "send 4 men to the pumps from the starboard guns",
+        "man the pumps with four men from the starboard guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "pumps-spare",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the idlers to the pumps",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "pumps",
+          "from": "spare"
+        }
+      },
+      "lexicon": [
+        "send the idlers to the pumps",
+        "put the spare hands on the pumps",
+        "send the hands to spare to the pumps"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "pumps-stop",
       "section": "deck",
       "status": "active",

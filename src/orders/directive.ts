@@ -177,7 +177,7 @@ export type DeckIntent =
    */
   | { kind: "colours"; show: ColoursOrder; any?: true }
   /** Men to the pumps (real-damage.md, step 4b): so many, or enough to work them all; from the guns or the sail trimmers; or secure them. */
-  | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }
+  | { kind: "pumps"; men?: number; from?: "guns" | "trimmers" | "spare"; side?: GunSide; stop?: true }
   /** Take a vessel in tow, or cast off the tow (towing.md). */
   | { kind: "tow"; what: "take"; vessel: string }
   | { kind: "tow"; what: "cast-off" }

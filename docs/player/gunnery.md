@@ -45,7 +45,7 @@ loaded behind shut ports, waiting for the word to run out.
   loads fresh as she clears for action."
 
 Name a side (`starboard`, `larboard`, or `port` for larboard) to work only that side's guns.
-Without one, both sides are worked.
+Without one, each crew works both guns of its pair.
 
 These are orders like any other: you may give them in your own words, and through an officer
 ("tell the gunner to run out the guns", "Mr Hale, fire as they bear"). The words above are the

@@ -444,11 +444,19 @@ officer whose matter it is, when he would know it:
   four men each take out about 108 tons, enough for about three open shot holes a foot under. The men
   stay at their quarters until you order otherwise. When a sounding finds the water gaining, the
   carpenter asks for men, and the first lieutenant puts it to you: "The carpenter's asking for men at
-  the pumps, sir: two feet three inches in the well and gaining. Shall I send him the after guns'
-  crews?" He asks again at each sounding while it keeps rising. Yes sends eight men from the aftmost
-  guns' crews, and a gun whose crew falls below half cannot be worked. You may also say "man the
-  pumps", "put ten men on the pumps", "send the waisters to the pumps" (the sail trimmers: her sail
-  work is slower) or "secure the pumps". Not at quarters, the watch pumps and nothing else changes.
+  the pumps, sir: two feet three inches in the well and gaining. Shall I send him the hands to
+  spare?" He asks again at each sounding while it keeps rising. You may also say "man the pumps",
+  "put ten men on the pumps", "send the idlers to the pumps" (the hands to spare), "send the
+  waisters to the pumps" (the sail trimmers: her sail work is slower), "put four men on the pumps
+  from the guns" or "secure the pumps". Not at quarters, the watch pumps and nothing else changes.
+  At quarters, with no station named, the men come from the hands to spare first, then from the sail
+  trimmers she can spare. When those are all at work the first lieutenant asks before he thins the
+  guns: "The hands to spare are all at work, sir. Shall I take four from the after guns' crews? That
+  would leave the aftermost pair of guns without a crew." "From the guns" takes them at once. He
+  takes men above each crew's working half first, so a gun is worked slower before any falls silent;
+  a crew below half cannot work its guns. One crew works each pair of guns, larboard and starboard,
+  so "from the starboard guns" is answered: "The starboard guns have no crews of their own, sir: one
+  crew works each pair", and the men come as above.
 - **Repairs by order.** The carpenter plugs and the boatswain's mates knot of themselves; men go to
   other work only when you order it.
   - Ask after the work, and whoever's it is answers: "plug the shot holes" (the carpenter: "I'm

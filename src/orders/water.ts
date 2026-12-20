@@ -20,7 +20,8 @@ import type { GunSide } from "../ship/guns.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 import type { Ruling, Rulings } from "./rulings.ts";
-import { drawParty, partyMen, partyOf, releaseParty, type Drawn } from "./parties.ts";
+import { atQuarters } from "./quarters.ts";
+import { drawInOrder, drawParty, pairsLeftWords, partyMen, partyOf, planGuns, releaseParty, type Drawn } from "./parties.ts";
 
 /** Found by the carpenter on his rounds of the wings: shot holes, a wounded mast (s; 2 to 5 minutes a hole, ESTIMATE: damage-reports.md, section 2). */
 export const CARPENTER_S = 180;
@@ -224,15 +225,24 @@ export const mostPumpCrew = (cls: ShipClass) => pumpsOf(cls).reduce((n, p) => n 
 /** The men at her pumps now: the party "pumps" (parties.ts). */
 export const menAtPumps = (v: Vessel): number => partyMen(partyOf(v, "pumps"));
 
-export type ManPumps = Drawn | { ok: false; why: "manned" | "full" | "there"; have: number };
+/**
+ * Men drawn in the order the user set (T131): the hands to spare, then the sail trimmers that can be spared. `short`: the
+ * men still wanted, which the first lieutenant asks before taking from the guns; `pairs`: the pairs of guns that would
+ * leave without a crew; `total`: the men at the pumps once they came.
+ */
+export type InOrder = { ok: true; men: number; from: "order"; spare: number; trimmers: number; short: number; pairs: number; total: number };
+
+export type ManPumps = Drawn | InOrder | { ok: false; why: "manned" | "full" | "there"; have: number };
 
 /**
  * Men to the pumps by the captain's order (the user: the men stay at the guns until the captain orders
- * otherwise): `men` of them, or enough to work every pump at its trial rate, as a work party (parties.ts):
- * at quarters from the gun crews, the aftmost first ("the after guns' crews"), or from the sail trimmers;
- * not at quarters, the watch, and nothing else is changed.
+ * otherwise): `men` of them, or enough to work every pump at its trial rate, as a work party (parties.ts).
+ * At quarters, with no station named (or the hands to spare named), the hands to spare and then the sail trimmers
+ * (T131): what is still wanted is `short`, for the first lieutenant to ask before he takes it from the guns. "From the
+ * guns" takes them from the gun crews at once (`planGuns`: the fewest crews emptied), "from the trimmers" from the sail
+ * trimmers. Not at quarters, the watch, and nothing else is changed.
  */
-export function manPumps(world: World, v: Vessel, men?: number, from: "guns" | "trimmers" = "guns"): ManPumps {
+export function manPumps(world: World, v: Vessel, men?: number, from?: "guns" | "trimmers" | "spare"): ManPumps {
   // A number of men is the number at the pumps in all (playtest 2026-12-11), never more than can get at the handles.
   const have = menAtPumps(v), most = mostPumpCrew(v.cls);
   const want = Math.min(men ?? fullPumpCrew(v.cls), most) - have;
@@ -242,7 +252,12 @@ export function manPumps(world: World, v: Vessel, men?: number, from: "guns" | "
     if (p) p.last = r;
     return r;
   }
-  return drawParty(world, v, "pumps", want, from);
+  if (from === "guns" || from === "trimmers" || !atQuarters(world, v)) return drawParty(world, v, "pumps", want, from === "guns" || from === "trimmers" ? from : "watch");
+  const r = drawInOrder(world, v, "pumps", want);
+  const p = partyOf(v, "pumps");
+  const got: InOrder = { ok: true, men: r.spare + r.trimmers, from: "order", ...r, pairs: r.short ? planGuns(v, r.short).silenced : 0, total: have + want };
+  if (p) p.last = got;
+  return got;
 }
 
 /** "Secure the pumps": the men go back to their stations; how many there were. */
@@ -265,9 +280,35 @@ export function pumpsWords(r: ManPumps): string {
     return "There's nobody left to take, sir.";
   }
   if (r.from === "watch") return `${cap(menWords(r.men))} of the watch to the pumps, aye aye, sir.`;
+  if (r.from === "order") return [inOrderWords(r), r.short ? shortWords(r) : ""].filter(Boolean).join(" ");
   if (r.from === "trimmers") return `${cap(menWords(r.men))} to the pumps, aye aye, sir, from the sail trimmers. She'll be slower in stays and at the braces.`;
-  const left = r.silenced === 0 ? "" : r.silenced === 1 ? " That leaves the aftermost gun a side without a crew." : ` That leaves the ${word(r.silenced)} aftermost guns a side without crews.`;
+  const left = pairsLeftWords(r.silenced);
   return `${cap(menWords(r.men))} to the pumps, aye aye, sir, from the after guns' crews.${left}`;
+}
+
+/** The men who came in the user's order (T131), or "" if none did. */
+function inOrderWords(r: InOrder): string {
+  if (!r.men) return "";
+  const head = `${cap(menWords(r.men))} to the pumps, aye aye, sir`;
+  const slow = r.trimmers ? " She'll be slower in stays and at the braces." : "";
+  if (!r.trimmers) return `${head}, of the hands to spare.`;
+  if (!r.spare) return `${head}, from the sail trimmers.${slow}`;
+  return `${head}: ${word(r.spare)} of the hands to spare and ${word(r.trimmers)} from the sail trimmers.${slow}`;
+}
+
+/**
+ * The men still wanted (T131): the first lieutenant says the hands to spare are all at work and asks before he takes
+ * the rest from the guns, saying what it would leave. The question is the inquiry's (offerPumpsFromGuns, text.ts).
+ */
+export function shortWords(r: Pick<InOrder, "short" | "pairs" | "trimmers">): string {
+  const none = r.trimmers ? "The hands to spare are all at work, sir, and the sail trimmers can spare no more." : "The hands to spare are all at work, sir.";
+  return `${none} ${takeFromGunsAsk(r.short, r.pairs)}`;
+}
+
+/** "Shall I take four from the after guns' crews?" and what it would leave (T131). */
+export function takeFromGunsAsk(men: number, pairs: number): string {
+  const leaves = pairs ? pairsLeftWords(pairs).replace(" That leaves", " That would leave") : " Every pair would keep a crew, the slower for it.";
+  return `Shall I take ${word(men)} from the after guns' crews?${leaves}`;
 }
 
 /** "Secure the pumps": the answer, the men back at their stations. */

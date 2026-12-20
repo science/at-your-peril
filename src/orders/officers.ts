@@ -651,6 +651,18 @@ export function offerQuarters(world: World, matter = "boarders asked after"): vo
 }
 
 /**
+ * Men ordered to the pumps and the hands to spare all at work (T131): the first lieutenant asks before he takes the
+ * `short` still wanted from the guns' crews, saying how many pairs it would leave without a crew. Yes mans the pumps
+ * from the guns, to `total` in all.
+ */
+export function offerPumpsFromGuns(world: World, r: { short: number; pairs: number; trimmers: number; total: number }): void {
+  world.officers.inquiry = {
+    ...ofKind("pumps-from-guns"), facts: { take: String(r.short), pairs: String(r.pairs), ...(r.trimmers ? { trimmers: "yes" } : {}) },
+    proposal: { kind: "pumps", men: r.total, from: "guns" }, at: world.t, matter: "men for the pumps from the guns", offered: true,
+  };
+}
+
+/**
  * The captain ordered fire with no gun run out (every-order-understood.md, O1): the first lieutenant
  * offers to run out `side`, and then to fire as ordered. Not at quarters, he offers to beat to quarters.
  */

@@ -24,7 +24,7 @@
 import { norm180 } from "../core/angles.ts";
 import { desiredHeading } from "../crew/helmsman.ts";
 import { KNOT } from "../core/units.ts";
-import { drawParty, drawSurplus, partyMen, partyOf, type Party } from "./parties.ts";
+import { drawParty, drawSurplus, pairsLeftWords, partyMen, partyOf, type Party } from "./parties.ts";
 import { addPull } from "./pulls.ts";
 import { BECALMED } from "../weather/beaufort.ts";
 import { atQuarters } from "./quarters.ts";
@@ -142,7 +142,8 @@ function draw(world: World, v: Vessel, men: number): SweepsOrder {
   }
   const spare = drawSurplus(world, v, PARTY, men);
   if (spare >= men) return { ok: true, men, from: "surplus", silenced: 0 };
-  const r = drawParty(world, v, PARTY, men - spare, "guns");
+  // Whole crews, aftmost first (T131): the after guns' crews row, and each crew tires as one (sweeps.tired).
+  const r = drawParty(world, v, PARTY, men - spare, "guns", undefined, { whole: true });
   if (!r.ok) return spare ? { ok: true, men: spare, from: "surplus", silenced: 0 } : { ok: false, why: "no men" };
   return { ok: true, men: spare + r.men, from: "guns", silenced: r.silenced };
 }
@@ -358,7 +359,7 @@ export function sweepsWords(work: "out" | "half" | "in" | "relieve", r: SweepsOr
     : was === "half" ? "All the sweeps, aye aye, sir." : "Out sweeps, aye aye, sir.";
   if (r.from === "watch" || fewer) return { master };
   if (r.from === "surplus") return { master, lieutenant: "The hands to spare are at the sweeps, sir: the guns are fully manned." };
-  const left = r.silenced === 0 ? "" : r.silenced === 1 ? " That leaves the aftermost gun a side without a crew." : ` That leaves the ${number(r.silenced)} aftermost guns a side without crews.`;
+  const left = pairsLeftWords(r.silenced);
   return { master, lieutenant: `${work === "relieve" ? "Fresh men from the after guns' crews" : "The after guns' crews"} are at the sweeps, sir.${left}` };
 }
 

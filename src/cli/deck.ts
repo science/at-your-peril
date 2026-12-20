@@ -29,7 +29,7 @@ import { POINT, norm360 } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
 import { COURSE_MILES, DEFAULT_PORT, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
 import { enforce } from "../orders/rulings.ts";
-import { GUN_CREWS, partyOf } from "../orders/parties.ts";
+import { GUN_CREWS, pairsLeftWords, partyOf } from "../orders/parties.ts";
 import { manPumps, pumpsWords, stopPumps, stopPumpsWords } from "../orders/water.ts";
 import { reckonedOf, doubtWords } from "../orders/dead-reckoning.ts";
 import { colours, NATION_NAMES, nationOf, showColours, type ColoursOrder, type Nation } from "../orders/colours.ts";
@@ -40,7 +40,7 @@ import type { World } from "../orders/world.ts";
 import { presetSet, spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
-import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerPumpsFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, prizeCrewsOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
 import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
@@ -315,7 +315,7 @@ function musteringWords(m: Mustered): string {
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
   const who = m.from === "watch" ? "Her crew from the watch."
     : m.from === "surplus" ? "Her crew from the hands to spare."
-    : `${cap(numberWords(m.men))} men from the after guns' crews.${m.silenced === 0 ? "" : m.silenced === 1 ? " That leaves the aftermost gun a side without a crew." : ` That leaves the ${numberWords(m.silenced)} aftermost guns a side without crews.`}`;
+    : `${cap(numberWords(m.men))} men from the after guns' crews.${pairsLeftWords(m.silenced)}`;
   return `her crew mustering at the side with cutlasses and pistols, a musket to every other man, and ${m.officer} to command her. ${who}`;
 }
 
@@ -1065,9 +1065,12 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "pumps") {
     const me = ours(world);
     if (order.stop) { const n = stopPumps(world, me); enforce(world, me); return [stopPumpsWords(n, atQuarters(world, me))]; }
-    const r = manPumps(world, me, order.men, order.from);
+    // A side named (T131): one crew works each pair, so there are no starboard crews to take; he says so, and goes on in order.
+    const shared = order.side ? `The ${order.side} guns have no crews of their own, sir: one crew works each pair. ` : "";
+    const r = manPumps(world, me, order.men, order.side ? undefined : order.from);
     enforce(world, me);
-    return [pumpsWords(r)];
+    if (r.ok && r.from === "order" && r.short) offerPumpsFromGuns(world, r);
+    return [`${shared}${pumpsWords(r)}`];
   }
   if (order.kind === "hail-boat") return hailBoatAnswer(world, order.vessel);
   if (order.kind === "repel-boarders") return [repelAnswer(world)];
@@ -1133,9 +1136,9 @@ function crewsAnswer(world: World, side?: GunSide): string {
   if (!atQuarters(world, me)) return "We're not at quarters, sir: the crews go to their guns when the drum beats.";
   const was = gunsOf(me).manned;
   if (!side) {
-    if (!was) return "Every crew is at its own pair of guns, sir: both sides are worked.";
+    if (!was) return "Every crew is at its own pair of guns, sir: each crew works both guns of its pair.";
     manSide(world, undefined);
-    return "Every crew to its own pair of guns, aye aye, sir: both sides are worked.";
+    return "Every crew to its own pair of guns, aye aye, sir: each crew works both guns of its pair.";
   }
   if (was === side) return `Every crew is at the ${side} guns already, sir.`;
   manSide(world, side);

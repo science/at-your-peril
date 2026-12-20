@@ -47,7 +47,7 @@ describe("the sweeps' demo: the first command made calm", () => {
     expect(until("Shall I get the sweeps out?", 20)).toContain("She'll not answer her helm in this, sir. Shall I get the sweeps out?");
     const out = words(execute(s, "out sweeps"));
     expect(out).toContain("Out sweeps, aye aye, sir.");
-    expect(out.join(" ")).toMatch(/The after guns' crews are at the sweeps, sir\. That leaves the \w+ aftermost guns a side without crews\./);
+    expect(out.join(" ")).toMatch(/The after guns' crews are at the sweeps, sir\. That leaves the \w+ aftermost pairs of guns without crews\./);
     expect(words(execute(s, "close the Vigilante")).join(" ")).toContain("Close Vigilante to a cable, aye aye, sir.");
     expect(until("Sweeps out and manned, sir.", 6)).toContain("Sweeps out and manned, sir.");
 

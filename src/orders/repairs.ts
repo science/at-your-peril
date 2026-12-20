@@ -16,7 +16,7 @@
  */
 import { sectionName } from "../ship/ship.ts";
 export { sectionName };
-import { drawParty, drawSurplus, partyMen, partyOf, releaseParty, surplusLeft } from "./parties.ts";
+import { drawParty, drawSurplus, pairsLeftWords, partyMen, partyOf, releaseParty, surplusLeft } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
 import { aboutWords } from "../core/words.ts";
 import type { GameEvent } from "./types.ts";
@@ -253,7 +253,7 @@ export function repairWords(r: RepairResult, o: RepairOrder): string {
   if (r.watch) return `${cap(o.what === "rigging" ? "repair the rigging" : o.what === "sails" ? "repair the sails" : what)}, aye aye, sir: ${word(r.men)} men of the watch to ${to}.${minutes ? ` ${minutes}` : ""}`;
   const off = r.guns ? ` and ${word(r.guns)} from the after guns' crews` : r.trimmers ? ` and ${word(r.trimmers)} from the sail trimmers` : "";
   const of = r.spare ? (off ? `, ${word(r.spare)} of the hands to spare${off}` : ", of the hands to spare") : r.guns ? ", from the after guns' crews" : ", from the sail trimmers";
-  const left = r.silenced === 0 ? "" : r.silenced === 1 ? " That leaves the aftermost gun a side without a crew." : ` That leaves the ${word(r.silenced)} aftermost guns a side without crews.`;
+  const left = pairsLeftWords(r.silenced);
   const slow = r.trimmers ? " She'll be slower in stays and at the braces." : "";
   return `${cap(word(r.men))} men to ${what}, aye aye, sir${of}.${left}${slow}${minutes ? ` ${minutes}` : ""}`;
 }
