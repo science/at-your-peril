@@ -750,6 +750,47 @@ The coordinator's decisions, from the user's words:
 
 When it reaches main, tell the coordinator, and add it to the UAT guide's afternoon section.
 
+### T133. The glass far off: what the officers make of a strange sail, and how sure (at-your-peril-ce, T129 part 2) (the user's interview, 2026-12-20)
+
+T129 part 2's interview. The research is `docs/references/identifying-a-ship.md`: its "Recommended for the game"
+gives what an officer could tell by range band (beyond 6 miles, 4 to 6, 2 to 4, 1 to 2, under 1), how sure, and his
+words. The user's answers to its eleven open questions (each the recommended choice):
+1. **The officers can be wrong, but always hedged.** A judgement of character, class or nation is drawn against the
+   research's "how sure" figures (on the world's Rng, so seeded), and worded as a supposition ("she looks like a
+   frigate", "it's guess-work yet") until her ports, her colours under fire or the private signal make it a
+   statement. He corrects himself aloud as she closes and the next band's reading differs. Errors lean larger in
+   haze, dusk and end-on.
+2. **A new stage, "her character"**, between rig and force in `src/orders/stages.ts`: man-of-war, privateer or
+   merchantman, and her likely class, read as a supposition from her rig, sails and handling at about 4 to 12
+   miles; the force stage (the port count) then makes it a statement.
+3. **Disguise of her look** (closed or painted ports, struck topgallants, a neutral's paint): later, as its own
+   ticket, not in this one. Read every ship's true look here.
+4. **Build is separate from flag.** Each ship has a build nation; the glass reads it at about 2 to 4 miles as an
+   opinion ("a Frenchman by the cut of her sails, though she shows English colours"). A prize keeps her build.
+5. **Expectation:** later, when a mission has an expected consort or enemy. Note it in the plan; not built.
+6. **An officer sent aloft with a glass.** A new order ("Mr Lisle, take a glass to the masthead"): the masthead
+   sees with a glass while he is there, and he is away from the deck. Intent, lexicon frame, fixture lines in every
+   tier, Jev verb and model kind; the words to at-your-peril-75 for the next re-record.
+7. **End-on hides her class too:** no port count, and the class a guess leaning one size up, until she shows her
+   side.
+8. **Paint in 1796 is described, not evidence:** "yellow sides, a black band along her ports" tells nothing of a
+   man-of-war; the ports and her handling do.
+9. **Dimensions:** use `ship-shapes.md`'s (the figures the deck page draws by), so what is reported matches what is
+   seen; say so in `sighting.md` where it differs.
+10. **A pendant is strong evidence** of a man-of-war, read at about 4 miles, but a privateer may wear one falsely
+    (drawn rarely), so it stays a supposition until the ports or the signal.
+11. **He gives his reasons, briefly:** one short clause of what he saw ("by her royals and the spread of her yards,
+    a man-of-war, sir").
+
+Scope: what our officers report, and what the captain's glass study adds (`src/orders/study.ts`, the deck page's
+hold). The French books keep reading us as now, but the character stage and build should be shared code so that a
+later ticket can give them the same. A plan in `docs/design/` first (short; the research note is its source), then
+test-first. The first command's demo and strategy tests will see new reports and may need re-timing: measure, and say
+in the landing what moved. The help (`help glass` or the sighting topic) and `docs/player/` say what the officers
+can tell at each range.
+
+When it reaches main, tell the coordinator, and add it to the UAT guide.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
