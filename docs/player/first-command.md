@@ -471,8 +471,11 @@ officer whose matter it is, when he would know it:
     the master sets nothing above that mast's topsail and no studding sail from it, whatever sail
     he chooses himself ("all the sail she can carry", keeping a speed or a station).
   - The men: at quarters the hands to spare come first, a third of the sail trimmers, and nobody is
-    missed. Past them, men come off the after guns' crews, and the first lieutenant says when a gun
-    is left without a crew. Not at quarters, the watch does it. Done, they go back.
+    missed; then the sail trimmers she can spare, down to half of them, and she is slower in stays.
+    If those are too few, nobody is sent yet: the first lieutenant asks first, "Fother the leak, sir:
+    the hands to spare are all at work. Shall I take twelve from the after guns' crews?", naming any
+    pair of guns it would leave without a crew. Yes, or "fother the leak with men from the guns",
+    takes them from the guns. Not at quarters, the watch does it. Done, they go back.
   - The boatswain's mates knot the cut braces, sheets and stays one at a time. With two or more
     waiting he asks for six hands, and with them the work goes twice as fast. They go back when the
     rigging is sound.
@@ -486,7 +489,8 @@ officer whose matter it is, when he would know it:
   - When a hole is out of his reach (asked after a sounding of the well, the pumps first: once they
     are manned or the water is not rising), or a mast is wounded, the carpenter begs for hands through the
     first lieutenant: "The carpenter begs for hands, sir: there's a shot hole below he can't come at.
-    Shall I give him twelve of the hands to spare to fother it?" Yes sends them.
+    Shall I give him twelve of the hands to spare to fother it?" Yes sends them. He names whom he
+    would send: the hands to spare, the sail trimmers with them, or the after guns' crews.
   - **Hauling off to refit.** With the rig badly cut (a quarter of an hour's work and more: new sails
     to bend, braces and stays to knot) and the enemy not pressing you (out of her reach, or opening the
     range beyond half of it), the first lieutenant suggests it: "The rigging's badly cut, sir, and she

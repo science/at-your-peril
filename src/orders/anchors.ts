@@ -14,7 +14,7 @@ import { seaYawSpectrum } from "../sea/effects.ts";
 import { currentWind } from "../weather/wind.ts";
 import { FATHOM, cableStrength, type AnchorId, type AnchorSpec } from "../ship/ground-tackle.ts";
 import { addPull, dropPulls } from "./pulls.ts";
-import { drawParty, partyMen, partyOf, releaseParty } from "./parties.ts";
+import { drawInOrder, drawParty, partyMen, partyOf, releaseParty } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
 import { belay, issueOrder, issueOrders } from "./orders.ts";
 import { orderHelm } from "../crew/master.ts";
@@ -443,6 +443,19 @@ const UP_AND_DOWN = 2;
 export const partyIdOf = (id: AnchorId): string => `anchor:${id}`;
 /** The capstan's party for her company. */
 export const capstanMen = (v: Vessel): number => Math.round(CAPSTAN_SHARE * v.cls.complement);
+
+/**
+ * Men to the capstan as a party: the sail trimmers not at quarters; at quarters (T131) the hands to spare, then the
+ * sail trimmers she can spare, then the guns' crews for the rest, at once (the cable will not wait on a question).
+ * How many came.
+ */
+function capstanDraw(world: World, v: Vessel, id: string): number {
+  const men = capstanMen(v);
+  if (!atQuarters(world, v)) { const r = drawParty(world, v, id, men, "trimmers"); return r.ok ? r.men : 0; }
+  const o = drawInOrder(world, v, id, men);
+  const r = o.short ? drawParty(world, v, id, o.short, "guns") : null;
+  return o.spare + o.trimmers + (r?.ok ? r.men : 0);
+}
 const fathoms = (m: number): number => Math.round(m / FATHOM);
 
 export type WorkAnswer<Why extends string> = { ok: true; seconds?: number } | { ok: false; why: Why };
@@ -495,9 +508,9 @@ export function heaveTo(world: World, v: Vessel, id: AnchorId, to: number, weigh
   const party = partyOf(v, partyIdOf(id));
   let men = partyMen(party);
   if (!men) {
-    const drawn = drawParty(world, v, partyIdOf(id), capstanMen(v), atQuarters(world, v) ? "guns" : "trimmers");
-    if (!drawn.ok) return { ok: false, why: "no men" };
-    men = drawn.men;
+    const drawn = capstanDraw(world, v, partyIdOf(id));
+    if (!drawn) return { ok: false, why: "no men" };
+    men = drawn;
   }
   if (weigh) dropSpring(v, a);
   a.work = { kind: "heave", to: Math.max(0, to), men, weigh };
@@ -1072,8 +1085,7 @@ export function heaveSpring(world: World, v: Vessel, id: AnchorId, to: number): 
   const s = a.spring;
   if (!s || s.out === undefined || s.rigUntil !== undefined) return { ok: false, why: "no spring" };
   if (to < s.out && !partyMen(partyOf(v, springId(id)))) {
-    const drawn = drawParty(world, v, springId(id), capstanMen(v), atQuarters(world, v) ? "guns" : "trimmers");
-    if (!drawn.ok) return { ok: false, why: "no men" };
+    if (!capstanDraw(world, v, springId(id))) return { ok: false, why: "no men" };
   }
   delete s.bear;
   delete s.broadside;
@@ -1131,7 +1143,7 @@ function stepSpring(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     if (Math.abs(err) < BEARS_WITHIN) delete s.to;
     else if (Math.sign(err) === -s.side) {
       s.to = s.out - 1;
-      if (!partyMen(partyOf(v, springId(a.id)))) drawParty(world, v, springId(a.id), capstanMen(v), atQuarters(world, v) ? "guns" : "trimmers");
+      if (!partyMen(partyOf(v, springId(a.id)))) capstanDraw(world, v, springId(a.id));
     } else s.to = s.out + 1;
   }
   // Heaving at the capstan, slower against the strain; veering at the stoppers.

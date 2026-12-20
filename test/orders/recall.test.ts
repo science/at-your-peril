@@ -23,7 +23,7 @@ function fishingAll(): World {
   const me = ours(w);
   me.ship.wounded = { "fore-lower": 0.6, "main-lower": 0.6 };
   orderRepair(w, me, { what: "mast", section: "fore-lower", men: surplusLeft(me) });
-  orderRepair(w, me, { what: "mast", section: "main-lower" });
+  orderRepair(w, me, { what: "mast", section: "main-lower", from: "guns" }); // T131: named, else the trimmers come first
   enforce(w, me);
   return w;
 }
@@ -51,7 +51,7 @@ describe("men sent back to the guns from the work in hand", () => {
     const stood = "main-lower";
     hold(w, 3000);
     expect(me.repairs?.fished ?? []).not.toContain(stood);
-    const again = orderRepair(w, me, { what: "mast", section: stood });
+    const again = orderRepair(w, me, { what: "mast", section: stood, from: "guns" });
     expect(again.ok).toBe(true);
     expect(me.repairs!.work.filter((x) => x.id === `fish:${stood}`).length).toBe(1);
   });

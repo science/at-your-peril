@@ -464,9 +464,10 @@ not get them out then ("She's going faster than we could pull her, sir"), nor in
 and a half ("We'll not pull her in this sea, sir").
 
 **The men, and the guns.** Out of action the watch rows. At quarters the men come from the hands
-to spare first and then from the gun crews, the aftmost first, and the first lieutenant says what
-that leaves: "The after guns' crews are at the sweeps, sir. That leaves the eight aftermost guns a
-side without crews." Half the sweeps leave fewer.
+to spare first and then from the gun crews, whole crews, the aftmost first (one crew works each
+pair of guns, larboard and starboard), and the first lieutenant says what that leaves: "The after
+guns' crews are at the sweeps, sir. That leaves the four aftermost pairs of guns without crews."
+Half the sweeps leave fewer.
 
 **Tiring.** After an hour at the sweeps the men tire, and she slows by about an eighth. Relieve
 them, or lay the sweeps in: a quarter of an hour's spell rests them. At quarters the fresh men come

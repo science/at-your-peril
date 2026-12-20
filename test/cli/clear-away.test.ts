@@ -48,12 +48,12 @@ describe("readying the cutter (T113 part 5, the user: 'ready the cutter and clea
     expect(execute(s, "wait 5").join("\n")).toMatch(/First lieutenant: The cutter's cleared away, sir, her crew mustered and armed, Mr Lisle to command\./);
   });
 
-  it("at quarters her crew come from the hands to spare, then the after guns, and he says so", () => {
+  it("at quarters her crew come from the hands to spare, then the sail trimmers, then the after guns, and he says so (T131)", () => {
     const s = hove();
     execute(s, "beat to quarters");
     execute(s, "wait 8");
     const said = execute(s, "clear away the cutter").join("\n");
-    expect(said).toMatch(/Her crew from the hands to spare\.|men from the after guns' crews/);
+    expect(said).toMatch(/Her crew from the hands to spare(?: and the sail trimmers)?\.|men from the after guns' crews/);
   });
 
   it("readied, she is manned in a quarter of the time: hoisted out from the hook on in four minutes, not five", () => {

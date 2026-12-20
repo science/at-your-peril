@@ -16,7 +16,8 @@
  */
 import { sectionName } from "../ship/ship.ts";
 export { sectionName };
-import { drawParty, drawSurplus, pairsLeftWords, partyMen, partyOf, releaseParty, surplusLeft } from "./parties.ts";
+import { takeFromGunsAsk } from "./water.ts";
+import { drawInOrder, drawParty, drawSurplus, pairsLeftWords, partyMen, partyOf, planGuns, releaseParty, surplusLeft, trimmersFree } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
 import { aboutWords } from "../core/words.ts";
 import type { GameEvent } from "./types.ts";
@@ -50,6 +51,11 @@ export interface RepairWork {
 
 export type RepairResult =
   | { ok: true; work: string; men: number; spare: number; guns: number; trimmers: number; watch: number; silenced: number; seconds: number }
+  /**
+   * The hands to spare and the sail trimmers too few (T131): nobody drawn; the first lieutenant asks before taking `short`
+   * from the guns, the rest of the party past the `spare` hands to spare (yes: the order from the guns, which takes those).
+   */
+  | { ok: false; why: "short"; short: number; pairs: number; spare: number }
   | { ok: false; why: "in hand"; left?: number }
   | { ok: false; why: "nothing" | "sound" | "fished" | "no such mast" | "no men" };
 
@@ -61,17 +67,30 @@ function fishSeconds(v: Vessel, section: string): number {
   return (v.cls.sections.find((s) => s.id === section)?.level ?? 0) === 0 ? FISH_S.lower : FISH_S.top;
 }
 
-/** The men for a piece of work: the hands to spare first at quarters, then the guns' crews or the sail trimmers; the watch otherwise. */
-function drawWork(world: World, v: Vessel, id: string, men: number, from: "guns" | "trimmers" = "guns") {
+/**
+ * The men for a piece of work: the watch not at quarters. At quarters the hands to spare first, then the guns' crews or
+ * the sail trimmers as named; with neither named (T131, the user: "spare hands, and ask"), the sail trimmers she can spare,
+ * and if they and the hands to spare are too few, nobody: `short` is what the guns would have to give, and he asks.
+ */
+function drawWork(world: World, v: Vessel, id: string, men: number, from?: "guns" | "trimmers") {
   if (!atQuarters(world, v)) {
     drawParty(world, v, id, men, "watch");
-    return { men, spare: 0, guns: 0, trimmers: 0, watch: men, silenced: 0 };
+    return { men, spare: 0, guns: 0, trimmers: 0, watch: men, silenced: 0, short: 0, pairs: 0 };
+  }
+  if (!from) {
+    const spareNow = surplusLeft(v), free = trimmersFree(v);
+    if (spareNow + free < men) {
+      const short = men - spareNow;
+      return { men: 0, spare: 0, guns: 0, trimmers: 0, watch: 0, silenced: 0, short, pairs: planGuns(v, short).silenced, spareNow };
+    }
+    const r = drawInOrder(world, v, id, men);
+    return { men: r.spare + r.trimmers, spare: r.spare, guns: 0, trimmers: r.trimmers, watch: 0, silenced: 0, short: 0, pairs: 0 };
   }
   const spare = drawSurplus(world, v, id, men);
   const rest = men - spare;
   const more = rest > 0 ? drawParty(world, v, id, rest, from) : null;
   const got = more?.ok ? more.men : 0;
-  return { men: spare + got, spare, guns: more?.ok && more.from === "guns" ? got : 0, trimmers: more?.ok && more.from === "trimmers" ? got : 0, watch: 0, silenced: more?.ok ? more.silenced : 0 };
+  return { men: spare + got, spare, guns: more?.ok && more.from === "guns" ? got : 0, trimmers: more?.ok && more.from === "trimmers" ? got : 0, watch: 0, silenced: more?.ok ? more.silenced : 0, short: 0, pairs: 0 };
 }
 
 /** The captain's order to repair: fother the leak or fish a mast, the men drawn; the rest is answered only. */
@@ -91,16 +110,18 @@ function ordered(world: World, v: Vessel, o: RepairOrder): RepairResult {
   if (o.what === "rigging") {
     if (!rigWork(v)) return { ok: false, why: "nothing" };
     if (partyOf(v, "rigging")) return { ok: false, why: "in hand" };
-    stoodDone(v, "rigging");
     const got = drawWork(world, v, "rigging", o.men ?? RIGGING_MEN, o.from);
+    if (got.short) return shortOf(got);
+    stoodDone(v, "rigging");
     if (!got.men) { releaseParty(v, "rigging"); return { ok: false, why: "no men" }; }
     return { ok: true, work: "rigging", ...got, seconds: 0 };
   }
   if (o.what === "sails") {
     if (!sailmakerQueue(v).length) return { ok: false, why: "nothing" };
     if (partyOf(v, "sails")) return { ok: false, why: "in hand" };
-    stoodDone(v, "sails");
     const got = drawWork(world, v, "sails", o.men ?? SAIL_MEN, o.from);
+    if (got.short) return shortOf(got);
+    stoodDone(v, "sails");
     if (!got.men) { releaseParty(v, "sails"); return { ok: false, why: "no men" }; }
     return { ok: true, work: "sails", ...got, seconds: 0 };
   }
@@ -114,6 +135,9 @@ function ordered(world: World, v: Vessel, o: RepairOrder): RepairResult {
   }
   return { ok: false, why: "nothing" };
 }
+
+/** Too few hands to spare and sail trimmers (T131): what the first lieutenant asks of the guns. */
+const shortOf = (g: { short: number; pairs: number; spareNow?: number }): RepairResult => ({ ok: false, why: "short", short: g.short, pairs: g.pairs, spare: g.spareNow ?? 0 });
 
 /**
  * Work begun whose men were sent back to the guns (T96 item 4): it stands, its time not running, till it is ordered
@@ -132,6 +156,7 @@ function stoodDone(v: Vessel, id: string): void {
 function resume(world: World, v: Vessel, id: string, men: number, from: "guns" | "trimmers" | undefined): RepairResult {
   const w = standing(v, id)!;
   const got = drawWork(world, v, id, men, from);
+  if (got.short) return shortOf(got);
   if (!got.men) { releaseParty(v, id); return { ok: false, why: "no men" }; }
   stoodDone(v, id);
   return { ok: true, work: id, ...got, seconds: Math.max(0, w.done - world.t) };
@@ -145,6 +170,7 @@ function inHand(world: World, v: Vessel, id: string): RepairResult {
 
 function begin(world: World, v: Vessel, id: string, base: number, men: number, from: "guns" | "trimmers" | undefined, section?: string): RepairResult {
   const got = drawWork(world, v, id, men, from);
+  if (got.short) return shortOf(got);
   if (!got.men) { releaseParty(v, id); return { ok: false, why: "no men" }; }
   // Fewer men than the work wants take longer, in proportion (ESTIMATE).
   const seconds = base * Math.max(1, (section ? FISH_MEN : FOTHER_MEN) / got.men);
@@ -246,6 +272,8 @@ export function repairWords(r: RepairResult, o: RepairOrder): string {
       case "fished": return `The ${sectionName(o.section ?? "")} is fished already, sir.`;
       case "no such mast": return "She has no such mast, sir.";
       case "no men": return "There's nobody left to take, sir.";
+      // T131: the question itself is the inquiry's (offerMenFromGuns), said with these words.
+      case "short": return `${cap(what)}, sir: ${r.spare ? `there are only ${word(r.spare)} hands to spare` : "the hands to spare are all at work"}. ${takeFromGunsAsk(r.short, r.pairs)}`;
     }
   }
   const mins = Math.round(r.seconds / 60), minutes = r.seconds ? `${cap(MINUTES[mins] ?? String(mins))} minutes.` : "";

@@ -14,7 +14,7 @@
  */
 import { boatOfficerOf, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
-import { drawParty, drawSurplus, releaseParty } from "./parties.ts";
+import { drawInOrder, drawParty, releaseParty } from "./parties.ts";
 import { hoistsOf } from "./signals.ts";
 import { atQuarters } from "./quarters.ts";
 import { aboutTimeWords } from "../core/clock.ts";
@@ -152,12 +152,12 @@ export function boatBoundFor(world: World, vessel: string): boolean {
 export const boatParty = (id: string): string => `boat:${id}`;
 
 /** Her crew mustered at the side: how many, from where, and the guns left without a crew (at quarters). */
-export type Mustered = { men: number; from: "watch" | "surplus" | "guns"; silenced: number; officer: string };
+export type Mustered = { men: number; from: "watch" | "surplus" | "trimmers" | "guns"; silenced: number; officer: string };
 
 /**
  * Her crew mustered at the side as a party, armed (cutlasses and pistols, a musket to every other man), and her officer
- * named (T113 part 5): the watch's men, or at quarters the hands to spare and then the after guns' crews. Nothing if
- * they are mustered already.
+ * named (T113 part 5): the watch's men, or at quarters the hands to spare, then the sail trimmers she can spare (T131),
+ * and then the after guns' crews: a boat is mustered at once, so he does not ask first, but says what it costs the guns.
  */
 export function musterBoatCrew(world: World, id: string): Mustered {
   const me = ours(world), boat = me.boats.boats[id]!, spec = me.cls.boats?.find((b) => b.id === id);
@@ -167,10 +167,11 @@ export function musterBoatCrew(world: World, id: string): Mustered {
     drawParty(world, me, party, men, "watch");
     return { men, from: "watch", silenced: 0, officer };
   }
-  const spare = drawSurplus(world, me, party, men);
-  if (spare >= men) return { men, from: "surplus", silenced: 0, officer };
-  const r = drawParty(world, me, party, men - spare, "guns");
-  return r.ok ? { men: spare + r.men, from: "guns", silenced: r.silenced, officer } : { men: spare, from: "surplus", silenced: 0, officer };
+  const o = drawInOrder(world, me, party, men);
+  const got = o.spare + o.trimmers, by = o.trimmers ? "trimmers" : "surplus";
+  if (!o.short) return { men, from: by, silenced: 0, officer };
+  const r = drawParty(world, me, party, o.short, "guns");
+  return r.ok ? { men: got + r.men, from: "guns", silenced: r.silenced, officer } : { men: got, from: by, silenced: 0, officer };
 }
 
 /**

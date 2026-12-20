@@ -9532,6 +9532,48 @@
       ]
     },
     {
+      "id": "repair-leak-guns",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fother the leak with men from the guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "repair",
+          "what": "leak",
+          "from": "guns"
+        }
+      },
+      "lexicon": [
+        "fother the leak with men from the guns",
+        "fother the leak from the guns",
+        "fother the leak with hands from the after guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "repair-mainmast-guns",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fish the mainmast with men from the guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "repair",
+          "what": "mast",
+          "section": "main-lower",
+          "from": "guns"
+        }
+      },
+      "lexicon": [
+        "fish the mainmast with men from the guns",
+        "fish the main mast from the guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "repair-mainmast",
       "section": "deck",
       "status": "active",

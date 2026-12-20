@@ -93,7 +93,8 @@ crew at the side she is manned in a quarter of the time: about four minutes inst
 davits clearing away is half a minute, and saves as much of the lowering. Ordered out while she
 is still being cleared away, the hoisting goes on from where the clearing has got to. `status`
 says "The cutter is cleared away, ready to hoist out, her crew mustered at the side, Mr Lisle to
-command". `secure the cutter` stows her again and stands her crew down to their stations; once
+command". At quarters her crew come from the hands to spare, then the sail trimmers she can
+spare, and only then from the after guns' crews; the first lieutenant says which. `secure the cutter` stows her again and stands her crew down to their stations; once
 she is manned they are in her.
 
 The hands clearing her away are the hoisting's own, so no other boat is worked meanwhile. In the

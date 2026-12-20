@@ -666,6 +666,34 @@ No new Jev verb or model kind; the lines to record are in `rerecord-queue.md`, T
 Period words: Falconer's exercise (gunnery.md, 5.1) has "Point your guns" then "Fire". "Stand by" for the guns and
 "on my word" are inferences. Help `firing` lists the four ways; `docs/player/gunnery.md` has them at the head of
 "Firing".
+### T131: men for work from the hands to spare, then the trimmers, then asked of the guns (2026-12-19, pumps worktree, session 75)
+
+The user's UAT and interview ("spare hands, and ask"). Built:
+
+- **The order of drawing** (`src/orders/parties.ts`). `drawInOrder` takes the hands to spare (`drawSurplus`), then
+  the sail trimmers she can spare (`trimmersFree`: down to half the trimmers, the hands to spare counted in that
+  half), and returns what is still `short`. The pumps (`manPumps`, `water.ts`), the repairs (`drawWork`,
+  `repairs.ts`), a boat's crew (`musterBoatCrew`, `boats.ts`) and the capstan (`capstanDraw`, `anchors.ts`) use it.
+  Past it, the pumps and the repairs ask (below); the boat and the capstan take the rest from the guns at once.
+  The sweeps still take whole crews from the guns (`drawParty(..., { whole: true })`): they row and tire by crews.
+- **Asking before the guns.** One finding kind, `men-from-guns` (first lieutenant, about quarters), put by
+  `offerMenFromGuns(world, r, then, matter)` in `officers.ts`; `then` is the order yes gives, the same order
+  `from: "guns"`. The pumps draw what they can and ask for the rest; a repair draws nobody and asks for the whole
+  party past the hands to spare (`why: "short"` in `RepairResult`). The carpenter's request (`handsChecks`,
+  `lieutenant.ts`) names whom he would send, and when that is the after guns' crews its proposal carries
+  `from: "guns"`, so yes is not asked twice.
+- **Fewest crews emptied** (item 5). `planGuns` takes the men above each crew's working half first, aftmost first,
+  and only then whole crews; `silenced` counts only the pairs this draw takes below half. `pairsLeftWords` says it
+  ("That leaves the two aftermost pairs of guns without crews."), in the pumps, repairs, sweeps and boats.
+- **Words.** The pumps intent gains `from: "spare"` ("the idlers", "the spare hands"; before, the trimmers) and
+  `side` ("from the starboard guns": answered, one crew works each pair, then drawn in order). Repairs read their
+  men by `findRepairParty`, which gives no `spare` or side; the lexicon reads "fother the leak with men from the guns"
+  and "fish the mainmast from the guns" (`readRepair`). Fixture groups `pumps-side`, `pumps-spare`,
+  `repair-leak-guns` and `repair-mainmast-guns` have lexicon lines only; their Jev and model lines join the next
+  paid re-record.
+
+Found: for the pumps alone the question is rare in the Albatross: 17 hands to spare and 9 trimmers to spare against
+16 at the pumps at most. It comes when other work (fothering, a boat's crew) holds the hands to spare.
 
 ### T116 and T117: the glass lowered to cross the deck, and no study through our own ship (2026-12-19, glass-sight worktree, session 21)
 

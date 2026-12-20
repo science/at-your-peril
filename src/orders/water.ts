@@ -298,7 +298,7 @@ function inOrderWords(r: InOrder): string {
 
 /**
  * The men still wanted (T131): the first lieutenant says the hands to spare are all at work and asks before he takes
- * the rest from the guns, saying what it would leave. The question is the inquiry's (offerPumpsFromGuns, text.ts).
+ * the rest from the guns, saying what it would leave. The question is the inquiry's (offerMenFromGuns, text.ts).
  */
 export function shortWords(r: Pick<InOrder, "short" | "pairs" | "trimmers">): string {
   const none = r.trimmers ? "The hands to spare are all at work, sir, and the sail trimmers can spare no more." : "The hands to spare are all at work, sir.";

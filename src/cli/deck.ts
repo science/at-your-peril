@@ -40,7 +40,7 @@ import type { World } from "../orders/world.ts";
 import { presetSet, spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
-import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerPumpsFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerMenFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, prizeCrewsOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
 import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
@@ -315,6 +315,7 @@ function musteringWords(m: Mustered): string {
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
   const who = m.from === "watch" ? "Her crew from the watch."
     : m.from === "surplus" ? "Her crew from the hands to spare."
+    : m.from === "trimmers" ? "Her crew from the hands to spare and the sail trimmers."
     : `${cap(numberWords(m.men))} men from the after guns' crews.${pairsLeftWords(m.silenced)}`;
   return `her crew mustering at the side with cutlasses and pistols, a musket to every other man, and ${m.officer} to command her. ${who}`;
 }
@@ -1069,7 +1070,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     const shared = order.side ? `The ${order.side} guns have no crews of their own, sir: one crew works each pair. ` : "";
     const r = manPumps(world, me, order.men, order.side ? undefined : order.from);
     enforce(world, me);
-    if (r.ok && r.from === "order" && r.short) offerPumpsFromGuns(world, r);
+    if (r.ok && r.from === "order" && r.short) offerMenFromGuns(world, r, { kind: "pumps", men: r.total, from: "guns" }, "men for the pumps from the guns");
     return [`${shared}${pumpsWords(r)}`];
   }
   if (order.kind === "hail-boat") return hailBoatAnswer(world, order.vessel);
@@ -1205,6 +1206,8 @@ function repairDeckAnswer(world: World, order: Extract<DeckIntent, { kind: "repa
   enforce(world, me);
   // Nothing to fother: the carpenter says how the holes stand.
   if (!r.ok && r.why === "nothing") return repairAnswer(world, { what: "holes" });
+  // Too few hands to spare and sail trimmers (T131): he asks before taking the men from the guns; yes is the order from them.
+  if (!r.ok && r.why === "short") offerMenFromGuns(world, { short: r.short, pairs: r.pairs, trimmers: 0 }, { ...order, from: "guns" }, `men for the ${order.what} from the guns`);
   return [repairWords(r, order)];
 }
 

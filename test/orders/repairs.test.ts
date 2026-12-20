@@ -8,9 +8,9 @@ import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
-import { partyMen, partyOf, surplusLeft } from "../../src/orders/parties.ts";
+import { partyMen, partyOf, surplusLeft, trimmersFree } from "../../src/orders/parties.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
-import { FISH_S, FOTHER_MEN, FOTHER_S, orderRepair, repairAnswer, RIGGING_MEN } from "../../src/orders/repairs.ts";
+import { FISH_S, FOTHER_MEN, FOTHER_S, orderRepair, repairAnswer, repairWords, RIGGING_MEN } from "../../src/orders/repairs.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { inflowTph, holeDepth } from "../../src/orders/water.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
@@ -76,13 +76,34 @@ describe("fothering the leak", () => {
     expect(orderRepair(w, ours(w), { what: "leak" })).toEqual({ ok: false, why: "nothing" });
   });
 
-  it("the hands to spare used up, the rest come off the after guns' crews", () => {
+  it("the hands to spare used up, the rest come from the sail trimmers she can spare (T131)", () => {
     const w = quiet();
     beatToQuarters(w);
     holed(w, [false]);
     const spare = surplusLeft(ours(w));
     ours(w).parties = [{ id: "other", from: { surplus: spare - 4 }, since: 0 }];
-    expect(orderRepair(w, ours(w), { what: "leak" })).toMatchObject({ ok: true, men: 12, spare: 4, guns: 8 });
+    expect(orderRepair(w, ours(w), { what: "leak" })).toMatchObject({ ok: true, men: 12, spare: 4, trimmers: 8, guns: 0 });
+  });
+
+  it("too few hands to spare and sail trimmers: nobody taken, and he asks before the guns (T131)", () => {
+    const w = quiet();
+    beatToQuarters(w);
+    holed(w, [false]);
+    const me = ours(w), spare = surplusLeft(me);
+    me.parties = [{ id: "other", from: { surplus: spare - 2, trimmers: trimmersFree(me) }, since: 0 }];
+    const r = orderRepair(w, me, { what: "leak" });
+    expect(r).toMatchObject({ ok: false, why: "short", short: 10, spare: 2 });
+    expect(partyOf(me, "fother")).toBeUndefined();
+    expect(repairWords(r, { what: "leak" })).toMatch(/^Fother the leak, sir: there are only two hands to spare\. Shall I take ten from the after guns' crews\?/);
+  });
+
+  it("'from the guns' named takes them from the guns at once (T131)", () => {
+    const w = quiet();
+    beatToQuarters(w);
+    holed(w, [false]);
+    const me = ours(w), spare = surplusLeft(me);
+    me.parties = [{ id: "other", from: { surplus: spare }, since: 0 }];
+    expect(orderRepair(w, me, { what: "leak", from: "guns" })).toMatchObject({ ok: true, men: 12, spare: 0, guns: 12, trimmers: 0 });
   });
 });
 
@@ -144,6 +165,22 @@ describe("in the game", () => {
     const yes = execute(s, "yes").join("\n");
     expect(yes).toContain("Twelve men to fother the leak, aye aye, sir, of the hands to spare.");
     expect(partyMen(partyOf(ours(w), "fother"))).toBe(12);
+  });
+
+  it("ordered with too few hands to spare and trimmers, he asks; yes takes them from the guns (T131)", () => {
+    const s = play();
+    const w = s.clock.world;
+    execute(s, "beat to quarters");
+    holed(w, [false]);
+    const me = ours(w);
+    me.parties = [{ id: "other", from: { surplus: surplusLeft(me), trimmers: trimmersFree(me) }, since: 0 }];
+    const said = execute(s, "fother the leak").join("\n");
+    expect(said).toContain("Fother the leak, sir: the hands to spare are all at work. Shall I take twelve from the after guns' crews?");
+    expect(partyOf(me, "fother")).toBeUndefined();
+    const yes = execute(s, "yes").join("\n");
+    expect(yes).toContain("from the after guns' crews");
+    expect(Object.keys(partyOf(me, "fother")!.from).every((g) => g !== "surplus" && g !== "trimmers")).toBe(true);
+    expect(partyMen(partyOf(me, "fother"))).toBe(12);
   });
 
   it("'fish the mainmast' is answered and the men sent", () => {

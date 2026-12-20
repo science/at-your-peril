@@ -1341,6 +1341,12 @@ function readWreck(said: string): DeckIntent | null {
 }
 
 function readRepair(said: string): DeckIntent | null {
+  // "... with men from the guns", "... from the guns" (T131): the men taken from the guns' crews at once, unasked.
+  const guns = said.match(/^(.+?) (?:with (?:men|hands) )?(?:from|off) (?:after |aftermost )?guns(?:' crews| crews)?$/);
+  if (guns) {
+    const r = readRepair(guns[1]!);
+    return r?.kind === "repair" && (r.what === "leak" || r.what === "mast") ? { ...r, from: "guns" } : null;
+  }
   const fish = said.match(/^(?:fish|repair|secure|strengthen) (.+)$/);
   const section = fish ? MAST_OF[fish[1]!] : undefined;
   if (section) return { kind: "repair", what: "mast", section };

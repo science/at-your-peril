@@ -1030,9 +1030,9 @@ Both stand till you cease fire; together: fire as they bear on any enemy within 
   man the larboard guns with every crew   (or all crews to the larboard guns; shift them to the
                                           starboard guns; man both sides): one side worked faster
 One crew works each pair of guns, larboard and starboard, loading one gun at a time. Men for the
-pumps come from the hands to spare, then the sail trimmers; before he takes any from the guns the
-first lieutenant asks, and "from the guns" takes them at once. He takes the men above each crew's
-working half first: a gun is worked slower before any pair of guns falls silent.
+pumps or a repair come from the hands to spare, then the sail trimmers; before he takes any from
+the guns the first lieutenant asks, and "from the guns" takes them at once (a boat's crew and the
+capstan's take them without asking). He takes the men above each crew's working half first.
 ${more("gunnery.md")}`,
     examples: { commands: ["what is the range of our guns?", "how far do the carronades reach?", "how far will grape carry?", "will the guns bear on her?", "when will the guns be ready?", "when will the larboard guns be ready?", "fire only within effective range", "fire as they bear on any enemy", "man the larboard guns with every crew", "shift them to the starboard guns", "man both sides"] },
   },
