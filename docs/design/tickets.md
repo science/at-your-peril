@@ -632,6 +632,48 @@ user's interview.
 
 When part 1 reaches main, tell the coordinator, and add it to the UAT guide's afternoon section.
 
+### T130. Two broadside orders, plainly: broadsides kept up, and a broadside held for the captain's word (at-your-peril-4b) (the user's UAT, 2026-12-19 night)
+
+The user: "the broadside command is a little tricky. It seems that there should be two kinds of broadside orders:
+fire in broadsides continually; load for a broadside but hold on captain's orders. There are probably terms for
+both, but it seems I'm in 'load and hold for captain's orders' mode and it's unclear if the other mode exists or
+how to obtain it."
+
+What the game has: "fire by broadsides" (T107) is meant to be the continual one. Each side holds until every
+working gun is loaded and run out, fires together when 75% of it bears within range, and reloads. "Fire a
+broadside" is one broadside now. There is no named hold mode, but "cease firing" followed by "fire a broadside"
+works as one.
+
+What happened (journal `2026-12-19T19-54-51-first-command.jsonl`, the game on 9ee9eee7):
+- 5523: "fire broadsides" was read as by-broadside. The first lieutenant answered "each side holds its fire till
+  every gun is loaded and run out, and I'll tell you when a broadside is ready", and at once "Starboard broadside
+  ready, sir".
+- The Vigilante lay on our larboard side, 115 to 174 m off, from 54° to 85° off the bow (in the arc at 5520 and
+  5640). For two minutes no broadside fired, and "larboard broadside ready" was never said.
+- 5643.5: "fire guns in broadside" fired the larboard side, seven guns.
+
+So the user read the words as "he waits for my order", and the mode never fired on the engaged side.
+
+The coordinator's decisions:
+1. **Find why "fire by broadsides" never fired on the larboard side**, with a failing test first: a fixture with
+   an enemy abeam at a cable. Suspects: a larboard gun counted as working but never run out, so `broadsideReady`
+   is never true; or `inRangeFor` at that range. Mend it so the engaged side's broadsides are kept up.
+2. **The words for the continual order** say that he fires on his own: "Fire by broadsides, aye aye, sir: each side
+   together as she bears, and again as soon as they're loaded." "Broadside ready" is said of the side that bears
+   or is about to, not of the disengaged side, and only when it is waiting on something (she doesn't bear yet).
+3. **A named hold mode**, the user's second kind: the guns loaded and run out, held for the captain's word. Words
+   such as "stand by to fire a broadside", "hold your fire till I give the word", "on my word" and "load and hold".
+   The first lieutenant answers "Larboard guns ready, sir: on your word", says when they bear, and fires at
+   "fire" (or "fire a broadside"). "Fire as they bear" or "fire by broadsides" ends it. Use period terms where the
+   research note `docs/references/` or 4b's gunnery sources give them, and mark any guess.
+4. **The help** ("help firing") and the player guide give the modes as a list: as they bear, by broadsides (kept
+   up), held for your word, one broadside now. The status and "what's the status of the guns" name the mode.
+5. A new order needs its intent, lexicon frame, fixture lines in every tier, Jev verb and model kind (CLAUDE.md,
+   "Every order goes through the parser"). Hand the words to at-your-peril-75 for the coming re-record, as T125's
+   were.
+
+When it reaches main, tell the coordinator, and add it to the UAT guide's afternoon section.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
