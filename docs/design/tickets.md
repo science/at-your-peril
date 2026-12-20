@@ -674,6 +674,37 @@ The coordinator's decisions:
 
 When it reaches main, tell the coordinator, and add it to the UAT guide's afternoon section.
 
+### T131. Men to the pumps from the hands to spare, and asked before the guns are thinned (at-your-peril-75, after T125's words) (the user's UAT and interview, 2026-12-19 night)
+
+The user ordered "put four men at the pumps from the starboard guns". The answer: "Four men to the pumps, aye aye,
+sir, from the after guns' crews. That leaves the two aftermost guns a side without crews." The user: "the work
+party should have been pulled entirely from starboard guns", and then: "Is there a surplus work crew (idlers) who
+could go to the pumps or to the guns?" Also: "man the guns fully" was answered "Every crew is at its own pair of
+guns, sir: both sides are worked", which read to the user as the opposite of shared crews.
+
+How it stands. One crew serves each pair of guns, larboard and starboard (the period quarter bill,
+`src/crew/quarter-bill.ts`). By default it works both guns of its pair in turn. "Man the larboard guns with every
+crew" (T96) puts it on one side. There is no starboard crew to draw from, and the lexicon dropped "starboard"
+without a word. The Albatross at quarters has 37 at the guns, 18 marines, 14 officers and idlers, and 52 sail
+trimmers. A third of the trimmers (17) are the hands to spare (`surplusLeft`, parties.ts), and the boatswain and the
+carpenter draw on them. The pumps (`manPumps`, water.ts) default to the gun crews.
+
+The user's decision ("spare hands, and ask"):
+1. Men to the pumps come from the hands to spare first, then the sail trimmers. Only when those are gone does the
+   first lieutenant ask before he takes men from the guns, saying how many pairs it would leave without crews:
+   "The hands to spare are all at work, sir. Shall I take four from the after guns' crews? That leaves the
+   aftermost pair without a crew." "From the guns", said by the captain, takes them from the guns at once, as now.
+   The other work parties that draw on the gun crews should follow the same order: say which ones in the landing.
+2. A side named ("from the starboard guns"): he does not drop it silently. He says the crews are shared: "The
+   starboard guns have no crews of their own, sir: one crew works each pair." Then he goes on as in 1.
+3. The words for shared crews say what they mean: "both sides are worked" becomes "each crew works both guns of its
+   pair", and "the two aftermost guns a side" becomes "the two aftermost pairs of guns". Help ("help quarters" or
+   wherever the pumps and crews are) and the player guide explain the shared crews in a sentence.
+4. If the order gains a side or a "from the spare hands" value, it needs the parser's pieces and the coming
+   re-record.
+
+When it reaches main, tell the coordinator, and add it to the UAT guide's afternoon section.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
