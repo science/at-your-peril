@@ -301,4 +301,20 @@ describe("the kinds taught at the re-record of 2026-12-19", () => {
   it("the disguise under false colours (T120)", () => {
     for (const how of ["wave", "below", "hail-french", "slack", "up", "end"]) expect(deck("disguise", how)).toEqual(intent({ kind: "disguise", how }));
   });
+
+  it("men for the pumps and the repairs by side, the idlers and the guns (T131)", () => {
+    expect(deck("man-pumps", "four men from the starboard battery")).toEqual(intent({ kind: "pumps", men: 4, from: "guns", side: "starboard" }));
+    expect(deck("man-pumps", "the idlers")).toEqual(intent({ kind: "pumps", from: "spare" }));
+    expect(deck("man-pumps", "whoever has nothing to do")).toEqual(intent({ kind: "pumps" }));
+    expect(deck("repair", "the leak, the gun crews")).toEqual(intent({ kind: "repair", what: "leak", from: "guns" }));
+    expect(deck("repair", "the mainmast, men from the guns")).toEqual(intent({ kind: "repair", what: "mast", section: "main-lower", from: "guns" }));
+  });
+
+  it("a broadside held for the captain's word (T130)", () => {
+    for (const words of ["hold everything for my order", "stand by the guns", "fire only when I say", "when I give the word"]) {
+      expect(deck("fire-broadside", words)).toEqual(intent({ kind: "fire", how: "held" }));
+    }
+    expect(deck("cease-fire", "until I give the word")).toEqual(intent({ kind: "fire", how: "held" }));
+    expect(deck("cease-fire", "")).toEqual(intent({ kind: "cease-fire" }));
+  });
 });

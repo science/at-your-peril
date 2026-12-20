@@ -400,5 +400,5 @@ export function findOffPlace(text: string, ctx: ParseContext): { target: string;
  * word", "till I give the word", "wait for my order", "load and hold". The model and Jev have no verb of their own for it
  * (rerecord-queue.md): these words decide, as BY_BROADSIDES_SAID does for firing by broadsides.
  */
-export const HELD_SAID = /\bstand by\b|\bon my (?:word|order|command)\b|\b(?:till|until|for|wait for) (?:i give (?:the |my |you the )?(?:word|order)|my (?:word|order|command))\b|\bload and (?:run out and )?hold\b/;
+export const HELD_SAID = /\bstand by\b|\bwhen i (?:say(?: so)?|give (?:the |my |you the )?(?:word|order))\b|\bon my (?:word|order|command)\b|\b(?:till|until|for|wait for) (?:i give (?:the |my |you the )?(?:word|order)|my (?:word|order|command))\b|\bload and (?:run out and )?hold\b/;
 export const BY_BROADSIDES_SAID = /\b(?:by|in) (?:full )?broadsides\b|\bhold (?:\w+ )?(?:fire|guns) (?:for|till|until) (?:\w+ )?(?:full )?broadsides?\b|\bbroadsides (?:as|when) (?:\w+ )?(?:are |is )?ready\b|\b(?:each|every) broadside\b(?: \w+){0,6} ready\b/;

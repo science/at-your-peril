@@ -4550,8 +4550,14 @@
         "load and hold",
         "wait for my word to fire"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "have the guns ready and wait for my word to fire",
+        "nobody fires until I give the word"
+      ],
+      "model": [
+        "load, run out and hold everything for my order",
+        "stand by the guns, and fire only when I say"
+      ]
     },
     {
       "id": "fire-broadside-starboard",
@@ -6458,8 +6464,12 @@
         "send 4 men to the pumps from the starboard guns",
         "man the pumps with four men from the starboard guns"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "take four hands off the starboard guns for the pumps"
+      ],
+      "model": [
+        "we're making water, pull four men from the starboard battery and put them on the pumps"
+      ]
     },
     {
       "id": "pumps-spare",
@@ -6477,8 +6487,12 @@
         "put the spare hands on the pumps",
         "send the hands to spare to the pumps"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "let the idlers take a spell at the pumps"
+      ],
+      "model": [
+        "whoever has nothing to do, the idlers and the like, get them on the pumps"
+      ]
     },
     {
       "id": "pumps-idlers",
