@@ -1109,6 +1109,22 @@ Not done: the firing's `at` is still 0, so "belay that" after "fire as they bear
     - `lastBore`: `GunsBear` carries `named` when the ship is not the last said to bear, and the words name her.
     - The forecast said again because she is later than reckoned (`later`) now needs other words, as `sooner` did.
     - The T30 test that expected a second "in a minute" now expects none.
+- **T132, ending the first command's day once both escorts have struck (ce, the coordinator's decisions).** The
+  ticket is in `tickets.md`.
+  - `src/orders/convoy.ts`: `mayMakeForPort`, `escortsNotStruck`, `makeForPortOffered` (no struck merchant unboarded,
+    no escort still waiting: `awaitsPossession`), and `makeForPort`, which sets `ended: "made-port"` and the merchants
+    neither taken nor struck to escaped, returning the `ConvoyEnded` event.
+  - The offer: finding `make-for-port` (first lieutenant, objective, reasked at 30 min then hourly), raised in
+    `lieutenant.ts`; its words in `present/text.ts`; proposal `{ kind: "make-for-port" }`. It does not stop the clock.
+  - The order: intent `make-port` (`directive.ts`, a deck order), read by `readMakePort` first in `readDeck`, giving way
+    to working up's rendezvous mark; answered in `cli/deck.ts` (`makePortAnswer`). Jev's verb and the model's kind wait
+    in `rerecord-queue.md` (`WAITING_FOR_RERECORD`). "that will do for today" is the game's own command only where
+    there is no convoy (working up's board).
+  - `cli/session.ts`: `endTheDayNow` ends a day by the captain's word (T109's yes uses it too). Quit after both escorts
+    have struck ends the day before quitting; before then it adds "(The day is left unfinished: the career waits at it.)"
+  - The letter (`firstCommandReport`): its opening line, "I then made sail for the rendezvous ...", and struck vessels
+    "could not be boarded before I made sail". The verdict and outcome are unchanged: judged as the day stands.
+  - Tests: `test/cli/make-for-port.test.ts` (the offer, the order, quit before and after, status).
 
 ### The re-record of 2026-12-19, before the UAT (2026-12-19, rerecord-morning worktree, session 48)
 

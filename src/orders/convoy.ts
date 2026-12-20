@@ -191,7 +191,7 @@ export interface Convoy {
   firedUnderFalseColours: boolean;
   firedUnder?: "french" | "none";
   /** The end, once it has come: why. */
-  ended: null | "all-done" | "fog" | "taken" | "blown-over";
+  ended: null | "all-done" | "fog" | "taken" | "blown-over" | "made-port";
   /**
    * The anchorage's blow (J6; T109, the user, 2026-12-18): a stranger's convoy only. `gale`, the mean wind has reached
    * force 7; `easedSince`, since then it has been down to force 4 and she has held (no anchor dragging, not on the
@@ -737,6 +737,47 @@ export function leaveTheDayOffered(w: World): number | null {
   if (!c.vessels.every((x) => x.state === "taken" || x.state === "escaped")) return null;
   const held = w.t - b.easedSince;
   return held >= BLOW.heldS ? Math.floor((held - BLOW.heldS) / 3600) : null;
+}
+
+/**
+ * Both escorts have struck (T132, the user's UAT: "mopping up seems like it should be an optional activity"): the captain
+ * may end the first command's day and make for the rendezvous, the rest let go. Not the anchorage's stranger.
+ */
+export function mayMakeForPort(w: World): boolean {
+  const c = w.convoy;
+  if (!c || c.ended || c.stranger) return false;
+  const n = convoyCount(w);
+  return n.escorts > 0 && n.escortsBeaten === n.escorts;
+}
+
+/** The escorts that have not struck, by name, nearest first in the convoy's order: why the day cannot yet be ended. */
+export function escortsNotStruck(w: World): string[] {
+  const c = w.convoy;
+  if (!c) return [];
+  return c.vessels.filter((x) => x.role === "escort" && !vesselOf(w, x.id)?.rulings?.beaten).map((x) => spokenName(w, x.id) ?? vesselOf(w, x.id)?.ship.name ?? x.id);
+}
+
+/**
+ * The first lieutenant may offer to end the day (T132): both escorts struck, and no struck vessel waiting for a boat (a
+ * merchant struck and not boarded, or an escort that still waits to be taken possession of: `awaitsPossession`).
+ */
+export function makeForPortOffered(w: World): boolean {
+  const c = w.convoy;
+  if (!c || !mayMakeForPort(w)) return false;
+  if (c.vessels.some((x) => x.role === "merchant" && x.state === "struck" && vesselOf(w, x.id))) return false;
+  return !awaitsPossession(w, c);
+}
+
+/**
+ * The day ended by the captain once both escorts have struck (T132): judged as it stands, a merchant not taken or
+ * struck counted as escaped (as at the fog), a struck one as she is. The end at once; null if it may not be ended.
+ */
+export function makeForPort(w: World): GameEvent | null {
+  const c = w.convoy;
+  if (!c || !mayMakeForPort(w)) return null;
+  c.ended = "made-port";
+  for (const x of c.vessels) if (x.role === "merchant" && x.state !== "taken" && x.state !== "struck") x.state = "escaped";
+  return ev(w, "ConvoyEnded", 3, { how: c.ended, ...convoyCount(w) });
 }
 
 /** The captain's yes (T109): the anchorage's day over as the gale blown out, its end at once; null if it is over already. */

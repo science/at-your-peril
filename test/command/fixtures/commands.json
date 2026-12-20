@@ -5739,6 +5739,33 @@
       ]
     },
     {
+      "id": "make-port",
+      "section": "deck",
+      "status": "active",
+      "canonical": "make for port",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-port"
+        }
+      },
+      "lexicon": [
+        "make for port",
+        "that will do for today",
+        "gather the prizes and make sail for home",
+        "let the rest go",
+        "make sail for the rendezvous",
+        "call it a day",
+        "rejoin the admiral"
+      ],
+      "jev": [
+        "we've done enough, take us back to the admiral"
+      ],
+      "model": [
+        "leave the merchants to it, the day's work is done: shape a course for the rendezvous"
+      ]
+    },
+    {
       "id": "disguise-hail-french",
       "section": "deck",
       "status": "active",

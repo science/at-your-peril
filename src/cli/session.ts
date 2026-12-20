@@ -11,7 +11,7 @@ import { chartFrame } from "../present/chart-frame.ts";
 import { nightOrdersWords } from "../orders/night-orders.ts";
 import { NoWater } from "../orders/shoal-route.ts";
 import { firstLieutenantAway } from "../orders/raid-ashore.ts";
-import { leaveTheDay } from "../orders/convoy.ts";
+import { escortsNotStruck, leaveTheDay, makeForPort, mayMakeForPort } from "../orders/convoy.ts";
 import { acceptYawBeyond } from "../orders/yaw-fire.ts";
 import { raidEndWords, raidLetter } from "../present/raid-words.ts";
 import { councilAnswer } from "./raid-deck.ts";
@@ -282,6 +282,16 @@ function onEvent(s: Session, e: GameEvent): void {
     pause(s.clock);
   }
   if (e.type === "DayEnded") s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] Master: The rendezvous, sir. We're come to the end of the day.`, ...closeOfDay(s));
+}
+
+/**
+ * The day ended by the captain's word, not by the step (T109's yes, T132's yes, order and quit): said and the level
+ * closed, then the watchers (the career's save, the week's) told, as the step would have.
+ */
+function endTheDayNow(s: Session, ended: GameEvent | null): void {
+  if (!ended) return;
+  onEvent(s, ended);
+  onStep(s, s.clock.world, [ended]);
 }
 
 function onStep(s: Session, w: World, events: GameEvent[]): void {
@@ -630,10 +640,21 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if (cmd === "record") { note(s, { kind: "command" }); return record(s, rest[0] === "off" ? null : arg); }
     if ((cmd === "quit" || cmd === "exit") && alone) {
       note(s, { kind: "command" });
+      // The first command's day (T132): both escorts struck, quit ends it as making for the rendezvous does, the letter
+      // written and the career gone on; before then it is left unfinished, and said so.
+      const c = world.convoy, firstCommand = !!c && !c.stranger && !c.ended && !s.dayEnded;
+      let ended: string[] = [];
+      if (firstCommand && mayMakeForPort(world)) {
+        s.pending.push(spoken("first-lieutenant", "Aye aye, sir: we'll make for the rendezvous, and let the rest go."));
+        endTheDayNow(s, makeForPort(world));
+        // Quitting already: the level's "quit to leave it" is not wanted.
+        ended = drain(s).filter((l) => !/^\(The level is over: .*Quit to leave it\.\)$/.test(l));
+      }
       s.quit = true;
       if (s.trace) flushTrace(s.trace);
       if (s.record) record(s, null);
-      return [spoken("first-lieutenant", "Very good, sir.")];
+      if (ended.length) return ended;
+      return [spoken("first-lieutenant", "Very good, sir."), ...(firstCommand ? ["(The day is left unfinished: the career waits at it.)"] : [])];
     }
     if (s.dayEnded) return afterTheDay(s, text, cmd, rest, arg);
     // `resume` at an officer's question asks it again (the user, 2026-12-17, T95, replacing T25's rule that it was a no):
@@ -738,6 +759,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
         if (hands) deckSaid.push(spoken("master", hands));
       }
       note(s, { kind: "order" });
+      // Make for port (T132): both escorts struck, the day ends at once, the letter after the first lieutenant's yes.
+      if (acts.some((a) => a.kind === "make-port") && mayMakeForPort(world)) {
+        endTheDayNow(s, makeForPort(world));
+        return [...deckSaid, ...drain(s)];
+      }
       // Every order starts the clock (T115), but an officer's question still open waits on the captain (T95).
       if (!others) {
         if (!world.officers.inquiry) resume(s.clock);
@@ -883,9 +909,13 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   // Yes to his offer to leave the rest of the anchorage's day to the officers (T109): the day ends at once.
   if (specs.length === 1 && specs[0]!.kind === "leave-the-day") {
     s.pending.push(spoken("first-lieutenant", "Aye aye, sir."));
-    const ended = leaveTheDay(world);
-    // As the step would have: said and the level closed, then the watchers (the week's save) told.
-    if (ended) { onEvent(s, ended); onStep(s, world, [ended]); }
+    endTheDayNow(s, leaveTheDay(world));
+    return drain(s);
+  }
+  // Yes to his offer to make for the rendezvous, both escorts struck (T132): the day ends at once.
+  if (specs.length === 1 && specs[0]!.kind === "make-for-port") {
+    s.pending.push(spoken("first-lieutenant", "Aye aye, sir."));
+    endTheDayNow(s, makeForPort(world));
     return drain(s);
   }
   // Yes to his offer to hail a struck vessel for her boat (T62): the order on deck.
@@ -1017,7 +1047,9 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (readBelay([cmd, ...rest].join(" ")) && !readsAsDeck(s, arg ? `${cmd} ${arg}` : cmd)) return true;
   if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone)) return true;
   if (cmd === "letters" && (alone || (rest.length === 1 && rest[0] === "all"))) return true;
-  if (endsTheDay(cmd, rest)) return true;
+  // Working up's day (the board): "that will do for today" is the game's. With a convoy to leave it is the order to make
+  // for port (T132), read by the parser.
+  if (endsTheDay(cmd, rest) && !s.clock.world.convoy) return true;
   if (/^x\d+$/.test(cmd) && alone) return true;
   if ((cmd === "next" || cmd === "wait") && count) return true;
   if (callWords(cmd, rest) !== null) return true;
@@ -1626,6 +1658,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "deep-sea-lead": return "Aye aye, sir.";
     case "leadsman-out": return "Aye aye, sir.";
     case "leave-the-day": return "Aye aye, sir.";
+    case "make-for-port": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";

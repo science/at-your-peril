@@ -727,6 +727,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "deep-sea-lead":
     case "leadsman-out":
     case "leave-the-day":
+    case "make-for-port":
     case "yaw-beyond":
     case "hail-boat":
     case "draw":

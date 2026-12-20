@@ -1558,11 +1558,11 @@ pumps. Repairs: fother the leak, fish the mainmast, repair the sails, cut away t
 "Send men back to the guns" recalls repair parties till the crews are full; the work stands.
 Ordered to fire under French colours, the first lieutenant asks to hoist yours: "no" is perfidy.
 
-The day ends when all is struck or gone (a struck escort within two miles holds it an hour, or
-while a boat is on its way to her), at the evening fog, or when an escort boards you beaten
-(three in five down, or disabled; her boarders muster first: "repel boarders" holds them off).
+The day ends when all is struck or gone, at the evening fog, when an escort boards you beaten
+(three in five down, or disabled; "repel boarders" holds her off), or once both escorts have
+struck by your word: make for port (or quit), the rest let go. A struck escort near holds it.
 ${more("first-command.md")}`,
-    examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "lay the Marie-Jeanne aboard", "fire at the Vigilante as they bear", "how many men have we lost?", "how are the people?", "damage report", "what work is in hand?", "is a crew fishing the mainmast?", "sound the well", "man the pumps", "fother the leak", "fish the mainmast", "send men back to the guns", "shift work crews back to the starboard guns", "repair the damage", "haul off and refit", "what vessels are in sight?", "how many prizes have we?", "hail the Vigilante to send her boat", "where are our boats?", "prepare to repel boarders"], commands: ["status"] },
+    examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "lay the Marie-Jeanne aboard", "fire at the Vigilante as they bear", "how many men have we lost?", "how are the people?", "damage report", "what work is in hand?", "is a crew fishing the mainmast?", "sound the well", "man the pumps", "fother the leak", "fish the mainmast", "send men back to the guns", "shift work crews back to the starboard guns", "repair the damage", "haul off and refit", "what vessels are in sight?", "how many prizes have we?", "hail the Vigilante to send her boat", "where are our boats?", "prepare to repel boarders", "make for port"], commands: ["status"] },
   },
   {
     id: "career", title: "Your career", aliases: ["papers", "skip", "background", "birth", "scenes", "interlude", "standing", "letters"],

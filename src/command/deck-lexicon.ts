@@ -932,6 +932,28 @@ function readRally(said: string): DeckIntent | null {
   return null;
 }
 
+/**
+ * The first command's day ended once both escorts have struck (T132): make for the rendezvous, let the rest go. Read
+ * from words with "the" dropped (`wordsOf`), before "make for <a vessel>" can take "port" for her name.
+ */
+const HOME = "(?:port|home|rendezvous|ushant|admiral|flag|fleet|plymouth|england)";
+const MAKE_PORT = [
+  new RegExp(`^(?:make|steer|stand|bear up|shape (?:a )?course|head|set (?:a )?course) (?:for|to|towards?) ${HOME}$`),
+  new RegExp(`^(?:make|set|crowd|clap on) (?:all )?sail (?:for|to|towards?) ${HOME}$`),
+  new RegExp(`^(?:gather|collect|take|round up) (?:up )?(?:our |my )?(?:prizes?|them) and (?:make(?: sail)?|steer|stand|head|set (?:a )?course|sail) (?:for|to|towards?) ${HOME}$`),
+  new RegExp(`^(?:let|leave) (?:rest|others|merchants|convoy) (?:go|be)(?: and (?:make(?: sail)?|steer|stand|head) (?:for|to|towards?) ${HOME})?$`),
+  /^that (?:will|ll|ill) do (?:for (?:today|day|now)|today)$/,
+  /^(?:call it a day|we(?: re| are)? done (?:for (?:today|day)|here)|that s enough for (?:today|one day)|end (?:day|day s work)|enough for (?:today|one day))$/,
+  new RegExp(`^(?:rejoin|go back to|return to|back to) ${HOME}$`),
+];
+
+function readMakePort(said: string, ctx: ParseContext): DeckIntent | null {
+  if (!MAKE_PORT.some((f) => f.test(said))) return null;
+  // Working up's rendezvous is a mark on the sea to sail to: "make for the rendezvous" is the master's course there.
+  if (/\brendezvous\b/.test(said) && ctx.marks.some((m) => m.id === "rendezvous")) return null;
+  return { kind: "make-port" };
+}
+
 /** The people, as the captain names them for a disguise. */
 const PEOPLE = "(?:the )?(?:people|hands|men|crew|ship's company|lads|watch below)";
 /** Disguise under false colours (T120; the-merchant-masters.md, "Disguise"). Read from words with "the" dropped (`wordsOf`). */
@@ -1370,6 +1392,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const sail = readMakeOf(text, ctx, SAIL_OF_FRAMES, false);
   if (sail) return { kind: "make-of", vessel: sail, sail: true };
   const words = wordsOf(text), said = words.join(" ");
+  const home = readMakePort(said, ctx);
+  if (home) return home;
   if (GRAPPLE_WORDS.includes(said)) return { kind: "grapple" };
   const grappled = boatIn(said, GRAPPLE_FRAMES);
   if (grappled) return { kind: "grapple", boat: grappled };

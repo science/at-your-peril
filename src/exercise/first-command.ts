@@ -23,7 +23,7 @@ import { drawFrenchCrew } from "../ship/crews.ts";
 import { crewCompany } from "../crew/enemy-company.ts";
 import { createCaptain, drawCharacter } from "../orders/captain.ts";
 import { seedFor } from "../orders/world.ts";
-import { convoyCount, createConvoy, parMet, type ConvoyVessel } from "../orders/convoy.ts";
+import { convoyCount, createConvoy, mayMakeForPort, parMet, type ConvoyVessel } from "../orders/convoy.ts";
 import { drawMaster } from "../orders/merchant-master.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -118,7 +118,9 @@ export function convoyStatus(w: World): string {
   const sent = w.ships.filter((v) => v.prize?.sentIn !== undefined).length;
   const prizes = [taken ? `${count(taken, "prize")} taken${sent ? ` (${sent === taken ? (taken === 1 ? "sent in" : "all sent in") : `${numberWords(sent)} sent in`})` : ""}` : "", struck ? `${count(struck, "vessel")} struck, not yet boarded` : ""].filter(Boolean).join(", ") || "no prizes";
   const day = c.ended ? "the day is done" : `${h ? `${h} h ` : ""}${m} min until the evening fog`;
-  return `The convoy: ${prizes}; ${n.escortsBeaten} of ${n.escorts} escorts struck; ${day}.`;
+  // Once the day may be ended (T132), said: the rest is mopping up, and may be left.
+  const may = mayMakeForPort(w) ? " Both escorts have struck: you may make for port (make for port, or quit) and let the rest go." : "";
+  return `The convoy: ${prizes}; ${n.escortsBeaten} of ${n.escorts} escorts struck; ${day}.${may}`;
 }
 
 /**
@@ -272,7 +274,10 @@ export function firstCommandReport(w: World): string[] {
   const us = ours(w).rulings, killed = us?.killed ?? 0, wounded = us?.wounded ?? 0, real = w.damage === "real";
   // Our guns fired (the convoy's note of our shots), or theirs on us (ticket T30: "We exchanged fire" with none of ours fired).
   const weFired = c.lastShot !== undefined, firedOn = killed + wounded > 0 || !!us?.log.length || menOut(ours(w)) > 0;
-  const lines: string[] = [c.ended === "fog" ? "The evening fog comes down over the sea, and the day is done." : "The work of the day is done."];
+  // Made for the rendezvous once both escorts had struck (T132): the rest let go.
+  const port = c.ended === "made-port";
+  const lines: string[] = [c.ended === "fog" ? "The evening fog comes down over the sea, and the day is done."
+    : port ? "Both escorts having struck, you make sail for the rendezvous off Ushant, and the day is done." : "The work of the day is done."];
   lines.push("", "Your letter to Admiral Sir Edmund Carrow, as your clerk wrote it from the log:", "");
   const p: string[] = ["Sir, I have the honour to acquaint you that His Majesty's sloop under my command, at daybreak this morning, the fog breaking, fell in with a French convoy scattered by the late gale."];
   // The escorts not boarded, named when only some were; the fog only if the fog ended the day (ticket T30).
@@ -291,9 +296,10 @@ export function firstCommandReport(w: World): string[] {
     : `The ${b.name}, which I could not recover${c.ended === "fog" ? " before the fog came down" : ""}, was abandoned.`);
   // Stores expended of necessity, as the boatswain's and gunner's accounts will show them (anchoring.md, M9).
   for (const e of bookAtClose(w, ours(w))) if (e.why === "necessity") p.push(expendedSentence(e));
-  if (struck.length) p.push(`${listed(struck)} struck, but could not be boarded before the fog came down.`);
+  if (struck.length) p.push(`${listed(struck)} struck, but could not be boarded before ${port ? "I made sail" : "the fog came down"}.`);
   if (unbeaten.length) p.push(`${listed(unbeaten)} did not strike, and ${unbeaten.length === 1 ? "was" : "were"} lost to sight in the fog.`);
-  if (escaped.length) p.push(`${listed(escaped)} escaped into the fog.`);
+  if (port) p.push(`I then made sail for the rendezvous${taken.length ? ` with ${taken.length === 1 ? "my prize" : "my prizes"}` : ""}${escaped.length ? `, and ${listed(escaped)} ${escaped.length === 1 ? "was" : "were"} left to make ${escaped.length === 1 ? "her" : "their"} escape` : ""}.`);
+  else if (escaped.length) p.push(`${listed(escaped)} escaped into the fog.`);
   if (!beaten.length && !taken.length) p.push(weFired ? "We exchanged fire with the escort, but I was unable to make any of them strike, or to take possession of any."
     : firedOn ? "The escort fired on the sloop, but I was unable to make any of them strike, or to take possession of any."
     : "I regret that I was unable to bring any of them to action, or to take possession of any.");

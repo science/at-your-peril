@@ -1610,9 +1610,9 @@ pumps. Repairs: fother the leak, fish the mainmast, repair the sails, cut away t
 "Send men back to the guns" recalls repair parties till the crews are full; the work stands.
 Ordered to fire under French colours, the first lieutenant asks to hoist yours: "no" is perfidy.
 
-The day ends when all is struck or gone (a struck escort within two miles holds it an hour, or
-while a boat is on its way to her), at the evening fog, or when an escort boards you beaten
-(three in five down, or disabled; her boarders muster first: "repel boarders" holds them off).
+The day ends when all is struck or gone, at the evening fog, when an escort boards you beaten
+(three in five down, or disabled; "repel boarders" holds her off), or once both escorts have
+struck by your word: make for port (or quit), the rest let go. A struck escort near holds it.
 More: docs/player/first-command.md
 ```
 

@@ -229,6 +229,11 @@ export type DeckIntent =
    * sent below, a hail in French, or a slack ship; "up" brings the people up from below, "end" ends every disguise.
    */
   | { kind: "disguise"; how: "wave" | "below" | "hail-french" | "slack" | "up" | "end" }
+  /**
+   * The first command's day ended, both escorts struck (T132, the user's UAT: "mopping up seems like it should be an
+   * optional activity"): make for the rendezvous with what prizes she has, and let the rest go.
+   */
+  | { kind: "make-port" }
   | { kind: "take-off"; boat: string; party?: string; place?: string }
   /**
    * A flag signal to prizes of ours (signalling-prizes.md, PS6): to the vessels named (by id) or to all
@@ -275,6 +280,7 @@ const DECK_SET: Record<DeckKind, true> = {
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
   "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
+  "make-port": true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);

@@ -109,6 +109,25 @@ repair's men are read by `findRepairParty` (from the guns or the trimmers only).
 Found while preparing it: the lexicon reads "take men off the guns to fother the leak" as taking men off a place by
 boat (`take-off`, place "guns to fother leak"), so it never reaches Jev. Not mended; the Jev line was changed instead.
 
+### T132: making for port once both escorts have struck (ce, 2026-12-19)
+
+Intent `{ kind: "make-port" }` (`src/orders/directive.ts`; tickets.md, T132): the first command's day ended once both
+escorts have struck, the sloop making for the rendezvous with what prizes she has and the rest let go. Read by
+`readMakePort` in `src/command/deck-lexicon.ts` ("make for port", "that will do for today", "gather the prizes and make
+sail for home", "let the rest go", "call it a day", "rejoin the admiral"), ahead of "make for <a vessel>"; answered by
+the first lieutenant in `src/cli/deck.ts` (`makePortAnswer`), which names the escorts that have not struck, and the
+day ended by the session (`makeForPort` in `src/orders/convoy.ts`). Fixture group `make-port`, with its Jev and model
+lines unrecorded until the run. Listed in `WAITING_FOR_RERECORD`. To add just before the run:
+- Jev: verb `make_for_port` ("end the day's work and make for the rendezvous, letting the rest of the convoy go: 'make
+  for port', 'that will do for today', 'gather the prizes and make sail for home'"), no values. In
+  `src/command/decide.ts`: `make_for_port: "make-port"` in `VERB_KIND`.
+- The model: kind `make-port` in `DECK_KEYS`, no fields, described in the prompt beside `withdraw` ("the day's work
+  done, make for the rendezvous with the prizes and let the rest of the convoy go"); put it into `MODEL_INTENT_KINDS`.
+- Lines to record: `make-port` jev "we've done enough, take us back to the admiral", model "leave the merchants to it,
+  the day's work is done: shape a course for the rendezvous".
+- Tests: `["make_for_port", "make-port"]` in `test/command/deck-jev.test.ts`, and `["make-port", "make-port"]` in
+  `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
+
 ## Done
 
 ### The re-record of 2026-12-19 (branch worktree-rerecord-morning, run 2026-12-19)

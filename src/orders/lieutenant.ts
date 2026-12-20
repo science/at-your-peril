@@ -58,7 +58,7 @@ import { canServe } from "./battery.ts";
 import { REACH as BATTERY_REACH } from "./battery-commander.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
-import { leaveTheDayOffered } from "./convoy.ts";
+import { leaveTheDayOffered, makeForPortOffered } from "./convoy.ts";
 import { yawFireChecks } from "./yaw-fire.ts";
 import { tackleOf } from "./anchors.ts";
 
@@ -802,6 +802,11 @@ function convoyChecks(world: World): Seen[] {
       facts: { at: tackleOf(me).some((a) => a.where === "down") ? "anchor" : "sea" },
       proposal: { kind: "leave-the-day" },
     }));
+  }
+  // Both escorts struck and nothing waiting for a boat (T132): shall we make for the rendezvous and let the rest go?
+  if (makeForPortOffered(world)) {
+    const prizes = c.vessels.filter((x) => x.state === "taken").length;
+    out.push(noticed("make-for-port", { due: world.t, matter: "make-for-port", level: 0, facts: { prizes: String(prizes) }, proposal: { kind: "make-for-port" } }));
   }
   // The anchorage's one stranger is no convoy to lose (anchoring.md, Decided here 20).
   const open = c.stranger ? [] : c.vessels.filter((x) => x.state !== "taken" && x.state !== "escaped" && world.ships.some((v) => v.id === x.id));

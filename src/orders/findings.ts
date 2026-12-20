@@ -201,6 +201,9 @@ export const FINDINGS = {
   // The first lieutenant's (T109): the anchorage's gale blown out, an hour quiet, shall he leave the rest of the day to
   // the officers? Told no, asked again each hour by its level.
   "leave-the-day": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause" },
+  // The first lieutenant's (T132): both escorts struck and no struck vessel waiting for a boat, shall we make for the
+  // rendezvous and let the rest go? A question that can wait; told no, asked again in half an hour, then each hour.
+  "make-for-port": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause", reask: { after: 1800, factor: 2, cap: 3600 } },
   // The master's (T62): a struck vessel hailed for her boat lies beyond hail; shall he close her?
   "close-to-hail": { role: "master", nature: "objective", about: "boats", closedBy: "cause" },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },

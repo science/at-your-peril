@@ -174,7 +174,8 @@ export const SCENARIOS: Record<string, Scenario> = {
     describe: "The first command.\n"
       + "HMS Pelican, 18, brig-sloop, steering north in light airs at daybreak. The fog is breaking up: a sail three miles to the north-east, "
       + "and more beyond. Ask what you make of her (what do you make of the Vigilante?); help first-command for how the French "
-      + "judge you, help colours for the ruse; status for the prizes and the daylight left.",
+      + "judge you, help colours for the ruse; status for the prizes and the daylight left. The day ends at the evening fog, "
+      + "or when the escorts have struck and the convoy is taken or gone; once both escorts have struck you may make for port.",
     // Played in a flat calm (--calm), the opening says so.
     describeWorld: (w) => w.wind.meanSpeed < BECALMED ? SCENARIOS["first-command"]!.describe.replace("in light airs", "in a flat calm") : SCENARIOS["first-command"]!.describe,
     create: (seed?: number) => createFirstCommand(seed ?? 1),

@@ -5,6 +5,7 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { escortsNotStruck, mayMakeForPort } from "../orders/convoy.ts";
 import { takeDeparture } from "../orders/departure.ts";
 import { orderSweeps } from "../orders/sweeps.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
@@ -964,7 +965,22 @@ function fireOnceHoisted(world: World): string[] {
   return [];
 }
 
+/**
+ * "Make for port" (T132): once both escorts have struck, the first lieutenant's yes, and the session ends the day; before,
+ * why not. Not in a level with no convoy to leave.
+ */
+function makePortAnswer(world: World): string {
+  const c = world.convoy;
+  if (!c || c.stranger) return "We've no convoy here to leave, sir.";
+  if (c.ended) return "The day is done, sir.";
+  if (mayMakeForPort(world)) return "Aye aye, sir: we'll make for the rendezvous, and let the rest go.";
+  const names = escortsNotStruck(world).map((n) => `the ${n}`);
+  const who = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "the escort";
+  return `${who[0]!.toUpperCase()}${who.slice(1)} ${names.length > 1 ? "have" : "has"} not struck, sir.`;
+}
+
 function deckAnswer(world: World, order: DeckIntent): string[] {
+  if (order.kind === "make-port") return [makePortAnswer(world)];
   if (order.kind === "make-of") return [order.sail ? `${makeOf(world, order.vessel)} ${sailOf(world, order.vessel)}` : makeOf(world, order.vessel)];
   // Our own boat is not grappled: she comes to us (recalling-the-boat.md, R7).
   if (order.kind === "grapple" && order.boat) return [offerRecall(world, order.boat, "own-boat") ? lieutenantAsks(world) : OWN_BOAT];

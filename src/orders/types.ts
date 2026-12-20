@@ -128,6 +128,8 @@ export type OrderSpec =
   | { kind: "leadsman-out" }
   /** The anchorage's day left to the officers (T109): the level over as the gale blown out. */
   | { kind: "leave-the-day" }
+  /** The first command's day ended, both escorts struck (T132): the first lieutenant's offer to make for the rendezvous. */
+  | { kind: "make-for-port" }
   /** Yawing to fire beyond the guns' best work, the captain's yes (T107 part 3): held until the range changes band. */
   | { kind: "yaw-beyond" }
   /** Hail a struck vessel to send her own boat (her-boat.ts, T62): the first lieutenant's offer, carried out as the order on deck. */

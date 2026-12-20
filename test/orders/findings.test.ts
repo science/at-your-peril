@@ -21,7 +21,7 @@ const KINDS: FindingKind[] = [
   "will-miss-stays", "in-irons", "aback-strain", "nothing-aback",
   "way-on-for-boat", "boat-waiting", "boat-coming-back", "hook-on-with-way",
   "stalled", "griping", "cannot-lie", "out-of-balance", "spare-wanted", "storm-canvas", "refit-wanted", "refit-in-reach", "refit-followed", "spares-below", "spares-aloft", "stay-gone", "her-boat-offered", "close-to-hail",
-  "prize-waiting", "convoy-lost", "leave-the-day", "repel-offered", "battery-height", "battery-low",
+  "prize-waiting", "convoy-lost", "leave-the-day", "make-for-port", "repel-offered", "battery-height", "battery-low",
   "riding-hard", "anchor-driving", "stream-offered", "cables-unbent", "slip-offered", "spring-offered", "leadsman-at-anchor", "riding-sail",
   "shoal-water", "less-than-chart", "no-bottom-where-chart", "shoaling-fast", "losing-water", "setting-down", "lee-shore", "enemy-shot",
 ];
@@ -80,6 +80,7 @@ const ROLES: Record<FindingKind, OfficerRole> = {
   "close-to-hail": "master", // new with T62
   "prize-waiting": "first-lieutenant", "convoy-lost": "first-lieutenant", // new with T83 (d)
   "leave-the-day": "first-lieutenant", // T109
+  "make-for-port": "first-lieutenant", // T132
   "repel-offered": "first-lieutenant", // new with T82
   "shoal-water": "master", "less-than-chart": "master", "no-bottom-where-chart": "master", "shoaling-fast": "master", "losing-water": "master", // new with the-coast.md, CS7; shoaling-fast with J7 4
   "setting-down": "master",
@@ -108,6 +109,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "close-to-hail": "objective", // new with T62
   "prize-waiting": "objective", "convoy-lost": "objective", // new with T83 (d)
   "leave-the-day": "objective", // T109
+  "make-for-port": "objective", // T132
   "repel-offered": "danger", // new with T82
   "shoal-water": "danger", "less-than-chart": "danger", "no-bottom-where-chart": "danger", "shoaling-fast": "danger", "losing-water": "danger", // new with the-coast.md, CS7; shoaling-fast with J7 4
   "setting-down": "danger",
@@ -140,7 +142,7 @@ describe("the table of the kinds of finding", () => {
     expect(kindsAbout("handling")).toEqual(["will-miss-stays", "in-irons", "aback-strain", "nothing-aback", "stalled", "becalmed", "sails-drawing", "cannot-lie", "griping", "out-of-balance", "stay-gone", "tow-offered", "riding-hard", "anchor-driving", "stream-offered", "cables-unbent", "slip-offered", "spring-offered", "leadsman-at-anchor", "riding-sail"]);
     expect(kindsAbout("boats")).toEqual(["way-on-for-boat", "boat-waiting", "boat-coming-back", "her-boat-offered", "close-to-hail", "hook-on-with-way"]);
     // Every kind is about one thing, so the lists together are all of them.
-    expect(kindsAbout("convoy")).toEqual(["prize-waiting", "convoy-lost", "leave-the-day"]);
+    expect(kindsAbout("convoy")).toEqual(["prize-waiting", "convoy-lost", "leave-the-day", "make-for-port"]);
     expect(kindsAbout("pilotage")).toEqual(["shoal-water", "less-than-chart", "no-bottom-where-chart", "shoaling-fast", "losing-water", "setting-down", "lee-shore"]);
     expect((["sail", "canvas", "course", "board", "quarters", "signals", "handling", "boats", "convoy", "pilotage"] as const).flatMap(kindsAbout).sort()).toEqual([...KINDS].sort());
   });

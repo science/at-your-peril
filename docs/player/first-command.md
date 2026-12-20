@@ -656,7 +656,20 @@ once.
 ## The end of the day
 
 The day ends when both escorts have struck and every merchant is taken or gone, or when the
-evening fog comes down, six hours after daybreak. A struck escort still to be taken holds the day
+evening fog comes down, six hours after daybreak.
+
+**Once both escorts have struck you may end it yourself.** The merchants still running are
+mopping up, and you need not chase them. `make for port` (or "that will do for today", "gather
+the prizes and make sail for home", "let the rest go") ends the day there: the sloop makes for
+the rendezvous off Ushant with what prizes she has. It is judged as it stands: par with a prize
+taken, and the merchants neither taken nor struck count as escaped. Before both escorts have
+struck the first lieutenant says which has not ("The Furet has not struck, sir."). When both have
+struck and no struck vessel is waiting for a boat, he offers it: "Both escorts have struck, sir,
+and we have two prizes. Shall we gather them and make for the rendezvous off Ushant, and let the
+rest go?" Tell him no and he asks again in half an hour, then each hour; the clock runs on
+meanwhile. `status` says when the day may be ended. **Quit** after both escorts have struck ends the
+day the same way: the letter is written and the career goes on. Quit before then leaves the day
+unfinished, and says so: the career waits at it. A struck escort still to be taken holds the day
 open while she lies within two miles of you, for up to an hour after she struck, and for as long as
 a boat, yours or hers, is on its way to her: so you may send the cutter, hail her to send her boat,
 or lay her aboard. Leave her more than two miles astern and she is given up. Whatever is neither
@@ -707,7 +720,8 @@ and says if they ruled the sloop beaten. A loss of a fifth of your people or mor
   the captain's view (fog, haze, the masthead).
 - **Men away.** The ten men of the boat and her prize crews are not yet missed at the guns.
 - `status` ends with the count: prizes taken, vessels struck and not yet boarded, escorts
-  struck, and the time until the evening fog.
+  struck, and the time until the evening fog; once both escorts have struck, that you may make for
+  port.
 - **Damage:** the French do not man their pumps, and what they see of your harm does not move their
   resolve to fight on (`docs/design/real-damage.md`).
 - The seed changes the wind and the escorts' characters, but not where the French lie.
