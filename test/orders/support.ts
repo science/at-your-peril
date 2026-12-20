@@ -89,6 +89,22 @@ export function brigInTheWind(opts: { off?: number; seed?: number; foreBrace?: n
   return w;
 }
 
+/**
+ * The same brig with way on her (T128, part 2), as she was before she griped up: on a reach, W by N (twa 101° on her
+ * larboard side) at 3.9 knots, her fore braces cut with the fore yards braced as they were (`foreBrace`, degrees: 104
+ * squared as for a run, 146 sharp up for this tack).
+ */
+export function brigBracesCut(opts: { seed?: number; foreBrace?: number } = {}): World {
+  const w = createWorld({
+    cls: ALBATROSS, name: "Pelican", preset: "all plain sail", heading: 301, speedKn: 3.9, wind: { from: 200, kn: 7.4 },
+    seed: opts.seed ?? 1, weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 7.4),
+  });
+  const s = ours(w).ship;
+  s.trim.fore.brace = opts.foreBrace ?? 104;
+  s.fouled = { fore: true };
+  return w;
+}
+
 /** Step the world for `seconds`, collecting events. */
 export function sail(world: World, seconds: number, until?: (types: string[]) => boolean) {
   const events: GameEvent[] = [];

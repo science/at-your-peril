@@ -435,6 +435,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SparesStruck": return "The spare topsails are struck down into the sail room, sir.";
     case "RefitLyingTo": return "We're clear of her guns, sir. I'm heaving her to to refit.";
     case "Refitted": return `She's refitted, sir: the new sails bent and the rigging knotted. ${d.under ? "Still standing away from her." : "Lying to."}${d.pressed ? " She's pressing us again, sir." : ""}`;
+    case "FullAndByHeldOff": return `The ${cutGear(d.groups as string[])} are cut, sir: the ${yardsOf(d.groups as string[])} won't brace up, and she'll lie no nearer the wind than ${compassName(Number(d.course))} full and by till they're knotted.`;
+    case "FullAndByAgain": return `The ${cutGear(d.groups as string[])} are knotted, sir: she's full and by again, ${compassName(Number(d.course))}.`;
     case "BalanceRestored": return `Setting the ${nameList(d.names as string[])} again, sir: she'll bear ${(d.names as string[]).length > 1 ? "them" : "it"} now.`;
     case "Inquiry": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords(d as unknown as Inquiry, world)}`;
     case "Remark": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords({ kind: d.kind as Inquiry["kind"], facts: d.facts as Record<string, string>, proposal: null }, world)}`;
@@ -1566,6 +1568,9 @@ function gunName(id: string): string {
 const SAIL_NAME = (id: string) => id.replace(/-/g, " ");
 /** A mast's stay as the period named it: the forestay, the mainstay, the mizzen stay. */
 const STAY_NAME = (mast: string) => (mast === "mizzen" ? "mizzen stay" : `${mast}stay`);
+/** The braces of the masts named ("fore braces", "fore and main braces"), and their yards ("fore yards"). */
+const cutGear = (groups: string[]): string => `${nameList(groups)} braces`;
+const yardsOf = (groups: string[]): string => `${nameList(groups)} yards`;
 const GROUP_NAME: Record<string, string> = { fore: "fore braces", main: "main braces", mizzen: "mizzen braces", spanker: "spanker sheet", head: "jib sheets", stay: "staysail sheets" };
 /** A trim group's ropes, the spanker's sheet by her own name for that sail. */
 const groupName = (cls: ShipClass, group: string) => (group === "spanker" ? `${spankerName(cls)} sheet` : GROUP_NAME[group] ?? group);

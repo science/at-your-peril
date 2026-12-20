@@ -257,7 +257,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       break;
     case "full-and-by": {
       const s = spec.tack === "starboard" ? 1 : spec.tack === "larboard" ? -1 : side;
-      orderHelmRound(crew, ship, env, { kind: "wind", twa: s * close }, cls);
+      orderHelmRound(crew, ship, env, { kind: "wind", twa: s * close, full: true }, cls);
       break;
     }
     case "tack":

@@ -40,6 +40,12 @@ lose their drive.
   light air, too little way), and otherwise tacks her, and says which: "Full and by on the
   larboard tack, sir: I'll wear her round." A course you order on the other tack that would take
   her head through the wind is gone about for in the same way ("Aye aye, sir: ready about!").
+  - With a mast's braces cut, its yards hold where they were and cannot be braced up. Full and by
+    then means as close as she lies with those yards still full: further off the wind, perhaps
+    much further if they were squared for a run. The master holds her there and says so once:
+    "The fore braces are cut, sir: the fore yards won't brace up, and she'll lie no nearer the wind
+    than NW by N full and by till they're knotted." When they are knotted she comes up to full and
+    by again, and he says that too.
 - `beat to NE 5`: get to a point 5 miles to the north-east, which is upwind, by sailing
   close-hauled and tacking as needed. `beat to NE 5 cables` for a shorter distance. The master
   chooses when to tack, and where he judges she will not stay (a light air, a heavy sea, her

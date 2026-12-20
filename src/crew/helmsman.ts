@@ -13,8 +13,12 @@ import type { ShipState } from "../ship/types.ts";
 export type HelmOrder =
   /** Steer a compass course (degrees true). */
   | { kind: "course"; heading: number }
-  /** Keep the true wind at this signed angle: + = wind on the starboard side (starboard tack). */
-  | { kind: "wind"; twa: number }
+  /**
+   * Keep the true wind at this signed angle: + = wind on the starboard side (starboard tack). `full`: "full and by", as
+   * close as she lies with her square sails full; with braces cut the master holds her further off (full-and-by.ts,
+   * T128), and `held` names the masts whose cut braces do it.
+   */
+  | { kind: "wind"; twa: number; full?: true; held?: string[] }
   /** Hold the helm at a rudder angle (+ turns to starboard going ahead). */
   | { kind: "rudder"; angle: number }
   /** Keep her turning at this rate (degrees/second, + to starboard): "put the helm up" to wear. */
