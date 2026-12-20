@@ -86,6 +86,10 @@ export interface ManoeuvreState {
   judgedAt?: number;
   /** Wearing: the main topsail lifted as well, the wear having stalled with it full. */
   mainLifted?: boolean;
+  /** He has said she has no way on her (T128): once a manoeuvre. */
+  noWaySaid?: boolean;
+  /** Wearing with no way on her, her head is being cast: the head yards and headsails aback (T128). */
+  casting?: boolean;
   /**
    * Hove to: a sail plan ordered while she lies to whose courses were left hauled up (T80, 4). When she fills away,
    * the plan is set in full.
@@ -144,6 +148,13 @@ const FILLED_FRACTION = 0.8; // or this share of her speed before the tack, in a
 const FILLED_HOLD = 60; // s on the old tack gathering no more way: she will not fill
 const JUDGE_EVERY = 10; // s between his judgements whether she would stay, filling on the old tack
 const HEADWAY = 0.3; // m/s (over half a knot): headway enough to wear with, filled on the old tack
+/**
+ * Under this way (m/s, about a knot), with the wind forward of the beam, the helm will not turn her: ordered to wear or
+ * tack so, she is cast first (T128; ESTIMATE: the brig griped up 32° off the wind at 0.9 kn did not pay off by the helm).
+ */
+const NO_WAY_TO_TURN = 0.5;
+const ABEAM = 90;
+const INSIDE = 11.25; // degrees (a point) inside close-hauled: lying so with no way, she is griped up or in irons
 const STERNWAY = 0.1; // m/s astern: a sternboard, box-hauling
 const BOXED_ROUND = 150; // degrees off the wind: box-hauled round with the wind aft, her sternway or not
 const HARD_OVER = 35; // degrees of rudder, box-hauling
@@ -315,11 +326,29 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
     m.kind = "wear";
     to("up helm");
   };
+  /**
+   * Wearing with no way on her, more than a point inside the closest she lies (T128): the helm will not pay her off,
+   * and going astern it works the other way. He says so, once, and casts her head: the helm stays up (the helmsman
+   * shifts it while she goes astern), the after sails lifting, and the head yards and headsails are laid aback to
+   * throw her bow off until the wind is abaft the beam or she has way on her. (A tack so is questioned before it is
+   * begun, will-miss-stays, and missing stays is paid off: out-of-irons.md.)
+   */
+  // Begun so, she lies more than a point inside the closest she will lie: griped up, or in irons. Hove to, with as
+  // little way, she lies at her mark and pays off when the helm goes up.
+  const noWay = () => !m.boat && ship.u < NO_WAY_TO_TURN && Math.abs(norm180(env.wind.dir - ship.heading)) < Math.abs(m.targetTwa) - INSIDE;
+  const cast = (): void => {
+    if (!m.noWaySaid) events.push({ type: "NoWayOn" });
+    m.noWaySaid = true;
+    m.casting = true;
+    trim(ship, ["fore", "head"], "aback");
+  };
   if (!m.opened) {
     m.opened = true;
     if (m.insteadOfTack) events.push({ type: "WearsInstead" });
+    const casting = m.phase === "up helm" && noWay();
     events.push({ type: "ManoeuvrePhase", kind: m.kind, phase: m.phase });
     enter(m, ship, helm);
+    if (casting) cast();
   }
   m.phaseT += dt;
   if (m.inIrons !== undefined) m.inIrons += dt;
@@ -442,8 +471,12 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       }
       break;
     case "pay off":
-      // She has fallen round onto the new tack after all: trim for it as in a tack.
-      if (twa * s < -LET_GO_AT) to(filling);
+      // She has fallen round onto the new tack after all: trim for it as in a tack. Wearing, she has come round the
+      // tacking way, and he says so (T128).
+      if (twa * s < -LET_GO_AT) {
+        if (m.kind === "wear" && !boat) events.push({ type: "CameRoundTacking" });
+        to(filling);
+      }
       else if (boat) {
         // A boat, fallen off far enough on the old tack: wear round instead.
         if (twa * s > Math.abs(m.targetTwa) + 10) wear();
@@ -494,7 +527,21 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       } else if (m.sternway < -STERNWAY && ship.u >= 0) wear();
       break;
     case "up helm":
+      // Cast, her head thrown off: the head yards and headsails drawing again once the wind is abaft the beam or she has way.
+      if (m.casting && (twa * s > ABEAM || ship.u > NO_WAY_TO_TURN)) {
+        m.casting = false;
+        trim(ship, ["fore", "head"], "auto");
+      }
       if (Math.abs(awa) > 160) to("gybe");
+      // Her head through the wind instead of her stern (T128: going astern, the helm turned her the other way): she is
+      // round on the other tack the tacking way. He says so and brings her to on it, not wearing her round the circle.
+      else if (!boat && twa * s < -LET_GO_AT && Math.abs(twa) < ABEAM) {
+        events.push({ type: "CameRoundTacking" });
+        to("let go and haul");
+      }
+      // Going astern more than a point inside close-hauled: no way on her, and the helm will not pay her off. Cast her head.
+      // (Going astern from hove to, at her mark, the shifted helm wears her as it is.)
+      else if (!boat && !m.casting && ship.u < -STERNWAY && twa * s < Math.abs(m.targetTwa) - INSIDE) cast();
       else if (!boat && noProgress(m, twa * s, WEAR_PROGRESS_DEG, dt)) {
         // The wear has stalled with the main topsail full: lift it too (Dana, "Wearing", in a
         // good breeze). Stalled again, box-haul her.

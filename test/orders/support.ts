@@ -14,6 +14,9 @@ import { boatVessel, hoistOut } from "../../src/orders/boats.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
 import { keepKnown, knownOf } from "../../src/orders/known.ts";
 import { colours } from "../../src/orders/colours.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { estimateWeatherliness } from "../../src/orders/orders.ts";
+import { toRad } from "../../src/core/angles.ts";
 
 /**
  * The cutter at the end of her course, lying to, and the frigate (bare poles, heading east, the wind from the
@@ -64,6 +67,26 @@ export function frigateAtSea(opts: { preset?: string; heading?: number; speedKn?
     seed: opts.seed ?? 1,
     weatherliness: F5_WEATHERLINESS,
   });
+}
+
+/**
+ * The brig of the user's UAT of 2026-12-19 (T128): the Albatross under all plain sail in a light breeze from 200°
+ * (7.4 kn), her fore braces cut with the fore yards squared as for a run (`foreBrace`, degrees), griping up into the
+ * wind with the helm hard a-weather and no way left on her: her head `off` degrees off the wind on the larboard tack
+ * (the wind on her larboard side), still swinging toward it at `swing` degrees a second.
+ */
+export function brigInTheWind(opts: { off?: number; seed?: number; foreBrace?: number; speedKn?: number; swing?: number } = {}): World {
+  const off = opts.off ?? 12;
+  const w = createWorld({
+    cls: ALBATROSS, name: "Pelican", preset: "all plain sail", heading: 200 + off, speedKn: opts.speedKn ?? 0, wind: { from: 200, kn: 7.4 },
+    seed: opts.seed ?? 1, weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 7.4),
+  });
+  const s = ours(w).ship;
+  s.trim.fore.brace = opts.foreBrace ?? 104;
+  s.fouled = { fore: true };
+  s.r = toRad(-(opts.swing ?? 0.7)); // her head still coming up toward the wind (deg/s), at the rate she griped up at
+  s.rudder = 35;
+  return w;
 }
 
 /** Step the world for `seconds`, collecting events. */

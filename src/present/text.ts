@@ -321,6 +321,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       return call ? `“${call}”` : null;
     }
     case "WearsInstead": return "She'll not stay in this, sir: I'll wear her round.";
+    case "NoWayOn": return "She has no way on her, sir: she won't pay off. I'll cast her head with the head yards aback, and wear her when she has way.";
+    case "CameRoundTacking": return "She's come round on the other tack, sir: through the wind, not before it. I'll bring her to on this tack.";
     case "TakenInToBack": {
       const ids = d.sails as string[];
       const what = ids.every((id) => id.endsWith("-topgallant")) ? "Topgallants"

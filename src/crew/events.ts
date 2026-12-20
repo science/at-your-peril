@@ -18,6 +18,13 @@ export type CrewEvent =
   | { type: "HelmAmidships" }
   /** The master wears where he meant to tack, judging she would not stay (manoeuvres.ts, goAbout). */
   | { type: "WearsInstead" }
+  /**
+   * Wearing with no way on her, more than a point inside the closest she lies: the helm will not pay her off, and going
+   * astern it works the other way. He casts her head with the head yards aback (T128).
+   */
+  | { type: "NoWayOn" }
+  /** Wearing, her head has come through the wind instead: she is round on the other tack the tacking way (T128). */
+  | { type: "CameRoundTacking" }
   | { type: "MarkReached" }
   /** Laying her aboard: close alongside the vessel at her speed (crew/alongside.ts). */
   | { type: "Alongside"; side: "larboard" | "starboard" }
