@@ -90,6 +90,25 @@ user's "what's the status of the guns" (`ask-guns`). To add just before the run:
 - Lines to record: `fire-held` jev "have the guns ready and wait for my word to fire", "nobody fires until I give the
   word"; model "load, run out and hold everything for my order", "stand by the guns, and fire only when I say".
 
+### T131: men for work from the hands to spare, a side named, a repair from the guns (75, 2026-12-19 night)
+
+No new intent kind, Jev verb or model kind. The pumps intent gains `from: "spare"` ("the idlers", "the spare hands")
+and `side` ("from the starboard guns"), read by `findParty` after Jev's `man_pumps` and the model's `man-pumps`; a
+repair's men are read by `findRepairParty` (from the guns or the trimmers only). Fixture groups `pumps-side`,
+`pumps-spare`, `repair-leak-guns` and `repair-mainmast-guns`, lexicon lines on main. Prepared on branch
+`worktree-rerecord-prep`, with T113's, T120's, T125's and T130's pieces:
+- lines (no request change): `pumps-side` jev "take four hands off the starboard guns for the pumps", model "we're
+  making water, pull four men from the starboard battery and put them on the pumps"; `pumps-spare` jev "let the idlers
+  take a spell at the pumps", model "whoever has nothing to do, the idlers and the like, get them on the pumps";
+  `repair-leak-guns` jev "fother that leak using the gun crews", model "don't wait for spare hands, take the gun crews
+  and get a sail fothered over that leak"; `repair-mainmast-guns` jev "use the gun crews to fish the mainmast", model
+  "the mainmast won't stand much more, take men from the guns and fish it now".
+- descriptions (change the requests): Jev's `man_pumps` names a side of the guns and the hands to spare (the idlers),
+  Jev's `repair` "men from the guns"; the model's `man-pumps` and `repair` the same.
+
+Found while preparing it: the lexicon reads "take men off the guns to fother the leak" as taking men off a place by
+boat (`take-off`, place "guns to fother leak"), so it never reaches Jev. Not mended; the Jev line was changed instead.
+
 ## Done
 
 ### The re-record of 2026-12-19 (branch worktree-rerecord-morning, run 2026-12-19)
