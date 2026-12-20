@@ -14,7 +14,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { decidesNow } from "../../src/orders/stops.ts";
 
 function play(): Session {
-  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null, par: false });
+  const r = startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null, par: false });
   if ("error" in r) throw new Error(r.error);
   return r.session;
 }
