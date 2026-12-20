@@ -600,6 +600,38 @@ mending it; proving each red first. Three parts, which may share a cause:
 When it reaches main, tell the coordinator, and add it to the UAT guide's afternoon section
 (`docs/review/uat-2026-12-19.md`).
 
+### T129. The glass at close range and far off (part 1: at-your-peril-ce; part 2: research, then the user's interview) (the user's UAT, 2026-12-19 night)
+
+The user: "when viewing a ship like vigilante from very close (1 cable-ish) via telescope, it's no longer possible
+to obtain damage, course, speed info. Of course at close range those things should be easier to obtain (maybe
+instantaneous instead of taking time: maybe the further away the longer it should take?)" And: "when a ship is far
+away, no real info is given. But historically I think a competent sailor would know if it's two masted or three and
+when hull up, likely if a warship or not ... I think some guessing from the telescope is appropriate at 2-4 miles
+away. Also researching to see if I'm right, or what the ranges were."
+
+**Part 1 (ce, now): a study at close range.** The likely cause, which ce must confirm with a failing test first:
+the hold counts a vessel as held only when one point of her, her middle at 40% of her height
+(`tools/deck/src/main.ts`, the `centred` call), lies within half the glass's clear radius of its centre. The glass
+shows 7.5° (FOV 60 / GLASS_GAIN 8); the middle is about 1.4° across its radius. At a cable a brig is about 9° long
+and her middle point is well above her hull, so a glass on her hull, bow or stern holds nothing. She also crosses
+the glass faster at close range, past the 0.75 s grace. The coordinator's decisions:
+1. She is held when any part of her (her hull or masts, as T117's rays use) lies in the middle of the glass, and
+   when several do, the one nearest its centre (or nearest us) is held.
+2. The hold's time goes by range, as the user asked: close to at once within two cables (about half a second for
+   her course and speed, a second for her harm), the present 2 s and 5 s from about a mile, and longer beyond
+   (ce's curve, written as an ESTIMATE). The game's errors by range in `src/orders/study.ts` are unchanged.
+3. A browser test at a cable and at two miles; the help and deck.md say it.
+
+**Part 2: what the glass tells of a ship far off.** The game already reads her by stages
+(`src/orders/stages.ts`, `docs/references/sighting.md`): her rig, her colours, her force, each told by the officer
+of the watch. What the captain's own glass study adds far off is for the user to decide after the research: a
+research note on how a ship was judged at 2 to 4 miles and beyond (masts and rig, hull up or down, a man-of-war or
+a merchant by her sails' cut, her paint and ports, how she is handled, her people; a frigate or a ship of the line;
+how sure, at what range, how long), extending `sighting.md` or beside it. Then the design questions go to the
+user's interview.
+
+When part 1 reaches main, tell the coordinator, and add it to the UAT guide's afternoon section.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
