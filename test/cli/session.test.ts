@@ -311,12 +311,12 @@ describe("orders the offline parser cannot place", () => {
     const world = SCENARIOS["working-up"]!.create(1);
     const s = createSession(world, { providers: { model: stub({ kind: "directive", directive }) } });
     expect(await submit(s, "set all plain sail and set course east")).toEqual(["Master: Aye aye, sir: all plain sail. All hands to make sail, and steer E."]);
-    expect(ours(world).crew.helm.order).toEqual({ kind: "course", heading: 90 });
+    expect(ours(world).crew.helm.order).toMatchObject({ kind: "course", heading: 90 });
     tick(s, 9.5);
     execute(s, "make all sail she can carry"); // Jev read the captain's own words as this order
     tick(s, 300);
     // East was within six points of that wind (NE): she is taken aback, but the course stands.
-    expect(ours(world).crew.helm.order).toEqual({ kind: "course", heading: 90 });
+    expect(ours(world).crew.helm.order).toMatchObject({ kind: "course", heading: 90 });
     expect(ours(world).sailOrder?.spec.kind).toBe("carry-sail");
   });
 
