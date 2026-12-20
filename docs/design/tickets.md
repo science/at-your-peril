@@ -630,6 +630,11 @@ a merchant by her sails' cut, her paint and ports, how she is handled, her peopl
 how sure, at what range, how long), extending `sighting.md` or beside it. Then the design questions go to the
 user's interview.
 
+The research for part 2 is `docs/references/identifying-a-ship.md` (2026-12-20): the rig is read from 8 to 12
+miles, hull down; "a man-of-war" was supposed early from her rig and sails, firmer hull up at 4 to 7 miles; class
+and often her ports counted at 2 to 4. Officers were often wrong (end-on, dusk, haze, expectation, disguise),
+mostly making her bigger. Its eleven open questions go to the user's interview.
+
 When part 1 reaches main, tell the coordinator, and add it to the UAT guide's afternoon section.
 
 ### T130. Two broadside orders, plainly: broadsides kept up, and a broadside held for the captain's word (at-your-peril-4b) (the user's UAT, 2026-12-19 night)
