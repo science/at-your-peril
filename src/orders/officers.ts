@@ -351,12 +351,16 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (ours(world).crew.sails.plan !== null || (m !== null && !m.done)) o.changedAt = t;
 
   const said: GameEvent[] = [];
-  // Under "all the sail she can carry" the master shifts sail himself, once something material has changed.
-  const busy = ours(world).crew.sails.plan !== null || (m !== null && !m.done);
-  if (carryingSail(world) && o.carrying && !busy && m?.kind !== "heave-to" && o.conditionsAt > o.carrying.judgedAt && t >= o.changedAt + SETTLE) {
+  // Under "all the sail she can carry" the master shifts sail himself, once something material has changed. With sail
+  // work in hand he judges again too, against the plan the hands are making, once the change has settled (T128: the
+  // studding sails went on going up for five minutes after "full and by"). Not in stays.
+  const manoeuvring = m !== null && !m.done;
+  const making = ours(world).crew.sails.plan !== null;
+  const settled = making ? t >= o.conditionsAt + SETTLE : t >= o.changedAt + SETTLE;
+  if (carryingSail(world) && o.carrying && !manoeuvring && m?.kind !== "heave-to" && o.conditionsAt > o.carrying.judgedAt && settled) {
     o.carrying.judgedAt = t;
     const shift = shiftSail(world);
-    if (shift) said.push({ t, type: "SailShifted", significance: 1, data: { role: "master", ...shift, pointOfSail: o.pointOfSail } });
+    if (shift) said.push({ t, type: "SailShifted", significance: 1, data: { role: "master", ...shift, pointOfSail: pos } });
   }
 
   // Hove to, she is stopped on purpose: nothing about her sailing to notice. The first lieutenant
@@ -447,7 +451,9 @@ export function startCarrying(world: World): void {
 /** Set the master's judgement of sail, if it is not set already. Returns the change, or null. */
 function shiftSail(world: World): { from: string | null; to: string; smaller: boolean; spare?: string } | null {
   const j = recommendSail(world);
-  const from = presetSet(ours(world).ship, ours(world).cls);
+  // The plan the hands are making, if they are making one by name; else the plan she is under.
+  const crew = ours(world).crew;
+  const from = crew.sails.plan !== null && crew.sails.target !== null ? crew.sails.target : presetSet(ours(world).ship, ours(world).cls);
   if (from === j.preset) return null;
   const area = (p: string | null) => (p === null ? Infinity : j.plans.find((x) => x.preset === p)?.area ?? Infinity);
   makeSail(ours(world).crew, ours(world).ship, ours(world).cls, j.preset, toKnots(world.wind.meanSpeed));

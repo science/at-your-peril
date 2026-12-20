@@ -102,8 +102,10 @@ goes, and how soon a sail stops drawing.
 `make all sail she can carry` (or "set all the sail she'll bear", "carry all she will bear",
 "crack on") is a standing order to
 the master. He sets the most sail she will bear for the wind and her point of sail, and keeps
-shifting it himself as the wind changes or she alters course. He reports each change. It lasts
-until you order a sail plan yourself.
+shifting it himself as the wind changes or she alters course, half a minute after the change,
+even while the hands are still making the last plan. He reports each change: studding sails come
+in when the wind comes forward ("Taking in the studding sails, sir, now we're close-hauled: they'll
+not draw with the wind forward."). It lasts until you order a sail plan yourself.
 
 ## Too much sail, and too little
 

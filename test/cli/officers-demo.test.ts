@@ -61,7 +61,7 @@ describe("the officers-who-notice demo", () => {
     expect(ours(s.clock.world).ship.sails["main-topmast-studding"]!.stage).toBe("set"); // a run: studding sails out
     say("steer SE");
     const reach = say("wait 10");
-    expect(reach).toMatch(/Master: Taking in the studding sails, sir, now we've the wind on the beam/);
+    expect(reach).toMatch(/Master: Taking in the studding sails, sir, now the wind's come forward to the beam: they'll do no good there/);
     expect(reach).not.toMatch(/⚑ (Master: Shall I|Answer the master)/);
     say("wait 10");
     expect(ours(s.clock.world).ship.sails["main-topmast-studding"]!.stage).not.toBe("set");

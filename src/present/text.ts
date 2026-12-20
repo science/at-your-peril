@@ -1553,7 +1553,11 @@ function shiftWords(d: Record<string, unknown>, world: World): string {
   const had = from !== null && studdingIn(world, from), will = studdingIn(world, to);
   // Shortened for a wounded mast, he says so, not that she'll not bear more (T81, 8).
   if (d.spare) return had && !will ? `Taking in the studding sails, sir, to spare the wounded ${String(d.spare)}mast.` : `Shortening sail to ${to}, sir, to spare the wounded ${String(d.spare)}mast.`;
-  if (had && !will) return `Taking in the studding sails, sir, ${WIND_WITH[pos].replace(/^with/, "now we've")}. She'll go as well under ${to}.`;
+  // Taken in for the wind come forward, he says so; with it still abaft the beam, that she'll go as well without them
+  // (T128: "now we've the wind on the quarter" was said of studding sails taken in close-hauled).
+  if (had && !will) return pos === "close-hauled" ? "Taking in the studding sails, sir, now we're close-hauled: they'll not draw with the wind forward."
+    : pos === "reaching" ? "Taking in the studding sails, sir, now the wind's come forward to the beam: they'll do no good there."
+    : `Taking in the studding sails, sir: she'll go as well under ${to} ${WIND_WITH[pos]}.`;
   if (will && !had) return `Setting the studding sails, sir, ${WIND_WITH[pos]}.`;
   return d.smaller ? `Shortening sail to ${to}, sir. She'll not bear more ${WIND_WITH[pos]}.` : `Making sail, sir: ${to}, ${WIND_WITH[pos]}.`;
 }

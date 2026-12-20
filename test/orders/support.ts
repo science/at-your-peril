@@ -15,7 +15,7 @@ import { bodyToWorld } from "../../src/ship/outline.ts";
 import { keepKnown, knownOf } from "../../src/orders/known.ts";
 import { colours } from "../../src/orders/colours.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
-import { estimateWeatherliness } from "../../src/orders/orders.ts";
+import { estimateWeatherliness, issueOrder } from "../../src/orders/orders.ts";
 import { toRad } from "../../src/core/angles.ts";
 
 /**
@@ -185,4 +185,18 @@ export function readOurColours(w: World, ...ids: string[]): void {
     if (!k) throw new Error(`${id} has not seen us`);
     (k.made ??= {}).colours = { nation: colours(us), t: w.t - 600 };
   }
+}
+
+/**
+ * The brig with the wind on her quarter (T128, part 3): NNW in a light breeze from SSW (twa 135° on her larboard side)
+ * at 4 knots, under all plain sail, the captain's order "all the sail she can carry" given: the master sets the
+ * studding sails.
+ */
+export function brigCarrying(opts: { seed?: number } = {}): World {
+  const w = createWorld({
+    cls: ALBATROSS, name: "Pelican", preset: "all plain sail", heading: 335, speedKn: 4, wind: { from: 200, kn: 7.4 },
+    seed: opts.seed ?? 1, weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 7.4),
+  });
+  issueOrder(w, { kind: "carry-sail" });
+  return w;
 }
