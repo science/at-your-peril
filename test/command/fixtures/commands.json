@@ -9668,8 +9668,12 @@
         "fother the leak from the guns",
         "fother the leak with hands from the after guns"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "fother that leak using the gun crews"
+      ],
+      "model": [
+        "don't wait for spare hands, take the gun crews and get a sail fothered over that leak"
+      ]
     },
     {
       "id": "repair-leak-idlers",
@@ -9710,8 +9714,12 @@
         "fish the mainmast with men from the guns",
         "fish the main mast from the guns"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "use the gun crews to fish the mainmast"
+      ],
+      "model": [
+        "the mainmast won't stand much more, take men from the guns and fish it now"
+      ]
     },
     {
       "id": "repair-mainmast",
