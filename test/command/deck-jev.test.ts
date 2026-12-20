@@ -353,6 +353,10 @@ describe("the verbs taught at the re-record of 2026-12-19, their values read fro
     expect(read("stop pretending, we're done with that", jev("disguise_ship"))).toEqual(exact({ kind: "disguise", how: "end" }));
   });
 
+  it("making for port once both escorts have struck (T132)", () => {
+    expect(read("we've done enough, take us back to the admiral", jev("make_for_port"))).toEqual(exact({ kind: "make-port" }));
+  });
+
   it("the readings mended after the live run of 2026-12-19", () => {
     expect(read("just man every other oar so we keep some guns going", jev("sweeps"))).toEqual(exact({ kind: "sweeps", work: "half" }));
     expect(read("the breeze is back, bring the oars inboard", jev("sweeps"))).toEqual(exact({ kind: "sweeps", work: "in" }));

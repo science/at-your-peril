@@ -302,6 +302,10 @@ describe("the kinds taught at the re-record of 2026-12-19", () => {
     for (const how of ["wave", "below", "hail-french", "slack", "up", "end"]) expect(deck("disguise", how)).toEqual(intent({ kind: "disguise", how }));
   });
 
+  it("making for port once both escorts have struck (T132)", () => {
+    expect(deck("make-port")).toEqual(intent({ kind: "make-port" }));
+  });
+
   it("men for the pumps and the repairs by side, the idlers and the guns (T131)", () => {
     expect(deck("man-pumps", "four men from the starboard battery")).toEqual(intent({ kind: "pumps", men: 4, from: "guns", side: "starboard" }));
     expect(deck("man-pumps", "the idlers")).toEqual(intent({ kind: "pumps", from: "spare" }));
