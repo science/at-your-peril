@@ -30,7 +30,7 @@ describe("a sequence of orders", () => {
     issueOrders(w, [{ kind: "make-sail", preset: "topsails" }, { kind: "steer", heading: 120 }]);
     expect(ours(w).sailOrder?.spec).toEqual({ kind: "make-sail", preset: "topsails" });
     expect(ours(w).order?.spec).toEqual({ kind: "steer", heading: 120 });
-    expect(ours(w).crew.helm.order).toEqual({ kind: "course", heading: 120 });
+    expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: 120 });
     expect(ours(w).queue).toBeNull();
   });
 
@@ -56,7 +56,7 @@ describe("a sequence of orders", () => {
     sail(w, 9.5);
     issueOrders(w, [{ kind: "carry-sail" }]);
     sail(w, 300);
-    expect(ours(w).crew.helm.order).toEqual({ kind: "course", heading: 90 });
+    expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: 90 });
     expect(Math.abs(norm180(ours(w).ship.heading - 90))).toBeLessThan(5);
   });
 

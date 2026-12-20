@@ -253,7 +253,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   if (sailAfter) makeSail(crew, ship, cls, sailAfter, toKnots(env.wind.speed));
   switch (spec.kind) {
     case "steer":
-      orderHelmRound(crew, ship, env, { kind: "course", heading: spec.heading }, cls);
+      orderHelmRound(crew, ship, env, { kind: "course", heading: spec.heading, ordered: spec.heading }, cls);
       break;
     case "full-and-by": {
       const s = spec.tack === "starboard" ? 1 : spec.tack === "larboard" ? -1 : side;

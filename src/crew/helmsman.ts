@@ -11,8 +11,11 @@ import type { Env } from "../sailing/step.ts";
 import type { ShipState } from "../ship/types.ts";
 
 export type HelmOrder =
-  /** Steer a compass course (degrees true). */
-  | { kind: "course"; heading: number }
+  /**
+   * Steer a compass course (degrees true). `ordered`: the course the captain ordered; `off` while the master steers
+   * another because cut braces hold her off it (full-and-by.ts, T128), and `held` names the masts he has said do it.
+   */
+  | { kind: "course"; heading: number; ordered?: number; off?: true; held?: string[] }
   /**
    * Keep the true wind at this signed angle: + = wind on the starboard side (starboard tack). `full`: "full and by", as
    * close as she lies with her square sails full; with braces cut the master holds her further off (full-and-by.ts,

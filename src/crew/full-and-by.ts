@@ -42,7 +42,8 @@ export function heldOff(cls: ShipClass, ship: ShipState, env: Env, side: 1 | -1,
   const full = (twa: number, g: TrimGroupId): boolean => {
     const awa = apparentWind({ ...motion, heading: env.wind.dir - side * twa }, env.wind, env.current).awa;
     const best = driveFactor(table, bestBrace(cls.rig, "square", awa, ship.trim[g].brace), awa);
-    return best <= 0 || driveFactor(table, ship.trim[g].brace, awa) >= DRAWS * best;
+    // Where no brace would make them draw (the apparent wind ahead, in a lull with way on her), they are not full.
+    return best > 0 && driveFactor(table, ship.trim[g].brace, awa) >= DRAWS * best;
   };
   const from = Math.ceil(close);
   if (groups.every((g) => full(from, g))) return null;

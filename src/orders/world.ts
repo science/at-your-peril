@@ -112,7 +112,7 @@ import { issueSteps } from "./orders.ts";
 import { conOf, handsChanged } from "./con.ts";
 import { createOfficers, stepOfficers, type Officers } from "./officers.ts";
 import { keepBalance } from "./balance.ts";
-import { keepFull } from "./full-and-by.ts";
+import { keepCourse, keepFull } from "./full-and-by.ts";
 import { keepSpares } from "./spares.ts";
 import { closestApproaches, type Approach } from "./reckoning.ts";
 import { streamAt } from "../coast/streams.ts";
@@ -628,7 +628,7 @@ export function stepWorld(world: World): GameEvent[] {
   if (me.officer?.kind === "captain") command(world, me, env);
   // Holding a speed of our own: the sail he may carry for it, as the wind and the course stand now.
   if (me.crew.speed && Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) me.crew.speed.limits = stationLimits(world, me);
-  const balanced = [...keepSpares(world, me, env, DT), ...keepBalance(world, me, env), ...keepFull(world, me, env)];
+  const balanced = [...keepSpares(world, me, env, DT), ...keepBalance(world, me, env), ...keepFull(world, me, env), ...keepCourse(world, me, env)];
   // Tow lines: their pull on both ships, set before either is stepped; the tow's helm and sail (towing.md).
   clearPulls(world); // every pull is set again each step by whatever pulls (anchoring.md, M1)
   const towing = stepTows(world);
@@ -660,7 +660,8 @@ export function stepWorld(world: World): GameEvent[] {
     followChase(world, v); // an escort making for a prize (retake.ts)
     keepSpares(world, v, own, DT);
     keepBalance(world, v, own);
-    keepFull(world, v, own); // full and by with braces cut (T128)
+    keepFull(world, v, own); // full and by, and a course, with braces cut (T128)
+    keepCourse(world, v, own);
     steerTow(world, v);
     allowForTow(world, v);
     const crew = stepCrew(v.crew, v.ship, own, DT, rngOf(world, v), v.cls);
@@ -1174,7 +1175,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed", "SignalSeen", "RecallAnswered", "SailBalanced", "BalanceRestored", "FullAndByAgain", "SailShifting", "SailBent", "SailRepaired", "SparesRoused", "SparesStruck", "SweepsOut", "SweepsIn", "RefitLyingTo", "GivingWay", "BackOnCourse", "Sounding", "LeadGoing", "BroadsideReady", "YawToFire"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed", "SignalSeen", "RecallAnswered", "SailBalanced", "BalanceRestored", "FullAndByAgain", "CourseRestored", "SailShifting", "SailBent", "SailRepaired", "SparesRoused", "SparesStruck", "SweepsOut", "SweepsIn", "RefitLyingTo", "GivingWay", "BackOnCourse", "Sounding", "LeadGoing", "BroadsideReady", "YawToFire"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,

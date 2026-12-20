@@ -437,6 +437,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "Refitted": return `She's refitted, sir: the new sails bent and the rigging knotted. ${d.under ? "Still standing away from her." : "Lying to."}${d.pressed ? " She's pressing us again, sir." : ""}`;
     case "FullAndByHeldOff": return `The ${cutGear(d.groups as string[])} are cut, sir: the ${yardsOf(d.groups as string[])} won't brace up, and she'll lie no nearer the wind than ${compassName(Number(d.course))} full and by till they're knotted.`;
     case "FullAndByAgain": return `The ${cutGear(d.groups as string[])} are knotted, sir: she's full and by again, ${compassName(Number(d.course))}.`;
+    case "CourseHeldOff": return `She'll not hold ${compassName(Number(d.ordered))} with the ${cutGear(d.groups as string[])} cut, sir: the best she'll lie is ${compassName(Number(d.course))} till they're knotted.`;
+    case "CourseRestored": return `The ${cutGear(d.groups as string[])} are knotted, sir: she'll hold ${compassName(Number(d.course))} now.`;
     case "BalanceRestored": return `Setting the ${nameList(d.names as string[])} again, sir: she'll bear ${(d.names as string[]).length > 1 ? "them" : "it"} now.`;
     case "Inquiry": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords(d as unknown as Inquiry, world)}`;
     case "Remark": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords({ kind: d.kind as Inquiry["kind"], facts: d.facts as Record<string, string>, proposal: null }, world)}`;

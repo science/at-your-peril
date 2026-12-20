@@ -302,9 +302,9 @@ Each step lands green with its god-view layer, and with a REPL demo script.
   goes to Jev, which will most likely pick "all plain sail". The master judges the sail when the
   order is given and again 30 seconds after each material change, never in between, so he does
   not chop and change with the wind's wandering (tested over an hour). His report:
-  "Master: Taking in the studding sails, sir, now we've the wind on the beam." (T128, 2026-12-19: he judges again
-  also while the hands are making the last plan, and the words are now "now the wind's come forward to the beam:
-  they'll do no good there"; close-hauled, "now we're close-hauled: they'll not draw with the wind forward".)
+  "Master: Taking in the studding sails, sir, now we've the wind on the beam." (T128, 2026-12-19: the words are now
+  "now the wind's come forward to the beam: they'll do no good there"; close-hauled, "now we're close-hauled: they'll
+  not draw with the wind forward".)
 
 ## The captain's reply (added 2026-12-04)
 

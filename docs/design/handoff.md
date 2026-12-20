@@ -621,7 +621,7 @@ drifts before the stall, so each part was reproduced with a fixture in `test/ord
   yards squared the brig lies about 125° to 135° off the wind; braced up before they were cut, she is not held off at
   all. Fore-and-aft sails on cut sheets are not read: they lift rather than lie aback. Frames now carry `full: true` in
   the helm order; the golden check's printed lines are unchanged.
-- **Part 3, studding sails close-hauled** (`src/orders/officers.ts`, the carry block and `shiftSail`; `shiftWords` in
+- **Part 3, studding sails close-hauled: the words built, the timing held back** (`shiftWords` in
   `src/present/text.ts`; `test/orders/studding-close-hauled.test.ts`, fixture `brigCarrying`). Who set them: the
   master under "all the sail she can carry". `judgeSail` itself is right (close-hauled it picks all plain sail); he
   judged only with no sail work in hand, and an "all sail" begun on the quarter took five minutes, so they went on
@@ -694,6 +694,30 @@ The user's UAT and interview ("spare hands, and ask"). Built:
 
 Found: for the pumps alone the question is rare in the Albatross: 17 hands to spare and 9 trimmers to spare against
 16 at the pumps at most. It comes when other work (fothering, a boat's crew) holds the hands to spare.
+  judges only with no sail work in hand, and an "all sail" begun on the quarter takes five minutes, so they go on
+  going up after "full and by" until the plan is made, and only then come in. The words now go by the point of sail
+  she is on (the carry block passes `pos`, not the stale `o.pointOfSail`): close-hauled "now we're close-hauled:
+  they'll not draw with the wind forward", reaching "now the wind's come forward to the beam: they'll do no good
+  there", abaft the beam "she'll go as well under ... with the wind on the quarter".
+  **Held back:** judging again while the plan is being made (30 s after a change, when the plan sets studding sails and
+  the wind is forward of the beam, against `crew.sails.target`), and setting studding sails only after the wind has
+  kept abaft for three minutes. Built and green on its own tests, it was ejected from staging by
+  `test/exercise/start-line-b.test.ts`: at seed 23 of windward and leeward the master's start passed on main only
+  because the studding sails went on up after she hauled her wind. Taken in sooner, the start's timing moves, and coming
+  back over the line off the pin end she bears away slowly (35° of helm for 100 s close-hauled at under 3 knots) and
+  passes 52 m from the pin buoy, which the officer of the watch rightly cries out. Aiming the return twice as far short
+  made her never cross the line. The held version is to be landed after the start is mended (asked of the coordinator).
+- **Part 4, a course with braces cut** (the coordinator's default; `keepCourse` in `src/orders/full-and-by.ts`,
+  `test/orders/course-braces-cut.test.ts`). A captain's "steer" now gives a helm order `{ kind: "course", heading,
+  ordered }`. While a mast's braces are cut and its yards would not draw on the ordered course (`heldOff`), the master
+  steers the nearest course where they do (`off: true`), and gives the ordered course back when they would draw or are
+  knotted. He says it only when it costs a point or more (`TELL_DEG`; below that he steers it as a helmsman would):
+  "She'll not hold W by S with the fore braces cut, sir: the best she'll lie is NW by N till they're knotted."
+  (`CourseHeldOff`), then "The fore braces are knotted, sir: she'll hold W by S now." (`CourseRestored`). Full and by
+  speaks by the same point (`tell`). Both judge by the mean wind, not the gust of the moment (a lull put the apparent
+  wind so far ahead that the yards could draw nowhere, and `heldOff` now counts that as not full). `keepCourse` does
+  nothing without cut braces, so a merchant's master giving way, who writes his own heading into the order, is not
+  undone. Frames carry `ordered` (and `off`, `held`) in the helm order; golden's printed lines unchanged.
 
 ### T116 and T117: the glass lowered to cross the deck, and no study through our own ship (2026-12-19, glass-sight worktree, session 21)
 

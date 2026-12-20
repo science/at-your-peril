@@ -33,7 +33,7 @@ describe("orders", () => {
     expect(done?.significance).toBe(2); // wakes the captain, as beat-to does
     expect(ours(w).run).toBeGreaterThanOrEqual(0.93 * NAUTICAL_MILE);
     expect(ours(w).run).toBeLessThan(0.93 * NAUTICAL_MILE + 10);
-    expect(ours(w).crew.helm.order).toEqual({ kind: "course", heading: 112.5 }); // she holds her course
+    expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: 112.5 }); // she holds her course
   });
 
   it("steer for a distance: counts the distance through the water, by the log", () => {
@@ -62,7 +62,7 @@ describe("orders", () => {
     expect(events.some((e) => e.type === "OrderCompleted" && e.data?.kind === "make-sail")).toBe(true);
     const plan = resolvePreset(APOLLO, "double-reefed topsails");
     expect(Object.entries(plan).every(([id, p]) => isSet(ours(w).ship.sails[id]!) === p.set)).toBe(true);
-    expect(ours(w).crew.helm.order).toEqual({ kind: "course", heading: 90 }); // the sail order did not replace the helm order
+    expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: 90 }); // the sail order did not replace the helm order
   });
 
   it("tack: comes about and reports the order complete", () => {
