@@ -700,7 +700,12 @@ The user's decision ("spare hands, and ask"):
 3. The words for shared crews say what they mean: "both sides are worked" becomes "each crew works both guns of its
    pair", and "the two aftermost guns a side" becomes "the two aftermost pairs of guns". Help ("help quarters" or
    wherever the pumps and crews are) and the player guide explain the shared crews in a sentence.
-4. If the order gains a side or a "from the spare hands" value, it needs the parser's pieces and the coming
+5. Later the same night, a bare "man the pumps" got "Four men to the pumps, aye aye, sir, from the after guns' crews.
+   That leaves the four aftermost guns a side without crews." Item 1 covers where the men come from. Also: four
+   men silencing four pairs means each crew was already thin. The count (`silenced` in `drawParty`) takes in pairs
+   already below half before the draw. It should name only the pairs this draw leaves without a crew, and the draw
+   should empty the fewest crews it can.
+6. If the order gains a side or a "from the spare hands" value, it needs the parser's pieces and the coming
    re-record.
 
 When it reaches main, tell the coordinator, and add it to the UAT guide's afternoon section.
