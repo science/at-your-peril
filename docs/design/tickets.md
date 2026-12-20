@@ -564,6 +564,42 @@ The user away; these are faults in what was built today, not new design. The coo
 Held for the user (ce's (c)): the master never on station on a merchant under 2½ knots, the known ladder limit (21's
 audit, items 5 and 6). When it reaches main, tell the coordinator, and add each to the UAT guide's afternoon section.
 
+### T128. The wear that went the tacking way: stalled under full and by, studding sails close-hauled, and a master who did not see it (at-your-peril-21) (the user's UAT, 2026-12-19 night)
+
+The user ordered "wear ship" and the ship came round the tacking way. The order was understood: the master
+answered with the wear and its "Up helm!" both times, and gave no tack order. What went wrong is in the journal
+`journal/2026-12-19T19-54-51-first-command.jsonl` (seed 85595, real damage, the escorts together, `--nerve`). The
+game was started on main at 9ee9eee7, with the wind steady from 200° at about 7.4 knots:
+- 4985: "full and by", heading 301°, 3.9 kn.
+- 4696, earlier: the fore braces were cut. 5001: the staysail sheets were cut (`fouled.stay`, those sails can't be
+  trimmed). The boatswain's request for hands at 4996 was never answered.
+- 4909, 4999 and 5089: studding sails set; at 5089 the plan is "all sail".
+- 5040: 257°, 2.6 kn. 5100: 232°, 0.9 kn, which is 32° off the wind, inside the closest she can lie.
+- 5101.5 and 5129: "wear ship"; the master puts the helm up each time and nothing more.
+- 5160: 192°, -0.8 kn: sternway, her head through the wind. 5220: 138°, 0.4 kn, on the other tack.
+- 5231: the master takes in the studding sails "now we've the wind on the quarter", which is backwards.
+
+The journal's replay did not reproduce it, on today's main or at 9ee9eee7: both drift before 5100, still making
+2.6 kn. So reproduce each fault in a controlled test (a fixture ship with the damage named, the right wind) before
+mending it; proving each red first. Three parts, which may share a cause:
+
+1. **A wear with no way on.** With little or no way, or sternway, the helm can't make her pay off; with sternway
+   the helm works the other way, so "Up helm" turns her head toward the wind. The master must see this. He says so
+   ("She has no way on her, sir: she won't pay off.") and casts her head the right way as a master would: the head
+   yards braced aback and the helm reversed while she goes astern, the spanker brailed. The research is in
+   `laying-aback.md` and `out-of-irons.md`; reuse what those built. If her head goes through the wind anyway, he
+   says she has come round on the other tack and does not carry on wearing in silence. The same check for "tack".
+2. **Stalled under "full and by".** Find why she came up from about 267° to 232° and lost her way: the cut staysail
+   sheets, the cut fore braces, the studding sails, the helmsman, or the master's sail work. Whatever the cause,
+   full and by should not leave her 32° off the wind; if the damage makes her gripe up and she can't be held, the
+   master tells the captain.
+3. **Studding sails close-hauled.** Find who set them under full and by (the master's "carry all the sail she will
+   bear", or the "all sail" plan) and keep them off when the wind is forward of the beam. Mend the 5231 words: they
+   are taken in when the wind comes forward, not when it is on the quarter.
+
+When it reaches main, tell the coordinator, and add it to the UAT guide's afternoon section
+(`docs/review/uat-2026-12-19.md`).
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
