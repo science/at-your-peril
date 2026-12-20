@@ -1284,3 +1284,84 @@ describe.skipIf(!RUN)("seeing past our own sails (T119, the user's UAT and inter
     expect(errors).toEqual([]);
   }, 90_000);
 });
+
+describe.skipIf(!RUN)("the glass close aboard and far off (T129, the user's UAT, 2026-12-19 night)", () => {
+  let browser: Browser, page: Page, server: VizServer, session: Session;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    const { addVessel, stepWorld } = await import("../../src/orders/world.ts");
+    const { ALBATROSS } = await import("../../src/ship/classes/albatross.ts");
+    const { estimateWeatherliness } = await import("../../src/orders/orders.ts");
+    const { frigateAtSea } = await import("../orders/support.ts");
+    const w = frigateAtSea({ seed: 1 }), me = ours(w).ship;
+    // Heading east as we are: the Vigilante a cable off on our starboard beam, the Furet two miles off on the larboard.
+    const brig = (id: string, name: string, north: number) => addVessel(w, { id, cls: ALBATROSS, name, preset: "plain sail", heading: 90, speedKn: 8, x: me.x, y: me.y + north, weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 13) });
+    brig("near", "Vigilante", -185);
+    brig("far", "Furet", 2 * 1852);
+    for (const v of w.ships) delete v.known;
+    for (let i = 0; i < 60; i++) stepWorld(w);
+    session = createSession(w, { scenario: "glass-close", seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  /** Keep the eye on a point `ahead` m forward of her middle along her heading. */
+  const aim = (id: string, ahead: number) => page.evaluate(([id, ahead]) => {
+    const d = (window as unknown as { __deck: { look: { yaw: number; pitch: number }; latest(): { own: { heading: number }; things: { id: string; dx: number; dy: number; heading: number }[] } } }).__deck, f = d.latest();
+    const b = f.things.find((t) => t.id === id)!, h = (b.heading * Math.PI) / 180;
+    const x = b.dx + ahead * Math.sin(h), y = b.dy + ahead * Math.cos(h);
+    d.look.yaw = ((Math.atan2(x, y) * 180) / Math.PI - f.own.heading + 540) % 360 - 180;
+  }, [id, ahead] as const);
+  const lines = () => session.history.map((h) => h.line);
+  const hold = () => page.evaluate(() => (window as unknown as { __deck: { hold(): number | null } }).__deck.hold());
+  /** The glass raised afresh on her: lowered first if a test before left it up. */
+  const raiseOn = async (id: string, ahead: number) => {
+    if (await page.evaluate(() => (window as unknown as { __deck: DeckHandle }).__deck.look.glass)) await page.keyboard.press("Tab");
+    await aim(id, ahead);
+    await page.keyboard.press("Tab");
+  };
+
+  it("at a cable, the glass on her bow and not her middle, her course and speed come up at once and her harm a moment after", async () => {
+    // Her bow, 11 m forward of her middle: about 3½ degrees off it at a cable, outside the middle of the glass.
+    await raiseOn("near", 11);
+    const t0 = Date.now();
+    for (let i = 0; i < 40 && !lines().includes("study near harm steady") && !lines().includes("study near harm"); i++) { await aim("near", 11); await page.waitForTimeout(250); }
+    expect(lines().some((l) => /^study near( steady)?$/.test(l))).toBe(true);
+    expect(lines().some((l) => /^study near harm( steady)?$/.test(l))).toBe(true);
+    // Well inside the two seconds a mile off asks for (a loaded machine draws a picture a second).
+    expect((Date.now() - t0) / 1000).toBeLessThan(6);
+    // What was made out is under her name in the glass, though her truck is far above its field.
+    await page.waitForFunction(() => [...document.querySelectorAll("#labels .label:not(.edge)")].some((l) => /^Vigilante.*steering [NESWb]+, [\d½]+ kn/.test(l.textContent ?? "")), undefined, { timeout: 10_000 });
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "16d-study-close.png") }); }
+    await page.keyboard.press("Tab");
+    expect(errors).toEqual([]);
+  }, 60_000);
+
+  it("two miles off, she is studied only after longer than a mile asks", async () => {
+    await raiseOn("far", 0);
+    const t0 = Date.now();
+    while (Date.now() - t0 < 2200) { await aim("far", 0); await page.waitForTimeout(200); }
+    // Held two seconds and more: not yet made out, and the hold under way.
+    expect(lines().some((l) => /^study far/.test(l))).toBe(false);
+    const p = await hold();
+    expect(p).not.toBeNull();
+    expect(p!).toBeLessThan(1);
+    for (let i = 0; i < 80 && !lines().some((l) => /^study far/.test(l)); i++) { await aim("far", 0); await page.waitForTimeout(250); }
+    expect(lines().some((l) => /^study far( steady)?$/.test(l))).toBe(true);
+    expect((Date.now() - t0) / 1000).toBeGreaterThan(2.9);
+    await page.keyboard.press("Tab");
+    expect(errors).toEqual([]);
+  }, 60_000);
+});

@@ -1822,6 +1822,7 @@ whose hull is below the horizon is "hull down": her bearing is known, her range 
                               ports a side and what she looks, within a mile her guns' weight
   study the brig [harm]       her course, speed and sails through the glass (and her harm); the
                               captain's view sends it when the glass is held on her 2 s (5 s)
+                              a mile off; at once close aboard, longer far off
 More: docs/player/sight.md
 ```
 

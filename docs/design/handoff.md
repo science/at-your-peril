@@ -976,6 +976,17 @@ Not done: the firing's `at` is still 0, so "belay that" after "fire as they bear
     the tack, and he would have taken the new weather side as the one he went up on.
   - Browser handles: `sailFade`, `seeThrough`, `seeThroughOff`, `gazeOnSails`, `sailsOn(yaw, pitch)`, `eyeBody`.
   - Not done: leaning out over the rail (roadmap).
+- **T129 part 1, the glass close aboard (ce, the coordinator's decisions).** What changed and why is in
+  `the-captains-view.md`, the studying section's "As built", "Close aboard and far off".
+  - The hold: `centred` in `tools/deck/src/study.ts` takes each vessel's points in the picture and her range, and
+    returns the vessel held with the indices of her points inside the middle. `holdTimes(range)` and
+    `HOLD_BY_RANGE` give the times (an ESTIMATE). `GlassHold.update` takes her range last; a mile if not given.
+  - The page: `herGrid` in `main.ts` gives her points (hull bow to stern, masts over the middle 70%). `HIDE_RAYS`
+    (nine) of the points inside the middle go to T117's `hiddenBehind`. `nameAt` stands her name on her when her
+    truck is out of the picture.
+  - Browser test: "the glass close aboard and far off (T129 ...)" in `test/deck/e2e.test.ts`, the Vigilante a cable
+    off on our beam and the Furet two miles off.
+  - Part 2 (what the glass tells far off) is research and then the user's interview; not begun here.
 - **T127, mends from the agent's UAT of the evening (ce, the coordinator's decisions).** The report is
   `docs/review/agent-uat-2026-12-19-pm.md`.
   - The plot (`tools/deck/src/plot.ts`): under `MEET_LEAST_KN` (1.5) of our way there is no `meet`, and the words are

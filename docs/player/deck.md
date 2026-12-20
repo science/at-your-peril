@@ -159,15 +159,19 @@ the hands stand and work.
   stays steady until about ten seconds after you pressed; then your arms tire and it sways again,
   though you still hold it. Let go and rest about half as long as you held it before it will
   steady fully again. You can still drag to look round while you hold it.
-- **Study a ship through the glass.** Keep a vessel within the middle half of the raised glass for
-  two seconds and you make out her course (to the point), her speed (to the half knot) and the sail
-  she carries; they come up under her name and range on her label. Keep her there five seconds in
-  all and you see her harm too: sails shot away or split, masts gone, her fire slackening, low in
+- **Study a ship through the glass.** Keep any part of a vessel, her hull or her masts, within the
+  middle half of the raised glass for two seconds and you make out her course (to the point), her
+  speed (to the half knot) and the sail she carries; they come up under her name and range on her
+  label. Keep her there five seconds in all and you see her harm too. That is a mile off. Closer it
+  is quicker: within two cables half a second for her course and a second for her harm. Further off
+  it is slower: three seconds and eight at two miles, four and ten from four miles. Close aboard,
+  when her masthead is above the glass, her name and what you made out stand on her in the glass.
+  Her harm: sails shot away or split, masts gone, her fire slackening, low in
   the water, or "no harm to be seen". The figures are good but not exact: worse the further off she
   is and the dimmer the air, and a little worse if the glass was not steadied with the left button.
   Beyond two miles her sails are too far off to make out. The lines stay about 30 seconds and are
   gone sooner if she alters course, changes her speed or her sail; keep the glass on her and she is
-  studied again two seconds later, as often as she alters. Once the lines have faded, hold the
+  studied again as long again later (two seconds a mile off), as often as she alters. Once the lines have faded, hold the
   glass on her again to see them again, the clock stopped or not. She may sway out of the middle
   for a moment without the hold beginning again. The same can be typed: `study the brig` (`harm`
   for her harm).

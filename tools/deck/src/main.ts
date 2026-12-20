@@ -696,6 +696,25 @@ function drawShot(f: PovFrame): void {
 
 // --- The instruments and assists ---------------------------------------------------------------
 const labels = new Map<string, HTMLDivElement>();
+/**
+ * Where a thing's name stands (scene): over her truck; but a vessel whose truck is out of the picture while some of her
+ * is in it (the glass on her close aboard, T129: at a cable the Vigilante's name went to the top edge and what the
+ * glass made out of her with it) has it on the highest part of her in the picture, nearest her middle.
+ */
+function nameAt(t: SeenThing, top: number, w: number, h: number): THREE.Vector3 {
+  const [x, y, z] = offsetToScene(t.dx, t.dy), first = new THREE.Vector3(x, y + top, z);
+  if (t.kind !== "vessel" || inPicture(first.clone().project(camera), look.glass, w, h)) return first;
+  const len = shapes[t.shape]?.hull.lwl ?? 0, hd = t.heading * RAD, tall = Math.max(t.height, 3);
+  for (const up of [0.75, 0.5, 0.25, 0.1]) {
+    for (const k of [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45]) {
+      const [a, b, c] = offsetToScene(t.dx + k * len * Math.sin(hd), t.dy + k * len * Math.cos(hd));
+      const v = new THREE.Vector3(a, b + up * tall, c);
+      if (inPicture(v.clone().project(camera), look.glass, w, h)) return v;
+    }
+  }
+  return first;
+}
+
 /** What an edge marker says: the thing's name, its range or how long since seen, and its kind of label. */
 interface EdgeWords { name: string; words: string; cls: string }
 /** The edge markers kept from one picture to the next (T123). */
@@ -745,7 +764,8 @@ function drawLabels(f: PovFrame): void {
       const top = markHeight(t);
       // Every thing the ship knows, vessel or mark, is marked at the edge when out of the picture or the glass.
       const edge = { id: t.id, name: capital(t.name), words: range, dx: t.dx, dy: t.dy };
-      place(t.id, at[0], at[1] + top, at[2], `${esc(capital(t.name))} <small>${range}</small>${studyHtml(t)}`, "", Math.hypot(t.dx, t.dy), edge);
+      const mark = nameAt(t, top, w, h);
+      place(t.id, mark.x, mark.y, mark.z, `${esc(capital(t.name))} <small>${range}</small>${studyHtml(t)}`, "", Math.hypot(t.dx, t.dy), edge);
     }
     // The charted shore at night, where it is nearest her by the chart and the reckoning (charted.ts).
     if (chartedShown && chartedNearest) {
@@ -812,19 +832,29 @@ function stepHold(f: PovFrame, now: number): void {
   const onDeck = !f.captain || (f.captain.at !== "below" && f.captain.to === null);
   let middle: string | null = null;
   if (look.glass && onDeck) {
-    const pts: { id: string; x: number; y: number }[] = [];
+    // Any part of her in the middle holds her (T129): her hull along her length, and her masts' height over the
+    // middle of it, as points in the scene and in the picture.
+    const scene = new Map<string, THREE.Vector3[]>();
+    const seenOf: { id: string; pts: { x: number; y: number }[]; range: number }[] = [];
     for (const t of f.things) {
       if (t.kind !== "vessel") continue;
-      const at = offsetToScene(t.dx, t.dy);
-      const p = new THREE.Vector3(at[0], at[1] + Math.max(t.height, 3) * 0.4, at[2]).project(camera);
-      if (p.z > 1) continue;
-      pts.push({ id: t.id, x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight });
+      const on: THREE.Vector3[] = [], pts: { x: number; y: number }[] = [];
+      for (const v of herGrid(t)) {
+        const p = v.clone().project(camera);
+        if (p.z > 1) continue;
+        on.push(v);
+        pts.push({ x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight });
+      }
+      if (!on.length) continue;
+      scene.set(t.id, on);
+      seenOf.push({ id: t.id, range: Math.hypot(t.dx, t.dy), pts });
     }
-    const seen = centred(pts, window.innerWidth, window.innerHeight);
-    // Hidden behind our own hull, a mast, a yard or the bowsprit, she is not studied (T117): rays from the eye to her
-    // waterline, her side and halfway up her masts, every one struck short of her. Told once a hold.
+    const held = centred(seenOf, window.innerWidth, window.innerHeight), seen = held?.id ?? null;
+    // Hidden behind our own hull, a mast, a yard or the bowsprit, she is not studied (T117): rays from the eye to the
+    // parts of her in the middle of the glass (the nearest few), every one struck short of her. Told once a hold.
     const t = seen === null ? undefined : f.things.find((x) => x.id === seen);
-    const hidden = t && ownBlockers ? hiddenBehind(camera.position, herPoints(t), ownBlockers) : null;
+    const inMiddle = held ? held.inside.slice(0, HIDE_RAYS).map((i) => scene.get(held.id)![i]!) : [];
+    const hidden = t && ownBlockers ? hiddenBehind(camera.position, inMiddle, ownBlockers) : null;
     if (hidden !== null) {
       if (toldHidden !== seen) { addWords([inTheWay(hidden)]); toldHidden = seen; }
     } else {
@@ -834,16 +864,30 @@ function stepHold(f: PovFrame, now: number): void {
   } else toldHidden = null;
   // Her study gone from the frame while she is held (the game dropped it as she altered), the hold asks again (T126).
   const studied = middle !== null && !!f.things.find((t) => t.id === middle)?.study;
-  const line = glassHold.update(dt, look.glass && onDeck, middle, buttonDown, studied);
+  const her = middle === null ? undefined : f.things.find((t) => t.id === middle);
+  const line = glassHold.update(dt, look.glass && onDeck, middle, buttonDown, studied, her ? Math.hypot(her.dx, her.dy) : undefined);
   // A hold completed shows what was made out of her afresh, even the same study with the clock stopped.
   if (line) studyShown.asked(line.split(" ")[1]!, now);
   if (line && ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line }));
 }
 
-/** The points of a vessel the glass looks for (scene): her waterline, her side and halfway up her masts. */
-function herPoints(t: SeenThing): THREE.Vector3[] {
-  const [x, y, z] = offsetToScene(t.dx, t.dy), h = Math.max(t.height, 3);
-  return [0.3, Math.min(2.5, 0.15 * h), 0.5 * h].map((up) => new THREE.Vector3(x, y + up, z));
+/** The rays to the parts of her in the middle of the glass that T117's rule looks along, nearest its centre first. */
+const HIDE_RAYS = 9;
+/**
+ * The points of a vessel the glass looks for (scene, T129): her hull at the waterline and her rail, bow to stern; her
+ * masts from a quarter of her height to her truck, over the middle 70% of her length. Her shape gives her length;
+ * a sail not made out is a line of points up from where she floats.
+ */
+function herGrid(t: SeenThing): THREE.Vector3[] {
+  const hull = shapes[t.shape]?.hull, len = hull?.lwl ?? 0, rail = hull?.rail ?? 2.5, h = Math.max(t.height, 3);
+  const hd = t.heading * RAD, out: THREE.Vector3[] = [];
+  const at = (along: number, up: number) => {
+    const [x, y, z] = offsetToScene(t.dx + along * Math.sin(hd), t.dy + along * Math.cos(hd));
+    out.push(new THREE.Vector3(x, y + up, z));
+  };
+  for (let i = 0; i <= 8; i++) for (const up of [0.3, rail]) at(len * (i / 8 - 0.5), up);
+  for (let i = 0; i <= 6; i++) for (const up of [0.25, 0.5, 0.75, 1]) at(0.7 * len * (i / 6 - 0.5), up * h);
+  return out;
 }
 
 /** What the glass made out of her, under her name, for 30 s of real time from when it first came (study.ts). */

@@ -506,6 +506,18 @@ asks and shows.
   0.75 s (`GRACE_S`) without the hold beginning again.
 - The course is carried in the frame to the nearest point (not the half point), as the label names
   it by the compass point.
+- **Close aboard and far off (T129, the user's UAT, 2026-12-19 night).** At a cable the Vigilante gave
+  nothing through the glass. Two causes, both proved in the browser: the hold looked for one point of
+  her, her middle at 40% of her height, within the middle of the glass (about 1.4 degrees), and at a
+  cable she is about 9 degrees long, so the glass on her hull or ends held nothing; and her name stood
+  over her truck, far above the glass's field, so it went to the top edge and what was made out with
+  it. Now any part of her is held: her hull at the waterline and rail bow to stern, her masts from a
+  quarter of her height to her truck over the middle 70% of her length (`herGrid` in `main.ts`,
+  `centred` in `study.ts`); of two both covering the centre, the nearer us. T117's rays go to the
+  parts of her in the middle of the glass, the nearest nine. Her name stands on the highest part of
+  her in the picture when her truck is out of it (`nameAt`). The hold's time goes by her range
+  (`holdTimes`, ESTIMATE): 0.5 s and 1 s within two cables, 2 s and 5 s at a mile, 3 s and 8 s at two
+  miles, 4 s and 10 s from four, straight lines between. The game's errors by range are unchanged.
 - Dimness widens the spreads gently: by up to twice as she fades (`DIM`), not divided by the
   clarity, which made a study in light haze worse than the watch's figure.
 - The deck page sends a study as its own message (`{ type: "study", line }`), not as a typed

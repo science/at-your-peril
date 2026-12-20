@@ -3,16 +3,34 @@
  * 2026-12-17): the hold in the middle of the glass, and the lines on her label.
  */
 import { describe, expect, it } from "vitest";
-import { CENTRE, centred, GlassHold, GRACE_S, halfKnots, HARM_S, HOLD_S, SHOW_S, studyAlpha, studyLines, StudyShown } from "../../tools/deck/src/study.ts";
+import { CENTRE, centred, GlassHold, GRACE_S, halfKnots, HARM_S, HOLD_S, holdTimes, SHOW_S, studyAlpha, studyLines, StudyShown } from "../../tools/deck/src/study.ts";
 import { GLASS_CLEAR } from "../../tools/deck/src/edges.ts";
 
 const W = 1400, H = 860;
 
 describe("what is in the middle of the glass", () => {
-  it("is the vessel nearest its centre, within half its clear radius", () => {
-    const r = CENTRE * GLASS_CLEAR * H;
-    expect(centred([{ id: "a", x: W / 2 + r * 0.9, y: H / 2 }, { id: "b", x: W / 2, y: H / 2 + r * 0.5 }], W, H)).toBe("b");
-    expect(centred([{ id: "a", x: W / 2 + r * 1.1, y: H / 2 }], W, H)).toBe(null);
+  const r = CENTRE * GLASS_CLEAR * H;
+  const at = (dx: number, dy: number) => ({ x: W / 2 + dx, y: H / 2 + dy });
+
+  it("is the vessel with a part of her nearest its centre, within half its clear radius", () => {
+    expect(centred([{ id: "a", pts: [at(r * 0.9, 0)], range: 500 }, { id: "b", pts: [at(0, r * 0.5)], range: 500 }], W, H)?.id).toBe("b");
+    expect(centred([{ id: "a", pts: [at(r * 1.1, 0)], range: 500 }], W, H)).toBe(null);
+  });
+
+  it("holds her by any part of her in the middle, her bow or her hull, not only her middle point (T129: the Vigilante at a cable)", () => {
+    // At a cable she is about 9 degrees long: her middle far out of the glass's middle, her bow in it.
+    const vigilante = { id: "brig", pts: [at(-6 * r, -r), at(-3 * r, 0.5 * r), at(0, r * 1.5), at(0.6 * r, 0.3 * r), at(3 * r, 2 * r)], range: 185 };
+    const held = centred([vigilante], W, H);
+    expect(held?.id).toBe("brig");
+    // The parts of her in the middle, nearest first: what the rays of T117 look for.
+    expect(held?.inside).toEqual([3]);
+  });
+
+  it("of two in the middle, the one over its centre; covering it alike, the nearer us, which hides the other", () => {
+    const far = { id: "far", pts: [at(0.1 * r, 0)], range: 3000 }, near = { id: "near", pts: [at(0.6 * r, 0)], range: 300 };
+    expect(centred([far, near], W, H)?.id).toBe("far");
+    const over = { id: "near", pts: [at(0.15 * r, 0)], range: 300 };
+    expect(centred([far, over], W, H)?.id).toBe("near");
   });
 });
 
@@ -67,10 +85,48 @@ describe("the hold", () => {
     expect(run(20, true)).toEqual([]);
   });
 
+  it("at a cable asks at once: her course and speed in half a second, her harm in a second (T129)", () => {
+    const h = new GlassHold();
+    const run = (seconds: number) => {
+      const out: string[] = [];
+      for (let t = 0; t < seconds - 1e-9; t += 0.1) { const l = h.update(0.1, true, "brig", true, undefined, 185); if (l) out.push(l); }
+      return out;
+    };
+    expect(run(0.35)).toEqual([]);
+    expect(run(0.3)).toEqual(["study brig steady"]);
+    expect(run(0.5)).toEqual(["study brig harm steady"]);
+  });
+
+  it("two miles off takes longer than a mile", () => {
+    const h = new GlassHold();
+    const out: string[] = [];
+    for (let t = 0; t < HOLD_S + 0.2; t += 0.1) { const l = h.update(0.1, true, "brig", true, undefined, 2 * 1852); if (l) out.push(l); }
+    expect(out).toEqual([]);
+    expect(h.progress()).toBeLessThan(1);
+  });
+
   it("starts afresh on another vessel", () => {
     const h = new GlassHold();
     feed(h, 1.5, "brig");
     expect(feed(h, 2.2, "lugger")).toEqual(["study lugger steady"]);
+  });
+});
+
+describe("how long the hold takes, by her range (T129; ESTIMATE)", () => {
+  it("is near at once within two cables, the old 2 s and 5 s at a mile, longer beyond, and never shorter further off", () => {
+    expect(holdTimes(100)).toEqual({ hold: 0.5, harm: 1 });
+    expect(holdTimes(370)).toEqual({ hold: 0.5, harm: 1 });
+    expect(holdTimes(1852)).toEqual({ hold: HOLD_S, harm: HARM_S });
+    expect(holdTimes(2 * 1852).hold).toBeGreaterThan(HOLD_S);
+    expect(holdTimes(2 * 1852).harm).toBeGreaterThan(HARM_S);
+    let last = holdTimes(0);
+    for (let m = 0; m <= 20000; m += 50) {
+      const t = holdTimes(m);
+      expect(t.hold).toBeGreaterThanOrEqual(last.hold);
+      expect(t.harm).toBeGreaterThanOrEqual(last.harm);
+      expect(t.harm).toBeGreaterThan(t.hold);
+      last = t;
+    }
   });
 });
 
