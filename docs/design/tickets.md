@@ -715,6 +715,41 @@ The user's decision ("spare hands, and ask"):
 
 When it reaches main, tell the coordinator, and add it to the UAT guide's afternoon section.
 
+### T132. Ending the first command's day when the escorts have struck: mopping up is optional (at-your-peril-ce, after T129 part 1) (the user's UAT, 2026-12-19 night)
+
+The user: "it's hard to know how to finish the game, and mopping up seems like it should be an optional activity.
+So quitting after both warships have struck should not be a failure or incomplete mission."
+
+How it stands. The day ends "all-done" only when both escorts are beaten and every merchant is taken or has
+escaped (`stepConvoy`, `src/orders/convoy.ts`), or with the fog at six hours. Par (`parMet`) is both escorts beaten
+and one prize, but meeting it ends nothing. "quit" before the day's end leaves it unfinished ("not-counted"): the
+career waits at it. In the user's game both escorts had struck and two merchants were taken, and the Sainte-Anne and
+the Jeune Adèle were still running.
+
+The coordinator's decisions, from the user's words:
+1. **The day can be ended once both escorts have struck.** The verdict and outcome are judged as they stand then
+   (`firstCommandVerdict`, `firstCommandOutcome`): par with a prize, "some" or driven-off without. A merchant not
+   taken counts as escaped, as at the fog. A struck vessel not yet possessed counts as she does at the fog.
+2. **The first lieutenant offers it,** once both escorts have struck and no struck vessel is waiting for a boat:
+   "Both escorts have struck, sir, and we have two prizes. Shall we gather them and make for (the admiral, the
+   anchorage, whatever the story names), and let the rest go?" Yes ends the day, with the letter and the admiral's
+   answer. No, and he offers again later (as T109's "leave the day"), not every minute. It is a question that can
+   wait (T115).
+3. **An order to end it,** at any time after the escorts have struck: "make for port", "that will do for today",
+   "gather the prizes and make sail for home", and the like. Before that he answers why not ("The Vigilante is still
+   fighting, sir."). A new order: its intent, lexicon frame, fixture lines in every tier, Jev verb and model kind;
+   its words go to at-your-peril-75 for the coming re-record (with T130's and T131's).
+4. **"quit" after both escorts have struck ends the day the same way**, not unfinished: the letter is written, the
+   career goes on. Before then, quit leaves it unfinished as now, and says so in one line ("The day is left
+   unfinished: the career waits at it.").
+5. **How to finish is told.** The intro or the orders say how the day ends: the escorts beaten, the convoy taken or
+   escaped, or the fog at its hour, and that once the escorts have struck the captain may make for port. `status`
+   names it once it is possible. The help (the first command's topic) and the player guide say it.
+6. The demo and strategy tests: one that ends the day by the offer and one by quit after the strike, each with the
+   letter; the career save records the outcome.
+
+When it reaches main, tell the coordinator, and add it to the UAT guide's afternoon section.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
