@@ -33,7 +33,7 @@ import { tackleOf } from "./anchors.ts";
 import { GLASS, inSight, legible } from "./signals.ts";
 import { hookOnWhen, SAFE_WAY } from "../crew/boats.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
-import { isSet, presetArea, presetNames, presetSet, sectionName, spankerName } from "../ship/ship.ts";
+import { isSet, presetArea, presetNames, presetPlan, presetSet, sectionName, spankerName } from "../ship/ship.ts";
 import { abackStress } from "../sailing/rig-loads.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { envOf } from "./world.ts";
@@ -275,6 +275,10 @@ const FLOGGING_GRACE = 60;
 const FLOGGING_ON = 1, FLOGGING_OFF = 0.97;
 /** Under the standing order, seconds after a material change before he judges the sail afresh: she settles first. */
 const SETTLE = 30;
+/** The wind forward of this (degrees off her head), studding sails do her no good (T128). */
+const ABEAM = 90;
+/** Under the standing order, seconds the wind must keep abaft before he sets studding sails for it (T128, ESTIMATE). */
+const STUDDING_SETTLE = 180;
 
 export function createOfficers(world: World): Officers {
   const course = intendedCourse(world);
@@ -351,13 +355,18 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (ours(world).crew.sails.plan !== null || (m !== null && !m.done)) o.changedAt = t;
 
   const said: GameEvent[] = [];
-  // Under "all the sail she can carry" the master shifts sail himself, once something material has changed.
-  const busy = ours(world).crew.sails.plan !== null || (m !== null && !m.done);
-  if (carryingSail(world) && o.carrying && !busy && m?.kind !== "heave-to" && o.conditionsAt > o.carrying.judgedAt && t >= o.changedAt + SETTLE) {
-    o.carrying.judgedAt = t;
-    const shift = shiftSail(world);
-    // The point of sail she is on now, for his words (T128: "now we've the wind on the quarter" said close-hauled).
-    if (shift) said.push({ t, type: "SailShifted", significance: 1, data: { role: "master", ...shift, pointOfSail: pos } });
+  // Under "all the sail she can carry" the master shifts sail himself, once something material has changed and the
+  // sail work in hand is done. One plan he does not let the hands finish: studding sails going up with the wind come
+  // forward of the beam (T128: they went on going up for five minutes after "full and by"); he judges again half a
+  // minute after the change, against the plan being made. Not in stays.
+  const plan = ours(world).crew.sails.plan, busy = plan !== null || (m !== null && !m.done);
+  const studdingForward = plan !== null && Math.abs(twa) < ABEAM
+    && ours(world).cls.sails.some((x) => x.studding && plan[x.id]?.stage === "set");
+  const settled = studdingForward ? !(m !== null && !m.done) && t >= o.conditionsAt + SETTLE : !busy && t >= o.changedAt + SETTLE;
+  if (carryingSail(world) && o.carrying && m?.kind !== "heave-to" && o.conditionsAt > o.carrying.judgedAt && settled) {
+    const shift = shiftSail(world, { studdingAfter: o.conditionsAt + STUDDING_SETTLE });
+    if (shift !== "later") o.carrying.judgedAt = t;
+    if (shift && shift !== "later") said.push({ t, type: "SailShifted", significance: 1, data: { role: "master", ...shift, pointOfSail: pos } });
   }
 
   // Hove to, she is stopped on purpose: nothing about her sailing to notice. The first lieutenant
@@ -445,11 +454,18 @@ export function startCarrying(world: World): void {
   shiftSail(world);
 }
 
-/** Set the master's judgement of sail, if it is not set already. Returns the change, or null. */
-function shiftSail(world: World): { from: string | null; to: string; smaller: boolean; spare?: string } | null {
+/**
+ * Set the master's judgement of sail, if it is not set already. Returns the change, or null; or "later" when it would
+ * set studding sails before `studdingAfter` (T128: he does not send the topmen aloft with the booms for a short board).
+ */
+function shiftSail(world: World, opts: { studdingAfter?: number } = {}): { from: string | null; to: string; smaller: boolean; spare?: string } | "later" | null {
   const j = recommendSail(world);
-  const from = presetSet(ours(world).ship, ours(world).cls);
+  // The plan the hands are making, if they are making one by name; else the plan she is under.
+  const crew = ours(world).crew, cls = ours(world).cls;
+  const from = crew.sails.plan !== null && crew.sails.target !== null ? crew.sails.target : presetSet(ours(world).ship, cls);
   if (from === j.preset) return null;
+  const studding = (p: string | null) => p !== null && cls.sails.some((x) => x.studding && presetPlan(cls, p)[x.id]?.set);
+  if (opts.studdingAfter !== undefined && world.t < opts.studdingAfter && studding(j.preset) && !studding(from)) return "later";
   const area = (p: string | null) => (p === null ? Infinity : j.plans.find((x) => x.preset === p)?.area ?? Infinity);
   makeSail(ours(world).crew, ours(world).ship, ours(world).cls, j.preset, toKnots(world.wind.meanSpeed));
   const smaller = area(j.preset) < area(from), spare = smaller ? sparedMast(world, j.preset) : null;

@@ -3,6 +3,18 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-20 (T128: studding sails close-hauled, and the start's luff)
+
+- **The master takes in studding sails being set when she hauls her wind, and sets them only for a lasting run**
+  (the user's answer (b), by the coordinator). Under "all the sail she can carry" he judges again while the hands are
+  making a plan that sets studding sails with the wind forward of the beam, half a minute after the change. He sets
+  them only once the wind has kept abaft the beam for three minutes. The user accepted that the course trials' par
+  and golden runs might move; measured over seeds 1 to 8, par did not, and the master's own carry-sail runs are 0.1
+  to 0.4 minutes slower.
+- **T69's luff at the start is let go once it has failed.** T69 held it "until she is across". A luff that carries her
+  across the line's extension outside its ends no longer serves; held, it took her pinched along the whole line at
+  seed 23 and back round the pin close aboard. Now the master comes back below the line and at it afresh.
+
 ## 2026-12-19 (the agent UAT of the evening: resume past a question that can wait)
 
 - **`resume` runs the clock past an open question that can wait** (the coordinator for the user, by T115's words:

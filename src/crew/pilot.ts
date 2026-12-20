@@ -164,6 +164,10 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
   }
   if (!steer || crew.manoeuvre) return events;
   const now = task.legs[task.index]!;
+  // A luff that has carried her across the line's extension outside its ends has failed: she comes back below the line
+  // and at it afresh, not pinched along it to the other end (T128: seed 23 luffed past the mark boat's end, then the
+  // whole length of the line and out past the pin's, and came back round the pin close aboard).
+  if (task.luffing && now.kind === "line" && sideOf(now.a, now.b, pos) === now.toward) delete task.luffing;
   task.aim = aimFor(now, pos);
   if (now.kind === "round" && beatRound(crew, task, ship, env, now, pos, cls)) return events;
   // Working up to a gate or a mark, he beats by its lay lines: he holds his board until she will fetch it on the

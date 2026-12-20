@@ -104,8 +104,10 @@ goes, and how soon a sail stops drawing.
 the master. He sets the most sail she will bear for the wind and her point of sail, and keeps
 shifting it himself as the wind changes or she alters course. He reports each change: studding
 sails come in when the wind comes forward ("Taking in the studding sails, sir, now we're
-close-hauled: they'll not draw with the wind forward."). It lasts until you order a sail plan
-yourself.
+close-hauled: they'll not draw with the wind forward."), even while the hands are still setting
+them: he calls them in half a minute after she hauls her wind. He sets studding sails only once
+the wind has kept abaft the beam for three minutes, not for a short board. It lasts until you
+order a sail plan yourself.
 
 ## Too much sail, and too little
 
