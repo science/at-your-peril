@@ -660,8 +660,7 @@ export function stepWorld(world: World): GameEvent[] {
     followChase(world, v); // an escort making for a prize (retake.ts)
     keepSpares(world, v, own, DT);
     keepBalance(world, v, own);
-    keepFull(world, v, own); // full and by, and a course, with braces cut (T128)
-    keepCourse(world, v, own);
+    keepFull(world, v, own); // full and by with braces cut (T128); a course so is our master's alone (keepCourse)
     steerTow(world, v);
     allowForTow(world, v);
     const crew = stepCrew(v.crew, v.ship, own, DT, rngOf(world, v), v.cls);

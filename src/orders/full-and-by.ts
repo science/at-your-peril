@@ -66,10 +66,14 @@ export function keepFull(world: World, v: Vessel, here: Env): GameEvent[] {
  * A course the captain ordered, held off while cut braces leave yards aback on it: steered the nearest course on which
  * they draw (`heldOff`), the ordered course kept in the helm order and given back when they are knotted. A course that
  * a shift of wind has put inside the closest she lies is held off too: she would not lie it with her yards braced.
+ * The player's ship only, not one under a coded captain or other commander (`officer`): held off so, the coded Circe
+ * and the coded Apollo changed the sham fight's result (seeds 10 and 13), and a fight's difficulty is not turned before
+ * the user's playtest.
  */
 export function keepCourse(world: World, v: Vessel, here: Env): GameEvent[] {
   const { crew, ship, cls } = v, env = meanEnv(world, here);
   const order = crew.helm.order;
+  if (v.officer) return [];
   if (order.kind !== "course" || order.ordered === undefined || (crew.manoeuvre && !crew.manoeuvre.done)) return [];
   // Only with braces cut, or to give back a course he steered off for them: a heading the order has been given by
   // other work (a merchant's master giving way) is not his to undo.

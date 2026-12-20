@@ -717,7 +717,10 @@ Found: for the pumps alone the question is rare in the Albatross: 17 hands to sp
   speaks by the same point (`tell`). Both judge by the mean wind, not the gust of the moment (a lull put the apparent
   wind so far ahead that the yards could draw nowhere, and `heldOff` now counts that as not full). `keepCourse` does
   nothing without cut braces, so a merchant's master giving way, who writes his own heading into the order, is not
-  undone. Frames carry `ordered` (and `off`, `held`) in the helm order; golden's printed lines unchanged.
+  undone. The player's ship only (none with an `officer` commanding her): run for every ship, or for a coded captain's
+  Apollo, it changed the coded sham fight (the Apollo beaten at seeds 10 and 13, a foul at seed 6), and no fight's
+  difficulty is turned before the user's playtest. Frames carry `ordered` (and `off`, `held`) in
+  the helm order; golden's printed lines unchanged.
 
 ### T116 and T117: the glass lowered to cross the deck, and no study through our own ship (2026-12-19, glass-sight worktree, session 21)
 
