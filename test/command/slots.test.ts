@@ -78,7 +78,20 @@ describe("work on named sails, found in a longer line", () => {
     ["let go the fore topsail sheets", { work: "let-fly", sails: "fore topsail" }],
     ["sheet home the courses again", { work: "set", sails: "courses" }],
     ["haul down the jib smartly", { work: "clew-up", sails: "jib" }],
+    // T125's words, for Jev's handle_sail and the model's handle-sail.
+    ["get the courses up out of the way of the guns", { work: "clew-up", sails: "courses" }],
+    ["up courses", { work: "clew-up", sails: "courses" }],
+    ["let fall the foresail and mainsail", { work: "set", sails: "courses" }],
+    ["let fall the foresail", { work: "set", sails: "fore course" }],
+    ["haul aboard the fore and main tacks", { work: "set", sails: "courses" }],
   ])("%s", (text, want) => expect(findSailWork(text)).toEqual(want));
+  it("takes no sail but a course as hauled up by 'up'", () => {
+    expect(findSailWork("get the topsails up")).toBeNull();
+  });
+  it("takes the fore and main together as the courses only when no other sail is named", () => {
+    expect(findSailWork("clew up the fore and main topsails")).toEqual({ work: "clew-up", sails: "topsails" });
+    expect(findSailWork("set the fore and main staysails")).toEqual({ work: "set", sails: "staysails" });
+  });
   it("needs both the work and the sails", () => {
     expect(findSailWork("the topgallants")).toBeNull();
     expect(findSailWork("clew up")).toBeNull();

@@ -1393,7 +1393,8 @@
         "up courses"
       ],
       "jev": [
-        "get the courses hauled up"
+        "get the courses hauled up",
+        "get the courses up out of the way of the guns"
       ],
       "model": []
     },
@@ -1442,9 +1443,12 @@
         "haul aboard the tacks"
       ],
       "jev": [
-        "let's have the courses drawing again"
+        "let's have the courses drawing again",
+        "let fall the foresail and mainsail"
       ],
-      "model": []
+      "model": [
+        "we need the speed, let fall the courses again"
+      ]
     },
     {
       "id": "let-fly-topgallants",
@@ -9632,8 +9636,12 @@
         "set fighting tops",
         "battle sails"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get her into her fighting rig"
+      ],
+      "model": [
+        "strip her down to fighting canvas before we close"
+      ]
     },
     {
       "id": "landsman-points-left",

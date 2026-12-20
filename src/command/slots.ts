@@ -64,21 +64,25 @@ const SAIL_STEPS: [SailChange, RegExp][] = [
 /** What is to be done to sails, by the verb in the words: clew up, furl, set, let fly, reef. */
 const SAIL_WORK_WORDS: [SailWork, RegExp][] = [
   ["let-fly", /\blet (?:fly|go)\b/],
-  ["clew-up", /\b(?:clew|haul|brail)(?:ed|ing)? (?:up|down|in)\b/],
+  // "Up courses" (T125): the courses hauled up for action; "up" alone hauls up no other sail ("get the topsails up").
+  ["clew-up", /\b(?:clew|haul|brail)(?:ed|ing)? (?:up|down|in)\b|\bup (?:the )?(?:courses|fore ?sail|main ?sail)\b|\b(?:courses|fore ?sail|main ?sail) up\b/],
   ["furl", /\b(?:furl|hand|stow|douse|take in)(?:ed|ing)?\b/],
   ["reef", /\breef\b/],
-  ["set", /\b(?:set|sheet home|loose)\b/],
+  ["set", /\b(?:set|sheet home|loose|let fall|haul aboard)\b/],
 ];
 
 /**
  * Work on sails named anywhere in the words: the work by its verb, and the sails by the longest
  * run of words that names them ("the topgallant sails" before "sails"). Null if either is missing.
  */
+const BOTH_COURSES = /\bfore(?: ?sail| course)?,? and (?:the )?main(?: ?sail| course)?\b(?! top| stay| royal)/;
+
 export function findSailWork(text: string): { work: SailWork; sails: string } | null {
   const t = plain(text);
   const work = SAIL_WORK_WORDS.find(([, re]) => re.test(t))?.[0];
   if (!work) return null;
-  const sails = sailsIn(t.replace(/\b(?:sheets?|halyards?)\b/g, ""), work === "let-fly");
+  // The fore and the main named together are the courses ("the foresail and mainsail", "the fore and main tacks").
+  const sails = BOTH_COURSES.test(t) ? "courses" : sailsIn(t.replace(/\b(?:sheets?|halyards?)\b/g, ""), work === "let-fly");
   return sails ? { work, sails } : null;
 }
 
