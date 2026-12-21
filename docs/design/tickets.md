@@ -1910,6 +1910,50 @@ before the half-moon, waiting up to 3 days if they fail to arrive."
    - Update help and the player guide where the service is described, and `a-particular-service.md` and
      `night-and-boats.md`, which give the old nights.
 
+### T171. The lugger fights as the weatherly one: she supports the brig, and when the brig strikes she flees or fights a running battle to windward with chain (at-your-peril-21, after T155 and after T141 reaches main) (the user, 2026-12-21)
+
+Since T141 part 2, the escorts' brigs lie six points and the lugger weathers them in forces 3 and 4. The user
+explained why that matters: "the lugger should be the weatherly one of the escort, which shapes the tactics." Now the
+lugger's captain should fight like it. The user: "when the brig is fighting, the lugger should be trying to support
+the brig; if the brig has struck, the lugger should try to flee or fight a running weatherly upwind battle firing
+chain."
+
+How it stands:
+- Under the commodore's orders (T71, `the-escorts-together.md`, `Consort` in `src/orders/captain.ts`), the brig holds
+  the enemy's broadside and the lugger rakes her from her quarter.
+- "When one strikes, the other fights on alone by the rules as now." Nothing uses the lugger's weatherliness.
+
+The user's direction, with the coordinator's defaults:
+1. **While the brig fights, the lugger supports her.** She keeps her part of raking the sloop's quarter, but her aim is
+   the brig's survival.
+   - When the sloop closes the brig to rake or board her, the lugger comes down to draw the sloop off: she crosses her
+     bows or rakes her stern.
+   - She keeps to windward of the fight where she can, so that she always has the choice to come down or haul off.
+   - Measure how often the lugger is within supporting range (say 4 cables of the brig) before and after.
+2. **When the brig has struck, the lugger's captain chooses** by his character (drawn as now) and his state:
+   - **Flee:** she hauls her wind and claws off to windward, where the Pelican, at six points, cannot follow her.
+   - **Fight a running battle to windward:** she keeps close-hauled out of the sloop's reach and fires chain at her
+     rigging when it bears. The aim is to cripple the sloop so she cannot follow, take possession of the brig, or
+     catch the convoy. She breaks off when her own damage or the sloop's closing makes it hopeless.
+   - In either case she never runs to leeward of the sloop, unless she is crippled.
+   - The default weighting is to fight the running battle if she is little hurt and her captain is bold, and to flee
+     otherwise.
+3. **The same rules apply if the lugger is alone,** for example when the brig has been beaten or separated, or under
+   `--escorts as-now`: she uses the wind gauge rather than standing to fight broadside to broadside.
+4. **Our officers see it:**
+   - The first lieutenant: "The lugger's hauling her wind, sir: she means to keep the weather gauge of us."
+   - The lookout, when she fires chain: "Chain, sir: she's firing at our rigging."
+   - The god view shows her plan as it shows the others'.
+5. **Measure and tests:**
+   - The first command over 20 seeds, both plans, real damage and nerve, before and after. Report wins, par, our men
+     out, the lugger escaped or taken, and the time to beat both escorts.
+   - Expect sinking the lugger first to come out the better order: the brig, at six points, can't get away from the
+     Pelican.
+   - Tests: the lugger supporting the brig at the sloop's close approach; her choice when the brig strikes, at a fixed
+     seed for each choice; chain fired at range to windward; never to leeward unless crippled.
+   - Re-tune any seeded tests that move, with the seeds recorded. Update help (first-command) and
+     `the-escorts-together.md`.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
