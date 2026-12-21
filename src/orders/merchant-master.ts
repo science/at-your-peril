@@ -17,6 +17,13 @@ export interface Master {
   kind: MasterKind;
   /** The part of his belief he keeps after what has made him doubt her (1: nothing has). */
   kept: number;
+  /** Seconds he has watched her inside DOUBT_RANGE, at his doubt's rate, less what a cheer has taken back (T134). */
+  watched?: number;
+  /** Seconds of his watching a cheer has taken back and that are not yet run out: no doubt can come of them (T134). */
+  undone?: number;
+  /** The cheer he last took (its start, s), and how many he has taken in this approach (T134, disguise.ts). */
+  cheered?: number;
+  cheers?: number;
 }
 
 /** Of ten masters: three timid, five ordinary, two stubborn (ESTIMATE). */
@@ -69,7 +76,11 @@ export interface Doubt { rate: number; plain: boolean }
 export function seesThrough(w: World, m: Master, range: number, dice: Rng, dt: number, doubt: Doubt = { rate: 1, plain: true }): boolean {
   if (m.kind === "stubborn" || range > DOUBT_RANGE) return false;
   if (range <= PLAIN_RANGE && doubt.plain) return true;
-  if (dice.next() < 1 - (1 - DOUBT_PER_MINUTE) ** ((doubt.rate * dt) / 60)) m.kept *= DOUBT_LEAVES;
+  // A cheer that took back some of his watching (T134): those seconds run out first, and no doubt comes of them.
+  let watching = doubt.rate * dt;
+  if (m.undone) { const run = Math.min(m.undone, watching); m.undone -= run; watching -= run; }
+  m.watched = (m.watched ?? 0) + watching;
+  if (dice.next() < 1 - (1 - DOUBT_PER_MINUTE) ** (watching / 60)) m.kept *= DOUBT_LEAVES;
   return belief(w, m) < 0.5;
 }
 

@@ -838,10 +838,13 @@ Under French colours a merchant's master may still come to doubt you inside half
 your build and your crowded deck, and within hail he sees you plain. A disguise slows his doubt.
 It works on the merchants only: an escort's officers see through you as before.
 
-  have the people wave and cheer   seen within three cables: his doubt runs at half for five
-                              minutes. Kept up past that it looks put on, and runs at double:
-                              the first lieutenant says when. Not again within a quarter of an
-                              hour. It brings the people up from below. Not under our colours.
+  have the people wave and cheer   seen within three cables, it sets his doubt back, as if he
+                              had watched you ten minutes less (a timid master five), and half
+                              as much at each cheer after; at first sight there is nothing to
+                              set back. His doubt runs at half for five minutes. Kept up past
+                              that it looks put on, and runs at double: the first lieutenant
+                              says when. Not again within a quarter of an hour. It brings the
+                              people up from below. Not under our colours.
   send the people below       all but a dozen hands: his doubt at 0.4 wherever he can make out
                               your people. The sails take about three times as long to work,
                               and no gun is worked. "Up the people", or beating to quarters,

@@ -190,9 +190,14 @@ A disguise slows his doubt. It works on the merchants only: an escort's officers
 within three cables whatever you do.
 
 - **Wave and cheer** (`have the people wave and cheer`, `line the rail and wave`): seen within
-  three cables, his doubt runs at half its rate for five minutes. Kept up past that it looks put
-  on, and his doubt runs at double; the first lieutenant tells you when it has gone on long
-  enough. Not again within a quarter of an hour. It brings up any people you sent below. Under our
+  three cables, a cheer sets his doubt back, as if he had watched you ten minutes less (a timid
+  master five). Each cheer after it, in the same approach, sets it back half as far as the one
+  before; a cheer at first sight sets nothing back, as he has not yet watched you. While it goes
+  on his doubt runs at half its rate for five minutes. Kept up past that it looks put on, and his
+  doubt runs at double; the first lieutenant tells you when it has gone on long enough. A cheer
+  seen only after that sets nothing back. One cheer after ten minutes of his watching takes an
+  ordinary master's mean time to see through you at three cables from 51 minutes to 59; one every
+  quarter of an hour, from 57 to 71. Not again within a quarter of an hour. It brings up any people you sent below. Under our
   own colours, or none, the first lieutenant will not: "They can see our own colours."
 - **Send the people below** (`send the people below`): all but a dozen hands go below, and she
   shows no more men than a merchantman. His doubt runs at 0.4 of its rate wherever he can make out

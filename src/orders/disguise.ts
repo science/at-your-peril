@@ -7,6 +7,9 @@
  * - **Wave and cheer:** the people line the rail, wave their hats and cheer as a friend would. Seen within WAVE_SEEN:
  *   the doubt at WAVE_HELPS of its rate for WAVE_FOR, then, kept up, WAVE_ODD times it. Not again within WAVE_AGAIN of
  *   the last. It brings the people up from below.
+ *   A cheer he sees (within WAVE_SEEN, before it has gone on WAVE_FOR, under French colours) sets his doubt back once
+ *   (T134, the user, 2026-12-20): CHEER_UNDOES of his watching is taken back, as if he had seen her that much less,
+ *   CHEER_AGAIN as much at each cheer after in the same approach, never more than he has watched (`cheerSeen`).
  * - **The people below:** all but BELOW_KEEP hands below, so she looks thinly manned. The doubt at BELOW_HELPS of its
  *   rate wherever she can make out our people. The cost: the sail worked at BELOW_HANDS of her hands, and no gun.
  *   "Up the people", or beating to quarters, brings them up.
@@ -23,7 +26,7 @@
 import { CABLE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
 import { canMakeOut } from "./stages.ts";
-import { PLAIN_RANGE, type Doubt } from "./merchant-master.ts";
+import { DOUBT_RANGE, PLAIN_RANGE, type Doubt, type Master, type MasterKind } from "./merchant-master.ts";
 import { officerAway, boatOfficerName } from "./boats.ts";
 import { issueOrder } from "./orders.ts";
 import { showySail } from "./judgement.ts";
@@ -37,6 +40,10 @@ export const WAVE_FOR = 300;
 export const WAVE_HELPS = 0.5;
 export const WAVE_ODD = 2;
 export const WAVE_AGAIN = 900;
+/** Seconds of a master's watching a cheer takes back, by his character (T134, the coordinator's default: 5 to 10 minutes). */
+export const CHEER_UNDOES: Record<MasterKind, number> = { timid: 300, ordinary: 600, stubborn: 0 };
+/** Each cheer after the first in the same approach takes back this share of the one before (T134, ESTIMATE). */
+export const CHEER_AGAIN = 0.5;
 export const BELOW_HELPS = 0.4;
 export const BELOW_KEEP = 12;
 export const BELOW_HANDS = 1 / 3;
@@ -81,6 +88,26 @@ export function doubtOf(w: World, v: Vessel, range: number): Doubt {
   if (hailed !== undefined && w.t < hailed + HAIL_FOR) { rate *= HAIL_HELPS; plain = false; }
   if (d.slack && range > PLAIN_RANGE) rate *= SLACK_HELPS;
   return { rate, plain };
+}
+
+/**
+ * A merchant master's sight of our cheer at this range (T134): the first look at a cheer he can see, before it has
+ * gone on long enough to look odd and while we fly French colours, takes back some of his watching (`Master.undone`,
+ * which `seesThrough` runs out before any doubt can come). Each cheer once; less at each after in the same approach,
+ * which ends when he is beyond DOUBT_RANGE. Returns the seconds taken back.
+ */
+export function cheerSeen(w: World, m: Master, range: number): number {
+  if (range > DOUBT_RANGE) { delete m.cheers; return 0; }
+  const us = ours(w), wave = us.disguise?.wave, flying = colours(us);
+  if (!wave || range > WAVE_SEEN || w.t - wave.since >= WAVE_FOR || flying === null || flying === nationOf(us)) return 0;
+  if (m.cheered === wave.since) return 0;
+  const n = m.cheers ?? 0;
+  m.cheered = wave.since;
+  m.cheers = n + 1;
+  const back = Math.min(CHEER_UNDOES[m.kind] * CHEER_AGAIN ** n, m.watched ?? 0);
+  m.watched = (m.watched ?? 0) - back;
+  m.undone = (m.undone ?? 0) + back;
+  return back;
 }
 
 const disguiseOf = (v: Vessel): Disguise => (v.disguise ??= {});

@@ -8,9 +8,9 @@ import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { showColours } from "../../src/orders/colours.ts";
 import {
-  BELOW_HANDS, BELOW_HELPS, doubtOf, peopleBelow, HAIL_FOR, HAIL_HELPS, orderDisguise, SLACK_HELPS, WAVE_AGAIN, WAVE_FOR, WAVE_HELPS, WAVE_ODD, WAVE_SEEN,
+  BELOW_HANDS, BELOW_HELPS, CHEER_AGAIN, CHEER_UNDOES, cheerSeen, doubtOf, peopleBelow, HAIL_FOR, HAIL_HELPS, orderDisguise, SLACK_HELPS, WAVE_AGAIN, WAVE_FOR, WAVE_HELPS, WAVE_ODD, WAVE_SEEN,
 } from "../../src/orders/disguise.ts";
-import { DOUBT_RANGE, PLAIN_RANGE, seesThrough } from "../../src/orders/merchant-master.ts";
+import { DOUBT_RANGE, PLAIN_RANGE, seesThrough, type Master } from "../../src/orders/merchant-master.ts";
 import { ours, type Vessel, type World } from "../../src/orders/world.ts";
 import { readOurColours, sail } from "./support.ts";
 import { stepConvoy } from "../../src/orders/convoy.ts";
@@ -325,5 +325,89 @@ describe("T127 (the agent's UAT, the coordinator's decisions): the slack ship a 
     expect(say(s, "look like a slack ship")).toMatch(/a coaster's rig/);
     showColours(ours(w), "french");
     expect(say(s, "have the people wave and cheer")).toMatch(/give 'em a cheer/);
+  });
+});
+
+describe("T134 (the user's interview, 2026-12-20): a cheer sets a merchant master's doubt back", () => {
+  /** A master who has watched us for `minutes` inside half a mile, at the full rate, without doubting. */
+  const watched = (w: World, kind: "ordinary" | "timid", minutes: number) => {
+    const m: Master = { kind, kept: 1 };
+    for (let i = 0; i < minutes; i++) seesThrough(w, m, 3 * CABLE, throws(0.999), 60);
+    return m;
+  };
+  /** Looks a minute apart that always doubt if the doubt can run at all; the minutes before he doubts. */
+  const minutesToDoubt = (w: World, m: Master) => {
+    let n = 0;
+    while (m.kept === 1 && n < 60) { seesThrough(w, m, 3 * CABLE, throws(0), 60); n++; }
+    return n;
+  };
+  const cheering = (w: World) => { showColours(ours(w), "french"); orderDisguise(w, { kind: "disguise", how: "wave" }); };
+
+  it("seen within three cables, it takes back ten minutes of an ordinary master's watching, five of a timid one's", () => {
+    expect(CHEER_UNDOES).toEqual({ timid: 300, ordinary: 600, stubborn: 0 });
+    for (const kind of ["ordinary", "timid"] as const) {
+      const w = createFirstCommand(1);
+      cheering(w);
+      const m = watched(w, kind, 20);
+      expect(cheerSeen(w, m, 2 * CABLE)).toBe(CHEER_UNDOES[kind]);
+      // Those minutes cannot raise a doubt again: he doubts at the first look after them.
+      expect(minutesToDoubt(w, m)).toBe(CHEER_UNDOES[kind] / 60 + 1);
+    }
+  });
+
+  it("once for each cheer; again, after a quarter of an hour, half as much; never more than he has watched", () => {
+    const w = createFirstCommand(1);
+    cheering(w);
+    const m = watched(w, "ordinary", 20);
+    expect(cheerSeen(w, m, 2 * CABLE)).toBe(600);
+    expect(cheerSeen(w, m, 2 * CABLE)).toBe(0); // the same cheer, at the next look
+    orderDisguise(w, { kind: "disguise", how: "up" });
+    sail(w, WAVE_AGAIN);
+    orderDisguise(w, { kind: "disguise", how: "wave" });
+    expect(cheerSeen(w, m, 2 * CABLE)).toBe(600 * CHEER_AGAIN);
+    // At first sight he has watched us for nothing, and nothing is taken back.
+    const fresh = watched(w, "ordinary", 0);
+    sail(w, WAVE_AGAIN);
+    orderDisguise(w, { kind: "disguise", how: "up" });
+    orderDisguise(w, { kind: "disguise", how: "wave" });
+    expect(cheerSeen(w, fresh, 2 * CABLE)).toBe(0);
+  });
+
+  it("not seen beyond three cables, nor past the point where it looks odd, nor under our own colours", () => {
+    const far = createFirstCommand(1);
+    cheering(far);
+    expect(cheerSeen(far, watched(far, "ordinary", 20), WAVE_SEEN + 10)).toBe(0);
+    const odd = createFirstCommand(1);
+    cheering(odd);
+    sail(odd, WAVE_FOR + 10);
+    expect(cheerSeen(odd, watched(odd, "ordinary", 20), 2 * CABLE)).toBe(0);
+    const own = createFirstCommand(1);
+    cheering(own);
+    showColours(ours(own), "own");
+    expect(cheerSeen(own, watched(own, "ordinary", 20), 2 * CABLE)).toBe(0);
+  });
+
+  it("a new approach, from beyond half a mile, is cheered at the full figure again", () => {
+    const w = createFirstCommand(1);
+    cheering(w);
+    const m = watched(w, "ordinary", 30);
+    expect(cheerSeen(w, m, 2 * CABLE)).toBe(600);
+    cheerSeen(w, m, DOUBT_RANGE + 10);
+    orderDisguise(w, { kind: "disguise", how: "up" });
+    sail(w, WAVE_AGAIN);
+    orderDisguise(w, { kind: "disguise", how: "wave" });
+    expect(cheerSeen(w, m, 2 * CABLE)).toBe(600);
+  });
+
+  it("the convoy's look gives each merchant who sees it his cheer", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "french");
+    const x = w.convoy!.vessels.find((c) => c.id === "marie-jeanne")!;
+    x.master = watched(w, "ordinary", 20);
+    abeam(w, "marie-jeanne", 2 * CABLE);
+    orderDisguise(w, { kind: "disguise", how: "wave" });
+    w.convoy!.nextLook = w.t;
+    stepConvoy(w, []);
+    expect(x.master.undone).toBeGreaterThan(500); // 600 less the look's own ten seconds at half the rate
   });
 });

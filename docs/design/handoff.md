@@ -593,6 +593,27 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T134: a cheer sets a merchant master's doubt back (2026-12-20, cheer-doubt worktree, session 21)
+
+The user's interview (tickets.md T134), after T120 measured that a cheer bought almost nothing.
+
+- **The model.** A master's doubt (`seesThrough`, `src/orders/merchant-master.ts`) is a chance each look inside half a
+  mile; one doubt halves his belief, and that takes an ordinary or timid master below one half. There is no store of
+  doubt to undo. So "as if he had seen us for some minutes less" is built as minutes of his watching taken back: the
+  `Master` keeps `watched` (seconds inside `DOUBT_RANGE`, at his doubt's rate) and `undone` (seconds taken back, which
+  `seesThrough` runs out first, no doubt coming of them). The dice are drawn as before, so nothing moves without a
+  cheer.
+- **The cheer** (`cheerSeen`, `src/orders/disguise.ts`, called by the convoy before each master's look): the first look
+  at a cheer he can see (within `WAVE_SEEN`, before `WAVE_FOR`, under French colours) takes back `CHEER_UNDOES` of his
+  watching (ordinary 600 s, timid 300, the coordinator's default by his character), times `CHEER_AGAIN` (0.5) for each
+  cheer before it in the same approach, never more than `watched`. The approach ends beyond `DOUBT_RANGE`. The slowing
+  while the cheer goes on (`WAVE_HELPS`) and the oddness after five minutes (`WAVE_ODD`) are kept.
+- **Measured** (ordinary master, three cables, 4,000 draws, a look each 10 s): a cheer after ten minutes, mean 51 to 59
+  minutes (median 37 to 47); a cheer every quarter of an hour from ten minutes, 57 to 71; a cheer at first sight, 51
+  as before. Golden untouched: no golden script cheers, and the frames carry none of the new fields.
+- Tests: `test/orders/disguise.test.ts`, "T134". Help `disguise`, `docs/player/first-command.md`, the design's
+  "Disguise" section.
+
 ### T128: the wear that went the tacking way (2026-12-19, wear-way worktree, session 21)
 
 The user's UAT of the first command (tickets.md T128): the brig stalled under "full and by" at 232° with the wind from

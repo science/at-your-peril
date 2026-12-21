@@ -325,6 +325,16 @@ the private signal.
 - **Wave and cheer** (`how: "wave"`). Seen within three cables. The doubt runs at 0.5 for five
   minutes, then at 2 while it goes on; the first lieutenant says once, at five minutes, that it
   will look odd. Not again within fifteen minutes of the last. It ends "below".
+  **A cheer sets his doubt back** (T134, the user, 2026-12-20). A master's doubt has no store to
+  undo: each minute inside half a mile he may doubt her, and one doubt is enough for any but a
+  stubborn master. So a cheer takes back some of his watching instead (`cheerSeen`): the first
+  look at a cheer he can see, before it has gone on five minutes and while we fly French colours,
+  takes back ten minutes of an ordinary master's watching and five of a timid one's
+  (`CHEER_UNDOES`, the coordinator's default of 5 to 10 by his character), and no doubt can come
+  of those minutes when he watches them again (`Master.undone`, run out first by `seesThrough`).
+  Each cheer after it in the same approach takes back half the one before (`CHEER_AGAIN`); the
+  approach ends when he is beyond half a mile. It never takes back more than he has watched
+  (`Master.watched`), so a cheer at first sight takes back nothing.
 - **The people below** (`"below"`). All but a dozen hands go below. The doubt runs at 0.4 for a
   master who can make out our rig (the stand-in for making out our people: `canMakeOut` from deck
   or masthead). The sail trimmers' share is a third (`BELOW_HANDS`, `enforce` in `rulings.ts`), so
@@ -350,6 +360,9 @@ below half belief), the time until he sees through us, from 4,000 draws of `sees
 - the people below: mean 117, median 87;
 - a slack ship: mean 70, median 49;
 - below and slack together: mean 155, median 125;
+- a cheer after ten minutes of his watching (T134): mean 59 (51 before T134), median 47, 30 per
+  cent within half an hour; a cheer every quarter of an hour from ten minutes: mean 71 (57 before),
+  median 60, 23 per cent within half an hour; a cheer at first sight: as before, 51;
 - a fluent hail: mean 54 at three cables. Its worth is within hail, where without it an ordinary
   master is certain at once.
 
@@ -367,7 +380,8 @@ cent off. Of that, the careless trim is about 1.5 per cent; the rest is the topg
   the French is poor.
 - **A cheer while the people are below** brings them up first ("Up from below, lads!").
 - **Wave and cheer for five minutes buys almost nothing** by the measure (51 minutes against 49).
-  The design is kept as given; if play shows it useless, a cheer could instead set his doubt back.
+  The user chose (2026-12-20, T134) that a cheer sets his doubt back; the slowing while it goes
+  on is kept beside it.
 
 ## Decided here, for the user to overrule
 

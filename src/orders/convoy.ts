@@ -36,7 +36,7 @@ import { stepHerBoats, type HerBoat } from "./her-boat.ts";
 import { gunsOf } from "./guns.ts";
 import { bears, ceaseFiring, setGunTarget } from "./firing.ts";
 import { seesThrough, strikeChance, type Master, type StrikeCause } from "./merchant-master.ts";
-import { doubtOf, gaveAway } from "./disguise.ts";
+import { cheerSeen, doubtOf, gaveAway } from "./disguise.ts";
 import { offerColoursOnAlarm, offerColoursToTakeHer } from "./officers.ts";
 import { clearEquivalent, vesselTarget } from "./clarity.ts";
 import { belay, issueOrder } from "./orders.ts";
@@ -911,7 +911,10 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
         // Her master, by his character and his own dice (MM4).
         // A hail in poor French that gave us away (T120, disguise.ts); else her master's doubt, slowed by our disguise.
         if (gaveAway(us, v.id)) knowEnemy(w, cv, v, "the hail", out);
-        else if (seesThrough(w, masterOf(cv), range, diceOf(w, cv), LOOK_EVERY, doubtOf(w, v, range))) knowEnemy(w, cv, v, "seen through", out);
+        else {
+          cheerSeen(w, masterOf(cv), range); // a cheer he sees sets his doubt back (T134)
+          if (seesThrough(w, masterOf(cv), range, diceOf(w, cv), LOOK_EVERY, doubtOf(w, v, range))) knowEnemy(w, cv, v, "seen through", out);
+        }
       } else if (range <= (flying === null ? SEEN_THROUGH_NONE : SEEN_THROUGH)) knowEnemy(w, cv, v, "seen through", out);
     }
     if (cv.role === "escort" && cv.state !== "struck") continue;
