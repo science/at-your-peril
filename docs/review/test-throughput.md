@@ -198,8 +198,17 @@ Alone, the suite takes 333 to 390 s and such a check step 7 to 12 s.
 
 - Before (2026-12-21, 12:55, no gate anywhere; load average 21 on 12 cores, another session also working): the suite
   took 751 s. The loops made 24 and 29 check steps at 32 s and 26 s each. The least memory available was 2,558 MB.
-- After: to be read from the first staging suite that runs with the gate, which is the one that tests the gate's
-  own landing, and recorded here by the landing that follows it.
+- After (the same day, 14:03, the suite that tested the gate's own landing; load average 15): the suite took 634 s,
+  on the seven workers the gate granted it. The loops made 24 and 30 check steps at 27 s and 21 s each. The least
+  memory available was 3,220 MB, though the machine began with 2.7 GB less available than in the run before.
+  `scripts/gate.sh status` showed the three jobs holding 6,656 of 8,864 MB and 12 of 12 cores.
+- What it shows, and what it does not. Nothing waited at the gate: a suite and two check steps fit the budget
+  together, so the gate held nobody back, and the suite was no slower for it. The 117 s between the two runs is
+  not the gate's doing; it is within what the other sessions' work varies from one hour to the next. Both runs
+  took about twice the time of a suite alone, and that cost is the twelve cores shared among twelve busy processes,
+  which the gate allows. The gate earns its keep in the case this measure does not reach: a fourth and fifth heavy
+  job (a sail table, a browser test, a second session's smoke set) that would have started regardless and now
+  waits, or starts on fewer workers.
 
 ## The heap, file by file (one full run, 2026-12-17)
 

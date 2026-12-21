@@ -634,8 +634,9 @@ machine that every heavy job asks before it starts.
   outside the gate is not counted; the gate's only guard against that is that a job waits while the machine has under
   1 GB available and someone else holds the gate.
 - **Measured** (the staging suite with two loops of check steps beside it; `test-throughput.md`, "The gate"):
-  before, 751 s for the suite and 26 to 32 s a check step; after, to be read from the first staging suite that runs
-  with the gate (the one that tests this landing) and recorded by the landing that follows.
+  before, 751 s for the suite and 26 to 32 s a check step; after, 634 s and 21 to 27 s. Nothing waited at the gate in
+  that case (the three jobs fit the budget together), so the measure shows that the gate costs the suite nothing; it
+  does not show a gain, and the 117 s is other sessions' work varying. A suite alone takes 333 to 390 s.
 
 ### T172 items 1 and 2: the profile's fight cases end, and the deck test's course mark (2026-12-21, perf-survey worktree)
 
