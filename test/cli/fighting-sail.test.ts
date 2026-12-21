@@ -178,6 +178,26 @@ describe("keeping station with fighting sail (T147, fault 2)", () => {
     expect(l.plans!.filter((p) => bad(p.preset))).toEqual([]);
   });
 
+  // The course-fire measure (2026-12-20) found him setting plain sail to close her: his table had nothing faster than
+  // the topsails, and his step along the class's ladder was checked against the ceiling only by its place on the
+  // ladder, where "topsails" has none.
+  it("closing her station with the courses hauled up, he sets no course to do it, for twenty minutes", () => {
+    const s = play(), w = closing(s, 4);
+    say(s, "haul up the courses and take in the topgallants");
+    for (let i = 0; i < 240; i++) stepWorld(w);
+    say(s, "keep station on the Vigilante's larboard beam, half a cable off");
+    const set: string[] = [];
+    for (let i = 0; i < 2400; i++) {
+      stepWorld(w);
+      if (w.officers.inquiry) say(s, "no");
+      for (const id of ["fore-course", "main-course"]) {
+        const st = ours(w).ship.sails[id]?.stage;
+        if (st && st !== "furled" && st !== "gear" && !set.some((x) => x.startsWith(id))) set.push(`${id} ${st} at ${Math.round(w.t)}`);
+      }
+    }
+    expect(set).toEqual([]);
+  });
+
   it("the courses let fall, his table is as before", () => {
     const s = play(), w = closing(s, 4);
     const vig = w.ships.find((v) => v.id === "vigilante")!;
