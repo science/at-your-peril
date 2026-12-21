@@ -91,7 +91,8 @@ describe("mission 2 in the career", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
     atService(dir);
     const store = careerStore("hale", dir), c0 = store.load()!;
-    store.save({ ...c0, service: { ...c0.service, part: "pickup" } });
+    // The last night she may wait, the 9th (T170): left ashore then, the night is tried again.
+    store.save({ ...c0, service: { ...c0.service, part: "pickup", pickupNight: 9 } });
     const left = startLevel("pickup", { seed: 6, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
     if ("error" in left) throw new Error(left.error);
     left.session.clock.world.service!.ended = "left-ashore";

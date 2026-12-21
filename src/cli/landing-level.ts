@@ -128,6 +128,7 @@ export function landingLevel(seed = 1, night: LandingNight = 29): World {
  */
 export type PickupNight = 6 | 7 | 8 | 9;
 export const PICKUP_NIGHTS: readonly PickupNight[] = [6, 7, 8, 9];
+const LAST_PICKUP_NIGHT = 9;
 /** The epoch (Greenwich ms at 08:00 local) of a pickup night's day, in December 1796. */
 /** A pickup night as a command log or a save names it: older ones ("dark", "half-moon", none) the 6th. */
 export function pickupNightOf(n: unknown): PickupNight {
@@ -141,7 +142,7 @@ export function pickupEpoch(night: PickupNight): number {
 export interface CoveDay { wind?: { from: number; kn: number } }
 
 /**
- * The pickup (mission-2-joined.md, J5): the same cove on the seventh night after the landing, the passengers ashore
+ * The pickup (mission-2-joined.md, J5; T170): the same cove on the 6th of December or a night after it, the passengers ashore
  * and showing their own light from eight, to be taken off by the boat before first light. Its night's swell is its own.
  */
 export function pickupLevel(seed = 1, night: PickupNight = 6, day: CoveDay = {}): World {
@@ -223,14 +224,16 @@ function landingOrders(world: World): LevelOrders {
   };
 }
 
-/** The pickup's written orders (J5): Captain d'Auvergne's again, for the seventh night. */
+/** The pickup's written orders (J5; T170): Captain d'Auvergne's again, from the 6th of December to the 9th. */
 function pickupOrders(world: World): LevelOrders {
   const cove = bearingWords(world, reckonedOf(world), COVE);
+  const night = new Date(world.epoch!).getUTCDate(), more = LAST_PICKUP_NIGHT - night;
+  const wait = more > 0 ? ` If they do not come down tonight, you are to come back on the ${more === 1 ? "next night" : `${more === 2 ? "two" : "three"} nights following`}, and no more.` : " This is the last night you are to wait for them.";
   return {
     id: "pickup",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
     lines: [
-      `On the seventh night after landing them you are to return to the same cove, which now bears ${cove} of you, and take off the persons you landed, with whatever they bring.`,
+      `On the night of the ${night}th of December, a day before the half moon, you are to return to the same cove, which now bears ${cove} of you, and take off the persons embarked with you and landed there, with whatever they bring.${wait}`,
       "They will show a light from the head of the cove, in groups of three flashes, from about eight o'clock in the evening. You will answer it with a single light, and not before, and then send your boat. If no light is shown, or the wrong one, you are not to send in.",
       "When they are aboard you will stand off, so as to be out of sight of the land by daylight, and make the best of your way to Jersey. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
     ],

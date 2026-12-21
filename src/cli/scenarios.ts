@@ -117,7 +117,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     kind: "sailing",
     hidden: true,
     describe: "The pickup.\n"
-      + "HMS Pelican, 18, brig-sloop, hove to three miles off the cove at four in the evening, the seventh night after the landing. "
+      + "HMS Pelican, 18, brig-sloop, hove to three miles off the cove at four in the evening, the 6th of December, a day before the half moon. "
       + "The passengers are ashore, to be taken off before first light; they will show a light. help night, help landing.",
     create: (seed?: number, o?: ScenarioOptions) => pickupLevel(seed ?? 1, pickupNightOf(o?.night), o?.pickup),
   },

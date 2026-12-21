@@ -197,13 +197,34 @@ export function weekDone(c: Career): Career {
   return { ...structuredClone(c), service: { ...c.service, part: "pickup" } };
 }
 
+/** The last night she waits for them (T170): the 9th of December, the third after the 6th. */
+const LAST_PICKUP = 9;
+
+/**
+ * A pickup night ended without them taken off (T170): she stands off for the day and comes back the next night, to
+ * the 9th; then they are left ashore, an honest attempt, played again from the 6th.
+ */
+function pickupNotMade(c: Career, night: 6 | 7 | 8 | 9): Career {
+  const out = structuredClone(c);
+  if (night < LAST_PICKUP) {
+    out.service = { ...out.service, pickupNight: (night + 1) as 7 | 8 | 9, evening: "Master: She stood off before daylight, sir, out of sight of the land. We'll be off the cove again tonight, and the moon sets an hour later." };
+    return out;
+  }
+  const tried = recordAttempt(out, SERVICE);
+  tried.service = { ...tried.service, pickupNight: 6, evening: "The fourth night passes with no boat sent off for them, and Captain d'Auvergne's orders allow no more: the passengers are left ashore. (The pickup is to be played again, from the 6th.)" };
+  return tried;
+}
+
 /**
  * The pickup night ended (J5): the passengers taken off end the mission, its outcome by what the week did
  * (a-particular-service.md, "Outcomes"): one battery destroyed is par ("approved": nothing of this service goes in
  * the Gazette, J7), a second or a prize as well is better, none is empty. Its close is the scene "service-close". Left ashore at daybreak, the night counts as an honest attempt and stays ahead.
  */
 export function pickupEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore", stranded: Stranded | null = null): Career {
-  if (ended !== "taken-off") return recordAttempt(c, SERVICE);
+  if (ended !== "taken-off") {
+    if (stranded && !stranded.floats) return wrecked(c);
+    return pickupNotMade(c, c.service?.pickupNight ?? 6);
+  }
   if (stranded && !stranded.floats) return wrecked(c);
   if (stranded) { c = structuredClone(c); hazarded(c, stranded, "pickup"); }
   const week = c.service?.week;

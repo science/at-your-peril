@@ -26,8 +26,9 @@ describe("mission 2's outcome at the pickup", () => {
   it("taken off with nothing destroyed passes, but is empty", () => {
     expect(pickupEnded(withWeek([]), "taken-off").missions["a-particular-service"]!.outcome).toBe("empty");
   });
-  it("left ashore is an attempt, and the night stays ahead", () => {
-    const c = pickupEnded(withWeek(["erquy"]), "left-ashore");
+  it("left ashore on the last night, the 9th, is an attempt, and the night stays ahead (T170: before it, she waits the next)", () => {
+    const at = withWeek(["erquy"]);
+    const c = pickupEnded({ ...at, service: { ...at.service, pickupNight: 9 } }, "left-ashore");
     expect(c.missions["a-particular-service"]).toMatchObject({ attempts: 1, honest: true });
     expect(c.missions["a-particular-service"]!.outcome).toBeUndefined();
     expect(c.path[0]).toBe("a-particular-service");

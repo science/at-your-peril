@@ -6,7 +6,7 @@
  * that did not pass; a scene's pages and choices; a page for a mission not yet built; and an ended career's
  * choices. `papers` at any of its prompts shows the career page.
  */
-import { BACKGROUNDS, DEFAULT_NAME, newCareer, type Background, type Career } from "../exercise/career.ts";
+import { BACKGROUNDS, DEFAULT_NAME, newCareer, serviceDate, type Background, type Career } from "../exercise/career.ts";
 import { introPages, wrap } from "../exercise/intro.ts";
 import { MISSIONS, isMission, type MissionId } from "../exercise/missions.ts";
 import { applyEffects, type Beat } from "../exercise/scenes.ts";
@@ -119,9 +119,10 @@ function service(f: CareerFlow): FlowResult {
   // A night to be played again, and why (J7 1: not floated by the flood), shown once.
   const said = c.service?.evening ? ["", ...wrap(c.service.evening)] : [];
   if (c.service?.evening) { const { evening: _shown, ...rest } = c.service; keep(f, { ...c, service: rest }); }
-  // The seventh night: the pickup (J5).
-  if (servicePart(c) === "pickup") return { lines: [...title, ...said, ...wrap("The seventh night: she goes back to the cove for the passengers.")], then: { level: "pickup", service: true } };
-  return { lines: [...title, ...said, ...wrap("The night of the landing: your orders are read to you as she lies off the coast.")], then: { level: MISSIONS[SERVICE].level!, service: true } };
+  // The pickup's night (J5; T170: the 6th to the 9th of December), and the landing's (the 28th or the 29th of November).
+  const date = serviceDate(c);
+  if (servicePart(c) === "pickup") return { lines: [...title, ...said, ...wrap(`The night of the ${date}th of December: she goes back to the cove for the passengers.`)], then: { level: "pickup", service: true } };
+  return { lines: [...title, ...said, ...wrap(`The night of the ${date}th of November: your orders are read to you as she lies off the coast.`)], then: { level: MISSIONS[SERVICE].level!, service: true } };
 }
 
 /** "once", "twice", "three times" (T83, C3). */
