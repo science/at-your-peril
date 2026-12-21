@@ -1589,6 +1589,33 @@ The coordinator's defaults (the user may overrule them in UAT):
    - the first command's plans measured before and after (the ruse and straight plans, 20 seeds), and golden.
 6. Help (sails, the con) and `docs/player/` sails page; `the-con.md`'s "As built".
 
+### T161. "What do you make of her?" of a man-of-war says what she last fired and at what (at-your-peril-48, with T154's remainder) (the user's UAT, 2026-12-20)
+
+The user, in UAT: ""what do you make of the vigilante" (or warship) should include what shot she has last fired and
+where she was aiming."
+
+How it stands: `makeOf` (`src/cli/deck.ts`) gives her bearing, range, course and speed and her force. With T154, her
+state comes first (struck, beaten, a prize). It says nothing of her guns.
+
+The coordinator's defaults (the user may overrule them in UAT):
+1. **Her last fire, after her state and before her bearing,** for any vessel that has fired in the last ten minutes:
+   - "She fired her larboard broadside forty seconds ago, sir: chain, at our rigging."
+   - "She's firing her bow chaser at the Marie-Jeanne, sir: round shot, falling short."
+   - "She last fired four minutes ago, sir: round shot at our hull."
+   - None in ten minutes: "She has not fired these ten minutes, sir."
+2. **Only what our people could tell**, as T154's states and `seen.ts` already do:
+   - **The shot,** by the sound of it and by what it does. Round shot holes the hull and throws up single splashes.
+     Grape and canister throw a spray of small splashes and come only close. Chain and bar shot whirr and cut the
+     rigging. A shot nobody saw land is told as "her guns" without the kind.
+   - **Her aim,** high or low, from where her shot struck or fell: our rigging, our hull, short, over, or another
+     vessel named.
+   - **Which side or chaser,** if our people saw the smoke.
+   - **Out of sight, or too far to tell:** "She fired a minute ago, sir; I couldn't see at what."
+3. **The same words** in "what is she doing?" and "how is she firing?". Also in the study's label if room allows,
+   as one short line: "chain, high, 40 s ago".
+4. **Tests:** the Vigilante firing chain at our rigging, then round shot at our hull; firing at a merchant of ours;
+   not fired for ten minutes; out of sight. Help (asking) and the player page.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
