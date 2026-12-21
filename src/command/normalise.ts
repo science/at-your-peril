@@ -58,6 +58,8 @@ export function normalise(line: string): Normalised {
     // A point as charts and the deck's ribbon write it: "SWbW" is SW by W.
     .replace(/\b([nsew]{1,2})b([nsew])\b/g, "$1 by $2")
     .replace(/\bstu'?n'?s'?(?:ai)?ls\b|\bstuddingsails\b/g, "studding sails")
+    // The chasse-marée as players spell it (the user's UAT, 2026-12-21: "the chassee-marie"); not "chase the Marie-Jeanne".
+    .replace(/\bchass?e{1,2} mar(?:ie|ee|e|y)\b(?! jeanne)/g, "chasse maree")
     .replace(/[^a-z0-9'¼½¾<> ]+/g, " ")
     .replace(/<dot>/g, ".")
     .replace(/(^|\s)'+|'+(?=\s|$)/g, "$1")

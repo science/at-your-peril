@@ -379,6 +379,9 @@ when you are chased, guns are shifted to the chase ports at the bow or the stern
   The first lieutenant gives the whole time when you order it, the shift, the loading and the
   running out ("about four minutes, before they are loaded and run out"), and says "The bow chasers
   are run out, sir: two long 9-pounders" when they are ready.
+- **Secured at their ports:** securing the guns houses the chasers where they stand. `run out the bow
+  chasers` then runs them out there ("The bow chasers are at their ports, sir: run them out, aye
+  aye"); run out already, "The bow chasers are there already, sir."
 - **What they bear on:** it depends on where the gun stands.
   - A bow gun on an open deck (a forecastle, or a sloop's or brig's flush deck) fires through a port
     in the bulwark beside the head. It bears from a little across the stem to four points on its
@@ -420,8 +423,9 @@ the one the guns are laid on.
 - **At quarters,** any loaded gun on her side; run out already, it fires at the next moment in
   the roll, otherwise within half a minute.
 - **When no gun bears** ahead of her (she lies astern, or too far forward for the guns' 25° of
-  training), he says so: "No gun of ours will bear ahead of her, sir. Put her on our beam, and a
-  gun will bear." Chasing her from astern, the bow chasers would bear: he says "Beat to quarters and
+  training), he says so, naming her and where she lies: "No gun of ours will bear ahead of the
+  Marie-Jeanne, sir: she is astern of us, five cables off. Put her on our beam, and a gun will bear." A warning
+  shot ordered with no vessel named is for the last vessel warned, and he names her. Chasing her from astern, the bow chasers would bear: he says "Beat to quarters and
   shift the bow chasers forward, and they will" (at quarters already, only "Shift the bow chasers
   forward"). At quarters, "shift the bow chasers forward"
   ([chasers](commands.md)) brings them to the bow ports, and the warning shot is then theirs. A gun

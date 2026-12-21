@@ -16,7 +16,7 @@ import { CABLE } from "../core/units.ts";
 import { reachOf } from "./tactics.ts";
 import { chasePortBody, GUN_KINDS, type GunSpec } from "../ship/guns.ts";
 import type { ChaseMount, ShipClass } from "../ship/types.ts";
-import { ensureGuns, gunPace, type GunsState } from "./guns.ts";
+import { ensureGuns, gunPace, runOutThese, type GunsState } from "./guns.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
 import { isOurs, ours, type Vessel, type World } from "./world.ts";
@@ -45,7 +45,7 @@ export const CHASE_SAME_WAY = 60;
 
 
 export type ShiftAnswer =
-  | { ok: true; port: ChasePort | null; guns: number; seconds: number }
+  | { ok: true; port: ChasePort | null; guns: number; seconds: number; runOut?: true }
   | { ok: false; why: "not at quarters" | "none" | "forbidden" | "already" }
   | { ok: false; why: "clearing"; seconds: number };
 
@@ -140,7 +140,12 @@ export function shiftChasers(world: World, to: ChasePort | null, v: Vessel = our
   if (!atQuarters(world, v)) return { ok: false, why: "not at quarters" };
   if (!clearedForAction(world, v)) return { ok: false, why: "clearing", seconds: clearingLeft(world, v) };
   const moving = guns.filter((g) => { const s = st.state[g.id]!; return !s.dismounted && (s.shifting ? s.shifting.to !== to : (s.chase ?? null) !== to); });
-  if (!moving.length) return { ok: false, why: "already" };
+  if (!moving.length) {
+    // At their port already, but housed there with the guns secured: run them out where they stand.
+    const housed = to ? guns.filter((g) => !st.state[g.id]!.shifting) : [];
+    const seconds = housed.length ? runOutThese(world, v, housed) : null;
+    return seconds === null ? { ok: false, why: "already" } : { ok: true, port: to, guns: housed.length, seconds, runOut: true };
+  }
   const seconds = shift(world, v, moving, to);
   return { ok: true, port: to, guns: moving.length, seconds };
 }

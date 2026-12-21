@@ -774,10 +774,14 @@ function warningAnswer(world: World, target?: string): string[] {
   if (notOurColours(world, her.id) && offerOwnColours(world, flying, { how: "warning", target: her.id })) {
     return [inquiryWords(world.officers.inquiry!, world)];
   }
+  // No vessel named, the last warned is meant: she is named, lest the words for another were lost (the user's UAT,
+  // 2026-12-21: "the chassee-marie" read as no vessel, and the shot was laid on our prize astern, unsaid).
+  const spoken = spokenName(world, her.id) ?? her.ship.name, named = /^the /i.test(spoken) ? spoken : `the ${spoken}`;
+  const the = target === undefined ? named : undefined;
   const r = fireWarningShot(world, her.id);
   if (r.ok) {
     const when = r.seconds >= 60 ? ` The long six will be cast loose and fired in ${minutesWords(Math.round(r.seconds / 60) * 60).replace(/^one minute$/, "a minute")}.` : "";
-    return [`A shot across her bows, aye aye, sir.${when}`];
+    return [`A shot across ${the ? `${the}'s` : "her"} bows, aye aye, sir.${when}`];
   }
   switch (r.why) {
     case "no target": return ["At which vessel, sir? Name her, and I'll put a shot across her bows."];
@@ -788,8 +792,12 @@ function warningAnswer(world: World, target?: string): string[] {
       if (g) return [`No gun of ours bears ahead of her from the broadside, sir. ${atQuarters(world, us) ? "Shift" : "Beat to quarters and shift"} the bow chasers forward, and they will; or put her on our beam.`];
       // On our beam already, and too close for a shot to clear her stem (T83, item 4).
       const abeam = Math.abs(Math.abs(norm180(relativeBearing(us.ship, her.ship))) - 90) <= 25;
-      return [abeam ? "She's too close aboard, sir: no gun will bear ahead of her and clear her stem. Open the distance a little, and one will."
-        : "No gun of ours will bear ahead of her, sir. Put her on our beam, and a gun will bear."];
+      // She is named, and where she lies, so a shot laid on the wrong vessel is plain (the user's UAT, 2026-12-21).
+      if (abeam) return [`${capital(named)} is too close aboard, sir: no gun will bear ahead of her and clear her stem. Open the distance a little, and one will.`];
+      const off = Math.abs(norm180(relativeBearing(us.ship, her.ship)));
+      const far = rangeWords(byEye(Math.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y) / NAUTICAL_MILE));
+      const lies = `she is ${off > 135 ? "astern of us" : off > 100 ? "abaft our beam" : "before our beam"}, ${far} off`;
+      return [`No gun of ours will bear ahead of ${named}, sir: ${lies}. Put her on our beam, and a gun will bear.`];
     }
     case "long guns only": return ["Only the long sixes can be fired without beating to quarters, sir, and neither bears."];
     case "none loaded": return ["No gun that bears is loaded, sir."];
@@ -1589,6 +1597,7 @@ function chasersAnswer(world: World, port: "bow" | "stern" | "back"): string {
   const name = kind ? GUN_KINDS[kind.kind]!.name : "guns";
   const minutes = (sec: number) => { const m = Math.max(1, Math.round(sec / 60)); return m === 1 ? "about a minute" : `about ${countWords(m)} minutes`; };
   if (port === "back") return `Return ${where} to their broadside ports, aye aye, sir: ${minutes(r.seconds)}.`;
+  if (r.runOut) return `The ${port} chasers are at their ports, sir: run them out, aye aye: ${minutes(r.seconds)}.`;
   // The whole time, to loaded and run out at the new ports (T81, 9: "about three minutes" was the shift alone, and took ten).
   const us = ours(world), shifting = (us.cls.armament ?? []).filter((g) => gunsOf(us).state[g.id]?.shifting?.to === port);
   return `Shift ${where}, aye aye, sir: the ${name}s to the ${port} ports, ${minutes(chasersReadyIn(world, us, shifting))}, before they are loaded and run out.`;

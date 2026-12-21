@@ -539,6 +539,24 @@ export function runOut(world: World, side?: GunSide, v: Vessel = ours(world)): G
   return order(world, v, "run-out", side);
 }
 
+/**
+ * These guns, and no others, run out where they stand (cast loose and loaded first, if they are not): the chase guns
+ * housed at their chase ports when the guns were secured (the user's UAT, 2026-12-21). The seconds it takes, or null
+ * when every one is run out, or wanted so, already.
+ */
+export function runOutThese(world: World, v: Vessel, guns: readonly GunSpec[]): number | null {
+  const st = ensureGuns(v);
+  const these = guns.filter((g) => !st.state[g.id]!.dismounted && st.state[g.id]!.want !== "run-out");
+  if (!these.length) return null;
+  for (const g of these) {
+    const s = st.state[g.id]!;
+    s.want = "run-out";
+    s.load = true;
+    delete st.told?.[g.side];
+  }
+  return estimate(world, v, st, these);
+}
+
 /** "Secure your guns" ("house your guns"). They are housed loaded, if loaded. */
 export function secureGuns(world: World, side?: GunSide, v: Vessel = ours(world)): GunsAnswer {
   return order(world, v, "secured", side);
