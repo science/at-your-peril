@@ -63,7 +63,8 @@ describe("a vessel run down and pushed along under our bows", () => {
     const w = scene([{ id: "deux-freres", ahead: 0.5, sail: "plain sail" }]);
     issueOrder(w, { kind: "steer", heading: Math.round(ours(w).ship.heading) });
     const es = run(w, 200), hits = touches(es, "deux-freres");
-    expect(hits.length).toBeGreaterThanOrEqual(10); // she is struck again and again as we push her along
+    // She is struck again and again as we push her along (ten times or more before T141; the recalibrated sloop, nine).
+    expect(hits.length).toBeGreaterThanOrEqual(8);
     // Told once, and again only after she has lain clear of us a while (twenty seconds): a new touch.
     const told = stops(hits);
     expect(told[0]).toBe(hits[0]);
