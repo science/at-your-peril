@@ -167,21 +167,21 @@ Also found by: sail, canvas, reef, studding. The guide's page: [Sails](sails.md)
 ```text
 SAILS
 
-Sail is set as a plan: a named set of sails, from bare poles up to all sail.
+Sail is set as a plan: a named set of sails, from bare poles up to all sail. A plan you name is
+the master's to keep, no more than it, shifted and reefed as wind and heading change (help con).
   sails                       list the plans, and any canvas in its gear, let fly or split
   make sail topsails          or just "topsails", "set plain sail", "reef topsails"
   make sail all sail          everything, studding sails too ("set studding sails", "crowd sail")
   shorten sail                one step less sail ("take in sail"); make more sail: one more
   take another reef           one more reef in the topsails; shake out a reef: one fewer
-  make all sail she can carry a standing order: the master sets the most she will bear, and
-                              shifts sail himself as the wind and her heading change ("crack on")
+  make all sail she can carry the most she will bear, with no plan over it ("crack on")
 A step goes from the plan she has or is making: all sail; all plain sail; plain sail; reefed
 topsails and topgallants; reefed topsails; double-reefed topsails; courses and close-reefed
 topsails; close-reefed topsails; storm staysails; bare poles. Off that ladder with topsails set
 (under topsails, say), a step is one reef in the topsails or one out, and nothing else.
 
 Or work sails by name: one ("the fore topsail", "the mainsail") or a kind on every mast (royals,
-topgallants, topsails, courses, headsails, staysails, everything). The rest stay as they are.
+topgallants, topsails, courses, headsails, staysails, everything). It is yours; he keeps the rest.
   clew up the topgallants     into their gear, not furled ("haul up the courses", "brail up the
                               spanker", "haul down the jib"): set again in a minute
   furl the royals             clewed up and stowed aloft ("hand the royals")
@@ -656,13 +656,16 @@ and how it is trimmed). Both together are "the ship". You have one when your las
 stands as you gave it. The master has one when you gave him an aim and left the means to him.
 
   The helm goes to the master   a vessel's course, a course round marks, beating to a mark
-  The sails go to the master    a speed of our own, a vessel's speed, all sail she'll bear
+  The sails go to the master    a sail plan by name (the most he will set; fighting sail and the
+                                courses hauled up are one), a speed of our own, a vessel's speed,
+                                all sail she'll bear
   The ship goes to the master   a station on a vessel, closing or opening from her, laying her
                                 aboard
   The helm comes back to you    steer a course, full and by, so many points to larboard or
                                 starboard, tack, wear, heave to
-  The sails come back to you    a sail plan by name, a sail set, furled or reefed, a sail
-                                shivered or filled by hand, heave to
+  A sail comes back to you      a sail set or reefed by name while he keeps the rest: "The fore
+                                course is yours, sir; I keep the rest." Taken in, it lowers his plan
+  The sails come back to you    heave to
 
 He says so each time one changes hands:
   - "I have the sails, sir." "I have the helm, sir." "I have the ship now, sir.", and with the

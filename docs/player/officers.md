@@ -137,15 +137,18 @@ Which order does what:
 
 - **The helm goes to the master:** a vessel's course, a course round marks ("sail the course",
   "round No. 1"), beating to a mark.
-- **The sails go to the master:** a speed of our own ("make five knots"), a vessel's speed ("match
-  her speed", "a knot over her"), and "all sail she'll bear".
+- **The sails go to the master:** a sail plan by name, which he keeps with your plan as the most
+  he may set ([Sails](sails.md#a-plan-is-the-masters-to-keep)), a speed of our own ("make five
+  knots"), a vessel's speed ("match her speed", "a knot over her"), and "all sail she'll bear".
 - **The ship goes to the master:** a station on a vessel, closing or opening from her, following
   her motions, laying her aboard, getting her under way (until she is under command).
 - **The helm comes back to you:** steer a course, full and by, so many points to larboard or
   starboard, tack, wear, heave to. A tack or a wear of your own ends a course round marks: say
   "sail the course" to give it back to him.
-- **The sails come back to you:** a sail plan by name, a sail set, furled or reefed, a sail
-  shivered or filled by hand, heave to. Hove to under "all sail she'll bear", the order waits:
+- **A sail comes back to you:** a sail set, furled or reefed by name, while he keeps the rest
+  ("The fore course is yours, sir; I keep the rest."). Taking in a course, a topgallant, a royal
+  or a studding sail lowers the plan he keeps instead.
+- **The sails come back to you:** heave to. Hove to under "all sail she'll bear", the order waits:
   he takes the sails again when she fills.
 
 **Ask him what he would advise** ("what would you advise?", "what would serve?", "what do you

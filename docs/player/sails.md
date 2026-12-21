@@ -37,6 +37,31 @@ in, "double-reefed" two, "close-reefed" all of them.
 - `make sail all sail`, or `set studding sails`, or `crowd sail`.
 - `bare poles`, `take in all sail`, `hand all sail`.
 
+## A plan is the master's to keep
+
+A plan you name leaves the master the sails, with your plan as the most he may set: "Aye aye,
+sir: topsails. All hands to shorten sail. I have the sails, sir." From then on he works the sails
+under it as he does under "all she'll bear". As she alters course or the wind changes, he sets or
+takes in the staysails, the spanker and the jibs for her point of sail, reefs when the wind rises,
+and shakes the reefs out when it falls. He never sets more than your plan: under topsails no
+course or topgallant goes up, and under fighting sail the courses stay hauled up and the
+topgallants in. If she could carry more, he asks, as he would of a plan in your own hands.
+
+A sail you order by name stays yours: "Set the fore course, aye aye, sir. The fore course is
+yours, sir; I keep the rest." He leaves it as you ordered it until you name a plan again or give
+him the sails. Taking in a course, a topgallant, a royal or a studding sail is different: it
+lowers the plan he keeps. So "haul up the courses" under plain sail leaves him the sails, under
+plain sail without the courses. Hauling up the courses is a plan named even when the sails are
+yours: "make fighting sail" or "up courses" gives him the sails under fighting sail.
+
+With no plan named (at the start of a level, say) the sails are yours, and a sail you order by
+name leaves them so. His own sail work on the ship, bringing her to an anchor or shortening sail
+for a tow, ends any plan you named.
+
+Asked "what are your intentions?", he says so: "carry what serves her, and no more than topsails".
+Keeping station or a speed, he works the sails under your plan too
+([Keeping station](station-keeping.md)).
+
 ## A step at a time
 
 You can also order a step from the sail she carries, without naming a plan:
@@ -107,7 +132,8 @@ sails come in when the wind comes forward ("Taking in the studding sails, sir, n
 close-hauled: they'll not draw with the wind forward."), even while the hands are still setting
 them: he calls them in half a minute after she hauls her wind. He sets studding sails only once
 the wind has kept abaft the beam for three minutes, not for a short board. It lasts until you
-order a sail plan yourself.
+order a sail plan yourself, which he then keeps as the most he may set
+([A plan is the master's to keep](#a-plan-is-the-masters-to-keep)).
 
 ## Too much sail, and too little
 
