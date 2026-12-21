@@ -563,7 +563,8 @@ function sailAtAnEnd(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: Ship
   const beyond = !("preset" in next)
     || (change === "more" && ladder.includes(limits.ceiling) && ladder.indexOf(next.preset) < ladder.indexOf(limits.ceiling))
     // A ceiling that is no plan on the class's ladder (fighting sail, the topsails: T137) is judged by its canvas.
-    || (change === "more" && !ladder.includes(limits.ceiling) && presetArea(cls, next.preset) > presetArea(cls, limits.ceiling))
+    // (Another ship's ceiling may be a plan her class does not have, "all plain sail" of a lugger: no cap, as before.)
+    || (change === "more" && !ladder.includes(limits.ceiling) && !!cls.presets[limits.ceiling] && presetArea(cls, next.preset) > presetArea(cls, limits.ceiling))
     || (change === "less" && ladder.includes(limits.floor) && ladder.includes(next.preset) && ladder.indexOf(next.preset) > ladder.indexOf(limits.floor));
   if (change === "less") {
     // Too fast with his spilling at an end (T55): the sail work worth its cost, a reef or the next plan down, or none.
