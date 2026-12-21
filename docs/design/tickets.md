@@ -1639,6 +1639,38 @@ The coordinator's defaults (the user may overrule them in UAT):
 5. **Tests:** "N" with a question open steers north and leaves the question open; "S" at sea steers south; "st"
    gives the status; replay the user's two lines.
 
+### T163. The holes drawn in her side and the harm the glass reports agree (at-your-peril-75, after T152 and T153 land) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "I'm using the telescope on the vigilante and can see her hull has been hit but "no harm to be seen"
+is indicated. Maybe this is accurate and those balls didn't penetrate?"
+
+Why (the coordinator's reading of main): the page and the study use two different rules.
+- **The page draws a hole** (`tools/deck/src/holes.ts`, T17) for every strike on her hull that the frame shows,
+  within `HOLE_SEEN`, 1,800 m (about 10 cables). That includes a ball that glanced off (`falls`' kind "strike"
+  with any part).
+- **The study's harm** (`herHarm` in `src/orders/seen.ts`, read by `study.ts`) counts her hull hit only for a ball
+  that went through or lodged ("A glancing ball leaves no hole to be seen"). It counts none at all beyond
+  `HOLES_SEEN_RANGE`, 3 cables, glass or no glass.
+- So between 3 and 10 cables, or for balls that glanced, the glass shows holes and the words say "no harm to be seen".
+
+The coordinator's defaults (the user may overrule them in UAT):
+1. **One rule for what can be seen of her side,** in one place in `src/`, read by both the frame and `herHarm`:
+   - by the glass (the study, and the deck page's glass), about 6 cables (ESTIMATE, between the two now);
+   - by eye, the first lieutenant's reports without his glass, 3 cables as now.
+
+   The page draws a hole only where the study could see one.
+2. **A ball that glanced off** is drawn as a scar, a pale scrape on her paint, not a hole. The study says so: "her
+   side scored where shot glanced off". Balls that went through or lodged are holes: "hulled", as now. The user's
+   guess is part of the answer: some of those balls did not go in.
+3. **The words** read the count as now (hulled, hulled often), adding the glanced line only when no ball went in.
+4. **Tests:**
+   - a ball through at 5 cables is a hole on the page and "hulled" in the study;
+   - one glancing off is a scar and "scored";
+   - at 8 cables neither shows;
+   - the deck browser test's holes still pass.
+
+   Update the help on the glass (what the study tells).
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
