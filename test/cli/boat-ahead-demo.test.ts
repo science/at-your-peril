@@ -93,14 +93,16 @@ describe("the boat ahead, played through the REPL", () => {
     expect(until(s, "wait 1", /First lieutenant: The hoy station lies .* of us, sir, if we mean to try it next\./, log, 6)).toBe(true);
   }, 240_000);
 
-  it("the single trial (npm start boat): with way on her the boat may be stove, and the captain is told so before the clock runs", () => {
+  // T147 fault 5 (the user's option (a)): the master asks first, and the risk is taken only when the captain says so.
+  it("the single trial (npm start boat): with way on her the boat may be stove, and the captain is asked before the clock runs", () => {
     const s = createSession(SCENARIOS.boat!.create(1, { par: false }));
     const log: string[] = [];
     expect(say(s, "orders", log)).toMatch(/is to exercise her people at working with her boats[\s\S]*1\. lie to by the mark boat/);
     expect(say(s, "status", log)).toMatch(/crew: hove to/);
     say(s, "steer SE", log);
     say(s, "wait 3", log);
-    expect(say(s, "hoist out the cutter", log)).toMatch(/^First lieutenant: Hoist out the cutter, aye aye, sir\. .* We've \w+( and a \w+)? knots of way on, sir: she may be stove against the side as she takes the water\./);
+    expect(say(s, "hoist out the cutter", log)).toMatch(/^First lieutenant: Hoist out the cutter, aye aye, sir\. .*\nMaster: We've \w+( and a \w+)? knots of way on, sir: lowered now, the cutter may be stove against the side as she takes the water\. Shall I heave to, wait, or lower her now\?/);
+    expect(say(s, "lower her now", log)).toBe("Master: Lower away, aye aye, sir: she may be stove against the side as she takes the water.");
     expect(say(s, "wait 0.1", log)).toMatch(/I have noted the time, sir/);
   }, 60_000);
 });

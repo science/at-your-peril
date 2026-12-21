@@ -695,8 +695,8 @@ Heave to first: the danger is the boat alongside with a tackle on her, lowered o
   - More way: she may be stove (her planking broken in) against the side. One chance in four at
     two knots, nearly certain at four. Force 5: the sea alone may do it, one time in ten; force
     6, one in three. A stove boat is lost for the day.
-  - Hoisting out, the first lieutenant names the danger. Hoisting in with too much way on, he
-    asks: "Shall I wait until the way is off her?" Yes, or no answer: then. No: at once.
+  - Out, the master asks: "Shall I heave to, wait, or lower her now?" (now takes the risk). In,
+    the first lieutenant: "Shall I wait until the way is off her?" Yes or silence: then. No: now.
 
 How it goes:
   - The work takes 1.3 times as long in force 4, 1.7 in 5, 2.5 in 6; refused in 7. Drill helps.

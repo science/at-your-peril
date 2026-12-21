@@ -860,15 +860,16 @@ export function wayAtRecall(world: World, boat: string, name: string, haul?: "ha
 /**
  * A boat ordered hoisted out to a prize with more way on the ship than she can be lowered in (the play of seed 27205,
  * 2026-12-18: the cutter swayed out three quarters of an hour unremarked): the master asks once whether to heave to or
- * wait. Returns whether he asked.
+ * wait. A plain hoist out (`now`, T147 fault 5, the user's option (a)) is asked the same, with a third answer, to lower
+ * her now and take the risk. Returns whether he asked.
  */
-export function wayAtLowering(world: World, boat: string, name: string): boolean {
+export function wayAtLowering(world: World, boat: string, name: string, now = false): boolean {
   const me = ours(world), o = world.officers;
   const way = Math.abs(toKnots(me.ship.u));
   // Standing her off a danger, he does not offer to heave to: the boat waits for the way to come off (ce, after 75's note).
   if (!o.enabled || way <= SAFE_WAY || me.crew.manoeuvre?.kind === "heave-to" || o.silenced.includes("way-on-for-boat") || standingOffDanger(me)) return false;
   o.inquiry = {
-    ...ofKind("way-on-for-boat"), facts: { way: way.toFixed(2), name, lower: "yes" }, proposal: { kind: "heave-to" },
+    ...ofKind("way-on-for-boat"), facts: { way: way.toFixed(2), name, lower: "yes", ...(now ? { now: "yes", boat } : {}) }, proposal: { kind: "heave-to" },
     at: world.t, matter: `lower ${boat}`, offered: true,
   };
   return true;

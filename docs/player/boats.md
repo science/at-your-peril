@@ -430,10 +430,21 @@ boat is dragged along the side and may be stove (her planking broken in).
 So heave to, wait for her way to come off, and then give the order. Only her way at the moment
 of danger counts. Way on while the hands clear away does no harm.
 
-**Hoisting out with way on, or in a sea,** the first lieutenant says so as he acknowledges the
-order, and begins: "We've five knots of way on, sir: she may be stove against the side as she
-takes the water." The boat takes the water some minutes later, so you have that long to take the
-way off.
+**Hoisting out with more than a knot and a half of way on,** the first lieutenant acknowledges the
+order and the hands begin, and the master asks: "We've five knots of way on, sir: lowered now, the
+cutter may be stove against the side as she takes the water. Shall I heave to, wait, or lower her
+now?" The same question is asked of a boat sent to take possession of a prize, without the third
+answer.
+
+- `heave to` (or `yes`): he heaves her to, and the boat is lowered when the way is off.
+- `wait` (or `no`): she is swayed out ready and waits for the way to come off, however you take it
+  off.
+- `lower her now` (or `lower away`): she is lowered as soon as she is swayed out, with the way on,
+  and may be stove. "Lower away, aye aye, sir: she may be stove against the side as she takes the
+  water."
+
+With less way, in a sea, the first lieutenant names the danger as he acknowledges the order:
+"There's a sea running, sir: she may be stove against the side as she takes the water."
 
 **Hoisting in with more than a knot and a half of way on,** he does not hook on. The hands go to
 the tackles and make ready, and he asks: "We've two and a half knots of way on, sir: she may be

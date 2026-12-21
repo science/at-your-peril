@@ -371,6 +371,11 @@ function hoistAnswer(world: World, way: "out" | "in" | "clear" | "secure", id: s
   // Hoisting in with way on, the first lieutenant will not hook on until it is off her, and asks if that is wanted.
   if (way === "in" && askHookOn(world, id)) return [`${aye} ${inquiryWords(world.officers.inquiry!, world)}`];
   if (way === "in" && wayKn > SAFE_WAY) return [`${aye} We've ${knotsWords(wayKn)} of way on, sir: we'll hook on when the way is off her.`];
+  // Hoisting out with way on, the master asks: heave to, wait, or lower her now (T147 fault 5, the user's option (a)).
+  if (way === "out" && wayKn > SAFE_WAY && wayAtLowering(world, id, name, true)) {
+    me.boats.work!.hookOn = "way-off";
+    return [aye, `${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}`];
+  }
   const danger = hoistDanger(world, way);
   return [danger ? `${aye} ${danger}` : aye];
 }

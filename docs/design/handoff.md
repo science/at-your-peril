@@ -668,7 +668,10 @@ From journal `2026-12-21T04-28-56-first-command.jsonl` (`npx tsx src/cli/journal
   have it" and "give it them" (as a bare "fire": a broadside while the guns are held, else Jev's question), "keep
   firing broadsides", "fire both broadsides" (normalised to two orders), "get some men on the pumps", and "put men on
   the pumps" (it was read as landing a party at a place called the pumps). "How are the guns manned?" is the guns
-  question with `crews`, answered by `gunCrewsWords` first. Fault 5 (two rules for lowering with way on) is put to the
+  question with `crews`, answered by `gunCrewsWords` first. Fault 5, the user's option (a): a plain hoist out over 1.5 knots asks as the possession does, through
+  `wayAtLowering(..., now = true)` (facts `now`, `boat`), with a third answer, "lower her now" (`LOWER_NOW` and
+  `lowerNow` in session.ts, setting `hookOn = "now"`; `hookOnWhen` now takes a hoist out too); the boat trial's tests
+  answer it (`test/cli/lowering-with-way.test.ts`). Before that, fault 5 was put to the
   coordinator: the two rules are two orders (a plain hoist out lowers with the warning, as the boat trial wants;
   taking possession waits for the way to come off). Tests: `test/cli/offline-fire-words.test.ts`, `repairs.test.ts`.
 - **T169, "at your peril".** The Admiralty's Jersey orders (`interlude.ts`) and both forms of the raid's

@@ -235,11 +235,11 @@ describe("the boats (the-boat-ahead.md)", () => {
     expect(say(s, "status")).not.toMatch(/cutter/);
   });
 
-  it("warns as the order is given that with way on she may be stove", () => {
+  it("warns as the order is given that with way on she may be stove, and asks first (T147 fault 5)", () => {
     const s = game(); // under topsails
     ours(s.clock.world).ship.u = 2.6; // five knots
     expect(say(s, "hoist out the cutter")).toBe(
-      "First lieutenant: Hoist out the cutter, aye aye, sir. She'll be in the water and manned in eleven minutes. We've five knots of way on, sir: she may be stove against the side as she takes the water.");
+      "First lieutenant: Hoist out the cutter, aye aye, sir. She'll be in the water and manned in eleven minutes.\nMaster: We've five knots of way on, sir: lowered now, the cutter may be stove against the side as she takes the water. Shall I heave to, wait, or lower her now?");
   });
 
   describe("the ship's way and the boat (recovering-the-boat.md)", () => {

@@ -80,6 +80,7 @@ import { accomplishedTasks, type Letter, type Progress } from "../exercise/progr
 import { beaufortForce } from "../weather/beaufort.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
+import { hookOnWhen } from "../crew/boats.ts";
 import { agoWords, canvasOut, declinedWords, describeOrder, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
 import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
@@ -760,6 +761,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     }
     // An officer's question is answered before the line is read as an order. A reply Jev read
     // (or the command log kept) is logged with it, so a replay needs no Jev.
+    const lowered = answered ? null : lowerNow(s, text);
+    if (lowered) return lowered;
     const answer = answered ?? (world.officers.inquiry ? choiceAnswer(world.officers.inquiry, text) : null)
       ?? (world.officers.inquiry && !(asked && alone && YES_NO.includes(cmd)) ? replyOffline(text) : null);
     if (answer && world.officers.inquiry) {
@@ -1156,10 +1159,36 @@ const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Reco
   },
 };
 
+/**
+ * "Lower her now" (T147 fault 5, the user's option (a)): the third answer to the master's "heave to, or wait?" asked of a
+ * plain hoist out, which lowers her with the way on and takes the risk of her being stove.
+ */
+const LOWER_NOW = /^(?:lower (?:her|it|the (?:boat|cutter|launch|jolly boat|pinnace|gig|yawl))(?: away)?(?: now)?|lower away|lower now|lower her anyway|chance it)$/;
+const lowerNowAsked = (q: { kind: string; facts: Record<string, string | undefined> }) => q.kind === "way-on-for-boat" && q.facts.now === "yes";
+
 /** The two answers a question offering two courses takes, for the prompt (T147, 4), or null for a yes-or-no question. */
 function choiceWords(q: { kind: string; facts: Record<string, string | undefined> }): string | null {
   const c = CHOICES[q.kind];
-  return c && c.when(q.facts) ? `${c.say[0]}; ${c.say[1]}` : null;
+  if (!c || !c.when(q.facts)) return null;
+  return lowerNowAsked(q) ? `${c.say[0]}; ${c.say[1]}; lower her now` : `${c.say[0]}; ${c.say[1]}`;
+}
+
+/** The captain's "lower her now": the question closed, the boat lowered with the way on, and the risk said. */
+function lowerNow(s: Session, text: string): string[] | null {
+  const world = s.clock.world, q = world.officers.inquiry;
+  if (!q || !lowerNowAsked(q)) return null;
+  const said = text.toLowerCase().replace(/[.,!?;:]+/g, " ").replace(/\bsir\b/g, "").replace(/\s+/g, " ").trim();
+  if (!LOWER_NOW.test(said)) return null;
+  const entry: CommandEntry = { t: world.t, line: text };
+  s.history.push(entry);
+  if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+  note(s, { kind: "answer", answer: "no", tier: "lexicon" });
+  noteCaptain(world);
+  s.lastAsked = null;
+  answerQuestion(world, "no");
+  resume(s.clock);
+  hookOnWhen(ours(world).boats, "now");
+  return drain(s, [spoken("master", "Lower away, aye aye, sir: she may be stove against the side as she takes the water.")]);
 }
 
 function choiceAnswer(q: { kind: string; facts: Record<string, string | undefined> }, text: string): "yes" | "no" | null {

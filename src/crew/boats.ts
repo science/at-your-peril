@@ -317,9 +317,12 @@ export function startHoistIn(boats: BoatsState, id: string, windKn: number, crew
   return begin(boats, id, "hoist-in", windKn, crew);
 }
 
-/** When the hands are to hook on to the boat being hoisted in (BoatWork.hookOn). Nothing with no hoisting in in hand. */
+/**
+ * When the hands are to hook on to the boat being hoisted in, or lower the boat being hoisted out (BoatWork.hookOn;
+ * "lower her now", T147 fault 5). Nothing with no hoisting in hand.
+ */
 export function hookOnWhen(boats: BoatsState, when: "way-off" | "now"): void {
-  if (boats.work?.kind === "hoist-in") boats.work.hookOn = when;
+  if (boats.work?.kind === "hoist-in" || boats.work?.kind === "hoist-out") boats.work.hookOn = when;
 }
 
 /** The evolution in hand, for `status`: its stage, and the seconds it has still to run as things are. */

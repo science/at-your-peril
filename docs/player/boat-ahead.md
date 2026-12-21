@@ -24,8 +24,9 @@ mark boat, the cutter on the booms, and the Port Admiral's orders on the screen.
 1. **`hoist out the cutter`.** The clock starts with this order: the master says "I have noted
    the time, sir: it runs until she is stowed again." Hoisting out takes about ten and a half
    minutes in this breeze. Do it with the ship stopped: with more than a knot of way on, the boat
-   may be stove against the side (see [The ship's boats](boats.md)), and the first lieutenant
-   warns you as he acknowledges the order.
+   may be stove against the side (see [The ship's boats](boats.md)). With more than a knot and a
+   half on, the master asks "Shall I heave to, wait, or lower her now?"; `lower her now` takes
+   the risk.
 2. **`away the cutter`.** She makes sail, casts off and stands away on her first leg.
 3. **Follow her.** There are three ways.
    - `keep station two cables astern of the cutter`: the master fills the sails, judges her
