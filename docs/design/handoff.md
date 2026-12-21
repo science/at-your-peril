@@ -608,7 +608,14 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
   keep station two cables astern of her; our flags edge-on, the first of her beam, her quarters or astern from which
   `flagAngle` reaches `REMEDY_ANGLE`, judged with the ship moved there as she is. It is then an Inquiry, and its own
   `reask` (15, 30, then 60 minutes) asks again after a no. Words: `remedyWords` "abeam" and "quarter". The
-  coordinator's "send the jolly boat or rehoist" were not built: the station covers both causes.
+  coordinator's "send the jolly boat or rehoist" were not built (the coordinator agreed: the station covers both).
+- **6, a gun with the recall** (the user's choice, via the coordinator). For the recall, with the boat able to see the
+  ship, `gunRemedy` offers a gun to windward first (order kind `signal-gun`, carried out in `issueOrder`). A gun fired
+  while a hoist of ours flies sets `Hoist.gun` (`stepSignalGun`); the boat officer takes a recall so marked 20 to 60 s
+  after (`GUN_HEEDED`), legible or not. Lexicon frames `GUN_WITH_SIGNAL` (deck-lexicon.ts), queued for the re-record.
+  Tests in `test/orders/boat-signals.test.ts` (the cutter lying to dead to leeward: unread after five minutes without
+  the gun, taken within 150 s of the order with it). 21's case, seed 5 of the boat level, no longer goes unread on
+  main: 4.5 to 5 minutes from the recall to alongside, before and after.
 - **11, the pumps.** A number above those at the pumps is the number in all (the user's playtest of 12-11); a number
   no more than are there is that many more (the coordinator's default). `ManPumps` carries `had`; every answer with
   men already there says "N more ... M in all".
