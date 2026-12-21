@@ -595,6 +595,31 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T149 and T145: the day complete with a success, and alerts on both pages (2026-12-20, strangers worktree, session ce)
+
+**T149** (the user's decision, through the coordinator). A new career outcome, `gazetted-below` (`Outcome` in
+`src/exercise/missions.ts`): one escort beaten and a merchant taken, not par (`belowParMet`, `src/orders/convoy.ts`);
+the fog in that state the same. Verdict "below" in `firstCommandVerdict`; the Gazette entry as par; the Admiral's
+answer `BELOW_ANSWER` (lukewarm); standing `{ admiral: 1 }` (par is admiral +1, seamanship +1; ESTIMATE); its own
+words in the scenes (`interlude.ts`, `jersey.ts`), as they fall back to par's otherwise. `dayComplete(w)`: par or
+below-par met and no unbeaten escort within `STILL_FIGHTING` (half a mile); `mayMakeForPort` holds then too. The
+first lieutenant's make-for-port question carries `facts.complete`: "The day's work may be counted a success, sir.
+Shall we gather the prizes and make for the rendezvous, or is there more to be done?", and `describeEvent` adds the
+note "(The level is complete. You may end it now, or play on for more.)"; asked again at half an hour, then hourly
+(T132's rule). `status` says so. It replaces T132's offer where both escorts have struck and a prize is taken. Tests:
+`test/cli/day-complete.test.ts`, `test/exercise/career-outcomes.test.ts`. `scripts/escorts.ts` reports the career
+outcome of each game. Measured: the coded plans beat both escorts in every game, so T149 changes none of their
+outcomes (19 seeds of the ruse plan identical before and after, the run cut short by low memory); the poor-crew
+`--nerve` games are measured next. The survey of every level's end, part 4, is `level-endings.md`.
+
+**T145** (the user's request). `alertsOf(session)` in `src/cli/session.ts`, `Alert` in `src/present/alerts.ts`; sent
+as `{type: "alerts"}` on both sockets (`src/cli/viz-server.ts`). The deck page's Alerts filter and the slate's urgent
+lines (`tools/deck/src/words.ts`, `main.ts`); the god view's log All and Alerts and the heads-up's urgent lines
+(`tools/viz/src/words.ts`, `main.ts`). Our boat in another vessel's tow left off the slate (`boatsReportRoutine`,
+`src/orders/boats.ts`; `CaptainView.boatsRoutine`). Browser tests in `test/deck/e2e.test.ts` and `test/viz/e2e.test.ts`.
+Also: the deck's eraser browser test now clicks marks clear of the others (T144 pencils a stranger again as more of
+her is made out, and two marks a few pixels apart took each other's click).
+
 ### T137: fighting sail's two open questions, and T147 fault 2 (2026-12-20, wet-sails worktree, session 4b)
 
 From the user's interview of 2026-12-20, passed on by the coordinator; fault 2 of 48's agent UAT

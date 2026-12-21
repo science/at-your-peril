@@ -1,7 +1,8 @@
 # Alerts: what is open, and the status panels keeping what matters (T145)
 
-**Status:** the coordinator passed on the user's request on 2026-12-20 (ticket T145, moved from 75 to ce). This is the
-short design note it asks for. Building follows it.
+**Status:** built 2026-12-20 (ce, the strangers worktree), both pages, as below. The coordinator passed on the
+user's request on 2026-12-20 (ticket T145, moved from 75 to ce). The god view's helpers are `hudAlertLines` and
+`alertItems` in `tools/viz/src/words.ts`; its Alerts are under the Log panel's heading, not in a bar of their own.
 
 ## The user's words, verbatim
 
