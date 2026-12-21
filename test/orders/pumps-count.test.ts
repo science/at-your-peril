@@ -27,12 +27,25 @@ describe("the pumps: how many men", () => {
     expect(r).toMatchObject({ ok: true, men: 2 });
   });
 
-  it("asked for fewer than are there: they stay as they are, and he says so", () => {
+  // T147, 11 (the agent's UAT of 2026-12-20, game a; the coordinator's default, for the user to overrule): after "More
+  // can get at the handles, if you name how many", a number no more than are there means that many more.
+  it("a number no more than are there: that many more, and he says the total", () => {
     const w = atQuarters(), us = ours(w);
     manPumps(w, us);
-    const r = manPumps(w, us, 4);
-    expect(menAtPumps(us)).toBe(fullPumpCrew(us.cls));
-    expect(pumpsWords(r)).toBe("There are eight men at the pumps already, sir.");
+    const r = manPumps(w, us, 4, "trimmers");
+    expect(menAtPumps(us)).toBe(fullPumpCrew(us.cls) + 4);
+    expect(pumpsWords(r)).toBe("Four more men to the pumps, aye aye, sir, from the sail trimmers: twelve in all. She'll be slower in stays and at the braces.");
+  });
+
+  it("a number above those there is the number in all, and he says the total", () => {
+    const w = atQuarters(), us = ours(w);
+    manPumps(w, us);
+    expect(pumpsWords(manPumps(w, us, 16, "trimmers"))).toBe("Eight more men to the pumps, aye aye, sir, from the sail trimmers: sixteen in all. She'll be slower in stays and at the braces.");
+  });
+
+  it("none there yet: no 'more' and no total", () => {
+    const w = atQuarters(), us = ours(w);
+    expect(pumpsWords(manPumps(w, us, 8, "trimmers"))).toBe("Eight men to the pumps, aye aye, sir, from the sail trimmers. She'll be slower in stays and at the braces.");
   });
 
   it("at full crews, more men may still be sent: he says so; at the most, nobody more can get at the handles", () => {

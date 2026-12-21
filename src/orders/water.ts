@@ -15,6 +15,7 @@
  *   and nothing need sink").
  * The pumps are step 4b.
  */
+import { numberWords } from "../core/words.ts";
 import { Rng } from "../core/rng.ts";
 import type { GunSide } from "../ship/guns.ts";
 import type { ShipClass } from "../ship/types.ts";
@@ -83,8 +84,7 @@ export function tonsPerFoot(cls: ShipClass): number {
 /** What the well reads (feet). */
 export const wellFeet = (v: Vessel): number => DRY_FEET + (v.ship.water ?? 0) / 1000 / tonsPerFoot(v.cls);
 
-const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-const word = (n: number) => WORDS[n] ?? String(n);
+const word = (n: number) => (n === 0 ? "no" : numberWords(n));
 
 /** "three feet six inches": the well's depth in words. */
 export function wellDepth(feet: number): string {
@@ -230,9 +230,10 @@ export const menAtPumps = (v: Vessel): number => partyMen(partyOf(v, "pumps"));
  * men still wanted, which the first lieutenant asks before taking from the guns; `pairs`: the pairs of guns that would
  * leave without a crew; `total`: the men at the pumps once they came.
  */
-export type InOrder = { ok: true; men: number; from: "order"; idlers?: number; spare: number; trimmers: number; short: number; pairs: number; madeUp: number; total: number };
+export type InOrder = { ok: true; men: number; from: "order"; idlers?: number; spare: number; trimmers: number; short: number; pairs: number; madeUp: number; total: number; had?: number };
 
-export type ManPumps = Drawn | InOrder | { ok: false; why: "manned" | "full" | "there"; have: number };
+/** `had`: the men at the pumps before these came, for "N more ... M in all" (T147, 11). */
+export type ManPumps = (Drawn & { had?: number }) | InOrder | { ok: false; why: "manned" | "full" | "there"; have: number };
 
 /**
  * Men to the pumps by the captain's order (the user: the men stay at the guns until the captain orders
@@ -243,22 +244,27 @@ export type ManPumps = Drawn | InOrder | { ok: false; why: "manned" | "full" | "
  * trimmers. Not at quarters, the watch, and nothing else is changed.
  */
 export function manPumps(world: World, v: Vessel, men?: number, from?: "guns" | "trimmers" | "spare" | "idlers"): ManPumps {
-  // A number of men is the number at the pumps in all (playtest 2026-12-11), never more than can get at the handles.
+  // A number of men above those at the pumps is the number in all (playtest 2026-12-11); a number no more than are there
+  // is that many more (T147, 11, the coordinator's default: after "More can get at the handles, if you name how many").
+  // Never more than can get at the handles.
   const have = menAtPumps(v), most = mostPumpCrew(v.cls);
-  const want = Math.min(men ?? fullPumpCrew(v.cls), most) - have;
+  const want = men !== undefined && men > 0 && men <= have ? Math.min(men, most - have) : Math.min(men ?? fullPumpCrew(v.cls), most) - have;
   if (want <= 0) {
     const why = have >= most ? "manned" : men === undefined ? "full" : "there";
     const p = partyOf(v, "pumps"), r: ManPumps = { ok: false, why, have };
     if (p) p.last = r;
     return r;
   }
-  if (from === "guns" || from === "trimmers" || !atQuarters(world, v)) return drawParty(world, v, "pumps", want, from === "guns" || from === "trimmers" ? from : "watch");
+  if (from === "guns" || from === "trimmers" || !atQuarters(world, v)) {
+    const d = drawParty(world, v, "pumps", want, from === "guns" || from === "trimmers" ? from : "watch");
+    return d.ok ? { ...d, had: have } : d;
+  }
   // The idlers named (T138, the user): they first, then the rest in T131's order.
   const idlers = from === "idlers" ? drawIdlers(world, v, "pumps", want) : 0;
   const r = drawInOrder(world, v, "pumps", want - idlers);
   const p = partyOf(v, "pumps");
   const plan = r.short ? planGuns(v, r.short) : null;
-  const got: InOrder = { ok: true, men: idlers + r.spare + r.trimmers, from: "order", ...(from === "idlers" ? { idlers } : {}), ...r, pairs: plan?.silenced ?? 0, madeUp: madeUpOf(plan?.filled), total: have + want };
+  const got: InOrder = { ok: true, men: idlers + r.spare + r.trimmers, from: "order", ...(from === "idlers" ? { idlers } : {}), ...r, pairs: plan?.silenced ?? 0, madeUp: madeUpOf(plan?.filled), total: have + want, had: have };
   if (p) p.last = got;
   return got;
 }
@@ -282,26 +288,31 @@ export function pumpsWords(r: ManPumps): string {
     if (r.why === "there") return `There are ${menWords(r.have)} at the pumps already, sir.`;
     return "There's nobody left to take, sir.";
   }
-  if (r.from === "watch") return `${cap(menWords(r.men))} of the watch to the pumps, aye aye, sir.`;
+  if (r.from === "watch") return `${lead(r)} of the watch to the pumps, aye aye, sir${inAll(r)}.`;
   if (r.from === "order") return [inOrderWords(r), r.short ? shortWords(r) : ""].filter(Boolean).join(" ");
-  if (r.from === "trimmers") return `${cap(menWords(r.men))} to the pumps, aye aye, sir, from the sail trimmers. She'll be slower in stays and at the braces.`;
-  return `${cap(menWords(r.men))} to the pumps, aye aye, sir, from the after guns' crews.${gunsLeftWords(r)}`;
+  if (r.from === "trimmers") return `${lead(r)} to the pumps, aye aye, sir, from the sail trimmers${inAll(r)}. She'll be slower in stays and at the braces.`;
+  return `${lead(r)} to the pumps, aye aye, sir, from the after guns' crews${inAll(r)}.${gunsLeftWords(r)}`;
 }
+
+/** "Eight men", or "Eight more men" with men at the pumps already (T147, 11). */
+const lead = (r: { men: number; had?: number }) => (r.had ? `${cap(word(r.men))} more ${r.men === 1 ? "man" : "men"}` : cap(menWords(r.men)));
+/** ": sixteen in all" with men at the pumps already, else nothing. */
+const inAll = (r: { men: number; had?: number }) => (r.had ? `: ${word(r.had + r.men)} in all` : "");
 
 /** The men who came in the user's order (T131), or "" if none did. */
 function inOrderWords(r: InOrder): string {
   if (!r.men) return "";
-  const head = `${cap(menWords(r.men))} to the pumps, aye aye, sir`;
+  const head = `${lead(r)} to the pumps, aye aye, sir`, all = inAll(r), more = all ? `,${all.slice(1)}` : "";
   const slow = r.trimmers ? " She'll be slower in stays and at the braces." : "";
   // The idlers named (T138): he says which men went.
   if (r.idlers !== undefined) {
     const parts = [r.idlers ? `${word(r.idlers)} of the idlers` : "", r.spare ? `${word(r.spare)} of the hands to spare` : "", r.trimmers ? `${word(r.trimmers)} from the sail trimmers` : ""].filter(Boolean);
     const said = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]!;
-    return `${head}: ${said}.${slow}`;
+    return `${head}: ${said}${more}.${slow}`;
   }
-  if (!r.trimmers) return `${head}, of the hands to spare.`;
-  if (!r.spare) return `${head}, from the sail trimmers.${slow}`;
-  return `${head}: ${word(r.spare)} of the hands to spare and ${word(r.trimmers)} from the sail trimmers.${slow}`;
+  if (!r.trimmers) return `${head}, of the hands to spare${all}.`;
+  if (!r.spare) return `${head}, from the sail trimmers${all}.${slow}`;
+  return `${head}: ${word(r.spare)} of the hands to spare and ${word(r.trimmers)} from the sail trimmers${more}.${slow}`;
 }
 
 /**

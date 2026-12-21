@@ -455,6 +455,9 @@ officer whose matter it is, when he would know it:
   the servants, four in the sloop, then the hands to spare; he says which went), "send the
   waisters to the pumps" (the sail trimmers: her sail work is slower), "put four men on the pumps
   from the guns" or "secure the pumps". Not at quarters, the watch pumps and nothing else changes.
+  A number above the men already at the pumps is the number in all; a number no more than are there
+  is that many more. Either way he says the total: "Four more men to the pumps, aye aye, sir, from
+  the sail trimmers: twelve in all."
   At quarters, with no station named, the men come from the hands to spare first, then from the sail
   trimmers she can spare. When those are all at work the first lieutenant asks before he thins the
   guns: "The hands to spare are all at work, sir. Shall I take four from the after guns' crews? The
