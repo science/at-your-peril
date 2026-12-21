@@ -359,7 +359,7 @@ export function sweepsWords(work: "out" | "half" | "in" | "relieve", r: SweepsOr
     : was === "half" ? "All the sweeps, aye aye, sir." : "Out sweeps, aye aye, sir.";
   if (r.from === "watch" || fewer) return { master };
   if (r.from === "surplus") return { master, lieutenant: "The hands to spare are at the sweeps, sir: the guns are fully manned." };
-  const left = gunsLeftWords({ men: r.guns ?? r.men, silenced: r.silenced, filled: r.filled });
+  const left = gunsLeftWords({ men: r.guns ?? r.men, silenced: r.silenced, filled: r.filled }, true);
   return { master, lieutenant: `${work === "relieve" ? "Fresh men from the after guns' crews" : "The after guns' crews"} are at the sweeps, sir.${left}` };
 }
 

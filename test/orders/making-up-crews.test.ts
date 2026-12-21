@@ -8,14 +8,24 @@
 import { describe, expect, it } from "vitest";
 import { casualtiesOf } from "../../src/orders/damage.ts";
 import { gunPace, gunsOf, manGunsFrom } from "../../src/orders/guns.ts";
-import { drawSurplus, GUN_CREWS, partyOf, surplusLeft } from "../../src/orders/parties.ts";
+import { drawSurplus, GUN_CREWS, idlersLeft, partyOf, surplusLeft } from "../../src/orders/parties.ts";
 import { beatRetreat } from "../../src/orders/quarters.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
 import { enforce } from "../../src/orders/rulings.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { gunsInHand } from "../../src/present/guns-state.ts";
-import { engaged, frigateAtSea, sail } from "./support.ts";
+import { engaged as engagedWithIdlers, frigateAtSea, idlersElsewhere, sail } from "./support.ts";
+
+/**
+ * Engaged, her idlers at other work (T138: they go to the guns first), so that these tests make up the crews from the
+ * hands to spare and the rest as T19 and T82 built it.
+ */
+const engaged = (o: { seed: number }): World => {
+  const w = engagedWithIdlers(o);
+  idlersElsewhere(w);
+  return w;
+};
 
 const down = (w: World, men: Record<string, number>) => {
   const r = casualtiesOf(ours(w));
@@ -69,6 +79,18 @@ describe("making up the gun crews", () => {
     const w = frigateAtSea({ seed: 1 });
     down(w, { "upper-5": 10 });
     expect(gunsOf(ours(w)).men?.["upper-5"]).toBe(0);
+    expect(surplusLeft(ours(w))).toBe(7);
+  });
+});
+
+describe("the idlers first (T138)", () => {
+  it("a crew with every man down is made up from the idlers, then the hands to spare", () => {
+    const w = engagedWithIdlers({ seed: 1 });
+    expect(idlersLeft(ours(w))).toBe(10);
+    down(w, { "upper-5": 10 });
+    expect(gunsOf(ours(w)).madeUp?.["upper-5"]).toBe(10);
+    expect(workable(w, "upper-5")).toBe(true);
+    expect(partyOf(ours(w), GUN_CREWS)!.from).toMatchObject({ idlers: 10, surplus: 0 });
     expect(surplusLeft(ours(w))).toBe(7);
   });
 });
@@ -138,13 +160,14 @@ describe("guns silent for want of men (real damage)", () => {
     events.filter((e) => e.type === "DamageReported").map((e) => describeEvent(e as never, w)).filter((x) => x && /can't be worked/.test(x));
 
   it("the first lieutenant names the guns no crew can be made up for, and what would free men", () => {
-    const w = engaged({ seed: 1 });
+    const w = engagedWithIdlers({ seed: 1 });
     w.damage = "real";
     down(w, { "upper-5": 10, "upper-6": 10, "upper-7": 9, "upper-8": 10 });
-    // Seven to spare and the one man left: the number seven's crew made up to eight, three silent.
+    // Ten idlers, seven to spare and the one man left: the number seven's crew made up to ten, the number five's to
+    // eight, two silent.
     const said = silentWords(w, sail(w, 10));
     expect(said).toHaveLength(1);
-    expect(said[0]).toMatch(/^First lieutenant: The number five, six and eight guns can't be worked, sir: I've no more hands to make up their crews\. Only men from the sails or the marines would man them\.$/);
+    expect(said[0]).toMatch(/^First lieutenant: The number six and eight guns can't be worked, sir: I've no more hands to make up their crews\. Only men from the sails or the marines would man them\.$/);
     expect(silentWords(w, sail(w, 60))).toHaveLength(0); // said once
   });
 

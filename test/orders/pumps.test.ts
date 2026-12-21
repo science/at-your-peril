@@ -18,7 +18,7 @@ import { noteFindings } from "../../src/orders/damage.ts";
 import { manPumps, pumpingTph, pumpsOf, pumpTph, stopPumps, menAtPumps, fullPumpCrew, stepWater, wellFeet } from "../../src/orders/water.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import type { Ruling } from "../../src/orders/rulings.ts";
-import { frigateAtSea, sail } from "./support.ts";
+import { frigateAtSea, idlersElsewhere, sail } from "./support.ts";
 
 const ruling = (r: Partial<Ruling>): Ruling => ({ t: 0, by: "vigilante", kind: "through", men: 0, ...r });
 const D18 = 0.127;
@@ -60,6 +60,8 @@ describe("the pumps", () => {
     const aftmost = guns.reduce((a, g) => (g.number > a.number ? g : a));
     const foremost = guns.reduce((a, g) => (g.number < a.number ? g : a));
     const full = gunPace(us, st0, aftmost)!;
+    drawSurplus(w, us, "rigging", 17); // nobody to make up the guns (T138)
+    idlersElsewhere(w);
     const r = manPumps(w, us, undefined, "guns");
     expect(r).toMatchObject({ ok: true, men: 8, from: "guns", silenced: 0 });
     expect(menAtPumps(us)).toBe(8);
@@ -162,7 +164,7 @@ describe("the carpenter presses for men", () => {
     drawSurplus(w, us, "rigging", 17);
     drawParty(w, us, "fother", trimmersFree(us), "trimmers");
     const asked = execute(s, "man the pumps").join("\n");
-    expect(asked).toContain("The hands to spare are all at work, sir. Shall I take eight from the after guns' crews? Every pair would keep a crew, the slower for it.");
+    expect(asked).toContain("The hands to spare are all at work, sir. Shall I take eight from the after guns' crews? The idlers would make up their crews as far as they go. Every pair would keep a crew, the slower for it.");
     expect(menAtPumps(us)).toBe(0);
     execute(s, "no");
     expect(menAtPumps(us)).toBe(0);
@@ -177,7 +179,8 @@ describe("the carpenter presses for men", () => {
     execute(s, "beat to quarters");
     drawSurplus(w, us, "rigging", 17);
     drawParty(w, us, "fother", trimmersFree(us), "trimmers");
-    drawParty(w, us, "boat", 18, "guns"); // every crew at its working half
+    drawParty(w, us, "boat", 22, "guns");
+    enforce(w, us); // the idlers make up four (T138): every crew at its working half
     expect(execute(s, "put four men on the pumps").join("\n")).toContain("Shall I take four from the after guns' crews? That would leave the two aftermost pairs of guns without crews.");
   });
 

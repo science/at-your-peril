@@ -273,8 +273,8 @@ others back, and she turns on the spot, a quarter of the compass in about three 
 They help in a light air and do nothing once the sails draw: past 4 knots they no longer push
 her, and the master will not get them out. Nor in a sea of a metre and a half.
 
-At quarters the men come from the hands to spare and then the after guns' crews, and the first
-lieutenant says how many pairs of guns are left without crews. Half the sweeps cost fewer guns.
+At quarters the men come from the hands to spare and then the after guns' crews, made up from the
+idlers while any are left; the first lieutenant says what pairs of guns are left without crews.
 
 After an hour at the sweeps the men tire and she slows, by about an eighth. Relieve them, or lay the
 sweeps in for a quarter of an hour's spell. Men back at the guns from the sweeps load a tenth
@@ -728,9 +728,9 @@ Heave to first: the danger is the boat alongside with a tackle on her, lowered o
     asks: "Shall I wait until the way is off her?" Yes, or no answer: then. No: at once.
 
 How it goes:
-  - The work takes 1.3 times as long in force 4, 1.7 in force 5, 2.5 in force 6. In force 7 it
-    is refused. A well-drilled crew is quicker, a poor one slower.
+  - The work takes 1.3 times as long in force 4, 1.7 in 5, 2.5 in 6; refused in 7. Drill helps.
   - One boat in the tackles at a time. Guns abreast a boat alongside hold their fire.
+  - At quarters her crew (marines, prime seamen, hands to spare) go with her; prizes keep theirs.
   - She comes to your lee side. Recalled with the ship not hove to nor at anchor, the first
     lieutenant names the side and offers to heave to. Over two knots on, she waits for the way.
   - She waits for your signal: three minutes lying to at the end of her course and the first
@@ -1018,7 +1018,7 @@ Loading and running out take an average crew about a minute and three quarters f
 is quicker, a carronade quickest. One crew serves each pair of guns, one on either side of the
 deck, and loads one at a time: loading both broadsides takes twice as long. Guns are housed
 loaded. A gun short of men is slower, under half its crew silent: at quarters the first lieutenant
-makes it up (from marines or sail trimmers too if you send them) or says what would free men.
+makes it up from idlers and hands to spare (marines, trimmers if sent) or says what would free men.
 
 The powder: 80 rounds a gun (an exercise's allowance in its place), shot uncounted, in status.
 Each gun loaded takes a cartridge; the gunner reports a quarter left and none, then guns run empty.
@@ -1076,7 +1076,8 @@ Both stand till you cease fire; together: fire as they bear on any enemy within 
 One crew works each pair of guns, larboard and starboard, loading one gun at a time. Men for the
 pumps or a repair come from the hands to spare, then the sail trimmers; before he takes any from
 the guns the first lieutenant asks, and "from the guns" takes them at once (a boat's crew and the
-capstan's take them without asking). He takes the men above each crew's working half first.
+capstan's take them without asking). He takes the men above each crew's working half first, and
+makes the crews up from the idlers, then the hands to spare, while any are left.
 More: docs/player/gunnery.md
 ```
 

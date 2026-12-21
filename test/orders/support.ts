@@ -17,6 +17,7 @@ import { colours } from "../../src/orders/colours.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { estimateWeatherliness, issueOrder } from "../../src/orders/orders.ts";
 import { toRad } from "../../src/core/angles.ts";
+import { idlersLeft } from "../../src/orders/parties.ts";
 
 /**
  * The cutter at the end of her course, lying to, and the frigate (bare poles, heading east, the wind from the
@@ -199,4 +200,12 @@ export function brigCarrying(opts: { seed?: number } = {}): World {
   });
   issueOrder(w, { kind: "carry-sail" });
   return w;
+}
+
+/**
+ * Her idlers at other work and none left to make up the guns (T138), for a test of the guns thinned as T131 and T19
+ * built it: a party holding them.
+ */
+export function idlersElsewhere(w: World, v: Vessel = ours(w)): void {
+  (v.parties ??= []).push({ id: "idlers-elsewhere", from: { idlers: idlersLeft(v) }, since: w.t });
 }

@@ -70,6 +70,33 @@ another ship) its size and skill drop together, more when the men lost were able
 Named people are the commissioned and warrant officers, the midshipmen, the clerk, the coxswain,
 the petty officers, and the named hands of section 6.
 
+### Men put into a group, and why groups (T138, roadmap only; the user, 2026-12-20)
+
+T138 built the numbers: a boat's crew at quarters takes marines and prime seamen from the tops, and a
+gun crew thinned by any party, or by men struck, is made up from the idlers and then the hands to spare
+(`src/orders/parties.ts`, `makeUpGuns`). The idlers work the guns as well as the men they replace for
+now. What is not built, and belongs here:
+
+- **Quality falls by the men put in.** A group's quality (`src/crew/company.ts`, K1) would become the
+  weighted mean of its men's ratings: a gun crew of four seamen made up with two idlers or landsmen
+  falls by the share they make of it times the gap in rating (an idler perhaps two points below an able
+  seaman, ESTIMATE). The men taken away matter too: prime seamen sent in a boat take the best of the
+  tops with them, the trade section 4 names for prize crews.
+- **It rises back as they are worked up.** Drill and action (section 4) raise the newcomers' share
+  toward the group's own, over days of exercise and faster in action, so a crew made up in the morning
+  fights a little worse that afternoon and as well as before after a week of exercising the guns.
+- **Why groups, not men.** The game keeps skill by group because every model that reads skill reads a
+  group: a gun crew's pace, the trimmers' hands, a boat's pull. A group needs one number and a mix of
+  ratings; a man-by-man record needs each man's station in the watch, quarter and station bill, his
+  ratings for gun and tops, and the bookkeeping of every draw, return, wound and death against named
+  men. For a brig-sloop of 121 that is about 120 records moved by every party; for a frigate 260. The
+  cost is less the memory than the rules: every draw (T131's order, the boats, the pumps, the make-up)
+  would have to choose which men, and the choice would show in nothing the player sees unless a model
+  read individual skill. **What a person-level record would buy** is named hands (section 6) and
+  stories ("Barlow from the maintop went in the cutter"); the plan keeps those few men named and lets
+  the group carry the rest. It is not near: it would follow K-steps that give the groups their skills
+  (`the-ships-company-plan.md`), and the mix of ratings per group is the step before it.
+
 ## 2. Skills: each must change a number the simulation uses
 
 Rule: **no skill without a consumer.** A skill is added only when some model reads it. That keeps

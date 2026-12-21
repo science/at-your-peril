@@ -795,6 +795,40 @@ No new Jev verb or model kind; the lines to record are in `rerecord-queue.md`, T
 Period words: Falconer's exercise (gunnery.md, 5.1) has "Point your guns" then "Fire". "Stand by" for the guns and
 "on my word" are inferences. Help `firing` lists the four ways; `docs/player/gunnery.md` has them at the head of
 "Firing".
+### T138: a boat's crew drawn as the period drew it, and the guns made up from the idlers (2026-12-20, boat-crews worktree, session 75)
+
+The user's interview: "The boat loses crew but not all from the guns ... whatever crews are lost from the guns are
+replaced by idlers if available." With the coordinator's defaults. Built:
+
+- **Found first:** a boat's crew was released at `BoatManned` (T113 part 5), so from the moment she was manned her
+  men counted as back at their guns, and prize crews never left the company. Now, at quarters, her party
+  (`boat:<id>`) stays until she is stowed or stove; a boat manned at quarters with no crew mustered has them
+  mustered then (`stepBoatWork`, `src/orders/boats.ts`). Not at quarters the watch's party is released as before.
+- **The mix** (`musterBoatCrew`, `drawCrew`): at quarters, going armed (cleared away, or her errand a prize):
+  `BOAT_MARINES` (a fifth of her crew, `drawMarines`) and two prime seamen from the sail trimmers (one under
+  `PRIME_TWO`, eight men), her cox'n among them; otherwise her cox'n alone. The rest by T131's order, then the guns.
+  `Mustered` now says each part; the first lieutenant: "Her crew: two marines, two prime seamen from the tops and
+  six of the hands to spare." ESTIMATES all.
+- **Prize crews** stay in their prize as a party `prize:<vessel>` (`manPrize`, called where the convoy takes a prize,
+  `src/orders/convoy.ts`): from our boat, `moveMen` moves them out of the boat's party (marines first, then one
+  prime seaman, then the rest); from the ship herself (laid aboard, or the prize's own boat), five drawn as an
+  armed boat's crew.
+- **The guns made up** (`makeUpGuns`, `src/orders/parties.ts`, called from `enforce` each step): every gun crew
+  thinned by a party is made up from the idlers (`IDLER_SHARE`, a third of the quarter bill's officers and idlers,
+  ESTIMATE: 4 in the Albatross, 10 in the Apollo; recorded as "idlers", no group) and then the hands to spare,
+  first bringing each crew that would fall under its working half up to it, then the rest, aftmost first. They are
+  held in the `made-up` party, whose `fills` count against `menAway`, so a crew made up counts as whole everywhere
+  (T19's make-up, `planGuns`, `crewPace`). `planGuns` projects the same make-up, so `silenced` and the ask's pairs
+  are what is left after it; `Drawn.filled` and `madeUpWords`/`gunsLeftWords` say it ("The after guns' crews are
+  made up from the idlers."), and `takeFromGunsAsk` says "The idlers would make up their crews." The repairs'
+  ask counts the hands to spare the work would take first as gone (`planGuns`'s `spareGoing`).
+- **T19** (men struck) takes the idlers first too, then the hands to spare, the marines and trimmers with leave:
+  the coordinator's reading of the user's words, for the user to overrule at UAT.
+- **Roadmap, not built:** a crew made up with idlers works worse until worked up again
+  (`ships-company.md`, "Men put into a group, and why groups").
+- **Open:** "send the idlers to the pumps" is still read as the hands to spare (T131's lexicon), while the guns'
+  make-up now calls a third of the officers and idlers "the idlers". Asked of the coordinator.
+
 ### T131: men for work from the hands to spare, then the trimmers, then asked of the guns (2026-12-19, pumps worktree, session 75)
 
 The user's UAT and interview ("spare hands, and ask"). Built:

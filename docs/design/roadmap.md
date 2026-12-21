@@ -269,7 +269,10 @@ council of war and resolved in beats, and scenes ashore and aboard with named NP
 sees none of it as numbers, only through what his people tell him. Its requirements KR1 to KR7
 apply earlier: skills per group and a record of who did the work to working up and milestone 3,
 casualties drawn by rating to milestone 2's damage model, the treatment ledger to milestone 3,
-the scene contract to milestone 4, and groups that lose men to prize crews to milestone 5. Skills
+the scene contract to milestone 4, and groups that lose men to prize crews to milestone 5. A group made
+up with idlers or landsmen works worse until it is worked up again, and a boat's prime seamen take the tops'
+best with them (T138; `ships-company.md`, "Men put into a group, and why groups"); the numbers are built,
+the quality not. Skills
 held at a fixed standard until then, each with its hook in the code named in `ships-company.md`:
 the lookouts and the watch on vessels; the time to clear for action (6, 8 or 12 minutes for a
 skilled, average or raw company; skilled for now); and the officers of the quarters drawing the

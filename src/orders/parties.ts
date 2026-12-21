@@ -182,19 +182,23 @@ export function makeUpGuns(world: World, v: Vessel): Record<string, number> {
   return give;
 }
 
-/** The crews made up from the idlers, said by the first lieutenant after a draw from the guns (T138); "" if none were. */
-export function madeUpWords(d: { men: number; filled?: Filled }): string {
+/**
+ * The crews made up from the idlers, said by the first lieutenant after a draw from the guns (T138); "" if none were.
+ * `their`: said after a sentence that names the after guns' crews already ("Their places at the guns are taken by ...").
+ */
+export function madeUpWords(d: { men: number; filled?: Filled }, their = false): string {
   const f = d.filled;
   if (!f || f.idlers + f.spare <= 0) return "";
   const from = f.idlers && f.spare ? "the idlers and the hands to spare" : f.idlers ? "the idlers" : "the hands to spare";
-  return f.idlers + f.spare >= d.men ? ` The after guns' crews are made up from ${from}.` : ` The after guns' crews are made up from ${from} as far as they go.`;
+  const far = f.idlers + f.spare >= d.men ? "" : " as far as they go";
+  return their ? ` Their places at the guns are taken by ${from}${far}.` : ` The after guns' crews are made up from ${from}${far}.`;
 }
 
 /** How many of a draw's men are made up (T138). */
 export const madeUpOf = (f: Filled | undefined): number => (f ? f.idlers + f.spare : 0);
 
 /** The pairs of guns a draw from the guns leaves without a crew, and the crews made up (T138), said plainly. */
-export const gunsLeftWords = (d: { men: number; silenced: number; filled?: Filled }): string => `${madeUpWords(d)}${pairsLeftWords(d.silenced)}`;
+export const gunsLeftWords = (d: { men: number; silenced: number; filled?: Filled }, their = false): string => `${madeUpWords(d, their)}${pairsLeftWords(d.silenced)}`;
 
 /**
  * Hands beyond what her guns and sails need at quarters (the-convoy-orders.md, 7; ESTIMATE): a third of her

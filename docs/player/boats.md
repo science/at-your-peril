@@ -84,8 +84,13 @@ You can have the boat readied in advance. "Clear away" and "ready" are one order
 of hoisting out is done (the gripes and cover off, the tackles rigged), and her crew are mustered
 at the side and armed, cutlasses and pistols and a musket to every other man, with her officer
 named (Mr Lisle in the cutter, the master's mate in the jolly boat). The first lieutenant says
-whose men her crew are: the watch's, or at quarters the hands to spare and then the after guns'
-crews, and which guns that leaves without a crew.
+whose men her crew are: the watch's, or at quarters as the period drew a boat's crew. Going armed
+(cleared away, or sent to take a prize), a fifth of her crew are marines and two are prime seamen
+from the tops, her cox'n among them (one in the jolly boat); the rest come from the hands to spare,
+then the sail trimmers she can spare, and only then from the after guns' crews: "Her crew: two
+marines, two prime seamen from the tops and six of the hands to spare." Men taken from the guns are
+made up from the idlers while any are left, and he says so, and which pairs of guns that still
+leaves without a crew.
 
 From the booms that takes three minutes, and she stays on the booms, cleared away, until you
 order her hoisted out or secured. Hoisting her out then starts from the hook on, and with her
@@ -93,9 +98,12 @@ crew at the side she is manned in a quarter of the time: about four minutes inst
 davits clearing away is half a minute, and saves as much of the lowering. Ordered out while she
 is still being cleared away, the hoisting goes on from where the clearing has got to. `status`
 says "The cutter is cleared away, ready to hoist out, her crew mustered at the side, Mr Lisle to
-command". At quarters her crew come from the hands to spare, then the sail trimmers she can
-spare, and only then from the after guns' crews; the first lieutenant says which. `secure the cutter` stows her again and stands her crew down to their stations; once
-she is manned they are in her.
+command". `secure the cutter` stows her again and stands her crew down to their stations; once
+she is manned they are in her. At quarters they are gone from the ship while she is away, and come
+back to their stations when she is hoisted in. A boat hoisted out at quarters without being cleared
+away has her crew mustered as she is manned, armed if she goes to a prize. A prize crew put aboard a
+prize stays there, five fewer men in the ship for the rest of the day; so do the five the ship puts
+aboard a prize herself.
 
 The hands clearing her away are the hoisting's own, so no other boat is worked meanwhile. In the
 exercise of following the cutter the clock starts at the order to hoist her out, not at the clearing

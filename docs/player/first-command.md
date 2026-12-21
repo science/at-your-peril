@@ -456,8 +456,9 @@ officer whose matter it is, when he would know it:
   from the guns" or "secure the pumps". Not at quarters, the watch pumps and nothing else changes.
   At quarters, with no station named, the men come from the hands to spare first, then from the sail
   trimmers she can spare. When those are all at work the first lieutenant asks before he thins the
-  guns: "The hands to spare are all at work, sir. Shall I take four from the after guns' crews? That
-  would leave the aftermost pair of guns without a crew." "From the guns" takes them at once. He
+  guns: "The hands to spare are all at work, sir. Shall I take four from the after guns' crews? The
+  idlers would make up their crews." Past the idlers he names the pairs it would leave without a
+  crew. "From the guns" takes them at once, and the idlers make the crews up as far as they go. He
   takes men above each crew's working half first, so a gun is worked slower before any falls silent;
   a crew below half cannot work its guns. One crew works each pair of guns, larboard and starboard,
   so "from the starboard guns" is answered: "The starboard guns have no crews of their own, sir: one

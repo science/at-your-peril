@@ -84,15 +84,19 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   of them it cannot be worked at all. Men are taken from the guns by the umpires' rulings in the sham
   fight, by shot in a real fight, and by work parties such as the pumps.
 - **Making up the crews.** At quarters the first lieutenant makes up a crew fallen under half by its
-  losses, to its full number: from crews that can no longer work their guns, then from the hands to
-  spare among the sail trimmers. The crews with most men left are made up first, then the forward
-  ones. A crew thinned by a work party you ordered (the pumps) is left as you thinned it. With no
-  men left to make a crew up, he says which guns are silent and what would free men: "The number
+  losses, to its full number: from crews that can no longer work their guns, then from the idlers
+  (the cook and his mates, the cooper, the servants: a third of the officers and idlers, four in the
+  sloop), then from the hands to spare among the sail trimmers. The crews with most men left are made
+  up first, then the forward ones. A crew thinned by a work party or a boat's crew is made up the same
+  way, the idlers first, every man it gave, and he says so: "The after guns' crews are made up from
+  the idlers." Only when none are left does a pair go short. With no men left to make a crew up, he
+  says which guns are silent and what would free men: "The number
   five, six and eight guns can't be worked, sir: I've no more hands to make up their crews. Securing
   the pumps would give me seven." Ask `how many guns can we work?` (or `fight?`) or `why are the guns not firing?`.
 - **The marines and the sail trimmers.** `send the marines to man the guns` (or `man the guns with the
   marines`), `put the sail trimmers on the guns`, or both named, gives him leave to make up the crews from
-  them as well, after the hands to spare: the marines, and the sail trimmers up to half of them in all.
+  them as well, after the idlers and the hands to spare: the marines, and the sail trimmers up to half of
+  them in all.
   Men taken from the sails make her slower to handle: "Aye aye, sir: the sail trimmers to the guns. Four
   men from the sails: she'll be slower handled." Given before quarters, he says he will do it at quarters.
   The leave ends when the retreat is beaten.
