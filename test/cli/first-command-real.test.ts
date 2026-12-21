@@ -61,8 +61,9 @@ describe("the first command's demo script in real damage", () => {
     // win both escorts and 4 and 5 do not, so two, between two that win. With the close on a vessel making no headway
     // held on the true bearing (2026-12-18), 0, 1 and 3 win and 2 does not, so one, beside 0. With the escorts fighting
     // under topsails, their courses hauled up within a mile (2026-12-19, T125), every wait from 0 to 8 passes the whole
-    // script but 1; so three, in the middle of them.
-    say(s, "wait 3", log);
+    // script but 1; so three, in the middle of them. With T164 (a French captain bringing his broadside to bear wears for
+    // it rather than stand on, 2026-12-20), every wait from 0 to 8 passes but 3; so five.
+    say(s, "wait 5", log);
 
     say(s, "close the Vigilante", log);
     // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).

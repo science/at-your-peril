@@ -808,6 +808,26 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
 - **Waiting:** 5 (one rule for lowering with way:
   `deck.ts`, `officers.ts`, wet-sails), 10 (the carpenter names the pairs: `lieutenant.ts`, `text.ts`, wet-sails),
   and the offline words (the fixtures and the queue, rerecord-prep and wet-sails).
+### T164: the Vigilante stalled while raked from astern (2026-12-20, cheer-doubt worktree, session 21)
+
+The user's game (seed 69910, real, coordinated, nerve), replayed: her plan was "bring-to-bear" with the sloop on her
+weather quarter, 125 to 150 degrees off her head. `broadsideOn` (`src/orders/routines.ts`) took the two headings that
+put her abeam, held each to what she could sail, and chose the nearer: one lay in the wind and came back as her own
+close-hauled course, so she "brought it to bear" by standing on, and the plan "succeeded" while the sloop sat at the
+edge of the 45-degree arc (`BEAM_ARC`) and crossed her stern. It failed after its 120 s; the next plan wore her.
+- `broadsideOn` puts by a heading that would leave her more than `BEAR_WELL` (25 deg) off the beam, for the other
+  side's, even if that means wearing; with neither good, the one nearer the beam.
+- Bring-to-bear succeeds only with her within `BEAR_WELL` of the beam (`offBeam`), and does not fail mid-manoeuvre.
+- `steer` orders a turn onto the other tack through the stern as a wear when she has under `WEAR_UNDER` (1 m/s) of way,
+  so the manoeuvre casts her with the sails; the helm alone turned a frigate at a knot fifteen degrees a minute.
+- Measured (20 seeds a plan, real damage, escorts coordinated, nerve; before and after): straight won 16 and 16, our
+  men out 37.3 -> 42.2; ruse won 18 -> 17 (lost 1 -> 3), men out 34.7 -> 38.6, par 6 and 6; French groups broken
+  4 -> 1 and 7 -> 3, as she is raked less. The escorts fight better: about four or five more of our men down.
+- Seeds moved: escorts-together 4 -> 3, the first command's demo wait 7 -> 6, the real-damage demo wait 3 -> 5, the
+  coded match seed 9 -> 10 (the Apollo lost at 9 of 1 to 16, the luck the user keeps).
+- Test: `test/orders/broadside-on.test.ts` (the Circe close-hauled, the Apollo 130 degrees off her head). Not built:
+  the god view saying why she cannot turn (no sail, rudder gone); her plan and status already show.
+
 ### T151: a struck merchant left alone runs again (2026-12-20, cheer-doubt worktree, session 21)
 
 The user's interview (`tickets.md`, T151). All in `src/orders/convoy.ts`:

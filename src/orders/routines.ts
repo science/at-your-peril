@@ -145,6 +145,9 @@ export function standsOnForWay(l: Look): boolean {
 const becalmed = (l: Look): boolean => closestToWind(1, envOf(l.world, l.v.ship)) === 0;
 
 /** Steer for a heading she can sail; tacking first if the shorter way round is through the wind. */
+/** Under this way (m/s, about two knots), a turn onto the other tack through the stern is a wear, not the helm alone (T164; ESTIMATE). */
+export const WEAR_UNDER = 1;
+
 function steer(l: Look, want: number, extra: OrderSpec[] = []): void {
   if (l.v.crew.manoeuvre && !l.v.crew.manoeuvre.done) return;
   const clear = l.c.plan?.kind !== "haul-off" || l.f.range >= TOO_CLOSE ? clearHeading(l) : null;
@@ -161,7 +164,10 @@ function steer(l: Look, want: number, extra: OrderSpec[] = []): void {
     turn = norm180(h - now);
     throughWind = false;
   } else if (!throughWind && l.c.plan) delete l.c.plan.standingOn;
-  const specs: OrderSpec[] = throughWind ? [{ kind: "tack" }, { kind: "steer", heading: h }] : [{ kind: "steer", heading: h }];
+  // Onto the other tack through the stern with little way on her, the helm alone hardly turns her: she is worn, the
+  // manoeuvre casting her first with the sails (T164: the Vigilante at a knot took a minute for fifteen degrees).
+  const throughStern = !throughWind && !becalmed(l) && Math.sign(norm180(l.f.wind.from - h)) !== Math.sign(eye) && Math.abs(turn) > 30 && l.v.ship.u < WEAR_UNDER;
+  const specs: OrderSpec[] = throughWind ? [{ kind: "tack" }, { kind: "steer", heading: h }] : throughStern ? [{ kind: "wear" }, { kind: "steer", heading: h }] : [{ kind: "steer", heading: h }];
   issue(l, `steer:${h}`, specs, urgent);
   for (const s of extra) issueOrder(l.world, s, l.v);
 }
@@ -269,8 +275,29 @@ function engagedSideOf(l: Look): "larboard" | "starboard" | null {
 function broadsideOn(l: Look): number {
   const to = bearingTo(l.me, l.her), now = l.v.ship.heading;
   const a = sailable(l, to - 90), b = sailable(l, to + 90);
+  // How far from his beam she would lie on each (deg). A heading in the wind, held to what she can sail, may come back
+  // as his own close-hauled course with her far abaft the beam: the nearer turn, but his guns would hardly bear, or not
+  // at all as she crosses his stern (T164, the user's game: the Vigilante stood on five minutes, raked). Such a heading
+  // is put by for the other side's, though that means wearing round.
+  const off = (h: number, side: number) => Math.abs(norm180(to - h - side));
+  const offA = off(a, 90), offB = off(b, -90);
+  const goodA = offA <= BEAR_WELL, goodB = offB <= BEAR_WELL;
+  if (goodA !== goodB) return goodA ? a : b;
+  if (!goodA) return offA <= offB ? a : b;
   return Math.abs(norm180(a - now)) <= Math.abs(norm180(b - now)) ? a : b;
 }
+
+/** How far she lies from his nearer beam (deg). */
+function offBeam(l: Look): number {
+  const rel = Math.abs(norm180(bearingTo(l.me, l.her) - l.v.ship.heading));
+  return Math.abs(rel - 90);
+}
+
+/**
+ * Bringing his broadside to bear, a heading that leaves her within this of his beam serves (deg): well inside the guns'
+ * arc (BEAM_ARC, 45), so that she does not pass out of it as she moves (ESTIMATE, T164).
+ */
+export const BEAR_WELL = 25;
 
 /**
  * Engaging within reach, his broadside has not borne on her for this long (s): he turns it to her
@@ -442,8 +469,10 @@ export function runRoutine(l: Look): RoutineStatus {
     }
     case "bring-to-bear": {
       steer(l, broadsideOn(l), sailFor(l, plan));
-      if (held(l, !!f.mySide, 10)) return "succeeded";
-      return age(l) > 120 ? "failed" : "going";
+      // Brought to bear when she lies well within the arc, not at its edge as she crosses his stern (T164).
+      if (held(l, !!f.mySide && offBeam(l) <= BEAR_WELL, 10)) return "succeeded";
+      // Not given up in the middle of the wear that brings it round (T164).
+      return age(l) > 120 && !(l.v.crew.manoeuvre && !l.v.crew.manoeuvre.done) ? "failed" : "going";
     }
     case "haul-off": {
       // Inside the half-cable limit's margin he opens the range the quickest way, straight away from her.

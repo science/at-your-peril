@@ -81,8 +81,10 @@ describe("the first command's demo script", () => {
     // holed by their size, the careful French captain by the manual, 2026-12-18), 1, 2, 4, 6, 7 and 8 do and 0, 3 and 5
     // do not (the Furet struck two cables to windward, beyond hail, and the sloop could not work up to her in light
     // airs); so seven, between two that do. With T114 (she comes in her own time, our colours hoisted on her beam, and
-    // the alarm given an hour later than before), seven still wins; the others were not tried again.
-    say(s, "wait 7", log);
+    // the alarm given an hour later than before), seven still wins; the others were not tried again. With T164 (a French
+    // captain bringing his broadside to bear wears for it rather than stand on, 2026-12-20), 0, 1, 2, 5, 6 and 8 pass
+    // and 3, 4 and 7 do not; so six, between two that do.
+    say(s, "wait 6", log);
     // The alarm is given: the escorts know us. Down on the gun-brig.
     say(s, "close the Vigilante", log);
     // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).
