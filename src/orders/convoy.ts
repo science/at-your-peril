@@ -435,6 +435,9 @@ function runDice(w: World, cv: ConvoyVessel): Rng {
  */
 function stepLeftStruck(w: World, out: GameEvent[]): void {
   const c = w.convoy!, us = ours(w);
+  // The first command's convoy only: the anchorage's stranger, struck in a gale, waits for a boat that can live (its
+  // own rule, Decided here 20 of anchoring.md).
+  if (c.stranger) return;
   for (const cv of c.vessels) {
     if (cv.role !== "merchant" || cv.state !== "struck") continue;
     const v = vesselOf(w, cv.id);
