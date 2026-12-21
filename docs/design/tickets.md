@@ -791,6 +791,111 @@ can tell at each range.
 
 When it reaches main, tell the coordinator, and add it to the UAT guide.
 
+### T134. A cheer that sets a merchant master's doubt back (at-your-peril-21, first) (the user's interview, 2026-12-20)
+
+T120 measured that waving and cheering at a French merchant master under false colours buys almost nothing: while it
+is kept up it only slows his doubt (`WAVE_HELPS` in `src/orders/disguise.ts`), and kept up too long it counts
+against us (`WAVE_ODD`). The user chose that **a cheer should set his doubt back**: a wave and cheer seen by him
+(within `WAVE_SEEN`) restores some of his belief once, as if he had seen us for some minutes less (the coordinator's
+default: 5 to 10 minutes of his doubt undone, by his character), with less each time it is done again in the same
+approach, and none past the point where it looks odd. Under our own colours there is still no cheer (T127). Measure
+the mean time for an ordinary master at 3 cables to see through us, before and after, as T120 did, and say it in the
+landing. The help's disguise topic and the player guide say what a cheer does.
+
+T120's other three questions: the user accepted the defaults as built (2026-12-20):
+no midshipman with poor French; "our people made out" read as the rig made out; a cheer ordered with the people below
+brings them up first.
+
+When it reaches main, tell the coordinator, and add it to the UAT guide.
+
+### T135. The master's close work and the boat: three of the audit's mends (at-your-peril-21, after T134) (the user's interview, 2026-12-20)
+
+From 21's "Audit of the found-and-not-mended list" (`docs/design/handoff.md`). The user said yes to each, in this
+order. Each moves a trial's par (hidden) and the golden hashes: say in each landing what moved, with
+`./scripts/test.sh ways` or `stages` before and after.
+1. **Audit item 4, the hoy's close work.** The master's close work laying the hoy aboard runs on its own fixed ladder
+   of spilled sails (268 to 345 s; she touches the hoy before she is fast at 2 of 8 seeds). Give it the sail table's
+   ladder, as his other speed-keeping uses. Run `./scripts/test.sh stages` before and after.
+2. **Audit item 3, following the cutter.** Par varies from 37 to 55 minutes over eight seeds, mostly his time out of
+   station astern of her. He keeps station on her wake point by the close mode.
+3. **The boat recalled with way on.** At seeds 1 and 5 the cutter, recalled with 2.8 and 4.1 kn on, takes 10 to 12
+   minutes to come alongside (3.5 to 5 at other seeds), because he heaves to and the ship forereaches. With more than
+   about two knots on, he takes the way off by laying her aback (L4's quick stop), then heaves to for the boat, and
+   says so.
+
+Update the "Found and not yet mended" line in CLAUDE.md and the audit entry as each is mended. When each reaches
+main, tell the coordinator, and add it to the UAT guide.
+
+### T136. The sail tables honest in light airs and close-hauled (at-your-peril-75, after T138) (the user's interview, 2026-12-20)
+
+From 21's audit (`docs/design/handoff.md`, "Audit of the found-and-not-mended list", items 5 and 6); read it first.
+The user said yes to both, in this order:
+1. **Item 5a, light airs.** The cells read a knot or more high in force 1 and 2, as the generator's five-minute trial
+   has not settled. That makes the master's advice and the first lieutenant's reckoning wrong in light airs (bare
+   poles was once advised in force 1). Regenerate the force 1 and 2 cells with an hour's trial, every decked class.
+   Par may move in the first command's light-air opening: measure and say so.
+2. **Items 5b and 6, close-hauled.** In force 5 to 7 close-hauled the ladders' tops read 0.6 to 1.6 kn high (force 7
+   at 50 degrees: 5.29 listed against 3.24 in a steady hour), and close-hauled there is no ladder to speak of, so the
+   master keeps a speed by eye with up to 35 degrees of helm. Change the generator to spill close-hauled by easing
+   sheets and luffing, then regenerate every class's table. Par moves for close-hauled work in a breeze (station
+   keeping, the chase): run `./scripts/test.sh keeper` before and after.
+
+Machine time: run one class at a time with SAIL_TABLE_JOBS=3, and not while a suite of yours runs; check the board
+before a long regeneration, as coord's staging suite also needs the memory. Land 1 before starting 2. Update the
+"Found and not yet mended" line in CLAUDE.md and the audit entry. When each reaches main, tell the coordinator, and
+add it to the UAT guide.
+
+### T137. Fighting sail: the master hauls up the courses if not answered, and the sails wetted at quarters (at-your-peril-4b) (the user's interview, 2026-12-20)
+
+T125's two open questions:
+1. **Q6, the courses hauled up unanswered.** The master asks "Shall I haul up the courses and take in the
+   topgallants?" as now. If he has no answer within about two minutes and the enemy is closing inside half a mile, he
+   does it and says so ("I've hauled up the courses, sir, as she's closing.").
+2. **Q8, the sails wetted.** The user: "it would be done at quarters, and presumably on a well-run ship the sails
+   would be re-wetted. (That's standard in the game for now). On a poorly run ship (low morale, low skill, etc),
+   re-wetting is something that slips if not re-ordered. So when re-wetting occurs now (say every 30 minutes it's
+   announced by the 2nd LT or 1st LT) automatically, and roadmap the idea that it won't always happen on ships with
+   bad crews." So:
+   - Wetting the sails is part of clearing for action (a few minutes of trimmers' work, buckets hoisted to the
+     tops), and cuts the course-fire chance (`COURSE_FIRE_PER_GUN`) while they are wet (the coordinator's default:
+     to about a quarter; say the figure as an ESTIMATE).
+   - They dry: re-wetted about every 30 minutes at quarters, automatically for now, and announced by the second
+     lieutenant, or the first where she has no second ("The sails are wetted again, sir.").
+   - An order "wet the sails" does it at once. New order: intent, lexicon frame, fixture lines in every tier, Jev
+     verb and model kind; the words to at-your-peril-75 for the next re-record.
+   - The French ships wet theirs too at quarters, by their routines.
+   - **Roadmap, not built:** on a poorly run ship (low morale or skill) the re-wetting slips unless it is ordered.
+     Add it to the ship's company's roadmap (`docs/design/roadmap.md`, by `ships-company.md`) in one line.
+   Measure the course fires over the 80 first-command fights again, before and after, and say it in the landing.
+
+When it reaches main, tell the coordinator, and add it to the UAT guide.
+
+### T138. A boat's crew drawn as the period drew it, and the guns filled from the idlers (at-your-peril-75, before T136) (the user's interview, 2026-12-20)
+
+The user, on whether men away in our boats should thin the gun crews: "The prize or cutting out crews thin the crew on
+the boat, but not necessarily from the guns - possibly idlers or marines make up part of the boat crew. Probably 1-2
+prime seaman from the tops have to go also. The boat loses crew but not all from the guns. And whatever crews are lost
+from the guns are replaced by idlers if available."
+
+How it stands: T131 has a boat's crew at quarters take the hands to spare, then the trimmers she can spare, then the
+guns, unasked (`drawInOrder`, `src/orders/parties.ts`); away, they are gone from the ship until she returns (T113).
+What to build:
+1. **A boat's crew is a mix,** by her errand: oarsmen and a cox'n; for cutting out or a prize, marines (by the
+   class's marines, `src/crew/quarter-bill.ts`) and one or two prime seamen from the tops (from the sail trimmers);
+   the rest by T131's order. The coordinator's default figures are ESTIMATES, from the period where a source says.
+2. **The guns are filled from the idlers.** A gun crew thinned by a boat (or by any party drawn from the guns) is made
+   up again from the idlers and hands to spare while any are left, and the first lieutenant says so ("The after guns'
+   crews are made up from the idlers, sir."); only when none are left does a pair go short.
+3. **Roadmap, not built:** a crew made up with idlers works its guns worse. The ship's company design keeps skill by
+   group, not by man (`ships-company.md`, "a property of the group, not an average over simulated men"), and the
+   groups have a quality (`src/crew/company.ts`, K1). Write in `ships-company.md`, in a few lines, how a group's
+   quality would fall by the men put into it (idlers, landsmen) and rise back as they are worked up, and add it to
+   the roadmap. The user asked whether a person-by-person record (each man's gun and tops skill) is near; say in the
+   same note why groups were chosen and what a person-level record would cost.
+
+Help and the player guide (the boats and quarters topics) say who goes in a boat and how the guns are filled.
+When it reaches main, tell the coordinator, and add it to the UAT guide.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
