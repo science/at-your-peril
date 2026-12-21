@@ -668,6 +668,29 @@ had nothing faster he stepped along the class's ladder (`sailAtAnEnd`, `src/crew
 held to the ceiling only by its place on the ladder. "topsails" has none, so nothing held it. A ceiling off the ladder
 is now judged by its canvas. Golden unchanged (21 scenarios); the test is in `test/cli/fighting-sail.test.ts`
 ("closing her station with the courses hauled up").
+**Measured:** the course fires over the 80 first-command fights, before and after, follow in a docs-only landing.
+### T152 and T153: the ladder shown, and her head and the log on the chart (2026-12-20, ladder-shown worktree, session 75)
+
+The user's UAT, by the coordinator. **T152:** going below is time taken, not a slow page. The captain's frame's
+`captain` gains `arrives` (game time) while he is on the ladder (`src/present/captain-frame.ts`, from
+`CabinState.moving.arrives`). The deck page shows "Walking from the deck to your cabin... 8" or "Climbing from your
+cabin to the deck... 8" in the middle of the view (`#ladder`, `showLadder` in `tools/deck/src/main.ts`), the whole game
+seconds left by the interpolated frame's time, so it runs faster compressed and stops when paused; a turn back
+changes the words and the count. The words are `ladderWords` (`tools/deck/src/words.ts`) over `ladderPhrase` and
+`ladderSecondsLeft` (`src/core/ladder.ts`, shared with the terminal, which says "Walking from the deck to your cabin (2
+seconds)..." once, after the officer of the watch). The deck handle's `ladder()` gives the last walk shown, as the way
+is two seconds with no gun worked.
+
+**T153:** `ChartFrame` gains `heading` (her head by the tell-tale compass, to the point, live; only while he is below
+and not wounded) and `log` (`world.reckoned.log`: the master's last heave, knots to a tenth, drift, its time; the
+user's amendment, not her speed as last seen on deck). The chart draws an ink arrow from the rose's centre, north up,
+and one panel under the rose, right-aligned: "Ship's head W by S (tell-tale)", "Making 6.0 knots, by the log at
+08:01" ("Drifting ..." on a drift heave), and the wind's two lines as before (`rosePanel` in `tools/deck/src/chart.ts`,
+`drawRoseHead` and `drawRosePanel` in `chart-view.ts`). **FOR EVERYONE:** each heave is now an event, `LogHove`
+(significance 0, `src/orders/dead-reckoning.ts`), said only while the captain is off the deck and not wounded: "Officer
+of the watch: The log, sir: five knots and four tenths." (`logWords` in `src/present/text.ts`); on deck it is
+nothing. A test that reads every line printed below for an hour or more will now see it.
+
 ### T142: the guns' crews crouch out of the captain's line of sight (2026-12-20, crews-crouch worktree, session 75)
 
 The deck page's fault 16 (the user's interview): at quarters, with the enemy a cable and a half ahead, the guns' crews
