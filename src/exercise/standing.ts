@@ -62,7 +62,7 @@ export function recordAttempt(c: Career, mission: MissionId): Career {
  * A mission's outcome written into the career: the attempt counted, standing moved by the table, a heavy
  * loss costing his officers' regard, the letter kept, and the path moved on (or the career ended).
  */
-export function recordOutcome(c: Career, mission: MissionId, outcome: Outcome, o: { letter?: Letter; heavyLoss?: boolean; attempt?: false }): Career {
+export function recordOutcome(c: Career, mission: MissionId, outcome: Outcome, o: { letter?: Letter; heavyLoss?: boolean; attempt?: false; people?: readonly Omit<Treatment, "at">[] }): Career {
   let out = o.attempt === false ? structuredClone(c) : recordAttempt(c, mission);
   out.missions[mission] = { ...out.missions[mission]!, outcome, ...(outcome === "skipped" ? { skipped: true as const } : {}) };
   const s = STANDING[mission][outcome] ?? {};
@@ -71,7 +71,7 @@ export function recordOutcome(c: Career, mission: MissionId, outcome: Outcome, o
   for (const [id, by] of Object.entries(s.regard ?? {})) { const a = out.ashore.find((p) => p.id === id); if (a) a.regard += by; }
   if (s.esteem && !(out.esteem ??= []).includes(s.esteem)) out.esteem.push(s.esteem);
   if (s.seamanship) out.standing.seamanship += s.seamanship;
-  if (s.people) out = treated(out, s.people);
+  for (const e of [...(s.people ? [s.people] : []), ...(o.people ?? [])]) out = treated(out, e);
   const officers = (s.officers ?? 0) - (o.heavyLoss ? 1 : 0);
   if (officers) for (const p of out.people) p.regard += officers;
   if (s.stain && !out.stains.includes(s.stain)) out.stains.push(s.stain);

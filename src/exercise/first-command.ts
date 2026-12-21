@@ -34,7 +34,7 @@ import { showColours } from "../orders/colours.ts";
 import { aboard } from "../crew/boats.ts";
 import { officerOf } from "../orders/boat-officer.ts";
 import { boatName, boatVessel } from "../orders/boats.ts";
-import { PELICAN_PEOPLE, withExpended, type Career, type Letter } from "./career.ts";
+import { PELICAN_PEOPLE, withExpended, type Career, type Letter, type Treatment } from "./career.ts";
 import type { Outcome } from "./missions.ts";
 import { expendedSentence } from "../orders/expended.ts";
 import { bookAtClose } from "../orders/anchor-loss.ts";
@@ -158,6 +158,21 @@ export function recordFirstCommand(career: Career, w: World): Career {
   const kept = { ...career, record, gazetted, stains, ...(lostNow.length ? { lost: [...(career.lost ?? []), ...lostNow] } : {}) };
   // Stores expended (orders/expended.ts): the vessel's book, with the level; none from a ship taken, gone with her.
   return c.ended === "taken" ? kept : withExpended(kept, bookAtClose(w, ours(w)), "first-command");
+}
+
+/**
+ * What the day writes to the people's treatment ledger (the-ships-company-plan.md, K5b; the defaults, for the user to
+ * overrule), beside the outcome's own (standing.ts): prizes taken, which they look to for their money; heavy losses;
+ * their captain struck down on his own quarterdeck; and, the sloop lost, the crews that ran, their own shame. Lost,
+ * neither prizes nor his fall are any comfort. Written by `recordOutcome`, once the mission is counted.
+ */
+export function firstCommandTreatment(w: World): Omit<Treatment, "at">[] {
+  const c = w.convoy!, lost = c.ended === "taken", out: Omit<Treatment, "at">[] = [];
+  if (!lost && c.vessels.some((x) => x.state === "taken")) out.push({ kind: "prizes", cause: "the prizes taken off the Breton coast", by: 1 });
+  if (heavyLoss(w)) out.push({ kind: "losses", cause: "the men lost in the action off the Breton coast", by: -1 });
+  if (!lost && captainDown(w)) out.push({ kind: "conduct", cause: "he was struck down on his own quarterdeck", by: 1 });
+  if (lost && w.ran?.length) out.push({ kind: "defeat", cause: "their own crews ran from the guns in the action the sloop was lost in", by: -1 });
+  return out;
 }
 
 /**

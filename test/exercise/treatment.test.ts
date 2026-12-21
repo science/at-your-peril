@@ -8,6 +8,9 @@ import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
 import { recordOutcome } from "../../src/exercise/standing.ts";
 import { finishedMissions, spiritsOf, treated, TREATMENT_HALVES } from "../../src/exercise/treatment.ts";
+import { createFirstCommand, firstCommandTreatment } from "../../src/exercise/first-command.ts";
+import { rulingsOf } from "../../src/orders/rulings.ts";
+import { ours, type World } from "../../src/orders/world.ts";
 
 const done = (c: Career, n: number): Career => {
   const out = structuredClone(c);
@@ -55,5 +58,45 @@ describe("the treatment ledger (K5a)", () => {
     expect(c.treatment).toEqual([{ kind: "defeat", cause: "the sloop lost to the French", by: -1, at: 1 }]);
     expect(c.spirits).toBe(0);
     expect(spiritsOf(c)).toBe(-1);
+  });
+});
+
+describe("what the first command writes to the ledger (K5b)", () => {
+  const day = (set: (w: World) => void): World => { const w = createFirstCommand(1); set(w); w.convoy!.ended ??= "fog"; return w; };
+  const kinds = (w: World) => firstCommandTreatment(w).map((e) => [e.kind, e.by]);
+
+  it("a quiet day writes nothing", () => {
+    expect(kinds(day(() => {}))).toEqual([]);
+  });
+
+  it("prizes taken: the people look for their prize money", () => {
+    const w = day((x) => { x.convoy!.vessels.find((v) => v.id === "marie-jeanne")!.state = "taken"; });
+    expect(firstCommandTreatment(w)).toEqual([{ kind: "prizes", cause: "the prizes taken off the Breton coast", by: 1 }]);
+  });
+
+  it("heavy losses, a fifth of her people killed and wounded, weigh on them", () => {
+    const w = day((x) => { rulingsOf(ours(x)).wounded = 30; });
+    expect(kinds(w)).toEqual([["losses", -1]]);
+  });
+
+  it("the captain struck down on his own quarterdeck, the sloop her own at the end, is a thing they are proud of", () => {
+    const w = day((x) => { x.wounded = { t: 500, by: "vigilante" }; });
+    expect(firstCommandTreatment(w)).toEqual([{ kind: "conduct", cause: "he was struck down on his own quarterdeck", by: 1 }]);
+  });
+
+  it("the sloop lost with crews that ran is their own shame; lost, no prize counts and the fall is no comfort", () => {
+    const w = day((x) => {
+      x.ran = [{ group: "upper-1", where: "the after guns", t: 600 }];
+      x.wounded = { t: 500, by: "vigilante" };
+      x.convoy!.vessels.find((v) => v.id === "marie-jeanne")!.state = "taken";
+      x.convoy!.ended = "taken";
+    });
+    expect(kinds(w)).toEqual([["defeat", -1]]);
+  });
+
+  it("written by recordOutcome once the mission is counted, beside the outcome's own", () => {
+    const people = [{ kind: "prizes" as const, cause: "the prizes taken off the Breton coast", by: 1 }];
+    const c = recordOutcome(newCareer("A"), "first-command", "gazetted", { people });
+    expect(c.treatment).toEqual([{ ...people[0], at: 1 }]);
   });
 });

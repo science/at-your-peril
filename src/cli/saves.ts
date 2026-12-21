@@ -28,7 +28,7 @@ import { menuLines, migrateLevelRecord, newLevelRecord, recordResult, type Level
 import { SCENARIOS } from "./scenarios.ts";
 import { nextCareerSeed, DEFAULT_NAME, migrateCareer, newCareer, withChartNotes, type Career } from "../exercise/career.ts";
 import { drawSeed, gameSeed } from "./args.ts";
-import { firstCommandLetter, firstCommandOutcome, heavyLoss, recordFirstCommand } from "../exercise/first-command.ts";
+import { firstCommandLetter, firstCommandOutcome, firstCommandTreatment, heavyLoss, recordFirstCommand } from "../exercise/first-command.ts";
 import { recordAttempt, recordOutcome } from "../exercise/standing.ts";
 
 export const SAVES_DIR = join(import.meta.dirname, "..", "..", "saves");
@@ -230,7 +230,7 @@ export function beginCareerDay(store: CareerStore): boolean {
 /** The convoy's day ended: what was done written into the career as the first command's outcome. */
 export function writeCareerDay(store: CareerStore, w: World): void {
   const c = recordFirstCommand(store.load() ?? newCareer(DEFAULT_NAME), w);
-  store.save(recordOutcome(c, "first-command", firstCommandOutcome(w), { letter: firstCommandLetter(c, w), heavyLoss: heavyLoss(w) }));
+  store.save(recordOutcome(c, "first-command", firstCommandOutcome(w), { letter: firstCommandLetter(c, w), heavyLoss: heavyLoss(w), people: firstCommandTreatment(w) }));
 }
 
 /** The day quit before it ended, after `played` seconds of it: an honest attempt written if long enough. */
