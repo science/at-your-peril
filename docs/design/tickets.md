@@ -1467,6 +1467,52 @@ The fix:
    - two strangers alike, one coming and going, do not change the other's words faster than that.
 4. Tell the coordinator the cause in a few plain lines, for the user.
 
+### T158. Sending an officer to a group of guns: the order, the questions back, and an officer who is away (at-your-peril-48, after the bow chasers' debug) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "look at the recent command log problems with ordering mr lisle forward to steady the gun crews".
+
+The journal is `journal/2026-12-21T04-28-56-first-command.jsonl` (seed 69910, `--nerve`, real damage; played before
+T148, so the model was a tier). It took four lines to do it:
+1. t 4840.5, "put Mr lisle foward at the guns". Jev read man_guns at 0.58, and the answer was "Beg pardon, sir: send
+   men to the guns, or steady the people?". Nothing read "Mr Lisle" or "forward" (with its typo).
+2. t 4845, "steady the people", meant as the answer. It was read afresh as rally with no group: "Which, sir? The
+   forward guns, the guns in the waist, the after guns, the marines or the sail trimmers?". The question back had
+   lost what the first line said: forward, and Mr Lisle.
+3. t 4848.5, "forward guns", the answer to the first lieutenant's "Which, sir?". It was not taken as the answer:
+   Jev read it afresh as shift_chasers at 0.48, and the answer was "Beg pardon, sir: shift the chase guns, or fire
+   the chase guns?".
+4. t 4853.5, "steady the forward guns". The lexicon read it, and the answer was "Aye aye, sir: Mr Lisle to the
+   forward guns."
+5. **And Mr Lisle was not aboard.** At t 3043 he went away in the cutter to take the Deux Frères, and at t 4860 the
+   cutter was still away (`parties`: boat 5, prize 5). Yet the first lieutenant offered "Mr Lisle to the forward
+   guns" at t 4365.5, and sent him at t 4853.5.
+
+The coordinator's defaults:
+1. **The order understood in one line.** These should all be read as "rally, by an officer, to the forward guns",
+   with the officer named if one is: "put Mr Lisle forward at the guns", "send Mr Lisle forward", "Mr Lisle to the
+   forward guns", "send an officer to steady the forward guns", "have Mr Lisle steady the bow guns". An officer named
+   who is the one the first lieutenant would send makes no difference. If he names another officer who can go,
+   that one goes. Allow for the common typos ("foward").
+2. **A question back keeps what was said.** When a line is answered with a question, the answer to it is read with
+   the first line's words. The options are the question's. The slots already read (the group, the officer) carry
+   over, so "steady the people" after line 1 is "Mr Lisle to the forward guns".
+3. **An answer to an officer's "Which, sir?" is an answer.** While a question with named choices is open, a line
+   that names one of its choices ("forward guns", "the waist", "the marines") answers it before anything else
+   reads it. This goes for every such question in the game, not only this one: find them all, and test each.
+4. **An officer who is away is not sent.** The officer in a boat, in a prize, or wounded below is not offered or sent.
+   The first lieutenant sends the next who can go (the master's mate, a midshipman), or says there is none: "Mr
+   Lisle is away in the cutter, sir. I'll send Mr Hext." Find whether other orders also use an officer who is away
+   (the boat's officer, the prize officer, the officer at the guns), and mend those too.
+5. Lexicon frames and Jev fixture lines for the new words, for the next Jev-only re-record. Help: the remedies
+   topic.
+6. **Tests:** each line above replayed to the right answer; one test for each named-choice question answered by a
+   bare choice; and Mr Lisle away not sent.
+
+Two more lines in the same journal, for the coordinator to check after T148 (no work unless they still fail):
+- t 3960.5: "yes" to "The chasse-marée ahead has struck, sir! Send the cutter, and Mr Lisle will take possession of
+  her." That is not a question, so "yes" went to the model.
+- t 4751.5: "wet the sails" was not understood. It was built after that game (T137).
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
