@@ -954,6 +954,17 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
 - **Waiting:** 5 (one rule for lowering with way:
   `deck.ts`, `officers.ts`, wet-sails), 10 (the carpenter names the pairs: `lieutenant.ts`, `text.ts`, wet-sails),
   and the offline words (the fixtures and the queue, rerecord-prep and wet-sails).
+### T174: prize crews by the prize's class, "follow us" for the cutter and the prizes, and two false answers (2026-12-21, cheer-doubt worktree, session 21)
+
+- Item 3, the Vigilante that answered and never followed (journal 2026-12-21T04-28-56, t 6490 to 7339): she had a
+  prize crew of three, read flag 88, answered with the jack at 6560, and lay under bare poles to the end, drifting from
+  300 m to 690 m off; the Deux Frères and the Marie-Jeanne made sail under their lugs and closed us. The fault was not
+  hers: hove to when she struck, her prize master's "lie to" was kept as the plan to fill away under (T80's
+  `sailAfter`), and the follow's "make all sail" filled her away and set that bare poles over itself. Mended in
+  `issueOrder` (orders.ts): an order to make sail that fills her away drops the kept plan. Our own ship had the same
+  fault ("heave to", "make topsails" as she lay, then "make all plain sail" filled away under topsails). Test
+  `test/orders/fill-away-plan.test.ts`.
+
 ### T155: our cutter ordered by signal or hail (2026-12-21, cheer-doubt worktree, session 21)
 
 The user's UAT (journal `2026-12-21T04-28-56-first-command.jsonl`): "cutter go west six cables" was answered "not ours

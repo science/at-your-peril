@@ -235,7 +235,9 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     }
     else if (mine) startCarrying(world); // the master sets what he judges best, now and as things change
     else throw new Error("only our own master carries sail by his judgement");
-    if (fill) fillAway(world, v, lying);
+    // The plan she fills away under is this one: a plan kept from an order given as she lay is not set over it (T174,
+    // item 3: a prize hove to, told to lie to and then to follow, filled away under bare poles and never followed).
+    if (fill) { delete lying.sailAfter; fillAway(world, v, lying); }
     else if (lying) {
       leaveSails(crew.sails, COURSES); // the courses stay hauled up while she lies to
       if (spec.kind === "make-sail") lying.sailAfter = spec.preset; // and are set with the rest when she fills away (T80)
