@@ -1130,6 +1130,49 @@ Measure the escorts script (20 seeds, both plans) for how often each outcome com
 demo and strategy tests. Help (first-command topic), the guide, decisions, handoff. When it reaches main, tell the
 coordinator, and add it to the UAT guide.
 
+### T150. Strange sails lettered: a tag for each unnamed sail, the officers in period words (at-your-peril-ce, after T149 and T145) (the user's interview, 2026-12-20)
+
+The user, in UAT: "with the ships now correctly unnamed from a distance, we need a way to refer to them. Research
+historical records from around this time and see how it was done. Possibly it will be to cumbersome ("the chasse-marie
+nebe from us") and we should have some kind of "ship 1" "ship 2" type label attached to each until they are named by
+identity?"
+
+The research, from the sources already in `docs/references/sources/`:
+- No stranger was ever numbered. Numbers and pendants belonged to one's own fleet (the signal book's list).
+- Strangers were picked out by where they lay ("a strange sail on the lee beam", "that sail on the larboard quarter"),
+  or by a word relative to the others. The words were headmost and sternmost, and weathermost and leewardmost (Howe's
+  signals; the Nile logs: "the headmost of which struck her colours. At 8, the sternmost of the two also struck"),
+  "the largest of them" (Hall), "the chase" for the ship pursued, and "the stranger" (Marryat).
+- Those words move as the ships do, so they make poor handles for orders given over an hour.
+
+The user's answers (all four the recommended options):
+1. **A letter for each unnamed sail.** Every sail not known by name gets a letter, A, B, C and on, in the order
+   she is first sighted. The letter is shown on the deck page's mark, the chart and the god view.
+   - The player may use the letter in any order: "make for B", "fire on C", "keep station on A's beam".
+   - The officers never say the letter. They answer in period words: "Make for B" is answered "Aye aye, sir: the
+     chasse-marée on the lee bow." The words are those `nameOf` gives now.
+   - The parser takes the letter as an alias of that sail (`ParseContext`). A lone letter that is also a word in
+     orders ("a") must not be read as a tag unless it is in a tag's place: "make for A" is the tag, "a point to
+     larboard" is not.
+2. **The period superlatives, for both the officers and the parser.** The words are headmost and sternmost, weathermost and
+   leewardmost, largest and smallest, "the chase" for the sail we are chasing (set by make for, intercept or chase),
+   and "the stranger".
+   - The officers use them when picking one sail out of several of a kind, where today they add a bearing.
+   - The player may order by them, worked out from what our people can see when the order is given.
+   - Headmost and sternmost are reckoned along the group's course; weathermost and leewardmost are reckoned by the wind.
+3. **Letters, not numbers**, because numbers collide with those in orders ("two points", "3 cables", "fire 2 guns").
+4. **Once she is named, her name replaces the letter** on every display.
+   - The letter still works in orders.
+   - Letters are never used again in one game, so B is always the same ship.
+   - A name later found wrong (a supposed escort's name dropped) brings her letter back.
+
+New words for the parser: the tag, the superlatives and "the chase". Each needs its lexicon frame and fixture lines,
+and Jev's verb or slot, per the parser rule. They go in the next Jev-only re-record (T148: cents, with the user's yes
+in the window that runs it).
+
+Help and the player guide: `help` gets a section on the tags and the period words, and so does the first command's
+page in `docs/player/`.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
