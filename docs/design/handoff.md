@@ -643,8 +643,8 @@ cheering as an additional ruse, maybe he spots us 1 cable closer". T134's model 
   own colours). Within hail he is certain unless a fluent hail holds him (`Doubt.plain` false), which now holds his
   range too. `Master.watched` and `undone`, `DOUBT_PER_MINUTE`, `DOUBT_RANGE`, `CHEER_UNDOES`, `WAVE_HELPS`,
   `HAIL_HELPS` and `SEEN_THROUGH_MERCHANT` (unread) are gone; the master's dice draw once, not each look.
-- **The cheer** (`cheerSeen`, `src/orders/disguise.ts`): seen within `WAVE_SEEN`, now seven cables (decided here: at
-  half a mile it came after most masters had seen through her), it adds `CHEER_CLOSER` (a cable, half for a timid
+- **The cheer** (`cheerSeen`, `src/orders/disguise.ts`): seen within `WAVE_SEEN`, now seven cables (at half a mile it came
+  after most masters had seen through her), it adds `CHEER_CLOSER` (a cable, half for a timid
   master) times `CHEER_AGAIN` per earlier cheer in the approach, which ends beyond a mile.
 - **Striking**: `STRIKE_RANGE` in `convoy.ts`, two and a half cables (was two).
 - **A cheer is a moment** (T147, fault 3 of `docs/review/agent-uat-2026-12-20.md`: at seed 1 the people were still
@@ -661,6 +661,9 @@ cheering as an additional ruse, maybe he spots us 1 cable closer". T134's model 
   master's range over 100 dice), `convoy.test.ts` (the merchant within his range; the strike tests read our colours,
   as their premise is a merchant who knows us). The help's `disguise` and `first-command` topics and the guide's
   "What the French make of you", "Disguise" and "Taking prizes" say it.
+- **The user's decisions** (2026-12-20, "7 cables for the cheer is fine, keep all three"): the cheer seen within seven
+  cables, a disguise bringing his range in by the square root of its share, and a fluent hail holding him for its ten
+  minutes, all three first taken here as defaults (`the-merchant-masters.md`, "Decided by the user").
 
 ### T134: a cheer sets a merchant master's doubt back (2026-12-20, cheer-doubt worktree, session 21)
 
@@ -1098,6 +1101,20 @@ Measured, seeds 1 to 8, the master's run: minutes out of station 0.1, 1.6, 8.5, 
 gave 21.3 minutes out of station; a least speed a knot under hers in place of 3 kn made seed 6 worse (0 to 5.5). What
 is left is mostly at her turns: he overruns his station as she turns and comes out of it slow. Golden unchanged (no
 golden script follows a boat long). `test/exercise/boat-in-hand.test.ts`.
+
+**T135 item 3, tried and not landed (2026-12-20, session 21): the boat recalled with way on.** Measured again on main
+with the audit's probe (the `boat` level, keep station, follow her motions, recall at her signal 70), the two slow
+seeds no longer carry way at the recall. At seed 5 (13 minutes) the master heaved to of himself as she lay to and was
+hove to within the minute; the time is the recall going unread, "our flags blow straight toward her", she lying dead
+to leeward of the hove-to ship. At seed 1 (10.5 minutes) the recall is answered at once, and the time is her pull back
+from 2.6 cables on our quarter, where the ship had run past her. The quick stop at the recall was built for the case
+the ticket names (the master keeping station on her, more than two knots on: lay all aback, then heave to, "She has
+too much way on for the cutter to come alongside, sir: I'll lay her all aback ..."). Measured in that case, the
+recall given 15 minutes into her course at 3.4 to 5.9 kn, seeds 1 to 5, minutes to alongside: 6.5, 4.5, 5.0, 6.5, 7.5
+without it; 9.0, 4.5, 5.0, 6.5, 7.5 with it. Heaving to already brakes hard (laying-aback.md, L3), so the quick stop
+gains nothing, and at seed 1 it lost two and a half minutes. Not landed (about thirty lines: `heaveToForBoat` in
+`src/cli/deck.ts` and `Vessel.heaveAfterStop`, stepped after `stepStopping` in `world.ts`). The unread recall at seed 5
+is put to the user.
 
 **T135 item 1, tried and struck (2026-12-20, session 21; the user agreed: the hoy left as it is).** The close work by the sail table's ladder
 (`tabled` on the alongside keeper while he ranges up), measured by `./scripts/test.sh stages --seeds 1-8`, the normal

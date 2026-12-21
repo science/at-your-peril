@@ -393,9 +393,9 @@ masters let her come within hail and were certain there; now nearly every one ru
 chase is the game. The first command's warning-shot plan (`first-command-strategies.test.ts`) took Marie-Jeanne at
 seeds 7, 9 and 11 of 1 to 12 before, 3 and 9 after.
 
-### Decided here, for the user to overrule
+### Decided by the user (T143, 2026-12-20: "7 cables for the cheer is fine, keep all three")
 
-- **The cheer is seen within seven cables** (T143), not the user's half a mile: a master who sees through us at five
+- **The cheer is seen within seven cables**, not half a mile: a master who sees through us at five
   to seven cables would otherwise have seen through us before he saw the cheer, so it could serve only the masters who
   would let us closest. Seven is the furthest any master judges our build (`WAVE_SEEN`, from `SEES_AT`).
 - **A disguise brings the range in by the square root of its share** (T143): a share was a rate, and a rate over the
@@ -404,6 +404,9 @@ seeds 7, 9 and 11 of 1 to 12 before, 3 and 9 after.
 - **A fluent hail holds him for its ten minutes, his range as well as the certainty within hail** (T143): it is given
   within hail, always well inside his range, so it would otherwise never serve. The doubt at half while hailed is gone
   (`HAIL_HELPS`).
+
+### Decided here, for the user to overrule
+
 - **The cheer's slowing for its first five minutes is gone** (T143): its worth is the cable it buys.
 - **A cheer is a moment** (T147, fault 3 of the agent's UAT of 2026-12-20, the coordinator's default): the people
   cheer for `CHEER_LASTS` (a minute) and the first lieutenant sends them back to their work ("That'll do, lads: back
