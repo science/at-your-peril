@@ -64,6 +64,14 @@ export const relativeBearing = (heading: number, absBearing: number): number =>
 
 const NUMBER_WORDS = ["", "a point", "two points", "three points"];
 
+/** A relative bearing to the nearest of eight: "ahead", "on the starboard bow", "on the larboard beam", "astern". */
+export function quarterOf(rel: number): string {
+  const a = Math.abs(norm180(rel)), side = norm180(rel) >= 0 ? "starboard" : "larboard";
+  if (a < 22.5) return "ahead";
+  if (a > 157.5) return "astern";
+  return `on the ${side} ${a < 67.5 ? "bow" : a <= 112.5 ? "beam" : "quarter"}`;
+}
+
 /**
  * Describe a relative bearing in sea language, to the nearest point:
  * "right ahead", "two points on the starboard bow", "a point abaft the larboard beam", ...

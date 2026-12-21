@@ -106,6 +106,7 @@ export function createFirstCommand(seed = 1): World {
   // The briefing names them, but each is a stranger when first seen (T144).
   world.briefing = {
     strangers: FRENCH.map((b) => b.id),
+    names: FRENCH.map((b) => ({ id: b.id, name: b.name, rig: rigWord(b.cls) })),
     escorts: FRENCH.filter((b) => b.cls === GUN_BRIG || b.cls === LUGGER).map((b) => ({ id: b.id, name: b.name, rig: rigWord(b.cls), kind: kindWord(b.cls) })),
   };
   world.officers = createOfficers(world);

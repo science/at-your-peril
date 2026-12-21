@@ -19,6 +19,9 @@
  * the escorts' (K4): how many of each one's groups ever broke, sampled each minute (a group that broke in the minute she
  * struck, her nerve cleared with her colours, is not counted), and why she struck ("nerve" for her people gone below).
  *
+ * The French are strangers when first seen (T144): the ruse closes "the nearest strange sail" (the Marie-Jeanne), and
+ * an escort is stood towards until she is made out before she is named.
+ *
  * Plans: `ruse` (the demo script: the Marie-Jeanne taken under French colours, then the brig and the lugger on their
  * beams), `straight` (our colours, firing as they bear, the brig then the lugger on their beams), `lugger-first` (the
  * same, the lugger first: the counter of beating them one at a time). A game ends when both escorts are beaten, the
@@ -34,6 +37,8 @@ import { menOut } from "../src/orders/rulings.ts";
 import { hoistsOf } from "../src/orders/signals.ts";
 import { rakeOf, reachOf } from "../src/orders/tactics.ts";
 import { ours, type World } from "../src/orders/world.ts";
+import { knownByName, likeliestFor } from "../src/orders/known.ts";
+import { compassName } from "../src/core/angles.ts";
 import { flatCalm } from "../src/weather/wind.ts";
 import { companyFor } from "../src/crew/company.ts";
 import { captainDown } from "../src/orders/wounded.ts";
@@ -136,9 +141,23 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
   const until = (done: () => boolean, limit: number) => { const stop = Math.min(end, w.t + limit * 60); while (!done() && !over(w) && w.t < stop) minute(); };
   // Struck down (--nerve), the captain's plan is done: the first lieutenant fights her.
   const say = (line: string) => { if (!over(w) && w.t < end && !captainDown(w)) run(line); };
+  // A stranger until she is made out (T144): stood towards, by the bearing the lookout gives, until she is supposed,
+  // known, or the only sail of her rig in sight.
+  const madeOut = (id: string) => {
+    const me = ours(w);
+    return knownByName(w, me, id) || Object.values(me.known?.list ?? {}).some((k) => k.supposed === id) || !!likeliestFor(w, me, id);
+  };
+  const standTowards = (id: string) => {
+    for (let i = 0; i < 12 && !madeOut(id) && !over(w) && w.t < end; i++) {
+      const me = ours(w).ship, her = ship(w, id).ship;
+      say(`steer ${compassName((Math.atan2(her.x - me.x, her.y - me.y) * 180) / Math.PI)}`);
+      until(() => madeOut(id), 5);
+    }
+  };
   const engage = (name: string) => {
     const id = name.toLowerCase();
     if (beaten(w, id)) return;
+    standTowards(id);
     say(`close the ${name}`);
     // Her guns run out, and firing as they bear, once she is cleared for action: a sloop that holds her fire while the
     // escorts fire on her is taken for beaten (press.ts).
@@ -152,7 +171,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
 
   if (o.calm) say("out sweeps");
   if (plan === "ruse") {
-    for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns", "keep station on the Marie-Jeanne's larboard beam, half a cable off"]) say(line);
+    for (const line of ["hoist French colours", "beat to quarters", "close the nearest strange sail", "next 20", "run out the guns", "keep station on her larboard beam, half a cable off"]) say(line);
     until(() => state(w, "marie-jeanne") === "struck", 60);
     say("yes");
     say("send the cutter to take possession of the Marie-Jeanne");

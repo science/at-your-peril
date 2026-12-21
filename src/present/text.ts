@@ -1960,7 +1960,7 @@ function madeOutWords(d: Record<string, unknown>): string {
   // Her ports counted, and she is not what he supposed: "She's no gun-brig after all, sir: the brig is ...".
   if (d.detail === "force" && d.after) return `${hail}She's no ${d.after} after all, sir: ${String(d.name)} is ${d.words}${d.confirmed ? `: the ${d.confirmed}` : ""}.`;
   // Her force confirms a briefed escort (T144): "The brig is a gun-brig of 10 guns, sir: the Vigilante."
-  if (d.detail === "force" && d.confirmed) return `${hail}${who} is ${d.words}, sir: the ${d.confirmed}.`;
+  if (d.detail === "force" && d.confirmed) return `${hail}${who} is ${d.words}, sir${String(d.name).includes(String(d.confirmed)) ? "" : `: the ${d.confirmed}`}.`;
   if (d.detail === "colours") {
     if (d.nation === null) return `${hail}${who} has hauled down her colours, sir.`;
     return d.was !== undefined && d.was !== null ? `${hail}${who} has hoisted ${d.words}, sir.` : `${hail}${who} is showing ${d.words}, sir.`;

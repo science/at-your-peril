@@ -3,6 +3,7 @@
  * 1, 4, 5, 6 and 9, and the defaults Q5 and Q6. Each scene is built to the moment the
  * career's game showed (`docs/review/uat-games/career-*.jsonl`, game times in the report).
  */
+import { knowTheFrench } from "./briefed.ts";
 import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
@@ -61,7 +62,7 @@ describe("a second prize ordered while the boat goes to the first (T83, item 5)"
     const w = quietScene(createFirstCommand(1));
     struckAt(w, "marie-jeanne", 0, 3 * CABLE);
     struckAt(w, "deux-freres", 0, -3 * CABLE);
-    return createSession(w);
+    return knowTheFrench(createSession(w));
   }
   const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
 

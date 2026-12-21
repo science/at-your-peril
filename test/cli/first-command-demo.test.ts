@@ -50,14 +50,18 @@ describe("the first command's demo script", () => {
     // The ruse: French colours, cleared for action, and down to the nearest merchant, who comes to us.
     expect(say(s, "hoist French colours", log)).toContain("French colours, aye aye, sir.");
     say(s, "beat to quarters", log);
-    say(s, "close the Marie-Jeanne", log);
+    // The French are strangers when first seen (T144): the nearest is the Marie-Jeanne, though nobody aboard knows it
+    // yet; her name is read on her stern within two cables.
+    expect(say(s, "close the nearest strange sail", log)).toMatch(/master: Close the strange sail to a cable/);
     say(s, "next 20", log);
     // Laid on her beam with the guns run out, our own colours shown: she gives the alarm, and strikes under our guns.
     // T114: she comes to us in her own time, by her own sight of our colours, and nobody else comes within hail to see
     // through us and give the alarm (before, the Deux Frères did, and the Marie-Jeanne struck under our French colours).
     say(s, "run out the guns", log);
-    say(s, "keep station on the Marie-Jeanne's larboard beam, half a cable off", log);
-    expect(until(s, () => log.join("\n").includes("On station, sir: half a cable on Marie-Jeanne's larboard beam."), log, 60)).toContain("On station");
+    say(s, "keep station on her larboard beam, half a cable off", log);
+    expect(until(s, () => /On station, sir: half a cable on [^.]*'s larboard beam\./.test(log.join("\n")), log, 60)).toContain("On station");
+    // Her name read on her stern within two cables (T144).
+    expect(log.join("\n")).toContain("is the Marie-Jeanne, sir: I can read her name on her stern.");
     expect(say(s, "hoist our colours", log)).toMatch(/colours/i);
     const ruse = until(s, (w) => state(w, "marie-jeanne") === "struck", log, 30);
     expect(ruse).toContain("Marie-Jeanne has struck, sir!");

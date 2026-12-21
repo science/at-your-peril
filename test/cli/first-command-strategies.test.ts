@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { spokenName } from "../../src/orders/known.ts";
 
 function play(seed: number, damage: "umpires" | "real" = "umpires"): { s: Session; log: string[] } {
   const r = startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null });
@@ -28,6 +29,8 @@ const until = (g: { s: Session; log: string[] }, done: (w: World) => boolean, li
   for (let t = -1; !done(w) && w.t < end && w.t !== t;) { t = w.t; say(g, "wait 1"); }
   return g.log.slice(from).join("\n");
 };
+/** What our people call her now (T144): "the chasse-marée on the starboard bow" until her name is read. */
+const called = (w: World, id: string) => spokenName(w, id) ?? id;
 const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
 const range = (w: World, id: string) => {
   const a = ours(w).ship, b = w.ships.find((v) => v.id === id)!.ship;
@@ -46,17 +49,19 @@ describe("the first command, played by other plans", () => {
     // since the French crews are drawn (T98, french-crews.md): of seeds 1 to 12 it takes her at 7, 9 and 11.)
     const g = play(7), w = g.s.clock.world;
     say(g, "hoist our colours");
-    say(g, "keep station on the Marie-Jeanne's larboard beam, two cables off");
+    // The nearest stranger is the Marie-Jeanne, though nobody aboard knows it until her stern is read (T144).
+    say(g, "close the nearest strange sail");
+    say(g, "keep station on her larboard beam, two cables off");
     until(g, () => range(w, "marie-jeanne") < 500, 90);
     say(g, "wait 3");
     // Not on her beam yet: he says so, and why.
-    say(g, "fire a warning shot at the Marie-Jeanne");
+    say(g, `fire a warning shot at ${called(w, "marie-jeanne")}`);
     let struck = until(g, () => state(w, "marie-jeanne") === "struck", 4);
     // Another shot while she will not strike, as a player would: her master's choice has its dice, and a gun bears on
     // the point ahead of her only while she lies near our beam (the first lieutenant says so, and he is asked again).
     for (let shot = 0; shot < 4 && state(w, "marie-jeanne") !== "struck"; shot++) {
-      let answer = say(g, "fire another warning shot at the Marie-Jeanne");
-      for (let i = 0; i < 10 && /No gun of ours will bear/.test(answer); i++) { say(g, "wait 1"); answer = say(g, "fire another warning shot at the Marie-Jeanne"); }
+      let answer = say(g, `fire another warning shot at ${called(w, "marie-jeanne")}`);
+      for (let i = 0; i < 10 && /No gun of ours will bear/.test(answer); i++) { say(g, "wait 1"); answer = say(g, `fire another warning shot at ${called(w, "marie-jeanne")}`); }
       expect(answer).toMatch(/A shot across her bows, aye aye, sir/);
       struck += until(g, () => state(w, "marie-jeanne") === "struck", 4);
     }
@@ -87,7 +92,11 @@ describe("the first command, played by other plans", () => {
     const g = play(1, "real"), w = g.s.clock.world;
     say(g, "hoist our colours");
     say(g, "beat to quarters");
-    say(g, "close the Vigilante");
+    // The gun-brig three and a half miles to the north-east, a stranger yet (T144): stood towards until she is made
+    // out a brig, the only one in sight, then named.
+    say(g, "steer north-east");
+    until(g, () => /is a brig, sir|the Vigilante, I should think/.test(g.log.join("\n")), 60);
+    expect(say(g, "close the Vigilante")).toMatch(/Close (?:the )?Vigilante to a cable|is likeliest her, sir/);
     until(g, () => range(w, "vigilante") < 600, 120);
     say(g, "run out the guns");
     expect(say(g, "fire at the Vigilante as they bear")).toMatch(/Fire as they bear, aye aye, sir/);

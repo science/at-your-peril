@@ -1527,8 +1527,8 @@ Your first command, after four pages of your career (help career):
   npm start first-command
 HMS Pelican, brig-sloop, sixteen 32-pounder carronades, steering north at daybreak in light
 airs, the fog breaking up. A French convoy lies scattered over the sea: the gun-brig Vigilante,
-gathering it, with the armed lugger Furet (faster than you) and Sainte-Anne; Marie-Jeanne
-and Deux Frères lying to where the gale left them; Jeune Adèle far off to the east.
+gathering it, with the armed lugger Furet (faster than you), and four chasse-marées. You know
+their names, but not which sail is which: each is made out as she closes (help glass).
 
 What the French make of you (help colours for the orders):
   - Under your own colours they know you within two miles; under none, within a mile.
@@ -1788,6 +1788,14 @@ As a strange sail closes she is made out by stages, each reported once:
   5. Her force, her ports counted: "The brig is a gun-brig of 10 guns, sir." Now it is known; if
      he supposed otherwise: "She's no brig-sloop after all, sir." Not read end-on.
   6. Her name, on her stern within two cables, or from her papers when she is taken.
+
+Ships your orders name (the first command's convoy) are strangers all the same when first seen.
+An escort judged a man-of-war of her rig is given her name as a supposition, "the Vigilante, I
+should think"; it is known once her ports are counted, or she fires on you under her colours.
+Sails alike are told by where they lie, "the chasse-marée on the starboard bow", "the nearer
+lugger ahead"; "the nearest sail" or "the nearest chasse-marée" names one in an order. Name one
+not yet made out, and the only sail of her rig is taken: "The brig on the starboard bow is
+likeliest her, sir." With none, or two: "Which is the Vigilante, sir? We've not made her out yet."
 
 What he can tell, and how often he is right (in fair air, broadside on):
   beyond 6 miles   man-of-war or merchantman two times in three; her class three in five

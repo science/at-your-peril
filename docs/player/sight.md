@@ -104,6 +104,14 @@ your people call her by what they know.
    taken is known by her papers: "First lieutenant: The chasse-marée is ours, sir: her papers name
    her the Jeune Adèle." From then on she is called by her name, and answers to it in your orders.
 
+Ships your orders name, as in the first command, are strangers all the same when first seen. An
+escort judged a man-of-war of her rig is given her briefed name as a supposition ("the Vigilante,
+I should think"), and it is known once her ports are counted or she fires on you under her
+colours. Two strangers called alike are told apart by where they lie ("the chasse-marée on the
+starboard bow", "the nearer lugger ahead"), and "the nearest sail" or "the nearest chasse-marée"
+names one in an order. How an order naming a ship not yet made out is taken is in
+[The first command](first-command.md).
+
 ### How sure he is
 
 What she looks to be is drawn against how often officers of the time were right, by her range.

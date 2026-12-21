@@ -16,7 +16,7 @@ import { acceptYawBeyond } from "../orders/yaw-fire.ts";
 import { raidEndWords, raidLetter } from "../present/raid-words.ts";
 import { councilAnswer } from "./raid-deck.ts";
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
-import { nameOf, spokenName } from "../orders/known.ts";
+import { knownOf, nameOf, spokenName } from "../orders/known.ts";
 import { studyHer } from "../orders/study.ts";
 import { questionCannotWait } from "../orders/stops.ts";
 import { directionsFor, masterOnDepths, readDirections, sourceWords } from "../coast/directions.ts";
@@ -731,6 +731,13 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       resume(s.clock); // the midshipman takes time to reach the deck (T115)
       return [`(You send a midshipman up to the first lieutenant with the order: "${text}".)`];
     }
+    // A briefed name no sail has been put to (T144): asked which, though the parser had something else to ask.
+    const unmade = (reply.kind === "clarify" || reply.kind === "no-order") && !command ? unmadeNamed(world, text) : null;
+    if (unmade) {
+      note(s, { kind: "clarify" });
+      if (understood) s.clarified = text;
+      return [spoken("officer-of-the-watch", `Which is the ${unmade}, sir? We've not made her out yet.`)];
+    }
     if (reply.kind === "clarify") {
       note(s, { kind: "clarify" });
       if (understood) s.clarified = text;
@@ -747,6 +754,9 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     // out (every-order-understood.md, O3); the rest of a sequence is compiled as before.
     const { acts, rest: others } = deckActs(reply.directive);
     const deckSaid: string[] = [];
+    // An order naming a briefed vessel no sail has been put to, taken to the likeliest (T144).
+    const likeliest = reply.kind === "directive" ? takenAsLikeliest(world, text, contextFor(world)) : null;
+    if (likeliest) deckSaid.push(likeliest);
     if (acts.length) {
       const work = vesselWork(world), was = conOf(world);
       s.beforeLastOrder = belayMarks(world);
@@ -1924,4 +1934,23 @@ function devCommand(s: Session, cmd: string, rest: string[], arg: string): strin
     return [`Tracing to ${file}.`];
   }
   return null;
+}
+
+/** The briefed name a line gives that no sail in sight has been put to, and none is likeliest (T144). */
+function unmadeNamed(world: World, text: string): string | null {
+  const said = normalise(text).text;
+  return contextFor(world).briefed?.unmade.find((n) => new RegExp(`\\b${normalise(n).text}\\b`).test(said)) ?? null;
+}
+
+/**
+ * An order that named a briefed vessel by the one sail likeliest hers (T144): the officer says so, and the name is
+ * supposed of her from then on. Returns his line, or null.
+ */
+function takenAsLikeliest(world: World, text: string, ctx: ParseContext): string | null {
+  const said = normalise(text).text;
+  const l = ctx.briefed?.likely.find((x) => new RegExp(`\\b${normalise(x.briefed).text}\\b`).test(said));
+  if (!l) return null;
+  const k = knownOf(ours(world), l.id), b = world.briefing!.names.find((n) => n.name.toLowerCase() === l.briefed)!;
+  if (k) k.supposed = b.id;
+  return spoken("officer-of-the-watch", `${l.name.charAt(0).toUpperCase()}${l.name.slice(1)} is likeliest her, sir.`);
 }

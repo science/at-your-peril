@@ -141,7 +141,7 @@ export interface World {
    * strangers-as-they-close.md): each is a stranger when first seen, and an escort's name is supposed once she is
    * judged a man-of-war of her rig (her rig and class word here), confirmed by her ports or her colours under fire.
    */
-  briefing?: { escorts: { id: string; name: string; rig: string; kind: string }[]; strangers: readonly string[] };
+  briefing?: { escorts: { id: string; name: string; rig: string; kind: string }[]; strangers: readonly string[]; names: { id: string; name: string; rig: string }[] };
   /** Other ships' courses afire as our people have told them (T125, seen.ts `watchHerFires`), by "<ship>:<sail>". */
   herFires?: Record<string, "afire" | "deck" | "out">;
   /**

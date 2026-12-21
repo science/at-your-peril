@@ -4,6 +4,7 @@
  * first lieutenant asks before the guns fire under false colours, and the day ends in the fog with the
  * captain's letter.
  */
+import { knowTheFrench } from "./briefed.ts";
 import { describe, expect, it } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,7 +22,7 @@ import { snapshot } from "../../src/inspect/frame.ts";
 function play(): { s: Session; opening: string } {
   const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
   if ("error" in r) throw new Error(r.error);
-  return { s: r.session, opening: r.lines.join("\n") };
+  return { s: knowTheFrench(r.session), opening: r.lines.join("\n") };
 }
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 
@@ -69,7 +70,7 @@ describe("the first command, played", () => {
   it("a merchant strikes to us under French colours: yes to the first lieutenant hoists our own", () => {
     const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
     if ("error" in r) throw new Error(r.error);
-    const s = r.session, w = s.clock.world, us = ours(w).ship, df = w.ships.find((v) => v.id === "deux-freres")!.ship;
+    const s = knowTheFrench(r.session), w = s.clock.world, us = ours(w).ship, df = w.ships.find((v) => v.id === "deux-freres")!.ship;
     execute(s, "hoist French colours");
     // Her master (ordinary at seed 1) sees through us within hail, abeam, our guns run out and bearing on her.
     for (const g of Object.values(ensureGuns(ours(w)).state)) { g.stage = "run-out"; g.want = "run-out"; }
@@ -85,7 +86,7 @@ describe("the first command, played", () => {
   it("a merchant gives the alarm under our French colours: the masthead reports it, and yes to the first lieutenant hoists our own", () => {
     const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
     if ("error" in r) throw new Error(r.error);
-    const s = r.session, w = s.clock.world, us = ours(w).ship, df = w.ships.find((v) => v.id === "deux-freres")!.ship;
+    const s = knowTheFrench(r.session), w = s.clock.world, us = ours(w).ship, df = w.ships.find((v) => v.id === "deux-freres")!.ship;
     execute(s, "hoist French colours");
     df.x = us.x - 150; // within hail, astern of the beam: our guns housed, she runs (her master is ordinary at seed 1)
     df.y = us.y - 150;
@@ -99,7 +100,7 @@ describe("the first command, played", () => {
   it("a warning shot under French colours: the first lieutenant asks first; yes hoists ours, and the long six is fired in two minutes and heard by the escorts", () => {
     const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
     if ("error" in r) throw new Error(r.error);
-    const s = r.session, w = s.clock.world, us = ours(w).ship, df = w.ships.find((v) => v.id === "deux-freres")!.ship;
+    const s = knowTheFrench(r.session), w = s.clock.world, us = ours(w).ship, df = w.ships.find((v) => v.id === "deux-freres")!.ship;
     const a = ((us.heading + 90) * Math.PI) / 180;
     df.x = us.x + Math.sin(a) * 3 * 185.2;
     df.y = us.y + Math.cos(a) * 3 * 185.2;

@@ -11,6 +11,7 @@ import { groundVelocity } from "../sailing/apparent.ts";
 import { velocityOf } from "../objects/motion.ts";
 import { isSet } from "../ship/ship.ts";
 import { ours, type Vessel, type World } from "./world.ts";
+import { baseNameOf, knownOf, spokenName } from "./known.ts";
 import { objectTarget, shipSees, vesselTarget } from "./clarity.ts";
 import { reckoningOf, type Sighted } from "../crew/watch.ts";
 import { fixIn } from "../crew/estimate.ts";
@@ -52,7 +53,12 @@ export function trackedVessel(world: World, id: string, from: Vessel = ours(worl
   if (!s || s === from) return null;
   const g = groundVelocity(s.ship, streamAt(world, s.ship));
   // A boat is spoken of by what she is ("the cutter"); a ship by her name.
-  const name = s.cls.boat ? `the ${s.ship.name}` : s.ship.name;
+  // A briefed stranger is spoken of as our people know her, "the lug-rigged sail on the larboard bow" (T144).
+  // Without where she lies: the order has just named her, "keep station on the chasse-marée's larboard beam".
+  const k = from === ours(world) && world.briefing?.strangers.includes(id) ? knownOf(from, id) : undefined;
+  const stranger = !k ? (from === ours(world) && world.briefing?.strangers.includes(id) ? spokenName(world, id) : null)
+    : k.named ? null : baseNameOf(world, k);
+  const name = stranger ?? (s.cls.boat ? `the ${s.ship.name}` : s.ship.name);
   const bare = !Object.values(s.ship.sails).some((x) => isSet(x));
   return { id, name, x: s.ship.x, y: s.ship.y, heading: s.ship.heading, east: g.east, north: g.north, halfBeam: s.cls.hull.beam / 2, ...(bare ? { lyingTo: true } : {}), ...(s.cls.boat ? { boat: true as const } : {}) };
 }

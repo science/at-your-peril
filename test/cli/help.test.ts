@@ -60,7 +60,10 @@ describe("the help's examples work", () => {
   it("every example order is understood offline, in a sea trial with its marks (boarding and keeping station: in the hoy trial; the first command, pilotage and the landing: in their own levels)", () => {
     const world = trial().clock.world;
     const hoy = createSession(SCENARIOS.hoy!.create(1, { par: false }), { scenario: "hoy", seed: 1 }).clock.world;
-    const convoy = createSession(SCENARIOS["first-command"]!.create(1), { scenario: "first-command", seed: 1 }).clock.world;
+    // The examples name the French as a player does once they are made out (T144): the names known from the start here.
+    const convoyAt = SCENARIOS["first-command"]!.create(1);
+    delete convoyAt.briefing;
+    const convoy = createSession(convoyAt, { scenario: "first-command", seed: 1 }).clock.world;
     const roads = SCENARIOS.pilotage!.create(1, { par: false });
     const cove = SCENARIOS.landing!.create(1, { par: false });
     for (const t of HELP_TOPICS) for (const e of t.examples.orders ?? []) {

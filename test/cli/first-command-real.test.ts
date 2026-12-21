@@ -41,13 +41,13 @@ describe("the first command's demo script in real damage", () => {
 
     say(s, "hoist French colours", log);
     say(s, "beat to quarters", log);
-    say(s, "close the Marie-Jeanne", log);
+    say(s, "close the nearest strange sail", log); // the Marie-Jeanne, a stranger yet (T144)
     say(s, "next 20", log);
     say(s, "run out the guns", log);
-    say(s, "keep station on the Marie-Jeanne's larboard beam, half a cable off", log);
+    say(s, "keep station on her larboard beam, half a cable off", log);
     // On her beam, our own colours shown: she gives the alarm and strikes under our guns (T114: no one else comes within
     // hail to see through us, as the Deux Frères did; first-command-demo.test.ts).
-    until(s, () => log.join("\n").includes("On station, sir: half a cable on Marie-Jeanne's larboard beam."), log, 60);
+    until(s, () => /On station, sir: half a cable on [^.]*'s larboard beam\./.test(log.join("\n")), log, 60);
     say(s, "hoist our colours", log);
     until(s, (w) => state(w, "marie-jeanne") === "struck", log, 30);
     say(s, "send the cutter to take possession of the Marie-Jeanne", log);

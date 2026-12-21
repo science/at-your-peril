@@ -88,6 +88,26 @@ A French convoy lies scattered over the sea before you:
   two miles of you.
 - **Jeune Adèle**, a chasse-marée far off to the east, sailing on towards a fog bank.
 
+You know their names from your orders, but not which sail is which. Each is a stranger when
+first seen, and your officers make her out as she closes, stage by stage
+([Sight](sight.md#making-out-a-strange-sail)):
+
+- **The escorts** are each the only one of their kind. Once a brig is judged a man-of-war, the
+  officer puts the name to her: "The brig looks like a gun-brig, sir, by her pendant: the
+  Vigilante, I should think." That is a supposition, dropped if he thinks again. Her name is
+  known once her ports are counted ("The brig is a gun-brig of 12 guns, sir: the Vigilante.") or
+  she fires on you under her colours.
+- **The merchants** are four chasse-marées, alike in rig and size. Each is "the chasse-marée"
+  until her name is read on her stern within two cables, or her papers name her when she is
+  taken.
+- **Sails alike are told apart by where they lie**: "the chasse-marée on the starboard bow", "the
+  nearer lugger ahead". In an order you may say so, or "the nearest sail", "the nearest
+  chasse-marée". "Her" is the sail you are closing or keeping station on.
+- **Naming one not yet made out**: if only one sail of her rig is in sight, the officer takes her
+  as likeliest and says so ("The brig on the starboard bow is likeliest her, sir."), and the order
+  is carried out on her. If there are none or two: "Which is the Vigilante, sir? We've not made
+  her out yet."
+
 Your guns are carronades: short guns that smash at close range but carry little beyond a few
 cables. The gun-brig's long sixes reach further. How you close her matters.
 

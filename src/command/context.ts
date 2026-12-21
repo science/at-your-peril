@@ -2,7 +2,8 @@
  * What the parser may refer to: the sail plans the ship's class has, and the marks the captain
  * can see. Built from the captain's perceived situation, never from the truth.
  */
-import { knownByName, knownOf, madeWords, nameOf } from "../orders/known.ts";
+import { quarterOf, relativeBearing } from "../core/angles.ts";
+import { alikeOf, baseNameOf, knownByName, knownOf, likeliestFor, madeWords, nameOf, type Known } from "../orders/known.ts";
 import type { Vessel, World } from "../orders/world.ts";
 import { kindWord, rigWord } from "../orders/stages.ts";
 import { perceive } from "../present/view.ts";
@@ -47,6 +48,11 @@ export interface ParseContext {
   ours?: { boats: string[]; prizes: string[] };
   /** Our guns held for the captain's word (T130, 3): a bare "fire" is the word, a broadside now. Else it is asked which. */
   heldForWord?: true;
+  /**
+   * Briefed names no sail has been put to (T144): `likely`, the one sail of her rig in sight that an order naming her
+   * takes as likeliest (her id, and the briefed name lower case); `unmade`, the rest, asked about.
+   */
+  briefed?: { likely: { id: string; name: string; briefed: string }[]; unmade: string[] };
 }
 
 /**
@@ -60,7 +66,10 @@ export function contextFor(world: World): ParseContext {
   // A sail whose name the ship does not know answers to "the sail" and "the stranger", never to her name (the-captains-view.md, model 3).
   const me = ours(world), book = me.known;
   const strange = (id: string) => !knownByName(world, me, id) && world.ships.some((v) => v.id === id);
-  const made = (id: string) => { const k = knownOf(me, id); return k ? madeWords(world, k) : []; };
+  const briefed = briefedNames(world, me);
+  const likely = (id: string) => briefed?.likely.filter((l) => l.id === id).flatMap((l) => [l.briefed, `the ${l.briefed}`]) ?? [];
+  const nearest = nearestStrangers(world, me, strange);
+  const made = (id: string) => { const k = knownOf(me, id); return [...likely(id), ...(nearest.get(id) ?? []), ...(k ? madeWords(world, k) : [])]; };
   const kinds = kindNames(world, me);
   const aliases = (id: string) => strange(id) ? ["sail", "strange sail", "stranger", ...made(id)]
     : world.objects.find((o) => o.id === id)?.aliases ?? world.batteries?.find((b) => b.id === id)?.aliases ?? world.ships.slice(1).filter((v) => v.id === id).flatMap((v) => [v.ship.name, ...(kinds.get(v.id) ?? [])]);
@@ -106,6 +115,7 @@ export function contextFor(world: World): ParseContext {
   }
   const quarry = ex?.kind === "board" && !ex.result && !ex.progress.taken && marks.some((m) => m.id === ex.boarding.vessel) ? ex.boarding.vessel : undefined;
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
+  if (briefed && (briefed.likely.length || briefed.unmade.length)) ctx.briefed = briefed;
   if (quarry) ctx.quarry = quarry;
   const vessels = marks.filter((m) => trackedVessel(world, m.id)).map((m) => m.id);
   if (vessels.length) ctx.vessels = vessels;
@@ -115,7 +125,12 @@ export function contextFor(world: World): ParseContext {
   if (laid) ctx.gunTarget = laid.id;
   const named = world.named;
   if (named && world.t - named.t <= NAMED_S && vessels.includes(named.id)) ctx.named = named.id;
-  const names = vesselNames(world), ids = [...new Set(Object.values(names))], st = ours(world).crew;
+  // Only the names our people know her by: a stranger's true name is no name of hers to them (T144).
+  const names = Object.fromEntries(Object.entries(vesselNames(world)).flatMap(([n, id]) => {
+    if (!strange(id)) return [[n, id]];
+    const k = knownOf(me, id), as = k ? nameOf(world, k).toLowerCase().replace(/^the /, "") : null;
+    return as ? [[as, id]] : [];
+  })), ids = [...new Set(Object.values(names))], st = ours(world).crew;
   // A vessel named after her kind, the only one of it (T82: "make for the gun-brig").
   for (const [id, words] of kinds) for (const word of words) if (ids.includes(id)) names[word.toLowerCase()] ??= id;
   const her = st.station?.vessel ?? st.herCourse?.vessel ?? (st.task?.kind === "alongside" ? st.task.vessel : null) ?? (ids.length === 1 ? ids[0]! : null);
@@ -188,3 +203,42 @@ export function whichVessel(ctx: ParseContext, sir = true): string {
  * of these with no vessel in sight answering to it is a vessel not seen, and he asks which.
  */
 export const VESSEL_KINDS = /\b(?:ketch|brig|brigantine|schooner|sloop|cutter|lugger|hoy|yawl|snow|barque|bark|xebec|felucca|polacre|corvette|frigate|privateer|merchantman|indiaman|galliot|galley|pinnace|smack|prize|chasse maree)\b/;
+
+/** The briefed names no sail has been put to yet, each with the one sail likeliest hers if there is one (T144). */
+function briefedNames(world: World, me: Vessel): ParseContext["briefed"] {
+  const b = world.briefing;
+  if (!b) return undefined;
+  const out: NonNullable<ParseContext["briefed"]> = { likely: [], unmade: [] };
+  for (const n of b.names) {
+    if (knownByName(world, me, n.id) || Object.values(me.known?.list ?? {}).some((k) => k.supposed === n.id)) continue;
+    const k = likeliestFor(world, me, n.id);
+    // Said with where she lies, if her name does not already say it: "the brig on the starboard bow".
+    const where = (x: Known) => (alikeOf(world, me, x).length ? "" : ` ${quarterOf(relativeBearing(me.ship.heading, x.last.bearing))}`);
+    if (k) out.likely.push({ id: k.id, name: `${nameOf(world, k)}${where(k)}`, briefed: n.name.toLowerCase() });
+    else out.unmade.push(n.name);
+  }
+  return out;
+}
+
+/**
+ * "The nearest chasse-marée" (T144): the nearest stranger of each kind our people call alike, and "the nearest sail"
+ * the nearest stranger of all, by what the eye sees now. Her id to the words she answers to.
+ */
+function nearestStrangers(world: World, me: Vessel, strange: (id: string) => boolean): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const seen = perceive(world).marks.filter((m) => strange(m.id)).map((m) => world.ships.find((v) => v.id === m.id)!).filter((v) => !!v);
+  const off = (v: Vessel) => Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y);
+  const add = (v: Vessel, words: string[]) => out.set(v.id, [...(out.get(v.id) ?? []), ...words.map((w) => `nearest ${w}`)]);
+  const byDistance = [...seen].sort((a, b) => off(a) - off(b));
+  if (byDistance.length > 1) add(byDistance[0]!, ["sail", "strange sail", "stranger"]);
+  const groups = new Map<string, Vessel[]>();
+  for (const v of byDistance) {
+    const k = knownOf(me, v.id), base = (k ? baseNameOf(world, k) : "the strange sail").replace(/^the /, "");
+    groups.set(base, [...(groups.get(base) ?? []), v]);
+  }
+  for (const [base, vs] of groups) if (vs.length > 1) {
+    const k = knownOf(me, vs[0]!.id);
+    add(vs[0]!, [...new Set([base, ...(k ? madeWords(world, k) : [])])]);
+  }
+  return out;
+}

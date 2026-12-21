@@ -4,6 +4,7 @@
  * on the side away from the brig and reaches it; as now, she hardly comes there. Turned on first, she hauls off when
  * the sloop's broadside bears (after her reflexes: a raking chance is still taken), and is beaten one at a time.
  */
+import { knowTheFrench } from "./briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -20,7 +21,7 @@ const apart = (a: Vessel, b: Vessel) => Math.hypot(a.ship.x - b.ship.x, a.ship.y
 function fight(escorts: "as-now" | "coordinated", minutes: number, look: (w: World) => void, target = "Vigilante", seed = 1): World {
   const r = startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null, escorts });
   if ("error" in r) throw new Error(r.error);
-  const s: Session = r.session, w = s.clock.world;
+  const s: Session = knowTheFrench(r.session), w = s.clock.world;
   w.damage = "umpires";
   // Her guns run out and firing as they bear from the start: a sloop that holds her fire while the escorts fire on her
   // is taken for beaten, and both press her (press.ts), orders or no.
