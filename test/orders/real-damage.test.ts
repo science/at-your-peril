@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { CARPENTER_S, casualtiesOf, findingsOf, gunInSight, KILLED_SHARE, lossesAnswer, MESSENGER_S, noteFindings, QUIET_S, roughWords, SEEN_S, surgeonWords } from "../../src/orders/damage.ts";
+import { CARPENTER_S, casualtiesOf, findingsOf, gunInSight, KILLED_SHARE, lossesAnswer, MESSENGER_S, noteFindings, QUIET_S, roughWords, SEEN_S, SURGEON_STEP, surgeonWords } from "../../src/orders/damage.ts";
 import { countWords } from "../../src/present/view.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
 import { CABLE } from "../../src/core/units.ts";
@@ -231,3 +231,29 @@ describe("status: what has been reported (step 2)", () => {
   });
 });
 
+
+describe("the surgeon's skill (K6b, the-ships-company-plan.md; T140)", () => {
+  const killed = (skill?: number, ship = 0): number => {
+    const w = createFirstCommand(1);
+    if (skill !== undefined) w.skills = { surgeon: skill };
+    const v = w.ships[ship]!;
+    for (let i = 0; i < 100; i++) noteFindings(w, v, [ruling({ men: 5 })]);
+    return casualtiesOf(v).killed;
+  };
+
+  it("a good surgeon saves some of the wounded, a poor one loses them, by the same dice: SURGEON_STEP a step", () => {
+    expect(SURGEON_STEP).toBeCloseTo(0.05);
+    const par = killed(), good = killed(1), poor = killed(-1);
+    expect(killed(0)).toBe(par);
+    expect(good).toBeLessThan(par);
+    expect(poor).toBeGreaterThan(par);
+    expect((poor - good) / 500).toBeGreaterThan(0.06);
+    expect((poor - good) / 500).toBeLessThan(0.14);
+  });
+
+  it("only ours: the French ship's surgeon is as she was", () => {
+    const w = createFirstCommand(1);
+    const foe = w.ships.findIndex((v) => v.id === "vigilante");
+    expect(killed(1, foe)).toBe(killed(undefined, foe));
+  });
+});

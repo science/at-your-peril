@@ -59,6 +59,11 @@ export function mastTold(r: Ruling): boolean {
 const GATHER_S = 5;
 /** Of men struck, the share killed outright (Blane's 1 to 3, the fleet returns' 26 per cent: damage-reports.md, section 4). */
 export const KILLED_SHARE = 0.27;
+/**
+ * Each step of our surgeon's skill either side of par moves the share killed by this (the-ships-company-plan.md, K6b;
+ * ESTIMATE): a good one saves some who would have died of their wounds, a poor one loses them.
+ */
+export const SURGEON_STEP = 0.05;
 /** The action is over when no harm has come to her for this long (s; ESTIMATE): then the surgeon gives his count. */
 export const QUIET_S = 300;
 /** Men down in one broadside before the first lieutenant speaks of it (fewer go below unremarked; ESTIMATE). */
@@ -165,8 +170,9 @@ export function noteFindings(world: World, v: Vessel, rulings: readonly Ruling[]
   for (const f of findingsOf(v.cls, rulings)) (r.found ??= []).push({ ...f, due: world.t + f.after });
   // Each man struck killed or wounded, by her own dice, so that the umpires' are not moved.
   const dice = ((world.casualtyDice ??= {})[v.id] ??= new Rng(seedFor(world.rng, `${v.id}:casualties`)));
+  const share = KILLED_SHARE - (v === world.ships[0] ? (world.skills?.surgeon ?? 0) * SURGEON_STEP : 0);
   for (const x of rulings) for (let i = 0; i < x.men; i++) {
-    if (dice.next() < KILLED_SHARE) r.killed = (r.killed ?? 0) + 1;
+    if (dice.next() < share) r.killed = (r.killed ?? 0) + 1;
     else r.wounded = (r.wounded ?? 0) + 1;
   }
   // The holes she has taken, and whether the carpenter can come at each (water.ts): told with his finding.
