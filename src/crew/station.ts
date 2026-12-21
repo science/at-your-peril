@@ -133,6 +133,13 @@ export interface StationTask extends StationOrder {
   gauge?: boolean;
   /** On station by a vessel lying still: he will heave to there (the crew starts it, crew/master.ts). */
   lieTo?: boolean;
+  /**
+   * She makes so little way that he lies by her as by one lying still (T141): taken under `STILL_KN` of her way, left
+   * over `STILL_OUT_KN`, so that he does not hunt between the two at the boundary.
+   */
+  lyingBy?: boolean;
+  /** Hove to by her, she drew off and he filled away to close her again (crew/master.ts): back there, he heaves to again unsaid. */
+  refilled?: boolean;
   /** She has lowered her sails and lies to: he has seen it (and will say once more where we lie by her). */
   lying?: boolean;
   /** For the god view: the station point he steers for (null when matching her speed) and the speed through the water he wants (m/s). */
@@ -405,7 +412,11 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     if (lying) task.reported = false;
   }
   // A vessel lying still: no course of hers to keep way along; he steers for the station.
-  const still = lying || (Math.hypot(base.x, base.y) <= 0.3 * KNOT && est.speed! <= 0.3 * KNOT);
+  // A vessel making little way (a ship hove to, forereaching): he lies by her as by one lying still, and fills away to
+  // close her again when she has drawn off (T141; crew/master.ts). With hysteresis, so that he does not hunt.
+  const slowest = Math.max(Math.hypot(base.x, base.y), est.speed!);
+  task.lyingBy = slowest <= (task.lyingBy ? STILL_OUT_KN : STILL_KN) * KNOT;
+  const still = lying || task.lyingBy;
   if (still) {
     if (lying) { want.x = corr.x; want.y = corr.y; }
     const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(want.x, want.y))), ship, her, env, closestToWind(crew.weatherliness.closeHauledTwa, env));
@@ -420,8 +431,15 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     // the quickest way to stop her, and the vessel lies in our path.
     // Still short of his station with way on, he heaves to when the way she will carry brings her there.
     const short = Math.hypot(point.x - ship.x, point.y - ship.y);
+    // Back with her after filling away to close her (she had drawn off): he heaves to again, and says nothing of it.
+    const again = !!task.refilled && task.reported;
+    if (again) task.reported = false;
     const on = onStation(task, lying ? Math.max(0, short - heaveToCarry(ship, env)) : short, distance, range, lying ? 0 : Math.abs(ship.u), true);
     if (on.length) task.lieTo = true;
+    if (again) {
+      task.reported = true;
+      if (on.length) { task.refilled = false; return events; }
+    }
     return [...events, ...on.map((x) => (lying && x.type === "OnStation" ? { ...x, lying: true } : x))];
   }
   // Never turn round to drop back: some way along her course, and no more than MOST_OFF off it.
@@ -451,8 +469,14 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const most = Math.tan(((sheer ? SHEER_OFF : MOST_OFF) * Math.PI) / 180) * Math.max(along, MIN_WAY_KN * KNOT);
   across = Math.max(-most, Math.min(most, across));
   // (Toward her: closing, the station waits by our ship, and it is she who is coming.)
-  const go = lets && !gauge ? { x: -task.toUs!.x * (est.speed! + MAX_CONN_KN * KNOT), y: -task.toUs!.y * (est.speed! + MAX_CONN_KN * KNOT) }
+  const kept = lets && !gauge ? { x: -task.toUs!.x * (est.speed! + MAX_CONN_KN * KNOT), y: -task.toUs!.y * (est.speed! + MAX_CONN_KN * KNOT) }
     : { x: bu.x * along + bn.x * across, y: bu.y * along + bn.y * across };
+  // Far from the station of a vessel making little way, he steers for it as for one lying still (T141), blended with
+  // her course by her way and his distance from it, so that there is no edge to hunt across.
+  const slow = Math.max(0, Math.min(1, (SLOW_TO_KN * KNOT - est.speed!) / ((SLOW_TO_KN - STILL_OUT_KN) * KNOT)));
+  const far = Math.max(0, Math.min(1, (toGo - FAR_FROM) / (FAR_TO - FAR_FROM)));
+  const a = task.mode === "station" && !lets && !inArc ? slow * far : 0;
+  const go = a > 0 ? { x: kept.x * (1 - a) + want.x * a, y: kept.y * (1 - a) + want.y * a } : kept;
   const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(go.x, go.y))), ship, her, env, closestToWind(crew.weatherliness.closeHauledTwa, env));
   if (steerStation(crew, ship, env, heading, cls, inArc, dt)) return events;
   const speed = lets && gauge ? MIN_WAY_KN * KNOT : Math.hypot(go.x, go.y); // lying slow for her: steerage way, no more
@@ -511,6 +535,32 @@ const LET_FROM = 3 * CABLE, LET_UNTIL = 1.5 * CABLE;
 const GAINS = 0.5 * KNOT;
 /** Letting her come with the weather gauge, his way along her course (kn): little, and his place to windward kept by steering up toward his station. */
 const SLOW_KN = 0.3;
+/** Her way (kn) under which he lies by her as by a vessel lying still, and over which he leaves off (T141). */
+const STILL_KN = 0.7, STILL_OUT_KN = 0.9;
+/**
+ * Far from the station of a vessel making little way, he steers for it as for one lying still, not along her course
+ * (T141: a merchant three miles off the gun-brig forereaching half a knot sailed away from her): the two are blended,
+ * wholly the station's own bearing over `FAR_TO` from it and at her way of `STILL_OUT_KN`, wholly her course within
+ * `FAR_FROM` or at `SLOW_TO_KN` and over.
+ */
+const FAR_FROM = 2 * CABLE, FAR_TO = 6 * CABLE, SLOW_TO_KN = 2;
+/** Hove to by a vessel making a little way, he fills away to close her again when his station has drawn off this far (m). */
+export const DRAWN_OFF = CABLE / 2;
+
+/**
+ * Hove to on station by a vessel making a little way, she has drawn off (T141): his station, where it lies now by her
+ * head (astern of her, or on its bearing from her bow), is more than `DRAWN_OFF` from us. A vessel lying to, a boat,
+ * or a station that is a close or a separation, never.
+ */
+export function stationDrawnOff(task: StationTask, ship: { x: number; y: number }): boolean {
+  const her = task.target;
+  // (Not a boat: lying by her he waits for her, and a boat recalled pulls to him.)
+  if (task.mode !== "station" || her.lyingTo || her.boat || !task.at || Math.hypot(her.east, her.north) < 0.1 * KNOT) return false;
+  const hd = (her.heading * Math.PI) / 180;
+  const b = "astern" in task.at ? Math.PI : (task.at.bearing * Math.PI) / 180, r = "astern" in task.at ? task.at.astern : task.at.range;
+  const p = { x: her.x + Math.sin(hd + b) * r, y: her.y + Math.cos(hd + b) * r };
+  return Math.hypot(p.x - ship.x, p.y - ship.y) > DRAWN_OFF;
+}
 
 /**
  * Whether, closing for the captain, he lets her come up with us (Q6, the user's answer, 2026-12-11): she lies abaft
@@ -552,6 +602,8 @@ function offHerBow(inArc: boolean, heading: number, ship: ShipState, her: { x: n
 
 /** Beating up to his station: begun this far from it, and kept on until this near (m). */
 const BEAT_FROM = 3 * CABLE, BEAT_UNTIL = 1.5 * CABLE;
+/** The same, lying by a vessel making a little way (T141). */
+const BEAT_FROM_BY = CABLE, BEAT_UNTIL_BY = 0.5 * CABLE;
 /** How far either side of the wind's line through the station he stands before going about (m). */
 const BEAT_LANE = 3 * CABLE;
 /** The station this near the wind's eye from her, or nearer (degrees beyond close-hauled), is to windward. */
@@ -561,7 +613,10 @@ const TO_WINDWARD = 5;
 function beatingUp(task: StationTask, ship: ShipState, env: Env, close: number, point: { x: number; y: number }): boolean {
   if (task.mode !== "station" && task.mode !== "close") return false;
   const dist = Math.hypot(point.x - ship.x, point.y - ship.y);
-  if (dist < (task.beating ? BEAT_UNTIL : BEAT_FROM)) return false;
+  // Lying by a vessel making a little way, nearer: she draws his station on as he sags to leeward of it, and slow
+  // as he goes to lie by her he would never point up to it (T141).
+  const by = !!task.lyingBy && !task.target.lyingTo;
+  if (dist < (task.beating ? (by ? BEAT_UNTIL_BY : BEAT_UNTIL) : (by ? BEAT_FROM_BY : BEAT_FROM))) return false;
   return Math.abs(norm180(env.wind.dir - bearingTo(ship, point))) < close + TO_WINDWARD;
 }
 

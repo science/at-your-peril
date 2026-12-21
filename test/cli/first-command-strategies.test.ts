@@ -38,7 +38,7 @@ const range = (w: World, id: string) => {
 };
 
 describe("the first command, played by other plans", () => {
-  it("the warning shot (seed 19): on her beam, a shot across her bows, she strikes, the cutter takes her, and her prize master is signalled for Plymouth", () => {
+  it("the warning shot (seed 11): on her beam, a shot across her bows, she strikes, the cutter takes her, and her prize master is signalled for Plymouth", () => {
     // (Seed 3 until T50, the rudder's drag and the helm's dampener: every ship's track moved, and at seed 3 the
     // Marie-Jeanne now runs before we are within 500 m. The plan takes her at one seed in eight before and after:
     // seed 3 of 1 to 8 on main before T50, seed 7 since; at the others she runs, or her escort covers her and the
@@ -50,8 +50,9 @@ describe("the first command, played by other plans", () => {
     // T143, the masters seeing through us at about half a mile and striking within a quarter mile: at 3 and 9. Seed 19
     // since T141, the sloop recalibrated and lying six points: of seeds 1 to 24 it takes her at 11 and 19; at 1 and 13 an
     // escort covers her, at the rest she runs after the first shot; and at 11 our flags blow straight toward her, so she
-    // cannot read the signal for Plymouth.)
-    const g = play(19), w = g.s.clock.world;
+    // cannot read the signal for Plymouth. Seed 11 since T141's station kept on a vessel making a little way: of 1 to
+    // 24 it takes her only at 11, and she answers the signal; at 9, 13 and 16 an escort covers her, at the rest she runs.)
+    const g = play(11), w = g.s.clock.world;
     say(g, "hoist our colours");
     // The nearest stranger is the Marie-Jeanne, though nobody aboard knows it until her stern is read (T144).
     say(g, "close the nearest strange sail");

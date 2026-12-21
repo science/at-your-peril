@@ -9,14 +9,14 @@
  */
 import { norm180 } from "../core/angles.ts";
 import { stepAlongside, type AlongsideTask } from "./alongside.ts";
-import { stepStation, type StationTask } from "./station.ts";
+import { stationDrawnOff, stepStation, type StationTask } from "./station.ts";
 import { stepMatchCourse, type CourseTask } from "./match-course.ts";
 import { createKeeper, keepSpeed, release, type KeepLimits, type SpeedKeeper } from "./speed-keeper.ts";
 import { createWatch, stepWatch, type Watch } from "./watch.ts";
 import type { Rng } from "../core/rng.ts";
 import { NAUTICAL_MILE, CABLE, KNOT } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
-import type { ShipClass, ShipState } from "../ship/types.ts";
+import { TRIM_GROUPS, type ShipClass, type ShipState } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
 import { closestToWind, createHelm, desiredHeading, setHelmOrder, steer, type HelmOrder, type HelmState } from "./helmsman.ts";
 import { stepUnderWay, type UnderWayTask } from "./under-way.ts";
@@ -203,6 +203,12 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
   if (crew.route) events.push(...stepRoute(crew, crew.route, ship, env, !crew.manoeuvre, cls));
   else if (crew.task?.kind === "beat" && !crew.manoeuvre) events.push(...stepBeat(crew, crew.task, ship, env, cls));
   else if (crew.task?.kind === "alongside" && !crew.manoeuvre) events.push(...stepAlongside(crew, crew.task, ship, env, dt, cls));
+  // Hove to by a vessel making a little way, she has drawn off: he fills away and closes her again (T141).
+  if (crew.station && cls && crew.manoeuvre?.kind === "heave-to" && crew.manoeuvre.done && stationDrawnOff(crew.station, ship)) {
+    crew.manoeuvre = null;
+    for (const g of TRIM_GROUPS) ship.trim[g].mode = "auto";
+    crew.station.refilled = true;
+  }
   if (crew.station && cls && !crew.manoeuvre) {
     events.push(...stepStation(crew, crew.station, ship, cls, env, dt));
     // On station by a vessel lying still: every spilled sail filled, then heave to by her.

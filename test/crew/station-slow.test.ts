@@ -1,0 +1,78 @@
+/**
+ * Keeping station on a vessel that makes a little way: a ship hove to forereaching half a knot (T141: the gun-brig at
+ * six points, the merchants gathering on her, MM2). Far from the station he steers for it as for one lying still, not
+ * along her course; on it he lies by her, and fills away and closes her again when she has drawn off.
+ */
+import { describe, expect, it } from "vitest";
+import { Rng } from "../../src/core/rng.ts";
+import { CABLE, KNOT, knots, NAUTICAL_MILE } from "../../src/core/units.ts";
+import type { CrewEvent } from "../../src/crew/events.ts";
+import { createCrew, stepCrew, type CrewState } from "../../src/crew/master.ts";
+import { keepStation, type StationOrder } from "../../src/crew/station.ts";
+import { stepShip, type Env } from "../../src/sailing/step.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { createShip } from "../../src/ship/ship.ts";
+import type { ShipState } from "../../src/ship/types.ts";
+
+const DT = 0.5;
+const env: Env = { wind: { dir: 0, speed: knots(14) }, waveHeight: 0, current: { east: 0, north: 0 } };
+const rad = (d: number) => (d * Math.PI) / 180;
+const LIMITS = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn: 14, topKn: 15.4 };
+
+interface Her { x: number; y: number; heading: number; kn: number }
+interface Run { ship: ShipState; crew: CrewState; her: Her; events: CrewEvent[]; toStation: number[] }
+
+/** The frigate under topsails at `us`, `her` on her heading at her speed; then `order`. */
+function setup(her: Her, order: StationOrder, us: { x: number; y: number; heading: number }): Run {
+  const ship = createShip(APOLLO, { name: "Test", preset: "topsails", heading: us.heading, speed: knots(4) });
+  ship.x = us.x; ship.y = us.y;
+  const crew = createCrew({ closeHauledTwa: 62, madeGoodTwa: 68 }, { kind: "course", heading: us.heading });
+  const r: Run = { ship, crew, her: { ...her }, events: [], toStation: [] };
+  keepStation(crew, order, target(r), LIMITS);
+  return r;
+}
+const target = (r: Run) => ({ id: "brig", x: r.her.x, y: r.her.y, heading: r.her.heading, east: Math.sin(rad(r.her.heading)) * r.her.kn * KNOT, north: Math.cos(rad(r.her.heading)) * r.her.kn * KNOT, halfBeam: 4 });
+/** Where the station lies: `astern` metres astern of her. */
+const station = (r: Run, astern: number) => ({ x: r.her.x - Math.sin(rad(r.her.heading)) * astern, y: r.her.y - Math.cos(rad(r.her.heading)) * astern });
+const rng = new Rng(1);
+function run(r: Run, seconds: number, astern: number) {
+  for (let s = 0; s < seconds; s += DT) {
+    r.her.x += Math.sin(rad(r.her.heading)) * r.her.kn * KNOT * DT;
+    r.her.y += Math.cos(rad(r.her.heading)) * r.her.kn * KNOT * DT;
+    if (r.crew.station) { r.crew.station.target = target(r); r.crew.station.limits = LIMITS; }
+    r.events.push(...stepCrew(r.crew, r.ship, env, DT, rng, APOLLO));
+    stepShip(r.ship, APOLLO, env, DT, rng);
+    const p = station(r, astern);
+    r.toStation.push(Math.hypot(p.x - r.ship.x, p.y - r.ship.y));
+  }
+}
+
+describe("a station on a vessel making a little way", () => {
+  it("three miles from it, the station to the west-north-west and she forereaching half a knot to the south-east: he steers for it, and comes to it", () => {
+    // She lies hove to heading 135, forereaching; his station two cables astern of her. He starts three miles to the
+    // east-south-east of her, on her course's far side: along her course is away from the station.
+    const her = { x: 0, y: 0, heading: 135, kn: 0.5 };
+    const at = { x: Math.sin(rad(110)) * 3 * NAUTICAL_MILE, y: Math.cos(rad(110)) * 3 * NAUTICAL_MILE };
+    const r = setup(her, { mode: "station", vessel: "brig", at: { bearing: 180, range: 2 * CABLE } }, { ...at, heading: 90 });
+    const start = Math.hypot(station(r, 2 * CABLE).x - r.ship.x, station(r, 2 * CABLE).y - r.ship.y);
+    run(r, 5400, 2 * CABLE);
+    // Opening it no more than turning round from her heading east costs, and within two cables of it inside an hour
+    // and a half, closing it at the station keeper's own pace. (Before T141's mend he kept along her course and the
+    // station drew away from him.)
+    expect(Math.max(...r.toStation)).toBeLessThan(start + 3 * CABLE);
+    expect(Math.min(...r.toStation)).toBeLessThan(2 * CABLE);
+  });
+
+  it("on station by her lying still, hove to; she begins to forereach half a knot: he fills away and keeps with her", () => {
+    const r = setup({ x: 0, y: 0, heading: 135, kn: 0 }, { mode: "station", vessel: "brig", at: { bearing: 180, range: 2 * CABLE } }, { x: -Math.sin(rad(135)) * 6 * CABLE, y: -Math.cos(rad(135)) * 6 * CABLE, heading: 135 });
+    run(r, 1800, 2 * CABLE);
+    expect(r.crew.manoeuvre?.kind).toBe("heave-to");
+    r.her.kn = 0.5;
+    r.toStation.length = 0;
+    run(r, 3600, 2 * CABLE);
+    // In the hour she draws twelve cables along her course. After the first quarter hour he is never more than four
+    // cables off his station: hove to he sags to leeward, and fills away and works up to it again each time it has
+    // drawn half a cable off. (Before T141's mend he lay hove to where he was, and was left 1,424 m from it.)
+    expect(Math.max(...r.toStation.slice(1800))).toBeLessThan(4 * CABLE);
+  });
+});

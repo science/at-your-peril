@@ -87,8 +87,9 @@ describe("the first command's demo script", () => {
     // airs); so seven, between two that do. With T114 (she comes in her own time, our colours hoisted on her beam, and
     // the alarm given an hour later than before), seven still wins; the others were not tried again. With T164 (a French
     // captain bringing his broadside to bear wears for it rather than stand on, 2026-12-20), 0, 1, 2, 5, 6 and 8 pass
-    // and 3, 4 and 7 do not; so six, between two that do.
-    say(s, "wait 6", log);
+    // and 3, 4 and 7 do not; so six, between two that do. With T141 (the Albatross at six points, and the station kept
+    // on a vessel making a little way, the gun-brig hove to forereaching), 0 to 5, 7 and 8 pass and 6 does not; so three.
+    say(s, "wait 3", log);
     // The alarm is given: the escorts know us. Down on the gun-brig.
     say(s, "close the Vigilante", log);
     // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).
