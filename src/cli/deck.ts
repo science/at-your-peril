@@ -630,7 +630,7 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
     case "stove": return [`The ${name}'s stove, sir: she'll not swim again today.`];
     case "hauling in": return [`The ${name}'s not alongside yet, sir: they're hauling her in.`];
     case "on her way": return [`${Name}'s on her way to ${going ?? "her"}, sir.`];
-    case "no men": return [`${Name} has put both her prize crews aboard, sir. Recall her, and she can take more men.`];
+    case "no men": return offerRecall(world, id, "no-men") ? [inquiryWords(world.officers.inquiry!, world)] : [`${Name} has put both her prize crews aboard, sir. Recall her, and she can take more men.`];
     case "returning": return [`${Name}'s on her way back to us, sir.`];
     case "hoisted": return [`The signal is flying, sir: the ${name} has not answered it yet.`];
     case "away": return [`${Name}'s away on other work, sir.`];
@@ -1553,7 +1553,11 @@ function boatSignalAnswer(world: World, id: string, steps: PrizeStep[], note: st
     const her = world.ships.find((v) => v.id === lie.vessel)?.ship.name ?? "vessel";
     if (away.ok) return [`${ROLE_NAMES["first-lieutenant"]}: Aye aye, sir: the ${name} will lie by the ${her}, a cable off her on our side, and board her if she strikes.`];
   }
+  // Sent to lie by a vessel with no prize crew left in her (T155, item 4): the signal is made, and the first lieutenant
+  // offers to recall her for more men.
+  const left = boatOfficerOf(boatVessel(world, id)), empty = lie.kind === "lie-by" && !!left && (left.crews ?? 1) <= 0;
   const r = signalBoat(world, id, given);
+  if (r.ok && empty && offerRecall(world, id, "no-men")) return [...boatSignalWords(world, name, given, r.hailed, note), `${ROLE_NAMES["first-lieutenant"]}: ${inquiryWords(world.officers.inquiry!, world)}`];
   if (!r.ok) {
     switch (r.why) {
       case "not away": return [`The ${name}'s not away, sir.`];
@@ -1562,8 +1566,12 @@ function boatSignalAnswer(world: World, id: string, steps: PrizeStep[], note: st
       case "cannot": return [`A boat has no signal for that, sir: the ${name} can be signalled to heave to, steer a course, close us, keep her distance, lie by a vessel, or the annul.`];
     }
   }
-  // Within hail (T155, item 5): the first lieutenant says so, and the officer of the watch hails her.
-  if (r.hailed) return [`${ROLE_NAMES["first-lieutenant"]}: Hailing the ${name}, sir.`, `${ROLE_NAMES["officer-of-the-watch"]}: “${capital(name)} ahoy! ${given.map((s) => hailWords(world, s)).join(" ")}” She answers the hail, sir.`];
+  return boatSignalWords(world, name, given, r.hailed, note);
+}
+
+/** A signal to our boat made: hailed within a cable, the first lieutenant saying so (T155, item 5); else her flags. */
+function boatSignalWords(world: World, name: string, given: PrizeStep[], hailed: boolean, note: string): string[] {
+  if (hailed) return [`${ROLE_NAMES["first-lieutenant"]}: Hailing the ${name}, sir.`, `${ROLE_NAMES["officer-of-the-watch"]}: “${capital(name)} ahoy! ${given.map((s) => hailWords(world, s)).join(" ")}” She answers the hail, sir.`];
   const first = given[0]!;
   const end = first.kind === "course" && first.miles !== undefined ? " She'll lie on her oars at the end of it."
     : first.kind === "lie-by" ? " She'll lie a cable off her on our side, and board her if she strikes." : "";

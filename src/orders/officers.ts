@@ -963,7 +963,7 @@ function boatChecks(world: World): Seen[] {
  * R7): the first lieutenant says she is not alongside, or that she comes to us, and offers to recall her.
  * Nothing is offered if she is on her way back already, or our recall is flying. Returns whether he offered.
  */
-export function offerRecall(world: World, boat: string, why: "not-alongside" | "own-boat"): boolean {
+export function offerRecall(world: World, boat: string, why: "not-alongside" | "own-boat" | "no-men"): boolean {
   const me = ours(world), v = world.ships.find((x) => x.id === boat), bo = boatOfficerOf(v);
   if (!v || !bo || bo.duty === "returning" || bo.duty === "making-sail" || bo.recalled !== undefined) return false;
   const hail = Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) <= HAIL ? "yes" : "no";

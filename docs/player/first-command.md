@@ -368,7 +368,8 @@ steer south-east, sir?"
   possession of the vessel indicated", at the main. Mr Lisle answers it when he has read it and
   goes to her. Only the boat it is made to answers it, and if she cannot read it the signal midshipman
   names her, not another boat. While she lies by her prize, `status` says "The cutter is lying by the
-  Marie-Jeanne"; if the prize has sailed off under her standing orders, it says how far off she is. The boat's ten men make two prize crews. With the second aboard nobody is left to
+  Marie-Jeanne"; if the prize has sailed off under her standing orders, it says how far off she is. The boat's ten men make two prize crews. Sent to another prize with
+  none left in her, the first lieutenant offers to recall her for more men. With the second aboard nobody is left to
   sail her: Mr Lisle takes the empty cutter in tow astern of his prize, and she answers no signal
   (`status`: "The cutter is in tow astern of the Deux Frères"). To get her back, lay the sloop
   within a cable of that prize with the way off both (heave to by her, or signal her to close),

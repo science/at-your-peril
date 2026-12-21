@@ -985,7 +985,17 @@ to order", and the user wanted the cutter near the other merchant before taking 
   Not striking: `SummonsRefused` (officer of the watch). To an escort, beyond hail, struck or taken: why not. Under
   colours not our own: `offerColoursToSummon` (officers.ts), yes hoists them and hails. Tests `test/cli/summons.test.ts`;
   fixture group `summon-hoy`.
+- Item 4, a second prize crew: the cutter's ten make two crews of five, as before (the user's "there's enough crew
+  to man it, and take the other merchant" holds: she takes a second prize, and the prize crew takes the empty boat in
+  tow, as designed). New: with no prize crew left, "send the cutter to take..." and "...to lie by..." have the first
+  lieutenant offer to recall her for more men (`offerRecall` with why "no-men"; yes recalls her); lying by, she still
+  lies by.
 - Decided here (the coordinator's defaults taken; the user may overrule them in UAT):
+  - Prize crews kept at five (item 4). Proposed, not built, as a question for the user: a small merchant hove to (every
+    merchant of the first command is a chasse-marée) taking a crew of three, so the cutter's ten make two such crews
+    and keep four to pull home (a cox'n and three oars, ESTIMATE from ships-boats.md's eight oars single-banked),
+    the last crew emptying her into her prize only when fewer than four would be left. It changes every prize of the
+    first command and the "five men" said in tests and pages, so it waits for the user.
   - The summons is weighed as a warning shot fallen near him (a timid master strikes, a stubborn one does not), certain
     under our guns; her master answers 15 s after the hail. Knowing us now, a merchant left free runs as for any alarm.
   - She makes for the end point, not a run measured along the course, so the stream and her leeway do not carry

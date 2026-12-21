@@ -655,7 +655,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "GivingWay": return `${d.up ? "Bearing up" : "Luffing"} to clear the ${d.name ?? "cutter"}, sir.`;
     case "BoatAnswersSignal": return `The ${d.name ?? "cutter"} answers our signal, sir.`;
     case "BoatBoardsStruck": return `The ${d.prize ?? "vessel"} has struck, sir: the ${d.name ?? "cutter"} is going alongside to take possession of her.`;
-    case "BoatNoPrizeCrew": return `The ${d.prize ?? "vessel"} has struck, sir, but the ${d.name ?? "cutter"} has no prize crew left in her.`;
+    case "BoatNoPrizeCrew": return `The ${d.prize ?? "vessel"} has struck, sir, but the ${d.name ?? "cutter"} has no prize crew left in her. Recall her, and she can take more men.`;
     case "SummonsRefused": return `${capital(theOf(String(d.name ?? "the vessel")))} makes no answer to our hail, sir.${d.runs ? " She's making sail." : ""}`;
     case "BoatCourseRun": return `The ${d.name ?? "cutter"} has run her ${boatDistanceWords(Number(d.miles))}, sir, and lies on her oars.`;
     case "BoatTakesSignal": return `The ${d.name ?? "cutter"} answers our signal, sir: she's going to the ${d.prize ?? "vessel indicated"}.`;
@@ -1513,6 +1513,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       // Waiting at the end of her course; or the captain ordered her hoisted in, or laid aboard or grappled (R7).
       if (f.why === "not-alongside") return end(`The ${f.name ?? "boat"}'s not alongside, sir.`);
       if (f.why === "own-boat") return end("We don't lay our own boat aboard, sir: she comes to us.");
+      // No prize crew left in her (T155, item 4): recalled, she comes back for more men.
+      if (f.why === "no-men") return end(`The ${f.name ?? "boat"} has no prize crew left in her, sir: recalled, she can take more men.`);
       return end(`The ${f.name ?? "boat"} has finished her course and lies waiting for our signal, sir.`);
     case "hook-on-with-way":
       return end(`We've ${knotsWords(Number(f.way))} of way on, sir: she may be stove against the side as we hook on.`);
