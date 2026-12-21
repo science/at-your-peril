@@ -1954,6 +1954,55 @@ The user's direction, with the coordinator's defaults:
    - Re-tune any seeded tests that move, with the seeds recorded. Update help (first-command) and
      `the-escorts-together.md`.
 
+### T172. Four faults found by the performance survey: a profile case that runs out of memory, a deck browser test red on main, and two sail tables out of step with the engine (owners below) (found by at-your-peril-9a's survey, 2026-12-21)
+
+The memory and speed survey (`docs/review/performance-survey.md`, from `worktrees/perf-survey`) found four faults
+outside its own work. None of them is a crash in play. Each makes a tool or a check say something untrue.
+
+1. **`./scripts/test.sh profile first-command-real` runs out of memory.** After about 70 s it stops with "JavaScript
+   heap out of memory" at 2.2 GB, with or without the profiler. `profile` with no case named runs this case too, so
+   it fails the same way.
+   - Find what grows. Most likely the profile script keeps every frame or event of a long real-damage game; the game
+     itself, played by the tests, does not grow like this.
+   - Mend it so the case finishes under 1 GB, and add the case to whatever check runs the profile script's cases.
+   - Owner: `worktrees/perf-survey` (at-your-peril-9a), after its phase 1, since it is in the engine's profiling.
+2. **The deck's browser test fails on `main`.** `./scripts/test.sh deck` fails 1 of 49 tests at 9352a01, twice, once
+   on a quiet machine: "shows the wind dial by the binnacle ..." (`test/deck/e2e.test.ts:138`) expects the ribbon's
+   course mark to be the captain's after a compass course, and reads the master's.
+   - T165 (the master's own colour for the course mark under full and by and his own steering) is the likely change.
+     Either the mark is wrongly given to the master after a plain compass course, which is a fault in the page, or the
+     test's order now leaves the master steering, which is a fault in the test. Find which, and say which in the
+     landing.
+   - The browser tests are outside the suite, so staging cannot catch this. A session that changes `tools/deck` runs
+     `./scripts/test.sh deck` before landing.
+   - Owner: `worktrees/perf-survey` after item 1, unless the user names another.
+3. **The cutter's committed sail table is stale.** Regenerated from `main`, 91 of its ladders in forces 4 to 11 differ
+   (18 of them in which sails are spilled), besides the light-airs cells already known to be wrong (T136, "the cutter
+   open").
+   - `test/trials/sail-table.test.ts` did not notice, because the table's fingerprint covers the class's figures but
+     not the engine's code. A change to the step (T50's rudder drag, T136's light-air start) leaves every table
+     looking current.
+   - Regenerate the cutter's table, and say in the landing what the master's speed keeping in the boat trial does
+     differently.
+   - Give the fingerprint a version for the engine: a constant in `src/trials/sail-table.ts` that a change to the step
+     bumps by hand, named in the handoff entry for the step. A hash of the engine's source is too eager; every
+     refactor would make all tables stale.
+   - Owner: `worktrees/recalibrate` (at-your-peril-4b), with the sail tables it is regenerating now.
+4. **A whole regeneration of the Apollo changes all 550 of her force 1 and 2 ladders,** 344 of them in which sails are
+   spilled. T136 part 1 changed the speed her light-air trials start from (0.5 kn) and regenerated the plans' cells,
+   but kept the old ladders.
+   - So the table on `main` holds force 1 and 2 ladders that the current engine would not make. The master keeping a
+     speed in light airs reads them.
+   - Regenerate the force 1 and 2 ladders of every class whose plans T136 part 1 regenerated: the Apollo, the Thames,
+     the chasse-marée and the gun-brig. Do the Albatross and the lugger with T141. Check whether `--light` regenerates
+     the ladders too; if it does not, make it.
+   - Run the keeper bench in light airs (`./scripts/test.sh keeper --wind 3`) before and after, and report it.
+   - Owner: `worktrees/recalibrate`, after T141 lands, in the same round as item 3.
+
+The survey's ranked improvements (one gate for heavy jobs, fight measures in parallel, smaller worker heaps, quicker
+sail tables, a second round on the step) wait on the user's interview with at-your-peril-9a, and become tickets from
+its answers.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
