@@ -38,6 +38,8 @@ import { PELICAN_PEOPLE, withExpended, type Career, type Letter } from "./career
 import type { Outcome } from "./missions.ts";
 import { expendedSentence } from "../orders/expended.ts";
 import { bookAtClose } from "../orders/anchor-loss.ts";
+import { billFor } from "../crew/quarter-bill.ts";
+import { captainDown } from "../orders/wounded.ts";
 
 /** Light airs from the southward (force 2), freshening to a light breeze (force 3) over the morning. */
 export const FIRST_COMMAND_WIND = { from: 200, kn: 6 };
@@ -148,6 +150,9 @@ export function recordFirstCommand(career: Career, w: World): Career {
   const stains = verdict === "superseded" ? [...career.stains, c.firedUnder === "none" ? "fired under no colours" : "fired under false colours"]
     : verdict === "taken-fought" ? [...career.stains, "lost his ship"]
     : verdict === "taken-dismissed" ? [...career.stains, "lost his ship without a fight; dismissed the service"] : [...career.stains];
+  // Her people ran in the action she was lost in, and no fall of her captain or officers excuses it (T139 part 1).
+  const ran = c.ended === "taken" ? whoRan(w) : null;
+  if (ran && !ran.excused) stains.push("his people ran from their guns in the action in which he lost his ship");
   // Boats lost (T83, Q5): gone from her establishment until made good.
   const lostNow = c.ended === "taken" ? [] : boatsLost(w).map((b) => b.name);
   const kept = { ...career, record, gazetted, stains, ...(lostNow.length ? { lost: [...(career.lost ?? []), ...lostNow] } : {}) };
@@ -346,7 +351,25 @@ export function firstCommandReport(w: World): string[] {
   }
   // A heavy loss, a fifth of her people or more, he speaks of (ticket T30: silent on 33 killed and 57 wounded).
   if (lines[answerAt] && heavyLoss(w)) lines[answerAt] += " He regrets the sloop's heavy loss.";
+  // Crews that ran, the sloop not lost: forgiven, told and never recorded (T139 part 1, the user: "only if she was lost").
+  const ran = whoRan(w);
+  if (ran) lines.push("", `${capital(ran.men)} ran from their quarters in the action; the sloop being her own at the day's end, nothing more is said of it.`);
   return lines;
+}
+
+/**
+ * Our crews that ran from their quarters in the action (`World.ran`, kept by the nerve, T139 part 1): who, as the
+ * court would name them, and what excuses the captain (the user, 2026-12-20: acquitted of it when he was struck down
+ * or most of his officers fell). Null if none ran.
+ */
+function whoRan(w: World): { men: string; excused: string | null } | null {
+  const places = [...new Set((w.ran ?? []).map((r) => r.where))];
+  if (!places.length) return null;
+  const men = listed(places.map((p) => (/ guns$/.test(p) ? `the men at ${p}` : p)));
+  const officers = billFor(ours(w).cls).groups.find((g) => g.kind === "officers")?.men ?? 0;
+  const excused = captainDown(w) ? "her captain had been carried below wounded"
+    : officers && (ours(w).rulings?.out.officers ?? 0) / officers > 0.5 ? "most of her officers had fallen" : null;
+  return { men, excused };
 }
 
 /**
@@ -376,5 +399,9 @@ function takenReport(w: World): string[] {
   lines.push(fought
     ? "On your exchange, a court martial tries you for the loss of the sloop. It finds that she was defended as long as she could be, and you are honourably acquitted. (The career goes on, with a stain: lost his ship.)"
     : "On your exchange, a court martial tries you for the loss of the sloop. It finds that she was given up without a fight, and you are dismissed the service. (The career ends here. You may play the day again from where it began, skip it, or begin a new career.)");
+  // The crews that ran in the action she was lost in, named by the court (T139 part 1).
+  const ran = whoRan(w);
+  if (ran) lines.push(ran.excused ? `The court notes that ${ran.men} ran from their quarters, but ${ran.excused}, and the court finds no fault in him for it.`
+    : `The court notes that ${ran.men} ran from their quarters, and it is a stain upon your command. (The career records it.)`);
   return lines;
 }

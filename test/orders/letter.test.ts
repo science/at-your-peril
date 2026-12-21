@@ -4,7 +4,8 @@
  * sloop had lost men to their fire; and the Admiral spoke of "its escort crippled" when no escort was fought.
  */
 import { describe, expect, it } from "vitest";
-import { createFirstCommand, firstCommandReport } from "../../src/exercise/first-command.ts";
+import { createFirstCommand, firstCommandReport, recordFirstCommand } from "../../src/exercise/first-command.ts";
+import { newCareer } from "../../src/exercise/career.ts";
 import { takePrize } from "../../src/orders/prizes.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { ours, type World } from "../../src/orders/world.ts";
@@ -104,3 +105,47 @@ describe("the letter to the Admiral", () => {
   });
 });
 
+
+describe("T139 part 1 (the user's interview, 2026-12-20): a crew that ran counts only if she was lost", () => {
+  /** The sloop taken after a fight, the men at the after guns having run from their quarters in it. */
+  const lost = (set: (w: World) => void = () => {}): World => {
+    const w = createFirstCommand(1);
+    w.nerve = true;
+    w.ran = [{ group: "upper-1", where: "the after guns", t: 600 }];
+    rulingsOf(ours(w)).wounded = 40; // a fifth of her people and more: she was fought
+    set(w);
+    w.convoy!.ended = "taken";
+    w.convoy!.takenBy = "Vigilante";
+    return w;
+  };
+
+  it("lost, the court names the crews that ran, and it is a stain", () => {
+    const w = lost();
+    expect(firstCommandReport(w).join("\n")).toMatch(/the men at the after guns ran from their quarters/);
+    expect(recordFirstCommand(newCareer("Thomas Hale"), w).stains).toContain("his people ran from their guns in the action in which he lost his ship");
+  });
+
+  it("acquitted of it when the captain was struck down, or most of the officers fell", () => {
+    const down = lost((w) => { w.wounded = { t: 500, by: "vigilante" }; });
+    expect(firstCommandReport(down).join("\n")).toMatch(/ran from their quarters, but her captain had been carried below wounded, and the court finds no fault in him for it/);
+    expect(recordFirstCommand(newCareer("Thomas Hale"), down).stains.join()).not.toMatch(/ran from their guns/);
+    const fell = lost((w) => { rulingsOf(ours(w)).out.officers = 99; });
+    expect(firstCommandReport(fell).join("\n")).toMatch(/ran from their quarters, but most of her officers had fallen, and the court finds no fault in him for it/);
+    expect(recordFirstCommand(newCareer("Thomas Hale"), fell).stains.join()).not.toMatch(/ran from their guns/);
+  });
+
+  it("not lost, it is forgiven: told after the letter, never written into the career", () => {
+    const w = createFirstCommand(1);
+    w.nerve = true;
+    w.ran = [{ group: "upper-1", where: "the after guns", t: 600 }, { group: "sail-trimmers", where: "the sail trimmers", t: 700 }];
+    w.convoy!.ended = "fog";
+    const report = firstCommandReport(w);
+    expect(report.join("\n")).toMatch(/The men at the after guns and the sail trimmers ran from their quarters in the action; the sloop being her own at the day's end, nothing more is said of it\./);
+    expect(report.filter((l) => l.startsWith("  ")).join("\n")).not.toMatch(/ran from/); // not in the letter itself
+    expect(recordFirstCommand(newCareer("Thomas Hale"), w).stains.join()).not.toMatch(/ran/);
+  });
+
+  it("nobody ran, nothing is said", () => {
+    expect(firstCommandReport(lost((w) => { delete w.ran; })).join("\n")).not.toMatch(/ran from/);
+  });
+});

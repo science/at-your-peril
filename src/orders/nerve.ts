@@ -19,6 +19,7 @@
  * nerve off nothing here runs, and nothing aboard has nerve.
  */
 import { Rng } from "../core/rng.ts";
+import { CABLE } from "../core/units.ts";
 import {
   BREAKING_S, breakShare, CORE, FLAGGING, NERVE_KINDS, PAR_TEMPER, workShare,
   type GroupNerve, type NerveState, type NerveStateName, type ShockKind, type Temper,
@@ -51,8 +52,13 @@ export const OFFICERS_DOWN = 0.3;
 export const RALLY = FLAGGING + 0.15;
 /** An enemy beaten lifts every group of hers by about a shock's size, and rallies the broken (the coordinator's default, 2026-12-19). */
 export const VICTORY_LIFT = 0.1;
-/** Out of action this long (s; no man struck, no shock), the strain of her losses begins to pass off... */
-export const QUIET_S = 600;
+/**
+ * Disengaged this long (s), the strain of her losses begins to pass off: no man of hers struck, no shock, and no gun of
+ * any ship within DISENGAGED_RANGE fired (T139 part 5, the user, 2026-12-20: "maybe when no cannons from any ship within
+ * 5 cables has fired in the last 2 minutes"; it was ten minutes with no man struck and no shock, guns or none)...
+ */
+export const DISENGAGED_S = 120;
+export const DISENGAGED_RANGE = 5 * CABLE;
 /** ...and is gone over this (s): a crew rests between fights (the coordinator's default, 2026-12-19; ESTIMATES). */
 export const RECOVER_S = 3600;
 /** A flagging group lifted back above this holds again (ESTIMATE): a little above FLAGGING, so it does not flicker. */
@@ -116,8 +122,8 @@ export function wearOf(world: World, v: Vessel, id: string): number {
   const own = Math.min(1, (out[id] ?? 0) / Math.max(1, men));
   const ship = Math.min(1, Object.values(out).reduce((n, x) => n + x, 0) / Math.max(1, v.cls.complement));
   const tired = v.sweeps?.tired?.[id] !== undefined && world.t < v.sweeps.tired[id]! ? FATIGUE : 0;
-  // Out of action a while, the losses weigh less and less (rest between fights).
-  const quiet = v.felt ? world.t - v.felt.at - QUIET_S : 0;
+  // Disengaged a while, the losses weigh less and less (rest between fights, and in a lull of one).
+  const quiet = v.felt ? world.t - v.felt.at - DISENGAGED_S : 0;
   const rested = Math.min(1, Math.max(0, quiet / RECOVER_S));
   const strain = (OWN_WEIGHT * own + SHIP_WEIGHT * ship) * (1 - rested) + tired;
   const temper = companyOf(v).groups[id] ?? { quality: 0, confidence: 0, belief: 0 };
@@ -254,6 +260,12 @@ export function stepNerve(world: World): GameEvent[] {
     const out = Object.values(v.rulings?.out ?? {}).reduce((s, x) => s + x, 0);
     const felt = (v.felt ??= { out, at: world.t });
     if (out > felt.out) { felt.out = out; felt.at = world.t; }
+    // A gun lately fired by any ship near her, hers included, keeps her engaged (T139 part 5).
+    for (const x of world.ships) {
+      const fired = x.guns?.lastFired;
+      if (fired === undefined || fired <= felt.at || world.t - fired > DISENGAGED_S) continue;
+      if (x === v || Math.hypot(x.ship.x - v.ship.x, x.ship.y - v.ship.y) <= DISENGAGED_RANGE) felt.at = fired;
+    }
     if (!atQuarters(world, v)) { delete v.nerve; continue; }
     const n = (v.nerve ??= begin(world, v));
     officersDown(world, v, n);
@@ -277,6 +289,8 @@ export function stepNerve(world: World): GameEvent[] {
         changes.push({ id, to: (before === "breaking" || before === "broken") && (g.state === "flagging" || g.state === "holding") ? "rallied" : g.state });
         if (g.state === "holding") delete g.told; else g.told = g.state;
       }
+      // Ours broken: remembered for the court if she is lost (T139 part 1), each group once.
+      if (v === world.ships[0] && g.state === "broken" && !world.ran?.some((r) => r.group === id)) (world.ran ??= []).push({ group: id, where: whereOf(v, [id]), t: world.t });
       const work = workShare(g, world.t, n.guard ?? 0);
       if (work < 1) g.work = work; else delete g.work;
     }

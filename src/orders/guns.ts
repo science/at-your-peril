@@ -138,6 +138,8 @@ export interface Powder {
 }
 
 export interface GunsState {
+  /** When a gun of hers last fired, shotted or blank (firing.ts): her people's nerve rests only when none has lately (T139 part 5). */
+  lastFired?: number;
   /**
    * Every load and run-out at its mean time, with no gun captain quicker than another: the drill's times exactly, for
    * the tests that measure them (ragged fire, gunnery.md Decided here). Never set in play.

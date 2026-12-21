@@ -42,10 +42,20 @@ and that most of them were still standing when they went.
 ## Victory and rest
 
 When an enemy strikes or is beaten, your people are lifted, and men who had gone below come
-back up to their guns ("The men are coming back up to the forward guns, sir."). Out of action,
-with nobody struck for ten minutes, they rest: over the next hour or so the losses they have
-seen weigh on them less and less, so a crew that flagged in the morning stands to its guns
-again by the afternoon.
+back up to their guns ("The men are coming back up to the forward guns, sir."). Once she is
+disengaged, they rest: nobody struck, no shock, and no gun of any ship within five cables fired,
+yours included, for two minutes. Over the next hour or so the losses they have seen weigh on
+them less and less, so a crew that flagged in the morning stands to its guns again by the
+afternoon, and a lull in a long fight, the ships drawn apart, steadies them too.
+
+## Men who ran
+
+A crew that broke and ran from its quarters counts against you only if the ship is lost. Then
+the court martial on your exchange names the crews that ran ("The court notes that the men at the
+after guns ran from their quarters"), and it is a stain in your career, unless you had been
+carried below wounded or most of your officers had fallen, when the court finds no fault in you
+for it. If the sloop is her own at the day's end, it is told after your letter and forgiven:
+"nothing more is said of it."
 
 ## Who stands longest
 

@@ -630,6 +630,20 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
 - **Waiting:** 5 (one rule for lowering with way:
   `deck.ts`, `officers.ts`, wet-sails), 10 (the carpenter names the pairs: `lieutenant.ts`, `text.ts`, wet-sails),
   and the offline words (the fixtures and the queue, rerecord-prep and wet-sails).
+### T139 parts 1 and 5: a crew that ran, and rest when disengaged (2026-12-20, cheer-doubt worktree, session 21)
+
+The user's interview (tickets.md T139). Behind `--nerve`, as all of it.
+- **Part 1**: `World.ran` (each of our groups that broke, once, its place and time; `stepNerve` in
+  `src/orders/nerve.ts`). `whoRan` in `src/exercise/first-command.ts`: the court in `takenReport` names them; excused
+  when `captainDown` or more than half the officers' group out; `recordFirstCommand` adds the stain only when lost and
+  not excused; not lost, a line after the Admiral's answer forgives it. Tests in `test/orders/letter.test.ts` and
+  `nerve.test.ts`. Mission 2 has no verdict of loss, so nothing there.
+- **Part 5**: `QUIET_S` (600 s) became `DISENGAGED_S` (120 s) and `DISENGAGED_RANGE` (5 cables); `GunsState.lastFired`
+  set when any of her guns fires (`stepFiring`), read in `stepNerve` for every ship within the range. The user's test,
+  taken as the default; the proposal (an enemy's shot falling within a cable counts too) is in
+  `the-ships-company-plan.md`, "As built: T139 parts 1 and 5". Golden unchanged (nerve is off in every golden run).
+- `help nerve` and `docs/player/nerve.md` ("Victory and rest", "Men who ran").
+
 ### T143: the ruse by distance (2026-12-20, cheer-doubt worktree, session 21)
 
 The user's interview (tickets.md T143): "he spots us as English at 1/2 mile, and strikes at 1/4 mile ... When using

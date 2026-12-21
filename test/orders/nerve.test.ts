@@ -5,6 +5,7 @@
  * Off, nothing of it exists and nothing changes.
  */
 import { describe, expect, it } from "vitest";
+import { CABLE } from "../../src/core/units.ts";
 import { companyFor, FLAG_SKILL, FLAGGING } from "../../src/crew/company.ts";
 import { atQuartersWords, peopleAnswer } from "../../src/orders/company.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
@@ -12,7 +13,7 @@ import { snapshot } from "../../src/inspect/frame.ts";
 import { repelBoarders, REPEL_FACTOR, REPEL_READY_S, takenAfter } from "../../src/orders/repel.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
 import { ensureGuns, gunPace, gunSkill, stepGuns } from "../../src/orders/guns.ts";
-import { boardedShock, boardOrdered, brokenShare, nerveNow, wearCurve, groupsAtQuarters, gunStruckShock, liftNerve, nerveShock, shockOdds, whereOf, BREAKING_S, QUIET_S, RECOVER_S, VICTORY_LIFT } from "../../src/orders/nerve.ts";
+import { boardedShock, boardOrdered, brokenShare, nerveNow, wearCurve, groupsAtQuarters, gunStruckShock, liftNerve, nerveShock, shockOdds, whereOf, BREAKING_S, DISENGAGED_RANGE, DISENGAGED_S, RECOVER_S, VICTORY_LIFT } from "../../src/orders/nerve.ts";
 import { nerveWords } from "../../src/present/text.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
@@ -367,7 +368,7 @@ describe("victory and rest, and the braces (the coordinator's defaults after the
     wear(w, crew.id);
     stepWorld(w); stepWorld(w);
     expect(v.nerve!.groups[crew.id]!.state).toBe("flagging");
-    v.felt!.at = w.t - QUIET_S - RECOVER_S;
+    v.felt!.at = w.t - DISENGAGED_S - RECOVER_S;
     stepWorld(w);
     expect(v.nerve!.groups[crew.id]!.state).toBe("holding");
   });
@@ -381,5 +382,57 @@ describe("victory and rest, and the braces (the coordinator's defaults after the
     const events = stepWorld(w).filter((e) => e.type === "NerveChanged");
     expect(v.ship.crew.hands).toBeCloseTo(FLAG_SKILL);
     expect(events.some((e) => (e.data!.places as string[]).includes("the marines"))).toBe(false);
+  });
+});
+
+describe("T139 part 1: a crew of ours that broke is remembered after the action, once", () => {
+  it("broken, the group and its place are kept in world.ran, once", () => {
+    const w = atQuarters(), v = ours(w), { crew } = crewAndGun(w);
+    wear(w, crew.id);
+    sail(w, 2);
+    for (let i = 0; i < 30 && groupsAtQuarters(w, v).find((x) => x.id === crew.id)!.state === "flagging"; i++) { nerveShock(w, v, "captain-down"); sail(w, 1); }
+    expect(w.ran).toBeUndefined(); // breaking is not yet run
+    sail(w, BREAKING_S + 2);
+    expect(groupsAtQuarters(w, v).find((x) => x.id === crew.id)!.state).toBe("broken");
+    // The shocks break others too: each broken group is kept, with its place, once.
+    expect(w.ran).toContainEqual({ group: crew.id, where: whereOf(v, [crew.id]), t: expect.any(Number) });
+    const n = w.ran!.length;
+    expect(new Set(w.ran!.map((r) => r.group)).size).toBe(n);
+    sail(w, 30);
+    expect(w.ran!.length).toBeGreaterThanOrEqual(n);
+    expect(new Set(w.ran!.map((r) => r.group)).size).toBe(w.ran!.length);
+  });
+});
+
+describe("T139 part 5 (the user, 2026-12-20): the strain passes off when she is disengaged, not only out of action", () => {
+  /** Flagging, the last man struck long since: only the guns fired about her can hold the strain. */
+  const worn = () => {
+    const w = atQuarters(), v = ours(w), { crew } = crewAndGun(w);
+    wear(w, crew.id);
+    stepWorld(w); stepWorld(w);
+    expect(v.nerve!.groups[crew.id]!.state).toBe("flagging");
+    v.felt!.at = w.t - DISENGAGED_S - RECOVER_S;
+    return { w, v, crew };
+  };
+  const foe = (w: World, off: number) => addVessel(w, { id: "foe", cls: APOLLO, name: "Foe", preset: "bare poles", heading: 90, speedKn: 0, x: ours(w).ship.x, y: ours(w).ship.y - off, weatherliness: F5_WEATHERLINESS });
+
+  it("disengaged: no gun of any ship within five cables fired these two minutes, and the strain passes off", () => {
+    expect([DISENGAGED_S, DISENGAGED_RANGE]).toEqual([120, 5 * CABLE]);
+    const { w, v, crew } = worn();
+    const far = foe(w, 6 * CABLE);
+    ensureGuns(far).lastFired = w.t; // beyond five cables: no matter
+    stepWorld(w);
+    expect(v.nerve!.groups[crew.id]!.state).toBe("holding");
+  });
+
+  it("a gun fired within five cables, hers or ours, holds it: the rest begins two minutes after the last", () => {
+    for (const whose of ["hers", "ours"] as const) {
+      const { w, v, crew } = worn();
+      const near = foe(w, 4 * CABLE);
+      ensureGuns(whose === "hers" ? near : v).lastFired = w.t;
+      stepWorld(w);
+      expect(v.nerve!.groups[crew.id]!.state, whose).toBe("flagging");
+      expect(v.felt!.at, whose).toBeGreaterThan(w.t - 1);
+    }
   });
 });

@@ -395,6 +395,23 @@ Behind `--nerve`, and golden is unchanged with it off. The measure is `docs/revi
   its own; the measure and K2's demo (`test/cli/nerve-demo.test.ts`) stand in for it.
 - **Not built:** our boarding an escort that has not struck (`compile.ts`'s BOARD_ARMED); prisoners' nerve (below).
 
+## As built: T139 parts 1 and 5 (2026-12-20, session 21; the user's interview)
+
+- **A crew that ran counts only if she was lost** (part 1). The nerve keeps each of our groups that broke, once, with
+  its place (`World.ran`, kept past the retreat; `stepNerve`). In the first command, the sloop taken, the court on
+  his exchange names them ("The court notes that the men at the after guns ran from their quarters ...") and the career
+  takes a stain, "his people ran from their guns in the action in which he lost his ship", unless the captain had been
+  carried below (`captainDown`) or more than half the officers' group was struck, when "the court finds no fault in
+  him for it" and there is no stain. Not lost, a line after the letter says it and that "nothing more is said of it";
+  nothing is recorded. Only the first command has a court and a lost ship today; mission 2's levels carry no verdict
+  of loss, so they say nothing of it.
+- **Rest when disengaged** (part 5, the user's test taken as the default). The strain of her losses begins to pass off
+  `DISENGAGED_S` (two minutes) after the last of: a man of hers struck, a shock, or a gun fired by any ship within
+  `DISENGAGED_RANGE` (five cables), hers included (`GunsState.lastFired`, set by `stepFiring`). It was ten minutes
+  with no man struck and no shock, whatever guns were firing. So a lull in a fight now rests the people, and guns
+  firing close without hitting hold them. **Proposed, not built:** count also an enemy's shot falling within a cable of
+  her, so a ship cannonaded from beyond five cables (long guns reach a mile) is not counted disengaged.
+
 ## What mission 3 needs (proposals for the interview)
 
 Mission 3 (`the-fleet-is-out.md`) needs nothing from K for its phases 1 and 2. Its later phases lean on the company

@@ -2028,8 +2028,9 @@ Ask him at any time:
   how are the people?     away from quarters, what kind of company she is and how they stand
                           toward you; at quarters, which guns stand and which do not
 
-An enemy beaten lifts them, and men gone below come back up. Out of action, they rest: after
-an hour or so the losses no longer weigh on them. Men who think the world of you hold longer.
+An enemy beaten lifts them; men gone below come back up. Disengaged two minutes (no man struck,
+no gun within five cables fired) they rest, over an hour. Men who think the world of you hold
+longer. Men who ran count against you only if the ship is lost: the court names them.
 Your remedies, each answered by the first lieutenant:
   lay the hatches            a midshipman at every ladder: half a breaking crew is held at its
                              guns, and the men turned back may steady again
@@ -2042,8 +2043,7 @@ Go below to the chart in action and they feel it.
 The French crews have nerve too, most of them raw. Rake her or dismount her guns and her crews
 may break; her captain counts men gone below as men lost, and strikes the sooner; her boarders
 will not cross with half her people below. With half of yours below, she takes you for beaten.
-Within about three cables the first lieutenant sees her people leaving their guns, and her deck
-emptying.
+Within three cables the first lieutenant sees her people leaving their guns, her deck emptying.
 
 ${more("nerve.md")}`,
     examples: { orders: ["how are the people?"], commands: ["lay the hatches", "give them a cheer", "send a midshipman to the forward guns", "nail the colours to the mast"] },

@@ -161,6 +161,11 @@ export interface World {
   nerve?: true;
   /** Our captain wounded and carried below (--nerve; wounded.ts): out of the fight for the rest of the mission. */
   wounded?: Wound;
+  /**
+   * Our crews that broke and ran from their quarters in action, each group once, where it was (T139 part 1, nerve.ts):
+   * kept past the retreat, for the court or the Admiral's letter if the ship is lost.
+   */
+  ran?: { group: string; where: string; t: number }[];
   /** The career's company spirits the level began with (T111, K1), for the command log: set on our company's belief. */
   spirits?: number;
   /** Our company's quality and belief set for UAT (--company; T111), for the command log. */
@@ -339,7 +344,7 @@ export interface Vessel {
   nerve?: NerveState;
   /**
    * When the fight last touched her people (K2, with --nerve): the men out of action last counted, and when that last
-   * rose or a shock came. Out of action QUIET_S, the strain of her losses passes off over RECOVER_S (nerve.ts). Kept
+   * rose or a shock came. Disengaged DISENGAGED_S (no gun near her lately fired either), the strain of her losses passes off over RECOVER_S (nerve.ts). Kept
    * across the retreat, so a crew beaten to quarters again later is rested.
    */
   felt?: { out: number; at: number };

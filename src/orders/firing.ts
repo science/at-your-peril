@@ -809,6 +809,7 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
   const record = (side: GunSide, shots: Shot[], broadside: boolean) => {
     if (!shots.length) return;
     st.shots = [...(st.shots ?? []), ...shots];
+    st.lastFired = t;
     // Short or over by the heel: laid at the carriage's limit although on an even keel the gun would have
     // borne (what it wanted lies within the carriage's travel); a ship beyond reach, or close under the
     // guns, is no fault of the heel.
