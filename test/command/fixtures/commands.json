@@ -7543,6 +7543,58 @@
       "model": []
     },
     {
+      "id": "boat-course-distance",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the cutter to pull west six cables",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": [
+            "first-cutter"
+          ],
+          "steps": [
+            {
+              "kind": "course",
+              "heading": 270,
+              "miles": 0.6
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the cutter to pull west six cables",
+        "signal the cutter to head w for six cables",
+        "cutter, west six cables",
+        "send the cutter six cables to the westward",
+        "hail the cutter to pull west for six cables"
+      ],
+      "jev": [
+        "have the cutter row six cables to the west and lie on her oars",
+        "tell the boat to pull six cables westward and wait there"
+      ],
+      "model": [],
+      "places": [
+        {
+          "id": "first-cutter",
+          "name": "the cutter",
+          "aliases": [
+            "cutter"
+          ]
+        }
+      ],
+      "vessels": [
+        "first-cutter"
+      ],
+      "ours": {
+        "boats": [
+          "first-cutter"
+        ],
+        "prizes": []
+      }
+    },
+    {
       "id": "aim-hull",
       "section": "deck",
       "status": "active",

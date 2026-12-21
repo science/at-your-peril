@@ -209,6 +209,11 @@ with her pendant: "The cutter answers our signal, sir."
   hold her with the oars.
 - `signal the cutter to steer north` (or "head course 000"): she steers it, as near as she will
   lie, until told otherwise.
+- `signal the cutter to pull west six cables` (or "cutter, west six cables", "send the cutter six
+  cables to the westward"): she makes for the point that far along the course from where she lies
+  when she reads it, under oars where it lies up to windward, and lies on her oars there to wait
+  for your next order. "The cutter has run her six cables, sir, and lies on her oars." The flags
+  give the distance in cables under the number pendant, or in miles from a mile.
 - `signal the cutter to keep a mile from us` (or from another vessel): she stands away until she
   is that far off, then lies to.
 - `signal the cutter to close`: the recall.
@@ -218,8 +223,8 @@ with her pendant: "The cutter answers our signal, sir."
 She keeps a signal until another comes or the annul. The flags show whole miles: "keep five
 cables from us" flies as one mile, though she keeps the five cables you said.
 
-Within a cable no flag goes up: the officer of the watch hails her ("Cutter ahoy! Heave to!") and
-she does it at once. "Hail the cutter and tell them to steer north" is the same order. If she
+Within a cable no flag goes up: the first lieutenant says "Hailing the cutter, sir", the officer of
+the watch hails her ("Cutter ahoy! Heave to!"), and she does it at once. "Hail the cutter and tell them to steer north" is the same order. If she
 cannot read the signal, the signal midshipman says so after a minute and a half, as for the
 recall. She cannot be signalled while she lies alongside or in tow astern of a prize with nobody
 in her.

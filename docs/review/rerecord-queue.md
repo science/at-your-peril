@@ -32,6 +32,13 @@ The lexicon now reads them; Jev should too. `fire-held`: "hold your fire until I
 `fire-which` (a bare fire, asked which unless held): "let them have it", "give it them". "Fire both broadsides" is
 rewritten by `normalise()` to the two broadsides joined by "and".
 
+### T155: a course and distance to our boat (21, 2026-12-21)
+
+The lexicon reads "signal the cutter to pull west six cables", "cutter, west six cables", "send the cutter six cables
+to the westward" as `signal-vessel` to the boat with a course and a distance (`boat-course-distance` in the commands
+fixture, with its own context: the cutter away). No new verb: Jev's `signal_prizes` lines, "have the cutter row six
+cables to the west and lie on her oars", "tell the boat to pull six cables westward and wait there".
+
 ### T161: how is she firing (48, 2026-12-21)
 
 Make-of now says what she last fired. The lexicon reads "how is X firing", "what is X firing (at|with)", "what shot is X

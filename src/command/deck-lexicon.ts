@@ -234,14 +234,19 @@ function readPrizeStep(clause: string, ctx: ParseContext): PrizeStep | null {
     if (!vessel || vessel === "her") return null;
     return { kind: "tow", vessel };
   }
-  const course = c.match(/^(?:steer|head|sail|stand|run|bear|lay|shape (?:a )?course|make|take|keep|hold|set)(?: away)?(?: (?:on|to|towards|toward))?(?: a)?(?: course(?: of)?)? (.+?)(?:,)?(?: (?:for|a distance of|distance) (\d+(?:\.\d+)?|a|one) (miles?|nm|leagues?))?$/)
-    ?? c.match(/^course (.+?)(?: (?:for) (\d+(?:\.\d+)?|a|one) (miles?|nm|leagues?))?$/);
+  // A boat's distance is said in cables (T155: "signal the cutter to pull west six cables"), and "for" may be left out.
+  const course = c.match(/^(?:steer|head|sail|stand|run|bear|lay|shape (?:a )?course|make|take|keep|hold|set|pull|row|go)(?: away)?(?: (?:on|to|towards|toward))?(?: a)?(?: course(?: of)?)? (.+?)(?:,)?(?: (?:for |a distance of |distance )?(\d+(?:\.\d+)?|a|one) (miles?|nm|leagues?|cables?))?$/)
+    ?? c.match(/^course (.+?)(?: (?:for )?(\d+(?:\.\d+)?|a|one) (miles?|nm|leagues?|cables?))?$/)
+    // "West six cables", to a boat (T155): a course with its distance and no verb.
+    ?? c.match(/^(?!keep\b|stay\b|close\b)(.+?) (?:for )?(\d+(?:\.\d+)?|a|one) (miles?|nm|leagues?|cables?)$/);
   if (course) {
     const heading = parseCourse(course[1]!.replace(/\s+degrees?$/, ""));
     if (heading === null) return null;
     const n = course[2];
     if (n === undefined) return { kind: "course", heading };
-    const miles = (n === "a" || n === "one" ? 1 : Number(n)) * (course[3]?.startsWith("league") ? 3 : 1);
+    const count = n === "a" || n === "one" ? 1 : Number(n), unit = course[3] ?? "miles";
+    // Cables as tenths of a mile, divided so that six cables are 0.6 and not 0.6000000000000001.
+    const miles = unit.startsWith("cable") ? count / 10 : count * (unit.startsWith("league") ? 3 : 1);
     return { kind: "course", heading, miles };
   }
   return null;
@@ -256,6 +261,12 @@ function readSignalVessel(said: string, ctx: ParseContext): DeckIntent | null {
   // "Send the Marie-Jeanne into Plymouth" (playtest 2026-12-11): a signal to her to make for that port.
   const send = /^send (.+?) (?:in|into|in to|to|home to|away to|off to) ((?:the )?nearest port|port|plymouth|falmouth|portsmouth)$|^send (.+?) (home|in)$/.exec(said);
   if (send) said = send[1] ? `signal ${send[1]} to make for ${send[2]}` : `signal ${send[3]} to make for ${send[4] === "home" ? "home" : "port"}`;
+  // "Send the cutter six cables to the westward" (T155): her course and its distance.
+  const away = /^send (.+?) (\d+(?:\.\d+)?|a|one) (miles?|cables?) (?:to )?(?:the )?([a-z ]+?)(?:ward|wards)?$/.exec(said);
+  if (away && parseCourse(away[4]!) !== null) said = `signal ${away[1]} to steer ${away[4]} for ${away[2]} ${away[3]}`;
+  // "Cutter, west six cables" (T155): our boat named first, and the steps of a signal to her.
+  const boatFirst = ctx.ours?.boats.length ? Object.entries(watchNames(ctx)).find(([n, id]) => ctx.ours!.boats.includes(id) && said.startsWith(`${normalise(n).text.replace(/^the /, "")} `)) : undefined;
+  if (boatFirst && !SIGNAL_VERB.test(said)) said = `signal ${said}`;
   const verb = SIGNAL_VERB.exec(said);
   if (!verb) return null;
   const rest = said.slice(verb[0].length);

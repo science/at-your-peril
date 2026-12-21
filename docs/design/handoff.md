@@ -927,6 +927,29 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
 - **Waiting:** 5 (one rule for lowering with way:
   `deck.ts`, `officers.ts`, wet-sails), 10 (the carpenter names the pairs: `lieutenant.ts`, `text.ts`, wet-sails),
   and the offline words (the fixtures and the queue, rerecord-prep and wet-sails).
+### T155: our cutter ordered by signal or hail (2026-12-21, cheer-doubt worktree, session 21)
+
+The user's UAT (journal `2026-12-21T04-28-56-first-command.jsonl`): "cutter go west six cables" was answered "not ours
+to order", and the user wanted the cutter near the other merchant before taking her, by flags or by hail.
+- Item 1, the fault (landed earlier): the parse context's `ours.boats` asked `isOurs`, true only of our own ship.
+- Item 2, a course and a distance (`BoatRun` in `src/orders/boat-officer.ts`, `runCourse`): "signal the cutter to pull
+  west six cables", "cutter, west six cables", "send the cutter six cables to the westward" (`deck-lexicon.ts`: cables
+  as a distance, "pull", "row" and "go" as course verbs, the course with no "for", our boat named first). She makes
+  for the point that far along the course from where she lies when she has the order, pulling where it lies up to
+  windward as she pulls up to a prize, and there lies on her oars (`signalled` becomes heave-to) and says so
+  (`BoatCourseRun`, the officer of the watch). The flags give the distance under the number pendant.
+- Item 5 for our boats: within hail (one cable, `HAIL`, as recalling-the-boat.md R4) the first lieutenant says
+  "Hailing the cutter, sir", then the officer of the watch hails her.
+- Tests: `test/cli/boat-course-distance.test.ts`; the scene is `test/support/cutter-away.ts`. The commands fixture's
+  group `boat-course-distance` (its own context: the cutter away, `vessels` and `ours`, new in `test/command/corpus.ts`).
+- Decided here (the coordinator's defaults taken; the user may overrule them in UAT):
+  - She makes for the end point, not a run measured along the course, so the stream and her leeway do not carry
+    her wide of it.
+  - The flags give a boat's distance in cables under the number pendant (her distances are short), in miles from a
+    whole mile.
+  - "Signal the cutter to follow us" (t 3669) still has no boat signal: she is answered with what a boat can be
+    signalled. A course and distance, or lying by a vessel (item 3), is the way to place her.
+
 ### T164: the Vigilante stalled while raked from astern (2026-12-20, cheer-doubt worktree, session 21)
 
 The user's game (seed 69910, real, coordinated, nerve), replayed: her plan was "bring-to-bear" with the sloop on her

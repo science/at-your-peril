@@ -46,7 +46,7 @@ import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft
 import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerMenFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, prizeCrewsOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
-import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
+import { awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
@@ -1092,7 +1092,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     return answer(askRepeat(world), `Ask her to repeat it, aye aye, sir: the interrogative, at the ${hasMizzen(world) ? "mizzen" : "main"}.`, REPEAT_SAYS);
   }
   if (order.kind === "colours") return [coloursAnswer(world, order.show, !!order.any)];
-  if (order.kind === "signal-vessel") return [prizeSignalAnswer(world, order.to, order.steps)];
+  if (order.kind === "signal-vessel") return prizeSignalAnswer(world, order.to, order.steps);
   if (order.kind === "bend" && order.storm !== undefined) {
     issueOrder(world, { kind: "bend", storm: order.storm });
     return [stormWords(world, order.storm, ours(world).crew.bending?.last ?? [])];
@@ -1449,7 +1449,7 @@ function denoteWords(world: World, id: string): string {
  * never needs its number) or the Rendezvous flag for all, then each step's flags. A course goes to the
  * nearest of the 32 points, and he says so when it is not the course given.
  */
-function prizeSignalAnswer(world: World, to: string[] | "prizes", given: PrizeStep[]): string {
+function prizeSignalAnswer(world: World, to: string[] | "prizes", given: PrizeStep[]): string[] {
   const us = ours(world);
   let note = "";
   const steps = given.map((s): PrizeStep => {
@@ -1463,14 +1463,14 @@ function prizeSignalAnswer(world: World, to: string[] | "prizes", given: PrizeSt
   if (to !== "prizes" && to.length === 1 && ours(world).cls.boats?.some((b) => b.id === to[0])) return boatSignalAnswer(world, to[0]!, steps, note);
   const r = signalPrizes(world, to === "prizes" ? "all" : to, steps);
   if (!r.ok) {
-    if (r.why === "no prizes") return "We have no prizes to signal, sir.";
-    if (r.why === "sent in") return `The ${r.name ?? "prize"} is gone, sir: she's bound in for port.`;
-    return `The ${r.name ?? "vessel"} is not one of our prizes, sir: she has no orders of ours to read a signal by.`;
+    if (r.why === "no prizes") return ["We have no prizes to signal, sir."];
+    if (r.why === "sent in") return [`The ${r.name ?? "prize"} is gone, sir: she's bound in for port.`];
+    return [`The ${r.name ?? "vessel"} is not one of our prizes, sir: she has no orders of ours to read a signal by.`];
   }
   const whom = to === "prizes" ? "the Rendezvous flag, for all our prizes" : r.to.length === 1 ? `the ${possessive(r.to[0]!.ship.name)} pendant` : "their pendants";
   const last = steps.at(-1);
   const end = last?.kind === "course" ? " She'll heave to at the end of it by her orders." : "";
-  return `${note}Aye aye, sir: ${whom}, and ${stepWords(world, steps)}.${end}`;
+  return [`${note}Aye aye, sir: ${whom}, and ${stepWords(world, steps)}.${end}`];
 }
 
 /** A signal's steps as the signal midshipman names its flags: "ninety-two, heave to". `boat`: a boat's course has no miles (T38). */
@@ -1481,7 +1481,8 @@ function stepWords(world: World, steps: readonly PrizeStep[], boat = false): str
       case "heave-to": return "ninety-two, heave to";
       case "close": return "one hundred and two, close";
       case "follow": return "eighty-eight, keep in my wake";
-      case "course": return `eighty-seven with the ${quarterWords(s.heading)} quarter flag, the course ${compassName(s.heading)}${boat ? "" : `, and ${milesWords(s.miles ?? COURSE_MILES)} under the number pendant for the miles`}`;
+      // A boat's distance, when one is given, is in cables (T155); a prize's in miles, three if none is given.
+      case "course": return `eighty-seven with the ${quarterWords(s.heading)} quarter flag, the course ${compassName(s.heading)}${boat ? (s.miles === undefined ? "" : `, and ${boatDistanceFlags(s.miles)}`) : `, and ${milesWords(s.miles ?? COURSE_MILES)} under the number pendant for the miles`}`;
       case "port": return `seventy-six with the number for ${s.port ?? DEFAULT_PORT}`;
       case "keep-from": return `${SIGNAL_NUMBER_WORDS["keep-from"]}, ${denoteWords(world, s.vessel)}, and ${milesWords(s.miles ?? KEEP_MILES)} under the number pendant`;
       case "tow": return `${SIGNAL_NUMBER_WORDS.tow}, ${denoteWords(world, s.vessel)}`;
@@ -1489,11 +1490,17 @@ function stepWords(world: World, steps: readonly PrizeStep[], boat = false): str
   }).join("; then ");
 }
 
+/** A boat's distance under the number pendant (T155): "six under the number pendant for the cables", or miles from a mile. */
+function boatDistanceFlags(miles: number): string {
+  const cables = Math.round(miles * 10);
+  return cables < 10 || cables % 10 ? `${countWords(cables)} under the number pendant for the cables` : `${countWords(cables / 10)} under the number pendant for the miles`;
+}
+
 /** What the officer of the watch hails a boat of ours, for each step: "Heave to!" */
 function hailWords(world: World, s: PrizeStep): string {
   switch (s.kind) {
     case "heave-to": return "Heave to!";
-    case "course": return `Steer ${compassWords(s.heading)}!`;
+    case "course": return s.miles === undefined ? `Steer ${compassWords(s.heading)}!` : `Pull ${compassWords(s.heading)} ${boatDistanceWords(s.miles)}, and lie on your oars!`;
     case "close": return "Come alongside!";
     case "keep-from": {
       const o = world.ships.find((v) => v.id === s.vessel), miles = s.miles ?? 1;
@@ -1505,21 +1512,24 @@ function hailWords(world: World, s: PrizeStep): string {
 }
 
 /** A signal to a boat of ours away (T38): hailed within a cable, else hoisted; or why it cannot be made. */
-function boatSignalAnswer(world: World, id: string, steps: PrizeStep[], note: string): string {
+function boatSignalAnswer(world: World, id: string, steps: PrizeStep[], note: string): string[] {
   const name = boatName(ours(world).cls, id);
-  // A boat carries out the first step, and steers a course until told otherwise: no miles to run.
-  const first = steps[0]!, given: PrizeStep[] = [first.kind === "course" ? { kind: "course", heading: first.heading } : first];
+  // A boat carries out the first step. A course with no distance she steers until told otherwise; with one (T155), she
+  // runs it and lies on her oars at the end.
+  const given: PrizeStep[] = [steps[0]!];
   const r = signalBoat(world, id, given);
   if (!r.ok) {
     switch (r.why) {
-      case "not away": return `The ${name}'s not away, sir.`;
-      case "on the rope": return `The ${name}'s alongside, sir.`;
-      case "in tow": return `There's nobody in the ${name} to read a signal, sir: she's in tow astern, and her people are all prize crews.`;
-      case "cannot": return `A boat has no signal for that, sir: the ${name} can be signalled to heave to, steer a course, close us, keep her distance, or the annul.`;
+      case "not away": return [`The ${name}'s not away, sir.`];
+      case "on the rope": return [`The ${name}'s alongside, sir.`];
+      case "in tow": return [`There's nobody in the ${name} to read a signal, sir: she's in tow astern, and her people are all prize crews.`];
+      case "cannot": return [`A boat has no signal for that, sir: the ${name} can be signalled to heave to, steer a course, close us, keep her distance, or the annul.`];
     }
   }
-  if (r.hailed) return `${ROLE_NAMES["officer-of-the-watch"]}: “${capital(name)} ahoy! ${given.map((s) => hailWords(world, s)).join(" ")}” She answers the hail, sir.`;
-  return `${note}Aye aye, sir: the ${possessive(name)} pendant, and ${stepWords(world, given, true)}.`;
+  // Within hail (T155, item 5): the first lieutenant says so, and the officer of the watch hails her.
+  if (r.hailed) return [`${ROLE_NAMES["first-lieutenant"]}: Hailing the ${name}, sir.`, `${ROLE_NAMES["officer-of-the-watch"]}: “${capital(name)} ahoy! ${given.map((s) => hailWords(world, s)).join(" ")}” She answers the hail, sir.`];
+  const end = given[0]!.kind === "course" && given[0]!.miles !== undefined ? " She'll lie on her oars at the end of it." : "";
+  return [`${note}Aye aye, sir: the ${possessive(name)} pendant, and ${stepWords(world, given, true)}.${end}`];
 }
 
 

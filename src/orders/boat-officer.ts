@@ -27,6 +27,7 @@
 import { compassWords, norm180 } from "../core/angles.ts";
 import { tackleOf } from "./anchors.ts";
 import { rangeWords } from "../core/distance.ts";
+import { numberWords } from "../core/words.ts";
 import { bearingTo } from "../core/relative.ts";
 import type { Rng } from "../core/rng.ts";
 import type { Pt } from "../core/shapes.ts";
@@ -218,7 +219,21 @@ export type PossessAnswer = { ok: true; how: "away" | "signal" | "from-tow" } | 
 export type Said = Omit<GameEvent, "t">;
 
 /** A signal of ours a boat away carries out (T38). "Close" is the recall; the annul puts her back to her errand. */
-export type BoatSignalled = { kind: "heave-to" } | { kind: "course"; heading: number } | { kind: "keep-from"; vessel: string; miles?: number };
+export type BoatSignalled = { kind: "heave-to" } | { kind: "course"; heading: number; run?: BoatRun } | { kind: "keep-from"; vessel: string; miles?: number };
+/**
+ * A course with a distance (T155, item 2): the point that far along it from where she lay when she had the order, and
+ * the distance, in miles, for the words. She makes for the point and lies on her oars there.
+ */
+export interface BoatRun { to: Pt; miles: number }
+/** She has run her distance within this of the point (m). */
+const RUN_DONE = 25;
+
+/** A boat's distance in words (T155): "six cables", "a mile", "two miles". */
+export function boatDistanceWords(miles: number): string {
+  const cables = Math.round(miles * 10);
+  if (cables < 10 || cables % 10) return `${numberWords(cables)} cable${cables === 1 ? "" : "s"}`;
+  return cables === 10 ? "a mile" : `${numberWords(cables / 10)} miles`;
+}
 /** The steps of a signal a boat reads: those of a prize master's book that a boat can carry out. */
 export const BOAT_STEPS: ReadonlySet<PrizeStep["kind"]> = new Set(["heave-to", "course", "close", "keep-from", "annul"]);
 /** Keeping her distance, she stands away until this much further off before she lies to again (m). */
@@ -1232,7 +1247,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   // A signal of ours, read or hailed: he carries it out in place of his errand (T38), or of coming back (T45).
   const busy = o.duty === "leading" || o.duty === "possessing" || o.duty === "lying-to" || o.duty === "lying-by" || o.duty === "returning" || o.duty === "weathering";
   if (busy) watchSignal(world, boat, o, said);
-  if (busy && o.signalled) obeySignal(world, boat, o, env);
+  if (busy && o.signalled) obeySignal(world, boat, o, env, said);
   else if (o.duty === "leading") {
     if (!o.clear) {
       if (Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) < CLEAR) keep(boat.crew, { kind: "course", heading: o.sheer });
@@ -1384,7 +1399,7 @@ export function signalledWords(world: World, o: BoatOfficer): string | null {
   const sg = o.signalled;
   if (!sg) return null;
   if (sg.kind === "heave-to") return "lying to by our signal";
-  if (sg.kind === "course") return `steering ${compassWords(sg.heading)} by our signal`;
+  if (sg.kind === "course") return sg.run ? `making ${boatDistanceWords(sg.run.miles)} ${compassWords(sg.heading)} by our signal` : `steering ${compassWords(sg.heading)} by our signal`;
   const from = world.ships.find((v) => v.id === sg.vessel), miles = sg.miles ?? BOAT_KEEP_MILES;
   const who = !from ? "the vessel" : from === ours(world) ? "us" : `the ${from.ship.name}`;
   return `keeping ${miles === 1 ? "a mile" : miles > 1 ? `${miles} miles` : rangeWords(miles)} from ${who} by our signal`;
@@ -1434,7 +1449,11 @@ export function carryOutSignal(world: World, boat: Vessel, steps: readonly Prize
     return;
   }
   if (step.kind === "heave-to") o.signalled = { kind: "heave-to" };
-  else if (step.kind === "course") o.signalled = { kind: "course", heading: step.heading };
+  else if (step.kind === "course") {
+    const rad = (step.heading * Math.PI) / 180, d = (step.miles ?? 0) * NAUTICAL_MILE;
+    o.signalled = step.miles === undefined ? { kind: "course", heading: step.heading }
+      : { kind: "course", heading: step.heading, run: { to: { x: boat.ship.x + d * Math.sin(rad), y: boat.ship.y + d * Math.cos(rad) }, miles: step.miles } };
+  }
   else if (step.kind === "keep-from") o.signalled = { kind: "keep-from", vessel: step.vessel, ...(step.miles !== undefined ? { miles: step.miles } : {}) };
   else return;
   delete o.away;
@@ -1461,9 +1480,10 @@ function watchSignal(world: World, boat: Vessel, o: BoatOfficer, said: Said[]): 
 }
 
 /** One step of a signal in hand: lie to, steer the course, or keep the distance. */
-function obeySignal(world: World, boat: Vessel, o: BoatOfficer, env: Env): void {
+function obeySignal(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: Said[]): void {
   const sg = o.signalled!;
   if (sg.kind === "heave-to") return;
+  if (sg.kind === "course" && sg.run) { runCourse(world, boat, o, sg.run, env, said); return; }
   if (sg.kind === "course") { steerCourse(boat, sg.heading, env); return; }
   const from = world.ships.find((v) => v.id === sg.vessel);
   const r = from ? Math.hypot(boat.ship.x - from.ship.x, boat.ship.y - from.ship.y) : Infinity;
@@ -1471,6 +1491,27 @@ function obeySignal(world: World, boat: Vessel, o: BoatOfficer, env: Env): void 
   if (from && r < miles && !o.away) { o.away = true; setSail(world, boat, o.plan); }
   else if (o.away && r >= miles + KEEP_CLEAR) { o.away = false; lieTo(world, boat); }
   if (o.away && from) steerCourse(boat, bearingTo(from.ship, boat.ship), env);
+}
+
+/**
+ * A course and a distance (T155, item 2): she makes for its end as she makes for a prize's side, pulling where it lies
+ * too near the wind to fetch under sail, and there lies on her oars, as hove to by our signal, and says so.
+ */
+function runCourse(world: World, boat: Vessel, o: BoatOfficer, run: BoatRun, env: Env, said: Said[]): void {
+  const off = Math.hypot(boat.ship.x - run.to.x, boat.ship.y - run.to.y);
+  if (off <= RUN_DONE) {
+    o.signalled = { kind: "heave-to" };
+    o.oars = false;
+    lieTo(world, boat);
+    said.push({ type: "BoatCourseRun", significance: 1, data: { ...named(world, boat.id), miles: run.miles } });
+    return;
+  }
+  if ((off <= OARS_FROM && upWind(world, boat, run.to)) || (o.oars && off <= OARS_LEAVE)) { pull(world, boat, o, run.to, off); return; }
+  if (o.oars) { o.oars = false; setSail(world, boat, o.plan); }
+  boat.crew.route = null;
+  if (!boat.crew.manoeuvre) navigateTo(boat.crew, boat.ship, env, run.to, LANE, boat.cls);
+  // Closing the point she lets fly to check her way, as at a prize's side.
+  sheets(boat, off < SLOW_FOR_PRIZE && boat.ship.u > PRIZE_WAY);
 }
 
 /** Steer a course: as near it as she will lie, close-hauled on the tack she is on if it is inside that. */
