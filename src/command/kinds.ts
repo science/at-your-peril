@@ -36,3 +36,14 @@ export function wayAnswered(answer: string, ways: Record<string, string>): strin
   if (!m) return null;
   return ways[m[0]] ?? null;
 }
+
+/** The period's words for one of several, put as the name the parser reads her by (T150): "the headmost chasse-marée". */
+export function pickRead(text: string, ctx: ParseContext): string {
+  const picks = ctx.picks;
+  if (!picks) return text;
+  for (const key of Object.keys(picks).sort((a, b) => b.length - a.length)) {
+    const re = new RegExp(`\\bthe ${key}(?: of them| one| sail| ship| vessel)?\\b`);
+    if (re.test(text)) text = text.replace(re, picks[key]!);
+  }
+  return text;
+}

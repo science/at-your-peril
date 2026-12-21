@@ -18,7 +18,7 @@ import { parseClause, type ClauseParse } from "./lexicon.ts";
 import type { ModelInterpreter } from "./model.ts";
 import { normalise as plainWords } from "./normalise.ts";
 import { tagsRead } from "./tags.ts";
-import { kindRead } from "./kinds.ts";
+import { kindRead, pickRead } from "./kinds.ts";
 import { isValidDirective, type Reply } from "./reply.ts";
 import { guardAddressee } from "./addressee.ts";
 import { landsmanAsk, seaLine } from "./landsman.ts";
@@ -136,7 +136,7 @@ function normaliseIn(line: string, ctx: ParseContext): ReturnType<typeof plainWo
 function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretation {
   const n = normaliseIn(line, ctx), to = n.to;
   // A vessel named by her kind (T150 item 5): the one in sight, or the question which.
-  const kind = kindRead(n.text, ctx);
+  const kind = kindRead(pickRead(n.text, ctx), ctx);
   if ("ask" in kind) return { text: n.text, clauses: [n.text], reply: { kind: "clarify", question: kind.ask, complete: kind.complete, ways: kind.ways }, unresolved: false, tier: "lexicon" };
   const text = kind.text;
   // A signal to a vessel is one order, whatever joins its steps ("steer west for three miles, then heave to").

@@ -81,6 +81,12 @@ speed. The officers speak from it.
   what they call her ("Aye aye, sir: the chasse-marée on the lee bow"). Once she is named, her name
   takes the letter's place on the pages; the letter still serves in orders, and is never given to
   another sail in the same game.
+- **The period's words for one of several**, as the sea officers used them: "the headmost" and
+  "the sternmost" (along their course, once the watch has it), "the weathermost" and "the
+  leewardmost" (by the wind), "the largest" and "the smallest", each alone or with her kind ("make
+  for the headmost chasse-marée", "close the leewardmost of them"); and "the chase", the sail you
+  are chasing or intercepting ("fire at the chase as they bear"). Each is worked out from what
+  your people see when you give the order; if two lie too close to tell, the officer asks.
 - **A sail named by her kind** ("make for the chasse-marée", "close the brig") means any sail of
   that kind in sight, known by name or not. If one fits, she is meant. If several do, the officer
   asks which, by where each lies: "Would that be the Marie-Jeanne, three cables to the north-west,

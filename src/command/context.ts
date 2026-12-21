@@ -15,6 +15,7 @@ import { gunTarget } from "../orders/firing.ts";
 import { isOurBoat } from "../orders/boats.ts";
 import { rangeWords } from "../core/distance.ts";
 import type { OfKind } from "./kinds.ts";
+import { inSight, pickBy, SUPERLATIVES, theChase } from "../orders/superlatives.ts";
 
 export interface MarkRef {
   id: string;
@@ -60,6 +61,11 @@ export interface ParseContext {
   tags?: Record<string, string>;
   /** The sails in sight by kind word, named or not (T150 item 5): "chasse maree" to each; `kindRead` reads the word. */
   kinds?: Record<string, OfKind[]>;
+  /**
+   * The period's words for one of several (T150): "headmost", "headmost chasse maree", "chase" to the name the parser
+   * reads her by; `pickRead` puts it for "the headmost chasse-marée", "the leewardmost of them", "the chase".
+   */
+  picks?: Record<string, string>;
 }
 
 /**
@@ -157,6 +163,8 @@ export function contextFor(world: World): ParseContext {
   // The sails in sight by kind, named or not (T150 item 5).
   const ofKind = kindsInSight(world, me);
   if (Object.keys(ofKind).length) ctx.kinds = ofKind;
+  const picks = picksOf(world, me, ofKind);
+  if (Object.keys(picks).length) ctx.picks = picks;
   // The letters of the sails the context can name (T150).
   const tags = Object.fromEntries(marks.flatMap((m) => { const t = knownOf(me, m.id)?.tag; return t ? [[t.toLowerCase(), m.id]] : []; }));
   if (Object.keys(tags).length) ctx.tags = tags;
@@ -187,6 +195,27 @@ function kindsInSight(world: World, me: Vessel): Record<string, OfKind[]> {
     const call = k.tag ? `sail ${k.tag.toLowerCase()}` : plainWord(name).replace(/^the /, "");
     for (const w of words) (out[plainWord(w)] ??= []).push({ id: k.id, call, say, way: plainWord(way) });
   }
+  return out;
+}
+
+/** The name the parser reads a vessel in our book by: her letter's alias, else her name (T150). */
+function callOf(world: World, k: Known): string {
+  return k.tag ? `sail ${k.tag.toLowerCase()}` : plainWord(nameOf(world, k)).replace(/^the /, "");
+}
+
+/** Each period word for one of several, alone and with each kind in sight, and "the chase" (T150). */
+function picksOf(world: World, me: Vessel, ofKind: Record<string, OfKind[]>): Record<string, string> {
+  const out: Record<string, string> = {}, sails = inSight(world, me);
+  for (const word of SUPERLATIVES) {
+    const all = pickBy(world, me, word, sails);
+    if (all) out[word] = callOf(world, all);
+    for (const [kind, of] of Object.entries(ofKind)) {
+      const one = pickBy(world, me, word, sails.filter((k) => of.some((x) => x.id === k.id)));
+      if (one) out[`${word} ${kind}`] = callOf(world, one);
+    }
+  }
+  const chase = theChase(world, me), k = chase ? knownOf(me, chase) : null;
+  if (k) out.chase = callOf(world, k);
   return out;
 }
 
