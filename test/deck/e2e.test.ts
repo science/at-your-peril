@@ -155,8 +155,13 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     // Her head is off the ribbon's span looking abeam: pinned to its left end. The course the level opens on is marked.
     expect((await d((h) => h.ribbon())).head!.pinned).toBe(-1);
     expect((await d((h) => h.ribbon())).course).not.toBeNull();
+    // The order of the test before this one stands, "make for number one": the master steers for the buoy, and the mark
+    // is his (T165). (T172 item 2: this test expected the captain's here, which the page never gave after that order.)
+    expect((await d((h) => h.ribbon())).by).toBe("master");
     // A compass course is the captain's own: his mark, coral (T165).
-    expect((await d((h) => h.ribbon())).by).toBe("captain");
+    execute(session, `steer ${String(Math.round(ours(session.clock.world).ship.heading) % 360).padStart(3, "0")}`);
+    execute(session, "wait 0.01");
+    await page.waitForFunction(() => (window as unknown as { __deck: { ribbon(): { by?: string } } }).__deck.ribbon().by === "captain", undefined, { timeout: 10_000 });
     // Full and by, the master steers by the wind: his mark, pale blue with his word.
     execute(session, "full and by");
     execute(session, "wait 0.01");
@@ -172,6 +177,11 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(wind.w).toBeGreaterThan(40);
     await shot("4b-the-wind-dial-and-ribbon-in-the-glass");
     await page.keyboard.press("Tab");
+    // The tests after this one were written for a ship making for number one (the brig comes out of the fog on that
+    // course): the order is given again. While this test stopped at the captain's mark, it never reached "full and
+    // by", and they passed by that accident (T172 item 2).
+    execute(session, "make for number one");
+    execute(session, "wait 0.01");
     expect(errors).toEqual([]);
   });
 

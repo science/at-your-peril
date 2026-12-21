@@ -34,60 +34,28 @@ import { findSourceMap } from "node:module";
 import { performance } from "node:perf_hooks";
 import { setFlagsFromString } from "node:v8";
 import { fileURLToPath } from "node:url";
-import { startLevel } from "../src/cli/game.ts";
 import { SCENARIOS } from "../src/cli/scenarios.ts";
 import { createSession, execute, type Session } from "../src/cli/session.ts";
 import { computePar } from "../src/exercise/par.ts";
 import { createTrial } from "../src/exercise/trials.ts";
-import type { World } from "../src/orders/world.ts";
 import { APOLLO } from "../src/ship/classes/apollo.ts";
 import { measureLadder } from "../src/trials/spill.ts";
 import { BENCHES, runBench } from "./bench.ts";
+import { playGame, type Game } from "./escorts.ts";
 
 /** A case: work to profile. `prepare` is not profiled; the function it returns is. */
-export interface ProfileCase { describe: string; prepare: () => () => void }
+export interface ProfileCase { describe: string; prepare: () => () => unknown }
 
 const say = (s: Session, line: string): string[] => execute(s, line);
-/** Give an order a minute at a time until `done`, or `limit` minutes of the game. */
-const until = (s: Session, done: (w: World) => boolean, limit: number): void => {
-  const end = s.clock.world.t + limit * 60;
-  while (!done(s.clock.world) && s.clock.world.t < end) say(s, "wait 1");
-};
 
 /**
- * The first command's demo script to the Furet beaten (test/cli/first-command-real.test.ts): the
- * convoy and its escorts, the most ships in one world, with the ruse, a prize taken by boat and the
- * fight with the escorts.
+ * The first command by the fight measure's ruse (`playGame`, scripts/escorts.ts: the demo script, the Marie-Jeanne
+ * taken under French colours and then the escorts fought): the convoy and its escorts, the most ships in one world.
+ * It is the measure's own script and not a copy, so it keeps up with the game, and it ends when the game does: a copy
+ * kept here went stale at T144 and then waited for ever on a clock that stops when the day is over (T172 item 1).
  */
-function firstCommand(damage: "umpires" | "real"): () => () => void {
-  return () => {
-    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
-    if ("error" in r) throw new Error(r.error);
-    const s = r.session;
-    s.clock.world.damage = damage;
-    const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
-    const beaten = (w: World, id: string) => !!w.ships.find((v) => v.id === id)?.rulings?.beaten;
-    const range = (w: World, id: string) => {
-      const a = w.ships[0]!.ship, b = w.ships.find((v) => v.id === id)!.ship;
-      return Math.hypot(a.x - b.x, a.y - b.y);
-    };
-    return () => {
-      for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns",
-        "keep station on the Marie-Jeanne's larboard beam, half a cable off"]) say(s, line);
-      until(s, (w) => state(w, "marie-jeanne") === "struck", 60);
-      say(s, "yes");
-      say(s, "send the cutter to take possession of the Marie-Jeanne");
-      until(s, (w) => state(w, "marie-jeanne") === "taken", 30);
-      say(s, "close the Vigilante");
-      until(s, (w) => range(w, "vigilante") < 600, 90);
-      for (const line of ["run out the starboard guns", "run out the larboard guns", "fire at the Vigilante as they bear",
-        "keep station on the Vigilante's larboard beam, half a cable off"]) say(s, line);
-      until(s, (w) => beaten(w, "vigilante"), 150);
-      say(s, "fire at the Furet as they bear");
-      say(s, "keep station on the Furet's larboard beam, half a cable off");
-      until(s, (w) => beaten(w, "furet"), 150);
-    };
-  };
+function firstCommand(damage: "umpires" | "real"): () => () => Game {
+  return () => () => playGame("ruse", 1, damage, "coordinated");
 }
 
 /** The sham fight's demo script (test/cli/sham-fight-demo.test.ts): two frigates at quarters, the guns and the umpires. */
@@ -119,7 +87,7 @@ export const CASES: Record<string, ProfileCase> = {
     const w = createTrial("windward-leeward", 1, { par: false });
     return () => { computePar(w); };
   } },
-  "first-command": { describe: "the first command's demo script to the Furet beaten, the umpires' damage", prepare: firstCommand("umpires") },
+  "first-command": { describe: "the first command by the ruse, to both escorts beaten or the day's end, the umpires' damage", prepare: firstCommand("umpires") },
   "first-command-real": { describe: "the same in real damage", prepare: firstCommand("real") },
   "sham-fight": { describe: "the sham fight's demo script, to the Circe struck", prepare: shamFight },
   ladder: { describe: "a sail-table ladder: the Apollo's plain sail spilled every way, beam reach, 12 kn of wind", prepare: () =>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Game } from "../../scripts/escorts.ts";
 import { CASES, costs, profile, report, type CpuProfile } from "../../scripts/profile.ts";
 
 /** A profile of root → step → (sail → cn, sail → sail → cn, crew), as V8 gives it: a tree of call frames with their own hits. */
@@ -47,5 +48,15 @@ describe("the profile, read", () => {
     expect(p.nodes.length).toBeGreaterThan(1);
     expect(ms).toBeGreaterThan(0);
     expect(Object.keys(CASES)).toEqual(["watched", "course", "narrows", "par", "first-command", "first-command-real", "sham-fight", "ladder"]);
+  });
+
+  // T172 item 1: the case had its own copy of the demo script. T144 made the French strangers, the copy's orders were no
+  // longer understood, and its waits, bounded by a game clock that stops when the day ends, went on for ever (2.2 GB).
+  it("plays the first command by the fight measure's own script, which ends when the game does", () => {
+    const game = CASES["first-command-real"]!.prepare()() as Game;
+    expect(game.plan).toBe("ruse");
+    expect(game.damage).toBe("real");
+    // The script's orders were understood: she fought.
+    expect(game.fight).not.toBeNull();
   });
 });

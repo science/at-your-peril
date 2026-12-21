@@ -595,6 +595,33 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T172 items 1 and 2: the profile's fight cases end, and the deck test's course mark (2026-12-21, perf-survey worktree)
+
+Two faults the performance survey found (`docs/review/performance-survey.md`).
+
+- **The profile's first-command cases** (`scripts/profile.ts`) play the fight measure's own ruse, `playGame("ruse", 1,
+  damage, "coordinated")` from `scripts/escorts.ts`, in place of a copy of the demo script kept in the profile tool.
+  - The copy went stale at T144 (the French are strangers when first seen: "close the Marie-Jeanne" was answered
+    "Which is the Marie-Jeanne, sir?"). Its waits were bounded by the game's clock, which stops when the first
+    command's day ends at 360 minutes, so its loop then ran for ever. Each `wait 1` is kept in the session's command
+    history, and the process died at 2.2 GB. The world did not grow.
+  - A loop that waits on a game must be bounded by a count of its own, or must stop when the game has ended. A bound
+    on the game's clock alone is not one.
+  - `ProfileCase.prepare` returns the work, and the work may return what it made (the fight cases return the `Game`).
+  - Test: `test/scripts/profile.test.ts` plays `first-command-real` and expects a fight (about 15 s). Measured: both
+    cases 11 to 12 s, 578 MB at the peak.
+- **The deck browser test's wind-dial test** (`test/deck/e2e.test.ts`) expected the captain's course mark after the
+  test before it had ordered "make for number one". The page was right: `courseOf` (`src/present/captain-frame.ts`)
+  gives the mark to the master under `make-for` (T165's `MASTER_STEERS`). The test now expects the master's mark
+  there, orders a compass course, and expects the captain's. The browser tests are outside the suite: a session that
+  changes `tools/deck`, or what the captain's frame says, runs `./scripts/test.sh deck` before landing.
+  - While that test stopped at the captain's mark it never reached its own "full and by", and two later tests of the
+    same game (the brig out of the fog, the marker at the edge) passed only because she was still making for number
+    one. The test now gives "make for number one" again at its end.
+  - **Found and not mended:** in the same file, "two miles off, she is studied only after longer than a mile asks"
+    (T129) fails about one run in two on a wall-clock edge: it expects more than 2.9 s from a `t0` taken after the
+    glass is already raised, and reads 2.79 to 2.9. It is the page's timing against the test's clock, not the game.
+
 ### T170: the Jersey service's nights (2026-12-21, strangers worktree, session ce)
 
 Plan and "As built": `the-jersey-nights.md`. Where it lives:

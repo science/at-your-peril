@@ -388,9 +388,12 @@ Each answer was the recommended one. The coordinator keeps them as tickets in `d
 
 - **`./scripts/test.sh profile first-command-real` runs away.** With or without the profiler it ends after 70 s with
   "JavaScript heap out of memory" at 2.2 GB. Its copy of the demo script no longer reaches its end, and the game
-  plays on. `./scripts/test.sh profile` with no case named runs it too. Until it is mended it is a 2.2 GB job that
-  anyone may start. It also shows that a game played on without end grows without limit, which a long session of
-  play may meet; what holds that memory is not yet looked at.
+  plays on. `./scripts/test.sh profile` with no case named runs it too.
+  - **Mended the same day (T172 item 1), and the cause is not a leak in the game.** The first command's day ends at
+    360 game minutes and its clock stops. The script's waits were bounded by the game's clock, so from then on its
+    loop never ended: 5.1 million `wait 1` lines in 46 s, each kept in the session's command history, as every line
+    typed is. The world itself did not grow: its heap was 48 MB after two hours of play. The case now plays the
+    fight measure's own script (`playGame` in `scripts/escorts.ts`), which ends with the game: 12 s, under 600 MB.
 - **The cutter's committed table is out of date.** Regenerated from `main`, 200 of its cells differ (the light airs
   of T136, which is known and open) and so do 93 of its ladders, 91 of them in forces 4 to 11, 18 in which sails are
   spilled. Its cells there are unchanged, so something in the engine or the helmsman has changed a cutter's steered
@@ -399,6 +402,9 @@ Each answer was the recommended one. The coordinator keeps them as tickets in `d
 - **`./scripts/test.sh deck` fails one test on `main`** (at 9352a01, twice, the second time on a quiet machine):
   "shows the wind dial by the binnacle ...", `expected 'master' to be 'captain'`. The browser tests are not part of
   the suite, so staging does not see it.
+  - **Mended the same day (T172 item 2): the fault was in the test, not the page.** The test before it orders "make
+    for number one", which leaves the master steering for the buoy, and by T165's own rule the mark is then his. The
+    test now expects the master's mark there, then orders a compass course and expects the captain's.
 - **`./scripts/test.sh viz` and `deck` start 7 workers for one test file,** as does any run that names no count. They
   could ask for one.
 - **A whole regeneration of the Apollo changes her 550 ladders of forces 1 and 2.** T136 measured her light cells
