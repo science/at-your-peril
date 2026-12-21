@@ -62,7 +62,7 @@ export interface ChartFrame {
   notes?: { lat: number; lon: number; fathoms: number; deeper?: true; bottom: string | null; when: string }[];
   /** Her head by the tell-tale compass in the cabin, to the point (deg true): while he is below and not wounded (T153). */
   heading?: number;
-  /** The log as the master last hove it (T153, the user's amendment: sung out, the cabin hears it): knots to a tenth, her drift if so. */
+  /** The log as the master last hove it (T153, the user's amendment: sung out, the cabin hears it): knots to a tenth, her drift if so; while he is below. */
   log?: { kn: number; drift?: true; when: string };
   /** The wind as last had on deck (the user's UAT, 2026-12-17): from (deg true), mean speed (kn), force, and when; none before he has been below. */
   wind?: { from: number; kn: number; force: number; when: string };
@@ -153,7 +153,7 @@ export function chartFrame(world: World): ChartFrame {
     ...(casts.length ? { casts } : {}),
     ...notesOf(world),
     ...(c.at === "below" && !world.wounded ? { heading: (Math.round(ours(world).ship.heading / POINT) * POINT) % 360 } : {}),
-    ...(world.reckoned ? { log: { kn: world.reckoned.log.kn, ...(world.reckoned.log.drift ? { drift: true as const } : {}), when: clockTime(world.reckoned.log.t) } } : {}),
+    ...(c.at === "below" && world.reckoned ? { log: { kn: world.reckoned.log.kn, ...(world.reckoned.log.drift ? { drift: true as const } : {}), when: clockTime(world.reckoned.log.t) } } : {}),
     ...(c.wind ? { wind: { from: c.wind.from, kn: c.wind.kn, force: c.wind.force, when: clockTime(c.wind.t) } } : {}),
     ...withAnchors(world),
     ...withDirections(world),
