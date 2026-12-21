@@ -630,6 +630,20 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
 - **Waiting:** 5 (one rule for lowering with way:
   `deck.ts`, `officers.ts`, wet-sails), 10 (the carpenter names the pairs: `lieutenant.ts`, `text.ts`, wet-sails),
   and the offline words (the fixtures and the queue, rerecord-prep and wet-sails).
+### T140, K6: the officers' skills (2026-12-20, cheer-doubt worktree, session 21)
+
+The plan's "K6 revised". Behind `--nerve` (the career's skills come aboard only with it).
+- **K6a**: `Person.skill` (the second lieutenant -1, the surgeon +1 in `PELICAN_PEOPLE`); `World.skills` by role from
+  `game.ts`; `--skills` (`parseSkills`, `src/cli/args.ts`); the log header's `skills`; `career.ts show`.
+- **K6b**: `SURGEON_STEP` in `noteFindings` (`src/orders/damage.ts`): our share killed `KILLED_SHARE - skill * 0.05`.
+- **K6c**: `sparesWanted`, `sparesSentUp` in `src/orders/officers.ts`: -1 no `spares-below` offer; +1 `rouseSpares` at the
+  offer's grace and `SparesSent`.
+- **K6d**: `reachReports` and `PRINTED_REACH` (2) in `officers.ts`, the event `WithinReach` spoken by the lieutenant of
+  the main deck (`deck-lieutenant`; the officers of the quarters have no voice that asks, so it is a report): -1 at twice
+  `goodWork`'s reach with "we might open fire", +1 at the reach; once per foe per beat to quarters
+  (`Officers.reachTold`). Par says nothing, as before. The master's table-reading is left for later.
+- Tests: `test/cli/officer-skills.test.ts`, `test/orders/real-damage.test.ts` (the surgeon), `test/orders/spares.test.ts`.
+
 ### T140, K5: the treatment ledger (2026-12-20, cheer-doubt worktree, session 21)
 
 The user's T140 answers; the plan's "K5 revised" (`the-ships-company-plan.md`) has the five pieces and the defaults.

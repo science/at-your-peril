@@ -25,6 +25,7 @@ import { foeOf, pressing } from "./pressing.ts";
 import { nearestFoe, refitSeconds, refitWanted } from "./refit.ts";
 import { broadsideAt, reachOf } from "./tactics.ts";
 import { knownOf, spokenName } from "./known.ts";
+import { goodWork } from "./gun-range.ts";
 import { herBoatFacts } from "./her-boat.ts";
 import { damageAloft } from "../crew/balance.ts";
 import { untold } from "./damage.ts";
@@ -191,6 +192,8 @@ function keepMemory(o: Officers, t: number): void {
 export interface Officers {
   /** False in a copy of the world sailed for par: nobody there to ask. */
   enabled: boolean;
+  /** Each foe the officer of the quarters has said is within range, and the beat to quarters he said it in (K6d). */
+  reachTold?: Record<string, number>;
   /** The latest material change, or the latest moment the crew was busy (no clock runs then). */
   changedAt: number;
   /** The latest change of course or wind, as opposed to of sail. */
@@ -355,7 +358,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const m = ours(world).crew.manoeuvre;
   if (ours(world).crew.sails.plan !== null || (m !== null && !m.done)) o.changedAt = t;
 
-  const said: GameEvent[] = [...sparesSentUp(world)];
+  const said: GameEvent[] = [...sparesSentUp(world), ...reachReports(world)];
   // Under "all the sail she can carry" the master shifts sail himself, once something material has changed and the
   // sail work in hand is done. One plan he does not let the hands finish: studding sails going up with the wind come
   // forward of the beam (T128: they went on going up for five minutes after "full and by"); he judges again half a
@@ -1103,6 +1106,29 @@ function stormChecks(world: World): Seen[] {
 
 /** The first lieutenant offers to get the spare topsails up this long after the drum beats to quarters (s). */
 const SPARES_UP_GRACE = 20;
+
+/** A poor officer of the quarters trusts the printed tables, which give the guns about twice their reach (K6d; ESTIMATE). */
+export const PRINTED_REACH = 2;
+
+/**
+ * The officer of the quarters' word on the range (K6d, the-ships-company-plan.md), by the second lieutenant's skill:
+ * at par he says nothing, as before; a poor one says a foe is within range at the printed tables' reach and would open
+ * fire; a good one says when she is truly within the broadside's reach. Once for each foe each time she beats to quarters.
+ */
+function reachReports(world: World): GameEvent[] {
+  const skill = world.skills?.["second-lieutenant"] ?? 0, v = ours(world);
+  if (!skill || !v.quarters) return [];
+  const { m, kind } = goodWork(v, "round");
+  const at = skill < 0 ? m * PRINTED_REACH : m, told = (world.officers.reachTold ??= {}), out: GameEvent[] = [];
+  for (const o of world.ships) {
+    const k = knownOf(v, o.id);
+    if (!foeOf(world, v, o) || !k?.deck || told[o.id] === v.quarters.since) continue;
+    if (Math.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y) > at) continue;
+    told[o.id] = v.quarters.since;
+    out.push({ t: world.t, type: "WithinReach", significance: 1, data: { role: "deck-lieutenant", name: spokenName(world, o.id) ?? o.ship.name, guns: kind?.carronade ? "carronades" : "guns", poor: skill < 0 } });
+  }
+  return out;
+}
 
 /** At quarters with an enemy seen, the spare topsails still in the sail room and none being got up (C5). */
 function sparesWanted(world: World, v: Vessel): boolean {

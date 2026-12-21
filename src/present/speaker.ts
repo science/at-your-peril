@@ -160,6 +160,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   // The spare topsails got up before action (C5): the first lieutenant's, as quarters are.
   SparesRoused: "first-lieutenant",
   SparesSent: "first-lieutenant",
+  WithinReach: "deck-lieutenant",
   SparesStruck: "first-lieutenant",
   // A battery ashore (batteries.md): the officer of the watch sees it open and its furnace's smoke; the first
   // lieutenant has its fire slackening or silenced, as he has the guns, and the fire aboard.

@@ -73,6 +73,17 @@ standing count: if half your people have gone below, the muster buys half the ti
 boarders away with most of your people broken, none will follow ("They'll not board, sir. Not
 twenty will follow.").
 
+## Your officers
+
+With the ship's company in action, your officers are not all equally good at their work, and you learn
+it only by what they do. A good surgeon saves men who would have died of their wounds; a poor one loses
+them. A first lieutenant with foresight has the spare topsails got up into the tops at quarters without
+being asked ("I've sent hands to get the spare topsails up into the tops, sir"); one without it never
+thinks of them until a topsail is shot away. An officer of the quarters who trusts the printed tables
+tells you the enemy is within range at twice the distance the guns truly reach, and would have you open
+fire; a good one tells you when she truly is. In your career, your officers' characters are a fair
+guide.
+
 ## The enemy's people
 
 The French crews have nerve by the same rules as yours. Their companies of 1796 were raw: the navy

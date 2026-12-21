@@ -15,6 +15,9 @@ import { snapshot } from "../../src/inspect/frame.ts";
 import { frigateAtSea, sail } from "./support.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { createTrial } from "../../src/exercise/trials.ts";
+import { CABLE } from "../../src/core/units.ts";
+import { goodWorkOf } from "../../src/orders/gun-range.ts";
+import { PRINTED_REACH } from "../../src/orders/officers.ts";
 
 const said = (events: GameEvent[], type: string, w: Parameters<typeof describeEvent>[1]) => events.filter((e) => e.type === type).map((e) => describeEvent(e, w));
 const asked = (events: GameEvent[], kind: string) => events.filter((e) => e.type === "Inquiry" && e.data?.kind === kind);
@@ -226,5 +229,39 @@ describe("the first lieutenant's foresight (K6c, the-ships-company-plan.md; T140
     expect(said(events, "SparesSent", w)).toEqual(["First lieutenant: I've sent hands to get the spare topsails up into the tops, sir, ready to bend."]);
     expect(ours(w).crew.bending?.rousing?.map((r) => r.sail).sort()).toEqual(["fore-topsail", "main-topsail", "mizzen-topsail"]);
     expect(said(sail(w, 600), "SparesSent", w)).toEqual([]); // once
+  });
+});
+
+describe("the officers of the quarters (K6d, the-ships-company-plan.md; T140)", () => {
+  /** The sham fight at quarters, the Circe placed `cables` off on our beam. */
+  function circeAt(cables: number, skill?: number) {
+    const w = createTrial("sham-fight", 1, { par: false });
+    beatToQuarters(w);
+    if (skill !== undefined) w.skills = { "second-lieutenant": skill };
+    const us = ours(w).ship, her = w.ships.find((v) => v.id !== ours(w).id)!.ship;
+    const h = ((us.heading + 90) * Math.PI) / 180;
+    her.x = us.x + Math.sin(h) * cables * CABLE; her.y = us.y + Math.cos(h) * cables * CABLE;
+    return w;
+  }
+  const reach = (w: ReturnType<typeof circeAt>) => goodWorkOf(ours(w), "round") / CABLE;
+  const told = (w: ReturnType<typeof circeAt>) => said(sail(w, 1), "WithinReach", w);
+
+  it("at par he says nothing of the range, as before", () => {
+    const w = circeAt(1);
+    expect(told(w)).toEqual([]);
+  });
+
+  it("a poor one trusts the printed tables: twice the true reach, and he would open fire", () => {
+    const r = reach(circeAt(1));
+    expect(told(circeAt(r * PRINTED_REACH + 0.5, -1))).toEqual([]);
+    const w = circeAt(r * PRINTED_REACH - 0.5, -1);
+    expect(told(w)).toEqual(["Lieutenant of the main deck: Circe's within range of the guns, sir: we might open fire."]);
+    expect(said(sail(w, 60), "WithinReach", w)).toEqual([]); // once
+  });
+
+  it("a good one says when she is truly within their reach", () => {
+    const r = reach(circeAt(1));
+    expect(told(circeAt(r + 0.5, 1))).toEqual([]);
+    expect(told(circeAt(r - 0.5, 1))).toEqual(["Lieutenant of the main deck: Circe's within reach of the guns now, sir."]);
   });
 });

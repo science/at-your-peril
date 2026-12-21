@@ -436,6 +436,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       : `The ${d.storm === false ? "" : "new "}${sailName(world, d.sail)} is bent, sir${d.set ? ", and I'm setting it" : ""}.`;
     case "SailRepaired": return `The ${sailName(world, d.sail)} is repaired, sir, and back in the sail room.`;
     case "SparesRoused": return "The spare topsails are up in the tops, sir, ready to bend.";
+    case "WithinReach": return d.poor ? `${d.name}'s within range of the ${d.guns}, sir: we might open fire.` : `${d.name}'s within reach of the ${d.guns} now, sir.`;
     case "SparesSent": return "I've sent hands to get the spare topsails up into the tops, sir, ready to bend.";
     case "SparesStruck": return "The spare topsails are struck down into the sail room, sir.";
     case "RefitLyingTo": return "We're clear of her guns, sir. I'm heaving her to to refit.";
