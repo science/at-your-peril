@@ -90,7 +90,9 @@ describe("orders from the cockpit (W3)", () => {
     const s = inAction(), w = s.clock.world;
     expect(captainOf(ours(w))?.enemy).toBe("vigilante");
     execute(s, "heave to");
-    execute(s, "wait 2");
+    // A minute: carried up, and she is hove to within the next (T141: the sloop recalibrated heaves to in about a
+    // minute, and the order is done once she lies to).
+    execute(s, "wait 1");
     expect(ours(w).officer ?? null).toBeNull();
     expect(ours(w).order?.spec.kind).toBe("heave-to");
     execute(s, "wait 2");
