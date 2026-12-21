@@ -83,6 +83,7 @@ import { commandBattery } from "./battery-commander.ts";
 import { watchFurnaces } from "./furnace.ts";
 import { coursesNearGuns, gunsIn, stepFires, type Fire } from "./fire.ts";
 import { watchHerFires } from "./seen.ts";
+import { stepAloft, type Aloft } from "./aloft.ts";
 import { stepRaid, watchRaidLevel, type Raid, type RaidGround, type RaidLevel } from "./raid-ashore.ts";
 import type { Council } from "./raid-council.ts";
 import type { RaidPlan } from "./raid.ts";
@@ -361,6 +362,8 @@ export interface Vessel {
   wrecks?: Wreck[];
   /** At quarters: since the drum beat, and when she is cleared for action (orders/quarters.ts). */
   quarters?: Quarters | null;
+  /** An officer sent aloft with a glass (aloft.ts, T133): who, and when he reaches the masthead. */
+  aloft?: Aloft;
   /** Her great guns: each secured, cast loose or run out (guns.ts); absent until she first works them. */
   guns?: GunsState;
   /** What she has put out of her to lighten her: water started, guns over the side (lighten.ts). */
@@ -703,6 +706,7 @@ export function stepWorld(world: World): GameEvent[] {
     if (f && !("wait" in f)) events[i] = { ...e, data: { ...e.data, herKn: f.speedKn, ourKn: toKnots(Math.hypot(me.ship.u, me.ship.v)) } };
   }
   if (world.cabin) events.push(...stepCabin(world));
+  if (me.aloft) events.push(...stepAloft(world));
   if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev)));
   // What each ship knows of what she sees (known.ts), kept with the watch's sightings; our ship reports it.
   if (!world.forecast) for (const v of world.ships) {

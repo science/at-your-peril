@@ -270,6 +270,8 @@ export function describeEvent(e: GameEvent, world: World): string | null {
   }
   if (e.type === "CaptainWounded") return `(You are struck down.)\n${spoken("first-lieutenant", "The captain's hit! Carry him below, handsomely there. I have the ship, sir.")}`;
   const words = eventWords(e, world);
+  // An officer aloft with a glass reports in his own name (aloft.ts, T133).
+  if (words !== null && e.type === "MadeOut" && typeof e.data?.aloft === "string") return `${e.data.aloft}, at the masthead: ${words}`;
   return words === null ? null : spoken(eventSpeaker(e, world), words);
 }
 
@@ -653,6 +655,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return `She's taken our gun for a friend's, sir: her glass is off us a while. That's another ${Number(d.seconds) >= 60 ? "minute" : "half minute"}.`;
     case "FiredUnderFalseColours": return e.data?.none ? "We have fired with no colours flying, sir. It will be known; there's no undoing it." : "We have fired under French colours, sir. It will be known; there's no undoing it.";
     case "ConvoyEnded": return null; // the session closes the day (cli/session.ts)
+    case "AloftDown": return `${d.officer} has come down from the masthead ${d.why === "quarters" ? "to his guns" : `to take the ${d.boatName}`}, sir.`;
     case "GunsFiredOut": return `The ${d.side} guns are out of powder, sir: each has fired its last round.${Number(d.inOther) > 0 ? ` The ${d.other} guns have ${countWords(Number(d.inOther))} round${Number(d.inOther) === 1 ? "" : "s"} in them still.` : ""}`;
     case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage

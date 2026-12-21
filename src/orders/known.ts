@@ -31,6 +31,7 @@ import { reckonedOf } from "./dead-reckoning.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
 import { keepStudy, type Study } from "./study.ts";
+import { glassAloft } from "./aloft.ts";
 
 export interface Known {
   id: string;
@@ -152,12 +153,12 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
           // Her character (T133): judged now, a supposition with his reason.
           if (r.detail === "character") {
             const j = (k.judged = judgeHer(world, v, ship));
-            events.push({ t: world.t, type: "MadeOut", significance: 1, data: { id: k.id, detail: "character", by: r.by, name, words: firstWords(j, k.made!.colours?.nation ?? null) } });
+            events.push({ t: world.t, type: "MadeOut", significance: 1, data: { id: k.id, detail: "character", by: r.by, name, words: firstWords(j, k.made!.colours?.nation ?? null), ...aloftBy(world, v, r.by) } });
             continue;
           }
           // Named as she was before this stage: "The brig is a brig-sloop of 18 guns", not "The brig-sloop is" (T27).
           const before = r.detail === "rig" ? name : r.detail === "force" && k.made!.rig !== undefined ? rigName(world, ship) : r.detail === "force" ? name : nameOf(world, k);
-          const data: Record<string, unknown> = { id: k.id, detail: r.detail, by: r.by, name: before, words: r.detail === "rig" ? rigStageWords(world, ship) : stageWords(ship.cls, r.detail, r.nation) };
+          const data: Record<string, unknown> = { id: k.id, detail: r.detail, by: r.by, name: before, words: r.detail === "rig" ? rigStageWords(world, ship) : stageWords(ship.cls, r.detail, r.nation), ...aloftBy(world, v, r.by) };
           if (r.detail === "colours") { data.nation = r.nation ?? null; if (r.was !== undefined) data.was = r.was; }
           // Her ports counted show she is not what he supposed (T133): "She's no gun-brig after all, sir".
           if (r.detail === "force" && k.judged) {
@@ -372,5 +373,10 @@ function lookAgain(world: World, v: Vessel, ship: Vessel, k: Known): GameEvent |
   const j = (k.judged = judgeHer(world, v, ship));
   if (was.build && !j.build) j.build = was.build;
   const words = againWords(j, was, k.made?.colours?.nation ?? null);
-  return words ? { t: world.t, type: "MadeOut", significance: 1, data: { id: k.id, detail: "character", again: true, by, name: nameOf(world, k), words } } : null;
+  return words ? { t: world.t, type: "MadeOut", significance: 1, data: { id: k.id, detail: "character", again: true, by, name: nameOf(world, k), words, ...aloftBy(world, v, by) } } : null;
+}
+
+/** A stage read from the masthead by an officer aloft with a glass (aloft.ts): his name, for the report. */
+function aloftBy(world: World, v: Vessel, by: Post): { aloft?: string } {
+  return by === "masthead" && glassAloft(world, v) ? { aloft: v.aloft!.officer } : {};
 }

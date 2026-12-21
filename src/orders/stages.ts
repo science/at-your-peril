@@ -30,6 +30,7 @@ import { colours, NATION_NAMES, type Nation } from "./colours.ts";
 import { bandOf, buildOf, characterOf, classWordOf, judge, type Judgement, type JudgeFacts } from "./character.ts";
 import { knownOf } from "./known.ts";
 import { EDGE_ON, flagAngle, GLASS } from "./signals.ts";
+import { glassAloft } from "./aloft.ts";
 import { seedFor, type Vessel, type World } from "./world.ts";
 
 /** The stages after the first: what can be made out of her. */
@@ -65,7 +66,8 @@ export function canMakeOut(world: World, from: Vessel, post: Post, target: Vesse
   const t = vesselTarget(target), s = seeing(world, from, post, t);
   if (s.clarity <= 0) return false;
   const contrast = 0.02 + 0.98 * s.air;
-  const gain = post === "deck" ? GLASS : 1;
+  // The deck has a glass; the masthead too while an officer is up there with one (aloft.ts, T133).
+  const gain = post === "deck" || glassAloft(world, from) ? GLASS : 1;
   const dx = from.ship.x - target.ship.x, dy = from.ship.y - target.ship.y, range = Math.max(1, Math.hypot(dx, dy));
   // Her aspect: our bearing from her, off her bow (0 to 180).
   const off = Math.abs(norm180((Math.atan2(dx, dy) * 180) / Math.PI - target.ship.heading));
