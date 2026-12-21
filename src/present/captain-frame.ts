@@ -105,7 +105,7 @@ export interface PovFrame {
   /** What the captain is told: the text game's view of the same beliefs. */
   told: CaptainView;
   /** Where he is (the-chart-table.md, model 1): on deck or below, and where he is going if he is on the ladder. */
-  captain: { at: Where; to: Where | null; wounded?: true };
+  captain: { at: Where; to: Where | null; /** On the ladder: the game time he gets there (T152). */ arrives?: number; wounded?: true };
   /**
    * The sky as the deck sees it (night-and-boats.md, model 10): its light (lux), the sun's and the moon's places
    * (deg true, deg above the horizon) and how much of the moon is lit. Only in a level on a real date.
@@ -276,7 +276,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     seeTo: Array.from({ length: RAYS }, (_, i) => seeTo(world, me, (i * 360) / RAYS)),
     ...sightOf(world, me),
     told: perceive(world),
-    captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null, ...(world.wounded ? { wounded: true as const } : {}) },
+    captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null, ...(stationOf(world).moving ? { arrives: stationOf(world).moving!.arrives } : {}), ...(world.wounded ? { wounded: true as const } : {}) },
     ...nightOf(world, me),
     ...(world.coast ? { land: landPlace(world)!, reckoned: reckonedLatLon(world) } : {}),
     anchors: anchorsSeen(world, me),

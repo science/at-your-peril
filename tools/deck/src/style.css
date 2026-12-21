@@ -119,6 +119,8 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
 [hidden] { display: none !important; }
 
 /* The graphics bench (bench.ts): its progress, and its report over the picture. */
+/* The walk to the cabin and the climb back, with its count (T152). */
+#ladder { position: fixed; top: 42%; left: 50%; transform: translate(-50%, -50%); padding: 10px 18px; background: rgba(20, 24, 28, 0.82); color: #f3ead2; border: 1px solid var(--brass); border-radius: 4px; font: 18px/1.3 system-ui, sans-serif; z-index: 25; pointer-events: none; }
 #bench-progress { position: fixed; top: 44px; left: 50%; transform: translateX(-50%); padding: 6px 14px; background: rgba(20, 24, 28, 0.85); color: #f3ead2; border: 1px solid var(--brass); border-radius: 4px; font: 14px/1.3 system-ui, sans-serif; z-index: 20; }
 #bench-report { position: fixed; inset: 60px 5vw 90px; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); border: 2px solid var(--brass); border-radius: 6px; z-index: 21; }
 #bench-bar { padding: 8px 12px; border-bottom: 1px solid var(--brass); font: 14px system-ui, sans-serif; }

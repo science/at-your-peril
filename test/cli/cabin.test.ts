@@ -20,7 +20,8 @@ const fresh = () => createSession(SCENARIOS["out-and-back"]!.create(1), { scenar
 describe("going below and coming on deck", () => {
   it("'go below': the officer of the watch takes the deck, and the captain is at the chart in the frigate's 18 s", () => {
     const s = fresh();
-    expect(execute(s, "go below")).toEqual(["Officer of the watch: Aye aye, sir. I have the deck."]);
+    // The walk, with its time, said once (T152, the user's UAT: not a slow page, but time taken to get below).
+    expect(execute(s, "go below")).toEqual(["Officer of the watch: Aye aye, sir. I have the deck.", "Walking from the deck to your cabin (2 seconds)..."]);
     expect(onDeck(s.clock.world)).toBe(false);
     const said = run(s, 19);
     expect(said.join("\n")).toContain("(Below, at the chart table.)");
@@ -31,7 +32,7 @@ describe("going below and coming on deck", () => {
     const s = fresh();
     execute(s, "below");
     run(s, 19);
-    expect(execute(s, "on deck")).toEqual(["(Going on deck.)"]);
+    expect(execute(s, "on deck")).toEqual(["Climbing from your cabin to the deck (2 seconds)..."]);
     expect(run(s, 19).join("\n")).toContain("(On deck.)");
     expect(onDeck(s.clock.world)).toBe(true);
     execute(s, "go below");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clockLine, compassPoint, ladderOrder, markName, orderName, pencilName, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
+import { clockLine, compassPoint, ladderOrder, ladderWords, markName, orderName, pencilName, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { alertLine, byUrgency, type Alert } from "../../src/present/alerts.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
@@ -99,6 +99,17 @@ describe("F6, the ladder (the user, 2026-12-17)", () => {
     expect(ladderOrder({ at: "deck", to: "below" })).toBe("go on deck");
     expect(ladderOrder({ at: "below", to: "deck" })).toBe("go below");
     expect(ladderOrder(undefined)).toBe("go below");
+  });
+
+  it("shows the walk to the cabin and the climb back with the whole seconds left; nothing off the ladder (T152)", () => {
+    expect(ladderWords({ at: "deck", to: "below", arrives: 108 }, 100)).toBe("Walking from the deck to your cabin... 8");
+    expect(ladderWords({ at: "deck", to: "below", arrives: 108 }, 100.4)).toBe("Walking from the deck to your cabin... 8");
+    expect(ladderWords({ at: "below", to: "deck", arrives: 103 }, 100)).toBe("Climbing from your cabin to the deck... 3");
+    // Turned back on the ladder: the other words, and his own count.
+    expect(ladderWords({ at: "deck", to: "deck", arrives: 104 }, 100)).toBe("Climbing from your cabin to the deck... 4");
+    expect(ladderWords({ at: "deck", to: "below", arrives: 100 }, 100.2)).toBe("Walking from the deck to your cabin... 0");
+    expect(ladderWords({ at: "deck", to: null }, 100)).toBeNull();
+    expect(ladderWords(undefined, 100)).toBeNull();
   });
 });
 

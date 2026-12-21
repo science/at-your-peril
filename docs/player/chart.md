@@ -32,7 +32,10 @@ already spent on it. In the captain's view, **F6** goes below or comes on deck.
   through the skylight and carried out at once, and you hear what is said on deck.
 - **You see nothing of the sea.** In the captain's view (`deck.md`) the picture of the sea gives
   way to the chart on its table, with your orders and how they stand beside it. Drag to move the
-  sheet and use the wheel to zoom. While you are on the ladder the page says where you are going.
+  sheet and use the wheel to zoom. While you are on the ladder the page shows the way in the middle
+  of the view, "Walking from the deck to your cabin... 8" or "Climbing from your cabin to the deck...
+  8", counting down the game seconds left: faster with time compressed, still when paused. The
+  terminal says it once, with its time.
 - **`status` gives only what the cabin knows:** the ship's heading by the tell-tale compass (a
   compass hung face down from the deckhead, so it can be read from below), her speed by the log
   as the master last hove it (each hour, after a tack or wear, on a change of speed, and every

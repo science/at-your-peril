@@ -1899,10 +1899,10 @@ BELOW AT THE CHART TABLE
 
   go below                    go down to the chart table in your cabin (also: below)
   go on deck                  come back up (also: on deck)
-With no gun being worked the way takes about 2 seconds. With any gun cast loose, run out, loading
-or firing it takes your ship's time each way: about 9 seconds in the brig-sloop, 18 in the
-Apollo. You leave the deck as you start down, and are on deck again only when you get there.
-Turned back on the ladder, you take the time you had spent. F6 in the captain's view: the ladder.
+The way takes about 2 seconds; with any gun cast loose, run out, loading or firing, your ship's
+time (about 9 seconds in the brig-sloop, 18 in the Apollo), said as you go and counted down in
+the captain's view. You leave the deck as you start down, and are on deck again only when you get
+there. Turned back on the ladder, you take the time you had spent. F6 in the captain's view.
 
 While you are below, the officer of the watch has the deck and cons her under the orders in
 force. He sends down for you, and the clock stops, for what your night orders name: a light or a

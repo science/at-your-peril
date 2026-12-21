@@ -4,6 +4,7 @@
  */
 import { clockWithSeconds } from "../../../src/core/clock.ts";
 import { compassName } from "../../../src/core/angles.ts";
+import { ladderPhrase, ladderSecondsLeft } from "../../../src/core/ladder.ts";
 import type { CaptainView } from "../../../src/present/view.ts";
 import { alertLine, type Alert } from "../../../src/present/alerts.ts";
 
@@ -16,6 +17,16 @@ export function compassPoint(deg: number): string {
  * F6, the ladder (the user, 2026-12-17): the order that takes him the other way from where he is, or is going. It is
  * sent through the order line, so it is in the command log.
  */
+/**
+ * The walk shown in the middle of the view while he is on the ladder (T152): "Walking from the deck to your cabin...
+ * 8", the whole game seconds left; null off the ladder. The count goes as the game's time goes: faster compressed,
+ * still when paused.
+ */
+export function ladderWords(c: { at: "deck" | "below"; to: "deck" | "below" | null; arrives?: number } | undefined, t: number): string | null {
+  if (!c?.to || c.arrives === undefined) return null;
+  return `${ladderPhrase(c.to)}... ${ladderSecondsLeft(c.arrives, t)}`;
+}
+
 export function ladderOrder(c: { at: "deck" | "below"; to: "deck" | "below" | null } | undefined): "go below" | "go on deck" {
   const bound = c ? c.to ?? c.at : "deck";
   return bound === "below" ? "go on deck" : "go below";

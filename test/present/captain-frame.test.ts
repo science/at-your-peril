@@ -182,8 +182,9 @@ describe("where the captain is, in his frame (the-chart-table.md, model 1)", () 
   it("on deck, on the ladder, and below", () => {
     const w = thickWeather(1);
     expect(captainFrame(w).captain).toEqual({ at: "deck", to: null });
-    goTo(w, "below");
-    expect(captainFrame(w).captain).toEqual({ at: "deck", to: "below" });
+    const went = goTo(w, "below") as { seconds: number };
+    // On the ladder, the game time he will get there (T152): the deck page counts it down.
+    expect(captainFrame(w).captain).toEqual({ at: "deck", to: "below", arrives: w.t + went.seconds });
     run(w, 20);
     expect(captainFrame(w).captain).toEqual({ at: "below", to: null });
   });

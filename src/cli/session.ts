@@ -5,6 +5,7 @@
 import type { RaidDay } from "./raid-level.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
 import { aboutTimeWords, secondsUntil } from "../core/clock.ts";
+import { ladderPhrase, ladderSecondsLeft } from "../core/ladder.ts";
 import type { CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { chartFrame } from "../present/chart-frame.ts";
@@ -1447,7 +1448,9 @@ function goToStation(s: Session, to: Where): string[] {
   if (captainDown(world)) return [to === "deck" ? "(The surgeon will not hear of it: you are to lie still in the cockpit.)" : "(You are below, in the cockpit.)"];
   const went = goTo(world, to);
   if (!went.ok) return [was.moving ? `(You are on your way ${to === "below" ? "below" : "on deck"}.)` : `(You are ${to === "below" ? "below" : "on deck"}.)`];
-  return to === "below" ? [spoken("officer-of-the-watch", "Aye aye, sir. I have the deck.")] : ["(Going on deck.)"];
+  // The walk, with its time, said once (T152).
+  const n = ladderSecondsLeft(went.seconds, 0), walk = `${ladderPhrase(to)} (${n} second${n === 1 ? "" : "s"})...`;
+  return to === "below" ? [spoken("officer-of-the-watch", "Aye aye, sir. I have the deck."), walk] : [walk];
 }
 
 /** The line at a stop while he is below: the time, and her head by the tell-tale compass; nothing the cabin cannot see. */

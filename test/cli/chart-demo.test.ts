@@ -29,7 +29,7 @@ describe("the chart table's demo script", () => {
     run(s, 1);
     // 2. Below in a couple of seconds, no gun being worked (the user, 2026-12-17): the course's marks, her position
     // fixed at the start, the orders.
-    expect(execute(s, "go below")).toEqual(["Officer of the watch: Aye aye, sir. I have the deck."]);
+    expect(execute(s, "go below")[0]).toBe("Officer of the watch: Aye aye, sir. I have the deck.");
     run(s, QUICK_LADDER_S - 1);
     expect(chart(s).captain).toEqual({ at: "deck", to: "below" });
     run(s, 2);

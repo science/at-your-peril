@@ -481,6 +481,8 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     await page.keyboard.press("F6");
     for (let i = 0; i < 50 && !session.history.some((h) => h.line === "go below"); i++) await page.waitForTimeout(100);
     expect(session.history.map((h) => h.line)).toContain("go below");
+    // The walk shown in the middle of the view, with its count (T152).
+    await page.waitForFunction(() => /^Walking from the deck to your cabin\.\.\. \d+$/.test((window as unknown as { __deck: { ladder: () => string | null } }).__deck.ladder() ?? ""), undefined, { timeout: 5000 });
     execute(session, "wait 1");
     await page.waitForFunction(() => {
       const d = (window as unknown as { __deck: { chart: () => { printed: unknown[]; pencil: unknown[] } | null; chartDraws: number } }).__deck;
@@ -525,6 +527,7 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     await page.waitForFunction(() => (window as unknown as D).__deck.chart().pencil.length === 0, undefined, { timeout: 5000 });
     await page.keyboard.press("F6");
     for (let i = 0; i < 50 && !session.history.some((h) => h.line === "go on deck"); i++) await page.waitForTimeout(100);
+    await page.waitForFunction(() => /^Climbing from your cabin to the deck\.\.\. \d+$/.test((window as unknown as { __deck: { ladder: () => string | null } }).__deck.ladder() ?? ""), undefined, { timeout: 5000 });
     execute(session, "wait 1");
     await page.waitForFunction(() => (document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 5000 });
     expect(await below()).toBe(false);

@@ -25,7 +25,7 @@ import { calmed, calmTarget, duskOf, easeToward, motionStep, steadySway, swaySiz
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { alertLine, byUrgency, type Alert } from "../../../src/present/alerts.ts";
-import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, markName, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
+import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, ladderWords, markName, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
@@ -1388,6 +1388,15 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const minutes = (s: number) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);
 
+/** The walk to the cabin or the climb to the deck, counted down in game seconds while he is on the ladder (T152). */
+let ladderLast: string | null = null;
+function showLadder(f: PovFrame | null): void {
+  const words = f ? ladderWords(f.captain, f.t) : null, el = $("ladder");
+  if (words) ladderLast = words;
+  el.hidden = !words;
+  if (words && el.textContent !== words) el.textContent = words;
+}
+
 // --- The loop ----------------------------------------------------------------------------------
 function boot(): void {
   resize();
@@ -1426,6 +1435,7 @@ function boot(): void {
         $("time").textContent = clockLine(latest.t, latestRate, latestPaused);
       }
     }
+    showLadder(f);
     if (!$("chart").hidden && !$("below").hidden) chartPage.draw();
     const renderAt = performance.now();
     if (drawing) bench?.beforeRender();
@@ -1611,6 +1621,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   },
   /** How far down each of her people is, by id (0 standing, 1 crouched by his gun; T142). */
   crouched: () => crew?.crouched() ?? {},
+  /** The last walk shown on the ladder (T152): the way is short with no gun worked, so a test may come after it. */
+  ladder: () => ladderLast,
   /** Where a thing the deck sees is in the picture (px), or null when behind the eye. */
   screenOfThing: (id: string) => {
     const t = feed.latest()?.things.find((x) => x.id === id);
