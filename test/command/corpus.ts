@@ -101,20 +101,20 @@ export function safe(reply: Reply, expect: Expect): boolean {
   return reply.kind === "clarify" && k !== undefined && (reply.verb === k || (reply.options ?? []).includes(k));
 }
 
-export type Score = "right" | "asked" | "unresolved" | "wrong" | "unrecorded";
+export type Score = "right" | "asked" | "unresolved" | "misasked" | "wrong" | "unrecorded";
 
 /** Tally of outcomes by tier, printed after a fixture run. */
 export class Scorecard {
   readonly counts: Record<string, Record<Score, number>> = {};
   readonly notes: string[] = [];
   add(tier: Tier, score: Score, note?: string): void {
-    const t = (this.counts[tier] ??= { right: 0, asked: 0, unresolved: 0, wrong: 0, unrecorded: 0 });
+    const t = (this.counts[tier] ??= { right: 0, asked: 0, misasked: 0, unresolved: 0, wrong: 0, unrecorded: 0 });
     t[score]++;
     if (note && score !== "right") this.notes.push(`${score.padEnd(10)} [${tier}] ${note}`);
   }
   toString(): string {
     const rows = Object.entries(this.counts).map(([tier, c]) =>
-      `  ${tier.padEnd(8)} right ${c.right}, asked ${c.asked}, unresolved ${c.unresolved}, wrong ${c.wrong}, unrecorded ${c.unrecorded}`);
+      `  ${tier.padEnd(8)} right ${c.right}, asked ${c.asked}, misasked ${c.misasked}, unresolved ${c.unresolved}, wrong ${c.wrong}, unrecorded ${c.unrecorded}`);
     return ["Scorecard:", ...rows, ...this.notes.map((n) => `  ${n}`)].join("\n");
   }
 }

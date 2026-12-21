@@ -67,6 +67,11 @@ function settle(outcomes: Outcome[], to: Directive["to"] | undefined): Reply | n
     const reply: Reply = { kind: "clarify", question: a.question };
     if (a.verb) reply.verb = a.verb;
     if (a.options) reply.options = a.options;
+    // The order asked about, with any others of the line read whole, kept for a yes (T148).
+    if (a.confirm) {
+      reply.confirm = chain(outcomes.map((o) => (o.status === "exact" ? o.intent : (o as typeof a).confirm!)));
+      if (to) reply.confirm.to = to;
+    }
     return reply;
   }
   return null;

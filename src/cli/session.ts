@@ -134,6 +134,8 @@ export interface Session {
   lastAsked?: { role: Speaker; nature: string; t: number } | null;
   /** The order the officer last asked back about (T27): a bare name given next completes it. */
   clarified?: string;
+  /** The order asked about in "Beg pardon, sir: cease firing?" (T148): carried out if the next line is a yes, dropped if a no. */
+  confirming?: Reply;
   /**
    * The clock stands stopped for a question asked back ("Belay which, sir?"; T115): the next line that neither answers
    * it, stops the clock itself nor asks again lets the clock go on.
@@ -502,6 +504,9 @@ function writeJournal(s: Session, line: string, t: number, out: string[]): void 
 
 const ESCALATE = Symbol("escalate");
 const YES_NO = ["yes", "y", "no", "n"];
+/** A yes, or a no, to "Beg pardon, sir: cease firing?" (T148). */
+const CONFIRM_YES = /^(?:yes|y|aye|aye aye|yes sir|aye sir|aye aye sir|make it so|carry on|do so|that's it|that is it|so i did|i did)[.!]*$/i;
+const CONFIRM_NO = /^(?:no|n|no sir|belay that|never mind|not that|nothing of the kind)[.!]*$/i;
 /** A yes or no this long after a question that lapsed (s) is taken for its answer. */
 const LAPSED_S = 300;
 
@@ -699,6 +704,17 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       note(s, { kind: "speak-freely", tier: "lexicon" });
       return [spoken("first-lieutenant", "Aye aye, sir.")];
     }
+    // "Beg pardon, sir: cease firing?" (T148): a yes carries out the order asked about, a no lets it go; any other line forgets it.
+    const confirming = given === undefined ? s.confirming : undefined;
+    if (given === undefined) delete s.confirming;
+    if (confirming && CONFIRM_YES.test(text.trim())) given = confirming;
+    else if (confirming && CONFIRM_NO.test(text.trim())) {
+      const entry: CommandEntry = { t: world.t, line: text };
+      s.history.push(entry);
+      if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+      note(s, { kind: "answer", answer: "no", tier: "lexicon" });
+      return [spoken("officer-of-the-watch", "Very good, sir.")];
+    }
     // An order is understood before it is logged: one the paid tiers must read is logged with their reply.
     const command = given === undefined && isCommand(s, cmd, rest, arg, asked);
     let understood = command || given ? null : interpretOffline(text, contextFor(world));
@@ -744,6 +760,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if (reply.kind === "clarify") {
       note(s, { kind: "clarify" });
       if (understood) s.clarified = text;
+      if (reply.confirm) s.confirming = { kind: "directive", directive: reply.confirm };
       const asked = understood?.landsman?.asked ? landsmanAsk(seaLine(understood.text)?.text ?? understood.text) : null;
       if (asked?.ask.complete) s.askedHowFar = { complete: (answer) => asked.ask.complete!(answer, asked.m), words: understood!.landsman!.words };
       // A landsman's order for the helm, with the master at it, is his to ask about (the agent's UAT, 2026-12-19).

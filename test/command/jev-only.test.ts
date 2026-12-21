@@ -69,3 +69,33 @@ describe("(b) the words a value reader left unread", () => {
     expect(read("shadow that lugger off the bow, a cable or so astern of her", jev("keep_station"))).toMatchObject({ status: "clarify", verb: "keep-station" });
   });
 });
+
+describe("(a) a question back from Jev's top two when it is unsure", () => {
+  it("asks between the two when the second is near enough the first", () => {
+    const r = read("let her fall off a little", jev("bear_away", { p: 0.21, second: "keep_station", q: 0.14 }));
+    expect(r).toMatchObject({ status: "clarify" });
+    expect((r as { question: string }).question).toBe("Beg pardon, sir: bear away, or keep station on her?");
+    expect(read("slip the hawser now", jev("tow", { p: 0.44, second: "slip_cable", q: 0.32 }))).toMatchObject({ status: "clarify", options: ["tow", "anchor"] });
+  });
+
+  it("asks whether the one order is meant when the second is far behind, with the order kept for a yes", () => {
+    expect(read("sound from both sides of the ship", jev("lead_both", { p: 0.66, second: "fire_broadside", q: 0.11 })))
+      .toMatchObject({ status: "clarify", verb: "lead", question: "Beg pardon, sir: put a man in each chains?", confirm: { kind: "lead" } });
+  });
+
+  it("still sends up a line it barely places", () => {
+    expect(read("x1x", jev("steer_course", { p: 0.11, second: "tack", q: 0.05 }))).toMatchObject({ status: "escalate" });
+  });
+});
+
+describe("(d) a confirming question for a sure verb under a negation or several orders", () => {
+  it("asks whether the order it is sure of is meant, the order kept for a yes", () => {
+    expect(read("no more firing", jev("cease_fire", { p: 1, negated: 0.92 }))).toMatchObject({ status: "clarify", question: "Beg pardon, sir: cease firing?", confirm: { kind: "cease-fire" } });
+    expect(read("not a glimmer to show from this ship tonight", jev("darken_ship", { p: 0.97 }))).toMatchObject({ status: "clarify", confirm: { kind: "lights" } });
+    expect(read("open the ports and run the guns out", jev("run_out_guns", { p: 1, multi: 0.81 }))).toMatchObject({ status: "clarify", confirm: { kind: "guns", work: "run-out" } });
+  });
+
+  it("sends up a negation it is not sure of", () => {
+    expect(read("don't waste shot beyond effective range", jev("fire_as_they_bear", { p: 0.88, second: "cease_fire", q: 0.05 }))).toMatchObject({ status: "escalate" });
+  });
+});

@@ -6,9 +6,10 @@
  * offline and free; a line whose answer is not recorded is skipped with a note. With LIVE_JEV=1
  * (Jev) and LIVE_GM=1 (the model) the calls go live, and their answers are recorded.
  *
- * No line may be wrong. A `lexicon` line must be right. A `jev` or `model` line must be right, or
- * a safe miss: a question back that offers the right kind of order. A `model` line may also be
- * left unresolved when the model is not in the loop. A scorecard of right answers, questions and
+ * No line may be wrong: no order may be carried out that the line does not give. A `lexicon` line must be
+ * right. A `jev` or `model` line must be right, or a question back: one that offers the right kind of order
+ * ("asked"), or one that offers others ("misasked", T148: nothing is carried out but what the captain then says
+ * yes to by name). A `model` line may also be left unresolved when the model is not in the loop. A scorecard of right answers, questions and
  * misses is printed at the end: that is the measure of accuracy, the test is the measure of safety.
  */
 import { afterAll, describe, expect, it } from "vitest";
@@ -61,9 +62,9 @@ for (const g of corpus.groups.filter((x) => x.status === "active")) {
           throw e;
         }
         const why = `got ${show(r.reply)} from ${r.tier}${r.escalated ? ` (${r.escalated})` : ""}`;
-        const score = meets(r.reply, g.expect) ? "right" : safe(r.reply, g.expect) ? "asked" : r.unresolved ? "unresolved" : "wrong";
+        const score = meets(r.reply, g.expect) ? "right" : safe(r.reply, g.expect) ? "asked" : r.unresolved ? "unresolved" : r.reply.kind === "clarify" ? "misasked" : "wrong";
         card.add(line.tier, score, `${line.text}: ${why}`);
-        const allowed = line.tier === "lexicon" ? ["right"] : line.tier === "jev" ? ["right", "asked"] : ["right", "asked", "unresolved"];
+        const allowed = line.tier === "lexicon" ? ["right"] : line.tier === "jev" ? ["right", "asked", "misasked"] : ["right", "asked", "misasked", "unresolved"];
         expect(allowed, why).toContain(score);
       });
     }

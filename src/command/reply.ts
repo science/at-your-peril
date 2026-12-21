@@ -13,7 +13,8 @@ const ANCHOR_IDS = new Set(["best-bower", "small-bower", "sheet", "stream", "ked
 export type Reply =
   | { kind: "directive"; directive: Directive }
   /** Understood in part: the officer needs one more fact. `verb` is the order he understood. */
-  | { kind: "clarify"; verb?: IntentKind; question: string; options?: IntentKind[] }
+  /** `confirm`: the order asked about ("Beg pardon, sir: cease firing?"), carried out on a yes (T148). */
+  | { kind: "clarify"; verb?: IntentKind; question: string; options?: IntentKind[]; confirm?: Directive }
   /** Not an order the ship can carry out: a question, a remark, a negated order, or unknown words. */
   | { kind: "no-order"; message: string };
 

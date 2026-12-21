@@ -39,6 +39,12 @@ export const THRESHOLDS = {
   multi: 0.8,
   /** Take Jev's mark or sail plan at or above this. */
   slot: 0.7,
+  /** Jev-only (T148): sure enough of the order to ask whether it is meant, under a negation or several orders. */
+  sure: 0.95,
+  /** Jev-only (T148): a question back from the top verb at or above this; under it the line is not placed. */
+  ask: 0.2,
+  /** Jev-only (T148): the second verb offered beside the first when it has at least this share of the first's. */
+  near: 0.25,
 };
 
 /** Words that make a clause a negation, found in code since Jev's own sense of it is noisy. */
@@ -58,7 +64,8 @@ const SIGNALLED = /^(?:signal|make (?:a |the )?signal|order|tell|hail)\b|\b(?:ha
 
 export type JevOutcome =
   | { status: "exact"; intent: Intent }
-  | { status: "clarify"; verb?: IntentKind; question: string; options?: IntentKind[] }
+  /** `confirm`: the order Jev was sure of, carried out on a yes (T148). */
+  | { status: "clarify"; verb?: IntentKind; question: string; options?: IntentKind[]; confirm?: Intent }
   | { status: "escalate"; reason: string };
 
 export const VERB_KIND: Record<Verb, IntentKind> = {
@@ -132,11 +139,14 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
   const askingOf = QUESTION_VERBS.includes(a.verb.choice) && (a.verb.probabilities[a.verb.choice] ?? 0) >= T.accept;
   if (a.question >= T.question && !askingOf) return { status: "escalate", reason: `a question (${a.question.toFixed(2)})` };
   if (a.offTopic >= T.offTopic) return { status: "escalate", reason: `not about sailing (${a.offTopic.toFixed(2)})` };
-  if (NEGATION.test(clause)) return { status: "escalate", reason: "a negation word" };
-  if (a.negated >= T.negated && a.verb.choice !== "belay") return { status: "escalate", reason: `negated (${a.negated.toFixed(2)})` };
-  if (opts.single && a.multi >= T.multi) return { status: "escalate", reason: `several orders (${a.multi.toFixed(2)})` };
   const ranked = (Object.entries(a.verb.probabilities) as [Verb, number][]).sort((x, y) => y[1] - x[1]);
   const [top, second] = ranked;
+  // A negation, or several orders, with Jev sure of one order: asked whether it is meant, never carried out unasked,
+  // for "don't fire" may find Jev as sure of firing (T148, d).
+  const doubt = NEGATION.test(clause) ? "a negation word"
+    : a.negated >= T.negated && a.verb.choice !== "belay" ? `negated (${a.negated.toFixed(2)})`
+    : opts.single && a.multi >= T.multi ? `several orders (${a.multi.toFixed(2)})` : null;
+  if (doubt) return top![1] >= T.sure ? confirmed(top![0], clause, a, ctx, doubt) : { status: "escalate", reason: doubt };
   // Two orders on deck of one family (quarters or the retreat; the boarders made ready or sent away; firing as they bear
   // or a broadside): the words settle which, as values are read in code. Jev's choice between them is noisy.
   const family = FAMILIES.find((f) => f.includes(top![0]));
@@ -197,7 +207,26 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
     const [k1, k2] = [VERB_KIND[top![0]], VERB_KIND[second[0]]];
     return k1 === k2 ? { status: "clarify", verb: k1, question } : { status: "clarify", options: [k1, k2], question };
   }
+  // Jev-only (T148, a): unsure, a question back from the top two, or whether the one order is meant when the second is far behind.
+  if (second && top![1] >= T.ask) {
+    if (second[1] >= top![1] * T.near) {
+      const question = `Beg pardon, sir: ${SAY[top![0]]}, or ${SAY[second[0]]}?`;
+      const [k1, k2] = [VERB_KIND[top![0]], VERB_KIND[second[0]]];
+      return k1 === k2 ? { status: "clarify", verb: k1, question } : { status: "clarify", options: [k1, k2], question };
+    }
+    return confirmed(top![0], clause, a, ctx, `unsure of the order (${top![0]} ${top![1].toFixed(2)})`);
+  }
   return { status: "escalate", reason: `unsure of the order (${top![0]} ${top![1].toFixed(2)})` };
+}
+
+/**
+ * "Beg pardon, sir: cease firing?": the order Jev named, its values read, asked about and kept for a yes (T148). A question of the
+ * reader's own stands; an order it cannot read is sent up for the reason given.
+ */
+function confirmed(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, reason: string): JevOutcome {
+  const o = unusedMeasure(clause, values(verb, clause, a, ctx), ctx);
+  if (o.status !== "exact") return o.status === "escalate" ? { status: "escalate", reason } : o;
+  return { status: "clarify", verb: o.intent.kind, question: `Beg pardon, sir: ${SAY[verb]}?`, confirm: o.intent };
 }
 
 /** Orders on deck that differ only in a value the words say plainly. */
