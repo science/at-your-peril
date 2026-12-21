@@ -18,7 +18,7 @@ import { PLACES } from "../coast/places.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
-import { deckLexiconWords, readDeck, readGunsBearQuestion, readGunsQuestion, readGunsReadyQuestion, readWorkQuestion } from "./deck-lexicon.ts";
+import { deckLexiconWords, readDeck, readGunsBearQuestion, readGunsQuestion, readGunsReadyQuestion, readQuartersQuestion, readStruckQuestion, readWorkQuestion } from "./deck-lexicon.ts";
 import { normalise } from "./normalise.ts";
 
 export type ClauseParse =
@@ -500,6 +500,14 @@ const FRAMES: Frame[] = [
     whole: true,
     keepsHer: true,
     read: (rest, ctx) => readGunsBearQuestion(rest, ctx) ?? readGunsReadyQuestion(rest),
+  },
+  {
+    // At quarters, and whether she has struck (T148, c): read whole.
+    verb: "ask",
+    phrases: [""],
+    whole: true,
+    keepsHer: true,
+    read: (rest, ctx) => readQuartersQuestion(rest) ?? readStruckQuestion(rest, ctx),
   },
   {
     // The work in hand, of the first lieutenant (T61, the user's UAT 2026-12-14): read whole, with the job named if one is.

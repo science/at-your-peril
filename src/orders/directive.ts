@@ -37,7 +37,7 @@ export type Course =
   | { kind: "wind"; deg: number };
 
 /** The questions answered at once ("ask"): who has the ship, the master's intentions and advice, the last signal, what the guns hold, the men lost. */
-export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail", "depth", "anchor", "tide", "bearing", "aground", "float", "moon", "bottom", "draught", "speed", "gun-range", "guns-bear", "guns-ready", "people"] as const;
+export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail", "depth", "anchor", "tide", "bearing", "aground", "float", "moon", "bottom", "draught", "speed", "gun-range", "guns-bear", "guns-ready", "people", "quarters", "struck"] as const;
 export type AskAbout = (typeof ASK_ABOUT)[number];
 /** The work asked about (T61): a mast (a section, or any), the leak, the rigging, the sails, the pumps. */
 export interface AskJob { what: "mast" | "leak" | "rigging" | "sails" | "pumps"; section?: string }

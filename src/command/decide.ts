@@ -45,6 +45,10 @@ export const THRESHOLDS = {
   ask: 0.2,
   /** Jev-only (T148): the second verb offered beside the first when it has at least this share of the first's. */
   near: 0.25,
+  /** Jev-only (T148, c): a question answered when Jev's top verb is one of the questions at or above this... */
+  asking: 0.4,
+  /** ...and Jev is this sure it is a question: "I want to know what water we're in the whole way" (0.70) is an order. */
+  plainQuestion: 0.9,
 };
 
 /** Words that make a clause a negation, found in code since Jev's own sense of it is noisy. */
@@ -136,8 +140,11 @@ const SAY: Record<Verb, string> = {
 export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: { single: boolean }): JevOutcome {
   const T = THRESHOLDS;
   // "What do you make of the hoy?" and "who has the helm?" are questions, and orders: a question is sent up only when it is none of those.
-  const askingOf = QUESTION_VERBS.includes(a.verb.choice) && (a.verb.probabilities[a.verb.choice] ?? 0) >= T.accept;
-  if (a.question >= T.question && !askingOf) return { status: "escalate", reason: `a question (${a.question.toFixed(2)})` };
+  // Jev-only (T148, c): a question placed among the questions at T.asking is answered; a wrong answer only informs.
+  const askingOf = QUESTION_VERBS.includes(a.verb.choice) && (a.verb.probabilities[a.verb.choice] ?? 0) >= T.asking;
+  if (a.question >= T.question && !(askingOf && (a.question >= T.plainQuestion || (a.verb.probabilities[a.verb.choice] ?? 0) >= T.accept))) {
+    return { status: "escalate", reason: `a question (${a.question.toFixed(2)})` };
+  }
   if (a.offTopic >= T.offTopic) return { status: "escalate", reason: `not about sailing (${a.offTopic.toFixed(2)})` };
   const ranked = (Object.entries(a.verb.probabilities) as [Verb, number][]).sort((x, y) => y[1] - x[1]);
   const [top, second] = ranked;
@@ -147,6 +154,7 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
     : a.negated >= T.negated && a.verb.choice !== "belay" ? `negated (${a.negated.toFixed(2)})`
     : opts.single && a.multi >= T.multi ? `several orders (${a.multi.toFixed(2)})` : null;
   if (doubt) return top![1] >= T.sure ? confirmed(top![0], clause, a, ctx, doubt) : { status: "escalate", reason: doubt };
+  if (askingOf && a.question >= T.plainQuestion) return unusedMeasure(clause, values(top![0], clause, a, ctx), ctx);
   // Two orders on deck of one family (quarters or the retreat; the boarders made ready or sent away; firing as they bear
   // or a broadside): the words settle which, as values are read in code. Jev's choice between them is noisy.
   const family = FAMILIES.find((f) => f.includes(top![0]));

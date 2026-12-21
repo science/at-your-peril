@@ -1266,6 +1266,8 @@ const MAKE_OF_FRAMES = ["what do you make of *", "what do you make *", "what mak
   "how far is *", "how far off is *", "how far away is *", "how far is * off", "how far is * from us", "range to *", "range of *", "what is range to *",
   "what is range of *", "bearing of *", "what is bearing of *", "bearing and range of *", "range and bearing of *", "how is *", "what of *", "is * damaged",
   "how does * look", "what ship is *", "what is *", "what vessel is *", "who is *",
+  // Jev-only (T148): the journals' "what about Vigilante" and "what distance is the new sail?".
+  "what about *", "what distance is *", "what distance is * off", "what distance off is *",
   // The play of seed 27205 (T96 item 4): her range asked in the fight; with no name, the vessel in hand.
   "what range is * at", "what range is *", "what is *'s range", "*'s range", "what is range", "what is distance", "range", "distance"];
 /** What sail she carries (T27): the master's answer with what she is under. */
@@ -1938,6 +1940,35 @@ export function readGunsBearQuestion(text: string, ctx: ParseContext): { kind: "
     const id = readTarget(m[1], ctx);
     if (!id) return null;
     return id === "her" ? { kind: "ask", about: "guns-bear" } : { kind: "ask", about: "guns-bear", of: id };
+  }
+  return null;
+}
+
+/**
+ * "Are we at quarters yet?", "has the Vigilante struck?" (T148, c, from the UAT journals, where the model only deflected
+ * them): the first lieutenant says whether we are at quarters and cleared for action; the officer of the watch whether
+ * she has struck. The vessel named, if one is; "she" or none, the vessel in hand.
+ */
+const QUARTERS_QUESTIONS = [
+  /^(?:are|is) (?:we|the people|the men|the hands|the ship|she|everyone|every man|all hands) (?:at|to) (?:their |her |our )?(?:quarters|stations|action stations)(?: now| yet)?$/,
+  /^(?:are|is) (?:we|the ship|she) (?:cleared|clear) for action(?: now| yet)?$/,
+  /^(?:have|has) (?:we|the drum) beat(?:en)? to quarters(?: yet)?$/,
+];
+export function readQuartersQuestion(text: string): { kind: "ask"; about: "quarters" } | null {
+  return QUARTERS_QUESTIONS.some((re) => re.test(text)) ? { kind: "ask", about: "quarters" } : null;
+}
+const STRUCK_QUESTIONS = [
+  /^(?:has|have|did) (.+?) (?:struck|strike|struck her colours|struck her colors|hauled down her colours|hauled down her colors|surrendered|surrender|struck yet)(?: yet)?$/,
+  /^(?:is|are) (.+?) (?:struck|taken)(?: yet)?$/,
+];
+export function readStruckQuestion(text: string, ctx: ParseContext): { kind: "ask"; about: "struck"; of?: string } | null {
+  for (const re of STRUCK_QUESTIONS) {
+    const m = re.exec(text);
+    if (!m) continue;
+    if (/^(?:she|they|her)$/.test(m[1]!)) return { kind: "ask", about: "struck" };
+    const id = readTarget(m[1]!, ctx);
+    if (!id) return null;
+    return id === "her" ? { kind: "ask", about: "struck" } : { kind: "ask", about: "struck", of: id };
   }
   return null;
 }

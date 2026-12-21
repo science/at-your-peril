@@ -99,3 +99,16 @@ describe("(d) a confirming question for a sure verb under a negation or several 
     expect(read("don't waste shot beyond effective range", jev("fire_as_they_bear", { p: 0.88, second: "cease_fire", q: 0.05 }))).toMatchObject({ status: "escalate" });
   });
 });
+
+describe("(c) questions answered by code", () => {
+  it("answers a question Jev places among its question verbs at 0.4 or more", () => {
+    expect(read("have we touched bottom", jev("ask_aground", { p: 0.6, second: "ask_depth", q: 0.16, question: 0.96 }))).toEqual(exact({ kind: "ask", about: "aground" }));
+    expect(read("how much water does the ship need under her", jev("ask_draught", { p: 0.53, second: "ask_depth", q: 0.43, question: 0.96 }))).toEqual(exact({ kind: "ask", about: "draught" }));
+    expect(read("how would you handle her now?", jev("ask_advice", { p: 0.6, second: "ask_intentions", q: 0.1, question: 0.94 }))).toEqual(exact({ kind: "ask", about: "advice" }));
+  });
+
+  it("still sends up a question it barely places, or one whose top verb is an order", () => {
+    expect(read("who have you taken off their quarters, and what for", jev("ask_work", { p: 0.17, second: "beat_to_quarters", q: 0.14, question: 0.96 }))).toMatchObject({ status: "escalate" });
+    expect(read("are we at quarters yet", jev("beat_to_quarters", { p: 0.93, question: 0.95 }))).toMatchObject({ status: "escalate" });
+  });
+});
