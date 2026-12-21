@@ -14,7 +14,7 @@ import { doubtWords } from "../../src/orders/dead-reckoning.ts";
 describe("the pickup night", () => {
   it("is the seventh night after the landing, the passengers ashore at the cove, their light to show", () => {
     const w = pickupLevel(6);
-    expect(w.epoch).toBe(landingEpoch("dark") + 7 * 86_400_000);
+    expect(w.epoch).toBe(landingEpoch(29) + 7 * 86_400_000);
     expect(w.shoreParties![0]).toMatchObject({ id: "passengers", where: "ashore", place: "cove" });
     expect(w.service).toMatchObject({ party: "passengers", place: "cove", how: "take-off" });
     expect(w.lanterns![0]).toMatchObject({ party: "passengers" });

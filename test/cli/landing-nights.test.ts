@@ -1,0 +1,78 @@
+/**
+ * T170 (the user's decisions, 2026-12-20; docs/design/the-jersey-nights.md): the landing's nights are designed, not
+ * drawn. The 28th is too rough: a boat forced in is likely to capsize, the gold lost and the people got out. The 29th,
+ * the new moon, is feasible, not calm. (The 30th's gale is the career's, not a level.)
+ */
+import { describe, expect, it } from "vitest";
+import { landingEpoch, landingLevel } from "../../src/cli/landing-level.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { ours, type World } from "../../src/orders/world.ts";
+import { NAUTICAL_MILE, toKnots } from "../../src/core/units.ts";
+import { SURF_MOST, SURF_RUN } from "../../src/orders/landing.ts";
+import { stepWorld } from "../../src/orders/world.ts";
+
+/** The level's sea at eight in the evening, when the light first shows. */
+function seaAtEight(w: World): number {
+  while (w.t < 12 * 3600) stepWorld(w);
+  return w.sea.waveHeight;
+}
+
+/**
+ * Held a mile and a half off the cove until the light shows (the ship's handling is not what this tests), the light
+ * answered, the cutter sent in with the passengers: what was said, to her report.
+ */
+function sendBoat(seed: number, night: 28 | 29): { said: string; w: World } {
+  const s: Session = createSession(landingLevel(seed, night), { scenario: "landing", seed, autoPause: "normal" });
+  const w = s.clock.world, log: string[] = [];
+  const say = (line: string) => { const out = execute(s, line); log.push(`> ${line}`, ...out); return out; };
+  const hold = () => { ours(w).ship.x = 0; ours(w).ship.y = 1.5 * NAUTICAL_MILE; };
+  say("darken ship");
+  for (let i = 0; i < 60 && !log.some((l) => /A light on the shore/.test(l)); i++) { hold(); say("wait 5"); }
+  say("answer with one light");
+  say("hoist out the cutter");
+  for (let i = 0; i < 20 && !log.some((l) => /cutter's in the water/.test(l)); i++) say("wait 2");
+  say("Mr Lisle, land the passengers at the cove");
+  for (let i = 0; i < 60 && !log.some((l) => /The cutter's back, sir/.test(l)); i++) say("wait 5");
+  return { said: log.join("\n"), w };
+}
+
+describe("the landing's nights (T170)", () => {
+  it("are the 28th, 29th of November 1796 by the night named", () => {
+    expect(new Date(landingEpoch(28)).toISOString()).toBe("1796-11-28T08:10:00.000Z");
+    expect(new Date(landingEpoch(29)).toISOString()).toBe("1796-11-29T08:10:00.000Z");
+    expect(landingLevel(1, 28).epoch).toBe(landingEpoch(28));
+  });
+
+  it("the 28th too rough: at eight, surf a boat would run in stern-first, near the most; the same on every seed", () => {
+    const a = seaAtEight(landingLevel(1, 28)), b = seaAtEight(landingLevel(7, 28));
+    expect(a).toBeGreaterThan(1.3);
+    expect(a).toBeLessThanOrEqual(SURF_MOST);
+    expect(b).toBeCloseTo(a, 2);
+    expect(toKnots(landingLevel(1, 28).wind.meanSpeed)).toBeGreaterThan(14);
+  });
+
+  it("the 29th feasible, not calm: stern-first surf, the same on every seed", () => {
+    const a = seaAtEight(landingLevel(1, 29)), b = seaAtEight(landingLevel(7, 29));
+    expect(a).toBeGreaterThanOrEqual(SURF_RUN);
+    expect(a).toBeLessThan(0.9);
+    expect(b).toBeCloseTo(a, 2);
+  });
+
+  it("on the 28th the first lieutenant advises against the boat; forced in, she is likely to capsize, the gold lost and everyone got out", () => {
+    const runs = [1, 2, 3].map((seed) => sendBoat(seed, 28));
+    expect(runs[0]!.said).toMatch(/too much surf on that beach for the boat, sir/);
+    const capsized = runs.filter((r) => /capsized in the surf/.test(r.said));
+    expect(capsized.length).toBeGreaterThanOrEqual(1);
+    for (const r of capsized) {
+      expect(r.said).toMatch(/the gold went to the bottom/);
+      expect(r.w.service?.goldLost).toBe(true);
+      expect(r.w.shoreParties![0]!.where).toBe("ship");
+    }
+  });
+
+  it("on the 29th the boat lands them", () => {
+    const r = sendBoat(1, 29);
+    expect(r.said).toMatch(/passengers landed, all four/);
+    expect(r.said).not.toMatch(/capsized/);
+  });
+});

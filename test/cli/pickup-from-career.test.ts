@@ -27,7 +27,7 @@ describe("the pickup played from the career", () => {
     const c = atPickup(), last = c.service!.week!.weather[WEEK_DAYS - 1]!, kn = forceToKnots(last.force);
     const o = pickupOptionsFor(c)!;
     expect(o.wind).toEqual({ from: last.from, kn });
-    const w = pickupLevel(1, "dark", o);
+    const w = pickupLevel(1, 6, o);
     expect(w.wind.meanDir).toBeCloseTo(last.from, 6);
     expect(w.sea.waveHeight).toBeGreaterThanOrEqual(probableWaveHeight(kn) - 1e-9);
     expect(pickupOptionsFor(newCareer("No Week"))).toBeNull();
@@ -48,6 +48,6 @@ describe("the pickup played from the career", () => {
   });
 
   it("away from the career keeps the level's own light westerly", () => {
-    expect(pickupLevel(1, "dark").wind.meanDir).toBeCloseTo(270, 6);
+    expect(pickupLevel(1, 6).wind.meanDir).toBeCloseTo(270, 6);
   });
 });

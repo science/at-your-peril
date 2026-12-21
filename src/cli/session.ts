@@ -164,7 +164,7 @@ export interface Session {
   /** Watchers called after every step with that step's events (the dev visualizer, recorders). */
   observers: ((world: World, events: GameEvent[]) => void)[];
   /** What is being played, for viewers and recordings. */
-  meta: { scenario: string | null; seed: number | null; station: string | null; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: "dark" | "half-moon"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[] };
+  meta: { scenario: string | null; seed: number | null; station: string | null; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[] };
   /**
    * Every command from the start of the game, with its game time (the command log). An order
    * understood by a paid tier (Jev or the model) carries the reply, so a replay needs neither.
@@ -278,7 +278,7 @@ function keepFirstWords(reply: Reply, open: string | undefined, kinds: readonly 
   return { ...reply, directive: { ...reply.directive, intent: { ...first, ...said } as Intent } };
 }
 
-export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: "dark" | "half-moon"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind } = {}): Session {
+export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? "normal" });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
@@ -1301,7 +1301,7 @@ function record(s: Session, file: string | null): string[] {
     ...(s.clock.world.spirits ? { spirits: s.clock.world.spirits } : {}),
     ...(s.clock.world.mood ? { mood: { ...s.clock.world.mood } } : {}),
     ...(s.clock.world.skills ? { skills: { ...s.clock.world.skills } } : {}),
-    ...(s.meta.night && s.meta.night !== "dark" ? { night: s.meta.night } : {}),
+    ...(s.meta.night !== undefined ? { night: s.meta.night } : {}),
     ...(s.meta.marines ? { marines: s.meta.marines } : {}),
     ...(s.meta.blow ? { blow: s.meta.blow } : {}),
     ...(s.meta.stranger === false ? { stranger: false as const } : {}),

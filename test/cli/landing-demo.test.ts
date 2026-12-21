@@ -85,13 +85,13 @@ describe("the landing's opening (T87, the agent's UAT)", () => {
 
 describe("the night of the landing", () => {
   it("is the dark of the moon, 29 November 1796, high water about half past six, the tide falling at eight", () => {
-    const epoch = landingEpoch("dark");
+    const epoch = landingEpoch(29);
     expect(new Date(epoch).toISOString()).toBe("1796-11-29T08:10:00.000Z");
     const w = { origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: 0, epoch };
     expect(tideHeight(w, 12 * 3600 + 600, { x: 0, y: 0 })).toBeLessThan(tideHeight(w, 12 * 3600, { x: 0, y: 0 }));
   });
 
-  it("is the half moon of 7 December when the career chose it at Jersey", () => {
-    expect(new Date(landingEpoch("half-moon")).toISOString()).toBe("1796-12-07T08:10:00.000Z");
+  it("is the 28th, the night before, when the career is at it (T170)", () => {
+    expect(new Date(landingEpoch(28)).toISOString()).toBe("1796-11-28T08:10:00.000Z");
   });
 });

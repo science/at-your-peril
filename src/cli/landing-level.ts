@@ -4,8 +4,8 @@
  * Darken ship, stand in, answer the light on the shore, and land them by boat before first light.
  *
  * It is played on the fixture bay (src/coast/fixture-bay.ts): a cove with a sandy beach between rocky points, at
- * Erquy's latitude and longitude, so the sun, the moon and the hour are Erquy's. The night is the dark of the moon,
- * 29 November 1796, or the half moon of 7 December (the career's choice at Jersey, T84). The plan asked for the
+ * Erquy's latitude and longitude, so the sun, the moon and the hour are Erquy's. The night is the 28th or the 29th of
+ * November 1796, the new moon, each with its own designed wind and sea (T170, `LANDING_NIGHTS`). The plan asked for the
  * night beside it whose tide rises at 20:00; Saint-Quay's tide has high water between 18:00 and 20:00 on every
  * night from 25 November to 3 December, so the night named is kept and the tide falls through the landing
  * (night-and-boats.md, "Decided here" 13). Nothing French watches in this phase: the shore party is the only
@@ -19,8 +19,6 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { FIXTURE_ORIGIN, FIXTURE_POINTS, fixtureBay } from "../coast/fixture-bay.ts";
 import { periodChart, type ChartSpec } from "../coast/period-chart.ts";
 import type { Coast } from "../coast/coast.ts";
-/** The nights chosen between at Jersey (T84). */
-type Night = "dark" | "half-moon";
 import { Rng } from "../core/rng.ts";
 import { seedFor } from "../orders/world.ts";
 import { FALL_TAU } from "../weather/sea-state.ts";
@@ -29,14 +27,28 @@ import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
 import { beginReckoning, knownPoint, reckonedOf } from "../orders/dead-reckoning.ts";
 
 const WIND_KN = 7;
+
+/**
+ * The landing's nights (T170, the user's decisions; docs/design/the-jersey-nights.md): the 28th and the 29th of
+ * November 1796, the friends ashore at the cove from the 28th. Designed, not drawn: the 28th too rough for the boat,
+ * the wind fresh from the west-north-west and a surf near the most a boat runs through, in which a broach capsizes her
+ * (`capsize`, the chance of it); the 29th, the new moon, feasible, not calm. (The 30th's gale is the career's.)
+ */
+export type LandingNight = 28 | 29;
+export const LANDING_NIGHTS: Record<LandingNight, { wind: { from: number; kn: number }; atEight: number; capsize?: number }> = {
+  28: { wind: { from: 292, kn: 16 }, atEight: 1.4, capsize: 0.7 },
+  29: { wind: { from: 270, kn: WIND_KN }, atEight: 0.7 },
+};
+/** A night as older saves and command logs name it (T84's "dark" or "half-moon"): the 29th, the one night then played. */
+export function landingNightOf(n: unknown): LandingNight {
+  return n === 28 ? 28 : 29;
+}
 /** The ship's clock at the start: 16:00 (s after 08:00), before sunset, so the light is seen to go. */
 export const LANDING_START = 8 * 3600;
 /** The lantern's first group of flashes: 20:00. */
 const LANTERN_FROM = 12 * 3600;
 /** Erquy keeps local mean time about ten minutes behind Greenwich: 08:00 there is 08:10 at Greenwich (model 9). */
 export const LOCAL_08 = { h: 8, m: 10 };
-/** The nights the orders may name: the dark of the moon, and the half moon (the research note). */
-const NIGHTS = { dark: { month: 10, day: 29 }, "half-moon": { month: 11, day: 7 } } as const;
 
 export const COVE = { id: "cove", name: "the cove", x: 0, y: -600, seaward: 0 };
 
@@ -51,7 +63,7 @@ const COVE_PLACES = [
 ];
 
 /**
- * The swell the night brings (NB18, T89 item 4), drawn by the seed apart from every other chance: the sea at four, such
+ * The pickup's swell (NB18, T89 item 4; the landing's nights are designed since T170), drawn by the seed apart from every other chance: the sea at four, such
  * that going down to the wind's own through the evening it is, at eight when the light first shows, between 0.3 and
  * 1.9 m: over a metre and a half (the surf too heavy, she lies off) about one night in six, from 0.6 m (stern-first)
  * about half, lighter on the rest. It goes on going down all night, so a heavy night eases toward midnight.
@@ -62,10 +74,15 @@ export function landingSwell(seed: number): number {
   return calm + (atEight - calm) * Math.exp((LANTERN_FROM - LANDING_START) / FALL_TAU);
 }
 
-/** The epoch (Greenwich ms at 08:00 local) of the landing's day: the night named. */
-export function landingEpoch(night: "dark" | "half-moon"): number {
-  const { month, day } = NIGHTS[night];
-  return Date.UTC(1796, month, day, LOCAL_08.h, LOCAL_08.m);
+/** The epoch (Greenwich ms at 08:00 local) of the landing's day: the night named, in November 1796. */
+export function landingEpoch(night: LandingNight): number {
+  return Date.UTC(1796, 10, night, LOCAL_08.h, LOCAL_08.m);
+}
+
+/** The sea at four that is `atEight` at eight, going toward the wind's own (`kn`) as the evening goes. */
+function swellFor(atEight: number, kn: number): number {
+  const own = probableWaveHeight(kn);
+  return own + (atEight - own) * Math.exp((LANTERN_FROM - LANDING_START) / FALL_TAU);
 }
 
 /** The master's landfall error (the user's E2, 2026-12-17): at least this far out, and at most (nm). */
@@ -89,23 +106,36 @@ function landfall(world: World, seed: number, level: string): void {
   knownPoint(world, LANDFALL_NM.most * NAUTICAL_MILE, { kind: "land", name: level === "pickup" ? "the land" : "Jersey" });
 }
 
-/** The landing level: the night chosen at Jersey if one is given (the career's serviceNight), else the dark of the moon. */
-export function landingLevel(seed = 1, night: Night = "dark"): World {
-  const world = coveNight(seed, night, 0, landingSwell(seed), "landing");
+/** The landing level on the night named (T170): the 29th, the new moon, unless the 28th is named. */
+export function landingLevel(seed = 1, night: LandingNight = 29): World {
+  const n = LANDING_NIGHTS[night];
+  const world = coveNight(seed, landingEpoch(night), swellFor(n.atEight, n.wind.kn), "landing", n.wind);
   world.shoreParties = [{
     id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ship",
     names: ["the count", "his nephew", "the priest", "the young woman"],
   }];
   // The passengers' friends, at the head of the cove above the tide, show three flashes from eight.
   world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: LANTERN_FROM, flashes: 3, party: "passengers" }];
-  world.service = { party: "passengers", place: "cove" };
+  world.service = { party: "passengers", place: "cove", ...(n.capsize !== undefined ? { capsize: n.capsize } : {}) };
   world.aims = ["Land the passengers at the cove before first light", "Keep the ship unseen"];
   world.levelOrders = landingOrders(world);
   return world;
 }
 
-/** The pickup comes on the seventh night after the landing (a-particular-service.md, act 3). */
-export const PICKUP_AFTER_DAYS = 7;
+/**
+ * The pickup's nights (T170): the 6th of December 1796, a day before the half moon, and the three after it if the
+ * passengers are not taken off; their light is shown from eight each night.
+ */
+export type PickupNight = 6 | 7 | 8 | 9;
+export const PICKUP_NIGHTS: readonly PickupNight[] = [6, 7, 8, 9];
+/** The epoch (Greenwich ms at 08:00 local) of a pickup night's day, in December 1796. */
+/** A pickup night as a command log or a save names it: older ones ("dark", "half-moon", none) the 6th. */
+export function pickupNightOf(n: unknown): PickupNight {
+  return n === 7 || n === 8 || n === 9 ? n : 6;
+}
+export function pickupEpoch(night: PickupNight): number {
+  return Date.UTC(1796, 11, night, LOCAL_08.h, LOCAL_08.m);
+}
 
 /** The cove's day from the career (J6; career-day.ts): the wind (from, deg; kn). Unset, the level's light westerly. */
 export interface CoveDay { wind?: { from: number; kn: number } }
@@ -114,10 +144,10 @@ export interface CoveDay { wind?: { from: number; kn: number } }
  * The pickup (mission-2-joined.md, J5): the same cove on the seventh night after the landing, the passengers ashore
  * and showing their own light from eight, to be taken off by the boat before first light. Its night's swell is its own.
  */
-export function pickupLevel(seed = 1, night: Night = "dark", day: CoveDay = {}): World {
+export function pickupLevel(seed = 1, night: PickupNight = 6, day: CoveDay = {}): World {
   // From the career (J6) the week's last morning's wind, and the sea at least what it raises over the night's swell.
   const wind = day.wind, swell = landingSwell(seed + 7919);
-  const world = coveNight(seed, night, PICKUP_AFTER_DAYS, wind ? Math.max(swell, probableWaveHeight(wind.kn)) : swell, "pickup", wind);
+  const world = coveNight(seed, pickupEpoch(night), wind ? Math.max(swell, probableWaveHeight(wind.kn)) : swell, "pickup", wind);
   world.shoreParties = [{
     id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ashore", place: "cove",
     names: ["the count", "his nephew", "the priest", "the young woman"],
@@ -147,13 +177,13 @@ function coveChart(bay: Coast): Coast {
   return { ...bay, chart: periodChart(bay, COVE_CHART) };
 }
 
-/** The cove at four in the evening, `days` after the night named, she hove to three miles off with the swell given. */
-function coveNight(seed: number, night: Night, days: number, swell: number, level: string, wind: { from: number; kn: number } = { from: 270, kn: WIND_KN }): World {
+/** The cove at four in the evening of the day `epoch` names, she hove to three miles off with the swell given. */
+function coveNight(seed: number, epoch: number, swell: number, level: string, wind: { from: number; kn: number } = { from: 270, kn: WIND_KN }): World {
   const world = createWorld({
     cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 210, speedKn: 3,
     wind, seed, waveHeight: swell,
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", wind.kn),
-    origin: FIXTURE_ORIGIN, coast: coveChart(fixtureBay()), t: LANDING_START, epoch: landingEpoch(night) + days * 86_400_000,
+    origin: FIXTURE_ORIGIN, coast: coveChart(fixtureBay()), t: LANDING_START, epoch,
   });
   // She lies hove to, three miles off: the master heaves her to before the level begins, as in the first demo.
   // Placed there first (T87): hove to at the world's origin, on the beach, she kept the master's lead going, his

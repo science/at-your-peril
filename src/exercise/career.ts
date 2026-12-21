@@ -419,6 +419,15 @@ export interface Service {
   evening?: string;
   /** A night that ended with her aground, and on what (J7 1): told in d'Auvergne's letter. */
   stranded?: { landing?: "rock" | "ground"; pickup?: "rock" | "ground" };
+  /** The night of the landing in hand, in November 1796 (T170): the 28th, the 29th, or the 30th's gale. */
+  landingNight?: 28 | 29 | 30;
+  /** The night of the pickup in hand, in December 1796 (T170): the 6th to the 9th. */
+  pickupNight?: 6 | 7 | 8 | 9;
+}
+
+/** The date of mission 2's night in hand (T170): the pickup's in December, else the landing's in November. */
+export function serviceDate(c?: Career | null): number {
+  return c?.service?.part === "pickup" ? c.service.pickupNight ?? 6 : c?.service?.landingNight ?? 29;
 }
 
 /** The night the passengers are landed: as chosen at Jersey, else the dark of the moon (a career that skipped it, or none). */

@@ -705,6 +705,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       const errand = d.landing === "take-off" ? `take off ${d.party} from ${d.place}` : `land ${d.party} at ${d.place}`;
       return `The ${d.name}'s in the water, sir, and ${d.officer} is away to ${errand}${d.due !== undefined ? `: he looks to be back by ${aboutTimeWords(Number(d.due))}` : ""}.`;
     }
+    case "SurfAdvice": return "There's too much surf on that beach for the boat, sir. I would not send her in tonight: the friends will come down again tomorrow.";
     case "BoatSwamped": return `The ${d.name}'s swamped astern, sir, in this sea: we've had to cut her adrift.`;
     case "BoatSwampedAway": {
       const lost = Number(d.lost ?? 0);
@@ -2039,6 +2040,8 @@ function landingWords(d: Record<string, unknown>): string {
   const boat = `The ${d.name}'s back, sir.`, who = String(d.officer ?? "Her officer"), party = String(d.party), n = Number(d.count);
   const all = n === 1 ? "" : n === 2 ? ", both of them" : `, all ${numberWords(n)}`;
   // Sent to take them off, she never had them: they are still ashore (the agent's UAT, 2026-12-19).
+  // Capsized on the 28th (T170): everyone got out, the gold lost.
+  if (d.capsized) return `${boat} She capsized in the surf: ${who} got everyone out and righted her, and has brought ${party} back, wet through, but the gold went to the bottom.`;
   if (d.gaveUp) return `${boat} ${who} reports too much surf to land: ${surfWords(Number(d.surf))} on the beach. ${d.how === "land" ? `He has brought ${party} back.` : `He could not take ${party} off; they are still ashore.`}`;
   const how = d.broughtOff ? `${party} landed, and brought off again${all}` : d.how === "land" ? `${party} landed${all}` : `${party} taken off${all}`;
   const notes: string[] = [];

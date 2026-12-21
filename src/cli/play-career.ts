@@ -27,7 +27,7 @@ import { flowLine, openCareer, type CareerFlow, type FlowResult } from "./career
 import { inspectCareer } from "./career.ts";
 import { GAMES_DIR, lookFile, moveFile, newGame, save, type PlayOptions } from "./play.ts";
 import { beginCareerDay, careerLevelSeed, careerStore, countCareerAttempt, raidPlayedOf, writeCareerDay, type CareerStore } from "./saves.ts";
-import { serviceNight, withChartNotes, type Career } from "../exercise/career.ts";
+import { serviceDate, withChartNotes, type Career } from "../exercise/career.ts";
 import { strandedAt } from "../orders/landing.ts";
 import { anchorageEnded, anchorageOptionsFor, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
 import { anchorageResult, GALE } from "./anchorage-level.ts";
@@ -98,7 +98,7 @@ function beginDay(dir: string, name: string, store: CareerStore, level: string, 
   // The anchorage from the week (J4): the day's blow at the anchorage's strength, and no stranger.
   const anchoring = service && level === "anchorage" && at ? anchorageOptionsFor(at) : null;
   const day = anchoring ? { blow: { from: anchoring.blow.from, kn: GALE.kn }, stranger: false as const, anchorage: { ship: anchoring.ship, day: anchoring.day } } : {};
-  const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceNight(at) } : {}), ...(lent ? { marines: lent } : {}), ...(careerRaid ? { raid: careerRaid } : {}), ...(careerPickup ? { pickup: careerPickup } : {}), ...day, ...(service && at?.charts ? { charts: at.charts } : {}) });
+  const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceDate(at) } : {}), ...(lent ? { marines: lent } : {}), ...(careerRaid ? { raid: careerRaid } : {}), ...(careerPickup ? { pickup: careerPickup } : {}), ...day, ...(service && at?.charts ? { charts: at.charts } : {}) });
   save(file, g.log);
   return {
     game: { file, level, t0: g.log.end ?? 0, ...(practice ? { written: true as const } : {}), ...(service ? { service: true as const } : {}) },

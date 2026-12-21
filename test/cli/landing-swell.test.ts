@@ -3,7 +3,7 @@
  * varied, so the level had no risk the player could see coming).
  */
 import { describe, expect, it } from "vitest";
-import { landingLevel, landingSwell } from "../../src/cli/landing-level.ts";
+import { landingLevel, landingSwell, pickupLevel } from "../../src/cli/landing-level.ts";
 import { createSea, stepSea } from "../../src/weather/sea-state.ts";
 import { SURF_MOST, SURF_RUN } from "../../src/orders/landing.ts";
 
@@ -30,8 +30,9 @@ describe("the landing's swell (NB18)", () => {
     for (const s of heavy) expect(seaAfter(s, 8)).toBeLessThanOrEqual(SURF_MOST);
   });
 
-  it("is the level's sea when it begins, and the same for the same seed", () => {
-    expect(landingLevel(3).sea.waveHeight).toBeCloseTo(landingSwell(3), 6);
+  it("is the pickup's sea when it begins (the landing's nights are designed since T170), the same for the same seed", () => {
+    expect(pickupLevel(3).sea.waveHeight).toBeCloseTo(landingSwell(3 + 7919), 6);
+    expect(landingLevel(3).sea.waveHeight).toBeCloseTo(landingLevel(4).sea.waveHeight, 6);
     expect(landingSwell(3)).toBe(landingSwell(3));
     expect(landingSwell(3)).not.toBe(landingSwell(4));
   });

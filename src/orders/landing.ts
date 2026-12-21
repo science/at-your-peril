@@ -58,6 +58,8 @@ export interface Landing {
   surf?: number;
   sternFirst?: true;
   broached?: true;
+  /** Capsized in the surf (T170, the 28th): righted and bailed, she brings her people back; the gold is lost. */
+  capsized?: true;
   /** Where she lies on the beach while beached or hauled down, and since when she has been left dry. */
   at?: Pt;
   dry?: number;
@@ -282,10 +284,13 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
         if (sea > SURF_MOST) { l.stage = "lying-off"; l.until = world.t + LIE_OFF_S; break; }
         if (sea >= SURF_RUN) {
           l.sternFirst = true;
-          if (rngOf(world, boat).next() < BROACH_PER_M * sea) {
+          // On a night too rough for her (T170, the 28th), a broach is likely, and capsizes her.
+          const capsize = world.service?.capsize;
+          if (rngOf(world, boat).next() < (capsize ?? BROACH_PER_M * sea)) {
             l.broached = true;
             l.stage = "bailing";
             l.until = world.t + BAIL_S;
+            if (capsize !== undefined) { l.capsized = true; world.service!.goldLost = true; }
             break;
           }
         }
@@ -295,7 +300,8 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
     }
     case "bailing": {
       holdStill(boat);
-      if (world.t >= l.until!) { delete l.until; l.stage = "pulling"; }
+      // Capsized, righted and bailed, her officer brings everyone back to the ship (T170).
+      if (world.t >= l.until!) { delete l.until; l.stage = l.capsized ? "standing-out" : "pulling"; }
       break;
     }
     case "lying-off": {
@@ -511,7 +517,7 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
     data: {
       boat: boatId, name: boatName(ours(world).cls, boatId), officer: boatOfficerName(ours(world).cls, boatId),
       how: l.how, count: party?.count ?? 0, party: party?.name ?? "", done: !!l.done, surf: l.surf ?? 0,
-      ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}),
+      ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.capsized ? { capsized: true } : {}),
       ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}), ...(l.afloat ? { afloat: true } : {}),
       ...(l.how === "land" && l.done && !l.broughtOff && party?.met !== undefined ? { met: party.met } : {}),
     },
@@ -529,6 +535,9 @@ export interface Service {
   how?: "land" | "take-off";
   dark?: true;
   ended?: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore";
+  /** The night's chance that a broach in the surf capsizes the boat (T170: the 28th, too rough), and whether it did, the gold lost. */
+  capsize?: number;
+  goldLost?: true;
 }
 
 /**

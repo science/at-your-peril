@@ -36,7 +36,7 @@ export interface CommandLogHeader {
   /** Whose damage, when the game was begun with it other than the level's own (--damage; real-damage.md). */
   damage?: "umpires" | "real";
   /** The landing's night as the career chose it at Jersey, when it was not the dark of the moon (mission-2-joined.md). */
-  night?: "dark" | "half-moon";
+  night?: number;
   /** The marines lent for a raid played from the career (mission-2-joined.md, J3). */
   marines?: number;
   /** The anchorage played from the career's week (J4): the day's blow, and no stranger. */

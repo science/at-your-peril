@@ -11,7 +11,7 @@ import type { AnchorageDay } from "./anchorage-level.ts";
 import type { CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { doubtWords } from "../orders/dead-reckoning.ts";
-import { newCareer, PELICAN_PEOPLE, serviceNight, type Career } from "../exercise/career.ts";
+import { newCareer, PELICAN_PEOPLE, serviceDate, type Career } from "../exercise/career.ts";
 import { named } from "../present/speaker.ts";
 import { anchorageOptionsFor } from "../exercise/service.ts";
 import { GALE } from "./anchorage-level.ts";
@@ -65,7 +65,7 @@ export interface LevelOptions {
   /** Played as a part of mission 2 in the career (mission-2-joined.md): the career read, and the night's end written to it. */
   service?: true;
   /** The landing's night, as the career chose it, where no career is read (the career's harness, play-career.ts). */
-  night?: "dark" | "half-moon";
+  night?: number;
   /** The marines lent for a raid, likewise. */
   marines?: number;
   /** The anchorage as a day of the week, likewise (J4): the day's blow, and no stranger. */
@@ -104,7 +104,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   // A part of mission 2 is played from the career saved under --save (mission-2-joined.md).
   const serviceStore = o.service && o.save !== null && o.save !== undefined && !replay ? careerStore(o.save, dir) : null;
   // The night chosen at Jersey: from the career, or from the log of a night played from it (kept in its header).
-  const night = replay ? replay.header.night : serviceStore ? serviceNight(serviceStore.load()) : o.night;
+  const night = replay ? replay.header.night : serviceStore ? serviceDate(serviceStore.load()) : o.night;
   // The marines the admiral lent, for a raid from the career (J3), or from the log of one.
   const lent = serviceStore ? raidOptionsFor(serviceStore.load() ?? { fittings: [] }).marines : undefined;
   // The raid as the career's day (J6, finding 4): her name, the week's day, its wind and sea, and a seed of the

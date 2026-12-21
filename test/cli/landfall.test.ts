@@ -32,7 +32,7 @@ describe("the landfall error", () => {
 
   it("is the same for the same seed, and the pickup's is its own", () => {
     expect(out(6).nm).toBe(out(6).nm);
-    expect(out(6, pickupLevel).dir).not.toBe(out(6).dir);
+    expect(out(6, (seed) => pickupLevel(seed)).dir).not.toBe(out(6).dir);
   });
 
   it("gives the orders and the first lieutenant the cove's bearing by the reckoning, not the truth", () => {
