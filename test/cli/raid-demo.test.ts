@@ -124,11 +124,13 @@ describe("the raid on Erquy, the demo script", () => {
     expect(batteryOf(w, ERQUY)!.guns.every((g) => g.state === "spiked")).toBe(true);
   });
 
-  it("by night: darkened and anchored off the cove, the battery surprised unheard, its guns burst and the magazine blown (seed 3)", () => {
+  it("by night: darkened and anchored off the cove, the battery surprised unheard, its guns burst and the magazine blown (seed 5)", () => {
     // Measured 2026-12-17 over seeds 1 to 6 with this play: the guns destroyed at seeds 3, 5 and 6; at 1 and 2 the
     // assault was heard and the troops came up before they could be burst; at 4 the party was seen and beaten back.
-    const w = raidLevel(3, { night: true });
-    const s = createSession(w, { scenario: "raid-night", seed: 3, autoPause: "off" });
+    // Measured again after T141 (the sloop at six points) over seeds 1 to 8: destroyed at 2, 5, 6 and 8 (before, 3, 5
+    // and 7); seed 5 in both.
+    const w = raidLevel(5, { night: true });
+    const s = createSession(w, { scenario: "raid-night", seed: 5, autoPause: "off" });
     const { say, waitUntil, heard, log } = player(s);
     say("go");
     expect(say("darken ship")).toMatch(/Darken ship, aye aye, sir/);
