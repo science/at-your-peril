@@ -92,7 +92,10 @@ gate_needs() {
   least=$(( cores / 2 )); [ "$least" -le 4 ] || least=4; [ "$least" -ge 1 ] || least=1
   most=$(( cores * 6 / 10 )); [ "$most" -ge "$least" ] || most=$least
   # What a run is called in a waiting line: its first argument's name, and how many more there are.
-  rest() { if [ $# -eq 0 ]; then echo ""; elif [ $# -eq 1 ]; then echo " ${1##*/}"; else echo " ${1##*/} and $(( $# - 1 )) more"; fi; }
+  rest() {
+    local first="${1:-}"; first="${first%/}"; first="${first##*/}"
+    if [ $# -eq 0 ]; then echo ""; elif [ $# -eq 1 ]; then echo " $first"; else echo " $first and $(( $# - 1 )) more"; fi
+  }
   case "$mode" in
     all) printf '%s\n' --mb 1024 --cores 1 --workers "$least-$most" --mb-each 300 --label "the full suite" ;;
     heap)

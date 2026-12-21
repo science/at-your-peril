@@ -595,6 +595,57 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T173 part 3: quicker sail tables, and the engine's version in their fingerprint (2026-12-21, perf-survey worktree)
+
+Nothing in the game changes: the golden check is the same before and after, and no committed table was regenerated.
+
+- **The quick trial for light airs** (`measureSettled` in `src/trials/sea-trials.ts`, `quickPlan` in
+  `src/trials/sail-table.ts`). In forces 1 and 2 a ship settles so slowly that the table's trial sails each cell for
+  two hours. The quick trial multiplies each step's change of her speed by a factor that grows while she keeps
+  going the same way and halves when she overshoots, then reads her in true time once a step no longer changes her
+  speed. It is used only when a table is made, and only in forces 1 and 2. If she will not come still in 600 steps
+  the cell is measured the old way. From force 3 the cells, and in every force the ladders' trials, are as they were.
+  The game itself still measures by `measurePlan` where it has no table.
+- **The table of plans is shared among the workers,** as the ladders were (`shareAmong`). A worker is given one task
+  at a time and the next when it answers, where each used to be dealt a fixed share at the start and the unlucky
+  one finished last. Workers' heaps are capped as test workers' are. The gate grants the number (part 1).
+- **`ENGINE_VERSION`** in `src/trials/sail-table.ts` is part of every table's fingerprint (T172 item 3). **A landing
+  that changes how a ship sails bumps it by hand, regenerates every class in the same landing, and names the bump in
+  its handoff entry.** It lands at 1, with the seven committed tables' fingerprints restamped to the new formula
+  (one string a file), so nothing reads stale. **The first bump, to 2, is recalibrate's,** in the landing that
+  carries its regeneration of every class after T141 (the coordinator's word, 2026-12-21): the cutter's ladders
+  (T172 item 3) and the frigates' light-air ladders (item 4) are stale in truth today and read current.
+- **`--out <folder>`** writes a table there and not into the game. `npx tsx scripts/sail-table-diff.ts <a> <b>`
+  compares two.
+- **Measured.** The cutter's whole table: 29 s on three workers before, 4 s on seven now. The Apollo's: 522 s on
+  three before, 210 s on seven now, 1,265 MB at its peak with the largest process 172 MB. Most of the Apollo's gain
+  is the seven workers the gate grants where the rule of thumb allowed three; her ladders are untouched, and are now
+  nearly all of the time. The survey found no sound short cut for them.
+- **The proof** (both tables made into a scratch folder and compared with the exact tables made that morning):
+  - Every light cell is within 0.1 kn of the exact trial: 300 of 300 for the cutter, 600 of 600 for the Apollo.
+  - No cell from force 3 up differs. No strain differs by more than 0.001. No cell changes between carried and not.
+  - The cutter: 26 light cells differ at all; one by more than 0.005 kn. Both lugs, force 2, the wind at 168.8°:
+    2.494 kn by two hours, 2.404 by the quick trial. **She has two settled speeds there** (her yards settle either
+    way so nearly before the wind): eight hours gives 2.494 again. All 1,267 ladders are identical.
+  - The Apollo: 396 light cells differ at all, by 0.001 to 0.004 kn but for eight. Those eight, as two hours, the
+    quick trial, and eight hours:
+    - bare poles, force 1, 84.4°: -0.026, -0.077, -0.079
+    - bare poles, force 1, 56.3°: -0.144, -0.176, -0.184
+    - bare poles, force 2, 90.0°: 0.039, 0.024, 0.002
+    - bare poles, force 1, 106.9°: 0.102, 0.091, 0.092
+    - bare poles, force 1, 50.6°: -0.199, -0.209, -0.214
+    - bare poles, force 1, 90.0°: 0.045, 0.037, 0.007
+    - courses and close-reefed topsails, force 1, 56.3°: 0.565, 0.557, 0.566
+    - close-reefed topsails, force 1, 61.9°: 0.542, 0.536, 0.542
+  - Under bare poles she drifts at under a quarter of a knot and two hours is not long enough to settle her: in all
+    six of those cells the quick figure is nearer the eight-hour one. In the last two the quick trial stops 0.006 to
+    0.009 kn short.
+  - The Apollo's ladders: 24 of 1,900 differ, all in forces 1 and 2, none in which sails are spilled, by 0.02 kn and
+    2° of helm at most. A ladder's trial starts from three quarters of its cell's speed, and those cells moved.
+- **For whoever regenerates:** `test/trials/sail-table.test.ts`'s sample cells now pass for a table made by either
+  trial. Once every table is made the quick way, the comparison there can be with `quickPlan` alone.
+- Tests: `test/trials/sail-table-quick.test.ts`.
+
 ### T173 part 2: smaller test workers (2026-12-21, perf-survey worktree)
 
 - **A test worker's heap is capped at 384 MB of old space and 16 MB semi-spaces** (`vitest.config.ts`,

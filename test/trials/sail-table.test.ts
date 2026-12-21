@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { BEAUFORT } from "../../src/weather/beaufort.ts";
-import { besideCells, classFingerprint, measurePlan, tabledLadder, tabledPlan, trialFor, wantsLadder, LIGHT_SECONDS, TRIAL_SECONDS } from "../../src/trials/sail-table.ts";
+import { besideCells, classFingerprint, measurePlan, quickPlan, tabledLadder, tabledPlan, trialFor, wantsLadder, LIGHT_SECONDS, TRIAL_SECONDS } from "../../src/trials/sail-table.ts";
 import { SAIL_TABLES } from "../../src/trials/sail-tables/index.ts";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
@@ -42,8 +42,14 @@ describe("the master's sail table", () => {
     it(`agrees with a live trial: ${preset}, force ${force}, ${twa}° off the wind`, () => {
       const [speed, stress] = tabledPlan(APOLLO, preset, force, twa)!;
       const [liveSpeed, liveStress] = measurePlan(APOLLO, preset, twa, BEAUFORT[force]!.maxKn);
-      expect(speed).toBeCloseTo(liveSpeed, 2);
-      expect(stress).toBeCloseTo(liveStress, 2);
+      // A table's light airs are made by the quick trial since T173 part 3 (`quickPlan`); a table made before it holds
+      // the two-hour trial's figures. Either is the table's own trial, and they agree within a tenth of a knot (bare
+      // poles in force 1 with the wind abeam: 0.045 kn by two hours, 0.037 by the quick trial, 0.007 by eight hours).
+      // From force 3 the two are one trial.
+      const [quickSpeed, quickStress] = quickPlan(APOLLO, preset, twa, BEAUFORT[force]!.maxKn);
+      expect(Math.min(Math.abs(speed - liveSpeed), Math.abs(speed - quickSpeed))).toBeLessThan(0.005);
+      expect(Math.min(Math.abs(stress - liveStress), Math.abs(stress - quickStress))).toBeLessThan(0.005);
+      expect(Math.abs(speed - liveSpeed)).toBeLessThan(0.1);
     });
   }
 

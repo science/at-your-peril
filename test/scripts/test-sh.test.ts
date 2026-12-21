@@ -311,6 +311,10 @@ describe("the gate: what each kind of run asks for", () => {
     expect(needs("check", "a.test.ts", "b.test.ts", "c.test.ts", "d.test.ts", "e.test.ts")).toBe("--mb 1024 --cores 1 --workers 1-4 --mb-each 300 --label check a.test.ts and 4 more");
   });
 
+  it("names a folder given with its trailing slash", () => {
+    expect(needs("check", "test/trials/")).toBe("--mb 1024 --cores 1 --workers 1-1 --mb-each 300 --label check trials");
+  });
+
   it("the smoke set asks for the type check and two to four workers, or as many as SMOKE_WORKERS says", () => {
     expect(needs("smoke")).toBe("--mb 1024 --cores 1 --workers 2-4 --mb-each 300 --label the smoke set");
     expect(sh(["--gate-needs", "smoke"], { env: { SMOKE_WORKERS: "6" } }).out).toContain("2-6");

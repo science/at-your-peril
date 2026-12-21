@@ -3,6 +3,25 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-21 (T173 part 3: quicker sail tables; the engine's version in the fingerprint)
+
+The user's choice in the performance survey's interview ("yes, forces 1 and 2"), and the coordinator's word on the
+order of landing.
+
+- **Light-air cells are made by fast-forward; nothing else is.** Forces 1 and 2 were 84% of the simulated time of a
+  table of plans. The quick trial agrees with the two-hour trial within 0.1 kn in every cell of the cutter and the
+  Apollo, and within 0.005 kn in all but nine. The ladders keep their exact trials: the survey tried the same trick
+  on them and no ladder came out the same.
+- **Where the two trials differ most, the quick one is usually the truer.** Under bare poles in force 1 two hours
+  is too short to settle her; eight hours sides with the quick trial. One cutter cell has two settled speeds, and
+  each trial finds one.
+- **The fingerprint carries a version of the engine, bumped by hand.** A hash of the engine's source was rejected:
+  every refactor would make all tables stale. The rule: a landing that changes how a ship sails bumps it and
+  regenerates every class in the same landing.
+- **It lands at 1 with the committed tables restamped, not regenerated.** A stale table fails a test and is not
+  read by the game, so a bump cannot land without its tables. Recalibrate makes the first bump with its one
+  regeneration of every class after T141, which also mends the tables known to be stale (T172 items 3 and 4).
+
 ## 2026-12-21 (T173 part 2: test workers' heaps capped at 384 MB)
 
 The user's choice in the performance survey's interview ("smaller test workers").

@@ -384,6 +384,20 @@ Each answer was the recommended one. The coordinator keeps them as tickets in `d
 - **Ticketed now:** fight measures in parallel; test workers' heaps capped at 384 MB; the faults below (T172); and a
   second round on the world step.
 
+## Built (T173, from 2026-12-21)
+
+Each part's entry in `docs/design/handoff.md` has what was built, where it lives and what was measured.
+
+- **Part 1, the gate** (on `main`, 2026-12-21): `scripts/gate.sh`. The staging suite with two loops of check steps
+  beside it took 751 s before and 634 s after; nothing waited, so the gate costs the suite nothing in that case.
+  Detail: `test-throughput.md`, "The gate".
+- **Part 2, smaller workers** (2026-12-21): 384 MB of old space and 16 MB semi-spaces. The smoke set peaked at
+  1,939 MB where it had peaked at 2,266 MB. A worker is reckoned at 300 MB where it was 450.
+- **Part 3, quicker sail tables** (2026-12-21): the cutter's whole table in 4 s where it took 29 s, the Apollo's in
+  210 s where it took 522 s. Every light cell within 0.1 kn of the exact trial; nine cells of 900 move more than
+  0.005 kn, and they are named in the handoff entry. The tables on `main` were not regenerated: recalibrate does
+  that once, with the first bump of the engine's version.
+
 ## Faults found on the way
 
 - **`./scripts/test.sh profile first-command-real` runs away.** With or without the profiler it ends after 70 s with

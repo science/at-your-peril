@@ -424,9 +424,13 @@ are fair game.
   coefficients (slow: about 8 minutes for the cutter).
 - `npx tsx src/trials/sail-table.ts [class id...]`: regenerate the sail tables
   (`src/trials/sail-tables/`): each plan's speed and its ladder of spilled sails, for every class
-  in `SHIP_CLASSES` or those named. About twelve minutes for a frigate, on every processor. A
+  in `SHIP_CLASSES` or those named. About three and a half minutes for a frigate on seven workers
+  (T173 part 3; it asks the gate, and takes the workers there is room for). A
   class whose hull, rig or sail plans change needs it again: `test/trials/sail-table.test.ts`
-  fails on a stale or missing table.
+  fails on a stale or missing table. **A change to how a ship sails (the step, the trials) bumps
+  `ENGINE_VERSION` in `src/trials/sail-table.ts` and regenerates every class in the same landing:**
+  the version is part of each table's fingerprint. `--out <folder>` writes a table there and not
+  into the game, to compare (`npx tsx scripts/sail-table-diff.ts <a> <b>`).
 - `./scripts/test.sh ways [trial...] [--seeds 1-8]`: a trial sailed by the master the normal way
   (par) and by its smart way or a candidate, side by side (`scripts/ways.ts`,
   `docs/design/the-smart-way.md`). Run it on the hoy before and after a change to
