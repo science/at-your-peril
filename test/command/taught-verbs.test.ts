@@ -42,8 +42,8 @@ describe("Jev names the order, code reads its values", () => {
     expect(read("keep_speed", "hold a steady speed")).toMatchObject({ status: "clarify", question: "What speed, sir?" });
     expect(read("keep_speed", "forty knots").status).not.toBe("exact"); // no frigate makes forty: up a tier
   });
-  it("a speed of our own with a distance in the words goes up a tier, not read short", () => {
-    expect(read("keep_speed", "make four knots for two miles")).toMatchObject({ status: "escalate" });
+  it("a speed of our own with a distance in the words is asked about, not read short (T148)", () => {
+    expect(read("keep_speed", "make four knots for two miles")).toMatchObject({ status: "clarify", verb: "keep-speed" });
   });
 
   it("so many knots over her speed, or under it", () => {

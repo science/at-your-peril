@@ -6,12 +6,13 @@ import { numberWords } from "./words.ts";
 /** How many of each unit make a nautical mile (divided, so 9.3 cables is exactly 0.93). */
 const PER_MILE: Record<string, number> = { cable: 10, cables: 10, mile: 1, miles: 1, nm: 1 };
 
-const DISTANCE = /(\d+(?:\.\d+)?|half an?|an?|one) (cables?|miles?|nm)\b/i;
+const DISTANCE = /(\d+(?:\.\d+)?|half an?|a couple of|an?|one) (cables?|miles?|nm)\b/i;
 
 function amount(word: string): number {
   const w = word.toLowerCase();
   if (w === "a" || w === "an" || w === "one") return 1;
   if (w.startsWith("half")) return 0.5;
+  if (w === "a couple of") return 2;
   return Number(w);
 }
 

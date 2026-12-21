@@ -147,7 +147,7 @@ describe("the orders on deck, Jev naming them", () => {
     it("the weather gauge and raking her, one order each (the-masters-close-orders.md)", () => {
       expect(read("work up to windward of the hoy and stay there", jev("take_weather_gauge"))).toEqual(exact({ kind: "gauge", target: "hoy" }));
       expect(read("get the wind of the hoy, keeping three cables off", jev("take_weather_gauge"))).toEqual(exact({ kind: "gauge", target: "hoy", range: 555.6 }));
-      expect(read("get up to windward of the hoy at three knots", jev("take_weather_gauge"))).toMatchObject({ status: "escalate" });
+      expect(read("get up to windward of the hoy at three knots", jev("take_weather_gauge"))).toMatchObject({ status: "clarify", verb: "gauge" });
       expect(read("get across the hoy's stern and rake her", jev("rake"))).toEqual(exact({ kind: "rake", target: "hoy" }));
       expect(read("keep the hoy where our broadside bears, on the beam", jev("keep_station"))).toEqual(exact({ kind: "keep-station", target: "hoy", mode: "station", position: { part: "beam" } }));
     });

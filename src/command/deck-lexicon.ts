@@ -1594,7 +1594,9 @@ export function findTrimGroups(clause: string): ShiverGroup[] | undefined {
  * words name every sail, or only that she is to be aback or stopped; null when they name nothing.
  */
 export function findBacking(clause: string): { work: "back"; groups: ShiverGroup[] } | { work: "stop" } | null {
-  const named = TOPSAILS.filter((g) => new RegExp(`\\b${g}(?:sail)?\\b`).test(clause));
+  // A mast kept drawing is not one to back: "and keep the fore drawing", "but not the mizzen" (T148).
+  const said = clause.replace(/\b(?:keep|leave|except|but not|not)(?: the)? (?:fore|main|mizzen)(?: ?(?:topsail|yard|yards|sail))?(?: (?:drawing|full|filled|as (?:it|she) is))?\b/g, " ");
+  const named = TOPSAILS.filter((g) => new RegExp(`\\b${g}(?:sail)?\\b`).test(said));
   if (named.length) return { work: "back", groups: named };
   if (/\bspanker\b/.test(clause)) return null;
   if (/\ball (?:three|3|the|her) (?:topsails|yards)\b/.test(clause)) return { work: "back", groups: TOPSAILS };

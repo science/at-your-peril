@@ -226,14 +226,16 @@ const SHOT: [string, number][] = [
   ["half (?:a )?pistol shot", 20], ["(?:a )?pistol shot", 40], ["half (?:a )?musket shot", 90], ["(?:a )?musket shot", 180],
   ["hail", 150], ["point blank(?: range)?", 275], ["long (?:gun ?shot|range)", 1200], ["(?:a )?(?:gun ?shot|cannon shot)", 750],
 ];
-const AMOUNT_WORDS = "\\d+(?:\\.\\d+)?|a couple of|half an?|a quarter of an?|a quarter|quarter of an?|an?";
+const AMOUNT_WORDS = "\\d+(?:\\.\\d+)?|[¼½¾]|a couple of|half an?|a half|a quarter of an?|a quarter|quarter of an?|half|an?";
 const UNIT_M: Record<string, number> = { cable: 185.2, mile: 1852, yard: 0.9144, fathom: 1.8288 };
 /** A distance, as a regular-expression source with no capturing groups. */
 const DIST = `(?:(?:${AMOUNT_WORDS}) (?:cables?|miles?|yards?|fathoms?)|${SHOT.map(([w]) => w).join("|")})`;
 
 function amountWord(w: string): number {
   if (/^\d/.test(w)) return Number(w);
-  if (w.startsWith("half")) return 0.5;
+  if (w === "¼") return 0.25;
+  if (w === "¾") return 0.75;
+  if (w === "½" || w.includes("half")) return 0.5;
   if (w === "a couple of") return 2;
   if (w.includes("quarter")) return 0.25;
   return 1;
@@ -252,10 +254,20 @@ export function findStationDistance(text: string): { m: number; text: string; in
 const RATE = new RegExp(`(?:^| )at (?:a rate of |a speed of )?(${AMOUNT_WORDS}) knots?(?= |$)`);
 /** "until we are a cable off", "to 3 cables", "to within hail of", "until 1 cable distant". */
 const UNTIL = new RegExp(`(?:^| )(?:until|till|til|to within|within|to|down to|out to) (?:we are |we're |we re |she is |she's |it is |we have (?:closed|opened) to |we've (?:closed|opened) to )?(${DIST})(?: (?:off|distant|away|apart|of|from|clear))?(?= |$)`);
+/** The same, said otherwise (Jev-only, T148): "a cable short of her", "till there's 3 cables between us". */
+const UNTIL_SAID: RegExp[] = [
+  new RegExp(`(?:^| )(?:and )?(?:stop gaining |stop |heave to |lie to )?(${DIST}) short of(?: (?:her|she|it))?(?= |$)`),
+  new RegExp(`(?:^| )(?:until|till|til) (?:there's|there is|there are|there be) (${DIST}) between us(?= |$)`),
+];
+/** "Bring us up 2 cables off the hoy": the distance to close to, when no station takes it ("abeam a cable off"). */
+const OFF = new RegExp(`(?:^| )(${DIST}) off(?= |$)`);
+/** A rate of closing or opening given loose, once a distance says it is one: "a knot or so", "a knot quicker than she goes". */
+const LOOSE_RATE = new RegExp(`(?:^| )(${AMOUNT_WORDS}) knots?(?: or so)?(?: (?:quicker|faster|slower) than (?:she goes|her|she is))?(?= |$)`);
 
 
 const POSITIONS: RegExp[] = [
-  new RegExp(`(?:^| )(?:(${DIST}) )?(astern|ahead)(?: of)?(?= |$)`),
+  // "Ahead of us" is ours, not hers (Jev-only, T148).
+  new RegExp(`(?:^| )(?:(${DIST}) )?(astern|ahead|behind)(?! of us(?: |$))(?: of)?(?: (${DIST}) (?:back|astern))?(?= |$)`),
   new RegExp(`(?:^| )(?:(${DIST}) )?(?:on|off|upon) (?:the )?(?:(lee|weather|starboard|larboard|port) )?(beam|quarter|bow)(?: (?:at )?(${DIST})(?: off)?)?(?= |$)`),
   new RegExp(`(?:^| )(?:(${DIST}) )?(abeam|(?:on|upon) our (?:beam|broadside))(?: of)?(?: (?:at )?(${DIST})(?: off)?)?(?= |$)`),
 ];
@@ -356,19 +368,25 @@ export function readStationWords(text: string, ctx: ParseContext): StationWords 
   }
   const rate = take(RATE);
   if (rate) out.rateKn = amountWord(rate[1]!);
-  const until = take(UNTIL);
+  const until = take(UNTIL) ?? UNTIL_SAID.reduce<RegExpExecArray | null>((m, re) => m ?? take(re), null);
   if (until) out.until = findStationDistance(until[1]!)!.m;
   for (const re of POSITIONS) {
     const m = take(re);
     if (!m) continue;
     const [lead, a, b, c] = re === POSITIONS[1] ? [m[1], m[2], m[3], m[4]] : [m[1], undefined, m[2], m[3]];
-    const part = (b === "abeam" || b?.endsWith(" our beam") || b?.endsWith(" our broadside") ? "beam" : b) as StationPart; // "on our beam": she on ours, we on hers
+    const part = (b === "behind" ? "astern" : b === "abeam" || b?.endsWith(" our beam") || b?.endsWith(" our broadside") ? "beam" : b) as StationPart; // "on our beam": she on ours, we on hers
     const pos: StationPosition = { part };
     if (a) pos.side = a === "port" ? "larboard" : (a as StationPosition["side"]);
     const range = lead ?? c;
     if (range) pos.range = findStationDistance(range)!.m;
     out.position = pos;
     break;
+  }
+  const off = !out.position && out.until === undefined ? take(OFF) : null;
+  if (off) out.until = findStationDistance(off[1]!)!.m;
+  if (out.until !== undefined && out.rateKn === undefined) {
+    const loose = take(LOOSE_RATE);
+    if (loose) out.rateKn = amountWord(loose[1]!);
   }
   out.rest = t.split(" ").filter(Boolean);
   return out;

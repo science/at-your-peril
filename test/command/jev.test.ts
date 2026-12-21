@@ -150,15 +150,19 @@ describe("the layered parse with a classifier", () => {
   });
 
   it.each([
-    ["steer 330 at 4 knots", "steer_course"],
-    ["keep her on ese for twenty minutes", "steer_course"],
-    ["hold her on 330 for a couple of miles", "steer_course"],
-    ["luff a point for 2 cables", "luff"],
-    ["tack in 3 cables", "tack"],
-  ] as const)("does not drop a measure the order cannot hold: %s", async (line, verb) => {
+    ["steer 330 at 4 knots", "steer_course", "4 knots"],
+    ["keep her on ese for twenty minutes", "steer_course", "20 minutes"],
+    ["luff a point for 2 cables", "luff", "2 cables"],
+    ["tack in 3 cables", "tack", "3 cables"],
+  ] as const)("does not drop a measure the order cannot hold, but asks about it (T148): %s", async (line, verb, said) => {
     const r = await interpret(line, ctx, { jev: stub({ [verb]: 0.95 }).c });
-    expect(r.unresolved).toBe(true);
-    expect(r.escalated).toMatch(/unused/);
+    expect(r.reply.kind).toBe("clarify");
+    expect((r.reply as { question: string }).question).toContain(said);
+  });
+
+  it("reads a couple of miles as two (T148)", async () => {
+    const r = await interpret("hold her on 330 for a couple of miles", ctx, { jev: stub({ steer_course: 0.95 }).c });
+    expect(r.reply).toMatchObject({ directive: { intent: { course: { kind: "absolute", deg: 330 }, distanceNm: 2 } } });
   });
 
   it("asks for the course when Jev hears a steering order with none in it", async () => {

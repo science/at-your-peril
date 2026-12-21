@@ -375,7 +375,7 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, mo
         return ok({ kind: "keep-station", target, mode: "station", position: { part: "astern", range: FOLLOW_ASTERN } });
       }
       // Close her to a distance and run parallel to her: a station on her beam there, as the lexicon reads it whole (the live run of 2026-12-19).
-      if (w.until !== undefined && !w.position && /\b(?:parallel|abreast)\b/.test(clause)) {
+      if (w.until !== undefined && !w.position && /\b(?:parallel|abreast|beside)\b/.test(clause)) {
         return ok({ kind: "keep-station", target, mode: "station", position: { part: "beam", range: w.until } });
       }
       const m = stationMode(clause, w) ?? mode;
@@ -701,56 +701,73 @@ function withRun(intent: Extract<Intent, { kind: "steer" }>, clause: string): In
 
 /** Words that measure something: a distance, a speed, a time. */
 const MEASURE = /\b(?:cables?|miles?|nm|fathoms?|yards?|leagues?|knots?|seconds?|minutes?|hours?|bells?|glass(?:es)?)\b/g;
+/** The yards that are spars ("lay the yards aback", "the main and mizzen yards"), and a knot tied ("to knot and splice"): no measures. */
+const NOT_A_MEASURE = /\b(?:the|those|these|our|her|its|all|both|main|mizzen|fore|topsail|topgallant|royal|lower|upper|course|cro'?jack|crossjack|spritsail) yards?$|\bto knot$/;
+/** The words of a measure, its amount with it, for saying back: "4 knots", "a couple of cables". */
+const MEASURE_SAID = /(?:(?:\d+(?:\.\d+)?|[¼½¾]|a couple of|a few|half an?|a half|an?|some|several) )?\S+(?: or so)?$/;
+
+/** The measures in the words, where each is, and what it is said as. */
+function measuresIn(text: string): { word: string; index: number }[] {
+  return [...text.matchAll(MEASURE)]
+    .filter((m) => !NOT_A_MEASURE.test(text.slice(0, m.index! + m[0].length)) && !(m[0] === "knot" && /^ and splice\b/.test(text.slice(m.index! + m[0].length))))
+    .map((m) => ({ word: m[0], index: m.index! }));
+}
+
+/**
+ * A measure the order does not hold. With the model frozen (jev-only-orders.md, T148) the officer asks rather than
+ * sends it up: the order is not carried out, and he names the words he could not place. A question back keeps its
+ * own question.
+ */
+function unused(clause: string, outcome: JevOutcome, left: { word: string; index: number }[]): JevOutcome {
+  if (!left.length || outcome.status === "escalate") return outcome;
+  // A question back of the reader's may come of the measure it could not place ("What course, sir?" of "steer 330 at 4 knots").
+  const verb = outcome.status === "exact" ? outcome.intent.kind : outcome.verb;
+  const said = left.map((m) => MEASURE_SAID.exec(clause.slice(0, m.index + m.word.length))![0]);
+  return { status: "clarify", ...(verb ? { verb } : {}), ...(outcome.status === "clarify" && outcome.options ? { options: outcome.options } : {}), question: `Beg pardon, sir: I don't follow the ${said.join(" and the ")}. Give me the order again, and that as an order of its own.` };
+}
 
 /**
  * The reading must use every measure in the words. The lexicon is safe because a reading has to
  * use every word; after Jev, code hunts for values and could pass over one ("steer 330 at 4
- * knots" read as "steer 330"). A measure the order does not hold sends the clause up instead.
+ * knots" read as "steer 330"). A measure the order does not hold is asked about instead.
  */
 function unusedMeasure(clause: string, outcome: JevOutcome, ctx: ParseContext): JevOutcome {
   if (outcome.status === "escalate") return outcome;
+  const all = measuresIn(clause);
   // A station order holds a rate and distances: what its reading leaves is what is unused.
   // A speed over hers, or a speed of our own: the knots are the order's value.
   if (outcome.status === "exact" && (outcome.intent.kind === "keep-speed" || (outcome.intent.kind === "keep-station" && outcome.intent.gainKn !== undefined))) {
-    const unused = [...clause.matchAll(MEASURE)].map((m) => m[0]).filter((x) => !/^knots?$/.test(x));
-    return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
+    return unused(clause, outcome, all.filter((m) => !/^knots?$/.test(m.word)));
   }
   if (outcome.status === "exact" && outcome.intent.kind === "keep-station") {
-    const left = readStationWords(clause, ctx).rest.join(" ");
-    const unused = [...left.matchAll(MEASURE)].map((m) => m[0]);
-    return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
+    const left = new Set(measuresIn(` ${readStationWords(clause, ctx).rest.join(" ")} `).map((m) => m.word));
+    return unused(clause, outcome, all.filter((m) => left.has(m.word)));
   }
   // A signal to a prize holds its steps' distances (rerecord-queue.md).
   if (outcome.status === "exact" && outcome.intent.kind === "signal-vessel" && outcome.intent.steps.some((s) => "miles" in s && s.miles !== undefined)) {
-    const unused = [...clause.matchAll(MEASURE)].map((m) => m[0]).filter((x) => !/^(?:miles?|nm|cables?|leagues?)$/.test(x));
-    return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
+    return unused(clause, outcome, all.filter((m) => !/^(?:miles?|nm|cables?|leagues?)$/.test(m.word)));
   }
   // A point given from a mark holds one distance (J6's UAT): any other measure is unused.
   if (outcome.status === "exact" && outcome.intent.kind === "make-for" && outcome.intent.off) {
-    const unused = [...clause.matchAll(MEASURE)].map((m) => m[0]).filter((x) => !/^(?:miles?|nm|cables?)$/.test(x));
-    return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
+    return unused(clause, outcome, all.filter((m) => !/^(?:miles?|nm|cables?)$/.test(m.word)));
   }
   // An anchoring order holds its fathoms, a departure by bearing its distance (the re-record of 2026-12-19).
   const holds = outcome.status === "exact" ? outcome.intent : null;
   // At anchor "cable" is the anchor's cable, no measure.
   // An officer aloft with a glass (T133): the glass is his telescope, not the half-hour glass.
+  // A ruse to gain time (T148): the time it is to buy is no value of it.
   const kept = holds?.kind === "anchor" ? (holds.fathoms !== undefined ? /^(?:fathoms?|cables?)$/ : /^cables?$/)
     : holds?.kind === "departure" && holds.by?.kind === "bearing" ? /^(?:miles?|nm|cables?)$/
-    : holds?.kind === "glass-aloft" ? /^glass(?:es)?$/ : null;
-  if (kept) {
-    const unused = [...clause.matchAll(MEASURE)].map((m) => m[0]).filter((x) => !kept.test(x));
-    return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
-  }
+    : holds?.kind === "glass-aloft" ? /^glass(?:es)?$/
+    : holds?.kind === "signal" && holds.what === "stall" ? /^(?:seconds?|minutes?|hours?|glass(?:es)?)$/ : null;
+  if (kept) return unused(clause, outcome, all.filter((m) => !kept.test(m.word)));
   // A weather gauge at a distance holds the distance's words.
   if (outcome.status === "exact" && outcome.intent.kind === "gauge" && outcome.intent.range !== undefined) {
     const d = findStationDistance(clause)!;
-    const unused = [...clause.matchAll(MEASURE)].filter((m) => m.index! < d.index || m.index! >= d.index + d.text.length).map((m) => m[0]);
-    return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
+    return unused(clause, outcome, all.filter((m) => m.index < d.index || m.index >= d.index + d.text.length));
   }
-  // A question back holds no values, so any measure in the words is unused by it.
   const i = outcome.status === "exact" ? outcome.intent : null;
   const run = i && "distanceNm" in i && i.distanceNm !== undefined ? findRun(clause) : null;
   const used = (at: number) => !!run && at >= run.index && at < run.index + run.text.length;
-  const unused = [...clause.matchAll(MEASURE)].filter((m) => !used(m.index!)).map((m) => m[0]);
-  return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
+  return unused(clause, outcome, all.filter((m) => !used(m.index)));
 }
