@@ -13,6 +13,8 @@ import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { decidesNow } from "../../src/orders/stops.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { HALF_MILE } from "../../src/orders/fighting-sail.ts";
 
 function play(): Session {
   const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null, par: false }));
@@ -77,6 +79,41 @@ describe("the master offers fighting sail as she nears an enemy's guns", () => {
     ours(v).quarters = null;
     for (let i = 0; i < 120; i++) stepWorld(v);
     expect(v.officers.findings.some((f) => f.kind === "fighting-sail")).toBe(false);
+  });
+});
+
+describe("unanswered, the master hauls them up himself as she closes (T137, Q6)", () => {
+  const taken = (w: World, steps: number) => {
+    const out = [];
+    for (let i = 0; i < steps; i++) out.push(...stepWorld(w).filter((e) => e.type === "FightingSailTaken"));
+    return out;
+  };
+  const range = (w: World) => { const us = ours(w).ship, vig = w.ships.find((v) => v.id === "vigilante")!.ship; return Math.hypot(vig.x - us.x, vig.y - us.y); };
+
+  it("no answer in two minutes, the enemy inside half a mile: he does it and says so", () => {
+    const s = play(), w = closing(s, 4.5);
+    expect(asked(s, w)).toBeDefined();
+    const said = taken(w, 250);
+    expect(said).toHaveLength(1);
+    expect(describeEvent(said[0]!, w)).toBe("Master: I've hauled up the fore course and taken in the topgallants, sir, as she's closing.");
+    expect(w.officers.inquiry?.kind).not.toBe("fighting-sail");
+    for (let i = 0; i < 240; i++) stepWorld(w);
+    expect(courses(w)).toEqual(["gear", "set"]);
+  });
+
+  it("not before two minutes; and while she is beyond half a mile he waits for the word", () => {
+    const s = play(), w = closing(s, 4.5);
+    expect(asked(s, w)).toBeDefined();
+    expect(taken(w, 220)).toEqual([]);
+    const t = play(), x = closing(t, 9.5);
+    const vig = x.ships.find((v) => v.id === "vigilante")!;
+    expect(asked(t, x)).toBeDefined();
+    vig.ship.u = 0;
+    const said: unknown[] = [];
+    for (let i = 0; i < 300; i++) said.push(...stepWorld(x).filter((e) => e.type === "FightingSailTaken"));
+    expect(range(x)).toBeGreaterThan(HALF_MILE);
+    expect(said).toEqual([]);
+    expect(x.officers.inquiry?.kind).toBe("fighting-sail");
   });
 });
 

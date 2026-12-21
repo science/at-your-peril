@@ -750,6 +750,10 @@ function eventWords(e: GameEvent, world: World): string | null {
       return d.how === "afire" ? `${her} is afire, sir!` : d.how === "deck" ? `The fire in ${theOf(d.name)}'s ${String(d.sail)} has come down on her deck, sir.` : `The fire in ${theOf(d.name)}'s ${String(d.sail)} is out, sir.`;
     }
     case "FireOut": return "The fire's out, sir.";
+    // The master, his question of fighting sail unanswered with the enemy closing (T137, Q6).
+    case "FightingSailTaken": return `I've hauled up the ${d.fore === "yes" ? "fore course" : "courses"}${d.light === "yes" ? " and taken in the topgallants" : ""}, sir, as she's closing.`;
+    // The sails wetted again at quarters (T137, Q8), or by the captain's order.
+    case "SailsWetted": return d.again ? "The sails are wetted again, sir." : "The sails are wetted, sir.";
     case "FireLost": return "The fire's reached the magazine, sir!";
     case "LandSighted": {
       // The land made out (NB12): by day its reach, at night a dark shore close; the nearest of it by the bow.

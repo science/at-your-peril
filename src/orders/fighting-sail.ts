@@ -10,6 +10,13 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 /** Within this of an armed enemy, closing, the courses come up ("as they near gun range"; ESTIMATE, a mile). */
 export const FIGHTING_SAIL_RANGE = NAUTICAL_MILE;
 
+/**
+ * Asked to haul up the courses and given no answer (T137, Q6, the user's interview, 2026-12-20): after this long (s),
+ * with the enemy closing inside HALF_MILE, the master does it himself and says so.
+ */
+export const FIGHTING_SAIL_WAIT = 120;
+export const HALF_MILE = NAUTICAL_MILE / 2;
+
 /** Light airs (Beaufort force 1, kn): the courses are kept set, for she wants all the way she can get (Rivoli, 1812). */
 export const LIGHT_AIRS_KN = 3;
 

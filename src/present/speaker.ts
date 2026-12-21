@@ -138,6 +138,8 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   // The officer of the watch: she is about to touch something, or has (officers.md); what he sees of the enemy (gunnery.md, D10).
   CloseQuarters: "officer-of-the-watch", ContactStarted: "officer-of-the-watch", Grounded: "officer-of-the-watch", Floated: "master", Bilged: "carpenter", WaterStarted: "first-lieutenant", GunsOverboard: "first-lieutenant", Sounding: "leadsman", LeadTooFast: "leadsman", LeadGoing: "master", DeepSounding: "master", DeepSeaGivenUp: "master", Struck: "officer-of-the-watch",
   BoatFouled: "officer-of-the-watch", SweepsShotAway: "first-lieutenant", NerveChanged: "first-lieutenant", SweepsToQuarters: "first-lieutenant", HerSailsLetFly: "officer-of-the-watch", HerFireSlackens: "officer-of-the-watch",
+  // The master hauls up the courses unasked (T137, Q6); the second lieutenant, the officer of the watch's voice, sees the sails wetted (Q8).
+  FightingSailTaken: "master", SailsWetted: "officer-of-the-watch",
   // The first lieutenant: quarters, the guns, the powder, the boats, the grapnels and the boarders.
   ClearedForAction: "first-lieutenant", GunsCastLoose: "first-lieutenant", GunsRunOut: "first-lieutenant", GunsSecured: "first-lieutenant",
   ShotsFired: "first-lieutenant", BroadsideReady: "first-lieutenant", BroadsideBears: "first-lieutenant", WillBear: "first-lieutenant", MarkNoLongerBears: "first-lieutenant", RuledBeaten: "first-lieutenant",

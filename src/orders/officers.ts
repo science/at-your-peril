@@ -54,7 +54,10 @@ import type { OrderSpec, GameEvent } from "./types.ts";
 import { designWindKn, judgeSail, presetWithin, recommendSail, sailTerms, spareWounded, steeredTwa, type SailJudgement } from "./judgement.ts";
 import { nameOfSails } from "../ship/groups.ts";
 import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
-import { createLieutenant, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
+import { closingFoe, createLieutenant, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
+import { FIGHTING_SAIL_WAIT, HALF_MILE } from "./fighting-sail.ts";
+// orders.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
+import { issueOrders } from "./orders.ts";
 import { createMidshipman, signalChecks, type MidshipmanState } from "./midshipman.ts";
 import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
@@ -417,6 +420,14 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // Bending the cables can wait likewise: unanswered, it gives way to a danger come due, as shoal water ahead (the-coast.md, CS7).
   if (o.inquiry?.kind === "cables-unbent" && comeDue("danger")) o.inquiry = null;
   if (o.inquiry?.kind === "nothing-aback" && (m !== null || Math.abs(norm180(envOf(world).wind.dir - ours(world).ship.heading)) <= ABACK_TWA)) o.inquiry = null; // rounding to, or the wind no longer aft
+  // Asked to haul up the courses and given no answer (T137, Q6, the user's interview, 2026-12-20): two minutes on, with
+  // the enemy closing inside half a mile, the master does it himself, as the captain's yes would, and says so.
+  if (o.inquiry?.kind === "fighting-sail" && t - o.inquiry.at >= FIGHTING_SAIL_WAIT && (closingFoe(world)?.range ?? Infinity) <= HALF_MILE) {
+    const { facts } = o.inquiry;
+    const specs = answerQuestion(world, "yes");
+    if (specs?.length) issueOrders(world, specs);
+    said.push({ t, type: "FightingSailTaken", significance: 2, data: { role: "master", fore: facts.fore ?? "no", light: facts.light ?? "no" } });
+  }
   if (o.inquiry) return said;
 
   const due = o.findings

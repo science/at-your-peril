@@ -425,7 +425,23 @@ function fightingSail(world: World): Seen | null {
   if (!q || beaufortForce(toKnots(world.wind.meanSpeed)) <= 1) return null;
   const { courses, light } = fightingSailOff(me);
   if (!courses.length) return null;
-  const spec = me.order?.spec;
+  const near = closingFoe(world);
+  if (!near) return null;
+  const sails = [...courses, ...light];
+  return noticed("fighting-sail", {
+    due: world.t,
+    facts: { name: spokenName(world, near.v.id) ?? near.v.ship.name, light: light.length ? "yes" : "no", fore: courses.length === 1 && courses[0] === "fore-course" ? "yes" : "no" },
+    matter: `fight ${q.since}`,
+    proposal: { kind: "handle-sail", work: "clew-up", sails, name: light.length ? "the courses and the topgallants" : "the courses" },
+  });
+}
+
+/**
+ * The armed enemy nearest us, within FIGHTING_SAIL_RANGE and closing, as our people see her, for the master's fighting
+ * sail: not one in chase of whom we stand as she runs, and none while we work for the weather gauge. Her range (m).
+ */
+export function closingFoe(world: World): { v: Vessel; range: number } | null {
+  const me = ours(world), spec = me.order?.spec;
   if (spec?.kind === "keep-station" && spec.weather) return null;
   const mine = sightOf(world, me, me);
   if (!mine) return null;
@@ -442,14 +458,7 @@ function fightingSail(world: World): Seen | null {
     if (chasing && seen.east * (seen.x - mine.x) + seen.north * (seen.y - mine.y) > 0) continue;
     if (!near || f.range < near.range) near = { v, range: f.range };
   }
-  if (!near) return null;
-  const sails = [...courses, ...light];
-  return noticed("fighting-sail", {
-    due: world.t,
-    facts: { name: spokenName(world, near.v.id) ?? near.v.ship.name, light: light.length ? "yes" : "no", fore: courses.length === 1 && courses[0] === "fore-course" ? "yes" : "no" },
-    matter: `fight ${q.since}`,
-    proposal: { kind: "handle-sail", work: "clew-up", sails, name: light.length ? "the courses and the topgallants" : "the courses" },
-  });
+  return near;
 }
 
 /**
