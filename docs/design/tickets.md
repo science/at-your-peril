@@ -1750,6 +1750,26 @@ The fix:
    fix); a right drag under the eraser pans in the deck browser test and erases nothing. Help (the chart topic) and
    the chart's player page: "Drag with the right button to move the chart, whatever tool is in hand."
 
+### T167. A boat under oars is drawn with her oars out (at-your-peril-75, after T166) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "Jolly boat shows no sail apparently while at sea - not sure if it's consistent or just right now
+(the cutter was showing sails)".
+
+What the journal shows (`journal/2026-12-21T04-28-56-first-command.jsonl`, t 5854 to 6420): the jolly boat was sent
+to take possession of the Vigilante, which lay nearly dead to windward. The wind was from 200°, and the boat steered
+220° to 224° at 1.5 knots under bare poles. That is right: she was pulling to windward under oars, where no sail would
+draw. But nothing on the page says she is pulling, so it looks like a fault. The deck page draws no oars
+(`tools/deck/src`).
+
+The coordinator's defaults:
+1. **The frame says how a boat goes:** under sail, under oars, or lying on her oars (adrift or waiting). It is read
+   from the engine's boat state, as the god view does.
+2. **The deck page draws her oars out** while she is pulled, five or six a side for a cutter and fewer for a jolly
+   boat. They sweep slowly at the stroke's pace, and lie still when she lies on her oars. Her mast and sail are
+   drawn only while she sails. The god view's label says "under oars" or "under sail".
+3. **Tests:** the frame's word for a boat pulling, sailing and waiting; the oars in the deck's browser picture for a
+   boat pulling. Help (the deck topic): "A boat pulling to windward shows her oars, not her sail."
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
