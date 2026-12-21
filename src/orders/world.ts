@@ -68,7 +68,7 @@ import { stepConvoy, type Convoy } from "./convoy.ts";
 import { stepConsorts } from "./consort.ts";
 import { stepSignalGun } from "./signal-gun.ts";
 import { stepMidshipman } from "./midshipman.ts";
-import { stationLimits } from "./judgement.ts";
+import { heldByPlan, stationLimits } from "./judgement.ts";
 import { stepCabin, type CabinState } from "./cabin.ts";
 import { callTheCaptain, type NightOrders } from "./night-orders.ts";
 import { shoalStop } from "./shoal-stop.ts";
@@ -725,6 +725,14 @@ export function stepWorld(world: World): GameEvent[] {
   // "The heels of us" is said only of a vessel faster than we are: slower, he says her speed and ours by the watch's
   // figure and the log, and that he cannot close her as fast as the captain would like (the coordinator's default 5,
   // from the agent's UAT, 2026-12-19: "has the heels of us" of the Vigilante making two knots to our three).
+  // Under the captain's plan (T160) it is the plan that holds her, and he says so and what she would carry: not on this
+  // course alone, for the most that draws on it is then more than the plan.
+  for (let i = 0; i < events.length; i++) {
+    const e = events[i]!;
+    if (e.type !== "SpeedBeyond" || e.data?.why !== "heels") continue;
+    const held = heldByPlan(world);
+    if (held) events[i] = { ...e, data: { ...e.data, ...held } };
+  }
   for (let i = 0; i < events.length; i++) {
     const e = events[i]!;
     if (e.type !== "SpeedBeyond" || e.data?.why !== "heels" || typeof e.data.vessel !== "string") continue;

@@ -416,7 +416,10 @@ function eventWords(e: GameEvent, world: World): string | null {
       const handy = d.why === "handy" ? `I cannot hold her under ${knotsWords(Math.ceil(Number(d.leastKn) * 2) / 2)} on this course and keep her handy` : null;
       if (handy) return d.vessel === undefined ? `${handy}, sir.` : `We'll overrun ${vesselName(world, d.vessel)}, sir: ${handy}.`;
       // A speed of our own, with no vessel.
+      // Held by the captain's plan (T160): the plan named, and what she would carry without it.
+      const held = d.why === "heels" && d.held !== undefined ? `under ${String(d.held)}, as you ordered. She'd carry ${String(d.carry)}.` : null;
       if (d.vessel === undefined && d.kn !== undefined) {
+        if (held) return `She'll not make ${knotsWords(Number(d.kn))}, sir, ${held}`;
         return d.why === "heels" ? `She'll not make ${knotsWords(Number(d.kn))}, sir, under ${d.course ? "all the sail that will draw on this course" : "all the sail she'll bear"}.` : `She'll not go as slow as ${knotsWords(Number(d.kn))}, sir, even with every sail spilled.`;
       }
       const name = vesselName(world, d.vessel);
@@ -425,6 +428,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.why === "heels" && d.herKn !== undefined && d.ourKn !== undefined && halves(d.herKn) < halves(d.ourKn)) {
         return `I can't close ${name} as fast as you'd like, sir: she makes ${knotsWords(halves(d.herKn))} to our ${knotsWords(halves(d.ourKn)).replace(/ knots?$/, "")}.`;
       }
+      if (held) return `${capital(name)} has the heels of us, sir, ${held}`;
       return d.why === "heels" ? `${capital(name)} has the heels of us, sir, ${d.course ? "on this course, under all the sail that will draw" : "under all the sail she'll bear"}.` : `We'll overrun ${name}, sir, even with every sail spilled.`;
     }
     // Said as the seaman feels it, relative to her (Falconer's "veer" is the wind drawing aft), not clockwise or anticlockwise.

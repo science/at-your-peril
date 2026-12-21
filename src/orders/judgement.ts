@@ -94,6 +94,18 @@ export function sailCeiling(world: World, v: Vessel = ours(world)): SailCeiling 
 }
 
 /**
+ * Whether the captain's plan holds her to less than she would carry (T160): its name, and the plan the master would
+ * carry were it not for it; null with no plan named, or when what she would carry is within it. "She has the heels of
+ * us" is then said of the plan, not of all she'll bear.
+ */
+export function heldByPlan(world: World): { held: string; carry: string } | null {
+  const c = sailCeiling(world);
+  if (!c) return null;
+  const carry = recommendSail(world, { free: true }).preset;
+  return withinCeiling(ours(world).cls, carry, c) ? null : { held: c.name, carry };
+}
+
+/**
  * Whether plan `preset` is within plan `terms`: every sail it sets is set in `terms`, reefed at
  * least as deep.
  */

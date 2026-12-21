@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { KNOT } from "../../src/core/units.ts";
 import { conOf } from "../../src/orders/con.ts";
-import { stationLimits, withinCeiling } from "../../src/orders/judgement.ts";
+import { heldByPlan, stationLimits, withinCeiling } from "../../src/orders/judgement.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { outOfAction } from "../../src/trials/damaged.ts";
 import { frigateAtSea, sail } from "./support.ts";
@@ -29,6 +29,18 @@ describe("a sail plan named is the master's to keep (T160)", () => {
     expect(conOf(w).sails).toBe("master");
     sail(w, 300);
     expect(conOf(w).sails).toBe("master");
+  });
+
+  // The measure (2026-12-21): ordered to close the Furet under the topsails the plan named, he kept to them and said "she
+  // has the heels of us, under all the sail she'll bear". It is the captain's plan that holds her: he says so.
+  it("when the plan named holds her to less than she would carry, he knows it is the captain's plan that holds her", () => {
+    const { w, s } = at("plain sail", 120, 11);
+    expect(heldByPlan(w)).toBeNull();
+    say(s, "make topsails");
+    expect(heldByPlan(w)).toEqual({ held: "topsails", carry: expect.any(String) });
+    expect(heldByPlan(w)!.carry).not.toBe("topsails");
+    say(s, "carry all the sail she'll bear");
+    expect(heldByPlan(w)).toBeNull();
   });
 
   it("topsails in a rising wind: he reefs them, and sets nothing above them", () => {
