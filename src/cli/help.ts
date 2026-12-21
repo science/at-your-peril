@@ -1571,8 +1571,8 @@ pumps. Repairs: fother the leak, fish the mainmast, repair the sails, cut away t
 Ordered to fire under French colours, the first lieutenant asks to hoist yours: "no" is perfidy.
 
 The day ends when all is struck or gone, at the evening fog, when an escort boards you beaten
-(three in five down, or disabled; "repel boarders" holds her off), or once both escorts have
-struck by your word: make for port (or quit), the rest let go. A struck escort near holds it.
+(three in five down, or disabled; "repel boarders" holds her off), or by your word (make for port,
+or quit) once both escorts have struck or you are told the day is a success: end it, or play on.
 ${more("first-command.md")}`,
     examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "lay the Marie-Jeanne aboard", "fire at the Vigilante as they bear", "how many men have we lost?", "how are the people?", "damage report", "what work is in hand?", "is a crew fishing the mainmast?", "sound the well", "man the pumps", "fother the leak", "fish the mainmast", "send men back to the guns", "shift work crews back to the starboard guns", "repair the damage", "haul off and refit", "what vessels are in sight?", "how many prizes have we?", "hail the Vigilante to send her boat", "where are our boats?", "prepare to repel boarders", "make for port", "has the Vigilante struck?"], commands: ["status"] },
   },

@@ -44,7 +44,8 @@ describe("ending the first command's day once both escorts have struck (T132)", 
     const s = play(), w = s.clock.world;
     escortsStruck(w);
     const asked = say(s, "wait 2");
-    expect(asked).toContain("Both escorts have struck, sir, and we have a prize. Shall we gather her and make for the rendezvous off Ushant, and let the rest go?");
+    // A prize taken: the day a success, so T149's offer in place of T132's.
+    expect(asked).toContain("The day's work may be counted a success, sir. Shall we gather the prizes and make for the rendezvous, or is there more to be done?");
     const out = say(s, "yes");
     expect(w.convoy!.ended).toBe("made-port");
     expect(out).toContain("Your letter to Admiral Sir Edmund Carrow");
@@ -59,13 +60,13 @@ describe("ending the first command's day once both escorts have struck (T132)", 
     const s = play(), w = s.clock.world;
     escortsStruck(w);
     w.convoy!.vessels.find((x) => x.id === "deux-freres")!.state = "struck";
-    expect(say(s, "wait 2")).not.toContain("Both escorts have struck");
+    expect(say(s, "wait 2")).not.toContain("counted a success");
     w.convoy!.vessels.find((x) => x.id === "deux-freres")!.state = "escaped";
-    expect(say(s, "wait 2")).toContain("Both escorts have struck");
+    expect(say(s, "wait 2")).toContain("counted a success");
     say(s, "no");
     expect(w.convoy!.ended).toBeNull();
-    expect(say(s, "wait 20")).not.toContain("Both escorts have struck");
-    expect(say(s, "wait 15")).toContain("Both escorts have struck");
+    expect(say(s, "wait 20")).not.toContain("counted a success");
+    expect(say(s, "wait 15")).toContain("counted a success");
   });
 
   it("the order: refused while an escort has not struck, and ends the day once both have", () => {
@@ -132,8 +133,9 @@ describe("ending the first command's day once both escorts have struck (T132)", 
   it("status says the day may be ended once it may", () => {
     const s = play(), w = s.clock.world;
     expect(say(s, "status")).not.toContain("make for port");
-    escortsStruck(w);
+    escortsStruck(w, false);
     say(s, "wait 1");
+    // Both struck and no prize: may be ended, but no success to tell of (T149).
     expect(say(s, "status")).toContain("Both escorts have struck: you may make for port (make for port, or quit) and let the rest go.");
   });
 });

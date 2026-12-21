@@ -1624,8 +1624,8 @@ pumps. Repairs: fother the leak, fish the mainmast, repair the sails, cut away t
 Ordered to fire under French colours, the first lieutenant asks to hoist yours: "no" is perfidy.
 
 The day ends when all is struck or gone, at the evening fog, when an escort boards you beaten
-(three in five down, or disabled; "repel boarders" holds her off), or once both escorts have
-struck by your word: make for port (or quit), the rest let go. A struck escort near holds it.
+(three in five down, or disabled; "repel boarders" holds her off), or by your word (make for port,
+or quit) once both escorts have struck or you are told the day is a success: end it, or play on.
 More: docs/player/first-command.md
 ```
 

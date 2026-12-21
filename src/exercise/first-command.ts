@@ -24,7 +24,7 @@ import { drawFrenchCrew } from "../ship/crews.ts";
 import { crewCompany } from "../crew/enemy-company.ts";
 import { createCaptain, drawCharacter } from "../orders/captain.ts";
 import { seedFor } from "../orders/world.ts";
-import { belowParMet, convoyCount, createConvoy, mayMakeForPort, parMet, type ConvoyVessel } from "../orders/convoy.ts";
+import { belowParMet, convoyCount, createConvoy, dayComplete, mayMakeForPort, parMet, type ConvoyVessel } from "../orders/convoy.ts";
 import { drawMaster } from "../orders/merchant-master.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -128,7 +128,9 @@ export function convoyStatus(w: World): string {
   const prizes = [taken ? `${count(taken, "prize")} taken${sent ? ` (${sent === taken ? (taken === 1 ? "sent in" : "all sent in") : `${numberWords(sent)} sent in`})` : ""}` : "", struck ? `${count(struck, "vessel")} struck, not yet boarded` : ""].filter(Boolean).join(", ") || "no prizes";
   const day = c.ended ? "the day is done" : `${h ? `${h} h ` : ""}${m} min until the evening fog`;
   // Once the day may be ended (T132), said: the rest is mopping up, and may be left.
-  const may = mayMakeForPort(w) ? " Both escorts have struck: you may make for port (make for port, or quit) and let the rest go." : "";
+  // The day a success (T149): said so while it holds, never whether above or below par.
+  const may = dayComplete(w) ? " The day's work may be counted a success: you may end it now (make for port, or quit), or play on for more."
+    : mayMakeForPort(w) ? " Both escorts have struck: you may make for port (make for port, or quit) and let the rest go." : "";
   return `The convoy: ${prizes}; ${n.escortsBeaten} of ${n.escorts} escorts struck; ${day}.${may}`;
 }
 

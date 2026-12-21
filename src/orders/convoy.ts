@@ -753,7 +753,25 @@ export function mayMakeForPort(w: World): boolean {
   const c = w.convoy;
   if (!c || c.ended || c.stranger) return false;
   const n = convoyCount(w);
-  return n.escorts > 0 && n.escortsBeaten === n.escorts;
+  return (n.escorts > 0 && n.escortsBeaten === n.escorts) || dayComplete(w);
+}
+
+/** An unstruck enemy man-of-war this near (m) is still fighting us, and the day is not yet done (T149: "say 1/2 mile"). */
+export const STILL_FIGHTING = NAUTICAL_MILE / 2;
+
+/**
+ * The day complete with a success (T149, the user): par, or one escort beaten and a prize taken, and no unstruck escort
+ * within half a mile. The player is told so, never whether it is above or below par.
+ */
+export function dayComplete(w: World): boolean {
+  const c = w.convoy;
+  if (!c || c.ended || c.stranger) return false;
+  if (!parMet(w) && !belowParMet(w)) return false;
+  const us = ours(w);
+  return !c.vessels.some((x) => {
+    const v = x.role === "escort" ? vesselOf(w, x.id) : undefined;
+    return !!v && !v.rulings?.beaten && rangeTo(us.ship, v.ship) <= STILL_FIGHTING;
+  });
 }
 
 /** The escorts that have not struck, by name, nearest first in the convoy's order: why the day cannot yet be ended. */
@@ -771,8 +789,9 @@ export function makeForPortOffered(w: World): boolean {
   const c = w.convoy;
   if (!c || !mayMakeForPort(w)) return false;
   if (c.vessels.some((x) => x.role === "merchant" && x.state === "struck" && vesselOf(w, x.id))) return false;
-  // Every merchant taken or gone: nothing to let go, and the day ends of itself (T147, 7).
-  if (c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped")) return false;
+  // Every merchant taken or gone with both escorts struck: nothing to let go, and the day ends of itself (T147, 7).
+  const n = convoyCount(w);
+  if (n.escortsBeaten === n.escorts && c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped")) return false;
   return !awaitsPossession(w, c);
 }
 

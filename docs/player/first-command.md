@@ -702,7 +702,15 @@ once.
 The day ends when both escorts have struck and every merchant is taken or gone, or when the
 evening fog comes down, six hours after daybreak.
 
-**Once both escorts have struck you may end it yourself.** The merchants still running are
+**Once the day is a success you are told so, and may end it.** A success is one escort beaten and
+a prize taken, or better. When it holds and no French man-of-war that has not struck is within half a
+mile of you, the first lieutenant says: "The day's work may be counted a success, sir. Shall we
+gather the prizes and make for the rendezvous, or is there more to be done?", and under it: "(The
+level is complete. You may end it now, or play on for more.)" Yes ends the day; no, and you play on
+for more, and he asks again in half an hour, then each hour. `status` says so while it holds. You are
+not told how well the day went: the Admiral's answer to your letter says that.
+
+**Once both escorts have struck you may end it yourself,** even with no prize taken. The merchants still running are
 mopping up, and you need not chase them. `make for port` (or "that will do for today", "gather
 the prizes and make sail for home", "let the rest go") ends the day there: the sloop makes for
 the rendezvous off Ushant with what prizes she has. It is judged as it stands: par with a prize

@@ -271,6 +271,10 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     const was = e.data?.was ? `The ${e.data.was} ${why}, sir. ` : "";
     return spoken("first-lieutenant", e.data?.name ? `${was}I'm engaging the ${e.data.name}.` : `${was}There's none fighting us now. I await your orders, sir.`);
   }
+  // The day complete (T149): the first lieutenant's offer, and the game's plain note under it, once.
+  if (e.type === "Inquiry" && e.data?.kind === "make-for-port" && (e.data.facts as Record<string, string> | undefined)?.complete) {
+    return `${spoken("first-lieutenant", eventWords(e, world) ?? "")}\n(The level is complete. You may end it now, or play on for more.)`;
+  }
   if (e.type === "CaptainWounded") return `(You are struck down.)\n${spoken("first-lieutenant", "The captain's hit! Carry him below, handsomely there. I have the ship! Stand to your guns!")}`;
   const words = eventWords(e, world);
   // An officer aloft with a glass reports in his own name (aloft.ts, T133).
@@ -1118,6 +1122,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "leave-the-day": { const ask = "Shall I leave the rest of the day to the officers?"; return [ask, ask]; }
     case "make-for-port": {
       if (f.left) return ["Leave her?", "Leave her?"];
+      if (f.complete) { const ask = "Shall we gather the prizes and make for the rendezvous, or is there more to be done?"; return [ask, ask]; }
       const n = Number(f.prizes ?? 0), ask = `Shall we ${n ? `gather ${n === 1 ? "her" : "them"} and ` : ""}make for the rendezvous off Ushant, and let the rest go?`;
       return [ask, ask];
     }
@@ -1394,6 +1399,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "make-for-port": {
       // A struck escort close by and not boarded (T147, 8).
       if (f.left) return end(`The ${f.left} lies ${f.lee === "yes" ? "under our lee" : `${cablesWords(Number(f.cables) * CABLE)} off`}, sir, struck and not boarded.`);
+      if (f.complete) return end("The day's work may be counted a success, sir.");
       const n = Number(f.prizes ?? 0);
       return end(`Both escorts have struck, sir, ${n === 0 ? "though we have no prize" : n === 1 ? "and we have a prize" : `and we have ${countWords(n)} prizes`}.`);
     }
