@@ -41,6 +41,8 @@ function scene(): World {
   const cv = w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!;
   cv.state = "struck";
   cv.believes = "enemy";
+  // Her master does not run while the cutter is held off by our signals (T151): this is about the signals.
+  cv.weighAt = Infinity;
   showColours(mj, "none");
   issueOrder(w, { kind: "make-sail", preset: "bare poles" }, mj);
   for (let i = 0; i < 600; i++) stepWorld(w); // sighted and made out

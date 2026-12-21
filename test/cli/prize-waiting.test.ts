@@ -37,7 +37,8 @@ function struck(s: Session, fight: boolean): World {
   } else Object.assign(vig.ship, { x: us.ship.x + 40 * CABLE * 10, y: us.ship.y });
   keepKnown(w, us);
   const cv = w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!;
-  Object.assign(cv, { state: "struck", struckAt: w.t - PRIZE_WAIT_S - 10, byUsSince: null });
+  // Her master does not run when left (T151): these tests are about the first lieutenant's offers.
+  Object.assign(cv, { state: "struck", struckAt: w.t - PRIZE_WAIT_S - 10, byUsSince: null, weighAt: Infinity });
   return w;
 }
 /** Step until the first lieutenant asks about her (at most two minutes); his question. */

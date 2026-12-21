@@ -446,7 +446,8 @@ function stepLeftStruck(w: World, out: GameEvent[]): void {
       cv.leftWarned = true;
       out.push(ev(w, "StruckLeftBehind", 2, { vessel: v.id, name: v.ship.name }));
     }
-    if (cv.herBoat || englishNear(w, v, LEFT_RANGE)) { delete cv.leftSince; delete cv.weighAt; continue; }
+    // Held, the time left alone starts again; his next weighing stands (no sooner than ten minutes after his last).
+    if (cv.herBoat || englishNear(w, v, LEFT_RANGE)) { delete cv.leftSince; continue; }
     cv.leftSince ??= w.t;
     if (w.t - cv.leftSince < LEFT_FOR_S - 1e-9 || (cv.weighAt !== undefined && w.t < cv.weighAt - 1e-9)) continue;
     cv.weighAt = w.t + RUN_AGAIN_EVERY_S;
