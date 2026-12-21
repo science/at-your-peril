@@ -35,6 +35,9 @@ loaded behind shut ports, waiting for the word to run out.
 - `load with grape` (or `load`, `load your guns`, `load the starboard guns with double shot`,
   `double shot your guns`). The guns are cast loose if need be and loaded, but not run out.
   "Starboard guns loaded with grape, sir."
+- `run the guns in` (or `run in the starboard guns`, `run in the bow chasers`). The guns run out
+  are hauled in from their ports, a few seconds' work. They stay cast loose and loaded, the crews at
+  them, and run out again in seconds: "Guns run in, sir." Securing them is another thing.
 - `secure your guns` (or `house the guns`, `secure the starboard battery`). The guns are run in,
   the ports shut, and each gun lashed against the side. A minute and a half.
 

@@ -125,7 +125,7 @@ export type DeckIntent =
   /** `quietly`: without the drum and fife, the word passed (the-convoy-and-the-summons.md, 3b). */
   | { kind: "quarters"; beat: "to" | "retreat"; quietly?: true }
   /** Cast loose, run out, or house and secure the guns; one side if named. */
-  | { kind: "guns"; work: "cast-loose" | "run-out" | "secure"; side?: GunSide }
+  | { kind: "guns"; work: "cast-loose" | "run-out" | "run-in" | "secure"; side?: GunSide; port?: "bow" | "stern" }
   /** Load with a shot if named; one side if named. `fresh`: draw any stale charge and load fresh powder. */
   | { kind: "load"; shot?: ShotKind; side?: GunSide; fresh?: true }
   /** Fire as they bear, or a broadside; a side and the target if named ("fire on the cask as they bear"). */

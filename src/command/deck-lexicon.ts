@@ -419,7 +419,7 @@ const CHASE_FRAMES: [RegExp, (m: RegExpMatchArray) => "bow" | "stern" | "back"][
   [/^(?:shift|move) (?:guns?|chasers|chase guns) (forward|aft)(?: for chasing)?$/, (m) => (m[1] === "forward" ? "bow" : "stern")],
   // "Shift the bow chasers forward" (the first lieutenant's own words, offering a warning shot by them).
   [/^(?:shift|move|bring|get) (bow|stern) chasers? (?:forward|aft|into place|up)(?: for chasing)?$/, (m) => m[1] as "bow" | "stern"],
-  [new RegExp(`^(?:return|house|run in|unship) (?:chasers?|chase guns)${BROADSIDE}$`), () => "back"],
+  [new RegExp(`^(?:return|house|unship) (?:chasers?|chase guns)${BROADSIDE}$`), () => "back"],
   [new RegExp(`^(?:shift|move|put) (?:chasers?|chase guns) back${BROADSIDE}$`), () => "back"],
 ];
 
@@ -648,9 +648,9 @@ const GUN_SIDES: Record<string, GunSide> = { starboard: "starboard", larboard: "
 /** Words that add nothing to an order to the guns: "run out all your great guns". */
 const GUN_FILL = new Set(["your", "our", "all", "great", "greatguns"]);
 const GUN_NOUNS = new Set(["guns", "battery", "broadside", "greatguns"]);
-type GunWork = "cast-loose" | "run-out" | "secure";
+type GunWork = "cast-loose" | "run-out" | "run-in" | "secure";
 const GUN_VERBS: [string[], GunWork, boolean][] = [ // the words, the work, and whether the guns must be named
-  [["cast", "loose"], "cast-loose", false], [["run", "out"], "run-out", false], [["secure"], "secure", true], [["house"], "secure", true],
+  [["cast", "loose"], "cast-loose", false], [["run", "out"], "run-out", false], [["run", "in"], "run-in", false], [["secure"], "secure", true], [["house"], "secure", true],
 ];
 
 /** A side named first among the words, taken off them. */
@@ -665,8 +665,15 @@ function takeGuns(rest: string[], broadside = true): boolean {
 }
 const withSide = <T extends object>(o: T, side?: GunSide) => (side ? { ...o, side } : o);
 
-/** "cast loose your guns", "run out the starboard battery", "house the guns". */
+/** "cast loose your guns", "run out the starboard battery", "house the guns", "run the guns in", "run in the bow chasers". */
 function readGuns(words: string[]): DeckIntent | null {
+  // "Run the guns in", "run the starboard guns in" (T159): the "in" after the guns.
+  if (words[0] === "run" && words.length > 2 && words.at(-1) === "in" && words[1] !== "in") words = ["run", "in", ...words.slice(1, -1)];
+  // "Run in the bow chasers" (T159): they run in where they stand.
+  if (words[0] === "run" && words[1] === "in") {
+    const rest = words.slice(2).filter((w) => !GUN_FILL.has(w));
+    if (rest.length === 2 && (rest[0] === "bow" || rest[0] === "stern") && /^chasers?$/.test(rest[1]!)) return { kind: "guns", work: "run-in", port: rest[0] };
+  }
   for (const [verb, work, named] of GUN_VERBS) {
     if (verb.some((w, i) => words[i] !== w)) continue;
     const rest = words.slice(verb.length).filter((w) => !GUN_FILL.has(w) || w === "greatguns");
@@ -1759,7 +1766,7 @@ export function findPrizeSteps(clause: string, ctx: ParseContext): { steps: Priz
 
 /** The chase guns' ports named: the bow or the stern, or back to the broadside. */
 export function findChaserPort(clause: string): "bow" | "stern" | "back" | undefined {
-  if (/\b(?:back|return\w*|house|broadsides?|unship|run in)\b/.test(clause)) return "back";
+  if (/\b(?:back|return\w*|house|broadsides?|unship)\b/.test(clause)) return "back";
   if (/\b(?:bow|bows|forward|forrard|ahead|forecastle|fo'c'sle)\b/.test(clause)) return "bow";
   if (/\b(?:stern|aft|astern|after|quarterdeck|cabin)\b/.test(clause)) return "stern";
   return undefined;

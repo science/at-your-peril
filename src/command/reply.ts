@@ -59,7 +59,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "tack": case "wear": case "heave-to": case "refit": case "sail-course": case "carry-sail": case "belay": return true;
     // The orders on deck (every-order-understood.md, O3).
     case "quarters": return i.beat === "to" || i.beat === "retreat";
-    case "guns": return ["cast-loose", "run-out", "secure"].includes(i.work) && side(i.side);
+    case "guns": return ["cast-loose", "run-out", "run-in", "secure"].includes(i.work) && side(i.side) && (i.port === undefined || i.port === "bow" || i.port === "stern");
     case "load": return (i.shot === undefined || SHOTS.has(i.shot)) && side(i.side) && (i.fresh === undefined || (i.fresh === true && i.shot === undefined));
     case "gauge": return mark(i.target) && (i.range === undefined || (typeof i.range === "number" && i.range > 0));
     case "fire": if (i.how === "chasers") return (i.port === undefined || i.port === "bow" || i.port === "stern") && (i.target === undefined || mark(i.target) || known(i.target));

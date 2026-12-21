@@ -969,8 +969,8 @@ and 14 32-pounder carronades on the quarterdeck and forecastle. help firing for 
                               guns). Shot: round, double, bar, chain, grape, canister (or case).
                               Loaded with another, he asks to draw it ("They're loaded with
                               round, sir"); no, they fire it first. Before quarters, kept to clear
-  secure your guns            (or house the guns, secure the starboard battery). Run in, the
-                              ports shut, the guns lashed. A minute and a half
+  run the guns in             (or run in the bow chasers) cast loose and loaded still, not lashed
+  secure your guns            (or house the guns) run in, ports shut, lashed: a minute and a half
   draw the charges and reload (or reload with fresh powder) draw any stale charge and load fresh.
                               Clearing for action does it already
   status                      names the guns once they are worked

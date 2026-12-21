@@ -4079,6 +4079,66 @@
       "model": []
     },
     {
+      "id": "guns-run-in",
+      "section": "deck",
+      "status": "active",
+      "canonical": "run the guns in",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guns",
+          "work": "run-in"
+        }
+      },
+      "lexicon": [
+        "run the guns in",
+        "run in the guns",
+        "run in your guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "guns-run-in-starboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "run the starboard guns in",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guns",
+          "work": "run-in",
+          "side": "starboard"
+        }
+      },
+      "lexicon": [
+        "run the starboard guns in",
+        "run in the starboard battery"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "chasers-run-in",
+      "section": "deck",
+      "status": "active",
+      "canonical": "run in the bow chasers",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guns",
+          "work": "run-in",
+          "port": "bow"
+        }
+      },
+      "lexicon": [
+        "run in the bow chasers",
+        "run the bow chasers in"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "guns-secure-starboard",
       "section": "deck",
       "status": "active",

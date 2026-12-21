@@ -23,6 +23,18 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+### T159: run the guns in (48, 2026-12-21)
+
+"Run the guns in" rolls them in, cast loose and loaded, the crews at them; "secure" lashes them (the user). New work
+`{ kind: "guns", work: "run-in", side?, port? }` (fixture groups `guns-run-in`, `guns-run-in-starboard`,
+`chasers-run-in`). At the run, add the Jev verb `run_in_guns` ("run the guns in from their ports, cast loose still"),
+read in `decide.ts` as `run_out_guns` is (`sided`, and a chase port by `findChaserPort` when chasers are named), and
+until then `secure_guns` of words that say "run ... in" and not secure, house or lash is read as running in. Jev lines:
+
+- `guns-run-in`: "haul the guns in from the ports"; "bring the guns in, but keep them loaded"
+- `guns-run-in-starboard`: "run in the starboard side's guns"
+- `chasers-run-in`: "haul the bow chasers in"
+
 ### T158: an officer sent forward or aft to steady the guns (48, 2026-12-21)
 
 "Put Mr Lisle foward at the guns" (the user's UAT) went to Jev as `man_guns` at 0.58. The lexicon now reads an officer

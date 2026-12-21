@@ -50,7 +50,7 @@ import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
-import { castLoose, chasersReadyIn, crewlessGuns, drawAndLoad, ensureGuns, gunsOf, manSide, heldOtherThan, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
+import { castLoose, chasersReadyIn, crewlessGuns, drawAndLoad, ensureGuns, gunsOf, manSide, heldOtherThan, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runIn, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireByBroadside, holdForWord, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
@@ -649,17 +649,18 @@ function boatAnswer(world: World, what: "away" | "recall" | "possess", id: strin
   return [boatInPlace(world) === id ? `The ${name}'s alongside, sir.` : `The ${name} has our line, sir: they're hauling her alongside.`];
 }
 
-type GunWork = "cast-loose" | "run-out" | "secure";
+type GunWork = "cast-loose" | "run-out" | "run-in" | "secure";
 const GUN_WORK: Record<GunWork, { order: string; done: string }> = {
   "cast-loose": { order: "Cast loose your guns", done: "cast loose" },
   "run-out": { order: "Run out", done: "run out" },
+  "run-in": { order: "Run in", done: "in" },
   secure: { order: "Secure", done: "secured" },
 };
 
 /** The answer to "cast loose your guns", "run out the starboard guns" or "secure the guns". */
-function gunsAnswer(world: World, what: GunWork, side?: GunSide): string[] {
-  const r: GunsAnswer = what === "cast-loose" ? castLoose(world, side) : what === "run-out" ? runOut(world, side) : secureGuns(world, side);
-  const guns = side ? `the ${side} guns` : "the guns";
+function gunsAnswer(world: World, what: GunWork, side?: GunSide, port?: "bow" | "stern"): string[] {
+  const r: GunsAnswer = what === "cast-loose" ? castLoose(world, side) : what === "run-out" ? runOut(world, side) : what === "run-in" ? runIn(world, side, ours(world), port) : secureGuns(world, side);
+  const guns = port ? `the ${port} chasers` : side ? `the ${side} guns` : "the guns";
   if (r.ok) {
     const when = secondsWords(r.seconds);
     // Guns no crew can work stay as they are: said now, not left for the report (75's agent UAT).
@@ -1035,7 +1036,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     offerQuarters(world);
     return ["We're not at quarters, sir, and the boarders are mustered when the drum beats. Shall I beat to quarters?"];
   }
-  if (order.kind === "guns") return gunsAnswer(world, order.work, order.side);
+  if (order.kind === "guns") return gunsAnswer(world, order.work, order.side, order.port);
   if (order.kind === "yaw") {
     const id = order.target ?? gunTarget(world)?.id;
     if (order.each) return [id ? yawToFire(world, id) : "Yaw to fire on which vessel, sir?"];

@@ -506,7 +506,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "beat_retreat": return ok({ kind: "quarters", beat: "retreat" });
     case "cast_loose_guns": return ok(sided({ kind: "guns", work: "cast-loose" }));
     case "run_out_guns": return ok(sided({ kind: "guns", work: "run-out" }));
-    case "secure_guns": return ok(sided({ kind: "guns", work: "secure" }));
+    case "secure_guns": return ok(sided({ kind: "guns", work: /\brun\b(?:.*\bin\b)/.test(clause) && !/\b(?:secure|house|lash)/.test(clause) ? "run-in" : "secure" }));
     case "load_guns": {
       if (findFresh(clause)) return ok(sided({ kind: "load", fresh: true }));
       const shot = findShot(clause);
@@ -687,6 +687,9 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "get_spares_up": return ok({ kind: "bend", up: true });
     case "strike_spares_down": return ok({ kind: "bend", down: true });
     case "shift_chasers": {
+      // "Run in the bow chasers" is running them in where they stand (T159), not shifting them.
+      const runIn = /\brun (?:the |our )?(?:(bow|stern) )?(?:chasers?|chase guns) in\b|\brun in (?:the |our )?(?:(bow|stern) )?(?:chasers?|chase guns)\b/.exec(clause);
+      if (runIn) { const at = runIn[1] ?? runIn[2]; return ok(at ? { kind: "guns", work: "run-in", port: at as "bow" | "stern" } : { kind: "guns", work: "run-in" }); }
       const port = findChaserPort(clause);
       return port ? ok({ kind: "chasers", port }) : ask("To the bow ports, sir, or the stern?");
     }
