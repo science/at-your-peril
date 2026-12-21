@@ -1770,6 +1770,34 @@ The coordinator's defaults:
 3. **Tests:** the frame's word for a boat pulling, sailing and waiting; the oars in the deck's browser picture for a
    boat pulling. Help (the deck topic): "A boat pulling to windward shows her oars, not her sail."
 
+### T168. Her boat seen coming across: the hail to send her captain shown and reported (at-your-peril-75, after T167) (the user's UAT, 2026-12-20)
+
+The user, in UAT, hailed the struck Furet to send her captain across. They waited about eight minutes with nothing
+reported or drawn, until "the Furet is ours". The user: "Ticket it but with some abstraction: we don't actually need
+to touch the jolly boat she sends across - she puts it in the water it sails near us, waits 30 seconds and then sails
+back, and once across can disappear back onto the boat."
+
+How it stands: her boat is timed, not a vessel (`src/orders/her-boat.ts`, T62). The phases are lowering (`LOWER_S`,
+180 s), across at `PULL_MS` (1.2 m/s), changing (`CHANGE_S`, 120 s) and back. Only the last makes an event,
+`PrizeBoarded`.
+
+The user's direction, with the coordinator's defaults:
+1. **Drawn, not a vessel.** Her boat stays an abstraction: no collision and no orders. It is never ours to touch or
+   to signal, and it is not in the parser's vessels.
+   - The frame carries her boat while it is in the water: where it is now, worked out from the phase and its timing.
+   - The deck page and the god view draw it, a small boat under oars (T167's oars).
+2. **The path.** She appears in the water at her side, then pulls across to about 30 m off our lee quarter. She lies
+   there 30 seconds (`CHANGE_S` becomes 30), pulls back, and is gone when she reaches her side again.
+3. **The reports.** The officer of the watch, routine, no pause:
+   - lowering: "The Furet's getting her boat in the water, sir."
+   - across: "Her boat's pulling across, sir."
+   - alongside: "Her boat's alongside, sir: her captain's coming up the side with his papers."
+   - away: "Mr Hext is away to her with five men."
+   - Then "The Furet is ours" as now.
+4. **`status`** says where it stands while it is under way ("the Furet's boat: alongside").
+5. **Tests:** the frame's position along each phase; the events in order; the 30 s alongside; the time in all (about
+   3 + 2 + 0.5 + 2 minutes at 120 m). The deck browser test sees the boat. Help (prizes).
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
