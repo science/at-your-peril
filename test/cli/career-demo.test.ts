@@ -47,10 +47,10 @@ describe("the career frame's demo", () => {
     // 3. Skipped: the par letter, the action gazetted, and the letters scene.
     expect(say("2").lines.join("\n")).toMatch(/skipped, and counted as par[\s\S]*great satisfaction[\s\S]*THE LETTERS/);
 
-    // 4. The letters: borrow against the prize money. The dockyard: a launch, and the beef condemned. The
-    //    flagship: the warm greeting of a par day, and marines asked for.
+    // 4. The letters: borrow against the prize money. The dockyard: a launch, the beef condemned, and the drunk
+    //    topman's grog stopped (K5c). The flagship: the warm greeting of a par day, and marines asked for.
     say(""); say("2");
-    say("2"); say("1");
+    say("2"); say("1"); say("2");
     const summons = said.join(" ").replace(/\s+/g, " ");
     expect(summons).toContain("A glass of wine");
     expect(summons).toContain("Lord Hatherleigh has written to me about you");

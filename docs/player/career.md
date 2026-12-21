@@ -64,7 +64,10 @@ enemies. After the first command:
   of you and are in better heart; but the contractor holds a grudge, and he has friends in the
   yard at Plymouth, which is slower with your refits and less ready to grant what you ask for as
   long as the grudge stands. Let it pass, and the yard and your purser are obliged to you, and
-  your people, who eat it, think the less of you and are in worse heart.
+  your people, who eat it, think the less of you and are in worse heart. Then a topman found drunk
+  on his watch is brought aft: a dozen lashes, his grog stopped, or let off with a word. The first
+  two are firm and fair, and your people think no worse of you for either; a man let off is
+  slackness, which the men who kept their watches sober notice, and so does your first lieutenant.
 - **The flagship** (November 1796): the Admiral's summons, spoken as your first command earned it,
   ending with the Admiralty's orders to proceed to Jersey on a particular service.
 - **Jersey** (Mont Orgueil): Captain d'Auvergne, who runs the King's affairs on that coast, gives

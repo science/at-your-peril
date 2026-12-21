@@ -112,7 +112,10 @@ describe("the interlude, played", () => {
     expect(r.text).toContain("THE DOCKYARD");
     expect(store.now()!.path[0]).toBe("dockyard");
     expect(store.now()!.money.debt).toBe(100);
-    r = type(flow, "2", "1");                  // a launch; the beef condemned
+    r = type(flow, "2", "1");                  // a launch; the beef condemned; then the defaulter (K5c)
+    expect(r.text).toMatch(/Josiah Pengelly/);
+    r = type(flow, "1");                       // a dozen lashes: told in words, then the summons
+    expect(r.text).toMatch(/witness punishment/);
     expect(r.text).toContain("THE SUMMONS");
     expect(store.now()!.fittings).toEqual(["a launch"]);
     expect(acquaintance(store.now()!, "brockwell")!.regard).toBeLessThan(0);

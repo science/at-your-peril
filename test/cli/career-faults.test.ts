@@ -12,6 +12,7 @@ import { SCENES } from "../../src/exercise/interlude.ts";
 import type { Outcome } from "../../src/exercise/missions.ts";
 import { papers } from "../../src/exercise/papers.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
+import { spiritsOf } from "../../src/exercise/treatment.ts";
 import { recordAttempt, recordOutcome, skipMission } from "../../src/exercise/standing.ts";
 import { ours } from "../../src/orders/world.ts";
 
@@ -127,10 +128,10 @@ describe("standing (T83, the defaults S1 to S3)", () => {
   it("S2: paying the people from his own purse raises the company's spirits as well as their regard", () => {
     const c = after("gazetted", "merchant");
     const pay = SCENES.letters(c).beats.find((b) => b.choices)!.choices!.find((x) => /your people their share/.test(x.label))!;
-    expect(applyEffects(c, pay.effects, "letters").spirits).toBe(c.spirits + 1);
+    expect(spiritsOf(applyEffects(c, pay.effects, "letters"))).toBe(spiritsOf(c) + 1);
   });
 
   it("S3: losing the sloop lowers the company's spirits", () => {
-    expect(after("lost").spirits).toBe(-1);
+    expect(spiritsOf(after("lost"))).toBe(-1); // the treatment ledger's view (K5a)
   });
 });

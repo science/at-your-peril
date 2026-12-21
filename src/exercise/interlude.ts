@@ -9,7 +9,7 @@ import { acquaintance, personIn, type Acquaintance, type Career } from "./career
 import type { Outcome, SceneId } from "./missions.ts";
 import { paragraphs } from "./intro.ts";
 import { council, jersey, passengers } from "./jersey.ts";
-import type { Choice, Effect, Scene, SceneScript } from "./scenes.ts";
+import type { Beat, Choice, Effect, Scene, SceneScript } from "./scenes.ts";
 import { grudgesAt, yardFavour } from "./yards.ts";
 import { carrowAnswer, serviceClose } from "./service-close.ts";
 
@@ -106,6 +106,34 @@ function dockyard(c: Career): SceneScript {
               { ledger: { who: "purser", kind: "owes-him", cause: "you let the contractor's beef pass, which spared him a quarrel with the Board" } },
               { ledger: { who: "plymouth", kind: "owes-him", cause: "you let Mr Brockwell's beef pass without a survey, and made the yard no trouble" } }] },
         ] },
+      defaulter(c),
+    ],
+  };
+}
+
+/**
+ * A man drunk on his watch, brought to the captain (the-ships-company-plan.md, K5c; the user's answer to T140: an order
+ * between missions, a choice in a scene, reported in words and never shown, written to the treatment ledger). The
+ * Articles of War allowed a captain twelve lashes without a court martial; stopping grog was the lesser punishment.
+ * Firm and fair weighs nothing against him; let off is slackness, noticed by the good men first (section 5).
+ */
+function defaulter(c: Career): Beat {
+  const fl = personIn(c, "first-lieutenant")?.short ?? "The first lieutenant";
+  return {
+    title: "The defaulter", lines: paragraphs(
+      `On the last morning in the Hamoaze ${fl} brings a man aft: Josiah Pengelly, maintopman, found asleep and drunk at his lookout in the middle watch, with the dregs of a bottle a bumboat woman had sold him. "He's a good topman, sir, sober," ${fl} says. "But it was his watch, and the people know it."`,
+      `The Articles of War allow you a dozen lashes without a court martial. Stopping a man's grog is the lesser punishment, and costs him more than it seems.`),
+    question: "What is to be done with him?",
+    choices: [
+      { label: "A dozen lashes at the gangway.", reply: paragraphs(
+          `All hands are turned up to witness punishment, and the Articles are read. It is over in a quarter of an hour, and the hands go back to their work. Most of the people think it fair: he knew the price of a drunken watch, and so did they.`),
+        effects: [{ treatment: { kind: "punishment", cause: "a man drunk on watch given a dozen at Plymouth, within the rules", by: 0 } }, { regard: "first-lieutenant", by: 1 }] },
+      { label: "Stop his grog for a fortnight.", reply: paragraphs(
+          `Pengelly's grog is stopped for a fortnight, and his messmates do not give him theirs. ${fl} nods: it will be remembered in the maintop longer than a flogging.`),
+        effects: [{ treatment: { kind: "punishment", cause: "a man drunk on watch had his grog stopped at Plymouth", by: 0 } }, { regard: "first-lieutenant", by: 1 }] },
+      { label: "Let him off with a word.", reply: paragraphs(
+          `You speak to him, and he goes forward. ${fl} says nothing at all. The men who stood their watches sober say a good deal, on the forecastle, where you will not hear it.`),
+        effects: [{ treatment: { kind: "slackness", cause: "a man drunk on watch let off at Plymouth", by: -1 } }, { regard: "first-lieutenant", by: -1 }] },
     ],
   };
 }

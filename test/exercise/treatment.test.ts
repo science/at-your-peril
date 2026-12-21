@@ -4,7 +4,8 @@
  * halved for each mission finished since it was written.
  */
 import { describe, expect, it } from "vitest";
-import { newCareer, type Career } from "../../src/exercise/career.ts";
+import { newCareer, personIn, type Career } from "../../src/exercise/career.ts";
+import { SCENES } from "../../src/exercise/interlude.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
 import { recordOutcome } from "../../src/exercise/standing.ts";
 import { finishedMissions, spiritsOf, treated, TREATMENT_HALVES } from "../../src/exercise/treatment.ts";
@@ -98,5 +99,43 @@ describe("what the first command writes to the ledger (K5b)", () => {
     const people = [{ kind: "prizes" as const, cause: "the prizes taken off the Breton coast", by: 1 }];
     const c = recordOutcome(newCareer("A"), "first-command", "gazetted", { people });
     expect(c.treatment).toEqual([{ ...people[0], at: 1 }]);
+  });
+});
+
+describe("punishment, a choice in a scene (K5c; the user's answer, T140)", () => {
+  const atDockyard = () => recordOutcome(newCareer("Thomas Hale"), "first-command", "gazetted", {});
+  const beat = (c: Career) => SCENES.dockyard(c).beats.find((b) => b.title === "The defaulter")!;
+  const chosen = (i: number) => { const c = atDockyard(); return applyEffects(c, beat(c).choices![i]!.effects, "dockyard"); };
+  const fl = (c: Career) => personIn(c, "first-lieutenant")!.regard;
+
+  it("the first lieutenant brings a man drunk on his watch, and the captain chooses: lashes, his grog stopped, or a word", () => {
+    const b = beat(atDockyard());
+    expect(b.question).toBe("What is to be done with him?");
+    expect(b.choices!.map((x) => x.label)).toEqual([
+      "A dozen lashes at the gangway.", "Stop his grog for a fortnight.", "Let him off with a word.",
+    ]);
+  });
+
+  it("told in words, never shown: no lash is described", () => {
+    const b = beat(atDockyard());
+    const told = [...b.lines, ...b.choices!.flatMap((x) => x.reply)].join(" ");
+    expect(told).not.toMatch(/blood|skin|back was|screams?/i);
+  });
+
+  it("the lashes and the grog are firm and fair: written, no weight against him, the first lieutenant the better pleased", () => {
+    const before = fl(atDockyard());
+    for (const [i, cause] of [[0, "a man drunk on watch given a dozen at Plymouth, within the rules"], [1, "a man drunk on watch had his grog stopped at Plymouth"]] as const) {
+      const c = chosen(i);
+      expect(c.treatment!.at(-1)).toEqual({ kind: "punishment", cause, by: 0, at: 1 });
+      expect(spiritsOf(c)).toBe(0);
+      expect(fl(c)).toBe(before + 1);
+    }
+  });
+
+  it("let off, it is slackness: the good men notice, and the first lieutenant", () => {
+    const c = chosen(2), before = atDockyard();
+    expect(c.treatment!.at(-1)).toEqual({ kind: "slackness", cause: "a man drunk on watch let off at Plymouth", by: -1, at: 1 });
+    expect(spiritsOf(c)).toBe(-1);
+    expect(fl(c)).toBe(fl(before) - 1);
   });
 });
