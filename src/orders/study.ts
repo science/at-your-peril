@@ -19,6 +19,8 @@ import { onDeck } from "./cabin.ts";
 import { clarity, vesselTarget } from "./clarity.ts";
 import { isOurBoat } from "./boats.ts";
 import { DETAIL_RANGE, herHarm, type HarmSeen } from "./seen.ts";
+import { canMakeOut, judgeHer } from "./stages.ts";
+import { studyLooks } from "./character.ts";
 import type { Ruling } from "./rulings.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
@@ -47,6 +49,11 @@ export interface Study {
   sails: string | null;
   /** Her harm, once held on her long enough: undefined until then; null when she has not been in action. */
   harm?: HarmSeen | null;
+  /**
+   * What the captain makes of a strange sail through his own glass (T133): her character, likely class and, within
+   * four miles, her build, as a supposition; undefined for one known by name or whose ports are counted.
+   */
+  looks?: string;
   base: StudyBase;
 }
 
@@ -109,6 +116,10 @@ export function studyHer(world: World, id: string, opts: { steady?: boolean; har
     const course = norm360(way.course + world.rng.normal() * (COURSE_SD.base + COURSE_SD.perMile * miles) * widen);
     const speedKn = Math.max(0, way.speedKn + world.rng.normal() * (SPEED_SD.base + SPEED_SD.perMile * miles) * widen);
     s = k.studied = { t: world.t, course, speedKn, sails: d <= SAILS_RANGE ? sailWords(her) : null, base: baseOf(world, her) };
+    // His own supposition of a strange sail, drawn on her dice as his officers' are (T133).
+    if (!k.named && k.made?.rig !== undefined && k.made.force === undefined && canMakeOut(world, us, "deck", her, "character")) {
+      s.looks = studyLooks(judgeHer(world, us, her));
+    }
   }
   if (opts.harm && s.harm === undefined) {
     if (d > DETAIL_RANGE) return { ok: true, study: s, harmTooFar: true };

@@ -33,6 +33,6 @@ describe("what the master makes of her force (the first command's UAT)", () => {
     const s = play();
     bring(s, "vigilante", 0.8);
     const said = say(s, "what do you make of the Vigilante?");
-    expect(said).toMatch(/^[^:]*master: Vigilante bears E, .* off, sir\..* She's brig-rigged, with six ports a side: a man-of-war, by her look: her ports painted, and a crowd on deck\. I'd guess sixes or eights, long guns\.$/s);
+    expect(said).toMatch(/^[^:]*master: Vigilante bears E, .* off, sir\..* She's brig-rigged, with six ports a side: a man-of-war, by her ports and the crowd on her deck\. I'd guess sixes or eights, long guns\.$/s);
   });
 });

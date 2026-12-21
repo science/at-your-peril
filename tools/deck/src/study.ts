@@ -125,7 +125,7 @@ export class GlassHold {
 }
 
 /** A study as the frame carries it. */
-export interface StudySeen { course: number; speedKn: number; sails: string | null; harm?: string; t: number }
+export interface StudySeen { course: number; speedKn: number; sails: string | null; harm?: string; looks?: string; t: number }
 
 /** "3½ kn": to the half knot. */
 export function halfKnots(kn: number): string {
@@ -137,6 +137,8 @@ export function halfKnots(kn: number): string {
 export function studyLines(s: StudySeen): string[] {
   const lines = [s.speedKn < 0.25 ? "lying still" : `steering ${compassPoint(s.course)}, ${halfKnots(s.speedKn)}`];
   lines.push(s.sails ?? "too far to make out her sails");
+  // What the captain makes of a strange sail (T133): a supposition.
+  if (s.looks) lines.push(s.looks);
   if (s.harm !== undefined) lines.push(s.harm);
   return lines;
 }

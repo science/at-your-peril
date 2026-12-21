@@ -21,6 +21,7 @@ import { GUN_KINDS, type GunSpec } from "../ship/guns.ts";
 import { seeing, vesselTarget } from "./clarity.ts";
 import { knownOf } from "./known.ts";
 import { canMakeOut, kindWord, rigWord, type Detail } from "./stages.ts";
+import { supposedWords } from "./character.ts";
 import type { Vessel, World } from "./world.ts";
 
 /** Her ports counted within this (m), her guns' weight guessed within this, carronades told apart within this. */
@@ -47,12 +48,16 @@ export function forceWords(world: World, me: Vessel, target: Vessel): string | n
   const air = seeing(world, me, "deck", vesselTarget(target)).air;
   // Within `m`, and the air as plain as it is at `m` in the usual four-mile air: less in haze, fog or the dusk.
   const within = (m: number) => range <= m && air >= airClarity(m, USUAL_VISIBILITY);
-  if (!within(PORTS_WITHIN) || (made?.force === undefined && !sees("force"))) return `${rigged}.`;
+  if (!within(PORTS_WITHIN) || (made?.force === undefined && !sees("force"))) {
+    // Her character supposed, before her ports are counted (T133): what the officers last judged her.
+    const j = made?.force === undefined ? knownOf(me, target.id)?.judged : undefined;
+    return j ? `${rigged}, and ${supposedWords(j)}.${j.band === 0 ? " It's guess-work yet." : ""}` : `${rigged}.`;
+  }
   const side = (cls.armament ?? []).filter((g) => g.side === "starboard");
   const merchant = world.convoy?.vessels.some((x) => x.id === target.id && x.role === "merchant") ?? false;
   if (!side.length) return `${rigged}, and shows no guns: a merchantman, by her look.`;
   const what = merchant ? "a merchantman, by her look, armed for her own defence"
-    : MEN_OF_WAR.has(kindWord(cls)) ? "a man-of-war, by her look: her ports painted, and a crowd on deck"
+    : MEN_OF_WAR.has(kindWord(cls)) ? "a man-of-war, by her ports and the crowd on her deck"
     : "armed, with a crowd on deck: a privateer or a national vessel, I can't say which";
   const ports = `${rigged}, with ${portWords(side)}: ${what}.`;
   if (!within(WEIGHT_WITHIN)) return ports;

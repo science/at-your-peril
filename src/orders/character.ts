@@ -183,6 +183,18 @@ function classPart(j: Judgement): string {
   return j.character !== "merchantman" && j.cls !== "lugger" && j.cls !== "cutter" ? `: ${article(j.cls)} ${j.cls}, I should think` : "";
 }
 
+/** What the officers suppose her, without "sir": "looks like a man-of-war, by her pendant: a gun-brig, I should think". */
+export function supposedWords(j: Judgement): string {
+  return `looks like ${lookWords(j)}, ${j.reason}${classPart(j)}`;
+}
+
+/** What the captain makes of her through his own glass, for the study's lines: "a man-of-war, a gun-brig, by her look; French-built". */
+export function studyLooks(j: Judgement): string {
+  const cls = j.character !== "merchantman" && j.cls !== "lugger" && j.cls !== "cutter" ? `, ${article(j.cls)} ${j.cls}` : "";
+  const build = j.build ? `; ${j.build === "french" ? "French" : "English"}-built` : "";
+  return `${lookWords(j)}${cls}, by her look${build}`;
+}
+
 /** His opinion of her build: "a Frenchman by the cut of her sails". */
 export function buildWords(build: Nation): string {
   return build === "french" ? "a Frenchman by the cut of her sails" : "English-built by the cut of her sails";

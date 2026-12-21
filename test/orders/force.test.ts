@@ -12,7 +12,7 @@ import { CHASSE_MAREE } from "../../src/ship/classes/chasse-maree.ts";
 import { GUN_BRIG } from "../../src/ship/classes/gun-brig.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import type { ShipClass } from "../../src/ship/types.ts";
-import { F5_WEATHERLINESS, frigateAtSea } from "./support.ts";
+import { F5_WEATHERLINESS, frigateAtSea, sail } from "./support.ts";
 
 /** Our frigate, and a vessel of `cls` `miles` to the south of her, broadside on (both heading east), on a clear day (ten miles). */
 function lying(cls: ShipClass, miles: number, visibleMiles = 10): World {
@@ -23,6 +23,17 @@ function lying(cls: ShipClass, miles: number, visibleMiles = 10): World {
   return w;
 }
 const words = (w: World) => forceWords(w, ours(w), w.ships.find((v) => v.id === "her")!);
+
+describe("what the master makes of her character before her ports are counted (T133)", () => {
+  it("gives what the officers suppose her, with the reason, while it is guess-work", () => {
+    const w = lying(GUN_BRIG, 40, 20);
+    for (const v of w.ships) delete v.known;
+    sail(w, 30); // the book begun without her
+    w.ships.find((v) => v.id === "her")!.ship.y = ours(w).ship.y - 8 * NAUTICAL_MILE;
+    sail(w, 600);
+    expect(words(w)).toMatch(/^She's brig-rigged, and looks like (a man-of-war|a merchant brig), by [^.:]+(: an? [\w-]+, I should think)?\. It's guess-work yet\.$/);
+  });
+});
 
 describe("what the master makes of her force (the first command's UAT)", () => {
   it("hull down: nothing of it", () => {
@@ -35,8 +46,8 @@ describe("what the master makes of her force (the first command's UAT)", () => {
   });
 
   it("within two miles: her ports a side, and what she looks to be", () => {
-    expect(words(lying(GUN_BRIG, 1.5))).toBe("She's brig-rigged, with six ports a side: a man-of-war, by her look: her ports painted, and a crowd on deck.");
-    expect(words(lying(APOLLO, 1.5))).toBe("She's ship-rigged, with thirteen ports a side, and nine more on her quarterdeck and forecastle: a man-of-war, by her look: her ports painted, and a crowd on deck.");
+    expect(words(lying(GUN_BRIG, 1.5))).toBe("She's brig-rigged, with six ports a side: a man-of-war, by her ports and the crowd on her deck.");
+    expect(words(lying(APOLLO, 1.5))).toBe("She's ship-rigged, with thirteen ports a side, and nine more on her quarterdeck and forecastle: a man-of-war, by her ports and the crowd on her deck.");
     expect(words(lying(CHASSE_MAREE, 1.5))).toBe("She's a lugger, and shows no guns: a merchantman, by her look.");
   });
 
@@ -46,7 +57,7 @@ describe("what the master makes of her force (the first command's UAT)", () => {
   });
 
   it("within a mile: a guess at her guns' weight, never under the truth; carronades told apart within four cables", () => {
-    expect(words(lying(GUN_BRIG, 0.8))).toMatch(/: a man-of-war, by her look: her ports painted, and a crowd on deck\. I'd guess sixes or eights, long guns\.$/);
+    expect(words(lying(GUN_BRIG, 0.8))).toMatch(/: a man-of-war, by her ports and the crowd on her deck\. I'd guess sixes or eights, long guns\.$/);
     expect(words(lying(ALBATROSS, 0.8))).toMatch(/with nine ports a side: .* I'd guess sixes or nines, long guns, and short guns among them: carronades, I should think\.$/);
     expect(words(lying(ALBATROSS, 0.3))).toMatch(/I'd guess sixes or nines, long guns, and carronades, thirty-twos by the look of them\.$/);
   });

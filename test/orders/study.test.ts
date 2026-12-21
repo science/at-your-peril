@@ -30,6 +30,26 @@ function withBrig(miles: number, seed = 1): World {
 
 const her = (w: World) => w.ships.find((v) => v.id === "brig")!;
 
+describe("what the captain makes of a strange sail through the glass (T133)", () => {
+  it("adds his own supposition of her character, until her ports are counted; nothing of one known by name", () => {
+    const w = withBrig(3);
+    w.visibility = { clear: 20 * NAUTICAL_MILE };
+    expect(studyHer(w, "brig").ok && (studyHer(w, "brig") as { study: { looks?: string } }).study.looks).toBeUndefined();
+    const k = ours(w).known!.list.brig!;
+    delete k.studied;
+    k.named = false;
+    k.made = { rig: w.t };
+    her(w).ship.heading = 0; // end-on: her ports cannot be counted
+    const r = studyHer(w, "brig");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.study.looks).toMatch(/^(a man-of-war, an? [\w-]+|a merchant brig), by her look/);
+    // Within four miles, where she was built.
+    expect(r.study.looks).toMatch(/(French|English)-built$/);
+    expect(captainFrame(w).things.find((t) => t.id === "brig")!.study!.looks).toBe(r.study.looks);
+  });
+});
+
 describe("studying a ship through the glass", () => {
   it("makes out her course and speed near the truth, and her sails by the plan's name", () => {
     const w = withBrig(1);

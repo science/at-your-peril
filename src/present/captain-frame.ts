@@ -215,7 +215,7 @@ export interface SeenThing {
    * course to the nearest point (deg), her speed to the half knot, her sails in words (null too far to tell), her harm in
    * words once held on her long enough, and when the study was made (s).
    */
-  study?: { course: number; speedKn: number; sails: string | null; harm?: string; t: number };
+  study?: { course: number; speedKn: number; sails: string | null; harm?: string; looks?: string; t: number };
 }
 
 export interface Ghost {
@@ -261,7 +261,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
 function studySeen(s: Study): NonNullable<SeenThing["study"]> {
   return {
     course: norm360(Math.round(s.course / POINT) * POINT), speedKn: Math.round(s.speedKn * 2) / 2, sails: s.sails,
-    ...(s.harm !== undefined ? { harm: harmWords(s.harm) } : {}), t: s.t,
+    ...(s.harm !== undefined ? { harm: harmWords(s.harm) } : {}), ...(s.looks ? { looks: s.looks } : {}), t: s.t,
   };
 }
 

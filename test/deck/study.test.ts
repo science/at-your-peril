@@ -136,6 +136,9 @@ describe("the lines on her label", () => {
     expect(halfKnots(0.4)).toBe("½ kn");
     expect(halfKnots(6.1)).toBe("6 kn");
     expect(studyLines({ course: 56, speedKn: 3.6, sails: "topsails", t: 0 })).toEqual(["steering NEbE, 3½ kn", "topsails"]);
+    // What the captain makes of a strange sail (T133): a supposition, under her sails.
+    expect(studyLines({ course: 56, speedKn: 3.6, sails: "topsails", looks: "a man-of-war, a gun-brig, by her look", t: 0 }))
+      .toEqual(["steering NEbE, 3½ kn", "topsails", "a man-of-war, a gun-brig, by her look"]);
     expect(studyLines({ course: 0, speedKn: 0.1, sails: null, harm: "no harm to be seen", t: 0 })).toEqual(["lying still", "too far to make out her sails", "no harm to be seen"]);
   });
 
