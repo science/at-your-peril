@@ -246,3 +246,28 @@ The poor crew with the remedies, the same 20 games, untuned: won 17 of 20, as wi
 the captain's fall: 11 and 8 crews broke at once, and with that many broken even the held men leave half her people
 below. Straight 9 is lost either way: the captain falls 26 minutes in and ten crews break with almost no men lost.
 The ordinary crew, which the change reaches only where the hatches are laid and crews break, was not run again.
+
+## T139 part 3, built: an officer to the guns a rake will reach (2026-12-20, session ce)
+
+The proposal above, accepted by the user in the interview, with its three answers taken as recommended.
+- **The offer.** With the master's warning that she will rake us, and no officer sent to that end, the first
+  lieutenant asks: "She'll rake us from astern, sir. Shall I send Mr Lisle to the after guns as well?" Yes sends him.
+  Asked once for each ship and each end (finding `rake-officer`).
+- **The shock.** An officer standing with a crew halves its odds of breaking at a shock (`groupShockOdds`), as well as
+  halving its wear.
+- **"As well".** Each division has its own officer already (K2's baseline); the one sent goes in addition.
+- **Not built:** with no officer free he does not offer. The plan's "move the one furthest from the raked end" is left.
+
+**The measure,** poor crew, the remedies' policy (`scripts/escorts.ts --remedies`, which now says yes to the offer),
+`ruse straight --seeds 1-20 --damage real --escorts coordinated --nerve --quality -2 --remedies`. Before is the code
+without T139 parts 2 and 3; after has both, so the captain also falls less often:
+- **Won** 37 of 40 before (ruse 18, straight 19) and 37 after (ruse 17, straight 20).
+- **Lost** 3 before (ruse 2 and 8, straight 8, all after the captain's fall) and 1 after (ruse 18, after his fall).
+- **Unfinished** 0 before and 2 after (ruse 2 and 20): the fog came down with the fight still going. Not looked into yet.
+- **The captain fell** in 9 games before and 6 after.
+- **Where he fell, far fewer crews broke:** ruse 2, 8 crews before and none after; straight 8, 11 before and 3 after
+  (lost before, won after); ruse 18, 8 before and 2 after (won before, lost after, by the dice of the fight).
+- **What this says:** with the officers sent and the softened fall together, the captain's fall no longer breaks most
+  of a poor crew when the remedies are in use. Without the remedies (the-captain-wounded.md, "T139 part 2") it still
+  does.
+
