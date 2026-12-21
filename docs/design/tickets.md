@@ -1032,6 +1032,9 @@ ledger, the named hands among them); and how the story owns his luck (period way
 service's envy, the Admiralty's choosing him for active stations). Then the mission 3 interview, with Q6 to Q9 of
 `the-fleet-is-out.md` still open.
 
+**Written (2026-12-20, session 48):** the research, `docs/references/followers-and-luck.md`; the proposals and their
+ten questions, `docs/design/the-pelican-chapter.md`. Waiting on the interview.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
