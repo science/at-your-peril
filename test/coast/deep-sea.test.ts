@@ -15,8 +15,9 @@ import { FIXTURE_ORIGIN, fixtureBay } from "./support.ts";
 
 /** The sloop in the fixture bay's offing, in 43 m, deeper than the hand line; under way at `kn`, or still. */
 function game(kn = 0, heading = 0): { s: Session; w: World } {
+  // Still, under bare poles: under plain sail the recalibrated sloop (T141) gathered way into thirty fathoms before the cast.
   const w = createWorld({
-    cls: ALBATROSS, name: "Albatross", preset: "plain sail", heading, speedKn: kn,
+    cls: ALBATROSS, name: "Albatross", preset: kn ? "plain sail" : "bare poles", heading, speedKn: kn,
     wind: { from: 270, kn: 10 }, seed: 1, weatherliness: F5_WEATHERLINESS, origin: FIXTURE_ORIGIN, coast: fixtureBay(),
   });
   Object.assign(w.ships[0]!.ship, { x: 0, y: 4000 });

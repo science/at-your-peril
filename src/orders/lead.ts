@@ -14,12 +14,13 @@
  * in deep water (Decided here, question 7).
  */
 import { numberWords } from "../core/words.ts";
-import { toKnots } from "../core/units.ts";
+import { CABLE, toKnots } from "../core/units.ts";
 import { bottomAt, chartSays, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
 import { Rng } from "../core/rng.ts";
 import { doubtOf, reckonedOf } from "./dead-reckoning.ts";
 import { reachTo } from "./chart.ts";
 import { noteCast } from "./chart-notes.ts";
+import { placeTarget } from "./level-orders.ts";
 import { ours, seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 
 /** A fathom (m). */
@@ -202,9 +203,23 @@ function masterLead(world: World, v: Vessel): GameEvent[] {
     if (lead && (lead.by === "master" || !lead.on)) delete v.lead;
     return [];
   }
-  if (charted >= PILOT_FM || lead) return [];
+  if (lead || (charted >= PILOT_FM && !nearingPlace(world, v))) return [];
   keepLead(world, v, { by: "master" });
   return [{ t: world.t, type: "LeadGoing", significance: 1, data: {} }];
+}
+
+/** Standing in to a place in the level's orders, he has a man in the chains this far from it (m, ESTIMATE: two minutes at six knots). */
+const NEARING_PLACE = 6 * CABLE;
+
+/**
+ * Making for a place in the level's orders and within NEARING_PLACE of it: he wants the depth there when she arrives
+ * (an anchorage lies just inside ten fathoms, and the recalibrated sloop, T141, came to it before her first cast).
+ */
+function nearingPlace(world: World, v: Vessel): boolean {
+  const o = v.order;
+  if (v !== ours(world) || o?.status !== "active" || o.spec.kind !== "make-for") return false;
+  const p = placeTarget(world, o.spec.target);
+  return !!p && Math.hypot(v.ship.x - p.x, v.ship.y - p.y) <= NEARING_PLACE;
 }
 
 /** How often the master looks at the chart about where he reckons her for the lead (s). */

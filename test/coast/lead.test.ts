@@ -75,7 +75,7 @@ describe("the lead kept going (CS6)", () => {
   // words were lost among them. Every five minutes was still a dozen calls in an hour's wait (ce's play, 2026-12-18):
   // no bottom is called once, then again only after bottom has been found and lost, or after half an hour.
   it("calls no bottom once, and again only after half an hour, while each cast is kept", () => {
-    const w = sloopAt(0, 200, 40, { speedKn: 4, kn: 10 }), v = w.ships[0]!;
+    const w = sloopAt(0, 200, 40, { speedKn: 4, kn: 8 }), v = w.ships[0]!; // under the lead's six knots: the recalibrated sloop made more in ten (T141)
     keepLead(w, v, { by: "captain" });
     expect(said(w, sail(w, 1700), "Sounding")).toEqual(["Leadsman: No bottom with this line!"]);
     expect(v.casts!.length).toBeGreaterThan(15);

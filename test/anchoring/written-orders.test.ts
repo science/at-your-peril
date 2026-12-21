@@ -134,7 +134,7 @@ describe("'make for the anchorage' brought to an end (J6, the mission 2 UAT, 202
     const events: GameEvent[] = [];
     for (let i = 0; i < 120 * 120 && !events.some((e) => e.type === "OrderCompleted"); i++) events.push(...stepWorld(w));
     const done = events.find((e) => e.type === "OrderCompleted")!;
-    expect(describeEvent(done, w)).toMatch(/^Master: We're at the anchorage, sir: [a-z-]+ fathoms(, sand)?\. I'll heave her to here\.$/);
+    expect(describeEvent(done, w)).toMatch(/^Master: We're at the anchorage, sir: (a quarter less )?[a-z-]+ fathoms( and a (quarter|half))?(, sand)?\. I'll heave her to here\.$/);
     for (let i = 0; i < 5 * 120; i++) stepWorld(w);
     const me = ours(w).ship;
     expect(Math.hypot(me.x - ANCHORAGE.x, me.y - ANCHORAGE.y)).toBeLessThan(2 * CABLE);
