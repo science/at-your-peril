@@ -81,11 +81,12 @@ export function benchKeeper(course: number, seed: number, opts: { turns?: boolea
   return tot;
 }
 
-/** A class alone on the sea under topsails, in the trials' wind or the one named. */
+/** A class alone on the sea under topsails (a lugger under the second plan of her ladder), in the trials' wind or the one named. */
 function bare(id: string, windKn: number, course: number, seed: number): World {
   const cls = SHIP_CLASSES.find((c) => c.id === id);
   if (!cls) throw new Error(`no class ${id}: ${SHIP_CLASSES.map((c) => c.id).join(", ")}`);
-  return createWorld({ cls, name: cls.name, preset: "topsails", heading: course, speedKn: 4, wind: { from: WIND_FROM, kn: windKn }, seed, weatherliness: estimateWeatherliness(cls, "plain sail", windKn) });
+  const preset = cls.presets.topsails ? "topsails" : cls.sailLadder[1] ?? cls.sailLadder[0]!;
+  return createWorld({ cls, name: cls.name, preset, heading: course, speedKn: 4, wind: { from: WIND_FROM, kn: windKn }, seed, weatherliness: estimateWeatherliness(cls, "plain sail", windKn) });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
