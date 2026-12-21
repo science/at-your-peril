@@ -28,9 +28,14 @@ export interface Party {
   since: number;
   /** What the last draw on it came to, for the officer's answer: a draw, or another work's own record (the pumps' InOrder). */
   last?: Drawn | { ok: false; why: string } | { ok: true; from: string; men: number };
+  /** Men put into gun crews in place of men away (T138: the MADE_UP party), by crew: they count against `menAway`. */
+  fills?: Record<string, number>;
 }
 
-export type Drawn = { ok: true; men: number; from: "guns" | "trimmers" | "watch"; silenced: number } | { ok: false; why: "no men" };
+/** The men a draw from the guns took that the idlers and the hands to spare will make up (T138). */
+export type Filled = { idlers: number; spare: number };
+
+export type Drawn = { ok: true; men: number; from: "guns" | "trimmers" | "watch"; silenced: number; filled?: Filled } | { ok: false; why: "no men" };
 
 /** The party doing this work, if there is one. */
 export const partyOf = (v: Vessel, id: string): Party | undefined => v.parties?.find((p) => p.id === id);
@@ -38,10 +43,10 @@ export const partyOf = (v: Vessel, id: string): Party | undefined => v.parties?.
 /** The men a party has. */
 export const partyMen = (p: Party | undefined): number => Object.values(p?.from ?? {}).reduce((n, x) => n + x, 0);
 
-/** The men away from one of the quarter bill's groups, in every party. */
+/** The men away from one of the quarter bill's groups, in every party, less those put in their place (T138). */
 export function menAway(v: Vessel, group: string): number {
   let n = 0;
-  for (const p of v.parties ?? []) n += p.from[group] ?? 0;
+  for (const p of v.parties ?? []) n += (p.from[group] ?? 0) - (p.fills?.[group] ?? 0);
   return n;
 }
 
@@ -61,8 +66,8 @@ export function drawParty(world: World, v: Vessel, id: string, men: number, from
     return (p.last = { ok: true, men, from: "watch", silenced: 0 });
   }
   const guns = from === "guns";
-  let take: Record<string, number>, silenced = 0;
-  if (guns) ({ take, silenced } = planGuns(v, men, out, opts.whole));
+  let take: Record<string, number>, silenced = 0, filled: Filled | undefined;
+  if (guns) ({ take, silenced, filled } = planGuns(v, men, out, opts.whole));
   else {
     take = {};
     let need = men;
@@ -77,19 +82,20 @@ export function drawParty(world: World, v: Vessel, id: string, men: number, from
     return { ok: false, why: "no men" };
   }
   for (const [id, n] of Object.entries(take)) p.from[id] = (p.from[id] ?? 0) + n;
-  return (p.last = { ok: true, men: got, from: guns ? "guns" : "trimmers", silenced });
+  return (p.last = { ok: true, men: got, from: guns ? "guns" : "trimmers", silenced, ...(filled ? { filled } : {}) });
 }
 
 /**
  * Men to take from the gun crews (T131, the coordinator: empty the fewest crews it can): first those above each crew's
  * working half (crewPace: a crew under half cannot work its pair), aftmost first, so that no pair falls silent while
  * another crew has men to give; only then whole crews, aftmost first. `whole`: whole crews only, aftmost first (the
- * sweeps, rowed by the after guns' crews). `silenced`: the pairs this draw leaves without a crew, not those left so before it.
+ * sweeps, rowed by the after guns' crews). The idlers and the hands to spare left make up the crews they come from (T138,
+ * `makeUp`): `filled` is how many of them would. `silenced`: the pairs this draw leaves without a crew once made up, not
+ * those left so before it.
  */
-export function planGuns(v: Vessel, men: number, out: Record<string, number> = v.rulings?.out ?? {}, whole = false): { take: Record<string, number>; silenced: number } {
-  const crews = billFor(v.cls).groups.filter((g) => g.kind === "gun-crew").sort((a, b) => aftOf(v.cls, b) - aftOf(v.cls, a));
+export function planGuns(v: Vessel, men: number, out: Record<string, number> = v.rulings?.out ?? {}, whole = false, spareGoing = 0): { take: Record<string, number>; silenced: number; filled: Filled } {
+  const crews = gunCrewsAft(v.cls);
   const left = new Map(crews.map((g) => [g.id, Math.max(0, g.men - (out[g.id] ?? 0) - menAway(v, g.id))]));
-  const half = (g: { men: number }) => Math.ceil(g.men / 2);
   const take: Record<string, number> = {};
   let need = men;
   for (const pass of whole ? (["whole"] as const) : (["above-half", "whole"] as const)) {
@@ -100,9 +106,95 @@ export function planGuns(v: Vessel, men: number, out: Record<string, number> = v
       if (n > 0) { take[g.id] = (take[g.id] ?? 0) + n; need -= n; }
     }
   }
-  const silenced = crews.filter((g) => left.get(g.id)! >= half(g) && left.get(g.id)! - (take[g.id] ?? 0) < half(g)).length;
-  return { take, silenced };
+  // `spareGoing`: hands to spare the same work will take first, and so not there to make up the guns.
+  const idlers = idlersLeft(v), pool = idlers + Math.max(0, surplusLeft(v) - spareGoing);
+  const fill = makeUp(crews, (id) => left.get(id)! - (take[id] ?? 0), take, pool);
+  const filled = Object.values(fill).reduce((n, x) => n + x, 0);
+  const silenced = crews.filter((g) => left.get(g.id)! >= half(g) && left.get(g.id)! - (take[g.id] ?? 0) + (fill[g.id] ?? 0) < half(g)).length;
+  return { take, silenced, filled: { idlers: Math.min(filled, idlers), spare: Math.max(0, filled - idlers) } };
 }
+
+/** A crew's working half: under it, it cannot work its pair (crewPace). */
+const half = (g: { men: number }) => Math.ceil(g.men / 2);
+
+/** The gun crews, aftmost first. */
+const gunCrewsAft = (cls: ShipClass) => billFor(cls).groups.filter((g) => g.kind === "gun-crew").sort((a, b) => aftOf(cls, b) - aftOf(cls, a));
+
+/**
+ * Men put into gun crews thinned by parties, from a pool of `pool` (T138): first each crew that would otherwise be under
+ * its working half brought up to it, aftmost first, if the pool can (part of it would not let the pair be worked); then
+ * every thinned crew made up, aftmost first, as far as the pool goes. `has`: a crew's men now; `thinned`: the men it has
+ * away. What each crew is given.
+ */
+function makeUp(crews: readonly { id: string; men: number }[], has: (id: string) => number, thinned: Record<string, number>, pool: number): Record<string, number> {
+  const give: Record<string, number> = {};
+  for (const g of crews) {
+    const want = half(g) - has(g.id);
+    if (want > 0 && want <= (thinned[g.id] ?? 0) && want <= pool) { give[g.id] = want; pool -= want; }
+  }
+  for (const g of crews) {
+    const n = Math.min(pool, (thinned[g.id] ?? 0) - (give[g.id] ?? 0));
+    if (n > 0) { give[g.id] = (give[g.id] ?? 0) + n; pool -= n; }
+  }
+  return give;
+}
+
+/** The party of idlers and hands to spare put into gun crews thinned by parties (T138). */
+export const MADE_UP = "made-up";
+
+/**
+ * Of the quarter bill's officers and idlers, this share are idlers who can be put to the guns at quarters (T138: the
+ * cook and his mates, the cooper, the servants, the purser's steward; ESTIMATE, Decided here): four in the Albatross.
+ */
+export const IDLER_SHARE = 1 / 3;
+
+/** The idlers at quarters who could go to the guns and are not there yet (recorded as "idlers", no quarter-bill group). */
+export function idlersLeft(v: Vessel): number {
+  const officers = billFor(v.cls).groups.filter((g) => g.kind === "officers").reduce((n, g) => n + g.men, 0);
+  return Math.max(0, Math.floor(officers * IDLER_SHARE) - menAway(v, "idlers"));
+}
+
+/**
+ * The gun crews thinned by parties made up again (T138, the user: "whatever crews are lost from the guns are replaced by
+ * idlers if available"), from the idlers and then the hands to spare, kept as the MADE_UP party; every step at quarters,
+ * so that a party drawn, split or released is made up or let go at once. Not at quarters nothing is made up (the watch
+ * does the work). What it made up, by crew.
+ */
+export function makeUpGuns(world: World, v: Vessel): Record<string, number> {
+  let p = partyOf(v, MADE_UP);
+  const crews = gunCrewsAft(v.cls);
+  const thinned: Record<string, number> = {};
+  if (atQuarters(world, v)) {
+    for (const q of v.parties ?? []) if (q.id !== MADE_UP) for (const g of crews) if (q.from[g.id]) thinned[g.id] = (thinned[g.id] ?? 0) + q.from[g.id]!;
+  }
+  if (!p && !Object.keys(thinned).length) return {};
+  // The pool: the idlers and hands to spare not elsewhere, with those this party holds now.
+  const idlers = idlersLeft(v) + (p?.from.idlers ?? 0), spare = surplusLeft(v) + (p?.from.surplus ?? 0);
+  const out = v.rulings?.out ?? {};
+  const has = (id: string) => (crews.find((g) => g.id === id)?.men ?? 0) - (out[id] ?? 0) - (thinned[id] ?? 0);
+  const give = makeUp(crews, has, thinned, idlers + spare);
+  const n = Object.values(give).reduce((a, b) => a + b, 0);
+  if (!p) (v.parties ??= []).push((p = { id: MADE_UP, from: {}, since: world.t }));
+  p.from = {};
+  if (Math.min(n, idlers)) p.from.idlers = Math.min(n, idlers);
+  if (n > idlers) p.from.surplus = n - idlers;
+  p.fills = give;
+  return give;
+}
+
+/** The crews made up from the idlers, said by the first lieutenant after a draw from the guns (T138); "" if none were. */
+export function madeUpWords(d: { men: number; filled?: Filled }): string {
+  const f = d.filled;
+  if (!f || f.idlers + f.spare <= 0) return "";
+  const from = f.idlers && f.spare ? "the idlers and the hands to spare" : f.idlers ? "the idlers" : "the hands to spare";
+  return f.idlers + f.spare >= d.men ? ` The after guns' crews are made up from ${from}.` : ` The after guns' crews are made up from ${from} as far as they go.`;
+}
+
+/** How many of a draw's men are made up (T138). */
+export const madeUpOf = (f: Filled | undefined): number => (f ? f.idlers + f.spare : 0);
+
+/** The pairs of guns a draw from the guns leaves without a crew, and the crews made up (T138), said plainly. */
+export const gunsLeftWords = (d: { men: number; silenced: number; filled?: Filled }): string => `${madeUpWords(d)}${pairsLeftWords(d.silenced)}`;
 
 /**
  * Hands beyond what her guns and sails need at quarters (the-convoy-orders.md, 7; ESTIMATE): a third of her
@@ -189,6 +281,45 @@ export function setGunCrewsDraft(world: World, v: Vessel, men: number, more: Rec
  * sail trimmers on the guns"; ESTIMATE, Decided here): the rest stay to work the sails.
  */
 export const TRIMMERS_TO_GUNS = 1 / 2;
+
+/** Draw up to `men` of the marines not struck or at other work to the party doing `id` (T138); how many came. */
+export function drawMarines(world: World, v: Vessel, id: string, men: number): number {
+  const g = billFor(v.cls).groups.find((x) => x.kind === "marines");
+  const n = g ? Math.min(men, Math.max(0, g.men - (v.rulings?.out[g.id] ?? 0) - menAway(v, g.id))) : 0;
+  if (n <= 0) return 0;
+  const parties = (v.parties ??= []);
+  let p = parties.find((x) => x.id === id);
+  if (!p) parties.push((p = { id, from: {}, since: world.t }));
+  p.from[g!.id] = (p.from[g!.id] ?? 0) + n;
+  return n;
+}
+
+/**
+ * Move `men` of one party to another (made if it is new), as a boat's prize crew left in the prize (T138): the marines
+ * first, to guard the prisoners, then a prime seaman, then the rest as they come. How many moved.
+ */
+export function moveMen(world: World, v: Vessel, fromId: string, toId: string, men: number): number {
+  const a = partyOf(v, fromId);
+  if (!a || men <= 0) return 0;
+  const parties = v.parties!;
+  let b = parties.find((x) => x.id === toId);
+  if (!b) parties.push((b = { id: toId, from: {}, since: world.t }));
+  const keys = Object.keys(a.from);
+  const rank = (k: string) => (k === "marines" ? 0 : k === "sail-trimmers" ? 1 : 2);
+  let moved = 0;
+  for (const pass of [0, 1]) {
+    for (const k of [...keys].sort((x, y) => rank(x) - rank(y))) {
+      const most = pass === 0 && k === "sail-trimmers" ? 1 : Infinity;
+      const n = Math.min(men - moved, a.from[k] ?? 0, most);
+      if (n <= 0) continue;
+      a.from[k]! -= n;
+      if (!a.from[k]) delete a.from[k];
+      b.from[k] = (b.from[k] ?? 0) + n;
+      moved += n;
+    }
+  }
+  return moved;
+}
 
 /** The party's men go back to their stations; how many there were. */
 export function releaseParty(v: Vessel, id: string): number {

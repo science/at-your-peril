@@ -31,7 +31,7 @@ import { POINT, norm360 } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
 import { COURSE_MILES, DEFAULT_PORT, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
 import { enforce } from "../orders/rulings.ts";
-import { GUN_CREWS, pairsLeftWords, partyOf } from "../orders/parties.ts";
+import { GUN_CREWS, gunsLeftWords, partyOf } from "../orders/parties.ts";
 import { manPumps, pumpsWords, stopPumps, stopPumpsWords } from "../orders/water.ts";
 import { reckonedOf, doubtWords } from "../orders/dead-reckoning.ts";
 import { colours, NATION_NAMES, nationOf, showColours, type ColoursOrder, type Nation } from "../orders/colours.ts";
@@ -312,13 +312,22 @@ function readyAnswer(world: World, way: "clear" | "secure", id: string): string[
   return hoistAnswer(world, "out", id, r);
 }
 
+/** Whose men a boat's crew at quarters are (T138): "two marines, two prime seamen from the tops and six of the hands to spare". */
+function crewWords(m: Mustered): string {
+  const n = (x: number, one: string, many: string) => (x === 1 ? one : `${numberWords(x)} ${many}`);
+  const parts = [
+    m.marines ? n(m.marines, "a marine", "marines") : "",
+    m.prime ? (m.marines ? n(m.prime, "a prime seaman from the tops", "prime seamen from the tops") : "her cox'n from the tops") : "",
+    m.spare ? `${numberWords(m.spare)} of the hands to spare` : "",
+    m.trimmers ? `${numberWords(m.trimmers)} of the sail trimmers` : "",
+    m.guns ? `${numberWords(m.guns)} from the after guns' crews` : "",
+  ].filter(Boolean);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0] ?? "nobody";
+}
+
 /** Her crew mustering at the side, armed, her officer named, and whose men they are (T113 part 5). */
 function musteringWords(m: Mustered): string {
-  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
-  const who = m.from === "watch" ? "Her crew from the watch."
-    : m.from === "surplus" ? "Her crew from the hands to spare."
-    : m.from === "trimmers" ? "Her crew from the hands to spare and the sail trimmers."
-    : `${cap(numberWords(m.men))} men from the after guns' crews.${pairsLeftWords(m.silenced)}`;
+  const who = m.from === "watch" ? "Her crew from the watch." : `Her crew: ${crewWords(m)}.${m.guns ? gunsLeftWords({ men: m.guns, silenced: m.silenced, filled: m.filled }) : ""}`;
   return `her crew mustering at the side with cutlasses and pistols, a musket to every other man, and ${m.officer} to command her. ${who}`;
 }
 
@@ -1236,7 +1245,7 @@ function repairDeckAnswer(world: World, order: Extract<DeckIntent, { kind: "repa
   // Nothing to fother: the carpenter says how the holes stand.
   if (!r.ok && r.why === "nothing") return repairAnswer(world, { what: "holes" });
   // Too few hands to spare and sail trimmers (T131): he asks before taking the men from the guns; yes is the order from them.
-  if (!r.ok && r.why === "short") offerMenFromGuns(world, { short: r.short, pairs: r.pairs, trimmers: 0 }, { ...order, from: "guns" }, `men for the ${order.what} from the guns`);
+  if (!r.ok && r.why === "short") offerMenFromGuns(world, { short: r.short, pairs: r.pairs, madeUp: r.madeUp, trimmers: 0 }, { ...order, from: "guns" }, `men for the ${order.what} from the guns`);
   return [repairWords(r, order)];
 }
 

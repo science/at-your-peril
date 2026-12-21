@@ -14,7 +14,7 @@
  */
 import { boatOfficerOf, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
-import { drawInOrder, drawParty, releaseParty } from "./parties.ts";
+import { drawInOrder, drawMarines, drawParty, moveMen, partyOf as workParty, releaseParty, type Filled } from "./parties.ts";
 import { hoistsOf } from "./signals.ts";
 import { atQuarters } from "./quarters.ts";
 import { aboutTimeWords } from "../core/clock.ts";
@@ -151,27 +151,69 @@ export function boatBoundFor(world: World, vessel: string): boolean {
 /** The work party of a boat's crew mustered at the side (T113 part 5). */
 export const boatParty = (id: string): string => `boat:${id}`;
 
-/** Her crew mustered at the side: how many, from where, and the guns left without a crew (at quarters). */
-export type Mustered = { men: number; from: "watch" | "surplus" | "trimmers" | "guns"; silenced: number; officer: string };
+/**
+ * Her crew mustered at the side: how many, and whose men (at quarters: `marines`, `prime` seamen from the tops, the hands
+ * to `spare`, the sail `trimmers` she can spare and the after `guns`' crews), and the guns left without a crew or made up.
+ */
+export type Mustered = {
+  men: number; from: "watch" | "quarters"; silenced: number; officer: string;
+  marines: number; prime: number; spare: number; trimmers: number; guns: number; filled?: Filled;
+};
 
 /**
- * Her crew mustered at the side as a party, armed (cutlasses and pistols, a musket to every other man), and her officer
- * named (T113 part 5): the watch's men, or at quarters the hands to spare, then the sail trimmers she can spare (T131),
- * and then the after guns' crews: a boat is mustered at once, so he does not ask first, but says what it costs the guns.
+ * A boat's crew at quarters going armed, to take possession or to cut out (T138, the user: "possibly idlers or marines
+ * make up part of the boat crew. Probably 1-2 prime seaman from the tops have to go also"; ESTIMATES): a fifth of her
+ * crew marines, and two prime seamen from the tops, one in a boat of fewer than PRIME_TWO, her cox'n among them.
  */
-export function musterBoatCrew(world: World, id: string): Mustered {
+export const BOAT_MARINES = 1 / 5;
+export const PRIME_TWO = 8;
+
+/**
+ * Her crew mustered at the side as a party (T113 part 5), her officer named: the watch's men, or at quarters drawn as
+ * the period drew a boat's crew (T138). Going `armed` (cleared away, with cutlasses and pistols, a musket to every other
+ * man; or to take a prize): her marines and prime seamen from the tops; otherwise her cox'n from the tops. The rest
+ * by T131's order: the hands to spare, the sail trimmers she can spare, then the after guns' crews, made up from the
+ * idlers: a boat is mustered at once, so he does not ask first, but says what it costs the guns.
+ */
+export function musterBoatCrew(world: World, id: string, armed = true): Mustered {
   const me = ours(world), boat = me.boats.boats[id]!, spec = me.cls.boats?.find((b) => b.id === id);
   const officer = boatOfficerName(me.cls, id), men = spec?.crew ?? 6, party = boatParty(id);
   boat.readied = true;
+  return { ...drawCrew(world, me, party, men, armed), officer };
+}
+
+/** A crew of `men` drawn to the party `id` as musterBoatCrew draws a boat's (T138); the prize crew from the ship too. */
+function drawCrew(world: World, me: Vessel, id: string, men: number, armed: boolean): Omit<Mustered, "officer"> {
+  const none = { marines: 0, prime: 0, spare: 0, trimmers: 0, guns: 0, silenced: 0 };
   if (!atQuarters(world, me)) {
-    drawParty(world, me, party, men, "watch");
-    return { men, from: "watch", silenced: 0, officer };
+    drawParty(world, me, id, men, "watch");
+    return { ...none, men, from: "watch" };
   }
-  const o = drawInOrder(world, me, party, men);
-  const got = o.spare + o.trimmers, by = o.trimmers ? "trimmers" : "surplus";
-  if (!o.short) return { men, from: by, silenced: 0, officer };
-  const r = drawParty(world, me, party, o.short, "guns");
-  return r.ok ? { men: got + r.men, from: "guns", silenced: r.silenced, officer } : { men: got, from: by, silenced: 0, officer };
+  const marines = armed ? drawMarines(world, me, id, Math.round(men * BOAT_MARINES)) : 0;
+  const tops = drawParty(world, me, id, Math.min(armed && men >= PRIME_TWO ? 2 : 1, men - marines), "trimmers");
+  const prime = tops.ok ? tops.men : 0;
+  const o = drawInOrder(world, me, id, men - marines - prime);
+  const r = o.short ? drawParty(world, me, id, o.short, "guns") : null;
+  const guns = r?.ok ? r.men : 0;
+  return { ...none, men: marines + prime + o.spare + o.trimmers + guns, from: "quarters", marines, prime, spare: o.spare, trimmers: o.trimmers, guns, ...(r?.ok ? { silenced: r.silenced, ...(r.filled ? { filled: r.filled } : {}) } : {}) };
+}
+
+/** Prize crews left in a prize stay away from the ship (T138): the party of her prize crew. */
+export const prizeParty = (vessel: string): string => `prize:${vessel}`;
+
+/** `men` of the boat's crew put aboard a prize (T138): they leave the boat's party for the prize's, and stay there. */
+export function putPrizeCrew(world: World, v: Vessel, id: string, vessel: string, men: number): number {
+  return moveMen(world, v, boatParty(id), prizeParty(vessel), men);
+}
+
+/**
+ * A prize taken and her prize crew aboard (T138): from our boat, those men of her crew; from the ship herself (laid
+ * aboard, or carried in the prize's own boat), drawn from the ship as a boat's crew going armed is.
+ */
+export function manPrize(world: World, vessel: string, men: number, boat?: string): void {
+  const me = ours(world);
+  if (boat && workParty(me, boatParty(boat))) putPrizeCrew(world, me, boat, vessel, men);
+  else if (!boat && men > 0) drawCrew(world, me, prizeParty(vessel), men, true);
 }
 
 /**
@@ -350,7 +392,15 @@ export function stepBoatWork(world: World): GameEvent[] {
     }
   });
   // Her crew mustered at the side (T113 part 5) are in her once she is manned, and stand down when she is stowed or stove.
-  for (const e of raw) if (e.type === "BoatManned" || e.type === "BoatStowed" || e.type === "BoatStove") releaseParty(me, boatParty(e.boat));
+  // At quarters they stay away from the ship while she is away (T138), mustered as she is manned if they were not (her
+  // errand a prize: armed); not at quarters, the watch's men are nobody's loss.
+  for (const e of raw) {
+    if (e.type === "BoatStowed" || e.type === "BoatStove") releaseParty(me, boatParty(e.boat));
+    else if (e.type === "BoatManned") {
+      if (!atQuarters(world, me) || me.boats.towOut === e.boat) releaseParty(me, boatParty(e.boat));
+      else if (!workParty(me, boatParty(e.boat))) musterBoatCrew(world, e.boat, send?.boat === e.boat);
+    }
+  }
   if (send && raw.some((e) => e.type === "BoatStove" && e.boat === send.boat)) me.boats.sendTo = null;
   const tow = me.boats.towOut;
   if (tow && raw.some((e) => e.type === "BoatStove" && e.boat === tow)) me.boats.towOut = null;

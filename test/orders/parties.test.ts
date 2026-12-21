@@ -38,6 +38,9 @@ describe("work parties", () => {
     const us = ours(w);
     beatToQuarters(w);
     ensureGuns(us);
+    drawInOrder(w, us, "rigging", 30); // nobody left to make up the guns but the idlers (T138)
+    drawParty(w, us, "idlers", 4, "trimmers");
+    us.parties!.find((p) => p.id === "idlers")!.from = { idlers: 4 };
     drawParty(w, us, "pumps", 16, "guns"); // every crew but the foremost down to its working half
     drawParty(w, us, "bend:jib", 4, "guns"); // the foremost's two above half, then the aftmost emptied
     expect(Object.values(partyOf(us, "bend:jib")!.from).reduce((a, b) => a + b, 0)).toBe(4);
@@ -58,7 +61,9 @@ describe("work parties", () => {
     const w = createFirstCommand(1);
     const us = ours(w);
     beatToQuarters(w);
-    expect(drawParty(w, us, "pumps", 18, "guns")).toMatchObject({ men: 18, silenced: 0 }); // every crew at its working half
+    drawInOrder(w, us, "rigging", 26); // the hands to spare gone; the four idlers make up the first four (T138)
+    expect(drawParty(w, us, "pumps", 22, "guns")).toMatchObject({ men: 22, silenced: 0 }); // every crew at its working half
+    enforce(w, us); // the idlers put in
     expect(drawParty(w, us, "pumps", 4, "guns")).toMatchObject({ men: 4, silenced: 2 }); // the two aftmost emptied
     expect(drawParty(w, us, "pumps", 2, "guns")).toMatchObject({ men: 2, silenced: 1 }); // one more, not three
   });

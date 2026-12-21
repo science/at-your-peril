@@ -19,7 +19,7 @@ import { BELOW_HANDS } from "./disguise.ts";
 import { sweepStruck } from "./sweeps.ts";
 import { lookAtHer, type SeenOfHer } from "./seen.ts";
 import { strikesWhy } from "./strike.ts";
-import { GUN_CREWS, menAway, partyOf, setGunCrewsDraft, SURPLUS_SHARE, surplusLeft, TRIMMERS_TO_GUNS } from "./parties.ts";
+import { GUN_CREWS, idlersLeft, makeUpGuns, menAway, partyOf, setGunCrewsDraft, SURPLUS_SHARE, surplusLeft, TRIMMERS_TO_GUNS } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
 import { rigWorkSeconds, type RigWork } from "./rig-work.ts";
 import { rigFactor } from "./repairs.ts";
@@ -667,10 +667,13 @@ export function enforce(world: World, v: Vessel): void {
       const s = st.state[id];
       if (s) s.dismounted = true;
     }
-    // At quarters the first lieutenant makes up the crews too few to work their guns (T19).
+    // The crews thinned by parties made up from the idlers and the hands to spare (T138).
+    if (v.parties) makeUpGuns(world, v);
+    // At quarters the first lieutenant makes up the crews too few to work their guns (T19), the idlers first (T138).
     // The hands to spare, less those already drawn to the guns and struck there (struck past a crew's own number).
     const struck = bill.groups.reduce((n, g) => n + (g.kind === "gun-crew" ? Math.max(0, (r?.out[g.id] ?? 0) - g.men) : 0), 0);
     const party = partyOf(v, GUN_CREWS);
+    const idlers = idlersLeft(v) + (party?.from.idlers ?? 0);
     const surplus = surplusLeft(v) + (party?.from.surplus ?? 0);
     // With the captain's leave (T82), the marines and the sail trimmers past the hands to spare too: those not struck or
     // in another party.
@@ -679,14 +682,15 @@ export function enforce(world: World, v: Vessel): void {
     const marines = st.hands?.marines ? free("marines", menOf("marines")) : 0;
     const trimmersMen = menOf("sail-trimmers");
     const trimmers = st.hands?.trimmers ? free("sail-trimmers", Math.floor(trimmersMen * TRIMMERS_TO_GUNS) - Math.floor(trimmersMen * SURPLUS_SHARE)) : 0;
-    const spare = surplus + marines + trimmers - struck;
+    const spare = idlers + surplus + marines + trimmers - struck;
     const made = atQuarters(world, v) ? makeUpCrews(v, gone, spare) : null;
-    // The party holds the hands at the guns and those struck there: gone from the spare either way. The hands to spare
-    // go first, then the marines, then the sail trimmers.
+    // The party holds the hands at the guns and those struck there: gone from the spare either way. The idlers go first
+    // (T138), then the hands to spare, then the marines, then the sail trimmers.
     const drawn = (made?.spare ?? 0) + struck;
-    const fromSurplus = Math.min(drawn, surplus), fromMarines = Math.min(drawn - fromSurplus, marines);
-    const fromTrimmers = Math.min(drawn - fromSurplus - fromMarines, trimmers);
-    if (drawn || party) setGunCrewsDraft(world, v, fromSurplus, { marines: fromMarines, "sail-trimmers": fromTrimmers });
+    const fromIdlers = Math.min(drawn, idlers), fromSurplus = Math.min(drawn - fromIdlers, surplus);
+    const fromMarines = Math.min(drawn - fromIdlers - fromSurplus, marines);
+    const fromTrimmers = Math.min(drawn - fromIdlers - fromSurplus - fromMarines, trimmers);
+    if (drawn || party) setGunCrewsDraft(world, v, fromSurplus, { idlers: fromIdlers, marines: fromMarines, "sail-trimmers": fromTrimmers });
     if (made) st.madeUp = made.men; else delete st.madeUp;
     if (made?.silent.length) st.silent = made.silent; else delete st.silent;
     for (const g of bill.groups) if (g.kind === "gun-crew") {

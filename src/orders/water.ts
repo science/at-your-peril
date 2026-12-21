@@ -21,7 +21,7 @@ import type { ShipClass } from "../ship/types.ts";
 import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 import type { Ruling, Rulings } from "./rulings.ts";
 import { atQuarters } from "./quarters.ts";
-import { drawInOrder, drawParty, pairsLeftWords, partyMen, partyOf, planGuns, releaseParty, type Drawn } from "./parties.ts";
+import { drawInOrder, drawParty, gunsLeftWords, madeUpOf, pairsLeftWords, partyMen, partyOf, planGuns, releaseParty, type Drawn } from "./parties.ts";
 
 /** Found by the carpenter on his rounds of the wings: shot holes, a wounded mast (s; 2 to 5 minutes a hole, ESTIMATE: damage-reports.md, section 2). */
 export const CARPENTER_S = 180;
@@ -230,7 +230,7 @@ export const menAtPumps = (v: Vessel): number => partyMen(partyOf(v, "pumps"));
  * men still wanted, which the first lieutenant asks before taking from the guns; `pairs`: the pairs of guns that would
  * leave without a crew; `total`: the men at the pumps once they came.
  */
-export type InOrder = { ok: true; men: number; from: "order"; spare: number; trimmers: number; short: number; pairs: number; total: number };
+export type InOrder = { ok: true; men: number; from: "order"; spare: number; trimmers: number; short: number; pairs: number; madeUp: number; total: number };
 
 export type ManPumps = Drawn | InOrder | { ok: false; why: "manned" | "full" | "there"; have: number };
 
@@ -255,7 +255,8 @@ export function manPumps(world: World, v: Vessel, men?: number, from?: "guns" | 
   if (from === "guns" || from === "trimmers" || !atQuarters(world, v)) return drawParty(world, v, "pumps", want, from === "guns" || from === "trimmers" ? from : "watch");
   const r = drawInOrder(world, v, "pumps", want);
   const p = partyOf(v, "pumps");
-  const got: InOrder = { ok: true, men: r.spare + r.trimmers, from: "order", ...r, pairs: r.short ? planGuns(v, r.short).silenced : 0, total: have + want };
+  const plan = r.short ? planGuns(v, r.short) : null;
+  const got: InOrder = { ok: true, men: r.spare + r.trimmers, from: "order", ...r, pairs: plan?.silenced ?? 0, madeUp: madeUpOf(plan?.filled), total: have + want };
   if (p) p.last = got;
   return got;
 }
@@ -282,8 +283,7 @@ export function pumpsWords(r: ManPumps): string {
   if (r.from === "watch") return `${cap(menWords(r.men))} of the watch to the pumps, aye aye, sir.`;
   if (r.from === "order") return [inOrderWords(r), r.short ? shortWords(r) : ""].filter(Boolean).join(" ");
   if (r.from === "trimmers") return `${cap(menWords(r.men))} to the pumps, aye aye, sir, from the sail trimmers. She'll be slower in stays and at the braces.`;
-  const left = pairsLeftWords(r.silenced);
-  return `${cap(menWords(r.men))} to the pumps, aye aye, sir, from the after guns' crews.${left}`;
+  return `${cap(menWords(r.men))} to the pumps, aye aye, sir, from the after guns' crews.${gunsLeftWords(r)}`;
 }
 
 /** The men who came in the user's order (T131), or "" if none did. */
@@ -300,14 +300,18 @@ function inOrderWords(r: InOrder): string {
  * The men still wanted (T131): the first lieutenant says the hands to spare are all at work and asks before he takes
  * the rest from the guns, saying what it would leave. The question is the inquiry's (offerMenFromGuns, text.ts).
  */
-export function shortWords(r: Pick<InOrder, "short" | "pairs" | "trimmers">): string {
+export function shortWords(r: Pick<InOrder, "short" | "pairs" | "trimmers" | "madeUp">): string {
   const none = r.trimmers ? "The hands to spare are all at work, sir, and the sail trimmers can spare no more." : "The hands to spare are all at work, sir.";
-  return `${none} ${takeFromGunsAsk(r.short, r.pairs)}`;
+  return `${none} ${takeFromGunsAsk(r.short, r.pairs, r.madeUp)}`;
 }
 
-/** "Shall I take four from the after guns' crews?" and what it would leave (T131). */
-export function takeFromGunsAsk(men: number, pairs: number): string {
-  const leaves = pairs ? pairsLeftWords(pairs).replace(" That leaves", " That would leave") : " Every pair would keep a crew, the slower for it.";
+/**
+ * "Shall I take four from the after guns' crews?" and what it would leave (T131): `madeUp` of them the idlers and the
+ * hands to spare would make up (T138).
+ */
+export function takeFromGunsAsk(men: number, pairs: number, madeUp = 0): string {
+  const idlers = madeUp >= men ? " The idlers would make up their crews." : madeUp > 0 ? " The idlers would make up their crews as far as they go." : "";
+  const leaves = madeUp >= men ? idlers : pairs ? `${idlers}${pairsLeftWords(pairs).replace(" That leaves", " That would leave")}` : `${idlers} Every pair would keep a crew, the slower for it.`;
   return `Shall I take ${word(men)} from the after guns' crews?${leaves}`;
 }
 

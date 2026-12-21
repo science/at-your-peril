@@ -672,9 +672,9 @@ export function offerQuarters(world: World, matter = "boarders asked after"): vo
  * still wanted from the guns' crews, saying how many pairs it would leave without a crew. Yes gives `then`, the same
  * order with its men from the guns (the pumps to their number in all, or the repair).
  */
-export function offerMenFromGuns(world: World, r: { short: number; pairs: number; trimmers: number }, then: OrderSpec, matter: string): void {
+export function offerMenFromGuns(world: World, r: { short: number; pairs: number; madeUp?: number; trimmers: number }, then: OrderSpec, matter: string): void {
   world.officers.inquiry = {
-    ...ofKind("men-from-guns"), facts: { take: String(r.short), pairs: String(r.pairs), ...(r.trimmers ? { trimmers: "yes" } : {}) },
+    ...ofKind("men-from-guns"), facts: { take: String(r.short), pairs: String(r.pairs), ...(r.madeUp ? { madeUp: String(r.madeUp) } : {}), ...(r.trimmers ? { trimmers: "yes" } : {}) },
     proposal: then, at: world.t, matter, offered: true,
   };
 }

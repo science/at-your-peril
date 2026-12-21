@@ -30,7 +30,7 @@ import { BECALMED, beaufortForce } from "../weather/beaufort.ts";
 import { coasterSail } from "./coaster.ts";
 import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
-import { boatBoundFor, boatToSend, shipPrizeOfficer } from "./boats.ts";
+import { boatBoundFor, boatToSend, manPrize, shipPrizeOfficer } from "./boats.ts";
 import { officerOf } from "./boat-officer.ts";
 import { stepHerBoats, type HerBoat } from "./her-boat.ts";
 import { gunsOf } from "./guns.ts";
@@ -811,6 +811,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
     cv.state = "taken";
     showColours(v, nationOf(us));
     takePrize(w, v);
+    manPrize(w, v.id, Number(e.data?.men ?? 0), e.data?.boat === undefined ? undefined : String(e.data.boat));
     out.push(ev(w, "PrizeTaken", 2, { vessel: v.id, name: v.ship.name, boat: e.data?.boat, boatName: e.data?.name, men: e.data?.men, officer: e.data?.officer, ...(e.data?.last ? { tow: true } : {}), ...(e.data?.hailed ? { hailed: true, his: cv.role === "escort" ? "captain" : "master" } : {}) }));
   }
   // A gun of ours fired with no shot (the-convoy-orders.md, 6): to leeward under French colours a friend's sign,

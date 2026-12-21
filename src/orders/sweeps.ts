@@ -24,7 +24,7 @@
 import { norm180 } from "../core/angles.ts";
 import { desiredHeading } from "../crew/helmsman.ts";
 import { KNOT } from "../core/units.ts";
-import { drawParty, drawSurplus, pairsLeftWords, partyMen, partyOf, type Party } from "./parties.ts";
+import { drawParty, drawSurplus, gunsLeftWords, partyMen, partyOf, type Filled, type Party } from "./parties.ts";
 import { addPull } from "./pulls.ts";
 import { BECALMED } from "../weather/beaufort.ts";
 import { atQuarters } from "./quarters.ts";
@@ -122,7 +122,7 @@ export function sweepsPush(v: Vessel, u: number, sea: number, t?: number): numbe
 }
 
 export type SweepsOrder =
-  | { ok: true; men: number; from: "watch" | "guns" | "surplus"; silenced: number }
+  | { ok: true; men: number; from: "watch" | "guns" | "surplus"; silenced: number; filled?: Filled; guns?: number }
   | { ok: false; why: "none" | "out" | "in" | "fast" | "sea" | "no men" | "broken" };
 
 /** Why her sweeps cannot be got out now, if they cannot. */
@@ -145,7 +145,7 @@ function draw(world: World, v: Vessel, men: number): SweepsOrder {
   // Whole crews, aftmost first (T131): the after guns' crews row, and each crew tires as one (sweeps.tired).
   const r = drawParty(world, v, PARTY, men - spare, "guns", undefined, { whole: true });
   if (!r.ok) return spare ? { ok: true, men: spare, from: "surplus", silenced: 0 } : { ok: false, why: "no men" };
-  return { ok: true, men: spare + r.men, from: "guns", silenced: r.silenced };
+  return { ok: true, men: spare + r.men, from: "guns", silenced: r.silenced, guns: r.men, ...(r.filled ? { filled: r.filled } : {}) };
 }
 
 /** Send `men` of the party at the sweeps back: the gun crews' first, then the hands to spare, then the watch. */
@@ -359,7 +359,7 @@ export function sweepsWords(work: "out" | "half" | "in" | "relieve", r: SweepsOr
     : was === "half" ? "All the sweeps, aye aye, sir." : "Out sweeps, aye aye, sir.";
   if (r.from === "watch" || fewer) return { master };
   if (r.from === "surplus") return { master, lieutenant: "The hands to spare are at the sweeps, sir: the guns are fully manned." };
-  const left = pairsLeftWords(r.silenced);
+  const left = gunsLeftWords({ men: r.guns ?? r.men, silenced: r.silenced, filled: r.filled });
   return { master, lieutenant: `${work === "relieve" ? "Fresh men from the after guns' crews" : "The after guns' crews"} are at the sweeps, sir.${left}` };
 }
 
