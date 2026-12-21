@@ -1415,6 +1415,9 @@ describe.skipIf(!RUN)("the guns' crews crouch out of the captain's line of sight
   const crouched = async () => Object.entries(await page.evaluate(() => (window as unknown as H).__deck.crouched())).filter(([id, c]) => id.startsWith("gun-") && c === 1).map(([id]) => id);
 
   it("with the eye on her, the guns' crews in its way crouch by their guns, and no man stands between him and her", async () => {
+    // The page opens looking ahead, at her: look away first, so that every man stands.
+    await page.evaluate(() => { (window as unknown as H).__deck.look.yaw = 120; });
+    await page.waitForFunction(() => Object.entries((window as unknown as H).__deck.crouched()).every(([, c]) => c === 0), undefined, { timeout: 5000 });
     await lookAtHer(250);
     const before = (await page.evaluate(() => (window as unknown as H).__deck.inTheWay())).filter((id) => id.startsWith("gun-"));
     expect(before.length, "gun crews in the line before the eye rests").toBeGreaterThan(2);
@@ -1437,11 +1440,11 @@ describe.skipIf(!RUN)("the guns' crews crouch out of the captain's line of sight
   it("they stand to their guns to run them out, though the eye rests on her", async () => {
     const low = await crouched();
     const { runOut } = await import("../../src/orders/guns.ts");
-    const { stepWorld } = await import("../../src/orders/world.ts");
     const w = session.clock.world;
     runOut(w, "starboard");
     runOut(w, "larboard");
-    for (let i = 0; i < 20; i++) stepWorld(w);
+    // Six seconds by the session's clock, so the page is sent the frame (the server sends on its clock's steps).
+    execute(session, "wait 0.1");
     expect(w.ships[0]!.guns!.state && Object.values(w.ships[0]!.guns!.state).some((s) => s.busy)).toBe(true);
     await lookAtHer(1500);
     const still = new Set(await crouched());
