@@ -329,9 +329,13 @@ export function shortWords(r: Pick<InOrder, "short" | "pairs" | "trimmers" | "ma
  * hands to spare would make up (T138).
  */
 export function takeFromGunsAsk(men: number, pairs: number, madeUp = 0): string {
+  return `Shall I take ${word(men)} from the after guns' crews?${wouldLeaveWords(men, pairs, madeUp)}`;
+}
+
+/** What taking `men` from the guns would leave (T131, T138): " That would leave the two aftermost pairs of guns without crews." */
+export function wouldLeaveWords(men: number, pairs: number, madeUp = 0): string {
   const idlers = madeUp >= men ? " The idlers would make up their crews." : madeUp > 0 ? " The idlers would make up their crews as far as they go." : "";
-  const leaves = madeUp >= men ? idlers : pairs ? `${idlers}${pairsLeftWords(pairs).replace(" That leaves", " That would leave")}` : `${idlers} Every pair would keep a crew, the slower for it.`;
-  return `Shall I take ${word(men)} from the after guns' crews?${leaves}`;
+  return madeUp >= men ? idlers : pairs ? `${idlers}${pairsLeftWords(pairs).replace(" That leaves", " That would leave")}` : `${idlers} Every pair would keep a crew, the slower for it.`;
 }
 
 /** "Secure the pumps": the answer, the men back at their stations. */

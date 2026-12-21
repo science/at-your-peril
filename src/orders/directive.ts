@@ -108,7 +108,7 @@ export type Intent =
    * changes nothing.
    */
   /** `of`, with "bearing": the place asked after ("where is the cove?", T89): a place's name, "land", "light". */
-  | { kind: "ask"; about: AskAbout; side?: GunSide | "lee" | "weather"; job?: AskJob; of?: string }
+  | { kind: "ask"; about: AskAbout; side?: GunSide | "lee" | "weather"; job?: AskJob; of?: string; /** The guns asked after by their crews: "how are the guns manned?" (T147). */ crews?: true }
   /**
    * Get her under way (docs/design/under-way.md, U1): the master has the ship until she is under
    * command, on the tack named if one is. "Get her under way and steer west" is this and a course.

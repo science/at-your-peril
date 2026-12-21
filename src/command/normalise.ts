@@ -67,6 +67,8 @@ export function normalise(line: string): Normalised {
     .replace(/\b(?:for'?r?ard|foward|forwards)\b/g, "forward")
     // The chasse-marée as players spell it (the user's UAT, 2026-12-21: "the chassee-marie"); not "chase the Marie-Jeanne".
     .replace(/\bchass?e{1,2} mar(?:ie|ee|e|y)\b(?! jeanne)/g, "chasse maree")
+    // "Fire both broadsides" (T147's offline words): a broadside each side, two orders joined by "and".
+    .replace(/^fire (?:both (?:broadsides|sides)|(?:a |the )?broadsides? (?:on|to|from) both sides)$/, "fire the larboard broadside and fire the starboard broadside")
     .replace(/[^a-z0-9'¼½¾<> ]+/g, " ")
     .replace(/<dot>/g, ".")
     .replace(/(^|\s)'+|'+(?=\s|$)/g, "$1")

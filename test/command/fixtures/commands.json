@@ -4626,7 +4626,9 @@
         "hold your fire for a broadside",
         "fire broadsides as they are ready",
         "hold the guns for full broadsides",
-        "fire each broadside as it's ready"
+        "fire each broadside as it's ready",
+        "keep firing broadsides",
+        "carry on firing broadsides"
       ],
       "jev": [
         "from now on we fire in broadsides",
@@ -4658,6 +4660,27 @@
       "model": []
     },
     {
+      "id": "ask-guns-crews",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how are the guns manned?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "guns",
+          "crews": true
+        }
+      },
+      "lexicon": [
+        "how are the guns manned?",
+        "are the guns manned?",
+        "how are the gun crews?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "fire-held",
       "section": "deck",
       "status": "active",
@@ -4676,7 +4699,9 @@
         "fire on my word",
         "on my word",
         "load and hold",
-        "wait for my word to fire"
+        "wait for my word to fire",
+        "hold your fire until I say",
+        "hold your fire till I say so"
       ],
       "jev": [
         "have the guns ready and wait for my word to fire",
@@ -6570,7 +6595,9 @@
         "set the pumps going",
         "pump her out",
         "pump ship",
-        "man both pumps"
+        "man both pumps",
+        "get some men on the pumps",
+        "put men on the pumps"
       ],
       "jev": [
         "turn the hands to at the pumps",

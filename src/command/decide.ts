@@ -581,7 +581,9 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "ask_signal": return ok({ kind: "ask", about: "signal" });
     case "ask_guns": {
       const asked = findAskedSide(clause);
-      return ok(asked ? { kind: "ask", about: "guns", side: asked } : { kind: "ask", about: "guns" });
+      // Asked after by their crews (T147): "how are the guns manned?"
+      const crews = /\b(?:manned|crewed|crews|manning)\b/.test(clause) ? { crews: true as const } : {};
+      return ok(asked ? { kind: "ask", about: "guns", side: asked, ...crews } : { kind: "ask", about: "guns", ...crews });
     }
     case "ask_losses": return ok({ kind: "ask", about: "losses" });
     case "sound_well": return ok({ kind: "ask", about: "well" });

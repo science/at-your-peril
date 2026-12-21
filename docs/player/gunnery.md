@@ -171,11 +171,11 @@ ceases. The fourth is one broadside, now.
   `what are we aiming at?`) says which. Name the vessel to lay the guns on her as well: `fire by
   broadsides at the Vigilante`.
 - `stand by to fire` (or `stand by to fire a broadside`, `stand by for a broadside`, `hold your fire till I
-  give the word`, `fire on my word`, `on my word`, `load and hold`, `wait for my word to fire`). The guns
+  give the word`, `hold your fire until I say`, `fire on my word`, `on my word`, `load and hold`, `wait for my word to fire`). The guns
   held for your word: "Stand by to fire, aye aye, sir: the guns loaded and run out, and held for your
   word." Nothing fires of itself. Once the side she lies on is ready, the first lieutenant says "Larboard
   guns ready, sir: on your word"; once it bears, "Larboard guns bear, sir!", which stops the game, as the
-  moment is yours. Then `fire` (or `fire now`, `give fire`, `fire a broadside`) fires the broadside, and
+  moment is yours. Then `fire` (or `fire now`, `give fire`, `let them have it`, `fire a broadside`) fires the broadside, and
   the guns load and hold again. A bare `fire` is read so only while the guns are held; otherwise you are
   asked which you mean. `fire as they bear` or `fire by broadsides` ends it. (Falconer's exercise of 1780
   ends "Point your guns", then "Fire"; "stand by" is the period's word for being ready at an order, used
@@ -658,7 +658,8 @@ cartridge.
   lieutenant says so: "The larboard guns are out of powder, sir: each has fired its last round. The
   starboard guns have twenty-two rounds in them still."
 - Ask him at any time: `which guns are loaded?`, `are the larboard guns loaded?`, `how much powder
-  have we left?`. He answers for the side you name first, then the other, then the powder: "None of
+  have we left?`. `How are the guns manned?` puts their crews first: "Every pair of guns has its crew,
+  sir." or "Two pairs of guns are without crews, sir." He answers for the side you name first, then the other, then the powder: "None of
   the larboard guns has a round in it, sir; all twenty-two starboard guns have. The gunner has no
   more powder to serve." In a real fight he says what is in the magazine: "The gunner has 1404
   rounds in the magazine." At the mark he adds how many of the 88 shot allowed have been fired. "The

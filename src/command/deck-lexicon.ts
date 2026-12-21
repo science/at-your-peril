@@ -153,7 +153,7 @@ function readStall(said: string): DeckIntent | null {
  * the pumps", "secure the pumps". The rest of the ways a captain may say it are Jev's and the model's.
  */
 const PUMP_STOP = /^(?:secure|belay|stop|avast|ease) (?:pumps|pumping)$|^stop pumping$|^(?:send )?(?:pumpers|men at pumps|pump crews?|pumps crews?) back to (?:their )?(?:guns|quarters|stations)$|^(?:men|hands) (?:from|off) pumps$/;
-const PUMP_MAN = /^(?:man|rig|work|start|ply) pumps$|^(?:hands|men|all hands) to pumps$|^(?:set|get) pumps going$|^pump (?:her|ship) out$|^start pumping$|^keep pumps going$|^pump ship$|^man (?:both|all) (?:the )?pumps$|^pump her$/;
+const PUMP_MAN = /^(?:get|put|send) (?:some |more )?(?:men|hands) (?:on|to|at) pumps$|^(?:man|rig|work|start|ply) pumps$|^(?:hands|men|all hands) to pumps$|^(?:set|get) pumps going$|^pump (?:her|ship) out$|^start pumping$|^keep pumps going$|^pump ship$|^man (?:both|all) (?:the )?pumps$|^pump her$/;
 /** The hands to spare (T131): the spare hands, the hands or men to spare, the surplus. */
 const SPARE_HANDS = /\b(?:spare (?:hands|men)|(?:hands|men) to spare|surplus(?: hands| men)?)\b/;
 /** Men with nothing to do, none named (the live run of 2026-12-20): the hands to spare, after any station named. */
@@ -1156,7 +1156,7 @@ function readFreeFire(words: string[], ctx: ParseContext): DeckIntent | null {
  * "fire broadsides as they are ready". One broadside fired once ("fire a broadside", "fire the starboard broadside") is
  * not this.
  */
-export const BY_BROADSIDES = /^(?:fire|firing|we will fire|we'll fire) (?:by|in) (?:full )?broadsides?$|^(?:hold|hold your|hold our|hold the|reserve your|reserve the) (?:fire|guns) (?:for|till|until) (?:a |the |each |every |full )?(?:full )?broadsides?(?: (?:is|are) ready)?$|^fire (?:full )?broadsides(?: (?:as|when) (?:they are|they're|the guns are|each is|it is|it's) ready)?$|^fire (?:each|every) broadside (?:as|when) (?:it is|it's|they are|the guns are) ready$/;
+export const BY_BROADSIDES = /^(?:fire|firing|we will fire|we'll fire) (?:by|in) (?:full )?broadsides?$|^(?:hold|hold your|hold our|hold the|reserve your|reserve the) (?:fire|guns) (?:for|till|until) (?:a |the |each |every |full )?(?:full )?broadsides?(?: (?:is|are) ready)?$|^fire (?:full )?broadsides(?: (?:as|when) (?:they are|they're|the guns are|each is|it is|it's) ready)?$|^fire (?:each|every) broadside (?:as|when) (?:it is|it's|they are|the guns are) ready$|^(?:keep|go on|carry on|continue) (?:firing|to fire) (?:by |in )?(?:full )?broadsides$/;
 
 /**
  * A broadside held for the captain's word (T130, 3; the user: "load for a broadside but hold on captain's orders"):
@@ -1169,13 +1169,13 @@ export const HELD_FOR_WORD = new RegExp([
   "^stand by(?: to fire| for)? (?:a |the |your |our )?(?:full )?broadside$",
   "^stand by to fire$",
   "^stand by (?:your |our )?guns$",
-  "^(?:hold|hold your|hold our|hold the) (?:fire|guns|broadside) (?:till|until|for) (?:i give (?:my |you )?(?:word|order)|my (?:word|order|command))$",
+  "^(?:hold|hold your|hold our|hold the) (?:fire|guns|broadside) (?:till|until|for) (?:i give (?:my |you |the )?(?:word|order)|i say(?: so)?|my (?:word|order|command))$",
   "^(?:fire )?on my (?:word|order|command)$",
   "^load(?: and)? (?:run out )?(?:and )?(?:hold|wait for my (?:word|order|command))(?: to fire)?$",
   "^wait for my (?:word|order|command)(?: to fire)?$",
 ].join("|"));
 /** The word of command to fire, alone (T130). */
-const FIRE_WORD = /^(?:fire|fire now|now fire|give fire)$/;
+const FIRE_WORD = /^(?:fire|fire now|now fire|give fire|let (?:them|her|him) have it|give it (?:to )?(?:them|her|him)|give (?:them|her|him) it)$/;
 
 function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
   const said = words.join(" ");
@@ -1908,7 +1908,7 @@ export const BOAT_IDS = new Set(Object.values(BOAT_WORDS));
 const ASK_OPENERS = new Set(["are", "is", "which", "how", "what", "what's", "whats", "why", "do", "does", "have", "has", "any", "report", "tell"]);
 /** Openers that begin orders too ("have the guns loaded", "tell the guns to load"): a question only so. */
 const ASK_OPENS_SO: Record<string, string[]> = { have: ["we"], has: ["we"], tell: ["me", "us"], report: ["the", "me", "us"] };
-const ASK_HOLD = new Set(["loaded", "load", "round", "rounds", "charge", "charges", "charged", "shot", "powder", "cartridge", "cartridges", "empty", "state", "status", "ammunition", "fired", "left",
+const ASK_HOLD = new Set(["crewed", "crews", "manning", "loaded", "load", "round", "rounds", "charge", "charges", "charged", "shot", "powder", "cartridge", "cartridges", "empty", "state", "status", "ammunition", "fired", "left",
   // Whether they can be worked (T19: "why are the guns not firing?", "how many guns can we work?").
   "firing", "silent", "work", "worked", "working", "manned",
   // "How many guns can we fight?" (T82).
@@ -1923,7 +1923,7 @@ const ASK_FILL = new Set(["the", "any", "still", "with", "and", "on", "in", "the
   "fire", "out", "can", "not", "cannot", "at", "for"]);
 const ASK_SIDES: Record<string, GunSide | "lee" | "weather"> = { ...GUN_SIDES, lee: "lee", weather: "weather" };
 
-export function readGunsQuestion(text: string): { kind: "ask"; about: "guns"; side?: GunSide | "lee" | "weather" } | null {
+export function readGunsQuestion(text: string): { kind: "ask"; about: "guns"; side?: GunSide | "lee" | "weather"; crews?: true } | null {
   const words = text.split(" ").filter(Boolean);
   if (!words.length || !ASK_OPENERS.has(words[0]!)) return null;
   const so = ASK_OPENS_SO[words[0]!];
@@ -1933,7 +1933,9 @@ export function readGunsQuestion(text: string): { kind: "ask"; about: "guns"; si
   const sides = new Set(words.filter((w) => ASK_SIDES[w]).map((w) => ASK_SIDES[w]!));
   if (sides.size > 1) return null;
   const side = [...sides][0];
-  return side ? { kind: "ask", about: "guns", side } : { kind: "ask", about: "guns" };
+  // Asked after by their crews (T147: "how are the guns manned?" was answered with their loading).
+  const crews = words.some((w) => w === "manned" || w === "crewed" || w === "crews" || w === "manning") ? { crews: true as const } : {};
+  return side ? { kind: "ask", about: "guns", side, ...crews } : { kind: "ask", about: "guns", ...crews };
 }
 
 /**

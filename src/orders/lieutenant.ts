@@ -18,7 +18,7 @@ import { FISH_BELOW, untold } from "./damage.ts";
 import { spokenName } from "./known.ts";
 import { fullPumpCrew, menAtPumps, SOUND_S, wellDepth } from "./water.ts";
 import { FOTHER_MEN, RIGGING_MEN, sailmakerQueue, sectionName, spareFor } from "./repairs.ts";
-import { menToSpare, partyOf, surplusLeft, trimmersFree } from "./parties.ts";
+import { madeUpOf, menToSpare, partyOf, planGuns, surplusLeft, trimmersFree } from "./parties.ts";
 import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { goodWork, reachWords } from "./gun-range.ts";
@@ -301,6 +301,12 @@ function handsChecks(world: World): Seen[] {
   const whomFor = (men: number) => !atQuarters(world) ? "of the watch" : spareFor(me, men) ? "of the hands to spare"
     : surplusLeft(me) + trimmersFree(me) >= men ? "of the hands to spare and the sail trimmers" : "from the after guns' crews";
   const fromGuns = (whom: string) => (whom === "from the after guns' crews" ? { from: "guns" as const } : {});
+  // From the guns, he names the pairs it would leave without a crew (T147, fault 10), as yes will: the same plan.
+  const leaves = (whom: string, men: number): Record<string, string> => {
+    if (whom !== "from the after guns' crews") return {};
+    const spare = surplusLeft(me), plan = planGuns(me, men - spare, undefined, false, spare);
+    return { guns: String(men - spare), pairs: String(plan.silenced), madeUp: String(madeUpOf(plan.filled)) };
+  };
   const whom = whomFor(FOTHER_MEN);
   // Work whose men the captain sent back to the guns (T96 item 4) is not offered again while she is at quarters.
   const stood = (id: string) => !!me.repairs?.stood?.includes(id);
@@ -310,12 +316,12 @@ function handsChecks(world: World): Seen[] {
   const s = me.rulings?.sounded;
   const sounded = !!s && holes.some((h) => s.t >= h.at) && (!s.rising || menAtPumps(me) >= fullPumpCrew(me.cls));
   if (holes.length && sounded && !partyOf(me, "fother") && !stood("fother")) {
-    return [noticed("hands-wanted", { due: world.t, facts: { work: "leak", holes: String(holes.length), whom }, matter: `leak:${holes.length}`, proposal: { kind: "repair", what: "leak", ...fromGuns(whom) } })];
+    return [noticed("hands-wanted", { due: world.t, facts: { work: "leak", holes: String(holes.length), whom, ...leaves(whom, FOTHER_MEN) }, matter: `leak:${holes.length}`, proposal: { kind: "repair", what: "leak", ...fromGuns(whom) } })];
   }
   const rig = (me.rulings?.cut.length ?? 0) + (me.rulings?.stays?.length ?? 0);
   if (rig >= 2 && !partyOf(me, "rigging") && !stood("rigging")) {
     const by = whomFor(RIGGING_MEN);
-    return [noticed("hands-wanted", { due: world.t, facts: { work: "rigging", pieces: String(rig), whom: by }, matter: "rigging", level: Math.floor((rig - 2) / 3), proposal: { kind: "repair", what: "rigging", ...fromGuns(by) } })];
+    return [noticed("hands-wanted", { due: world.t, facts: { work: "rigging", pieces: String(rig), whom: by, ...leaves(by, RIGGING_MEN) }, matter: "rigging", level: Math.floor((rig - 2) / 3), proposal: { kind: "repair", what: "rigging", ...fromGuns(by) } })];
   }
   // The sailmaker (ticket T7): two or more sails sent down to him and waiting.
   const sails = sailmakerQueue(me).length;

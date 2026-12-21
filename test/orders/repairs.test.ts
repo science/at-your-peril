@@ -192,6 +192,22 @@ describe("in the game", () => {
     expect(partyMen(partyOf(me, "fother"))).toBe(12);
   });
 
+  it("the carpenter's request from the after guns' crews names what it would leave, as yes then does (T147, fault 10)", () => {
+    const s = play();
+    const w = s.clock.world;
+    execute(s, "beat to quarters");
+    holed(w, [false]);
+    execute(s, "put eight men on the pumps from the guns");
+    const me = ours(w);
+    me.parties = [...(me.parties ?? []), { id: "other", from: { surplus: surplusLeft(me), trimmers: trimmersFree(me) }, since: 0 }];
+    const said = execute(s, "wait 11").join("\n");
+    const asked = /The carpenter begs for hands, sir: there's a shot hole below he can't come at\. Shall I give him twelve from the after guns' crews to fother it\?( That would leave the [\w-]+ aftermost pairs? of guns without (?:a )?crews?\.| Every pair would keep a crew, the slower for it\.| The idlers would make up their crews[^.]*\.)/.exec(said);
+    expect(asked, said).not.toBeNull();
+    const yes = execute(s, "yes").join("\n");
+    const left = /That leaves the ([\w-]+) aftermost pairs? of guns/.exec(yes)?.[1];
+    if (left) expect(asked![1]).toContain(`the ${left} aftermost`);
+  });
+
   it("'fish the mainmast' is answered and the men sent", () => {
     const s = play();
     ours(s.clock.world).ship.wounded = { "main-lower": 0.5 };

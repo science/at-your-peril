@@ -647,6 +647,15 @@ From journal `2026-12-21T04-28-56-first-command.jsonl` (`npx tsx src/cli/journal
   minutes at most, then "She has not fired these ten minutes, sir." (only of a vessel that has fired); the study's
   short line ("chain, high, 40 s ago", `study.fired`). "How is she firing?" and "what is she firing at?" are make-of
   frames. Tests: `test/cli/her-fire.test.ts`.
+- **T147, faults 10 and the offline words.** Fault 10: the carpenter's (or boatswain's) request from the after guns'
+  crews now says what it would leave, by the plan yes will use (`handsChecks`' `leaves`, `planGuns`; the words
+  `wouldLeaveWords` in `water.ts`, shared with `takeFromGunsAsk`). The words: "hold your fire until I say", "let them
+  have it" and "give it them" (as a bare "fire": a broadside while the guns are held, else Jev's question), "keep
+  firing broadsides", "fire both broadsides" (normalised to two orders), "get some men on the pumps", and "put men on
+  the pumps" (it was read as landing a party at a place called the pumps). "How are the guns manned?" is the guns
+  question with `crews`, answered by `gunCrewsWords` first. Fault 5 (two rules for lowering with way on) is put to the
+  coordinator: the two rules are two orders (a plain hoist out lowers with the warning, as the boat trial wants;
+  taking possession waits for the way to come off). Tests: `test/cli/offline-fire-words.test.ts`, `repairs.test.ts`.
 - **T169, "at your peril".** The Admiralty's Jersey orders (`interlude.ts`) and both forms of the raid's
   (`raid-level.ts`) now carry the warning. `test/cli/at-your-peril.test.ts` creates every scenario and reads its
   `levelOrders`, and reads every intro page and scene beat titled as orders, so a new level or scene cannot leave it out.

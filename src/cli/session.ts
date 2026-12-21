@@ -105,7 +105,7 @@ import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from ".
 import { envOf, ours } from "../orders/world.ts";
 import { conOf } from "../orders/con.ts";
 import { conLine, handsWords, intentions, replyWithHands, underWayAim, whoHasTheShip } from "../present/con.ts";
-import { gunsInHand } from "../present/guns-state.ts";
+import { gunCrewsWords, gunsInHand } from "../present/guns-state.ts";
 import { lossesAnswer } from "../orders/damage.ts";
 import { peopleAnswer } from "../orders/company.ts";
 import { lastPumps, pumpsWords, stopPumpsWords, wellAnswer } from "../orders/water.ts";
@@ -914,7 +914,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       note(s, { kind: "question" });
       if (compiled.ask === "advice") return [...deckSaid, spoken("master", advice(s))];
       if (compiled.ask === "signal") return [...deckSaid, lastSignalWords(lastSignal(world))];
-      if (compiled.ask === "guns") return [...deckSaid, gunsInHand(world, compiled.side)];
+      if (compiled.ask === "guns") return [...deckSaid, ...(compiled.crews ? [gunCrewsWords(world)] : []), gunsInHand(world, compiled.side)];
       if (compiled.ask === "losses") return [...deckSaid, ...lossesAnswer(world)];
       if (compiled.ask === "people") return [...deckSaid, ...peopleAnswer(world)];
       if (compiled.ask === "well") return [...deckSaid, ...wellAnswer(world)];

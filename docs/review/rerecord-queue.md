@@ -23,6 +23,15 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+### T147: the offline words of 48's agent UAT (48, 2026-12-21)
+
+The lexicon now reads them; Jev should too. `fire-held`: "hold your fire until I say", "don't fire till I say so";
+`fire-by-broadside`: "keep firing broadsides", "go on firing by broadsides"; `pumps-man`: "get some men on the pumps",
+"put men on the pumps"; the new group `ask-guns-crews` (`{ kind: "ask", about: "guns", crews: true }`, read from
+`ask_guns` when the words say manned, crewed or crews): "how are the guns manned?", "have all the guns got crews?";
+`fire-which` (a bare fire, asked which unless held): "let them have it", "give it them". "Fire both broadsides" is
+rewritten by `normalise()` to the two broadsides joined by "and".
+
 ### T161: how is she firing (48, 2026-12-21)
 
 Make-of now says what she last fired. The lexicon reads "how is X firing", "what is X firing (at|with)", "what shot is X

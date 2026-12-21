@@ -48,7 +48,7 @@ import { calledBefore, spokenName } from "../orders/known.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { menOut } from "../orders/rulings.ts";
 import { bendLeft, sparesBelow, sparesOf } from "../crew/bending.ts";
-import { CARPENTER_S, menAtPumps, takeFromGunsAsk, wellDepth, wellTrend, wellWords } from "../orders/water.ts";
+import { CARPENTER_S, menAtPumps, takeFromGunsAsk, wellDepth, wellTrend, wellWords, wouldLeaveWords } from "../orders/water.ts";
 import { armingWords, fathomWords, leadCall } from "../orders/lead.ts";
 import { deepSoundingWords } from "../orders/deep-sea.ts";
 import { rocky, bottomAt, depthAt, type Bottom } from "../coast/coast.ts";
@@ -1148,7 +1148,9 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "yaw-beyond": { const ask = "Shall we yaw her and fire at this range?"; return [ask, ask]; }
     case "hail-boat": { const ask = `Shall we hail ${f.name ? `the ${f.name}` : "her"} to send her boat across, with her ${f.his ?? "master"} and his papers?`; return [ask, ask]; }
     case "repair": if (f.take) { const ask = takeFromGunsAsk(Number(f.take), Number(f.pairs ?? 0), Number(f.madeUp ?? 0)); return [ask, `Shall I take ${countWords(Number(f.take))} from the after guns' crews?`]; } {
-      const ask = p.what === "rigging" ? `Shall I give him six ${f.whom ?? "of the hands to spare"}?` : p.what === "sails" ? `Shall I give him four ${f.whom ?? "of the hands to spare"}?` : `Shall I give him twelve ${f.whom ?? "of the hands to spare"} to ${p.what === "leak" ? "fother it" : "fish it"}?`; return [ask, ask]; }
+      const ask = p.what === "rigging" ? `Shall I give him six ${f.whom ?? "of the hands to spare"}?` : p.what === "sails" ? `Shall I give him four ${f.whom ?? "of the hands to spare"}?` : `Shall I give him twelve ${f.whom ?? "of the hands to spare"} to ${p.what === "leak" ? "fother it" : "fish it"}?`;
+      // From the guns, what it would leave (T147, fault 10), as the answer to yes says it.
+      return [f.guns ? `${ask}${wouldLeaveWords(Number(f.guns), Number(f.pairs ?? 0), Number(f.madeUp ?? 0))}` : ask, ask]; }
     case "pumps": if (f.take) { const ask = takeFromGunsAsk(Number(f.take), Number(f.pairs ?? 0), Number(f.madeUp ?? 0)); return [ask, `Shall I take ${countWords(Number(f.take))} from the after guns' crews?`]; } {
       const ask = f.whom === "the watch" ? "Shall I turn the watch to the pumps?" : `Shall I send him ${f.whom ?? "the after guns' crews"}?`; return [ask, ask]; }
     case "colours": return p.then ? ["Shall I hoist our own colours first?", "Shall I hoist our own colours first?"] : ["Shall I hoist them?", "Shall I hoist them?"];

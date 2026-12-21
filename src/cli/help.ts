@@ -976,7 +976,7 @@ and 14 32-pounder carronades on the quarterdeck and forecastle. help firing for 
   draw the charges and reload (or reload with fresh powder) draw any stale charge and load fresh.
                               Clearing for action does it already
   status                      names the guns once they are worked
-  which guns are loaded?      (or what are we aiming at? how much powder have we left?) what each
+  which guns are loaded?      (or what are we aiming at? how are the guns manned?) what each
                               side's guns hold, their shot and aim, the powder, any silent
 
 Name a side (starboard, larboard, or port) to work only that side; without one, both.

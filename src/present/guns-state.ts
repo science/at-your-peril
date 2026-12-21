@@ -6,7 +6,8 @@
 import { norm180 } from "../core/angles.ts";
 import type { GunSide } from "../ship/guns.ts";
 import { shotAllowed, targetName } from "../orders/firing.ts";
-import { gunsOf } from "../orders/guns.ts";
+import { crewlessGuns, gunsOf } from "../orders/guns.ts";
+import { atQuarters } from "../orders/quarters.ts";
 import { ours, type World } from "../orders/world.ts";
 import { countWords } from "./view.ts";
 import { layingWords } from "./aim-words.ts";
@@ -19,6 +20,19 @@ function sideMeant(world: World, side: GunSide | "lee" | "weather"): GunSide {
   if (side === "starboard" || side === "larboard") return side;
   const windOnStarboard = norm180(world.wind.meanDir + world.wind.veer - ours(world).ship.heading) > 0;
   return (side === "weather") === windOnStarboard ? "starboard" : "larboard";
+}
+
+/**
+ * "How are the guns manned?" (T147): the first lieutenant on their crews, before what they hold. One crew works a pair of
+ * guns, larboard and starboard, so it is pairs that are left without a crew.
+ */
+export function gunCrewsWords(world: World): string {
+  const v = ours(world);
+  if (!atQuarters(world, v)) return "We're not at quarters, sir: the guns' crews are at their watch stations.";
+  const pairs = Math.max(crewlessGuns(v, "starboard"), crewlessGuns(v, "larboard"));
+  if (pairs === 0) return "Every pair of guns has its crew, sir.";
+  const n = countWords(pairs);
+  return pairs === 1 ? "One pair of guns is without a crew, sir." : `${n.charAt(0).toUpperCase()}${n.slice(1)} pairs of guns are without crews, sir.`;
 }
 
 export function gunsInHand(world: World, asked?: GunSide | "lee" | "weather"): string {

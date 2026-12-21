@@ -508,7 +508,7 @@ officer whose matter it is, when he would know it:
   carpenter asks for men, and the first lieutenant puts it to you: "The carpenter's asking for men at
   the pumps, sir: two feet three inches in the well and gaining. Shall I send him the hands to
   spare?" He asks again at each sounding while it keeps rising. You may also say "man the pumps",
-  "put ten men on the pumps", "send the idlers to the pumps" (the idlers first, the cook and his mates, the cooper and
+  "put ten men on the pumps", "get some men on the pumps", "send the idlers to the pumps" (the idlers first, the cook and his mates, the cooper and
   the servants, four in the sloop, then the hands to spare; he says which went), "send the
   waisters to the pumps" (the sail trimmers: her sail work is slower), "put four men on the pumps
   from the guns" or "secure the pumps". Not at quarters, the watch pumps and nothing else changes.
