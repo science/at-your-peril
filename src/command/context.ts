@@ -10,7 +10,6 @@ import { perceive } from "../present/view.ts";
 import { exerciseObjects } from "../exercise/exercise.ts";
 import { nameKey } from "../objects/objects.ts";
 import { isOurs, ours } from "../orders/world.ts";
-import { isOurBoat } from "../orders/boats.ts";
 import { trackedVessel, vesselNames } from "../orders/tracked.ts";
 import { gunTarget } from "../orders/firing.ts";
 import { isOurBoat } from "../orders/boats.ts";
