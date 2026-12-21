@@ -33,13 +33,15 @@ function gapTo(ship: Vessel, boat: Vessel): number {
  * reads them by her own sight and her master ponders first, and the Deux Frères no longer comes within hail before the
  * user's own colours go up (2.8 km off when the cutter is sent, not 420 m). This test is of the boat's steering, so the
  * merchants are held to the old way: our colours known to each that has us in her book, no pause. The scene comes back as
- * it was (she struck at 08:28, 460 m astern when the cutter was sent).
+ * it was (she struck at 08:28, 460 m astern when the cutter was sent). And since T143 a master sees through our build at
+ * about half a mile and runs: held, as then, to seeing it only within hail.
  */
 function asBeforeT114(w: World): void {
   const us = ours(w), flying = colours(us);
   for (const cv of w.convoy?.vessels ?? []) {
     if (cv.role !== "merchant") continue;
     cv.ponder = 0;
+    if (cv.master) cv.master.seesAt = 0;
     const v = w.ships.find((x) => x.id === cv.id), k = v && knownOf(v, us.id);
     if (k && flying) (k.made ??= {}).colours = { nation: flying, t: w.t - 600 };
   }
