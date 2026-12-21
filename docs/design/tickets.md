@@ -1336,6 +1336,56 @@ The rule (the user): any answer about a ship's state says "struck" when she has 
    a pure function in each page's words module; one play test asking about a ship before and after she strikes.
 6. Help (the asking topic) and the first command's player page.
 
+### T155. Our cutter ordered by signal or hail: sent a course and distance, sent to lie by a vessel, and on to a second prize (at-your-peril-21, after T151) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "I had the cutter take the deux freres and then made what I think would be a simple order: cutter go
+west six cables and got back "not ours to order" which is wrong of course, and there's enough crew to man it, and take
+the other merchant. The goal here is to have the cutter near the other merchant before I take it and I think signal
+flags should work, but I'm also close enough to hail"
+
+The journal is `journal/2026-12-21T04-28-56-first-command.jsonl` in the main checkout (seed 69910, real damage,
+coordinated escorts, `--nerve`). It was played before T148 landed, so the model was still a tier.
+- t 3043: "send the cutter to take deux freres" was carried out. At t 3213 she was taken, with five of the cutter's
+  ten put aboard by Mr Lisle.
+- t 3303.5: "signal the cutter to head w for six cables". Jev read steer_course at 0.49 and passed it to the model.
+  The answer was "Officer of the watch: The cutter is not ours to order, sir." That is `answerFor` in
+  `src/command/addressee.ts` for a vessel of kind "other", so `ParseContext.ours.boats` did not hold our cutter at
+  that moment. It should have answered as for a boat, or better, signalled her.
+- Two more lines in the same game for other tickets:
+  - t 2905: "hail the deux freres and order her to strike" got "not ours to order". That is item 5 below.
+  - t 2937.5: "has the deux freres struck?" was answered as "what do you make of" without her state. That is T154
+    (48), already queued: use it as one of its tests.
+
+The coordinator's defaults (the user may overrule them in UAT):
+1. **The fault.** Find why our cutter, away with a prize officer's party, was not among our boats in the parse
+   context, and mend it. Write a red test from this line, by `npx tsx src/cli/journal.ts replay` at t 3303.5.
+2. **A course and a distance for the boat:** "signal the cutter to pull west six cables", "cutter, west six cables",
+   "send the cutter six cables to the westward".
+   - She pulls that course for that distance, then lies on her oars and waits for the next order.
+   - By flags, she uses the boat's book of signals: "steer a course" with a distance, made as the prizes' "course and
+     distance" is (`signalling-prizes.md`). The boat answers with her flag, as she does now.
+3. **Lie by a vessel:** "send the cutter to lie by the Sainte-Anne", "cutter, close the Sainte-Anne and wait".
+   - She pulls to about a cable from that vessel, on the side towards us, and lies on her oars there.
+   - She keeps that place as the vessel moves, at the boat's pace, and waits.
+   - When the vessel strikes, the boat boards her of herself if she has the men (item 4), and the first lieutenant
+     says so. Otherwise she waits for the order.
+   - Against a vessel that has not struck she never boards, and keeps out of musket shot of an escort.
+4. **A second prize from the same boat** (the user: "there's enough crew to man it, and take the other merchant").
+   - The boat may put a second prize crew aboard while she keeps enough men to pull back to the ship. The session
+     proposes the numbers from `boats.ts` (T138) and `ships-boats.md`. A small merchant hove to may take a smaller
+     crew than five.
+   - If there are not enough men, the first lieutenant says so and offers to recall her for more.
+5. **By hail when close enough, by flags when not.** Within hail range of the boat (the range `recalling-the-boat.md`
+   uses), an order to her is hailed, and the first lieutenant says "Hailing the cutter, sir". Beyond it, it goes by
+   flags as now. Anything that can be signalled can be hailed.
+   - A hail to a vessel not ours, "hail the Deux Frères and order her to strike", is a summons. Within hail of a
+     merchant it works as the warning shot does in `the-merchant-masters.md`: he strikes by his own dice, likelier
+     close under our guns. Out of hail, or to an escort, the answer says why, not "not ours to order".
+6. **The words** need lexicon frames and Jev fixture lines, for the next Jev-only re-record. Update help (boats and
+   signals) and the first command's player page.
+7. **Tests**: the replayed line; the course and distance by flags and by hail; lie by and board at the strike; the
+   second prize with and without men enough; the summons by hail.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
