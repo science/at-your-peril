@@ -114,7 +114,8 @@ tack and fill away and steer W."
     irons), the helm will not pay her off, and going astern it turns her the wrong way. The master
     says so: "She has no way on her, sir: she won't pay off. I'll cast her head with the head yards
     aback, and wear her when she has way." The head yards and headsails go aback and the helm is
-    shifted while she goes astern, until her head is off the wind; then she wears as usual.
+    shifted while she goes astern, until her head is off the wind; then he calls "Hands wear ship! Up
+    helm!" and she wears as usual.
   - If her head comes through the wind all the same, she is round on the other tack the tacking
     way, and he brings her to there: "She's come round on the other tack, sir: through the wind,
     not before it. I'll bring her to on this tack."

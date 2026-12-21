@@ -90,6 +90,8 @@ export interface ManoeuvreState {
   noWaySaid?: boolean;
   /** Wearing with no way on her, her head is being cast: the head yards and headsails aback (T128). */
   casting?: boolean;
+  /** Begun casting with no way on her: the wear's call ("Hands wear ship! Up helm!") waits till her head is cast (T147, 14). */
+  callWaits?: boolean;
   /**
    * Hove to: a sail plan ordered while she lies to whose courses were left hauled up (T80, 4). When she fills away,
    * the plan is set in full.
@@ -346,9 +348,10 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
     m.opened = true;
     if (m.insteadOfTack) events.push({ type: "WearsInstead" });
     const casting = m.phase === "up helm" && noWay();
-    events.push({ type: "ManoeuvrePhase", kind: m.kind, phase: m.phase });
+    // With no way on her he says so first, and calls the wear when her head is cast (T147, 14).
+    if (!casting) events.push({ type: "ManoeuvrePhase", kind: m.kind, phase: m.phase });
     enter(m, ship, helm);
-    if (casting) cast();
+    if (casting) { cast(); m.callWaits = true; }
   }
   m.phaseT += dt;
   if (m.inIrons !== undefined) m.inIrons += dt;
@@ -531,6 +534,8 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       if (m.casting && (twa * s > ABEAM || ship.u > NO_WAY_TO_TURN)) {
         m.casting = false;
         trim(ship, ["fore", "head"], "auto");
+        if (m.callWaits) events.push({ type: "ManoeuvrePhase", kind: m.kind, phase: m.phase });
+        m.callWaits = false;
       }
       if (Math.abs(awa) > 160) to("gybe");
       // Her head through the wind instead of her stern (T128: going astern, the helm turned her the other way): she is

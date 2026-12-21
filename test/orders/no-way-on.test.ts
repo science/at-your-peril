@@ -46,6 +46,18 @@ describe("a wear ordered with no way on her (T128)", () => {
     expect(describeEvent(said[0]!, w)).toMatch(/no way on her, sir: she won't pay off/);
   });
 
+  // T147, 14 (the agent's UAT of 2026-12-20, game c, 08:04): "Hands wear ship! Up helm!" was called before "She has no
+  // way on her, sir: she won't pay off". He says it first, and calls the wear when her head is thrown off.
+  it("he says she has no way before he calls the wear, and calls it when her head is cast", () => {
+    const w = brigInTheWind({ off: 22 });
+    issueOrder(w, { kind: "wear" });
+    const r = after(w, 600);
+    const noWay = r.said.findIndex((x) => /no way on her/.test(x)), call = r.said.findIndex((x) => /Hands wear ship/.test(x));
+    expect(noWay, r.said.join(" | ")).toBe(0);
+    expect(call, r.said.join(" | ")).toBeGreaterThan(noWay);
+    expect(r.said.filter((x) => /Hands wear ship/.test(x)), r.said.join(" | ")).toHaveLength(1);
+  });
+
   it("he casts her head the right way, the headsails aback while she goes astern: worn round by her stern, never through the wind, never box-hauled", () => {
     for (const off of [22, 12]) for (const seed of SEEDS) {
       const w = brigInTheWind({ off, seed });
