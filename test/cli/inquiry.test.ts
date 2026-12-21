@@ -137,10 +137,11 @@ describe("the master's inquiry, in the game", () => {
     const file = join(mkdtempSync(join(tmpdir(), "ayp-inquiry-")), "game.jsonl");
     const a = createSession(demo(1), { scenario: "demo", seed: 1 });
     execute(a, `record ${file}`);
-    execute(a, "make sail all sail");
+    // Under all plain sail, the studding sails above the plan (T160): on a run he offers them.
+    execute(a, "make sail all plain sail");
+    execute(a, "steer SE");
+    execute(a, "wait 10");
     execute(a, "steer SW");
-    execute(a, "next");
-    execute(a, "steer SE"); // the wind abeam: the studding sails no longer draw
     const asked = execute(a, "wait 15");
     expect(asked.some((l) => asks(l))).toBe(true);
     const at = a.clock.world.t;
@@ -197,9 +198,11 @@ describe("the captain's reply, in the game", () => {
     const { jev, calls } = replyJev("silence");
     const a = createSession(demo(1), { scenario: "demo", seed: 1, providers: { jev } });
     execute(a, `record ${file}`);
-    execute(a, "make sail all sail"); // hove to, making sail fills her: full and by on the starboard tack
-    execute(a, "next"); // she is steady full and by
-    execute(a, "next"); // all sail set, close-hauled: the studding sails do her no good
+    // Under all plain sail, the studding sails above the plan (T160): on a run he offers them.
+    execute(a, "make sail all plain sail");
+    execute(a, "steer SE");
+    execute(a, "wait 10");
+    execute(a, "steer SW");
     const asked = execute(a, "wait 15");
     expect(asked.some((l) => asks(l))).toBe(true);
     expect(await submit(a, "Leave off about the studding sails, will you")).toEqual(["Master: Aye aye, sir. I'll say no more of it."]);

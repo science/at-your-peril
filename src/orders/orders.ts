@@ -228,9 +228,10 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     if (mine) world.officers.captainSailAt = world.t;
     if (spec.kind === "make-sail") {
       makeSail(crew, ship, cls, spec.preset, toKnots(env.wind.speed));
-      // The captain's plan the master keeps under it (T160); his own work on the ship ends any plan the captain named.
+      // The captain's plan the master keeps under it (T160); his own work on the ship ends any plan the captain named. A
+      // coded commander of ours (a match, match.ts) chooses her sail at each decision, as other ships' do: no plan.
       if (mine && spec.own) world.officers.carrying = null;
-      else if (mine) planNamed(world, v, spec.preset);
+      else if (mine && !v.officer) planNamed(world, v, spec.preset);
     }
     else if (mine) startCarrying(world); // the master sets what he judges best, now and as things change
     else throw new Error("only our own master carries sail by his judgement");
