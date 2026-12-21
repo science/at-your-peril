@@ -1254,6 +1254,38 @@ The coordinator's defaults (the user may overrule them in UAT):
    words module, `words.ts`); the browser test, if one already covers F6, also sees the text.
 5. Help (`help below` or the deck topic) and the deck's player page say it takes time and shows the count.
 
+### T153. The chart shows her heading, her speed and the wind, north up (at-your-peril-75, with T152) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "in the chart room, the ship's last observed course and speed should be available / visible in the
+chart, along with the wind direction and force - all provided with chart "up" / "north up" orientation"
+
+How it stands:
+- The chart is drawn north up (`tools/deck/src/chart.ts`).
+- The wind is already drawn by the rose, as last had on deck (`drawRoseWind` in `chart-view.ts`, `ChartFrame.wind`).
+- `status` below gives the heading by the tell-tale compass and the last log reading (`the-chart-table.md`). The
+  chart page draws neither.
+
+The coordinator's defaults (the user may overrule them in UAT):
+1. **The heading, by the tell-tale.** It is live, because the tell-tale hangs over the chart table and is read from
+   below (`chart-work.md`, "The tell-tale compass": Smyth; an ESTIMATE that a captain of 1796 had one).
+   - The chart frame gains `heading` (deg true, to the nearest quarter point, as `status` below reads it).
+   - The page draws it as an arrow from the centre of the rose, in ink unlike the wind's pencil, with a line under
+     the rose: "Ship's head NE by E (tell-tale)".
+   - The arrow is drawn north up, like everything on the chart.
+2. **The speed, as last had on deck.** It is the log as `CabinState.log` keeps it, to the half knot, with the time:
+   "Making 5½ knots, by the log at 10:42". It is not live, because nobody below can heave the log.
+   - The chart frame gains `log`.
+   - The line goes under the heading line.
+3. **The wind** stays as it is: as last seen on deck, by the rose, with its time. The three lines are kept together
+   as one panel under the rose.
+4. **On her reckoned position**, the course line already drawn for her, if there is one, is unchanged.
+5. **Tests**:
+   - the frame's `heading` and `log`, and that neither reads the truth beyond what the cabin knows (the log as last
+     seen, not her speed now);
+   - the panel's words, as a pure function;
+   - the chart's picture in the browser test, if one draws the chart.
+6. Help (the chart topic) and the chart's player page.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
