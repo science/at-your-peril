@@ -148,9 +148,11 @@ entry there, and here change only the line it changes.
   are read with `npx tsx src/cli/journal.ts` after a session of play.
 - **Found and not yet mended** (measured again 2026-12-19; the figures and the smallest mend of each
   are in the handoff log, "Audit of the found-and-not-mended list"): par for following the cutter
-  varies from 37 to 55 minutes over eight seeds, most of it the master's time out of station
-  astern of her (0 to 8½ minutes); the master's close work in laying a vessel aboard varies by
-  a minute and a half on its own fixed ladder of spilled sails; the table of sail plans is wrong
+  varies from 37 to 50 minutes over eight seeds (55 before T135 kept sail in hand following a boat),
+  the master still out of station astern of her up to 5½ minutes where he overruns his station at
+  her turns; the master's close work in laying a vessel aboard varies by a minute and a half on
+  its own fixed ladder of spilled sails (the sail table's ladder tried, T135: slower and no
+  steadier, the user to decide); the table of sail plans is wrong
   in two regimes: its cells read a knot or more high in light airs (what the master advises and
   the first lieutenant's reckoning read), and its ladders' tops read 1 to 2 knots high
   close-hauled in force 5 to 7 (what the master keeping a speed or station reads);

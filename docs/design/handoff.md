@@ -921,6 +921,30 @@ loses 9 minutes at seed 6, the seed where par is lowest. Smallest mend: the mast
 keeper's `close` mode on her wake point rather than her bearing, so his own time out of station is near nothing; moves the
 boat trial's par (ESTIMATE, not tried: down at most seeds, the spread from 18 minutes to about 10) and its golden hash.
 
+**T135 item 2, mended in part (2026-12-20, session 21).** The cause, traced at seeds 3, 4, 5, 7 and 8: not where he
+steers (the station is on her track already) but his speed. He carried sail for her speed (topsails for her three and
+a half knots); when she bore away and freshened to five and a half he fell past two and a half cables astern while all
+plain sail went up, four to five minutes. And overrunning his station he slowed to two knots to drop back, where 35° of
+helm could not turn her after the cutter. Now, keeping station on an open boat (`TrackedVessel.boat`, carried into
+`StationTarget`), he plans his sail for her speed and `BOAT_IN_HAND_KN` (2) more, spilling the rest, and holds
+`BOAT_STEERAGE_KN` (3) as his least speed, sheering off her wake rather than slow further (T80's sheer, `stepStation`).
+Measured, seeds 1 to 8, the master's run: minutes out of station 0.1, 1.6, 8.5, 4.3, 4.5, 0.0, 5.9, 4.8 before; 1.3,
+0.0, 2.0, 3.1, 4.5, 0.0, 5.6, 2.6 after (29.7 to 19.1 in all). Par 45.0, 44.6, 55.0, 44.2, 48.2, 37.2, 48.9, 48.4 before;
+45.6, 43.4, 49.6, 43.0, 48.3, 36.9, 48.3, 46.0 after (37 to 55 became 37 to 50; mean 46.4 to 45.1). Sail in hand alone
+gave 21.3 minutes out of station; a least speed a knot under hers in place of 3 kn made seed 6 worse (0 to 5.5). What
+is left is mostly at her turns: he overruns his station as she turns and comes out of it slow. Golden unchanged (no
+golden script follows a boat long). `test/exercise/boat-in-hand.test.ts`.
+
+**T135 item 1, tried and held (2026-12-20, session 21; the user to decide).** The close work by the sail table's ladder
+(`tabled` on the alongside keeper while he ranges up), measured by `./scripts/test.sh stages --seeds 1-8`, the normal
+way: before, close work 268 to 345 s (mean 298), touched her before fast at 2 of 8. By the table throughout, 253 to 648
+(mean 345): at seed 2 she hung fifteen metres astern of her place for five minutes, the table's steps too coarse for the
+last 0.4 kn. By the table and by eye within 40 m of her place: mean 324, touched 3 of 8; within 80 m, 252 to 415 (mean
+321), 2 of 8; within 120 m, 254 to 406 (mean 332), none. Found on the way: steps the table had given up on (`shunned`)
+went on barring his fixed ladder's rungs after "Alongside" while `tabled` stayed set, so when the grapnels parted he
+could not drop back (seed 3: two hours to make fast); the draft sets `tabled` only while he works by the table. Not
+landed: the coordinator's default (a), his own ladders kept.
+
 **Kept: the master's close work laying a vessel aboard varies.** `./scripts/test.sh stages --seeds 1-8`: the close work
 takes 268 to 345 s by the normal way (mean 298) and 346 to 468 s by the intercept (mean 405); she touched the hoy before
 she was fast in 2 of 8 either way. It still keeps its own fixed ladders (`SPILL_WEATHER`, `SPILL_LEE` in

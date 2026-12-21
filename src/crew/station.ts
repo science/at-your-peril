@@ -80,9 +80,16 @@ export interface StationOrder {
 
 /** Standing on for way before going about (`tackWayKn`): not within this of her (m), and no longer than this (s). ESTIMATES. */
 export const HOLD_ON_BEYOND = 1.5 * CABLE, HOLD_ON_MOST = 300;
+/** Keeping station on an open boat, he carries sail for her speed and this much more (kn), and spills the rest (T135, ESTIMATE). */
+export const BOAT_IN_HAND_KN = 2;
+/**
+ * And keeps at least this way (kn), sheering off her wake and back rather than slowing further, as in action (T80):
+ * overrunning her station he had slowed to two knots, and there could not turn after her (T135, ESTIMATE).
+ */
+export const BOAT_STEERAGE_KN = 3;
 
 /** The vessel as she is (the world refreshes it each step; he sees her only by his sightings). */
-export interface StationTarget { id: string; x: number; y: number; heading: number; east: number; north: number; halfBeam: number; lyingTo?: boolean }
+export interface StationTarget { id: string; x: number; y: number; heading: number; east: number; north: number; halfBeam: number; lyingTo?: boolean; boat?: true }
 
 export interface StationTask extends StationOrder {
   /** Lost to sight (in fog), and said so: he keeps station on where she would be by her last course and speed. */
@@ -372,7 +379,13 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const near = task.mode === "close" && nearlyUp(!!task.near, Math.max(toGo, toEnd), gaining);
   if (near && !task.near) task.keeper.took = false; // he looks at the sail again, for the speed he will hold
   task.near = near;
-  const holding = (through: number) => (near ? Math.min(through, est.speed!) : through);
+  // Following an open boat he keeps sail in hand: she freshens her way by a knot or two when she bears away, faster than
+  // the hands can make sail, so he carries sail for that and spills what he does not want (T135: under topsails for
+  // her three and a half knots, he fell two and a half cables astern of her while all plain sail went up).
+  const inHand = task.target.boat && !task.target.lyingTo ? est.speed! + BOAT_IN_HAND_KN * KNOT : 0;
+  const holding = (through: number) => Math.max(near ? Math.min(through, est.speed!) : through, inHand);
+  // His steerage way kept, too: the least speed he holds, as in action (T80).
+  const limits = inHand > 0 ? { ...task.limits, leastKn: Math.max(task.limits.leastKn ?? 0, BOAT_STEERAGE_KN) } : task.limits;
   const corr = { x: e.x * K_CONN, y: e.y * K_CONN }, cm = Math.hypot(corr.x, corr.y), cap = MAX_CONN_KN * KNOT;
   if (cm > cap) { corr.x *= cap / cm; corr.y *= cap / cm; }
   const want = { x: base.x + corr.x, y: base.y + corr.y };
@@ -430,7 +443,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   if (lets && gauge) across = clamp((e.x * bn.x + e.y * bn.y) * K_CONN, MAX_CONN_KN * KNOT);
   // In action he keeps her way (T80): wanting less along her course than that, he sheers off it rather than slow, out
   // from her unless the station lies the other way, and back again, no more than SHEER_OFF.
-  const least = (task.limits.leastKn ?? 0) * KNOT, sheer = least > 0 && !lets && Math.hypot(along, across) < least;
+  const least = (limits.leastKn ?? 0) * KNOT, sheer = least > 0 && !lets && Math.hypot(along, across) < least;
   if (sheer) {
     const side = Math.abs(across) > 0.2 * KNOT ? Math.sign(across) : Math.sign(offset.starboard * (bn.x * s.x + bn.y * s.y)) || 1;
     across = side * Math.sqrt(least * least - along * along);
@@ -447,7 +460,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const through = off > 45 || lets ? speed : go.x * h.x + go.y * h.y;
   const u = through - (env.current.east * h.x + env.current.north * h.y);
   task.view = { point: { ...point }, want: Math.max(0, u) };
-  for (const x of task.captains ? [] : keepSpeed(task.keeper, crew, ship, cls, env, Math.max(0, u), dt, task.limits, holding(Math.max(0, u)))) {
+  for (const x of task.captains ? [] : keepSpeed(task.keeper, crew, ship, cls, env, Math.max(0, u), dt, limits, holding(Math.max(0, u)))) {
     if (x.type === "SpeedBeyond" && x.why === "heels" && task.rateKn === undefined && task.mode === "close") continue; // closing as best he can: no remark
     events.push(x);
   }

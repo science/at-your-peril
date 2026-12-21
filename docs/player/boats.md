@@ -260,6 +260,10 @@ full. In short:
 - The master takes about a minute to judge her ("I make the cutter four and a half knots, sir,
   steering E by S"), then works the sails to her speed and reports "On station, sir: two cables
   astern of the cutter." A frigate under topsails in a moderate breeze keeps a cutter's pace.
+- Following a boat, the master carries sail for two knots more than her speed and spills the rest.
+  A cutter freshens her way when she bears away, faster than the hands can make sail. He also
+  keeps three knots of way on: overrunning his station he sheers off her wake and back, rather
+  than slowing until the ship will not answer her helm.
 - A station astern is on her track. When she turns, the ship carries on to the place where she
   turned and turns there. With the master conning, the ship stays within about fifty metres of
   her wake round every turn.

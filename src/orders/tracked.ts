@@ -35,6 +35,8 @@ export interface TrackedVessel {
   halfBeam: number;
   /** A ship with no canvas set: she has lowered her sails and lies to, which anyone can see. */
   lyingTo?: boolean;
+  /** An open boat: her way comes and goes with her sail and her course, and a ship following her keeps sail in hand for it (T135). */
+  boat?: true;
 }
 
 /** The vessel with this id, as she is now, or null if there is none, it is no vessel, or it is the ship looking (`from`, ours unless named). */
@@ -52,7 +54,7 @@ export function trackedVessel(world: World, id: string, from: Vessel = ours(worl
   // A boat is spoken of by what she is ("the cutter"); a ship by her name.
   const name = s.cls.boat ? `the ${s.ship.name}` : s.ship.name;
   const bare = !Object.values(s.ship.sails).some((x) => isSet(x));
-  return { id, name, x: s.ship.x, y: s.ship.y, heading: s.ship.heading, east: g.east, north: g.north, halfBeam: s.cls.hull.beam / 2, ...(bare ? { lyingTo: true } : {}) };
+  return { id, name, x: s.ship.x, y: s.ship.y, heading: s.ship.heading, east: g.east, north: g.north, halfBeam: s.cls.hull.beam / 2, ...(bare ? { lyingTo: true } : {}), ...(s.cls.boat ? { boat: true as const } : {}) };
 }
 
 /**
