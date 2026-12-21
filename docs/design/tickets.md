@@ -1986,7 +1986,8 @@ outside its own work. None of them is a crash in play. Each makes a tool or a ch
      differently.
    - Give the fingerprint a version for the engine: a constant in `src/trials/sail-table.ts` that a change to the step
      bumps by hand, named in the handoff entry for the step. A hash of the engine's source is too eager; every
-     refactor would make all tables stale.
+     refactor would make all tables stale. (Moved to T173 part 3, which lands it with the quicker tables before this
+     round.)
    - Owner: `worktrees/recalibrate` (at-your-peril-4b), with the sail tables it is regenerating now.
 4. **A whole regeneration of the Apollo changes all 550 of her force 1 and 2 ladders,** 344 of them in which sails are
    spilled. T136 part 1 changed the speed her light-air trials start from (0.5 kn) and regenerated the plans' cells,
@@ -1997,11 +1998,66 @@ outside its own work. None of them is a crash in play. Each makes a tool or a ch
      the chasse-marée and the gun-brig. Do the Albatross and the lugger with T141. Check whether `--light` regenerates
      the ladders too; if it does not, make it.
    - Run the keeper bench in light airs (`./scripts/test.sh keeper --wind 3`) before and after, and report it.
-   - Owner: `worktrees/recalibrate`, after T141 lands, in the same round as item 3.
+   - Owner: `worktrees/recalibrate`, after T141 lands, in the same round as item 3. Both wait for T173 part 3 (fast
+     light-air trials, the user's choice) to reach main, so that one regeneration of every class serves all three.
 
 The survey's ranked improvements (one gate for heavy jobs, fight measures in parallel, smaller worker heaps, quicker
 sail tables, a second round on the step) wait on the user's interview with at-your-peril-9a, and become tickets from
 its answers.
+
+### T173. The machine's work made lighter: one gate for heavy jobs, smaller test workers, quicker sail tables, fight measures in parallel, a quicker step (at-your-peril-9a in `worktrees/perf-survey`, in the order below) (the user's interview with at-your-peril-9a, 2026-12-21)
+
+The performance survey (`docs/review/performance-survey.md`) found that nothing on dev-1 was killed for memory. What
+was stopping jobs was Claude Code's own guard: it stops the background commands of a session idle for 30 minutes or
+more while the machine reports critical memory pressure. The pressure came from several worktrees running heavy jobs
+at once (11.4 of 11.9 GB at the one stop the memory log covers), and the same crowding made the staging suite take up
+to 27 minutes, where it takes 6 on a quiet machine. The user chose, in the survey's interview, each as recommended.
+The survey's numbered options (1 to 5) have the measures behind each part.
+
+Do the parts in this order, after T172 items 1 and 2. Each lands on its own.
+
+1. **One gate for every heavy job, as a script** (survey option 1; the user: "Script first").
+   - A small script in this repository that keeps a machine-wide count of memory and cores, with numbered lock files
+     under `/tmp` taken by `flock`. A heavy command asks it for what it needs and waits its turn.
+   - Callers: `scripts/test.sh` (the type check, `check`, area runs, `smoke`, `golden`, `deck`, `viz`), the sail
+     table script, the fight measures (`scripts/escorts.ts`, `src/cli/match.ts`) and `profile`. The full suite's lock
+     (`/tmp/ayp-suite.lock`, held by coord's runner) counts as one more holder of the same budget.
+   - Small jobs go through beside large ones: a check step (about 0.8 GB, a few seconds) must not wait behind a sail
+     table. Only what does not fit is held back. A job waiting says so in one line, with what it waits for.
+   - No change to coord. If it proves itself, it moves into coord as `coord run` later, by the user's word.
+   - Measure it: the staging suite's time with two other trees running checks, before and after.
+   - Docs: CLAUDE.md's "Several sessions share the machine" paragraph, and `docs/review/test-throughput.md`.
+2. **Smaller test workers** (survey option 5). Cap each vitest worker's old heap at 384 MB (1 GB now) and its young
+   space at 16 MB, in `vitest.config.ts`. Measured on the smoke set: 15% less memory for the same time. One suite on
+   staging proves it.
+   - If a test file then runs out of heap, raise the cap for the whole pool rather than special-casing the file, and
+     say which file in the landing.
+   - Reconsider the per-worker figure (450 MB) the worker count is computed from, and say what it became.
+3. **Quicker sail tables** (survey option 3; the user: "Yes, forces 1 and 2").
+   - Fast-forward in the light-airs cells only (forces 1 and 2): the table of plans' trials multiply each step's
+     change of speed while she settles, as `scripts/sail-table-proto.ts` does. The ladders' trials stay exact, as now.
+   - The table of plans shared among the workers, and the number of workers taken from free memory with capped
+     heaps, through the gate.
+   - Prove it on the cutter and the Apollo: every light cell within 0.1 kn of the exact trial; name each cell that
+     moves more than 0.005 kn, and where she has two settled speeds.
+   - Add the engine version to the tables' fingerprint here (taken from T172 item 3): a constant in
+     `src/trials/sail-table.ts`, bumped by hand when the step changes, so that every table reads stale until it is
+     regenerated once, with this. Bump it in this landing.
+   - Land it before recalibrate's round after T141 (T172 items 3 and 4), so that one regeneration of every class
+     serves both. Tell recalibrate when it is on main.
+4. **Fight measures in parallel** (survey option 2). `scripts/escorts.ts` and `src/cli/match.ts` share their seeds
+   among processes, the number from free memory and through the gate.
+   - A test that the games' lines are the same as when played in turn.
+   - Measure a 200-game run before and after.
+5. **A quicker world step** (survey option 4; T16's second round). `stepShip`'s own body, the brace search reused
+   while the apparent wind has not moved, the spar strain skipped where nobody reads it. Estimated 1.3 to 1.6 times.
+   - Every change is checked with `./scripts/test.sh golden save` before and `golden check` after. A change that
+     moves a hash is not landed.
+   - Report `./scripts/test.sh bench` before and after, on a quiet machine.
+
+**The idle guard's switch** (`CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1`) is the user's alone to set, at the
+terminal. The user's choice: leave the guard on until the gate (part 1) is on main. After that, the user starts the
+coordinator's session, and any session holding a long wait, with the switch. No session sets it.
 
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
