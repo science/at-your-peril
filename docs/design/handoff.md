@@ -595,6 +595,33 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T147, 48's part: mends from the agent's UAT of the afternoon (2026-12-20, uat-mends worktree, session 48)
+
+The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coordinator's split (tickets.md T147).
+
+- **1, guns bear by the broadside.** The report bore by `carry`, the longest gun's reach (the Pelican's long six),
+  while a broadside waits for three quarters of the side (`BROADSIDE_SHARE`) in the gun captains' range (her
+  carronades). Firing by broadsides or held, `gun-reports.ts` now says "guns bear" only when `broadsideWithin`
+  (`firing.ts`) holds, and not at all for a ready broadside, which fires or says itself that it bears. As they bear
+  is unchanged. Tests: `test/orders/guns-bear-broadside.test.ts`; the yaw test now expects the broadside fired.
+- **6, our boat not answering.** `recall-unanswered` (`midshipman.ts`) carries a proposal from `ourRemedy`: too far,
+  keep station two cables astern of her; our flags edge-on, the first of her beam, her quarters or astern from which
+  `flagAngle` reaches `REMEDY_ANGLE`, judged with the ship moved there as she is. It is then an Inquiry, and its own
+  `reask` (15, 30, then 60 minutes) asks again after a no. Words: `remedyWords` "abeam" and "quarter". The
+  coordinator's "send the jolly boat or rehoist" were not built: the station covers both causes.
+- **11, the pumps.** A number above those at the pumps is the number in all (the user's playtest of 12-11); a number
+  no more than are there is that many more (the coordinator's default). `ManPumps` carries `had`; every answer with
+  men already there says "N more ... M in all".
+- **14, the wear's call.** Begun casting with no way on her, the "up helm" ManoeuvrePhase waits (`callWaits`) until
+  her head is cast, after "She has no way on her". The keep-pace words (the master closing a one-knot vessel) wait for
+  `text.ts`'s other changes to land.
+- **15, the course held off.** `perceive().order` gives "steer W (held to N by W till the fore braces are knotted)"
+  while `keepCourse` holds her off (`heldCourse`, `view.ts`). The `orders` command shows the written orders and is
+  unchanged.
+- **Waiting:** 4 (name the two answers in the prompt: `session.ts`, strangers), 5 (one rule for lowering with way:
+  `deck.ts`, `officers.ts`, wet-sails), 10 (the carpenter names the pairs: `lieutenant.ts`, `text.ts`, wet-sails),
+  and the offline words (the fixtures and the queue, rerecord-prep and wet-sails).
+
 ### T134: a cheer sets a merchant master's doubt back (2026-12-20, cheer-doubt worktree, session 21)
 
 The user's interview (tickets.md T134), after T120 measured that a cheer bought almost nothing.
