@@ -1173,6 +1173,61 @@ in the window that runs it).
 Help and the player guide: `help` gets a section on the tags and the period words, and so does the first command's
 page in `docs/player/`.
 
+### T151. A struck merchant left alone runs again; warships do not (at-your-peril-21) (the user's interview, 2026-12-20)
+
+The user, in UAT: "I'd like the merchants to be more unscruplous and if left without any english vessel within range,
+they will run again. Maybe if there's no english vessel within 3/4 of a mile, they will "un-surrender" and try to
+run. Consider this and make recommendations for the rule and research also if it's historically accurate. I think
+warships will never do this - only merchants (if that is historically accurate)."
+
+The research (the coordinator, 2026-12-20; add it to `docs/references/merchant-masters.md`):
+- **Merchants.** INFERENCE, on sound ground. No case of a merchant striking and then making off was found in this
+  pass. But in prize law a capture was not complete until the captor took possession, so a struck merchant left
+  unboarded had lost nothing yet. The note's own balance (section "Inference, the balance") is that every interest
+  (the vessel, the freight, the wages, years in prison) pointed to running while escape was possible.
+- **Warships.** SOURCED, rare, and only in fleet actions with their own side at hand. It was held dishonourable.
+  - Camperdown, 1797 (`logs-of-the-great-sea-fights-vol2.txt`, the court martial): the Dutch Wassenaar struck, "a
+    Dutch brig followed her, fired at her, and she hoisted her colours again; and on the Russell coming alongside of
+    her, and firing one or two guns, she hauled them down again".
+  - Cape St Vincent, 1797 (same volume): the Orion's and the Egmont's logs both have the Santísima Trinidad
+    striking. She was not taken, getting away when Spanish ships came up.
+  - The First of June, 1794: the Achille struck, hoisted her colours again to get away, and struck a second time.
+  - A lone escort with no friend at hand would not do it.
+
+The user's answers (the recommended options, except question 3):
+1. **Warships never, in the first command.** Escorts never un-strike. A roadmap line for the fleet missions: a struck
+   warship may hoist her colours again when ships of her own side come close and fire on her captor.
+2. **The trigger.**
+   - A struck merchant not yet taken possession of (state "struck", not "taken") has had no English vessel within
+     3/4 of a mile (7½ cables) for 2 minutes.
+   - Then her master rolls once by his kind: about 1 in 4 if timid, 1 in 2 if ordinary, 3 in 4 if stubborn
+     (ESTIMATES; the dice are the world's Rng).
+   - He rolls again every 10 minutes while that holds.
+   - When the roll is a yes, he makes sail and runs as a running merchant does: for the fog or the gun-brig, by his
+     existing rules.
+3. **What holds him** (the user chose "also our prizes"): any English vessel within 3/4 of a mile. That means the
+   sloop, her armed boat, or any vessel with a British prize crew aboard. So prizes gathered together guard each
+   other.
+4. **The warning and the consequences.**
+   - The first lieutenant warns once for each prize, as the sloop leaves an unboarded struck merchant behind. Have
+     him say it as she draws out to about 6 cables, before the 3/4 mile: "The Marie-Jeanne is not yet ours, sir; if
+     we leave her she may make sail."
+   - The lookout reports her making sail: "The Marie-Jeanne is making sail, sir! She has struck and is running."
+   - A merchant who has run after striking may be fired on without the first lieutenant's question about firing
+     under false colours.
+   - She strikes again only when overhauled (within STRIKE_RANGE, with our guns bearing). After that, only boarding
+     her makes her ours, and the same rule can let her run a second time.
+   - The letter to the admiral says it: "one, having struck, made off while we were engaged with the escort" (or
+     however she got away).
+   - The god view shows it, and so does the UAT guide.
+
+It follows the rule for possession (the colours shown, the boat, the prize crew) as it stands. It does not change
+T149's success: a merchant counts as taken only when possession has been taken, as now.
+
+Tests: a struck merchant left 8 cables off for 2 minutes runs, at a seed where the master's dice say yes; one with a
+prize of ours 5 cables off does not; an escort never does; the warning comes once. Measure the first command's plans
+before and after (20 seeds each, as for T139), and say what it costs the player.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
