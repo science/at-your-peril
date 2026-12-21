@@ -19,6 +19,7 @@
  * What is in sight when the book is first kept is known from the start, and is not hailed, so the
  * levels built before it gain no new reports. Our own boats are known. No chance is drawn.
  */
+import { CLEAR, inSight, pickBy, type Superlative } from "./superlatives.ts";
 import { isOurBoat } from "./boats.ts";
 import { clarity, objectTarget, POSTS, seeing, vesselTarget, type Post, type Target } from "./clarity.ts";
 import { reckoningOf } from "../crew/watch.ts";
@@ -80,6 +81,10 @@ export interface Known {
    * from it, so that her words ("on the larboard bow") do not change with every yaw of a degree. Our own book only.
    */
   rel?: number;
+  /** The period word our officers call her by among strangers alike (T150, `holdPeriods`): "the headmost chasse-marée". */
+  period?: Superlative;
+  /** The period word wanted for her, and since when: taken up after `PERIOD_SETTLE` (T157). */
+  periodNext?: { word: Superlative | undefined; since: number };
 }
 
 export interface KnownBook {
@@ -259,8 +264,54 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
     k.was = nameOf(world, k);
     k.named = true;
   }
+  if (ours) holdPeriods(world, v);
   book.t = world.t;
   return events;
+}
+
+/** The pairs of period words, the first that tells two alike apart is used (T150). */
+/** How long a new period word must stand before the officers use it (s, ESTIMATE). */
+export const PERIOD_SETTLE = 30;
+const PERIOD_PAIRS: readonly (readonly [Superlative, Superlative])[] = [["headmost", "sternmost"], ["weathermost", "leewardmost"]];
+
+/**
+ * The officers' period words for strangers alike in sight (T150): of each group called alike, the headmost and the
+ * sternmost along their course, else the weathermost and leewardmost; held while the same sail is still first by half
+ * the margin (`CLEAR`), so that the words do not flip as two lie nearly abreast (T157). The rest keep their bearings.
+ */
+export function holdPeriods(world: World, me: Vessel): void {
+  const groups = new Map<string, Known[]>(), want = new Map<Known, Superlative | undefined>();
+  for (const k of inSight(world, me)) {
+    if (k.named || k.supposed) { delete k.period; delete k.periodNext; continue; }
+    const base = baseName(world, k);
+    groups.set(base, [...(groups.get(base) ?? []), k]);
+  }
+  for (const group of groups.values()) {
+    // One alone, for the moment, keeps her word for when the other is seen again: nameOf uses it only among alike.
+    if (group.length < 2) continue;
+    // Held unless the judgment now names another: too close to tell, or no figure for her, keeps the words (T157).
+    const held = PERIOD_PAIRS.find((pair) => {
+      const of = group.filter((k) => k.period && pair.includes(k.period));
+      return of.length && of.every((k) => { const p = pickBy(world, me, k.period!, group, CLEAR / 2); return !p || p.id === k.id; });
+    });
+    if (held) { for (const k of group) want.set(k, k.period && held.includes(k.period) ? k.period : undefined); continue; }
+    for (const k of group) want.set(k, undefined);
+    for (const [first, last] of PERIOD_PAIRS) {
+      const a = pickBy(world, me, first, group), b = pickBy(world, me, last, group);
+      if (!a || !b || a === b) continue;
+      want.set(a, first); want.set(b, last);
+      break;
+    }
+  }
+  // A change of word stands `PERIOD_SETTLE` before the officers take it up, so that a sail joining the group or lost
+  // for a moment does not change their words twice within half a minute (T157).
+  for (const [k, word] of want) {
+    if (word === k.period) { delete k.periodNext; continue; }
+    if (!k.periodNext || k.periodNext.word !== word) { k.periodNext = { word, since: world.t }; continue; }
+    if (world.t - k.periodNext.since < PERIOD_SETTLE) continue;
+    if (word) k.period = word; else delete k.period;
+    delete k.periodNext;
+  }
 }
 
 /**
@@ -308,6 +359,8 @@ export function nameOf(world: World, k: Known): string {
   // Strangers alike told apart by where they lie (T144): "the chasse-marée on the starboard bow".
   const me = ours(world), alike = alikeOf(world, me, k, base);
   if (!alike.length) return base;
+  // The period's word for her among them, held in the book (T150).
+  if (k.period) return `the ${k.period} ${base.replace(/^the /, "")}`;
   // By the bearing each is named by, held in the book (T157), else as she lies now.
   const relOf = (x: Known) => x.rel ?? relativeBearing(me.ship.heading, x.last.bearing);
   const where = (x: Known) => quarterOf(relOf(x));

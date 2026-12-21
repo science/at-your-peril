@@ -99,8 +99,10 @@ describe("sails alike told apart, and a briefed name given before she is made ou
     place(w, "marie-jeanne", 1.2, -90);
     sail(w, 120);
     const a = nameOf(w, knownOf(ours(w), "deux-freres")!), b = nameOf(w, knownOf(ours(w), "marie-jeanne")!);
-    expect(a).toMatch(/^the [\w-é ]+ on the starboard bow$/);
-    expect(b).toMatch(/^the [\w-é ]+ on the larboard beam$/);
+    // By where they lie, or by the period's words for two in company (T150).
+    expect(a).toMatch(/^the (?:(?:head|stern|weather|leeward)most [\w-é ]+|[\w-é ]+ on the starboard bow)$/);
+    expect(b).toMatch(/^the (?:(?:head|stern|weather|leeward)most [\w-é ]+|[\w-é ]+ on the larboard beam)$/);
+    expect(a).not.toBe(b);
   });
 
   it("takes an order to the one on the starboard bow, or the nearest", () => {
@@ -112,7 +114,7 @@ describe("sails alike told apart, and a briefed name given before she is made ou
     const name = nameOf(w, knownOf(ours(w), "deux-freres")!);
     const said = execute(s, `close ${name}`).join("\n");
     expect(said).not.toMatch(/Which/);
-    const nearest = execute(s, `close the nearest ${name.replace(/^the | on the starboard bow$/g, "")}`).join("\n");
+    const nearest = execute(s, `close the nearest ${name.replace(/^the (?:\w+most )?| on the starboard bow$/g, "")}`).join("\n");
     expect(nearest).not.toMatch(/Which|understand/);
   });
 

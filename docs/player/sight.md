@@ -86,7 +86,9 @@ speed. The officers speak from it.
   leewardmost" (by the wind), "the largest" and "the smallest", each alone or with her kind ("make
   for the headmost chasse-marée", "close the leewardmost of them"); and "the chase", the sail you
   are chasing or intercepting ("fire at the chase as they bear"). Each is worked out from what
-  your people see when you give the order; if two lie too close to tell, the officer asks.
+  your people see when you give the order; if two lie too close to tell, the officer asks. Your
+  officers speak of two sails alike in the same words ("the headmost chasse-marée is hauling her
+  wind, sir"), and by where they lie when neither word tells them apart.
 - **A sail named by her kind** ("make for the chasse-marée", "close the brig") means any sail of
   that kind in sight, known by name or not. If one fits, she is meant. If several do, the officer
   asks which, by where each lies: "Would that be the Marie-Jeanne, three cables to the north-west,

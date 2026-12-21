@@ -19,7 +19,7 @@ export const SUPERLATIVES = ["headmost", "sternmost", "weathermost", "leewardmos
 export type Superlative = (typeof SUPERLATIVES)[number];
 
 /** The first must lie this much beyond the second (m) to be picked (ESTIMATE): half a cable. */
-const CLEAR = NAUTICAL_MILE / 20;
+export const CLEAR = NAUTICAL_MILE / 20;
 
 /** The sails in our book in sight, not ours. */
 export function inSight(world: World, me: Vessel): Known[] {
@@ -31,7 +31,7 @@ export function inSight(world: World, me: Vessel): Known[] {
 }
 
 /** The sail the word picks out of `among` (default every sail in sight), or null when it picks none clearly. */
-export function pickBy(world: World, me: Vessel, word: Superlative, among: Known[] = inSight(world, me)): Known | null {
+export function pickBy(world: World, me: Vessel, word: Superlative, among: Known[] = inSight(world, me), clear = CLEAR): Known | null {
   if (among.length < 2) return null;
   let measure: (k: Known) => number;
   if (word === "headmost" || word === "sternmost") {
@@ -49,7 +49,7 @@ export function pickBy(world: World, me: Vessel, word: Superlative, among: Known
   }
   const sign = word === "headmost" || word === "weathermost" || word === "largest" ? 1 : -1;
   const ranked = [...among].sort((a, b) => sign * (measure(b) - measure(a)));
-  return sign * (measure(ranked[0]!) - measure(ranked[1]!)) >= CLEAR ? ranked[0]! : null;
+  return sign * (measure(ranked[0]!) - measure(ranked[1]!)) >= clear ? ranked[0]! : null;
 }
 
 /** The sail we are chasing or intercepting: "the chase". */

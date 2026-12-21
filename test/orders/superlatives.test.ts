@@ -26,6 +26,7 @@ function inCompany(): { s: Session; w: World } {
     k.deck = true; delete k.lostAt;
     k.last = { ...k.last, x: 3000 + on.x * ahead + up.x * weather, y: 3000 + on.y * ahead + up.y * weather };
     k.figure = { course, speedKn: 4, t: w.t };
+    delete k.period; delete k.periodNext;
   }
   return { s, w };
 }
@@ -52,5 +53,37 @@ describe("the period's words for one of several (T150)", () => {
     const { s, w } = inCompany();
     execute(s, "make for the headmost chasse-marée");
     expect(target(w, "fire at the chase as they bear")).toBe("deux-freres");
+  });
+});
+
+describe("the officers' own words for one of several alike (T150)", () => {
+  it("two alike in company: the headmost and the sternmost, held while it holds", async () => {
+    const { holdPeriods, nameOf, PERIOD_SETTLE } = await import("../../src/orders/known.ts");
+    const { w } = inCompany();
+    const me = ours(w), book = me.known!.list;
+    holdPeriods(w, me);
+    // Not at once: a new word stands half a minute first (T157).
+    expect(nameOf(w, book["deux-freres"]!)).not.toMatch(/most/);
+    w.t += PERIOD_SETTLE;
+    holdPeriods(w, me);
+    expect(nameOf(w, book["deux-freres"]!)).toBe("the headmost chasse-marée");
+    expect(nameOf(w, book["marie-jeanne"]!)).toBe("the sternmost chasse-marée");
+    // Nearly abreast now, a third of a cable apart: the words held, not flipped to a bearing.
+    const c = book["marie-jeanne"]!.figure!.course * Math.PI / 180;
+    book["marie-jeanne"]!.last = { ...book["marie-jeanne"]!.last, x: book["deux-freres"]!.last.x - Math.sin(c) * 60, y: book["deux-freres"]!.last.y - Math.cos(c) * 60 };
+    holdPeriods(w, me);
+    expect(nameOf(w, book["deux-freres"]!)).toBe("the headmost chasse-marée");
+  });
+
+  it("with no course for them, by the wind", async () => {
+    const { holdPeriods, nameOf, PERIOD_SETTLE } = await import("../../src/orders/known.ts");
+    const { w } = inCompany();
+    const me = ours(w), book = me.known!.list;
+    delete book["marie-jeanne"]!.figure;
+    holdPeriods(w, me);
+    w.t += PERIOD_SETTLE;
+    holdPeriods(w, me);
+    expect(nameOf(w, book["deux-freres"]!)).toBe("the weathermost chasse-marée");
+    expect(nameOf(w, book["marie-jeanne"]!)).toBe("the leewardmost chasse-marée");
   });
 });

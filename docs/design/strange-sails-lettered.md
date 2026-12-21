@@ -40,17 +40,32 @@ that is also a word: it is a tag only at the end of the line, before "'s", or be
 "as", "with", "until", "at", "to", "from"). "make for a" and "keep station on a's beam" are the tag; "a point to
 larboard" and "make for a buoy" are not.
 
-**The officers' words.** Unchanged in kind: `nameOf` names a stranger by what is made out of her, and where two alike
-are in sight it now uses the period words before a bearing: the headmost or sternmost of two in company (along their
-mean course, when both have a figure and lie within a mile of each other), else the weathermost or leewardmost, else
-the bearing as before. Largest and smallest, when they differ in class.
+**The officers' words.** Unchanged in kind: `nameOf` names a stranger by what is made out of her. Where two or more
+alike are in sight, it now uses the period words before a bearing (`holdPeriods`, in `keepKnown`, kept as
+`Known.period`): the headmost and sternmost of them along their mean course, when the watch has a figure for each,
+else the weathermost and leewardmost, else the bearing as before. Only the two at the ends of a group get a word; the
+rest keep their bearings. The first must lie half a cable (`CLEAR`) beyond the second to be picked.
+
+As built, held against flicker (T157): a word is kept while the judgment does not name another sail by a quarter
+cable; too close to tell, or no figure for one of them, keeps it; one lost from sight for a moment keeps hers. A change
+of word either way must stand `PERIOD_SETTLE` (30 s) before the officers take it up. Without this the user's opening
+(seed 69910) gave "the headmost" at 390 s and took it back at 410 s, when a third sail joined the group. Largest and
+smallest are not used in the officers' speech: the classes of strangers alike are the same by definition.
 
 **The superlatives in orders.** "the headmost", "the sternmost", "the weathermost", "the leewardmost", "the largest",
-"the smallest" (each with an optional kind: "the headmost chasse-marée", "the largest of them"), "the chase" and "the
-stranger" are read by `tagsRead` into the alias of the sail they pick, worked out from our book when the order is given
-(`pickBy`, `src/orders/superlatives.ts`): the sails in sight, of that kind if one is named. "The chase" is the sail
-the master is chasing or intercepting (`make for`, `intercept`), "the stranger" the one sail not known by name in
-sight. If none can be picked, the words are left as they are, and the parser asks as before.
+"the smallest" (each alone, with her kind, or with "of them": "the headmost chasse-marée", "the leewardmost of them")
+and "the chase" are put as the name the parser reads the sail by (her letter's alias, else her name) by `pickRead`
+(`src/command/kinds.ts`), from `ParseContext.picks`, worked out from our book when the order is given (`pickBy`,
+`src/orders/superlatives.ts`). "The chase" is the sail of our active chase order (`make for`, `intercept`). If none
+can be picked, the words are left as they are, and the parser asks as before. "The stranger" was already a name of
+the nearest unnamed sail and is left so.
+
+**A kind word (item 5).** "The chasse-marée" means any sail of that kind in sight, named or not (`ParseContext.kinds`,
+`kindRead`). One fits: the line is read with her name. Several: the officer asks which, by her name if known, her
+range and the eighth of the compass she lies in ("Would that be the Marie-Jeanne, fourteen cables to the north-east,
+or the chasse-marée, two miles to the east, sir?"). The question keeps the line with "her" for the kind, and the
+answer, by name, letter or the way given ("the one to the east"), completes it (`completeClarified`, the reply's
+`complete` and `ways`).
 
 **Jev.** No new verb: the tag and the superlatives are names of a vessel, read before Jev as the alias. The fixture
 gains lines with letters and superlatives in every tier; the next Jev-only re-record records them.
@@ -60,6 +75,8 @@ gains lines with letters and superlatives in every tier; the next Jev-only re-re
 1. The letter in the book, and in the three frames and pages. Tests: `test/orders/tags.test.ts`, the frames' tests,
    the pages' words tests.
 2. The letter in orders (`src/command/tags.ts`), fixture lines. Tests: `test/command/tags.test.ts`, a REPL test.
-3. The officers' period words in `nameOf`. Tests: `test/orders/strangers.test.ts`.
-4. The superlatives, "the chase" and "the stranger" in orders.
+3. The officers' period words in `nameOf` (built). Tests: `test/orders/superlatives.test.ts`,
+   `test/orders/strangers-steady.test.ts`.
+4. The superlatives and "the chase" in orders (built), and item 5, the kind word (built). Tests:
+   `test/orders/superlatives.test.ts`, `test/cli/which-of-kind.test.ts`.
 5. Help (`help sails`, a new `help tags` or in `help first-command`) and `docs/player/first-command.md`.
