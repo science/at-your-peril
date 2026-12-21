@@ -23,6 +23,8 @@ import { knownByName, knownOf } from "./known.ts";
 import { liftRulings } from "./rulings.ts";
 import { returnChasers } from "./chasers.ts";
 import { hasStruck } from "./strike.ts";
+// wet-sails.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
+import { stepWetting, wetSails } from "./wet-sails.ts";
 
 /**
  * How long she takes to clear for action (s), casting the guns loose included: 6 minutes for a skilled
@@ -145,17 +147,21 @@ export function beatRetreat(world: World, v: Vessel = ours(world)): QuartersAnsw
 
 /**
  * One step: she is cleared for action, once. The guns are cast loose and loaded fresh as she clears
- * (guns.ts, `clearGuns`), and it is reported. At Broke's mark the first lieutenant adds a word about
+ * (guns.ts, `clearGuns`), the sails are wetted (T137), and it is reported; then the sails wetted again as they dry. At Broke's mark the first lieutenant adds a word about
  * the powder (every-order-understood.md, section 3): `drawn` stale charges, and `mark`.
  */
 export function stepQuarters(world: World, v: Vessel = ours(world)): GameEvent[] {
   const q = v.quarters;
-  if (!q || q.reported || !clearedForAction(world, v)) return [];
+  if (!q || !clearedForAction(world, v)) return [];
+  // Cleared, the sails are wetted again about every half hour (T137, Q8; wet-sails.ts).
+  if (q.reported) return stepWetting(world, v);
   q.reported = true;
+  // The sails wetted as part of the clearing (T137, Q8).
+  wetSails(world, v);
   const drawn = clearGuns(v);
   const load = v.guns?.loadWhenCleared;
   if (load) { delete v.guns!.loadWhenCleared; if (load.draw && load.shot) drawAndLoad(world, load.shot, load.side, v); else loadWith(world, load.shot, load.side, v); }
   if (q.then) runOutAndFire(world, q.then.side ?? sideToFight(world, v), q.then.how, v);
   const mark = isOurs(world, v) && world.exercise?.kind === "mark" && !world.exercise.progress.finished && drawn > 0;
-  return [{ t: world.t, type: "ClearedForAction", significance: 1, ...(mark ? { data: { drawn, mark: true } } : {}) }];
+  return [{ t: world.t, type: "ClearedForAction", significance: 1, data: { wet: true, ...(mark ? { drawn, mark: true } : {}) } }];
 }

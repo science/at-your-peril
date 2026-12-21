@@ -367,6 +367,8 @@ export interface Vessel {
   /** Fires burning in her (fire.ts, batteries.md model 6), and when the fire reached her magazine. */
   fires?: Fire[];
   burnt?: number;
+  /** When her sails were last wetted (T137, Q8; wet-sails.ts): as she cleared for action, again at quarters, or by order. */
+  sailsWetAt?: number;
   /** The master bringing her to an anchor (anchors.ts, comeTo): absent unless he is. */
   comingTo?: ComingTo;
   /** Orders to give once her anchors are a-weigh (anchors.ts, weighThen): "get her under way" given at anchor. */

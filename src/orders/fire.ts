@@ -21,6 +21,8 @@
  *   trimmers (a work party, parties.ts), who come back when it is out. It starts at a size of one to three: past the
  *   firemen's six it grows, and at FIRE_SPREADING it has come down on deck, a fire like any other.
  *
+ * Wet, a course is less likely to take fire (T137, Q8; wet-sails.ts): the sails are wetted as she clears for action.
+ *
  * Left for later: smoke, flooding the magazine, the men taken from the guns, the surgeon's burns, the umpires' ruling
  * of fire in the sham fight.
  */
@@ -28,6 +30,7 @@ import { Rng } from "../core/rng.ts";
 import { atQuarters } from "./quarters.ts";
 import { MUSKET_SHOT } from "./convoy.ts";
 import { drawParty, releaseParty } from "./parties.ts";
+import { sailsWet, WET_FIRE_FACTOR } from "./wet-sails.ts";
 import type { Shot } from "./firing.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -130,12 +133,17 @@ export function coursesNearGuns(world: World, fired: Map<string, number>): GameE
       if (v !== from && (v.cls.boat || Math.hypot(v.ship.x - from.ship.x, v.ship.y - from.ship.y) > MUSKET_SHOT)) continue;
       for (const id of setCourses(v)) {
         const dice = courseDice(world, v);
-        if (!dice.chance(1 - (1 - COURSE_FIRE_PER_GUN) ** guns, "fire.course")) continue;
+        if (!dice.chance(1 - (1 - courseFireChance(world, v)) ** guns, "fire.course")) continue;
         out.push(courseAfire(world, v, id, ALOFT_SIZE.least + (ALOFT_SIZE.most - ALOFT_SIZE.least) * dice.next()));
       }
     }
   }
   return out;
+}
+
+/** The chance that one gun fired close by sets alight a course of hers: less with her sails wet (T137, Q8). */
+export function courseFireChance(world: World, v: Vessel): number {
+  return COURSE_FIRE_PER_GUN * (sailsWet(world, v) ? WET_FIRE_FACTOR : 1);
 }
 
 /** The guns fired in these events, live or blank (the flash and the wad are the same). */

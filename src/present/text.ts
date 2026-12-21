@@ -500,8 +500,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "Fast": return "Fast, sir, fore and aft. She's lashed alongside.";
     case "ClearedForAction": return d.mark
-      ? "Cleared for action, sir. The gunner has drawn the sea charges and loaded fresh from our own stores; the damp powder will serve for a salute. That gives us four good broadsides from the allowance, sir, and I'd not trouble the Port Admiral with the particulars."
-      : "Cleared for action, sir.";
+      ? "Cleared for action, sir, and the sails wetted. The gunner has drawn the sea charges and loaded fresh from our own stores; the damp powder will serve for a salute. That gives us four good broadsides from the allowance, sir, and I'd not trouble the Port Admiral with the particulars."
+      : d.wet ? "Cleared for action, sir, and the sails wetted." : "Cleared for action, sir.";
     case "GunsCastLoose": case "GunsRunOut": case "GunsSecured": {
       const done = e.type === "GunsCastLoose" ? "cast loose" : e.type === "GunsRunOut" ? "run out" : "secured";
       // Guns no crew could work were left where they were: named, so "run out" is not taken for every gun (75's UAT).
