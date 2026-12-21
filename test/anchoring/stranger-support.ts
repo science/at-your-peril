@@ -11,10 +11,10 @@ import type { Vessel } from "../../src/orders/world.ts";
 export const HOUR = 3600;
 
 /**
- * The anchorage's seed for the stranger's tests. Seed 4 since T141 (the sloop recalibrated): of seeds 1 to 7 every
- * promise holds at 4 and 5 (main before it: 1, 2 and 6). Elsewhere she rides to both bowers (at 1, 2, 3, 6 and 7; on
- * main at 5 and 7), lies head to wind, and slipping both in the force 8 gale cannot cast her head: her fore lug is not
- * set in it, and with no head sail she drifts astern (at 1, 2 and 7; on main at 3, 4, 5 and 7). Not mended here.
+ * The anchorage's seed for the stranger's tests. Seed 4 since T141 (the sloop recalibrated, coming to with her yards
+ * aback and the scope by the breeze): of seeds 1 to 10 every promise holds at all but 6, where she cuts and runs and
+ * cannot cast her head. She rides to both bowers at 8 of 10 (on main 2 of 7), lying head to wind; slipping both in the
+ * force 8 gale she can cast it only with a head sail, and her fore lug is not set in the gale. Not mended here.
  */
 export const SEED = 4;
 export const her = (s: Session): Vessel => s.clock.world.ships.find((v) => v.id === "stranger")!;
