@@ -30,8 +30,12 @@ export type OrderSpec =
   | { kind: "heave-to"; atOnce?: boolean }
   /** Haul off out of the enemy's reach, heave to and put the rig right (balance-and-spares.md, C6): the master's until refitted. */
   | { kind: "refit" }
-  /** Set a sail plan (runs alongside the helm order). */
-  | { kind: "make-sail"; preset: string }
+  /**
+   * Set a sail plan (runs alongside the helm order). The captain's is the master's to keep, the plan his ceiling (T160);
+   * `own`: the master's own, in his work on the ship (bringing her to an anchor, shortening for a tow), no plan of the
+   * captain's, and it ends any he named.
+   */
+  | { kind: "make-sail"; preset: string; own?: true }
   /**
    * A standing sail order: "make all sail she can carry". The master keeps set the plan he judges
    * best (orders/judgement.ts), shifting sail himself as the course and wind change, and reports

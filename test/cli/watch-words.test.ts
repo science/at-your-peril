@@ -27,7 +27,7 @@ describe("the reply to an order about a vessel", () => {
   it("names her figure, when the watch has it", () => {
     const s = hoy();
     underWay(s);
-    expect(execute(s, "match speed with the hoy")).toEqual(["Master: Match the hoy's speed, aye aye, sir. I have the sails, sir. I make her four knots, steering W by N."]);
+    expect(execute(s, "match speed with the hoy")).toEqual(["Master: Match the hoy's speed, aye aye, sir. I make her four knots, steering W by N."]);
     // He has said it: no second telling a moment later.
     expect(run(s, 660).filter((l) => /I make the hoy/.test(l))).toEqual([]);
   });

@@ -180,7 +180,7 @@ export function allowForTow(world: World, v: Vessel): GameEvent[] {
   const ladder = v.cls.sailLadder, now = presetSet(v.ship, v.cls) ?? v.crew.sails.target, i = now ? ladder.indexOf(now) : -1;
   const next = i >= 0 ? ladder[i + 1] : undefined;
   if (!next || next === "bare poles") return [];
-  issueOrder(world, { kind: "make-sail", preset: next }, v);
+  issueOrder(world, { kind: "make-sail", preset: next, own: true }, v);
   return v === world.ships[0] ? [{ t: world.t, type: "TowSailShortened", significance: 2, data: { preset: next } }] : [];
 }
 

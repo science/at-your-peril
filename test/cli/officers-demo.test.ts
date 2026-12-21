@@ -10,31 +10,33 @@ import { norm360 } from "../../src/core/angles.ts";
 import { scheduleWindChange } from "../../src/weather/wind.ts";
 
 describe("the officers-who-notice demo", () => {
-  it("the master asks to take in the studding sails on a reach, offers them on a run, and takes no for an answer", () => {
-    const s = createSession(demo(1), { scenario: "demo", seed: 1 });
-    const say = (line: string) => execute(s, line).join("\n");
+  it("under all sail the master shifts the studding sails himself; under all plain sail he offers them on a run, and takes no for an answer", () => {
     const master = (out: string) => out.split("\n").filter((l) => l.includes("Master:") && l.endsWith("?")); // his questions: every line of his names him
 
     // Running before the wind under all sail: nothing to remark.
-    say("make sail all sail");
-    say("steer SW");
-    expect(master(say("next") + say("next"))).toEqual([]);
-    expect(s.clock.world.officers.findings).toEqual([]);
+    const all = createSession(demo(1), { scenario: "demo", seed: 1 });
+    const sayAll = (line: string) => execute(all, line).join("\n");
+    sayAll("make sail all sail");
+    sayAll("steer SW");
+    expect(master(sayAll("next") + sayAll("next"))).toEqual([]);
+    expect(all.clock.world.officers.findings).toEqual([]);
+    // The plan is his to keep (T160): brought to the wind abeam, he takes the studding sails in himself, and sets them
+    // again when she runs, asking nothing.
+    sayAll("steer SE");
+    const reach = sayAll("wait 15");
+    expect(master(reach)).toEqual([]);
+    expect(reach).toMatch(/Taking in the studding sails, sir, now the wind's come forward to the beam/);
+    sayAll("steer SW");
+    const away = sayAll("wait 15");
+    expect(master(away)).toEqual([]);
+    expect(away).toMatch(/Setting the studding sails, sir, with the wind aft\./);
 
-    // Brought to the wind abeam, studding sails still out: two minutes, then he asks.
+    // Under all plain sail they are above his plan: on a run, after five minutes, he offers them.
+    const s = createSession(demo(1), { scenario: "demo", seed: 1 });
+    const say = (line: string) => execute(s, line).join("\n");
+    say("make sail all plain sail");
     say("steer SE");
-    const t0 = s.clock.world.t;
-    const reach = say("wait 15");
-    expect(master(reach)).toHaveLength(1);
-    expect(master(reach)[0]).toMatch(/The wind's on the beam now, sir\. The studding sails are doing no good.*Shall I take them in and leave her under all plain sail\?/);
-    expect(reach).toMatch(/⚑ Answer the master: yes; no; or a new order$/);
-    expect(s.clock.world.t - t0).toBeGreaterThanOrEqual(120);
-    expect(s.clock.world.t - t0).toBeLessThan(300);
-
-    expect(say("make it so")).toMatch(/^Master: Aye aye, sir: all plain sail/);
-    say("next"); // the sail set
-
-    // Bearing away onto a run under plain sail: five minutes, then he offers the studding sails.
+    say("wait 10");
     say("steer SW");
     const t1 = s.clock.world.t;
     const run = say("wait 15");

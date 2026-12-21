@@ -9,13 +9,16 @@
  * - Other ships' crews shift what they can, at once, when not at quarters, and at quarters when no enemy
  *   presses them (pressing.ts). A merchant carries no spares.
  *
- * A new sail is set when bent if it was drawing when it split, or if the plan in hand wants it.
+ * A new sail is set when bent if it was drawing when it split, or if the plan in hand wants it; for ours, not when the
+ * captain has named a plan since that leaves it out (T160: the plan is the master's ceiling).
  */
 import { createBending, menToBend, orderBend, orderRouse, orderStorm, orderStrike, stepBending, sparesOf, type BendRefusal } from "../crew/bending.ts";
 import { stormPlaces } from "../ship/storm.ts";
 import { orderSailWork, presetTarget, sailsInHand } from "../crew/sail-handling.ts";
 import { toKnots } from "../core/units.ts";
 import { conOf } from "./con.ts";
+import { untold } from "./damage.ts";
+import { sailCeiling } from "./judgement.ts";
 import { atQuarters } from "./quarters.ts";
 import { pressing } from "./pressing.ts";
 import { drawParty, releaseParty } from "./parties.ts";
@@ -44,6 +47,12 @@ function wantSet(v: Vessel, id: string): boolean {
   if (plan) return plan.stage === "set";
   const o = v.sailOrder?.spec;
   return o?.kind === "make-sail" ? presetTarget(v.cls, o.preset)[id]?.stage === "set" : false;
+}
+
+/** A square sail or studding sail the master's ceiling leaves out (T160); he works the fore-and-aft sails freely. */
+function aboveCeiling(world: World, v: Vessel, id: string): boolean {
+  const c = sailCeiling(world, v), s = v.cls.sails.find((x) => x.id === id);
+  return !!c && !!s && (s.kind !== "fore-aft" || !!s.studding) && c.allowed[id] === undefined;
 }
 
 export interface BendResult { sail: string; refused: BendRefusal | null }
@@ -116,7 +125,8 @@ export function keepSpares(world: World, v: Vessel, env: Env, dt: number): GameE
   if (!v.ship.locker && world.convoy?.vessels.some((x) => x.id === v.id && x.role === "merchant")) v.ship.locker = Object.fromEntries(v.cls.sails.map((s) => [s.id, 0]));
   const mine = v === world.ships[0];
   const out: GameEvent[] = [];
-  const free = shiftable(v);
+  // Ours bends no sail he has not yet reported shot away (T81), as he offers none (officers.ts, spareChecks).
+  const free = shiftable(v).filter((id) => !mine || !untold(v, (f) => f.what === "sail" && f.sail === id));
   // Not at quarters: at quarters our master asks first. Another ship's crew bends at quarters only when no
   // enemy presses her, by her captain's judgement (balance-and-spares.md, C4; the user's answer to Q10).
   const may = mine ? !atQuarters(world, v) && conOf(world, v).sails === "master" : !atQuarters(world, v) || !pressing(world, v);
@@ -141,6 +151,7 @@ export function keepSpares(world: World, v: Vessel, env: Env, dt: number): GameE
   }
   for (const e of events) {
     if (e.type === "SpareRoused" || e.type === "SpareStruck") continue;
+    if (e.type === "SailBent" && e.set && aboveCeiling(world, v, e.sail)) e.set = false;
     if (e.type === "SailBent" && e.set) {
       const target = sailsInHand(v.crew.sails, v.ship, v.cls);
       target[e.sail] = { stage: "set", reef: v.ship.sails[e.sail]!.reef };

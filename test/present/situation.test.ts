@@ -50,9 +50,10 @@ describe("the officer's situation, in words", () => {
     issueOrder(w, { kind: "sail-course" });
     // (T50: since the rudder's drag and the helm's dampener she is some 20 s longer at helm's a-lee: at mainsail haul and
     // about a knot from 2420 to 2431 s, where it was 2400. T64: the master beats to the gate by its lay lines, tacking
-    // once, and his first tack is at mainsail haul and about a knot from 778 to 794 s.)
-    sail(w, 785, () => w.t >= 785);
-    expect(describeSituation(w, null, { declined: 0 }).ship).toBe("Going about, at mainsail haul, in the wind's eye, making about one knot, under plain sail.");
+    // once, and his first tack is at mainsail haul and about a knot from 778 to 794 s. T160: plain sail is his to keep, and
+    // he reefs for the beat, so the tack is later: at mainsail haul and about a knot from 894 to 905 s.)
+    sail(w, 900, () => w.t >= 900);
+    expect(describeSituation(w, null, { declined: 0 }).ship).toBe("Going about, at mainsail haul, in the wind's eye, making about one knot, under reefed topsails and topgallants.");
   });
 });
 

@@ -1,8 +1,11 @@
 /**
  * T160 (the user's UAT, 2026-12-20): a sail plan the captain names is the master's to keep. The plan is a ceiling: he
  * carries what serves her point of sail and the wind under it, as under "all she'll bear", and never more. A course,
- * topgallant, royal or studding sail taken in narrows the ceiling (fighting sail is the courses hauled up and the
- * topgallants taken in); any other single sail ordered is the captain's hand on it, and the master leaves it as ordered.
+ * topgallant, royal or studding sail taken in while he keeps the sails narrows the ceiling (fighting sail is the courses
+ * hauled up and the topgallants taken in); any other single sail ordered is the captain's hand on it, and the master
+ * leaves it as ordered. With the sails the captain's, the courses hauled up are a plan named too ("up courses", and
+ * fighting sail, which is read as the courses hauled up and the topgallants taken in), and the master takes the sails
+ * under it; any other sail ordered singly leaves them the captain's, as before.
  */
 import { ceilingOf, type SailCeiling } from "./judgement.ts";
 import { fightingCourses } from "./fighting-sail.ts";
@@ -24,9 +27,9 @@ function narrows(cls: ShipClass, id: string): boolean {
 }
 
 /**
- * The captain orders sails singly (handle-sail), before the order is carried out. Taking in a course or a light sail
- * narrows the master's ceiling, and leaves him the sails if he had them not. Any other, while he keeps the sails, is
- * the captain's: he leaves it as ordered.
+ * The captain orders sails singly (handle-sail), before the order is carried out. While the master keeps the sails,
+ * taking in a course or a light sail narrows his ceiling, and any other is the captain's: he leaves it as ordered. With
+ * the sails the captain's, hauling up the last of the courses gives the master the sails under what she has left.
  */
 export function sailsOrdered(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "handle-sail" }>): void {
   if (v !== ours(world)) return;
@@ -34,14 +37,14 @@ export function sailsOrdered(world: World, v: Vessel, spec: Extract<OrderSpec, {
   const carrying = v.sailOrder?.spec.kind === "carry-sail" && v.sailOrder.status === "active";
   const taking = spec.work === "clew-up" || spec.work === "furl";
   const narrowed = taking ? spec.sails.filter((id) => narrows(v.cls, id)) : [];
-  const keeps = !!c?.ceiling || carrying;
-  if (!narrowed.length && !keeps) return; // the captain has the sails, and keeps them
+  const courses = fightingCourses(v.cls);
   const base: SailCeiling = c?.ceiling ?? (carrying ? allSail(v.cls) : inHand(v));
   const allowed = { ...base.allowed };
   for (const id of narrowed) delete allowed[id];
+  const coursesUp = courses.length > 0 && courses.some((id) => narrowed.includes(id)) && courses.every((id) => allowed[id] === undefined);
+  if (!c?.ceiling && !carrying && !coursesUp) return; // the captain has the sails, and keeps them
   const held = (c?.held ?? []).filter((id) => !narrowed.includes(id));
   for (const id of spec.sails) if (!narrowed.includes(id) && !held.includes(id)) held.push(id);
-  const courses = fightingCourses(v.cls);
   const name = narrowed.length && courses.length && courses.every((id) => allowed[id] === undefined) ? "fighting sail" : base.name;
   world.officers.carrying = { judgedAt: world.t, ceiling: { name, allowed }, ...(c?.plan ? { plan: c.plan } : {}), ...(held.length ? { held } : {}) };
 }

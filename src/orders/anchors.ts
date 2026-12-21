@@ -879,7 +879,7 @@ export function comeTo(world: World, v: Vessel, o: { depth?: number; anchor?: An
     ? { anchor: named.id, phase: "rounding-to" }
     : { anchor: named.id, depth: o.depth, phase: "standing-on", side: Math.sign(here - o.depth) || 1 };
   const set = presetSet(v.ship, v.cls);
-  if (set !== "topsails" && set !== "bare poles" && v.cls.presets.topsails) issueOrder(world, { kind: "make-sail", preset: "topsails" }, v);
+  if (set !== "topsails" && set !== "bare poles" && v.cls.presets.topsails) issueOrder(world, { kind: "make-sail", preset: "topsails", own: true }, v);
   // A depth asked: he chooses the berth by his chart, its swing clear (berthFor), and takes her there; with none in
   // reach he stands on her heading with the lead going, as before. Hove to, standing on her heading she only drifted
   // (the seed 3 play: an hour and a half before the drift found nine fathoms, and then by the western point's rocks).
@@ -921,7 +921,7 @@ function stepComingTo(world: World, v: Vessel): GameEvent[] {
     veerTo(world, v, c.anchor, Math.round((scope * depth) / FATHOM) * FATHOM);
     belay(world, v);
     orderHelm(v.crew, { kind: "rudder", angle: 0 });
-    if (v.cls.presets["bare poles"]) issueOrder(world, { kind: "make-sail", preset: "bare poles" }, v);
+    if (v.cls.presets["bare poles"]) issueOrder(world, { kind: "make-sail", preset: "bare poles", own: true }, v);
     c.phase = "veering";
     return [];
   }

@@ -9,6 +9,7 @@ import { KNOT } from "../../src/core/units.ts";
 import { conOf } from "../../src/orders/con.ts";
 import { stationLimits, withinCeiling } from "../../src/orders/judgement.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { outOfAction } from "../../src/trials/damaged.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
 const COURSES = ["fore-course", "main-course"];
@@ -51,6 +52,20 @@ describe("a sail plan named is the master's to keep (T160)", () => {
     expect(setSails(w).filter((id) => COURSES.includes(id) || LIGHT.test(id))).toEqual([]);
     expect(conOf(w).sails).toBe("master");
     expect(said.filter((e) => e.type === "HandsChanged")).toEqual([]);
+  });
+
+  it("a spare bent for a sail split while it drew is not set above the plan named since (the sail drill)", () => {
+    const { w, s } = at("plain sail", 120, 13);
+    say(s, "make plain sail");
+    sail(w, 300);
+    outOfAction(ours(w).ship, ["main-topgallant"]);
+    sail(w, 5); // he has the spare roused up and bent, to be set: it was drawing
+    expect(ours(w).crew.bending?.jobs.map((j) => j.sail)).toEqual(["main-topgallant"]);
+    say(s, "make topsails");
+    const said = sail(w, 40 * 60);
+    expect(said.some((e) => e.type === "SailBent" && e.data?.sail === "main-topgallant")).toBe(true);
+    expect(ours(w).ship.sails["main-topgallant"]).toMatchObject({ split: false });
+    expect(ours(w).ship.sails["main-topgallant"]!.stage).not.toBe("set");
   });
 
   it("a single sail ordered is the captain's: the master says so, keeps the rest, and leaves it as ordered", () => {

@@ -9,6 +9,7 @@
  * to print), and a stop is counted as normal auto-pause at ×1 would have made it.
  */
 import { describe, expect, it } from "vitest";
+import { conOf } from "../../src/orders/con.ts";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute, tick } from "../../src/cli/session.ts";
 import { trackedVessel } from "../../src/orders/tracked.ts";
@@ -111,10 +112,10 @@ describe("alongside by hand, played through the REPL", () => {
     expect(byHandStops.filter((x) => x === "ContactStarted" || x === "Struck" || x === "PenaltyTaken")).toEqual([]);
     expect(has(/struck the hoy hard|minutes added/i, byHand)).toBe(false);
     // What did stop it: the hoy made fast and the finish; and at most the master's warnings.
-    // Made fast, the master gives back the sails he held to match her speed: said in the same step as "Fast", one stop.
-    expect(byHandStops.filter((x) => x !== "Inquiry")).toEqual(["Fast", "HandsChanged", "Finished"]); // boarded is told (T115)
-    const [fast, given] = stops.slice(stopsBefore).filter((e) => e.type === "Fast" || e.type === "HandsChanged");
-    expect(given!.t).toBe(fast!.t);
-    expect(has(/^\[\d\d:\d\d\] Master: The sails are yours, sir\.$/, byHand)).toBe(true);
+    // Made fast, the master leaves off matching her speed and keeps the sails under the captain's topsails (T160): no
+    // hands change, and nothing is said of them.
+    expect(byHandStops.filter((x) => x !== "Inquiry")).toEqual(["Fast", "Finished"]); // boarded is told (T115)
+    expect(has(/The sails are yours, sir/, byHand)).toBe(false);
+    expect(conOf(w)).toMatchObject({ sails: "master", sailWork: "plan" });
   }, 120_000);
 });

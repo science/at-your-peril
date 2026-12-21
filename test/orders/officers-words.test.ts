@@ -197,20 +197,24 @@ describe("8. the reason for shortening sail", () => {
 });
 
 describe("2. no offer to mend before the harm is reported", () => {
-  it("the master does not offer to bend a sail before he has reported it shot away", () => {
+  // With the sails the captain's he offers to bend it; with a plan named they are his (T160), and he has it bent of
+  // himself: either only once he has said it is shot away.
+  it.each([["the captain's", "Inquiry"], ["the master's", "SailShifting"]] as const)("the master does not offer to bend a sail, or bend it, before he has reported it shot away (the sails %s)", (whose, type) => {
     const w = frigateAtSea({ preset: "plain sail", heading: 120, windKn: 13, speedKn: 7 });
     w.damage = "real";
-    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+    if (whose === "the master's") issueOrder(w, { kind: "make-sail", preset: "plain sail" });
     w.officers.silenced.push("could-carry-more");
     sail(w, 300);
     outOfAction(ours(w).ship, ["main-topsail"]);
     // His report of it not yet due (held back, as a broadside's reports gather).
     const r = rulingsOf(ours(w));
     r.found = [{ what: "sail", by: "master", after: 0, due: w.t + 240, sail: "main-topsail", away: true }];
+    const bending = (e: { type: string; data?: Record<string, unknown> }) => e.type === type && (type === "SailShifting" || e.data?.kind === "spare-wanted");
     const before = sail(w, 200);
-    expect(before.filter((e) => e.type === "Inquiry" && e.data?.kind === "spare-wanted")).toEqual([]);
+    expect(before.filter(bending)).toEqual([]);
+    expect(ours(w).crew.bending?.jobs ?? []).toEqual([]);
     const after = sail(w, 300);
-    const told = after.findIndex((e) => e.type === "DamageReported"), asked = after.findIndex((e) => e.type === "Inquiry" && e.data?.kind === "spare-wanted");
+    const told = after.findIndex((e) => e.type === "DamageReported"), asked = after.findIndex(bending);
     expect(told).toBeGreaterThanOrEqual(0);
     expect(asked).toBeGreaterThan(told);
   });

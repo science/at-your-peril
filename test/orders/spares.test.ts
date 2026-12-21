@@ -22,10 +22,14 @@ import { PRINTED_REACH } from "../../src/orders/officers.ts";
 const said = (events: GameEvent[], type: string, w: Parameters<typeof describeEvent>[1]) => events.filter((e) => e.type === type).map((e) => describeEvent(e, w));
 const asked = (events: GameEvent[], kind: string) => events.filter((e) => e.type === "Inquiry" && e.data?.kind === kind);
 
-/** The frigate on a broad reach in force 4 under plain sail, her main topsail split. */
-function splitTopsail(order: "carry-sail" | "make-sail" = "make-sail") {
+/**
+ * The frigate on a broad reach in force 4 under plain sail, her main topsail split. With no sail order given the sails
+ * are the captain's; a plan named (make-sail) is the master's to keep with the plan his ceiling (T160), as all she'll
+ * bear (carry-sail) is.
+ */
+function splitTopsail(order: "carry-sail" | "make-sail" | "none" = "none") {
   const w = frigateAtSea({ preset: "plain sail", heading: 120, windKn: 13, speedKn: 7 });
-  issueOrder(w, order === "carry-sail" ? { kind: "carry-sail" } : { kind: "make-sail", preset: "plain sail" });
+  if (order !== "none") issueOrder(w, order === "carry-sail" ? { kind: "carry-sail" } : { kind: "make-sail", preset: "plain sail" });
   w.officers.silenced.push("could-carry-more"); // she would carry more sail in this: not the matter here
   sail(w, 300);
   outOfAction(ours(w).ship, ["main-topsail"]);
@@ -33,8 +37,8 @@ function splitTopsail(order: "carry-sail" | "make-sail" = "make-sail") {
 }
 
 describe("with the sails his, not at quarters", () => {
-  it("the master has the spare bent of himself, says so, and sets it when it is bent", () => {
-    const w = splitTopsail("carry-sail");
+  it.each(["carry-sail", "make-sail"] as const)("the master has the spare bent of himself, says so, and sets it when it is bent (%s)", (order) => {
+    const w = splitTopsail(order);
     const events = sail(w, 40 * 60);
     expect(said(events, "SailShifting", w)[0]).toBe("Master: The main topsail's split, sir: I'm having the spare roused up from the sail room and bent.");
     expect(said(events, "SailBent", w)[0]).toBe("Master: The new main topsail is bent, sir, and I'm setting it.");

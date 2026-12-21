@@ -28,7 +28,8 @@ describe("who has the helm and the sails", () => {
     expect(hands(s)).toBe("captain master");
     issueOrder(w, { kind: "steer", heading: 240 });
     issueOrder(w, { kind: "make-sail", preset: "topsails" });
-    expect(hands(s)).toBe("captain captain");
+    // A plan named is the master's to keep, with the plan his ceiling (T160).
+    expect(conOf(w)).toMatchObject({ helm: "captain", sails: "master", sailWork: "plan" });
     run(s, 600);
     issueOrder(w, { kind: "keep-station", target: "hoy", name: "the hoy", mode: "match" });
     expect(conOf(w)).toMatchObject({ helm: "captain", sails: "master", sailWork: "her-speed" });
@@ -41,13 +42,13 @@ describe("who has the helm and the sails", () => {
     issueOrder(w, { kind: "keep-station", target: "hoy", name: "the hoy", mode: "station", at: { astern: 185.2 } });
     expect(conOf(w)).toMatchObject({ helm: "master", sails: "master", helmWork: "station", sailWork: "station" });
     issueOrder(w, { kind: "steer", heading: 270 });
-    expect(hands(s)).toBe("captain captain");
+    expect(hands(s)).toBe("captain master");
     issueOrder(w, { kind: "lay-aboard", target: "hoy", name: "the hoy" });
     expect(conOf(w)).toMatchObject({ helm: "master", sails: "master", helmWork: "alongside", sailWork: "alongside" });
     issueOrder(w, { kind: "make-sail", preset: "topsails" });
-    expect(hands(s)).toBe("captain captain");
+    expect(hands(s)).toBe("captain master");
     issueOrder(w, { kind: "sail-course" });
-    expect(conOf(w)).toMatchObject({ helm: "master", sails: "captain", helmWork: "route" });
+    expect(conOf(w)).toMatchObject({ helm: "master", sails: "master", helmWork: "route", sailWork: "plan" });
     issueOrder(w, { kind: "heave-to" });
     expect(hands(s)).toBe("captain captain");
   });
@@ -82,16 +83,16 @@ describe("the master says so when it changes hands", () => {
     const s = hoy();
     expect(execute(s, "set all sail she'll bear")).toEqual(["Master: Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. I have the sails, sir."]);
     expect(execute(s, "set course 240")).toEqual(["Master: Aye aye, sir."]);
-    expect(execute(s, "set topsails")).toEqual(["Master: Aye aye, sir: topsails. All hands to shorten sail. The sails are yours, sir."]);
+    expect(execute(s, "set topsails")).toEqual(["Master: Aye aye, sir: topsails. All hands to shorten sail."]);
     run(s, 600);
-    expect(execute(s, "match speed with the hoy")).toEqual(["Master: Match the hoy's speed, aye aye, sir. I have the sails, sir. I make her four knots, steering W by N."]);
+    expect(execute(s, "match speed with the hoy")).toEqual(["Master: Match the hoy's speed, aye aye, sir. I make her four knots, steering W by N."]);
     // He takes the helm as well: the ship is his, and he says what he means to do with her.
     expect(execute(s, "match course with the hoy")).toEqual(["Master: Steer the hoy's course, aye aye, sir. I have the ship now, sir. I intend to steer the hoy's course and hold her speed with the sails."]);
     expect(execute(s, "larboard 4")).toEqual(["Master: Aye aye, sir. I leave off steering the hoy's course: the helm is yours, sir; I keep the sails."]);
     // From one piece of his sail work to another: no holder changes.
     expect(execute(s, "make five knots")).toEqual(["Master: Make five knots, aye aye, sir. I leave off matching the hoy's speed."]);
     expect(execute(s, "keep station a cable astern of the hoy")).toEqual(["Master: Keep station a cable astern of the hoy, aye aye, sir. I have the ship now, sir."]);
-    expect(execute(s, "set course 270")).toEqual(["Master: Aye aye, sir. I leave off keeping station on the hoy: you have the ship, sir."]);
+    expect(execute(s, "set course 270")).toEqual(["Master: Aye aye, sir. I leave off keeping station on the hoy: the helm is yours, sir; I keep the sails."]);
     expect(execute(s, "lay the hoy aboard")[0]).toMatch(/^Master: Lay the hoy aboard, aye aye, sir\. I have the ship now, sir\. Her weather side: /);
   });
 
@@ -103,14 +104,14 @@ describe("the master says so when it changes hands", () => {
     // Both at once: the orders read back are the whole of it.
     expect(execute(s, "match course and speed with the hoy")).toEqual(["Master: Match the hoy's speed, aye aye, sir. And steer the hoy's course. I have the ship now, sir. I make her four knots, steering W by N."]);
     execute(s, "set topsails");
-    expect(execute(s, "set all sail she'll bear")).toEqual(["Master: Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. I have the ship now, sir. I intend to steer the hoy's course and carry all the sail she will bear."]);
+    expect(execute(s, "set all sail she'll bear")).toEqual(["Master: Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves."]);
     expect(execute(s, "belay carrying sail")[0]).toMatch(/The sails are yours, sir; I keep the helm\.$/);
   });
 
   it("when his task is done and he hands the helm back, the game stops under normal auto-pause", () => {
     const s = hoy("normal"), w = s.clock.world;
     execute(s, "set topsails");
-    expect(execute(s, "beat to north-east 0.5 miles")[0]).toMatch(/I have the helm, sir\.$/);
+    expect(execute(s, "beat to north-east 0.5 miles")[0]).toMatch(/I have the ship now, sir\. I intend to beat to NE, 5 cables and carry what serves her, and no more than topsails\.$/);
     const said: string[] = [];
     for (let i = 0; i < 20 && conOf(w).helm === "master"; i++) { said.push(...run(s, w.t + 600)); execute(s, w.officers.inquiry ? "no" : "resume"); }
     expect(conOf(w).helm).toBe("captain");
@@ -126,7 +127,7 @@ describe("the master says so when it changes hands", () => {
     expect(first[0]).not.toMatch(/I have the helm/);
     const said: string[] = [];
     for (let i = 0; i < 20 && !ours(w).crew.herCourse; i++) { said.push(...run(s, w.t + 60)); if (s.clock.paused) execute(s, "resume"); }
-    const line = said.find((l) => /I have the helm, sir/.test(l));
+    const line = said.find((l) => /I have the ship now, sir/.test(l));
     expect(line).toBeDefined();
     // Nothing stopped the game for it.
     expect(s.clock.interrupt?.type).not.toBe("HandsChanged");
@@ -138,7 +139,7 @@ describe("the captain asks", () => {
     const s = hoy();
     execute(s, "set course 240");
     execute(s, "set topsails");
-    expect(execute(s, "who has the helm?")).toEqual(["Master: You have the ship, sir. Your orders stand: steer SW by W; topsails."]);
+    expect(execute(s, "who has the helm?")).toEqual(["Master: The helm is yours, sir; I have the sails. I intend to carry what serves her, and no more than topsails."]);
     run(s, 600);
     execute(s, "match speed with the hoy");
     expect(execute(s, "who has the con")).toEqual(["Master: The helm is yours, sir; I have the sails. I intend to hold the hoy's speed with the sails."]);
@@ -150,7 +151,7 @@ describe("the captain asks", () => {
     const s = hoy();
     execute(s, "set course 240");
     execute(s, "set topsails");
-    expect(execute(s, "status")).toContain("Con: helm the captain (steer SW by W); sails the captain (topsails)");
+    expect(execute(s, "status")).toContain("Con: helm the captain (steer SW by W); sails the master (carry what serves her, and no more than topsails)");
     run(s, 600);
     execute(s, "match speed with the hoy");
     expect(execute(s, "status")).toContain("Con: helm the captain (steer SW by W); sails the master (hold the hoy's speed)");

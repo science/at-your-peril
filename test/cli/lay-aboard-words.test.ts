@@ -72,7 +72,7 @@ describe("an order that ends his work says so", () => {
   it("a sail order while he matches her speed", () => {
     const s = near(150, -40);
     execute(s, "match speed with the hoy");
-    expect(execute(s, "make sail plain sail")[0]).toMatch(/^Master: Aye aye, sir: plain sail\. All hands to make sail\. I leave off matching the hoy's speed: the sails are yours, sir\.$/);
+    expect(execute(s, "make sail plain sail")[0]).toMatch(/^Master: Aye aye, sir: plain sail\. All hands to make sail\. I leave off matching the hoy's speed\.$/);
   });
   it("a sail shivered by hand while he matches her speed", () => {
     const s = near(150, -40);
