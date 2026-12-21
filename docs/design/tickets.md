@@ -826,7 +826,7 @@ order. Each moves a trial's par (hidden) and the golden hashes: say in each land
 Update the "Found and not yet mended" line in CLAUDE.md and the audit entry as each is mended. When each reaches
 main, tell the coordinator, and add it to the UAT guide.
 
-### T136. The sail tables honest in light airs and close-hauled (at-your-peril-75, after T138) (the user's interview, 2026-12-20)
+### T136. The sail tables honest in light airs and close-hauled (at-your-peril-75, after T138 and T142; part 2 after T141's recalibration reaches main) (the user's interview, 2026-12-20)
 
 From 21's audit (`docs/design/handoff.md`, "Audit of the found-and-not-mended list", items 5 and 6); read it first.
 The user said yes to both, in this order:
@@ -895,6 +895,77 @@ What to build:
 
 Help and the player guide (the boats and quarters topics) say who goes in a boat and how the guns are filled.
 When it reaches main, tell the coordinator, and add it to the UAT guide.
+
+### T139. Nerve: the captain's fall, an officer to the threatened guns, recovery out of action, and a crew that ran (ce, 21 and 4b, by part) (the user's interview, 2026-12-20)
+
+The questions left by K2 to K4 (`the-ships-company-plan.md`, `the-remedies.md`, `docs/review/nerve-playtest-2026-12-19.md`).
+All of it stays behind `--nerve` until the user turns it on by default.
+1. **A crew that ran counts only if she was lost** (21, after T135). The user chose "only if she was lost": when
+   the ship is taken or the fight lost, the court or the Admiral's letter names the crews that ran, and it is a stain;
+   a won fight forgives it (told, not recorded). Acquitted of it when the captain was struck down or most officers
+   fell.
+2. **The captain's fall: both levers** (ce, after T133). He is struck less often (the coordinator's default: about
+   one first command in ten, from one in five; `CAPTAIN_SHARE`, an ESTIMATE), and when he falls the first lieutenant
+   takes the deck visibly ("I have the ship! Stand to your guns!"), which softens the shock to fresh crews: a steady
+   crew mostly holds, a poor one may still break. Measure the 20-seed poor-crew games before and after.
+3. **An officer to the guns a rake will reach** (ce, after part 2). ce's three proposals, accepted: (a) on the
+   master's warning that she will rake us, the first lieutenant offers "She'll rake us from astern, sir. Shall I send
+   Mr Lisle to the after guns?"; (b) an officer standing with a crew halves its odds of breaking at a shock; (c) each
+   division has its lieutenant in place, so sending one concentrates officers where the rake falls.
+4. **The enemy the same, where feasible** (4b, after T137). The user: "the enemy ships should have the same options
+   if feasible." The French captains' routines send an officer to the guns a rake will reach, and the French
+   captain's fall is softened by his second taking the deck, by the same rules as ours (K4's groups). Say in the
+   landing what is not feasible and why.
+5. **The defaults built on 12-19 are confirmed** (the remedies slowing the wear and a steadied group holding lower
+   with an officer by it; the guard turning back men going below; an enemy striking lifting every group; flagging
+   trimmers slowing the braces), with one change (21, after part 1): **nerve recovers when disengaged, not only out
+   of action.** The user: "also recovers when disengaged but out of direct action (maybe when no cannons from any
+   ship within 5 cables has fired in the last 2 minutes? I'm open to other terms/definitions)." Take the user's
+   test as the default; 21 may propose a better one in the landing.
+
+When each part reaches main, tell the coordinator, and add it to the UAT guide's `--nerve` section.
+
+### T140. The ship's company next: K5, the treatment ledger, then K6, the officers' skills (at-your-peril-21, after T139 parts 1 and 5) (the user's interview, 2026-12-20)
+
+K0's open questions answered (`the-ships-company-plan.md`, "Questions for the user"):
+1. **K5, then K6.** The ledger next (what happens to the people across missions writes their belief in the
+   captain, carried in the career save), then the officers' skills.
+2. **Punishment is an order between missions**: a choice in a scene (a man drunk on watch: a dozen lashes, stopped
+   grog, or let off), reported in words and never shown, written to the ledger. Mission 4 needs it.
+3. **Mutiny and desertion are out for now**: mutiny belongs to mission 4's design; desertion comes later, with liberty
+   in port.
+4. **A man from the lower deck to the quarterdeck when earned**: no fixed limit, each from a named hand with a deed
+   told and an officer's recommendation. The user: "if the captain promotes too many it cuts reputation with
+   admirality and other captains so has consequences in future missions." So each promotion beyond the first (the
+   coordinator's default) costs regard with the Admiralty and the service (the career's hidden standing), rising
+   with each, and it shows in later letters and scenes. This is K8's; write it into K8's step now.
+
+Update the plan's "Questions for the user" with the answers, then build K5 by its step (a plan revision first if the
+answers change it). When it reaches main, tell the coordinator, and add it to the UAT guide.
+
+### T141. The Albatross recalibrated, the lugger made weatherly again, and the 24-pounders by honest physics (at-your-peril-4b, after T137; before T136's regeneration) (the user's interview, 2026-12-20)
+
+1. **Take fit 3 of the recalibration** (`docs/review/albatross-recalibration.md`, on worktree-batteries): the
+   Albatross to the Cruizer-class trial figures (force 5 close-hauled 5.99 kn, the beam 8.6). Bring it onto a fresh
+   branch from main, mend the tests it moves (mission 2's raid and landing, the first command's demo), measure the
+   first command over 20 seeds and say what moved. It lands **before** 75 regenerates the sail tables (T136 part 2),
+   so the tables are made once: tell 75 when it reaches main. The Albatross's own table is regenerated with it.
+2. **Raise the lugger.** Recalibrated, the brig outsails the lugger close-hauled in force 3 and 4, but luggers were
+   the more weatherly craft. Refit the lugger's rig toward period figures so she points higher and keeps her edge
+   close-hauled; her table regenerated; the escorts measured again.
+3. **T99: option A, honest physics.** The 24-pounder choice stays; the 24s make her no faster or stiffer. The officers
+   say what they buy (a quicker reload, a quarter less weight of metal) and advise honestly; the 20-seed measure
+   on fit 3 decides nothing in code.
+
+When each reaches main, tell the coordinator, and add it to the UAT guide.
+
+### T142. Gun crews crouch when they hide the enemy from the captain's eye (at-your-peril-75, after T138, while T136 waits on T141) (the user's interview, 2026-12-20)
+
+The deck page's fault 16. At quarters the gun crews stay at their guns (the user, 2026-12-17), so with the enemy a
+cable and a half ahead 19 men in the waist and forecastle hid her from the captain's eye. The user chose that crews in
+the captain's line of sight crouch by their guns while his eye rests on her (as the officers and idle hands already
+step aside), standing again to load and fire. The page's alone (`tools/deck/src/crew.ts`, `figures.ts`); a browser
+test with the enemy a cable and a half ahead. When it reaches main, tell the coordinator, and add it to the UAT guide.
 
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
