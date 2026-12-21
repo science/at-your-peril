@@ -1,0 +1,59 @@
+# The Jersey service's nights (T170)
+
+The user's decisions are in `tickets.md`, T170. This note says how they are built, the choices the ticket left
+open (marked **default**), and the steps.
+
+## How it is built
+
+**The landing nights.** The landing level takes its night by date, `LandingNight` = 28, 29 or 30 (November 1796),
+in place of "dark" or "half-moon". Each night's wind and sea are set by design, not drawn:
+- **The 28th**, too rough: wind west-north-west force 5, the swell at eight 1.4 m (**default**), going down little
+  through the night. The surf is under `SURF_MOST`, so a boat sent runs in stern-first. On this night a broach
+  capsizes her (**default**: the chance of a broach is the night's own, 0.7, drawn from the world's seed, so
+  "likely, not certain"). Capsized, her people and the passengers get out and come back to the ship, and the gold
+  is lost. The first lieutenant advises against sending the boat when the light is seen: "There's too much surf on
+  that beach for the boat, sir. I would not send her in tonight."
+- **The 29th**, the new moon: wind west force 3, the swell at eight 0.7 m: stern-first, with the usual chance of a
+  broach (bailing, not capsizing).
+- **The 30th**, a gale: told in the career flow, not played (**default**): "It blows a gale from the west-south-west
+  all night; she cannot close the coast, and the landing has failed."
+
+**The career through the nights** (`landingEnded`, `service.landingNight`):
+- Not landed on the 28th, the boat not sent or turned back: the 29th follows, and nothing is counted against him.
+- Capsized on the 28th: the secret failure. The career offers the night again, or to go on. Going on, the 29th
+  follows with the passengers and without the gold; d'Auvergne's regard falls by two, Sir Edmund is told privately
+  (a line in the close), and nothing goes in the Gazette (**default**: standing's seamanship one less too).
+- Not landed on the 29th: the 30th's gale, and the landing has failed. The mission ends without the week (outcome
+  `empty`, **default**), and the papers say why.
+- Landed on the 28th or the 29th: the week, from the morning after to the 5th of December.
+
+**The week's length.** `Week.first`, the first morning's date (the 29th or the 30th); `dayEpoch` counts from it,
+and the week runs to the morning of the 5th (seven days or six). `WEEK_DAYS` becomes `weekDays(week)`. Old saves
+hold no `first` and are read as the 30th.
+
+**The pickup.** On the 6th, a day before the half moon, and on the 7th, 8th and 9th if not taken off; the shore
+party always shows its light from eight. The moon sets at 22:45 on the 6th and later each night; the boat goes in
+after moonset. Not taken off by the 9th: they are left ashore and the mission ends (`empty`, **default**).
+
+**The council.** "Which night?" becomes "the flood or the dark". The master warns of the spring tides; the captain
+chooses:
+- the flood near high water (about seven in the evening): the level begins at four, as now;
+- the full dark of the middle watch: the level begins at eleven, the tide falling (**default**: the start moves,
+  the light still shown every ten minutes until answered).
+
+`service.night` becomes `"flood" | "middle-watch"`. Old saves: "half-moon" reads as "flood" (the ticket), "dark"
+as "middle-watch".
+
+**The words.** d'Auvergne's arrangement rewritten (`jersey.ts`), the landing and pickup orders with dates,
+"supernumeraries" in the master's mouth.
+
+## Steps
+
+1. The landing level by date: the three nights' weather, the 28th's capsize, the first lieutenant's advice.
+   Tests: each night's sea, a boat sent on the 28th capsizing by the seed (and not on every seed), the 29th's.
+2. The career through the nights, the 30th's gale, the secret failure. Tests: the transitions; the old saves.
+3. The week's length from the landing date. Tests: seven days from the 28th, six from the 29th.
+4. The pickup from the 6th to the 9th. Tests: the light each night; left ashore after the 9th.
+5. The council's new choice and the start hour. Tests: the choice; old saves read.
+6. Words: d'Auvergne, the orders, help, the player guide, `a-particular-service.md`, `night-and-boats.md`; the
+   career transcript tests.
