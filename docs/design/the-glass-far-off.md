@@ -55,9 +55,9 @@ French books record the stage as they record the others, and draw nothing.
 - within a mile, in daylight: right.
 
 Haze, dusk and end-on each make an error half as likely again, and an error of class leans one size up (a
-gun-brig called a brig-sloop, a frigate a two-decker). A man-of-war's pendant, read within about 4 miles in fair seeing, settles
-that she is a man-of-war, though not her class; a privateer may wear one falsely (one time in ten), and is taken for
-a man-of-war by it. The draws come from
+gun-brig called a brig-sloop, a frigate a two-decker). A man-of-war's pendant, read within about 4 miles in fair seeing, is strong
+evidence: she is taken for a man-of-war 97 times in 100 (haze and end-on leaning it as any judgement); a privateer
+may wear one falsely (one time in ten), and is taken for a man-of-war by it. The draws come from
 their own dice (`world.umpires["judge:<id>"]`, seeded from the world's `Rng` without drawing from it), so nothing
 else in a game moves when a judgement is made.
 
@@ -105,8 +105,9 @@ Steps 1 to 5 are built as planned. What differs, and what was found:
 - **The stage reads like the rig.** At first it needed 15% of her contrast, which put it short of the rig in a clear
   day (at 10 miles in twenty-mile air the rig was read and her character never). It needs 10%, as the rig does; the
   horizon (her truck's lower 30% hidden at most) and the 12 miles limit it.
-- **A pendant settles it.** A man-of-war's pendant seen within 4 miles in fair air makes her a man-of-war in his
-  words, never a merchantman; her class is still drawn.
+- **A pendant weighs heavily.** A man-of-war's pendant seen within 4 miles in fair air makes her a man-of-war in his
+  words 97 times in 100 (a first build had it settle the matter; the user's answer to question 10 keeps it a
+  supposition, the coordinator 2026-12-20); her class is still drawn.
 - **Her ports counted first, no supposition.** Within about 4 miles broadside on, the force stage (two minutes)
   comes before the character stage (five), and then nothing is supposed. The supposition is heard further off, or
   when she is end-on.

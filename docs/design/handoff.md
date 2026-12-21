@@ -625,7 +625,7 @@ counted, and how sure.
   man-of-war, privateer, merchantman), each rig's ladder of class words, `buildOf` by class; `judge(dice, facts)`
   draws character, class and, within 4 miles, build against `SURE` by band (`bandOf`: beyond 6, 4 to 6, 2 to 4, 1 to
   2, within 1 mile), errors half as likely again in haze, dusk or end-on (`LEAN`), class errors one size up; a
-  pendant within 4 miles in fair air makes her a man-of-war. The words: `firstWords`, `againWords`,
+  pendant within 4 miles in fair air is strong evidence of a man-of-war (`PENDANT_SURE`, 97 in 100), not proof. The words: `firstWords`, `againWords`,
   `supposedWords`, `studyLooks`.
 - **`stages.ts`:** a fourth detail, `character`, between rig and force (`READING` 300 s; `CHARACTER_WITHIN` 12
   miles; her truck's lower 30% hidden at most; 10% contrast); skipped once her force is read. `judgeHer` draws on

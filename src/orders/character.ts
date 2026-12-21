@@ -41,9 +41,12 @@ export const LEAN = 1.5;
 /** In poor seeing an error is never less likely than this, even close aboard (the Little Belt, taken for a frigate inside a mile at dusk). */
 const DIM_FLOOR = 0.05;
 /**
- * A man-of-war's pendant, read within 4 miles in fair seeing (question 10): she is taken for a man-of-war, never a
- * merchantman. A privateer wears one falsely this often, and is taken for a man-of-war by it.
+ * A man-of-war's pendant, read within 4 miles in fair seeing (question 10): strong evidence, so she is taken for a
+ * man-of-war this often, haze and end-on leaning it as any judgement; but a privateer wears one falsely now and then,
+ * so it stays a supposition until her ports or the private signal.
  */
+export const PENDANT_SURE = 0.97;
+/** A privateer wears a pendant falsely this often. */
 export const FALSE_PENDANT = 0.1;
 /** Her build is judged within this band and nearer. */
 export const BUILD_BAND: Band = 2;
@@ -130,8 +133,10 @@ export function judge(dice: Rng, f: JudgeFacts, t: number): Judgement {
   // A man-of-war's pendant within 4 miles, in fair seeing; a privateer's, worn falsely, now and then (question 10).
   const pendant = f.band >= 2 && !f.dim && (f.character === "man-of-war" || (f.character === "privateer" && dice.next() < FALSE_PENDANT));
   let character: Character = f.character;
-  if (pendant) character = "man-of-war";
-  else if (!right(dice, SURE.character[f.band], f)) character = f.character === "merchantman" ? "man-of-war" : "merchantman";
+  // With a pendant he leans hard to a man-of-war: a privateer wearing one is taken for one by it.
+  const truth: Character = pendant ? "man-of-war" : f.character;
+  if (!right(dice, pendant ? Math.max(PENDANT_SURE, SURE.character[f.band]) : SURE.character[f.band], f)) character = truth === "merchantman" ? "man-of-war" : "merchantman";
+  else character = truth;
   let cls: string;
   if (character === "merchantman") cls = TRADE[f.rig] ?? "merchantman";
   else if (f.character === "merchantman") cls = ladder[0]!;

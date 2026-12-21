@@ -79,9 +79,12 @@ describe("the judgement drawn (T133)", () => {
     expect(p).toBeLessThan(0.6);
   });
 
-  it("within 4 miles a man-of-war's pendant settles that she is one, though not her class", () => {
-    expect(share(facts({ band: 2, endOn: true }), (j) => j.character === "man-of-war")).toBe(1);
-    expect(share(facts({ band: 2, dim: true }), (j) => j.character === "man-of-war")).toBeLessThan(1);
+  it("within 4 miles a man-of-war's pendant weighs heavily that she is one, but does not settle it (question 10)", () => {
+    const withPendant = share(facts({ band: 2 }), (j) => j.character === "man-of-war");
+    expect(withPendant).toBeGreaterThan(0.95);
+    expect(withPendant).toBeLessThan(1);
+    // End-on she is still wrong now and then; a privateer wearing one falsely is taken for a man-of-war by it.
+    expect(share(facts({ band: 2, endOn: true }), (j) => j.character === "man-of-war")).toBeLessThan(withPendant);
     expect(judge(new Rng(1), facts({ band: 2 }), 0).reason).toMatch(/pendant/);
   });
 

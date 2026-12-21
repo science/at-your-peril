@@ -113,7 +113,7 @@ The figures are estimates from the logs and accounts (`docs/references/identifyi
   five.
 - **4 to 6 miles:** four times in five; her class three in four.
 - **2 to 4 miles:** nine times in ten, her class too. A man-of-war's pendant, seen in fair air,
-  settles that she is one (though a privateer may wear one falsely). Here he also gives an opinion
+  is strong evidence that she is one, though a privateer may wear one falsely. Here he also gives an opinion
   of where she was built: "A Frenchman by the cut of her sails, though she shows British colours."
   He is right four times in five, and no better than one in two where her colours are not her
   build's (a prize keeps her build; a ruse hides it).

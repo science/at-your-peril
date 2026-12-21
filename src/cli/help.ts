@@ -1791,7 +1791,7 @@ As a strange sail closes she is made out by stages, each reported once:
 What he can tell, and how often he is right (in fair air, broadside on):
   beyond 6 miles   man-of-war or merchantman two times in three; her class three in five
   4 to 6 miles     four in five; her class three in four
-  2 to 4 miles     nine in ten, her class too; a man-of-war's pendant settles that she is one;
+  2 to 4 miles     nine in ten, her class too; a man-of-war's pendant is strong evidence;
                    where she was built: "a Frenchman by the cut of her sails, though she shows
                    British colours" (a prize keeps her build)
   1 to 2 miles     nineteen in twenty; within a mile, sure in daylight
