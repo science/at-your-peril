@@ -1228,6 +1228,32 @@ Tests: a struck merchant left 8 cables off for 2 minutes runs, at a seed where t
 prize of ours 5 cables off does not; an escort never does; the warning comes once. Measure the first command's plans
 before and after (20 seeds each, as for T139), and say what it costs the player.
 
+### T152. The ladder shown: "Walking from the deck to your cabin..." with a countdown (at-your-peril-75, alongside T136's measures) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "when going below, we should give the play indication that it's not just a slow loading, but it
+takes time to get below. So some additional info: "Walking from the deck to your cabin..." and then a countdown from 8
+(or whatever) seconds"
+
+How it stands: going either way takes the class's cabin time (`cls.cabin.seconds` in `src/orders/cabin.ts`: the
+Albatross 9 s, the Apollo 18 s, less on a turn back on the ladder). The captain's frame sends `captain.to` while he is
+on the ladder, but not when he gets there. The deck page shows nothing during the walk, so it looks like a slow load.
+
+The coordinator's defaults (the user may overrule them in UAT):
+1. **The frame says when he arrives.** `captain` gains `arrives` (game time, s) while he is on the ladder (from
+   `CabinState.moving.arrives`). The frame changes, so the tests that build a frame by hand may need it.
+2. **The deck page shows the walk** in the middle of the view while `captain.to` is set:
+   - going below: "Walking from the deck to your cabin... 8";
+   - coming up: "Climbing from your cabin to the deck... 8".
+
+   The number is the whole game seconds left, counting down. It runs faster when time is compressed, and stops
+   while the game is paused, because that is how long it takes in the game. It goes when he arrives. A turn back on
+   the ladder (F6 again) changes the words and counts the time back from where he was.
+3. **The terminal** prints the same first line once, with the time: "Walking from the deck to your cabin (9
+   seconds)...". It prints no countdown.
+4. **Tests**: one for the frame's `arrives`; one for the page's words and number (a pure function in the page's
+   words module, `words.ts`); the browser test, if one already covers F6, also sees the text.
+5. Help (`help below` or the deck topic) and the deck's player page say it takes time and shows the count.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
