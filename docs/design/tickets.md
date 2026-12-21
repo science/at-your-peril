@@ -1732,6 +1732,24 @@ The coordinator's defaults (the user may overrule them in UAT):
 5. **Tests:** the frame under full and by, a compass course, station and hove to; the ribbon's mark and word as a
    pure function; the browser test's ribbon check. Help (the deck topic).
 
+### T166. The chart pans with the right button in any tool (at-your-peril-75, with T163 and T165) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "In chart mode, right click should also move /pan the map even if in another mode. Move mode means
+left click also pans/moves."
+
+How it stands (`tools/deck/src/chart-view.ts`, the constructor's pointer handlers): any button's press goes to the
+tool in hand. Under the eraser it rubs out, under the fix it fixes, under the rule it rules, and only under Move does a
+drag pan. The browser's menu comes up on a right click.
+
+The fix:
+1. **A right-button drag pans the chart in every tool:** Move, Rule, Eraser and Fix. A middle-button drag pans too.
+   It never rubs out, rules or fixes. The browser's menu is kept off the chart canvas.
+2. **The left button** does the tool's work as now. Under Move it pans, as now.
+3. The eraser's hover and cursor are not disturbed by a right drag, and come back when it ends.
+4. **Tests:** the pointer logic as a pure function if it can be pulled out (button, tool, giving pan, rule, erase or
+   fix); a right drag under the eraser pans in the deck browser test and erases nothing. Help (the chart topic) and
+   the chart's player page: "Drag with the right button to move the chart, whatever tool is in hand."
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
