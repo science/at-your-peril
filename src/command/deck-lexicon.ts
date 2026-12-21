@@ -227,6 +227,13 @@ function readPrizeStep(clause: string, ctx: ParseContext): PrizeStep | null {
     if (!vessel || vessel === "her") return null;
     return miles === undefined ? { kind: "keep-from", vessel } : { kind: "keep-from", vessel, miles };
   }
+  // "Lie by the Marie-Jeanne" (T155): our boat lies a cable off her, and boards her when she strikes.
+  const by = c.match(/^(?:lie|lay|stand|wait|keep|stay|hang|hover|hold) (?:by|near|close to|off|handy to) (.+?)(?: and wait| until (?:she|her) strikes?)?$/)
+    ?? c.match(/^(?:close|go to|pull to|row to|make for|get near|go near) (.+?) and (?:wait|lie (?:by|to|on (?:her|your|their) oars)|stand by|hold off)$/);
+  if (by) {
+    const vessel = readTarget(by[1]!.replace(/^the\s+/, "").trim(), ctx);
+    if (vessel && vessel !== "her" && !/^(?:me|us)$/.test(by[1]!)) return { kind: "lie-by", vessel };
+  }
   // "Take the Deux Frères in tow" (towing.md Q5): she closes her and passes the hawser.
   const tow = c.match(/^(?:take|take up) (.+?) in tow$/) ?? c.match(/^(?:tow|pass (?:a )?(?:tow|hawser) to|pass a tow to|send a hawser (?:across )?to) (.+)$/) ?? c.match(/^pass (.+?) a (?:tow|hawser)$/);
   if (tow) {
@@ -261,6 +268,9 @@ function readSignalVessel(said: string, ctx: ParseContext): DeckIntent | null {
   // "Send the Marie-Jeanne into Plymouth" (playtest 2026-12-11): a signal to her to make for that port.
   const send = /^send (.+?) (?:in|into|in to|to|home to|away to|off to) ((?:the )?nearest port|port|plymouth|falmouth|portsmouth)$|^send (.+?) (home|in)$/.exec(said);
   if (send) said = send[1] ? `signal ${send[1]} to make for ${send[2]}` : `signal ${send[3]} to make for ${send[4] === "home" ? "home" : "port"}`;
+  // "Send the cutter to lie by the Marie-Jeanne" (T155): a signal to our boat away.
+  const sendBy = /^send (.+?) to ((?:lie|lay|stand|wait|keep|stay) (?:by|near|off) .+)$/.exec(said);
+  if (sendBy) said = `signal ${sendBy[1]} to ${sendBy[2]}`;
   // "Send the cutter six cables to the westward" (T155): her course and its distance.
   const away = /^send (.+?) (\d+(?:\.\d+)?|a|one) (miles?|cables?) (?:to )?(?:the )?([a-z ]+?)(?:ward|wards)?$/.exec(said);
   if (away && parseCourse(away[4]!) !== null) said = `signal ${away[1]} to steer ${away[4]} for ${away[2]} ${away[3]}`;
@@ -283,6 +293,9 @@ function readSignalVessel(said: string, ctx: ParseContext): DeckIntent | null {
     to = [id];
     after = rest.slice(name.length).trim().replace(HAIL_TELL, "");
   }
+  // One step with "and" inside it (T155: "close the Marie-Jeanne and wait"), read whole before the steps are split.
+  const whole = readPrizeStep(after.trim().replace(/^to\s+/, ""), ctx);
+  if (whole?.kind === "lie-by") return { kind: "signal-vessel", to, steps: [whole] };
   const clauses = after.trim().replace(/^to\s+/, "").split(STEP_SPLIT).filter(Boolean);
   if (!clauses.length) return null;
   const steps: PrizeStep[] = [];

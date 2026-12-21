@@ -105,7 +105,8 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
         || (s.kind === "course" && Number.isFinite(s.heading) && s.heading >= 0 && s.heading < 360 && (s.miles === undefined || (s.miles > 0 && s.miles <= 60)))
         || (s.kind === "port" && (s.port === undefined || ["Plymouth", "Falmouth", "Portsmouth"].includes(s.port)))
         || (s.kind === "keep-from" && (s.vessel === "us" || known(s.vessel) || mark(s.vessel)) && (s.miles === undefined || (s.miles > 0 && s.miles <= 20)))
-        || (s.kind === "tow" && (known(s.vessel) || mark(s.vessel))));
+        || (s.kind === "tow" && (known(s.vessel) || mark(s.vessel)))
+        || (s.kind === "lie-by" && (known(s.vessel) || mark(s.vessel))));
     case "pumps": return (i.men === undefined || (Number.isInteger(i.men) && i.men > 0 && i.men <= 40)) && (i.from === undefined || i.from === "guns" || i.from === "trimmers" || i.from === "spare" || i.from === "idlers") && (i.side === undefined || i.side === "larboard" || i.side === "starboard") && (i.stop === undefined || (i.stop === true && i.men === undefined));
     case "boarders": return (i.what === "away" || i.what === "muster") && (i.target === undefined || mark(i.target) || known(i.target));
     case "hoist": return (i.way === "out" || i.way === "in" || i.way === "clear" || i.way === "secure") && BOAT_IDS.has(i.boat) && (i.tow === undefined || (i.tow === true && i.way === "out"));

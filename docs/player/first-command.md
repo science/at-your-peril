@@ -359,6 +359,10 @@ steer south-east, sir?"
   "Sainte-Anne has struck, sir! Send the jolly boat, and the master's mate will take possession of
   her." He names the cutter, under Mr Lisle, when she is free. A boat in tow of a prize, or with no
   prize crew left in her, is not named. With every boat away he says to lay her aboard.
+- **The cutter sent ahead of the strike.** Before a merchant strikes, `send the cutter to lie by
+  the Sainte-Anne` puts the cutter a cable off her, on your side, to board her the moment she
+  strikes; `signal the cutter to pull west six cables` places her by course and distance. Both go
+  by flags, or by hail within a cable ([Signals](signals.md)).
 - **A second prize waits for your signal.** The cutter lies by her first prize. Give the same
   order for another struck vessel, and the signal is made: the cutter's pendant over 80, "take
   possession of the vessel indicated", at the main. Mr Lisle answers it when he has read it and

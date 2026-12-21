@@ -654,6 +654,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BackOnCourse": return d.wind ? "Back on the wind, sir." : `Back on ${compassWords(Number(d.heading))}, sir.`;
     case "GivingWay": return `${d.up ? "Bearing up" : "Luffing"} to clear the ${d.name ?? "cutter"}, sir.`;
     case "BoatAnswersSignal": return `The ${d.name ?? "cutter"} answers our signal, sir.`;
+    case "BoatBoardsStruck": return `The ${d.prize ?? "vessel"} has struck, sir: the ${d.name ?? "cutter"} is going alongside to take possession of her.`;
+    case "BoatNoPrizeCrew": return `The ${d.prize ?? "vessel"} has struck, sir, but the ${d.name ?? "cutter"} has no prize crew left in her.`;
     case "BoatCourseRun": return `The ${d.name ?? "cutter"} has run her ${boatDistanceWords(Number(d.miles))}, sir, and lies on her oars.`;
     case "BoatTakesSignal": return `The ${d.name ?? "cutter"} answers our signal, sir: she's going to the ${d.prize ?? "vessel indicated"}.`;
     case "PrizeTaken": {

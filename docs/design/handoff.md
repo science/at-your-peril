@@ -965,6 +965,15 @@ to order", and the user wanted the cutter near the other merchant before taking 
   for the point that far along the course from where she lies when she has the order, pulling where it lies up to
   windward as she pulls up to a prize, and there lies on her oars (`signalled` becomes heave-to) and says so
   (`BoatCourseRun`, the officer of the watch). The flags give the distance under the number pendant.
+- Item 3, lying by a vessel (`keepBy`, `lieByStation`, `pastEscorts` in `boat-officer.ts`; the step `lie-by` in
+  `PrizeStep`, a boat's alone: signal 81, "lie by the vessel indicated", her quarter flag): "send the cutter to lie by
+  the Sainte-Anne", "cutter, close the Sainte-Anne and wait". Her station is a cable off the vessel toward us, pushed
+  out to a cable and a half from any escort unstruck; she makes for it (under oars up-wind) when more than 0.4 cable
+  off and lies on her oars within 40 m. On her way she keeps the same distance from escorts. She never goes alongside
+  before the strike. At the strike (`struckState` "struck") she boards of herself if she has a prize crew left
+  (`BoatBoardsStruck`, the first lieutenant), else he says so (`BoatNoPrizeCrew`) and she lies by. Alongside on her
+  rope, the order casts her off to do it (`sendToLieBy`). Tests: `test/cli/boat-lie-by.test.ts` (the Marie-Jeanne held
+  still: her master would make sail, and the boat is what is tried).
 - Item 5 for our boats: within hail (one cable, `HAIL`, as recalling-the-boat.md R4) the first lieutenant says
   "Hailing the cutter, sir", then the officer of the watch hails her.
 - Tests: `test/cli/boat-course-distance.test.ts`; the scene is `test/support/cutter-away.ts`. The commands fixture's
@@ -974,6 +983,8 @@ to order", and the user wanted the cutter near the other merchant before taking 
     her wide of it.
   - The flags give a boat's distance in cables under the number pendant (her distances are short), in miles from a
     whole mile.
+  - Lying by: a cable off, toward us; a cable and a half from an escort (musket shot is a cable, `MUSKET_SHOT`). A
+    merchant under sail outruns a boat: she follows at her own pace and does not catch her.
   - "Signal the cutter to follow us" (t 3669) still has no boat signal: she is answered with what a boat can be
     signalled. A course and distance, or lying by a vessel (item 3), is the way to place her.
 

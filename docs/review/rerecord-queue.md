@@ -37,7 +37,9 @@ rewritten by `normalise()` to the two broadsides joined by "and".
 The lexicon reads "signal the cutter to pull west six cables", "cutter, west six cables", "send the cutter six cables
 to the westward" as `signal-vessel` to the boat with a course and a distance (`boat-course-distance` in the commands
 fixture, with its own context: the cutter away). No new verb: Jev's `signal_prizes` lines, "have the cutter row six
-cables to the west and lie on her oars", "tell the boat to pull six cables westward and wait there".
+cables to the west and lie on her oars", "tell the boat to pull six cables westward and wait there". And the new step
+`lie-by` (`boat-lie-by`): "send the cutter to lie by the hoy", "cutter, close the hoy and wait"; Jev: "have the cutter
+wait near the hoy and take her if she strikes", "the boat is to hang about a cable off the hoy until she strikes".
 
 ### T161: how is she firing (48, 2026-12-21)
 

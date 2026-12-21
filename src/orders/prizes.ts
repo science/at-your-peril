@@ -56,10 +56,12 @@ export type PrizeStep =
   | { kind: "keep-from"; vessel: string; miles?: number }
   /** Take this vessel in tow (towing.md Q5): close her, lie to, pass the hawser; the tow fast, the next step. */
   | { kind: "tow"; vessel: string }
+  /** Our boat's alone (T155, item 3): lie by the vessel indicated, a cable off, and board her when she strikes. */
+  | { kind: "lie-by"; vessel: string }
   | { kind: "annul" };
 
-export type PrizeDutyKind = "standing" | Exclude<PrizeStep["kind"], "annul">;
-export type PrizeDuty = { kind: "standing" } | Exclude<PrizeStep, { kind: "annul" }>;
+export type PrizeDutyKind = "standing" | Exclude<PrizeStep["kind"], "annul" | "lie-by">;
+export type PrizeDuty = { kind: "standing" } | Exclude<PrizeStep, { kind: "annul" } | { kind: "lie-by" }>;
 
 export interface PrizeMaster {
   pendant: number;
@@ -110,7 +112,8 @@ export function setPrizeDuty(world: World, v: Vessel, steps: readonly PrizeStep[
     delete p.before;
   } else {
     p.before = { duty: p.duty, queue: p.queue };
-    const duties = steps.filter((s): s is Exclude<PrizeStep, { kind: "annul" }> => s.kind !== "annul");
+    const duties = steps.filter((s): s is PrizeDuty & PrizeStep => s.kind !== "annul" && s.kind !== "lie-by");
+    if (!duties.length) return;
     p.duty = duties[0]!;
     p.queue = duties.slice(1);
   }
@@ -239,7 +242,7 @@ export function stepPrizes(world: World): GameEvent[] {
 // ---- Our signals to the prizes (signalling-prizes.md, PS2 to PS5) ----
 
 /** The numbers in the 1796 book for the signals in her orders; "keep distance" is a private number agreed in them (ESTIMATE). */
-const NUMBER: Record<Exclude<PrizeStep["kind"], "annul">, number> = { "heave-to": 92, close: 102, follow: 88, course: 87, port: 76, "keep-from": 120, tow: 121 };
+const NUMBER: Record<Exclude<PrizeStep["kind"], "annul">, number> = { "heave-to": 92, close: 102, follow: 88, course: 87, port: 76, "keep-from": 120, tow: 121, "lie-by": 81 };
 /** The ports' numbers in her orders. */
 const PORT_NUMBER: Record<string, number> = { Plymouth: 1, Falmouth: 2, Portsmouth: 3 };
 /** Unanswered this long (s), the signal midshipman says why. */
@@ -266,12 +269,15 @@ export function prizeFlags(world: World, to: readonly Vessel[] | "all", steps: r
 const flagMiles = (miles: number) => Math.max(1, Math.round(miles));
 
 /** The flags of a signal's steps, top first (a boat's signal flies them under her pendant: T38). */
-export function stepFlags(world: World, steps: readonly PrizeStep[]): FlagId[] {
+export function stepFlags(world: World, steps: readonly PrizeStep[], boat = false): FlagId[] {
   const flags: FlagId[] = [];
   for (const s of steps) {
     if (s.kind === "annul") { flags.push("annul"); continue; }
     flags.push(...flagsFor(NUMBER[s.kind]));
-    if (s.kind === "course") flags.push(quarterFlag(s.heading), ...flagsFor(flagMiles(s.miles ?? COURSE_MILES)), "number-pendant");
+    // A boat's course has no distance unless one is given, in cables under a mile (T155); a prize's is in miles, three if none.
+    if (s.kind === "course" && boat) flags.push(quarterFlag(s.heading), ...(s.miles === undefined ? [] : [...flagsFor(s.miles < 1 || !Number.isInteger(s.miles) ? Math.round(s.miles * 10) : s.miles), "number-pendant" as const]));
+    else if (s.kind === "course") flags.push(quarterFlag(s.heading), ...flagsFor(flagMiles(s.miles ?? COURSE_MILES)), "number-pendant");
+    if (s.kind === "lie-by") flags.push(denoteFlag(world, s.vessel));
     if (s.kind === "port") flags.push(...flagsFor(PORT_NUMBER[s.port ?? DEFAULT_PORT] ?? 1));
     if (s.kind === "keep-from") {
       flags.push(denoteFlag(world, s.vessel), ...flagsFor(flagMiles(s.miles ?? KEEP_MILES)), "number-pendant");
@@ -281,7 +287,7 @@ export function stepFlags(world: World, steps: readonly PrizeStep[]): FlagId[] {
   return flags;
 }
 
-export type SignalPrizes = { ok: true; hoist: Hoist; to: Vessel[] } | { ok: false; why: "no prizes" | "not a prize" | "sent in"; name?: string };
+export type SignalPrizes = { ok: true; hoist: Hoist; to: Vessel[] } | { ok: false; why: "no prizes" | "not a prize" | "sent in" | "cannot"; name?: string };
 
 /**
  * Hoist a signal to prizes of ours (by id), or to them all: their pendants (or the Rendezvous flag for all),
@@ -289,6 +295,8 @@ export type SignalPrizes = { ok: true; hoist: Hoist; to: Vessel[] } | { ok: fals
  */
 export function signalPrizes(world: World, to: readonly string[] | "all", steps: readonly PrizeStep[]): SignalPrizes {
   const us = world.ships[0]!;
+  // Lying by a vessel is our boat's signal alone (T155): a prize has no such order.
+  if (steps.some((s) => s.kind === "lie-by")) return { ok: false, why: "cannot" };
   let vessels: Vessel[];
   if (to === "all") {
     vessels = prizesInHand(world);

@@ -877,6 +877,8 @@ A boat of ours away reads these signals too, under her pendant, as she reads the
   signal the cutter to heave to                she lies to, her crew holding her with the oars
   signal the cutter to steer north             she steers it until told otherwise
   signal the cutter to pull west six cables    she makes that far, then lies on her oars
+  send the cutter to lie by the Sainte-Anne    a cable off her on our side; she boards her when
+                                               she strikes, if she has a prize crew left
   signal the cutter to keep a mile from us     she stands away to it, then lies to
   signal the cutter to close                   the recall
   signal the cutter annul                      back to the errand she was on

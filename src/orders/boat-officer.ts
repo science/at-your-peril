@@ -51,6 +51,7 @@ import {
 import type { GameEvent } from "./types.ts";
 import { casualtiesOf } from "./damage.ts";
 import { prizesInHand, stepFlags, type PrizeStep } from "./prizes.ts";
+import { struckState } from "./struck-known.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
@@ -219,7 +220,9 @@ export type PossessAnswer = { ok: true; how: "away" | "signal" | "from-tow" } | 
 export type Said = Omit<GameEvent, "t">;
 
 /** A signal of ours a boat away carries out (T38). "Close" is the recall; the annul puts her back to her errand. */
-export type BoatSignalled = { kind: "heave-to" } | { kind: "course"; heading: number; run?: BoatRun } | { kind: "keep-from"; vessel: string; miles?: number };
+export type BoatSignalled = { kind: "heave-to" } | { kind: "course"; heading: number; run?: BoatRun } | { kind: "keep-from"; vessel: string; miles?: number }
+  /** Lying by a vessel (T155, item 3): a cable off her, on our side; `told`, the first lieutenant has said she struck with no prize crew left. */
+  | { kind: "lie-by"; vessel: string; told?: true };
 /**
  * A course with a distance (T155, item 2): the point that far along it from where she lay when she had the order, and
  * the distance, in miles, for the words. She makes for the point and lies on her oars there.
@@ -235,7 +238,13 @@ export function boatDistanceWords(miles: number): string {
   return cables === 10 ? "a mile" : `${numberWords(cables / 10)} miles`;
 }
 /** The steps of a signal a boat reads: those of a prize master's book that a boat can carry out. */
-export const BOAT_STEPS: ReadonlySet<PrizeStep["kind"]> = new Set(["heave-to", "course", "close", "keep-from", "annul"]);
+export const BOAT_STEPS: ReadonlySet<PrizeStep["kind"]> = new Set(["heave-to", "course", "close", "keep-from", "lie-by", "annul"]);
+/**
+ * Lying by a vessel (T155, item 3): her station is LIE_BY off the vessel, on the side toward us; at least ESCORT_CLEAR
+ * from an escort that has not struck (half as much again as `MUSKET_SHOT`, convoy.ts, a cable). She makes for it when
+ * she is more than STATION_SLACK from it, and lies on her oars once within STATION_HERE. ESTIMATES.
+ */
+const LIE_BY = CABLE, ESCORT_CLEAR = 1.5 * CABLE, STATION_SLACK = 0.4 * CABLE, STATION_HERE = 40;
 /** Keeping her distance, she stands away until this much further off before she lies to again (m). */
 const KEEP_CLEAR = 0.1 * NAUTICAL_MILE;
 /** A boat keeps from a vessel a mile, with no distance signalled (as a prize does). */
@@ -534,6 +543,19 @@ export function awayBoat(world: World, id: string = FIRST_CUTTER, course?: Pt[])
   if (course) boat.officer.given = course;
   setSail(world, boat, plan);
   return { ok: true };
+}
+
+/**
+ * "Send the cutter to lie by the Marie-Jeanne" with the cutter alongside on her boat rope (T155, item 3): she casts off
+ * as for any errand, with her prize crews, and lies by the vessel by our order as if signalled.
+ */
+export function sendToLieBy(world: World, vessel: string, id: string = FIRST_CUTTER): AwayAnswer {
+  const r = awayBoat(world, id);
+  if (!r.ok || r.fromTow) return r;
+  const o = boatVessel(world, id)!.officer as BoatOfficer;
+  o.signalled = { kind: "lie-by", vessel };
+  o.crews = prizeCrewsOf(ours(world).cls, id).crews;
+  return r;
 }
 
 /**
@@ -1390,7 +1412,7 @@ export function signalBoat(world: World, id: string, steps: readonly PrizeStep[]
     carryOutSignal(world, boat, steps, null);
     return { ok: true, hailed: true };
   }
-  makeHoist(world, me, { kind: "prize", flags: ["cutter-pendant", ...stepFlags(world, steps)], dice: boat, to: [id], boat: id, steps: [...steps] });
+  makeHoist(world, me, { kind: "prize", flags: ["cutter-pendant", ...stepFlags(world, steps, true)], dice: boat, to: [id], boat: id, steps: [...steps] });
   return { ok: true, hailed: false };
 }
 
@@ -1399,6 +1421,7 @@ export function signalledWords(world: World, o: BoatOfficer): string | null {
   const sg = o.signalled;
   if (!sg) return null;
   if (sg.kind === "heave-to") return "lying to by our signal";
+  if (sg.kind === "lie-by") return `lying by the ${world.ships.find((v) => v.id === sg.vessel)?.ship.name ?? "vessel"} by our signal`;
   if (sg.kind === "course") return sg.run ? `making ${boatDistanceWords(sg.run.miles)} ${compassWords(sg.heading)} by our signal` : `steering ${compassWords(sg.heading)} by our signal`;
   const from = world.ships.find((v) => v.id === sg.vessel), miles = sg.miles ?? BOAT_KEEP_MILES;
   const who = !from ? "the vessel" : from === ours(world) ? "us" : `the ${from.ship.name}`;
@@ -1406,7 +1429,7 @@ export function signalledWords(world: World, o: BoatOfficer): string | null {
 }
 
 /** Lying to by our signal: hove to, or keeping his distance and clear by it. */
-const lyingBySignal = (o: BoatOfficer) => o.signalled?.kind === "heave-to" || (o.signalled?.kind === "keep-from" && !o.away);
+const lyingBySignal = (o: BoatOfficer) => o.signalled?.kind === "heave-to" || ((o.signalled?.kind === "keep-from" || o.signalled?.kind === "lie-by") && !o.away);
 
 /** His sails down and his crew at the oars, holding her: lying to. */
 function lieTo(world: World, boat: Vessel): void {
@@ -1455,6 +1478,12 @@ export function carryOutSignal(world: World, boat: Vessel, steps: readonly Prize
       : { kind: "course", heading: step.heading, run: { to: { x: boat.ship.x + d * Math.sin(rad), y: boat.ship.y + d * Math.cos(rad) }, miles: step.miles } };
   }
   else if (step.kind === "keep-from") o.signalled = { kind: "keep-from", vessel: step.vessel, ...(step.miles !== undefined ? { miles: step.miles } : {}) };
+  else if (step.kind === "lie-by") {
+    o.signalled = { kind: "lie-by", vessel: step.vessel };
+    o.crews ??= prizeCrewsOf(ours(world).cls, boat.id).crews;
+    delete o.away;
+    return;
+  }
   else return;
   delete o.away;
   if (o.signalled.kind === "heave-to") lieTo(world, boat);
@@ -1484,6 +1513,7 @@ function obeySignal(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: 
   const sg = o.signalled!;
   if (sg.kind === "heave-to") return;
   if (sg.kind === "course" && sg.run) { runCourse(world, boat, o, sg.run, env, said); return; }
+  if (sg.kind === "lie-by") { keepBy(world, boat, o, sg, env, said); return; }
   if (sg.kind === "course") { steerCourse(boat, sg.heading, env); return; }
   const from = world.ships.find((v) => v.id === sg.vessel);
   const r = from ? Math.hypot(boat.ship.x - from.ship.x, boat.ship.y - from.ship.y) : Infinity;
@@ -1506,12 +1536,94 @@ function runCourse(world: World, boat: Vessel, o: BoatOfficer, run: BoatRun, env
     said.push({ type: "BoatCourseRun", significance: 1, data: { ...named(world, boat.id), miles: run.miles } });
     return;
   }
-  if ((off <= OARS_FROM && upWind(world, boat, run.to)) || (o.oars && off <= OARS_LEAVE)) { pull(world, boat, o, run.to, off); return; }
+  makeFor(world, boat, o, run.to, run.to, env);
+}
+
+/**
+ * Making for a point as she makes for a prize's side (`goToPrize`): under oars where it lies too near the wind to fetch
+ * under sail, else sailing, letting fly as she closes it. `way`: the point she steers for now, clear of vessels between.
+ */
+function makeFor(world: World, boat: Vessel, o: BoatOfficer, at: Pt, way: Pt, env: Env): void {
+  const off = Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y);
+  if ((off <= OARS_FROM && upWind(world, boat, at)) || (o.oars && off <= OARS_LEAVE)) { pull(world, boat, o, way, off); return; }
   if (o.oars) { o.oars = false; setSail(world, boat, o.plan); }
   boat.crew.route = null;
-  if (!boat.crew.manoeuvre) navigateTo(boat.crew, boat.ship, env, run.to, LANE, boat.cls);
-  // Closing the point she lets fly to check her way, as at a prize's side.
+  if (!boat.crew.manoeuvre) navigateTo(boat.crew, boat.ship, env, way, LANE, boat.cls);
   sheets(boat, off < SLOW_FOR_PRIZE && boat.ship.u > PRIZE_WAY);
+}
+
+/** Her station lying by a vessel (T155): a cable off her toward us, and kept out of musket shot of any escort unstruck. */
+export function lieByStation(world: World, her: Vessel): Pt {
+  const me = ours(world), toUs = Math.atan2(me.ship.x - her.ship.x, me.ship.y - her.ship.y);
+  const at = { x: her.ship.x + LIE_BY * Math.sin(toUs), y: her.ship.y + LIE_BY * Math.cos(toUs) };
+  for (const x of world.convoy?.vessels ?? []) {
+    const e = x.role === "escort" ? world.ships.find((v) => v.id === x.id) : undefined;
+    if (!e || struckState(world, e)) continue;
+    const dx = at.x - e.ship.x, dy = at.y - e.ship.y, r = Math.hypot(dx, dy);
+    if (r >= ESCORT_CLEAR) continue;
+    // Pushed out along the line from the escort, or square to the line to her if he lies on it.
+    const ux = r > 1 ? dx / r : Math.cos(toUs), uy = r > 1 ? dy / r : -Math.sin(toUs);
+    at.x = e.ship.x + ux * ESCORT_CLEAR;
+    at.y = e.ship.y + uy * ESCORT_CLEAR;
+  }
+  return at;
+}
+
+/**
+ * Lying by a vessel by our signal (T155, item 3): she keeps her station there, at the boat's pace, lying on her oars when
+ * she is on it, and never goes alongside her. When she strikes, the cutter boards her of herself if she has a prize crew
+ * left, and the first lieutenant says so; with none, he says that, and she lies by her still.
+ */
+function keepBy(world: World, boat: Vessel, o: BoatOfficer, sg: Extract<BoatSignalled, { kind: "lie-by" }>, env: Env, said: Said[]): void {
+  const her = world.ships.find((v) => v.id === sg.vessel);
+  if (!her) { delete o.signalled; delete o.away; lieTo(world, boat); return; }
+  if (struckState(world, her) === "struck") {
+    const name = world.ships.find((v) => v.id === her.id)!.ship.name;
+    if ((o.crews ?? prizeCrewsOf(ours(world).cls, boat.id).crews) > 0) {
+      said.push({ type: "BoatBoardsStruck", significance: 1, data: { ...named(world, boat.id), vessel: her.id, prize: name } });
+      delete o.signalled;
+      delete o.away;
+      o.prize = her.id;
+      o.duty = "possessing";
+      o.since = world.t;
+      o.clear = true;
+      if (!o.oars) setSail(world, boat, o.plan);
+      return;
+    }
+    if (!sg.told) {
+      sg.told = true;
+      said.push({ type: "BoatNoPrizeCrew", significance: 1, data: { ...named(world, boat.id), vessel: her.id, prize: name } });
+    }
+  }
+  const at = lieByStation(world, her), off = Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y);
+  if (!o.away && off > STATION_SLACK) { o.away = true; setSail(world, boat, o.plan); }
+  if (o.away && off <= STATION_HERE) { o.away = false; o.oars = false; lieTo(world, boat); }
+  if (!o.away) return;
+  // Out of musket shot of an escort on her way, and clear of every vessel between, the one she lies by among them.
+  const way = pastEscorts(world, boat, at);
+  makeFor(world, boat, o, at, roundVessels(world, boat, way, [], o) ?? way, env);
+}
+
+/**
+ * The point she makes for on her way to `at`, kept out of musket shot of every escort unstruck (T155): within it, straight
+ * away from him; with him near her line to it, a point abreast of him on her side of it, ESCORT_CLEAR and a fifth off.
+ */
+function pastEscorts(world: World, boat: Vessel, at: Pt): Pt {
+  const b = boat.ship;
+  for (const x of world.convoy?.vessels ?? []) {
+    const e = x.role === "escort" ? world.ships.find((v) => v.id === x.id) : undefined;
+    if (!e || struckState(world, e)) continue;
+    const ex = e.ship.x - b.x, ey = e.ship.y - b.y, r = Math.hypot(ex, ey);
+    if (r < ESCORT_CLEAR) return { x: b.x - (ex / (r || 1)) * ESCORT_CLEAR, y: b.y - (ey / (r || 1)) * ESCORT_CLEAR };
+    const dx = at.x - b.x, dy = at.y - b.y, len = Math.hypot(dx, dy);
+    if (len < 1) continue;
+    const along = (ex * dx + ey * dy) / len, across = (ex * dy - ey * dx) / len;
+    if (along <= 0 || along >= len || Math.abs(across) >= ESCORT_CLEAR) continue;
+    // Abreast of him, on the side of her line away from him: he lies `across` along (ux, uy) from it.
+    const side = across > 0 ? 1 : -1, ux = dy / len, uy = -dx / len;
+    return { x: e.ship.x - side * ux * 1.2 * ESCORT_CLEAR, y: e.ship.y - side * uy * 1.2 * ESCORT_CLEAR };
+  }
+  return at;
 }
 
 /** Steer a course: as near it as she will lie, close-hauled on the tack she is on if it is inside that. */

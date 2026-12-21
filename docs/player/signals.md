@@ -216,6 +216,15 @@ with her pendant: "The cutter answers our signal, sir."
   give the distance in cables under the number pendant, or in miles from a mile.
 - `signal the cutter to keep a mile from us` (or from another vessel): she stands away until she
   is that far off, then lies to.
+- `send the cutter to lie by the Sainte-Anne` (or "signal the cutter to lie by...", "cutter, close
+  the Sainte-Anne and wait"): the flags are 81, "lie by the vessel indicated", with the quarter
+  flag she bears in from us. The cutter makes for a place a cable off that vessel, on the side
+  toward you, lies on her oars there, and keeps that place as the vessel moves, as fast as a boat
+  can. She never goes alongside a vessel that has not struck, and keeps out of musket shot of an
+  escort, on her station and on her way to it. When the vessel strikes, the cutter boards her of
+  herself if she has a prize crew left, and the first lieutenant says so: "The Sainte-Anne has
+  struck, sir: the cutter is going alongside to take possession of her." With none left he says
+  that instead, and she lies by. Alongside on her boat rope, the same order sends her away to do it.
 - `signal the cutter to close`: the recall.
 - `signal the cutter annul`: she goes back to the errand she was on. Coming back to you, she comes
   on to your side again.

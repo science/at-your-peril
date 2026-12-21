@@ -7595,6 +7595,56 @@
       }
     },
     {
+      "id": "boat-lie-by",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the cutter to lie by the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": [
+            "first-cutter"
+          ],
+          "steps": [
+            {
+              "kind": "lie-by",
+              "vessel": "hoy"
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "send the cutter to lie by the hoy",
+        "signal the cutter to lie by the hoy",
+        "cutter, close the hoy and wait",
+        "hail the cutter to stand by the hoy"
+      ],
+      "jev": [
+        "have the cutter wait near the hoy and take her if she strikes",
+        "the boat is to hang about a cable off the hoy until she strikes"
+      ],
+      "model": [],
+      "places": [
+        {
+          "id": "first-cutter",
+          "name": "the cutter",
+          "aliases": [
+            "cutter"
+          ]
+        }
+      ],
+      "vessels": [
+        "first-cutter"
+      ],
+      "ours": {
+        "boats": [
+          "first-cutter"
+        ],
+        "prizes": []
+      }
+    },
+    {
       "id": "aim-hull",
       "section": "deck",
       "status": "active",
