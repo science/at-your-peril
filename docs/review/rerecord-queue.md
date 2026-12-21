@@ -23,6 +23,12 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+### T161: how is she firing (48, 2026-12-21)
+
+Make-of now says what she last fired. The lexicon reads "how is X firing", "what is X firing (at|with)", "what shot is X
+firing", "what is X aiming at" as make-of (`make-of-hoy`). Jev lines for `make_of`: "what's the hoy shooting at?";
+"is the hoy firing at us?"; "what is she throwing at us?"
+
 ### T154: has she struck, in other words (48, 2026-12-21)
 
 The lexicon reads "surrendered", "given up", "given in", "hauled down her colours" and "is she ours?" as the struck

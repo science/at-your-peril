@@ -264,6 +264,14 @@ Every answer about a ship that has struck says so first: "what do you make of th
 answered "Vigilante has struck, sir. She bears ...". Her mark on deck, her pencil on the chart and
 her label in the god view add "struck" (or "prize") after her name: "B, the chasse-marée · struck".
 
+After her state, and before her bearing, the master says what she last fired, if she has fired in
+your sight or hearing: "She fired her larboard broadside forty seconds ago, sir: chain, at our
+rigging." Only what your people could tell: the guns by her smoke, the shot by its sound and what
+it did, her aim by where it fell ("at our hull", "falling short of us", "at the Marie-Jeanne").
+Where nobody saw it land: "She fired a minute ago, sir; I couldn't see at what." After ten quiet
+minutes: "She has not fired these ten minutes, sir." "How is she firing?" and "what is she firing
+at?" ask the same, and a study of her through the glass adds a line: "chain, high, 40 s ago".
+
 A merchant strikes (hauls down her colours) when she is under your guns: within a quarter mile
 (two and a half cables) of you, with your guns run out and bearing on her, whether she has just found you out or you have
 overhauled her as she runs. A shot of yours falling close by her may make her strike, a [warning

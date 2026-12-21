@@ -42,6 +42,7 @@ import { stepAnchors, swingRoom, type AnchorState, type ComingTo } from "./ancho
 import type { Expended } from "./expended.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { watchEnemyFire, type EnemyFire } from "./enemy-fire.ts";
+import { watchHerFire, type HerFire } from "./her-fire.ts";
 import { standDown } from "./captain.ts";
 import { holdInTow, meantClose, type Said } from "./boat-officer.ts";
 import { command, type Commander } from "./commander.ts";
@@ -418,6 +419,8 @@ export interface Vessel {
   hoists?: Hoist[];
   /** What our deck has found of each enemy's shot and aim, by her id (enemy-fire.ts, T106); ours only. */
   enemyFire?: Record<string, EnemyFire>;
+  /** What each other vessel last fired, as our people could tell it (T161, her-fire.ts), by her id. */
+  herFire?: Record<string, HerFire>;
   /** Her own nation (colours.ts); absent, British. */
   nation?: Nation;
   /** The colours she shows (colours.ts): absent or null, none. */
@@ -787,6 +790,8 @@ export function stepWorld(world: World): GameEvent[] {
   const shot = world.sailedOnly ? [] : stepShot(world, DT);
   // What arrives at our ship of the enemy's shot: its kind and where it was aimed (T106).
   watchEnemyFire(world, shot);
+  // What each other vessel fired, as our deck could tell it (T161).
+  watchHerFire(world, shot);
   for (const e of shot) {
     const by = String(e.data?.by ?? me.id);
     if (by === me.id) events.push(e);

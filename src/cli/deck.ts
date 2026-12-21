@@ -52,6 +52,7 @@ import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
 import { castLoose, chasersReadyIn, crewlessGuns, drawAndLoad, ensureGuns, gunsOf, manSide, heldOtherThan, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runIn, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
 import { struckLead } from "../orders/struck-known.ts";
+import { herFireWords } from "../present/her-fire.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireByBroadside, holdForWord, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
@@ -148,8 +149,11 @@ function makeOf(world: World, id: string): string {
   // Her state first, if she has struck (T154): "Vigilante has struck, sir. She bears ..."
   const vessel = fixed ? undefined : world.ships.find((x) => x.id === id && x !== me);
   const lead = vessel ? struckLead(world, vessel, said0) : null;
+  // Then what she last fired, as our people could tell it (T161).
+  const fire = vessel ? herFireWords(world, vessel) : null;
+  const before = [lead, fire].filter(Boolean).join(" ");
   const name = lead ? "She" : said0;
-  const led = (words: string) => (lead ? `${lead} ${words}` : words);
+  const led = (words: string) => (before ? `${before} ${words}` : words);
   /** How a point `dx`, `dy` m from her bears and how far off, as reckoned: "WSW, two points on the larboard bow, 6 cables off". */
   const reckoned = (dx: number, dy: number, about = "") => {
     const b = (Math.atan2(dx, dy) * 180) / Math.PI;
@@ -169,7 +173,7 @@ function makeOf(world: World, id: string): string {
   const place = seen ? null : orderedPlace(world, id);
   if (place) return whereAnswer(world, place.name.replace(/^the /, ""));
   if (!k) return led(`${name} is not in sight, sir.`);
-  const away = `${lead ? `${lead} ${name}` : name} is out of sight, sir`;
+  const away = `${before ? `${before} ${name}` : name} is out of sight, sir`;
   // From where he reckons she is (the-chart-table.md, decision 4).
   const here = reckonedOf(world);
   if (fixed) return `${away}. By my reckoning it bears ${reckoned(k.last.x - here.x, k.last.y - here.y)}.`;

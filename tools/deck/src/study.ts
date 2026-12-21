@@ -125,7 +125,7 @@ export class GlassHold {
 }
 
 /** A study as the frame carries it. */
-export interface StudySeen { course: number; speedKn: number; sails: string | null; harm?: string; looks?: string; t: number }
+export interface StudySeen { course: number; speedKn: number; sails: string | null; harm?: string; looks?: string; fired?: string; t: number }
 
 /** "3½ kn": to the half knot. */
 export function halfKnots(kn: number): string {
@@ -140,6 +140,8 @@ export function studyLines(s: StudySeen): string[] {
   // What the captain makes of a strange sail (T133): a supposition.
   if (s.looks) lines.push(s.looks);
   if (s.harm !== undefined) lines.push(s.harm);
+  // What she last fired (T161): "chain, high, 40 s ago".
+  if (s.fired) lines.push(s.fired);
   return lines;
 }
 

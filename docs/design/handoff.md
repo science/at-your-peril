@@ -639,6 +639,14 @@ From journal `2026-12-21T04-28-56-first-command.jsonl` (`npx tsx src/cli/journal
   it never was there for an escort; the god view showed a struck merchant only in its convoy line ("...; struck"), and
   the deck and chart never showed it. The user's line of t 2937.5 ("has the deux freres struck?") was read as make-of
   before T148 reached main; it is now the struck question. Tests: `test/cli/struck-said.test.ts`, the words tests.
+- **T161, what she last fired.** `src/orders/her-fire.ts` keeps on our ship (`Vessel.herFire`) each other vessel's last
+  volley from the first falls of her shot (`watchHerFire`, called beside `watchEnemyFire` in the world step): the guns
+  by her smoke if she was in sight (a side, `salvo` meaning a broadside, or a chaser by the gun's `chase`), and for each
+  fall seen (at us always; elsewhere by `clarity` at the splash) the shot as heard and where it went (rigging, hull,
+  decks, short, over, hit). `src/present/her-fire.ts` says it: make-of after her state and before her bearing, ten
+  minutes at most, then "She has not fired these ten minutes, sir." (only of a vessel that has fired); the study's
+  short line ("chain, high, 40 s ago", `study.fired`). "How is she firing?" and "what is she firing at?" are make-of
+  frames. Tests: `test/cli/her-fire.test.ts`.
 - **T169, "at your peril".** The Admiralty's Jersey orders (`interlude.ts`) and both forms of the raid's
   (`raid-level.ts`) now carry the warning. `test/cli/at-your-peril.test.ts` creates every scenario and reads its
   `levelOrders`, and reads every intro page and scene beat titled as orders, so a new level or scene cannot leave it out.

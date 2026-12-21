@@ -44,6 +44,7 @@ const tagged = (k: Known | undefined | null): { tag?: string; stage?: string } =
 import { hoistsFlying } from "../orders/signals.ts";
 import { canMakeOut } from "../orders/stages.ts";
 import { struckLabel } from "../orders/struck-known.ts";
+import { herFireShort } from "./her-fire.ts";
 import { colours, type Nation } from "../orders/colours.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { closestToWind } from "../crew/helmsman.ts";
@@ -240,7 +241,7 @@ export interface SeenThing {
    * course to the nearest point (deg), her speed to the half knot, her sails in words (null too far to tell), her harm in
    * words once held on her long enough, and when the study was made (s).
    */
-  study?: { course: number; speedKn: number; sails: string | null; harm?: string; looks?: string; t: number };
+  study?: { course: number; speedKn: number; sails: string | null; harm?: string; looks?: string; fired?: string; t: number };
 }
 
 export interface Ghost {
@@ -424,7 +425,12 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
       const flying = hoistsOf(world, v);
       if (flying.length) base.hoists = flying;
     }
-    if (k?.studied) base.study = studySeen(k.studied);
+    if (k?.studied) {
+      base.study = studySeen(k.studied);
+      // What she last fired, a short line under the study (T161).
+      const fired = herFireShort(world, v);
+      if (fired && me === ours(world)) base.study.fired = fired;
+    }
     if (rope) base.alongside = rope.y > 0 ? "starboard" : "larboard";
     things.push(base);
   }

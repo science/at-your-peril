@@ -1275,7 +1275,7 @@ function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
  * The captain's question to the watch about a vessel (docs/design/the-watch-on-vessels.md, V3),
  * with `*` where her name goes. No order: it is answered at once and changes nothing.
  */
-const MAKE_OF_FRAMES = ["what do you make of *", "what do you make *", "what make you of *", "how does * bear", "how bears *", "where is *", "where away is *",
+const MAKE_OF_FRAMES = ["how is * firing", "what is * firing", "what is * firing at", "what is * shooting at", "what is * firing with", "what shot is * firing", "what is * aiming at", "what do you make of *", "what do you make *", "what make you of *", "how does * bear", "how bears *", "where is *", "where away is *",
   "where away *", "what is * doing", "what is * about", "how does * head", "how is * heading", "what is * steering", "what course is * steering", "how fast is *",
   "how fast is * going", "what speed is * making", "what is * making", "what is *'s course", "what is *'s speed", "what is *'s course and speed", "*'s course and speed",
   "* course and speed", "course and speed of *",
