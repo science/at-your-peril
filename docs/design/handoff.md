@@ -542,6 +542,8 @@ be quicker. Not tried.
   "ruled beaten" is a share of each complement; and Claude Code's eleven games, all won careful
   or rash (`docs/review/claude-code-matches.md`): whether the sham fight should be harder, and how. Jev commands the *Circe* live
   (`--live-captain`) only once the labels say it is good enough.
+- **The Pelican chapter (T146):** ten questions at the end of `the-pelican-chapter.md`, for the interview after the
+  UAT of missions 1 and 2, with mission 3's Q6 to Q9.
 
 ## The order of work
 
@@ -647,6 +649,28 @@ counted, and how sure.
   `test/orders/character.test.ts`, `glass-far.test.ts`, `aloft.test.ts`, additions to `force.test.ts`,
   `study.test.ts`, `test/deck/study.test.ts`, and `test/cli/glass-aloft.test.ts`.
 - **Not built** (the plan's "Not built now"): disguise of her look, expectation, the French judging us by it.
+### T146: the career's arc, research and proposals (2026-12-20, career-arc worktree, session 48)
+
+Docs only; nothing in the game changes. `docs/references/followers-and-luck.md` is the research:
+- Pellew's letters with Spencer in 1799 give the rule in the period's words. The young gentlemen were the captain's.
+  Lieutenants went by leave, when there were vacancies. Seamen went by the Board's quota by rate, and only when the
+  two ships lay in the same port.
+- Whole crews were turned over under favoured captains (Pellew, Owen, Seymour's 157 by the muster books).
+- The *Ambuscade*'s "Gentlemen Carnatics" are the warning against followers set apart.
+- Commanders were posted from one sloop in 16 months to three and a half years (Digby, Austen, Cochrane, Hoste), or
+  waited (Morrison, five years).
+- Fortune and favour were spoken of together (Wareham's thesis, Marshall).
+
+Not found: the Board's scale of men by rate (an ESTIMATE is given), and whether Pellew took twenty men to the
+*Impetueux* (Osler) or none (Parkinson).
+
+`docs/design/the-pelican-chapter.md` holds the proposals, nothing decided:
+- the chapter as five or seven missions to 1798 (seven recommended, with "The fleet is out" fourth);
+- post rank earned, with a floor at the chapter's end;
+- followers by the Admiralty's regard (how many may go) and the K5 ledger's belief (how many will);
+- five period ways to own his luck.
+
+`the-full-game.md`'s chapter 1 points to it.
 
 ### T128: the wear that went the tacking way (2026-12-19, wear-way worktree, session 21)
 

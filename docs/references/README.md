@@ -60,6 +60,11 @@ were deliberately left out.
   cargoes and captains liable for wrongful captures, droits of Admiralty, prize agents, smugglers,
   contractors, reputation lost and repaired, rewards and fitting out, events 1796 to 1805, and invented
   patrons and enemies built on them; for `docs/design/the-full-game.md` (researched 2026-12-16)
+- `followers-and-luck.md`: who followed a captain to a new ship and by what rule (Pellew's letters with
+  Spencer, 1799; Owen's and Seymour's whole crews turned over; the *Ambuscade*'s "Gentlemen Carnatics"),
+  how long commanders stayed in one sloop before post rank, and how the service spoke of fortune and
+  favour (Wareham's thesis, Marshall, Osler, Hall); for `docs/design/the-pelican-chapter.md` (researched
+  2026-12-20)
 - `first-command-setting.md`: the first career level's setting: the rank of commander and the
   words of his commission, a real cruising order to a sloop (Cornwallis, 1804), the Brest coasting
   trade and its escorted convoys on the Breton coast with four documented sloop and brig actions,

@@ -261,8 +261,9 @@ entry there, and here change only the line it changes.
   mission by mission, each with a piece of the career frame), and the second mission,
   `a-particular-service.md` (agents landed on the Breton coast, 1796: the coast, depth, tides,
   night, boats ashore and batteries), both in the user's interview. The third, `the-fleet-is-out.md`
-  (the Brest fleet for Ireland, December 1796: watching it out and carrying the news), is planned for the
-  user's go-ahead, with its research note `docs/references/the-brest-fleet-1796.md`.
+  (the Brest fleet for Ireland, December 1796: watching it out and carrying the news), is planned, with its
+  research note `docs/references/the-brest-fleet-1796.md`, and held until the UAT of missions 1 and 2 (T146).
+  More Pelican missions come before post rank: the proposals are `the-pelican-chapter.md`, for that interview.
 - **How the work is done:** a plan in the repo, the user's go-ahead, then built test-first. The
   user does UAT in the god view, so each new system lands with its god-view layer and a REPL demo
   script. Land on `main` after each green phase; keep the decision log and the handoff log

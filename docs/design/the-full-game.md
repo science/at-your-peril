@@ -141,6 +141,10 @@ Dates anchor the missions to the real war. The game rewrites a real ship's year 
    Then mission 3: the Brest fleet sails for Ireland on 15 December 1796, and the sloop, which knows
    it is coming, scouts a fleet far too strong for her in a winter gale and carries the news. The
    chapter ends with post rank, or with the sloop lost or paid off.
+   **Being revised (the user, 2026-12-20, T146):** post rank comes later, after more Pelican missions,
+   so that leaving her hurts and only a core of Pelicans follow him. The proposals for the interview,
+   with their options, are in `the-pelican-chapter.md`: how many missions and of what kinds, where
+   mission 3 falls, when post rank comes, the followers, and how the story owns his luck.
 2. **Post captain, a post ship or small frigate, 1797 to 1799.** The mutinies of 1797 (a test of
    the company the player has built), convoy work, the Irish rising of 1798, a single-ship action.
 3. **Captain of a frigate, 1799 to 1805.** The dream the first command was written to make the
