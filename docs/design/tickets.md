@@ -1035,6 +1035,46 @@ service's envy, the Admiralty's choosing him for active stations). Then the miss
 **Written (2026-12-20, session 48):** the research, `docs/references/followers-and-luck.md`; the proposals and their
 ten questions, `docs/design/the-pelican-chapter.md`. Waiting on the interview.
 
+### T147. Mends from 48's agent UAT of the afternoon (48, 4b, 21 and ce, by part) (the coordinator, 2026-12-20, from `docs/review/agent-uat-2026-12-20.md`)
+
+48 played the first command and thick-weather on main at seed 1 (offline) through the UAT guide's afternoon section.
+Most of it works as the guide says. Its fifteen faults, each with seed, time and words in the report, are mends to
+what the user already decided; where a choice was needed the coordinator took the default below, for the user to
+overrule in UAT. Fault numbers are the report's.
+- **48:**
+  - 1: "guns bear" said (and the clock stopped) when the broadside will not go: under fire by broadsides or held, say
+    it by the broadside's own rule (`sideBears`); as they bear, by the guns that would fire.
+  - 4: questions offering two courses are asked as yes or no: ask one thing, or name the two as answers.
+  - 5: lowering a boat with way on, two rules: one rule for readied and not readied (the readied boat quicker, the
+    same warning of way).
+  - 6: the cutter not seeing our signal for 86 minutes, nothing offered: the first lieutenant offers to close her, to
+    send the jolly boat, or to hoist it where she can see it, and asks again after a few minutes.
+  - 10, 11: the carpenter's question names the pairs it would leave; "put N men on the pumps" after "more can get at
+    the handles" means N more, and the answer says the total.
+  - 14, 15: the master's "keep pace" words when he is closing; the wear's call after "she has no way on her"; status
+    and `orders` show the course he is holding back from.
+  - The offline words for firing, the pumps and "how are the guns manned?" (the report's list), to the lexicon and the
+    queue for the next re-record.
+- **4b (with T137, the same code):** 2: the master's station keeping undoes fighting sail. Keeping station at
+  quarters with the courses hauled up, he keeps pace by the topsails and spills rather than making plain sail or
+  studding sails; the offer is once a fight as the guide says; "within a mile" not said inside a cable or so; a brig's
+  one course named as one; topgallants "taken in", not "hauled up".
+- **21 (with T143):** 3: a cheer is a moment, not a standing order (the coordinator's default): the people cheer for
+  about a minute and go back to their work, the first lieutenant saying so; "give them another cheer", "cheer them
+  again", "have the people cheer her" read; "give her a cheer" under French colours with a merchant near is the
+  disguise's cheer, the rally cheer only under `--nerve` in action.
+- **ce (with T144, `first-command.ts` and the glass being yours):**
+  - 7: the end-of-day offer is not made once nothing is left to let go; the day ends of itself then. "No" to the
+    offer does not end the day.
+  - 8: making for port with a struck vessel not yet boarded, the first lieutenant asks first ("The Furet lies under
+    our lee, sir, struck and not boarded. Leave her?").
+  - 9: the letter says the escorts apart from the convoy's vessels.
+  - 12, 13: "what do you make of her?" and the captain's study say what has been made out (her guns, her colours);
+    `study the brig` finds the brig-sloop, and `study her` with one vessel in sight studies her.
+
+Each owner says in the landing which faults it mends. When each reaches main, tell the coordinator, and add it to the
+UAT guide.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
