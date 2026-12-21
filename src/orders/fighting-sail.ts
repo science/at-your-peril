@@ -5,7 +5,7 @@
  * in them". A brig, whose boom mainsail is her main lower sail, hauls up only her fore course; a lugger keeps her lugs.
  */
 import type { ShipClass } from "../ship/types.ts";
-import { NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 
 /** Within this of an armed enemy, closing, the courses come up ("as they near gun range"; ESTIMATE, a mile). */
 export const FIGHTING_SAIL_RANGE = NAUTICAL_MILE;
@@ -16,6 +16,8 @@ export const FIGHTING_SAIL_RANGE = NAUTICAL_MILE;
  */
 export const FIGHTING_SAIL_WAIT = 120;
 export const HALF_MILE = NAUTICAL_MILE / 2;
+/** Within this she is "close aboard" in the master's words, not "within a mile" (T147; ESTIMATE, two cables). */
+export const CLOSE_ABOARD = 2 * CABLE;
 
 /** Light airs (Beaufort force 1, kn): the courses are kept set, for she wants all the way she can get (Rivoli, 1812). */
 export const LIGHT_AIRS_KN = 3;

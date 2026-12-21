@@ -30,6 +30,8 @@ import { ours } from "./world.ts";
 import type { KeepLimits, PlanSpeed } from "../crew/speed-keeper.ts";
 import { atQuarters, enemyInSight } from "./quarters.ts";
 import { armedEnemy } from "./enemies.ts";
+import { fightingCourses } from "./fighting-sail.ts";
+import { sailsInHand } from "../crew/sail-handling.ts";
 
 /** A larger plan must gain more than this to be worth its strain and its handling. */
 export const SAME_SPEED_KN = 0.1;
@@ -173,9 +175,12 @@ export function stationLimits(world: World, v: Vessel = ours(world), course?: nu
   // turn. On a merchant or a prize he keeps her pace, lying to if she does.
   const fighting = on && inAction(world, v) && armedEnemy(world, v, on) ? fightingFloor(v.cls, ceiling) : null;
   const floor = fighting ?? (v.cls.sailLadder.includes("close-reefed topsails") ? "close-reefed topsails" : v.cls.sailLadder[v.cls.sailLadder.length - 3] ?? ceiling);
-  const plans = v === ours(world) ? planSpeeds(world, floor, course) : null;
+  // Fighting sail kept (T147, fault 2; the coordinator's default): her courses hauled up in action, he keeps pace by the
+  // topsails and spills them, and sets no course, topgallant or studding sail to do it.
+  const kept = fighting !== null && coursesUp(v);
+  const plans = v === ours(world) ? planSpeeds(world, floor, course, kept ? (p) => fightingPlan(v.cls, p) : undefined) : null;
   const most = plans?.length ? Math.max(...plans.map((p) => p.speedKn)) : Infinity;
-  return { ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}), ...(fighting ? { leastKn: Math.min(ACTION_WAY_KN, most) } : {}) };
+  return { ceiling: kept ? fighting : ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}), ...(fighting ? { leastKn: Math.min(ACTION_WAY_KN, most) } : {}) };
 }
 
 /**
@@ -186,6 +191,19 @@ export function stationLimits(world: World, v: Vessel = ours(world), course?: nu
 export const FIGHTING_SAIL = "topsails";
 /** The least way (kn) he keeps in action, keeping station (T80; ESTIMATE: a ship answers her helm and comes round at it). */
 export const ACTION_WAY_KN = 3;
+
+/** Her courses (fightingCourses) all hauled up or in hand to be: none set nor being set. A vessel with none, false. */
+function coursesUp(v: Vessel): boolean {
+  const courses = fightingCourses(v.cls);
+  if (!courses.length) return false;
+  const meant = sailsInHand(v.crew.sails, v.ship, v.cls);
+  return courses.every((id) => meant[id]?.stage !== "set");
+}
+
+/** A plan that keeps fighting sail: no course, topgallant, royal or studding sail set. */
+function fightingPlan(cls: ShipClass, preset: string): boolean {
+  return !(cls.presets[preset] ?? []).some((e) => /course|topgallant|royal/.test(e.sail) || !!cls.sails.find((x) => x.id === e.sail)?.studding);
+}
 
 function fightingFloor(cls: ShipClass, ceiling: string): string | null {
   if (!presetNames(cls).includes(FIGHTING_SAIL)) return null;
@@ -214,7 +232,7 @@ export function inAction(world: World, v: Vessel): boolean {
  * and 2 it reads a knot or more high for the frigate). The table of plans still judges what she
  * can carry.
  */
-export function planSpeeds(world: World, floor: string, course?: number): PlanSpeed[] | null {
+export function planSpeeds(world: World, floor: string, course?: number, keep: (preset: string) => boolean = () => true): PlanSpeed[] | null {
   const { cls, crew } = ours(world);
   const terms = sailTerms(world);
   const least = presetArea(cls, floor);
@@ -223,7 +241,7 @@ export function planSpeeds(world: World, floor: string, course?: number): PlanSp
   const twa = course === undefined ? steeredTwa(world) : norm180(world.wind.meanDir + world.wind.veer - course);
   const spare = spareWounded(ours(world), toKnots(world.wind.meanSpeed), twa);
   return tabledPlans(cls, toKnots(world.wind.meanSpeed), pointOfSail(twa, crew.weatherliness.closeHauledTwa),
-    (preset) => presetArea(cls, preset) >= least && (!terms || presetWithin(cls, preset, terms)) && (!spare || spare(preset)) && slackAllows(ours(world), preset));
+    (preset) => presetArea(cls, preset) >= least && (!terms || presetWithin(cls, preset, terms)) && (!spare || spare(preset)) && slackAllows(ours(world), preset) && keep(preset));
 }
 
 /**

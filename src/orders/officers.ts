@@ -442,6 +442,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // Nothing to propose: he mentions it, and asks nothing.
   if (!f.proposal) return [...said, { t, type: "Remark", significance: 1, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts } }];
   o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t, matter };
+  askedOnce(world, f.kind);
   return [...said, { t, type: "Inquiry", significance: 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } }];
 }
 
@@ -458,6 +459,7 @@ export function adviseCaptain(world: World): Inquiry | null {
   const matter = matterOf(f), before = o.memory[matter];
   o.memory[matter] = { kind: f.kind, nature: f.nature, raises: (before?.raises ?? 0) + 1, at: t, level: f.level ?? 0, goneSince: null };
   o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t, matter };
+  askedOnce(world, f.kind);
   return o.inquiry;
 }
 
@@ -1013,6 +1015,12 @@ export function speakFreely(world: World): FindingKind[] {
   const lifted = world.officers.silenced;
   world.officers.silenced = [];
   return lifted;
+}
+
+/** The master's fighting sail is asked once a fight (T147, fault 2): his quarters remember it. */
+function askedOnce(world: World, kind: FindingKind): void {
+  const q = ours(world).quarters;
+  if (kind === "fighting-sail" && q) q.sailAsked = true;
 }
 
 /** The captain gave an order of his own instead: that closes any question (it stays raised, as if he had said no). */

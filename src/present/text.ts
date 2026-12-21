@@ -167,6 +167,9 @@ function orderDone(e: GameEvent, world: World): string | null {
   if (kind === "handle-sail") {
     // "Courses hauled up, sir", as the boatswain reports it.
     const name = String(d.name), bare = name.replace(/^the /, "");
+    // Fighting sail (T147): the courses hauled up, and the topgallants taken in.
+    const fighting = d.work === "clew-up" ? /^(.+) and the topgallants$/.exec(bare) : null;
+    if (fighting) return `${capital(fighting[1]!)} hauled up and the topgallants taken in, sir.`;
     if (d.work === "shake-out") return `A reef shaken out of ${name}, sir.`;
     return `${bare.charAt(0).toUpperCase()}${bare.slice(1)} ${sailWorkWords(d.work as SailWork, name).done}, sir.`;
   }
@@ -1433,7 +1436,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       if (f.range === f.good) return `${capital(theOf(f.name!))} is just beyond our ${f.guns}' good work, ${f.good}, sir: they'll do little past it. Shall we close her to ${f.close}?`;
       return `${capital(theOf(f.name!))} is ${f.range} off, sir, beyond our ${f.guns}' good work: they'll do little past ${f.good}. Shall we close her to ${f.close}?`;
     case "fighting-sail":
-      return `${capital(theOf(f.name!))} is within a mile and closing, sir. ${fightingSailAsk(f)}`;
+      return `${capital(theOf(f.name!))} is ${f.within === "close" ? "close aboard" : f.within === "half" ? "within half a mile" : "within a mile"} and closing, sir. ${fightingSailAsk(f)}`;
     case "heel-against":
       return `She's heeling too much for the ${f.side} guns to reach ${f.name ? `the ${f.name}` : "her"}, sir.${proposed ? ` Shall I shorten sail to ${proposed}?` : ""}`;
     case "pressed-hard":

@@ -39,7 +39,7 @@ import { shotAllowed, withinWill } from "./firing.ts";
 import { factsOf, heelAgainst, reachOf, sideBearing } from "./tactics.ts";
 import { sightOf } from "./sight.ts";
 import { armedEnemy } from "./enemies.ts";
-import { fightingCourses, FIGHTING_SAIL_RANGE } from "./fighting-sail.ts";
+import { CLOSE_ABOARD, fightingCourses, FIGHTING_SAIL_RANGE, HALF_MILE } from "./fighting-sail.ts";
 import { sailsInHand } from "../crew/sail-handling.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { presetSet } from "../ship/ship.ts";
@@ -425,14 +425,20 @@ function fightingSail(world: World): Seen | null {
   if (!q || beaufortForce(toKnots(world.wind.meanSpeed)) <= 1) return null;
   const { courses, light } = fightingSailOff(me);
   if (!courses.length) return null;
+  // Once a fight (T147, fault 2): asked once, he does not ask again, whatever came of it; open, it stands.
+  if (q.sailAsked && world.officers.inquiry?.kind !== "fighting-sail") return null;
   const near = closingFoe(world);
   if (!near) return null;
-  const sails = [...courses, ...light];
+  const sails = [...courses, ...light], fore = courses.length === 1 && courses[0] === "fore-course";
+  // How near she is, as he says it: within a mile, within half a mile, or close aboard (T147: "within a mile" was said
+  // of a ship half a cable off).
+  const within = near.range <= CLOSE_ABOARD ? "close" : near.range <= HALF_MILE ? "half" : "mile";
   return noticed("fighting-sail", {
     due: world.t,
-    facts: { name: spokenName(world, near.v.id) ?? near.v.ship.name, light: light.length ? "yes" : "no", fore: courses.length === 1 && courses[0] === "fore-course" ? "yes" : "no" },
+    facts: { name: spokenName(world, near.v.id) ?? near.v.ship.name, light: light.length ? "yes" : "no", fore: fore ? "yes" : "no", within },
     matter: `fight ${q.since}`,
-    proposal: { kind: "handle-sail", work: "clew-up", sails, name: light.length ? "the courses and the topgallants" : "the courses" },
+    // A brig's one course named as one (T147).
+    proposal: { kind: "handle-sail", work: "clew-up", sails, name: `${fore ? "the fore course" : "the courses"}${light.length ? " and the topgallants" : ""}` },
   });
 }
 

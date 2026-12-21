@@ -16,6 +16,7 @@ import { decidesNow } from "../../src/orders/stops.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { HALF_MILE } from "../../src/orders/fighting-sail.ts";
 import { sailsWet } from "../../src/orders/wet-sails.ts";
+import { FIGHTING_SAIL, stationLimits } from "../../src/orders/judgement.ts";
 
 function play(): Session {
   const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null, par: false }));
@@ -56,6 +57,36 @@ describe("the master offers fighting sail as she nears an enemy's guns", () => {
     for (let i = 0; i < 240; i++) stepWorld(w);
     expect(courses(w)).toEqual(["gear", "set"]);
     expect(ours(w).ship.sails["fore-topgallant"]?.stage).not.toBe("set");
+  });
+
+  it("a brig's one course named as one, and the topgallants taken in, not hauled up (T147, fault 2)", () => {
+    const s = play(), w = closing(s);
+    expect(asked(s, w)).toBeDefined();
+    expect(say(s, "yes")).toMatch(/\(Master\): Haul up the fore course and take in the topgallants, aye aye, sir\.$/m);
+    const told: string[] = [];
+    for (let i = 0; i < 240; i++) told.push(...stepWorld(w).filter((e) => e.type === "OrderCompleted").map((e) => describeEvent(e, w) ?? ""));
+    expect(told.join("\n")).toMatch(/Fore course hauled up and the topgallants taken in, sir\./);
+  });
+
+  it("said as near as she is: within half a mile, or close aboard (T147, fault 2)", () => {
+    const s = play(), w = closing(s, 4.5);
+    expect(asked(s, w)).toMatch(/The Vigilante is within half a mile and closing, sir\./);
+    const t = play(), x = closing(t, 1);
+    expect(asked(t, x)).toMatch(/The Vigilante is close aboard and closing, sir\./);
+  });
+
+  it("asked once a fight: yes, and keeping station on her, he does not ask again (T147, fault 2)", () => {
+    const s = play(), w = closing(s);
+    expect(asked(s, w)).toBeDefined();
+    say(s, "yes");
+    for (let i = 0; i < 240; i++) stepWorld(w);
+    say(s, "keep station on the Vigilante's larboard beam, half a cable off");
+    let again = 0;
+    for (let i = 0; i < 2400; i++) {
+      again += stepWorld(w).filter((e) => e.type === "Inquiry" && e.data?.kind === "fighting-sail").length;
+      if (w.officers.inquiry && w.officers.inquiry.kind !== "fighting-sail") say(s, "no");
+    }
+    expect(again).toBe(0);
   });
 
   it("stops the clock under normal auto-pause: the courses must come up before she is in range", () => {
@@ -131,6 +162,26 @@ describe("the courses let fall in action", () => {
     say(s, "haul up the courses");
     for (let i = 0; i < 240; i++) stepWorld(s.clock.world);
     expect(say(s, "let fall the courses")).not.toMatch(/before we fire/);
+  });
+});
+
+describe("keeping station with fighting sail (T147, fault 2)", () => {
+  it("the courses hauled up, he keeps pace by the topsails: no course, topgallant or studding sail in his table", () => {
+    const s = play(), w = closing(s, 4);
+    const vig = w.ships.find((v) => v.id === "vigilante")!;
+    say(s, "haul up the courses and take in the topgallants");
+    for (let i = 0; i < 240; i++) stepWorld(w);
+    const l = stationLimits(w, ours(w), undefined, vig);
+    expect(l.ceiling).toBe(FIGHTING_SAIL);
+    const bad = (p: string) => (ours(w).cls.presets[p] ?? []).some((e) => /course|topgallant|royal/.test(e.sail) || !!ours(w).cls.sails.find((x) => x.id === e.sail)?.studding);
+    expect(l.plans?.length).toBeGreaterThan(0);
+    expect(l.plans!.filter((p) => bad(p.preset))).toEqual([]);
+  });
+
+  it("the courses let fall, his table is as before", () => {
+    const s = play(), w = closing(s, 4);
+    const vig = w.ships.find((v) => v.id === "vigilante")!;
+    expect(stationLimits(w, ours(w), undefined, vig).ceiling).not.toBe(FIGHTING_SAIL);
   });
 });
 

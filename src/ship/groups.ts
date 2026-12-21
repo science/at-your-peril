@@ -109,6 +109,9 @@ export function sailWorkWords(work: SailWork | "shake-out", name: string): { ord
   switch (work) {
     case "shake-out": return { order: `shake a reef out of ${name}`, done: "shaken out" };
     case "clew-up": {
+      // Fighting sail (T147): the courses hauled up and the topgallants taken in, not "hauled up" both.
+      const fighting = /^(.+course.*) and the topgallants$/.exec(name);
+      if (fighting) return { order: `haul up ${fighting[1]} and take in the topgallants`, done: "hauled up and the topgallants taken in" };
       const how = /course/.test(name) ? "haul up" : /staysail|jib|headsail/.test(name) ? "haul down" : /spanker/.test(name) ? "brail up" : "clew up";
       return { order: `${how} ${name}`, done: { "haul up": "hauled up", "haul down": "hauled down", "brail up": "brailed up", "clew up": "clewed up" }[how]! };
     }

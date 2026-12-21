@@ -41,6 +41,8 @@ export interface Quarters {
   reported?: boolean;
   /** Fire ordered before the drum beat: once cleared, run out and fire so (playtest 2026-12-11). */
   then?: { how: "as-they-bear" | "broadside" | "by-broadside" | "held"; side?: GunSide };
+  /** The master has asked about fighting sail in this fight (T125; T147 fault 2: asked once a fight, whatever came of it). */
+  sailAsked?: true;
 }
 
 export type QuartersAnswer = { ok: true; seconds?: number; chasers?: number } | { ok: false; why: "at quarters" | "not at quarters" | "boarders across" | "struck" };
