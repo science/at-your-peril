@@ -23,7 +23,7 @@ import { stepUnderWay, type UnderWayTask } from "./under-way.ts";
 import { goAbout, startBoxOff, startHeaveTo, startTack, startWear, stepManoeuvre, type ManoeuvreState } from "./manoeuvres.ts";
 import { stepRoute, windward, type RouteTask } from "./pilot.ts";
 import type { Bending } from "./bending.ts";
-import { createSailHandling, orderSailPlan, orderSailWork, presetTarget, stepSailHandling, type SailHandling } from "./sail-handling.ts";
+import { createSailHandling, orderSailPlan, orderSailWork, presetTarget, sailsInHand, stepSailHandling, type SailHandling } from "./sail-handling.ts";
 import { heldIn, type BalanceState } from "./balance.ts";
 
 /** What the master knows of his ship's sailing to windward (from her polar). */
@@ -152,9 +152,9 @@ const LARGE = 90;
 const COME_TO_MOST = 140;
 
 /** Make a named plan; a sail he holds in for balance (crew/balance.ts) is left as he has it. */
-export function makeSail(crew: CrewState, ship: ShipState, cls: ShipClass, preset: string, windKn: number): void {
+export function makeSail(crew: CrewState, ship: ShipState, cls: ShipClass, preset: string, windKn: number, keep: readonly string[] = []): void {
   const held = heldIn(crew.balance);
-  if (!held.size) return orderSailPlan(crew.sails, ship, cls, preset, windKn);
+  if (!held.size && !keep.length) return orderSailPlan(crew.sails, ship, cls, preset, windKn);
   const target = presetTarget(cls, preset);
   for (const [id, step] of held) {
     const aim = target[id];
@@ -162,6 +162,11 @@ export function makeSail(crew: CrewState, ship: ShipState, cls: ShipClass, prese
     if (step.kind === "set") { target[id] = { stage: "set", reef: aim.reef }; continue; }
     if (aim.stage !== "set") continue;
     target[id] = step.kind === "hand" ? { stage: "furled", reef: aim.reef } : step.kind === "brail" ? { stage: "gear", reef: aim.reef } : { stage: "set", reef: Math.max(aim.reef, step.reef!) };
+  }
+  // Sails the captain ordered singly (T160) are left as they are, or as they are going.
+  if (keep.length) {
+    const now = sailsInHand(crew.sails, ship, cls);
+    for (const id of keep) if (now[id] && target[id]) target[id] = now[id]!;
   }
   orderSailWork(crew.sails, ship, cls, target, windKn, preset);
 }

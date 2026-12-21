@@ -74,6 +74,7 @@ function aims(world: World, con: Con, brief = false): string[] {
     out.push(`hold ${her === crew.station.vessel && !brief ? words.replace(possessive(name), "her") : words}${brief ? "" : " with the sails"}`);
   } else if (con.sailWork === "own-speed" && v.sailOrder) out.push(`${describeOrder(v.sailOrder.spec).replace(/^make /, "hold ")}${brief ? "" : " with the sails"}`);
   else if (con.sailWork === "carry-sail") out.push("carry all the sail she will bear");
+  else if (con.sailWork === "plan") out.push(`carry what serves her, and no more than ${world.officers.carrying?.ceiling?.name ?? "your plan"}`);
   return out;
 }
 

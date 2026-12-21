@@ -105,6 +105,7 @@ import { scheduleWindChange } from "../weather/wind.ts";
 import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from "./record.ts";
 import { envOf, ours } from "../orders/world.ts";
 import { conOf } from "../orders/con.ts";
+import { heldSails } from "../orders/sails-kept.ts";
 import { conLine, handsWords, intentions, replyWithHands, underWayAim, whoHasTheShip } from "../present/con.ts";
 import { gunCrewsWords, gunsInHand } from "../present/guns-state.ts";
 import { lossesAnswer } from "../orders/damage.ts";
@@ -1881,7 +1882,11 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
         return `Let fall ${spec.name}, aye aye, sir. I'll have ${them} up again before we fire, if I may.`;
       }
       const words = sailWorkWords(spec.work, spec.name).order;
-      return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.${spec.work === "let-fly" ? " Let go the sheets!" : ""}`;
+      // Under a plan the captain named, a sail ordered singly is his: the master leaves it as ordered (T160).
+      const held = heldSails(world), his = conOf(world).sailWork === "plan" && spec.sails.every((id) => held.includes(id));
+      const name = spec.name.replace(/^the /, ""), are = spec.sails.length > 1 || /s$/.test(name) ? "are" : "is";
+      const yours = his ? ` The ${name} ${are} yours, sir; I keep the rest.` : "";
+      return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.${spec.work === "let-fly" ? " Let go the sheets!" : ""}${yours}`;
     }
     case "fill": return `Fill ${spec.name}, aye aye, sir.`;
     case "beat-to": return `Aye aye, sir. We'll work up to it.`;

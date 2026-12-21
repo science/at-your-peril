@@ -2,10 +2,11 @@
  * The con (docs/design/the-con.md): who has the helm and who has the sails.
  *
  * - **The captain has one** when his last order about it stands as he gave it, and the master
- *   carries it out and adds nothing: "set course 270", "set topsails".
+ *   carries it out and adds nothing: "set course 270", "set the fore course".
  * - **The master has one** when the captain has given him an aim and left the means to him: a
  *   vessel's course or a course round marks for the helm; a speed, a vessel's speed or "all sail
- *   she'll bear" for the sails; a station on a vessel or laying her aboard for both (the ship).
+ *   she'll bear" for the sails; a station on a vessel or laying her aboard for both (the ship). A sail plan the captain
+ *   names leaves the master the sails, with that plan as his ceiling (T160); a single sail ordered stays the captain's.
  *
  * This only reads who holds what, from the work in hand. The rules that pass it from one to the
  * other are those of `issueOrder`, which `people-aboard.md` M4 will turn into a table; this is the
@@ -16,7 +17,7 @@ import { ours, type Vessel, type World } from "./world.ts";
 
 export type Holder = "captain" | "master";
 /** A piece of the master's work that holds the helm, the sails or both. */
-export type ConWork = "route" | "beat" | "alongside" | "station" | "her-course" | "her-speed" | "own-speed" | "carry-sail" | "under-way" | "refit" | "anchoring";
+export type ConWork = "route" | "beat" | "alongside" | "station" | "her-course" | "her-speed" | "own-speed" | "carry-sail" | "plan" | "under-way" | "refit" | "anchoring";
 export interface Con {
   helm: Holder;
   sails: Holder;
@@ -49,6 +50,8 @@ export function conOf(world: World, v: Vessel = ours(world)): Con {
     : crew.speed ? "own-speed"
     // Hove to, he shifts no sail under "all she'll bear" (officers.ts): the order waits until she fills.
     : v.sailOrder?.spec.kind === "carry-sail" && v.sailOrder.status === "active" && crew.manoeuvre?.kind !== "heave-to" ? "carry-sail"
+    // A plan the captain named is the master's ceiling (T160): he keeps the sails under it, but not hove to, at anchor or aground.
+    : v === ours(world) && world.officers.carrying?.ceiling && crew.manoeuvre?.kind !== "heave-to" && !crew.moored && !v.ship.aground ? "plan"
     : null;
   return { helm: helmWork ? "master" : "captain", sails: sailWork ? "master" : "captain", helmWork, sailWork };
 }

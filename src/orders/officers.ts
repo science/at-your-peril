@@ -47,11 +47,12 @@ import { makeSail } from "../crew/master.ts";
 import { chanceOfStaying } from "../crew/manoeuvres.ts";
 import { chooseCourse, inIrons, MUCH_WEATHER_HELM } from "../crew/under-way.ts";
 import { conOf } from "./con.ts";
+import { heldSails } from "./sails-kept.ts";
 import { reckoningSeed } from "./reckoning.ts";
 import { sailsInHand } from "../crew/sail-handling.ts";
 import type { Telemetry } from "../sailing/step.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
-import { designWindKn, judgeSail, presetWithin, recommendSail, sailTerms, spareWounded, steeredTwa, type SailJudgement } from "./judgement.ts";
+import { designWindKn, judgeSail, presetWithin, recommendSail, sailTerms, spareWounded, steeredTwa, type SailCeiling, type SailJudgement } from "./judgement.ts";
 import { nameOfSails } from "../ship/groups.ts";
 import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
 import { closingFoe, createLieutenant, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
@@ -225,8 +226,12 @@ export interface Officers {
   courseLay: { order: number; inside: boolean } | null;
   /** Weather helm she carries (degrees of rudder turning her from the wind), smoothed over the yaws (U5). */
   weatherHelm: number | null;
-  /** Under "all the sail she can carry": when the master last judged the sail (he judges again only after a material change). */
-  carrying: { judgedAt: number } | null;
+  /**
+   * The master's sail work by his judgement: under "all the sail she can carry", or under a plan the captain named, which
+   * is then his ceiling (T160). When he last judged the sail (he judges again only after a material change); the plan
+   * he last chose; the sails the captain has ordered singly, which he leaves as ordered.
+   */
+  carrying: { judgedAt: number; ceiling?: SailCeiling; plan?: string; held?: string[] } | null;
   /** The masts wounded and not fished when he last looked (T28): a change is new conditions for the sail. */
   wounded?: string;
   /** Whether she was at quarters when he last looked, and when the retreat was last beaten (T33). */
@@ -463,7 +468,8 @@ export function adviseCaptain(world: World): Inquiry | null {
   return o.inquiry;
 }
 
-const carryingSail = (world: World) => ours(world).sailOrder?.spec.kind === "carry-sail";
+/** The master shifts sail by his own judgement: under "all she'll bear", or under a plan the captain named (T160). */
+const carryingSail = (world: World) => { const w = conOf(world).sailWork; return w === "carry-sail" || w === "plan"; };
 
 /** The captain orders all the sail she can carry: the master sets what he judges best now. */
 export function startCarrying(world: World): void {
@@ -478,13 +484,15 @@ export function startCarrying(world: World): void {
 function shiftSail(world: World, opts: { studdingAfter?: number } = {}): { from: string | null; to: string; smaller: boolean; spare?: string } | "later" | null {
   const j = recommendSail(world);
   // The plan the hands are making, if they are making one by name; else the plan she is under.
-  const crew = ours(world).crew, cls = ours(world).cls;
-  const from = crew.sails.plan !== null && crew.sails.target !== null ? crew.sails.target : presetSet(ours(world).ship, cls);
+  const crew = ours(world).crew, cls = ours(world).cls, c = world.officers.carrying;
+  // Under the captain's plan, from the plan he last chose: the sails the captain holds singly make her plan no preset.
+  const from = c?.ceiling && c.plan ? c.plan : crew.sails.plan !== null && crew.sails.target !== null ? crew.sails.target : presetSet(ours(world).ship, cls);
   if (from === j.preset) return null;
   const studding = (p: string | null) => p !== null && cls.sails.some((x) => x.studding && presetPlan(cls, p)[x.id]?.set);
   if (opts.studdingAfter !== undefined && world.t < opts.studdingAfter && studding(j.preset) && !studding(from)) return "later";
   const area = (p: string | null) => (p === null ? Infinity : j.plans.find((x) => x.preset === p)?.area ?? Infinity);
-  makeSail(ours(world).crew, ours(world).ship, ours(world).cls, j.preset, toKnots(world.wind.meanSpeed));
+  makeSail(ours(world).crew, ours(world).ship, ours(world).cls, j.preset, toKnots(world.wind.meanSpeed), heldSails(world));
+  if (c?.ceiling) c.plan = j.preset;
   const smaller = area(j.preset) < area(from), spare = smaller ? sparedMast(world, j.preset) : null;
   return { from, to: j.preset, smaller, ...(spare ? { spare } : {}) };
 }
@@ -1385,20 +1393,22 @@ function checks(world: World, twa: number): Seen[] {
   // The sail plan: under "all she can carry" the master sees to it himself; the captain's own plan,
   // under the same conditions, is his choice.
   // Keeping station, holding a speed of our own or laying a vessel aboard, he works the sail for it himself.
-  if (carryingSail(world) || ours(world).crew.station || ours(world).crew.speed || ours(world).crew.task?.kind === "alongside" || o.captainSailAt > o.conditionsAt) return out;
+  // Under a plan the captain named (T160) he shifts and reefs within it himself, and offers only more than it allows.
+  const underPlan = conOf(world).sailWork === "plan";
+  if ((carryingSail(world) && !underPlan) || ours(world).crew.station || ours(world).crew.speed || ours(world).crew.task?.kind === "alongside" || o.captainSailAt > o.conditionsAt) return out;
   let judged: SailJudgement | null = null;
-  const judge = () => (judged ??= recommendSail(world));
+  const judge = () => (judged ??= recommendSail(world, { free: underPlan }));
   const current = presetSet(ship, cls);
   const proposal = (preset: string): OrderSpec => ({ kind: "make-sail", preset });
 
-  const studding = cls.sails.some((s) => s.studding && isSet(ship.sails[s.id]!));
+  const studding = !underPlan && cls.sails.some((s) => s.studding && isSet(ship.sails[s.id]!));
   if (studding && o.awa! < (was("studding-forward-of-beam") ? STUDDING_OFF : STUDDING_ON)) {
     const rec = judge().preset;
     out.push(noticed("studding-forward-of-beam", { facts: { ...facts, proposed: rec }, proposal: proposal(rec) }));
   }
 
   // Pressed hard: straining now, or carrying more than will bear at the top of the force.
-  {
+  if (!underPlan) {
     const j = current || o.stress! > PRESSED_OFF ? judge() : null;
     const now = j && current ? j.plans.find((p) => p.preset === current) : undefined;
     const straining = o.stress! > (was("pressed-hard") ? PRESSED_OFF : PRESSED_ON);

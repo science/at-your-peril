@@ -66,6 +66,34 @@ export function designWindKn(windKn: number): number {
 }
 
 /**
+ * The captain's sail plan as the master's ceiling (T160): each square or studding sail he may set, with the least reef
+ * it may carry. The staysails, the spanker and the jibs are his to set or take in by her point of sail, under any plan.
+ */
+export interface SailCeiling {
+  /** The plan as the captain named it, or as it stands once he has narrowed it ("fighting sail"). */
+  name: string;
+  allowed: Record<string, number>;
+}
+
+/** A named plan as a ceiling: what it sets, reefed as it reefs them. */
+export function ceilingOf(cls: ShipClass, preset: string, name = preset): SailCeiling {
+  const plan = presetPlan(cls, preset), allowed: Record<string, number> = {};
+  for (const s of cls.sails) if (plan[s.id]!.set) allowed[s.id] = plan[s.id]!.reef;
+  return { name, allowed };
+}
+
+/** Whether plan `preset` keeps under the ceiling: no square or studding sail it sets is barred or reefed less. */
+export function withinCeiling(cls: ShipClass, preset: string, c: SailCeiling): boolean {
+  const plan = presetPlan(cls, preset);
+  return cls.sails.every((s) => !plan[s.id]!.set || (s.kind === "fore-aft" && !s.studding) || (c.allowed[s.id] !== undefined && plan[s.id]!.reef >= c.allowed[s.id]!));
+}
+
+/** Our captain's ceiling for the master's sail work, while he keeps the sails under a plan the captain named (T160). */
+export function sailCeiling(world: World, v: Vessel = ours(world)): SailCeiling | null {
+  return v === ours(world) ? world.officers.carrying?.ceiling ?? null : null;
+}
+
+/**
  * Whether plan `preset` is within plan `terms`: every sail it sets is set in `terms`, reefed at
  * least as deep.
  */
@@ -174,11 +202,15 @@ export function stationLimits(world: World, v: Vessel = ours(world), course?: nu
   // Keeping station on an armed enemy in action (T80), never less than fighting sail, nor slower than she needs to steer and
   // turn. On a merchant or a prize he keeps her pace, lying to if she does.
   const fighting = on && inAction(world, v) && armedEnemy(world, v, on) ? fightingFloor(v.cls, ceiling) : null;
-  const floor = fighting ?? (v.cls.sailLadder.includes("close-reefed topsails") ? "close-reefed topsails" : v.cls.sailLadder[v.cls.sailLadder.length - 3] ?? ceiling);
+  // The captain's plan, while it stands (T160): his table holds only plans under it, and the least sail is no more than it.
+  const captains = sailCeiling(world, v);
+  const least = fighting ?? (v.cls.sailLadder.includes("close-reefed topsails") ? "close-reefed topsails" : v.cls.sailLadder[v.cls.sailLadder.length - 3] ?? ceiling);
+  const floor = captains && !withinCeiling(v.cls, least, captains) ? ceiling : least;
   // Fighting sail kept (T147, fault 2; the coordinator's default): her courses hauled up in action, he keeps pace by the
   // topsails and spills them, and sets no course, topgallant or studding sail to do it.
   const kept = fighting !== null && coursesUp(v);
-  const plans = v === ours(world) ? planSpeeds(world, floor, course, kept ? (p) => fightingPlan(v.cls, p) : undefined) : null;
+  const keep = (p: string) => (!kept || fightingPlan(v.cls, p)) && (!captains || withinCeiling(v.cls, p, captains));
+  const plans = v === ours(world) ? planSpeeds(world, floor, course, kept || captains ? keep : undefined) : null;
   const most = plans?.length ? Math.max(...plans.map((p) => p.speedKn)) : Infinity;
   return { ceiling: kept ? fighting : ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}), ...(fighting ? { leastKn: Math.min(ACTION_WAY_KN, most) } : {}) };
 }
@@ -302,11 +334,13 @@ export function spareWounded(v: Vessel, windKn: number, twa: number): ((preset: 
 }
 
 /** What the master would carry now, from the mean wind (not each gust) and the course steered. */
-export function recommendSail(world: World): SailJudgement {
+export function recommendSail(world: World, o: { free?: boolean } = {}): SailJudgement {
   const terms = sailTerms(world), spare = spareWounded(ours(world), toKnots(world.wind.meanSpeed), steeredTwa(world));
   const me = ours(world), slack = !!me.disguise?.slack;
-  const names = presetNames(me.cls).filter((p) => (!terms || presetWithin(me.cls, p, terms)) && (!spare || spare(p)) && slackAllows(me, p));
-  const allowed = terms || spare || slack ? names : undefined;
+  // Under the captain's plan (T160), within it; `free`, what she could carry were it not for it (his advice of more sail).
+  const ceiling = o.free ? null : sailCeiling(world);
+  const names = presetNames(me.cls).filter((p) => (!terms || presetWithin(me.cls, p, terms)) && (!spare || spare(p)) && slackAllows(me, p) && (!ceiling || withinCeiling(me.cls, p, ceiling)));
+  const allowed = terms || spare || slack || ceiling ? names : undefined;
   return judgeSail(ours(world).cls, {
     windKn: toKnots(world.wind.meanSpeed),
     twa: steeredTwa(world),

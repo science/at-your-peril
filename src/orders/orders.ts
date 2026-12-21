@@ -42,6 +42,7 @@ import { TRIM_GROUPS } from "../ship/types.ts";
 import { repelBoarders } from "./repel.ts";
 import { envOf, isOurs, ours, type Vessel, type World } from "./world.ts";
 import { startCarrying } from "./officers.ts";
+import { planNamed, sailsOrdered } from "./sails-kept.ts";
 import { beatRetreat, beatToQuarters } from "./quarters.ts";
 import { back, shiver, type BackGroup } from "./deck.ts";
 import { noTimeToShorten } from "./reckoning.ts";
@@ -201,6 +202,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   }
   if (spec.kind === "handle-sail") {
     // Named sails are worked as ordered, hove to or not; the rest go on as they were going.
+    if (mine) sailsOrdered(world, v, spec); // the master's ceiling narrowed, or the sail the captain's (T160)
     if (v.sailOrder) v.sailOrder.status = "belayed";
     v.sailOrder = order;
     if (mine) world.officers.captainSailAt = world.t;
@@ -224,7 +226,10 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     if (v.sailOrder) v.sailOrder.status = "belayed";
     v.sailOrder = order;
     if (mine) world.officers.captainSailAt = world.t;
-    if (spec.kind === "make-sail") makeSail(crew, ship, cls, spec.preset, toKnots(env.wind.speed));
+    if (spec.kind === "make-sail") {
+      makeSail(crew, ship, cls, spec.preset, toKnots(env.wind.speed));
+      if (mine) planNamed(world, v, spec.preset); // the master keeps the sails under it (T160)
+    }
     else if (mine) startCarrying(world); // the master sets what he judges best, now and as things change
     else throw new Error("only our own master carries sail by his judgement");
     if (fill) fillAway(world, v, lying);
