@@ -29,6 +29,9 @@ describe("the brig closing a vessel far off in light airs", () => {
     for (let i = 0; i < 30; i++) said.push(...execute(s, "wait 1"));
     const text = said.join("\n");
     expect(text).not.toMatch(/shorten sail not to overrun Vigilante/);
+    // T147, 14 (the agent's UAT of 2026-12-20, game b, 08:01): sail made to come up with her is not "to keep pace with" her.
+    expect(text).not.toMatch(/keep pace with/);
+    expect(text).toMatch(/I must make sail to close (?:the )?Vigilante, sir: /);
     // Before: 16 cables in 45 minutes, about 10½ in thirty. Under all sail in force 2 she makes about three knots:
     expect(from - range(s.clock.world, "vigilante"), text).toBeGreaterThan(11.5 * CABLE);
   }, 300_000);

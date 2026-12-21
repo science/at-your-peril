@@ -241,6 +241,8 @@ knots".
   orders at once the smallest plan that gives the speed with a knot to spare, and says so: "I must
   make sail to keep pace with the hoy, sir: topsails." If it gives far more than he could lose by
   spilling, he shortens to that plan: "I must shorten sail not to overrun the hoy, sir: topsails."
+  Still coming up with her, or with his station on her, he says "I must make sail to close the
+  hoy, sir".
   These reports do not stop the game, and he does not ask leave. He takes a plan of whole sails
   before one that needs a reef: whole topsails are set from bare poles in about three minutes, a
   reefed plan takes about a quarter of an hour.

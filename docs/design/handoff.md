@@ -622,8 +622,8 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
   no more than are there is that many more (the coordinator's default). `ManPumps` carries `had`; every answer with
   men already there says "N more ... M in all".
 - **14, the wear's call.** Begun casting with no way on her, the "up helm" ManoeuvrePhase waits (`callWaits`) until
-  her head is cast, after "She has no way on her". The keep-pace words (the master closing a one-knot vessel) wait for
-  `text.ts`'s other changes to land.
+  her head is cast, after "She has no way on her". Making sail while closing her or coming up with his station (not
+  `near`), the master says "to close her", not "to keep pace with her" (`SailForSpeed` words, `text.ts`).
 - **15, the course held off.** `perceive().order` gives "steer W (held to N by W till the fore braces are knotted)"
   while `keepCourse` holds her off (`heldCourse`, `view.ts`). The `orders` command shows the written orders and is
   unchanged.

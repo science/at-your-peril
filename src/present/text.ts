@@ -381,7 +381,9 @@ function eventWords(e: GameEvent, world: World): string | null {
       // Keeping a vessel's speed, or a speed of our own.
       const her = d.vessel === undefined ? null : vesselName(world, d.vessel);
       if (d.laying && her) return d.more ? `Making sail to come up with ${her}, sir: ${d.preset}.` : `Shortening sail not to overrun ${her}, sir: ${d.preset}.`;
-      if (d.more) return `I must make sail to ${her ? `keep pace with ${her}` : "make the speed"}, sir: ${d.preset}.`;
+      // Coming up with her or with his station on her, not yet near it, the sail is to close her (T147, 14).
+      const st = ours(world).crew.station, closing = !!st && st.vessel === d.vessel && (st.mode === "close" || (st.conned && !st.near));
+      if (d.more) return `I must make sail to ${her ? `${closing ? "close" : "keep pace with"} ${her}` : "make the speed"}, sir: ${d.preset}.`;
       return `I must shorten sail ${her ? `not to overrun ${her}` : "to hold the speed"}, sir: ${d.preset}.`;
     }
     case "SpeedBeyond": {
