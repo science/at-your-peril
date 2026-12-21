@@ -303,7 +303,7 @@ describe("an escort beaten", () => {
     const out = stepConvoy(w, [boarded("furet")]);
     expect(cv(w, "furet").state).toBe("taken");
     expect(types(out)).toContain("PrizeTaken");
-    expect(firstCommandReport(w).join("\n")).toContain("Furet, was taken possession of");
+    expect(firstCommandReport(w).join("\n")).toContain("Furet was taken possession of under a prize crew") // named apart from the convoy (T147, 9);
   });
 });
 

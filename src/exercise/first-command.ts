@@ -292,11 +292,19 @@ export function firstCommandReport(w: World): string[] {
   const whom = unboarded === beaten.length ? (unboarded === 1 ? "her" : "them") : `the ${listed(notBoarded)}`;
   if (beaten.length) p.push(`After an action, ${listed(beaten)} struck to the sloop${unboarded ? (c.ended === "fog" ? `, but the fog came down before I could take possession of ${whom}` : `, but I could not take possession of ${whom}`) : ""}.`);
   // Sent in only when signalled to a port (ticket T24): the rest are in company.
-  if (taken.length) {
-    const one = taken.length === 1, sent = takenSent(true), kept = takenSent(false), crews = one ? "a prize crew" : "prize crews";
-    const how = !kept.length ? ` and sent in under ${crews}` : !sent.length ? ` under ${crews}, and ${one ? "is" : "are"} in company`
+  // The escorts taken named apart from the vessels of the convoy (T147, 9).
+  const isEscort = (name: string) => c.vessels.some((x) => x.role === "escort" && (w.ships.find((v) => v.id === x.id)?.ship.name ?? x.id) === name);
+  const takenHow = (names: string[]) => {
+    const one = names.length === 1, sent = takenSent(true).filter((n) => names.includes(n)), kept = takenSent(false).filter((n) => names.includes(n));
+    const crews = one ? "a prize crew" : "prize crews";
+    return !kept.length ? ` and sent in under ${crews}` : !sent.length ? ` under ${crews}, and ${one ? "is" : "are"} in company`
       : ` under prize crews: ${listed(sent)} I sent in, and ${listed(kept)} ${kept.length === 1 ? "is" : "are"} in company`;
-    p.push(`${capital(count(taken.length, "vessel"))} of the convoy, ${listed(taken)}, ${one ? "was" : "were"} taken possession of${how}.`);
+  };
+  const takenEscorts = taken.filter(isEscort), takenMerchants = taken.filter((n) => !isEscort(n));
+  if (takenEscorts.length) p.push(`${listed(takenEscorts)} ${takenEscorts.length === 1 ? "was" : "were"} taken possession of${takenHow(takenEscorts)}.`);
+  if (takenMerchants.length) {
+    const one = takenMerchants.length === 1;
+    p.push(`${one ? "A vessel" : capital(count(takenMerchants.length, "vessel"))} of the convoy, ${listed(takenMerchants)}, ${one ? "was" : "were"} taken possession of${takenHow(takenMerchants)}.`);
   }
   if (retaken.length) p.push(`I regret that ${listed(retaken)}, her prize crew being made prisoners.`);
   for (const b of boatsLost(w)) p.push(b.how === "taken" ? `The ${b.name}, in tow of the ${b.prize}, was taken with her.`

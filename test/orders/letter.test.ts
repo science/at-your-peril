@@ -84,6 +84,16 @@ describe("the letter to the Admiral", () => {
     expect(some).not.toContain("escort crippled");
   });
 
+  it("an escort taken is named apart from the vessels of the convoy (T147, 9)", () => {
+    const letter = ended((w) => {
+      rulingsOf(w.ships.find((v) => v.id === "furet")!).beaten = { t: 0, why: "men" };
+      for (const id of ["furet", "marie-jeanne"]) { cv(w, id).state = "taken"; takePrize(w, w.ships.find((v) => v.id === id)!); }
+    });
+    expect(letter).toContain("Furet was taken possession of under a prize crew, and is in company.");
+    expect(letter).toContain("A vessel of the convoy, Marie-Jeanne, was taken possession of under a prize crew, and is in company.");
+    expect(letter).not.toMatch(/vessels of the convoy, [^.]*Furet/);
+  });
+
   it("prizes kept in company are in company under prize crews; only one signalled to a port was sent in (ticket T24)", () => {
     const letter = ended((w) => {
       for (const id of ["marie-jeanne", "deux-freres"]) { cv(w, id).state = "taken"; takePrize(w, w.ships.find((v) => v.id === id)!); }
