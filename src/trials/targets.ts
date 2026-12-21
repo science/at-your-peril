@@ -127,7 +127,8 @@ function scaledFromCutter(lwlFt: number, full: string, reefed: string, slower = 
  * knots was found, only "very fast and able to sail close to the wind" and chases of nine and eleven
  * hours. So the cutter's, scaled to her 60.7 ft waterline (Froude's factor 1.64), her topsails handed
  * in force 5 where the cutter reefs. That makes her faster than the brig-sloop close-hauled and on a
- * reach, as every remark found says. She points as the cutter does, five and a half points.
+ * reach, as every remark found says. Since her refit (T141 part 2: lugs sheeted to 18°, a fine keel, 480 m²) she lies
+ * about five points in forces 3 to 5 and weathers the brig, which is held to six (`fullAndBy`).
  */
 export const LUGGER_TARGETS: readonly Target[] = scaledFromCutter(60.7, "plain sail", "lugs");
 

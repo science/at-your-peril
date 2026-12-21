@@ -13,7 +13,7 @@
  * fore-and-aft sail, with the cutter's curve: it cannot be sheeted as close as a jib.
  *
  * ESTIMATES (marked where they stand): waterline, mean draught, every sail's area and centre (the
- * research's shares of about 435 m², a brig's canvas for her displacement: the main lug 40%, the fore
+ * research's shares of 480 m², within its 400 to 600 for a heavily canvassed war lugger: the main lug 40%, the fore
  * lug a third, the mizzen and the two topsails a tenth each, the jib the rest), the guns' places. Hull and
  * rig coefficients are CALIBRATION values (src/trials/calibrate.ts `lugger`, LUGGER_TARGETS).
  *
