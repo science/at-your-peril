@@ -824,6 +824,33 @@ held to the ceiling only by its place on the ladder. "topsails" has none, so not
 is now judged by its canvas. Golden unchanged (21 scenarios); the test is in `test/cli/fighting-sail.test.ts`
 ("closing her station with the courses hauled up").
 **Measured:** the course fires over the 80 first-command fights, before and after, follow in a docs-only landing.
+### T160: a sail plan named is the master's to keep (2026-12-21, sails-kept worktree, session 4b)
+
+From the user's UAT of 2026-12-20, passed on by the coordinator: "set fighting sails command or anything similar
+should not cede sails from the master: he should continue to adjust based on points of sail etc." What was built,
+what was found and the measure are in `docs/design/the-con.md`, "As built", the T160 entry. In short:
+
+- **The ceiling.** `world.officers.carrying.ceiling` ({name, allowed}: each square sail and studding sail the plan
+  sets, with its least reef), set by `planNamed` when the captain names a plan for our ship (`src/orders/orders.ts`,
+  the `make-sail` branch) and narrowed by `sailsOrdered` (`src/orders/sails-kept.ts`) when he takes in a course,
+  topgallant, royal or studding sail. `withinCeiling` and `sailCeiling` (`src/orders/judgement.ts`): fore-and-aft
+  sails other than studding sails are free. `recommendSail` keeps within it unless asked `free` (the
+  could-carry-more offer). `conOf` gives sail work `plan`.
+- **The captain's single sails.** A handle-sail order while the master keeps the sails: the sail is `held`
+  (`heldSails`), `makeSail` (`src/crew/master.ts`) leaves held sails alone, and the master says "The X is yours,
+  sir; I keep the rest." (`src/cli/session.ts`). With the captain's sails it changes nothing, except the last
+  courses hauled up (`coursesUp`), which name "fighting sail".
+- **No plan:** `make-sail` with `own: true` (`src/orders/types.ts`) for the master's own work (`src/orders/anchors.ts`
+  coming to and after letting go, `allowForTow` in `src/orders/tow.ts`) clears `carrying`; a coded commander of ours
+  (`v.officer`, matches) names none.
+- **Spares** (`src/orders/spares.ts`): a sail not yet reported shot away is not bent (`untold`); a spare bent is not set
+  above the ceiling (`aboveCeiling`).
+- **Tests moved:** the words in `test/cli` (session, watch-words, lay-aboard-words and -sail, watch-demo,
+  alongside-demo, officers-demo rewritten), the sail drill's steps 6 and 8, the situation's moment, the inquiry
+  tests' orders, the nerve demo's seed (17, the only one of 1 to 25 that holds every step).
+- **Not mended, found on the way:** "Courses hauled up, sir." said twice in the nerve game; it is so on main before
+  T160.
+
 ### T152 and T153: the ladder shown, and her head and the log on the chart (2026-12-20, ladder-shown worktree, session 75)
 
 The user's UAT, by the coordinator. **T152:** going below is time taken, not a slow page. The captain's frame's

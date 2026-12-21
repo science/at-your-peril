@@ -665,6 +665,46 @@ well down the list.
     should start further off, so that the intercept saves more than the close work varies; and
     whether the close work should be made steadier first (it keeps its own fixed ladder, K6).
 
+- **T160, a sail plan named is the master's to keep (the user's UAT, 2026-12-20).** The user: "set fighting
+  sails command or anything similar should not cede sails from the master: he should continue to adjust based
+  on points of sail etc." Before, a plan named gave the captain the sails ("The sails are yours, sir.") and the
+  master did nothing more with them until a new order.
+  - **A plan named is a ceiling.** The master keeps the sails ("I have the sails, sir." when they change hands),
+    with a new kind of sail work, `plan` (`conOf`, `src/orders/con.ts`). He judges the sail by point of sail
+    and wind as under "all she'll bear" (`shiftSail`, `src/orders/officers.ts`), choosing only among the plans
+    that set no square sail or studding sail above the ceiling and none reefed less than it allows
+    (`withinCeiling`, `ceilingOf`, `sailCeiling` in `src/orders/judgement.ts`). The fore-and-aft sails, except
+    studding sails, are his to set or take in freely. The state is `world.officers.carrying.ceiling`, with
+    `plan` (the plan he has set under it) and `held` (sails the captain holds singly), set by `planNamed` and
+    `sailsOrdered` in `src/orders/sails-kept.ts`.
+  - **Asked his intentions:** "carry what serves her, and no more than topsails" (`src/present/con.ts`).
+  - **He still offers more than the plan** (could-carry-more, and studding sails on a run under all plain sail),
+    for that is the captain's choice. His other sail advice (studding sails forward of the beam, pressed hard)
+    is not asked under a plan, for he acts on it himself.
+  - **Station and speed orders take the ceiling** while it stands: `stationLimits` keeps only plans within it,
+    and its floor is the ceiling when even the least of the station's plans is above it.
+  - **A single sail ordered while he keeps the sails is the captain's:** "The fore course is yours, sir; I keep
+    the rest." (`src/cli/session.ts`). `makeSail` (`src/crew/master.ts`) takes a list of sails to leave as they
+    are. A course, topgallant, royal or studding sail taken in narrows the ceiling instead, and when the last
+    course comes up its name becomes "fighting sail".
+  - **With the sails the captain's** (no plan named, at a level's start), a single sail ordered leaves them his,
+    as before. Hauling up the courses is a plan named even then: "make fighting sail" (read as the courses
+    hauled up and the topgallants taken in) and "up courses" give the master the sails under fighting sail, as
+    does his own haul-up under T137.
+  - **What names no plan:** the master's own sail work on the ship (`make-sail` with `own`: bringing her to an
+    anchor, shortening for a tow), which ends any plan the captain named; and a coded commander of ours in a
+    match (`v.officer`), who chooses her sail at each decision as other ships' commanders do. Found by the area's
+    tests: weighing after "anchor here" kept a bare-poles ceiling and she got under way under staysails alone,
+    and a match fought with the officers on differed from one with them off.
+  - **Two faults mended on the way, both found by the sail drill:** the master bent a spare of himself before he
+    had reported the sail shot away (now `untold` holds it, as it held his offer, T81); and a spare bent for a
+    sail split while drawing was set even when the captain had since named a plan without it (`aboveCeiling`,
+    `src/orders/spares.ts`).
+  - **Golden:** every scenario changes, for each script opens with "make plain sail", whose reply now ends "I have
+    the sails, sir.", and the master shifts sail as she turns. Par, the master's own run, moves with it.
+  - **Measured** (the first command, ruse and straight plans, seeds 1 to 20, umpires' damage, escorts
+    coordinated, `scripts/escorts.ts`): FIGURES.
+
 ## Out of scope
 
 - **Laying aboard on the new judgement** (K6).
