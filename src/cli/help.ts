@@ -274,8 +274,10 @@ ${more("sails.md")}`,
 
 Only with the ship's company in action switched on (npm start first-command -- --nerve), which is
 still being built. In a real fight a man struck down near where you stand on deck may be you. You
-are wounded and carried below to the cockpit, and are out of the fight for the rest of the day.
-You are never killed, and you are well again by the next mission.
+are wounded and carried below to the cockpit, and are out of the fight for the rest of the day
+(about one first command in ten). You are never killed, and you are well again by the next mission.
+The first lieutenant takes the deck at once ("I have the ship! Stand to your guns!"), which halves
+the shock of your fall to the people, unless the officers have fallen already.
 
 In the cockpit you have no chart and no compass, and cannot go on deck again: the surgeon will not
 hear of it. The first lieutenant has the ship. He fights her against the nearest enemy fighting
@@ -2028,8 +2030,8 @@ Your remedies, each answered by the first lieutenant:
   lay the hatches            a midshipman at every ladder: half a breaking crew is held at its
                              guns, and the men turned back may steady again
   give them a cheer          every crew a little steadier for a few minutes
-  send Mr Lisle to the after guns   an officer with a crew: it wears at half while he is there,
-                             and steadies again sooner ("a midshipman to the forward guns")
+  send Mr Lisle to the after guns   an officer with a crew: half the wear and half the odds of
+                             breaking; the first lieutenant offers one when she will rake us
   nail the colours to the mast   steadies men who believe in you; nothing to men who do not
 Go below to the chart in action and they feel it.
 

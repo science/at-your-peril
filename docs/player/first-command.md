@@ -673,6 +673,11 @@ stand on the quarterdeck may be you. You are wounded and carried below to the co
 fight for the rest of the day. You are never killed, and you are well again by the next mission,
 as a captain in the novels of the period always is.
 
+It is not common: about one first command in ten. When you fall the first lieutenant takes the deck
+at once, for all to hear: "The captain's hit! Carry him below, handsomely there. I have the ship!
+Stand to your guns!" That steadies the people: the shock of your fall is half what it would be,
+unless the officers have fallen already.
+
 In the cockpit you have neither the chart nor the tell-tale compass, and you cannot go on deck again:
 the surgeon will not hear of it. The first lieutenant has the ship. He fights her by his own
 judgement against the nearest enemy fighting you. When she strikes or breaks off he turns to the

@@ -104,6 +104,8 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
       // own loop passes none; every --remedies figure before 2026-12-19 night was a second run without them).
       const give = (x: string) => { const y = execute(s, x); tell?.(x, y); };
       if (ours(w).nerve && !ours(w).remedies?.hatches) for (const x of ["lay the hatches", "nail the colours to the mast"]) give(x);
+      // The first lieutenant's offer of an officer to the guns she will rake (T139, 3): taken, as a player would.
+      if (said.some((l) => /Shall I send .* as well\?/.test(l)) && w.officers.inquiry?.kind === "rake-officer") give("yes");
       for (const l of said) {
         const m = /The men at (the [a-z ]+?) are flagging/.exec(l);
         if (!m) continue;

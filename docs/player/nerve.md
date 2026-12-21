@@ -27,7 +27,8 @@ fall about them and elsewhere in the ship, with each shock, and over a long figh
 The shocks are:
 - a raking shot (it shakes the guns at the end of the ship it comes in at);
 - a gun dismounted, with its men struck about it (it shakes that gun's crew);
-- the captain struck down, or a third of the officers;
+- the captain struck down (half the shock when the first lieutenant takes the deck), or a third of
+  the officers;
 - the enemy laying her aboard with her boarders at the rail;
 - boarders ordered away.
 
@@ -116,7 +117,11 @@ an officer's place and the colours are noted and take hold at quarters.
   cheer within ten minutes does half as much.
 - `send Mr Lisle to the after guns` (or "a midshipman to the forward guns", "steady the men in the
   waist"): an officer stands with that crew. While he is there, what the fight takes out of it
-  weighs half as much, and a flagging crew steadies again sooner. Sent elsewhere, what he saved them
+  weighs half as much, a shock is half as likely to break it, and a flagging crew steadies again
+  sooner. Each division of guns has its own officer already: the one you send goes as well, so the
+  officers stand thickest where you expect the worst. When the master warns that she will rake us,
+  and no officer has been sent to that end, the first lieutenant offers one: "She'll rake us from
+  astern, sir. Shall I send Mr Lisle to the after guns as well?" Yes sends him. Sent elsewhere, what he saved them
   stays, but from then on they feel the fight in full. With no officer named, the first lieutenant sends the second lieutenant,
   then a midshipman (two can be spared), then the gunner. The master has the con, and the surgeon and
   purser their work below: they are not sent. The groups: the forward guns, the guns in the waist,
