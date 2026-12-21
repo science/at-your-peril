@@ -160,7 +160,7 @@ function flagship(c: Career): SceneScript {
     : c.background === "merchant" ? [`Then: "They tell me your father's house knows the trade of that coast. So much the better, if you can keep your own counsel."`] : [];
   const orders = paragraphs(
     "By the Commissioners for executing the Office of Lord High Admiral of Great Britain and Ireland, &c.",
-    `You are hereby required and directed to proceed without loss of time in His Majesty's Sloop the ${ship} under your command to Jersey, and there put yourself under the direction of Captain Philippe d'Auvergne, Prince de Bouillon, on a particular service, following such orders as you shall receive from him; and to keep the whole of it secret. For which this shall be your order.`,
+    `You are hereby required and directed to proceed without loss of time in His Majesty's Sloop the ${ship} under your command to Jersey, and there put yourself under the direction of Captain Philippe d'Auvergne, Prince de Bouillon, on a particular service, following such orders as you shall receive from him; and to keep the whole of it secret. Hereof you are not to fail, as you will answer the contrary at your peril. For which this shall be your order.`,
     `To ${c.name}, Esquire, Commander of His Majesty's Sloop the ${ship}. Given under our hands, the 21st of November, 1796.`);
   // The orders kept in his papers, whatever he answers.
   const kept: Effect = { letter: { date: "November 1796", from: "the Admiralty", to: c.name, lines: orders.filter(Boolean) } };

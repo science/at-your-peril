@@ -621,6 +621,15 @@ From journal `2026-12-21T04-28-56-first-command.jsonl` (`npx tsx src/cli/journal
 - **T162, a compass letter alone.** "n" left `YES_NO`, `CONFIRM_NO` and the replies' no; a bare N, S, E or W leaves an
   officer's question open (`closeInquiry` skipped). "s" is no longer the status: "st". Tests:
   `test/cli/compass-letters.test.ts`.
+- **T159, run the guns in.** A fifth gun job, "run-in" (`guns.ts`): wanted cast loose with the gun run out, it is
+  hauled in (`RUN_IN_S`, 12 s, an estimate) and stays cast loose and loaded; `runIn(world, side?, v, port?)`, the
+  report `GunsRunIn` for the sides run in only. Securing is unchanged (straight to lashed). The intent is
+  `{ kind: "guns", work: "run-in", side?, port? }`; until Jev learns a `run_in_guns` verb (queued), its
+  `secure_guns` and `shift_chasers` of words that say "run ... in" are read as running in (`decide.ts`). Tests:
+  `test/orders/run-in.test.ts`, `test/cli/run-in.test.ts`.
+- **T169, "at your peril".** The Admiralty's Jersey orders (`interlude.ts`) and both forms of the raid's
+  (`raid-level.ts`) now carry the warning. `test/cli/at-your-peril.test.ts` creates every scenario and reads its
+  `levelOrders`, and reads every intro page and scene beat titled as orders, so a new level or scene cannot leave it out.
 
 ### T149 and T145: the day complete with a success, and alerts on both pages (2026-12-20, strangers worktree, session ce)
 
