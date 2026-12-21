@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { CABLE } from "../../src/core/units.ts";
-import { herHarm, HOLES_SEEN_RANGE } from "../../src/orders/seen.ts";
+import { herHarm, holesSeenWithin, HOLES_SEEN_RANGE } from "../../src/orders/seen.ts";
 import { rulingsOf, stepRulings, type Ruling } from "../../src/orders/rulings.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
@@ -60,10 +60,10 @@ describe("what the glass shows at two or three cables", () => {
     expect(looks(w, 610)).toEqual(["First lieutenant: The Vigilante as she looks, sir: we've hulled her; holes in her canvas."]);
   });
 
-  it("a glancing ball is not a hit he can see", () => {
+  it("a glancing ball is no hit, but scores her side where it glanced off (T163)", () => {
     const w = at(2);
     rulingsOf(brig(w)).log.push(ruling({ kind: "glanced" }));
-    expect(looks(w, 610)).toEqual(["First lieutenant: The Vigilante shows no harm that I can see, sir."]);
+    expect(looks(w, 610)).toEqual(["First lieutenant: The Vigilante as she looks, sir: her side scored where shot glanced off."]);
   });
 
   it("beyond three cables the holes are not made out: no harm that he can see", () => {
@@ -77,6 +77,29 @@ describe("what the glass shows at two or three cables", () => {
     struck(w);
     expect(harmWords(herHarm(brig(w), 2 * CABLE))).toBe("we're hulling her again and again; her canvas full of holes; her foremast looks wounded");
     expect(harmWords(herHarm(brig(w), 4 * CABLE))).toBe("no harm to be seen");
+  });
+});
+
+describe("the holes drawn and the harm the glass reports agree (T163, the user's UAT)", () => {
+  it("one rule: about six cables by the glass, three by eye", () => {
+    expect(holesSeenWithin(true)).toBe(6 * CABLE);
+    expect(holesSeenWithin(false)).toBe(HOLES_SEEN_RANGE);
+  });
+
+  it("a ball through her at five cables: hulled by the glass, not by eye; at eight, neither", () => {
+    const w = at(5);
+    rulingsOf(brig(w)).log.push(ruling({ kind: "through" }));
+    expect(harmWords(herHarm(brig(w), 5 * CABLE, true))).toBe("we've hulled her");
+    expect(harmWords(herHarm(brig(w), 5 * CABLE))).toBe("no harm to be seen");
+    expect(harmWords(herHarm(brig(w), 8 * CABLE, true))).toBe("no harm to be seen");
+  });
+
+  it("glancing balls alone: her side scored; once a ball is in her, hulled and no more of the scoring", () => {
+    const w = at(5), log = rulingsOf(brig(w)).log;
+    log.push(ruling({ kind: "glanced" }), ruling({ kind: "glanced" }));
+    expect(harmWords(herHarm(brig(w), 5 * CABLE, true))).toBe("her side scored where shot glanced off");
+    log.push(ruling({ kind: "lodged" }));
+    expect(harmWords(herHarm(brig(w), 5 * CABLE, true))).toBe("we've hulled her");
   });
 });
 

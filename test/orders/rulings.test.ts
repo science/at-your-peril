@@ -21,6 +21,16 @@ function struck(w: World, part: Record<string, unknown>, o: { speed?: number; sh
 const side = (u = 0, z = 2.2) => ({ part: "hull", face: "side", side: "larboard", u, z, below: z < 0, raking: false });
 const target = (w: World): Vessel => w.ships.find((v) => v.id === "target")!;
 
+describe("the mark a hull strike leaves, as it was ruled (T163)", () => {
+  it("a ball through or lodged leaves a hole on the strike drawn; one that glanced, a scar", () => {
+    const w = engaged({ south: 300 }), g = (w.gunnery ??= { flights: [], effects: [], falls: [], next: {} });
+    g.effects.push({ kind: "strike", x: 0, y: 0, t: w.t, part: "hull", z: 2.2, flight: 1 }, { kind: "strike", x: 0, y: 0, t: w.t, part: "hull", z: 2.2, flight: 2 });
+    const ev = (data: Record<string, unknown>): GameEvent => ({ t: w.t, type: "ShotStruck", significance: 0, data });
+    stepRulings(w, [ev(struck(w, { ...side(), inc: 75, flight: 1 })), ev(struck(w, { ...side(), inc: 0, flight: 2 }))]);
+    expect(g.effects.map((e) => e.mark)).toEqual(["scar", "hole"]);
+  });
+});
+
 describe("whether a ball goes through (gunnery.md, D8)", () => {
   it("goes as Robins and the Victory's figures: an 18-pounder at 1,200 ft/s about 30 inches of oak, a 32 at 100 yards about 46", () => {
     expect(ballDiameter(18)).toBeCloseTo(0.129, 2);

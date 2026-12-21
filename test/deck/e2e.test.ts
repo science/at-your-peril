@@ -1483,3 +1483,55 @@ describe.skipIf(!RUN)("the guns' crews crouch out of the captain's line of sight
     expect(errors).toEqual([]);
   });
 });
+
+describe.skipIf(!RUN)("the holes drawn agree with what the glass reports (T163, the user's UAT)", () => {
+  let browser: Browser, page: Page, server: VizServer, session: Session;
+  const errors: string[] = [];
+  type H = { __deck: { holes(id: string): { scar?: true }[]; look: { yaw: number; pitch: number } } };
+
+  beforeAll(async () => {
+    const { engaged, sail } = await import("../orders/support.ts");
+    const { runOut } = await import("../../src/orders/guns.ts");
+    // A frigate abeam five cables off to the south, our starboard guns run out and laid on her.
+    const w = engaged({ south: 900, gunnery: 1 });
+    runOut(w, "starboard");
+    sail(w, 300);
+    session = createSession(w, { scenario: "holes", seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("a broadside at five cables leaves holes, or scrapes where balls glanced off, in her side as the page draws it", async () => {
+    const { fireBroadside } = await import("../../src/orders/firing.ts");
+    const w = session.clock.world;
+    expect(fireBroadside(w)).toMatchObject({ ok: true });
+    // Six tenths of a second of game time a frame, so each strike reaches the page while it is fresh.
+    for (let i = 0; i < 40; i++) { execute(session, "wait 0.01"); await page.waitForTimeout(150); }
+    const marks = await page.evaluate(() => (window as unknown as H).__deck.holes("target"));
+    expect(marks.length).toBeGreaterThan(0);
+    // What the glass study reads of her side at the same range (orders/seen.ts): hulled if any is a hole, scored if all scars.
+    const { herHarm } = await import("../../src/orders/seen.ts");
+    const her = w.ships.find((v) => v.id === "target")!, us = ours(w).ship;
+    const harm = herHarm(her, Math.hypot(her.ship.x - us.x, her.ship.y - us.y), true);
+    expect(!!harm.hulled || !!harm.scored).toBe(true);
+    if (marks.some((m) => !m.scar)) expect(harm.hulled).toBeDefined();
+    if (SHOTS) {
+      mkdirSync(SHOTS, { recursive: true });
+      await page.evaluate(() => { const d = (window as unknown as H).__deck; d.look.yaw = 90; d.look.pitch = -1; });
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: join(SHOTS, "23-holes.png") });
+    }
+    expect(errors).toEqual([]);
+  });
+});

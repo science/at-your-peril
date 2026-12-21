@@ -450,8 +450,8 @@ officer whose matter it is, when he would know it:
 - **How she looks.** In the fight, with both ships at quarters, the first lieutenant says every ten
   minutes how the enemy looks from your deck: her sails shot away or split, masts gone, her fire
   slackening, low in the water, men seen falling on her deck within two cables. Within three cables
-  his glass shows more: "we've hulled her" (or "we're hulling her again and again"), holes in her
-  canvas or her canvas full of holes, a mast struck, her rigging cut about. A mast he names by the
+  he makes out more: "we've hulled her" (or "we're hulling her again and again"; "her side scored
+  where shot glanced off" while no ball has gone in), holes in her canvas or her canvas full of holes, a mast struck, her rigging cut about. A mast he names by the
   grade your carpenter would give it ("a shot in her foremast", "her foremast looks wounded", "her
   mainmast badly wounded: it's working", "her mizzen tottering"), and only for a ball that took a
   twentieth of its strength or worsened its grade: a graze, or grape, shows nothing. Otherwise she shows no

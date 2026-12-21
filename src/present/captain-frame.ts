@@ -23,6 +23,7 @@
  * nor has seen leaves the frame the same, byte for byte (test/present/captain-frame.test.ts).
  */
 // The world first: its modules load in the order the game itself loads them (signals before the officers who read them).
+import { holesSeenWithin } from "../orders/seen.ts";
 import { anchorsSeen, type AnchorsSeen } from "./anchors-seen.ts";
 import { landPlace, type LandPlace } from "./land.ts";
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
@@ -103,7 +104,8 @@ export interface PovFrame {
   /** Shot in flight, where seen: offset (m) and height above the sea (m). */
   shot: { dx: number; dy: number; z: number }[];
   /** Where shot fell or struck in the last seconds, where seen; a strike with what it struck and the ball's height (m), as the eye sees it strike. */
-  falls: { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike" | "earth"; part?: string; z?: number }[];
+  /** `mark`: a hull strike as ruled, a hole or a scar, within the glass's range of us (T163): beyond it no mark is made out. */
+  falls: { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike" | "earth"; part?: string; z?: number; mark?: "hole" | "scar" }[];
   /** What the captain is told: the text game's view of the same beliefs. */
   told: CaptainView;
   /** Where he is (the-chart-table.md, model 1): on deck or below, and where he is going if he is on the ladder. */
@@ -447,6 +449,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
   const falls = (world.gunnery?.effects ?? []).filter((e) => seenPoint(e.x, e.y, 3)).map((e) => ({
     dx: e.x - at.x, dy: e.y - at.y, age: world.t - e.t, kind: e.kind,
     ...(e.kind === "strike" && e.part ? { part: e.part } : {}), ...(e.kind === "strike" && e.z !== undefined ? { z: e.z } : {}),
+    ...(e.kind === "strike" && e.mark && Math.hypot(e.x - at.x, e.y - at.y) <= holesSeenWithin(true) ? { mark: e.mark } : {}),
   }));
   return { things, reported, ghosts, shot, falls };
 }

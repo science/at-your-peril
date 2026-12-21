@@ -167,7 +167,9 @@ the hands stand and work.
   it is slower: three seconds and eight at two miles, four and ten from four miles. Close aboard,
   when her masthead is above the glass, her name and what you made out stand on her in the glass.
   Her harm: sails shot away or split, masts gone, her fire slackening, low in
-  the water, or "no harm to be seen". The figures are good but not exact: worse the further off she
+  the water, and within six cables shot in her side, or "no harm to be seen". A ball through her side
+  or lodged in it is drawn as a hole, one that glanced off as a pale scrape, and only within those six
+  cables, as the glass would show it. The figures are good but not exact: worse the further off she
   is and the dimmer the air, and a little worse if the glass was not steadied with the left button.
   Beyond two miles her sails are too far off to make out. The lines stay about 30 seconds and are
   gone sooner if she alters course, changes her speed or her sail; keep the glass on her and she is

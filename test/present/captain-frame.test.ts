@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CABLE } from "../../src/core/units.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
 import { landingLevel } from "../../src/cli/landing-level.ts";
@@ -229,6 +230,16 @@ describe("where the captain is, in his frame (the-chart-table.md, model 1)", () 
       expect(f.z).toBeGreaterThanOrEqual(0);
     }
     expect(strikes.some((f) => f.part === "hull")).toBe(true);
+    // A hull strike in sight of the glass is marked as it was ruled: a hole, or a scar where it glanced (T163).
+    for (const f of strikes.filter((x) => x.part === "hull")) expect(["hole", "scar"]).toContain(f.mark);
+  });
+
+  it("marks a hull strike as a hole or a scar only within the glass's range: beyond it, the strike alone (T163)", () => {
+    const w = engaged({ south: 500 }), me = ours(w).ship, g = (w.gunnery ??= { flights: [], effects: [], falls: [], next: {} });
+    g.effects.push({ kind: "strike", x: me.x, y: me.y - 5 * CABLE, t: w.t, part: "hull", z: 2, mark: "hole" });
+    g.effects.push({ kind: "strike", x: me.x, y: me.y - 8 * CABLE, t: w.t, part: "hull", z: 2, mark: "scar" });
+    const hull = captainFrame(w).falls.filter((f) => f.kind === "strike" && f.part === "hull").sort((a, b) => b.dy - a.dy);
+    expect(hull.map((f) => f.mark)).toEqual(["hole", undefined]);
   });
 });
 

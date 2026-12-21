@@ -66,7 +66,7 @@ export interface ShipModel {
   /** Leave off the fine work (ratlines, running rigging, small fittings) beyond a few cables (m from the eye). */
   detail(distance: number): void;
   /** Shot holes in her side (holes.ts): each drawn outside and in, where it struck. */
-  holes(list: readonly { x: number; side: 1 | -1; z: number }[]): void;
+  holes(list: readonly { x: number; side: 1 | -1; z: number; scar?: true }[]): void;
   /** Each gun that may go to a chase port, as drawn: at its broadside port or the chase port, in or out, and which way it points (body x, y). */
   chaseDrawn(): { gun: string; at: "broadside" | "bow" | "stern"; out: boolean; points: [number, number] }[];
   /**
@@ -330,17 +330,31 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   holeMesh.visible = false;
   holeMesh.frustumCulled = false;
   root.add(holeMesh);
+  // A ball that glanced off (T163): a pale scrape along her side, outside only.
+  const scarMat = new THREE.MeshLambertMaterial({ map: scarMap(), alphaTest: 0.4, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  materials.push({ m: scarMat, base: scarMat.color.clone() });
+  const scarMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.7, 0.3), scarMat, HOLES);
+  scarMesh.count = 0;
+  scarMesh.visible = false;
+  scarMesh.frustumCulled = false;
+  root.add(scarMesh);
   let holesShown = -1;
   const form = hullForm(h);
-  const holes = (list: readonly { x: number; side: 1 | -1; z: number }[]) => {
+  const holes = (list: readonly { x: number; side: 1 | -1; z: number; scar?: true }[]) => {
     if (list.length === holesShown) return;
     holesShown = list.length;
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
-    let n = 0;
+    let n = 0, scars = 0;
     for (const hole of list.slice(0, HOLES)) {
       const x = Math.max(-h.lwl / 2 + 0.5, Math.min(h.lwl / 2 - 0.5, hole.x));
       const z = Math.max(0.25, Math.min(form.top + form.sheer(x) - 0.2, hole.z));
       const half = halfBreadthAt(h.outline, x) * form.tumble(z);
+      if (hole.scar) {
+        q.setFromAxisAngle(up, hole.side > 0 ? 0 : Math.PI);
+        m.compose(new THREE.Vector3(x + form.rake(x, z), z, hole.side * (half + 0.03)), q, one);
+        scarMesh.setMatrixAt(scars++, m);
+        continue;
+      }
       for (const face of [1, -1]) {
         // The plane faces the scene's +z (her starboard): turned for the larboard side, and again for the inside.
         q.setFromAxisAngle(up, hole.side * face > 0 ? 0 : Math.PI);
@@ -351,6 +365,9 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
     holeMesh.count = n;
     holeMesh.visible = n > 0;
     holeMesh.instanceMatrix.needsUpdate = true;
+    scarMesh.count = scars;
+    scarMesh.visible = scars > 0;
+    scarMesh.instanceMatrix.needsUpdate = true;
   };
   return {
     root,
@@ -508,6 +525,27 @@ function hullForm(h: ShipShape["hull"]) {
 
 /** A shot hole and its splinters: a ragged black hole in a ring of raw wood, clear beyond. */
 let holeTexture: THREE.Texture | null = null;
+/** A ball's scrape where it glanced off (T163): the paint and the outer plank torn away in a pale streak. */
+let scarTexture: THREE.Texture | null = null;
+function scarMap(): THREE.Texture {
+  if (scarTexture) return scarTexture;
+  const c = document.createElement("canvas");
+  c.width = 64; c.height = 32;
+  const g = c.getContext("2d")!;
+  let s = 11;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  g.beginPath();
+  for (let i = 0; i <= 20; i++) { const x = 4 + (i / 20) * 56; g.lineTo(x, 16 - (3 + 6 * Math.sin((i / 20) * Math.PI)) * (0.7 + 0.6 * r())); }
+  for (let i = 20; i >= 0; i--) { const x = 4 + (i / 20) * 56; g.lineTo(x, 16 + (2 + 5 * Math.sin((i / 20) * Math.PI)) * (0.7 + 0.6 * r())); }
+  g.closePath();
+  g.fillStyle = "rgba(214,186,140,1)"; // the raw wood under the paint
+  g.fill();
+  g.strokeStyle = "rgba(150,118,80,1)"; g.lineWidth = 1.5;
+  for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(10 + 10 * i, 14 + 2 * r()); g.lineTo(22 + 10 * i, 15 + 2 * r()); g.stroke(); }
+  scarTexture = new THREE.CanvasTexture(c);
+  return scarTexture;
+}
+
 function holeMap(): THREE.Texture {
   if (holeTexture) return holeTexture;
   const c = document.createElement("canvas");

@@ -781,6 +781,11 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
     const v = world.ships.find((x) => x.id === e.data?.target);
     if (!v) continue;
     const ruling = rule(world, v, e.data as unknown as Struck);
+    // The strike as it is drawn takes the ruling's mark: a hole, or a scar where the ball glanced off (T163).
+    if (ruling && e.data?.part === "hull") {
+      const fx = world.gunnery?.effects.find((x) => x.kind === "strike" && x.part === "hull" && !x.mark && x.flight === e.data!.flight && Math.abs(x.t - e.t) < 1e-6);
+      if (fx) fx.mark = ruling.kind === "glanced" ? "scar" : "hole";
+    }
     if (ruling) { const list = byShip.get(v) ?? []; list.push(ruling); byShip.set(v, list); }
   }
   for (const v of world.ships) {

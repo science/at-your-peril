@@ -1733,8 +1733,9 @@ function lookParts(d: Record<string, unknown>): string[] {
   if (d.fire === 2) parts.push("little left of her broadside");
   if (d.low) parts.push("low in the water");
   if (d.men) parts.push("men falling on her deck");
-  // What a glass shows within three cables (orders/seen.ts, HOLES_SEEN_RANGE).
+  // What shows of her side within holesSeenWithin (orders/seen.ts): three cables by eye, six by the glass.
   if (d.hulled) parts.push(d.hulled === 2 ? "we're hulling her again and again" : "we've hulled her");
+  if (d.scored) parts.push("her side scored where shot glanced off");
   if (d.holed) parts.push(d.holed === 2 ? "her canvas full of holes" : "holes in her canvas");
   for (const m of (d.wounded as MastSeen[] | undefined) ?? []) parts.push(mastSeenWords(m));
   if (d.rigging) parts.push("her rigging cut about");
@@ -1749,7 +1750,7 @@ function mastSeenWords(m: MastSeen): string {
 }
 
 /** Her harm as studied through the glass (orders/study.ts): the first lieutenant's words, or "no harm to be seen". */
-export function harmWords(h: { away: string[]; split: string[]; masts: string[]; fire: number; low: boolean; hulled?: number; holed?: number; wounded?: MastSeen[]; rigging?: boolean } | null): string {
+export function harmWords(h: { away: string[]; split: string[]; masts: string[]; fire: number; low: boolean; hulled?: number; holed?: number; wounded?: MastSeen[]; rigging?: boolean; scored?: boolean } | null): string {
   const parts = h ? lookParts(h as unknown as Record<string, unknown>) : [];
   return parts.length ? parts.join("; ") : "no harm to be seen";
 }

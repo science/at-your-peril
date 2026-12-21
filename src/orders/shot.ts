@@ -96,6 +96,10 @@ export interface ShotEffect {
   part?: "hull" | "sail" | "mast" | "rigging" | "deck" | "canvas" | "cask" | WorksStrike["part"];
   /** For a strike: the ball's height above the water (m), where it struck. */
   z?: number;
+  /** For a strike: the flight that made it, so its ruling can mark it (T163). */
+  flight?: number;
+  /** For a strike on a hull, once ruled (rulings.ts): a hole where the ball went through or lodged, a scar where it glanced (T163). */
+  mark?: "hole" | "scar";
 }
 
 export interface Gunnery {
@@ -223,7 +227,7 @@ export function stepShot(world: World, dt: number): GameEvent[] {
       for (const st of hit?.strikes ?? []) {
         // A strike on a battery's works is ruled by the battery (battery.ts), not by a ship's umpire.
         events.push({ t, type: hit!.works ? "BatteryStruck" : "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, from: { ...s.origin }, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Math.hypot(f.vx, f.vy, f.vz), ...(s.heated ? { heated: true } : {}), ...st } });
-        g.effects.push({ kind: "strike", x: f.x, y: f.y, t, part: st.part, z: f.z });
+        g.effects.push({ kind: "strike", x: f.x, y: f.y, t, part: st.part, z: f.z, flight: s.id });
         if (st.part !== "sail" && st.part !== "canvas" && st.part !== "rigging" && st.part !== "men" && st.part !== "deck") f.alive = false;
       }
       if (!f.alive) break;

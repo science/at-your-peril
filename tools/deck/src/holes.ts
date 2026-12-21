@@ -2,23 +2,21 @@
  * Shot holes seen in a hull (T17; the page only). The captain's frame shows each strike of a ball that
  * he can see, for a few seconds: where it struck (m from our ship), how high, and what (`falls`). The
  * page keeps each strike on a hull, the first time it is seen, in the struck ship's own axes, and draws
- * a hole there for as long as the page is open. Nothing is kept that the frame did not show.
+ * a hole there for as long as the page is open, or a scar where the ball glanced off. Only a strike the
+ * frame marks is kept: the frame marks those within the glass's range, as the glass study reads them (T163).
  */
-
-/** Beyond this (m) a shot hole in another ship's side is not made out, even through the glass (ESTIMATE). */
-export const HOLE_SEEN = 1800;
 
 /** A strike is taken in only within this many seconds of it (s), and one seen again is the same within this (m). */
 const FRESH = 1.5, SAME_M = 1.2;
 
 /** A hole in her side: along her (m forward of midships), which side (+1 starboard), and its height above the water (m). */
-export interface Hole { x: number; side: 1 | -1; z: number }
+export interface Hole { x: number; side: 1 | -1; z: number; /** A ball that glanced off: a pale scrape, not a hole (T163). */ scar?: true }
 
 /** A ship as the page has her: her centre (m east, m north of ours), heading (deg), length and breadth (m). */
 export interface HullAt { dx: number; dy: number; heading: number; lwl: number; beam: number }
 
 /** A strike in the frame: as `PovFrame.falls` carries it. */
-export interface Strike { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike" | "earth"; part?: string; z?: number }
+export interface Strike { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike" | "earth"; part?: string; z?: number; mark?: "hole" | "scar" }
 
 /** Where a strike lies in a ship's own axes, or null if it is not in her hull. */
 export function holeAt(p: { dx: number; dy: number; z: number }, s: HullAt): Hole | null {
@@ -45,21 +43,21 @@ export class HoleBook {
     this.seen = this.seen.filter((s) => t - s.t < 2 * FRESH);
     for (const f of falls) {
       // Taken in only while fresh, so the ship struck has not moved on from where she was struck.
-      if (f.kind !== "strike" || f.part !== "hull" || f.z === undefined || f.age > FRESH) continue;
+      if (f.kind !== "strike" || f.part !== "hull" || f.z === undefined || !f.mark || f.age > FRESH) continue;
       const at = { t: t - f.age, x: f.dx + own.east, y: f.dy + own.north };
       if (this.seen.some((s) => Math.abs(s.t - at.t) < 0.3 && Math.hypot(s.x - at.x, s.y - at.y) < SAME_M)) continue;
       this.seen.push(at);
-      const p = { dx: f.dx, dy: f.dy, z: f.z };
+      const p = { dx: f.dx, dy: f.dy, z: f.z }, scar = f.mark === "scar";
+      const marked = (h: Hole): Hole => (scar ? { ...h, scar: true } : h);
       const mine = holeAt(p, { dx: 0, dy: 0, heading: own.heading, lwl: own.lwl, beam: own.beam });
-      if (mine) { this.add("own", mine); continue; }
-      if (Math.hypot(f.dx, f.dy) > HOLE_SEEN) continue;
+      if (mine) { this.add("own", marked(mine)); continue; }
       let best: { id: string; hole: Hole; d: number } | null = null;
       for (const s of others) {
         const hole = holeAt(p, s);
         const d = Math.hypot(f.dx - s.dx, f.dy - s.dy);
         if (hole && (!best || d < best.d)) best = { id: s.id, hole, d };
       }
-      if (best) this.add(best.id, best.hole);
+      if (best) this.add(best.id, marked(best.hole));
     }
   }
 
