@@ -40,6 +40,7 @@ import { rakeOf, reachOf } from "../src/orders/tactics.ts";
 import { ours, type World } from "../src/orders/world.ts";
 import { knownByName, likeliestFor } from "../src/orders/known.ts";
 import { compassName } from "../src/core/angles.ts";
+import { throughGate } from "../src/core/gate.ts";
 import { flatCalm } from "../src/weather/wind.ts";
 import { companyFor } from "../src/crew/company.ts";
 import { captainDown } from "../src/orders/wounded.ts";
@@ -249,6 +250,8 @@ export function summary(gs: Game[]): string {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  // Through the gate (scripts/gate.sh, T173 part 1): one process, 0.6 GB at its measured peak.
+  await throughGate({ mb: 640, label: `the fight measure ${process.argv.slice(2).join(" ")}`.trim() });
   const args = process.argv.slice(2);
   const opt = (name: string, dflt: string) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1]! : dflt; };
   const seeds = seedsOf(opt("--seeds", "1-20"));

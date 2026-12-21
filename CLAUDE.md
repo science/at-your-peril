@@ -369,6 +369,9 @@ are fair game.
 - `./scripts/test.sh check <test file>...`: one red or green step, the type check and the tests
   named in one call. `./scripts/test.sh`: the type check and every test (coord runs it on staging;
   see Running Tests for which to run when).
+- `scripts/gate.sh status`: who holds the machine's memory and cores just now (the gate, T173; Running Tests,
+  "Several sessions share the machine"). `scripts/gate.sh --mb N --cores N --label "..." -- <command>` runs a heavy
+  command of your own under it.
 - `./scripts/test.sh smoke`: the type check and the smoke set (`test/smoke.txt`), before every landing.
   `./scripts/test.sh files <file>...`: the named test files that exist in this tree (coord's reruns).
 - `./scripts/test.sh golden [save|check] [scenario...] [-v] [--no-names]`: the golden-hash check
@@ -585,14 +588,26 @@ check's result, and on the last line `test.sh: PASSED` or `test.sh: FAILED (exit
 it loses the failure or the verdict and the run has to be made again: in past sessions about one
 run in five was the same tests run again with nothing changed. `TEST_VERBOSE=1` prints every line.
 
-**Several sessions share the machine,** and coord runs the whole suite on staging one suite at a time, under
-`flock /tmp/ayp-suite.lock` (`.coord.json`'s `suiteLock`). Vitest takes as many workers as the memory free when it
-starts holds at 450 MB each, leaving 2 GB, at least 4 and at most 60% of the cores (10 on dev-1), each worker's
-heap capped at 1 GB (`vitest.config.ts`; decisions.md, 2026-12-17 and 18); the smoke set takes 4. A test may take
+**Several sessions share the machine, and every heavy job asks the gate before it starts** (`scripts/gate.sh`,
+T173). The gate is one count of memory and cores for the whole machine, kept as lock files under `/tmp/ayp-gate`.
+Every run of `./scripts/test.sh` goes through it of itself (the type check, `check`, an area's tests, `smoke`,
+`golden`, `deck`, `viz`, `profile`, the whole suite), and so do the sail table script, the fight measures
+(`scripts/escorts.ts`) and the matches (`src/cli/match.ts`): there is nothing to type. A job that fits beside what is
+running starts at once. One that does not fit waits its turn, and prints one line saying what it waits for and who
+holds the gate: `gate: check demo.test.ts waits for 1324 MB and 2 cores; held now: sail tables (apollo) (...)`.
+**That line is not a fault: leave the job to wait.** Do not stop it and start it again, and do not switch the gate
+off to get past it. `scripts/gate.sh status` shows who holds what. A run of tests is given as many workers as fit
+when it starts, between its fewest and its most: one to four for a `check`, two to four for the smoke set, four to
+60% of the cores for the whole suite (7 on dev-1). Run a heavy command of your own under it too:
+`scripts/gate.sh --mb <megabytes> --cores <n> --label "<what it is>" -- <command>`.
+
+coord runs the whole suite on staging one suite at a time, under `flock /tmp/ayp-suite.lock` (`.coord.json`'s
+`suiteLock`); that suite asks the gate like any other run. Each worker's heap is capped at 1 GB (`vitest.config.ts`;
+decisions.md, 2026-12-17 and 18). A test may take
 five minutes before it times out: a guard against a hang, not a measure. A session that wants the whole suite for
 itself (a broad refactor) runs it under the same lock: `flock /tmp/ayp-suite.lock ./scripts/test.sh`. Where the memory and
 time go, and the tools to measure them (`scripts/memsample.sh`, `scripts/suite-mem.py`,
-`./scripts/test.sh heap`): `docs/review/test-throughput.md`. Give a new test its own
+`./scripts/test.sh heap`): `docs/review/test-throughput.md` and `docs/review/performance-survey.md`. Give a new test its own
 timeout only to allow it more than that. A run whose only fault is vitest's own `Timeout calling
 "onTaskUpdate"` (a single test computing for over a minute on a loaded machine) counts as a pass
 in `./scripts/test.sh`, provided every test passed; any other unhandled error still fails it.

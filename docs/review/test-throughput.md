@@ -122,6 +122,85 @@ main moved while they ran and coord ran them again.
   - `./scripts/test.sh heap` gives each test file's heap and time, and whether live heap climbs
     from file to file. With no pattern it is a full suite: run it under the flock.
 
+## The gate (T173 part 1, 2026-12-21)
+
+The survey of 2026-12-21 (`performance-survey.md`) found that no single job is too large for the machine. What fills
+it is several sessions each starting a heavy job at the same moment, none of them knowing of the others. The gate
+is the remedy the user chose there: one count, for the whole machine, that every heavy job asks before it starts.
+
+**What it is.** `scripts/gate.sh` is a shell script that runs a command once there is room for it. The machine's
+budget is cut into slots. A memory slot is 128 MB and a core slot is one core, and each slot is an empty file under
+`/tmp/ayp-gate/slots`. A job takes as many slots as it needs by locking those files with `flock`, a kernel lock on
+an open file. The script then becomes the command (the shell's `exec`), so the command holds the locks, and so does
+every process it starts. The kernel releases a lock when the last process holding it ends, however it ends. Three
+things follow. A job that is killed gives its slots back with no cleaning up, so the count cannot drift. A signal
+sent to the gate reaches the job itself, because they are one process. And if a job's main process is killed while
+its workers live on, their share stays counted until they are gone; `scripts/gate.sh status` names such processes.
+The budget is the machine's memory less 3 GB (8,864 MB on dev-1) and every core (12).
+
+**Who asks, and for what.** The figures are the peaks measured in the survey, rounded up.
+
+- The type check alone: 1,024 MB and one core.
+- A `check` step: 1,024 MB for the type check and vitest's own process, and 300 MB and a core for each worker, one
+  worker for each file named up to four. One file is 1,324 MB and two cores.
+- The smoke set: 1,024 MB, and two to four workers at 350 MB (2,424 MB with four).
+- The whole suite: 1,024 MB, and four to seven workers at 400 MB (3,824 MB with seven). coord's suite on staging
+  is this run, so it holds its share of the budget like any other job.
+- An area's tests (`./scripts/test.sh test/orders`): 384 MB, and one to seven workers at 400 MB.
+- A browser test (`deck`, `viz`): 2,304 MB and three cores. It now runs its one file on one worker, where it used
+  to start seven.
+- A tool of one process (`golden`, `bench`, `profile`, `keeper`, `ways`, `stages`, `escorts`, `balance`, and
+  `src/cli/match.ts`): 640 MB and one core.
+- The sail table script: 400 MB, and one to eleven workers at 300 MB and a core each (`SAIL_TABLE_JOBS` sets a
+  lower most). It asks as background work (below), so on dev-1 it is given seven workers at most.
+
+A job that names a range of workers is given as many as fit at the moment it starts, and waits only when its fewest
+do not fit. The number reaches the command in `AYP_GATE_WORKERS`; `scripts/test.sh` passes it to vitest as
+`--maxWorkers`. The tools written in TypeScript ask through `src/core/gate.ts`: `throughGate()` runs the same
+command again under the gate and ends with its exit status, so they are gated however they are started.
+
+**The rules.**
+
+- A job that fits starts at once, beside whatever is running. A check step does not wait behind a sail table.
+- A job that does not fit waits, trying again every two seconds, and prints one line: what it waits for and who
+  holds the gate. When it starts it prints how long it waited.
+- A large job (1,536 MB or more) does not overtake a large job that has waited longer. Small jobs pass both.
+  Without this rule a suite could wait for ever behind a stream of large jobs that each happened to fit.
+- Part of the budget is kept for small jobs. A large job never takes the last 1,536 MB of memory. A small job may
+  take four cores more than the machine has, and takes what is kept before anything a large job could use. Memory is
+  counted strictly and cores loosely for a reason: too many jobs for the memory stops them, and too many for the
+  cores only slows them, and a small job is short. So a check step starts beside a suite and a sail table that
+  have each taken all they may.
+- Background work leaves room for the suite. A job that says it is background (`--background`: the sail tables)
+  takes only as many workers as leave room for a suite on its fewest workers (2,624 MB and five cores). Every
+  landing waits on the staging suite; nothing waits on a table. Its fewest workers it takes regardless.
+- The count is not the whole truth, because the Claude Code sessions themselves and anything run outside the gate
+  are not in it. So a job also waits while starting it would leave the machine with under 1 GB available
+  (`MemAvailable` in `/proc/meminfo`). If nothing else holds the gate there is nothing to wait for, and it starts.
+- A job that asks for more than the whole budget is given the whole budget, and so runs alone.
+- A command started by a job that holds the gate passes straight through (`AYP_GATE_HELD`). The tests that run
+  `scripts/test.sh` from inside the suite are the case.
+- `AYP_GATE=off` switches it off for one command. It is there for the tests of the scripts and for a machine with
+  no `flock`. It is not a way past a wait.
+
+`scripts/gate.sh status` prints the totals held and one line for each holder, with the worktree it runs in.
+
+**What it does not do.** It does not measure what a job uses: a job that asked for too little still takes what it
+takes. It does not stop a job that is running. It does not change a job's workers once the job has started: a table
+that started beside a suite keeps its one worker after the suite ends. It knows nothing of coord, and coord was not changed. It does not
+count a command run outside it (`npx vitest` typed directly, a dev server, a browser); the 1 GB rule is the only
+guard against those.
+
+**Measured: the staging suite with two other jobs running check steps beside it.** The ticket asked for this
+before and after. Two loops ran `./scripts/test.sh check` on one file each (`test/cli/demo.test.ts` and
+`test/orders/officers.test.ts`), again and again, from the moment coord's suite started on staging until it ended.
+Alone, the suite takes 333 to 390 s and such a check step 7 to 12 s.
+
+- Before (2026-12-21, 12:55, no gate anywhere; load average 21 on 12 cores, another session also working): the suite
+  took 751 s. The loops made 24 and 29 check steps at 32 s and 26 s each. The least memory available was 2,558 MB.
+- After: to be read from the first staging suite that runs with the gate, which is the one that tests the gate's
+  own landing, and recorded here by the landing that follows it.
+
 ## The heap, file by file (one full run, 2026-12-17)
 
 - Each worker's live heap after a full collection climbs from 45 to 68 MB at its first file to 81 to

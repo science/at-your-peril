@@ -6,7 +6,8 @@
 #                                one call (the type errors do not stop the tests)
 #   ./scripts/test.sh smoke      the type check and the smoke list (test/smoke.txt): the files that most often
 #                                caught another session's breakage in the full suite. Run it with your own
-#                                tests before landing (docs/review/smoke-set.md), on 4 workers (SMOKE_WORKERS);
+#                                tests before landing (docs/review/smoke-set.md), on 2 to 4 workers as the gate
+#                                has room (SMOKE_WORKERS names another most);
 #                                SMOKE_LIST names another list
 #   ./scripts/test.sh files <test file>...
 #                                the named test files and nothing else, skipping any not in this tree (a file a
@@ -67,12 +68,71 @@
 #   ./scripts/test.sh <pattern>...
 #                                unit tests whose path matches a pattern
 #
+# Every run goes through the gate first (scripts/gate.sh): it asks a machine-wide count for the memory and cores
+# it needs, starts at once if they fit beside what else is running on the machine, and otherwise waits its turn and
+# says in one line what it waits for. `scripts/gate.sh status` shows who holds what. AYP_GATE=off switches it off.
+#
 # What a run prints is short and whole: every failure in full, the summary, and on the last line
 # the verdict, "test.sh: PASSED" or "test.sh: FAILED (exit N)". Tests that passed or were skipped
 # are not listed. So read it as it comes: piped through tail or grep it loses the failure or the
 # verdict, and the run has to be made again. TEST_VERBOSE=1 prints every line.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+# The gate (scripts/gate.sh; tickets.md, T173 part 1): every run asks one machine-wide count for the memory and cores
+# it needs, and waits its turn if they do not fit beside what the other sessions are running. This is what each kind
+# of run asks, one argument to a line: a fixed amount (the type check, vitest's own process, a tool's one process),
+# and for a run of tests from the fewest to the most workers it can use. The gate grants as many as fit just now
+# (AYP_GATE_WORKERS). The figures are measured peaks (docs/review/performance-survey.md): the type check 0.75 GB warm
+# and 1.3 GB cold, a worker 250 to 480 MB, vitest's own process 0.33 GB, a browser test 2.1 to 2.4 GB.
+gate_needs() {
+  local mode="${1:-all}" cores most least rest
+  cores="$(nproc)"
+  least=$(( cores / 2 )); [ "$least" -le 4 ] || least=4; [ "$least" -ge 1 ] || least=1
+  most=$(( cores * 6 / 10 )); [ "$most" -ge "$least" ] || most=$least
+  # What a run is called in a waiting line: its first argument's name, and how many more there are.
+  rest() { if [ $# -eq 0 ]; then echo ""; elif [ $# -eq 1 ]; then echo " ${1##*/}"; else echo " ${1##*/} and $(( $# - 1 )) more"; fi; }
+  case "$mode" in
+    all) printf '%s\n' --mb 1024 --cores 1 --workers "$least-$most" --mb-each 400 --label "the full suite" ;;
+    heap)
+      if [ $# -le 1 ]; then printf '%s\n' --mb 384 --cores 1 --workers "$least-$most" --mb-each 400 --label "the full suite, its heap measured"
+      else printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "heap$(rest "${@:2}")"; fi ;;
+    unit) printf '%s\n' --mb 384 --cores 1 --workers "$least-$most" --mb-each 400 --label "every test" ;;
+    check)
+      local files=$(( $# - 1 )); [ "$files" -le 4 ] || files=4; [ "$files" -ge 1 ] || files=1
+      printf '%s\n' --mb 1024 --cores 1 --workers "1-$files" --mb-each 300 --label "check$(rest "${@:2}")" ;;
+    smoke) printf '%s\n' --mb 1024 --cores 1 --workers "2-${SMOKE_WORKERS:-4}" --mb-each 350 --label "the smoke set" ;;
+    typecheck) printf '%s\n' --mb 1024 --cores 1 --label "the type check" ;;
+    viz) printf '%s\n' --mb 2304 --cores 3 --label "the god view's browser test" ;;
+    deck) printf '%s\n' --mb 2304 --cores 3 --label "the deck's browser test" ;;
+    golden | bench | profile | keeper | ways | stages | escorts | balance) printf '%s\n' --mb 640 --cores 1 --label "$mode$(rest "${@:2}")" ;;
+    counts) printf '%s\n' --mb 384 --cores 1 --label "counts" ;;
+    files) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "files$(rest "${@:2}")" ;;
+    slow) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "slow$(rest "${@:2}")" ;;
+    trials) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "the trials' tests" ;;
+    command) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "the order parser's tests" ;;
+    live | live-model) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "the order parser's tests, live" ;;
+    *) # The patterns as they were typed: a folder's name alone ("orders") says less than its path.
+      if [ $# -eq 1 ]; then printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "tests $1"
+      else printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "tests $1 and $(( $# - 1 )) more"; fi ;;
+  esac
+}
+if [ "${1:-}" = "--gate-needs" ]; then gate_needs "${@:2}"; exit; fi # for testing what each kind of run asks
+if [ "${1:-}" = "--gate-run" ]; then
+  # A command run under the gate as a run of that kind would be: ./scripts/test.sh --gate-run <kind and its arguments> -- <command>
+  kind=(); shift
+  while [ $# -gt 0 ] && [ "$1" != "--" ]; do kind+=("$1"); shift; done
+  mapfile -t asked < <(gate_needs "${kind[@]}")
+  exec scripts/gate.sh "${asked[@]}" "$@"
+fi
+if [ "${1:-}" = "--gated" ]; then
+  shift
+elif [ "${1:-}" != "--rpc-check" ] && [ "${1:-}" != "--quiet" ]; then
+  # Through the gate, and then this script again. A run started by a job that holds the gate (a test that runs this
+  # script, inside the suite) passes straight through with its fewest workers.
+  mapfile -t asked < <(gate_needs "$@")
+  exec scripts/gate.sh "${asked[@]}" -- "$0" --gated "$@"
+fi
 
 if [ ! -d node_modules ]; then
   echo "Installing dependencies..."
@@ -93,7 +153,10 @@ vitest() {
   # parser's scorecard in `command` and `live`) or every line is asked for.
   local silent=(--silent=passed-only)
   if [ "${LOGS:-}" = "1" ] || [ "${TEST_VERBOSE:-}" = "1" ]; then silent=(); fi
-  node_modules/.bin/vitest run "${silent[@]}" "$@" 2>&1 | tee "$log" | quiet
+  # As many workers as the gate granted this run (vitest starts every worker it may use at once).
+  local workers=()
+  if [ -n "${AYP_GATE_WORKERS:-}" ]; then workers=(--maxWorkers="$AYP_GATE_WORKERS"); fi
+  node_modules/.bin/vitest run "${silent[@]}" "${workers[@]}" "$@" 2>&1 | tee "$log" | quiet
   status=${PIPESTATUS[0]}
   set -e
   if [ "$status" -ne 0 ] && only_rpc_timeouts "$log"; then
@@ -212,9 +275,8 @@ case "$mode" in
     together
     ;;
   check)
-    # No more workers than files named (at most 4): vitest starts every worker it may use at once.
-    files=$(( $# - 1 )); [ "$files" -le 4 ] || files=4
-    together --maxWorkers="$files" "${@:2}"
+    # No more workers than files named (at most 4): the gate is asked for that many (gate_needs).
+    together "${@:2}"
     ;;
   smoke)
     list="${SMOKE_LIST:-test/smoke.txt}"
@@ -223,7 +285,7 @@ case "$mode" in
     # Four workers unless SMOKE_WORKERS says otherwise: sessions run it outside the suite lock, beside the staging
     # suite and each other, and four took the list in about a minute (docs/review/smoke-set.md).
     echo "Smoke: ${#files[@]} test files from $list, and the type check"
-    together --maxWorkers="${SMOKE_WORKERS:-4}" "${@:2}" "${files[@]}"
+    together "${@:2}" "${files[@]}"
     ;;
   files)
     present=()
@@ -244,11 +306,11 @@ case "$mode" in
     ;;
   viz)
     npx vite build --config tools/viz/vite.config.ts --logLevel warn
-    VIZ_E2E=1 vitest test/viz/e2e.test.ts
+    VIZ_E2E=1 vitest --maxWorkers=1 test/viz/e2e.test.ts
     ;;
   deck)
     npx vite build --config tools/deck/vite.config.ts --logLevel warn
-    DECK_E2E=1 vitest test/deck/e2e.test.ts
+    DECK_E2E=1 vitest --maxWorkers=1 test/deck/e2e.test.ts
     ;;
   trials)
     vitest test/trials
@@ -283,7 +345,7 @@ case "$mode" in
   slow)
     report="$(mktemp --suffix=.json)"
     status=0
-    npx vitest run --reporter=json --outputFile="$report" "${@:2}" > /dev/null 2>&1 || status=$?
+    npx vitest run ${AYP_GATE_WORKERS:+--maxWorkers="$AYP_GATE_WORKERS"} --reporter=json --outputFile="$report" "${@:2}" > /dev/null 2>&1 || status=$?
     npx tsx scripts/slow.ts "$report"
     rm -f "$report"
     [ "$status" -eq 0 ] || echo "The run itself failed (exit $status): ./scripts/test.sh unit shows why."
@@ -292,7 +354,7 @@ case "$mode" in
   heap)
     log="$(mktemp --suffix=.jsonl)"
     status=0
-    HEAP_LOG="$log" NODE_OPTIONS="${NODE_OPTIONS:-} --expose-gc" node_modules/.bin/vitest run --silent=true "${@:2}" > /dev/null 2>&1 || status=$?
+    HEAP_LOG="$log" NODE_OPTIONS="${NODE_OPTIONS:-} --expose-gc" node_modules/.bin/vitest run ${AYP_GATE_WORKERS:+--maxWorkers="$AYP_GATE_WORKERS"} --silent=true "${@:2}" > /dev/null 2>&1 || status=$?
     python3 scripts/heapreport.py "$log"
     echo "The probe's log: $log"
     [ "$status" -eq 0 ] || echo "The run itself failed (exit $status): ./scripts/test.sh unit shows why."

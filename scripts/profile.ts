@@ -35,6 +35,7 @@ import { performance } from "node:perf_hooks";
 import { setFlagsFromString } from "node:v8";
 import { fileURLToPath } from "node:url";
 import { SCENARIOS } from "../src/cli/scenarios.ts";
+import { throughGate } from "../src/core/gate.ts";
 import { createSession, execute, type Session } from "../src/cli/session.ts";
 import { computePar } from "../src/exercise/par.ts";
 import { createTrial } from "../src/exercise/trials.ts";
@@ -222,6 +223,8 @@ function option(args: string[], name: string): string | undefined {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  // Through the gate (scripts/gate.sh, T173 part 1): one process, under 0.6 GB on its heaviest case.
+  await throughGate({ mb: 640, label: `profile ${process.argv.slice(2).join(" ")}`.trim() });
   const args = process.argv.slice(2);
   const top = Number(option(args, "--top") ?? 25);
   const interval = Number(option(args, "--interval") ?? 100);

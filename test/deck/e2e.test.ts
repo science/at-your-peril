@@ -1478,8 +1478,11 @@ describe.skipIf(!RUN)("the glass close aboard and far off (T129, the user's UAT,
   }, 60_000);
 
   it("two miles off, she is studied only after longer than a mile asks", async () => {
-    await raiseOn("far", 0);
+    // The time is taken before the glass goes up: the page's hold begins with the glass, inside raiseOn. Taken after
+    // it, the hold of three seconds read 2.79 to 2.9 s by the key press's round trip, and the bound below failed
+    // about one run in two (T172 item 2).
     const t0 = Date.now();
+    await raiseOn("far", 0);
     while (Date.now() - t0 < 2200) { await aim("far", 0); await page.waitForTimeout(200); }
     // Held two seconds and more: not yet made out, and the hold under way.
     expect(lines().some((l) => /^study far/.test(l))).toBe(false);

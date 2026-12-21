@@ -2,7 +2,7 @@
 # The gate: one machine-wide count of memory and cores that every heavy job asks before it starts
 # (docs/design/tickets.md, T173 part 1; docs/review/performance-survey.md, option 1).
 #
-#   scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--label "words"] -- <command> [args...]
+#   scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background] [--label "words"] -- <command> [args...]
 #   scripts/gate.sh status
 #
 # Why: several sessions work this repository on one machine, and each starts type checks, test runs, browser tests,
@@ -11,18 +11,29 @@
 # starts at once; if not, it waits its turn, and says once what it waits for.
 #
 # How: the budget is cut into slots, one lock file each under $GATE_DIR: a memory slot is 128 MB, a core slot one
-# core. A job takes as many of each as it needs with flock(1) and holds them while its command runs. The kernel lets
-# go of a lock when the process holding it ends, however it ends, so a killed job never leaves the count wrong.
+# core. A job takes as many of each as it needs with flock(1), and then this script becomes the command (exec), which
+# inherits the locks, and so does every process the command starts. The kernel lets go of a lock when the last
+# process holding it ends, however it ends. So a killed job never leaves the count wrong; a signal sent to the gate
+# reaches the job itself; and if a job's main process is killed while its workers live on, what they hold stays
+# counted until they too are gone (`status` names such processes).
 #
 #   --mb N, --cores N        what the command needs whatever its workers (default 256 MB, 1 core)
 #   --workers MIN-MAX        the command can use from MIN to MAX workers, each needing --mb-each MB and one core. It is
 #   --mb-each N              given as many as fit just now, and waits only if MIN do not; the number is in
 #                            AYP_GATE_WORKERS for the command to read
+#   --background             work that can wait (a sail table, a fight measure): see the rules
 #   --label "words"          what to call the job in a waiting line and in `status`
 #
 # Rules:
 # - A job that fits starts at once, beside whatever is running: a check step does not wait behind a sail table.
 # - A large job (GATE_LARGE_MB or more) does not overtake a large job that has waited longer. Small jobs pass.
+# - Part of the budget is kept for small jobs: GATE_SMALL_MB of the memory, which a large job never takes, and
+#   GATE_SMALL_CORES cores more than the machine has, which only a small job may take (a small job is short, and
+#   too many jobs for the cores only slows them; too many for the memory stops them). A small job takes what is kept
+#   first. So a check step starts beside a suite and a sail table that have taken all they may.
+# - A background job takes only as many workers as leave room for a suite on its fewest workers (GATE_SUITE_MB,
+#   GATE_SUITE_CORES), so that the suite on staging, which every landing waits for, need not wait for a table. Its
+#   fewest workers it takes regardless.
 # - Whatever the count says, a job waits while starting it would leave the machine under GATE_MARGIN_MB of available
 #   memory (MemAvailable in /proc/meminfo: the sessions themselves and anything run outside the gate are not counted).
 #   With nothing else holding the gate there is nothing to wait for, and it starts.
@@ -31,8 +42,9 @@
 #   workers: the job that holds the gate has answered for it. AYP_GATE=off passes everything through, with the most.
 #
 # The environment may set: GATE_DIR (/tmp/ayp-gate), GATE_MB (the machine's memory less 3 GB for the sessions and
-# the desktop), GATE_CORES (every core), GATE_MARGIN_MB (1024), GATE_LARGE_MB (1536), GATE_POLL (seconds between
-# tries, 2), and for tests GATE_AVAILABLE_MB (in place of the machine's own figure).
+# the desktop), GATE_CORES (every core), GATE_MARGIN_MB (1024), GATE_LARGE_MB (1536), GATE_SMALL_MB (1536),
+# GATE_SMALL_CORES (4), GATE_SUITE_MB (2624) and GATE_SUITE_CORES (5), GATE_POLL (seconds between tries, 2), and
+# for tests GATE_AVAILABLE_MB (in place of the machine's own figure).
 set -uo pipefail
 
 SLOT_MB=128
@@ -49,6 +61,14 @@ budget_mb="${GATE_MB:-$(( $(total_mb) - 3072 ))}"
 [ "$budget_mb" -ge "$SLOT_MB" ] || budget_mb=$SLOT_MB
 budget_cores="${GATE_CORES:-$(nproc)}"
 mem_slots=$(( budget_mb / SLOT_MB ))
+# What is kept for small jobs: the last of the memory slots, and core slots beyond the machine's own.
+small_slots=$(( ${GATE_SMALL_MB:-1536} / SLOT_MB ))
+[ "$small_slots" -lt "$mem_slots" ] || small_slots=0
+large_slots=$(( mem_slots - small_slots ))
+core_slots=$(( budget_cores + ${GATE_SMALL_CORES:-4} ))
+# Room for a suite on its fewest workers, which a background job leaves.
+suite_slots=$(( (${GATE_SUITE_MB:-2624} + SLOT_MB - 1) / SLOT_MB ))
+suite_cores="${GATE_SUITE_CORES:-5}"
 
 plural() { if [ "$1" -eq 1 ]; then echo "$1 $2"; else echo "$1 $2s"; fi; }
 
@@ -71,32 +91,56 @@ held_totals() {
     pid="${f##*/}"
     kill -0 "$pid" 2> /dev/null || continue
     IFS=$'\t' read -r _ mb cores _ < "$f" || continue
-    sum_mb=$(( sum_mb + mb )); sum_cores=$(( sum_cores + cores ))
+    # In whole slots, as it is held.
+    sum_mb=$(( sum_mb + (mb + SLOT_MB - 1) / SLOT_MB * SLOT_MB )); sum_cores=$(( sum_cores + cores ))
   done
   echo "$sum_mb $sum_cores"
 }
 
+# How many slots of a kind ("mem" or "core") are locked just now: each is tried, and let go at once if it was free.
+locked() {
+  local kind="$1" f fd n=0
+  for f in "$dir"/slots/"$kind".*; do
+    [ -e "$f" ] || continue
+    exec {fd}>> "$f"
+    flock -n "$fd" || n=$(( n + 1 ))
+    exec {fd}>&-
+  done
+  echo "$n"
+}
+
 if [ "${1:-}" = "status" ]; then
-  mkdir -p "$dir/holders"
-  read -r mb cores <<< "$(held_totals)"
+  mkdir -p "$dir/holders" "$dir/slots"
+  exec {mutex}>> "$dir/mutex"; flock "$mutex"
+  mb=$(( $(locked mem) * SLOT_MB )) cores=$(locked core)
+  read -r said_mb said_cores <<< "$(held_totals)"
   echo "gate: $mb of $budget_mb MB and $cores of $budget_cores cores held; the machine has $(available_mb) MB available"
   holders | sed 's/^/  /'
+  if [ "$mb" -gt "$said_mb" ] || [ "$cores" -gt "$said_cores" ]; then
+    # More is locked than the jobs above account for: processes that a job left behind when its main process ended.
+    echo "  left behind by jobs that have ended, and still holding their share:"
+    find /proc/[0-9]*/fd -lname "$dir/slots/*" 2> /dev/null | cut -d/ -f3 | sort -un | while read -r pid; do
+      [ -e "$dir/holders/$pid" ] && continue
+      echo "    pid $pid: $(tr '\0' ' ' < "/proc/$pid/cmdline" 2> /dev/null | cut -c1-100)"
+    done
+  fi
   exit 0
 fi
 
-need_mb=256 need_cores=1 workers_min=0 workers_max=0 mb_each=0 label=""
+need_mb=256 need_cores=1 workers_min=0 workers_max=0 mb_each=0 label="" background=""
 while [ $# -gt 0 ] && [ "$1" != "--" ]; do
   case "$1" in
     --mb) need_mb="$2"; shift 2 ;;
     --cores) need_cores="$2"; shift 2 ;;
     --workers) workers_min="${2%-*}"; workers_max="${2#*-}"; shift 2 ;;
     --mb-each) mb_each="$2"; shift 2 ;;
+    --background) background=1; shift ;;
     --label) label="$2"; shift 2 ;;
     *) echo "gate: no such option: $1" >&2; exit 2 ;;
   esac
 done
 if [ "${1:-}" != "--" ] || [ $# -lt 2 ]; then
-  echo "usage: scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--label words] -- <command>...   |   scripts/gate.sh status" >&2
+  echo "usage: scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background] [--label words] -- <command>...   |   scripts/gate.sh status" >&2
   exit 2
 fi
 shift
@@ -114,17 +158,25 @@ fi
 
 mkdir -p "$dir/holders" "$dir/waiting" "$dir/slots"
 held=()   # the file descriptors of the slots this job holds
-release() { local fd; for fd in "${held[@]}"; do exec {fd}>&-; done; held=(); }
+# Let go of the slots taken after the first `keep` (all of them with no argument).
+release() {
+  local keep="${1:-0}" fd
+  while [ ${#held[@]} -gt "$keep" ]; do fd="${held[-1]}"; exec {fd}>&-; unset 'held[-1]'; done
+}
 
-# Take `count` slots of a kind ("mem" or "core", of `of` in all) without waiting; all of them, or none.
+# Take `count` slots of a kind ("mem" or "core") without waiting; all of them, or none. A large job takes from the
+# first `limit` slots, counting up. A small job ("small") takes from all `total`, counting down from the last, so
+# that it uses what is kept for small jobs before anything a large job could have had.
 take() {
-  local kind="$1" count="$2" of="$3" got=0 i fd before=${#held[@]}
-  for (( i = 0; i < of && got < count; i++ )); do
+  local kind="$1" count="$2" total="$3" limit="$4" who="$5" got=0 n i fd before=${#held[@]}
+  [ "$who" = "small" ] && limit=$total
+  for (( n = 0; n < limit && got < count; n++ )); do
+    if [ "$who" = "small" ]; then i=$(( total - 1 - n )); else i=$n; fi
     exec {fd}>> "$dir/slots/$kind.$i"
     if flock -n "$fd"; then held+=("$fd"); got=$(( got + 1 )); else exec {fd}>&-; fi
   done
   [ "$got" -eq "$count" ] && return 0
-  while [ ${#held[@]} -gt "$before" ]; do fd="${held[-1]}"; exec {fd}>&-; unset 'held[-1]'; done
+  release "$before"
   return 1
 }
 
@@ -142,20 +194,28 @@ older_large_waits() {
 
 ticket="" waited_since="" said="" why=""
 me=$$
-cleanup() { rm -f "$dir/holders/$me" ${ticket:+"$ticket"}; }
+# Ended while still waiting (a signal, an error): its place in the line goes with it. Once it has the gate this
+# script becomes the command, and its note under holders/ is removed by the next job to read it.
+cleanup() { [ -z "$ticket" ] || rm -f "$ticket"; }
 trap cleanup EXIT
 
 # One try, under the gate's own lock so that two jobs never each take half of what both need.
 try() {
-  local w mb cores slots others
+  local w mb cores slots others who most_mb most_cores taken
   exec {mutex}>> "$dir/mutex"
   flock "$mutex"
   others="$(holders)"
   why="held now: ${others//$'\n'/, }"
+  [ -n "$others" ] || why="held now by processes that jobs left behind (scripts/gate.sh status names them)"
   for (( w = workers_max; w >= workers_min; w-- )); do
     mb=$(( need_mb + w * mb_each )); cores=$(( need_cores + w ))
-    [ "$mb" -le "$budget_mb" ] || mb=$budget_mb
-    [ "$cores" -le "$budget_cores" ] || cores=$budget_cores
+    # A small job may take anything; a large one all but what is kept for small jobs.
+    if [ "$mb" -lt "$large" ]; then who=small most_mb=$budget_mb most_cores=$core_slots
+    else who=large most_mb=$(( large_slots * SLOT_MB )) most_cores=$budget_cores; fi
+    # More than it may ever have: try fewer workers. Only its least is cut down to what it may have, to run alone.
+    if [ "$w" -gt "$workers_min" ] && { [ "$mb" -gt "$most_mb" ] || [ "$cores" -gt "$most_cores" ]; }; then continue; fi
+    [ "$mb" -le "$most_mb" ] || mb=$most_mb
+    [ "$cores" -le "$most_cores" ] || cores=$most_cores
     slots=$(( (mb + SLOT_MB - 1) / SLOT_MB )); [ "$slots" -le "$mem_slots" ] || slots=$mem_slots
     if [ "$mb" -ge "$large" ] && [ -n "$ticket" ] && older_large_waits; then why="a larger job that came first is waiting; $why"; continue; fi
     if [ "$mb" -ge "$large" ] && [ -z "$ticket" ] && [ -n "$(ls -A "$dir/waiting" 2> /dev/null)" ]; then
@@ -163,8 +223,18 @@ try() {
       ticket="$dir/waiting/$(date +%s%N).$me"; echo "$mb" > "$ticket"
       if older_large_waits; then why="a larger job that came first is waiting; $why"; continue; fi
     fi
-    if ! take mem "$slots" "$mem_slots"; then continue; fi
-    if ! take core "$cores" "$budget_cores"; then release; continue; fi
+    if ! take mem "$slots" "$mem_slots" "$large_slots" "$who"; then continue; fi
+    if ! take core "$cores" "$core_slots" "$budget_cores" "$who"; then release; continue; fi
+    if [ -n "$background" ] && [ "$w" -gt "$workers_min" ]; then
+      # Background work with more than its fewest workers: is there still room for a suite? Take that room to see,
+      # and give it back.
+      taken=${#held[@]}
+      if take mem "$suite_slots" "$mem_slots" "$large_slots" large && take core "$suite_cores" "$core_slots" "$budget_cores" large; then
+        release "$taken"
+      else
+        release; continue
+      fi
+    fi
     if [ -n "$others" ] && [ $(( $(available_mb) - mb )) -lt "$margin" ]; then
       release
       why="the machine has only $(available_mb) MB available; $why"
@@ -198,11 +268,6 @@ done
 
 export AYP_GATE_HELD=1
 [ "$workers_max" -gt 0 ] && export AYP_GATE_WORKERS="$granted_workers"
-# The command runs without the slots' file descriptors: a process it leaves behind must not hold the gate after it.
-(
-  for fd in "${held[@]}"; do exec {fd}>&-; done
-  exec "$@"
-)
-status=$?
-release
-exit "$status"
+# This process becomes the command. It keeps the slots' open files, and so do the processes it starts.
+trap - EXIT
+exec "$@"

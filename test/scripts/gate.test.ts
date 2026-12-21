@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,12 +10,14 @@ import { afterEach, describe, expect, it } from "vitest";
 // available memory given, so nothing here depends on what dev-1 is doing.
 const GATE = fileURLToPath(new URL("../../scripts/gate.sh", import.meta.url));
 
-interface Job { child: ChildProcess; out: () => string; done: Promise<number | null> }
+/** A job at the gate: `done` when it has ended and all it printed is read; `exited` when its main process has ended. */
+interface Job { child: ChildProcess; out: () => string; done: Promise<number | null>; exited: Promise<number | null> }
 
 describe("the gate for heavy jobs", () => {
   const dirs: string[] = [], jobs: Job[] = [];
   afterEach(() => {
-    for (const j of jobs.splice(0)) j.child.kill("SIGKILL");
+    // Each job is a process group of its own, killed whole: nothing of a test outlives it.
+    for (const j of jobs.splice(0)) try { process.kill(-j.child.pid!, "SIGKILL"); } catch { /* already gone */ }
     for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
   });
 
@@ -23,22 +25,24 @@ describe("the gate for heavy jobs", () => {
   const gate = (mb = 1024, cores = 4, available = 100_000) => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-gate-test-"));
     dirs.push(dir);
-    const env = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", GATE_DIR: join(dir, "gate"), GATE_MB: String(mb), GATE_CORES: String(cores), GATE_AVAILABLE_MB: String(available), GATE_MARGIN_MB: "0", GATE_POLL: "0.05" };
+    const env = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", GATE_DIR: join(dir, "gate"), GATE_MB: String(mb), GATE_CORES: String(cores), GATE_AVAILABLE_MB: String(available), GATE_MARGIN_MB: "0", GATE_POLL: "0.05", GATE_SMALL_MB: "0", GATE_SMALL_CORES: "0" };
     const run = (args: string[], command: string, more: Record<string, string> = {}): Job => {
       let text = "";
-      const child = spawn("bash", [GATE, ...args, "--", "bash", "-c", command], { cwd: dir, env: { ...env, ...more } });
+      const child = spawn("bash", [GATE, ...args, "--", "bash", "-c", command], { cwd: dir, detached: true, env: { ...env, ...more } });
       child.stdout.on("data", (d) => { text += d; });
       child.stderr.on("data", (d) => { text += d; });
-      const job = { child, out: () => text, done: new Promise<number | null>((resolve) => child.on("close", resolve)) };
+      const job = { child, out: () => text, done: new Promise<number | null>((resolve) => child.on("close", resolve)), exited: new Promise<number | null>((resolve) => child.on("exit", resolve)) };
       jobs.push(job);
       return job;
     };
     /** A job that says it has started and holds what it was given until it is let go. */
     const hold = (name: string, args: string[], more: Record<string, string> = {}) =>
-      run(args, `touch started.${name}; while [ ! -e go.${name} ]; do sleep 0.02; done`, more);
+      run(args, `echo "workers=$AYP_GATE_WORKERS"; touch started.${name}; while [ ! -e go.${name} ]; do sleep 0.02; done`, more);
     const started = (name: string) => existsSync(join(dir, `started.${name}`));
     const letGo = (name: string) => writeFileSync(join(dir, `go.${name}`), "");
-    return { dir, run, hold, started, letGo };
+    /** What `scripts/gate.sh status` prints for this gate. */
+    const status = () => spawnSync("bash", [GATE, "status"], { encoding: "utf8", env: { ...env, GATE_AVAILABLE_MB: "5000" } }).stdout;
+    return { dir, run, hold, started, letGo, status };
   };
   const until = async (what: () => boolean, ms = 10_000) => {
     const end = Date.now() + ms;
@@ -111,6 +115,19 @@ describe("the gate for heavy jobs", () => {
     expect(c.out()).toContain("workers=6");
   });
 
+  it("gives fewer workers, not the whole budget, to a job whose most would be more than the budget", async () => {
+    const g = gate(1024, 8);
+    // Six workers would be 1,792 MB of a budget of 1,024: three fit (256 + 3 x 256).
+    const a = g.run(["--mb", "256", "--cores", "1", "--workers", "1-6", "--mb-each", "256", "--label", "an area run"], 'echo "workers=$AYP_GATE_WORKERS"');
+    expect(await a.done).toBe(0);
+    expect(a.out()).toContain("workers=3");
+    // And no more workers than there are cores to give them.
+    const few = gate(4096, 3);
+    const b = few.run(["--mb", "256", "--cores", "1", "--workers", "1-6", "--mb-each", "256", "--label", "an area run"], 'echo "workers=$AYP_GATE_WORKERS"');
+    expect(await b.done).toBe(0);
+    expect(b.out()).toContain("workers=2");
+  });
+
   it("lets go of what a job held when the job is killed", async () => {
     const g = gate(1024, 4);
     const a = g.hold("a", ["--mb", "1024", "--cores", "1", "--label", "the killed job"]);
@@ -118,6 +135,40 @@ describe("the gate for heavy jobs", () => {
     const b = g.hold("b", ["--mb", "1024", "--cores", "1", "--label", "the next job"]);
     await until(() => /waits/.test(b.out()));
     a.child.kill("SIGKILL");
+    await until(() => g.started("b"));
+    g.letGo("b");
+    expect(await b.done).toBe(0);
+  });
+
+  it("is the job itself: a signal to the gate ends the command, and what it held is free at once", async () => {
+    const g = gate(1024, 4);
+    const a = g.run(["--mb", "1024", "--cores", "1", "--label", "the job"], "echo $$ > pid; touch started.a; exec sleep 30");
+    await until(() => g.started("a"));
+    // The command runs as the process that was started as the gate.
+    expect(Number(readFileSync(join(g.dir, "pid"), "utf8"))).toBe(a.child.pid);
+    a.child.kill("SIGTERM");
+    await a.done;
+    const b = g.run(["--mb", "1024", "--cores", "1", "--label", "the next job"], "echo ran");
+    expect(await b.done).toBe(0);
+    expect(b.out()).not.toMatch(/waits/);
+  });
+
+  it("goes on counting what a job's workers hold after its main process is killed, and names them", async () => {
+    const g = gate(1024, 4);
+    // The job starts a worker and waits for it; the main process is then killed, and the worker lives on.
+    const a = g.run(["--mb", "1024", "--cores", "1", "--label", "a job with a worker"], "(touch started.worker; while [ ! -e go.worker ]; do sleep 0.02; done) & wait");
+    await until(() => g.started("worker"));
+    a.child.kill("SIGKILL");
+    await a.exited;
+    const b = g.hold("b", ["--mb", "512", "--cores", "1", "--label", "the next job"]);
+    await until(() => /waits/.test(b.out()));
+    expect(b.out()).toMatch(/processes that jobs left behind/);
+    expect(g.started("b")).toBe(false);
+    const status = g.status();
+    expect(status).toMatch(/gate: 1024 of 1024 MB and 1 of 4 cores held/);
+    expect(status).toMatch(/left behind by jobs that have ended[^]*pid \d+: bash -c/);
+    // The worker ends: its share is free.
+    g.letGo("worker");
     await until(() => g.started("b"));
     g.letGo("b");
     expect(await b.done).toBe(0);
@@ -171,6 +222,60 @@ describe("the gate for heavy jobs", () => {
     await c.done;
   });
 
+  it("keeps part of the budget for small jobs: a small job starts beside a large one that took all it may", async () => {
+    // 2,048 MB and 2 cores, of which 512 MB is kept for small jobs, who may also take one core more than there are.
+    const g = gate(2048, 2);
+    const kept = { GATE_SMALL_MB: "512", GATE_SMALL_CORES: "1", GATE_LARGE_MB: "1024" };
+    // A large job asking for everything is given all but what is kept.
+    const big = g.hold("big", ["--mb", "4096", "--cores", "2", "--label", "a giant"], kept);
+    await until(() => g.started("big"));
+    const small = g.run(["--mb", "384", "--cores", "1", "--label", "a check"], "echo ran", kept);
+    expect(await small.done).toBe(0);
+    expect(small.out()).not.toMatch(/waits/);
+    // A second large job has no room: what is kept is not for it.
+    const next = g.hold("next", ["--mb", "1024", "--cores", "1", "--label", "another large job"], kept);
+    await until(() => /waits/.test(next.out()));
+    expect(g.started("next")).toBe(false);
+    g.letGo("big"); g.letGo("next");
+    expect(await next.done).toBe(0);
+  });
+
+  it("a small job takes what is kept for small jobs first, and leaves the rest to the large", async () => {
+    const g = gate(2048, 4);
+    const kept = { GATE_SMALL_MB: "512", GATE_SMALL_CORES: "1", GATE_LARGE_MB: "1024" };
+    const small = g.hold("small", ["--mb", "512", "--cores", "1", "--label", "a check"], kept);
+    await until(() => g.started("small"));
+    // The large job still finds its 1,536 MB and its four cores.
+    const big = g.run(["--mb", "1536", "--cores", "4", "--label", "a large job"], "echo ran", kept);
+    expect(await big.done).toBe(0);
+    expect(big.out()).not.toMatch(/waits/);
+    g.letGo("small");
+    await small.done;
+  });
+
+  it("a background job takes only the workers that leave room for a suite on its fewest", async () => {
+    // 4,096 MB and 8 cores; a suite's fewest is said to be 1,024 MB and 3 cores.
+    const g = gate(4096, 8);
+    const suite = { GATE_SUITE_MB: "1024", GATE_SUITE_CORES: "3" };
+    const table = g.hold("table", ["--background", "--mb", "256", "--cores", "0", "--workers", "1-8", "--mb-each", "256", "--label", "a table"], suite);
+    await until(() => g.started("table"));
+    // Five workers of the eight: 8 cores less the suite's 3. A job that is not background takes the rest.
+    expect(table.out()).toContain("workers=5");
+    const all = g.run(["--mb", "256", "--cores", "0", "--workers", "1-3", "--mb-each", "256", "--label", "the suite"], 'echo "workers=$AYP_GATE_WORKERS"', suite);
+    expect(await all.done).toBe(0);
+    expect(all.out()).toContain("workers=3");
+    g.letGo("table");
+    await table.done;
+    // With the room already taken, a background job still gets its fewest.
+    const first = g.hold("first", ["--mb", "256", "--cores", "0", "--workers", "6-6", "--mb-each", "256", "--label", "the suite"], suite);
+    await until(() => g.started("first"));
+    const second = g.run(["--background", "--mb", "256", "--cores", "0", "--workers", "1-8", "--mb-each", "256", "--label", "a table"], 'echo "workers=$AYP_GATE_WORKERS"', suite);
+    expect(await second.done).toBe(0);
+    expect(second.out()).toContain("workers=1");
+    g.letGo("first");
+    await first.done;
+  });
+
   it("passes a job straight through when the gate is already held by the job that started it, or is switched off", async () => {
     const g = gate(1024, 4);
     const a = g.hold("a", ["--mb", "1024", "--cores", "4", "--label", "everything"]);
@@ -189,10 +294,8 @@ describe("the gate for heavy jobs", () => {
     const g = gate(1024, 4);
     const a = g.hold("a", ["--mb", "512", "--cores", "2", "--label", "the smoke set"]);
     await until(() => g.started("a"));
-    const status = spawn("bash", [GATE, "status"], { env: { PATH: process.env.PATH ?? "", GATE_DIR: join(g.dir, "gate"), GATE_MB: "1024", GATE_CORES: "4", GATE_AVAILABLE_MB: "5000" } });
-    let text = "";
-    status.stdout.on("data", (d) => { text += d; });
-    await new Promise((r) => status.on("close", r));
+    const text = g.status();
+    expect(text).not.toMatch(/left behind/);
     expect(text).toMatch(/gate: 512 of 1024 MB and 2 of 4 cores held/);
     expect(text).toMatch(/the smoke set \(512 MB, 2 cores/);
     g.letGo("a");

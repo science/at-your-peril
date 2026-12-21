@@ -3,6 +3,26 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-21 (T173 part 1: the gate for heavy jobs)
+
+The user's choice in the performance survey's interview: a gate as a script first, with no change to coord.
+
+- **Every heavy job asks one machine-wide count before it starts** (`scripts/gate.sh`): the test script's every
+  mode, the sail tables, the fight measures, the matches and the profile. Why: no one job is too large for dev-1; the
+  machine ran out when several sessions started heavy jobs at once, each blind to the others.
+- **The count is kernel file locks, not a file of numbers.** A lock is dropped when its process ends, however it
+  ends. A count kept in a file would be wrong after the first job killed for low memory, which is the very case the
+  gate is for.
+- **Memory is counted strictly, cores loosely.** Too many jobs for the memory stops them; too many for the cores
+  only slows them. So small jobs may take four cores more than the machine has, and 1.5 GB of the memory is kept for
+  them. A check step therefore never waits behind a sail table or a suite that took all it could.
+- **Background work yields to the suite.** A sail table takes only the workers that leave room for a suite on its
+  fewest. Every landing waits on the staging suite; nothing waits on a table.
+- **A waiting job says so once and waits.** It is not a fault, and the gate is not to be switched off to get past
+  it (`AYP_GATE=off` is for the scripts' own tests).
+- **Not done here:** the gate does not measure what a job really uses, and does not change a job's workers once it
+  has started. Both would need a supervisor that stays running; the user chose the script first.
+
 ## 2026-12-21 (T170: the Jersey service's nights)
 
 The user's decisions (relayed by the coordinator; `the-jersey-nights.md`). The landing's nights are designed, not

@@ -595,6 +595,48 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T173 part 1: the gate for heavy jobs (2026-12-21, perf-survey worktree)
+
+The first remedy of the performance survey (`docs/review/performance-survey.md`, option 1; the user chose "script
+first" in the interview). Several sessions on one machine each start heavy jobs when they like; together they have
+filled its memory and tripled the staging suite's time. The gate is one count of memory and cores for the whole
+machine that every heavy job asks before it starts.
+
+- **`scripts/gate.sh`** runs a command when there is room for it. The budget is cut into slots (128 MB of memory, or
+  one core), each a file under `/tmp/ayp-gate/slots`, taken with `flock`. The script then becomes the command
+  (`exec`), which holds the locks with every process it starts. The kernel drops a lock when the last process
+  holding it ends, so a killed job cannot leave the count wrong, and workers that outlive a killed job stay counted. `scripts/gate.sh status` shows
+  who holds what. The rules, and what each kind of run asks for, are in the script's header and in
+  `docs/review/test-throughput.md`, "The gate".
+- **`scripts/test.sh`** asks for every run. `gate_needs` near its top says what each mode asks; the script then runs
+  itself again under the gate (`--gated`). A run of tests is given a number of workers (`AYP_GATE_WORKERS`), passed
+  to vitest as `--maxWorkers`. `--gate-needs <mode...>` prints what a run would ask, for the tests.
+- **`src/core/gate.ts`** is the same for a tool written in TypeScript: `throughGate(needs)` runs the command again
+  under the gate and ends with its exit status. The sail table script, `scripts/escorts.ts`, `src/cli/match.ts` and
+  `scripts/profile.ts` call it first. A new tool that plays whole games or starts workers should too.
+- **The sail table script** now takes as many workers as the gate grants, up to `SAIL_TABLE_JOBS` or all the
+  processors but one. It asks as background work: it leaves room for a suite on its fewest workers, so on dev-1 it is
+  given seven workers at most. The old rule of thumb, `SAIL_TABLE_JOBS=3` and nothing else running, is no longer
+  needed.
+- **The browser tests** (`deck`, `viz`) run their one file on one worker. They used to start seven.
+- **coord is unchanged.** Its suite on staging is `./scripts/test.sh`, which asks the gate like any other run. The
+  suite lock (`/tmp/ayp-suite.lock`) still keeps suites one at a time.
+- **Tests:** `test/scripts/gate.test.ts` (the gate itself, each test with a gate of its own in a temporary folder),
+  `test/scripts/test-sh.test.ts` ("the gate: what each kind of run asks for"), `test/core/gate.test.ts`.
+- **Found on the way:** the first form of the gate was a wrapper that waited for its command. Killing the wrapper
+  left the command running and uncounted, and the gate's own test left nine busy-waiting processes behind that way
+  in an afternoon. The gate becoming the command removed the fault; the test now kills each job's process group.
+  A test that starts processes should do the same (`detached: true`, then `process.kill(-pid)`).
+- **A cost to know:** a TypeScript tool that gates itself (`throughGate`) is two node processes, the first idle
+  while the second works. Started through `./scripts/test.sh <tool>` there is only one.
+- **Limits.** The gate counts what a job says it needs, not what it uses. Workers are granted when a job starts and
+  do not change after: a table that started beside a suite keeps its one worker when the suite ends. A command run
+  outside the gate is not counted; the gate's only guard against that is that a job waits while the machine has under
+  1 GB available and someone else holds the gate.
+- **Measured** (the staging suite with two loops of check steps beside it; `test-throughput.md`, "The gate"):
+  before, 751 s for the suite and 26 to 32 s a check step; after, to be read from the first staging suite that runs
+  with the gate (the one that tests this landing) and recorded by the landing that follows.
+
 ### T172 items 1 and 2: the profile's fight cases end, and the deck test's course mark (2026-12-21, perf-survey worktree)
 
 Two faults the performance survey found (`docs/review/performance-survey.md`).
@@ -618,9 +660,11 @@ Two faults the performance survey found (`docs/review/performance-survey.md`).
   - While that test stopped at the captain's mark it never reached its own "full and by", and two later tests of the
     same game (the brig out of the fog, the marker at the edge) passed only because she was still making for number
     one. The test now gives "make for number one" again at its end.
-  - **Found and not mended:** in the same file, "two miles off, she is studied only after longer than a mile asks"
-    (T129) fails about one run in two on a wall-clock edge: it expects more than 2.9 s from a `t0` taken after the
-    glass is already raised, and reads 2.79 to 2.9. It is the page's timing against the test's clock, not the game.
+  - **Mended the same day (the coordinator's word, as part of item 2):** in the same file, "two miles off, she is
+    studied only after longer than a mile asks" (T129) failed about one run in two (2 of 4) on a wall-clock edge. The
+    page's hold of three seconds begins when the glass goes up; the test took its time after the key press that raised
+    it, and so read 2.79 to 2.9 s against a bound of 2.9. The fault was the test's: it now takes its time before the
+    glass is raised. Then `./scripts/test.sh deck` three times in turn: 49 of 49 each time.
 
 ### T170: the Jersey service's nights (2026-12-21, strangers worktree, session ce)
 

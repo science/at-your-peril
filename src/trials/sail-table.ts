@@ -14,8 +14,8 @@
  *   npx tsx src/trials/sail-table.ts [class id...]        (every class in ship/classes/index.ts, or those named)
  *   npx tsx src/trials/sail-table.ts --light <class id...> (only force 1 and 2's cells, the ladders kept)
  * The ladders are about an hour of one processor's work for the frigate; the work is shared among
- * the machine's processors (SAIL_TABLE_JOBS sets how many). A table whose class fingerprint no
- * longer matches is ignored (the judgement measures live, and the keeper falls back on his fixed
+ * as many of the machine's processors as the gate has room for (scripts/gate.sh; SAIL_TABLE_JOBS
+ * sets the most). A table whose class fingerprint no longer matches is ignored (the judgement measures live, and the keeper falls back on his fixed
  * ladder), and test/trials/sail-table.test.ts compares sample cells with live trials, so a stale
  * table fails a test.
  */
@@ -24,6 +24,7 @@ import { writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { POINT } from "../core/angles.ts";
+import { grantedWorkers, throughGate } from "../core/gate.ts";
 import type { SpillState } from "../crew/speed-keeper.ts";
 import { SHIP_CLASSES } from "../ship/classes/index.ts";
 import type { ShipClass } from "../ship/types.ts";
@@ -261,7 +262,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const named = process.argv.slice(2).filter((a) => a !== "--light");
     const classes = SHIP_CLASSES.filter((c) => !named.length || named.includes(c.id));
     if (!classes.length) throw new Error(`no such class: ${named.join(", ")} (there are ${SHIP_CLASSES.map((c) => c.id).join(", ")})`);
-    const jobs = Math.max(1, Number(process.env.SAIL_TABLE_JOBS) || availableParallelism() - 1);
+    // Through the gate (scripts/gate.sh, T173 part 1): this process measures the cells, then waits while its workers
+    // measure the ladders. It takes as many workers as the machine has room for just now, up to SAIL_TABLE_JOBS or
+    // all the processors but one. The figures are the Apollo's measured peak, 1.1 GB with three workers.
+    const most = Math.max(1, Number(process.env.SAIL_TABLE_JOBS) || availableParallelism() - 1);
+    const label = `sail tables (${classes.map((c) => c.id).join(", ")}${light ? ", the light airs" : ""})`;
+    await throughGate(light ? { mb: 500, label } : { mb: 400, cores: 0, workers: [1, most], mbEach: 300, background: true, label });
+    const jobs = light ? 1 : grantedWorkers(most);
     for (const cls of classes) {
       const began = Date.now();
       if (light) {

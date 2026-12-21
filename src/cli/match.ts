@@ -13,6 +13,7 @@
  * - **jev-circe**, **jev-both:** Jev's Circe against the coded Apollo; Jev in both.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
+import { throughGate } from "../core/gate.ts";
 import { AnthropicCaptain, LiveCaptainMind, TypeSafeCaptain } from "../command/captain-mind.ts";
 import { loadKeys } from "../command/keys.ts";
 import { engageOrders } from "../exercise/par.ts";
@@ -235,4 +236,8 @@ async function main(argv: string[]): Promise<void> {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) await main(process.argv.slice(2));
+if (import.meta.url === `file://${process.argv[1]}`) {
+  // Through the gate (scripts/gate.sh, T173 part 1): one process playing whole fights.
+  await throughGate({ mb: 640, label: `matches ${process.argv.slice(2).join(" ")}`.trim() });
+  await main(process.argv.slice(2));
+}
