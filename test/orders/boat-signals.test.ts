@@ -250,11 +250,11 @@ describe("the recall", () => {
     const said = sailSayingNo(w, 300);
     expect(officerOf(w)!.duty).toBe("leading");
     expect(r.down).toBeUndefined();
-    const remarks = said.filter((e) => e.type === "Remark" && e.data!.kind === "recall-unanswered");
+    const remarks = said.filter((e) => (e.type === "Remark" || e.type === "Inquiry") && e.data!.kind === "recall-unanswered");
     expect(remarks).toHaveLength(1);
     expect(remarks[0]!.t - r.up).toBeGreaterThanOrEqual(90);
     expect(remarks[0]!.t - r.up).toBeLessThan(92);
-    expect(describeEvent(remarks[0]!, w)).toBe("Signal midshipman: The cutter has not answered our recall, sir: she is too far off to read it.");
+    expect(describeEvent(remarks[0]!, w)).toBe("Signal midshipman: The cutter has not answered our recall, sir: she is too far off to read it. Shall we close her, sir?");
     boat(w).ship.x -= 2 * NAUTICAL_MILE - 6 * CABLE;
     sail(w, 55);
     expect(officerOf(w)!.duty).toBe("returning");
@@ -273,9 +273,9 @@ describe("the recall", () => {
     expect(officerOf(w)!.duty).toBe("returning");
     expect(w.t - r.up).toBeGreaterThan(100); // she had to sail out of the line first
     expect(legible(w, ours(w), boat(w), GLASS).ok).toBe(true);
-    const remarks = said.filter((e) => e.type === "Remark" && e.data!.kind === "recall-unanswered");
+    const remarks = said.filter((e) => (e.type === "Remark" || e.type === "Inquiry") && e.data!.kind === "recall-unanswered");
     expect(remarks).toHaveLength(1);
-    expect(describeEvent(remarks[0]!, w)).toBe("Signal midshipman: The cutter has not answered our recall, sir: our flags blow straight toward her.");
+    expect(describeEvent(remarks[0]!, w)).toBe("Signal midshipman: The cutter has not answered our recall, sir: our flags blow straight toward her. Shall we take station on her quarter, sir, where she can read our flags?");
   });
 
   it("lying to at the end of her course she sees it too, makes sail and comes back", () => {

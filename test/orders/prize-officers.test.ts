@@ -109,8 +109,8 @@ describe("who is where (ticket T24)", () => {
     w.officers.captainSailAt = 1e9;
     struckAt(w, "deux-freres", 3 * CABLE, 3 * CABLE);
     expect(possess(w, "deux-freres")).toMatchObject({ ok: true, how: "signal" });
-    const said = run(w, 300).filter((e) => e.type === "Remark" && e.data?.kind === "recall-unanswered").map((e) => describeEvent(e, w));
-    expect(said).toEqual(["Signal midshipman: The cutter has not answered our signal to take possession of the Deux Frères, sir: she is too far off to read it."]);
+    const said = run(w, 300).filter((e) => (e.type === "Remark" || e.type === "Inquiry") && e.data?.kind === "recall-unanswered").map((e) => describeEvent(e, w));
+    expect(said).toEqual(["Signal midshipman: The cutter has not answered our signal to take possession of the Deux Frères, sir: she is too far off to read it. Shall we close her, sir?"]);
   });
 
   it("our jolly boat away is known by name, never sighted as a strange sail (ticket T24; seed 1, 12:03)", () => {

@@ -52,8 +52,8 @@ describe("a boat's signals in the world (T38)", () => {
     const w = cutterLyingBy(0, 4 * NAUTICAL_MILE);
     w.officers.enabled = true;
     signalBoat(w, FIRST_CUTTER, [{ kind: "heave-to" }]);
-    const events = sail(w, 10 * 60, (t) => t.includes("Remark"));
-    const q = events.find((e) => e.type === "Remark" && e.data?.kind === "recall-unanswered");
+    const events = sail(w, 10 * 60, (t) => t.includes("Remark") || t.includes("Inquiry"));
+    const q = events.find((e) => (e.type === "Remark" || e.type === "Inquiry") && e.data?.kind === "recall-unanswered");
     expect(q && describeEvent(q, w)).toMatch(/^Signal midshipman: The cutter has not answered our signal, sir: /);
     expect(officerOf(w)?.signalled).toBeUndefined();
     expect(boatsReport(w, (s) => `${s / 60} minutes`)).toMatch(/our signal to her is flying/);

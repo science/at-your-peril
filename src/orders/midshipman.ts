@@ -224,6 +224,28 @@ function remedy(world: World, v: Vessel, why: Unreadable): { proposal: OrderSpec
   return null;
 }
 
+/**
+ * Our signal unread by our own boat: where the ship might lie for her to read it (T147, 6). Too far: close her. Our flags
+ * edge-on to her: a station on her beam or quarter from which they stand open to her, at REMEDY_ANGLE or better, judged
+ * with the ship as she is now (her heading and her way give the flags' lie). Else nothing.
+ */
+function ourRemedy(world: World, boat: Vessel, why: Unreadable): { proposal: OrderSpec; remedy: string } | null {
+  const me = ours(world), name = nameOf(world, boat.id), st = me.crew.station;
+  const station = (at: { astern: number } | { bearing: number; range: number }): OrderSpec => ({ kind: "keep-station", target: boat.id, name, mode: "station", at });
+  const on = st?.vessel === boat.id && st.mode === "station" ? JSON.stringify(st.at) : undefined;
+  if (why === "too-far") return on ? null : { proposal: station({ astern: REMEDY_RANGE }), remedy: "close" };
+  if (why !== "edge-on") return null;
+  for (const bearing of [90, -90, 180 - QUARTER, 180 + QUARTER, 180]) {
+    const a = ((boat.ship.heading + bearing) * Math.PI) / 180;
+    const there = { ...me, ship: { ...me.ship, x: boat.ship.x + REMEDY_RANGE * Math.sin(a), y: boat.ship.y + REMEDY_RANGE * Math.cos(a) } } as Vessel;
+    if (flagAngle(world, there, boat) < REMEDY_ANGLE) continue;
+    const at = bearing === 180 ? { astern: REMEDY_RANGE } : { bearing: norm180(bearing), range: REMEDY_RANGE };
+    if (on === JSON.stringify(at)) return null;
+    return { proposal: station(at), remedy: bearing === 180 ? "astern" : Math.abs(norm180(bearing)) === 90 ? "abeam" : "quarter" };
+  }
+  return null;
+}
+
 /** The facts behind his words: whose flags, why they cannot be read, and what he would do. */
 function matter(world: World, v: Vessel, why: Unreadable): { facts: Record<string, string>; proposal: OrderSpec | null } {
   const r = remedy(world, v, why);
@@ -256,7 +278,10 @@ export function signalChecks(world: World): Seen[] {
       if (!why) continue; // she can read it: her answer is only a matter of seconds
       const facts: Record<string, string> = { name: nameOf(world, boat.id), why, ours: "yes", ...(r.kind === "possess" && r.indicated ? { prize: nameOf(world, r.indicated) } : {}), ...(r.kind === "prize" ? { signal: "yes" } : {}) };
       if (why === "edge-on") facts.toward = blowsToward(world, me, boat) ? "yes" : "no";
-      out.push(noticed("recall-unanswered", { matter: `${boat.id}#${r.serial}`, due: r.up + RECALL_UNANSWERED, facts, proposal: null }));
+      // Where the ship might lie for her to read it (T147, 6: at seed 1 he said so once and offered nothing for 86 minutes).
+      const fix = ourRemedy(world, boat, why);
+      if (fix) facts.remedy = fix.remedy;
+      out.push(noticed("recall-unanswered", { matter: `${boat.id}#${r.serial}`, due: r.up + RECALL_UNANSWERED, facts, proposal: fix?.proposal ?? null }));
     }
   }
   return out;

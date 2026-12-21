@@ -186,8 +186,11 @@ from his side:
 
 If the recall has flown a minute and a half and she cannot read it from where she is, the
 signal midshipman tells you why: "The cutter has not answered our recall, sir: our flags blow
-straight toward her", or "...she is too far off to read it." He has no remedy to propose. She
-is moving, so the angle usually changes of itself; if she is too far, go after her.
+straight toward her", or "...she is too far off to read it." He proposes where the ship might
+lie for her to read it: too far, "Shall we close her, sir?"; our flags edge-on to her, a station
+on her beam or her quarter, "where she can read our flags". Yes puts the master to it. No, and
+he asks again after a quarter of an hour, then half an hour, then each hour while she has not
+answered. A signal sending her to take possession of a prize is the same.
 
 ## Other signals to a boat away
 

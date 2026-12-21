@@ -313,7 +313,8 @@ any signal of his own, and turns back. Your recall comes down when his answer is
 hear "The cutter answers our recall, sir." So she turns back between 35 and 90 seconds after
 your order. If you give the order again before then you are told "The recall's flying, sir: she
 has not answered it yet." If a minute and a half passes and she cannot read it from where she
-is, the signal midshipman tells you why.
+is, the signal midshipman tells you why, and proposes where the ship might lie for her to read it
+(see [Signals](signals.md)).
 
 A cutter still on her boat rope making sail is within hail, so she is told by voice: her sails
 come down again and no flags are used.

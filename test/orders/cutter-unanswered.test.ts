@@ -15,6 +15,8 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { flagAngle, GLASS, legible } from "../../src/orders/signals.ts";
+import { answerQuestion } from "../../src/orders/officers.ts";
 
 const ship = (w: World, id: string) => w.ships.find((x) => x.id === id)!;
 function run(w: World, s: number, done: (es: GameEvent[]) => boolean = () => false): GameEvent[] {
@@ -49,7 +51,7 @@ function cutterFarOff(): World {
   w.officers.captainSailAt = 1e9;
   return w;
 }
-const remarks = (es: GameEvent[], kind: string) => es.filter((e) => e.type === "Remark" && e.data?.kind === kind);
+const remarks = (es: GameEvent[], kind: string) => es.filter((e) => (e.type === "Remark" || e.type === "Inquiry") && e.data?.kind === kind);
 
 describe("the cutter out of reach of our signals", () => {
   it("the recall unread: no question of heaving to for her until she is coming back", () => {
@@ -68,6 +70,63 @@ describe("the cutter out of reach of our signals", () => {
     const said = run(w, 300);
     const r = remarks(said, "recall-unanswered");
     expect(r).toHaveLength(1);
-    expect(describeEvent(r[0]!, w)).toBe("Signal midshipman: The cutter has not answered our signal to take possession of the Deux Frères, sir: she is too far off to read it.");
+    expect(describeEvent(r[0]!, w)).toBe("Signal midshipman: The cutter has not answered our signal to take possession of the Deux Frères, sir: she is too far off to read it. Shall we close her, sir?");
+  });
+});
+
+/**
+ * T147, 6 (the agent's UAT of 2026-12-20, seed 1): "The cutter has not answered our signal to take possession of the
+ * Vigilante, sir: our flags blow straight away from her." at 10:19, then nothing for 86 minutes. He proposes now where
+ * the ship might lie for her to read it, and asks again if the captain says no and she still has not answered.
+ */
+describe("the cutter not answering: what he would do (T147, 6)", () => {
+  const inquiries = (es: GameEvent[]) => es.filter((e) => e.type === "Inquiry" && e.data?.kind === "recall-unanswered");
+  /** The cutter put `cables` off on the line our flags stream along, as the ship lies now: they are edge-on to her. */
+  function edgeOn(w: World, cables: number): void {
+    const me = ours(w), b = boatVessel(w)!, was = { x: b.ship.x, y: b.ship.y };
+    let best = { angle: 90, x: 0, y: 0 };
+    for (let deg = 0; deg < 360; deg++) {
+      const a = (deg * Math.PI) / 180;
+      b.ship.x = me.ship.x + cables * CABLE * Math.sin(a);
+      b.ship.y = me.ship.y + cables * CABLE * Math.cos(a);
+      const angle = flagAngle(w, me, b);
+      if (angle < best.angle) best = { angle, x: b.ship.x, y: b.ship.y };
+    }
+    // She lies by her prize, and is kept beside her: the Marie-Jeanne goes with her.
+    const prize = ship(w, "marie-jeanne"), dx = best.x - was.x, dy = best.y - was.y;
+    b.ship.x = best.x; b.ship.y = best.y;
+    prize.ship.x += dx; prize.ship.y += dy;
+  }
+
+  it("too far off: he asks to close her", () => {
+    const w = cutterFarOff();
+    struckAt(w, "deux-freres", 3 * CABLE, -3 * CABLE);
+    possess(w, "deux-freres");
+    const q = inquiries(run(w, 300));
+    expect(q).toHaveLength(1);
+    expect(q[0]!.data!.proposal).toMatchObject({ kind: "keep-station", target: boatVessel(w)!.id });
+    expect(describeEvent(q[0]!, w)).toMatch(/she is too far off to read it\. Shall we close her, sir\?$/);
+  });
+
+  it("our flags edge-on to her: he proposes a station she can read them from", () => {
+    const w = cutterFarOff();
+    struckAt(w, "deux-freres", 3 * CABLE, -3 * CABLE);
+    possess(w, "deux-freres");
+    edgeOn(w, 3);
+    expect(legible(w, ours(w), boatVessel(w)!, GLASS)).toMatchObject({ ok: false, why: "edge-on" });
+    const q = inquiries(run(w, 300, (es) => inquiries(es).length > 0));
+    expect(q).toHaveLength(1);
+    expect(q[0]!.data!.facts).toMatchObject({ why: "edge-on" });
+    expect(q[0]!.data!.proposal).toMatchObject({ kind: "keep-station", target: boatVessel(w)!.id, mode: "station" });
+    expect(describeEvent(q[0]!, w)).toMatch(/our flags blow straight (?:away from|toward) her\. Shall we take station on her (?:beam|quarter), sir, where she can read our flags\?$/);
+  });
+
+  it("told no, he asks again while she has not answered", () => {
+    const w = cutterFarOff();
+    struckAt(w, "deux-freres", 3 * CABLE, -3 * CABLE);
+    possess(w, "deux-freres");
+    expect(inquiries(run(w, 300, (es) => inquiries(es).length > 0))).toHaveLength(1);
+    answerQuestion(w, false);
+    expect(inquiries(run(w, 3600, (es) => inquiries(es).length > 0))).toHaveLength(1);
   });
 });

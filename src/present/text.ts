@@ -1034,6 +1034,9 @@ function remedyWords(f: Record<string, string>): [string, string] {
     case "astern": return [" Shall we take station astern of her, sir?", "Shall we take station astern of her?"];
     case "windward": return [" Shall we haul out to windward of her wake, sir?", "Shall we haul out to windward of her wake?"];
     case "leeward": return [" Shall we bear away to leeward of her wake, sir?", "Shall we bear away to leeward of her wake?"];
+    // Our own flags to our boat (T147, 6): the ship put where they stand open to her.
+    case "abeam": return [" Shall we take station on her beam, sir, where she can read our flags?", "Shall we take station on her beam?"];
+    case "quarter": return [" Shall we take station on her quarter, sir, where she can read our flags?", "Shall we take station on her quarter?"];
     default: return ["", ""];
   }
 }
@@ -1329,7 +1332,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "signal-unread":
       return `${cap(f.name ?? "she")} has made a signal, sir, but I cannot make it out: ${unreadWords(f)}.${q.proposal ? remedyWords(f)[0] : ""}`;
     case "recall-unanswered":
-      return `${cap(f.name ?? "she")} has not answered our ${f.prize ? `signal to take possession of ${/^the /i.test(f.prize) ? f.prize : `the ${f.prize}`}` : f.signal ? "signal" : "recall"}, sir: ${unreadWords(f)}.`;
+      return `${cap(f.name ?? "she")} has not answered our ${f.prize ? `signal to take possession of ${/^the /i.test(f.prize) ? f.prize : `the ${f.prize}`}` : f.signal ? "signal" : "recall"}, sir: ${unreadWords(f)}.${q.proposal ? remedyWords(f)[0] : ""}`;
     case "signals-blind":
       return `Should ${f.name ?? "she"} signal now, sir, I could not read it: ${unreadWords(f)}.${q.proposal ? remedyWords(f)[0] : ""}`;
     case "to-quarters":
@@ -1505,7 +1508,7 @@ export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { 
   if (ROLE_OF[q.kind]) return asks(q.proposal, q.facts, q.role)[1];
   switch (q.kind) {
     case "studding-forward-of-beam": return "Shall I take in the studding sails?";
-    case "signal-unread": case "signals-blind": return remedyWords(q.facts)[1];
+    case "signal-unread": case "signals-blind": case "recall-unanswered": return remedyWords(q.facts)[1];
     case "headed": return "Shall we keep her full and by?";
     case "shaking-canvas": return `Shall I fill ${q.facts.sails}?`;
     case "flogging-in-gear": return `Shall I furl ${q.facts.sails}?`;

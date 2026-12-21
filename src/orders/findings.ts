@@ -129,7 +129,9 @@ export const FINDINGS = {
   // one, and our recall unanswered. A change of sail or course does not answer them.
   "signal-unread": { role: "signal-midshipman", nature: "objective", about: "signals", closedBy: "cause" },
   "signals-blind": { role: "signal-midshipman", nature: "objective", about: "signals", closedBy: "cause" },
-  "recall-unanswered": { role: "signal-midshipman", nature: "objective", about: "signals", closedBy: "cause" },
+  // Our own boat not answering, with a station proposed: told no, asked again after a quarter of an hour, then half an
+  // hour, then each hour while she has not answered (T147, 6: at seed 1 nothing was said for 86 minutes).
+  "recall-unanswered": { role: "signal-midshipman", nature: "objective", about: "signals", closedBy: "cause", reask: { after: 900, factor: 2, cap: 3600 } },
   // The master's (out-of-irons.md): a tack the captain orders that he judges she will not stay
   // through, asked when the order is given and closed only by an answer or another order; and her
   // lying in irons, told the captain ten minutes after she missed stays.
