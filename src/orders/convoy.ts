@@ -765,7 +765,21 @@ export function makeForPortOffered(w: World): boolean {
   const c = w.convoy;
   if (!c || !mayMakeForPort(w)) return false;
   if (c.vessels.some((x) => x.role === "merchant" && x.state === "struck" && vesselOf(w, x.id))) return false;
+  // Every merchant taken or gone: nothing to let go, and the day ends of itself (T147, 7).
+  if (c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped")) return false;
   return !awaitsPossession(w, c);
+}
+
+/** A struck escort not boarded close by (T147, 8): the first lieutenant asks before the day is left with her. */
+export const LEAVE_NEAR = NAUTICAL_MILE;
+export function struckLeftNear(w: World): { id: string; name: string; lee: boolean; cables: number } | null {
+  const c = w.convoy, us = ours(w);
+  if (!c) return null;
+  const near = c.vessels.filter((x) => x.role === "escort" && x.state === "struck").map((x) => vesselOf(w, x.id)).filter((v) => !!v)
+    .map((v) => ({ v: v!, d: rangeTo(us.ship, v!.ship) })).filter((x) => x.d <= LEAVE_NEAR).sort((a, b) => a.d - b.d)[0];
+  if (!near) return null;
+  const lee = Math.abs(norm180(bearingTo(us.ship, near.v.ship) - (w.wind.meanDir + 180))) <= 60;
+  return { id: near.v.id, name: spokenName(w, near.v.id) ?? near.v.ship.name, lee, cables: Math.max(1, Math.round(near.d / CABLE)) };
 }
 
 /**

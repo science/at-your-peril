@@ -61,7 +61,7 @@ import type { OrderSpec } from "../orders/types.ts";
 import { answerTo, castOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming, type Speaker } from "../present/speaker.ts";
 import { clockTime, damageReport, damageStatus, declinedAnswer, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
-import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
+import { adviseCaptain, answerQuestion, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
@@ -80,7 +80,8 @@ import { agoWords, canvasOut, declinedWords, describeOrder, layAboardPlan, minut
 import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
 import { CLEAR_FOR_ACTION, enemyInSight } from "../orders/quarters.ts";
-import { contextFor, type ParseContext } from "../command/context.ts";
+import { stageWords } from "../orders/stages.ts";
+import { contextFor, herVessel, type ParseContext } from "../command/context.ts";
 import { findObject } from "../objects/objects.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
 import { lexiconWords } from "../command/lexicon.ts";
@@ -773,6 +774,12 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       note(s, { kind: "order" });
       // Make for port (T132): both escorts struck, the day ends at once, the letter after the first lieutenant's yes.
       if (acts.some((a) => a.kind === "make-port") && mayMakeForPort(world)) {
+        // A struck escort close by and not boarded (T147, 8): he asks first, in place of his "aye aye".
+        if (offerLeaveStruck(world)) {
+          pause(s.clock);
+          const ask = spoken("first-lieutenant", inquiryWords(world.officers.inquiry!, world));
+          return [...deckSaid.filter((l) => !l.includes("we'll make for the rendezvous")), ask];
+        }
         endTheDayNow(s, makeForPort(world));
         return [...deckSaid, ...drain(s)];
       }
@@ -1242,7 +1249,9 @@ function studyCommand(s: Session, rest: string[]): string[] {
   if (!f || !k) return [];
   const who = nameOf(world, k), kn = f.speedKn, speed = kn < 0.25 ? "lying still" : `steering ${compassName(f.course)}, ${halfWords(kn)} knot${kn === 1 ? "" : "s"}`;
   const harm = r.harmTooFar ? "too far to make out her harm" : f.harm;
-  return [`Through the glass, ${who.startsWith("a ") ? who : `the ${who.replace(/^the /, "")}`}: ${speed}; ${f.sails ?? "too far to make out her sails"}${harm ? `; ${harm}` : ""}.`];
+  // Her force counted already (T147, 13): the glass shows the captain no less than his officers made out.
+  const her = world.ships.find((v) => v.id === id)!, counted = k.made?.force !== undefined ? `${stageWords(her.cls, "force")}, by her ports counted; ` : "";
+  return [`Through the glass, ${who.startsWith("a ") ? who : `the ${who.replace(/^the /, "")}`}: ${speed}; ${f.sails ?? `${counted}too far to make out her sails`}${harm ? `; ${harm}` : ""}.`];
 }
 
 /** The vessel a study names: by her id (as the deck page sends it), or by the name the ship knows her by, never her true one. */
@@ -1250,7 +1259,16 @@ function studiedId(world: World, name: string): string | undefined {
   const plain = (n: string | null | undefined) => (n ?? "").toLowerCase().replace(/^(?:the|a) /, "");
   const book = ours(world).known?.list ?? {};
   return world.ships.find((v) => v.id.toLowerCase() === name)?.id
-    ?? world.ships.find((v) => { const k = book[v.id]; return !!k && (plain(spokenName(world, v.id)) === name || plain(nameOf(world, k)) === name); })?.id;
+    ?? world.ships.find((v) => { const k = book[v.id]; return !!k && (plain(spokenName(world, v.id)) === name || plain(nameOf(world, k)) === name); })?.id
+    ?? studiedByContext(world, name);
+}
+
+/** As an order names her (T147, 13): by any name the parser knows her by ("the brig" for the brig-sloop), or "her". */
+function studiedByContext(world: World, name: string): string | undefined {
+  const ctx = contextFor(world), plain = (n: string) => normalise(n).text.replace(/^(?:the|a) /, "");
+  if (name === "her" || name === "she") return ctx.watch?.her ?? herVessel(ctx);
+  const said = plain(name);
+  return ctx.marks.find((m) => (ctx.vessels ?? []).includes(m.id) && [m.name, ...m.aliases].some((n) => plain(n) === said))?.id;
 }
 
 /** "3½", "½", "6": a speed to the half knot as the deck says it. */

@@ -1108,6 +1108,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "leadsman-out": return ["Shall I take him out? The anchor watch will feel for her dragging.", "Shall I take the leadsman out of the chains?"];
     case "leave-the-day": { const ask = "Shall I leave the rest of the day to the officers?"; return [ask, ask]; }
     case "make-for-port": {
+      if (f.left) return ["Leave her?", "Leave her?"];
       const n = Number(f.prizes ?? 0), ask = `Shall we ${n ? `gather ${n === 1 ? "her" : "them"} and ` : ""}make for the rendezvous off Ushant, and let the rest go?`;
       return [ask, ask];
     }
@@ -1382,6 +1383,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "leave-the-day":
       return end(`The wind's down to a moderate breeze, sir, and she has held ${f.at === "anchor" ? "at her anchors" : "her own"} this hour past.`);
     case "make-for-port": {
+      // A struck escort close by and not boarded (T147, 8).
+      if (f.left) return end(`The ${f.left} lies ${f.lee === "yes" ? "under our lee" : `${cablesWords(Number(f.cables) * CABLE)} off`}, sir, struck and not boarded.`);
       const n = Number(f.prizes ?? 0);
       return end(`Both escorts have struck, sir, ${n === 0 ? "though we have no prize" : n === 1 ? "and we have a prize" : `and we have ${countWords(n)} prizes`}.`);
     }

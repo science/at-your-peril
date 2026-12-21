@@ -14,6 +14,7 @@
  * and his judgement of sail is the master's (judgement.ts). Later, each officer's attributes will
  * lower this in specific places (the crew RPG, roadmap.md).
  */
+import { struckLeftNear } from "./convoy.ts";
 import { lightNow } from "./clarity.ts";
 import { lightsShow } from "../weather/light.ts";
 import { stayChecks } from "./wreck.ts";
@@ -748,6 +749,22 @@ export function offerHerBoat(world: World, id: string): boolean {
   const o = world.officers, cv = world.convoy?.vessels.find((x) => x.id === id), v = world.ships.find((x) => x.id === id);
   if (!o.enabled || !v || cv?.state !== "struck" || cv.herBoat) return false;
   o.inquiry = { ...ofKind("her-boat-offered"), facts: herBoatFacts(world, id), proposal: { kind: "hail-boat", vessel: id }, at: world.t, matter: id, offered: true };
+  return true;
+}
+
+/**
+ * The day to be left with a struck escort close by and not boarded (T147, 8): the first lieutenant asks first, "The
+ * Furet lies under our lee, sir, struck and not boarded. Leave her?" Yes ends the day as the offer does. Returns
+ * whether he asked.
+ */
+export function offerLeaveStruck(world: World): boolean {
+  const o = world.officers, near = struckLeftNear(world);
+  if (!o.enabled || !near) return false;
+  const prizes = world.convoy!.vessels.filter((x) => x.state === "taken").length;
+  o.inquiry = {
+    ...ofKind("make-for-port"), facts: { prizes: String(prizes), left: near.name, lee: near.lee ? "yes" : "no", cables: String(near.cables) },
+    proposal: { kind: "make-for-port" }, at: world.t, matter: `leave ${near.id}`, offered: true,
+  };
   return true;
 }
 

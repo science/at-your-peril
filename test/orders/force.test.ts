@@ -35,6 +35,21 @@ describe("what the master makes of her character before her ports are counted (T
   });
 });
 
+describe("what has been made out of her is remembered (T147, 12)", () => {
+  it("her force counted and her colours read, now beyond two miles: both said, with her rig", () => {
+    const w = lying(GUN_BRIG, 40, 20);
+    for (const v of w.ships) delete v.known;
+    sail(w, 30); // the book begun without her
+    w.ships.find((v) => v.id === "her")!.ship.y = ours(w).ship.y - 1.5 * NAUTICAL_MILE;
+    sail(w, 400); // her ports counted
+    expect(words(w)).toMatch(/ports a side/);
+    const k = ours(w).known!.list["her"]!;
+    k.made!.colours = { nation: "french", t: w.t };
+    w.ships.find((v) => v.id === "her")!.ship.y = ours(w).ship.y - 2.5 * NAUTICAL_MILE;
+    expect(words(w)).toBe(`She's brig-rigged: a gun-brig of ${GUN_BRIG.guns} guns, by her ports counted, showing French colours.`);
+  });
+});
+
 describe("what the master makes of her force (the first command's UAT)", () => {
   it("hull down: nothing of it", () => {
     expect(words(lying(GUN_BRIG, 14))).toBeNull();

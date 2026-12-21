@@ -78,6 +78,37 @@ describe("ending the first command's day once both escorts have struck (T132)", 
     expect(out).toContain("Your letter to Admiral Sir Edmund Carrow");
   });
 
+  it("with a struck escort close by and not boarded, the first lieutenant asks first; no carries on, yes ends the day (T147, 8)", () => {
+    const s = play(), w = s.clock.world, me = w.ships[0]!.ship;
+    escortsStruck(w);
+    // The Furet hove to two cables to leeward of us, struck and not boarded.
+    const furet = w.ships.find((v) => v.id === "furet")!.ship, lee = ((w.wind.meanDir + 180) * Math.PI) / 180;
+    furet.x = me.x + Math.sin(lee) * 370;
+    furet.y = me.y + Math.cos(lee) * 370;
+    const asked = say(s, "that will do for today");
+    expect(asked).toContain("The Furet lies under our lee, sir, struck and not boarded. Leave her?");
+    expect(w.convoy!.ended).toBeNull();
+    say(s, "no");
+    say(s, "wait 1");
+    expect(w.convoy!.ended).toBeNull();
+    say(s, "that will do for today");
+    expect(say(s, "yes")).toContain("Your letter to Admiral Sir Edmund Carrow");
+    expect(w.convoy!.ended).toBe("made-port");
+  });
+
+  it("no offer once every merchant is taken or gone: the day ends of itself (T147, 7)", () => {
+    const s = play(), w = s.clock.world;
+    escortsStruck(w);
+    for (const x of w.convoy!.vessels) if (x.role === "merchant" && x.state !== "taken") x.state = "escaped";
+    // The Vigilante struck seven cables off a minute short of an hour ago: the day waits on her boat till then (agent UAT, game b).
+    const me = w.ships[0]!.ship, vig = w.ships.find((v) => v.id === "vigilante")!.ship;
+    vig.x = me.x + 1300; vig.y = me.y;
+    w.convoy!.vessels.find((x) => x.id === "vigilante")!.struckAt = w.t - 3540;
+    const out = say(s, "wait 3");
+    expect(out).not.toContain("Shall we");
+    expect(w.convoy!.ended).toBe("all-done");
+  });
+
   it("quit before both escorts have struck leaves the day unfinished, and says so", () => {
     const s = play(), store = memory(), keeper = keepCareer(s, store);
     say(s, "wait 1");

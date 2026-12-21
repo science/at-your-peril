@@ -698,7 +698,9 @@ struck the first lieutenant says which has not ("The Furet has not struck, sir."
 struck and no struck vessel is waiting for a boat, he offers it: "Both escorts have struck, sir,
 and we have two prizes. Shall we gather them and make for the rendezvous off Ushant, and let the
 rest go?" Tell him no and he asks again in half an hour, then each hour; the clock runs on
-meanwhile. `status` says when the day may be ended. **Quit** after both escorts have struck ends the
+meanwhile. He does not offer it once every merchant is taken or gone: the day then ends of itself.
+If you end it with a struck escort within a mile of you, not boarded, he asks first: "The Furet
+lies under our lee, sir, struck and not boarded. Leave her?" Yes ends the day; no, and you go on. `status` says when the day may be ended. **Quit** after both escorts have struck ends the
 day the same way: the letter is written and the career goes on. Quit before then leaves the day
 unfinished, and says so: the career waits at it. A struck escort still to be taken holds the day
 open while she lies within two miles of you, for up to an hour after she struck, and for as long as

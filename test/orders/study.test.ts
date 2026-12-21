@@ -30,6 +30,34 @@ function withBrig(miles: number, seed = 1): World {
 
 const her = (w: World) => w.ships.find((v) => v.id === "brig")!;
 
+describe("the study of a sail made out (T147, 13)", () => {
+  /** A stranger brig whose ports were counted at a mile and a half, now two and a half miles off. */
+  function counted(): World {
+    const w = frigateAtSea({ seed: 1 });
+    w.visibility = { clear: 20 * NAUTICAL_MILE };
+    const me = ours(w).ship;
+    addVessel(w, { id: "brig", cls: ALBATROSS, name: "Vigilante", preset: "plain sail", heading: 270, speedKn: 0, x: me.x, y: me.y - 40 * NAUTICAL_MILE, weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 13) });
+    for (const v of w.ships) delete v.known;
+    sail(w, 30);
+    her(w).ship.y = ours(w).ship.y - 1.5 * NAUTICAL_MILE;
+    sail(w, 400);
+    expect(ours(w).known!.list["brig"]!.made?.force).toBeDefined();
+    her(w).ship.y = ours(w).ship.y - 2.5 * NAUTICAL_MILE;
+    return w;
+  }
+
+  it("says what was made out of her though her sails are too far to read", () => {
+    const out = execute(createSession(counted()), "study the brig-sloop").join("\n");
+    expect(out).toMatch(/^Through the glass, the brig-sloop: .*; a brig-sloop of 18 guns, by her ports counted; too far to make out her sails\.$/);
+  });
+
+  it("finds her by her rig once she is named by her kind, and by 'her' with one vessel in sight", () => {
+    const s = createSession(counted());
+    expect(execute(s, "study the brig").join("\n")).toMatch(/^Through the glass, the brig-sloop:/);
+    expect(execute(s, "study her").join("\n")).toMatch(/^Through the glass, the brig-sloop:/);
+  });
+});
+
 describe("what the captain makes of a strange sail through the glass (T133)", () => {
   it("adds his own supposition of her character, until her ports are counted; nothing of one known by name", () => {
     const w = withBrig(3);
