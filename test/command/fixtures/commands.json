@@ -6465,7 +6465,7 @@
       "id": "pumps-spare",
       "section": "deck",
       "status": "active",
-      "canonical": "send the idlers to the pumps",
+      "canonical": "put the spare hands on the pumps",
       "expect": {
         "kind": "directive",
         "intent": {
@@ -6474,9 +6474,28 @@
         }
       },
       "lexicon": [
-        "send the idlers to the pumps",
         "put the spare hands on the pumps",
         "send the hands to spare to the pumps"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "pumps-idlers",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the idlers to the pumps",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "pumps",
+          "from": "idlers"
+        }
+      },
+      "lexicon": [
+        "send the idlers to the pumps",
+        "put the idlers on the pumps",
+        "man the pumps with the idlers"
       ],
       "jev": [],
       "model": []
@@ -9627,6 +9646,27 @@
         "fother the leak with men from the guns",
         "fother the leak from the guns",
         "fother the leak with hands from the after guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "repair-leak-idlers",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fother the leak with the idlers",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "repair",
+          "what": "leak",
+          "from": "idlers"
+        }
+      },
+      "lexicon": [
+        "fother the leak with the idlers",
+        "fother the leak using the idlers",
+        "fother the leak with idlers"
       ],
       "jev": [],
       "model": []

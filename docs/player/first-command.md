@@ -451,7 +451,8 @@ officer whose matter it is, when he would know it:
   carpenter asks for men, and the first lieutenant puts it to you: "The carpenter's asking for men at
   the pumps, sir: two feet three inches in the well and gaining. Shall I send him the hands to
   spare?" He asks again at each sounding while it keeps rising. You may also say "man the pumps",
-  "put ten men on the pumps", "send the idlers to the pumps" (the hands to spare), "send the
+  "put ten men on the pumps", "send the idlers to the pumps" (the idlers first, the cook and his mates, the cooper and
+  the servants, four in the sloop, then the hands to spare; he says which went), "send the
   waisters to the pumps" (the sail trimmers: her sail work is slower), "put four men on the pumps
   from the guns" or "secure the pumps". Not at quarters, the watch pumps and nothing else changes.
   At quarters, with no station named, the men come from the hands to spare first, then from the sail
@@ -481,7 +482,8 @@ officer whose matter it is, when he would know it:
     If those are too few, nobody is sent yet: the first lieutenant asks first, "Fother the leak, sir:
     the hands to spare are all at work. Shall I take twelve from the after guns' crews?", naming any
     pair of guns it would leave without a crew. Yes, or "fother the leak with men from the guns",
-    takes them from the guns. Not at quarters, the watch does it. Done, they go back.
+    takes them from the guns; "fother the leak with the idlers" sends the idlers first, then the hands
+    to spare. Not at quarters, the watch does it. Done, they go back.
   - The boatswain's mates knot the cut braces, sheets and stays one at a time. With two or more
     waiting he asks for six hands, and with them the work goes twice as fast. They go back when the
     rigging is sound.

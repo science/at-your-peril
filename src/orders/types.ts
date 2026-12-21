@@ -117,7 +117,7 @@ export type OrderSpec =
   /** The sweeps out, half, in, or fresh men to them (sweeps.md): an officer's proposal, carried out at once. */
   | { kind: "sweeps"; work: "out" | "half" | "in" | "relieve" }
   /** A repair by a party of men (repairs.ts): the leak fothered, a mast section fished. */
-  | { kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?: number; from?: "guns" | "trimmers" }
+  | { kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?: number; from?: "guns" | "trimmers" | "idlers" }
   /** Take a vessel in tow (tow.ts): the first lieutenant's offer for one that cannot make sail, carried out as the order on deck. */
   | { kind: "tow"; what: "take"; vessel: string }
   /** An order at the anchors (anchors.ts, anchor-watch.ts): an officer's offer, carried out as the order on deck. */

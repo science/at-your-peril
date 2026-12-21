@@ -286,6 +286,17 @@ export function setGunCrewsDraft(world: World, v: Vessel, men: number, more: Rec
  */
 export const TRIMMERS_TO_GUNS = 1 / 2;
 
+/** Draw up to `men` of the idlers not yet at the guns or other work to the party doing `id` (T138); how many came. */
+export function drawIdlers(world: World, v: Vessel, id: string, men: number): number {
+  const n = Math.min(men, idlersLeft(v));
+  if (n <= 0) return 0;
+  const parties = (v.parties ??= []);
+  let p = parties.find((x) => x.id === id);
+  if (!p) parties.push((p = { id, from: {}, since: world.t }));
+  p.from.idlers = (p.from.idlers ?? 0) + n;
+  return n;
+}
+
 /** Draw up to `men` of the marines not struck or at other work to the party doing `id` (T138); how many came. */
 export function drawMarines(world: World, v: Vessel, id: string, men: number): number {
   const g = billFor(v.cls).groups.find((x) => x.kind === "marines");

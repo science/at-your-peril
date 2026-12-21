@@ -191,10 +191,17 @@ describe("the carpenter presses for men", () => {
       "The starboard guns have no crews of their own, sir: one crew works each pair. Four men to the pumps, aye aye, sir, of the hands to spare.");
   });
 
-  it("'send the idlers to the pumps' is the hands to spare (T131)", () => {
+  it("'send the idlers to the pumps': the idlers first, then the hands to spare, and he says which (T138, the user)", () => {
     const s = play();
     execute(s, "beat to quarters");
-    expect(execute(s, "send the idlers to the pumps").join("\n")).toContain("Eight men to the pumps, aye aye, sir, of the hands to spare.");
+    expect(execute(s, "send the idlers to the pumps").join("\n")).toContain("Eight men to the pumps, aye aye, sir: four of the idlers and four of the hands to spare.");
+    expect(menAway(ours(s.clock.world), "idlers")).toBe(4);
+  });
+
+  it("'put the spare hands on the pumps' is the hands to spare, as T131 had it", () => {
+    const s = play();
+    execute(s, "beat to quarters");
+    expect(execute(s, "put the spare hands on the pumps").join("\n")).toContain("Eight men to the pumps, aye aye, sir, of the hands to spare.");
   });
 
   it("men at the pumps with no hole in her make no water and take none out", () => {

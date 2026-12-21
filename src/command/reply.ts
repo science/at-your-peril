@@ -92,7 +92,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "yaw": return i.target === undefined || mark(i.target);
     case "wreck": return i.how === "save" || i.how === "cut";
     case "repair": return (i.what === undefined || ["holes", "leak", "rigging", "sails", "mast"].includes(i.what)) && (i.section === undefined || (i.what === "mast" && typeof i.section === "string"))
-      && (i.men === undefined || (Number.isInteger(i.men) && i.men > 0 && i.men <= 40)) && (i.from === undefined || i.from === "guns" || i.from === "trimmers");
+      && (i.men === undefined || (Number.isInteger(i.men) && i.men > 0 && i.men <= 40)) && (i.from === undefined || i.from === "guns" || i.from === "trimmers" || i.from === "idlers");
     case "bend": return i.storm !== undefined ? typeof i.storm === "boolean" && i.sails === undefined && i.up === undefined && i.down === undefined
       : i.up === true ? i.sails === undefined && i.down === undefined : i.down === true ? i.sails === undefined && i.up === undefined
       : i.up === undefined && i.down === undefined && (i.sails === undefined || canonicalSails(i.sails) === i.sails);
@@ -102,7 +102,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
         || (s.kind === "port" && (s.port === undefined || ["Plymouth", "Falmouth", "Portsmouth"].includes(s.port)))
         || (s.kind === "keep-from" && (s.vessel === "us" || known(s.vessel) || mark(s.vessel)) && (s.miles === undefined || (s.miles > 0 && s.miles <= 20)))
         || (s.kind === "tow" && (known(s.vessel) || mark(s.vessel))));
-    case "pumps": return (i.men === undefined || (Number.isInteger(i.men) && i.men > 0 && i.men <= 40)) && (i.from === undefined || i.from === "guns" || i.from === "trimmers" || i.from === "spare") && (i.side === undefined || i.side === "larboard" || i.side === "starboard") && (i.stop === undefined || (i.stop === true && i.men === undefined));
+    case "pumps": return (i.men === undefined || (Number.isInteger(i.men) && i.men > 0 && i.men <= 40)) && (i.from === undefined || i.from === "guns" || i.from === "trimmers" || i.from === "spare" || i.from === "idlers") && (i.side === undefined || i.side === "larboard" || i.side === "starboard") && (i.stop === undefined || (i.stop === true && i.men === undefined));
     case "boarders": return (i.what === "away" || i.what === "muster") && (i.target === undefined || mark(i.target) || known(i.target));
     case "hoist": return (i.way === "out" || i.way === "in" || i.way === "clear" || i.way === "secure") && BOAT_IDS.has(i.boat) && (i.tow === undefined || (i.tow === true && i.way === "out"));
     case "boat": return (i.what === "away" || i.what === "recall" || (i.what === "possess" && (i.vessel === undefined || mark(i.vessel) || known(i.vessel)))) && BOAT_IDS.has(i.boat);

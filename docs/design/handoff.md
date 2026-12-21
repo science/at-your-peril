@@ -826,8 +826,12 @@ replaced by idlers if available." With the coordinator's defaults. Built:
   the coordinator's reading of the user's words, for the user to overrule at UAT.
 - **Roadmap, not built:** a crew made up with idlers works worse until worked up again
   (`ships-company.md`, "Men put into a group, and why groups").
-- **Open:** "send the idlers to the pumps" is still read as the hands to spare (T131's lexicon), while the guns'
-  make-up now calls a third of the officers and idlers "the idlers". Asked of the coordinator.
+- **"The idlers" named in an order** (the user, by the coordinator: it means both, in order): `IDLERS` in
+  `src/command/deck-lexicon.ts` is read apart from the hands to spare, by the lexicon and by `findParty`, which reads
+  Jev's and the model's words too, so no request changed and no re-record was needed: pumps and repairs gain
+  `from: "idlers"` (`drawIdlers`, then T131's order), and the first lieutenant says which men went ("Eight men to the
+  pumps, aye aye, sir: four of the idlers and four of the hands to spare."). Fixture groups `pumps-idlers` and
+  `repair-leak-idlers`; `pumps-spare` keeps the hands to spare.
 
 ### T131: men for work from the hands to spare, then the trimmers, then asked of the guns (2026-12-19, pumps worktree, session 75)
 

@@ -51,6 +51,15 @@ describe("the work answered by whose it is", () => {
 });
 
 describe("fothering the leak", () => {
+  it("with the idlers (T138, the user): the idlers first, then the hands to spare, and he says which", () => {
+    const w = quiet();
+    beatToQuarters(w);
+    holed(w, [false]);
+    const r = orderRepair(w, ours(w), { what: "leak", from: "idlers" });
+    expect(r).toMatchObject({ ok: true, men: FOTHER_MEN, idlers: 4, spare: FOTHER_MEN - 4, guns: 0 });
+    expect(repairWords(r, { what: "leak", from: "idlers" })).toMatch(/^Twelve men to fother the leak, aye aye, sir: four of the idlers and eight of the hands to spare\./);
+  });
+
   it("at quarters, twelve hands to spare, nobody missed; in twenty minutes the holes he cannot reach let in a quarter", () => {
     const w = quiet();
     beatToQuarters(w);

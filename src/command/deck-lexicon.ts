@@ -154,10 +154,12 @@ function readStall(said: string): DeckIntent | null {
  */
 const PUMP_STOP = /^(?:secure|belay|stop|avast|ease) (?:pumps|pumping)$|^stop pumping$|^(?:send )?(?:pumpers|men at pumps|pump crews?|pumps crews?) back to (?:their )?(?:guns|quarters|stations)$|^(?:men|hands) (?:from|off) pumps$/;
 const PUMP_MAN = /^(?:man|rig|work|start|ply) pumps$|^(?:hands|men|all hands) to pumps$|^(?:set|get) pumps going$|^pump (?:her|ship) out$|^start pumping$|^keep pumps going$|^pump ship$|^man (?:both|all) (?:the )?pumps$|^pump her$/;
-/** The hands to spare (T131): the idlers, the spare hands, the hands or men to spare, the surplus. */
-const SPARE_HANDS = /\b(?:idlers|spare (?:hands|men)|(?:hands|men) to spare|surplus(?: hands| men)?)\b/;
-const PUMP_FROM = (w: string): "guns" | "trimmers" | "spare" | null | undefined =>
-  !w ? undefined : SPARE_HANDS.test(w) ? "spare" : /\b(?:waisters|trimmers|sail trimmers|afterguard|topmen)\b/.test(w) ? "trimmers" : /\bguns?'?\b|gun crews?|crews?/.test(w) ? "guns" : null;
+/** The hands to spare (T131): the spare hands, the hands or men to spare, the surplus. */
+const SPARE_HANDS = /\b(?:spare (?:hands|men)|(?:hands|men) to spare|surplus(?: hands| men)?)\b/;
+/** The idlers (T138, the user): the cook and his mates, the cooper, the servants; drawn first, then the hands to spare. */
+const IDLERS = /\bidlers\b/;
+const PUMP_FROM = (w: string): "guns" | "trimmers" | "spare" | "idlers" | null | undefined =>
+  !w ? undefined : IDLERS.test(w) ? "idlers" : SPARE_HANDS.test(w) ? "spare" : /\b(?:waisters|trimmers|sail trimmers|afterguard|topmen)\b/.test(w) ? "trimmers" : /\bguns?'?\b|gun crews?|crews?/.test(w) ? "guns" : null;
 /** A side of the guns named for men to the pumps (T131): "from the starboard guns". */
 const PUMP_SIDE = (w: string): GunSide | undefined => /\bstarboard\b/.test(w) ? "starboard" : /\b(?:larboard|port)\b/.test(w) ? "larboard" : undefined;
 const PUMP_WORDS = ["pumps", "pumping", "pumpers", "pump", "waisters", "trimmers", "afterguard", "topmen", "crews", "rig", "ply", "man", "men", "hands", "secure", "avast"];
@@ -1392,6 +1394,12 @@ function readRepair(said: string): DeckIntent | null {
     const r = readRepair(guns[1]!);
     return r?.kind === "repair" && (r.what === "leak" || r.what === "mast") ? { ...r, from: "guns" } : null;
   }
+  // "... with the idlers" (T138, the user): the idlers first, then the hands to spare.
+  const idlers = said.match(/^(.+?) (?:with|using) (?:the )?idlers$/);
+  if (idlers) {
+    const r = readRepair(idlers[1]!);
+    return r?.kind === "repair" ? { ...r, from: "idlers" } : null;
+  }
   const fish = said.match(/^(?:fish|repair|secure|strengthen) (.+)$/);
   const section = fish ? MAST_OF[fish[1]!] : undefined;
   if (section) return { kind: "repair", what: "mast", section };
@@ -1609,18 +1617,18 @@ export function findRuse(clause: string): "wrong" | "foul" | "muddle" | undefine
 }
 
 /** A party of men named anywhere in the words: so many, from the guns' crews or from the sail trimmers. */
-export function findParty(clause: string): { men?: number; from?: "guns" | "trimmers" | "spare"; side?: GunSide } {
+export function findParty(clause: string): { men?: number; from?: "guns" | "trimmers" | "spare" | "idlers"; side?: GunSide } {
   const n = /\b(\d+) (?:more |of (?:the |our )?)?(?:men|hands|seamen)\b/.exec(clause);
-  // The idlers are the hands to spare (T131, the user's "a surplus work crew (idlers)"), not the sail trimmers.
-  const from = SPARE_HANDS.test(clause) ? "spare" : /\b(?:waisters|trimmers|afterguard|after guard|topmen)\b/.test(clause) ? "trimmers"
+  // The idlers first, then the hands to spare (T138, the user: "the idlers" means both, in order), not the sail trimmers.
+  const from = IDLERS.test(clause) ? "idlers" : SPARE_HANDS.test(clause) ? "spare" : /\b(?:waisters|trimmers|afterguard|after guard|topmen)\b/.test(clause) ? "trimmers"
     : /\b(?:from|off) (?:the )?(?:after |aftermost |starboard |larboard |port )?guns?\b|\bguns?'? crews?\b|\bgunners\b/.test(clause) ? "guns" : undefined;
   const side = from === "guns" ? PUMP_SIDE(clause) : undefined;
   return { ...(n ? { men: Number(n[1]) } : {}), ...(from ? { from } : {}), ...(side ? { side } : {}) };
 }
 /** Men for a repair (repairs.ts): so many, from the guns or the sail trimmers; the hands to spare are already its first choice. */
-export function findRepairParty(clause: string): { men?: number; from?: "guns" | "trimmers" } {
+export function findRepairParty(clause: string): { men?: number; from?: "guns" | "trimmers" | "idlers" } {
   const { men, from } = findParty(clause);
-  return { ...(men !== undefined ? { men } : {}), ...(from === "guns" || from === "trimmers" ? { from } : {}) };
+  return { ...(men !== undefined ? { men } : {}), ...(from === "guns" || from === "trimmers" || from === "idlers" ? { from } : {}) };
 }
 /** The pumps secured and their men sent back, rather than manned. */
 export const findPumpsStop = (clause: string) =>

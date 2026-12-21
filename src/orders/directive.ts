@@ -177,7 +177,7 @@ export type DeckIntent =
    */
   | { kind: "colours"; show: ColoursOrder; any?: true }
   /** Men to the pumps (real-damage.md, step 4b): so many, or enough to work them all; from the guns or the sail trimmers; or secure them. */
-  | { kind: "pumps"; men?: number; from?: "guns" | "trimmers" | "spare"; side?: GunSide; stop?: true }
+  | { kind: "pumps"; men?: number; from?: "guns" | "trimmers" | "spare" | "idlers"; side?: GunSide; stop?: true }
   /** Take a vessel in tow, or cast off the tow (towing.md). */
   | { kind: "tow"; what: "take"; vessel: string }
   | { kind: "tow"; what: "cast-off" }
@@ -187,7 +187,7 @@ export type DeckIntent =
    * Repairs (the-convoy-orders.md, 7): asked after, answered by whoever's work it is; the leak fothered or a
    * mast section fished by a party of men. Nothing named: every repair.
    */
-  | { kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?: number; from?: "guns" | "trimmers" }
+  | { kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?: number; from?: "guns" | "trimmers" | "idlers" }
   /** The wreck of a fallen mast (the-convoy-orders.md, 12): got aboard, or cut away with more hands. */
   | { kind: "wreck"; how: "save" | "cut" }
   /** A gun fired with no shot to leeward (friendship) or to windward (a challenge) (the-convoy-orders.md, 6). */

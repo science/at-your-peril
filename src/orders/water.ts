@@ -21,7 +21,7 @@ import type { ShipClass } from "../ship/types.ts";
 import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 import type { Ruling, Rulings } from "./rulings.ts";
 import { atQuarters } from "./quarters.ts";
-import { drawInOrder, drawParty, gunsLeftWords, madeUpOf, pairsLeftWords, partyMen, partyOf, planGuns, releaseParty, type Drawn } from "./parties.ts";
+import { drawIdlers, drawInOrder, drawParty, gunsLeftWords, madeUpOf, pairsLeftWords, partyMen, partyOf, planGuns, releaseParty, type Drawn } from "./parties.ts";
 
 /** Found by the carpenter on his rounds of the wings: shot holes, a wounded mast (s; 2 to 5 minutes a hole, ESTIMATE: damage-reports.md, section 2). */
 export const CARPENTER_S = 180;
@@ -230,7 +230,7 @@ export const menAtPumps = (v: Vessel): number => partyMen(partyOf(v, "pumps"));
  * men still wanted, which the first lieutenant asks before taking from the guns; `pairs`: the pairs of guns that would
  * leave without a crew; `total`: the men at the pumps once they came.
  */
-export type InOrder = { ok: true; men: number; from: "order"; spare: number; trimmers: number; short: number; pairs: number; madeUp: number; total: number };
+export type InOrder = { ok: true; men: number; from: "order"; idlers?: number; spare: number; trimmers: number; short: number; pairs: number; madeUp: number; total: number };
 
 export type ManPumps = Drawn | InOrder | { ok: false; why: "manned" | "full" | "there"; have: number };
 
@@ -242,7 +242,7 @@ export type ManPumps = Drawn | InOrder | { ok: false; why: "manned" | "full" | "
  * guns" takes them from the gun crews at once (`planGuns`: the fewest crews emptied), "from the trimmers" from the sail
  * trimmers. Not at quarters, the watch, and nothing else is changed.
  */
-export function manPumps(world: World, v: Vessel, men?: number, from?: "guns" | "trimmers" | "spare"): ManPumps {
+export function manPumps(world: World, v: Vessel, men?: number, from?: "guns" | "trimmers" | "spare" | "idlers"): ManPumps {
   // A number of men is the number at the pumps in all (playtest 2026-12-11), never more than can get at the handles.
   const have = menAtPumps(v), most = mostPumpCrew(v.cls);
   const want = Math.min(men ?? fullPumpCrew(v.cls), most) - have;
@@ -253,10 +253,12 @@ export function manPumps(world: World, v: Vessel, men?: number, from?: "guns" | 
     return r;
   }
   if (from === "guns" || from === "trimmers" || !atQuarters(world, v)) return drawParty(world, v, "pumps", want, from === "guns" || from === "trimmers" ? from : "watch");
-  const r = drawInOrder(world, v, "pumps", want);
+  // The idlers named (T138, the user): they first, then the rest in T131's order.
+  const idlers = from === "idlers" ? drawIdlers(world, v, "pumps", want) : 0;
+  const r = drawInOrder(world, v, "pumps", want - idlers);
   const p = partyOf(v, "pumps");
   const plan = r.short ? planGuns(v, r.short) : null;
-  const got: InOrder = { ok: true, men: r.spare + r.trimmers, from: "order", ...r, pairs: plan?.silenced ?? 0, madeUp: madeUpOf(plan?.filled), total: have + want };
+  const got: InOrder = { ok: true, men: idlers + r.spare + r.trimmers, from: "order", ...(from === "idlers" ? { idlers } : {}), ...r, pairs: plan?.silenced ?? 0, madeUp: madeUpOf(plan?.filled), total: have + want };
   if (p) p.last = got;
   return got;
 }
@@ -291,6 +293,12 @@ function inOrderWords(r: InOrder): string {
   if (!r.men) return "";
   const head = `${cap(menWords(r.men))} to the pumps, aye aye, sir`;
   const slow = r.trimmers ? " She'll be slower in stays and at the braces." : "";
+  // The idlers named (T138): he says which men went.
+  if (r.idlers !== undefined) {
+    const parts = [r.idlers ? `${word(r.idlers)} of the idlers` : "", r.spare ? `${word(r.spare)} of the hands to spare` : "", r.trimmers ? `${word(r.trimmers)} from the sail trimmers` : ""].filter(Boolean);
+    const said = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]!;
+    return `${head}: ${said}.${slow}`;
+  }
   if (!r.trimmers) return `${head}, of the hands to spare.`;
   if (!r.spare) return `${head}, from the sail trimmers.${slow}`;
   return `${head}: ${word(r.spare)} of the hands to spare and ${word(r.trimmers)} from the sail trimmers.${slow}`;
