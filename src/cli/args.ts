@@ -35,9 +35,21 @@ export interface Args {
   nerve: boolean;
   /** Our company's quality and belief for UAT (--company q,b; T111); absent unless given. */
   company?: { quality: number; belief: number };
+  /** Our officers' skills by role for UAT (--skills surgeon=1,second-lieutenant=-1; K6a); absent unless given. */
+  skills?: Record<string, number>;
 }
 
 export const DEFAULT_VIZ_PORT = 5174;
+
+/** "surgeon=1,second-lieutenant=-1": officers' skills by role (--skills; K6a). Pairs that do not read are left out. */
+export function parseSkills(s: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const pair of s.split(",")) {
+    const [role, n] = pair.split("=");
+    if (role?.trim() && Number.isFinite(Number(n))) out[role.trim()] = Number(n);
+  }
+  return out;
+}
 
 export function parseArgs(argv: string[]): Args {
   const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: { port: DEFAULT_VIZ_PORT }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false, nerve: false };
@@ -68,6 +80,7 @@ export function parseArgs(argv: string[]): Args {
     }
     else if (a === "--calm") args.calm = true;
     else if (a === "--nerve") args.nerve = true;
+    else if (a === "--skills") args.skills = parseSkills(argv[++i] ?? "");
     else if (a === "--company") { const [q, b] = (argv[++i] ?? "").split(",").map(Number); if (Number.isFinite(q)) args.company = { quality: q!, belief: Number.isFinite(b) ? b! : 0 }; }
     else if (a === "--no-journal") args.journal = false;
     else if (a === "--replay") args.replay = argv[++i] ?? null;

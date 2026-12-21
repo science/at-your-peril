@@ -447,6 +447,28 @@ here, for the user to overrule, are marked **(default)**.
   belief at +2 and at -2 (`--company 0,2` and `0,-2`), nerve on, reported side by side; nothing tuned before the
   user's playtest.
 
+## K6 revised: the officers' skills, in four pieces (2026-12-20, session 21; T140)
+
+Section 6's four skills, each a whole number either side of par (-1, 0, +1), hidden, told in words. Defaults taken
+here, for the user to overrule, are marked **(default)**.
+
+- **K6a. Skills in the career and aboard.** `Person.skill` (absent is par). The Pelican's officers have them by their
+  characters **(default)**: the second lieutenant, "eager for a fight", -1 as an officer of the quarters (he trusts the
+  printed ranges and would open fire too soon); the surgeon, "dry and exact", +1; the first lieutenant and the master
+  par. They come aboard as `World.skills` (by role), kept in the command log, and **only with the ship's company in
+  action on (`--nerve`) (default)**, so nothing in a fight changes before the user's playtest; `--skills
+  role=n,...` sets them for UAT. `career.ts show` prints them.
+- **K6b. The surgeon.** The share of the men put out of action who are killed (`KILLED_SHARE`, 0.27 at par): a good
+  surgeon saves some of the wounded, a poor one loses them, ±0.05 a step **(default; ESTIMATE)**. The draw is the
+  same dice, so only who is killed changes.
+- **K6c. The first lieutenant's foresight.** At par he offers the spare topsails up at quarters (`spares-below`); a
+  poor one (-1) does not think of it until a topsail is split; a good one (+1) has them sent up without asking and
+  says so.
+- **K6d. The officers of the quarters.** A poor one (-1) advises opening fire when the enemy is within the printed
+  range of the carronades (about twice their true reach), "She's within range of the carronades, sir; shall we open
+  fire?"; at par he says nothing until she is within their true reach; a good one (+1) also says when she is.
+  The master's table-reading is left for later: its consumer, the tables, is still being mended (the found list).
+
 ## What mission 3 needs (proposals for the interview)
 
 Mission 3 (`the-fleet-is-out.md`) needs nothing from K for its phases 1 and 2. Its later phases lean on the company

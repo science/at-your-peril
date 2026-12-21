@@ -630,6 +630,22 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
 - **Waiting:** 5 (one rule for lowering with way:
   `deck.ts`, `officers.ts`, wet-sails), 10 (the carpenter names the pairs: `lieutenant.ts`, `text.ts`, wet-sails),
   and the offline words (the fixtures and the queue, rerecord-prep and wet-sails).
+### T140, K5: the treatment ledger (2026-12-20, cheer-doubt worktree, session 21)
+
+The user's T140 answers; the plan's "K5 revised" (`the-ships-company-plan.md`) has the five pieces and the defaults.
+- **K5a**: `Career.treatment` (`Treatment`: kind, cause, by, at = missions finished when written; optional, no version
+  bump). `src/exercise/treatment.ts`: `treated`, `finishedMissions`, `spiritsOf` (the career's `spirits` as the base,
+  each entry halved per mission since, `TREATMENT_HALVES`, held to ±3). The scene effect `{ spirits }` is gone; it is
+  `{ treatment }` with a cause. `OutcomeStanding.people` replaces `spirits`. Readers: papers, `game.ts` (the level's
+  belief), `career.ts show` (lists the entries and their weight now).
+- **K5b**: `firstCommandTreatment(w)` (prizes +1, heavy loss -1, captain struck down and not lost +1, lost with crews
+  that ran -1), passed to `recordOutcome(..., { people })` by `saves.ts`, written after the mission is counted.
+- **K5c**: the dockyard's third beat, "The defaulter" (`defaulter` in `interlude.ts`): lashes or grog 0 and the first
+  lieutenant +1, let off slackness -1 and -1. The career flows answer it (career-flow, career-demo tests).
+- **K5d**: `moodCause` (the weightiest faded entry) and `told` (none from a first lieutenant under 0 regard);
+  `moodWords` in `orders/company.ts`; `World.mood` and the log header's `mood`; the papers' spirits line.
+- **K5e**: the measure, loved and hated captain: in the plan's "As built: K5".
+
 ### T139 parts 1 and 5: a crew that ran, and rest when disengaged (2026-12-20, cheer-doubt worktree, session 21)
 
 The user's interview (tickets.md T139). Behind `--nerve`, as all of it.

@@ -167,6 +167,11 @@ export interface World {
    */
   ran?: { group: string; where: string; t: number }[];
   /**
+   * Our officers' skills by role (the-ships-company-plan.md, K6): -1 poor, +1 good, absent par. From the career, only
+   * with the ship's company in action on (--nerve), or --skills for UAT. Kept in the command log.
+   */
+  skills?: Partial<Record<string, number>>;
+  /**
    * Why our people feel as they do, as the first lieutenant would tell it (K5d): the treatment ledger's weightiest cause
    * when the level began, absent when there is none or he stands ill with the captain. Kept in the command log.
    */

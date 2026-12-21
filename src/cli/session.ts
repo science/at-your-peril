@@ -1180,6 +1180,7 @@ function record(s: Session, file: string | null): string[] {
     ...(s.clock.world.temper ? { company: { ...s.clock.world.temper } } : {}),
     ...(s.clock.world.spirits ? { spirits: s.clock.world.spirits } : {}),
     ...(s.clock.world.mood ? { mood: { ...s.clock.world.mood } } : {}),
+    ...(s.clock.world.skills ? { skills: { ...s.clock.world.skills } } : {}),
     ...(s.meta.night && s.meta.night !== "dark" ? { night: s.meta.night } : {}),
     ...(s.meta.marines ? { marines: s.meta.marines } : {}),
     ...(s.meta.blow ? { blow: s.meta.blow } : {}),

@@ -24,7 +24,7 @@ export function inspectCareer(c: Career): string[] {
   out.push("");
   out.push("Regard (hidden):");
   for (const p of c.ashore) out.push(col(p.name, signed(p.regard)));
-  for (const p of c.people) out.push(col(`${p.name} (${p.role.replace("-", " ")})`, signed(p.regard)));
+  for (const p of c.people) out.push(col(`${p.name} (${p.role.replace("-", " ")})`, `${signed(p.regard)}${p.skill !== undefined ? `, skill ${signed(p.skill)}` : ""}`));
   out.push("", "Ledger:");
   if (!c.ledger.length) out.push("  (empty)");
   for (const e of c.ledger) out.push(`  ${e.kind.padEnd(8)} ${e.who}: ${e.cause} (${e.when})`);

@@ -56,6 +56,8 @@ export interface CommandLogHeader {
   calm?: true;
   /** Played with the ship's company's nerve (--nerve; T111). A log without it plays without. */
   nerve?: true;
+  /** Our officers' skills by role (K6a; World.skills). Absent, every officer at par. */
+  skills?: Partial<Record<string, number>>;
   /** Why the people feel as they do, told by the first lieutenant (K5d; World.mood). Absent, nothing said. */
   mood?: { cause: string; by: number };
   /** The career's company spirits the level began with (T111, K1): our people's belief in the captain. Absent, ordinary. */

@@ -42,6 +42,11 @@ export interface Person {
   french?: "fluent" | "poor";
   /** How he stands with the captain (hidden): a small whole number, 0 ordinary, about -3 to +3. */
   regard: number;
+  /**
+   * His skill at his own work (hidden; the-ships-company-plan.md, K6): -1 poor, +1 good, absent par. Told by what he
+   * does, never as a number. Aboard only with the ship's company in action on (World.skills).
+   */
+  skill?: number;
   /** Lost in the service (J7 2): killed, or taken by the French. Gone from her people; kept for the letters. */
   fate?: "killed" | "taken";
 }
@@ -199,11 +204,11 @@ export const PELICAN_PEOPLE: readonly Person[] = [
   { role: "first-lieutenant", name: "Mr Robert Ashby", short: "Mr Ashby",
     regard: 0, character: "a Devon man of thirty, eleven years at sea, who kept her in order under her last commander and plainly means to go on doing so" },
   { role: "second-lieutenant", name: "Mr Henry Lisle", short: "Mr Lisle",
-    regard: 0, character: "twenty-two and newly made, eager for a fight; his mother was a Jersey woman, and he speaks French like a Frenchman", french: "fluent" },
+    regard: 0, character: "twenty-two and newly made, eager for a fight; his mother was a Jersey woman, and he speaks French like a Frenchman", french: "fluent", skill: -1 },
   { role: "master", name: "Mr Josiah Penhallow", short: "Mr Penhallow",
     regard: 0, character: "a grey Cornishman who came up through the coasting trade, sure of his charts and of every port from Falmouth to the Downs, who owns he has never taken a ship in among the Breton rocks" },
   { role: "surgeon", name: "Mr Alexander Rennie", short: "Mr Rennie",
-    regard: 0, character: "an Edinburgh man, dry and exact, who asks how many hammocks she slings before he asks anything else" },
+    regard: 0, character: "an Edinburgh man, dry and exact, who asks how many hammocks she slings before he asks anything else", skill: 1 },
   { role: "purser", name: "Mr Samuel Grigg", short: "Mr Grigg",
     regard: 0, character: "anxious about his accounts, and about the cheese" },
   { role: "boatswain", name: "Mr Abel Coombe", short: "Mr Coombe",

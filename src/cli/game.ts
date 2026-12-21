@@ -60,6 +60,8 @@ export interface LevelOptions {
   nerve?: true;
   /** Our company's quality and belief, for UAT (--company q,b; T111): over the career's spirits. A replay plays its own. */
   company?: { quality: number; belief: number };
+  /** Our officers' skills for UAT (--skills; K6a), over the career's. A replay plays its own. */
+  skills?: Record<string, number>;
   /** Played as a part of mission 2 in the career (mission-2-joined.md): the career read, and the night's end written to it. */
   service?: true;
   /** The landing's night, as the career chose it, where no career is read (the career's harness, play-career.ts). */
@@ -149,6 +151,10 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   // Why they feel so, as the first lieutenant tells it (K5d); a replay its own.
   const mood = replay ? replay.header.mood : saved ? told(saved) : undefined;
   if (mood) world.mood = { ...mood };
+  // Our officers' skills (K6a): the career's, only with the ship's company in action on; --skills over them; a replay its own.
+  const skills = replay ? replay.header.skills : world.nerve
+    ? { ...Object.fromEntries((saved?.people ?? []).filter((p) => p.skill && !p.fate).map((p) => [p.role, p.skill!])), ...o.skills } : undefined;
+  if (skills && Object.keys(skills).length) world.skills = { ...skills };
   // A company set for UAT (--company q,b), over the spirits: a raw crew, or one that hates its captain, to try.
   const company = replay ? replay.header.company : o.company;
   if (company) { world.temper = { ...company }; ours(world).company = companyFor(ours(world).cls, company); }
