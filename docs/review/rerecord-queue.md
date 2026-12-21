@@ -44,6 +44,13 @@ And the summons (`summon-hoy`: `hail-boat` with `strike: true`, read from `hail_
 surrender or haul down and not boat, send or papers): "hail the hoy and order her to strike"; Jev: "call on the hoy to
 haul down her colours", "hail the hoy, tell her master to strike or we fire".
 
+### T174 (session 21): "follow us" for the cutter and a prize hailed
+
+No new verb: `signal_prizes` read with the follow step. `boat-follow` (to our boat): "signal the cutter to follow
+us", "cutter, follow us"; Jev: "have the cutter tag along behind us", "tell the boat to come after us and keep up".
+`prize-hail-follow` (to a prize): "hail the hoy to follow us"; Jev: "call across to the hoy to come along behind us",
+"sing out to the hoy to follow in our wake".
+
 ### T161: how is she firing (48, 2026-12-21)
 
 Make-of now says what she last fired. The lexicon reads "how is X firing", "what is X firing (at|with)", "what shot is X

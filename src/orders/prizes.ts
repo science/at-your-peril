@@ -315,6 +315,22 @@ export function signalPrizes(world: World, to: readonly string[] | "all", steps:
   return { ok: true, hoist, to: vessels };
 }
 
+/** Within this a prize is hailed, not signalled (T174, item 2): a cable, as our boat is (boat-officer.ts, HAIL). */
+export const HAIL_PRIZE = CABLE;
+
+/**
+ * A signal's steps to one prize of ours within hail (T174, item 2): hailed, and carried out at once, with no flags; a
+ * signal still flying to her comes down. False, and nothing done, when she is no prize in hand or beyond hail.
+ */
+export function hailPrize(world: World, id: string, steps: readonly PrizeStep[]): boolean {
+  const us = world.ships[0]!, v = world.ships.find((x) => x.id === id);
+  if (!v?.prize || v.prize.sentIn !== undefined || !steps.length || steps.some((s) => s.kind === "lie-by")) return false;
+  if (range(v, us) > HAIL_PRIZE) return false;
+  for (const h of hoistsOf(us)) if (h.kind === "prize" && h.down === undefined && h.to?.includes(id)) haulDown(world, h);
+  setPrizeDuty(world, v, steps);
+  return true;
+}
+
 /** The prize master's watch on our signals: noticed, read with his glass, answered with the jack, and obeyed. */
 function watchSignals(world: World, v: Vessel, p: PrizeMaster, out: GameEvent[]): void {
   const us = world.ships[0]!;

@@ -57,8 +57,9 @@ describe("signalling the prizes, played", () => {
     // Where the sloop lies once she is taken depends on the close; dead to windward or leeward of her, our flags blow
     // end-on to her and she cannot read them (a rule of its own). Close-hauled, the sloop cannot work into her wake
     // (since T46 the prize is under way by then, and "astern" left the sloop dead to leeward); on her lee beam, two
-    // cables off, our flags stand well across her line of sight. Wait there until they can be read.
-    say(s, "keep station on the Marie-Jeanne's starboard beam, two cables off");
+    // cables off, our flags stand well across her line of sight. Wait there until they can be read. Three cables: within
+    // one she would be hailed (T174), and keeping station two off the sloop came within it.
+    say(s, "keep station on the Marie-Jeanne's starboard beam, three cables off");
     const w = s.clock.world, mj = w.ships.find((v) => v.id === "marie-jeanne")!;
     say(s, "wait 6");
     for (let i = 0; i < 20 && !legible(w, ours(w), mj).ok; i++) say(s, "wait 1");

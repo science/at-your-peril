@@ -50,6 +50,8 @@ export interface ParseContext {
   watch?: { names: Record<string, string>; her?: string };
   /** Our own boats away, and the prizes we have taken: an order addressed to one of them is answered as such (addressee.ts). */
   ours?: { boats: string[]; prizes: string[] };
+  /** Vessels struck to us with no prize crew of ours yet (T174, item 3): a signal to one is the signal midshipman's to answer. */
+  struck?: string[];
   /** Our guns held for the captain's word (T130, 3): a bare "fire" is the word, a broadside now. Else it is asked which. */
   heldForWord?: true;
   /**
@@ -161,6 +163,8 @@ export function contextFor(world: World): ParseContext {
   const boats = world.ships.filter((v) => v !== me && isOurBoat(world, v.id)).map((v) => v.id);
   const prizes = world.convoy?.vessels.filter((x) => x.state === "taken").map((x) => x.id) ?? [];
   if (boats.length || prizes.length) ctx.ours = { boats, prizes };
+  const struck = world.convoy?.vessels.filter((x) => x.state === "struck").map((x) => x.id) ?? [];
+  if (struck.length) ctx.struck = struck;
   if (me.guns?.fire === "held") ctx.heldForWord = true;
   // The sails in sight by kind, named or not (T150 item 5).
   const ofKind = kindsInSight(world, me);

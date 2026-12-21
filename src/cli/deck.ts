@@ -30,7 +30,7 @@ import { shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN } from "../orders/landing.ts";
 import { POINT, norm360 } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
-import { COURSE_MILES, DEFAULT_PORT, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
+import { COURSE_MILES, DEFAULT_PORT, hailPrize, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
 import { enforce } from "../orders/rulings.ts";
 import { GUN_CREWS, gunsLeftWords, partyOf } from "../orders/parties.ts";
 import { manPumps, pumpsWords, stopPumps, stopPumpsWords } from "../orders/water.ts";
@@ -1487,8 +1487,16 @@ function prizeSignalAnswer(world: World, to: string[] | "prizes", given: PrizeSt
   });
   // A boat of ours away (T38): hailed within a cable, else her pendant over the steps' flags.
   if (to !== "prizes" && to.length === 1 && ours(world).cls.boats?.some((b) => b.id === to[0])) return boatSignalAnswer(world, to[0]!, steps, note);
+  // One prize within hail (T174, item 2): hailed by the officer of the watch, the first lieutenant saying so.
+  if (to !== "prizes" && to.length === 1 && hailPrize(world, to[0]!, steps)) {
+    const name = world.ships.find((v) => v.id === to[0])!.ship.name;
+    return [`${ROLE_NAMES["first-lieutenant"]}: Hailing the ${name}, sir.`, `${ROLE_NAMES["officer-of-the-watch"]}: “${name} ahoy! ${steps.map((s) => hailWords(world, s, true)).join(" ")}” She answers the hail, sir.`];
+  }
   const r = signalPrizes(world, to === "prizes" ? "all" : to, steps);
   if (!r.ok) {
+    // A struck vessel with no prize crew of ours (T174, item 3): there is no one in her to read our flags.
+    const struck = to !== "prizes" && to.length === 1 && world.convoy?.vessels.find((x) => x.id === to[0])?.state === "struck";
+    if (struck) return [`The ${world.ships.find((v) => v.id === to[0])?.ship.name ?? "vessel"} has no prize crew in her, sir: there is no one to answer our signal.`];
     if (r.why === "no prizes") return ["We have no prizes to signal, sir."];
     if (r.why === "sent in") return [`The ${r.name ?? "prize"} is gone, sir: she's bound in for port.`];
     if (r.why === "cannot") return ["A prize has no signal for that, sir: lying by a vessel is for our boats."];
@@ -1525,11 +1533,16 @@ function boatDistanceFlags(miles: number): string {
 }
 
 /** What the officer of the watch hails a boat of ours, for each step: "Heave to!" */
-function hailWords(world: World, s: PrizeStep): string {
+function hailWords(world: World, s: PrizeStep, prize = false): string {
   switch (s.kind) {
     case "heave-to": return "Heave to!";
-    case "course": return s.miles === undefined ? `Steer ${compassWords(s.heading)}!` : `Pull ${compassWords(s.heading)} ${boatDistanceWords(s.miles)}, and lie on your oars!`;
+    case "course":
+      if (prize) return `Steer ${compassWords(s.heading)} ${milesWords(s.miles ?? COURSE_MILES)} miles!`;
+      return s.miles === undefined ? `Steer ${compassWords(s.heading)}!` : `Pull ${compassWords(s.heading)} ${boatDistanceWords(s.miles)}, and lie on your oars!`;
+    case "port": return `Make for ${s.port ?? DEFAULT_PORT}!`;
+    case "tow": return `Take the ${world.ships.find((v) => v.id === s.vessel)?.ship.name ?? "vessel"} in tow!`;
     case "close": return "Come alongside!";
+    case "follow": return "Keep in our wake!";
     case "keep-from": {
       const o = world.ships.find((v) => v.id === s.vessel), miles = s.miles ?? 1;
       return `Keep ${miles === 1 ? "a mile" : `${milesWords(miles)} miles`} clear of ${!o || o === ours(world) ? "us" : `the ${o.ship.name}`}!`;
@@ -1563,7 +1576,7 @@ function boatSignalAnswer(world: World, id: string, steps: PrizeStep[], note: st
       case "not away": return [`The ${name}'s not away, sir.`];
       case "on the rope": return [`The ${name}'s alongside, sir.`];
       case "in tow": return [`There's nobody in the ${name} to read a signal, sir: she's in tow astern, and her people are all prize crews.`];
-      case "cannot": return [`A boat has no signal for that, sir: the ${name} can be signalled to heave to, steer a course, close us, keep her distance, lie by a vessel, or the annul.`];
+      case "cannot": return [`A boat has no signal for that, sir: the ${name} can be signalled to heave to, steer a course, close us, follow us, keep her distance, lie by a vessel, or the annul.`];
     }
   }
   return boatSignalWords(world, name, given, r.hailed, note);
@@ -1574,7 +1587,8 @@ function boatSignalWords(world: World, name: string, given: PrizeStep[], hailed:
   if (hailed) return [`${ROLE_NAMES["first-lieutenant"]}: Hailing the ${name}, sir.`, `${ROLE_NAMES["officer-of-the-watch"]}: “${capital(name)} ahoy! ${given.map((s) => hailWords(world, s)).join(" ")}” She answers the hail, sir.`];
   const first = given[0]!;
   const end = first.kind === "course" && first.miles !== undefined ? " She'll lie on her oars at the end of it."
-    : first.kind === "lie-by" ? " She'll lie a cable off her on our side, and board her if she strikes." : "";
+    : first.kind === "lie-by" ? " She'll lie a cable off her on our side, and board her if she strikes."
+    : first.kind === "follow" ? " She'll keep a cable or two astern of us." : "";
   return [`${note}Aye aye, sir: the ${possessive(name)} pendant, and ${stepWords(world, given, true)}.${end}`];
 }
 

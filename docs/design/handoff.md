@@ -991,6 +991,18 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
   `issueOrder` (orders.ts): an order to make sail that fills her away drops the kept plan. Our own ship had the same
   fault ("heave to", "make topsails" as she lay, then "make all plain sail" filled away under topsails). Test
   `test/orders/fill-away-plan.test.ts`.
+- Item 3, the rest. The cutter "not ours to order" at t 3669 was mended by T155 item 1 (the context's list of our
+  boats was always empty); `test/cli/follow-us.test.ts` holds that no signal to our cutter, away or aboard, gets that
+  line. A struck vessel with no prize crew of ours: the parse context lists them (`ParseContext.struck`), a signal to
+  one passes the addressee guard, and the signal midshipman says "The Marie-Jeanne has no prize crew in her, sir:
+  there is no one to answer our signal." (`prizeSignalAnswer`, deck.ts). The other two of the user's three (the Deux
+  Frères and the Marie-Jeanne) were manned, answered and followed.
+- Item 2, "follow us". The cutter: `follow` is one of `BOAT_STEPS`; `BoatSignalled` follow; `followUs` (boat-officer.ts)
+  makes for a station FOLLOW_ASTERN (a cable and a half) astern of us by `makeFor`, lying on her oars there while
+  we lie still; once she has been within CAUGHT_UP (three cables) and is beyond DROPPING (half a mile), event
+  `BoatDroppingAstern` (officer of the watch), once until she comes up again. A prize within a cable is hailed
+  (`hailPrize`, prizes.ts; HAIL_PRIZE a cable) and carries out the steps at once; `hailWords` gains follow, a prize's
+  course, port and tow. Fixture groups `boat-follow` and `prize-hail-follow`.
 
 ### T155: our cutter ordered by signal or hail (2026-12-21, cheer-doubt worktree, session 21)
 

@@ -39,7 +39,7 @@ describe("a boat's signals in the world (T38)", () => {
 
   it("what a boat cannot do, and a boat that cannot be signalled, are refused", () => {
     const w = cutterLyingBy(400, 0);
-    expect(signalBoat(w, FIRST_CUTTER, [{ kind: "follow" }])).toEqual({ ok: false, why: "cannot" });
+    expect(signalBoat(w, FIRST_CUTTER, [{ kind: "tow", vessel: "hoy" }])).toEqual({ ok: false, why: "cannot" });
     expect(signalBoat(w, FIRST_CUTTER, [{ kind: "port" }])).toEqual({ ok: false, why: "cannot" });
     expect(signalBoat(w, "jolly-boat", [{ kind: "heave-to" }])).toEqual({ ok: false, why: "not away" });
     const v = frigateAtSea({ preset: "bare poles", speedKn: 0, windKn: 8.5, heading: 90, seed: 1 });

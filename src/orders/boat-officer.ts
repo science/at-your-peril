@@ -222,7 +222,12 @@ export type Said = Omit<GameEvent, "t">;
 /** A signal of ours a boat away carries out (T38). "Close" is the recall; the annul puts her back to her errand. */
 export type BoatSignalled = { kind: "heave-to" } | { kind: "course"; heading: number; run?: BoatRun } | { kind: "keep-from"; vessel: string; miles?: number }
   /** Lying by a vessel (T155, item 3): a cable off her, on our side; `told`, the first lieutenant has said she struck with no prize crew left. */
-  | { kind: "lie-by"; vessel: string; told?: true };
+  | { kind: "lie-by"; vessel: string; told?: true }
+  /**
+   * Following us (T174, item 2): a cable and a half astern of us. `up`: she has come up with us since the signal, or
+   * since the officer of the watch last said she drops astern; he says it only of a boat that was with us.
+   */
+  | { kind: "follow"; up?: true };
 /**
  * A course with a distance (T155, item 2): the point that far along it from where she lay when she had the order, and
  * the distance, in miles, for the words. She makes for the point and lies on her oars there.
@@ -238,7 +243,13 @@ export function boatDistanceWords(miles: number): string {
   return cables === 10 ? "a mile" : `${numberWords(cables / 10)} miles`;
 }
 /** The steps of a signal a boat reads: those of a prize master's book that a boat can carry out. */
-export const BOAT_STEPS: ReadonlySet<PrizeStep["kind"]> = new Set(["heave-to", "course", "close", "keep-from", "lie-by", "annul"]);
+export const BOAT_STEPS: ReadonlySet<PrizeStep["kind"]> = new Set(["heave-to", "course", "close", "follow", "keep-from", "lie-by", "annul"]);
+/**
+ * Following us (T174, item 2): her station is FOLLOW_ASTERN astern of us in our wake, made for as a station lying by a
+ * vessel is. Come up within CAUGHT_UP of us and then beyond DROPPING, the officer of the watch says she cannot keep up,
+ * once until she comes up again. ESTIMATES: "a cable or two astern" (the user), half a mile (the ticket).
+ */
+const FOLLOW_ASTERN = 1.5 * CABLE, DROPPING = NAUTICAL_MILE / 2, CAUGHT_UP = 3 * CABLE;
 /**
  * Lying by a vessel (T155, item 3): her station is LIE_BY off the vessel, on the side toward us; at least ESCORT_CLEAR
  * from an escort that has not struck (half as much again as `MUSKET_SHOT`, convoy.ts, a cable). She makes for it when
@@ -1422,6 +1433,7 @@ export function signalledWords(world: World, o: BoatOfficer): string | null {
   if (!sg) return null;
   if (sg.kind === "heave-to") return "lying to by our signal";
   if (sg.kind === "lie-by") return `lying by the ${world.ships.find((v) => v.id === sg.vessel)?.ship.name ?? "vessel"} by our signal`;
+  if (sg.kind === "follow") return "following in our wake by our signal";
   if (sg.kind === "course") return sg.run ? `making ${boatDistanceWords(sg.run.miles)} ${compassWords(sg.heading)} by our signal` : `steering ${compassWords(sg.heading)} by our signal`;
   const from = world.ships.find((v) => v.id === sg.vessel), miles = sg.miles ?? BOAT_KEEP_MILES;
   const who = !from ? "the vessel" : from === ours(world) ? "us" : `the ${from.ship.name}`;
@@ -1478,6 +1490,11 @@ export function carryOutSignal(world: World, boat: Vessel, steps: readonly Prize
       : { kind: "course", heading: step.heading, run: { to: { x: boat.ship.x + d * Math.sin(rad), y: boat.ship.y + d * Math.cos(rad) }, miles: step.miles } };
   }
   else if (step.kind === "keep-from") o.signalled = { kind: "keep-from", vessel: step.vessel, ...(step.miles !== undefined ? { miles: step.miles } : {}) };
+  else if (step.kind === "follow") {
+    o.signalled = { kind: "follow" };
+    delete o.away;
+    return;
+  }
   else if (step.kind === "lie-by") {
     o.signalled = { kind: "lie-by", vessel: step.vessel };
     o.crews ??= prizeCrewsOf(ours(world).cls, boat.id).crews;
@@ -1514,6 +1531,7 @@ function obeySignal(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: 
   if (sg.kind === "heave-to") return;
   if (sg.kind === "course" && sg.run) { runCourse(world, boat, o, sg.run, env, said); return; }
   if (sg.kind === "lie-by") { keepBy(world, boat, o, sg, env, said); return; }
+  if (sg.kind === "follow") { followUs(world, boat, o, sg, env, said); return; }
   if (sg.kind === "course") { steerCourse(boat, sg.heading, env); return; }
   const from = world.ships.find((v) => v.id === sg.vessel);
   const r = from ? Math.hypot(boat.ship.x - from.ship.x, boat.ship.y - from.ship.y) : Infinity;
@@ -1602,6 +1620,25 @@ function keepBy(world: World, boat: Vessel, o: BoatOfficer, sg: Extract<BoatSign
   // Out of musket shot of an escort on her way, and clear of every vessel between, the one she lies by among them.
   const way = pastEscorts(world, boat, at);
   makeFor(world, boat, o, at, roundVessels(world, boat, way, [], o) ?? way, env);
+}
+
+/**
+ * Following us (T174, item 2): she makes for her station in our wake, under oars or sail as the wind serves, and lies on
+ * her oars there while we lie still; outsailed and more than half a mile astern, the officer of the watch says so.
+ */
+function followUs(world: World, boat: Vessel, o: BoatOfficer, sg: Extract<BoatSignalled, { kind: "follow" }>, env: Env, said: Said[]): void {
+  const me = ours(world).ship, h = (me.heading * Math.PI) / 180;
+  const at = { x: me.x - FOLLOW_ASTERN * Math.sin(h), y: me.y - FOLLOW_ASTERN * Math.cos(h) };
+  const off = Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y), r = Math.hypot(boat.ship.x - me.x, boat.ship.y - me.y);
+  if (r < CAUGHT_UP) sg.up = true;
+  else if (r > DROPPING && sg.up) {
+    delete sg.up;
+    said.push({ type: "BoatDroppingAstern", significance: 1, data: named(world, boat.id) });
+  }
+  if (!o.away && off > STATION_SLACK) { o.away = true; setSail(world, boat, o.plan); }
+  if (o.away && off <= STATION_HERE && me.u < PRIZE_WAY) { o.away = false; o.oars = false; lieTo(world, boat); }
+  if (!o.away) return;
+  makeFor(world, boat, o, at, roundVessels(world, boat, at, [], o) ?? at, env);
 }
 
 /**

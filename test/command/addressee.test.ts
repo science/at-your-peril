@@ -39,7 +39,7 @@ describe("an order addressed to another vessel", () => {
 
   it("our boat asked for what a boat has no signal for: the answer lists hers", async () => {
     const r = await interpret("signal the cutter to make more sail", ctx, { jev: sure("handle_sail") });
-    expect(message(r)).toBe("We've no signal to the cutter for that, sir. She can be sent to take possession of a struck vessel, recalled, or signalled to heave to, steer a course, keep her distance, or the annul.");
+    expect(message(r)).toBe("We've no signal to the cutter for that, sir. She can be sent to take possession of a struck vessel, recalled, or signalled to heave to, steer a course, follow us, keep her distance, lie by a vessel, or the annul.");
   });
 
   it("'signal the Deux Frères to take course 150' is not a course for our ship: it is a signal to her prize master", async () => {

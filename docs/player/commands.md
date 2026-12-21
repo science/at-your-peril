@@ -907,6 +907,8 @@ prize has a pendant of her own; name her by her name and the signal midshipman h
     answers with the jack at her main. Too far, or our flags end-on to her, the signal
     midshipman says why after a minute and a half.
   - Only these signals are in her orders. A prize sent in still counts as taken.
+  - Within a cable she is hailed instead ("hail the Deux Frères to follow us"), and does it at once.
+  - A struck vessel with no prize crew of ours in her has no one to read a signal: he says so.
   - The cutter in tow astern of a prize: lay us within a cable of her with the way off both,
     then recall the cutter (or hoist her in): the prize crew veer her down to us.
 
@@ -914,6 +916,7 @@ A boat of ours away reads these signals too, under her pendant, as she reads the
   signal the cutter to heave to                she lies to, her crew holding her with the oars
   signal the cutter to steer north             she steers it until told otherwise
   signal the cutter to pull west six cables    she makes that far, then lies on her oars
+  signal the cutter to follow us               a cable or two astern; told if she drops astern
   send the cutter to lie by the Sainte-Anne    a cable off her on our side; she boards her when
                                                she strikes, if she has a prize crew left
   signal the cutter to keep a mile from us     she stands away to it, then lies to

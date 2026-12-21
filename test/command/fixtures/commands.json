@@ -7671,6 +7671,103 @@
       }
     },
     {
+      "id": "boat-follow",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the cutter to follow us",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": [
+            "first-cutter"
+          ],
+          "steps": [
+            {
+              "kind": "follow"
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the cutter to follow us",
+        "cutter, follow us",
+        "hail the cutter to follow",
+        "signal the cutter to keep in our wake"
+      ],
+      "jev": [
+        "have the cutter tag along behind us",
+        "tell the boat to come after us and keep up"
+      ],
+      "model": [],
+      "places": [
+        {
+          "id": "first-cutter",
+          "name": "the cutter",
+          "aliases": [
+            "cutter"
+          ]
+        }
+      ],
+      "vessels": [
+        "first-cutter"
+      ],
+      "ours": {
+        "boats": [
+          "first-cutter"
+        ],
+        "prizes": []
+      }
+    },
+    {
+      "id": "prize-hail-follow",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hail the hoy to follow us",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": [
+            "hoy"
+          ],
+          "steps": [
+            {
+              "kind": "follow"
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "hail the hoy to follow us",
+        "signal the hoy to follow us",
+        "hail the hoy to keep in our wake"
+      ],
+      "jev": [
+        "call across to the hoy to come along behind us",
+        "sing out to the hoy to follow in our wake"
+      ],
+      "model": [],
+      "places": [
+        {
+          "id": "hoy",
+          "name": "the hoy",
+          "aliases": [
+            "hoy"
+          ]
+        }
+      ],
+      "vessels": [
+        "hoy"
+      ],
+      "ours": {
+        "boats": [],
+        "prizes": [
+          "hoy"
+        ]
+      }
+    },
+    {
       "id": "aim-hull",
       "section": "deck",
       "status": "active",

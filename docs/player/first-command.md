@@ -710,8 +710,11 @@ Steps join with "and" or "then". A new signal to a prize replaces one still flyi
 master notices the hoist and reads it with his glass, as the cutter's officer does, and answers with
 the British jack at the main: "The Marie-Jeanne answers, sir: our jack at her main." If she is too far
 off, or our flags blow end-on toward her, the signal midshipman says why after a minute and a half.
-A vessel that is not our prize is not ours to signal. The god view writes each prize's pendant and
-orders under her.
+A vessel that is not our prize is not ours to signal. One that has struck to you but has no prize
+crew of yours in her has no one to read it: "The Marie-Jeanne has no prize crew in her, sir: there is
+no one to answer our signal." Within a cable of a prize no flag goes up: the first lieutenant says
+"Hailing the Deux Frères, sir", the officer of the watch hails her ("Deux Frères ahoy! Keep in our
+wake!"), and she does it at once. The god view writes each prize's pendant and orders under her.
 
 ## Struck down (with `--nerve`)
 

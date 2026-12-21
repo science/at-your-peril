@@ -214,6 +214,12 @@ with her pendant: "The cutter answers our signal, sir."
   when she reads it, under oars where it lies up to windward, and lies on her oars there to wait
   for your next order. "The cutter has run her six cables, sir, and lies on her oars." The flags
   give the distance in cables under the number pendant, or in miles from a mile.
+- `signal the cutter to follow us` (or "cutter, follow us", "hail the cutter to follow"): the flags
+  are 88, "keep in my wake". She makes for a place a cable and a half astern of you, under oars or
+  sail as the wind serves, and keeps it as you sail. A boat is slower than the ship: outsailed, she
+  falls behind, and once she has been up with you and drops more than half a mile astern the
+  officer of the watch says so: "The cutter is dropping astern, sir: she cannot keep up with us."
+  She keeps following until another signal or the recall.
 - `signal the cutter to keep a mile from us` (or from another vessel): she stands away until she
   is that far off, then lies to.
 - `send the cutter to lie by the Sainte-Anne` (or "signal the cutter to lie by...", "cutter, close
