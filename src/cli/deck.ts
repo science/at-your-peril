@@ -6,7 +6,7 @@
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
 import { callDown, sendAloft } from "../orders/aloft.ts";
-import { escortsNotStruck, mayMakeForPort } from "../orders/convoy.ts";
+import { coloursExcused, escortsNotStruck, mayMakeForPort } from "../orders/convoy.ts";
 import { takeDeparture } from "../orders/departure.ts";
 import { orderSweeps } from "../orders/sweeps.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
@@ -810,6 +810,8 @@ function warningAnswer(world: World, target?: string): string[] {
  * with a vessel of another nation in sight (the-convoy-orders.md, 1; a sham fight between King's ships asks nothing).
  */
 function notOurColours(world: World, target?: string | null): boolean {
+  // A merchant that struck to us and made off is fired on without the question (T151).
+  if (coloursExcused(world, target)) return false;
   const us = ours(world), flying = colours(us), her = target ? world.ships.find((x) => x.id === target) : undefined;
   return flying === null ? (!!her && nationOf(her) !== nationOf(us)) || enemyInSight(world) : flying !== nationOf(us);
 }

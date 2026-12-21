@@ -301,7 +301,9 @@ export function firstCommandReport(w: World): string[] {
   // A beaten escort is told once, in the action's sentence (step 7: she was named again as struck and not boarded).
   const escortBeaten = (x: ConvoyVessel) => x.role === "escort" && !!w.ships.find((v) => v.id === x.id)?.rulings?.beaten;
   const takenSent = (sent: boolean) => named((x) => x.state === "taken" && (w.ships.find((v) => v.id === x.id)?.prize?.sentIn !== undefined) === sent);
-  const taken = named((x) => x.state === "taken"), struck = named((x) => x.state === "struck" && !escortBeaten(x)), escaped = named((x) => x.state === "escaped" && !x.retakenBy);
+  const taken = named((x) => x.state === "taken"), struck = named((x) => x.state === "struck" && !escortBeaten(x)), escaped = named((x) => x.state === "escaped" && !x.retakenBy && !x.ranAfterStriking);
+  // T151: struck, left, and made off; told apart, by what we were doing when she ran.
+  const madeOff = (how: "engaged" | "left") => named((x) => x.state === "escaped" && !x.retakenBy && !!x.ranAfterStriking && (x.ranWhile ?? "left") === how);
   const retaken = c.vessels.filter((x) => x.retakenBy && x.state !== "taken").map((x) => `the ${w.ships.find((v) => v.id === x.id)?.ship.name ?? x.id}, taken possession of, was retaken by the ${x.retakenBy}`);
   const unboarded = c.vessels.filter((x) => escortBeaten(x) && x.state !== "taken").length;
   // An escort neither beaten nor struck is named too (playtest 2026-12-11: the Furet was left out).
@@ -340,6 +342,11 @@ export function firstCommandReport(w: World): string[] {
   // Stores expended of necessity, as the boatswain's and gunner's accounts will show them (anchoring.md, M9).
   for (const e of bookAtClose(w, ours(w))) if (e.why === "necessity") p.push(expendedSentence(e));
   if (struck.length) p.push(`${listed(struck)} struck, but could not be boarded before ${port ? "I made sail" : "the fog came down"}.`);
+  for (const [how, names] of [["engaged", madeOff("engaged")], ["left", madeOff("left")]] as const) {
+    if (!names.length) continue;
+    const one = names.length === 1;
+    p.push(`${listed(names)}, having struck, made off ${how === "engaged" ? "while I was engaged with the escort" : `before I could take possession of ${one ? "her" : "them"}`}.`);
+  }
   if (unbeaten.length) p.push(`${listed(unbeaten)} did not strike, and ${unbeaten.length === 1 ? "was" : "were"} lost to sight in the fog.`);
   if (port) p.push(`I then made sail for the rendezvous${taken.length ? ` with ${taken.length === 1 ? "my prize" : "my prizes"}` : ""}${escaped.length ? `, and ${listed(escaped)} ${escaped.length === 1 ? "was" : "were"} left to make ${escaped.length === 1 ? "her" : "their"} escape` : ""}.`);
   else if (escaped.length) p.push(`${listed(escaped)} escaped into the fog.`);

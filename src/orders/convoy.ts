@@ -30,12 +30,12 @@ import { BECALMED, beaufortForce } from "../weather/beaufort.ts";
 import { coasterSail } from "./coaster.ts";
 import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
-import { boatBoundFor, boatToSend, manPrize, shipPrizeOfficer } from "./boats.ts";
+import { boatBoundFor, boatToSend, isOurBoat, manPrize, shipPrizeOfficer } from "./boats.ts";
 import { officerOf } from "./boat-officer.ts";
 import { stepHerBoats, type HerBoat } from "./her-boat.ts";
 import { gunsOf } from "./guns.ts";
 import { bears, ceaseFiring, setGunTarget } from "./firing.ts";
-import { seesThrough, strikeChance, type Master, type StrikeCause } from "./merchant-master.ts";
+import { seesThrough, strikeChance, type Master, type MasterKind, type StrikeCause } from "./merchant-master.ts";
 import { cheerSeen, doubtOf, gaveAway } from "./disguise.ts";
 import { offerColoursOnAlarm, offerColoursToTakeHer } from "./officers.ts";
 import { clearEquivalent, vesselTarget } from "./clarity.ts";
@@ -69,6 +69,19 @@ export const TURN_SEEN = 1.5 * POINT;
 export const STANDING_SEEN = 180;
 /** Within this of our guns, run out and bearing, a master who knows us is overhauled (MM4; T143, the user: "strikes at 1/4 mile"). */
 export const STRIKE_RANGE = 2.5 * CABLE;
+/**
+ * T151 (the user's interview, 2026-12-20): a struck merchant not yet taken possession of is held by any English vessel
+ * within this, three quarters of a mile: the sloop, a boat of hers afloat, or a prize with our prize crew aboard...
+ */
+export const LEFT_RANGE = 0.75 * NAUTICAL_MILE;
+/** ...and left so long with none, her master weighs running (s)... */
+export const LEFT_FOR_S = 120;
+/** ...weighing it again this often while she is left (s)... */
+export const RUN_AGAIN_EVERY_S = 600;
+/** ...and runs at each weighing with this chance, by his kind (ESTIMATES, the user's answer). Escorts never run. */
+export const RUN_AGAIN: Record<MasterKind, number> = { timid: 0.25, ordinary: 0.5, stubborn: 0.75 };
+/** The first lieutenant warns that she is not yet ours as the sloop draws out to this from her (T151), once for her. */
+export const LEFT_WARN = 6 * CABLE;
 export const ACROSS_BOWS = 1.5 * CABLE;
 /** "She stands on" is not said again within this (s). */
 const STOOD_ON_S = 20;
@@ -175,6 +188,14 @@ export interface ConvoyVessel {
   ponder?: number;
   /** Merchants: when she bore up to come to us, her head then, and whether our people have been told (T114). */
   boreUp?: { t: number; heading: number; told?: true };
+  /** Struck and not taken (T151): since when no English vessel has been within LEFT_RANGE, and when her master next weighs running. */
+  leftSince?: number;
+  weighAt?: number;
+  /** She struck, was left, and made off (T151); and whether we were then fighting an escort. */
+  ranAfterStriking?: true;
+  ranWhile?: "engaged" | "left";
+  /** The first lieutenant has warned that she is not yet ours (T151). */
+  leftWarned?: true;
 }
 
 export interface Convoy {
@@ -385,11 +406,79 @@ function tellAlarm(w: World, cv: ConvoyVessel, v: Vessel, out: GameEvent[]): voi
   out.push(ev(w, "MerchantAlarmSeen", 1, { vessel: v.id, name: v.ship.name }));
 }
 
+/** Whether an English vessel is within `within` of her (T151): the sloop, a boat of ours afloat, or a prize of ours. */
+function englishNear(w: World, v: Vessel, within: number): boolean {
+  const us = ours(w);
+  return w.ships.some((x) => x !== v && (x === us || !!x.prize || isOurBoat(w, x.id)) && rangeTo(x.ship, v.ship) <= within);
+}
+
+/** Whether an escort is fighting the sloop: armed, knowing her an enemy, not beaten (T151: the letter's "while we were engaged"). */
+function escortFighting(w: World): boolean {
+  return w.convoy!.vessels.some((x) => {
+    const e = x.role === "escort" && x.believes === "enemy" ? vesselOf(w, x.id) : undefined;
+    return !!e && !e.rulings?.beaten && !!captainOf(e)?.fighting;
+  });
+}
+
+/** Her own dice for running again, apart from her others so that nothing else she draws is moved (T151). */
+function runDice(w: World, cv: ConvoyVessel): Rng {
+  const c = w.convoy!;
+  c.dice ??= {};
+  return c.dice[`${cv.id}:runs`] ??= new Rng(seedFor(w.rng, `${cv.id}:runs`));
+}
+
+/**
+ * T151: a struck merchant not taken possession of, left with no English vessel within LEFT_RANGE for LEFT_FOR_S, has a
+ * master who weighs running by his kind (RUN_AGAIN), again every RUN_AGAIN_EVERY_S while she is left; on a yes he
+ * hoists his colours, makes sail and runs by the running rules, and our lookout reports it. Her own boat across to us
+ * with her master holds her too. The first lieutenant warns once as the sloop draws out from her.
+ */
+function stepLeftStruck(w: World, out: GameEvent[]): void {
+  const c = w.convoy!, us = ours(w);
+  for (const cv of c.vessels) {
+    if (cv.role !== "merchant" || cv.state !== "struck") continue;
+    const v = vesselOf(w, cv.id);
+    if (!v) continue;
+    const range = rangeTo(us.ship, v.ship);
+    // Warned as we draw out to LEFT_WARN, unless a boat, a prize of ours or her own boat will hold her.
+    const heldOtherwise = !!cv.herBoat || boatBoundFor(w, v.id) || w.ships.some((x) => x !== v && x !== us && (!!x.prize || isOurBoat(w, x.id)) && rangeTo(x.ship, v.ship) <= LEFT_RANGE);
+    if (!cv.leftWarned && w.officers.enabled && range >= LEFT_WARN && range < LEFT_RANGE && !heldOtherwise) {
+      cv.leftWarned = true;
+      out.push(ev(w, "StruckLeftBehind", 2, { vessel: v.id, name: v.ship.name }));
+    }
+    if (cv.herBoat || englishNear(w, v, LEFT_RANGE)) { delete cv.leftSince; delete cv.weighAt; continue; }
+    cv.leftSince ??= w.t;
+    if (w.t - cv.leftSince < LEFT_FOR_S - 1e-9 || (cv.weighAt !== undefined && w.t < cv.weighAt - 1e-9)) continue;
+    cv.weighAt = w.t + RUN_AGAIN_EVERY_S;
+    if (runDice(w, cv).next() >= RUN_AGAIN[masterOf(cv).kind]) continue;
+    cv.ranAfterStriking = true;
+    cv.ranWhile = escortFighting(w) ? "engaged" : "left";
+    delete cv.leftSince;
+    delete cv.weighAt;
+    showColours(v, "own");
+    const told = sightOf(w, us, v)?.lost === undefined;
+    out.push(ev(w, "StruckRuns", told ? 2 : 0, { vessel: v.id, name: v.ship.name, ...(told ? {} : { unseen: true }) }));
+    // The running rules as they stand: under the gun-brig's guns if she can get there, else for the fog. Their own
+    // report is not made: the lookout's is.
+    flee(w, cv, v, "after striking", []);
+  }
+}
+
+/**
+ * Whether firing on this vessel needs no question about our colours (T151): a merchant that struck to us and made off
+ * knows what we are; the first lieutenant does not ask, and the shot is no ruse.
+ */
+export function coloursExcused(w: World, target: string | null | undefined): boolean {
+  return !!target && !!w.convoy?.vessels.some((x) => x.id === target && x.ranAfterStriking && x.state !== "struck" && x.state !== "taken");
+}
+
 /** Whether a merchant still has a choice to make: not struck, taken or escaped. */
 const free = (cv: ConvoyVessel) => cv.state !== "struck" && cv.state !== "taken" && cv.state !== "escaped";
 
 /** Her master weighs striking, for what has just happened: he strikes, or not, by his own dice. */
 function weighStriking(w: World, cv: ConvoyVessel, v: Vessel, cause: StrikeCause, why: string, out: GameEvent[]): boolean {
+  // One who ran after striking strikes again only when overhauled under our guns (T151).
+  if (cv.ranAfterStriking) return false;
   if (diceOf(w, cv).next() >= strikeChance(masterOf(cv).kind, cause, strikeModifier(w, v))) return false;
   strike(w, cv, v, why, out);
   return true;
@@ -836,7 +925,8 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
   // Any gun of ours fired: heard far off. Under false colours it is perfidy (the plan: dismissed the service).
   const fired = events.some((e) => e.type === "ShotsFired" || e.type === "BroadsideFell");
   // With no colours shown it is the same (the user, 2026-12-11): a ship showed her own before she fired.
-  if (fired && !c.firedUnderFalseColours && (falseColours(us) || colours(us) === null)) {
+  // Fired on one who struck to us and made off, it is no ruse (T151): she knows what we are.
+  if (fired && !c.firedUnderFalseColours && (falseColours(us) || colours(us) === null) && !coloursExcused(w, gunsOf(us).target)) {
     c.firedUnderFalseColours = true;
     c.firedUnder = colours(us) === null ? "none" : "french";
     out.push(ev(w, "FiredUnderFalseColours", 3, c.firedUnder === "none" ? { none: true } : {}));
@@ -927,6 +1017,8 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
   // Nor is she fought: the master engaging her, holding the weather gauge of her or raking her leaves off, and
   // the helm is the captain's (ticket T20: he lay hove to astern of the struck Vigilante while the Furet raked us).
   out.push(...leaveOffStruck(w, c.vessels));
+  // A struck merchant left alone may run again (T151).
+  stepLeftStruck(w, out);
   hearTheFight(w, c, events, theirs);
   if (w.t + 1e-9 < c.nextLook) return out;
   c.nextLook = w.t + LOOK_EVERY;

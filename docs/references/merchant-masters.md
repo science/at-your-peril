@@ -516,6 +516,31 @@ became the only thing left to save, and if land was within reach of the boat the
 running her ashore or taking to the boat. Out of reach of land, there was nothing to gain by
 resisting, so the master struck, usually when shot began to fall near him.
 
+### Struck and left: running again (T151, 2026-12-20)
+
+The user asked whether a struck merchant left with no English vessel near would run again, and whether a warship
+would. What was found:
+
+- **Merchants: INFERENCE, on sound ground.** No case was found in this pass of a merchant striking and then making
+  off. But in prize law a capture was not complete until the captor took possession, so a struck merchant left
+  unboarded had lost nothing yet. The balance above holds: every interest (the vessel, the freight, the wages, years
+  in prison) pointed to running while escape was possible, and a captor sailing away made escape possible again.
+- **Warships: SOURCED, rare, and only in fleet actions with their own side at hand.** It was held dishonourable.
+  - Camperdown, 1797 (`logs-of-the-great-sea-fights-vol2.txt`, the court martial): the Dutch *Wassenaar* struck, "a
+    Dutch brig followed her, fired at her, and she hoisted her colours again; and on the Russell coming alongside of
+    her, and firing one or two guns, she hauled them down again".
+  - Cape St Vincent, 1797 (the same volume): the *Orion*'s and the *Egmont*'s logs both have the *Santísima
+    Trinidad* striking. She was not taken, getting away when Spanish ships came up.
+  - The Glorious First of June, 1794: the *Achille* struck, hoisted her colours again to get away, and struck a
+    second time.
+  - A lone escort with no friend at hand would not do it.
+
+What the game does (the user's answers): a merchant struck and not boarded, with no English vessel (the sloop, her
+boat, a prize with a prize crew) within three quarters of a mile for two minutes, has a master who weighs running by
+his kind: about 1 in 4 timid, 1 in 2 ordinary, 3 in 4 stubborn (ESTIMATES), again every ten minutes while she is
+left. The escorts of the first command never do it; the fleet missions may let a warship hoist her colours again when
+her own side comes up and fires on her captor.
+
 ### Figures
 
 No count of how readily French coasters struck at sea was found. From the convoy actions above, the

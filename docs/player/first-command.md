@@ -290,6 +290,18 @@ known ("make for the gun-brig"; "the lugger" names none while the chasse-marées
 "in a boat" is the same order: "send a boarding party in the cutter to take possession of the
 Marie-Jeanne".
 
+A merchant that has struck is not yours until you take possession, and her master knows it. Leave her
+with no English vessel within three quarters of a mile (your sloop, a boat of yours, or a prize with your
+prize crew aboard) for two minutes, and he weighs running: a timid master about one time in four, an
+ordinary one in two, a stubborn one three in four, and again every ten minutes while she is left. So
+prizes lying together guard each other. As you draw out to six cables from her, the first lieutenant
+warns you once: "The Marie-Jeanne is not yet ours, sir; if we leave her she may make sail." If she
+runs, the lookout calls it: "The Marie-Jeanne is making sail, sir! She has struck and is running."
+She runs as any merchant does, for the gun-brig or the fog. You may fire on her without the first
+lieutenant's question about your colours, for she knows what you are; she strikes again only when
+you overhaul her under your guns, and is yours only when boarded, or she may run again. Your letter
+says she made off. The escorts never do this: a warship that has struck stays struck.
+
 A vessel that has struck and lies ten minutes within two miles with no boat on its way to her, and
 your own colours flying, the first lieutenant reminds you of, and again each hour she lies there:
 "The Marie-Jeanne has struck, sir, and lies a cable off: shall I send the cutter?" Yes sends it.

@@ -47,7 +47,7 @@ import type { MastId, SailKind, SailStage, ShipState, TrimGroupId, TrimMode } fr
 import { beaufortForce } from "../weather/beaufort.ts";
 import { envOf, isOurs, meantVessels, ours, type GameEvent, type Vessel, type World } from "../orders/world.ts";
 import { belief } from "../orders/merchant-master.ts";
-import { GATHER_ON, type ConvoySignal } from "../orders/convoy.ts";
+import { GATHER_ON, LEFT_FOR_S, RUN_AGAIN, type ConvoySignal, type ConvoyVessel } from "../orders/convoy.ts";
 import { describeEvent, inquiryQuestion } from "../present/text.ts";
 import { objectives } from "../orders/objectives.ts";
 import { DANGER_CLEARANCE } from "../orders/lieutenant.ts";
@@ -1416,7 +1416,7 @@ function convoyFrame(world: World, v: Vessel): { convoy?: NonNullable<ShipFrame[
   if (!x) return {};
   // Once he knows us for an enemy he is sure of nothing French (ticket T30: "an enemy ... 90% sure we're French").
   const master = x.master ? { master: x.master.kind, sure: x.believes === "enemy" ? 0 : Math.round(belief(world, x.master) * 100) / 100 } : {};
-  const doing = x.role === "merchant" && x.state ? { doing: x.lostSloop ? "lying to in the fog" : doingWords(world, x.state, x.alarmAt !== undefined, !!x.gunsHeard) } : {};
+  const doing = x.role === "merchant" && x.state ? { doing: (x.ranAfterStriking ? "struck and made off; " : "") + (x.lostSloop ? "lying to in the fog" : doingWords(world, x.state, x.alarmAt !== undefined, !!x.gunsHeard)) + leftWords(world, x) } : {};
   // The commodore's last signal to the convoy, in words.
   const made = world.convoy?.signals?.filter((s) => s.by === x.id).at(-1);
   const ch = world.convoy?.challenge;
@@ -1430,6 +1430,13 @@ function convoyFrame(world: World, v: Vessel): { convoy?: NonNullable<ShipFrame[
 
 /** What a merchant is doing, as the god view writes it under her (the-merchant-masters.md, "The god view and the words"). */
 const SIGNAL_WORDS: Record<ConvoySignal, string> = { "close-on-me": "signal: close on me", "make-for-fog": "signal: make for the fog", "every-man": "signal: every man for himself" };
+
+/** T151: struck and left alone, how long, and when her master weighs running (and how likely he is to run). */
+function leftWords(world: World, x: ConvoyVessel): string {
+  if (x.state !== "struck" || x.leftSince === undefined) return "";
+  const at = Math.max(x.leftSince + LEFT_FOR_S, x.weighAt ?? 0), odds = RUN_AGAIN[x.master?.kind ?? "ordinary"];
+  return `; left alone ${Math.round(world.t - x.leftSince)} s, may run in ${Math.max(0, Math.round(at - world.t))} s (${Math.round(odds * 100)}%)`;
+}
 
 function doingWords(world: World, state: string, alarmed: boolean, guns: boolean): string {
   const brig = world.ships.find((s) => s.id === GATHER_ON)?.ship.name ?? "the gun-brig";

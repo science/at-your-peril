@@ -118,6 +118,8 @@ describe("things settled before he offers (T48)", () => {
     const w = afterAction();
     const cv = w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!;
     cv.state = "struck";
+    // Her master does not run while she is left (T151): this is about the first lieutenant waiting on her.
+    cv.weighAt = Infinity;
     expect(asked(sail(w, 15 * 60), "spares-aloft")).toHaveLength(0);
     cv.state = "taken";
     expect(asked(sail(w, 2 * 60, (types) => types.includes("Inquiry")), "spares-aloft")).toHaveLength(1);

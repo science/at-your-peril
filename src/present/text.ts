@@ -620,6 +620,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     // Her running on "every man" is told only when our people can see her (T63).
     case "MerchantRuns": if (d.becalmed && !d.unseen) return `${capital(String(d.name))} would run, sir, but she lies becalmed.`;
       return d.unseen ? null : `${capital(String(d.name))} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "the hail" ? " She heard our French for what it is." : d.why === "colours" ? " She has made out our colours." : d.why === "the alarm" ? " She has the alarm." : d.why === "cover lost" ? " She has given up the escort's protection." : d.why === "the guns" ? " She has heard the guns." : d.why === "a strike" ? " She has seen one of hers strike to us." : d.why === "the fog signal" || d.why === "every man" ? " She's obeying the brig's signal, I think." : ""}`;
+    // T151: a struck merchant left alone, and one who has run after striking.
+    case "StruckLeftBehind": return `${capital(theOf(d.name))} is not yet ours, sir; if we leave her she may make sail.`;
+    case "StruckRuns": return d.unseen ? null : `${capital(theOf(d.name))} is making sail, sir! She has struck and is running.`;
     case "PrivateSignal": return `${capital(String(d.name))}'s made a signal to us, sir: the private signal, I'd lay money on it. A challenge, and we've no answer to give her.`;
     case "EscortSignal": return `Deck there! ${capital(String(d.name))} has made a signal to her convoy!`;
     case "ConsortSignalSeen": return `${capital(String(d.name))} has made a signal${d.escort ? ` to ${String(d.escort)}` : ""}, sir.`;

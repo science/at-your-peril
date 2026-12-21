@@ -366,6 +366,11 @@ Things the game assumes away for now, to be modelled once the rest is in place:
   often happened (`docs/references/prize-signals.md`, section 2). Today a prize sent to port always arrives
   (`signalling-prizes.md`). Recapture by an escort in the action is built (the-convoy-orders.md, step 10;
   the handoff log).
+- **A struck warship hoisting her colours again** (T151, the user, 2026-12-20), for the fleet missions: when ships of
+  her own side come close and fire on her captor, a struck warship not yet taken possession of may hoist her colours
+  again and try to get away, as the *Wassenaar* did at Camperdown, the *Santísima Trinidad* at St Vincent and the
+  *Achille* on the First of June (`docs/references/merchant-masters.md`, "Struck and left"). A lone escort never does;
+  in the first command they never do. Merchants left alone already may (T151, built).
 
 ## Cross-cutting work
 

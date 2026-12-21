@@ -808,6 +808,24 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
 - **Waiting:** 5 (one rule for lowering with way:
   `deck.ts`, `officers.ts`, wet-sails), 10 (the carpenter names the pairs: `lieutenant.ts`, `text.ts`, wet-sails),
   and the offline words (the fixtures and the queue, rerecord-prep and wet-sails).
+### T151: a struck merchant left alone runs again (2026-12-20, cheer-doubt worktree, session 21)
+
+The user's interview (`tickets.md`, T151). All in `src/orders/convoy.ts`:
+- `stepLeftStruck`, each step: a merchant in state "struck" with no English vessel (`englishNear`: the sloop, a boat
+  of ours afloat, any vessel with `prize`) within `LEFT_RANGE` (¾ mile) for `LEFT_FOR_S` (120 s), and not sending her
+  own boat (`herBoat`), weighs running on her own dice (`runDice`, `${id}:runs`, so nothing else she draws moves) at
+  `RUN_AGAIN` by her master's kind, again each `RUN_AGAIN_EVERY_S` (600 s). On a yes: `ranAfterStriking`, `ranWhile`
+  (engaged with an escort or not), her colours up, `flee` as any merchant, and the lookout's `StruckRuns`.
+- The first lieutenant's `StruckLeftBehind` once for her (`leftWarned`) as the sloop draws out past `LEFT_WARN` (6
+  cables), unless a boat is bound for her or another English vessel holds her.
+- `weighStriking` refuses a runaway: she strikes again only by `underOurGuns`. `coloursExcused(w, target)`: firing on
+  her asks no colours question (`notOurColours`, `src/cli/deck.ts`) and is no perfidy (`stepConvoy`).
+- The letter (`first-command.ts`): "X, having struck, made off while I was engaged with the escort" or "before I could
+  take possession of her". The god view's `doing`: "struck; left alone N s, may run in M s (P%)", and "struck and made
+  off; ...".
+- `scripts/escorts.ts` counts the merchants at the end. Tests: `test/orders/struck-runs.test.ts`. The research:
+  `docs/references/merchant-masters.md`, "Struck and left"; the roadmap line for warships in the fleet missions.
+
 ### T139 part 4: the French the same, where feasible (2026-12-20, cheer-doubt worktree, session 21)
 
 Taken from 4b on the coordinator's word. The plan and what is not feasible: `the-ships-company-plan.md`, "T139 part 4".

@@ -1554,11 +1554,11 @@ What the French make of you (help colours for the orders):
     seen or not; an escort struck or "every man": she runs.
   - The escorts fight as consorts; the officer of the watch reports the brig's signals as seen.
 
-Prizes: a shot near a merchant may make her strike: a timid master at once, an ordinary one at
-one in two, a stubborn one only when hit; a broadside about her always. An escort strikes by
-her captain's own decision. Struck, she is yours when your cutter puts five men aboard her,
-under your own colours (under French ones he offers to hoist ours), lowered once the way is off
-you. She lies by her prize, or goes on to a second named meanwhile. Or lay her aboard, or hail her.
+Prizes: a shot near a merchant may make her strike (timid at once, ordinary one in two, stubborn
+only when hit; a broadside always); an escort by her captain's decision. Struck, she is yours when
+your cutter puts five men aboard under your colours (he offers to hoist them), lowered once the way
+is off; it lies by her, or goes on to a second. Or lay her aboard, or hail her. Left 2 min with
+nothing of ours within 3/4 mile, a struck merchant may run again.
 
   send the cutter to take possession of the Marie-Jeanne   (or take possession of her)
   fire at the Vigilante as they bear      names the vessel the guns are laid on
