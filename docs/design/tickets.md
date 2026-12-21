@@ -1616,6 +1616,29 @@ The coordinator's defaults (the user may overrule them in UAT):
 4. **Tests:** the Vigilante firing chain at our rigging, then round shot at our hull; firing at a merchant of ours;
    not fired for ten minutes; out of sight. Help (asking) and the player page.
 
+### T162. A compass letter alone is a course: "N" is north, never "no" (at-your-peril-48, before T158) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "the single letter "N" was taken by the master maybe as "no" but it should always mean "North"".
+
+The journal is `journal/2026-12-21T04-28-56-first-command.jsonl`. "N" was typed four times:
+- At t 4142 and 5001.5 it steered north.
+- At t 4515 and 5185.5 a yes-or-no question was open, so it was taken as "no". One was the first lieutenant's "Shall I
+  give him six of the hands to spare?". The other was the master's: "No need now, sir: she's clear of it."
+
+"n" is a no in `YES_NO` and `CONFIRM_NO` (`src/cli/session.ts`) and in `replies.ts`. The same trouble waits for
+"S": a bare "s" is the status shortcut at sea (`SESSION_COMMANDS`, `help.ts`), so it can never steer south.
+
+The coordinator's defaults (the user may overrule them in UAT):
+1. **At sea, a compass letter alone is always a course.** "N", "S", "E" and "W", in either case, steer that way,
+   whatever question is open. The question stays open, and is asked again if it would have been.
+2. **"n" is no longer a no** at sea. "no", "nay" and "no sir" are. "y" stays a yes, since no course is spelled "y".
+3. **"s" is no longer the status shortcut.** "status" and "st" are, and F-key status on the deck page if it has
+   one. Help and the player guide say so, and say that a compass letter alone is a course.
+4. **Out of the game,** at the prompts after the day where no course can be given (`TOMORROW_WORDS`,
+   `SECURE_WORDS`), "n" may stay a no.
+5. **Tests:** "N" with a question open steers north and leaves the question open; "S" at sea steers south; "st"
+   gives the status; replay the user's two lines.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
