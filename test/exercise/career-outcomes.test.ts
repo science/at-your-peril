@@ -3,7 +3,7 @@
  * day, the standing it moves, the letter kept, the career's path moved on, or ended.
  */
 import { describe, expect, it } from "vitest";
-import { createFirstCommand, firstCommandOutcome } from "../../src/exercise/first-command.ts";
+import { createFirstCommand, firstCommandOutcome, firstCommandReport, recordFirstCommand } from "../../src/exercise/first-command.ts";
 import { acquaintance, newCareer, personIn, type Career } from "../../src/exercise/career.ts";
 import { recordAttempt, recordOutcome, skipMission } from "../../src/exercise/standing.ts";
 import { ours, type Vessel, type World } from "../../src/orders/world.ts";
@@ -41,6 +41,20 @@ describe("the first command's outcome (the-career-frame.md, 'The mission graph')
     expect(firstCommandOutcome(w)).toBe("driven-off");
   });
 
+  it("one escort beaten and a merchant taken is gazetted below par (T149, the user); the fog in that state the same", () => {
+    const w = createFirstCommand(1);
+    beat(w, "vigilante");
+    cv(w, "marie-jeanne").state = "taken";
+    expect(firstCommandOutcome(w)).toBe("gazetted-below");
+    w.convoy!.ended = "fog";
+    expect(firstCommandOutcome(w)).toBe("gazetted-below");
+    const c = recordFirstCommand(newCareer("Thomas Hale"), w);
+    expect(c.gazetted).toEqual([`The ${ours(w).ship.name}'s action with the Vigilante, off the Breton coast, 1796`]);
+    const answer = firstCommandReport(w).find((l) => l.startsWith("The Admiral's answer:"))!;
+    expect(answer).toMatch(/Gazette/);
+    expect(answer).not.toMatch(/great satisfaction/);
+  });
+
   it("nothing struck and nothing taken is empty", () => {
     expect(firstCommandOutcome(createFirstCommand(1))).toBe("empty");
   });
@@ -53,6 +67,14 @@ describe("the first command's outcome (the-career-frame.md, 'The mission graph')
 });
 
 describe("the outcome written into the career", () => {
+  it("gazetted below par: a small rise in the admiral's regard, less than par's; the scenes then mission 2 (T149)", () => {
+    const fresh = newCareer("Thomas Hale"), carrow = (c: Career) => acquaintance(c, "carrow")?.regard ?? 0;
+    const below = recordOutcome(fresh, "first-command", "gazetted-below", {}), par = recordOutcome(fresh, "first-command", "gazetted", {});
+    expect(carrow(below)).toBe(carrow(fresh) + 1);
+    expect(below.standing.seamanship).toBeLessThan(par.standing.seamanship);
+    expect(below.path).toEqual(par.path);
+  });
+
   const letter = { date: "April 1796", from: "Thomas Hale", to: "Admiral Sir Edmund Carrow", lines: ["Sir, ..."] };
 
   it("gazetted: the admiral thinks better of him, the letter is kept, and the scenes then mission 2 lie ahead", () => {

@@ -259,6 +259,12 @@ export function convoyCount(w: World): { escortsBeaten: number; escorts: number;
   };
 }
 
+/** A success below par (T149, the user): one escort beaten and a merchant taken; par itself is not below it. */
+export function belowParMet(w: World): boolean {
+  const n = convoyCount(w);
+  return n.escortsBeaten >= 1 && n.taken >= 1 && !parMet(w);
+}
+
 /** Par (the user's): both escorts beaten and one merchant taken. */
 export function parMet(w: World): boolean {
   const n = convoyCount(w);

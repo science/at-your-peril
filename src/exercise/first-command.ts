@@ -24,7 +24,7 @@ import { drawFrenchCrew } from "../ship/crews.ts";
 import { crewCompany } from "../crew/enemy-company.ts";
 import { createCaptain, drawCharacter } from "../orders/captain.ts";
 import { seedFor } from "../orders/world.ts";
-import { convoyCount, createConvoy, mayMakeForPort, parMet, type ConvoyVessel } from "../orders/convoy.ts";
+import { belowParMet, convoyCount, createConvoy, mayMakeForPort, parMet, type ConvoyVessel } from "../orders/convoy.ts";
 import { drawMaster } from "../orders/merchant-master.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -146,7 +146,7 @@ export function recordFirstCommand(career: Career, w: World): Career {
   for (const v of escorts) deed(v.rulings!.beaten!.t, `${v.ship.name} struck to the ${ship}`);
   for (const x of c.vessels.filter((y) => y.state === "taken")) deed(w.t, `${shipOf(x.id)?.ship.name ?? x.id} taken possession of`);
   const verdict = firstCommandVerdict(w);
-  const gazetted = verdict === "par" ? [...career.gazetted, `The ${ship}'s action with the ${listed(escorts.map((v) => v.ship.name))}, off the Breton coast, 1796`] : [...career.gazetted];
+  const gazetted = verdict === "par" || verdict === "below" ? [...career.gazetted, `The ${ship}'s action with the ${listed(escorts.map((v) => v.ship.name))}, off the Breton coast, 1796`] : [...career.gazetted];
   const stains = verdict === "superseded" ? [...career.stains, c.firedUnder === "none" ? "fired under no colours" : "fired under false colours"]
     : verdict === "taken-fought" ? [...career.stains, "lost his ship"]
     : verdict === "taken-dismissed" ? [...career.stains, "lost his ship without a fight; dismissed the service"] : [...career.stains];
@@ -195,7 +195,7 @@ export function boatsLost(w: World): { boat: string; name: string; how: "abandon
   return out;
 }
 
-export type FirstCommandVerdict = "superseded" | "taken-fought" | "taken-dismissed" | "par" | "some" | "nothing";
+export type FirstCommandVerdict = "superseded" | "taken-fought" | "taken-dismissed" | "par" | "below" | "some" | "nothing";
 
 /**
  * Whether the sloop fought before she was taken (the-convoy-orders.md, 8), as the court martial judges it: the
@@ -213,6 +213,8 @@ export function firstCommandVerdict(w: World): FirstCommandVerdict {
   if (c.firedUnderFalseColours) return "superseded";
   if (c.ended === "taken") return sloopFought(w) ? "taken-fought" : "taken-dismissed";
   if (parMet(w)) return "par";
+  // A success below par (T149, the user): one escort beaten and a prize taken, the other escort gone or broken off.
+  if (belowParMet(w)) return "below";
   const n = convoyCount(w);
   return n.escortsBeaten + n.taken > 0 ? "some" : "nothing";
 }
@@ -250,6 +252,7 @@ export function firstCommandOutcome(w: World): Outcome {
       const taken = w.convoy!.vessels.filter((x) => x.state === "taken").length;
       return taken >= 2 && lossOf(w) * LIGHT_LOSS < ours(w).cls.complement ? "distinguished" : "gazetted";
     }
+    case "below": return "gazetted-below";
     case "some": {
       const engaged = w.convoy!.vessels.filter((x) => x.role === "escort").some((x) => {
         const r = w.ships.find((v) => v.id === x.id)?.rulings;
@@ -259,6 +262,9 @@ export function firstCommandOutcome(w: World): Outcome {
     }
   }
 }
+
+/** The Admiral's answer to a day below par (T149): gazetted, and lukewarm. */
+const BELOW_ANSWER = "he has read your letter, and sends it to the Admiralty for the Gazette. One of the escort struck is something; he had hoped to hear of both.";
 
 /** The Admiral's answer to a par day. */
 const PAR_ANSWER = "he has read your letter with great satisfaction, and sends it to the Admiralty for the Gazette. A creditable first command.";
@@ -355,6 +361,9 @@ export function firstCommandReport(w: World): string[] {
       break;
     case "par":
       lines.push(`The Admiral's answer: ${PAR_ANSWER}`);
+      break;
+    case "below":
+      lines.push(`The Admiral's answer: ${BELOW_ANSWER}`);
       break;
     case "some":
       lines.push(beaten.length ? "The Admiral's answer: he notes your letter. Something has been done; but a convoy scattered and its escort crippled offered more."

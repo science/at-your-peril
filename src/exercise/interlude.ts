@@ -37,6 +37,8 @@ function letters(c: Career): SceneScript {
   const gazette: Record<string, string> = {
     distinguished: `The London Gazette of the 10th of May prints your letter to Sir Edmund entire, with his own covering words: "an action which reflects the highest credit on Captain ${c.name.split(" ").at(-1)} and the officers and company of the ${ship}." Your people read it aloud on the forecastle, twice.`,
     gazetted: `The London Gazette of the 10th of May prints your letter to Sir Edmund. It is short, as such letters are; but it is printed, and your name is in it, and the wardroom has a copy pinned up by the evening.`,
+    // Below par (T149): printed, and no more.
+    "gazetted-below": `The London Gazette of the 17th of May prints your letter to Sir Edmund at the foot of a column, beneath a frigate's. It is short, and nobody reads it aloud; but your name is in it.`,
     "driven-off": `The Gazette prints nothing of the ${ship}. Sir Edmund's secretary writes that your letter has been received and laid before the Admiral. That is all.`,
     "prize-hunter": `The Gazette prints nothing of the ${ship}. In the Fountain on the Barbican, men who were not there say that the ${ship}'s new commander has a sharp eye for a prize, and a blind one for an escort.`,
     lost: `You come ashore from the cartel at Plymouth with your officers. The court martial sits in the Hamoaze and acquits you honourably. Better news follows it: the ${ship} was retaken off Ushant a fortnight after she was carried into Brest, by a frigate of Sir Edward Pellew's squadron, and has been bought back into the service. Their Lordships give her to you again, with her people exchanged with you.`,
@@ -149,6 +151,7 @@ function flagship(c: Career): SceneScript {
   const greeting: Record<string, string> = {
     distinguished: `"Sit down, ${surname}, sit down. A glass of wine. I have not forgot your letter; nor have their Lordships."`,
     gazetted: `"Sit down, ${surname}. A glass of wine. Your letter did you credit."`,
+    "gazetted-below": `"Sit down, ${surname}. Your letter was printed, and so it should have been. I had hoped to read of both of them."`,
     "driven-off": `"Sit down, ${surname}. Your letter showed me what you can do, and what you left undone. Here is a chance to show me the rest."`,
     "prize-hunter": `He does not ask you to sit. "You took prizes, ${surname}, and left the escort to go about its business. I am asked for a sloop I can spare, and I have named yours. Understand me plainly: on this service there is to be no prize-taking whatever."`,
     lost: `"Sit down, ${surname}. The court has said what it has to say, and I do not mean to say it again. You have your sloop back. Now you shall have something to do with her."`,

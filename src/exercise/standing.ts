@@ -27,6 +27,9 @@ export const FIRST_COMMAND_STANDING: Partial<Record<Outcome, OutcomeStanding>> =
   // Seamanship: a gazetted day (and the skip, which counts as one) +1, distinguished +2 (T83, S1, the default taken).
   distinguished: { admiral: 2, seamanship: 2, officers: 1 },
   gazetted: { admiral: 1, seamanship: 1 },
+  // One escort beaten and a prize taken (T149, the user: "a gazette write up but mediocre accolades"): gazetted, a small
+  // rise in the admiral's regard, and nothing to his seamanship. ESTIMATE, to tune in UAT.
+  "gazetted-below": { admiral: 1 },
   skipped: { admiral: 1, seamanship: 1 },
   "prize-hunter": { admiral: -1, stain: "the prize-hunter" },
   lost: { admiral: -1, seamanship: -1, people: { kind: "defeat", cause: "the sloop lost to the French", by: -1 } },

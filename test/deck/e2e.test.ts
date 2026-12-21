@@ -634,7 +634,10 @@ describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (t
     await page.mouse.move(700, 430); await page.mouse.wheel(0, 600); await page.waitForTimeout(300);
     const marks = await page.evaluate(() => {
       const d = (window as unknown as D).__deck;
-      return d.chart()!.pencil.map((m) => m.id).filter((id) => { const p = d.chartScreen(id); return !!p && p.px > 60 && p.px < 1200 && p.py > 60 && p.py < 760; });
+      const on = d.chart()!.pencil.map((m) => ({ id: m.id, p: d.chartScreen(m.id) })).filter((x) => !!x.p && x.p.px > 60 && x.p.px < 1200 && x.p.py > 60 && x.p.py < 760);
+      // Marks standing clear of the others: a stranger is pencilled again as more of her is made out (T144), and a mark
+      // within a few pixels of another is the other's to take as much as its own.
+      return on.filter((x) => on.every((y) => y === x || Math.hypot(y.p!.px - x.p!.px, y.p!.py - x.p!.py) > 40)).map((x) => x.id);
     });
     expect(marks.length, "two marks on the screen").toBeGreaterThan(1);
     // On the mark itself.

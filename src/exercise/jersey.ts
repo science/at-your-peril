@@ -48,6 +48,7 @@ export function jersey(c: Career): SceneScript {
   const greeting: Record<string, string> = {
     distinguished: `"Sir Edmund writes that you are discreet, and that you can fight your ship. On this service I shall want the first a great deal more than the second."`,
     gazetted: `"Sir Edmund writes that you are discreet, and that you can fight your ship. On this service I shall want the first a great deal more than the second."`,
+    "gazetted-below": `"Sir Edmund writes that you can fight your ship, and that you let one of them go. On this service I shall want you to let a great many things go, and to say nothing of them."`,
     "driven-off": `"Sir Edmund writes that you are a good seaman with something still to prove. Prove it quietly, ${surname}, and I shall tell him so."`,
     "prize-hunter": `"Sir Edmund tells me you have a nose for prizes. There are none to be had on this errand, and a captain who looks for one will spoil it. I say it once."`,
     lost: `"You have been a prisoner in France, I understand. Then you know what is done there to men who come ashore by night, and I need not tell you to be careful."`,

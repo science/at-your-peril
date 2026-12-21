@@ -18,7 +18,7 @@ export type StepId = MissionId | SceneId;
  * gazetted (par), driven off, the prize-hunter's stain, empty (nothing struck, nothing taken), the sloop
  * lost and he acquitted, dismissed, superseded (fired under false colours), and skipped (counted as par).
  */
-export type Outcome = "distinguished" | "gazetted" | "approved" | "driven-off" | "prize-hunter" | "empty" | "lost" | "dismissed" | "superseded" | "skipped";
+export type Outcome = "distinguished" | "gazetted" | "gazetted-below" | "approved" | "driven-off" | "prize-hunter" | "empty" | "lost" | "dismissed" | "superseded" | "skipped";
 
 /** Where an outcome leads: the steps that follow, whether it passed the mission, and why the career ended if it did. */
 export interface Route {
