@@ -23,6 +23,19 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+### T158: an officer sent forward or aft to steady the guns (48, 2026-12-21)
+
+"Put Mr Lisle foward at the guns" (the user's UAT) went to Jev as `man_guns` at 0.58. The lexicon now reads an officer
+sent forward or aft in one line (`RALLY_SENT` and the "have Mr Lisle steady the bow guns" frame, `deck-lexicon.ts`;
+fixture group `rally-officer-forward`). At the run, add these lines to `rally-officer-forward`'s jev tier, and look at
+whether `rally_people` beats `man_guns` on them:
+
+- "get Mr Lisle up forward with the gun crews"
+- "Lisle forward to the guns, and keep them at it"
+- "send the lieutenant for'ard to put heart in the bow guns"
+
+No new verb; no model lines.
+
 ### T148: whether we are at quarters, and whether she has struck (48, 2026-12-20)
 
 Questions the model only deflected in the journals ("You'd best ask that of the officer who keeps that reckoning"),

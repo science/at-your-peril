@@ -11,7 +11,7 @@ import type { Intent, IntentKind } from "../orders/directive.ts";
 import { findCourse } from "./compass.ts";
 import { findDistance as findRun } from "../core/distance.ts";
 import { herVessel, VESSEL_KINDS, whichVessel, type ParseContext } from "./context.ts";
-import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
+import { markOfLabel, VERBS, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
 import { findAmount, findDistance, findKnots, findMark, findOffPlace, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, BY_BROADSIDES_SAID, HELD_SAID, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
@@ -316,6 +316,20 @@ function prizesSignalled(words: string, clause: string, ctx: ParseContext): stri
   if (ctx.ours) return ctx.ours.prizes.length === 1 ? [ctx.ours.prizes[0]!] : null;
   const her = herVessel(ctx);
   return her ? [her] : null;
+}
+
+/**
+ * The clause read as an order of this kind, by the first verb of it whose values read it whole (T158: the first line
+ * of a question back read again as the kind the captain chose in answer). Null if none does.
+ */
+export function valuesAs(kind: IntentKind, clause: string, ctx: ParseContext): Intent | null {
+  for (const verb of VERBS) {
+    if (VERB_KIND[verb] !== kind) continue;
+    const a: JevAnswers = { verb: { choice: verb, probabilities: { [verb]: 1 } as Record<Verb, number> }, question: 0, negated: 0, offTopic: 0, multi: 0 };
+    const o = values(verb, clause, a, ctx);
+    if (o.status === "exact") return o.intent;
+  }
+  return null;
 }
 
 /** Read the order's values from the clause, now that the verb is known. `mode`: the kind of station if the words give none. */

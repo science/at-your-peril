@@ -260,6 +260,12 @@ export function officerAway(world: World, id: string): boolean {
   return !!boatVessel(world, id) && ours(world).boatRope?.vessel !== id;
 }
 
+/** The officers away from the ship in her boats, or gone from them into prizes (T158): his words ("Mr Lisle"), and the boat's name. */
+export function officersAway(world: World): Map<string, string> {
+  const cls = ours(world).cls;
+  return new Map((cls.boats ?? []).filter((b) => b.vessel && officerAway(world, b.id)).map((b) => [boatOfficerName(cls, b.id), boatName(cls, b.id)]));
+}
+
 /** Who leads a prize crew across from the ship herself (board-prize.ts): Mr Lisle, or, with him away in a boat, the next. */
 export function shipPrizeOfficer(world: World): string {
   const cls = ours(world).cls;

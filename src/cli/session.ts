@@ -37,7 +37,7 @@ import { nextStepAdvice } from "../present/advice.ts";
 import { sailWorkWords } from "../ship/groups.ts";
 import { carryOutDeck, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
 import { colours, nationOf, showColours } from "../orders/colours.ts";
-import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directive.ts";
+import { isDeckIntent, type DeckIntent, type Directive, type Intent, type IntentKind } from "../orders/directive.ts";
 import { chaseAgain, turnBack } from "../orders/yaw.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, norm180, parseCompass } from "../core/angles.ts";
@@ -98,6 +98,7 @@ import { correctSlips, VALUE_WORDS } from "../command/slips.ts";
 import { inSeaWords } from "./sea-words.ts";
 import { landsmanAsk, landsmanPlace, landsmanRow, seaLine } from "../command/landsman.ts";
 import type { Reply } from "../command/reply.ts";
+import { valuesAs } from "../command/decide.ts";
 import { AUTO_PAUSE_MODES, MAX_RATE, MIN_RATE, advance, isRate, createClock, pause, resume, runUntil, type AutoPause, type Clock } from "../time/controller.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from "./record.ts";
@@ -142,6 +143,8 @@ export interface Session {
   clarified?: string;
   /** The ways the officer gave in a question which (T150 item 5), to the sail each names: an answer by bearing. */
   clarifiedWays?: Record<string, string>;
+  /** The kinds of order the question back offered, or the kind asked about (T158): an answer of one of them keeps the first line's words. */
+  clarifiedKinds?: IntentKind[];
   /** The order asked about in "Beg pardon, sir: cease firing?" (T148): carried out if the next line is a yes, dropped if a no. */
   confirming?: Reply;
   /**
@@ -232,6 +235,47 @@ function completeClarified(asked: string, name: string, ctx: ParseContext): Retu
     if (!r.unresolved && r.reply.kind === "directive") return r;
   }
   return null;
+}
+
+/** An officer's answer that asks which of several (T158, 3). */
+const CHOICE_ASKED = /\bwhich\b[^.!]*\?/i;
+/** A thing the order asked about names in general, for the captain's answer to stand in its place: "back a topsail" and "the fore topsail". */
+const GENERAL = /\b(?:(?:a|an|the|one|some) )?(?:topsails?|sails?|masts?|marks?|vessels?|ships?|men|people|crews?)\b/i;
+
+/**
+ * The open question's order completed by the captain's answer (T158, 3): "steady the people" and "forward guns",
+ * "fire a warning shot" and "the Marie-Jeanne", "back a topsail" and "the fore topsail". The answer is a few words;
+ * the order completed must be read whole by the lexicon, and be of a kind the question was about. Null otherwise.
+ */
+function answerChoice(open: string, kinds: readonly IntentKind[] | undefined, answer: string, ctx: ParseContext): ReturnType<typeof interpretOffline> | null {
+  const bare = answer.replace(/[.!?]+$/, "").replace(/,?\s*sir$/i, "").trim();
+  if (!bare || bare.split(/\s+/).length > 5) return null;
+  const o = open.replace(/[.!?]+$/, "").trim();
+  const tries = [`${o} at ${bare}`, `${o} on ${bare}`, `${o} to ${bare}`, `${o} ${bare}`, o.replace(/\b(?:her|she)\b/i, bare), o.replace(GENERAL, bare)];
+  for (const line of new Set(tries)) {
+    if (line === o) continue;
+    const r = interpretOffline(line, ctx);
+    if (r.unresolved || r.reply.kind !== "directive" || r.reply.directive.then) continue;
+    if (kinds && !kinds.includes(r.reply.directive.intent.kind)) continue;
+    return r;
+  }
+  return null;
+}
+
+/**
+ * An answer of one of the kinds the question back offered, read with the first line's words where it says nothing of
+ * its own (T158, 2): "put Mr Lisle forward at the guns", asked "send men to the guns, or steady the people?", answered
+ * "steady the people", is Mr Lisle to the forward guns.
+ */
+function keepFirstWords(reply: Reply, open: string | undefined, kinds: readonly IntentKind[] | undefined, ctx: ParseContext): Reply {
+  if (!open || !kinds || reply.kind !== "directive" || reply.directive.then) return reply;
+  const said = reply.directive.intent;
+  if (!kinds.includes(said.kind)) return reply;
+  const read = interpretOffline(open, ctx);
+  const first = !read.unresolved && read.reply.kind === "directive" && !read.reply.directive.then && read.reply.directive.intent.kind === said.kind
+    ? read.reply.directive.intent : valuesAs(said.kind, normalise(open).text, ctx);
+  if (!first || first.kind !== said.kind) return reply;
+  return { ...reply, directive: { ...reply.directive, intent: { ...first, ...said } as Intent } };
 }
 
 export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: "dark" | "half-moon"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind } = {}): Session {
@@ -619,6 +663,9 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
   s.held = false;
   const out = runLine(s, typed, given, escalate, answered);
   if (out === ESCALATE) { s.held = held; return out; }
+  // Any officer's answer that ends asking which ("Bear on which vessel, sir?"): the next line may name one (T158, 3).
+  const last = out.at(-1);
+  if (s.clarified === undefined && last && !last.startsWith("(") && CHOICE_ASKED.test(last)) s.clarified = typed.trim();
   if (held) goOnAfterQuestion(s, typed);
   // Read by Jev or the model: the landsman's words found in the line, for the officer's word of them (no sea line to name).
   if (!s.landsman && given?.kind === "directive") {
@@ -756,10 +803,14 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     // The vessel he names in an order or a question is "her" a while after (the deck worker's replay, 2026-12-18).
     if (!command) noteNamed(world, text);
     // "Which vessel, sir?" answered with her name alone (T27): the order asked about, on her.
-    const asked0 = s.clarified, ways = s.clarifiedWays;
-    delete s.clarified; delete s.clarifiedWays;
+    const asked0 = s.clarified, ways = s.clarifiedWays, kinds0 = s.clarifiedKinds;
+    delete s.clarified; delete s.clarifiedWays; delete s.clarifiedKinds;
     // Or by the bearing he gave (T150 item 5): the answer, whatever else the words might be read as.
     const byWay = ways ? wayAnswered(text, ways) : null;
+    // A bare choice answers the question open, before anything else reads it (T158, 3: "forward guns", the answer to
+    // "Which, sir?", was read afresh as shifting the chasers).
+    const chosen = asked0 && !command && !byWay ? answerChoice(asked0, kinds0, text, contextFor(world)) : null;
+    if (chosen) { understood = chosen; given = undefined; }
     if ((understood?.unresolved || byWay) && asked0) understood = completeClarified(asked0, byWay ?? text, contextFor(world)) ?? understood;
     // "How far to larboard, sir?" answered "two points" (T108): two points to larboard.
     const howFar = s.askedHowFar;
@@ -771,13 +822,18 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if (understood?.landsman) s.landsman = understood.landsman;
     // A line that begins "belay" and names nothing known is a belay still, never sent on to be asked about as something else (T113).
     const belayLead = !command && /^belay\b/i.test(text.trim());
-    if (escalate && understood?.unresolved && s.providers && !belayLead) return ESCALATE;
+    if (escalate && understood?.unresolved && s.providers && !belayLead) {
+      // The question stays open while the line is sent up: the reply comes back to this line (T158, 2).
+      if (asked0 !== undefined) { s.clarified = asked0; if (kinds0) s.clarifiedKinds = kinds0; if (ways) s.clarifiedWays = ways; }
+      return ESCALATE;
+    }
     const entry: CommandEntry = given && understood === null && !command ? { t: world.t, line: text, reply: given } : { t: world.t, line: text };
     s.history.push(entry);
     if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
     if (command) { note(s, { kind: readBelay(text) ? "belay" : "command" }); return sessionCommand(s, cmd, rest, arg, asked)!; }
 
-    const reply = given ?? understood!.reply;
+    // An answer to "send men to the guns, or steady the people?" keeps what the first line said (T158, 2).
+    const reply = keepFirstWords(given ?? understood!.reply, chosen ? undefined : asked0, kinds0, contextFor(world));
     if (understood) note(s, understood.unresolved ? { tier: null } : { tier: "lexicon", reply });
     if (belayLead && (understood?.unresolved || reply.kind === "clarify" || reply.kind === "no-order")) { note(s, { kind: "belay" }); return belayLine(s, { what: "which" }); }
     // The captain in the cockpit (--nerve, W3): the order goes up by a midshipman, and is carried out when he gets there.
@@ -796,8 +852,10 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     }
     if (reply.kind === "clarify") {
       note(s, { kind: "clarify" });
-      if (understood) s.clarified = reply.complete ?? text;
+      s.clarified = reply.complete ?? text;
       if (reply.ways) s.clarifiedWays = reply.ways;
+      const kinds = reply.options ?? (reply.verb ? [reply.verb] : undefined);
+      if (kinds) s.clarifiedKinds = kinds;
       if (reply.confirm) s.confirming = { kind: "directive", directive: reply.confirm };
       const asked = understood?.landsman?.asked ? landsmanAsk(seaLine(understood.text)?.text ?? understood.text) : null;
       if (asked?.ask.complete) s.askedHowFar = { complete: (answer) => asked.ask.complete!(answer, asked.m), words: understood!.landsman!.words };
@@ -819,6 +877,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       const work = vesselWork(world), was = conOf(world);
       s.beforeLastOrder = belayMarks(world);
       deckSaid.push(...acts.flatMap((a) => carryOutDeck(world, a)));
+      // An answer that asks which ("Which, sir? The forward guns, ...", "At which vessel, sir?"): the next line may name one (T158, 3).
+      if (deckSaid.some((l) => CHOICE_ASKED.test(l))) { s.clarified = text; s.clarifiedKinds = acts.map((a) => a.kind); }
       // What the master leaves off and who has the ship now are his to say: on his own line of the answer, or a line of his own.
       const his = deckSaid.findIndex((l) => l.startsWith(`${ROLE_NAMES.master}: `));
       if (his >= 0) deckSaid[his] = replyWithHands(deckSaid[his]!, leftOff(work, world), was, world);

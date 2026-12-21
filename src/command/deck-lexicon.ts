@@ -921,15 +921,19 @@ const DISCRETION = [
 ];
 
 /** A group at quarters as the captain names it (the-remedies.md): read back to the groups by remedies.ts. */
-const RALLY_GROUP = "(?<to>after guns|aftermost guns|guns aft|forward guns|foremost guns|guns forward|guns in (?:the )?waist|waist guns|waist|forecastle guns|quarterdeck guns|carronades|sail trimmers|trimmers|marines)";
+const RALLY_GROUP = "(?<to>bow guns|stern guns|after guns|aftermost guns|guns aft|forward guns|foremost guns|guns forward|guns in (?:the )?waist|waist guns|waist|forecastle guns|quarterdeck guns|carronades|sail trimmers|trimmers|marines)";
 /** An officer as named in the order. */
-const RALLY_WHO = "(?<who>(?:an? )?(?:officer|midshipman|mid|second lieutenant|lieutenant|gunner|boatswain|bosun)|mr [a-z]+|mister [a-z]+)";
+const RALLY_WHO = "(?<who>(?:an? |the )?(?:officer|midshipman|mid|second lieutenant|lieutenant|gunner|boatswain|bosun)|mr [a-z]+|mister [a-z]+)";
 const RALLY_OFFICER = [
   new RegExp(`^(?:send |order )?${RALLY_WHO} (?:go )?(?:to|into|among) (?:the )?${RALLY_GROUP}(?: (?:and|to) steady (?:them|men))?$`),
   new RegExp(`^(?:go |get )?(?:to|into|among) (?:the )?${RALLY_GROUP}(?: (?:and|to) steady (?:them|men))?$`),
   new RegExp(`^steady (?:the )?(?:men|people|crews?) (?:at|of) (?:the )?${RALLY_GROUP}$`),
   new RegExp(`^steady (?:the )?${RALLY_GROUP}$`),
+  // T158: "have Mr Lisle steady the bow guns", "send an officer to steady the forward guns".
+  new RegExp(`^(?:send|have|get|order|tell) ${RALLY_WHO} (?:to )?(?:go and |and )?steady (?:the )?(?:(?:men|people|crews?) (?:at|of) (?:the )?)?${RALLY_GROUP}$`),
 ];
+/** T158: "put Mr Lisle forward at the guns", "send Mr Lisle forward": an officer sent forward or aft, to that third of the guns. */
+const RALLY_SENT = new RegExp(`^(?:send|put|order|have|get) ${RALLY_WHO} (?<way>forward|aft)(?: (?:at|to|among|with) (?:the )?guns)?(?: (?:and|to) steady (?:them|the men|the people|the crews))?$`);
 const RALLY_HATCHES = /^(?:lay|clap on|put on|close|cover|ship) (?:the )?(?:hatches|hatchway gratings|gratings)(?: on (?:the )?hatches)?$|^post (?:a )?guards? (?:at|on) (?:the )?hatch(?:way)?s$|^(?:sentries|guards?|midshipmen) (?:at|on) (?:the )?(?:hatches|hatchways|ladders)$|^gratings on (?:the )?hatches$|^(?:drive|beat|force|turn) (?:them|men|people|the men|the people) back(?: up)?(?: to (?:their |the )?(?:guns|quarters|stations))?$|^(?:stop|keep) (?:them|men|people|the men|the people) (?:from )?(?:running|going|leaving|bolting) below$/;
 const RALLY_CHEER = /^give (?:them|men|people|us|her)?(?: a)? ?(?:cheer|huzza)$|^(?:3|three) cheers(?: for (?:the )?king)?$|^let (?:them|men|people) cheer$|^(?:cheer|huzza)(?: (?:men|them|lads))?$/;
 const RALLY_COLOURS = /^nail (?:our |her )?colou?rs (?:to (?:the )?(?:mast|masthead)|up)$|^(?:our )?colou?rs (?:will )?stay(?: up| where they are)?$|^we(?:'ll| will|ll) (?:not|never) strike$|^(?:we )?never strike$/;
@@ -942,8 +946,14 @@ function readRally(said: string): DeckIntent | null {
   for (const f of RALLY_OFFICER) {
     const m = f.exec(said);
     if (!m?.groups?.to) continue;
-    const who = m.groups.who?.replace(/^an? /, "");
-    return { kind: "rally", how: "officer", to: m.groups.to, ...(who ? { who } : {}) };
+    const who = m.groups.who?.replace(/^(?:an?|the) /, "");
+    const to = m.groups.to === "bow guns" ? "forward guns" : m.groups.to === "stern guns" ? "after guns" : m.groups.to;
+    return { kind: "rally", how: "officer", to, ...(who ? { who } : {}) };
+  }
+  const sent = RALLY_SENT.exec(said);
+  if (sent?.groups) {
+    const who = sent.groups.who!.replace(/^(?:an?|the) /, "");
+    return { kind: "rally", how: "officer", to: sent.groups.way === "aft" ? "after guns" : "forward guns", who };
   }
   return null;
 }

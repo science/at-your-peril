@@ -34,11 +34,16 @@ const OPENERS = /^(very well|now then|right then|well then|right)\b/;
 /** "No, heave to": a refusal said before an order of his own (T90). The order is what is read; the comma is needed, and a word must follow ("No. 1" is a buoy). */
 const REFUSED = /^\s*(?:no|nay)\s*(?:,\s*sir\s*)?[,;:.!]\s*(?=[a-z])/i;
 
+/** The rest of a line, after the officer told, that sends him to steady the men (T158). */
+const SENT_TO_STEADY = /^(?:go (?:and )?)?steady\b|^(?:go )?(?:for'?r?ard|foward|forward|aft)\b/i;
+
 export function normalise(line: string): Normalised {
   let s = line.trim().replace(REFUSED, "");
   let to: Role | undefined;
   for (const re of [TOLD, LEADING, TRAILING]) {
     const m = re.exec(s);
+    // "Have Mr Lisle steady the bow guns": the officer told is the one sent, and stays in the order (T158).
+    if (m && re === TOLD && SENT_TO_STEADY.test(s.slice(m[0].length))) continue;
     if (m) {
       to ??= ROLES[m[1]!.toLowerCase()];
       s = s.replace(re, "");
@@ -58,6 +63,8 @@ export function normalise(line: string): Normalised {
     // A point as charts and the deck's ribbon write it: "SWbW" is SW by W.
     .replace(/\b([nsew]{1,2})b([nsew])\b/g, "$1 by $2")
     .replace(/\bstu'?n'?s'?(?:ai)?ls\b|\bstuddingsails\b/g, "studding sails")
+    // Forward as sailors say it and players type it (T158: "put Mr Lisle foward at the guns").
+    .replace(/\b(?:for'?r?ard|foward|forwards)\b/g, "forward")
     // The chasse-marée as players spell it (the user's UAT, 2026-12-21: "the chassee-marie"); not "chase the Marie-Jeanne".
     .replace(/\bchass?e{1,2} mar(?:ie|ee|e|y)\b(?! jeanne)/g, "chasse maree")
     .replace(/[^a-z0-9'¼½¾<> ]+/g, " ")

@@ -21,6 +21,7 @@
  * lapsing. Orders given before her nerve begins are noted, and take hold when it does.
  */
 import { billFor } from "../crew/quarter-bill.ts";
+import { officersAway } from "./boats.ts";
 import { GUN_KINDS } from "../ship/guns.ts";
 import { onDeck, stationOf } from "./cabin.ts";
 import { companyOf } from "./company.ts";
@@ -130,10 +131,34 @@ export function officerToTheRake(world: World, v: Vessel, rake: "bow" | "stern" 
   if (officerToSend(world, v, to)) orderRally(world, { kind: "rally", how: "officer", to }, v);
 }
 
-/** Who is to go: his post, or why none can. */
-function whoGoes(world: World, v: Vessel, who: string | undefined): { post: string } | { no: string } {
-  const r = remediesOf(v), w = (who ?? "").toLowerCase().replace(/^an? /, "").trim();
-  const free = (post: string) => !r.placed[post];
+/** Our officers away in the boats or in prizes, by post: the boat each is away in (T158). Other ships' are all aboard. */
+function awayPosts(world: World, v: Vessel): Map<string, string> {
+  if (v !== ours(world)) return new Map();
+  const out = new Map<string, string>();
+  for (const [words, boat] of officersAway(world)) {
+    const post = world.people?.find((p) => p.short === words)?.role ?? words.replace(/^the /, "").replace(/ /g, "-");
+    out.set(post, boat);
+  }
+  return out;
+}
+
+/** Who is to go: his post, or why none can; with why the officer named cannot, when he is away and another goes. */
+function whoGoes(world: World, v: Vessel, who: string | undefined): { post: string; away?: string } | { no: string } {
+  const named = whoNamed(world, v, who);
+  if ("no" in named || !("away" in named)) return named;
+  const away = awayPosts(world, v);
+  const words = capital(nameOf(world, named.away)), boat = away.get(named.away)!;
+  const next = whoNamed(world, v, undefined);
+  if ("no" in next) return { no: `${words} is away in the ${boat}, sir, and I've no officer to spare.` };
+  return { post: (next as { post: string }).post, away: `${words} is away in the ${boat}, sir.` };
+}
+
+const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
+/** Who is to go by the words: his post; or the post of one named who is away; or why none can. */
+function whoNamed(world: World, v: Vessel, who: string | undefined): { post: string } | { away: string } | { no: string } {
+  const r = remediesOf(v), w = (who ?? "").toLowerCase().replace(/^(?:an?|the) /, "").trim(), away = awayPosts(world, v);
+  const free = (post: string) => !r.placed[post] && !away.has(post);
   const midshipman = () => { for (let i = 1; i <= MIDSHIPMEN; i++) if (free(`midshipman-${i}`)) return `midshipman-${i}`; return null; };
   let role: string | null = null;
   if (/^mr |^mister /.test(w)) {
@@ -148,6 +173,7 @@ function whoGoes(world: World, v: Vessel, who: string | undefined): { post: stri
   else if (w === "master") role = "master";
   if (role === "master") return { no: `${nameOf(world, "master").replace(/^the m/, "The m")} has the con, sir: I can't spare him from it.` };
   if (role === "surgeon" || role === "purser") return { no: `${nameOf(world, role).replace(/^the /, "The ")} is wanted below with the wounded, sir.` };
+  if (role && away.has(role)) return { away: role };
   if (role) return { post: role };
   // None named, or "an officer": the second lieutenant, then a midshipman, then the gunner.
   if (free("second-lieutenant")) return { post: "second-lieutenant" };
@@ -225,7 +251,8 @@ export function orderRally(world: World, order: Rally, v: Vessel = ours(world)):
     r.placed[who.post] = ids;
     const name = nameOf(world, who.post), to = whereOf(v, ids);
     const at = n ? "" : " when we beat to quarters";
-    said = who.post === "first-lieutenant" ? `Aye aye, sir: I'll go to ${to} myself${at}.` : `Aye aye, sir: ${name} to ${to}${at}.`;
+    said = who.away ? `${who.away} I'll send ${name} to ${to}${at}.`
+      : who.post === "first-lieutenant" ? `Aye aye, sir: I'll go to ${to} myself${at}.` : `Aye aye, sir: ${name} to ${to}${at}.`;
   }
   if (n) refreshRemedies(world, v);
   return said;

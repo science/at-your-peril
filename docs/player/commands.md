@@ -2107,7 +2107,7 @@ Your remedies, each answered by the first lieutenant:
                              guns, and the men turned back may steady again
   give them a cheer          every crew a little steadier for a few minutes
   send Mr Lisle to the after guns   an officer with a crew: half the wear and half the odds of
-                             breaking; the first lieutenant offers one when she will rake us
+                             breaking; offered when she will rake us. One away is not sent
   nail the colours to the mast   steadies men who believe in you; nothing to men who do not
 Go below to the chart in action and they feel it.
 

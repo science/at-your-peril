@@ -150,7 +150,10 @@ an officer's place and the colours are noted and take hold at quarters.
   and no officer has been sent to that end, the first lieutenant offers one: "She'll rake us from
   astern, sir. Shall I send Mr Lisle to the after guns as well?" Yes sends him. Sent elsewhere, what he saved them
   stays, but from then on they feel the fight in full. With no officer named, the first lieutenant sends the second lieutenant,
-  then a midshipman (two can be spared), then the gunner. The master has the con, and the surgeon and
+  then a midshipman (two can be spared), then the gunner. "Send Mr Lisle forward" (or "aft", or
+  "have Mr Lisle steady the bow guns") sends him to that third of the guns. Asked "Which, sir?",
+  the guns' name alone answers ("forward guns", "the waist"). An officer away in a boat or a prize
+  is not sent: "Mr Lisle is away in the cutter, sir. I'll send a midshipman to the forward guns." The master has the con, and the surgeon and
   purser their work below: they are not sent. The groups: the forward guns, the guns in the waist,
   the after guns, the forecastle or quarterdeck guns, the carronades, the sail trimmers, the marines.
 - `nail the colours to the mast` (or "the colours stay"): every crew steadier for the rest of the

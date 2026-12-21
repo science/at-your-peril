@@ -5686,6 +5686,30 @@
       "model": []
     },
     {
+      "id": "rally-officer-forward",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send Mr Lisle forward",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "rally",
+          "how": "officer",
+          "to": "forward guns",
+          "who": "mr lisle"
+        }
+      },
+      "lexicon": [
+        "send Mr Lisle forward",
+        "put Mr lisle foward at the guns",
+        "put Mr Lisle forrard at the guns",
+        "have Mr Lisle steady the bow guns",
+        "tell Mr Lisle to steady the forward guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "rally-midshipman",
       "section": "deck",
       "status": "active",
