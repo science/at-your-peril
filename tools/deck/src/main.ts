@@ -486,6 +486,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   crew?.update({
     weather: f.wind.apparentAngle >= 0 ? 1 : -1, quarters: !!f.told.quarters, time: wall, dt,
     eye: { x: station.x, y: station.z }, gaze: look.yaw, held: dwell.held, onDeck: f.captain?.at !== "below",
+    working: new Set(f.own.working ?? []),
   });
   // The left button held with the glass up steadies it for a while (swayFactor), until the arms tire.
   // Up to a second a picture, so a slow page steadies and tires at the same pace as a quick one.
@@ -1561,13 +1562,15 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   },
   /** The captain's eye in her body axes (m: x forward, y starboard, z up) and his place (stations.ts). */
   get eyeBody() { const f = feed.latest(), shape = f && shapes[f.own.shape]; if (!f || !shape) return null; const p = stationPoint(shape, f); return { x: p.x, y: p.z, z: p.y, station: look.station }; },
-  /** Her people standing in the captain's line of sight now, by id (their posts, not where they have stepped to). */
+  /** Her people standing in the captain's line of sight now, by id (their posts, not where they have stepped to); a gun's crew crouched by the gun is not standing in it (T142). */
   inTheWay: () => {
     const f = feed.latest(), shape = f && shapes[f.own.shape];
     if (!f || !shape || !crew) return [];
-    const where = crew.where();
-    return crew.posts().filter((p) => !p.fixed && asideOf(shape, { ...p, ...where[p.id]! }, eyeAt.x, eyeAt.y, look.yaw) !== null).map((p) => p.id);
+    const where = crew.where(), low = crew.crouched();
+    return crew.posts().filter((p) => !p.fixed && (low[p.id] ?? 0) < 1 && asideOf(shape, { ...p, ...where[p.id]! }, eyeAt.x, eyeAt.y, look.yaw) !== null).map((p) => p.id);
   },
+  /** How far down each of her people is, by id (0 standing, 1 crouched by his gun; T142). */
+  crouched: () => crew?.crouched() ?? {},
   /** Where a thing the deck sees is in the picture (px), or null when behind the eye. */
   screenOfThing: (id: string) => {
     const t = feed.latest()?.things.find((x) => x.id === id);

@@ -61,6 +61,12 @@ function chaseGuns(me: Vessel): OwnShip["chase"] {
   return Object.entries(st).filter(([, s]) => s.chase && !s.shifting).map(([gun, s]) => ({ gun, port: s.chase!, out: s.stage === "run-out" }));
 }
 
+/** Her guns whose crews are at work on them (T142). */
+function gunsWorked(world: World, me: Vessel): string[] {
+  const st = me.guns?.state ?? {};
+  return Object.entries(st).filter(([, s]) => s.busy || (s.readyAt !== undefined && s.readyAt > world.t)).map(([gun]) => gun);
+}
+
 export const POV_VERSION = 1;
 
 export interface PovFrame {
@@ -156,6 +162,11 @@ export interface OwnShip {
    * captain sees of his own deck. A gun being hauled to or from a chase port is in neither list until it is there.
    */
   chase: { gun: string; port: "bow" | "stern"; out: boolean }[];
+  /**
+   * The guns whose crews are at work on them (T142): casting loose, loading, running out, or laying her (run out
+   * loaded and not yet primed and pointed). What the captain sees of his own deck: on the page they stand to the gun.
+   */
+  working: string[];
   /**
    * The course the helm is given (deg, whole), for the ribbon of bearings (the user's UAT, 2026-12-17): absent
    * full and by, hove to, keeping station or laying a vessel aboard, where no compass course is steered.
@@ -334,6 +345,7 @@ function ownShip(world: World, me: Vessel): OwnShip {
     nation: me.nation ?? "british",
     colours: colours(me),
     chase: chaseGuns(me),
+    working: gunsWorked(world, me),
     ...courseOf(me),
   };
 }

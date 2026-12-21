@@ -110,9 +110,9 @@ the hands stand and work.
   quarterdeck, the watch in the waist, a lookout at each crosstrees; at quarters, a crew at every
   gun. Wherever you stand, no one stands within a few paces of you. **Rest your eye on one bearing
   for a moment and anyone in your way steps aside**, so you can see the sea past them; they drift
-  back to their posts when you look elsewhere. The helmsmen never leave the wheel, and at quarters
-  the guns' crews stay at their guns: the names on the picture and the markers at its edges tell
-  you what they hide.
+  back to their posts when you look elsewhere. The helmsmen never leave the wheel. At quarters the
+  guns' crews stay at their guns, but those in your way crouch by them, and stand again to cast
+  loose, load, run out and lay the gun.
 - **The sounds**: the wind in the rigging, rising and whistling as it freshens; the sea along her
   side; the ship working as she rolls; guns, heard as late as sound takes to cross the water (a gun
   two miles off is heard eleven seconds after its flash); and the bell at each turn of the

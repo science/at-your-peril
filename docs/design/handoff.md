@@ -629,6 +629,28 @@ fore course and take in the topgallants" and "Fore course hauled up and the topg
 (both checks hold at 1, 4, 8 of 1 to 8).
 
 **Measured:** the course fires over the 80 first-command fights, before and after, follow in a docs-only landing.
+### T142: the guns' crews crouch out of the captain's line of sight (2026-12-20, crews-crouch worktree, session 75)
+
+The deck page's fault 16 (the user's interview): at quarters, with the enemy a cable and a half ahead, the guns' crews
+in the waist and forecastle hid her. They still keep their guns (2026-12-17), but now crouch by them.
+- **The rule** (`crouches` in `tools/deck/src/crew.ts`): a gunner crouches when he is in the captain's line of sight
+  (`asideOf`, the same test as stepping aside), once the eye has rested there `DWELL` (1.5 s), and not while his gun
+  is worked. `CROUCH` 0.55 of his height, down or up in a third of a second (`crouchStep`). Each gunner's post names
+  his gun (`Post.gun`, the gun's id in `ShipShape.guns`).
+- **Drawn** (`figures.ts`): his figure is scaled in height about his feet; `CrewState.working` is the set of guns
+  worked; `Crew.crouched()` says how far down each man is.
+- **The frame** (`src/present/captain-frame.ts`): `OwnShip.working` lists the guns whose crews are at work: a gun
+  `busy` (casting loose, loading, running out, housing) or run out and not yet primed and pointed (`readyAt` ahead).
+  What the captain sees of his own deck. Absent in older recordings: the page reads none.
+- **The page** (`main.ts`): passes `working` to our crew; the test handle `inTheWay()` leaves out a man crouched,
+  and `crouched()` is new.
+- **Tests:** `test/deck/crew.test.ts` and `figures.test.ts` (the rule, the pace, the figure lowered and raised to
+  work the gun), `test/present/captain-frame.test.ts` (the guns worked), and the browser test in
+  `test/deck/e2e.test.ts` ("the guns' crews crouch out of the captain's line of sight"): a brig a cable and a half
+  dead ahead, the crews in the line crouch with the eye on her, stand when he looks away, crouch again, and stand to
+  run out the guns.
+- **Not done:** the other ship's people are drawn with no gun crews (the frame does not say whether her guns are out),
+  so there is nothing of hers to crouch.
 
 ### T147, 48's part: mends from the agent's UAT of the afternoon (2026-12-20, uat-mends worktree, session 48)
 
@@ -4363,7 +4385,8 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     are hidden. The ground is 0.62 opaque (was the slate's 0.82), the letters shadowed. Narrow
     (under `NARROW`, 260 px) the filter bar shows `WORDS_FILTERS[].short`. A question is an officer's
     line ending in "?" or any line with ⚑; "answered" means the captain has typed a line since.
-  - **The guns' crews stay at their guns** (2026-12-17): `stepsAside` in `tools/deck/src/crew.ts`.
+  - **The guns' crews stay at their guns** (2026-12-17): `stepsAside` in `tools/deck/src/crew.ts`; those in the line
+    of sight crouch by them (T142, `crouches`).
   - **Every thing the ship knows marked at the edge** (2026-12-18, the coordinator from my list of what
     the page hid): buoys and marks, and their "last seen" ghosts, get edge markers as vessels do, so
     with the glass up a mark outside its round field is still pointed to (`drawLabels` in main.ts).

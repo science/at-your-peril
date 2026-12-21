@@ -35,6 +35,29 @@ describe("the people drawn (T17)", () => {
     crew.dispose();
   });
 
+  it("draws a gun crew in the captain's line of sight lower while his eye rests there, and upright again to work the gun (T142)", () => {
+    const shape = shapeOf(ALBATROSS), eye = stationAt(shape, 1, 2);
+    const crew = buildCrew(shape);
+    const state: CrewState = { ...STATE, eye: { x: eye.x, y: eye.y }, gaze: 0, held: 0 };
+    crew.update(state);
+    expect(Object.values(crew.crouched()).every((c) => c === 0)).toBe(true);
+    for (let i = 0; i < 10; i++) crew.update({ ...state, held: 2 + i * 0.1, time: i * 0.1 });
+    const low = Object.entries(crew.crouched()).filter(([, c]) => c === 1).map(([id]) => id);
+    expect(low.length).toBeGreaterThan(2);
+    expect(low.every((id) => id.startsWith("gun-"))).toBe(true);
+    // Drawn lower: his figure's height scaled down.
+    const posts = crew.posts(), i = posts.findIndex((p) => p.id === low[0]);
+    const batch = crew.root.children[0] as THREE.BatchedMesh, m = new THREE.Matrix4(), s = new THREE.Vector3();
+    batch.getMatrixAt(i, m);
+    s.setFromMatrixScale(m);
+    expect(s.y).toBeLessThan(0.7);
+    // His gun worked: he stands to it.
+    const gun = posts[i]!.gun!;
+    for (let k = 0; k < 10; k++) crew.update({ ...state, held: 3 + k * 0.1, time: 1 + k * 0.1, working: new Set([gun]) });
+    expect(crew.crouched()[low[0]!]).toBe(0);
+    crew.dispose();
+  });
+
   it("rebuilds the batch when the posts change, beating to quarters and back", () => {
     const crew = buildCrew(shapeOf(APOLLO));
     crew.update({ ...STATE, quarters: false });

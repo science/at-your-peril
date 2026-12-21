@@ -20,6 +20,8 @@ export interface Post {
   facing: number;
   /** He keeps his place whatever the captain does: the helmsmen at the wheel, the lookouts aloft. */
   fixed: boolean;
+  /** A gun's crew: the gun's id in her armament (T142: they stand to work it). */
+  gun?: string;
 }
 
 /**
@@ -29,6 +31,26 @@ export interface Post {
  */
 export function stepsAside(p: Post): boolean {
   return !p.fixed && p.role !== "gunner";
+}
+
+/**
+ * Whether a gun's crew crouch by their gun (T142, the user's interview 2026-12-20: at quarters 19 men in the waist and
+ * forecastle hid the enemy a cable and a half ahead): in the captain's line of sight, once his eye has rested there as
+ * long as the others take to step aside, and not while they work the gun (casting it loose, loading, running it out,
+ * laying it), when they stand to it.
+ */
+export function crouches(shape: ShipShape, p: Post, eyeX: number, eyeY: number, gaze: number, held: number, working: boolean): boolean {
+  return p.role === "gunner" && !working && held >= DWELL && asideOf(shape, p, eyeX, eyeY, gaze) !== null;
+}
+
+/** A crouching man's height, a share of his standing height: down on his hams by the carriage. */
+export const CROUCH = 0.55;
+/** How fast he goes down or comes up (of the whole way, a second): about a third of a second. */
+const CROUCH_RATE = 3;
+
+/** How far down a man is (0 standing, 1 crouched), stepped toward what is wanted over `dt` seconds. */
+export function crouchStep(low: number, want: boolean, dt: number): number {
+  return want ? Math.min(1, low + CROUCH_RATE * dt) : Math.max(0, low - CROUCH_RATE * dt);
 }
 
 /** How long the captain's eye must rest on one bearing before the people in his way step aside (s). */
@@ -58,9 +80,9 @@ export function roomAt(shape: ShipShape, x: number): number {
 export function crewPosts(shape: ShipShape, weather: 1 | -1, quarters: boolean): Post[] {
   const h = shape.hull, L = h.lwl, out: Post[] = [];
   if (h.open) return out;
-  const add = (id: string, role: Role, x: number, y: number, facing: number, fixed = false, z?: number) => {
+  const add = (id: string, role: Role, x: number, y: number, facing: number, fixed = false, z?: number, gun?: string) => {
     const room = roomAt(shape, x);
-    out.push({ id, role, x, y: Math.max(-room, Math.min(room, y)), z: z ?? deckAt(shape, x), facing, fixed });
+    out.push({ id, role, x, y: Math.max(-room, Math.min(room, y)), z: z ?? deckAt(shape, x), facing, fixed, ...(gun ? { gun } : {}) });
   };
   const mizzen = shape.masts.find((m) => m.id === "mizzen" && m.tops.length >= 3);
   const wheelX = mizzen ? mizzen.x - 2.6 : -0.36 * L;
@@ -107,8 +129,8 @@ export function crewPosts(shape: ShipShape, weather: 1 | -1, quarters: boolean):
   if (quarters) {
     shape.guns.forEach((g, i) => {
       const inboard = -Math.sign(g.y);
-      add(`gun-${i}-a`, "gunner", g.x + 0.45, g.y + inboard * (g.length * 0.6 + 0.3), Math.sign(g.y) * 90, false, g.deck);
-      add(`gun-${i}-b`, "gunner", g.x - 0.45, g.y + inboard * (g.length * 0.6 + 0.1), Math.sign(g.y) * 90, false, g.deck);
+      add(`gun-${i}-a`, "gunner", g.x + 0.45, g.y + inboard * (g.length * 0.6 + 0.3), Math.sign(g.y) * 90, false, g.deck, g.id);
+      add(`gun-${i}-b`, "gunner", g.x - 0.45, g.y + inboard * (g.length * 0.6 + 0.1), Math.sign(g.y) * 90, false, g.deck, g.id);
     });
   }
   return out;

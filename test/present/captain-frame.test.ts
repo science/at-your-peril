@@ -202,6 +202,19 @@ describe("where the captain is, in his frame (the-chart-table.md, model 1)", () 
     expect(chase.every((c) => c.port === "bow" && c.out)).toBe(true);
   });
 
+  it("lists the guns whose crews are at work on them, running out and laying: none once they stand ready (T142)", () => {
+    const w = engaged({ south: 500 });
+    expect(captainFrame(w).own.working).toEqual([]);
+    runOut(w, "starboard");
+    sail(w, 1);
+    const working = captainFrame(w).own.working;
+    const starboard = Object.keys(ours(w).guns!.state).filter((id) => ours(w).guns!.state[id]!.busy);
+    expect(working.length).toBeGreaterThan(0);
+    expect(working.sort()).toEqual(starboard.sort());
+    sail(w, 300);
+    expect(captainFrame(w).own.working).toEqual([]);
+  });
+
   it("gives a strike it shows with the ball's height and what it struck, for the holes drawn in a hull (T17)", () => {
     const w = engaged({ south: 500 });
     runOut(w, "starboard");

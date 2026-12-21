@@ -1365,3 +1365,88 @@ describe.skipIf(!RUN)("the glass close aboard and far off (T129, the user's UAT,
     expect(errors).toEqual([]);
   }, 60_000);
 });
+
+describe.skipIf(!RUN)("the guns' crews crouch out of the captain's line of sight (T142, the user's interview, 2026-12-20)", () => {
+  let browser: Browser, page: Page, server: VizServer, session: Session;
+  const errors: string[] = [];
+  type H = { __deck: { crouched(): Record<string, number>; inTheWay(): string[]; look: { yaw: number; pitch: number }; latest(): { own: { heading: number }; things: { id: string; dx: number; dy: number }[] } } };
+
+  beforeAll(async () => {
+    const { addVessel, stepWorld } = await import("../../src/orders/world.ts");
+    const { ALBATROSS } = await import("../../src/ship/classes/albatross.ts");
+    const { estimateWeatherliness } = await import("../../src/orders/orders.ts");
+    const { frigateAtSea, sail } = await import("../orders/support.ts");
+    const { beatToQuarters, CLEAR_FOR_ACTION } = await import("../../src/orders/quarters.ts");
+    // At quarters and cleared for action, lying still; a brig a cable and a half dead ahead (the deck page's fault 16).
+    const w = frigateAtSea({ seed: 1, preset: "bare poles", windKn: 10, speedKn: 0, heading: 90 });
+    beatToQuarters(w);
+    sail(w, CLEAR_FOR_ACTION + 1);
+    const me = ours(w).ship;
+    addVessel(w, { id: "brig", cls: ALBATROSS, name: "Vigilante", preset: "bare poles", heading: 90, speedKn: 0, x: me.x + 278, y: me.y, weatherliness: estimateWeatherliness(ALBATROSS, "bare poles", 10) });
+    for (const v of w.ships) delete v.known;
+    for (let i = 0; i < 20; i++) stepWorld(w);
+    session = createSession(w, { scenario: "crouch", seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5 && Object.keys(d.crew()).some((id) => id.startsWith("gun-")); }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  /** The eye on her, a little below the horizon, as long as `ms`. */
+  const lookAtHer = async (ms: number) => {
+    for (let i = 0; i < Math.max(1, ms / 250); i++) {
+      await page.evaluate(() => {
+        const d = (window as unknown as H).__deck, f = d.latest(), b = f.things.find((t) => t.id === "brig")!;
+        d.look.yaw = ((Math.atan2(b.dx, b.dy) * 180) / Math.PI - f.own.heading + 540) % 360 - 180;
+        d.look.pitch = -1;
+      });
+      await page.waitForTimeout(250);
+    }
+  };
+  const crouched = async () => Object.entries(await page.evaluate(() => (window as unknown as H).__deck.crouched())).filter(([id, c]) => id.startsWith("gun-") && c === 1).map(([id]) => id);
+
+  it("with the eye on her, the guns' crews in its way crouch by their guns, and no man stands between him and her", async () => {
+    await lookAtHer(250);
+    const before = (await page.evaluate(() => (window as unknown as H).__deck.inTheWay())).filter((id) => id.startsWith("gun-"));
+    expect(before.length, "gun crews in the line before the eye rests").toBeGreaterThan(2);
+    await lookAtHer(2500);
+    const low = await crouched();
+    expect(low.sort()).toEqual(before.sort());
+    expect((await page.evaluate(() => (window as unknown as H).__deck.inTheWay())).filter((id) => id.startsWith("gun-"))).toEqual([]);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "22-crews-crouched.png") }); }
+    expect(errors).toEqual([]);
+  });
+
+  it("they stand again when he looks away, and crouch again when the eye comes back to her", async () => {
+    await page.evaluate(() => { (window as unknown as H).__deck.look.yaw = 120; });
+    await page.waitForFunction(() => Object.entries((window as unknown as H).__deck.crouched()).every(([, c]) => c === 0), undefined, { timeout: 5000 });
+    await lookAtHer(2500);
+    expect((await crouched()).length).toBeGreaterThan(2);
+    expect(errors).toEqual([]);
+  });
+
+  it("they stand to their guns to run them out, though the eye rests on her", async () => {
+    const low = await crouched();
+    const { runOut } = await import("../../src/orders/guns.ts");
+    const { stepWorld } = await import("../../src/orders/world.ts");
+    const w = session.clock.world;
+    runOut(w, "starboard");
+    runOut(w, "larboard");
+    for (let i = 0; i < 20; i++) stepWorld(w);
+    expect(w.ships[0]!.guns!.state && Object.values(w.ships[0]!.guns!.state).some((s) => s.busy)).toBe(true);
+    await lookAtHer(1500);
+    const still = new Set(await crouched());
+    expect(low.filter((id) => still.has(id))).toEqual([]);
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "22-crews-at-work.png") });
+    expect(errors).toEqual([]);
+  });
+});

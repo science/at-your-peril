@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { ShipShape } from "../../../src/ship/shape.ts";
-import { asideOf, clearOfCaptain, crewPosts, stepsAside, walk, DWELL, type Post, type Role } from "./crew.ts";
+import { asideOf, clearOfCaptain, crewPosts, crouches, crouchStep, stepsAside, walk, CROUCH, DWELL, type Post, type Role } from "./crew.ts";
 
 const SKIN = [0xd9a77e, 0xc98f68, 0xe2b48f, 0xa8704a, 0xd29a74];
 const SHIRTS = [0x5b6f8c, 0xdedad0, 0x9a3b2e, 0x4d5a48, 0xc9c2ae, 0x7a8ca6];
@@ -81,6 +81,8 @@ export interface CrewState {
   /** How long his gaze has rested there (s). */
   held: number;
   onDeck: boolean;
+  /** The guns whose crews are at work on them now, by id (T142): they stand to them. Absent: none. */
+  working?: ReadonlySet<string>;
 }
 
 export interface Crew {
@@ -90,6 +92,8 @@ export interface Crew {
   where(): Record<string, { x: number; y: number }>;
   /** Each man's post. */
   posts(): Post[];
+  /** How far down each man is, by his post's id (0 standing, 1 crouched; T142): for the tests. */
+  crouched(): Record<string, number>;
   fade(air: number, toward: THREE.Color): void;
   dispose(): void;
 }
@@ -103,7 +107,7 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
   const root = new THREE.Group();
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
   const base = mat.color.clone();
-  const men = new Map<string, { post: Post; at: number; x: number; y: number; aside: boolean; fresh: boolean }>();
+  const men = new Map<string, { post: Post; at: number; x: number; y: number; aside: boolean; fresh: boolean; low: number }>();
   let batch: THREE.BatchedMesh | null = null;
   let key = "";
   const ensure = (weather: 1 | -1, quarters: boolean) => {
@@ -124,11 +128,11 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
       const at = batch!.addInstance(batch!.addGeometry(shapes[i]!));
       shapes[i]!.dispose();
       const m = was.get(p.id);
-      men.set(p.id, { post: p, at, x: m?.x ?? p.x, y: m?.y ?? p.y, aside: m?.aside ?? false, fresh: !m });
+      men.set(p.id, { post: p, at, x: m?.x ?? p.x, y: m?.y ?? p.y, aside: m?.aside ?? false, fresh: !m, low: m?.low ?? 0 });
     });
     root.add(batch);
   };
-  const place = new THREE.Matrix4(), turn = new THREE.Quaternion(), euler = new THREE.Euler(0, 0, 0, "YXZ"), where = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  const place = new THREE.Matrix4(), turn = new THREE.Quaternion(), euler = new THREE.Euler(0, 0, 0, "YXZ"), where = new THREE.Vector3(), size = new THREE.Vector3(1, 1, 1);
   return {
     root,
     update(s) {
@@ -154,12 +158,17 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
         const turned = w.moving ? Math.atan2(to.y - m.y, to.x - m.x) : (p.facing * Math.PI) / 180;
         m.x = w.x; m.y = w.y;
         const bob = w.moving ? 0.04 * Math.abs(Math.sin(s.time * 7 + i)) : 0;
+        // A gun's crew in his line of sight crouch by the gun while his eye rests there, and stand to work it (T142).
+        const working = !!m.post.gun && !!s.working?.has(m.post.gun);
+        m.low = crouchStep(m.low, free && crouches(shape, p, s.eye.x, s.eye.y, s.gaze, s.held, working), s.dt);
         euler.set(0.025 * Math.sin(s.time * 0.6 + i * 1.7), -turned, 0.02 * Math.sin(s.time * 0.45 + i), "YXZ");
-        batch!.setMatrixAt(m.at, place.compose(where.set(m.x, p.z + bob, m.y), turn.setFromEuler(euler), one));
+        size.set(1, 1 - (1 - CROUCH) * m.low, 1);
+        batch!.setMatrixAt(m.at, place.compose(where.set(m.x, p.z + bob, m.y), turn.setFromEuler(euler), size));
         i++;
       }
     },
     posts() { return [...men.values()].map((m) => m.post); },
+    crouched() { return Object.fromEntries([...men].map(([id, m]) => [id, m.low])); },
     where() {
       return Object.fromEntries([...men].map(([id, m]) => [id, { x: m.x, y: m.y }]));
     },

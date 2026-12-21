@@ -1983,9 +1983,9 @@ brings a plot to the right: her, where you come nearest and the course to meet h
 fog is a faint outline where it was last seen, its water shaded.
 
 Her people stand at their posts; rest your eye on one bearing a moment and anyone in your way
-steps aside. The masthead pennant streams with the wind over the deck. The deck's sounds (wind,
-sea, the wood working, guns heard late, the bell each half hour) begin at your first key or
-click.
+steps aside (a gun's crew crouch by the gun, and stand to work it). The masthead pennant streams
+with the wind over the deck. The deck's sounds (wind, sea, the wood working, guns heard late, the
+bell each half hour) begin at your first key or click.
 
 The god view (the same address without /deck/) shows the truth beside it.
 More: docs/player/deck.md

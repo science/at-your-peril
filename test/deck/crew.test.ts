@@ -7,7 +7,7 @@ import { shapeOf } from "../../src/ship/shape.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
-import { asideOf, clearOfCaptain, crewPosts, deckAt, dwellStep, offGaze, roomAt, stepsAside, walk, CAPTAIN_ROOM, DWELL, GAZE_HALF, STEP_SPEED } from "../../tools/deck/src/crew.ts";
+import { asideOf, clearOfCaptain, crewPosts, crouches, crouchStep, deckAt, dwellStep, offGaze, roomAt, stepsAside, walk, CAPTAIN_ROOM, CROUCH, DWELL, GAZE_HALF, STEP_SPEED } from "../../tools/deck/src/crew.ts";
 import { stationAt } from "../../tools/deck/src/stations.ts";
 
 describe("the people on deck", () => {
@@ -74,6 +74,37 @@ describe("the people on deck", () => {
     for (const role of ["hand", "marine", "officer"] as const) expect(posts.filter((p) => p.role === role).some(stepsAside), role).toBe(true);
     // They still keep the captain's room (T29): that is not the same as stepping out of his gaze.
     expect(posts.filter((p) => p.role === "gunner").every((p) => !p.fixed)).toBe(true);
+  });
+
+  it("names each gun crew's gun, by its id in her armament", () => {
+    const gunners = crewPosts(brig, 1, true).filter((p) => p.role === "gunner");
+    for (const p of gunners) expect(p.gun, p.id).toBe(brig.guns[Number(p.id.split("-")[1])]!.id);
+    expect(crewPosts(brig, 1, true).filter((p) => p.role !== "gunner").every((p) => p.gun === undefined)).toBe(true);
+  });
+
+  it("crouches a gun crew in the captain's line of sight while his eye rests there, and not while they work the gun (T142)", () => {
+    const eye = stationAt(brig, 1, 2), posts = crewPosts(brig, 1, true);
+    // Dead ahead from the weather side of her quarterdeck: the weather guns' crews forward of him stand in the line.
+    const inLine = posts.filter((p) => p.role === "gunner" && asideOf(brig, p, eye.x, eye.y, 0) !== null);
+    expect(inLine.length).toBeGreaterThan(2);
+    const p = inLine[0]!;
+    expect(crouches(brig, p, eye.x, eye.y, 0, DWELL, false)).toBe(true);
+    // Not until the eye has rested; not while the crew work the gun; not a man out of the line, nor one who is no gunner.
+    expect(crouches(brig, p, eye.x, eye.y, 0, DWELL / 2, false)).toBe(false);
+    expect(crouches(brig, p, eye.x, eye.y, 0, DWELL, true)).toBe(false);
+    expect(crouches(brig, p, eye.x, eye.y, 90, DWELL, false)).toBe(false);
+    const hand = posts.find((q) => q.role === "hand")!;
+    expect(crouches(brig, { ...hand, x: p.x, y: p.y }, eye.x, eye.y, 0, DWELL, false)).toBe(false);
+  });
+
+  it("goes down and comes up again in about a third of a second, never past crouched or standing", () => {
+    expect(CROUCH).toBeGreaterThan(0.45);
+    expect(CROUCH).toBeLessThan(0.65);
+    let low = 0;
+    for (let i = 0; i < 4; i++) low = crouchStep(low, true, 0.1);
+    expect(low).toBe(1);
+    expect(crouchStep(0.5, false, 0.1)).toBeLessThan(0.5);
+    expect(crouchStep(0.1, false, 1)).toBe(0);
   });
 
   it("measures a man's angle off the gaze", () => {
