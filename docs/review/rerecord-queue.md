@@ -30,6 +30,28 @@ next run, add these lines to `gun-windward`'s tiers and record them:
 - jev: "give the cutter a gun, she's not seen the recall"; "a gun to make the boat look at our signal"
 - model: "she hasn't twigged the recall, wake her up with a gun"
 
+### T137: wet the sails (4b, 2026-12-20)
+
+Intent `{ kind: "wet-sails" }` (`src/orders/directive.ts`; tickets.md, T137, Q8): the sails wetted at once, buckets
+hoisted to the tops, so the guns' flash and burning wads are less likely to set a course alight (`src/orders/wet-sails.ts`).
+They are wetted anyway as she clears for action and again every half hour at quarters; the order is for when the captain
+wants it done now, or out of quarters. Read by `readWetSails` in `src/command/deck-lexicon.ts` ("wet the sails", "wet down
+the canvas", "get water on the sails", "send buckets up to the tops", "have the sails wetted", "douse the courses", with
+"again" after any of them); answered by the first lieutenant in `src/cli/deck.ts` ("Wet the sails, aye aye, sir: the
+buckets are going up to the tops."). No fields. Fixture group `wet-sails`, with its Jev and model lines unrecorded until
+the run. Listed in `WAITING_FOR_RERECORD`. To add just before the run:
+- Jev: verb `wet_sails` ("Wet the sails, buckets of water hoisted to the tops, so that the guns' flash and burning wads
+  are less likely to set a sail alight: 'wet the sails', 'get water on the sails', 'wet the canvas again'"), no values.
+  In `src/command/decide.ts`: `wet_sails: "wet-sails"` in `VERB_KIND`, "wet the sails" in the verbs' words, and
+  `case "wet_sails": return ok({ kind: "wet-sails" });`.
+- The model: kind `wet-sails` in `DECK_KEYS` and `MODEL_INTENT_KINDS`, no fields, described in the prompt beside
+  `darken-ship` ("the sails wetted, buckets of water hoisted to the tops, against the guns' flash setting them
+  alight"); `case "wet-sails": return { kind: "wet-sails" };`.
+- Lines to record: `wet-sails` jev "the sails will be dry by now, get them wetted before the next broadside", model
+  "pass the buckets up and soak the canvas, I'll not have the courses catching fire".
+- Tests: `["wet_sails", "wet-sails"]` in `test/command/deck-jev.test.ts`, and `["wet-sails", "wet-sails"]` in
+  `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
+
 ## Done
 
 ### The re-record of 2026-12-20 (branch worktree-rerecord-prep, run 2026-12-20)

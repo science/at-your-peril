@@ -15,6 +15,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { decidesNow } from "../../src/orders/stops.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { HALF_MILE } from "../../src/orders/fighting-sail.ts";
+import { sailsWet } from "../../src/orders/wet-sails.ts";
 
 function play(): Session {
   const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null, par: false }));
@@ -130,6 +131,15 @@ describe("the courses let fall in action", () => {
     say(s, "haul up the courses");
     for (let i = 0; i < 240; i++) stepWorld(s.clock.world);
     expect(say(s, "let fall the courses")).not.toMatch(/before we fire/);
+  });
+});
+
+describe("wet the sails (T137, Q8)", () => {
+  it("the first lieutenant has them wetted at once, at quarters or not", () => {
+    const s = play(), w = s.clock.world;
+    expect(sailsWet(w, ours(w))).toBe(false);
+    expect(say(s, "wet the sails")).toMatch(/first lieutenant: Wet the sails, aye aye, sir: the buckets are going up to the tops\.$/m);
+    expect(sailsWet(w, ours(w))).toBe(true);
   });
 });
 

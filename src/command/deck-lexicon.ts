@@ -572,6 +572,18 @@ const LIGHTS_ON = [
   /^lights on$/,
 ];
 
+/** The sails wetted (T137, Q8): buckets hoisted to the tops, the canvas wetted against the guns' flash. */
+const WET_SAILS = [
+  /^(?:wet|wet down|damp|dampen|douse|souse|sluice) (?:the |all (?:the )?|our )?(?:sails|canvas|courses)(?: down)?(?: again)?$/,
+  /^(?:get|put|throw|hoist|send) (?:some )?water (?:up )?(?:on|onto|over|to|into) (?:the |our )?(?:sails|canvas|courses|tops)(?: again)?$/,
+  /^(?:get|hoist|send|pass) (?:the )?buckets (?:up )?(?:to|into) (?:the )?tops(?: and wet (?:the )?sails)?$/,
+  /^(?:have|get) (?:the )?sails wetted(?: again)?$/,
+];
+
+function readWetSails(said: string): DeckIntent | null {
+  return WET_SAILS.some((f) => f.test(said)) ? { kind: "wet-sails" } : null;
+}
+
 function readLights(said: string): DeckIntent | null {
   if (LIGHTS_OFF.some((f) => f.test(said))) return { kind: "lights", on: false };
   if (LIGHTS_ON.some((f) => f.test(said))) return { kind: "lights", on: true };
@@ -1476,6 +1488,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (chase) return chase;
   const lights = readLights(said);
   if (lights) return lights;
+  const wet = readWetSails(said);
+  if (wet) return wet;
   const lead = readLead(said);
   if (lead) return lead;
   const departure = readDeparture(said, ctx);

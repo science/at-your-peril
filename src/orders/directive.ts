@@ -200,6 +200,8 @@ export type DeckIntent =
   | { kind: "lead"; what: "keep" | "both" | "cast" | "stop" | "deep" }
   /** Darken ship (every light out) or show lights again (night-and-boats.md, model 4). */
   | { kind: "lights"; on: boolean }
+  /** Wet the sails (T137, Q8; wet-sails.ts): buckets hoisted to the tops, so the guns' flash is less likely to set a course alight. */
+  | { kind: "wet-sails" }
   /** Take a departure (night-and-boats.md, E2): the master's reckoning set from the captain's fix; null, none given. */
   | { kind: "departure"; by: DepartureBy | null }
   /** Answer a lantern signal from the shore: `count` lights shown over the side toward it (night-and-boats.md, model 5). */
@@ -283,7 +285,7 @@ const DECK_SET: Record<DeckKind, true> = {
   "man-guns": true, sweeps: true, yaw: true,
   "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true,
-  "glass-aloft": true,
+  "glass-aloft": true, "wet-sails": true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);

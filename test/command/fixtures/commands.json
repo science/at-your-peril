@@ -5854,6 +5854,33 @@
       ]
     },
     {
+      "id": "wet-sails",
+      "section": "deck",
+      "status": "active",
+      "canonical": "wet the sails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wet-sails"
+        }
+      },
+      "lexicon": [
+        "wet the sails",
+        "wet the sails again",
+        "wet down the canvas",
+        "get water on the sails",
+        "send buckets up to the tops",
+        "have the sails wetted",
+        "douse the courses"
+      ],
+      "jev": [
+        "the sails will be dry by now, get them wetted before the next broadside"
+      ],
+      "model": [
+        "pass the buckets up and soak the canvas, I'll not have the courses catching fire"
+      ]
+    },
+    {
       "id": "disguise-hail-french",
       "section": "deck",
       "status": "active",
