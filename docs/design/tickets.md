@@ -1272,16 +1272,24 @@ The coordinator's defaults (the user may overrule them in UAT):
    - The page draws it as an arrow from the centre of the rose, in ink unlike the wind's pencil, with a line under
      the rose: "Ship's head NE by E (tell-tale)".
    - The arrow is drawn north up, like everything on the chart.
-2. **The speed, as last had on deck.** It is the log as `CabinState.log` keeps it, to the half knot, with the time:
-   "Making 5½ knots, by the log at 10:42". It is not live, because nobody below can heave the log.
-   - The chart frame gains `log`.
-   - The line goes under the heading line.
+2. **The speed, by the log as last hove** (the user, 2026-12-20, on the default of the speed as last had on deck: "the
+   log was heaved and yelled aloud I believe on most ships, so the one midshipman would be running the log, and another
+   might be recording it? The captain presumably can hear all that easily from a cabin, even in a frigate? (Maybe not
+   with guns going but we can ignore that for now)").
+   - The log goes over the stern, directly above the cabin. The mate of the watch cries "turn!" and the glass-holder
+     "stop!" (Falconer, Bowditch: `chart-work.md` section 2), and the reading is reported to the officer of the
+     watch and chalked on the log-board. So the captain below hears every heave.
+   - The chart frame gains `log`: the master's last heave, `world.reckoned.log`, which comes every hour, after a tack
+     or a wear, and when her speed changes by a knot (`dead-reckoning.ts`). It gives her speed to a tenth of a knot,
+     with its time: "Making 5.4 knots, by the log at 10:42". A heave while drifting reads "Drifting 0.6 knots".
+   - Below, each heave is also heard as a routine line in the words, with no pause: "The log, sir: five knots and
+     four tenths." On deck nothing new is said.
+   - The guns drowning it out are ignored for now (the user).
 3. **The wind** stays as it is: as last seen on deck, by the rose, with its time. The three lines are kept together
    as one panel under the rose.
 4. **On her reckoned position**, the course line already drawn for her, if there is one, is unchanged.
 5. **Tests**:
-   - the frame's `heading` and `log`, and that neither reads the truth beyond what the cabin knows (the log as last
-     seen, not her speed now);
+   - the frame's `heading` and `log`, and that the log is the last heave, not her speed now;
    - the panel's words, as a pure function;
    - the chart's picture in the browser test, if one draws the chart.
 6. Help (the chart topic) and the chart's player page.
