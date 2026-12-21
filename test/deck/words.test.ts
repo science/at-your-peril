@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { clockLine, compassPoint, ladderOrder, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
+import { alertLine, byUrgency, type Alert } from "../../src/present/alerts.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
 
 describe("the deck page's words (the-captains-view.md, CV9)", () => {
@@ -29,12 +30,43 @@ describe("the deck page's words (the-captains-view.md, CV9)", () => {
   });
 });
 
+describe("alerts on the deck page (T145)", () => {
+  const told = () => captainFrame(thickWeather(1)).told;
+  const danger: Alert = { kind: "danger", t: 3725, who: "Master", text: "Shoal water ahead, sir.", answers: [], urgent: true };
+  const waits: Alert = { kind: "question", t: 3600, who: "First lieutenant", text: "Shall I get the spare topsails up, sir?", answers: ["yes", "no"], urgent: false };
+
+  it("an alert as a line: its time, who raised it, his words", () => {
+    expect(alertLine(danger)).toBe("[09:02] Master: Shoal water ahead, sir.");
+  });
+
+  it("the urgent first, then those that can wait", () => {
+    expect(byUrgency([waits, danger])).toEqual([danger, waits]);
+  });
+
+  it("puts the urgent alerts at the top of the slate, flagged; those that can wait stay off it", () => {
+    const lines = slateLines(told(), [], [waits, danger]);
+    expect(lines[0]).toBe("⚑ [09:02] Master: Shoal water ahead, sir.");
+    expect(lines[1]).toMatch(/^Head /);
+    expect(lines.join("\n")).not.toMatch(/spare topsails/);
+  });
+
+  it("leaves another vessel's routine business off the slate: our boat in a prize's tow", () => {
+    const v = { ...told(), boats: "The cutter is in tow astern of the Deux Frères", boatsRoutine: true as const };
+    expect(slateLines(v).join("\n")).not.toMatch(/Deux Frères/);
+    expect(slateLines({ ...v, boatsRoutine: undefined }).join("\n")).toMatch(/in tow astern of the Deux Frères/);
+  });
+
+  it("the Alerts filter hides the log's lines: the open alerts are shown in their place", () => {
+    for (const k of ["captain", "officer", "officer-reply", "ship", "ship-reply"]) expect(shownIn("alerts", k)).toBe(false);
+  });
+});
+
 describe("the filters on the officers' words", () => {
   const kinds = ["captain", "officer", "officer-reply", "ship", "ship-reply"] as const;
   const shown = (f: (typeof WORDS_FILTERS)[number]["id"]) => kinds.filter((k) => shownIn(f, k));
 
   it("shows everything, the orders and their answers, the captain's own, the officers and crew, or the ship", () => {
-    expect(WORDS_FILTERS.map((f) => f.id)).toEqual(["all", "orders", "captain", "officers", "ship"]);
+    expect(WORDS_FILTERS.map((f) => f.id)).toEqual(["all", "orders", "captain", "officers", "ship", "alerts"]);
     expect(shown("all")).toEqual([...kinds]);
     expect(shown("orders")).toEqual(["captain", "officer-reply", "ship-reply"]);
     expect(shown("captain")).toEqual(["captain"]);

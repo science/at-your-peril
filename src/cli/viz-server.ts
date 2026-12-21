@@ -41,7 +41,7 @@ import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
 import { bottomErrors, chartErrors, coastGrid } from "../inspect/coast-grid.ts";
 import { pageBuilt } from "./page-age.ts";
 import { predict } from "../inspect/predict.ts";
-import { studyFromPage, submit, type Session } from "./session.ts";
+import { alertsOf, studyFromPage, submit, type Session } from "./session.ts";
 
 /** What a deck page may send as a study: "study <vessel> [harm] [steady]". */
 const STUDY_LINE = /^study [\w-]+( harm| steady)*$/;
@@ -180,6 +180,13 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     const msg = chartMessage(), text = JSON.stringify(msg.chart);
     if (text !== chartSent) { chartSent = text; toAll(pov, msg); }
   };
+  /** What is open and wants the captain (T145): sent to both pages as each connects, and to all when it changes. */
+  let alertsSent = "";
+  const alertsMessage = () => ({ type: "alerts", alerts: alertsOf(session) });
+  const alertsIfChanged = () => {
+    const msg = alertsMessage(), text = JSON.stringify(msg.alerts);
+    if (text !== alertsSent) { alertsSent = text; toAll(wss, msg); toAll(pov, msg); }
+  };
   const hello = () => ({ type: "hello", v: POV_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
   /** The chart's coast (the-coast.md, CS9) does not change within a world: worked once for each. */
   let coastOf: { world: unknown; coast: ChartCoast | null } | null = null;
@@ -232,6 +239,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     const chart = chartMessage(), text = JSON.stringify(chart.chart);
     if (text !== chartSent) { chartSent = text; toAll(pov, chart); } else send(ws, chart);
     if (said.length) send(ws, { type: "log", lines: [...said], kinds: [...saidKinds], backlog: true });
+    send(ws, alertsMessage());
     ws.on("message", (data) => {
       let msg: { type?: string; line?: string };
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
@@ -246,6 +254,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     send(ws, godHello());
     send(ws, { type: "frames", frames: kept });
     send(ws, { type: "live", frame: snapshot(session.clock.world) });
+    send(ws, alertsMessage());
     ws.on("message", (data) => {
       let msg: { type?: string; line?: string; seconds?: number };
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
@@ -278,6 +287,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
       if (pov.clients.size) { toAll(pov, povMessage()); chartIfChanged(); }
       dirty = false;
     }
+    alertsIfChanged();
     const world = session.clock.world, now = Date.now();
     if (ghostSeconds > 0 && world.t !== ghostT && now - ghostAt >= GHOST_EVERY_MS) {
       ghostT = world.t;

@@ -465,6 +465,22 @@ function landingErrand(world: World, id: string): string | null {
  * the whole minutes it has still to run, a boat alongside or away, a boat stove. Null when all
  * are stowed. `minutes` puts a number of seconds in words ("five minutes").
  */
+/** Our boat in another vessel's tow (a prize took her astern): another vessel's business, not ours (T145). */
+const inOthersTowWords = (name: string, by: string | undefined) => `The ${name} is in tow astern of the ${by ?? "prize"}`;
+
+/**
+ * Whether the boats' report is routine state of another vessel, our boat in her tow (T145, the user: "Deux Freres is
+ * towing the cutter" does not belong in the status panel): the slate leaves it out.
+ */
+export function boatsReportRoutine(world: World, report: string | null): boolean {
+  if (!report) return false;
+  const me = ours(world);
+  return Object.keys(me.boats.boats).some((id) => {
+    const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy);
+    return !!by && by !== me && report === inOthersTowWords(boatName(me.cls, id), by.ship.name);
+  });
+}
+
 export function boatsReport(world: World, minutes: (seconds: number) => string): string | null {
   const me = ours(world), work = boatWorkInHand(me.boats);
   if (work) {
@@ -507,7 +523,7 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     if (duty === "in-tow") {
       const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy);
       if (by === me && bo?.send) return `The ${name} is in tow astern of us, to be hauled up when the way is off the ship`;
-      return by === me ? `The ${name} is in tow astern of us` : `The ${name} is in tow astern of the ${by?.ship.name ?? "prize"}`;
+      return by === me ? `The ${name} is in tow astern of us` : inOthersTowWords(name, by?.ship.name);
     }
     // What we signalled or hailed her to do (T38), and our signal to her if it flies unanswered.
     const told = boatOfficerOf(boatVessel(world, id));

@@ -44,6 +44,22 @@ const frames = (msgs: Msg[]) => msgs.filter((m) => m.type === "frames").flatMap(
 let server: VizServer | null = null;
 afterEach(async () => { await server?.close(); server = null; });
 
+describe("the alerts sent to both pages (T145)", () => {
+  it("each page is told the open alerts as it connects, and again when they change", async () => {
+    const w = frigateAtSea({ heading: 90 });
+    const s = createSession(w);
+    server = await startVizServer(s, { port: 0 });
+    const god = await connect(server.wsUrl), deck = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
+    for (const p of [god, deck]) expect((await p.waitFor((m) => m.type === "alerts")).alerts).toEqual([]);
+    w.officers.inquiry = { kind: "spares-below", role: "first-lieutenant", nature: "objective", facts: {}, proposal: { kind: "bend", up: true } as never, at: w.t, matter: "spares" };
+    for (const p of [god, deck]) {
+      const m = await p.waitFor((x) => x.type === "alerts" && (x.alerts as unknown[]).length === 1);
+      expect(m.alerts).toMatchObject([{ kind: "question", who: "First lieutenant", answers: ["yes", "no"] }]);
+    }
+    god.ws.close(); deck.ws.close();
+  });
+});
+
 describe("the visualizer's live link", () => {
   it("greets a page with what it is watching, and the history so far", async () => {
     const s = createSession(frigateAtSea({ heading: 90 }), { scenario: "test", seed: 1 });

@@ -59,10 +59,12 @@ import { boatsAnswer, herBoatOfferLines } from "./deck.ts";
 import { steadyCourse, steadySail, struckVessel } from "../orders/board-prize.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
+import type { Alert } from "../present/alerts.ts";
+export type { Alert } from "../present/alerts.ts";
 import { answerTo, castOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming, type Speaker } from "../present/speaker.ts";
 import { clockTime, damageReport, damageStatus, declinedAnswer, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
-import { adviseCaptain, answerQuestion, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
+import { adviseCaptain, answerQuestion, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
@@ -381,6 +383,32 @@ function ticked(s: Session, wallSeconds: number): string[] {
   advance(s.clock, wallSeconds);
   const extra = !wasPaused && s.clock.paused && s.clock.interrupt && !s.dayEnded ? [interruptPrompt(s)] : [];
   return drain(s, extra);
+}
+
+/** The alerts open now, the question or the call for orders first, then the dangers. Reads the session; draws nothing. */
+export function alertsOf(s: Session): Alert[] {
+  const world = s.clock.world, o = world.officers, q = o.inquiry, out: Alert[] = [];
+  const stopped = s.clock.paused && !!s.clock.interrupt && !s.dayEnded;
+  if (q) {
+    out.push({
+      kind: "question", t: q.at, who: ROLE_NAMES[q.role], text: inquiryWords(q, world),
+      answers: (choiceWords(q) ?? "yes; no").split("; "), urgent: q.nature === "danger" || q.nature === "strain" || stopped,
+    });
+  } else if (stopped) {
+    out.push({
+      kind: "orders", t: s.clock.interrupt!.t, who: SPEAKER_NAMES["officer-of-the-watch"], text: "Your orders, sir?",
+      answers: ["resume", ...(objectiveInHand(world) ? ["next"] : []), "belay"], urgent: true,
+    });
+  }
+  const told = new Set<string>();
+  for (const f of o.findings) {
+    if (f.nature !== "danger") continue;
+    const matter = matterOf(f), m = o.memory[matter];
+    if (!m || m.goneSince !== null || told.has(matter) || (q && q.matter === matter)) continue;
+    told.add(matter);
+    out.push({ kind: "danger", t: m.at, who: ROLE_NAMES[f.role], text: inquiryWords({ kind: f.kind, facts: f.facts, proposal: null }, world), answers: [], urgent: true });
+  }
+  return out;
 }
 
 /**

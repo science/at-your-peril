@@ -24,6 +24,7 @@ import { centred, GlassHold, studyAlpha, studyLines, StudyShown } from "./study.
 import { calmed, calmTarget, duskOf, easeToward, motionStep, steadySway, swaySize } from "./pace.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
+import { alertLine, byUrgency, type Alert } from "../../../src/present/alerts.ts";
 import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
@@ -265,6 +266,7 @@ function connect(): void {
       if (msg.backlog) { words.length = 0; $("words").replaceChildren(); }
       addWords(msg.lines as string[], msg.kinds as string[] | undefined);
     }
+    else if (msg.type === "alerts") { alerts = msg.alerts as Alert[]; showAlerts(); }
     else if (msg.type === "chart") chartPage.set(msg.chart as ChartFrame);
     else if (msg.type === "chart-coast") { chartPage.setCoast(msg.coast as ChartCoast); chartedCoast = msg.coast as ChartCoast; chartedKey = ""; }
     else if (msg.type === "land") landView.set(msg.land as LandSheet);
@@ -312,6 +314,9 @@ function setWordsFilter(f: WordsFilter): void {
  */
 function showWords(): void {
   const box = $("words"), ps = [...box.querySelectorAll("p")];
+  // The Alerts filter (T145): the open alerts in the log's place.
+  box.hidden = wordsFilter === "alerts";
+  $("alerts").hidden = wordsFilter !== "alerts";
   const shown = ps.map((p) => shownIn(wordsFilter, p.dataset.kind));
   if (!panel.collapsed) ps.forEach((p, i) => { p.hidden = !shown[i]; });
   else {
@@ -319,6 +324,41 @@ function showWords(): void {
     ps.forEach((p, i) => { p.hidden = !keep.has(i); });
   }
   box.scrollTop = box.scrollHeight;
+}
+/** What is open and wants the captain (T145), as the server last sent it. */
+let alerts: Alert[] = [];
+/**
+ * The alerts, the urgent first, each with a button for each of its answers: a click sends the answer through the order
+ * line, as if typed, so it is in the command log. The Alerts tab counts them; the slate shows the urgent ones.
+ */
+function showAlerts(): void {
+  const box = $("alerts");
+  box.replaceChildren();
+  const open = byUrgency(alerts);
+  for (const a of open) {
+    const div = document.createElement("div");
+    div.className = `alert ${a.kind}${a.urgent ? " urgent" : ""}`;
+    const p = document.createElement("p");
+    p.textContent = alertLine(a);
+    div.appendChild(p);
+    for (const answer of a.answers) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = answer;
+      b.addEventListener("click", () => { send(answer); $<HTMLInputElement>("cmd-input").focus(); });
+      div.appendChild(b);
+    }
+    box.appendChild(div);
+  }
+  if (!open.length) { const p = document.createElement("p"); p.className = "none"; p.textContent = "Nothing open, sir."; box.appendChild(p); }
+  const tab = $("log-tabs").querySelector<HTMLButtonElement>('button[data-filter="alerts"]');
+  if (tab) {
+    tab.querySelector(".long")!.textContent = open.length ? `Alerts (${open.length})` : "Alerts";
+    tab.querySelector(".short")!.textContent = open.length ? `⚑${open.length}` : "⚑";
+    tab.classList.toggle("urgent", open.some((a) => a.urgent));
+  }
+  const now = feed.latest();
+  if (now) $("slate").textContent = slateLines(now.told, now.anchors?.slate, alerts).join("\n");
 }
 function buildWordsTabs(): void {
   const bar = $("log-tabs");
@@ -1382,7 +1422,7 @@ function boot(): void {
         const latest = feed.latest()!;
         showStation(latest.captain);
         chartPage.setTime(latest.t);
-        $("slate").textContent = slateLines(latest.told, latest.anchors?.slate).join("\n");
+        $("slate").textContent = slateLines(latest.told, latest.anchors?.slate, alerts).join("\n");
         $("time").textContent = clockLine(latest.t, latestRate, latestPaused);
       }
     }

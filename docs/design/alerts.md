@@ -1,0 +1,64 @@
+# Alerts: what is open, and the status panels keeping what matters (T145)
+
+**Status:** the coordinator passed on the user's request on 2026-12-20 (ticket T145, moved from 75 to ce). This is the
+short design note it asks for. Building follows it.
+
+## The user's words, verbatim
+
+"I think we need a "noticed/alert" filter in the dialog box - so you can see the active alerts that are out there. And
+really important ones go into the left hand status area (which is vastly more important than "Deux Freres is towing the
+cutter" -- that seems like it doesn't belong in the left hand info status box?"
+
+This applies to the deck page and the god view both.
+
+## What an alert is
+
+An alert is something open that wants the captain now. It comes from the game's own state, not from the lines in the
+log, so it is open exactly as long as the game holds it open. There are three kinds:
+
+- **A question.** An officer's question waiting for the captain's answer (`world.officers.inquiry`): "She'll rake us
+  from astern, sir. Shall I send Mr Lisle to the after guns as well?". It carries its answers: "yes" and "no", or the
+  two courses an either-or question names ("heave to", "wait"). It is open until it is answered, or until its officer
+  closes it because its cause has passed.
+- **A danger.** A matter of danger an officer has raised and that still stands (a finding of nature "danger" whose
+  matter he has spoken of): shoal water ahead, standing into danger, a ship about to rake us. It stays open after the
+  captain has said no to the officer's proposal, because the danger is still there. It closes when the officers no
+  longer see it. It has no answer of its own: the captain answers it with an order.
+- **The call for orders.** The clock stopped for the captain ("Your orders, sir?"), with no question open. Its answers
+  are "resume" (and "next" when an order with an end is in hand) and "belay". It closes when the clock runs again.
+
+Each alert has the time it was raised (the question's or the matter's first telling, the stop's time), who raised it,
+its words, and its answers, if it has any.
+
+**Urgent** alerts are the ones that cannot wait: a danger; the call for orders; and a question about danger or strain,
+or one the clock stopped for. A question that can wait (the spare topsails, a prize waiting for her boat out of the
+fight) is open but not urgent.
+
+**How alerts age.** They do not expire on a timer. Each is open while the game's state holds it open. A reask does not
+make a second alert: one matter is one alert, with the time it was first raised.
+
+## Where they are shown
+
+- **The words pane, on both pages: an "Alerts" filter.** The deck's words bar gains an "Alerts" tab, with the number
+  open. The god view's log gains the same two choices, "All" and "Alerts". Under "Alerts" the pane shows the open alerts
+  in place of the log: each with its time, who raised it, its words, and a button for each answer. A button sends the
+  answer through the order line, exactly as if typed, so it is kept in the command log and replays the same.
+- **The left status panel, on both pages: urgent alerts first.** On the deck page that is the slate. On the god view it
+  is the map's heads-up text, top left. Urgent alerts go at the top, marked, before the ship's own state.
+- **Routine state of other vessels leaves the slate.** The line about our boat in another vessel's tow ("The cutter is
+  in tow astern of the Deux Frères") is the case the user named. It moves out of the slate. It is still told in the log
+  when it happens, and the terminal's `status` and the god view's Boats panel still show it. Our own boats' work
+  (hoisting out, a boat away on an errand, overdue) stays, as it is the captain's own business.
+
+## How it is built
+
+- `alertsOf(session)` in the session (`src/cli/session.ts`, the CLI layer, as the answers' words live there): the
+  open question, the call for orders, then the dangers. It is pure: it reads the session and draws nothing from the
+  dice.
+- The server sends `{ type: "alerts", alerts }` on both sockets when the list changes, and to a page when it connects.
+  The pages draw from that alone.
+- The perceived view (`perceive`, `src/present/view.ts`) marks a boats line that is another vessel's business as
+  routine, so the slate can leave it out.
+- Tests: `alertsOf` unit-tested through a session; the pages' pure helpers in `test/deck/words.test.ts` and
+  `test/viz/words.test.ts`; a browser test on each page (the Alerts tab shows an open question with its answers, a
+  click on "yes" answers it, and the slate or heads-up puts the alert first).

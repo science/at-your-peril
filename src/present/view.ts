@@ -33,7 +33,7 @@ import { bearingTo, rangeTo } from "../core/relative.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "../orders/quarters.ts";
 import { gunsOf, type GunStage } from "../orders/guns.ts";
 import { gunTarget, targetName } from "../orders/firing.ts";
-import { boatsReport } from "../orders/boats.ts";
+import { boatsReport, boatsReportRoutine } from "../orders/boats.ts";
 
 export interface CaptainView {
   t: number;
@@ -65,6 +65,8 @@ export interface CaptainView {
    * "The cutter lies alongside under our lee, manned". Absent when all are on the booms.
    */
   boats?: string;
+  /** The boats' line is another vessel's business, our boat in her tow (T145): the slate leaves it out. */
+  boatsRoutine?: true;
   /** The colours she is flying, by nation ("French"); absent when she shows none (the-first-command.md, F). */
   colours?: string;
   /**
@@ -164,6 +166,7 @@ export function perceive(world: World): CaptainView {
     trial: trialView(world),
     quarters: quartersWords(world),
     ...(boats ? { boats } : {}),
+    ...(boatsReportRoutine(world, boats) ? { boatsRoutine: true as const } : {}),
     ...(colours(ours(world)) ? { colours: NATION_NAMES[colours(ours(world))!] } : {}),
     ...(alongside ? { alongside } : {}),
     ...knownView(world),

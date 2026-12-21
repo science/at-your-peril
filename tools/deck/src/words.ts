@@ -5,6 +5,7 @@
 import { clockWithSeconds } from "../../../src/core/clock.ts";
 import { compassName } from "../../../src/core/angles.ts";
 import type { CaptainView } from "../../../src/present/view.ts";
+import { alertLine, type Alert } from "../../../src/present/alerts.ts";
 
 /** The nearest of the 32 points, short as a compass card writes it ("NbE"). */
 export function compassPoint(deg: number): string {
@@ -21,8 +22,10 @@ export function ladderOrder(c: { at: "deck" | "below"; to: "deck" | "below" | nu
 }
 
 /** The slate: what the captain is told of his own ship and his orders, line by line; his anchors' lines (A11) after. */
-export function slateLines(v: CaptainView, anchors: readonly string[] = []): string[] {
+export function slateLines(v: CaptainView, anchors: readonly string[] = [], alerts: readonly Alert[] = []): string[] {
   const lines = [
+    // What cannot wait comes first, flagged (T145): an open question about danger, a danger, the call for orders.
+    ...alerts.filter((a) => a.urgent).map((a) => `⚑ ${alertLine(a)}`),
     `Head ${v.headingName}`,
     `Log ${fmt(v.speedKn)} kn`,
     `Wind ${v.wind.dirName}, ${v.wind.forceName} (force ${v.wind.force}), ${v.wind.relative}`,
@@ -34,7 +37,8 @@ export function slateLines(v: CaptainView, anchors: readonly string[] = []): str
   if (v.activity) lines.push(`Doing: ${v.activity}`);
   if (v.quarters) lines.push(v.quarters);
   if (v.colours) lines.push(`Colours: ${v.colours}`);
-  if (v.boats) lines.push(v.boats);
+  // Another vessel's routine business (our boat in a prize's tow) is not the slate's (T145, the user).
+  if (v.boats && !v.boatsRoutine) lines.push(v.boats);
   if (v.alongside) lines.push(`${v.alongside.name}: ${v.alongside.words}`);
   lines.push(...anchors);
   if (v.trial) {
@@ -70,6 +74,8 @@ export const WORDS_FILTERS = [
   { id: "captain", label: "Captain", short: "Capt." },
   { id: "officers", label: "Officers and crew", short: "Crew" },
   { id: "ship", label: "Ship", short: "Ship" },
+  // What is open and wants the captain (T145): the alerts in place of the log's lines, each with its answers.
+  { id: "alerts", label: "Alerts", short: "⚑" },
 ] as const;
 export type WordsFilter = (typeof WORDS_FILTERS)[number]["id"];
 
@@ -81,6 +87,7 @@ export function shownIn(filter: WordsFilter, kind: string | undefined): boolean 
     case "captain": return kind === "captain";
     case "officers": return kind === "officer" || kind === "officer-reply";
     case "ship": return kind === "ship" || kind === "ship-reply";
+    case "alerts": return false;
   }
 }
 

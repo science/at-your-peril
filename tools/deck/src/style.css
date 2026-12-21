@@ -67,6 +67,15 @@ body.at-chart #words { max-height: 24vh; }
 #log.narrow #log-tabs button, #log.narrow #log-fold { padding: 2px 3px; font-size: 11px; }
 #words { max-height: var(--words-h, 220px); overflow-y: auto; padding: 6px 10px; background: rgba(28, 34, 38, 0.62); border-radius: 0 0 4px 4px; font-size: 13px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
 #log.narrow #words { padding: 4px 6px; font-size: 12px; }
+/* The open alerts (T145): in the log's place under the Alerts filter, the urgent marked, each answer a button. */
+#alerts { max-height: var(--words-h, 220px); overflow-y: auto; padding: 6px 10px; background: rgba(28, 34, 38, 0.62); border-radius: 0 0 4px 4px; font-size: 13px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+#alerts .alert { margin: 0 0 8px; padding-left: 6px; border-left: 3px solid var(--dim); }
+#alerts .alert.urgent { border-left-color: #e0574a; }
+#alerts .alert p { margin: 0 0 4px; }
+#alerts .alert button { margin: 0 6px 0 0; padding: 1px 10px; font: inherit; color: var(--chalk); background: #3a4648; border: 1px solid #5b6a6b; border-radius: 3px; cursor: pointer; }
+#alerts .alert button:hover { background: #4a5a5c; }
+#alerts .none { color: var(--dim); margin: 0; }
+#log-tabs button.urgent { color: #ff8a7a; }
 #log.collapsed #words { max-height: none; overflow: hidden; }
 #words p { margin: 0 0 4px; }
 #words p.typed { color: var(--brass); }
