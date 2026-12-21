@@ -1166,6 +1166,18 @@ The user's answers (all four the recommended options):
    - Letters are never used again in one game, so B is always the same ship.
    - A name later found wrong (a supposed escort's name dropped) brings her letter back.
 
+5. **A kind word that fits more than one sail is asked** (the user, 2026-12-20, on 48's finding: "the chasse-marée"
+   meant only a sail not yet known by name, so it went to the unnamed Sainte-Anne 2.4 km off, not the Marie-Jeanne
+   the user was looking at). The user's words: "This is less of an issue if ships have labels, which is an active
+   solution. So I'd just mention this detail to the agent working on labels, and have the question asked of which
+   ship by the period labels the officers would use: "Would that be the chasse-marie cables to the northwest or the
+   one 8 cables to the southeast?""
+   - A kind word ("the chasse-marée", "the brig") means any sail of that kind in sight, named or not.
+   - If there is one, she is meant. If there are several, the officer asks which, by bearing and range, with her name
+     if she is known: "Would that be the Marie-Jeanne, three cables to the north-west, or the chasse-marée eight
+     cables to the south-east, sir?"
+   - The player answers by the bearing, the name or the letter.
+
 New words for the parser: the tag, the superlatives and "the chase". Each needs its lexicon frame and fixture lines,
 and Jev's verb or slot, per the parser rule. They go in the next Jev-only re-record (T148: cents, with the user's yes
 in the window that runs it).
@@ -1512,6 +1524,58 @@ Two more lines in the same journal, for the coordinator to check after T148 (no 
 - t 3960.5: "yes" to "The chasse-marée ahead has struck, sir! Send the cutter, and Mr Lisle will take possession of
   her." That is not a question, so "yes" went to the model.
 - t 4751.5: "wet the sails" was not understood. It was built after that game (T137).
+
+### T159. "Run the guns in" rolls them in; "secure the guns" lashes them (at-your-peril-48, after T158) (the user's UAT, 2026-12-20)
+
+48's bow-chaser debug found that "run the guns in" is read as "secure the guns", the nearest order the game has.
+Securing houses the guns and stands the crews down, including the bow chasers. The user: "Run in the guns just means
+roll them in. Secure the guns means lash them."
+
+The coordinator's defaults:
+1. **"Run the guns in"** (and "run in the starboard guns", "run in the bow chasers") hauls the guns in from their
+   ports. They stay cast loose, loaded if they were loaded, with the crews at them, as for loading or closing the
+   ports. The answer is "Run in the guns, aye aye, sir", with the report "Guns run in, sir."
+2. **"Run out"** brings them back to the ports in the time running out takes now, with no casting loose and no
+   loading.
+3. **"Secure the guns"** stays as it is: housed and lashed, the crews stood down.
+4. **The chasers** at the bow or stern ports run in and out the same way.
+5. **Tests:** run in, then run out, is quick and the guns stay loaded; secure, then run out, casts loose first;
+   "run the guns in" is no longer read as secure. Lexicon frames and Jev fixture lines (the run_in verb) for the
+   re-record. Help (guns).
+
+### T160. A sail plan ordered is the master's to keep: fighting sail and the like leave him the sails (at-your-peril-4b, before T141) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "set fighting sails command or anything similar should not cede sails from the master: he should
+continue to adjust based on points of sail etc."
+
+How it stands: "fighting sail" (T125, `landsman.ts`; "up courses", `lexicon.ts`), like any sail plan the captain
+names, takes the sails from the master. `conOf` (`src/orders/con.ts`) gives him the sails only under a speed,
+station, carry-sail or the other works listed there, so he says "The sails are yours, sir" and stops shifting sail as
+the wind and her point of sail change. T137's question at half a mile, and its follow-up, already keep a ceiling of
+fighting sail for station keeping (`sailAtAnEnd`, `speed-keeper.ts`).
+
+The coordinator's defaults (the user may overrule them in UAT):
+1. **A named sail plan is a ceiling the master works under.** "Fighting sail", "up courses", "topsails",
+   "reefed topsails", "plain sail", "all plain sail" and the class's other named plans become the master's sail
+   work: carry what serves her point of sail and the wind, up to that plan and no more.
+   - He keeps the con of the sails, and says "Fighting sail, aye aye, sir. I have the sails."
+   - He trims and braces as she comes round. He sets or takes in staysails, the spanker and the jibs by her point of
+     sail, as he does under "all she'll bear".
+   - He reefs or takes in below the ceiling if the wind rises.
+   - He never sets above it: under fighting sail the courses stay up and the topgallants in unless the captain lets
+     them fall.
+2. **The speed and station orders** take the ceiling as their own while it stands, as T137 already does for station.
+3. **A single sail ordered** ("set the fore course", "take in the jib") is still the captain's hand on that sail. The
+   master keeps the rest, and leaves that sail as ordered until the captain names a plan again or gives him the
+   sails. The con words say so: "The fore course is yours, sir; I keep the rest."
+4. **"Carry on" or "the sails are yours, master"** with no plan gives him "all she'll bear" as now.
+5. **Tests:**
+   - fighting sail, then a turn from close-hauled to running: he shifts sail, and the courses stay up;
+   - topsails in a rising wind: he reefs;
+   - a single sail ordered is left alone;
+   - the con words;
+   - the first command's plans measured before and after (the ruse and straight plans, 20 seeds), and golden.
+6. Help (sails, the con) and `docs/player/` sails page; `the-con.md`'s "As built".
 
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
