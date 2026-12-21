@@ -1386,6 +1386,53 @@ The coordinator's defaults (the user may overrule them in UAT):
 7. **Tests**: the replayed line; the course and distance by flags and by hail; lie by and board at the strike; the
    second prize with and without men enough; the summons by hail.
 
+### T156. Her name read on her stern: by the officers' glass when she shows it, and by the captain's own (at-your-peril-ce, after T150) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "viewing ships from the rear from a reasonable distance should always give the name of the ship. So
+when a ship shows her rear end, that should provide the name by announcement by 1st LT or someone. And by telescope,
+the captain should get it himself."
+
+How it stands: `NAME_READ` (`src/orders/known.ts`, T27) reads her name within 2 cables from the deck, from any
+side, with no regard to her stern and no glass. The captain's glass (`study`, `src/orders/study.ts`) gives her course,
+speed, sails and harm, but not her name.
+
+The period (the coordinator, 2026-12-20; to add to `docs/references/identifying-a-ship.md`):
+- British merchant ships had to show their name and port on the stern from the Registry Act of 1786: SOURCE TO
+  CONFIRM; from memory, white or yellow letters at least four inches high on a black ground.
+- Whether a French law of the 1790s required the same was not confirmed in this pass. The search reached the
+  Convention's navigation act of 21 September 1793, but not its text. The game has assumed a name on the stern
+  since T27.
+- Men-of-war carried their names in larger carved or painted letters on the stern.
+
+The coordinator's defaults (the user may overrule them in UAT):
+1. **Only when she shows her stern.** Her stern faces us within 60° of dead astern of her: her quarter or her
+   stern, not her beam or her bow.
+2. **The ranges, by glass.** These are ESTIMATES: four-inch letters, the glass's power (`GLASS`, 8), a rolling deck.
+   - A merchant or small craft: 3 cables.
+   - A man-of-war, whose letters are larger: 5 cables.
+   - In thick weather or failing light, the range falls with `clarity()`.
+   - At night nobody reads her name unless she is lit and close aboard.
+   - The old rule stays for close aboard: within a cable from any side.
+3. **The officers read it.** The officer of the watch, or the first lieutenant at quarters, reads it with his glass
+   once she shows her stern in range, and says so: "She's showing us her stern, sir: Sainte-Anne, of Saint-Malo."
+   The port is told if the game knows it. Each ship is told once. A briefed escort's supposed name (T144) is
+   confirmed by it.
+4. **The captain reads it himself.** When the captain holds her in the middle of his glass (the study) in range with
+   her stern shown:
+   - the deck page shows her name in the glass;
+   - the game names her at once, without waiting for the officer;
+   - the line is "You read her name on her stern: the Sainte-Anne." Then no officer says it.
+   - Below, or with no glass, he does not.
+5. **Once read,** she is known by name everywhere, as now: her letter (T150) gives way to her name in the labels,
+   and the officers use it.
+6. **Tests:**
+   - read at 3 cables stern-on and not beam-on;
+   - not read at 4 cables from a merchant, and read at 4 cables from a man-of-war;
+   - the captain's glass reads it before the officer;
+   - fog shortens the range;
+   - the play test of the first hour still names no French ship before she is known.
+7. Help (the glass, and how ships are named) and the first command's player page.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
