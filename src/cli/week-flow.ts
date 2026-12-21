@@ -8,7 +8,7 @@
 import { wrap } from "../exercise/intro.ts";
 import { districtOf } from "../exercise/week-bay.ts";
 import { place } from "../coast/places.ts";
-import { createWeek, isLeeShore, WEEK_DAYS, type Week } from "../exercise/week.ts";
+import { createWeek, isLeeShore, weekDays, type Week } from "../exercise/week.ts";
 import { BATTERY_NAMES, dayName, morningChoices, morningReport, reportDay, weekReport, type Choice } from "../exercise/week-day.ts";
 import type { FlowResult } from "./career-flow.ts";
 import type { InHand } from "../exercise/service.ts";
@@ -50,7 +50,7 @@ const paras = (ps: string[]) => ps.flatMap((p, i) => [...(i ? [""] : []), ...wra
 function morningLines(week: Week): string[] {
   const cs = morningChoices(week);
   return [
-    "", `THE MORNING OF ${dayName(week.day, true).toUpperCase()}  (day ${week.day} of ${WEEK_DAYS})`, "",
+    "", `THE MORNING OF ${dayName(week.day, true, week.first).toUpperCase()}  (day ${week.day} of ${weekDays(week)})`, "",
     ...paras(morningReport(week)), "", "What are your orders for the day, sir?",
     ...cs.flatMap((c, i) => wrap(`${i + 1}. ${choiceLabel(week, c)}`, "     ", "  ")), "", FOOTER(cs.length),
   ];
@@ -73,7 +73,7 @@ function doDay(flow: WeekFlow, c: Choice): FlowResult {
   delete flow.questioned;
   const r = reportDay(flow.week, c);
   const evening = ["", "THE EVENING", "", ...wrap(r.words)];
-  if (flow.week.day <= WEEK_DAYS) return { lines: [...evening, ...morningLines(flow.week)] };
+  if (flow.week.day <= weekDays(flow.week)) return { lines: [...evening, ...morningLines(flow.week)] };
   return { lines: [...evening, "", "THE WEEK'S END", "", ...paras(weekReport(flow.week)), ""], then: MENU };
 }
 

@@ -9,15 +9,23 @@ import { DISTRICTS, type DistrictId, type Station } from "./week-bay.ts";
 import { restingAttention, type Attention } from "./week-attention.ts";
 import type { PatrolKind } from "./week-patrols.ts";
 
-/** The days of the week, from the morning after the landing to the morning before the pickup's night. */
+/** The days of a week from the landing on the 29th: the morning after it to the morning before the pickup's night. */
 export const WEEK_DAYS = 6;
+/** The week's last morning, the 5th of December (T170): the pickup's first night is the 6th. */
+const LAST_MORNING = { month: 11, day: 5 };
 
 /**
- * The epoch of a day of the week (Greenwich ms at 08:00 local mean time at Erquy, ten minutes behind Greenwich):
- * day 1 is 30 November 1796, the morning after the landing on the dark of the moon.
+ * The epoch of a day of the week (Greenwich ms at 08:00 local mean time at Erquy, ten minutes behind Greenwich): day 1
+ * is the morning after the landing, `first` November 1796 (T170: the 29th or the 30th; older weeks the 30th).
  */
-export function dayEpoch(day: number): number {
-  return Date.UTC(1796, 10, 29 + day, 8, 10);
+export function dayEpoch(day: number, first = 30): number {
+  return Date.UTC(1796, 10, first - 1 + day, 8, 10);
+}
+
+/** How many days a week has (T170): from its first morning to the morning of the 5th of December. */
+export function weekDays(week: Partial<Week>): number {
+  const first = week.first ?? 30;
+  return Math.round((Date.UTC(1796, LAST_MORNING.month, LAST_MORNING.day) - Date.UTC(1796, 10, first)) / 86_400_000) + 1;
 }
 
 /** A day's weather: the wind's direction (deg true, from) and force (Beaufort), and whether it is the week's blow. */
@@ -75,8 +83,10 @@ export interface DayLog {
 export interface Week {
   /** The week's own seed: its weather and every roll of a day left to the officers come from it. */
   seed: number;
-  /** The day in hand, 1 to WEEK_DAYS (WEEK_DAYS + 1 on the morning the week ends). */
+  /** The day in hand, 1 to `weekDays` (one more on the morning the week ends). */
   day: number;
+  /** The date in November 1796 of the first morning, the morning after the landing (T170); absent, the 30th. */
+  first?: number;
   weather: DayWeather[];
   /** Where she lies this morning. */
   station: Station;
@@ -151,11 +161,11 @@ const WESTERLY_DICE = 93;
  * In about half of those weeks (`westerly`, its own dice, so the rest of the week is unchanged) the blow is a westerly
  * gale along the coast instead, from west-south-west to west-north-west, and the cove under the land is shelter (J4).
  */
-function drawWeather(rng: Rng, westerly: boolean): DayWeather[] {
+function drawWeather(rng: Rng, westerly: boolean, n = WEEK_DAYS): DayWeather[] {
   const blowDay = rng.chance(0.5, "week: a blow") ? 2 + Math.floor(rng.next() * 4) : 0;
   const days: DayWeather[] = [];
   let from = norm(MEAN_FROM + rng.range(-TWO_POINTS, TWO_POINTS)), force = 3 + Math.floor(rng.next() * 2);
-  for (let day = 1; day <= WEEK_DAYS; day++) {
+  for (let day = 1; day <= n; day++) {
     if (day > 1) {
       const quarter = rng.chance(0.25, "week: the wind goes round");
       from = norm(from + (quarter ? (rng.next() < 0.5 ? -90 : 90) : 0) + rng.range(-TWO_POINTS, TWO_POINTS));
@@ -176,12 +186,13 @@ function drawWeather(rng: Rng, westerly: boolean): DayWeather[] {
 }
 
 /** A new week from its seed, on its first morning. */
-export function createWeek(seed: number): Week {
-  const rng = new Rng(seed * 7919 + 88);
-  const weather = drawWeather(rng, new Rng(seed * 7919 + WESTERLY_DICE).chance(0.5, "week: the blow from the west"));
+/** A new week from its seed, after the landing on the night `landed` (T170: the 28th or, as before, the 29th). */
+export function createWeek(seed: number, landed = 29): Week {
+  const rng = new Rng(seed * 7919 + 88), first = landed + 1;
+  const weather = drawWeather(rng, new Rng(seed * 7919 + WESTERLY_DICE).chance(0.5, "week: the blow from the west"), weekDays({ first }));
   const temptations = drawTemptations(rng);
   const targets = Object.fromEntries(DISTRICTS.flatMap((d) => d.batteries).map((b) => [b, "standing" as const]));
-  return { seed, day: 1, weather, station: "offing", attention: restingAttention(), targets, wounded: 0, killed: 0, log: [],
+  return { seed, day: 1, first, weather, station: "offing", attention: restingAttention(), targets, wounded: 0, killed: 0, log: [],
     patrols: Object.fromEntries(DISTRICTS.map((d) => [d.id, []])) as unknown as Record<DistrictId, PatrolKind[]>,
     temptations, known: [], prizes: [] };
 }

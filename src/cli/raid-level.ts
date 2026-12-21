@@ -51,6 +51,8 @@ const WIND_FROM = 292.5;
 export interface RaidLevelOptions {
   night?: boolean; marines?: number; roused?: boolean; wind?: { from: number; kn: number }; waveHeight?: number;
   ship?: string; day?: number; orders?: "service";
+  /** The week's first morning, in November (T170): the day's date counts from it; absent, the 30th. */
+  first?: number;
 }
 /** The options that make the level the career's day: kept in a command log's header (`raid`) so a replay is the same day. */
 export type RaidDay = Omit<RaidLevelOptions, "night" | "marines">;
@@ -94,7 +96,7 @@ export function raidOptionsFor(c: Pick<Career, "fittings"> & Partial<Pick<Career
   const weather = week.weather[week.day - 1] ?? week.weather.at(-1)!, kn = forceToKnots(weather.force);
   const roused = (week.attention[ERQUY_DISTRICT] - REST) / (1 - REST) >= ROUSED_AT;
   return {
-    ...out, ...(c.ship ? { ship: c.ship.name } : {}), day: week.day, orders: "service",
+    ...out, ...(c.ship ? { ship: c.ship.name } : {}), day: week.day, ...(week.first !== undefined && week.first !== 30 ? { first: week.first } : {}), orders: "service",
     wind: { from: weather.from, kn }, waveHeight: probableWaveHeight(kn), ...(roused ? { roused: true } : {}),
   };
 }
@@ -133,7 +135,7 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
     cls: ALBATROSS, name: opts.ship ?? "Albatross", preset: "topsails", heading: 180, speedKn: 3,
     wind: opts.wind ?? { from: WIND_FROM, kn: WIND_KN }, seed, waveHeight: opts.waveHeight ?? 0.6,
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", opts.wind?.kn ?? WIND_KN),
-    origin, coast, t: when.start, epoch: opts.day !== undefined ? dayEpoch(opts.day) : Date.UTC(1796, when.month, when.day, LOCAL_08.h, LOCAL_08.m),
+    origin, coast, t: when.start, epoch: opts.day !== undefined ? dayEpoch(opts.day, opts.first) : Date.UTC(1796, when.month, when.day, LOCAL_08.h, LOCAL_08.m),
   });
   // Four miles north of the cape, hove to, as the landing level places her (T87).
   const start = { x: post.x, y: post.y + 4 * NAUTICAL_MILE };

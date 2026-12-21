@@ -17,7 +17,7 @@ import { numberWords } from "../present/brief.ts";
 import type { CareerStore } from "./saves.ts";
 import { dayInHand, goOnWithoutGold, inHandLevel, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
-import { WEEK_DAYS } from "../exercise/week.ts";
+import { weekDays } from "../exercise/week.ts";
 import { weekLine, weekLines, type WeekFlow } from "./week-flow.ts";
 
 /** What the flow hands back: lines to print, and whether a level now begins or the menu comes back. */
@@ -112,7 +112,7 @@ function service(f: CareerFlow): FlowResult {
     // The evening's report of a day played as a level, shown once.
     const evening = c.service.evening ? ["", "THE EVENING", "", ...wrap(c.service.evening)] : [];
     if (c.service.evening) { const { evening: _shown, ...rest } = c.service; keep(f, { ...c, service: rest }); }
-    if (flow.week.day > WEEK_DAYS) return weekEnded(f, evening);
+    if (flow.week.day > weekDays(flow.week)) return weekEnded(f, evening);
     return { lines: [...title, ...evening, ...weekLines(flow.week)] };
   }
   f.stage = { kind: "done" };
@@ -280,7 +280,7 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
         f.stage = { kind: "done" };
         return r;
       }
-      if (st.flow.week.day <= WEEK_DAYS) { f.stage = { kind: "done" }; return r; }
+      if (st.flow.week.day <= weekDays(st.flow.week)) { f.stage = { kind: "done" }; return r; }
       return weekEnded(f, r.lines);
     }
     case "done":

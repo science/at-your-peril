@@ -97,7 +97,7 @@ function beginDay(dir: string, name: string, store: CareerStore, level: string, 
   const careerPickup = service && level === "pickup" && at ? pickupOptionsFor(at) ?? undefined : undefined;
   // The anchorage from the week (J4): the day's blow at the anchorage's strength, and no stranger.
   const anchoring = service && level === "anchorage" && at ? anchorageOptionsFor(at) : null;
-  const day = anchoring ? { blow: { from: anchoring.blow.from, kn: GALE.kn }, stranger: false as const, anchorage: { ship: anchoring.ship, day: anchoring.day } } : {};
+  const day = anchoring ? { blow: { from: anchoring.blow.from, kn: GALE.kn }, stranger: false as const, anchorage: { ship: anchoring.ship, day: anchoring.day, ...(anchoring.first !== undefined ? { first: anchoring.first } : {}) } } : {};
   const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceDate(at) } : {}), ...(lent ? { marines: lent } : {}), ...(careerRaid ? { raid: careerRaid } : {}), ...(careerPickup ? { pickup: careerPickup } : {}), ...day, ...(service && at?.charts ? { charts: at.charts } : {}) });
   save(file, g.log);
   return {

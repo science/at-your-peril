@@ -328,8 +328,8 @@ const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /** A day of the week by its date: "Wednesday 30 November"; with the year, "Wednesday 30 November 1796". */
-export function dayName(day: number, year = false): string {
-  const d = new Date(dayEpoch(day));
+export function dayName(day: number, year = false, first?: number): string {
+  const d = new Date(dayEpoch(day, first));
   return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year ? ` ${d.getUTCFullYear()}` : ""}`;
 }
 
@@ -369,7 +369,7 @@ const ERQUY_UNEASY = 0.3, ERQUY_ROUSED = 0.5;
  * words ("roused", "quiet"): the captain judges from what was seen.
  */
 export function weekReport(week: Week): string[] {
-  const days = week.log.map((l) => `${dayName(l.day)}: ${dayDone(l, week)}.`);
+  const days = week.log.map((l) => `${dayName(l.day, false, week.first)}: ${dayDone(l, week)}.`);
   const lost = week.killed ? `${capital(men(week.killed))} killed` : "No one lost";
   const cost = week.wounded ? `${lost}; ${men(week.wounded)} on the surgeon's list.` : `${lost}, and no one on the surgeon's list.`;
   const prizes = week.prizes.map((id) => week.temptations.find((t) => t.id === id)!).map((t) => (t.kind === "privateer" ? "the privateer lugger" : "the gun-boat"));
@@ -378,7 +378,7 @@ export function weekReport(week: Week): string[] {
     : erquy < ERQUY_ROUSED ? "The Erquy boats kept in harbour yesterday, sir, and there's a new tent on the cliff above the town."
     : "There were soldiers on the cliffs above Erquy yesterday, sir: we saw their muskets in the sun. The post on the cape has had a man at the flagstaff at all hours.";
   return [
-    `The morning of ${dayName(week.day, true)}: the week is done.`,
+    `The morning of ${dayName(week.day, true, week.first)}: the week is done.`,
     ...days,
     cost,
     ...(prizes.length ? [`Prizes: ${prizes.join(" and ")}.`] : []),

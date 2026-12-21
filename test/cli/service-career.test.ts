@@ -176,7 +176,8 @@ describe("the raid on Erquy from the week's morning (J3)", () => {
     expect(r.career!.quit()).toBe("written");
     const next = openCareer(careerStore("hale", dir)).lines.join(" ");
     expect(next).toMatch(/THE EVENING .*came away again/);
-    expect(next).toMatch(/day 2 of 6/);
+    // Landed on the 28th, the first night (T170): seven days to the 5th.
+    expect(next).toMatch(/day 2 of 7/);
   });
 });
 
@@ -195,7 +196,7 @@ describe("the raid from the week is the career's day (J6)", () => {
     if ("error" in r) throw new Error(r.error);
     const w = r.session.clock.world, opts = raidOptionsFor(c, { night: true });
     expect(ours(w).ship.name).toBe(c.ship.name);
-    expect(w.epoch).toBe(dayEpoch(week.day));
+    expect(w.epoch).toBe(dayEpoch(week.day, week.first));
     expect(w.levelOrders!.from).toMatch(/d'Auvergne/);
     expect(w.wind.meanDir).toBeCloseTo(opts.wind!.from, 6);
     expect(r.session.meta.seed).toBe(careerDaySeed(c, "raid-night"));
@@ -208,7 +209,7 @@ describe("the raid from the week is the career's day (J6)", () => {
     const again = startLevel("raid-night", { seed: log.header.seed, autoPause: "off", station: null, save: null, replay: log });
     if ("error" in again) throw new Error(again.error);
     expect(ours(again.session.clock.world).ship.name).toBe(c.ship.name);
-    expect(again.session.clock.world.epoch).toBe(dayEpoch(week.day));
+    expect(again.session.clock.world.epoch).toBe(dayEpoch(week.day, week.first));
   });
 });
 
@@ -270,17 +271,17 @@ describe("the anchorage from the week is the career's day (J6)", () => {
     if ("error" in r) throw new Error(r.error);
     const w = r.session.clock.world;
     expect(ours(w).ship.name).toBe("Vesper");
-    expect(w.epoch).toBe(dayEpoch(week.day));
+    expect(w.epoch).toBe(dayEpoch(week.day, week.first));
     expect(r.session.meta.seed).toBe(careerDaySeed(c, "anchorage"));
     expect(r.lines.join("\n")).not.toMatch(/Pelican/);
     const file = join(dir, "anchorage.jsonl");
     execute(r.session, `record ${file}`);
     const log = readCommandLog(readFileSync(file, "utf8"));
     expect(log.header.seed).toBe(careerDaySeed(c, "anchorage"));
-    expect(log.header.anchorage).toEqual({ ship: "Vesper", day: week.day });
+    expect(log.header.anchorage).toEqual({ ship: "Vesper", day: week.day, first: week.first });
     const again = startLevel("anchorage", { seed: log.header.seed, autoPause: "off", station: null, save: null, replay: log });
     if ("error" in again) throw new Error(again.error);
     expect(ours(again.session.clock.world).ship.name).toBe("Vesper");
-    expect(again.session.clock.world.epoch).toBe(dayEpoch(week.day));
+    expect(again.session.clock.world.epoch).toBe(dayEpoch(week.day, week.first));
   });
 });

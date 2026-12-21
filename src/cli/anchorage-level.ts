@@ -77,9 +77,11 @@ export interface AnchorageOptions {
   /** The career's ship's name and the week's day, whose date it is (J6: the career's day, as the raid's). */
   ship?: string;
   day?: number;
+  /** The week's first morning, in November (T170); absent, the 30th. */
+  first?: number;
 }
 /** The options that make the level the career's day, kept in a command log's header (`anchorage`). */
-export type AnchorageDay = Pick<AnchorageOptions, "ship" | "day">;
+export type AnchorageDay = Pick<AnchorageOptions, "ship" | "day" | "first">;
 
 export function anchorageLevel(seed = 1, opts: AnchorageOptions = {}): World {
   const from = opts.blow?.from ?? 270, galeKn = opts.blow?.kn ?? GALE.kn;
@@ -88,7 +90,7 @@ export function anchorageLevel(seed = 1, opts: AnchorageOptions = {}): World {
     wind: { from, kn: WIND_KN }, seed, waveHeight: 0.5,
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND_KN),
     origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: ANCHORAGE_START,
-    ...(opts.day !== undefined ? { epoch: dayEpoch(opts.day) } : {}),
+    ...(opts.day !== undefined ? { epoch: dayEpoch(opts.day, opts.first) } : {}),
   });
   const me = world.ships[0]!;
   me.ship.x = 0;
