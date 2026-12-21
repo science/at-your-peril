@@ -595,6 +595,33 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The user's UAT of 2026-12-21: the bow chasers, T158 and T162 (uat-mends worktree, session 48)
+
+From journal `2026-12-21T04-28-56-first-command.jsonl` (`npx tsx src/cli/journal.ts replay` it to see each line now).
+
+- **The bow chasers would not fire a warning shot.** The bearing was never at fault. "The chassee-marie" was read as
+  no vessel (the misspelling), so `warningAnswer` (`deck.ts`) fell back to the last vessel warned, our prize astern,
+  and its refusal said only "her". Now `normalise()` reads the players' spellings of chasse-marée, and the refusal names
+  her, where she lies and how far. Separately, "run the guns in" (read as "secure the guns") had housed the chasers at
+  their bow ports, and `shiftChasers` then said "there already": now it runs them out where they stand
+  (`runOutThese`, `guns.ts`). Tests: `test/cli/chasers-housed.test.ts`. "The chasse-marée" still means the one the
+  deck calls so, the unnamed one; the officer asking by bearing and range is ce's, with T150.
+- **T158, an officer to the guns.** The one-line orders are `RALLY_SENT` and a "have Mr Lisle steady ..." frame in
+  `deck-lexicon.ts`; `normalise()` keeps the officer told when the rest sends him to steady the men (it strips "tell the
+  gunner to" as words of address otherwise), and reads "foward", "forrard", "for'ard". In `session.ts`: the question
+  open (`clarified`, `clarifiedKinds`) is now kept for Jev's clarify too, for a deck answer or an officer's answer
+  that asks which (`CHOICE_ASKED`), and across Jev's round trip; `answerChoice` tries a short answer against it first
+  (the open order with "at", "on", "to" the answer, or the answer in place of "her" or of a general word like "a
+  topsail"), taking it only if the lexicon reads it whole as a kind asked about; `keepFirstWords` reads an answer of an
+  offered kind with the first line's slots (`valuesAs` in `decide.ts`). `remedies.ts`: an officer away in a boat or
+  prize (`officersAway`, `boats.ts`) is neither offered nor sent, and one already with those guns is said, not
+  doubled. Officers other than the captain are never wounded in the game yet, so "wounded" is not checked. Other
+  orders naming officers (a prize crew, the glass aloft, the disguise) already used `shipPrizeOfficer`. Tests:
+  `test/cli/officer-to-guns.test.ts`.
+- **T162, a compass letter alone.** "n" left `YES_NO`, `CONFIRM_NO` and the replies' no; a bare N, S, E or W leaves an
+  officer's question open (`closeInquiry` skipped). "s" is no longer the status: "st". Tests:
+  `test/cli/compass-letters.test.ts`.
+
 ### T149 and T145: the day complete with a success, and alerts on both pages (2026-12-20, strangers worktree, session ce)
 
 **T149** (the user's decision, through the coordinator). A new career outcome, `gazetted-below` (`Outcome` in
