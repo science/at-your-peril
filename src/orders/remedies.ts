@@ -246,6 +246,9 @@ export function orderRally(world: World, order: Rally, v: Vessel = ours(world)):
   } else {
     const ids = groupsNamed(v, order.to ?? "");
     if (!ids.length) return `Which, sir? ${placesShe(v)}?`;
+    // None named, and an officer stands with those guns already: he says so (T158: asked three times, three were sent).
+    const there = order.who ? undefined : Object.keys(r.placed).find((post) => r.placed[post]!.some((id) => ids.includes(id)));
+    if (there) return `${capital(nameOf(world, there))} is with ${whereOf(v, r.placed[there]!)} already, sir.`;
     const who = whoGoes(world, v, order.who);
     if ("no" in who) return who.no;
     r.placed[who.post] = ids;

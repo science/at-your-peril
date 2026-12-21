@@ -810,7 +810,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     const byWay = ways ? wayAnswered(text, ways) : null;
     // A bare choice answers the question open, before anything else reads it (T158, 3: "forward guns", the answer to
     // "Which, sir?", was read afresh as shifting the chasers).
-    const chosen = asked0 && !command && !byWay ? answerChoice(asked0, kinds0, text, contextFor(world)) : null;
+    const chosen = asked0 && !command && !byWay && !s.askedHowFar ? answerChoice(asked0, kinds0, text, contextFor(world)) : null;
     if (chosen) { understood = chosen; given = undefined; }
     if ((understood?.unresolved || byWay) && asked0) understood = completeClarified(asked0, byWay ?? text, contextFor(world)) ?? understood;
     // "How far to larboard, sir?" answered "two points" (T108): two points to larboard.

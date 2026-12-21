@@ -110,4 +110,10 @@ describe("an officer away is not sent (T158, 4)", () => {
     expect(out).toMatch(/Aye aye, sir: a midshipman to the forward guns/);
     expect(out).not.toMatch(/Lisle/);
   });
+  it("asked again with an officer at those guns already and none named: he says so, and sends no other", () => {
+    const s = play();
+    expect(say(s, "steady the forward guns")).toMatch(/Aye aye, sir: Mr Lisle to the forward guns/);
+    expect(say(s, "steady the forward guns")).toMatch(/Mr Lisle is with the forward guns already, sir\./);
+    expect(say(s, "send the gunner to the forward guns")).toMatch(/Aye aye, sir: Mr Tilley to the forward guns/);
+  });
 });
