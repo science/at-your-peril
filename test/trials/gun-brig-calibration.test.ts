@@ -10,6 +10,7 @@ import { CALIBRATIONS, evaluate } from "../../src/trials/calibrate.ts";
 import { measureSteady } from "../../src/trials/sea-trials.ts";
 import { GUN_BRIG_TARGETS } from "../../src/trials/targets.ts";
 import { helmUnder } from "./helm.ts";
+import { estimateWeatherliness } from "../../src/orders/orders.ts";
 
 describe("the gun-brig's calibration: the brig-sloop's figures scaled to her waterline, slower, crank", () => {
   const spec = CALIBRATIONS["gun-brig"]!;
@@ -37,6 +38,13 @@ describe("the gun-brig's calibration: the brig-sloop's figures scaled to her wat
         const her = measureSteady(GUN_BRIG, { preset, twa, windKn }).speedKn;
         expect(her, `${twa}°`).toBeLessThan(measureSteady(ALBATROSS, { preset, twa, windKn }).speedKn);
       }
+    });
+  }
+
+  // A brig is sailed by her square sails: six points, as the brig-sloop (T141 part 2, the user, 2026-12-21).
+  for (const windKn of [5, 8.5, 13.5]) {
+    it(`lies six points off the wind close-hauled in ${windKn} knots, as the brig-sloop`, () => {
+      expect(estimateWeatherliness(GUN_BRIG, "plain sail", windKn).closeHauledTwa).toBe(67.5);
     });
   }
 });
