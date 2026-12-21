@@ -38,7 +38,7 @@ const range = (w: World, id: string) => {
 };
 
 describe("the first command, played by other plans", () => {
-  it("the warning shot (seed 9): on her beam, a shot across her bows, she strikes, the cutter takes her, and her prize master is signalled for Plymouth", () => {
+  it("the warning shot (seed 19): on her beam, a shot across her bows, she strikes, the cutter takes her, and her prize master is signalled for Plymouth", () => {
     // (Seed 3 until T50, the rudder's drag and the helm's dampener: every ship's track moved, and at seed 3 the
     // Marie-Jeanne now runs before we are within 500 m. The plan takes her at one seed in eight before and after:
     // seed 3 of 1 to 8 on main before T50, seed 7 since; at the others she runs, or her escort covers her and the
@@ -47,8 +47,11 @@ describe("the first command, played by other plans", () => {
     // at three she runs. Seed 3 since the French captains stand on for way in light airs (the review of the user's
     // fight, item 3): of seeds 1 to 12 it takes her at 3 and 11; at four an escort covers her, at six she runs. Seed 7
     // since the French crews are drawn (T98, french-crews.md): of seeds 1 to 12 it takes her at 7, 9 and 11. Seed 9 since
-    // T143, the masters seeing through us at about half a mile and striking within a quarter mile: at 3 and 9.)
-    const g = play(9), w = g.s.clock.world;
+    // T143, the masters seeing through us at about half a mile and striking within a quarter mile: at 3 and 9. Seed 19
+    // since T141, the sloop recalibrated and lying six points: of seeds 1 to 24 it takes her at 11 and 19; at 1 and 13 an
+    // escort covers her, at the rest she runs after the first shot; and at 11 our flags blow straight toward her, so she
+    // cannot read the signal for Plymouth.)
+    const g = play(19), w = g.s.clock.world;
     say(g, "hoist our colours");
     // The nearest stranger is the Marie-Jeanne, though nobody aboard knows it until her stern is read (T144).
     say(g, "close the nearest strange sail");
@@ -74,7 +77,7 @@ describe("the first command, played by other plans", () => {
     expect(until(g, () => false, 6)).toMatch(/Marie-Jeanne (answers|has answered)/);
   });
 
-  it("the straight fight in real damage (seed 1): our colours, quarters, close the gun-brig and fire on her; her captain strikes by his own decision, and our loss is told", () => {
+  it("the straight fight in real damage (seed 2): our colours, quarters, close the gun-brig and fire on her; her captain strikes by his own decision, and our loss is told", () => {
     // (Seed 2 until the captain's close let her come (Q6): the fight is then fought from another place, and whether the
     // gun-brig strikes within three hours is chance: in two of six seeds before, one of six after. Seed 1 until her
     // bow chaser (the-convoy-orders.md, 11): closing her bow-on, our guns seldom bear, and since a beaten sloop is
@@ -90,8 +93,10 @@ describe("the first command, played by other plans", () => {
     // against 3, 4, 5, 7 and 8 just before; at 8 every report below is made. Seed 8 until he does not turn for a rake
     // in light airs (the review of the user's fight, item 3): over seeds 1 to 8 she strikes within three hours at 7
     // alone, against 4, 5, 6 and 8 just before. Seed 7 until the carronade was served in 0.6 of a long 18-pounder's time
-    // (T97): over seeds 1 to 8 she strikes within three hours at 1 to 6, in 24 to 61 minutes, and not at 7 or 8.)
-    const g = play(1, "real"), w = g.s.clock.world;
+    // (T97): over seeds 1 to 8 she strikes within three hours at 1 to 6, in 24 to 61 minutes, and not at 7 or 8. Seed 2
+    // since T141, the sloop recalibrated: she strikes at every seed but 5, in 17 to 35 minutes, and at seed 1 in 17
+    // with no shot of hers on our masts, so nothing for the carpenter to tell.)
+    const g = play(2, "real"), w = g.s.clock.world;
     say(g, "hoist our colours");
     say(g, "beat to quarters");
     // The gun-brig three and a half miles to the north-east, a stranger yet (T144): stood towards until she is made
