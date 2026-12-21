@@ -64,13 +64,13 @@ export function jersey(c: Career): SceneScript {
       { title: "The service", lines: paragraphs(
           `"You will carry four people to the bay of Saint-Brieuc and put them ashore unseen. They carry gold and letters for our friends inland. The paper money we used to send over is worth nothing now: they abolished it in the spring. So it is gold, and it must not be found on a beach."`,
           `His finger goes to the east side of the bay. "Here, below the cape at Erquy, where the fishermen haul up. Our frigates were in there in March and spiked the battery on the cliff, so the coast is watchful, and you will be seen by day if you stand in. Keep out of sight of the land until the evening."`,
-          `"They will show three flashes of a lantern from the beach, and again every ten minutes until they are answered. You answer with one light, shaded toward the shore and nowhere else. If there is no signal, or the wrong one, you do not send your boat. You try the next night, and the night after, and then you come away."`,
-          `"You land them on the dark of the moon, the twenty-ninth, or at the half moon a week after. I advise the dark. Your master will tell you the tides are against it, and he will be right; the dark is still the dark. Seven nights after, you come back for them, with the two nights after that if they are late. Between, you will show yourself on the coast as far from that cove as you please: the more noise elsewhere, the better."`,
+          `"Be on the coast, out of sight of the land, by the evening of the twenty-eighth: the night before the new moon. Our friends will come down to the cove for three nights, the twenty-eighth, the twenty-ninth and the thirtieth, and the first of next month if they can manage it. They will show three flashes of a lantern from the beach, and again every ten minutes until they are answered. You answer with one light, shaded toward the shore and nowhere else, and you land them on that signal and no other: if there is no signal, or the wrong one, you do not send your boat."`,
+          `"You come back for them on the sixth of next month, a day before the half moon, and if they are late you wait three nights more, and not one more. Your master will tell you the tides are against you at the landing, and he will be right; the dark is still the dark. Between, you will show yourself on the coast as far from that cove as you please: the more noise elsewhere, the better."`,
           `"Your log will say that you cruised off the coast. Nothing of this goes in any letter you write, nor in the Gazette, ${surname}, whatever comes of it."`),
         question: "What do you ask him?",
         choices: [
-          { label: "What becomes of them, if no signal is made on the seventh night.",
-            reply: paragraphs(`"Then you wait the two nights after, and not one more, and you come away." He looks at the chart, not at you. "In June a boat lay off for five nights for men who never came. Do not do the same. If they are taken, the next people we send will need a ship to send them in."`),
+          { label: "What becomes of them, if no signal is made on the sixth.",
+            reply: paragraphs(`"Then you wait the three nights after, and not one more, and you come away." He looks at the chart, not at you. "In June a boat lay off for five nights for men who never came. Do not do the same. If they are taken, the next people we send will need a ship to send them in."`),
             effects: [meet, { regard: "dauvergne", by: 1 }] },
           { label: `Whether ${lisle?.short ?? "your second lieutenant"} may go ashore with them, to see them off the beach.`,
             reply: paragraphs(`"No. He is to stay in the boat, and the boat is to stay in the water. A King's officer taken on that beach in a blue coat is a prisoner of war. Taken out of it, he is a spy, and so are they." He lets that be understood. "I am told he speaks French like a Breton. Let him do it from the boat."`),
@@ -140,7 +140,7 @@ export function passengers(c: Career): SceneScript {
   };
 }
 
-/** The council in the cabin: a Jersey pilot or the master and his chart, and the night. */
+/** The council in the cabin: a Jersey pilot or the master and his chart, and when the boat goes in (T170). */
 export function council(c: Career): SceneScript {
   const ship = c.ship.name, master = personIn(c, "master"), penhallow = master?.short ?? "your master";
   const lisle = personIn(c, "second-lieutenant")?.short ?? "your second lieutenant";
@@ -161,21 +161,20 @@ export function council(c: Career): SceneScript {
             reply: paragraphs(`${penhallow} says nothing, but he sits up half the night with the chart and the sailing directions, and the boatswain is told to see the leads armed and the lines new marked.`),
             effects: [{ service: { pilot: "master" } }, { regard: "master", by: 1 }] },
         ] },
-      { title: "The night", lines: paragraphs(
-          `${penhallow} lays it out on the table. On the dark of the moon, the twenty-ninth, the tides are springs: the darkest night of the month, but the beach a quarter of a mile of sand at low water, the streams off the cape running hard, and a boat that touches on a falling tide left high and dry.`,
-          `"At the half moon, sir, the seventh of next month, we have the neaps: an easy tide, the boat in the water all night, a little light to see the rocks by. And a little light for them to see us by." ${lisle} says the moon sets about midnight at the half; after that it is dark enough.`,
-          `Captain d'Auvergne advised the dark.`),
-        question: "Which night?",
+      { title: "The tide", lines: paragraphs(
+          `${penhallow} lays it out on the table. The new moon is the twenty-ninth, and the tides are springs: high water at the cove about seven in the evening, then a fall of near forty feet, the beach a quarter of a mile of sand at low water, the streams off the cape running hard, and a boat that touches on a falling tide left high and dry.`,
+          `"We could send her in on the flood, sir, near high water, with the last of the dusk on the water: the boat floats all the way to the sand and off again, and they'll see us come. Or we send her in the middle watch, in the full dark, whatever the tide is doing, and the people haul her down to the water after." ${lisle} says the moon is no help to anyone either way: it sets with the sun.`),
+        question: "When does the boat go in?",
         choices: [
-          { label: "The dark of the moon, the 29th of November.",
-            reply: paragraphs(`"The dark it is, sir." ${penhallow} rolls up the chart. "Then we'll want the tide made before we go in, and the boat off the beach before it turns."`),
-            effects: [{ service: { night: "dark" } }, { regard: "dauvergne", by: 1 }] },
-          { label: "The half moon, the 7th of December.",
-            reply: paragraphs(`"Thank you, sir." ${penhallow} looks easier than you have seen him since Plymouth. A week more at Gorey, the passengers kept below, and the chevalier asking every day when.`),
-            effects: [{ service: { night: "half-moon" } }, { regard: "master", by: 1 }] },
+          { label: "On the flood, near high water, in the last of the dusk.",
+            reply: paragraphs(`"Thank you, sir." ${penhallow} looks easier than you have seen him since Plymouth. "Then we'll be off the cove by four, and stand in as the light goes."`),
+            effects: [{ service: { hour: "flood" } }, { regard: "master", by: 1 }] },
+          { label: "In the middle watch, in the full dark, whatever the tide.",
+            reply: paragraphs(`"The dark it is, sir." ${penhallow} rolls up the chart. "Then we'll lie off till eleven, and the boat must be off the beach before the ebb leaves her."`),
+            effects: [{ service: { hour: "middle-watch" } }] },
         ] },
       { title: "The run in", lines: paragraphs(
-          `On the evening before the night chosen the ${ship} weighs from Gorey roads with four passengers below, and stands out to the southward for the bay of Saint-Brieuc.`) },
+          `On the morning of the twenty-eighth the ${ship} weighs from Gorey roads with four passengers below, borne on her books as supernumeraries for victuals, and stands out to the southward for the bay of Saint-Brieuc.`) },
     ],
   };
 }

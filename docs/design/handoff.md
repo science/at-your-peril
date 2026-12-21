@@ -595,6 +595,21 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T170: the Jersey service's nights (2026-12-21, strangers worktree, session ce)
+
+Plan and "As built": `the-jersey-nights.md`. Where it lives:
+
+- The nights: `LANDING_NIGHTS`, `PICKUP_NIGHTS`, `landingLevel(seed, night, hour)` and `pickupLevel(seed, night)`
+  in `src/cli/landing-level.ts`. The capsize is `Service.capsize` in `src/orders/landing.ts`; the first
+  lieutenant's advice is `SurfAdvice`, pushed from `lanterns.ts`.
+- The career: `Service.landingNight`, `pickupNight`, `goldLost`, `hour` and `serviceDate`, `serviceHour` in
+  `src/exercise/career.ts`; the transitions in `landingEnded`, `pickupEnded` and `goOnWithoutGold`
+  (`src/exercise/service.ts`); the capsized stage in `src/cli/career-flow.ts`.
+- The week: `Week.first`, `weekDays(week)`, `dayEpoch(day, first)` in `src/exercise/week.ts`. `WEEK_DAYS` is
+  kept as the length of a week from the 29th (the weather of older saves).
+- Found: a test that plays a landing night must hold the ship near the cove until the light is seen. Left to
+  the master, she either grounded or was stood off many miles (`test/cli/landing-nights.test.ts`, `sendBoat`).
+
 ### The user's UAT of 2026-12-21: the bow chasers, T158 and T162 (uat-mends worktree, session 48)
 
 From journal `2026-12-21T04-28-56-first-command.jsonl` (`npx tsx src/cli/journal.ts replay` it to see each line now).

@@ -37,6 +37,8 @@ export interface CommandLogHeader {
   damage?: "umpires" | "real";
   /** The landing's night as the career chose it at Jersey, when it was not the dark of the moon (mission-2-joined.md). */
   night?: number;
+  /** When the landing's boat went in, as the career chose in the council (T170), when it was the middle watch. */
+  hour?: "flood" | "middle-watch";
   /** The marines lent for a raid played from the career (mission-2-joined.md, J3). */
   marines?: number;
   /** The anchorage played from the career's week (J4): the day's blow, and no stranger. */

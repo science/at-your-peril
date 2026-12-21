@@ -56,6 +56,13 @@ service" was the period's phrase for work the orders did not describe.
 
 ## The mission in brief
 
+> **T170 (2026-12-21, the user's decisions; `the-jersey-nights.md`):** the nights are now designed, not drawn
+> or chosen. D'Auvergne's friends come down to the cove on the 28th, 29th and 30th of November, and the
+> landing is only on their signal: the 28th too rough (a boat forced in likely capsizes, the gold lost), the
+> 29th feasible, the 30th a gale and the landing failed. The pickup is on the 6th of December, a day before
+> the half moon, with the three nights after. The council's choice is no longer the night but the hour: in on
+> the flood near high water, or in the middle watch. What follows keeps the plan as it was written.
+
 Late in 1796 the *Pelican* carries four French royalists to a cove in the bay of Saint-Brieuc and
 lands them on the dark of the moon (the new moon fell on 29 November 1796). For a week she draws the
 French authorities' eyes elsewhere: she raids batteries and lookout posts along the coast, far from

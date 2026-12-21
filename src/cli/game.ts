@@ -11,7 +11,7 @@ import type { AnchorageDay } from "./anchorage-level.ts";
 import type { CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { doubtWords } from "../orders/dead-reckoning.ts";
-import { newCareer, PELICAN_PEOPLE, serviceDate, type Career } from "../exercise/career.ts";
+import { newCareer, PELICAN_PEOPLE, serviceDate, serviceHour, type Career } from "../exercise/career.ts";
 import { named } from "../present/speaker.ts";
 import { anchorageOptionsFor } from "../exercise/service.ts";
 import { GALE } from "./anchorage-level.ts";
@@ -66,6 +66,8 @@ export interface LevelOptions {
   service?: true;
   /** The landing's night, as the career chose it, where no career is read (the career's harness, play-career.ts). */
   night?: number;
+  /** When the landing's boat goes in (T170), likewise. */
+  hour?: "flood" | "middle-watch";
   /** The marines lent for a raid, likewise. */
   marines?: number;
   /** The anchorage as a day of the week, likewise (J4): the day's blow, and no stranger. */
@@ -105,6 +107,9 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const serviceStore = o.service && o.save !== null && o.save !== undefined && !replay ? careerStore(o.save, dir) : null;
   // The night chosen at Jersey: from the career, or from the log of a night played from it (kept in its header).
   const night = replay ? replay.header.night : serviceStore ? serviceDate(serviceStore.load()) : o.night;
+  // When the boat goes in, as the council chose (T170): kept in the header only when it is the middle watch.
+  const hourRead = replay ? replay.header.hour : serviceStore ? serviceHour(serviceStore.load()) : o.hour;
+  const hour = name === "landing" && hourRead === "middle-watch" ? hourRead : undefined;
   // The marines the admiral lent, for a raid from the career (J3), or from the log of one.
   const lent = serviceStore ? raidOptionsFor(serviceStore.load() ?? { fittings: [] }).marines : undefined;
   // The raid as the career's day (J6, finding 4): her name, the week's day, its wind and sea, and a seed of the
@@ -126,7 +131,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const anchorageDay: AnchorageDay | undefined = replay ? replay.header.anchorage : day ? { ship: day.ship, day: day.day, ...(day.first !== undefined ? { first: day.first } : {}) } : o.anchorage;
   const world = scenario.create(seed, {
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
-    ...(night ? { night } : {}), ...(marines ? { marines } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
+    ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(marines ? { marines } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
     ...(raidDay ? { raid: raidDay } : {}), ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
   });
   // The captain's own soundings on this coast (T103): from the log played again, else the career's, else as passed.
@@ -173,7 +178,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (!world.people && ours(world).ship.name === "Pelican") world.people = PELICAN_PEOPLE.map(({ role, name, short, french }) => ({ role, name, short, ...(french ? { french } : {}) }));
   const session = createSession(world, {
     autoPause: o.autoPause, scenario: name, seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
-    ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(night ? { night } : {}), ...(marines ? { marines } : {}),
+    ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(marines ? { marines } : {}),
     ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}), ...(raidDay ? { raid: raidDay } : {}),
     ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
     ...(chartNotes?.length ? { chartNotes } : {}),

@@ -128,7 +128,7 @@ describe("the interlude, played", () => {
     expect(r.text).toContain("GOREY  (Mont Orgueil, Jersey, November 1796)");
     r = type(flow, "", "1", "3", "2", "1", "2", "2");
     expect(r.text).toContain("THE RUN IN");
-    expect(store.now()!.service).toEqual({ berth: "cable-tier", nephew: "refused", told: "all", pilot: "master", night: "half-moon" });
+    expect(store.now()!.service).toEqual({ berth: "cable-tier", nephew: "refused", told: "all", pilot: "master", hour: "middle-watch" });
     const end = toEnd(flow);
     expect(end.text).toMatch(/A PARTICULAR SERVICE/);
     expect(end.last.then).toEqual({ level: "landing", service: true });

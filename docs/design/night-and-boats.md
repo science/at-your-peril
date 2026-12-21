@@ -200,7 +200,9 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   08:00 local mean time at its place, agreed with at-your-peril-21. Erquy, at 2.47° west, keeps time about ten
   minutes behind Greenwich, so 08:00 there is 08:10 at Greenwich.
 - **The night:** the dark of the moon, 29 November 1796 (the research note's new moon). As built, that night
-  is kept whatever the tide (Decided here, 13).
+  is kept whatever the tide (Decided here, 13). T170 (2026-12-21, `the-jersey-nights.md`) makes the landing's
+  nights the 28th (too rough) and the 29th (feasible), designed, and the pickup's the 6th to the 9th of December;
+  the career's choice at Jersey is the hour (on the flood from 16:00, or the middle watch from 23:00).
 - **The place:** Erquy's beach (about 48.636 N, 2.47 W) on the real bay, from `loadCoast()`. For the unit
   tests, and for any level that wants a small sea, `fixtureBay()` (`src/coast/fixture-bay.ts`): a cove with a sandy beach between rocky points, land
   behind, and a tide of the Saint-Malo kind (ESTIMATE constants).

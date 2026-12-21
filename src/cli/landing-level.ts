@@ -45,6 +45,9 @@ export function landingNightOf(n: unknown): LandingNight {
 }
 /** The ship's clock at the start: 16:00 (s after 08:00), before sunset, so the light is seen to go. */
 export const LANDING_START = 8 * 3600;
+/** When the boat goes in (T170, the council): on the flood near high water, from four (as before), or in the middle watch, from eleven. */
+export type LandingHour = "flood" | "middle-watch";
+const HOUR_START: Record<LandingHour, number> = { flood: LANDING_START, "middle-watch": 15 * 3600 };
 /** The lantern's first group of flashes: 20:00. */
 const LANTERN_FROM = 12 * 3600;
 /** Erquy keeps local mean time about ten minutes behind Greenwich: 08:00 there is 08:10 at Greenwich (model 9). */
@@ -106,10 +109,13 @@ function landfall(world: World, seed: number, level: string): void {
   knownPoint(world, LANDFALL_NM.most * NAUTICAL_MILE, { kind: "land", name: level === "pickup" ? "the land" : "Jersey" });
 }
 
-/** The landing level on the night named (T170): the 29th, the new moon, unless the 28th is named. */
-export function landingLevel(seed = 1, night: LandingNight = 29): World {
+/**
+ * The landing level on the night named (T170): the 29th, the new moon, unless the 28th is named; begun at four for the
+ * flood near high water, or at eleven for the middle watch, as the captain chose in the council.
+ */
+export function landingLevel(seed = 1, night: LandingNight = 29, hour: LandingHour = "flood"): World {
   const n = LANDING_NIGHTS[night];
-  const world = coveNight(seed, landingEpoch(night), swellFor(n.atEight, n.wind.kn), "landing", n.wind);
+  const world = coveNight(seed, landingEpoch(night), swellFor(n.atEight, n.wind.kn), "landing", n.wind, HOUR_START[hour]);
   world.shoreParties = [{
     id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ship",
     names: ["the count", "his nephew", "the priest", "the young woman"],
@@ -178,13 +184,13 @@ function coveChart(bay: Coast): Coast {
   return { ...bay, chart: periodChart(bay, COVE_CHART) };
 }
 
-/** The cove at four in the evening of the day `epoch` names, she hove to three miles off with the swell given. */
-function coveNight(seed: number, epoch: number, swell: number, level: string, wind: { from: number; kn: number } = { from: 270, kn: WIND_KN }): World {
+/** The cove at four in the evening (or at `start`) of the day `epoch` names, she hove to three miles off with the swell given. */
+function coveNight(seed: number, epoch: number, swell: number, level: string, wind: { from: number; kn: number } = { from: 270, kn: WIND_KN }, start = LANDING_START): World {
   const world = createWorld({
     cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 210, speedKn: 3,
     wind, seed, waveHeight: swell,
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", wind.kn),
-    origin: FIXTURE_ORIGIN, coast: coveChart(fixtureBay()), t: LANDING_START, epoch,
+    origin: FIXTURE_ORIGIN, coast: coveChart(fixtureBay()), t: start, epoch,
   });
   // She lies hove to, three miles off: the master heaves her to before the level begins, as in the first demo.
   // Placed there first (T87): hove to at the world's origin, on the beach, she kept the master's lead going, his
@@ -193,7 +199,7 @@ function coveNight(seed: number, epoch: number, swell: number, level: string, wi
   ours(world).ship.y = 3 * NAUTICAL_MILE;
   issueOrder(world, { kind: "heave-to" });
   for (let i = 0; i < 1200 && ours(world).order; i++) stepWorld(world);
-  world.t = LANDING_START;
+  world.t = start;
   world.sea.waveHeight = swell;
   world.sky = undefined;
   ours(world).ship.x = 0;
@@ -217,7 +223,7 @@ function landingOrders(world: World): LevelOrders {
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
     lines: [
       `You are to proceed with His Majesty's sloop under your command to the cove on the coast of Brittany that now bears ${cove} of you, and there land the four persons embarked with you, unseen, before first light. The cove lies between two rocky points, the west point the lower, each with a reef running off its end; its beach is sand, and the ground off it sand and shell.`,
-      "Their friends will show a light from the head of the cove, in groups of three flashes, from about eight o'clock in the evening. You will answer it with a single light toward the shore, and not before; then send the passengers in by your boat. Until then you will keep your ship darkened.",
+      `Their friends will come down to the cove on the nights of the 28th, the 29th and the 30th of November; this is the night of the ${new Date(world.epoch!).getUTCDate()}th. They will show a light from the head of the cove, in groups of three flashes, from about eight o'clock in the evening. You will answer it with a single light toward the shore, and not before; then send the passengers in by your boat, on that signal and no other. Until then you will keep your ship darkened.`,
       "When they are landed you will stand off, so as to be out of sight of the land by daylight. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
     ],
     places: COVE_PLACES,

@@ -1,10 +1,10 @@
 /**
  * Mission 2's opening scenes (tickets.md, T84; a-particular-service.md, "The interlude before it", 4 to 7): Jersey,
  * the passengers, and the council on the pilot and the night, each choice written to the career's `service` for the
- * mission's phases to read; the night read by the landing level through `serviceNight` (agreed with night-and-boats).
+ * mission's phases to read; the hour the boat goes in read by the landing level through `serviceHour` (T170).
  */
 import { describe, expect, it } from "vitest";
-import { acquaintance, migrateCareer, newCareer, serviceNight, type Career } from "../../src/exercise/career.ts";
+import { acquaintance, migrateCareer, newCareer, serviceHour, type Career } from "../../src/exercise/career.ts";
 import { MISSIONS } from "../../src/exercise/missions.ts";
 import { SCENES } from "../../src/exercise/interlude.ts";
 import { applyEffects, type SceneScript } from "../../src/exercise/scenes.ts";
@@ -33,8 +33,8 @@ describe("mission 2's opening scenes (T84)", () => {
 
   it("at Jersey, d'Auvergne gives the cove, the signals, the nights, the cargo, and no Gazette", () => {
     const t = text(SCENES.jersey(after("gazetted")));
-    for (const x of [/Mont Orgueil/, /Erquy/, /three flashes/, /one light/, /dark of the moon, the twenty-ninth/, /half moon a week after/,
-      /I advise the dark/, /Seven nights after/, /the two nights after/, /gold and letters/, /abolished it in the spring/, /Gazette/]) expect(t).toMatch(x);
+    for (const x of [/Mont Orgueil/, /Erquy/, /three flashes/, /one light/, /by the evening of the twenty-eighth/, /three nights/,
+      /on that signal and no other/, /the sixth of next month, a day before the half moon/, /three nights more/, /gold and letters/, /abolished it in the spring/, /Gazette/]) expect(t).toMatch(x);
   });
 
   it("how the first command went colours how he is received", () => {
@@ -53,17 +53,17 @@ describe("mission 2's opening scenes (T84)", () => {
     expect(acquaintance(c, "kerhallec")!.regard).toBe(-2);
   });
 
-  it("the pilot or the chart, and the night: written for the landing (serviceNight) and the shore", () => {
+  it("the pilot or the chart, and the hour the boat goes in (T170): written for the landing (serviceHour) and the shore", () => {
     const base = after("gazetted");
-    expect(serviceNight(base)).toBe("dark");
-    expect(serviceNight(undefined)).toBe("dark");
+    expect(serviceHour(base)).toBe("flood");
+    expect(serviceHour(undefined)).toBe("flood");
     const pilot = play(base, SCENES.council(base), [0, 1]);
-    expect(pilot.service).toEqual({ pilot: "smuggler", night: "half-moon" });
-    expect(serviceNight(pilot)).toBe("half-moon");
+    expect(pilot.service).toEqual({ pilot: "smuggler", hour: "middle-watch" });
+    expect(serviceHour(pilot)).toBe("middle-watch");
     expect(pilot.ashore.some((p) => p.id === "renouf")).toBe(true);
     const chart = play(base, SCENES.council(base), [1, 0]);
-    expect(chart.service).toEqual({ pilot: "master", night: "dark" });
-    expect(serviceNight(chart)).toBe("dark");
+    expect(chart.service).toEqual({ pilot: "master", hour: "flood" });
+    expect(serviceHour(chart)).toBe("flood");
   });
 
   it("every line fits the terminal", () => {

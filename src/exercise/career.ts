@@ -396,8 +396,10 @@ export function migrateCareer(raw: unknown): Career {
  * the landing level (through `serviceNight`, agreed with night-and-boats), the rest as the odds ashore (phase 5).
  */
 export interface Service {
-  /** The dark of the moon, 29 November 1796 (springs), or the half moon, 7 December (neaps). */
+  /** T84's choice of night, in saves before T170: read by `serviceHour` ("half-moon" as the flood, "dark" as the middle watch). */
   night?: "dark" | "half-moon";
+  /** When the boat goes in (T170, the council): on the flood near high water, or in the full dark of the middle watch. */
+  hour?: "flood" | "middle-watch";
   /** A Jersey smuggler shipped as pilot, or the master and the chart. */
   pilot?: "smuggler" | "master";
   /** Where the passengers berth: the captain's cabin, the gunroom, or the cable tier out of the people's sight. */
@@ -434,9 +436,10 @@ export function serviceDate(c?: Career | null): number {
   return c?.service?.part === "pickup" ? c.service.pickupNight ?? 6 : c?.service?.landingNight ?? 28;
 }
 
-/** The night the passengers are landed: as chosen at Jersey, else the dark of the moon (a career that skipped it, or none). */
-export function serviceNight(c?: Career | null): "dark" | "half-moon" {
-  return c?.service?.night ?? "dark";
+/** When the boat goes in (T170): as chosen in the council; older saves' night read ("half-moon" the flood, "dark" the middle watch); else the flood. */
+export function serviceHour(c?: Career | null): "flood" | "middle-watch" {
+  const s = c?.service;
+  return s?.hour ?? (s?.night === "dark" ? "middle-watch" : "flood");
 }
 
 /** A career saved waiting at mission 2's close before Sir Edmund's answer followed it (T110) is given it. */

@@ -13,7 +13,7 @@ import type { Progress } from "../exercise/progress.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { knots } from "../core/units.ts";
 import { thickWeather } from "./thick-weather.ts";
-import { landingLevel, landingNightOf, pickupLevel, pickupNightOf, type CoveDay } from "./landing-level.ts";
+import { landingLevel, landingNightOf, pickupLevel, pickupNightOf, type CoveDay, type LandingHour } from "./landing-level.ts";
 import { anchorageLevel, type AnchorageDay, type AnchorageOptions } from "./anchorage-level.ts";
 
 /**
@@ -54,7 +54,7 @@ export function sailDrill(seed = 1): World {
 
 /** What a scenario may start from: working up reads the saved progress (and tests may skip par). */
 export interface ScenarioOptions {
-  progress?: Progress; par?: boolean; part?: number; night?: number; marines?: number;
+  progress?: Progress; par?: boolean; part?: number; night?: number; hour?: LandingHour; marines?: number;
   /** The anchorage as a day of the week: the blow from the week's draw, and whether the stranger comes in. */
   blow?: AnchorageOptions["blow"]; stranger?: boolean;
   /** The raid as the career's day (J6, finding 4). */
@@ -109,7 +109,7 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "HMS Pelican, 18, brig-sloop, hove to three miles off a cove at four in the evening, the sun about to set. Four passengers "
       + "are aboard, to be landed unseen before first light; their friends will show a light on the shore. help night for "
       + "darkening ship and the lantern signal, help landing for the boat.",
-    create: (seed?: number, o?: ScenarioOptions) => landingLevel(seed ?? 1, landingNightOf(o?.night)),
+    create: (seed?: number, o?: ScenarioOptions) => landingLevel(seed ?? 1, landingNightOf(o?.night), o?.hour),
   },
   // The pickup (mission-2-joined.md, J5): played from the career's mission 2, and not in the level menu.
   pickup: {

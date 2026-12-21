@@ -60,3 +60,31 @@ as "middle-watch".
 5. The council's new choice and the start hour. Tests: the choice; old saves read.
 6. Words: d'Auvergne, the orders, help, the player guide, `a-particular-service.md`, `night-and-boats.md`; the
    career transcript tests.
+
+## As built (2026-12-21)
+
+All six steps are built, test-first, in the order above.
+
+- **Step 1** (`src/cli/landing-level.ts`): `LANDING_NIGHTS` holds the 28th and the 29th, each night's wind and
+  surf at eight. The 28th sets `Service.capsize` (0.7), so a broach capsizes the boat and loses the gold
+  (`src/orders/landing.ts`). The first lieutenant's `SurfAdvice` comes after the first light is seen
+  (`lanterns.ts`). The pickup's nights are `PICKUP_NIGHTS`, 6 to 9.
+- **Step 2** (`src/exercise/service.ts`, `landingEnded`): a night not used goes on to the next, nothing counted.
+  The 28th capsized offers the night again or `goOnWithoutGold` (d'Auvergne's regard -2, seamanship -1, a line
+  in his letter and in Sir Edmund's answer). The 29th not used: the 30th's gale is told and the landing has
+  failed, an honest attempt played again from the 28th. The plan's first default said the outcome was "empty";
+  it was changed to an honest attempt, so that the career is not ended by a night not used.
+- **Step 3** (`src/exercise/week.ts`): `Week.first` and `weekDays(week)`; `dayEpoch(day, first)`. The weather is
+  drawn for every day of the week; a week from the 29th draws the same weather as before. The raid and the
+  anchorage from the week take `first` and keep it in the command log's header. Old weeks hold no `first` and
+  are read as the 30th.
+- **Step 4** (`pickupEnded`, `pickupNotMade`): not taken off, she stands off and comes back the next night; after
+  the 9th they are left ashore, an honest attempt, played again from the 6th. The pickup's orders name the
+  night and how many nights she may still wait.
+- **Step 5** (`src/exercise/jersey.ts`, `serviceHour` in `career.ts`): the council's beat "The tide". The master
+  warns of the springs; the captain chooses "flood" (the level begins at 16:00, as before) or "middle-watch"
+  (it begins at 23:00). `Service.hour`, carried by `startLevel`, `play.ts` and the command log's header (only
+  when it is the middle watch). Old saves: "half-moon" is read as the flood, "dark" as the middle watch.
+- **Step 6:** d'Auvergne's arrangement at Mont Orgueil, the landing's and the pickup's orders, the run in (the
+  passengers borne as supernumeraries), the help's career topic, `docs/player/career.md` and `landing.md`, and
+  notes in `a-particular-service.md` and `night-and-boats.md`.

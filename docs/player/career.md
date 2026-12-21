@@ -79,19 +79,26 @@ enemies. After the first command:
   berth them, what you tell the nephew, and how much you tell your first lieutenant are remembered,
   and will tell ashore.
 - **The council**: a Jersey smuggler as pilot, who knows the rocks and the patrols and talks in
-  taverns, or your master and the chart; and the night: the dark of the moon (the darkest night,
-  but spring tides, wide beaches and strong streams) or the half moon (gentler tides, and a little
-  light, for you and for them). The landing will be on the night you choose.
+  taverns, or your master and the chart; and, the tides being springs, when the boat goes in: on the
+  flood near high water, in the last of the dusk (the level begins at four), or in the full dark of
+  the middle watch, whatever the tide (it begins at eleven).
 
 ## A particular service (mission 2)
 
 The mission is played in parts, in order:
 
-1. **The landing night**: the landing level (see [Landing people on a beach](landing.md)), on the
-   night you chose at Jersey. When it ends, choose `quit` to go on with the career. If the
-   passengers are not landed by daylight, the night counts as an attempt and is played again (or
-   skipped, as any mission tried honestly). Left unfinished, the career waits at it.
-2. **The week**: six days off the coast before she goes back for the party, a choice each morning,
+1. **The landing nights**: the landing level (see [Landing people on a beach](landing.md)). Captain
+   d'Auvergne's friends come down to the cove three nights, the 28th, the 29th and the 30th of
+   November, and you land them only on their signal. The 28th blows fresh from the west-north-west,
+   with a heavy surf on the beach; the 29th, the new moon, is a fair night, though not a calm one.
+   When a night ends, choose `quit` to go on with the career. A night not used is followed by the
+   next, nothing counted. A boat capsized in the surf brings everyone back but loses the gold: the
+   career's pages offer that night again, or to go on to the 29th without it, which is remembered.
+   If the 29th is not used, the 30th blows a gale, she cannot close the coast, and the landing has
+   failed: it counts as an attempt and is played again from the 28th (or skipped, as any mission
+   tried honestly). Left unfinished, the career waits at it.
+2. **The week**: from the morning after the landing to the morning of the 5th of December (seven days
+   from the 28th, six from the 29th) off the coast before she goes back for the party, a choice each morning,
    told in the career's own pages (see [The week](the-week.md)). Each day is kept as it is done:
    `quit` leaves the week, and Your career takes it up again at the same morning.
    - **The raid on Erquy's battery**, chosen at a morning, is yours to command: the first lieutenant
@@ -99,12 +106,14 @@ The mission is played in parts, in order:
      raids](batteries.md)), with the marines if the admiral lent them. When it ends (the party back
      aboard, or she stands off), `quit` goes on with the career: the evening's report tells what it
      did to the battery and what it cost, and the next morning follows.
-3. **The pickup**: after the week's report, the seventh night after the landing, at the same cove.
-   The passengers show their light from about eight; answer it, hoist out the cutter and `take off
+3. **The pickup**: after the week's report, on the 6th of December, a day before the half moon, at
+   the same cove, and the three nights after if they are not taken off. The passengers show their
+   light from about eight each night; answer it, hoist out the cutter and `take off
    the shore party`. With them aboard and the boat back, the mission ends. Its outcome is by what the
    week did: one battery destroyed is what was hoped for; a second, or a prize as well, is better;
-   none at all is a poor return. Left ashore at daybreak, the night is played again (or skipped, as
-   any mission tried honestly).
+   none at all is a poor return. Left ashore at daybreak, she stands off and comes back the next night;
+   left ashore on the 9th, the last, it counts as an attempt and is played again from the 6th (or
+   skipped, as any mission tried honestly).
    If either night ends with her aground, it costs you: on sand she comes off on the next flood, and
    if that is after first light the shore sees her; on rock she is holed as well, and the week's first
    day goes to the carpenter. Either way Captain d'Auvergne thinks the less of it, and his letter

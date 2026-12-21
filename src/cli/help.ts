@@ -1607,15 +1607,15 @@ It counts as par: the par letter, and nothing better.
 
 Scenes between missions: a page or two, then a choice, typed as its number. The first are the
 letters at Plymouth, the dockyard's refit, the Admiral's summons, and at Jersey the service:
-the passengers, a pilot or the chart, and the dark of the moon or the half moon. Some
+the passengers, a pilot or the chart, and in on the flood or in the middle watch. Some
 choices trade one good for another: the contractor's bad beef
 condemned pleases your people and makes the yard at Plymouth slow for you; let pass, the yard
 obliges you and your people, who eat it, are the sourer for it. The next mission, A particular
-service: the landing night (quit when it ends to go on), then the week's six mornings in the
-career's pages, each day kept as it is done. The raid on Erquy chosen at a morning is played
-(by day or night). After the six days, the pickup night at the cove; the passengers taken off end
-the mission. Then Gorey, where they go ashore, and d'Auvergne at Mont Orgueil; and Sir Edmund's
-answer to d'Auvergne's private letter. Nothing goes in the Gazette: the service esteems you.
+service: the landing, the 28th or 29th of November (quit when it ends to go on); the week's
+mornings to 5 December in the career's pages, each kept as done (a raid chosen is played);
+the pickup on the 6th, or the three nights after. The passengers taken off end the mission.
+Then Gorey, where they go ashore, d'Auvergne at Mont Orgueil, and Sir Edmund's answer to his
+private letter. Nothing goes in the Gazette: the service esteems you.
 
 Your papers (type papers at the menu or in a scene): your commission, your name in the service,
 the letters kept, your accounts, the people you know and how each stands with you, the yards

@@ -3,6 +3,18 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-21 (T170: the Jersey service's nights)
+
+The user's decisions (relayed by the coordinator; `the-jersey-nights.md`). The landing's nights are designed, not
+drawn: d'Auvergne's friends come down on the 28th, 29th and 30th of November 1796, and the boat goes in only on
+their signal. The 28th is too rough: forcing the boat in likely capsizes her, the gold is lost and everyone is
+saved; the night may be played again, and going on without the gold lowers his regard privately. The 29th, the
+new moon, is feasible but not calm. The 30th is a gale and the landing has failed. The pickup is on the 6th of
+December, a day before the half moon, the light shown each night to the 9th. The week runs from the landing to
+the 5th. The council's choice of night goes: the master warns of the spring tides, and the captain chooses to go
+in on the flood near high water or in the middle watch. Defaults taken in this session: the 30th's gale and the
+9th's pickup missed are honest attempts, played again, rather than outcomes that end the mission.
+
 ## 2026-12-20 (T148: orders read by Jev alone)
 
 - **Orders go to Jev alone by default; the model tier is frozen behind `--model`** (the user, through the
