@@ -469,6 +469,26 @@ here, for the user to overrule, are marked **(default)**.
   fire?"; at par he says nothing until she is within their true reach; a good one (+1) also says when she is.
   The master's table-reading is left for later: its consumer, the tables, is still being mended (the found list).
 
+## As built: K5 and K6 (2026-12-20, session 21)
+
+K5a to K5d and K6a to K6d are built as "K5 revised" and "K6 revised" above have them; the handoff log has where each
+lives. Nothing in a fight changes unless the career's ledger has moved the spirits (as the spirits did before) or
+`--nerve` brings the officers' skills aboard. Golden unchanged.
+
+**K5e, the measure: a loved and a hated captain** (`./scripts/test.sh escorts straight --seeds 1-20 --damage real
+--escorts coordinated --nerve`, with `--belief 2`, none, and `--belief -2`; before T144's strangers):
+- **Loved (+2):** won 19 of 20, lost 1 (seed 7); a crew broke in 5 games, flagged in 18; our men out 30.9 on average;
+  won fights' median 52.7 minutes; the captain struck down in 5.
+- **Ordinary:** won 19, lost 1 (seed 7); a crew broke in 3, flagged in 19; men out 31.3; median 44.5 minutes; struck
+  down in 3.
+- **Hated (-2):** won 19, lost 1 (seed 7); a crew broke in 7, flagged in 19; men out 34.5; median 58.7 minutes; struck
+  down in 3.
+
+What it says: belief moves the fight a little (a hated captain's crews break more and the fight is longer and
+bloodier) but far less than the dice. A loved crew broke more often than an ordinary one here, because its captain
+was struck down in five games, not three: each game's dice part as soon as anything differs. Question 7 (how much
+belief weighs beside quality) is still open for the interview; the measure gives it figures, and nothing was tuned.
+
 ## What mission 3 needs (proposals for the interview)
 
 Mission 3 (`the-fleet-is-out.md`) needs nothing from K for its phases 1 and 2. Its later phases lean on the company
