@@ -823,6 +823,8 @@ The user's interview (`tickets.md`, T151). All in `src/orders/convoy.ts`:
 - The letter (`first-command.ts`): "X, having struck, made off while I was engaged with the escort" or "before I could
   take possession of her". The god view's `doing`: "struck; left alone N s, may run in M s (P%)", and "struck and made
   off; ...".
+- Measured (20 seeds a plan, both damages): wins the same within a seed, par the same; struck and unboarded at the
+  day's end 28 -> 5 (straight, which boards none), 16 -> 3 (ruse, whose six prizes are kept). The UAT guide has it.
 - `scripts/escorts.ts` counts the merchants at the end. Tests: `test/orders/struck-runs.test.ts`. The research:
   `docs/references/merchant-masters.md`, "Struck and left"; the roadmap line for warships in the fleet missions.
 
