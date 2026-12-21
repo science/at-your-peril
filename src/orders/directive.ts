@@ -234,6 +234,8 @@ export type DeckIntent =
    * optional activity"): make for the rendezvous with what prizes she has, and let the rest go.
    */
   | { kind: "make-port" }
+  /** An officer sent aloft with a glass, or called down (T133, aloft.ts). */
+  | { kind: "glass-aloft"; down?: true }
   | { kind: "take-off"; boat: string; party?: string; place?: string }
   /**
    * A flag signal to prizes of ours (signalling-prizes.md, PS6): to the vessels named (by id) or to all
@@ -281,6 +283,7 @@ const DECK_SET: Record<DeckKind, true> = {
   "man-guns": true, sweeps: true, yaw: true,
   "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true,
+  "glass-aloft": true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);

@@ -18,7 +18,7 @@ const NO_JEV_VERB = new Set<IntentKind>(["shift-sail" /* named make_sail: the st
  * paid re-record: a new verb or kind changes the key of every recorded answer, so they are added together
  * just before the run. Each must be in the queue; empty the set as the run is made.
  */
-const WAITING_FOR_RERECORD = new Set<IntentKind>(["disguise", "make-port"]);
+const WAITING_FOR_RERECORD = new Set<IntentKind>(["disguise", "make-port", "glass-aloft"]);
 
 const KINDS: Record<IntentKind, true> = {
   steer: true, "full-and-by": true, tack: true, wear: true, "heave-to": true, "make-sail": true, "carry-sail": true, "shift-sail": true,
@@ -27,7 +27,7 @@ const KINDS: Record<IntentKind, true> = {
   quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
   gauge: true, rake: true, hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true, bend: true, intercept: true, chasers: true, tow: true, gun: true, refit: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "show-light": true, "repel-boarders": true, departure: true,
   anchor: true, land: true, "take-off": true, storm: true, withdraw: true, discretion: true, rally: true, disguise: true,
-  "man-guns": true, sweeps: true, yaw: true, "make-port": true,
+  "man-guns": true, sweeps: true, yaw: true, "make-port": true, "glass-aloft": true,
 };
 
 const corpus = loadCorpus();

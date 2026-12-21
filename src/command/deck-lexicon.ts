@@ -954,6 +954,29 @@ function readMakePort(said: string, ctx: ParseContext): DeckIntent | null {
   return { kind: "make-port" };
 }
 
+/** Who goes aloft with a glass (T133): an officer named or not, "someone". Read with "the" dropped. */
+const ALOFT_WHO = "(?:mr [a-z]+ |(?:second )?lieutenant |master'?s mate |(?:a )?midshipman |(?:an )?officer |someone |somebody |a hand )?";
+const ALOFT_TO = "(?:aloft|up aloft|(?:up )?(?:to|into) (?:mast ?head|masthead|crosstrees|cross trees|main ?top|maintop|fore ?top|foretop|tops?)|up (?:mast|rigging))";
+const A_GLASS = "(?:a |my |your |his |good |day )?(?:spy ?glass|glass|telescope|spyglass)";
+/** An officer sent aloft with a glass, and called down (T133, the-glass-far-off.md; intent `glass-aloft`). */
+const GLASS_ALOFT = [
+  new RegExp(`^(?:send |get |have )?${ALOFT_WHO}(?:to )?(?:take|carry|bring|get) ${A_GLASS} (?:up )?${ALOFT_TO}$`),
+  new RegExp(`^(?:send|get|have) ${ALOFT_WHO}(?:go )?${ALOFT_TO} with ${A_GLASS}$`),
+  new RegExp(`^${ALOFT_WHO}(?:go|get|lay|jump|run) ${ALOFT_TO} with ${A_GLASS}$`),
+  new RegExp(`^(?:get |send )?${A_GLASS} ${ALOFT_TO}$`),
+  new RegExp(`^(?:send|get|have|put) ${ALOFT_WHO}(?:up )?${ALOFT_TO} with ${A_GLASS}(?: on (?:her|them|it|that sail|strange sail|stranger))?$`),
+];
+const GLASS_DOWN = [
+  new RegExp(`^(?:mr [a-z]+ )?come down(?: from (?:aloft|mast ?head|masthead|crosstrees|tops?))?(?: now)?$`),
+  new RegExp(`^(?:call|bring|get|have) (?:mr [a-z]+|him|officer|lieutenant|(?:officer|lieutenant|man) aloft|glass) down(?: from (?:aloft|mast ?head|masthead))?$`),
+];
+
+function readGlassAloft(said: string): DeckIntent | null {
+  if (GLASS_ALOFT.some((f) => f.test(said))) return { kind: "glass-aloft" };
+  if (GLASS_DOWN.some((f) => f.test(said))) return { kind: "glass-aloft", down: true };
+  return null;
+}
+
 /** The people, as the captain names them for a disguise. */
 const PEOPLE = "(?:the )?(?:people|hands|men|crew|ship's company|lads|watch below)";
 /** Disguise under false colours (T120; the-merchant-masters.md, "Disguise"). Read from words with "the" dropped (`wordsOf`). */
@@ -1392,7 +1415,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const sail = readMakeOf(text, ctx, SAIL_OF_FRAMES, false);
   if (sail) return { kind: "make-of", vessel: sail, sail: true };
   const words = wordsOf(text), said = words.join(" ");
-  const home = readMakePort(said, ctx);
+  const home = readMakePort(said, ctx) ?? readGlassAloft(said);
   if (home) return home;
   if (GRAPPLE_WORDS.includes(said)) return { kind: "grapple" };
   const grappled = boatIn(said, GRAPPLE_FRAMES);

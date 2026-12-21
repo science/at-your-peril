@@ -5766,6 +5766,58 @@
       ]
     },
     {
+      "id": "glass-aloft",
+      "section": "deck",
+      "status": "active",
+      "canonical": "take a glass to the masthead",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "glass-aloft"
+        }
+      },
+      "lexicon": [
+        "take a glass to the masthead",
+        "Mr Lisle, take a glass to the masthead",
+        "send an officer aloft with a glass",
+        "send someone up to the masthead with a glass",
+        "go aloft with the glass",
+        "get a glass to the masthead",
+        "have the master's mate take a glass into the maintop"
+      ],
+      "jev": [
+        "I want somebody up the mast with a telescope to look at her"
+      ],
+      "model": [
+        "she's hull down from here: get an officer up to the crosstrees with the long glass and have him tell us what she is"
+      ]
+    },
+    {
+      "id": "glass-aloft-down",
+      "section": "deck",
+      "status": "active",
+      "canonical": "come down from the masthead",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "glass-aloft",
+          "down": true
+        }
+      },
+      "lexicon": [
+        "come down from the masthead",
+        "Mr Lisle, come down",
+        "call Mr Lisle down",
+        "bring the officer down from aloft"
+      ],
+      "jev": [
+        "that's enough looking, tell him to climb back down"
+      ],
+      "model": [
+        "we've seen what we need of her: have the officer at the masthead come down to the deck"
+      ]
+    },
+    {
       "id": "disguise-hail-french",
       "section": "deck",
       "status": "active",

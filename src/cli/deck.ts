@@ -5,6 +5,7 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { callDown, sendAloft } from "../orders/aloft.ts";
 import { escortsNotStruck, mayMakeForPort } from "../orders/convoy.ts";
 import { takeDeparture } from "../orders/departure.ts";
 import { orderSweeps } from "../orders/sweeps.ts";
@@ -979,8 +980,20 @@ function makePortAnswer(world: World): string {
   return `${who[0]!.toUpperCase()}${who.slice(1)} ${names.length > 1 ? "have" : "has"} not struck, sir.`;
 }
 
+/** An officer sent aloft with a glass, or called down (T133, aloft.ts): the first lieutenant's answer. */
+function aloftAnswer(world: World, down: boolean): string {
+  if (down) {
+    const r = callDown(world);
+    return r.ok ? `Aye aye, sir. ${r.officer}, come down!` : "There's nobody aloft with a glass, sir.";
+  }
+  const r = sendAloft(world);
+  if (r.ok) return `Aye aye, sir. ${r.officer}, take a glass to the masthead!`;
+  return r.why === "already" ? `${r.officer} is at the masthead with a glass already, sir.` : `We're at quarters, sir: ${r.officer} is at his guns.`;
+}
+
 function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "make-port") return [makePortAnswer(world)];
+  if (order.kind === "glass-aloft") return [aloftAnswer(world, !!order.down)];
   if (order.kind === "make-of") return [order.sail ? `${makeOf(world, order.vessel)} ${sailOf(world, order.vessel)}` : makeOf(world, order.vessel)];
   // Our own boat is not grappled: she comes to us (recalling-the-boat.md, R7).
   if (order.kind === "grapple" && order.boat) return [offerRecall(world, order.boat, "own-boat") ? lieutenantAsks(world) : OWN_BOAT];

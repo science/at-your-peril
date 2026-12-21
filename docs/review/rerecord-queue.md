@@ -128,6 +128,29 @@ lines unrecorded until the run. Listed in `WAITING_FOR_RERECORD`. To add just be
 - Tests: `["make_for_port", "make-port"]` in `test/command/deck-jev.test.ts`, and `["make-port", "make-port"]` in
   `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
 
+### T133: an officer sent aloft with a glass (ce, 2026-12-20)
+
+Intent `{ kind: "glass-aloft"; down?: true }` (`src/orders/directive.ts`; tickets.md, T133, question 6): an officer
+sent to the masthead with a glass, so that it reads a strange sail's stages as the deck does, and called down again.
+Read by `readGlassAloft` in `src/command/deck-lexicon.ts` ("take a glass to the masthead", "Mr Lisle, take a glass to
+the masthead", "send an officer aloft with a glass"; "come down from the masthead", "call Mr Lisle down"); carried out
+and answered by the first lieutenant in `src/cli/deck.ts` (`aloftAnswer`, `src/orders/aloft.ts`). Fixture groups
+`glass-aloft` and `glass-aloft-down`, with their Jev and model lines unrecorded until the run. Listed in
+`WAITING_FOR_RERECORD`. To add just before the run:
+- Jev: verb `glass_aloft` ("send an officer to the masthead with a telescope to look at a distant ship, or call him
+  down: 'take a glass to the masthead', 'Mr Lisle, take a glass aloft', 'come down from the masthead'"), with one
+  value `down` (yes or no). In `src/command/decide.ts`: `glass_aloft: "glass-aloft"` in `VERB_KIND`, and `down: true`
+  when the value says so.
+- The model: kind `glass-aloft` in `DECK_KEYS`, with an optional `down: true`, described in the prompt beside
+  `make-of` ("send an officer aloft with a glass to make out a distant ship, or call him down with down: true"); put
+  it into `MODEL_INTENT`.
+- Lines to record: `glass-aloft` jev "I want somebody up the mast with a telescope to look at her", model "she's hull
+  down from here: get an officer up to the crosstrees with the long glass and have him tell us what she is";
+  `glass-aloft-down` jev "that's enough looking, tell him to climb back down", model "we've seen what we need of her:
+  have the officer at the masthead come down to the deck".
+- Tests: `["glass_aloft", "glass-aloft"]` in `test/command/deck-jev.test.ts`, and `["glass-aloft", "glass-aloft"]`
+  in `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
+
 ## Done
 
 ### The re-record of 2026-12-19 (branch worktree-rerecord-morning, run 2026-12-19)
