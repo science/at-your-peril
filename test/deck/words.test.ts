@@ -123,3 +123,13 @@ describe("strange sails lettered on the deck and the chart (T150)", () => {
     expect(orderName({ name: "a strange sail" })).toBe("the strange sail");
   });
 });
+
+describe("a struck ship's label says so (T154)", () => {
+  it("the deck's mark and the chart's pencil add her state after her name", () => {
+    expect(markName({ name: "the chasse-marée on the lee bow", tag: "B", struck: "struck" })).toBe("B, the chasse-marée on the lee bow · struck");
+    expect(markName({ name: "the Vigilante", struck: "prize" })).toBe("The Vigilante · prize");
+    expect(pencilName({ name: "the lug-rigged sail ahead", tag: "B", struck: "struck" })).toBe("B · struck");
+    expect(pencilName({ name: "the Vigilante", struck: "struck" })).toBe("the Vigilante · struck");
+    expect(orderName({ name: "the chasse-marée", tag: "B", struck: "struck" })).toBe("B");
+  });
+});

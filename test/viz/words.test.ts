@@ -28,6 +28,12 @@ describe("the god view's words for a vessel (T29)", () => {
     expect(prize.map((l) => l.text)).toEqual(["Jeune Adèle", "British colours", "keeping two miles off"]);
   });
 
+  it("a struck ship's state in its own line and colour, after her name (T154)", () => {
+    const lines = vesselLines({ name: "Vigilante", tag: "B", colours: "british", nation: "french", struck: "struck" });
+    expect(lines.map((l) => l.text)).toEqual(["B · Vigilante", "struck", "British colours (false)"]);
+    expect(lines[1]!.color).not.toBe(lines[0]!.color);
+  });
+
   it("cuts each line of a vessel out of sight at 17 characters, mid-word if need be, and an ellipsis (T32, T59)", () => {
     const lines = vesselLines({
       name: "Jeune Adèle", colours: "french", nation: "french",

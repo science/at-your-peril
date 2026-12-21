@@ -43,6 +43,7 @@ const tagged = (k: Known | undefined | null): { tag?: string; stage?: string } =
 };
 import { hoistsFlying } from "../orders/signals.ts";
 import { canMakeOut } from "../orders/stages.ts";
+import { struckLabel } from "../orders/struck-known.ts";
 import { colours, type Nation } from "../orders/colours.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { closestToWind } from "../crew/helmsman.ts";
@@ -206,6 +207,8 @@ export interface SeenThing {
   tag?: string;
   /** How far she is made out (T157): named, the stages made out, the name supposed; the page holds her words until it changes. */
   stage?: string;
+  /** Her state if she has struck, as our people know it (T154): "struck", "prize", "ruled beaten". */
+  struck?: string;
   /** What to draw: a class's shape, a sea object's kind, or "sail" for a sail not made out. */
   shape: string;
   /** Offset from our ship (m east, m north), and its heading (deg true). */
@@ -248,6 +251,8 @@ export interface Ghost {
   /** How far she is made out (T157): named, the stages made out, the name supposed; the page holds her words until it changes. */
   stage?: string;
   kind: "vessel" | "mark";
+  /** Her state if she had struck when last seen (T154). */
+  struck?: string;
   shape: string;
   /** Where it was last seen, from where the ship is now (m east, m north), and how long ago (s). */
   dx: number;
@@ -407,6 +412,8 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
       clarity: s.clarity, air: s.air, hidden: s.hidden, range: judgedRange(world, me, v.id),
       ...tagged(k),
     };
+    const struck = struckLabel(world, v, me);
+    if (struck) base.struck = struck;
     // Her colours: as last read of a strange sail; of one known by name, when they can be read now.
     const flown = named ? (colours(v) !== null && canMakeOut(world, me, "deck", v, "colours") ? colours(v) : null) : (k?.made?.colours?.nation ?? null);
     if (flown) base.colours = flown;
@@ -445,7 +452,8 @@ function ghostOf(world: World, me: Vessel, k: Known): Ghost {
   const dx = k.last.x - here.x, dy = k.last.y - here.y;
   const v = world.ships.find((x) => x.id === k.id);
   const shape = k.kind === "mark" ? (world.objects.find((o) => o.id === k.id)?.kind ?? "can") : v && knownByName(world, me, k.id) ? v.shape ?? v.cls.id : "sail";
-  const base = { id: k.id, name: nameOf(world, k), kind: k.kind, shape, dx, dy, ago, ...tagged(k) };
+  const struck = v ? struckLabel(world, v, me) : undefined;
+  const base = { id: k.id, name: nameOf(world, k), kind: k.kind, shape, dx, dy, ago, ...tagged(k), ...(struck ? { struck } : {}) };
   const { along, across } = spread(k.last.range, ago, k.figure?.speedKn ?? null, k.kind === "mark");
   if (k.kind === "mark" || !k.figure) return { ...base, cx: dx, cy: dy, course: null, along, across };
   const run = k.figure.speedKn * KNOT * (world.t - k.figure.t), c = (k.figure.course * Math.PI) / 180;

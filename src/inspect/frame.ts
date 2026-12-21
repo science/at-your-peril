@@ -27,6 +27,7 @@ import { streamAt } from "../coast/streams.ts";
 import { draughtOf } from "../orders/lighten.ts";
 import { skyPlace } from "../core/sky.ts";
 import { nameOf, tagShown } from "../orders/known.ts";
+import { STRUCK_WORDS, struckState } from "../orders/struck-known.ts";
 import { EFFECTIVE } from "../ballistics/strike.ts";
 import { toDeg } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
@@ -602,6 +603,8 @@ export interface ShipFrame {
   name: string;
   /** Her letter in our book (T150), while she is a stranger to us: the god view writes it before her name. */
   tag?: string;
+  /** Her state if she has struck, the truth (T154): "struck", "prize", "ruled beaten", "struck, making sail". */
+  struck?: string;
   classId: string;
   className: string;
   dims: { lwl: number; beam: number; clrX: number };
@@ -1406,11 +1409,18 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(v.nation ? { nation: v.nation } : {}),
     ...(v.colours !== undefined ? { colours: v.colours } : {}),
     ...convoyFrame(world, v),
+    ...(isOurs(world, v) ? {} : struckWord(world, v)),
     ...(v.prize ? { prize: { pendant: v.prize.pendant, doing: prizeWords(world, v)! } } : {}),
   };
 }
 
 /** Her belief and doing in the first command's convoy; nothing for a vessel not in one. */
+/** Her state if she has struck, the truth (T154): the god view writes it under her name in its own colour. */
+function struckWord(world: World, v: Vessel): { struck?: string } {
+  const st = struckState(world, v);
+  return st ? { struck: STRUCK_WORDS[st] } : {};
+}
+
 function convoyFrame(world: World, v: Vessel): { convoy?: NonNullable<ShipFrame["convoy"]> } {
   const x = world.convoy?.vessels.find((c) => c.id === v.id);
   if (!x) return {};

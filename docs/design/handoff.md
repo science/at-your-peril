@@ -627,6 +627,18 @@ From journal `2026-12-21T04-28-56-first-command.jsonl` (`npx tsx src/cli/journal
   `{ kind: "guns", work: "run-in", side?, port? }`; until Jev learns a `run_in_guns` verb (queued), its
   `secure_guns` and `shift_chasers` of words that say "run ... in" are read as running in (`decide.ts`). Tests:
   `test/orders/run-in.test.ts`, `test/cli/run-in.test.ts`.
+- **T154, a struck ship said to have struck.** One rule, `src/orders/struck-known.ts`: `struckState` (the truth: our
+  prize, struck, ruled beaten in an exercise, struck and making sail again once T151 lets a merchant run; in the first
+  command a beaten escort has struck) and `struckKnown` (in sight as she is; out of sight as she was when last seen, by
+  `struckAt` or the ruling's time against the book's `last.t`; a prize known wherever she is). `struckLead` leads
+  make-of (`deck.ts`; the sail and the watch's figure are in make-of, so they follow it); `struckAnswer`
+  (`state-answers.ts`) says prize, ruled beaten, "had struck when last seen", and of one that has not "her colours are
+  still flying" or "she shows none". The words "surrendered", "given up", "given in", "is she ours?" are lexicon frames
+  (Jev lines queued). Labels: `struck` on the captain frame's things and ghosts and the chart's pencils (as known), and
+  on the god view's `ShipFrame` (the truth), written by `markName`, `pencilName` and `vesselLines`. Where it was lost:
+  it never was there for an escort; the god view showed a struck merchant only in its convoy line ("...; struck"), and
+  the deck and chart never showed it. The user's line of t 2937.5 ("has the deux freres struck?") was read as make-of
+  before T148 reached main; it is now the struck question. Tests: `test/cli/struck-said.test.ts`, the words tests.
 - **T169, "at your peril".** The Admiralty's Jersey orders (`interlude.ts`) and both forms of the raid's
   (`raid-level.ts`) now carry the warning. `test/cli/at-your-peril.test.ts` creates every scenario and reads its
   `levelOrders`, and reads every intro page and scene beat titled as orders, so a new level or scene cannot leave it out.

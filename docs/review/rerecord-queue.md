@@ -23,6 +23,14 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+### T154: has she struck, in other words (48, 2026-12-21)
+
+The lexicon reads "surrendered", "given up", "given in", "hauled down her colours" and "is she ours?" as the struck
+question (`ask-struck`, `ask-struck-named`). Jev lines for `ask_struck`:
+
+- `ask-struck`: "has she given in?"; "are her colours down?"; "has she surrendered to us?"
+- `ask-struck-named`: "is the hoy our prize yet?"; "did the hoy give up?"
+
 ### T159: run the guns in (48, 2026-12-21)
 
 "Run the guns in" rolls them in, cast loose and loaded, the crews at them; "secure" lashes them (the user). New work

@@ -51,6 +51,7 @@ import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
 import { castLoose, chasersReadyIn, crewlessGuns, drawAndLoad, ensureGuns, gunsOf, manSide, heldOtherThan, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runIn, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
+import { struckLead } from "../orders/struck-known.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireByBroadside, holdForWord, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
@@ -143,7 +144,12 @@ function makeOf(world: World, id: string): string {
   const me = ours(world), { ship } = me;
   const seen = perceive(world).marks.find((m) => m.id === id), k = knownOf(me, id);
   const fixed = world.objects.some((o) => o.id === id && !o.motion);
-  const name = capital(seen?.name ?? (k ? nameOf(world, k) : trackedVessel(world, id)?.name ?? "she"));
+  const said0 = capital(seen?.name ?? (k ? nameOf(world, k) : trackedVessel(world, id)?.name ?? "she"));
+  // Her state first, if she has struck (T154): "Vigilante has struck, sir. She bears ..."
+  const vessel = fixed ? undefined : world.ships.find((x) => x.id === id && x !== me);
+  const lead = vessel ? struckLead(world, vessel, said0) : null;
+  const name = lead ? "She" : said0;
+  const led = (words: string) => (lead ? `${lead} ${words}` : words);
   /** How a point `dx`, `dy` m from her bears and how far off, as reckoned: "WSW, two points on the larboard bow, 6 cables off". */
   const reckoned = (dx: number, dy: number, about = "") => {
     const b = (Math.atan2(dx, dy) * 180) / Math.PI;
@@ -157,13 +163,13 @@ function makeOf(world: World, id: string): string {
     // Then what he can make out of her force as she closes (the first command's UAT, 2026-12-17).
     const v = fixed ? undefined : world.ships.find((x) => x.id === id && x !== me);
     const force = v ? forceWords(world, me, v) : null;
-    return force ? `${told} ${force}` : told;
+    return led(force ? `${told} ${force}` : told);
   }
   // A place the written orders name: where his reckoning puts it, as "where is the cove?" was answered before it was a mark.
   const place = seen ? null : orderedPlace(world, id);
   if (place) return whereAnswer(world, place.name.replace(/^the /, ""));
-  if (!k) return `${name} is not in sight, sir.`;
-  const away = `${name} is out of sight, sir`;
+  if (!k) return led(`${name} is not in sight, sir.`);
+  const away = `${lead ? `${lead} ${name}` : name} is out of sight, sir`;
   // From where he reckons she is (the-chart-table.md, decision 4).
   const here = reckonedOf(world);
   if (fixed) return `${away}. By my reckoning it bears ${reckoned(k.last.x - here.x, k.last.y - here.y)}.`;

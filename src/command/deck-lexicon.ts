@@ -1975,8 +1975,9 @@ export function readQuartersQuestion(text: string): { kind: "ask"; about: "quart
   return QUARTERS_QUESTIONS.some((re) => re.test(text)) ? { kind: "ask", about: "quarters" } : null;
 }
 const STRUCK_QUESTIONS = [
-  /^(?:has|have|did) (.+?) (?:struck|strike|struck her colours|struck her colors|hauled down her colours|hauled down her colors|surrendered|surrender|struck yet)(?: yet)?$/,
-  /^(?:is|are) (.+?) (?:struck|taken)(?: yet)?$/,
+  /^(?:has|have|did) (.+?) (?:struck|strike|struck (?:her|their) colou?rs|hauled down (?:her|their) colou?rs|haul down (?:her|their) colou?rs|surrendered|surrender|given up|give up|given in|give in|struck yet)(?: yet| to us)?$/,
+  // "Is she ours?", "is the Vigilante our prize?" (T154).
+  /^(?:is|are) (.+?) (?:struck|taken|ours|our prizes?|a prize|surrendered)(?: yet| now)?$/,
 ];
 export function readStruckQuestion(text: string, ctx: ParseContext): { kind: "ask"; about: "struck"; of?: string } | null {
   for (const re of STRUCK_QUESTIONS) {

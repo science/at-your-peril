@@ -3389,7 +3389,10 @@
         "has she struck?",
         "has she struck her colours?",
         "have they struck yet?",
-        "is she struck?"
+        "is she struck?",
+        "has she surrendered?",
+        "has she given up?",
+        "is she ours?"
       ],
       "jev": [],
       "model": []
@@ -3410,7 +3413,9 @@
       "lexicon": [
         "has the hoy struck?",
         "has the hoy hauled down her colours?",
-        "is the hoy taken?"
+        "is the hoy taken?",
+        "has the hoy surrendered?",
+        "is the hoy ours?"
       ],
       "jev": [],
       "model": []

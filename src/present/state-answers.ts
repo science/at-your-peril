@@ -6,7 +6,8 @@
 import { shipSees, vesselTarget } from "../orders/clarity.ts";
 import { spokenName } from "../orders/known.ts";
 import { clearingLeft } from "../orders/quarters.ts";
-import { hasStruck } from "../orders/strike.ts";
+import { colours } from "../orders/colours.ts";
+import { struckKnown } from "../orders/struck-known.ts";
 import type { World } from "../orders/world.ts";
 import { ours } from "../orders/world.ts";
 import { timeWords } from "../exercise/orders.ts";
@@ -26,6 +27,11 @@ export function struckAnswer(world: World, of?: string): string {
   const v = id ? world.ships.find((s) => s.id === id && s !== ours(world)) : undefined;
   if (!v) return "Which vessel, sir?";
   const name = spokenName(world, v.id) ?? "she", Name = name.charAt(0).toUpperCase() + name.slice(1);
+  // As our people know it (T154): in sight as she is, out of sight as she was when last seen; our prize wherever she is.
+  const known = struckKnown(world, v);
+  if (known?.state === "prize") return `Yes, sir: ${name} is our prize.`;
+  if (known && !known.seen) return `${Name} had struck when last seen, sir.`;
   if (!shipSees(world, ours(world), vesselTarget(v))) return `${Name} is not in sight, sir.`;
-  return hasStruck(world, v) || v.rulings?.beaten ? `Yes, sir: ${name} has struck.` : `No, sir: ${name} has not struck.`;
+  if (known) return known.state === "beaten" ? `Yes, sir: ${name} is ruled beaten.` : known.state === "ran" ? `${Name} struck, sir, and is making sail.` : `Yes, sir: ${name} has struck.`;
+  return colours(v) ? "No, sir: her colours are still flying." : "No, sir: she shows none.";
 }

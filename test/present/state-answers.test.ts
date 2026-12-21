@@ -38,9 +38,11 @@ describe("the answers", () => {
 
   it("struck: the vessel named or the one in hand, by what is seen", () => {
     const { w, circe } = shamFight();
-    expect(struckAnswer(w, "circe")).toBe("No, sir: Circe has not struck.");
+    // Her colours, or none shown (T154): the Circe shows none in the sham fight.
+    expect(struckAnswer(w, "circe")).toBe("No, sir: she shows none.");
     circe.rulings = { ...(circe.rulings ?? { out: {}, dismounted: [], cut: [] }), beaten: true } as unknown as typeof circe.rulings;
-    expect(struckAnswer(w, "circe")).toBe("Yes, sir: Circe has struck.");
+    // In an exercise the umpires rule her beaten (T154).
+    expect(struckAnswer(w, "circe")).toBe("Yes, sir: Circe is ruled beaten.");
     expect(struckAnswer(w, "nobody")).toBe("Which vessel, sir?");
   });
 });

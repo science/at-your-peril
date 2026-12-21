@@ -254,8 +254,15 @@ who ran.
 ## Taking prizes
 
 To ask whether a vessel has struck, say "has the Vigilante struck?" (or "has she struck?", for the
-vessel just named or the guns' target). The officer of the watch answers by what is seen: "Yes,
-sir: Vigilante has struck.", "No, sir: ...", or that she is not in sight.
+vessel just named or the guns' target; also "has she surrendered?", "has she given up?", "has she
+hauled down her colours?", "is she ours?"). The officer of the watch answers by what is seen: "Yes,
+sir: Vigilante has struck.", "Yes, sir: Vigilante is our prize.", "No, sir: her colours are still
+flying." (or "she shows none"). Out of sight, she is told as she was: "Vigilante had struck when
+last seen, sir."
+
+Every answer about a ship that has struck says so first: "what do you make of the Vigilante?" is
+answered "Vigilante has struck, sir. She bears ...". Her mark on deck, her pencil on the chart and
+her label in the god view add "struck" (or "prize") after her name: "B, the chasse-marée · struck".
 
 A merchant strikes (hauls down her colours) when she is under your guns: within a quarter mile
 (two and a half cables) of you, with your guns run out and bearing on her, whether she has just found you out or you have

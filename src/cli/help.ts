@@ -586,7 +586,8 @@ her course and speed from them; the master says the figure.
                               "how does the hoy bear", "how fast is she going", "what is her
                               course and speed", "what's the range?" (of the vessel in hand).
                               A buoy may be asked of too (help sight).
-                              "What sail is she carrying?" adds what she is under
+                              "What sail is she carrying?" adds what she is under. A ship that
+                              has struck is said so first: "Vigilante has struck, sir. She bears"
 
 How it goes:
   - A first figure takes 45 seconds of watching within seven cables, a minute at a mile, a
