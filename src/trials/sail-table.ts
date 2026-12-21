@@ -12,6 +12,7 @@
  * Every class that sails has her tables before she is put into service (the user, 2026-12-07).
  * Regenerate after any change to a ship class or the sailing model:
  *   npx tsx src/trials/sail-table.ts [class id...]        (every class in ship/classes/index.ts, or those named)
+ *   npx tsx src/trials/sail-table.ts --light <class id...> (only force 1 and 2's cells, the ladders kept)
  * The ladders are about an hour of one processor's work for the frigate; the work is shared among
  * the machine's processors (SAIL_TABLE_JOBS sets how many). A table whose class fingerprint no
  * longer matches is ignored (the judgement measures live, and the keeper falls back on his fixed
@@ -50,6 +51,16 @@ export interface SailTable {
 
 /** Seconds of steady sailing per plan measured: enough for her speed to settle. */
 export const TRIAL_SECONDS = 300;
+/**
+ * In force 1 and 2 she settles so slowly that five minutes from six knots read a knot or more high (21's audit, handoff
+ * "Audit of the found-and-not-mended list", item 5a; T136): two hours from half a knot, which agree with four hours
+ * from either end to within 0.03 kn (topsails abeam in force 1: 2.68 kn in five minutes, 1.43 settled).
+ */
+export const LIGHT_SECONDS = 7200;
+/** The trial for a plan at this wind: a long one from little way in light airs, else five minutes from six knots. */
+export function trialFor(windKn: number): { seconds: number; initialKn?: number } {
+  return windKn <= BEAUFORT[2]!.maxKn + 1e-9 ? { seconds: LIGHT_SECONDS, initialKn: 0.5 } : { seconds: TRIAL_SECONDS };
+}
 export const TABLE_FORCES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 /** From four points off the wind to dead before it, by half points. */
 export const TABLE_TWAS = Array.from({ length: 25 }, (_, i) => (8 + i) * (POINT / 2));
@@ -73,7 +84,7 @@ export function classFingerprint(cls: ShipClass): string {
 
 /** One plan's steady speed and stress at the top of a force, on a point of sail. */
 export function measurePlan(cls: ShipClass, preset: string, twa: number, windKn: number): [number, number] {
-  const r = measureSteady(cls, { preset, twa, windKn, seconds: TRIAL_SECONDS });
+  const r = measureSteady(cls, { preset, twa, windKn, ...trialFor(windKn) });
   return [r.speedKn, r.maxStress];
 }
 
@@ -118,14 +129,35 @@ function currentFingerprint(cls: ShipClass): string {
   return f;
 }
 
+const r3 = (x: number) => Math.round(x * 1000) / 1000;
+/** One force's cells: every plan on every point of sail. */
+function forceCells(cls: ShipClass, presets: string[], force: number): [number, number][][] {
+  return TABLE_TWAS.map((twa) => presets.map((p) => measurePlan(cls, p, twa, BEAUFORT[force]!.maxKn).map(r3) as [number, number]));
+}
+
 export function generateSailTable(cls: ShipClass, log: (s: string) => void = () => {}): SailTable {
   const presets = Object.keys(cls.presets);
-  const r3 = (x: number) => Math.round(x * 1000) / 1000;
   const cells = TABLE_FORCES.map((force) => {
     log(`force ${force}`);
-    return TABLE_TWAS.map((twa) => presets.map((p) => measurePlan(cls, p, twa, BEAUFORT[force]!.maxKn).map(r3) as [number, number]));
+    return forceCells(cls, presets, force);
   });
   return { cls: cls.id, fingerprint: classFingerprint(cls), presets, forces: TABLE_FORCES, twas: TABLE_TWAS, cells, ladders: [] };
+}
+
+/**
+ * A current table with its light airs' cells measured again (`trialFor`) and everything else kept, the ladders
+ * included: their tops were honest there (T136, part 1). For a class whose hull, rig or plans have changed, regenerate
+ * the whole table instead.
+ */
+export function lightCellsAgain(cls: ShipClass, t: SailTable, log: (s: string) => void = () => {}): SailTable {
+  if (t.fingerprint !== classFingerprint(cls)) throw new Error(`${cls.id}'s table is stale: regenerate it whole`);
+  const cells = t.cells.map((byTwa, f) => {
+    const force = t.forces[f]!;
+    if (BEAUFORT[force]!.maxKn > BEAUFORT[2]!.maxKn) return byTwa;
+    log(`force ${force}`);
+    return forceCells(cls, t.presets, force);
+  });
+  return { ...t, cells };
 }
 
 /** One cell's ladder to measure: where it goes in the table, and the trial. */
@@ -225,12 +257,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       process.disconnect();
     });
   } else {
-    const named = process.argv.slice(2);
+    const light = process.argv.includes("--light");
+    const named = process.argv.slice(2).filter((a) => a !== "--light");
     const classes = SHIP_CLASSES.filter((c) => !named.length || named.includes(c.id));
     if (!classes.length) throw new Error(`no such class: ${named.join(", ")} (there are ${SHIP_CLASSES.map((c) => c.id).join(", ")})`);
     const jobs = Math.max(1, Number(process.env.SAIL_TABLE_JOBS) || availableParallelism() - 1);
     for (const cls of classes) {
       const began = Date.now();
+      if (light) {
+        // Only the light airs' cells (T136, part 1): `npx tsx src/trials/sail-table.ts --light <class id...>`.
+        const t = lightCellsAgain(cls, SAIL_TABLES[cls.id]!, (s) => console.log(`${cls.id}: ${s}`));
+        console.log(`wrote ${writeTable(t)} in ${Math.round((Date.now() - began) / 1000)} s`);
+        continue;
+      }
       const t = generateSailTable(cls, (s) => console.log(`${cls.id}: ${s}`));
       t.ladders = await generateLaddersShared(cls, t, jobs, (s) => console.log(s));
       console.log(`wrote ${writeTable(t)} in ${Math.round((Date.now() - began) / 1000)} s`);

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { BEAUFORT } from "../../src/weather/beaufort.ts";
-import { besideCells, classFingerprint, measurePlan, tabledLadder, tabledPlan, wantsLadder } from "../../src/trials/sail-table.ts";
+import { besideCells, classFingerprint, measurePlan, tabledLadder, tabledPlan, trialFor, wantsLadder, LIGHT_SECONDS, TRIAL_SECONDS } from "../../src/trials/sail-table.ts";
 import { SAIL_TABLES } from "../../src/trials/sail-tables/index.ts";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
@@ -32,6 +32,11 @@ describe("the master's sail table", () => {
     ["all plain sail", 5, 90],
     ["reefed topsails", 7, 61.875],
     ["courses and close-reefed topsails", 9, 135],
+    // Light airs (T136, part 1): settled by two hours from half a knot, not five minutes from six.
+    ["topsails", 1, 90],
+    ["all sail", 1, 50.625],
+    ["bare poles", 1, 90],
+    ["all plain sail", 2, 61.875],
   ];
   for (const [preset, force, twa] of samples) {
     it(`agrees with a live trial: ${preset}, force ${force}, ${twa}° off the wind`, () => {
@@ -41,6 +46,15 @@ describe("the master's sail table", () => {
       expect(stress).toBeCloseTo(liveStress, 2);
     });
   }
+
+  it("measures light airs by a long trial from little way, as a ship slows so slowly there (T136, part 1)", () => {
+    expect(trialFor(BEAUFORT[1]!.maxKn)).toEqual({ seconds: LIGHT_SECONDS, initialKn: 0.5 });
+    expect(trialFor(BEAUFORT[2]!.maxKn)).toEqual({ seconds: LIGHT_SECONDS, initialKn: 0.5 });
+    expect(trialFor(BEAUFORT[3]!.maxKn)).toEqual({ seconds: TRIAL_SECONDS });
+    expect(LIGHT_SECONDS).toBe(7200);
+    // Force 1 on the beam: an hour or more at about a knot and a half under topsails, not the 2.7 kn of five minutes.
+    expect(tabledPlan(APOLLO, "topsails", 1, 90)![0]).toBeLessThan(1.6);
+  });
 
   it("is not made stale by the sail ladder, which plays no part in her sailing", () => {
     expect(classFingerprint({ ...APOLLO, sailLadder: ["bare poles"] })).toBe(classFingerprint(APOLLO));
