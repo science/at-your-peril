@@ -13,7 +13,7 @@ import { pencilName } from "./words.ts";
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
-import { rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, struckSoundings, notesWritten, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, struckSoundings, notesWritten, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /**
  * Her own track and positions are laid down in red ink, heavier than the pencil, as ships' tracks were on the period's
@@ -80,26 +80,33 @@ export class ChartPage {
     private readonly readoutEl: HTMLElement, private readonly hooks: ChartHooks) {
     let drag: { x: number; y: number } | null = null;
     const local = (e: PointerEvent | WheelEvent) => { const r = canvas.getBoundingClientRect(); return { px: e.clientX - r.left, py: e.clientY - r.top }; };
+    // The browser's menu is kept off the chart: the right button pans it (T166).
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
     canvas.addEventListener("pointerdown", (e) => {
-      const p = local(e);
-      if (this.tool === "eraser") { this.eraseAt(p); return; }
+      const p = local(e), act = pressAction(e.button, this.tool, e.shiftKey);
+      if (act === "none") return;
+      if (act === "erase") { this.eraseAt(p); return; }
       // The order line keeps the focus it is given: the press's own default would take it back to the page.
-      if (this.tool === "fix") { e.preventDefault(); this.fixAt(p); return; }
+      if (act === "fix") { e.preventDefault(); this.fixAt(p); return; }
+      if (e.button !== 0) e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
-      if (this.tool === "rule" || e.shiftKey) { this.startRule(p); return; }
+      if (act === "rule") { this.startRule(p); return; }
       drag = { x: e.clientX, y: e.clientY };
     });
     canvas.addEventListener("pointermove", (e) => {
       if (this.ruling) { this.moveRule(local(e)); return; }
+      // Panning, by any button: the eraser's hover and cursor are left as they were.
+      if (drag && this.view) {
+        this.view = panBy(this.view, e.clientX - drag.x, e.clientY - drag.y);
+        drag = { x: e.clientX, y: e.clientY };
+        this.moved = true; this.dirty = true;
+        return;
+      }
       if (this.tool === "eraser") {
         const t = nearest(this.targets, local(e), ERASER_MARGIN), key = t ? `${t.kind}:${t.id}` : null;
         if (key !== this.hover) { this.hover = key; this.dirty = true; canvas.style.cursor = t ? "pointer" : "cell"; }
         return;
       }
-      if (!drag || !this.view) return;
-      this.view = panBy(this.view, e.clientX - drag.x, e.clientY - drag.y);
-      drag = { x: e.clientX, y: e.clientY };
-      this.moved = true; this.dirty = true;
     });
     canvas.addEventListener("pointerup", () => { drag = null; if (this.ruling) this.endRule(); });
     canvas.addEventListener("wheel", (e) => {

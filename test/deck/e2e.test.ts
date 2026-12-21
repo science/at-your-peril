@@ -511,6 +511,20 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     const draws = await page.evaluate(() => (window as unknown as { __deck: { chartDraws: number } }).__deck.chartDraws);
     await page.mouse.move(600, 400); await page.mouse.down(); for (const k of [1, 2, 3, 4]) await page.mouse.move(600 + 25 * k, 400 + 12 * k); await page.mouse.up();
     await page.waitForFunction((n) => (window as unknown as { __deck: { chartDraws: number } }).__deck.chartDraws > n, draws, { timeout: 5000 });
+    // A right-button drag pans under the eraser, from on a mark, and rubs nothing out (T166).
+    {
+      type E = { __deck: { chart: () => { pencil: { id: string }[] }; chartTool(t: string): void; chartScreen(id: string): { px: number; py: number } | null } };
+      const first = await page.evaluate(() => { const d = (window as unknown as E).__deck; d.chartTool("eraser"); const id = d.chart().pencil[0]!.id; return { id, n: d.chart().pencil.length, at: d.chartScreen(id)! }; });
+      const r = await page.evaluate(() => { const b = document.querySelector("#chart")!.getBoundingClientRect(); return { x: b.left, y: b.top }; });
+      await page.mouse.move(r.x + first.at.px, r.y + first.at.py);
+      await page.mouse.down({ button: "right" });
+      for (const k of [1, 2, 3, 4]) await page.mouse.move(r.x + first.at.px + 20 * k, r.y + first.at.py + 10 * k);
+      await page.mouse.up({ button: "right" });
+      const after = await page.evaluate((id) => { const d = (window as unknown as E).__deck; return { n: d.chart().pencil.length, at: d.chartScreen(id) }; }, first.id);
+      expect(after.n).toBe(first.n);
+      expect(Math.hypot(after.at!.px - first.at.px, after.at!.py - first.at.py)).toBeGreaterThan(40);
+      await page.evaluate(() => (window as unknown as E).__deck.chartTool("move"));
+    }
     // The rule (CT8): a leg from her plotted position fills the order line with its order.
     type D = { __deck: { chart: () => { pencil: { id: string; kind: string; t: number }[] }; chartTool(t: string): void; chartScreen(id: string): { px: number; py: number } | null; chartLegs: number } };
     const own = await page.evaluate(() => {

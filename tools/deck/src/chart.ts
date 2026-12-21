@@ -31,6 +31,18 @@ export function rosePanel(c: { heading?: number; log?: { kn: number; drift?: tru
   return lines;
 }
 
+/**
+ * What a press of a mouse button does on the chart (T166, the user's UAT): the right or middle button pans under every
+ * tool and does no tool's work; the left does the tool's (erase, fix, rule, or rule with shift), and pans under Move.
+ */
+export function pressAction(button: number, tool: "move" | "rule" | "eraser" | "fix", shift: boolean): "pan" | "erase" | "fix" | "rule" | "none" {
+  if (button === 1 || button === 2) return "pan";
+  if (button !== 0) return "none";
+  if (tool === "eraser") return "erase";
+  if (tool === "fix") return "fix";
+  return tool === "rule" || shift ? "rule" : "pan";
+}
+
 export function local(sheet: ChartSheet, p: LatLon): En {
   const m = MID(sheet);
   return { e: (p.lon - m.lon) * 60 * Math.cos(m.lat * RAD), n: (p.lat - m.lat) * 60 };

@@ -138,7 +138,9 @@ cares what you have rubbed out.
 
 Above the chart is a small bar of tools:
 
-- **Move** (the usual): drag to move the sheet. The wheel zooms, whatever the tool.
+- **Move** (the usual): drag to move the sheet. The wheel zooms, whatever the tool, and a drag with
+  the right (or middle) button moves the sheet under any tool, without ruling, rubbing out or
+  fixing anything.
 - **Rule:** drag from one point to another to lay off a leg in pencil. While you drag, a readout
   gives its bearing by the compass and its distance ("ENE, 1.1 miles"). Holding Shift as you
   drag does the same with any tool. A leg that starts on her latest plotted position puts its

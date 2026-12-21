@@ -3,7 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { rosePanel } from "../../tools/deck/src/chart.ts";
+import { pressAction, rosePanel } from "../../tools/deck/src/chart.ts";
 import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
@@ -293,5 +293,24 @@ describe("the panel under the rose (T153, the user's UAT): her head, the log and
   it("drifting, says so; leaves out what the cabin does not have", () => {
     expect(rosePanel({ log: { kn: 0.6, drift: true, when: "11:00" } })).toEqual(["Drifting 0.6 knots, by the log at 11:00"]);
     expect(rosePanel({})).toEqual([]);
+  });
+});
+
+describe("the buttons on the chart (T166, the user: 'right click should also move / pan the map even if in another mode')", () => {
+  it("the right or middle button pans under every tool, and never erases, rules or fixes", () => {
+    for (const tool of ["move", "rule", "eraser", "fix"] as const) {
+      expect(pressAction(2, tool, false)).toBe("pan");
+      expect(pressAction(1, tool, false)).toBe("pan");
+      expect(pressAction(2, tool, true)).toBe("pan");
+    }
+  });
+
+  it("the left button does the tool's work, and pans under Move (or rules with shift)", () => {
+    expect(pressAction(0, "move", false)).toBe("pan");
+    expect(pressAction(0, "move", true)).toBe("rule");
+    expect(pressAction(0, "rule", false)).toBe("rule");
+    expect(pressAction(0, "eraser", false)).toBe("erase");
+    expect(pressAction(0, "fix", false)).toBe("fix");
+    expect(pressAction(3, "move", false)).toBe("none");
   });
 });
