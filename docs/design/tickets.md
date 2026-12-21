@@ -1838,6 +1838,70 @@ The coordinator's defaults:
 3. **A test** gathers every level's written orders and every scene beat titled as orders, and checks that each ends
    with "at your peril" or carries it before its date line. A new level then cannot leave it out. No help change.
 
+### T170. The Jersey service's nights: a landing window at the new moon set by the friends ashore, and the pickup at the half moon (at-your-peril-ce, after T156) (the user's UAT and interview, 2026-12-20)
+
+The user, in UAT: "the Jersey instructions talk about landing on a dark night or a week later at half-moon. This seems
+wrong. I think the arrangement would sensibly have been: arrive one day before the new moon, and try to land the
+party. Our allies in france will be there for 3 nights or four if they can manage it. You must land in response to
+their signal on a night when they are there and able to receive your supernumaries. You'll then pick them up a day
+before the half-moon, waiting up to 3 days if they fail to arrive."
+
+**The coordinator's check against the game's own almanac** (`src/core/sky.ts`, Erquy, 1796, UTC):
+- New moon is 29 November. On the nights of the 28th to 1 December the moon sets between 16:03 and 17:48, at or soon
+  after sunset (16:17), so they are dark all night.
+- The half moon is 7 December. The moon sets at 22:45 on the 6th, 23:54 on the 7th, 01:04 on the 8th and 02:16 on the
+  9th; dawn is about 07:00. Each pickup night is moonlit until moonset and dark after it.
+- Spring tides come at the new moon: a very large range, hard streams off the cape and a quarter mile of sand at low
+  water. Neap tides come at the half moon. So the landing faces the hard tides and the pickup the easy ones.
+- What the game has now is wrong in one respect. The captain chooses the landing night in his cabin at Gorey
+  (`council` in `src/exercise/jersey.ts`, `service.night` "dark" or "half-moon"), but the friends ashore cannot know
+  which night he chose. In the user's arrangement their correspondence sets the window and the signal decides the
+  night.
+
+**The user's decisions:**
+1. **d'Auvergne's arrangement** (`jersey` in `jersey.ts`, rewritten in his voice):
+   - Be on the coast, out of sight of the land, by the evening of the 28th, the night before the new moon.
+   - Our friends will come down to the cove for three nights, four if they can: the 28th, 29th and 30th, and the 1st
+     if they can.
+   - Land only on their signal (three flashes, answered by one light, as now), on a night when they are there to
+     receive the passengers.
+   - Come back for them on the 6th, a day before the half moon, and wait up to three nights more if they are not
+     there.
+   - The landing orders (`src/cli/landing-level.ts`) and the pickup orders say the same, with dates.
+2. **The nights are designed, not drawn,** so the landing cannot fail unless the captain failed to take a fair risk:
+   - **The 28th:** the friends signal, but the wind and sea are too rough for the boat. If the captain forces it, the
+     boat is likely to capsize in the surf and the gold goes into the sea. The boat's crew and the passengers are got
+     out. That is a failure at home, a secret one: the level may be retried, but a career that goes on carries lowered
+     standing and whispered consequences (d'Auvergne's regard, Sir Edmund told privately, nothing in the Gazette).
+   - **The 29th, the new moon:** feasible but not a flat calm. This is the night to land. If the captain does not
+     send the boat, it is on him.
+   - **The 30th:** a gale. The ship cannot close the coast at all, and the landing has failed.
+   - The design intends the landing on the new moon itself; the 28th and the 30th exist to be refused or to be
+     impossible.
+3. **The pickup:** the shore party always returns and shows its light, from the 6th, if the ship is there to see it.
+   Waiting runs to the 9th, the moon setting later each night, so the boat goes in after moonset.
+4. **The week varies with the landing date,** from the landing to the 6th (`the-week.md`, `src/exercise/week*.ts`).
+   With the landing on the 29th, the week runs from the 30th to the 6th.
+5. **The cabin council's choice of night goes.** In its place the master warns of the spring tides, and the captain
+   chooses:
+   - the boat in on the flood near high water, safer for the boat but perhaps in the last of the dusk; or
+   - in the full dark of the middle watch, whatever the tide.
+
+   This bears on the 29th's landing. "The night" beat of `council` is rewritten; `service.night` becomes the hour
+   chosen. Saved careers holding "half-moon" are read as the tide choice.
+6. **The words:** the passengers are "supernumeraries" in the ship's books ("borne as supernumeraries for victuals")
+   and "the persons embarked with you" in the orders. The master may use the word.
+7. **Tests:**
+   - each night's weather and what happens to a boat sent (the 28th's capsize likely, not certain, by the world's seed);
+   - the 30th's gale keeping her off;
+   - the pickup light shown from the 6th to the 9th;
+   - the week's length from each landing date;
+   - the council's new choice;
+   - the old saves read.
+   - The career transcript tests are updated.
+   - Update help and the player guide where the service is described, and `a-particular-service.md` and
+     `night-and-boats.md`, which give the old nights.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
