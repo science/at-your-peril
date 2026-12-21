@@ -1009,7 +1009,7 @@ the left hand info status box?" On the deck page and the god view both:
 A design note first (short: what is an alert, how it ages and is cleared), then build; browser tests on both pages.
 When it reaches main, tell the coordinator, and add it to the UAT guide.
 
-### T146. The career's arc: more Pelican missions before post rank, and the followers (proposals for the user; a session when one is free, after the user's UAT of missions 1 and 2) (the user's interview, 2026-12-20)
+### T146. The career's arc: more Pelican missions before post rank, and the followers (at-your-peril-48: research and proposals now; the interview after the user's UAT of missions 1 and 2) (the user's interview, 2026-12-20)
 
 Mission 3 ("The fleet is out") is not to go ahead yet: the user wants to finish the UAT of missions 1 and 2 and to give
 more input on its design and plot. Settled now:
