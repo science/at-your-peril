@@ -40,9 +40,10 @@ describe("hove to short of the cove by the master's rule", () => {
   it("is lying off: no reminder of where the cove bears while she lies within three cables of where she was hove to", () => {
     const w = heldShort();
     expect(landingStep(w)!.aim).toMatch(/^Lie off the cove, darkened, until eight/);
-    // T170's 29th: she drifts about a quarter of a knot hove to, so three cables take her about an hour and a quarter.
+    // T170's 29th: hove to at six points (T141) she forereaches about 0.6 knots (834 m in 45 minutes; a quarter of a
+    // knot before), so three cables take her about half an hour.
     const held = { x: ours(w).ship.x, y: ours(w).ship.y };
-    expect(reminders(run(w, 45 * 60))).toEqual([]);
+    expect(reminders(run(w, 25 * 60))).toEqual([]);
     expect(Math.hypot(ours(w).ship.x - held.x, ours(w).ship.y - held.y)).toBeLessThan(3 * CABLE);
   });
 

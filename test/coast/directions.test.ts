@@ -135,7 +135,12 @@ describe("sailing directions for the bay of Saint-Brieuc", () => {
       const depth = depthAt(w, me) - (berth.lowWater ? tideHeight(w, w.t, me) : 0);
       expect(depth, "the depth at the berth (m)").toBeGreaterThan(fathomsOf(set, berth.fathoms[0]) - FATHOM);
       expect(depth, "the depth at the berth (m)").toBeLessThan(fathomsOf(set, berth.fathoms[1]) + FATHOM);
-      expect(bottomAt(w, me)).toBe(berth.bottom);
+      // The bottom the text gives, at the berth it names where it names one: this test's helm ranges along the coast by
+      // the nearest land, and where she stops on the mark's bearing is its luck (T141: 1,409 m from La Latte, on fine
+      // sand, where the gravel is about 1,100 m off).
+      const near = berth.near ? placeAt(w, berth.near.mark) : null, nb = ((berth.near?.bears ?? 0) * Math.PI) / 180;
+      const at = near ? { x: near.x - Math.sin(nb) * berth.near!.metres, y: near.y - Math.cos(nb) * berth.near!.metres } : me;
+      expect(bottomAt(w, at)).toBe(berth.bottom);
     });
   }
 });

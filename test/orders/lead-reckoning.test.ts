@@ -99,7 +99,9 @@ describe("the reckoning set right by one deep-sea cast, the hand lead finding no
     const mark = chartOf(w).marks.filter((m) => m.of === v.id && m.kind === "position").at(-1);
     expect(mark).toMatchObject({ by: "lead", fixed: false });
     const r0 = reckonedOf(w);
-    expect(Math.hypot((mark as { x: number }).x - r0.x, (mark as { y: number }).y - r0.y)).toBeLessThan(150);
+    // (Within 300 m, not 150, since T141: hove to at six points she forereaches about 0.6 knots, some 185 m in the ten
+    // minutes after the mark is made.)
+    expect(Math.hypot((mark as { x: number }).x - r0.x, (mark as { y: number }).y - r0.y)).toBeLessThan(300);
     expect((mark as { from?: { x: number; y: number } }).from).toBeDefined();
     expect(said.join("\n")).toMatch(/Master: The deep-sea lead gives [a-z -]+ fathoms where I have her in [a-z -]+, sir: I've moved her .+ on the chart, to the nearest water it allows\./);
     const r = reckonedOf(w);
