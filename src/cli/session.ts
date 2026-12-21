@@ -387,10 +387,12 @@ function ticked(s: Session, wallSeconds: number): string[] {
  */
 export const interruptPrompt = (s: Session, printed: readonly string[] = s.pending, before: string | null | undefined = s.heard) => {
   const q = s.clock.world.officers.inquiry;
+  // A question offering two courses names them as the answers (T147, 4): "heave to; wait".
+  const answers = q ? choiceWords(q) ?? "yes; no" : "";
   if (q && inquiryKey(q) !== before && printed.some((l) => !l.startsWith("⚑") && speakerOf(l) === q.role)) {
-    return `⚑ ${answerTo(q.role)}: yes; no; or a new order`;
+    return `⚑ ${answerTo(q.role)}: ${answers}; or a new order`;
   }
-  if (q) return `⚑ ${spoken(q.role, inquiryQuestion(q, s.clock.world))} (yes; no; or a new order)`;
+  if (q) return `⚑ ${spoken(q.role, inquiryQuestion(q, s.clock.world))} (${answers}; or a new order)`;
   return `⚑ ${SPEAKER_NAMES["officer-of-the-watch"]}: Your orders, sir? (resume${objectiveInHand(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
 };
 
@@ -1010,18 +1012,26 @@ const CARRY_ON = new Set(["aye", "aye aye", "aye sir", "carry on", "very good", 
  * coordinator's default: "Shall I heave to, or wait?" answered "wait"): the first choice is his proposal, a yes; the
  * other is a no. Yes and no answer it as before.
  */
-const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Record<string, string | undefined>) => boolean }>> = {
+const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Record<string, string | undefined>) => boolean; say: readonly [string, string] }>> = {
   "way-on-for-boat": {
+    say: ["heave to", "wait"],
     yes: /^(?:heave (?:her )?to(?: then| for (?:it|her|the boat))?|bring her to)$/,
     no: /^(?:wait|we'?ll wait|wait (?:then|for (?:it|the way(?: to come off)?)|a while|till it'?s off)|stand on|keep (?:her )?going)$/,
     when: (f) => f.lower === "yes",
   },
   "prize-waiting": {
+    say: ["send her", "she'll keep"],
     yes: /^send (?:the |her |our |a )?(?:boat|cutter|jolly boat|launch|her|it|them|one)?(?: now| over| across)?$/,
     no: /^(?:she'?ll keep|she will keep|let her keep|she can keep|keep|wait|later|leave her(?: for now)?|not yet|after(?:wards)?)$/,
     when: (f) => !!f.enemy,
   },
 };
+
+/** The two answers a question offering two courses takes, for the prompt (T147, 4), or null for a yes-or-no question. */
+function choiceWords(q: { kind: string; facts: Record<string, string | undefined> }): string | null {
+  const c = CHOICES[q.kind];
+  return c && c.when(q.facts) ? `${c.say[0]}; ${c.say[1]}` : null;
+}
 
 function choiceAnswer(q: { kind: string; facts: Record<string, string | undefined> }, text: string): "yes" | "no" | null {
   const c = CHOICES[q.kind];

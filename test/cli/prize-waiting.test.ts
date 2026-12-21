@@ -6,7 +6,7 @@
 import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
-import { execute, type Session } from "../../src/cli/session.ts";
+import { execute, interruptPrompt, type Session } from "../../src/cli/session.ts";
 import { showColours } from "../../src/orders/colours.ts";
 import { keepKnown } from "../../src/orders/known.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
@@ -64,6 +64,8 @@ describe("the offer of a boat for a struck vessel (the first command's UAT)", ()
   it("mid-fight with an enemy unbeaten, he asks whether she'll keep till the enemy's dealt with; no, and he waits on it", () => {
     const s = play(), w = struck(s, true);
     expect(asked(w)).toMatch(/: shall I send the [\w ]+, or will she keep till the Vigilante's dealt with\?$/);
+    // T147, 4: the prompt names the two answers.
+    expect(interruptPrompt(s, [])).toMatch(/\(send her; she'll keep; or a new order\)$/);
     const no = say(s, "no");
     expect(no).toMatch(/She'll keep till the Vigilante's dealt with\./);
   });

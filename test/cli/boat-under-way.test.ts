@@ -7,7 +7,7 @@
 import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
-import { execute, type Session } from "../../src/cli/session.ts";
+import { execute, interruptPrompt, type Session } from "../../src/cli/session.ts";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { boatsReport } from "../../src/orders/boats.ts";
 import { showColours } from "../../src/orders/colours.ts";
@@ -36,6 +36,15 @@ describe("a boat sent to a prize with way on the ship", () => {
     const s = underWay();
     expect(say(s, "send the cutter to take possession of the Deux Frères")).toMatch(/can't be lowered[^.]*\. Shall I heave to, or wait\?/);
     expect(s.clock.world.officers.inquiry?.kind).toBe("way-on-for-boat");
+  });
+
+  // T147, 4 (the agent's UAT of 2026-12-20, game b, 09:13): the question offered two courses and the prompt said
+  // "yes; no; or a new order". It names the two answers.
+  it("the prompt names the two answers, not yes and no", () => {
+    const s = underWay();
+    say(s, "send the cutter to take possession of the Deux Frères");
+    expect(interruptPrompt(s, [])).toMatch(/\(heave to; wait; or a new order\)$/);
+    expect(interruptPrompt(s, ["Mr Ashby, first lieutenant: Shall I heave to, or wait?"].map((l) => l), null)).not.toMatch(/yes; no/);
   });
 
   it("told to wait, the status says she waits for the way, and nobody offers the cutter again", () => {

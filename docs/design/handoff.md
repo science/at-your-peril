@@ -616,6 +616,8 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
   Tests in `test/orders/boat-signals.test.ts` (the cutter lying to dead to leeward: unread after five minutes without
   the gun, taken within 150 s of the order with it). 21's case, seed 5 of the boat level, no longer goes unread on
   main: 4.5 to 5 minutes from the recall to alongside, before and after.
+- **4, questions of two courses.** The prompt names the two answers where `CHOICES` (`session.ts`) applies
+  (`choiceWords`): "(heave to; wait; or a new order)", "(send her; she'll keep; ...)". The questions' words stay.
 - **11, the pumps.** A number above those at the pumps is the number in all (the user's playtest of 12-11); a number
   no more than are there is that many more (the coordinator's default). `ManPumps` carries `had`; every answer with
   men already there says "N more ... M in all".
@@ -625,7 +627,7 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
 - **15, the course held off.** `perceive().order` gives "steer W (held to N by W till the fore braces are knotted)"
   while `keepCourse` holds her off (`heldCourse`, `view.ts`). The `orders` command shows the written orders and is
   unchanged.
-- **Waiting:** 4 (name the two answers in the prompt: `session.ts`, strangers), 5 (one rule for lowering with way:
+- **Waiting:** 5 (one rule for lowering with way:
   `deck.ts`, `officers.ts`, wet-sails), 10 (the carpenter names the pairs: `lieutenant.ts`, `text.ts`, wet-sails),
   and the offline words (the fixtures and the queue, rerecord-prep and wet-sails).
 
