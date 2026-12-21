@@ -46,6 +46,18 @@ question (`ask-struck`, `ask-struck-named`). Jev lines for `ask_struck`:
 - `ask-struck`: "has she given in?"; "are her colours down?"; "has she surrendered to us?"
 - `ask-struck-named`: "is the hoy our prize yet?"; "did the hoy give up?"
 
+### T150: strange sails by letter, by the period's words and by kind (ce, 2026-12-20)
+
+No new Jev verb. The letter ("make for B"), the period's words ("the headmost", "the weathermost brig", "the chase")
+and a kind word fitting one sail are put as her name before any tier reads the line (`tagsRead`, `pickRead`,
+`kindRead`), so Jev is asked about "make for sail b" or "make for marie jeanne", which it already reads. The fixture
+groups `make-for-letter`, `make-for-period` and `make-for-chase` carry lexicon lines only, with their own `tags` and
+`picks` (kept out of the shared context, as `places` are). At the run, add these to their jev tiers, to be recorded:
+
+- `make-for-letter`: "bear down on B, if you please"
+- `make-for-period`: "get after the headmost of them"
+- `make-for-chase`: "carry on after the chase"
+
 ### T159: run the guns in (48, 2026-12-21)
 
 "Run the guns in" rolls them in, cast loose and loaded, the crews at them; "secure" lashes them (the user). New work

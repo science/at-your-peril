@@ -30,6 +30,9 @@ export interface Group {
    * the shared context, whose marks are in every recorded Jev question: a mark added there unmatches the recordings.
    */
   places?: ParseContext["marks"];
+  /** Strangers' letters and the period's picks for this group's lines alone (T150), as `places` are kept apart. */
+  tags?: ParseContext["tags"];
+  picks?: ParseContext["picks"];
 }
 
 export interface Corpus {
@@ -46,7 +49,13 @@ export function loadCorpus(): Corpus {
 
 /** The context a group's lines are read in: the shared one, with the group's own places. */
 export function contextOf(corpus: Corpus, g: Group): ParseContext {
-  return g.places ? { ...corpus.context, marks: [...corpus.context.marks, ...g.places] } : corpus.context;
+  if (!g.places && !g.tags && !g.picks) return corpus.context;
+  return {
+    ...corpus.context,
+    marks: [...corpus.context.marks, ...(g.places ?? [])],
+    ...(g.tags ? { tags: g.tags } : {}),
+    ...(g.picks ? { picks: g.picks } : {}),
+  };
 }
 
 export function linesOf(g: Group): Line[] {
