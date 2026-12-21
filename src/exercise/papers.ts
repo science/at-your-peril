@@ -7,6 +7,7 @@
 import { BACKGROUNDS, type Career, type LedgerEntry, type Yard } from "./career.ts";
 import { wrap } from "./intro.ts";
 import { YARDS, grudgesAt, yardFavour } from "./yards.ts";
+import { spiritsOf } from "./treatment.ts";
 
 const ROLE = (r: string) => r.replace("-", " ");
 
@@ -115,7 +116,7 @@ export function papers(c: Career): string[] {
     out.push(...wrap(`${YARDS[y].name}: ${yardLine(yardFavour(c, y))}. ${notes.join(" ")}`.trim(), "    ", "  "));
   }
   out.push("", "YOUR OFFICERS AND PEOPLE");
-  out.push(...wrap(spiritsLine(c.spirits), "  ", "  "));
+  out.push(...wrap(spiritsLine(spiritsOf(c)), "  ", "  "));
   for (const p of c.people) {
     const notes = c.ledger.filter((e) => e.who === p.role).map((e) => ledgerLine(e));
     out.push(...wrap(`${p.name}, ${ROLE(p.role)}: ${officerLine(p.regard)}. ${notes.join(" ")}`.trim(), "    ", "  "));

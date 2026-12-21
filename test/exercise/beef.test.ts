@@ -5,6 +5,7 @@
  * in words by the papers.
  */
 import { describe, expect, it } from "vitest";
+import { spiritsOf } from "../../src/exercise/treatment.ts";
 import { CAREER_VERSION, acquaintance, migrateCareer, newCareer, personIn, type Career } from "../../src/exercise/career.ts";
 import { SCENES } from "../../src/exercise/interlude.ts";
 import { papers } from "../../src/exercise/papers.ts";
@@ -32,7 +33,7 @@ describe("the beef condemned", () => {
       const was = personIn(before, p.role)!.regard;
       expect(p.regard, p.role).toBe(p.role === "purser" ? was : was + 1); // the purser: +1 with the people, -1 for the quarrel
     }
-    expect(c.spirits).toBe(before.spirits + 1);
+    expect(spiritsOf(c)).toBe(spiritsOf(before) + 1);
   });
 
   it("makes Mr Brockwell an enemy with friends in the yard, so Plymouth is slower for him while the grudge stands", () => {
@@ -64,7 +65,7 @@ describe("the beef let pass", () => {
     expect(c.ledger).toContainEqual(expect.objectContaining({ who: "plymouth", kind: "owes-him", cause: "you let Mr Brockwell's beef pass without a survey, and made the yard no trouble" }));
     expect(personIn(c, "master")!.regard).toBe(personIn(before, "master")!.regard - 1);
     expect(personIn(c, "purser")!.regard).toBe(personIn(before, "purser")!.regard + 1);
-    expect(c.spirits).toBe(before.spirits - 1);
+    expect(spiritsOf(c)).toBe(spiritsOf(before) - 1);
     expect(acquaintance(c, "brockwell")).toBeUndefined();
   });
 

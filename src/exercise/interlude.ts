@@ -64,7 +64,7 @@ function letters(c: Career): SceneScript {
     const short = c.money.private < PEOPLE_SHARE;
     choices.push({ label: "Advance your people their share from your own purse.", reply: paragraphs(
       `You pay the people their share on the capstan head, from your own purse${short ? ", borrowed in part from Mr Pratt" : ""}. It is talked of on the lower deck for a week. Captains who paid before the court were rare.`),
-      effects: [{ meet: PRATT }, { regard: "people", by: 1 }, { spirits: 1 }, ...(short ? [{ money: { debt: PEOPLE_SHARE - c.money.private, private: -c.money.private } }] : [{ money: { private: -PEOPLE_SHARE } }])] });
+      effects: [{ meet: PRATT }, { regard: "people", by: 1 }, { treatment: { kind: "kindness", cause: "he paid them their prize money from his own purse", by: 1 } }, ...(short ? [{ money: { debt: PEOPLE_SHARE - c.money.private, private: -c.money.private } }] : [{ money: { private: -PEOPLE_SHARE } }])] });
   }
   return {
     id: "letters", place: "Plymouth, May 1796",
@@ -98,11 +98,11 @@ function dockyard(c: Career): SceneScript {
         choices: [
           { label: "Demand a survey, and have it condemned.", reply: paragraphs(
               `Three masters from other ships survey it and condemn it, and it goes over the side in the Sound. Your people know why, and the forecastle is the merrier for it. Mr Brockwell knows your name, and he dines with the officers of the yard.`),
-            effects: [{ meet: BROCKWELL }, { regard: "brockwell", by: -2 }, { regard: "people", by: 1 }, { spirits: 1 }, { regard: "purser", by: -1 },
+            effects: [{ meet: BROCKWELL }, { regard: "brockwell", by: -2 }, { regard: "people", by: 1 }, { treatment: { kind: "victuals", cause: "he had the contractor's beef condemned at Plymouth", by: 1 } }, { regard: "purser", by: -1 },
               { ledger: { who: "brockwell", kind: "grudge", cause: "you had his beef surveyed and condemned at Plymouth" } }] },
           { label: "Let it pass; there is no time to lose.", reply: paragraphs(
               `The beef is struck down into the hold. ${purser?.short ?? "The purser"} is grateful, and says so, and so in their way are the officers of the yard, who have to dine with Mr Brockwell. Your people eat it, and say other things.`),
-            effects: [{ regard: "people", by: -1 }, { spirits: -1 }, { regard: "purser", by: 2 }, { yard: "plymouth", by: 1 },
+            effects: [{ regard: "people", by: -1 }, { treatment: { kind: "victuals", cause: "he let the contractor's bad beef pass at Plymouth", by: -1 } }, { regard: "purser", by: 2 }, { yard: "plymouth", by: 1 },
               { ledger: { who: "purser", kind: "owes-him", cause: "you let the contractor's beef pass, which spared him a quarrel with the Board" } },
               { ledger: { who: "plymouth", kind: "owes-him", cause: "you let Mr Brockwell's beef pass without a survey, and made the yard no trouble" } }] },
         ] },

@@ -246,8 +246,12 @@ by default until the user turns it on.
 - **K7. Confidence and drill.** Results and exercises raising confidence; "exercise the great guns" as an order;
   slow decay. **Playable:** working up's trials and the mark raising the gun crews' confidence, told.
 - **K8. The first promotions.** Interlude choices: rating, an acting order, a recommendation, a man from the lower
-  deck; the first named hand from the core who stood. **Playable:** the interlude after mission 2 with a man to
-  rate and an officer to recommend, and the next mission played with the change.
+  deck; the first named hand from the core who stood. A man from the lower deck to the quarterdeck when earned, with
+  no fixed limit (T140), but each beyond the first (the coordinator's default) costs regard with the Admiralty and the
+  service (the career's hidden standing), the cost rising with each, and it shows in later letters and scenes: the
+  user, "if the captain promotes too many it cuts reputation with admirality and other captains so has consequences
+  in future missions". **Playable:** the interlude after mission 2 with a man to rate and an officer to recommend,
+  and the next mission played with the change.
 
 Later, as `ships-company.md` has them: named hands in full, losses from above and threads to recover them, the
 scene engine's aboard scenes, the cutting out, scenes ashore and the NPC cast. The cutting out's research is now in
@@ -412,6 +416,37 @@ Behind `--nerve`, and golden is unchanged with it off. The measure is `docs/revi
   firing close without hitting hold them. **Proposed, not built:** count also an enemy's shot falling within a cable of
   her, so a ship cannonaded from beyond five cables (long guns reach a mile) is not counted disengaged.
 
+## K5 revised: the treatment ledger, in five pieces (2026-12-20, session 21; T140)
+
+The user's answers (T140) add the punishment scene to K5 and leave the rest of section 5 as it was. Defaults taken
+here, for the user to overrule, are marked **(default)**.
+
+- **K5a. The ledger, and spirits as its view.** `Career.treatment`: one entry for each thing done to or seen by the
+  people, `{ kind, cause, by, at }`: what kind (a victory, a defeat, heavy losses, a punishment, a kindness, slackness,
+  the captain's conduct, prizes), the cause in words ("the day off the Breton coast"), its weight on their belief
+  (`by`, whole numbers as spirits are), and the mission count when it was written (`at`). The spirits become its
+  view, `spiritsOf(career)`: the spirits the career began with (or had when this version loads it) plus every entry's
+  weight, an entry's weight halved for each mission finished since it was written **(default: a half each mission;
+  ESTIMATE)**, rounded, held within -3 to +3. Every place that moves spirits today (the first command lost, the
+  service distinguished, the week's losses, the interlude's two choices about the people's money and their victuals)
+  writes an entry with its cause instead. Everything that reads spirits reads the view. `career.ts show` lists the
+  entries with their weights now.
+- **K5b. What the missions write.** Besides the outcomes above: heavy losses (a fifth of her people killed and
+  wounded, as the Admiral's letter judges it) -1 "the men lost off ..."; prizes taken +1 "prize money from ..."
+  **(default)**; the captain carried below wounded and come back +1 "he was struck down on his own quarterdeck"
+  **(default)**; a crew that ran in a fight she lost -1 for the company's own shame **(default)**.
+- **K5c. Punishment, a choice in a scene** (the user's answer): in the dockyard at Plymouth, the first lieutenant
+  brings a man found drunk on watch to the captain. A dozen lashes: firm and within the rules, 0 with the company
+  ("most of the people think it fair; he knew the price") **(default)**; stopped grog for a week: fair and mild, 0;
+  let off with a word: slack, -1 "a drunk on watch let off", noticed by the good men first. Each told in words, never
+  shown. Writes the entry and the first lieutenant's regard (+1 for the lashes or the grog, -1 let off).
+- **K5d. The reports say why.** "How are the people?" away from quarters, and the papers' line on the company, name
+  the weightiest of the recent causes ("They still speak of the prize money, sir"), by the first lieutenant's regard:
+  under 0 he answers shortly and gives no cause.
+- **K5e. The harness: a loved and a hated captain.** The first command's coded fight over 20 seeds with the company's
+  belief at +2 and at -2 (`--company 0,2` and `0,-2`), nerve on, reported side by side; nothing tuned before the
+  user's playtest.
+
 ## What mission 3 needs (proposals for the interview)
 
 Mission 3 (`the-fleet-is-out.md`) needs nothing from K for its phases 1 and 2. Its later phases lean on the company
@@ -493,17 +528,26 @@ now (so the umpires' are not moved). The career save carries the company between
 
 1. **Is the order of steps right?** Proposed: the company (K1), our nerve (K2), the remedies (K3), the enemy's
    nerve (K4), then the ledger (K5). Alternative: the ledger first, so belief has causes before it is tested.
+   **Answered (the user, 2026-12-20, T140):** K1 to K4 as built, then K5, the ledger, then K6, the officers' skills.
 2. **How hard a breaking crew:** should the player's own crew ever run below in a fair fight at par, or only with a
    poor crew, bad treatment or a disaster? Recommended: only then.
 3. **Punishment:** is flogging an order the captain gives (with its ledger cost), something reported only, or out?
    Recommended: an order between missions, reported, never shown.
+   **Answered (T140):** an order between missions, a choice in a scene (a man drunk on watch: a dozen lashes, stopped
+   grog, or let off), reported in words and never shown, written to the ledger. Mission 4 needs it.
 4. **The captain struck down:** if the captain is hit, does the game go on with the first lieutenant fighting her,
    end the mission, or wound him only? Recommended: wounded and carried below, the first lieutenant fighting her
    by his skill, the player giving orders "from below" through him.
+   **Answered and built** (`the-captain-wounded.md`); how often he falls is T139 part 2.
 5. **Mutiny and desertion:** out of scope for this milestone? Recommended: out; desertion when liberty is given,
    later.
+   **Answered (T140):** out for now. Mutiny belongs to mission 4's design; desertion comes later, with liberty in
+   port.
 6. **A man from the lower deck to the quarterdeck:** how rare? Recommended: once in a career at most, from a named
    hand with a deed told and an officer's recommendation.
+   **Answered (T140):** when earned, with no fixed limit: each from a named hand with a deed told and an officer's
+   recommendation. The user: "if the captain promotes too many it cuts reputation with admirality and other captains
+   so has consequences in future missions." Written into K8.
 7. **How much does belief weigh beside quality?** No period source measures a popular captain's edge (the research
    note, section 2), so it is the game's premise. Recommended: a loved captain moves a crew about one band (an
    ordinary crew breaks like a good one), a hated one about one band down; quality stays the larger part.

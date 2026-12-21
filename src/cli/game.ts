@@ -11,7 +11,7 @@ import type { AnchorageDay } from "./anchorage-level.ts";
 import type { CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { doubtWords } from "../orders/dead-reckoning.ts";
-import { newCareer, PELICAN_PEOPLE, serviceNight } from "../exercise/career.ts";
+import { newCareer, PELICAN_PEOPLE, serviceNight, type Career } from "../exercise/career.ts";
 import { named } from "../present/speaker.ts";
 import { anchorageOptionsFor } from "../exercise/service.ts";
 import { GALE } from "./anchorage-level.ts";
@@ -25,6 +25,10 @@ import { SCENARIOS } from "./scenarios.ts";
 import { setEscorts } from "../orders/consort.ts";
 import { careerStore, keepCareer, keepService, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR, type CareerKeeper } from "./saves.ts";
 import { companyFor } from "../crew/company.ts";
+import { spiritsOf } from "../exercise/treatment.ts";
+
+/** The company's spirits in a career, when there is one (K5a: the treatment ledger's view). */
+const spiritsIn = (c: Career | null | undefined): number | undefined => (c ? spiritsOf(c) : undefined);
 import { ours } from "../orders/world.ts";
 import { createSession, execute, type Session } from "./session.ts";
 
@@ -139,7 +143,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (replay ? replay.header.nerve : o.nerve) world.nerve = true;
   // The career's company spirits as our people's belief in the captain (the-ships-company-plan.md, K1); a replay its own.
   const spirits = replay ? replay.header.spirits : scenario.kind === "career" && o.save !== null && o.save !== undefined
-    ? careerStore(o.save, dir).load()?.spirits : serviceStore?.load()?.spirits;
+    ? spiritsIn(careerStore(o.save, dir).load()) : spiritsIn(serviceStore?.load());
   if (spirits) { world.spirits = spirits; ours(world).company = companyFor(ours(world).cls, { belief: spirits }); }
   // A company set for UAT (--company q,b), over the spirits: a raw crew, or one that hates its captain, to try.
   const company = replay ? replay.header.company : o.company;

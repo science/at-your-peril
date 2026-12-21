@@ -8,6 +8,7 @@ import { recordAttempt, recordOutcome } from "./standing.ts";
 import { createWeek, type Choice, type Week } from "./week.ts";
 import { anchoragePlayed, endDay, raidPlayed, type AnchoragePlayed, type RaidPlayed } from "./week-day.ts";
 import { raise } from "./week-attention.ts";
+import { treated } from "./treatment.ts";
 import { LENT_MARINES } from "./interlude.ts";
 
 export const SERVICE = "a-particular-service" as const;
@@ -141,7 +142,7 @@ function lostAshore(c: Career, r: RaidPlayed | null, before: number, after: numb
   const marines = (r?.lost?.marines.killed ?? 0) + (r?.lost?.marines.taken ?? 0);
   const lender = c.ashore.find((a) => a.id === "carrow");
   if (marines && lender && c.fittings.includes(LENT_MARINES)) lender.regard -= Math.min(2, Math.floor(marines / MARINES_PER_REGARD));
-  if (before < SPIRITS_BREAK && after >= SPIRITS_BREAK) c.spirits -= 1;
+  if (before < SPIRITS_BREAK && after >= SPIRITS_BREAK) c.treatment = treated(c, { kind: "losses", cause: "the men lost on the Breton coast", by: -1 }).treatment;
 }
 
 /** The week as it stands after a day, kept in the career. */

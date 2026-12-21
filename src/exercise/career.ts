@@ -69,6 +69,20 @@ export interface Acquaintance {
   last?: string;
 }
 
+/** What kind of thing an entry of the treatment ledger is (the-ships-company-plan.md, section 5). */
+export type TreatmentKind = "victory" | "defeat" | "losses" | "punishment" | "slackness" | "kindness" | "victuals" | "conduct" | "prizes";
+
+/** One entry of the treatment ledger: its kind, its cause in words, its weight on the people's belief, and when. */
+export interface Treatment {
+  kind: TreatmentKind;
+  /** "the beef condemned at Plymouth". */
+  cause: string;
+  /** Its weight on their belief when written, in the spirits' whole numbers. */
+  by: number;
+  /** The missions finished when it was written: it weighs half as much for each finished since. */
+  at: number;
+}
+
 /** One entry of the ledger: whom he has served, whom he owes, and who holds a harm against him, with the cause. */
 export interface LedgerEntry {
   /** An acquaintance's id, a role of his ship's people, or a yard. */
@@ -139,8 +153,16 @@ export interface Career {
   background: Background;
   /** Hidden, as Person.regard: his birth and connections, and what the service has seen of him as a seaman. */
   standing: { social: number; seamanship: number };
-  /** His ship's company's spirits (hidden): a small whole number, 0 ordinary, about -3 to +3. */
+  /**
+   * His ship's company's spirits as the career began, or as an older save held them (hidden): a small whole number, 0
+   * ordinary. What they are now is `spiritsOf` (treatment.ts): these and the treatment ledger's entries.
+   */
   spirits: number;
+  /**
+   * The treatment ledger (the-ships-company-plan.md, K5; T140): what was done to his people and what they saw, each
+   * once with its cause and its weight on their belief. Absent in older saves, as empty.
+   */
+  treatment?: Treatment[];
   /** The favour of a dockyard, apart from the grudges of friends there (hidden; yards.ts, yardFavour). */
   yards: Partial<Record<Yard, number>>;
   /** The people ashore who matter to him, the admiral first. */

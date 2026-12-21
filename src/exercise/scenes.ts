@@ -5,7 +5,8 @@
  * written from the career, so its variants by outcome and background are one script, not copies.
  */
 import { wrap } from "./intro.ts";
-import type { Acquaintance, Career, LedgerEntry, Letter, Role, Service, Yard } from "./career.ts";
+import type { Acquaintance, Career, LedgerEntry, Letter, Role, Service, Treatment, Yard } from "./career.ts";
+import { treated } from "./treatment.ts";
 import type { SceneId } from "./missions.ts";
 
 /** One thing a choice writes. Regard is moved for an acquaintance's id, a role of his ship's people, or "people" for them all. */
@@ -14,7 +15,8 @@ export type Effect =
   | { meet: Acquaintance }
   | { social: number }
   | { seamanship: number }
-  | { spirits: number }
+  /** The people's treatment, written to the ledger with its cause (K5a): their spirits are its view. */
+  | { treatment: Omit<Treatment, "at"> }
   | { yard: Yard; by: number }
   | { money: Partial<Career["money"]> }
   | { fitting: string }
@@ -51,7 +53,7 @@ export type Scene = (c: Career) => SceneScript;
 
 /** The effects applied to a career, written at the step `when`; the career given is left as it was. */
 export function applyEffects(c: Career, effects: readonly Effect[], when: string): Career {
-  const out = structuredClone(c);
+  let out = structuredClone(c);
   for (const e of effects) {
     if ("regard" in e) {
       const people = e.regard === "people" ? out.people : out.people.filter((p) => p.role === (e.regard as Role));
@@ -62,7 +64,7 @@ export function applyEffects(c: Career, effects: readonly Effect[], when: string
       if (!out.ashore.some((p) => p.id === e.meet.id)) out.ashore.push({ ...e.meet });
     } else if ("social" in e) out.standing.social += e.social;
     else if ("seamanship" in e) out.standing.seamanship += e.seamanship;
-    else if ("spirits" in e) out.spirits += e.spirits;
+    else if ("treatment" in e) out = treated(out, e.treatment);
     else if ("yard" in e) out.yards[e.yard] = (out.yards[e.yard] ?? 0) + e.by;
     else if ("money" in e) for (const [k, v] of Object.entries(e.money) as [keyof Career["money"], number][]) out.money[k] += v;
     else if ("fitting" in e) { if (!out.fittings.includes(e.fitting)) out.fittings.push(e.fitting); }

@@ -7,6 +7,7 @@
  */
 import { BACKGROUNDS, type Career } from "../exercise/career.ts";
 import { YARDS, yardFavour } from "../exercise/yards.ts";
+import { finishedMissions, spiritsOf, TREATMENT_HALVES } from "../exercise/treatment.ts";
 import { careerStore } from "./saves.ts";
 
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
@@ -17,7 +18,7 @@ export function inspectCareer(c: Career): string[] {
   const bg = BACKGROUNDS.find((b) => b.id === c.background);
   const out = [`${c.name}, ${c.rank}: ${(bg?.title ?? c.background).toLowerCase()}. The ${c.ship.name} (${c.ship.cls}).`, ""];
   out.push("Standing (hidden):", col("social status", c.standing.social), col("seamanship stature", c.standing.seamanship),
-    col("the company's spirits", signed(c.spirits)), "");
+    col("the company's spirits", `${signed(spiritsOf(c))} (begun at ${signed(c.spirits)})`), "");
   out.push("Yards' favour (hidden; with the grudges of friends there):");
   for (const y of Object.keys(YARDS) as (keyof typeof YARDS)[]) out.push(col(YARDS[y].name, `${signed(yardFavour(c, y))} (its own ${signed(c.yards[y] ?? 0)})`));
   out.push("");
@@ -27,6 +28,12 @@ export function inspectCareer(c: Career): string[] {
   out.push("", "Ledger:");
   if (!c.ledger.length) out.push("  (empty)");
   for (const e of c.ledger) out.push(`  ${e.kind.padEnd(8)} ${e.who}: ${e.cause} (${e.when})`);
+  out.push("", "The people's treatment (K5; each weighs half as much for each mission finished since):");
+  if (!c.treatment?.length) out.push("  (none)");
+  for (const e of c.treatment ?? []) {
+    const now = e.by * TREATMENT_HALVES ** Math.max(0, finishedMissions(c) - e.at);
+    out.push(`  ${e.kind.padEnd(10)} ${signed(e.by)} now ${now.toFixed(2)}: ${e.cause} (after mission ${e.at})`);
+  }
   const m = c.money;
   out.push("", `Money: owed ${m.owed}, paid ${m.paid}, private ${m.private}, debt ${m.debt}`);
   out.push(`Fittings: ${c.fittings.join(", ") || "(none)"}`);

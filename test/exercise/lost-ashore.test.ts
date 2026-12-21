@@ -4,6 +4,7 @@
  * raid, and no one's regard moved).
  */
 import { describe, expect, it } from "vitest";
+import { spiritsOf } from "../../src/exercise/treatment.ts";
 import { acquaintance, newCareer, personIn, type Career } from "../../src/exercise/career.ts";
 import { raidEnded } from "../../src/exercise/service.ts";
 import { createWeek, type Week } from "../../src/exercise/week.ts";
@@ -63,7 +64,7 @@ describe("men lost ashore, in the career", () => {
   it("the lent marines lost cost the admiral's regard, and the company's spirits fall", () => {
     const before = inRaid(true), c = raidEnded(before, LOST);
     expect(acquaintance(c, "carrow")!.regard).toBe(acquaintance(before, "carrow")!.regard - 2);
-    expect(c.spirits).toBe(before.spirits - 1);
+    expect(spiritsOf(c)).toBe(spiritsOf(before) - 1);
     // Not lent, the admiral has nothing to say to it.
     const own = inRaid(false);
     expect(acquaintance(raidEnded(own, LOST), "carrow")!.regard).toBe(acquaintance(own, "carrow")!.regard);

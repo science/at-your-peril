@@ -143,6 +143,10 @@ Type `papers` at the level menu, or in a scene, to read your papers:
 How people stand with you, how a yard deals with you and your people's spirits are never shown
 as a number. You learn it from what they say and do.
 
+Your people remember how they were treated: their prize money paid from your purse, bad beef let
+pass, a victory, a defeat, heavy losses. Each counts most just after it happens, and half as much
+for each mission since, so an old grievance fades and an old kindness is forgotten in time.
+
 At sea, ask the first lieutenant "how are the people?" (or "what's the mood on the lower deck?").
 He gives his word of the company, prime seamen or a raw lot, and of how they stand toward you:
 "They'll do their duty, sir", "They think well of you, sir, and of the ship", or "There's muttering
