@@ -4,7 +4,7 @@
 
 In the game: `help status`.
 
-`status` (or `s`) gives her state in one line, then her orders, then the clock. For example:
+`status` (or `st`; a bare `s` is a course south) gives her state in one line, then her orders, then the clock. For example:
 
     08:00 | NNW (343°) | 4.0 kn | leeway 0° | wind NE force 4, two points before the starboard beam | close-hauled on the starboard tack | topsails | heel 0° | sea slight | next: the start line, NNW 7 cables
     Orders: none

@@ -14,7 +14,7 @@ AT YOUR PERIL: HELP
 Most used (plain speech works too: "set a course ESE 9.3 cables", "wear, then steer south"):
   steer <course> [distance]   full and by   tack   wear   heave to   belay
   make sail <plan>            sails (list them)   make all sail she can carry
-  status | s                  next   wait <minutes>   pause | resume   x1 to x100
+  status | st                 next   wait <minutes>   pause | resume   x1 to x100
   yes | no | I know it        to an officer's question (help officers for more)
   quit | exit
 
@@ -115,7 +115,7 @@ Also found by: steer, course, helm, tack, wear, manoeuvres, steering. The guide'
 ```text
 ORDERS: STEERING AND MANOEUVRING
 
-Courses (compass points, quarter points or degrees; "larboard" and "port" both work):
+Courses (points, quarter points or degrees; a point alone, "N", is a course, even asked a question):
   steer SW by W               steer 225               steer NW by N ¼ N    ("set course 225" too)
   steer ESE 9.3 cables        steer 330 for 2 miles   (she steers it, then the officer reports)
   two points to starboard     ten degrees to port     (a turn from her present heading)
@@ -1731,12 +1731,12 @@ More: docs/player/working-up.md
 
 ## help status: Reading the status line
 
-Also found by: report, reports, line, s. The guide's page: [Reading the status line](status.md).
+Also found by: report, reports, line, st. The guide's page: [Reading the status line](status.md).
 
 ```text
 STATUS
 
-  status | s | sitrep        her state now (also "report", "status report"). For example:
+  status | st | sitrep       her state now (also "report", "status report"). For example:
   what sail is set?           the master: the plan she is under. "Which ship?": the vessel spoken of
   what's our speed?           (or how fast are we going? what does the log give?) the officer of
                               the watch: her speed by the log to the half knot, and her leeway

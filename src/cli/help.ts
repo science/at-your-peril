@@ -73,7 +73,7 @@ ${more("getting-started.md")}`,
     guide: "orders.md",
     body: `ORDERS: STEERING AND MANOEUVRING
 
-Courses (compass points, quarter points or degrees; "larboard" and "port" both work):
+Courses (points, quarter points or degrees; a point alone, "N", is a course, even asked a question):
   steer SW by W               steer 225               steer NW by N ¼ N    ("set course 225" too)
   steer ESE 9.3 cables        steer 330 for 2 miles   (she steers it, then the officer reports)
   two points to starboard     ten degrees to port     (a turn from her present heading)
@@ -1675,12 +1675,12 @@ ${more("working-up.md")}`,
     examples: { orders: ["sail the course"], commands: ["board", "begin the narrows", "abandon", "letters", "that will do for today"] },
   },
   {
-    id: "status", title: "Reading the status line", aliases: ["report", "reports", "line", "s"],
+    id: "status", title: "Reading the status line", aliases: ["report", "reports", "line", "st"],
     summary: "what each part of the status line and the reports means",
     guide: "status.md",
     body: `STATUS
 
-  status | s | sitrep        her state now (also "report", "status report"). For example:
+  status | st | sitrep       her state now (also "report", "status report"). For example:
   what sail is set?           the master: the plan she is under. "Which ship?": the vessel spoken of
   what's our speed?           (or how fast are we going? what does the log give?) the officer of
                               the watch: her speed by the log to the half knot, and her leeway
@@ -1705,7 +1705,7 @@ Then her orders and what the crew are doing; a line beginning "Con:", who has th
 sails, you or the master (help con); and the clock: paused or the rate, and the auto-pause
 setting. Lines in [hh:mm] are reports as they happen; ⚑ is a call for orders.
 ${more("status.md")}`,
-    examples: { commands: ["status", "s", "what's our speed?"] },
+    examples: { commands: ["status", "st", "what's our speed?"] },
   },
   {
     id: "speech", title: "How your orders are understood", aliases: ["understanding", "parser", "jev", "claude", "keys", "words", "offline", "language"],
@@ -2134,7 +2134,7 @@ export function helpIndex(): string {
 Most used (plain speech works too: "set a course ESE 9.3 cables", "wear, then steer south"):
   steer <course> [distance]   full and by   tack   wear   heave to   belay
   make sail <plan>            sails (list them)   make all sail she can carry
-  status | s                  next   wait <minutes>   pause | resume   x1 to x100
+  status | st                 next   wait <minutes>   pause | resume   x1 to x100
   yes | no | I know it        to an officer's question (help officers for more)
   quit | exit
 

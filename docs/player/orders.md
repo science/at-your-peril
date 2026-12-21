@@ -10,7 +10,9 @@ orders are about using it. If the words below are new, [Sea terms](glossary.md) 
 ## Courses
 
 A course is given by compass point or in degrees. Degrees count clockwise from north: 090 is
-east, 180 south, 270 west.
+east, 180 south, 270 west. A compass point alone ("N", "ssw") is a course,
+even with an officer's question open: the question stays open. Answer him "no", not "n", which is
+north.
 
 - `steer SW by W`, `steer 225`, `steer NW by N ¼ N`: a heading to hold. The points of the
   compass are 11¼° apart, and quarter and half points are understood. `set course 285`, `set a

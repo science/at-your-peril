@@ -483,7 +483,7 @@ export const interruptPrompt = (s: Session, printed: readonly string[] = s.pendi
  * The session's own command words (time, reports, the log), as opposed to orders to the ship.
  * The help documents every one (test/cli/help.test.ts); rates (x5) and dev mode's are apart.
  */
-export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "directions", "study", "status", "s", "sails", "marks", "orders", "night", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "carry", "continue", "sitrep", "belay",
+export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "directions", "study", "status", "st", "sails", "marks", "orders", "night", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "carry", "continue", "sitrep", "belay",
   "next", "wait", "autopause", "record", "dev", "quit", "exit"];
 
 /**
@@ -582,10 +582,11 @@ function writeJournal(s: Session, line: string, t: number, out: string[]): void 
 }
 
 const ESCALATE = Symbol("escalate");
-const YES_NO = ["yes", "y", "no", "n"];
+// Not "n": a bare N is north at sea, whatever question is open (T162).
+const YES_NO = ["yes", "y", "no"];
 /** A yes, or a no, to "Beg pardon, sir: cease firing?" (T148). */
 const CONFIRM_YES = /^(?:yes|y|aye|aye aye|yes sir|aye sir|aye aye sir|make it so|carry on|do so|that's it|that is it|so i did|i did)[.!]*$/i;
-const CONFIRM_NO = /^(?:no|n|no sir|belay that|never mind|not that|nothing of the kind)[.!]*$/i;
+const CONFIRM_NO = /^(?:no|no sir|belay that|never mind|not that|nothing of the kind)[.!]*$/i;
 /** A yes or no this long after a question that lapsed (s) is taken for its answer. */
 const LAPSED_S = 300;
 
@@ -950,7 +951,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     s.beforeLastOrder = belayMarks(world);
     // A course that rounds to the nearest she will lie is taken as full and by, without asking (T91).
     const specs = takeNearest(world, compiled.specs);
-    closeInquiry(world); // an order of his own answers any question put to him
+    // An order of his own answers any question put to him; a bare compass letter is only a course, and leaves it open (T162).
+    if (!/^[nsew]$/i.test(text.trim())) closeInquiry(world);
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
     // The master may question it first (a tack she will not stay through): the question waits on the captain.
     // A tack he cannot promise goes ahead, and he says so after the order is acknowledged.
@@ -1183,7 +1185,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (asked && alone && YES_NO.includes(cmd)) return true;
   const count = rest.length <= 1 && (alone || /^\d+(?:\.\d+)?$/.test(rest[0]!));
   if (cmd === "help" || cmd === "?") return true;
-  if (alone && ["status", "s", "sails", "marks", "orders", "course", "chart", "pause", "resume", "go"].includes(cmd)) return true;
+  if (alone && ["status", "st", "sails", "marks", "orders", "course", "chart", "pause", "resume", "go"].includes(cmd)) return true;
   if (cmd === "night" && rest.join(" ") === "orders") return true;
   if (!asked && CARRY_ON.has(sessionWords(cmd, rest))) return true;
   if (STATUS_WORDS.includes(sessionWords(cmd, rest))) return true;
@@ -1225,7 +1227,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (cmd === "study" && rest.length) return studyCommand(s, rest);
   if (cmd === "chart") return chartWords(s);
   if (cmd === "directions") return directionsWords(s, rest[0]);
-  if (cmd === "status" || cmd === "s" || STATUS_WORDS.includes(sessionWords(cmd, rest))) return status(s);
+  if (cmd === "status" || cmd === "st" || STATUS_WORDS.includes(sessionWords(cmd, rest))) return status(s);
   if (CARRY_ON.has(sessionWords(cmd, rest))) { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
   if (cmd === "sails") return [Object.keys(ours(world).cls.presets).join("; "), ...canvasOut(world)];
   if (cmd === "marks") return marks(s);
@@ -1980,9 +1982,9 @@ function letters(s: Session, all: boolean): string[] {
 const TOMORROW_WORDS = ["tomorrow", "yes", "y", "aye", "next day", "another day", "stand out again", "stand out tomorrow"];
 const SECURE_WORDS = ["no", "n", "secure", "secure her", "see her secured", "save and quit", "save and exit"];
 /** What may still be asked once the day has ended: reports and the written word, not orders or time. */
-const AFTER_THE_DAY = ["help", "?", "board", "letters", "orders", "status", "s", "marks", "course", "sails"];
+const AFTER_THE_DAY = ["help", "?", "board", "letters", "orders", "status", "st", "marks", "course", "sails"];
 /** What may still be asked once a level with no board has ended (the sloop taken, T79). */
-const AFTER_THE_LEVEL = ["help", "?", "status", "s", "sails"];
+const AFTER_THE_LEVEL = ["help", "?", "status", "st", "sails"];
 
 /** A line after the day has ended: tomorrow, secure her and leave, a report, or "the day is done". */
 function afterTheDay(s: Session, text: string, cmd: string, rest: string[], arg: string): string[] {
