@@ -659,6 +659,53 @@ From journal `2026-12-21T04-28-56-first-command.jsonl` (`npx tsx src/cli/journal
 - **T169, "at your peril".** The Admiralty's Jersey orders (`interlude.ts`) and both forms of the raid's
   (`raid-level.ts`) now carry the warning. `test/cli/at-your-peril.test.ts` creates every scenario and reads its
   `levelOrders`, and reads every intro page and scene beat titled as orders, so a new level or scene cannot leave it out.
+### T163, T165, T166 and T167: the holes and the glass agree, the master's course mark, the chart panned by any button, and boats under oars (2026-12-20, deck-marks worktree, session 75)
+
+**T163, the holes drawn and the harm the glass reports agree.** The page drew a hole for every strike within
+reach, and the glass told of shot-holes by another range and from the umpires' rulings, so the two disagreed.
+- **One rule of range** (`holesSeenWithin(glass)` in `src/orders/seen.ts`): six cables by the glass
+  (`HOLES_GLASS_RANGE`), three by eye (`HOLES_SEEN_RANGE`). `herHarm(her, range, glass)` takes the glass's
+  argument; `study.ts` passes `true`.
+- **Each hull strike carries its ruling** (`src/orders/shot.ts`, `rulings.ts`): `ShotEffect` gains `flight` (the
+  shot's id) and `mark`. `stepRulings` marks the strike of the same flight and time as `"hole"` (through or lodged)
+  or `"scar"` (glanced).
+- **The frame passes the mark only within six cables**; the page (`tools/deck/src/holes.ts`) draws only marked
+  strikes, a scar as a pale raw-wood streak (`scarMesh` in `ship3d.ts`).
+- **Words:** with no ball in her and some glanced off, the first lieutenant and the glass say "her side scored
+  where shot glanced off" (`HarmSeen.scored`, `lookParts` in `text.ts`).
+
+**T165, the ribbon's course mark under the master's steering, and its glide (item 6).**
+- **The frame** (`courseOf` in `src/present/captain-frame.ts`): `course`, `courseBy` (`captain` or `master`) and
+  `steering`. Full and by (or by the wind) gives the mean wind less the angle she lies at, so it moves with the
+  wind. Under an order the master steers (`MASTER_STEERS`: station, alongside, make for, the mark, bring to, her
+  course, under way, for port, yaw; chase, intercept or rake) the word is the order's. Cut braces holding her off
+  give "held off". None hove to, at anchor (`lyingFast`), or in irons with no manoeuvre in hand.
+- **Found while testing:** "keep station" on a vessel lying still ends at once, so the frame test uses a chase.
+- **The glide** (`courseGlide` in `tools/deck/src/ribbon.ts`): a new aim at most every `GLIDE_S` (2.5 s of real
+  time), eased over as long, the short way round; a new key (whose course, his word, or the captain's figure)
+  moves it in 0.4 s.
+- **Drawn** (`drawRibbon` in `main.ts`): the captain's caret coral, the master's pale blue (`#9fd3ff`) with his
+  word beside it; pinned, "◀ master: full and by". The test handle's `ribbon().by` says whose.
+
+**T166, the chart panned by the right or middle button.** `pressAction(button, tool, shift)` in
+`tools/deck/src/chart.ts`: right and middle pan under every tool; the left does the tool's work and pans under
+Move. `chart-view.ts` pans on any drag before the eraser's hover, so a right drag leaves the hover and cursor alone,
+and keeps the browser's menu off the canvas.
+
+**T167, boats under oars.**
+- **The frame:** `boatGoing(world, v)` in `src/orders/boats.ts` (moved down so both frames use it): `"sail"` with
+  any sail set; `"oars"` with her officer's oars out or more than half a knot of way; else `"lying"`. Her oars are
+  her crew less the coxswain, in pairs: the cutter eight, the jolly boat four, the launch ten. The captain's frame
+  gives `SeenThing.boat`; the god view's `ShipFrame.going`, written under her name (`vesselLines`).
+- **Drawn:** `tools/deck/src/oars.ts` (`oarPoses`: pairs along her middle half; a stroke of 2.5 s, 28° each
+  way, the blade dipped on the pull) and `ShipModel.oars` in `ship3d.ts`, which also unsteps her mast unless she
+  sails. On her boat rope alongside her oars are boated.
+
+**Tests:** `test/orders/rulings.test.ts`, `glass-hits.test.ts`, `test/present/captain-frame.test.ts`,
+`test/deck/holes.test.ts`, `ribbon.test.ts`, `chart.test.ts`, `oars.test.ts`, `test/viz/words.test.ts`, and in
+`test/deck/e2e.test.ts`: "the holes drawn agree with what the glass reports", the ribbon's captain's mark then the
+master's after "full and by", a right drag under the eraser panning and erasing nothing, and "draws her oars out
+and sweeping when she is pulled" (picture 24).
 
 ### T149 and T145: the day complete with a success, and alerts on both pages (2026-12-20, strangers worktree, session ce)
 
