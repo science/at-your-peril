@@ -785,12 +785,12 @@ function drawLabels(f: PovFrame): void {
   // Out of the picture, a thing goes to the keeper of the edge markers (T123, edge-hold.ts), by its id whether seen or
   // last seen, which says which markers are drawn, on which edge and in what order.
   const sighted: Sighted<EdgeWords>[] = [];
-  const place = (key: string, x: number, y: number, z: number, html: string, cls: string, order: number, edge?: { id: string; name: string; words: string; dx: number; dy: number }) => {
+  const place = (key: string, x: number, y: number, z: number, html: string, cls: string, order: number, edge?: { id: string; name: string; words: string; dx: number; dy: number; stage?: string }) => {
     const p = new THREE.Vector3(x, y, z).project(camera);
     const shown = inPicture(p, look.glass, w, h);
     if (edge) {
       sighted.push({ id: edge.id, off: offView(trueBearing(edge.dx, edge.dy), centre), p: { x: p.x, y: p.y, z: p.z }, inPicture: shown,
-        x: ((Math.max(-1, Math.min(1, p.x)) + 1) / 2) * w, data: { name: edge.name, words: edge.words, cls } });
+        x: ((Math.max(-1, Math.min(1, p.x)) + 1) / 2) * w, data: { name: edge.name, words: edge.words, cls }, ...(edge.stage !== undefined ? { stage: edge.stage } : {}) });
     }
     if (!shown) return;
     const el = labelOf(key, cls);
@@ -804,7 +804,7 @@ function drawLabels(f: PovFrame): void {
       const at = offsetToScene(t.dx, t.dy), range = t.alongside ? `alongside to ${t.alongside}` : t.range === null ? "hull down" : rangeWords(t.range);
       const top = markHeight(t);
       // Every thing the ship knows, vessel or mark, is marked at the edge when out of the picture or the glass.
-      const edge = { id: t.id, name: capital(t.name), words: range, dx: t.dx, dy: t.dy };
+      const edge = { id: t.id, name: capital(t.name), words: range, dx: t.dx, dy: t.dy, ...(t.stage !== undefined ? { stage: t.stage } : {}) };
       const mark = nameAt(t, top, w, h);
       place(t.id, mark.x, mark.y, mark.z, `${esc(capital(t.name))} <small>${range}</small>${studyHtml(t)}`, "", Math.hypot(t.dx, t.dy), edge);
     }
@@ -830,7 +830,7 @@ function drawLabels(f: PovFrame): void {
     }
     for (const g of f.ghosts) {
       const at = offsetToScene(g.dx, g.dy), ago = `last seen ${minutes(g.ago)} ago`;
-      const edge = { id: g.id, name: capital(g.name), words: ago, dx: g.dx, dy: g.dy };
+      const edge = { id: g.id, name: capital(g.name), words: ago, dx: g.dx, dy: g.dy, ...(g.stage !== undefined ? { stage: g.stage } : {}) };
       place(`ghost:${g.id}`, at[0], at[1] + 30, at[2], `${esc(capital(g.name))} <small>${ago}</small>`, "ghost", 1e9 + Math.hypot(g.dx, g.dy), edge);
     }
   }

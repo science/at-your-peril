@@ -35,8 +35,12 @@ import { skyPlace } from "../core/sky.ts";
 import { lanternLit } from "../orders/lanterns.ts";
 import { knownByName, nameOf, tagShown, type Known } from "../orders/known.ts";
 
-/** Her letter for a page (T150), while it is shown. */
-const tagged = (k: Known | undefined | null): { tag?: string } => { const t = k ? tagShown(k) : null; return t ? { tag: t } : {}; };
+/** Her letter for a page (T150), while it is shown; and her stage (T157). */
+const tagged = (k: Known | undefined | null): { tag?: string; stage?: string } => {
+  if (!k) return {};
+  const t = tagShown(k), stage = k.kind === "vessel" ? `${k.named ? "named" : Object.keys(k.made ?? {}).sort().join(",")}|${k.supposed ?? ""}` : undefined;
+  return { ...(t ? { tag: t } : {}), ...(stage !== undefined ? { stage } : {}) };
+};
 import { hoistsFlying } from "../orders/signals.ts";
 import { canMakeOut } from "../orders/stages.ts";
 import { colours, type Nation } from "../orders/colours.ts";
@@ -91,7 +95,7 @@ export interface PovFrame {
   /** What is in sight from the deck, nearest first. */
   things: SeenThing[];
   /** What the masthead reports that the deck cannot see: her bearing (deg true), and how long since she was first reported (s). */
-  reported: { id: string; name: string; bearing: number; ago: number; tag?: string }[];
+  reported: { id: string; name: string; bearing: number; ago: number; tag?: string; stage?: string }[];
   /** What was seen and is not now. */
   ghosts: Ghost[];
   /** Shot in flight, where seen: offset (m) and height above the sea (m). */
@@ -200,6 +204,8 @@ export interface SeenThing {
   name: string;
   /** Her letter (T150), while she is a stranger: what the page writes for her name. */
   tag?: string;
+  /** How far she is made out (T157): named, the stages made out, the name supposed; the page holds her words until it changes. */
+  stage?: string;
   /** What to draw: a class's shape, a sea object's kind, or "sail" for a sail not made out. */
   shape: string;
   /** Offset from our ship (m east, m north), and its heading (deg true). */
@@ -239,6 +245,8 @@ export interface Ghost {
   name: string;
   /** Her letter (T150), while she is a stranger: what the page writes for her name. */
   tag?: string;
+  /** How far she is made out (T157): named, the stages made out, the name supposed; the page holds her words until it changes. */
+  stage?: string;
   kind: "vessel" | "mark";
   shape: string;
   /** Where it was last seen, from where the ship is now (m east, m north), and how long ago (s). */

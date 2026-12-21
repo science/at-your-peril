@@ -14,6 +14,7 @@
  *    order by bearing, nearest the picture first, at most once every `RESORT_S`, and only to change the order of
  *    markers more than `RESORT_DEG` apart.
  * 4. Edges that hold: a marker changes edge only once its thing is `EDGE_DEG` past the line between them.
+ * 5. Words that hold (T157): once changed, a marker's words stand `WORDS_S`, unless her stage changes.
  *
  * Pure, so tested in test/deck/edge-hold.test.ts; `main.ts` feeds it each picture and places what it gives.
  */
@@ -30,12 +31,18 @@ export const RESORT_DEG = 10;
 /** A marker changes edge only this far (deg) past the line between edges. */
 export const EDGE_DEG = 10;
 
-/** A thing the page would mark this picture: its id, its bearing from where the eye looks (deg), how it projects. */
-export interface Sighted<T> { id: string; off: number; p: Projected; inPicture: boolean; x: number; data: T }
+/** A marker's words are held this long (real s) once changed, unless her stage changes (T157). */
+export const WORDS_S = 5;
+
+/**
+ * A thing the page would mark this picture: its id, its bearing from where the eye looks (deg), how it projects; and
+ * `stage`, how far she is made out (a stage gained, her name read): a change of it changes the words at once (T157).
+ */
+export interface Sighted<T> { id: string; off: number; p: Projected; inPicture: boolean; x: number; data: T; stage?: string }
 /** A marker to draw, in order: its edge, the x of its bearing (px, for the top and bottom), its words, how strongly drawn. */
 export interface Held<T> { id: string; edge: Edge; x: number; data: T; opacity: number }
 
-interface Kept<T> { outSince: number; shown: boolean; edge: Edge | null; seq: number; off: number; x: number; data: T; goneAt: number | null; inPictureAt: number | null }
+interface Kept<T> { outSince: number; shown: boolean; edge: Edge | null; seq: number; off: number; x: number; data: T; goneAt: number | null; inPictureAt: number | null; wordsAt: number; stage: string | undefined; said: string }
 
 const EDGES: readonly Edge[] = ["left", "right", "top", "bottom"];
 
@@ -81,15 +88,19 @@ export class EdgeHold<T> {
         else { k.inPictureAt ??= now; k.goneAt = null; if (now - k.inPictureAt >= LINGER_S) this.kept.delete(s.id); }
         continue;
       }
-      if (!k) { k = { outSince: now, shown: false, edge: null, seq: 0, off: s.off, x: s.x, data: s.data, goneAt: null, inPictureAt: null }; this.kept.set(s.id, k); }
+      if (!k) { k = { outSince: now, shown: false, edge: null, seq: 0, off: s.off, x: s.x, data: s.data, goneAt: null, inPictureAt: null, wordsAt: now, stage: s.stage, said: JSON.stringify(s.data) }; this.kept.set(s.id, k); }
       k.goneAt = null;
       k.inPictureAt = null;
       k.off = s.off;
       k.x = s.x;
-      k.data = s.data;
+      // Her words held WORDS_S once changed (T157: a stranger at the edge of sight, seen and lost by turns, changed them
+      // with every picture), unless a stage is gained or her name read.
+      const said = JSON.stringify(s.data);
+      if (said !== k.said && (s.stage !== k.stage || now - k.wordsAt >= WORDS_S - 1e-9)) { k.data = s.data; k.said = said; k.wordsAt = now; k.stage = s.stage; }
       const edge = heldEdge(k.edge, s.off, s.p, w, h);
       if (edge !== k.edge) { k.edge = edge; k.seq = ++this.seq; }
-      if (!k.shown && now - k.outSince >= APPEAR_S - 1e-9) k.shown = true;
+      // Shown, with its words as they are now, held from now.
+      if (!k.shown && now - k.outSince >= APPEAR_S - 1e-9) { k.shown = true; k.data = s.data; k.said = JSON.stringify(s.data); k.wordsAt = now; k.stage = s.stage; }
     }
     for (const [id, k] of this.kept) {
       if (here.has(id)) continue;

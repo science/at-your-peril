@@ -75,6 +75,11 @@ export interface Known {
    * game, kept when she is named. Shown while she is neither named nor supposed (`tagShown`).
    */
   tag?: string;
+  /**
+   * The bearing she is named by, relative to our head (deg; T157): held in the book, moved only when she lies `REL_HOLD`
+   * from it, so that her words ("on the larboard bow") do not change with every yaw of a degree. Our own book only.
+   */
+  rel?: number;
 }
 
 export interface KnownBook {
@@ -100,6 +105,15 @@ export function tagLetter(n: number): string {
 /** Her letter as the pages show it (T150): while she is neither known by name nor supposed a briefed escort. */
 export function tagShown(k: Known): string | null {
   return k.tag && !k.named && !k.supposed ? k.tag : null;
+}
+
+/** A stranger's words move only when she lies this far (deg) from the bearing she is named by (T157, ESTIMATE). */
+export const REL_HOLD = 10;
+
+/** The bearing a stranger is named by, relative to our head: held until she lies `REL_HOLD` from it (T157). */
+function holdRel(me: Vessel, k: Known): void {
+  const rel = relativeBearing(me.ship.heading, k.last.bearing);
+  if (k.rel === undefined || Math.abs(norm180(rel - k.rel)) >= REL_HOLD) k.rel = rel;
 }
 
 /** A stranger entering our own book is given the next letter (T150). */
@@ -160,6 +174,8 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
         if (ours) events.push(sightedEvent(world, v, target, noticed));
       }
     }
+    // The bearing she is named by, held (T157).
+    if (ours && k.kind === "vessel" && !k.named) holdRel(v, k);
     const was = k.deck || k.masthead;
     k.deck = seen.deck > 0;
     k.masthead = seen.masthead > 0;
@@ -292,12 +308,14 @@ export function nameOf(world: World, k: Known): string {
   // Strangers alike told apart by where they lie (T144): "the chasse-marée on the starboard bow".
   const me = ours(world), alike = alikeOf(world, me, k, base);
   if (!alike.length) return base;
-  const where = (x: Known) => quarterOf(relativeBearing(me.ship.heading, x.last.bearing));
+  // By the bearing each is named by, held in the book (T157), else as she lies now.
+  const relOf = (x: Known) => x.rel ?? relativeBearing(me.ship.heading, x.last.bearing);
+  const where = (x: Known) => quarterOf(relOf(x));
   const mine = where(k), sameWay = alike.filter((x) => where(x) === mine);
   if (!sameWay.length) return `${base} ${mine}`;
   // Two on one bearing: the nearer and the farther. More: to the point.
   if (sameWay.length === 1) return `the ${sameWay[0]!.last.range > k.last.range ? "nearer" : "farther"} ${base.replace(/^the /, "")} ${mine}`;
-  return `${base} ${describeRelative(relativeBearing(me.ship.heading, k.last.bearing)).replace(/^right /, "")}`;
+  return `${base} ${describeRelative(relOf(k)).replace(/^right /, "")}`;
 }
 
 /** The other strangers in our book who would be called as `k` is, in sight or lately seen (T144). */

@@ -118,3 +118,46 @@ describe("edge markers that keep still (T123)", () => {
     expect(last.map((m) => `${m.id}:${m.edge}`).join(",")).toBe("lugger:left,brig:right,cutter:right");
   });
 });
+
+describe("a marker's words held (T157, the user's UAT, 2026-12-21: 'the text keeps changing')", () => {
+  /** How many times each marker's words changed within `within` seconds of their last change. */
+  const quickChanges = (all: ReturnType<EdgeHold<string>["update"]>[], within: number) => {
+    const last = new Map<string, { words: string; at: number }>();
+    let quick = 0;
+    all.forEach((held, i) => {
+      const t = i / 30;
+      for (const m of held) {
+        const was = last.get(m.id);
+        if (was && was.words !== m.data) { if (t - was.at < within - 1e-6) quick++; last.set(m.id, { words: m.data, at: t }); }
+        else if (!was) last.set(m.id, { words: m.data, at: t });
+      }
+    });
+    return quick;
+  };
+
+  it("a stranger seen and lost at 2 Hz for a minute: one marker, its words changing at most once in any 5 s", () => {
+    const k = new EdgeHold<string>();
+    const { all } = run(k, 0, 60, (t) => [out("brig", -120, Math.floor(t * 2) % 2 ? "two miles" : "last seen just now")]);
+    expect(new Set(all.filter((h) => h.length).map(ids))).toEqual(new Set(["brig"]));
+    expect(quickChanges(all, 5)).toBe(0);
+  });
+
+  it("one stranger coming and going does not change a second's words faster", () => {
+    const k = new EdgeHold<string>();
+    const { all } = run(k, 0, 60, (t) => [
+      ...(Math.floor(t * 2) % 2 ? [out("lugger", -100, "a mile")] : []),
+      out("brig", -140, Math.floor(t * 2) % 2 ? "the nearer strange sail on the larboard quarter" : "the strange sail on the larboard quarter"),
+    ]);
+    expect(quickChanges(all, 5)).toBe(0);
+  });
+
+  it("a stage gained or her name read changes the words at once", () => {
+    const k = new EdgeHold<string>();
+    const at = (t: number, words: string, stage: string): Sighted<string>[] => [{ ...out("brig", -120, words), stage }];
+    run(k, 0, 3, () => at(0, "the strange sail", "sail"));
+    const held = k.update(3.1, at(3.1, "the brig", "brig"), W, H);
+    expect(held[0]!.data).toBe("the brig");
+    const again = k.update(3.2, at(3.2, "the brig on the beam", "brig"), W, H);
+    expect(again[0]!.data).toBe("the brig");
+  });
+});
