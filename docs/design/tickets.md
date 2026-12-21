@@ -1095,6 +1095,41 @@ study's estimate) and say it in the landing. Update the rule "Every order goes t
 handoff. The flag's name and how to turn the model on for a playtest go in CLAUDE.md's Commands. When it reaches main,
 tell the coordinator, and add it to the UAT guide.
 
+### T149. A level told complete: the first command's success below par, and the offer to end it (at-your-peril-ce, before T145; then every level surveyed) (the user, 2026-12-20)
+
+The user, on ce's finding that two fights ran on to the fog with the Furet fast and slow to strike: "Regarding ending a
+game with fog is breaking off contact. I'd say that making off with one or more merchants and defeating one of the two
+enemies while the other breaks off should be a below par win (a gazette write up but mediocre accolades/reputation in
+admirality). I think we need to look for game ending prompts for all levels, starting with this first-command. So we
+tell the player at a certain point (no warships still fighting within say 1/2 mile) that the level is completed with
+a positive result unless they want to play for additional accolades. We don't tell them what the result is
+(above/below par) -- they have to judge that for themselves, but they can know that the level is completed
+successfully if they want to end it at that point."
+
+How it stands: one escort beaten and a merchant taken is the verdict "some", outcome "driven-off" (not gazetted);
+par is both escorts beaten and a prize (`firstCommandVerdict`, `firstCommandOutcome`, `src/exercise/first-command.ts`);
+T132's make-for-port offer comes only once both escorts have struck.
+1. **A success below par.** One escort beaten (struck or taken) and one or more merchants taken, the other escort
+   breaking off or not fighting, is a success: the letter goes to the Gazette, the Admiral's answer is lukewarm, and
+   regard with the Admiralty rises a little (less than par's). A new outcome between "gazetted" and "driven-off"
+   (the coordinator's default name: "gazetted-below"); the fog ending in that state counts the same. The career's
+   papers and scenes read it as a modest success.
+2. **The level told complete.** Once the day's result is a success (below par, par or better) and no enemy man-of-war
+   is still fighting within half a mile (none within half a mile that has not struck, or none firing on us), the
+   player is told, once, that the day may be ended with a creditable result, or played on: in character, the first
+   lieutenant ("The day's work may be counted a success, sir. Shall we gather the prizes and make for the rendezvous,
+   or is there more to be done?"), with a plain game note under it ("(The level is complete. You may end it now, or
+   play on for more.)"). Neither says above or below par. It replaces T132's offer in the cases it covers, and T132's
+   order and quit still end the day. Asked again after half an hour, then each hour, as T132's.
+3. **`status` says so** while it holds ("The day may be ended: make for port, or play on.").
+4. **Every level surveyed** (after 1 to 3 land): a short note in `docs/design/` listing each level's (and mission's)
+   end conditions today, where a player can be stuck not knowing whether he has finished, and the proposed
+   "complete" moment for each, never naming par. Trials that end at the finish line need nothing. The proposals go to
+   the user's interview; build none of them yet.
+Measure the escorts script (20 seeds, both plans) for how often each outcome comes, before and after, and re-time the
+demo and strategy tests. Help (first-command topic), the guide, decisions, handoff. When it reaches main, tell the
+coordinator, and add it to the UAT guide.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
