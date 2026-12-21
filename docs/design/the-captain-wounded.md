@@ -135,3 +135,28 @@ Raw output: kept in the session's scratchpad only; the figures are these.
 - **A win the wound changed,** straight seed 17: lost without `--nerve`, won with it, the first lieutenant beating the
   Furet first.
 - No tuning toward a result: the share was set for how often he falls, not for who wins.
+
+## T139 part 2, the captain's fall (2026-12-20, the user's interview; session ce)
+
+**The user chose both levers.**
+- **He is struck about half as often.** `CAPTAIN_SHARE` is 0.0325, from 0.065. That aims at about one first command in
+  ten, where it was one in five. It is an ESTIMATE.
+- **The first lieutenant takes the deck for all to hear.** He says "The captain's hit! Carry him below, handsomely
+  there. I have the ship! Stand to your guns!" Each crew's odds of breaking at the shock are then halved
+  (`FIRST_TAKES_DECK`, 0.5, an ESTIMATE). They are not halved if a third of the officers have fallen already (the
+  "officers-down" shock): then there is no one to steady them.
+
+**The measure.** `./scripts/test.sh escorts ruse straight --seeds 1-20 --damage real --escorts coordinated --nerve
+--quality -2`, before and after the change, on the same code otherwise:
+- **The captain fell** in 9 of 40 games before (ruse 2, 8, 11, 18, 19; straight 13, 15, 16, 17), and in 5 of 40 after
+  (ruse 2, 11, 18, 19; straight 13).
+- **Won** 34 of 40 before (ruse 16, straight 18), and 36 after (ruse 17, straight 19).
+- **Every loss came with the captain down,** before (ruse 2, 8, 11, 19; straight 15, 17) and after (ruse 2, 11, 19;
+  straight 13).
+- **The softer shock saved none of the games where he still fell.** In ruse 2 six crews broke where ten had, and the
+  game was still lost. In ruse 11 and 19 the same crews broke (5 and 10). Straight 13 was won before, with 2 crews
+  broken; after, it was lost with 8 broken. The dice ran differently after the fall, so this is chance, not the change.
+- **What this says:** with a poor crew the captain's fall still decides the fight when it comes. It now comes about
+  half as often. Halving the shock is not enough to hold a poor crew through it. A steadier crew, which breaks at
+  lower odds to begin with, gains more from it.
+

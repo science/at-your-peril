@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-20 (T139 parts 2 and 3: the captain's fall, and an officer to the raked guns)
+
+- **The captain is struck about half as often, and the first lieutenant takes the deck when he falls** (the user's
+  interview, both levers). `CAPTAIN_SHARE` 0.0325, about one first command in ten; "I have the ship! Stand to your
+  guns!" halves each crew's odds at the shock (`FIRST_TAKES_DECK`), unless the officers are down already. Why: the
+  fall decided every lost fight with a poor crew, and a fall in one game in five was too often for a thing so decisive.
+- **An officer to the guns a rake will reach** (session ce's three proposals, accepted). The first lieutenant offers
+  one with the master's warning, when that end has no officer sent; an officer present halves a crew's odds at a shock
+  as well as its wear; each division already has its own officer, so the one sent goes "as well". Why: the remedies as
+  built acted after the wear, and the rake's shock comes before it; the warning gives a minute's notice.
+
 ## 2026-12-20 (T144, the first command's ships judged as they close)
 
 - **An order naming a ship not yet made out takes the likeliest sail** (the user's choice, through the coordinator).

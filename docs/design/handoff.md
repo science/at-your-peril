@@ -651,6 +651,21 @@ The user's interview (tickets.md T134), after T120 measured that a cheer bought 
   as before. Golden untouched: no golden script cheers, and the frames carry none of the new fields.
 - Tests: `test/orders/disguise.test.ts`, "T134". Help `disguise`, `docs/player/first-command.md`, the design's
   "Disguise" section.
+### T139 parts 2 and 3: the captain's fall, and an officer to the raked guns (2026-12-20, strangers worktree, session ce)
+
+- **Part 2:** `CAPTAIN_SHARE` 0.0325 (`src/orders/wounded.ts`); `woundCaptain` calls `nerveShock` with
+  `soften: FIRST_TAKES_DECK` unless an "officers-down" shock has come already; `fallOdds` says the odds. The words are
+  in `text.ts` ("I have the ship! Stand to your guns!"). Measure: `the-captain-wounded.md`, "T139 part 2".
+- **Part 3:** finding `rake-officer` (`findings.ts`, the first lieutenant's), raised by `rakeOfficer` in `lieutenant.ts`
+  beside `rakeComing`, behind `--nerve`; `officerToSend` in `remedies.ts` picks him (none if an officer already stands
+  with that end's groups, or none is free). Its proposal is a new OrderSpec kind `rally` carrying the deck intent:
+  `issueOrder` calls `orderRally`, and the session carries it out as the order on deck. `groupShockOdds` in `nerve.ts`
+  halves a group's odds with `officerAt` set; `OFFICER_SLOWS` moved to `nerve.ts` (remedies.ts re-exports it).
+  `scripts/escorts.ts --remedies` says yes to the offer. Tests: `test/orders/rake-officer.test.ts`,
+  `captain-wounded.test.ts`.
+- **Not done:** when no officer is free, the remedies plan's "moves the one furthest from the raked end" is not built:
+  he does not offer. The French side is 4b's (part 4).
+
 ### T144: the first command's ships judged as they close (2026-12-20, strangers worktree, session ce)
 
 The user's interview (tickets.md T144; the plan and its "As built", `strangers-as-they-close.md`). The French are
