@@ -276,10 +276,12 @@ entry there, and here change only the line it changes.
   the user), say so to the user in one line and suggest starting one. While a consultant is
   running, send questions to it rather than writing a new questions file.
 - **Every order goes through the parser** (decided 2026-12-07): no order is matched by a fixed
-  list of phrases. A new order needs an `Intent`, a lexicon frame, fixture lines in every tier, a
-  Jev verb, the model's kind and a live re-record (`command-system.md`, "Every order goes through
-  the parser"); `test/command/coverage.test.ts` checks the first five. The game's own controls
-  (help, status, time, the board) stay typed commands.
+  list of phrases. A new order needs an `Intent`, a lexicon frame, lexicon and Jev fixture lines, a
+  Jev verb and a Jev re-record (`command-system.md`, "Every order goes through the parser");
+  `test/command/coverage.test.ts` checks the first four. No model kind and no model lines: orders
+  are read by Jev alone by default, the model tier frozen behind `--model` (T148, the user,
+  2026-12-20; `jev-only-orders.md`). The game's own controls (help, status, time, the board) stay
+  typed commands.
 - **Help and the player guide:** every player-facing change (a new order, command, rule,
   officer behaviour or option) updates its topic in `src/cli/help.ts` and its page in
   `docs/player/`, then `npx tsx src/cli/help.ts --write` regenerates
@@ -307,7 +309,7 @@ are fair game.
 
 ## Commands
 
-- `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port] | --no-viz] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--damage umpires|real] [--escorts as-now|coordinated] [--calm] [--nerve] [--company q,b] [--skills role=n,...]`:
+- `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port] | --no-viz] [--replay file] [--offline] [--model] [--no-journal] [--station exercise] [--save name] [--no-save] [--damage umpires|real] [--escorts as-now|coordinated] [--calm] [--nerve] [--company q,b] [--skills role=n,...]`:
   the text prototype (`npm start` takes the same). Without `--seed` each game started draws its own
   seed and prints it (`captain-by-the-labels.md`, V1); tests and tools always name theirs. The first command's escorts fight together under the commodore's orders (`the-escorts-together.md`, the default since T72); `--escorts as-now` has each fight alone, as before; kept in the game's header. `--calm` plays any level in a flat calm all day, the level's own breeze put off (to try the sweeps; also kept in the header). `--nerve` turns on the ship's company in action (T111: our nerve, the remedies, the captain struck down), off by default while it is built; kept in the header. `--company q,b` sets our company's quality and belief for UAT (0 ordinary, about -3 to +3; `play.ts new` takes it too; kept in the header). `--skills surgeon=1,second-lieutenant=-1,first-lieutenant=1` sets our officers' skills for UAT (K6; with `--nerve` only; kept in the header). With no level named, the level menu
   (`docs/design/level-menu.md`, `src/cli/levels.ts`): every level, completed ones marked; quit in a
@@ -317,7 +319,7 @@ are fair game.
   `saves/<name>.json` (gitignored; `--save name`, default `captain`; `--no-save` keeps none). Normal auto-pause (the default) lets routine
   reports run on (sail set, a tack done); aggressive stops for everything. Type `help` in the REPL for the orders; they
   may be given in plain speech ("set a course ESE 9.3 cables", "wear, then steer south"). With
-  keys present, lines the lexicon cannot place go to Jev and Claude; `--offline` stops that. The
+  keys present, lines the lexicon cannot place go to Jev, and to Claude only with `--model` (T148); `--offline` stops both. The
   sea trials are scenarios too (`working-up` holds them all on one sea): `out-and-back`, `out-and-back-tide`, `windward-leeward`,
   `triangle`, `narrows`, `bring-to`, and of working up's second part `hoy` (board the hoy) and `boat`
   (follow the cutter; she opens hove to by its mark boat). `sail-drill` is all plain sail in a wind rising from force 4
@@ -389,8 +391,9 @@ are fair game.
 - `./scripts/test.sh counts [pattern...]`: how many tests there are, in all and in each folder,
   without running them (`scripts/counts.ts`, two or three seconds).
 - `./scripts/test.sh command`: the order parser against the commands fixture, offline from
-  recorded answers. `./scripts/test.sh live` calls Jev and Claude and re-records them (costs
-  money; reads keys from the gitignored `credentials/env.production`).
+  recorded answers. `./scripts/test.sh live` calls Jev and re-records it (costs cents; reads keys
+  from the gitignored `credentials/env.production`); the model's recordings are left as they are.
+  `./scripts/test.sh live-model` re-records the model's half, only before `--model` is to be used.
 - `npx tsx src/cli/lieutenant-corpus.ts generate|jev|report|review [--all]|import`: the officers'
   calibration corpus. `jev` asks Jev (paid, very cheap, `LIVE_JEV=1`; approved as part of the
   suite); `review` writes `docs/review/lieutenant-labels.txt` with the close calls only (`--all`
