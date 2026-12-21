@@ -525,8 +525,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "ClearedForAction": return d.mark
       ? "Cleared for action, sir, and the sails wetted. The gunner has drawn the sea charges and loaded fresh from our own stores; the damp powder will serve for a salute. That gives us four good broadsides from the allowance, sir, and I'd not trouble the Port Admiral with the particulars."
       : d.wet ? "Cleared for action, sir, and the sails wetted." : "Cleared for action, sir.";
-    case "GunsCastLoose": case "GunsRunOut": case "GunsSecured": {
-      const done = e.type === "GunsCastLoose" ? "cast loose" : e.type === "GunsRunOut" ? "run out" : "secured";
+    case "GunsCastLoose": case "GunsRunOut": case "GunsSecured": case "GunsRunIn": {
+      const done = e.type === "GunsCastLoose" ? "cast loose" : e.type === "GunsRunOut" ? "run out" : e.type === "GunsRunIn" ? "run in" : "secured";
       // Guns no crew could work were left where they were: named, so "run out" is not taken for every gun (75's UAT).
       const but = d.crewless && e.type !== "GunsSecured" ? `, all but the ${countWords(Number(d.crewless))} with no crews` : "";
       return d.side === "both" ? `Guns ${done}, sir${but}.` : `${cap(String(d.side))} guns ${done}, sir${but}.`;

@@ -29,6 +29,11 @@ export const PORTS_S = 5;
 /** Priming, pointing and firing (D4). */
 export const POINT_S = 15;
 export const SECURE_S = 90;
+/**
+ * Running a gun in from its port by the train tackle, to load or to shut the port (T159): it stays cast loose and
+ * loaded (ESTIMATE: a little less than running it out, being hauled on the level with no breeching to take up).
+ */
+export const RUN_IN_S = 12;
 
 /** A round's time by the crew's skill at the guns, for a long 18-pounder: [skill, seconds]. */
 const ROUND_BY_SKILL: readonly [number, number][] = [[0, 160], [0.5, 120], [0.75, 100], [1, 70]];

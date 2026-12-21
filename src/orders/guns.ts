@@ -39,7 +39,7 @@
  */
 import type { YawFire } from "./yaw-fire.ts";
 import type { GunReports } from "./gun-reports.ts";
-import { CAST_LOOSE_S, LOAD_S, PORTS_S, POINT_S, RUN_OUT_S, RUN_OUT_UPHILL_S, SECURE_S, crewPace, drillPace, gunnerySkill } from "../crew/gun-drill.ts";
+import { CAST_LOOSE_S, LOAD_S, PORTS_S, POINT_S, RUN_IN_S, RUN_OUT_S, RUN_OUT_UPHILL_S, SECURE_S, crewPace, drillPace, gunnerySkill } from "../crew/gun-drill.ts";
 import type { Aim } from "../crew/laying.ts";
 import type { Fall } from "./shot.ts";
 import type { Shot } from "./firing.ts";
@@ -57,7 +57,7 @@ import { envOf, ours, seedFor, type Vessel, type World } from "./world.ts";
 import { Rng } from "../core/rng.ts";
 import { TIRED_LOADING } from "./sweeps.ts";
 
-export { CAST_LOOSE_S, LOAD_S, RUN_OUT_S, SECURE_S } from "../crew/gun-drill.ts";
+export { CAST_LOOSE_S, LOAD_S, RUN_IN_S, RUN_OUT_S, SECURE_S } from "../crew/gun-drill.ts";
 
 export type GunStage = "secured" | "cast-loose" | "run-out";
 
@@ -88,7 +88,7 @@ export interface GunState {
   /** What it holds, or null if it is empty. */
   loaded: Charge | null;
   /** The stage its crew is working toward now (or the charge they are loading), and when they will have it. */
-  busy: { to: GunStage; until: number; load?: Charge } | null;
+  busy: { to: GunStage; until: number; load?: Charge; runIn?: true } | null;
   /** Run out loaded: when it will be primed and pointed, ready to fire (D4; absent: ready). */
   readyAt?: number;
   /** Its captain's estimate of the range and line to what it fires at (fall-of-shot.md, F2). */
@@ -367,7 +367,7 @@ function fullCrews(bill: QuarterBill): Record<string, number> {
   return out;
 }
 
-type Job = "cast-loose" | "load" | "run-out" | "secure";
+type Job = "cast-loose" | "load" | "run-out" | "run-in" | "secure";
 
 /** How far a side of her deck is raised (deg; minus when lowered) by a list (+ to starboard). */
 export const raised = (side: GunSide, list: number) => (side === "starboard" ? -list : list);
@@ -376,6 +376,7 @@ export const raised = (side: GunSide, list: number) => (side === "starboard" ? -
 function jobSeconds(job: Job, g: GunSpec, v: Vessel, s: GunState): number {
   const drill = GUN_KINDS[g.kind]!.drill;
   if (job === "run-out") return (RUN_OUT_S + RUN_OUT_UPHILL_S * Math.max(0, raised(g.side, v.ship.heel))) * drill + (s.portOpen ? 0 : PORTS_S);
+  if (job === "run-in") return RUN_IN_S * drill;
   return job === "cast-loose" ? CAST_LOOSE_S : job === "secure" ? SECURE_S : LOAD_S * drill;
 }
 
@@ -410,7 +411,8 @@ const wantsLoad = (s: GunState) => s.load && !s.loaded && !s.busy?.load && ORDER
 
 /** The next job its crew would do at a gun, or null if it is as wanted. */
 function nextJob(s: GunState, powder: boolean): Job | null {
-  if (ORDER[s.want] < ORDER[s.stage]) return "secure";
+  // Wanted cast loose from her port: run in, not lashed (T159).
+  if (ORDER[s.want] < ORDER[s.stage]) return s.want === "cast-loose" ? "run-in" : "secure";
   if (s.stage === "secured") return s.want === "secured" ? null : "cast-loose";
   if (s.stage === "cast-loose" && wantsLoad(s) && powder) return "load";
   if (s.stage === "cast-loose" && s.want === "run-out") return "run-out";
@@ -426,7 +428,7 @@ function estimate(world: World, v: Vessel, st: GunsState, guns: readonly GunSpec
     if (pace === null || unmanned(st, g)) continue;
     let seconds = s.busy ? Math.max(0, s.busy.until - world.t) / pace : 0;
     const stage = s.busy && !s.busy.load ? s.busy.to : s.stage;
-    if (ORDER[s.want] < ORDER[stage]) seconds += SECURE_S;
+    if (ORDER[s.want] < ORDER[stage]) seconds += s.want === "cast-loose" ? RUN_IN_S * GUN_KINDS[g.kind]!.drill : SECURE_S;
     else {
       if (stage === "secured" && s.want !== "secured") seconds += CAST_LOOSE_S;
       if (wantsLoad(s) && stage !== "run-out" && hasPowder(st)) {
@@ -555,6 +557,27 @@ export function runOutThese(world: World, v: Vessel, guns: readonly GunSpec[]): 
     delete st.told?.[g.side];
   }
   return estimate(world, v, st, these);
+}
+
+/**
+ * "Run in the guns" (T159): those run out are hauled in from their ports, cast loose still, loaded if they were, the
+ * crews at them. A chase port named runs in the chasers standing at it. Guns not run out are left as they are.
+ */
+export function runIn(world: World, side?: GunSide, v: Vessel = ours(world), port?: "bow" | "stern"): GunsAnswer {
+  const st = ensureGuns(v);
+  const guns = (v.cls.armament ?? []).filter((g) => {
+    const s = st.state[g.id]!;
+    if (s.dismounted || s.shifting) return false;
+    if (port ? s.chase !== port : !onSide(g, side)) return false;
+    return s.want === "run-out" || s.stage === "run-out";
+  });
+  if (!guns.length) return { ok: false, why: "done already" };
+  for (const g of guns) {
+    const s = st.state[g.id]!;
+    s.want = "cast-loose";
+    delete st.told?.[g.side];
+  }
+  return { ok: true, seconds: estimate(world, v, st, guns) };
 }
 
 /** "Secure your guns" ("house your guns"). They are housed loaded, if loaded. */
@@ -724,7 +747,7 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
   if (!atQuarters(world, v)) { for (const s of Object.values(st.state)) { s.want = "secured"; s.load = false; } delete st.manned; }
   const shifted = stepChasers(world, v);
   const arm = v.cls.armament ?? [];
-  const reached = new Set<GunStage>();
+  const reached = new Set<GunStage | "run-in">(), ranIn = new Set<GunSide>();
   let loadedNow = false;
   const held: Record<GunSide, number> = { larboard: 0, starboard: 0 };
   const idle = new Set<string>(); // held in by the sea, or too few men to work: not waited for in a report
@@ -753,7 +776,8 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
         s.stage = s.busy.to;
         if (s.stage === "run-out") s.portOpen = true;
         if (s.stage === "secured") s.portOpen = false;
-        if (s.stage === s.want) reached.add(s.stage);
+        if (s.stage === s.want) reached.add(s.busy.runIn ? "run-in" : s.stage);
+        if (s.busy.runIn) ranIn.add(g.side);
         const p = pace(g);
         if (s.stage === "run-out" && s.loaded && p !== null) s.readyAt = t + POINT_S * GUN_KINDS[g.kind]!.drill * p;
       }
@@ -777,7 +801,7 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
       if (!loading.has(crew)) toLoad.set(crew, [...(toLoad.get(crew) ?? []), g]);
       continue;
     }
-    s.busy = { to: job === "secure" ? "secured" : job, until: t + jobSeconds(job, g, v, s) * p * (job === "run-out" ? roundFactor(world, v, s) : 1) };
+    s.busy = { to: job === "secure" ? "secured" : job === "run-in" ? "cast-loose" : job, ...(job === "run-in" ? { runIn: true as const } : {}), until: t + jobSeconds(job, g, v, s) * p * (job === "run-out" ? roundFactor(world, v, s) : 1) };
   }
   st.last ??= {};
   for (const [crew, guns] of toLoad) {
@@ -791,12 +815,12 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
   const events: GameEvent[] = [...shifted];
   // A side is reported once, when the last of its guns wanted so is done (any not held in by the sea).
   // A stage (`once`) is told once for each order: not again as the guns are run out after each round.
-  const report = (type: string, wanted: (s: GunState) => boolean, done: (s: GunState) => boolean, extra: (guns: GunSpec[]) => Record<string, unknown> = () => ({}), once = false) => {
+  const report = (type: string, wanted: (s: GunState, g: GunSpec) => boolean, done: (s: GunState) => boolean, extra: (guns: GunSpec[]) => Record<string, unknown> = () => ({}), once = false) => {
     const sides: GunSide[] = [];
     let guns: GunSpec[] = [];
     for (const side of ["larboard", "starboard"] as const) {
       // A chase gun is told for its port (chasers.ts), not its side.
-      const mine = arm.filter((g) => g.side === side && !idle.has(g.id) && !st.state[g.id]!.chase && !st.state[g.id]!.shifting && wanted(st.state[g.id]!));
+      const mine = arm.filter((g) => g.side === side && !idle.has(g.id) && !st.state[g.id]!.chase && !st.state[g.id]!.shifting && wanted(st.state[g.id]!, g));
       if (once && st.told?.[side] === type) continue;
       if (mine.length && mine.every((g) => done(st.state[g.id]!))) { sides.push(side); guns = guns.concat(mine); }
     }
@@ -809,6 +833,8 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
   for (const stage of ["cast-loose", "run-out", "secured"] as const) {
     if (reached.has(stage)) report(TYPE[stage], (s) => s.want === stage, (s) => s.stage === stage && !s.busy, undefined, true);
   }
+  // Run in from their ports, cast loose still (T159).
+  if (reached.has("run-in")) report("GunsRunIn", (s, g) => s.want === "cast-loose" && ranIn.has(g.side), (s) => s.stage === "cast-loose" && !s.busy, undefined, true);
   if (loadedNow) {
     report("GunsLoaded", (s) => s.load && s.want === "cast-loose", (s) => !!s.loaded && !s.busy, (guns) => {
       const shots = new Set(guns.map((g) => st.state[g.id]!.loaded!.shot));
