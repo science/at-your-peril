@@ -40,7 +40,7 @@ describe("the career at the command line (T78)", () => {
     // Skipped: the par letter, and the letters scene; the scenes' choices as in the demo.
     expect(await run("say", "hale", "2")).toMatch(/skipped, and counted as par[\s\S]*great satisfaction[\s\S]*THE LETTERS/);
     expect(await run("look", "hale")).toMatch(/THE LETTERS/);
-    const scenes = (await run("say", "hale", "", "2", "2", "1")).replace(/\s+/g, " ");
+    const scenes = (await run("say", "hale", "", "2", "2", "1", "2")).replace(/\s+/g, " ");
     expect(scenes).toContain("A glass of wine");
     expect(scenes).toContain("Lord Hatherleigh has written to me about you");
     await run("say", "hale", "", "2");
