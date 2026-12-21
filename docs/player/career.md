@@ -153,8 +153,10 @@ for each mission since, so an old grievance fades and an old kindness is forgott
 At sea, ask the first lieutenant "how are the people?" (or "what's the mood on the lower deck?").
 He gives his word of the company, prime seamen or a raw lot, and of how they stand toward you:
 "They'll do their duty, sir", "They think well of you, sir, and of the ship", or "There's muttering
-on the lower deck, sir". A first lieutenant who stands ill with you keeps the mood to himself and
-says only that they are well enough.
+on the lower deck, sir". He says why, when something weighs with them: "They still talk of the
+prizes taken off the Breton coast, sir", or "They have not forgotten a man drunk on watch let off at
+Plymouth, sir". Your papers say the same. A first lieutenant who stands ill with you keeps the mood
+to himself and says only that they are well enough, and gives no cause.
 For a UAT, `npx tsx src/cli/career.ts show --save <name>` prints the numbers behind the papers.
 
 ## Practice

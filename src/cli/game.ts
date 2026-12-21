@@ -25,7 +25,7 @@ import { SCENARIOS } from "./scenarios.ts";
 import { setEscorts } from "../orders/consort.ts";
 import { careerStore, keepCareer, keepService, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR, type CareerKeeper } from "./saves.ts";
 import { companyFor } from "../crew/company.ts";
-import { spiritsOf } from "../exercise/treatment.ts";
+import { spiritsOf, told } from "../exercise/treatment.ts";
 
 /** The company's spirits in a career, when there is one (K5a: the treatment ledger's view). */
 const spiritsIn = (c: Career | null | undefined): number | undefined => (c ? spiritsOf(c) : undefined);
@@ -142,9 +142,13 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   // The ship's company in action (--nerve; T111), off unless given.
   if (replay ? replay.header.nerve : o.nerve) world.nerve = true;
   // The career's company spirits as our people's belief in the captain (the-ships-company-plan.md, K1); a replay its own.
-  const spirits = replay ? replay.header.spirits : scenario.kind === "career" && o.save !== null && o.save !== undefined
-    ? spiritsIn(careerStore(o.save, dir).load()) : spiritsIn(serviceStore?.load());
+  const saved = replay ? null : scenario.kind === "career" && o.save !== null && o.save !== undefined
+    ? careerStore(o.save, dir).load() : serviceStore?.load();
+  const spirits = replay ? replay.header.spirits : spiritsIn(saved);
   if (spirits) { world.spirits = spirits; ours(world).company = companyFor(ours(world).cls, { belief: spirits }); }
+  // Why they feel so, as the first lieutenant tells it (K5d); a replay its own.
+  const mood = replay ? replay.header.mood : saved ? told(saved) : undefined;
+  if (mood) world.mood = { ...mood };
   // A company set for UAT (--company q,b), over the spirits: a raw crew, or one that hates its captain, to try.
   const company = replay ? replay.header.company : o.company;
   if (company) { world.temper = { ...company }; ours(world).company = companyFor(ours(world).cls, company); }

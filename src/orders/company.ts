@@ -19,6 +19,14 @@ export function companyTemper(c: Company): Temper {
   return { quality: mean("quality"), confidence: mean("confidence"), belief: mean("belief") };
 }
 
+/**
+ * Why the people feel as they do, in the first lieutenant's words (K5d): the weightiest cause in the treatment ledger
+ * when the mission began (exercise/treatment.ts, `told`), "They still talk of the prizes taken off the Breton coast".
+ */
+export function moodWords(m: { cause: string; by: number }): string {
+  return m.by > 0 ? `They still talk of ${m.cause}` : `They have not forgotten ${m.cause}`;
+}
+
 /** How the first lieutenant stands with the captain (the career's regard), where it is known. Below this he keeps the mood to himself. */
 export const KEEPS_IT_BELOW = -2;
 
@@ -42,7 +50,8 @@ export function peopleAnswer(world: World, o: { regard?: number } = {}, v: Vesse
     : b <= -2 ? "There's muttering on the lower deck, sir. They are sullen, and I would not count on them in a hot action."
     : b <= -1 ? "There's some grumbling, sir. They'll do their duty, but no more than that."
     : "They'll do their duty, sir.";
-  return [`First lieutenant: ${quality} ${mood}`];
+  const why = world.mood && v === world.ships[0] ? ` ${moodWords(world.mood)}, sir.` : "";
+  return [`First lieutenant: ${quality} ${mood}${why}`];
 }
 
 /** Her standing on the whole, in points of quality (crew/company.ts): for the god view. */

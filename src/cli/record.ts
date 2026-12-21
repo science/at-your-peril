@@ -56,6 +56,8 @@ export interface CommandLogHeader {
   calm?: true;
   /** Played with the ship's company's nerve (--nerve; T111). A log without it plays without. */
   nerve?: true;
+  /** Why the people feel as they do, told by the first lieutenant (K5d; World.mood). Absent, nothing said. */
+  mood?: { cause: string; by: number };
   /** The career's company spirits the level began with (T111, K1): our people's belief in the captain. Absent, ordinary. */
   spirits?: number;
   /** Our company's quality and belief set for UAT (--company q,b; T111): absent, the career's or ordinary. */

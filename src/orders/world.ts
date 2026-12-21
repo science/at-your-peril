@@ -166,6 +166,11 @@ export interface World {
    * kept past the retreat, for the court or the Admiral's letter if the ship is lost.
    */
   ran?: { group: string; where: string; t: number }[];
+  /**
+   * Why our people feel as they do, as the first lieutenant would tell it (K5d): the treatment ledger's weightiest cause
+   * when the level began, absent when there is none or he stands ill with the captain. Kept in the command log.
+   */
+  mood?: { cause: string; by: number };
   /** The career's company spirits the level began with (T111, K1), for the command log: set on our company's belief. */
   spirits?: number;
   /** Our company's quality and belief set for UAT (--company; T111), for the command log. */

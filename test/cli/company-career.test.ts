@@ -12,6 +12,7 @@ import { parseArgs } from "../../src/cli/args.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { execute } from "../../src/cli/session.ts";
 import { newCareer } from "../../src/exercise/career.ts";
+import { treated } from "../../src/exercise/treatment.ts";
 import { companyOf } from "../../src/orders/company.ts";
 import { ours } from "../../src/orders/world.ts";
 
@@ -28,6 +29,21 @@ describe("the career's spirits aboard (K1)", () => {
     const v = ours(r.session.clock.world);
     for (const t of Object.values(companyOf(v).groups)) expect(t.belief).toBe(3);
     expect(execute(r.session, "how are the people?").join(" ")).toMatch(/follow you anywhere/);
+  });
+
+  it("the first lieutenant says why, from the treatment ledger (K5d), and the log keeps it for a replay", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-company-"));
+    careerStore("hale", dir).save(treated(newCareer("Thomas Hale"), { kind: "victuals", cause: "the contractor's beef condemned at Plymouth", by: 1 }));
+    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: "hale", replay: null, dir, par: false });
+    if ("error" in r) throw new Error(r.error);
+    expect(execute(r.session, "how are the people?").join(" ")).toMatch(/think well of you, sir, and of the ship\. They still talk of the contractor's beef condemned at Plymouth, sir\./);
+    const file = join(dir, "log.jsonl");
+    execute(r.session, `record ${file}`);
+    const header = JSON.parse(readFileSync(file, "utf8").split("\n")[0]!);
+    expect(header.mood).toEqual({ cause: "the contractor's beef condemned at Plymouth", by: 1 });
+    const again = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: { header, entries: [], end: null }, dir, par: false });
+    if ("error" in again) throw new Error(again.error);
+    expect(execute(again.session, "how are the people?").join(" ")).toMatch(/They still talk of the contractor's beef/);
   });
 
   it("ordinary spirits leave the company at par, set on nothing", () => {
