@@ -78,3 +78,68 @@ the master in action, the warning shot and the straight fight of the strategies,
 
 On fit 3 neither the recalibration nor the battery moves the result beyond the seeds' scatter. Fit 1 took the faster
 sloop over the user's 85 to 95% ceiling. Figures in full: docs/review/fight-measure-2026-12-18.md, the last section.
+
+## Part 2: the brig to six points, the lugger raised (T141, the user's choice 2026-12-20)
+
+On fit 3 the brig lay 56° off the wind and made good more to windward than the lugger: 1.85 knots against 1.62 in
+force 3, 2.48 against 2.43 in force 4. The research has a brig at about six points (67½°) and a war lugger at five
+to five and a half. The user chose to change the brig, keep her other speeds as near as the fit allows, and raise the
+lugger as proposed.
+
+### The brig: why not a fit
+
+Where a ship lies close-hauled is where her polar makes most ground to windward (`estimateWeatherliness`, on half
+points from 50.6° to 84.4°). For that best to be at 67½°, her speed must fall steeply inside it. On fit 3 it falls
+evenly from 80° down to 50°: her boom mainsail, jibs and staysails, two fifths of her plain sail, keep driving her
+where her square sails barely draw. Tried on her alone, each with her targets re-measured:
+
+- Her fore-and-aft sails sheeted less close (18° or 22°, from 12°): no change; they never reach the limit.
+- Their lift scaled down to 80%, 65% or 50%: she still lies 56°, and misses her close-hauled and reach targets.
+- Her grip down a quarter, or her induced drag doubled: 56° to 62°, and slower close-hauled.
+- Her yards braced 4° or 6° less sharp (38°, 40°): 58° to 60°, every target met; with lift at 65% as well, 62° and
+  three targets missed.
+
+No lever reached 67½° within her targets. The model's square sail draws at a smaller angle of attack than canvas
+did, and changing that moves every square-rigged ship.
+
+**What was done:** `ShipClass.fullAndBy`, the closest her crew sail her full and by. `estimateWeatherliness` takes
+her best ground to windward at or outside it. The Albatross's is 67.5. Her speeds on every point are fit 3's
+unchanged. A course the captain orders inside six points the master questions, as he does inside any ship's closest.
+No other class sets it.
+
+### The lugger
+
+- Lugs sheeted to 18° of the centreline (the cutter's open boat's 22°).
+- Grip 15,000, 1.3 times the 2026-12-09 fit's 11,540, held through the fit ("fine lines ... able to sail close to the
+  wind", the NMM's model).
+- Sails 480 m² (435 before), each in the same proportion, within the research's 400 to 600.
+- Fitted again with her grip held, score 0.15 (0.28 before), every target met: stability 0.90 to 1.38, induced drag
+  0.34 to 1.0, crossflow 56,260 to 97,440, wave drag 31 to 42, windage to its floor.
+- She lies 52° to 54° in forces 3 to 5 (was 56° to 59°) and makes good 1.80 knots to windward in force 3 and 2.65 in
+  force 4, where the brig at six points makes 1.59 and 2.15.
+- At 68° in force 3 the brig under all plain sail is a tenth of a knot faster through the water than the lugger; the
+  test that compared them there now compares what each makes good from where she lies.
+
+### The gun-brig six points too (the user, 2026-12-21)
+
+The gun-brig is brig-rigged and lay 56° as well. With the Pelican held to six points she made more ground to
+windward than the Pelican in force 2 (1.03 knots to 1.02) and nearly as much in force 3. The user: hold her to six
+points too, so that the lugger is the weatherly one of the escort, which speaks to the order the escorts are fought
+in (taken first, the lugger will not run while the brig is near; left till last, she may fight a weatherly battle the
+Pelican must break off). `fullAndBy` on the gun-brig, 67.5. The sail tables do not read it (`classFingerprint`
+leaves it out), so hers stands.
+
+### What it costs in a chase to windward
+
+Ground made good to windward (knots), each ship lying where her crew sails her close-hauled under plain sail, leeway
+counted:
+
+- Force 2: the Pelican 1.02 (1.20 before); the lugger 1.10, the chasse-marée 0.87, the gun-brig 0.89.
+- Force 3: the Pelican 1.59 (1.85); the lugger 1.79, the chasse-marée 1.40, the gun-brig 1.34.
+- Force 4: the Pelican 2.15 (2.48); the lugger 2.63, the chasse-marée 2.03, the gun-brig 1.72.
+
+The Pelican loses about a seventh of her ground to windward. In force 3 she gained a mile to windward on a
+chasse-marée in about 2¼ hours; now about 5¼. The lugger, which she weathered by a little before, now weathers
+her by a fifth of a knot in force 3 and half a knot in force 4.
+
+FIGURES-PART2
