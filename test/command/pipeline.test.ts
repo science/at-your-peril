@@ -70,3 +70,27 @@ for (const g of corpus.groups.filter((x) => x.status === "active")) {
     }
   });
 }
+
+// Jev alone, the game's default (jev-only-orders.md, T148): the model tier frozen behind --model. No line may be carried
+// out wrongly; lines Jev cannot place are left not understood, and questions back may offer other orders.
+describe("Jev alone, the default (T148)", () => {
+  it("carries out no line wrongly over the whole fixture", { timeout: LIVE_JEV ? 600_000 : 60_000 }, async () => {
+    const alone = new Scorecard(), wrong: string[] = [];
+    for (const g of corpus.groups.filter((x) => x.status === "active")) {
+      for (const line of linesOf(g)) {
+        let r;
+        try {
+          r = await interpret(line.text, contextOf(corpus, line.group), { jev: providers.jev });
+        } catch (e) {
+          if (e instanceof NotRecorded) { alone.add(line.tier, "unrecorded"); continue; }
+          throw e;
+        }
+        const score = meets(r.reply, g.expect) ? "right" : safe(r.reply, g.expect) ? "asked" : r.unresolved ? "unresolved" : r.reply.kind === "clarify" ? "misasked" : "wrong";
+        alone.add(line.tier, score);
+        if (score === "wrong" || (line.tier === "lexicon" && score !== "right")) wrong.push(`[${line.tier}] ${line.text}: got ${show(r.reply)} from ${r.tier}`);
+      }
+    }
+    console.log(`Jev alone. ${alone.toString()}`);
+    expect(wrong).toEqual([]);
+  });
+});

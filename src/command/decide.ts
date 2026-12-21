@@ -216,7 +216,8 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
     return k1 === k2 ? { status: "clarify", verb: k1, question } : { status: "clarify", options: [k1, k2], question };
   }
   // Jev-only (T148, a): unsure, a question back from the top two, or whether the one order is meant when the second is far behind.
-  if (second && top![1] >= T.ask) {
+  // Never of a word alone: in the journals those were game controls mistyped ("unpause", "resme").
+  if (second && top![1] >= T.ask && clause.trim().includes(" ")) {
     if (second[1] >= top![1] * T.near) {
       const question = `Beg pardon, sir: ${SAY[top![0]]}, or ${SAY[second[0]]}?`;
       const [k1, k2] = [VERB_KIND[top![0]], VERB_KIND[second[0]]];

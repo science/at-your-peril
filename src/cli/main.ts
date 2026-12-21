@@ -1,5 +1,5 @@
 /**
- * The text prototype: `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port] | --no-viz] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save]`
+ * The text prototype: `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port] | --no-viz] [--replay file] [--offline] [--model] [--no-journal] [--station exercise] [--save name] [--no-save]`
  * (`npm start` takes the same). With no level named, the level menu (docs/design/level-menu.md):
  * every level, with those completed marked; when a level ends the menu comes back, and quit at the
  * menu (or Ctrl-D anywhere) ends the program. A readline loop for orders, and a timer that advances
@@ -8,7 +8,7 @@
  * each level in turn. A page older than its source, or not built, is built first (page-age.ts).
  *
  * Orders are understood offline by the lexicon. With keys (the environment, or the gitignored
- * credentials/env.production), lines it cannot place go to Jev and then Claude, unless --offline.
+ * credentials/env.production), lines it cannot place go to Jev, and then to Claude with --model, unless --offline.
  * Every line typed goes in the parse journal, journal/<time>-<scenario>.jsonl (journal.ts), unless
  * --no-journal; `npx tsx src/cli/journal.ts` reports on them.
  */
@@ -28,6 +28,7 @@ import { CAREER_ENTRY, chooseLevel } from "./levels.ts";
 import { startLevel } from "./game.ts";
 import { ClaudeInterpreter } from "../command/model.ts";
 import { TypeSafeClassifier } from "../command/jev.ts";
+import { orderTiers } from "./tiers.ts";
 import { loadKeys } from "../command/keys.ts";
 import type { Providers } from "../command/interpret.ts";
 import { AnthropicCaptain, LiveCaptainMind, TypeSafeCaptain } from "../command/captain-mind.ts";
@@ -61,7 +62,7 @@ async function main(argv: string[]): Promise<void> {
   }
   if (args.station && !args.scenario) args.scenario = "working-up"; // only working up has stations
 
-  const { providers, tiers } = paidTiers(args.offline);
+  const { providers, tiers } = paidTiers(args.offline, args.model);
   const { mind: captainMind, line: captainLine } = liveCaptain(args);
   const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: MENU_PROMPT });
   let viz: VizServer | null = null;
@@ -298,17 +299,13 @@ function journalFile(scenario: string): string {
   return join(dir, `${stamp}-${scenario}.jsonl`);
 }
 
-/** The paid tiers of the order parser, for the keys the player has; and a line saying which. */
-function paidTiers(offline: boolean): { providers: Providers | null; tiers: string } {
-  if (offline) return { providers: null, tiers: "Orders: understood offline (--offline)." };
-  const keys = loadKeys();
+/** The paid tiers of the order parser, for the keys the player has; and a line saying which. Claude only with --model (T148). */
+function paidTiers(offline: boolean, model: boolean): { providers: Providers | null; tiers: string } {
+  const t = orderTiers(offline ? { typesafe: false, anthropic: false } : loadKeys(), { offline, model });
   const providers: Providers = {};
-  if (keys.typesafe) providers.jev = new TypeSafeClassifier();
-  if (keys.anthropic) providers.model = new ClaudeInterpreter();
-  const named = [keys.typesafe && "Jev", keys.anthropic && "Claude"].filter(Boolean).join(" and ");
-  return named
-    ? { providers, tiers: `Orders: in your own words; what the lexicon can't place goes to ${named}.` }
-    : { providers: null, tiers: "Orders: understood offline (no keys for Jev or Claude)." };
+  if (t.jev) providers.jev = new TypeSafeClassifier();
+  if (t.model) providers.model = new ClaudeInterpreter();
+  return { providers: t.jev || t.model ? providers : null, tiers: t.line };
 }
 
 /** --live-captain: Jev, and Claude when Jev is unsure, for the opposing captain, with the keys the player has; and a line saying so. */

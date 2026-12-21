@@ -112,3 +112,10 @@ describe("(c) questions answered by code", () => {
     expect(read("are we at quarters yet", jev("beat_to_quarters", { p: 0.93, question: 0.95 }))).toMatchObject({ status: "escalate" });
   });
 });
+
+describe("(a) not for a word alone", () => {
+  it("leaves a single word not understood: a game control mistyped ('unpause', 'resme') is no order to ask about", () => {
+    expect(read("unpause", jev("belay", { p: 0.42, second: "under_way", q: 0.05 }))).toMatchObject({ status: "escalate" });
+    expect(read("resumes", jev("make_sail", { p: 0.54, second: "handle_sail", q: 0.2 }))).toMatchObject({ status: "escalate" });
+  });
+});
