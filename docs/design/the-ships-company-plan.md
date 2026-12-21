@@ -489,6 +489,34 @@ bloodier) but far less than the dice. A loved crew broke more often than an ordi
 was struck down in five games, not three: each game's dice part as soon as anything differs. Question 7 (how much
 belief weighs beside quality) is still open for the interview; the measure gives it figures, and nothing was tuned.
 
+## T139 part 4: the French the same, where feasible (2026-12-20, session 21; the plan)
+
+The user: "the enemy ships should have the same options if feasible." Built on ce's parts 2 and 3 and on K4's French
+groups. All behind `--nerve`.
+
+- **4a. An officer standing with a French crew halves its odds of breaking at a shock.** Already so: ce's
+  `groupShockOdds` reads each ship's own `officerAt`. Nothing to build but the officers' being sent (4b).
+- **4b. Her captain sends an officer to the guns a rake will reach.** In his routine at quarters (`workGuns`), when his
+  facts say we rake her or will (`sheRakes`, `sheWillRake`): her second lieutenant, else a midshipman, else her gunner
+  to the after guns for a rake from astern, the forward guns for one from ahead, once for each end (`orderRally` with
+  her as the vessel). The remedies are refreshed for every ship with nerve, not only ours.
+- **4c. Her captain struck down, his second taking the deck.** Our captain's draw (`strikeCaptain`: a man struck near
+  his place on her quarterdeck, `CAPTAIN_SHARE`, by her own dice) for a French ship fighting us; then the captain-down
+  shock to her people, softened by `FIRST_TAKES_DECK` unless her officers are down already, as ours. Her second fights
+  her by the same coded rules: the coded captain has no mind to lose. Within three cables our first lieutenant sees it
+  ("They've carried her captain below, sir.").
+- **Not feasible, or not the same:**
+  - *Orders sent up from below.* Ours are the player's; a coded captain has no player to send them, so her second
+    simply fights her.
+  - *Her second fighting worse, or striking sooner.* No rule tells a second's judgement from his captain's yet; it waits
+    on the officers' skills for the French (K6 is ours only).
+  - *The master's warning, and the first lieutenant's offer.* The French have no officers who speak to us; her
+    captain's routine reads the same rake from his own facts and acts at once, without being asked.
+  - *The hatches, a cheer and the colours nailed.* Feasible as routines, and not asked for here. Each would make her
+    harder to beat; proposed for the user, not built.
+- **The measure:** `./scripts/test.sh escorts straight ruse --seeds 1-20 --damage real --escorts coordinated --nerve`,
+  before (main with ce's parts 2 and 3) and after, with how often a French captain fell and how many French crews broke.
+
 ## What mission 3 needs (proposals for the interview)
 
 Mission 3 (`the-fleet-is-out.md`) needs nothing from K for its phases 1 and 2. Its later phases lean on the company
