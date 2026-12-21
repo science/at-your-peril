@@ -1798,6 +1798,46 @@ The user's direction, with the coordinator's defaults:
 5. **Tests:** the frame's position along each phase; the events in order; the 30 s alongside; the time in all (about
    3 + 2 + 0.5 + 2 minutes at 120 m). The deck browser test sees the boat. Help (prizes).
 
+### T169. Every written order closes "at your peril" (at-your-peril-48) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "in the mini-game after first-command, the next order is missing "at your peril" directions. I think
+every order that would have had these words should have them, because the game is named for them. It seems this
+letter for secret service would traditionally carry that instruction?"
+
+What the period did:
+- The commission ends with the full formula: "Hereof nor you nor any of you may fail as you will answer the contrary
+  at your peril. And for so doing this shall be your Warrant."
+- Orders from the Admiralty conventionally ended "For which this shall be your Order".
+- Flag officers' and commodores' orders often carried the same warning. For example, Keppel's order to his captains at
+  Tetuan Bay, 1749, ends that they must not fail in it "as you will answer the contrary at your peril" (Navy Records
+  Society vol. 77). So the words belong in any written order, and the game is named for them.
+
+Where the game has it now:
+- It already ends:
+  - the commission and the first command's orders (`src/exercise/intro.ts`);
+  - the trials' orders (`src/exercise/orders.ts`);
+  - the anchorage's orders (`src/cli/anchorage-level.ts`);
+  - d'Auvergne's landing and pickup orders (`src/cli/landing-level.ts`).
+- It is missing from:
+  - the Admiralty's orders to proceed to Jersey on a particular service (`src/exercise/interlude.ts`, the flagship
+    scene, "Your orders"; also kept in the papers). This is the one the user saw.
+  - the raid's orders, d'Auvergne's or Sir Sidney Smith's (`src/cli/raid-level.ts`).
+
+The coordinator's defaults:
+1. **Every written order closes with the warning.** That covers the Admiralty's, an admiral's, a commodore's and
+   d'Auvergne's, in a level or in a scene.
+   - Orders already in the papers are shown with it too, since they are made from the same text.
+   - Letters keep their own close and take no warning: the Secretary's "I am commanded by their Lordships", the Port
+     Admiral's, and private letters.
+2. **The wording:**
+   - An Admiralty or flag order: "Hereof you are not to fail, as you will answer the contrary at your peril. For which
+     this shall be your order." (as `intro.ts` has it).
+   - A senior officer's order on the spot (d'Auvergne, Sir Sidney Smith): "Hereof nor you nor any of you may fail, as
+     you will answer the contrary at your peril." (as the landing's has it).
+   - The Jersey order keeps "and to keep the whole of it secret".
+3. **A test** gathers every level's written orders and every scene beat titled as orders, and checks that each ends
+   with "at your peril" or carries it before its date line. A new level then cannot leave it out. No help change.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
