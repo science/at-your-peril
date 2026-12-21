@@ -85,7 +85,21 @@ export interface Swept {
  * first lieutenant says so. Only ours, only on deck, only with real damage and `--nerve`.
  */
 export function strikeCaptain(world: World, v: Vessel, swept: readonly Swept[]): GameEvent | null {
-  if (!world.nerve || world.damage !== "real" || v !== ours(world) || world.wounded || !onDeck(world)) return null;
+  if (!world.nerve || world.damage !== "real") return null;
+  // A French captain fighting us, on his own quarterdeck, by the same draw on her own dice (T139 part 4).
+  if (v !== ours(world)) {
+    if (!fightingUs(world, v) || captainOf(v)!.down) return null;
+    const by = captainStruck(world, v, swept);
+    if (by) herCaptainFalls(world, v, by);
+    return null;
+  }
+  if (world.wounded || !onDeck(world)) return null;
+  const by = captainStruck(world, v, swept);
+  return by ? woundCaptain(world, by) : null;
+}
+
+/** Whose shot struck her captain among the men struck near his place, by her own dice; or null. */
+function captainStruck(world: World, v: Vessel, swept: readonly Swept[]): string | null {
   let by: string | null = null;
   for (const s of swept) {
     const p = CAPTAIN_SHARE * nearCaptain(v.cls, s);
@@ -94,7 +108,21 @@ export function strikeCaptain(world: World, v: Vessel, swept: readonly Swept[]):
     for (let i = 0; i < s.men && !by; i++) if (dice.chance(p, "captain.struck")) by = s.by;
     if (by) break;
   }
-  return by ? woundCaptain(world, by) : null;
+  return by;
+}
+
+/**
+ * A French captain struck down (T139 part 4: "the enemy ships should have the same options if feasible"): carried
+ * below, his second taking the deck, which softens the shock to her people as our first lieutenant's does, unless her
+ * officers are down already. Her second fights her by the same coded rules; orders sent up from below are the player's
+ * alone, and no rule yet tells a second's judgement from his captain's.
+ */
+export function herCaptainFalls(world: World, v: Vessel, by: string): void {
+  const c = captainOf(v);
+  if (!c) return;
+  c.down = { t: world.t, by };
+  const officersDown = !!v.nerve?.shocks.some((s) => s.kind === "officers-down");
+  nerveShock(world, v, "captain-down", officersDown ? {} : { soften: FIRST_TAKES_DECK });
 }
 
 /** Our captain wounded by `by`'s shot: carried below to the cockpit, `CARRY_S` on the way. */

@@ -710,6 +710,19 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
 - **Waiting:** 5 (one rule for lowering with way:
   `deck.ts`, `officers.ts`, wet-sails), 10 (the carpenter names the pairs: `lieutenant.ts`, `text.ts`, wet-sails),
   and the offline words (the fixtures and the queue, rerecord-prep and wet-sails).
+### T139 part 4: the French the same, where feasible (2026-12-20, cheer-doubt worktree, session 21)
+
+Taken from 4b on the coordinator's word. The plan and what is not feasible: `the-ships-company-plan.md`, "T139 part 4".
+- `officerToTheRake` (`src/orders/remedies.ts`), called from `workGuns` (`routines.ts`) with `f.sheRakes ?? f.sheWillRake`:
+  `orderRally` with her as the vessel, once for each end while `officerToSend` finds one free. `stepRemedies` now
+  refreshes every ship that has ordered something, ours always. ce's `groupShockOdds` does the halving.
+- `strikeCaptain` (`wounded.ts`) for a French ship fighting us, by the shared `captainStruck` draw on her own dice
+  (`${id}:captain`); `herCaptainFalls` sets `Captain.down` and gives the captain-down shock softened by
+  `FIRST_TAKES_DECK` unless her officers are down. Nothing else of her captain changes.
+- `seen.ts`: `{ what: "captain" }` within `HOLES_SEEN_RANGE`, once (`SeenOfHer.captain`).
+- `scripts/escorts.ts` reports French groups broke, strikes for nerve, captains down and officers to the rake.
+- Tests: `test/orders/french-nerve.test.ts`. Golden: see the plan's "As built".
+
 ### T140, K6: the officers' skills (2026-12-20, cheer-doubt worktree, session 21)
 
 The plan's "K6 revised". Behind `--nerve` (the career's skills come aboard only with it).

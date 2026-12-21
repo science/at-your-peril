@@ -105,6 +105,12 @@ Within about three cables your first lieutenant can see her people with a glass:
 - "The Vigilante's people are leaving their guns, sir: I can see men running below."
 - "The Vigilante's deck is emptying, sir: most of her people have gone below. She'll not stand
   much more."
+- "The Vigilante's captain is down, sir: they're carrying him below."
+
+Her captain has some of your remedies. When you rake her, or are about to, he sends an officer to
+the guns the rake will reach, and his crews there are the steadier for it, as yours are. He can be
+struck down on his quarterdeck as you can, and his second takes the deck at once, which softens the
+blow to her people; her second then fights her as her captain would have.
 
 ## What you hear
 

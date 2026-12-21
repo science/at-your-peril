@@ -1737,6 +1737,8 @@ function seenWords(d: Record<string, unknown>): string {
       case "sail": return first ? `${possessive(who)} ${SAIL_NAME(f.sail!)} is shot away, sir!` : `Her ${SAIL_NAME(f.sail!)} is shot away!`;
       case "mast": return first ? `${possessive(who)} ${f.mast}mast is gone by the board, sir!` : `Her ${f.mast}mast is gone by the board!`;
       case "low": return first ? `${who} is low in the water, sir, and sluggish: she's making water.` : "She's low in the water and sluggish: she's making water.";
+      // Her captain struck down (T139 part 4).
+      case "captain": return first ? `${possessive(who)} captain is down, sir: they're carrying him below.` : "Her captain is down: they're carrying him below.";
       // Her people (K4, with nerve on).
       case "people": return f.stage === 2
         ? `${first ? `${possessive(who)} deck is emptying, sir` : "Her deck is emptying"}: most of her people have gone below. She'll not stand much more.`

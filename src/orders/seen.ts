@@ -15,6 +15,7 @@ import { clarity, vesselTarget } from "./clarity.ts";
 import type { Ruling } from "./rulings.ts";
 import { wellFeet } from "./water.ts";
 import { brokenShare } from "./nerve.ts";
+import { captainOf } from "./captain.ts";
 import { MOST_BROKEN } from "./strike.ts";
 import { GRADES, mastGrade, mastTold, type MastGrade } from "./damage.ts";
 import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
@@ -41,6 +42,8 @@ export interface SeenOfHer {
   menSeen?: number;
   /** Her people as told (K4): 1 leaving her guns, 2 her deck emptying. */
   people?: 1 | 2;
+  /** Her captain told carried below (T139 part 4). */
+  captain?: true;
 }
 
 /** In the fight the first lieutenant says how she looks this often (s; T81, 11 a: "the fight is blind"). */
@@ -57,7 +60,7 @@ export function fireToldLately(world: World, s: SeenOfHer | undefined): boolean 
 }
 
 export type SeenItem = { what: "sail"; sail: string } | { what: "mast"; mast: string } | { what: "fire"; stage: 1 | 2 } | { what: "low" }
-  | { what: "people"; stage: 1 | 2 };
+  | { what: "people"; stage: 1 | 2 } | { what: "captain" };
 
 /** How her people stand, as a glass shows them (K4): 0 at their quarters, 1 some leaving the guns, 2 most gone below. */
 export function peopleStage(world: World, her: Vessel): 0 | 1 | 2 {
@@ -127,6 +130,8 @@ export function lookAtHer(world: World, her: Vessel): GameEvent[] {
   if (!s.low && wellFeet(her) >= LOW_FEET) { water.push({ what: "low" }); s.low = true; }
   const d = Math.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y), people = d <= HOLES_SEEN_RANGE ? peopleStage(world, her) : 0;
   if (people > (s.people ?? 0)) { fire.push({ what: "people", stage: people as 1 | 2 }); s.people = people as 1 | 2; }
+  // Her captain carried below, as a glass shows her quarterdeck (T139 part 4).
+  if (d <= HOLES_SEEN_RANGE && captainOf(her)?.down && !s.captain) { fire.push({ what: "captain" }); s.captain = true; }
   const out: GameEvent[] = [];
   const said = (by: string, items: SeenItem[]) => {
     if (items.length) out.push({ t: world.t, type: "SeenOfHer", significance: 2, data: { vessel: her.id, name: her.ship.name, by, items } });

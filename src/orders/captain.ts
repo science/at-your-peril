@@ -155,6 +155,11 @@ export type Belief = "smart" | "raw" | "unknown";
 
 export interface Captain {
   kind: "captain";
+  /**
+   * Struck down and carried below (T139 part 4, with --nerve and real damage; wounded.ts): his second has the deck and
+   * fights her by the same rules. Absent, he stands.
+   */
+  down?: { t: number; by: string };
   /** The ship he fights (id). */
   enemy: string;
   temperament: "eager" | "careful";

@@ -5,6 +5,7 @@
  * steady gives few orders. Where no order fits (raking, bringing the broadside to bear, hauling off)
  * he steers for an aim point himself (decision 4).
  */
+import { officerToTheRake } from "./remedies.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { bearingTo, relativeBearing, windwardOf } from "../core/relative.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -488,6 +489,8 @@ export function workGuns(l: Look): void {
   const { world, v, c, f } = l;
   if (!atQuarters(world, v)) { beatToQuarters(world, v); return; }
   if (!clearedForAction(world, v)) return;
+  // Raked, or about to be, an officer to the guns it will reach (T139 part 4, with nerve on).
+  officerToTheRake(world, v, f.sheRakes ?? f.sheWillRake);
   const st = gunsOf(v);
   if (st.target !== c.enemy) setGunTarget(world, c.enemy, v);
   // A careful captain fires by the French manual, as his side rises (T105 item 5).

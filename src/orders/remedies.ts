@@ -67,7 +67,7 @@ export interface Remedies {
 type Rally = Extract<DeckIntent, { kind: "rally" }>;
 type Lift = { amount: number; until?: number; of?: "remedies" };
 
-const remediesOf = (v: Vessel): Remedies => (v.remedies ??= { placed: {} });
+export const remediesOf = (v: Vessel): Remedies => (v.remedies ??= { placed: {} });
 
 /** The groups at quarters the captain names: gun crews by deck, and on the upper deck by thirds from forward. */
 export function groupsNamed(v: Vessel, words: string): string[] {
@@ -117,6 +117,17 @@ export function officerToSend(world: World, v: Vessel, to: string): { name: stri
   const who = whoGoes(world, v, undefined);
   if ("no" in who) return null;
   return { name: nameOf(world, who.post), who: who.post.startsWith("midshipman") ? "midshipman" : who.post.replace(/-/g, " ") };
+}
+
+/**
+ * A French captain's routine at quarters (T139 part 4): raked, or about to be, he sends an officer to the guns the rake
+ * will reach (from astern the after guns, from ahead the forward guns), as our first lieutenant offers to; once for each
+ * end, and only while one is free (`officerToSend`).
+ */
+export function officerToTheRake(world: World, v: Vessel, rake: "bow" | "stern" | null): void {
+  if (!world.nerve || !v.nerve || !rake) return;
+  const to = rake === "stern" ? "after guns" : "forward guns";
+  if (officerToSend(world, v, to)) orderRally(world, { kind: "rally", how: "officer", to }, v);
 }
 
 /** Who is to go: his post, or why none can. */
@@ -185,7 +196,8 @@ export function refreshRemedies(world: World, v: Vessel): void {
 /** One step of the remedies, after nerve's own (world.ts): ours only, for now. */
 export function stepRemedies(world: World): void {
   if (!world.nerve) return;
-  refreshRemedies(world, ours(world));
+  // Every ship's: a French captain's officers too (T139 part 4). A ship that has ordered nothing is left as she was.
+  for (const v of world.ships) if (v === ours(world) || v.remedies) refreshRemedies(world, v);
 }
 
 /** "Lay the hatches", "give them a cheer", "nail the colours to the mast", "Mr Lisle, to the after guns": the first lieutenant's answer. */

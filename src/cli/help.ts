@@ -2043,10 +2043,10 @@ Your remedies, each answered by the first lieutenant:
   nail the colours to the mast   steadies men who believe in you; nothing to men who do not
 Go below to the chart in action and they feel it.
 
-The French crews have nerve too, most of them raw. Rake her or dismount her guns and her crews
-may break; her captain counts men gone below as men lost, and strikes the sooner; her boarders
-will not cross with half her people below. With half of yours below, she takes you for beaten.
-Within three cables the first lieutenant sees her people leaving their guns, her deck emptying.
+The French crews have nerve too, mostly raw. Raked or her guns dismounted, her crews may break;
+her captain counts men gone below as lost, sends an officer to the guns you rake, and may fall,
+his second taking the deck. Her boarders won't cross with half her people below; with half of
+yours below, she takes you for beaten. Within three cables the first lieutenant sees it all.
 
 ${more("nerve.md")}`,
     examples: { orders: ["how are the people?"], commands: ["lay the hatches", "give them a cheer", "send a midshipman to the forward guns", "nail the colours to the mast"] },
