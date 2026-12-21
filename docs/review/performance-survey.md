@@ -371,6 +371,19 @@ Start the coordinating session, or any session that must hold a long wait, with
 6. **The guard's switch (option 10)** for the coordinator's session, after the gate.
 7. Not now: the engine server, the farm, GPUs. Not recommended: warm start, fast-forward for the ladders.
 
+## Decided (the user's interview, 2026-12-21)
+
+Each answer was the recommended one. The coordinator keeps them as tickets in `docs/design/tickets.md`.
+
+- **The gate:** script first. A small script in this repository that `scripts/test.sh` and the measure and table
+  scripts call, with lock files under `/tmp`. It moves into coord later if it proves itself.
+- **Sail tables:** yes to fast-forward for the light-airs cells of forces 1 and 2, with the table of plans shared
+  among the workers and the workers sized from free memory. The ladders' trials stay as they are.
+- **The guard's switch:** after the gate. Then only the coordinator's session, and any session holding a long wait,
+  is started with it.
+- **Ticketed now:** fight measures in parallel; test workers' heaps capped at 384 MB; the faults below (T172); and a
+  second round on the world step.
+
 ## Faults found on the way
 
 - **`./scripts/test.sh profile first-command-real` runs away.** With or without the profiler it ends after 70 s with
