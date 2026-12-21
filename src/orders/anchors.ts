@@ -918,25 +918,24 @@ function stepComingTo(world: World, v: Vessel): GameEvent[] {
   }
   if (c.phase === "rounding-to") {
     // Hove to she may still forereach (T141: the sloop at six points carries a knot in a fresh breeze): after a minute
-    // he lays her square yards aback, the head yards with the main, and she gathers sternway; he lets go as it comes.
+    // he lays her head yards aback with the main, hove to as she is, and lets go as her way comes off.
     const m = v.crew.manoeuvre;
     if (!c.aback && m?.kind === "heave-to" && m.done && v.ship.u > WAY_OFF) c.wayOn = (c.wayOn ?? 0) + DT;
-    if (!c.aback && (c.wayOn ?? 0) >= WAY_ON_WAIT && v.cls.sails.some((x) => x.kind === "square")) {
+    if (!c.aback && m?.kind === "heave-to" && (c.wayOn ?? 0) >= WAY_ON_WAIT && v.cls.sails.some((x) => x.kind === "square")) {
       c.aback = true;
-      v.crew.manoeuvre = null;
-      for (const g of ["fore", "main"] as const) v.ship.trim[g].mode = "aback";
-      orderHelm(v.crew, { kind: "rudder", angle: 0 });
+      m.allAback = true;
     }
-    if (v.ship.u > WAY_OFF || (!c.aback && v.ship.u < -WAY_OFF)) return [];
+    if (Math.abs(v.ship.u) > WAY_OFF) return [];
     // The cable still being bent: she lies hove to until the anchor is cock-billed.
     if (!a.bent || a.work?.kind === "bend") return [];
     const depth = Math.max(0, depthAt(world, hawseOf(v)));
-    const scope = toKnots(currentWind(world.wind).speed) >= LONG_SCOPE_KN ? LONG_SCOPE : COMMON_SCOPE;
+    // The scope by the breeze, not by the gust or lull of the moment he lets go (T141: in a 24-knot breeze a lull under
+    // 21 at that moment gave the common scope).
+    const scope = toKnots(world.wind.meanSpeed) >= LONG_SCOPE_KN ? LONG_SCOPE : COMMON_SCOPE;
     if (!letGo(world, v, c.anchor, depth + HAWSE_HEIGHT + 2).ok) { delete v.comingTo; return []; }
     veerTo(world, v, c.anchor, Math.round((scope * depth) / FATHOM) * FATHOM);
     belay(world, v);
     orderHelm(v.crew, { kind: "rudder", angle: 0 });
-    if (c.aback) for (const g of ["fore", "main"] as const) v.ship.trim[g].mode = "auto"; // the yards laid aback to stop her
     if (v.cls.presets["bare poles"]) issueOrder(world, { kind: "make-sail", preset: "bare poles", own: true }, v);
     c.phase = "veering";
     return [];

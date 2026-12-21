@@ -119,6 +119,8 @@ export interface ManoeuvreState {
   braked?: boolean;
   noBrake?: boolean;
   mostAback?: number;
+  /** Hove to, the head yards laid aback with the main to take the last of her way off, coming to an anchor (T141). */
+  allAback?: boolean;
   roomAt?: number;
 }
 
@@ -756,6 +758,9 @@ function keepHerQuiet(ship: ShipState, m: ManoeuvreState, twa: number, awa: numb
   ship.trim.fore.mode = "hold";
   const rate = s * (HEAD_YARD_GAIN * off + HEAD_YARD_DAMP * fallingOff);
   ship.trim.fore.brace = Math.min(hi, Math.max(lo, ship.trim.fore.brace + rate * dt));
+  // Taking the last of her way off to let go an anchor: the head yards braced aback as the main is, her head kept by
+  // the helm and the after sails (anchors.ts, coming to).
+  if (m.allAback) ship.trim.fore.brace = s > 0 ? shiver + (m.mostAback ?? MAIN_YARD_ABACK) : shiver - (m.mostAback ?? MAIN_YARD_ABACK);
   // The main yards hold her still: forging ahead, brace them further aback; gathering sternway,
   // ease them toward shivering. (The rig's stops clamp them as the yards are braced.)
   const [mlo, mhi] = s > 0 ? [shiver, shiver + mostAback] : [shiver - mostAback, shiver];
