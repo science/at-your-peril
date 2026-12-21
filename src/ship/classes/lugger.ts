@@ -30,13 +30,15 @@ import { steelTackle } from "../ground-tackle.ts";
 const LUG_REEFS = [1, 0.75, 0.55, 0.4] as const;
 const NO_REEFS = [1] as const;
 
+// 480 m² in all (T141 part 2, the user's choice 2026-12-20; was 435): within the research's 400 to 600 for a war
+// lugger "heavily canvassed", each sail raised in the same proportion.
 const sails: SailSpec[] = [
-  { id: "fore-lug", name: "fore lug", mast: "fore", section: "fore-lower", kind: "fore-aft", trim: "head", area: 145, ceX: 5.5, ceZ: 7.5, reefFactors: LUG_REEFS, lug: true },
-  { id: "fore-lug-topsail", name: "fore topsail", mast: "fore", section: "fore-top", kind: "fore-aft", trim: "head", area: 20, ceX: 6.3, ceZ: 15, reefFactors: NO_REEFS },
-  { id: "main-lug", name: "main lug", mast: "main", section: "main-lower", kind: "fore-aft", trim: "stay", area: 174, ceX: -1.0, ceZ: 8, reefFactors: LUG_REEFS, lug: true },
-  { id: "main-lug-topsail", name: "main topsail", mast: "main", section: "main-top", kind: "fore-aft", trim: "stay", area: 24, ceX: -0.2, ceZ: 16, reefFactors: NO_REEFS },
-  { id: "mizzen-lug", name: "mizzen lug", mast: "mizzen", section: "mizzen-lower", kind: "fore-aft", trim: "spanker", area: 44, ceX: -9.0, ceZ: 5.5, reefFactors: LUG_REEFS, lug: true },
-  { id: "jib", name: "jib", mast: "bowsprit", section: "bowsprit", kind: "fore-aft", trim: "head", area: 28, ceX: 11, ceZ: 5.5, reefFactors: NO_REEFS },
+  { id: "fore-lug", name: "fore lug", mast: "fore", section: "fore-lower", kind: "fore-aft", trim: "head", area: 160, ceX: 5.5, ceZ: 7.5, reefFactors: LUG_REEFS, lug: true },
+  { id: "fore-lug-topsail", name: "fore topsail", mast: "fore", section: "fore-top", kind: "fore-aft", trim: "head", area: 22, ceX: 6.3, ceZ: 15, reefFactors: NO_REEFS },
+  { id: "main-lug", name: "main lug", mast: "main", section: "main-lower", kind: "fore-aft", trim: "stay", area: 192, ceX: -1.0, ceZ: 8, reefFactors: LUG_REEFS, lug: true },
+  { id: "main-lug-topsail", name: "main topsail", mast: "main", section: "main-top", kind: "fore-aft", trim: "stay", area: 26, ceX: -0.2, ceZ: 16, reefFactors: NO_REEFS },
+  { id: "mizzen-lug", name: "mizzen lug", mast: "mizzen", section: "mizzen-lower", kind: "fore-aft", trim: "spanker", area: 49, ceX: -9.0, ceZ: 5.5, reefFactors: LUG_REEFS, lug: true },
+  { id: "jib", name: "jib", mast: "bowsprit", section: "bowsprit", kind: "fore-aft", trim: "head", area: 31, ceX: 11, ceZ: 5.5, reefFactors: NO_REEFS },
 ];
 
 export const LUGGER: ShipClass = {
@@ -76,12 +78,16 @@ export const LUGGER: ShipClass = {
     beam: 5.0, // estimate, on the waterline (5.25 m extreme)
     draught: 2.0, // estimate, mean: the 2.44 m is taken to be aft, the keel raked
     displacement: 120_000, // the French figure, kg
-    gm: 0.9031, // calibration
+    // Calibrated again 2026-12-21 for her refit (T141 part 2; score 0.15, every target met): stiffer to carry 480 m² at
+    // her heel (gm 0.90 before), more induced and crossflow drag (0.34, 56,260), her windage at its floor (5.1).
+    gm: 1.382, // calibration
     resistanceCoeff: 491.6, // calibration, held to FRICTION_PER_M2 on her wetted surface
-    waveCoeff: 31.19, // calibration
-    lateralCoeff: 11_540, // calibration
-    inducedDrag: 0.3411, // calibration
-    crossflowCoeff: 56_260, // calibration
+    waveCoeff: 42.35, // calibration
+    // A fine keel's grip (T141 part 2): 1.3 times the 2026-12-09 fit's 11,540, held, not fitted. "The clinker-built hull
+    // has fine lines ... able to sail close to the wind" (first-command-ships.md, 3.1, the NMM's model).
+    lateralCoeff: 15_000,
+    inducedDrag: 1.002, // calibration
+    crossflowCoeff: 97_440, // calibration
     // Her hull's lift centre at the cutter's proportion of her waterline (12% forward of midships), a
     // little abaft her sails' centre under plain sail: nearly neutral close-hauled in force 4, a touch of
     // weather helm under her reefed plans (test/trials/lugger-calibration.test.ts). At 1.0 m, with the
@@ -91,14 +97,16 @@ export const LUGGER: ShipClass = {
     addedMassSway: 0.8,
     yawGyration: 5.5,
     foulFactor: 1.35,
-    seawayCoeff: 74.34, // calibration
+    seawayCoeff: 76.29, // calibration
   },
   rudder: { maxAngle: 35, rate: 6, coeff: 10_000, yawDamping: 200_000, yawDampingQuad: 6_000_000 },
   // The cutter's lug curve and closest sheeting (two points). Calibrated 2026-12-09 (score 0.27), every
   // target met: efficiency at the bound, as the cutter's; little windage, for pole masts with little
   // standing rigging.
   // Not goose-winged running, as the cutter is (T51): a decked lugger's lugs are not set one each side.
-  rig: { ...CUTTER.rig, gooseWing: undefined, windageArea: 5.075, windageHeight: 6, efficiency: 1.8, sheetRate: 6 },
+  // Her lugs sheeted to 18° of the centreline (T141 part 2), where the cutter's open boat's go to 22°: a decked war
+  // lugger's sheets lead to her rail and her outrigger, and she lay closer than the brig (first-command-ships.md, 3.4).
+  rig: { ...CUTTER.rig, foreAftLimit: 18, gooseWing: undefined, windageArea: 3, windageHeight: 6, efficiency: 1.8, sheetRate: 6 },
   sections: [
     { id: "fore-lower", mast: "fore", level: 0, ratedWindKn: 30 },
     { id: "fore-top", mast: "fore", level: 1, ratedWindKn: 22 },

@@ -215,6 +215,13 @@ export interface ShipClass {
   hull: HullSpec;
   rudder: RudderSpec;
   rig: RigSpec;
+  /**
+   * The closest her crew sail her full and by (true wind angle, degrees), where her polar alone would have her lie
+   * closer (orders.ts, `estimateWeatherliness`). Left out, she lies where she makes most ground to windward. The
+   * brig-sloop's six points (T141 part 2): her large fore-and-aft canvas keeps her going inside them, but a brig was
+   * sailed by her square sails, and they lift there.
+   */
+  fullAndBy?: number;
   sections: readonly SparSection[];
   sails: readonly SailSpec[];
   presets: Readonly<Record<string, readonly PresetEntry[]>>;

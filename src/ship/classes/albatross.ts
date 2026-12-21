@@ -179,6 +179,13 @@ export const ALBATROSS: ShipClass = {
   // Windage: calibration 2026-12-09 (score 1.40), at its lower bound. Efficiency: calibration 2026-12-18 toward the
   // Cruizer (the frigate's 1.5 before): a brig's canvas, cut flatter and sheeted harder than a ship's, drew better.
   rig: { ...APOLLO.rig, windageArea: 15, efficiency: 1.8 }, // efficiency at its bound, the cutter's and the luggers' figure
+  // Six points (first-command-ships.md, 1.5; T141 part 2, the user's choice 2026-12-20). Her polar's best ground to
+  // windward is at 56°, where her boom mainsail and head sails, two fifths of her plain sail, still drive her and her
+  // square sails barely draw; the model's square sail draws at a smaller angle to the wind than canvas did. No fit
+  // of her hull or rig moved that best angle without costing her speed on every point of sail (fore-and-aft lift at
+  // half, grip down a quarter, the yards braced 6° less sharp: 56° to 62° at most; docs/review/albatross-recalibration.md).
+  // A brig was sailed by her square sails, so she is held to six points, and her speeds stay fit 3's.
+  fullAndBy: 67.5,
   // The Apollo's strengths for her fore and main masts, bowsprit and jib-boom: each spar's rating is a
   // wind at which its own sails load it, so smaller spars carry smaller sails to the same winds.
   sections: APOLLO.sections.filter((s) => s.mast !== "mizzen"),

@@ -7,6 +7,7 @@ import { refit } from "../../src/ship/refit.ts";
 import { measureSteady } from "../../src/trials/sea-trials.ts";
 import { ALBATROSS_TARGETS } from "../../src/trials/targets.ts";
 import { helmUnder as helmOf } from "./helm.ts";
+import { estimateWeatherliness } from "../../src/orders/orders.ts";
 
 describe("the Albatross class's calibration: the frigate's figures toward the Cruizer's trial, tender (the-first-command.md)", () => {
   const spec = CALIBRATIONS.albatross!;
@@ -36,6 +37,14 @@ describe("the Albatross class's calibration: the frigate's figures toward the Cr
     const thames = measureSteady(THAMES, { preset: "plain sail", twa: 62, windKn: 19 }).heelDeg;
     expect(her).toBeGreaterThan(thames);
   });
+
+  // T141 part 2 (the user, 2026-12-20): a brig lies about six points off the wind close-hauled
+  // (first-command-ships.md, 1.5), not the 56° her polar's best progress to windward gives.
+  for (const windKn of [8.5, 13.5, 19]) {
+    it(`lies six points off the wind close-hauled in ${windKn} knots`, () => {
+      expect(estimateWeatherliness(ALBATROSS, "plain sail", windKn).closeHauledTwa).toBe(67.5);
+    });
+  }
 });
 
 const helmUnder = (preset: string, twa: number, windKn: number) => helmOf(ALBATROSS, preset, twa, windKn);

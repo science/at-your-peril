@@ -10,6 +10,7 @@ import { CALIBRATIONS, evaluate } from "../../src/trials/calibrate.ts";
 import { measureSteady } from "../../src/trials/sea-trials.ts";
 import { LUGGER_TARGETS } from "../../src/trials/targets.ts";
 import { helmUnder } from "./helm.ts";
+import { estimateWeatherliness } from "../../src/orders/orders.ts";
 
 describe("the armed lugger's calibration: the cutter's figures scaled to her waterline", () => {
   const spec = CALIBRATIONS.lugger!;
@@ -46,8 +47,10 @@ describe("the armed lugger's calibration: the cutter's figures scaled to her wat
 
   // The first command's weather is a light breeze, force 2 rising to 3. The brig gains on her only
   // running (first-command-ships.md, 3.4), which is why the level springs her mainmast in the gale.
-  it("in the level's force 3 she outsails the brig close-hauled and on a reach, but not running", () => {
-    for (const twa of [68, 90, 135]) {
+  // Close-hauled she weathers her (below): at the brig's six points the brig under all plain sail is a tenth of a knot
+  // the faster through the water, but the lugger lies some ten degrees closer (T141 part 2).
+  it("in the level's force 3 she outsails the brig on a reach, but not running", () => {
+    for (const twa of [90, 135]) {
       const her = measureSteady(LUGGER, { preset: "plain sail", twa, windKn: 8.5 }).speedKn;
       expect(her, `${twa}°`).toBeGreaterThan(measureSteady(ALBATROSS, { preset: twa >= 90 ? "all sail" : "all plain sail", twa, windKn: 8.5 }).speedKn);
     }
@@ -62,4 +65,17 @@ describe("the armed lugger's calibration: the cutter's figures scaled to her wat
       expect(her, `${twa}°`).toBeGreaterThan(brig);
     }
   });
+
+  // T141 part 2 (the user, 2026-12-20): the lugger weathers the brig, each lying where her crew sails her
+  // close-hauled. What she makes good to windward: her speed there along the line she makes good, leeway counted.
+  for (const windKn of [8.5, 13.5]) {
+    it(`weathers the brig-sloop close-hauled in ${windKn} knots, each under plain sail`, () => {
+      const madeGood = (cls: typeof LUGGER) => {
+        const w = estimateWeatherliness(cls, "plain sail", windKn);
+        const speed = measureSteady(cls, { preset: "plain sail", twa: w.closeHauledTwa, windKn }).speedKn;
+        return speed * Math.cos((w.madeGoodTwa * Math.PI) / 180);
+      };
+      expect(madeGood(LUGGER)).toBeGreaterThan(madeGood(ALBATROSS));
+    });
+  }
 });
