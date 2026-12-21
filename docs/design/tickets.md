@@ -2126,6 +2126,70 @@ T160 is confirmed as built (the user, 2026-12-21): a sail plan the captain names
 master says when it costs the chase ("Furet has the heels of us, sir, under fighting sail, as you ordered. She'd
 carry all sail."). He does not raise sail past the order, and he does not ask.
 
+### T176. Six points governs every manoeuvre: mission 2 re-fitted to the Albatross as found, its winds may be moved, its tides kept true (at-your-peril-4b, part of T141's landing) (the user's interview, 2026-12-21)
+
+T141 part 2 holds the Albatross to six points close-hauled. `fullAndBy` sets her `closeHauledTwa`, and tacking
+(`goAbout`), heaving to (`startHeaveTo`), beating and keeping station all read it. So she tacks through about 12 points,
+lies hove to with her head further off and drifts more, and makes less ground on every beat. In T141's area run that
+moved mission 2:
+- the pilotage trial's par rose from under an hour to 79 minutes;
+- the smart way across the plateau no longer finishes at seeds 2 and 3;
+- hove to short of the cove she drifts 834 m in 45 minutes (the test allows 556);
+- the landing's boat is back at ten o'clock, not half past ten;
+- the anchorage demo's offers come in another order;
+- the raid by day does not end;
+- the sailing directions' berth lies on fine sand, not gravel;
+- the 28th's capsize test finds no capsize.
+
+The escorts and merchants moved too: a merchant gathering at the gun-brig ends 1,036 m off (926 expected), the brig's
+recall of the lugger, a chasse-marée beating up to the gun-brig, the sweeps demo.
+
+The user's decision: **"Every manoeuvre; re-fit mission 2, but also you can adjust wind and ocean currents (tide
+should be accurate). The mission is presumably vastly easier and faster, with wind parallel to the coast than off
+shore breeze."**
+
+1. **Six points governs every manoeuvre,** as built. Nothing goes back to the old figure for tacking or heaving to.
+2. **Re-fit mission 2 to the ship as she is.** For each moved test, find whether only the script's timing moved, or
+   whether what the player meets changed.
+   - Re-time the first kind.
+   - For the second kind, keep each level's design promise: the smart way must beat par and finish, the raid by day
+     must end, the boat must be back before the hour the orders give, and hove to off the cove she must keep within
+     the distance the friends ashore can find her. To keep a promise:
+     - **the level's wind may be changed,** in direction and strength. The user's lead: a breeze along the coast
+       rather than off the shore, so that she reaches in and out instead of beating. Keep each night's designed
+       character from T170 (the 28th too rough for the boat, the 29th feasible, the 30th a gale).
+     - **currents other than the tide may be changed.**
+     - **the tides stay true:** their times and streams are the almanac's and the coast's (`src/core/sky.ts`,
+       `the-coast.md`), not tuned.
+   - Par is the master's run as before. It follows the ship; no bound on par is kept for its own sake.
+3. **The 28th's capsize test** finds a capsize again, at a seed recorded in the test. Note that T175 (cheer-doubt)
+   makes the capsize end the mission; whichever lands second takes the other's test.
+4. **The escorts' and merchants' moved tests:** the same rule. Re-time where only timing moved. Where the gun-brig at
+   six points can no longer do what the convoy's design needs (gathering the merchants within the distance), say so
+   with figures before loosening the test.
+5. **Write each change into T141's "As found"** in `docs/design/tickets.md`'s T141 or its review document: each wind
+   moved, from what to what, and why; each par before and after; each test re-timed.
+
+### T177. The master holds her slow beside a vessel nearly stopped: he reefs or heaves to when the slowest step of his ladder is too fast (at-your-peril-4b, after T141 lands) (the user's interview, 2026-12-21)
+
+Found in T141's area run. The faster sloop comes up with the Marie-Jeanne just as the wind freshens to force 3, and
+the Marie-Jeanne slows to under a knot. In force 3 on that heading the slowest step of the Albatross's ladder is about
+2.3 knots, so the master keeping station overruns her and never settles. On `main` the ruse at seed 1 passes only
+because he settles a minute before the wind freshens. The weakness is in the speed keeper; T141 exposed it.
+
+The user chose: "Scripts now, keeper later".
+1. **For T141:** the test scripts keep station a cable off. No change to the speed keeper in T141.
+2. **This ticket, after T141 lands:** when the asked speed is below the slowest step of the ladder, the master takes
+   another means.
+   - He reefs: topsails to a close reef, the courses hauled up.
+   - Or, with the vessel all but stopped, he heaves to on her quarter and lets her draw ahead before filling again.
+   - He says what he is doing: "She'll not go slow enough under the least of her canvas, sir: I'll close-reef the
+     topsails." or "I'll heave her to, sir, and let the Marie-Jeanne draw ahead."
+3. **Tests:** station kept on a vessel at under a knot in force 3, the sloop within a cable of station for five
+   minutes. Then the ruse at seed 1 with the scripts' original station, passing whenever the wind freshens.
+4. **Measure:** the keeper bench with asked speeds below the ladder's slowest step (`--speeds`), before and after,
+   on the Albatross and the Apollo.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
