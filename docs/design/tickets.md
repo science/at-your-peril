@@ -1771,6 +1771,19 @@ shock, nerve in action).
 - **Seed sweeps stay in every staging round.** The user: "Keep in every round, but be conservative about how often to
   run seed sweeps, so that ideally it's infrequent and development work takes up more of the wall clock for each
   worktree." Hence T101.
+6. **The mark glides, never jumps** (the user, 2026-12-20: "It's ok for the open triangle to drift as the master
+   adjusts for full and by (or any other course) but slow the drift/movement down so it's [not] jumping rapidly -
+   have it glide slowly as the course is adjusted, interpolating movement every maybe 2 or 3 seconds (your judgment
+   is fine)").
+   - The page takes a new aim for the mark at most once every 2.5 s of real time.
+   - The drawn mark eases towards it over about 2.5 s, the short way round the compass.
+   - This is real time, not game time, so the mark stays calm at ×60.
+   - A new order from the captain (a new compass course, or full and by given) moves the mark over half a second, so
+     the order is seen to take.
+   - The pure function that places the mark takes the time, and is tested:
+     - a wandering aim gives a smooth path;
+     - a new order arrives within half a second;
+     - from 359° to 1° it goes the short way.
 
 ### T97. Why the close fight did not pay: carronades at close range, the Pelican's speed, ranging up (at-your-peril-4b) (the user, 2026-12-18)
 
