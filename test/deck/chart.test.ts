@@ -3,6 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
+import { rosePanel } from "../../tools/deck/src/chart.ts";
 import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
@@ -276,5 +277,21 @@ describe("the captain's own soundings thinned where they crowd (T103)", () => {
     const at = [{ px: 0, py: 0 }, { px: 5, py: 0 }, { px: 40, py: 0 }, { px: 45, py: 0 }];
     expect(notesWritten(notes, at)).toEqual([false, true, false, true]);
     expect(notesWritten(notes, at, 3)).toEqual([true, true, true, true]);
+  });
+});
+
+describe("the panel under the rose (T153, the user's UAT): her head, the log and the wind, north up", () => {
+  it("says her head by the tell-tale, the master's last heave of the log and the wind as last seen on deck", () => {
+    expect(rosePanel({ heading: 56.25, log: { kn: 5.4, when: "10:42" }, wind: { from: 0, kn: 12, force: 4, when: "10:40" } })).toEqual([
+      "Ship's head NE by E (tell-tale)",
+      "Making 5.4 knots, by the log at 10:42",
+      "Wind N, 12 kn, force 4",
+      "as last seen on deck, 10:40",
+    ]);
+  });
+
+  it("drifting, says so; leaves out what the cabin does not have", () => {
+    expect(rosePanel({ log: { kn: 0.6, drift: true, when: "11:00" } })).toEqual(["Drifting 0.6 knots, by the log at 11:00"]);
+    expect(rosePanel({})).toEqual([]);
   });
 });

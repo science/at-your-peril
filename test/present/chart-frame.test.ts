@@ -19,6 +19,8 @@ import { beaufortForce } from "../../src/weather/beaufort.ts";
 import { clockTime } from "../../src/present/text.ts";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { eraseAll } from "../../src/orders/chart.ts";
+import { POINT } from "../../src/core/angles.ts";
+import { KNOT } from "../../src/core/units.ts";
 
 const json = (w: World) => JSON.stringify(chartFrame(w));
 const run = (w: World, seconds: number) => { for (const end = w.t + seconds; w.t < end - 1e-9;) stepWorld(w); return w; };
@@ -32,8 +34,12 @@ describe("the chart is paper", () => {
     const far = addVessel(w, { id: "far", cls: ALBATROSS, name: "Far", preset: "plain sail", heading: 0, speedKn: 5, x: me.x + 30 * NAUTICAL_MILE, y: me.y, weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 13) });
     far.ship.x += 5000;
     expect(json(w)).toBe(before);
-    me.x += 2000; me.y -= 1500; me.heading = 200;
+    me.x += 2000; me.y -= 1500;
     expect(json(w)).toBe(before);
+    // Her head is read from the tell-tale compass in the cabin (T153): that alone follows her.
+    me.heading = (me.heading + 90) % 360;
+    const headless = (s: string) => JSON.stringify({ ...JSON.parse(s), heading: undefined });
+    expect(headless(json(w))).toBe(headless(before));
   });
 
   it("does not change from step to step while nothing is reported or plotted", () => {
@@ -107,6 +113,26 @@ describe("it changes nothing in the game", () => {
     for (let i = 0; i < 600; i++) { stepWorld(a); stepWorld(b); chartFrame(b); }
     expect(JSON.stringify(snapshot(b))).toBe(JSON.stringify(snapshot(a)));
     expect(b.rng.getState()).toEqual(a.rng.getState());
+  });
+});
+
+describe("her head and the log below (T153, the user's UAT)", () => {
+  it("her head by the tell-tale compass while he is below, to the point, and following her: none on deck", () => {
+    const w = run(thickWeather(1), 600);
+    expect(chartFrame(w).heading).toBeUndefined();
+    below(w);
+    const point = (h: number) => (Math.round(h / POINT) * POINT) % 360;
+    expect(chartFrame(w).heading).toBeCloseTo(point(ours(w).ship.heading), 6);
+    ours(w).ship.heading = (ours(w).ship.heading + 90) % 360;
+    expect(chartFrame(w).heading).toBeCloseTo(point(ours(w).ship.heading), 6);
+  });
+
+  it("the log as the master last hove it, with its time, not her speed now", () => {
+    const w = below(run(thickWeather(1), 600));
+    const hove = w.reckoned!.log;
+    expect(chartFrame(w).log).toEqual({ kn: hove.kn, when: clockTime(hove.t) });
+    ours(w).ship.u += 3 * KNOT;
+    expect(chartFrame(w).log).toEqual({ kn: hove.kn, when: clockTime(hove.t) });
   });
 });
 

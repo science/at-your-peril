@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute, tick, type Session } from "../../src/cli/session.ts";
 import { onDeck, stationOf } from "../../src/orders/cabin.ts";
-import { runTo } from "../../src/time/controller.ts";
+import { interrupts, runTo } from "../../src/time/controller.ts";
 import { clockWithSeconds } from "../../src/core/clock.ts";
 
 const run = (s: Session, seconds: number) => {
@@ -16,6 +16,22 @@ const run = (s: Session, seconds: number) => {
   return said;
 };
 const fresh = () => createSession(SCENARIOS["out-and-back"]!.create(1), { scenario: "out-and-back", seed: 1, autoPause: "off" });
+
+describe("the log heard below (T153, the user's UAT: hove and sung out, the cabin hears it)", () => {
+  it("each heave below is said with no stop; on deck nothing new is said", () => {
+    const s = fresh();
+    execute(s, "go below");
+    run(s, 20);
+    const said = run(s, 3700).join("\n");
+    const hove = s.clock.world.reckoned!.log;
+    expect(said).toMatch(/The log, sir: (?:\w+ knots?(?: and \w+ tenths?)?|\w+ tenths? of a knot)\./);
+    // No stop for it, even with every report stopping the clock.
+    expect(interrupts({ t: hove.t, type: "LogHove", significance: 0, data: { kn: hove.kn } }, 1, "aggressive")).toBe(false);
+    expect(hove.t).toBeGreaterThan(20);
+    const deck = fresh();
+    expect(run(deck, 3700).join("\n")).not.toMatch(/The log, sir/);
+  });
+});
 
 describe("going below and coming on deck", () => {
   it("'go below': the officer of the watch takes the deck, and the captain is at the chart in the frigate's 18 s", () => {

@@ -19,6 +19,18 @@ export interface ChartView { e: number; n: number; pxPerMile: number }
 const MID = (s: ChartSheet) => ({ lat: (s.south + s.north) / 2, lon: (s.west + s.east) / 2 });
 const RAD = Math.PI / 180;
 
+/**
+ * The panel under the rose (T153, the user's UAT): her head by the tell-tale compass, the master's last heave of the log,
+ * and the wind as last seen on deck, each line only when the cabin has it.
+ */
+export function rosePanel(c: { heading?: number; log?: { kn: number; drift?: true; when: string }; wind?: { from: number; kn: number; force: number; when: string } }): string[] {
+  const lines: string[] = [];
+  if (c.heading !== undefined) lines.push(`Ship's head ${compassName(c.heading)} (tell-tale)`);
+  if (c.log) lines.push(`${c.log.drift ? "Drifting" : "Making"} ${c.log.kn.toFixed(1)} knots, by the log at ${c.log.when}`);
+  if (c.wind) lines.push(`Wind ${compassName(c.wind.from).replace(" by ", "b")}, ${c.wind.kn} kn, force ${c.wind.force}`, `as last seen on deck, ${c.wind.when}`);
+  return lines;
+}
+
 export function local(sheet: ChartSheet, p: LatLon): En {
   const m = MID(sheet);
   return { e: (p.lon - m.lon) * 60 * Math.cos(m.lat * RAD), n: (p.lat - m.lat) * 60 };

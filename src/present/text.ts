@@ -19,6 +19,7 @@ import { byEye, distanceWords } from "../core/distance.ts";
 import { aboutTimeWords, START_HOUR } from "../core/clock.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
+import { onDeck } from "../orders/cabin.ts";
 import { exerciseObjects, type Exercise } from "../exercise/exercise.ts";
 import { rangeWords } from "../core/distance.ts";
 import { compassName, compassWords, describeRelative, norm180, POINT } from "../core/angles.ts";
@@ -261,7 +262,22 @@ function calledFor(d: Record<string, unknown>): string {
   }
 }
 
+/**
+ * The log as the man at the line sings it out (T153): "The log, sir: five knots and four tenths." Drifting, the line
+ * streamed on the weather beam reads her drift.
+ */
+export function logWords(kn: number, drift = false): string {
+  const whole = Math.floor(kn + 1e-9), tenths = Math.round((kn - whole) * 10);
+  const tenth = `${numberWords(tenths)} tenth${tenths === 1 ? "" : "s"}`;
+  const knots = `${numberWords(whole)} knot${whole === 1 ? "" : "s"}`;
+  const said = whole === 0 ? `${tenth} of a knot` : tenths ? `${knots} and ${tenth}` : knots;
+  if (drift) return whole === 0 && tenths === 0 ? "The log, sir: she's lying still." : `The log, sir: she's drifting ${said}.`;
+  return `The log, sir: ${said}.`;
+}
+
 export function describeEvent(e: GameEvent, world: World): string | null {
+  // The log hove: heard in the cabin; on deck it is the ship's routine and nothing new (T153).
+  if (e.type === "LogHove") return !onDeck(world) && !world.wounded ? spoken("officer-of-the-watch", logWords(Number(e.data?.kn), !!e.data?.drift)) : null;
   // The captain arriving where he went is no one's report (the-chart-table.md, model 1).
   if (e.type === "CaptainArrived") return e.data?.at !== "below" ? "(On deck.)" : world.wounded ? "(In the cockpit, under the surgeon's hands. Your orders go up to the first lieutenant.)" : "(Below, at the chart table.)";
   // The captain struck down (--nerve; wounded.ts): the first lieutenant takes the ship.

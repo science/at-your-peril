@@ -55,10 +55,15 @@ she knew it.
   position, and every vessel where she was last seen, with her course and speed if the watch had
   them. A sail hailed from the masthead, or seen from the deck hull down, is pencilled as a
   bearing line from where the ship was, since neither gives her distance.
-- **The wind** as you last had it on deck is written by the compass rose in pencil: a dashed arrow
-  flying in from the point it blew from, and under the rose "Wind NE, 14 kn, force 4" and "as last
-  seen on deck, 09:40". The cabin cannot see the wind, so it does not change until you have been
-  on deck and come down again.
+- **Her head, the log and the wind** are written by the compass rose, north up. An ink arrow from
+  the rose's centre is her head by the tell-tale compass that hangs in your cabin, and it follows
+  her; under the rose, "Ship's head NE by E (tell-tale)". The log is hove every hour, after a tack
+  or a wear, and when her speed changes by a knot; it is sung out, and below you hear it ("The
+  log, sir: five knots and four tenths."), so under the rose is the last heave, "Making 5.4 knots,
+  by the log at 10:42" (or "Drifting 0.6 knots" when the line reads her drift). The wind as you last
+  had it on deck is a dashed pencil arrow flying in from the point it blew from, and under the rose
+  "Wind NE, 14 kn, force 4" and "as last seen on deck, 09:40". The cabin cannot see the wind, so it
+  does not change until you have been on deck and come down again.
 - **Her positions** are a small circle where she was fixed by cross bearings, and a cross where
   she was only reckoned; her track joins them. Her track and positions are in red ink, so they
   stand apart from the vessels and bearings in grey pencil. A fix that puts her more than a cable

@@ -9,6 +9,7 @@ import { describeRelative } from "../../src/core/angles.ts";
 import { perceive, pointOfSail } from "../../src/present/view.ts";
 import { presetPlan } from "../../src/ship/ship.ts";
 import { frigateAtSea } from "../orders/support.ts";
+import { logWords } from "../../src/present/text.ts";
 
 describe("the point of sail agrees with the wind's words (T28)", () => {
   it("at every angle: a point on the quarter or right astern is running; abaft the beam to two points on the quarter, large; on the beam, abeam", () => {
@@ -49,5 +50,15 @@ describe("the sails in the status with sails shot away (T28)", () => {
     // Plain sail less what topsails does not carry, split: what draws is topsails.
     for (const s of me.cls.sails) if (plain[s.id]!.set && !topsails[s.id]!.set) me.ship.sails[s.id]!.split = true;
     expect(perceive(w).sails).toBe("topsails");
+  });
+});
+
+describe("the log sung out (T153)", () => {
+  it("in knots and tenths, as the man at the line calls it", () => {
+    expect(logWords(5.4)).toBe("The log, sir: five knots and four tenths.");
+    expect(logWords(5)).toBe("The log, sir: five knots.");
+    expect(logWords(1.1)).toBe("The log, sir: one knot and one tenth.");
+    expect(logWords(0.6, true)).toBe("The log, sir: she's drifting six tenths of a knot.");
+    expect(logWords(0, true)).toBe("The log, sir: she's lying still.");
   });
 });

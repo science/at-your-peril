@@ -13,8 +13,7 @@ import { pencilName } from "./words.ts";
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
-import { compassPoint } from "./words.ts";
-import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, struckSoundings, notesWritten, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, struckSoundings, notesWritten, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /**
  * Her own track and positions are laid down in red ink, heavier than the pencil, as ships' tracks were on the period's
@@ -263,6 +262,8 @@ export class ChartPage {
     g.restore();
     drawRose(g, w - 80, 150, 48);
     drawRoseWind(g, w - 80, 150, 48, chart.wind ?? null);
+    drawRoseHead(g, w - 80, 150, 48, chart.heading);
+    drawRosePanel(g, rosePanel(chart), w - 12, 150 + 48 + 18);
     drawScale(g, v.pxPerMile, 20, h - 74);
     // Where things were drawn, for the pointer.
     this.targets = [
@@ -560,9 +561,27 @@ function drawRoseWind(g: CanvasRenderingContext2D, x: number, y: number, r: numb
   g.beginPath(); g.moveTo(hx + 8 * Math.cos(ang), hy + 8 * Math.sin(ang));
   g.lineTo(hx + 8 * Math.cos(ang + 2.6), hy + 8 * Math.sin(ang + 2.6)); g.lineTo(hx + 8 * Math.cos(ang - 2.6), hy + 8 * Math.sin(ang - 2.6));
   g.closePath(); g.fill();
-  g.font = `italic 12px ${SERIF}`; g.textAlign = "center";
-  g.fillText(`Wind ${compassPoint(wind.from)}, ${wind.kn} kn, force ${wind.force}`, x, y + r + 18);
-  g.fillText(`as last seen on deck, ${wind.when}`, x, y + r + 33);
+  g.restore();
+}
+
+/** Her head by the tell-tale compass (T153): an ink arrow from the rose's centre, north up. */
+function drawRoseHead(g: CanvasRenderingContext2D, x: number, y: number, r: number, heading: number | undefined): void {
+  if (heading === undefined) return;
+  const a = (heading * Math.PI) / 180, dx = Math.sin(a), dy = -Math.cos(a), len = r * 0.8, hx = x + dx * len, hy = y + dy * len;
+  g.save();
+  g.strokeStyle = INK; g.fillStyle = INK; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(x, y); g.lineTo(hx, hy); g.stroke();
+  g.beginPath(); g.moveTo(hx + dx * 9, hy + dy * 9);
+  g.lineTo(hx - dy * 6, hy + dx * 6); g.lineTo(hx + dy * 6, hy - dx * 6); g.closePath(); g.fill();
+  g.beginPath(); g.arc(x, y, 3, 0, 2 * Math.PI); g.fill();
+  g.restore();
+}
+
+/** Under the rose, one panel (T153): her head, the log as last hove, the wind as last seen on deck. */
+function drawRosePanel(g: CanvasRenderingContext2D, lines: readonly string[], right: number, top: number): void {
+  g.save();
+  g.fillStyle = INK; g.font = `italic 12px ${SERIF}`; g.textAlign = "right";
+  lines.forEach((l, i) => g.fillText(l, right, top + i * 15));
   g.restore();
 }
 

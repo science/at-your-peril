@@ -264,7 +264,11 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
   const drifting = s.u < DRIFT_BELOW_KN * KNOT, every = drifting ? DRIFT_EVERY : LOG_EVERY;
   if (turned || world.t - r.log.t >= every - 1e-9 || drifting !== !!r.log.drift || Math.abs(toKnots(drifting ? Math.hypot(s.u, s.v) : s.u) - r.log.kn) > SPEED_CHANGED_KN
     // Drifting, the line's angle is watched: a point's change and it is read again.
-    || (drifting && Math.abs(norm180((Math.atan2(s.v, s.u) * 180) / Math.PI - r.log.leeway)) > POINT)) r.log = heave(world);
+    || (drifting && Math.abs(norm180((Math.atan2(s.v, s.u) * 180) / Math.PI - r.log.leeway)) > POINT)) {
+    r.log = heave(world);
+    // Sung out at the taffrail: the cabin hears it (T153, the user's UAT); no stop for it.
+    events.push({ t: world.t, type: "LogHove", significance: 0, data: { kn: r.log.kn, ...(r.log.drift ? { drift: true } : {}) } });
+  }
   if (world.coast && r.doubt && doubtOf(world) > LINE_DOUBT * 3 && world.t - (r.lineAt ?? -Infinity) >= LINE_EVERY) {
     r.lineAt = world.t;
     const off = lineOfSoundings(world);

@@ -1920,16 +1920,16 @@ THE CHART
   erase mark <n>              rub out one mark
   erase older than <time>     every mark older than that ("erase older than 30 minutes")
   erase all                   all the pencil; the printed buoys are ink
-As you leave the deck, everything the ship knows is pencilled in with the time (and the wind, by
-the rose, "as last seen on deck"): her position, and every vessel where she was last seen (one
-hailed from the masthead, as a bearing). The master pencils her position at each turn of the
-half-hour glass, and a sail reported while you are below is pencilled as reported. By day on a
-coast he fixes her by the land each quarter hour, never at night. Nothing is rubbed out but by you,
-and a mark you rub out comes back only if she is seen again. The chart is read and rubbed out only
-below. Each cast is pencilled where he reckoned it, "9 s" (help lead); chart lists the last. Sure of
-her place (land in sight, a cable or two), he writes it in ink over the print, and believes it.
-On a coast the sheet prints the coast as your old chart has it: shore, drying edge, soundings
-and rocks ("*" dries, "+" covered, "?" doubtful), its grid off the true by the sheet's error.
+Under the rose: her head by the tell-tale, the log as last hove (each heave is heard below) and the
+wind as last seen on deck. As you leave the deck, everything the ship knows is pencilled in: her
+position, and every vessel where she was last seen (one hailed from the masthead, a bearing). The
+master pencils her position at each turn of the half-hour glass, a sail reported below as reported.
+By day on a coast he fixes her by the land each quarter hour, never at night. Nothing is rubbed out
+but by you, and comes back only if she is seen again; only below. Each cast is pencilled where he
+reckoned it, "9 s" (help lead); chart lists the last. Sure of her place (land in sight, a cable or
+two), he inks it over the print and believes it. On a coast the sheet prints the coast as your old
+chart has it: shore, drying edge, soundings and rocks ("*" dries, "+" covered, "?" doubtful), its
+grid off the true by the sheet's error.
 
 what's our position?         the master's reckoning: latitude and longitude by account, and how
                               far she has run, and on what bearing, from his last fix or her

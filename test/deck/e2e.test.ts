@@ -490,6 +490,10 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     }, undefined, { timeout: 5000 });
     const chart = await page.evaluate(() => (window as unknown as { __deck: { chart: () => { printed: { id: string }[] } } }).__deck.chart());
     expect(chart.printed.map((p) => p.id)).toEqual(["no1", "no2"]);
+    // Her head by the tell-tale and the log as last hove, for the panel under the rose (T153).
+    const rose = await page.evaluate(() => (window as unknown as { __deck: { chart: () => { heading?: number; log?: { kn: number } } } }).__deck.chart());
+    expect(rose.heading).toBeTypeOf("number");
+    expect(rose.log?.kn).toBeTypeOf("number");
     expect(await page.textContent("#chart-orders")).toContain("Make for the buoys");
     // The sheet is drawn: the canvas is no longer bare paper.
     const inked = await page.evaluate(() => {
