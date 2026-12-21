@@ -15,7 +15,7 @@ import { edgeText, inPicture, markHeight, offView, placeMarkers, type Edge } fro
 import { EdgeHold, type Sighted } from "./edge-hold.ts";
 import { dialPoint, horizontalField, noGoZone, onDial, viewWedge, windArrow, windWords } from "./wind.ts";
 import { studyPlot, type Plot } from "./plot.ts";
-import { ribbonAt, ribbonTicks } from "./ribbon.ts";
+import { courseGlide, ribbonAt, ribbonTicks, type Glide } from "./ribbon.ts";
 import { clampPanel, collapsedLines, NARROW, readPanel, type PanelState } from "./panel.ts";
 import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
 import { daylight, lightLabels, sailGlow, skyVector, sunStrength } from "./night.ts";
@@ -995,6 +995,8 @@ function turnToMarker(el: HTMLDivElement): void {
 
 /** Her head and the course she steers as last marked on the ribbon, for the browser test. */
 let ribbonDrawn: { head: { x: number; pinned: number }; course: { x: number; pinned: number } | null } | null = null;
+/** Whose course the ribbon marks (T165), for the browser test. */
+let ribbonCourseBy: "captain" | "master" | null = null;
 /**
  * The glass's aim mark (the user's UAT, 2026-12-17): a thin cross where the glass will centre when raised, on the
  * horizon on the bearing the eye looks along (geometry.ts, `glassAim`). Shown with the ribbon (F2); not with the
@@ -1007,6 +1009,9 @@ function drawAim(f: PovFrame): void {
   el.hidden = !at;
   if (at) { el.style.left = `${at.x}px`; el.style.top = `${at.y}px`; }
 }
+
+/** The course mark's glide (T165 item 6, ribbon.ts): kept from one picture to the next. */
+let courseGlideState: Glide | null = null;
 
 function drawRibbon(f: PovFrame): void {
   const c = $<HTMLCanvasElement>("ribbon-canvas");
@@ -1033,7 +1038,13 @@ function drawRibbon(f: PovFrame): void {
   // Her head (a solid bow, gold) and the course she steers (a hollow caret), each pinned to the nearer end with an arrow when out of the span.
   // Both pinned to one end are written as one, "head, course 045° ▶", or they overprint (the user's seed replayed, 2026-12-18).
   const headAt = ribbonAt(f.own.heading, centre, hfov, w);
-  const courseAt = f.own.course === undefined ? null : ribbonAt(f.own.course, centre, hfov, w);
+  // The course mark glides to the aim (T165 item 6): a new order moves it at once, the master's working of her slowly.
+  const master = f.own.courseBy === "master";
+  const key = f.own.course === undefined ? null : master ? `master:${f.own.steering ?? ""}` : `captain:${f.own.course}`;
+  let course: number | undefined;
+  if (key === null) courseGlideState = null;
+  else { const r = courseGlide(courseGlideState, f.own.course!, key, performance.now() / 1000); courseGlideState = r.glide; course = r.shown; }
+  const courseAt = course === undefined ? null : ribbonAt(course, centre, hfov, w);
   const together = courseAt !== null && headAt.pinned !== 0 && courseAt.pinned === headAt.pinned;
   const mark = (bearing: number, colour: string, solid: boolean, name: string | null) => {
     const at = ribbonAt(bearing, centre, hfov, w);
@@ -1049,11 +1060,19 @@ function drawRibbon(f: PovFrame): void {
     if (solid) g.fill(); else g.stroke();
     return at;
   };
-  const courseName = f.own.course === undefined ? "" : `course ${String(f.own.course).padStart(3, "0")}°`;
+  // The captain's course in its own colour; the master's heading pale blue, with his word (T165).
+  const courseName = f.own.course === undefined ? "" : master ? `master: ${f.own.steering ?? "steering"}` : `course ${String(f.own.course).padStart(3, "0")}°`;
+  const courseColour = master ? "#9fd3ff" : "#ff9f7a";
   ribbonDrawn = {
     head: mark(f.own.heading, "#ffd98a", true, together ? `head, ${courseName}` : "head"),
-    course: f.own.course === undefined ? null : mark(f.own.course, "#ff9f7a", false, together ? null : courseName),
+    course: course === undefined ? null : mark(course, courseColour, false, together ? null : courseName),
   };
+  if (ribbonDrawn.course && ribbonDrawn.course.pinned === 0 && master && f.own.steering) {
+    g.font = "10px Georgia, serif"; g.textAlign = "left"; g.fillStyle = courseColour;
+    g.fillText(f.own.steering, ribbonDrawn.course.x + 9, h - 1);
+    g.font = "12px Georgia, serif"; g.textAlign = "center";
+  }
+  ribbonCourseBy = course === undefined ? null : master ? "master" : "captain";
   g.lineWidth = 1;
   // What the masthead reports.
   g.fillStyle = "#9fe8b0";
@@ -1644,7 +1663,7 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   /** The glass study's plot as last drawn (plot.ts), or null when none is shown. */
   studyPlot: () => plotDrawn,
   /** Her head and the course she steers as last marked on the ribbon (x in px; pinned −1, 0 or 1), and whether the ribbon is shown. */
-  ribbon: () => ({ shown: !$("ribbon").hidden, ...ribbonDrawn }),
+  ribbon: () => ({ shown: !$("ribbon").hidden, ...ribbonDrawn, by: ribbonCourseBy }),
   /** The name a click at a point of the picture would put in the order line. */
   pick: (x: number, y: number) => pick(x, y),
   /** Draw one of our sails split (the page only; the game is not told), to judge the look. */

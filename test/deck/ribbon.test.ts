@@ -4,7 +4,7 @@
  * marked on it, pinned to its ends when out of its span.
  */
 import { describe, expect, it } from "vitest";
-import { ribbonAt, ribbonTicks } from "../../tools/deck/src/ribbon.ts";
+import { courseGlide, GLIDE_S, ribbonAt, ribbonTicks, type Glide } from "../../tools/deck/src/ribbon.ts";
 
 describe("the ribbon's ticks", () => {
   it("in the picture's field: a tick and a name at every point of the compass", () => {
@@ -46,5 +46,46 @@ describe("a bearing marked on the ribbon", () => {
     expect(ribbonAt(200, 90, 80, W)).toEqual({ x: W - 12, pinned: 1 });
     expect(ribbonAt(350, 90, 80, W)).toEqual({ x: 12, pinned: -1 });
     expect(ribbonAt(5, 350, 10, W).pinned).toBe(1);
+  });
+});
+
+describe("the course mark glides (T165 item 6, the user: 'have it glide slowly as the course is adjusted')", () => {
+  const d = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+  const run = (aims: (t: number) => number, key: (t: number) => string, until: number, from = 0) => {
+    const out: { t: number; shown: number }[] = [];
+    let g: Glide | null = null;
+    for (let t = from; t <= until + 1e-9; t += 1 / 60) {
+      const r = courseGlide(g, aims(t), key(t), t);
+      g = r.glide;
+      out.push({ t, shown: r.shown });
+    }
+    return out;
+  };
+
+  it("a wandering aim, as the master works her full and by, gives a smooth path: no jump from frame to frame", () => {
+    // The aim wanders 6 degrees either way, changing each frame.
+    const path = run((t) => 40 + 6 * Math.sin(t * 3.1) + 2 * Math.sin(t * 17), () => "master:full and by", 30);
+    let most = 0;
+    for (let i = 1; i < path.length; i++) most = Math.max(most, d(path[i]!.shown, path[i - 1]!.shown));
+    expect(most).toBeLessThan(0.3);
+    // It still follows her: never further than the wander from the mean.
+    expect(path.every((p) => d(p.shown, 40) <= 8.5)).toBe(true);
+    expect(GLIDE_S).toBeGreaterThanOrEqual(2);
+  });
+
+  it("a new order from the captain moves it within half a second", () => {
+    const path = run((t) => (t < 5 ? 40 : 200), (t) => (t < 5 ? "captain:40" : "captain:200"), 7);
+    const at = path.find((p) => p.t >= 5.5 - 1e-9)!;
+    expect(d(at.shown, 200)).toBeLessThan(0.5);
+  });
+
+  it("from 359 to 1 it goes the short way round", () => {
+    const path = run((t) => (t < 3 ? 359 : 1), (t) => (t < 3 ? "captain:359" : "captain:1"), 5);
+    expect(path.every((p) => d(p.shown, 0) <= 1.01)).toBe(true);
+    expect(d(path[path.length - 1]!.shown, 1)).toBeLessThan(0.01);
+  });
+
+  it("starts where the first aim is", () => {
+    expect(courseGlide(null, 123, "master:station", 0).shown).toBe(123);
   });
 });

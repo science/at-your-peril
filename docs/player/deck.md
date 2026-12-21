@@ -253,10 +253,14 @@ the hands stand and work.
 - **The ribbon of bearings**, across the top: the points of the compass where you look. With the
   glass up it stays, scaled to the glass's narrow field, with a tick for every degree, the figure
   every five degrees ("275°") and the points named where they fall. Two marks stand along its
-  foot: her **head** now, a solid gold bow, and the **course** she is steering, a hollow coral
-  caret. The course is shown only while a compass course is steered, so not full and by, hove to,
-  keeping station or laying a vessel aboard, where the master steers by the wind or by eye. A mark
-  out of the ribbon's span is pinned to the nearer end with an arrow ("◀ head", "course 200° ▶").
+  foot: her **head** now, a solid gold bow, and the **course** she is steered for, a hollow caret.
+  Your own compass course is coral. Where the master steers for a heading of his own, the caret is
+  pale blue with his word beside it: full and by (the wind less the angle she lies at, moving with
+  the wind), by the wind, station, chase, intercept, alongside, make for, under way, or held off
+  when cut braces keep her from your course. None is shown hove to, at anchor or in irons. The
+  caret glides to a new aim over two or three seconds rather than jumping as he works her; a new
+  order of yours moves it at once. A mark out of the ribbon's span is pinned to the nearer end with
+  an arrow ("◀ head", "course 200° ▶", "◀ master: full and by").
 - **The clock**, at the top right: the ship's time (the game opens at 08:00), and the rate, or
   "stopped".
 - **Time running fast.** At ×2 and above, the waves and her roll and pitch do not speed up with

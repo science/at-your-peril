@@ -256,6 +256,38 @@ describe("the course she steers, for the ribbon of bearings (the user's UAT, 202
     issueOrder(w, { kind: "heave-to" });
     run(w, 60);
     expect(captainFrame(w).own.course).toBeUndefined();
+    expect(captainFrame(w).own.courseBy).toBeUndefined();
+  });
+
+  it("a compass course ordered is the captain's, with no word (T165)", () => {
+    const w = run(thickWeather(1), 10);
+    issueOrder(w, { kind: "steer", heading: 200 });
+    run(w, 5);
+    expect(captainFrame(w).own).toMatchObject({ course: 200, courseBy: "captain" });
+    expect(captainFrame(w).own.steering).toBeUndefined();
+  });
+
+  it("full and by: the master's heading, the wind less the angle she lies at, moving with the wind (T165, the user's UAT)", () => {
+    const w = run(thickWeather(1), 10);
+    issueOrder(w, { kind: "full-and-by" });
+    run(w, 60);
+    const helm = ours(w).crew.helm.order as { kind: string; twa: number };
+    expect(helm.kind).toBe("wind");
+    const aim = (w.wind.meanDir - helm.twa + 720) % 360, own = captainFrame(w).own;
+    expect(own).toMatchObject({ courseBy: "master", steering: "full and by" });
+    expect(Math.abs(((own.course! - aim + 540) % 360) - 180)).toBeLessThanOrEqual(1);
+    w.wind.meanDir = (w.wind.meanDir + 20) % 360;
+    const moved = captainFrame(w).own.course!;
+    expect(Math.abs(((moved - own.course! + 540) % 360) - 180)).toBeGreaterThan(15);
+  });
+
+  it("chasing her: the heading the master steers for now, with the word (T165)", () => {
+    const w = engaged({ south: 900 });
+    issueOrder(w, { kind: "chase", target: "target", name: "the Target", how: "pursue" });
+    sail(w, 30);
+    const own = captainFrame(w).own;
+    expect(own).toMatchObject({ courseBy: "master", steering: "chase" });
+    expect(own.course).toBeTypeOf("number");
   });
 });
 

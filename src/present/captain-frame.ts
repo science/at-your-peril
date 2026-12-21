@@ -27,6 +27,8 @@ import { holesSeenWithin } from "../orders/seen.ts";
 import { anchorsSeen, type AnchorsSeen } from "./anchors-seen.ts";
 import { landPlace, type LandPlace } from "./land.ts";
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
+import { lyingFast } from "../orders/anchor-watch.ts";
+import { inIrons } from "../crew/under-way.ts";
 import { compassName, norm360, POINT } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { clarity, eyeOf, judgedRange, LANTERN_RANGE, lightClarity, momentOf, POSTS, seeing, showsLights, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
@@ -179,10 +181,15 @@ export interface OwnShip {
    */
   working: string[];
   /**
-   * The course the helm is given (deg, whole), for the ribbon of bearings (the user's UAT, 2026-12-17): absent
-   * full and by, hove to, keeping station or laying a vessel aboard, where no compass course is steered.
+   * The heading she is steered for (deg, whole), for the ribbon of bearings (the user's UAT, 2026-12-17; T165): the
+   * captain's compass course, or the master's aim (full and by, the wind less the angle she lies at; keeping station,
+   * chasing, alongside, under way, held off by cut braces). Absent hove to, at anchor, in irons, or with a helm held.
    */
   course?: number;
+  /** Whose the course is (T165): the captain's ordered compass course, or the master's own steering. */
+  courseBy?: "captain" | "master";
+  /** The master's steering in a word, for under his mark on the ribbon (T165): "full and by", "station", "chase"... */
+  steering?: string;
 }
 
 export interface OwnSail {
@@ -369,18 +376,32 @@ function ownShip(world: World, me: Vessel): OwnShip {
     colours: colours(me),
     chase: chaseGuns(me),
     working: gunsWorked(world, me),
-    ...courseOf(me),
+    ...courseOf(world, me),
   };
 }
 
-/** Orders under which the master steers by eye, not a course, though the helm be given one from moment to moment. */
-const BY_EYE = new Set(["keep-station", "lay-aboard", "heave-to"]);
+/** The orders under which the master steers for a heading of his own from moment to moment, and his word for each (T165). */
+const MASTER_STEERS: Record<string, string> = {
+  "keep-station": "station", "lay-aboard": "alongside", "make-for": "make for", "round": "the mark", "bring-to": "bring to",
+  "match-course": "her course", "under-way": "under way", "make-for-port": "for port", "yaw-beyond": "yaw",
+};
 
-/** The course the helm is given (whole degrees), as the quartermaster has it; none when he keeps the wind, holds a helm, or the master steers by eye. */
-function courseOf(me: Vessel): { course?: number } {
-  const helm = me.crew.helm.order;
-  if (helm.kind !== "course" || (me.order && BY_EYE.has(me.order.spec.kind))) return {};
-  return { course: Math.round(((helm.heading % 360) + 360) % 360) % 360 };
+/**
+ * The heading she is steered for (whole degrees), and whose it is (T165): the captain's compass course, or the master's
+ * aim under his own steering. None hove to, at anchor, in irons, or with a helm or a turn held.
+ */
+function courseOf(world: World, me: Vessel): { course?: number; courseBy?: "captain" | "master"; steering?: string } {
+  const helm = me.crew.helm.order, spec = me.order?.spec;
+  if (spec?.kind === "heave-to" || lyingFast(me)) return {};
+  if (!(me.crew.manoeuvre && !me.crew.manoeuvre.done) && inIrons(me.ship, envOf(world, me.ship), me.crew.weatherliness.closeHauledTwa)) return {};
+  const deg = (x: number) => Math.round(((x % 360) + 360) % 360) % 360;
+  const word = spec?.kind === "chase" ? (spec.how === "pursue" ? "chase" : spec.how) : spec ? MASTER_STEERS[spec.kind] : undefined;
+  // Keeping the wind (full and by, by the wind): the mean wind less the angle she lies at, moving with the wind.
+  if (helm.kind === "wind") return { course: deg(world.wind.meanDir - helm.twa), courseBy: "master", steering: word ?? (helm.full ? "full and by" : "by the wind") };
+  if (helm.kind !== "course") return {};
+  if (word) return { course: deg(helm.heading), courseBy: "master", steering: word };
+  if (helm.off) return { course: deg(helm.heading), courseBy: "master", steering: "held off" };
+  return { course: deg(helm.heading), courseBy: "captain" };
 }
 
 function hoistsOf(world: World, v: Vessel): HoistSeen[] {

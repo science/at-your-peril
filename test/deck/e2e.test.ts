@@ -136,7 +136,7 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
   });
 
   it("shows the wind dial by the binnacle, turning its wedge as the eye looks round; keeps the ribbon with the glass up; marks her head and her course on it (the user's UAT, 2026-12-17)", async () => {
-    type R = { shown: boolean; head?: { x: number; pinned: number }; course?: { x: number; pinned: number } | null };
+    type R = { shown: boolean; head?: { x: number; pinned: number }; course?: { x: number; pinned: number } | null; by?: "captain" | "master" | null };
     type Dial = { wind: number; wedge: { from: number; to: number }; north: number; words: string; relative: string };
     // A function of the page's hooks, run in the page.
     const d = <T,>(fn: (h: DeckHandle & { windDial(): Dial | null; ribbon(): R }) => T) =>
@@ -155,6 +155,8 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     // Her head is off the ribbon's span looking abeam: pinned to its left end. The course ordered (make for No. 1) is marked.
     expect((await d((h) => h.ribbon())).head!.pinned).toBe(-1);
     expect((await d((h) => h.ribbon())).course).not.toBeNull();
+    // Making for the buoy, the master steers: his mark, in its own colour (T165).
+    expect((await d((h) => h.ribbon())).by).toBe("master");
     await deck(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = 0; });
     await page.keyboard.press("Tab");
     await page.waitForTimeout(400);

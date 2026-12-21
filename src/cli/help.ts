@@ -1920,8 +1920,8 @@ where it is, its shore at the tide, the sea breaking on rock.
 Every order and command is typed in the order line, as at the terminal; everything the terminal
 says appears on the right, from the level's opening on, and a page opened late is told it all.
 The slate on the left: urgent alerts first (⚑), her head, the log, the wind, the sail, your orders.
-The ribbon across the top gives bearings (by the degree with the glass up), her head (a gold bow),
-the course she steers (a hollow caret), and marks a sail the masthead reports the deck cannot see.
+The ribbon: bearings, her head (gold bow), your course (coral caret) or the master's (pale blue, his
+word: full and by, station...), and a sail the masthead reports that the deck cannot see.
 The wind dial left of the binnacle shows her from above, bow up: the true wind's arrow, in red the
 points she cannot sail, two pale lines where you look, a tick for north. A study through the glass
 brings a plot to the right: her, where you come nearest and the course to meet her. A thing lost in
