@@ -653,7 +653,21 @@ fore course and take in the topgallants" and "Fore course hauled up and the topg
 **Tests moved:** nerve-demo seed 4 to 19 (every step holds at 3, 6, 19, 20 of 1 to 20); escorts-together seed 2 to 4
 (both checks hold at 1, 4, 8 of 1 to 8).
 
-**Measured:** the course fires over the 80 first-command fights, before and after, follow in a docs-only landing.
+**Measured** (2026-12-20): the first command's 80 scripted fights (`scripts/escorts.ts`' plans ruse and straight,
+umpires' and real damage, seeds 1 to 20, escorts coordinated), counting the fires reported, before T137 (main at
+d4de686), after it, and after it with `WET_FIRE_FACTOR` 1 (Q6 alone):
+- Before: our course afire in 9 games (10 fires); the French told afire in 3; won 72 of 80.
+- After: ours in 4 games (4 fires); the French in 5; won 75. The sails were wetted again 322 times.
+- Q6 alone: ours in 13 games (14 fires); the French in 7; won 73. No fewer than before: in 60 of the 80 games the master
+  hauled the courses up himself inside half a mile, and then, keeping station on an escort running from it, stepped
+  up his ladder to plain sail and set them again (next paragraph). So the cut measured here is the wetting's.
+The counts are small: a difference of three or four games in 80 is within the seeds' scatter.
+
+**Mended after the landing:** keeping station with the courses up, his table held only fighting plans, but when it
+had nothing faster he stepped along the class's ladder (`sailAtAnEnd`, `src/crew/speed-keeper.ts`), and that step was
+held to the ceiling only by its place on the ladder. "topsails" has none, so nothing held it. A ceiling off the ladder
+is now judged by its canvas. Golden unchanged (21 scenarios); the test is in `test/cli/fighting-sail.test.ts`
+("closing her station with the courses hauled up").
 ### T142: the guns' crews crouch out of the captain's line of sight (2026-12-20, crews-crouch worktree, session 75)
 
 The deck page's fault 16 (the user's interview): at quarters, with the enemy a cable and a half ahead, the guns' crews
