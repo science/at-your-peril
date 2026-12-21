@@ -6,7 +6,7 @@
  * went up, is SOURCED.
  */
 import type { Rng } from "../core/rng.ts";
-import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE } from "../core/units.ts";
 import { colours, nationOf } from "./colours.ts";
 import { ours, type World } from "./world.ts";
 
@@ -17,10 +17,12 @@ export interface Master {
   kind: MasterKind;
   /** The part of his belief he keeps after what has made him doubt her (1: nothing has). */
   kept: number;
-  /** Seconds he has watched her inside DOUBT_RANGE, at his doubt's rate, less what a cheer has taken back (T134). */
-  watched?: number;
-  /** Seconds of his watching a cheer has taken back and that are not yet run out: no doubt can come of them (T134). */
-  undone?: number;
+  /** Where he sees through her as she closes (m), drawn once by his own dice from SEES_AT (T143). */
+  seesAt?: number;
+  /** He has doubted her by her build (T143: once, as she came within his range). */
+  doubted?: true;
+  /** How much nearer a cheer has brought his range (m, T143, disguise.ts). */
+  closer?: number;
   /** The cheer he last took (its start, s), and how many he has taken in this approach (T134, disguise.ts). */
   cheered?: number;
   cheers?: number;
@@ -54,33 +56,40 @@ export function belief(w: World, m: Master): number {
 
 /** Within hail her English build and cut of sail are plain to any master but a stubborn one (the overnight stand-in's distance, kept). */
 export const PLAIN_RANGE = 1.5 * CABLE;
-/** Inside half a mile, in clear air, a master may come to doubt her (research, ESTIMATE: no source on range). */
-export const DOUBT_RANGE = 0.5 * NAUTICAL_MILE;
-/** His chance each minute of noticing her English build and doubting her there (research, ESTIMATE). */
-export const DOUBT_PER_MINUTE = 0.02;
+/**
+ * Where a master sees through the sloop's build as she closes (m), drawn once for each between these by his own dice
+ * (T143, the user, 2026-12-20: "he spots us as English at half a mile"): an ordinary master at about half a mile, a
+ * timid one a cable further off, a stubborn one never. So most run before they are under our guns (STRIKE_RANGE).
+ */
+export const SEES_AT: Record<MasterKind, readonly [number, number] | null> = { ordinary: [4 * CABLE, 6 * CABLE], timid: [5 * CABLE, 7 * CABLE], stubborn: null };
 /** What a doubt leaves of his belief: from 90% or less, under a half, so he takes her for an enemy. */
 const DOUBT_LEAVES = 0.5;
 
 /**
- * How his doubt runs, by what he sees of the sloop's disguise (T120, disguise.ts): `rate`, a share of
- * DOUBT_PER_MINUTE; `plain`, whether within hail he is certain.
+ * What he sees of the sloop's disguise (T120, disguise.ts): `rate`, the share of his doubt it leaves, which brings
+ * his range in by its square root (T143: the people below, two fifths, bring five cables in to about three; ESTIMATE);
+ * `plain`, false while a hail in good French holds him: then neither her build within hail nor his range gives her away.
  */
 export interface Doubt { rate: number; plain: boolean }
 
 /**
- * Whether, at a look `dt` seconds after the last, the master sees through the sloop's disguise at this
- * range (MM4). A stubborn master believes her French until her colours change. Within hail the others
- * see her English build plain; inside half a mile they may come to doubt her, by his own dice. A disguise
- * (`doubt`) slows the doubt, and a hail in French can hold off the certainty within hail.
+ * Whether the master sees through the sloop's disguise at this range (MM4, T143). A stubborn master believes her
+ * French until her colours change. Within hail the others see her English build plain. Further off each sees through
+ * her once she is within his own range (`Master.seesAt`), brought in by her disguise and by a cheer he has seen
+ * (`Master.closer`); and a hail in French can hold off the certainty within hail.
  */
-export function seesThrough(w: World, m: Master, range: number, dice: Rng, dt: number, doubt: Doubt = { rate: 1, plain: true }): boolean {
-  if (m.kind === "stubborn" || range > DOUBT_RANGE) return false;
+export function seesThrough(w: World, m: Master, range: number, dice: Rng, doubt: Doubt = { rate: 1, plain: true }): boolean {
+  const reach = SEES_AT[m.kind];
+  if (!reach) return false;
   if (range <= PLAIN_RANGE && doubt.plain) return true;
-  // A cheer that took back some of his watching (T134): those seconds run out first, and no doubt comes of them.
-  let watching = doubt.rate * dt;
-  if (m.undone) { const run = Math.min(m.undone, watching); m.undone -= run; watching -= run; }
-  m.watched = (m.watched ?? 0) + watching;
-  if (dice.next() < 1 - (1 - DOUBT_PER_MINUTE) ** (watching / 60)) m.kept *= DOUBT_LEAVES;
+  m.seesAt ??= reach[0] + dice.next() * (reach[1] - reach[0]);
+  if (range > m.seesAt) return false; // too far off to judge her build at all
+  // Hailed in good French (`plain` false), he is a friend's while it lasts: the hail is given within hail, always well
+  // inside his range, and it is the hail he listens to (T143, decided here).
+  if (!m.doubted && doubt.plain && range <= m.seesAt * Math.sqrt(doubt.rate) - (m.closer ?? 0)) {
+    m.doubted = true;
+    m.kept *= DOUBT_LEAVES;
+  }
   return belief(w, m) < 0.5;
 }
 
@@ -90,7 +99,7 @@ export function seesThrough(w: World, m: Master, range: number, dice: Rng, dt: n
  * - "second shot": another, after the first;
  * - "hit": a shot that strikes his vessel;
  * - "point blank": her broadside falling about him, or a hit within musket shot;
- * - "overhauled": within two cables, with her guns run out and bearing on him.
+ * - "overhauled": within STRIKE_RANGE (a quarter mile), with her guns run out and bearing on him.
  */
 export type StrikeCause = "shot near" | "second shot" | "hit" | "point blank" | "overhauled";
 

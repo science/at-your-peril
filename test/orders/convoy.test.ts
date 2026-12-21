@@ -12,9 +12,10 @@ import { gunTarget, setGunTarget } from "../../src/orders/firing.ts";
 import { ensureGuns } from "../../src/orders/guns.ts";
 import { colours, showColours } from "../../src/orders/colours.ts";
 import {
-  COLOURS_READ, convoyCount, LOOK_EVERY, parMet, PONDER, ponderOf, SEEN_THROUGH, SEEN_THROUGH_MERCHANT, STANDING_SEEN, STRIKE_RANGE, stepConvoy, TURN_SEEN,
+  COLOURS_READ, convoyCount, LOOK_EVERY, parMet, PONDER, ponderOf, SEEN_THROUGH, STANDING_SEEN, STRIKE_RANGE, stepConvoy, TURN_SEEN,
 } from "../../src/orders/convoy.ts";
 import { knownOf } from "../../src/orders/known.ts";
+import { PLAIN_RANGE, SEES_AT } from "../../src/orders/merchant-master.ts";
 import { readOurColours } from "./support.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { ours, stepWorld, type Vessel, type World } from "../../src/orders/world.ts";
@@ -112,17 +113,17 @@ describe("what the French believe of the sloop", () => {
     expect(cv(w, "furet").believes).toBe("friend");
   });
 
-  it("under French colours an escort's officers see through her only within three cables, a merchant's master within hail", () => {
+  it("under French colours an escort's officers see through her only within three cables, a merchant's master within his range (T143)", () => {
     const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "french");
     masterOf(w, "marie-jeanne", "ordinary"); // a stubborn master is not taken in by her build (merchant-masters.test.ts)
     place(w, "vigilante", 45, SEEN_THROUGH + 50);
-    place(w, "marie-jeanne", 10, SEEN_THROUGH_MERCHANT + 50);
+    place(w, "marie-jeanne", 10, SEES_AT.ordinary![1] + 50);
     look(w);
     expect(cv(w, "vigilante").believes).toBe("friend");
     expect(cv(w, "marie-jeanne").believes).toBe("friend");
     place(w, "vigilante", 45, SEEN_THROUGH - 50);
-    place(w, "marie-jeanne", 10, SEEN_THROUGH_MERCHANT - 50);
+    place(w, "marie-jeanne", 10, SEES_AT.ordinary![0] - 50);
     const out = look(w);
     expect(cv(w, "vigilante").believes).toBe("enemy");
     expect(out.find((e) => e.type === "EscortAlerted")?.data?.why).toBe("seen through");
@@ -185,12 +186,14 @@ describe("the merchants", () => {
     expect(cv(w, "sainte-anne").state).toBe("gathering");
   });
 
-  it("found out within two cables under our guns, run out and bearing, a merchant strikes; further off she runs", () => {
+  it("found out within a quarter mile under our guns, run out and bearing, a merchant strikes; further off she runs", () => {
     const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "own");
     runOutAll(w);
     abeam(w, "marie-jeanne", STRIKE_RANGE - 50);
     place(w, "deux-freres", 70, STRIKE_RANGE + 3 * CABLE);
+    readOurColours(w, "marie-jeanne");
+    readOurColours(w, "deux-freres");
     const out = look(w);
     expect(cv(w, "marie-jeanne").state).toBe("struck");
     expect(cv(w, "marie-jeanne").struckAt).toBe(w.t); // the first lieutenant reminds of her after ten minutes (T83 d)
@@ -200,10 +203,11 @@ describe("the merchants", () => {
     expect(types(out).some((t) => t === "MerchantRuns" || t === "MerchantTakesCover")).toBe(true);
   });
 
-  it("a running merchant overhauled within two cables, our guns bearing, strikes", () => {
+  it("a running merchant overhauled within a quarter mile, our guns bearing, strikes", () => {
     const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "own");
     place(w, "deux-freres", 70, STRIKE_RANGE + 3 * CABLE);
+    readOurColours(w, "deux-freres");
     look(w);
     expect(cv(w, "deux-freres").state).toMatch(/^(running|covering)$/); // fled: for the fog or the brig (MM6)
     abeam(w, "deux-freres", STRIKE_RANGE - 50);
@@ -259,7 +263,7 @@ describe("the merchants", () => {
     showColours(ours(w), "french");
     masterOf(w, "marie-jeanne", "ordinary");
     runOutAll(w);
-    abeam(w, "marie-jeanne", SEEN_THROUGH_MERCHANT - 20);
+    abeam(w, "marie-jeanne", PLAIN_RANGE - 20);
     const out = look(w);
     expect(cv(w, "marie-jeanne").state).toBe("struck");
     const asked = out.find((e) => e.type === "Inquiry");

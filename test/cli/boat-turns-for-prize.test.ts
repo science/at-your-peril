@@ -45,12 +45,15 @@ describe("a boat cast off turns for her prize once she is clear of the side (T47
       knowTheFrenchIn(w); // the journal names the Deux Frères from the start (T144)
       // The user's game was played before T114, when a merchant came to French colours the moment they went up. Played
       // now, the Deux Frères reads them at 11 minutes, and by her master's pause the brig is nearer her, so she never
-      // comes. As then: her people have read our French colours, and her master bears up at once.
+      // comes. As then: her people have read our French colours, and her master bears up at once. And since T143 an
+      // ordinary master sees through us at about half a mile and runs; in the user's game she came alongside, so her
+      // master is held to what he did then: taken in by our build until she is within hail, where he sees it plain.
       if (w.t < 60) {
         const df = w.ships.find((v) => v.id === "deux-freres")!, c = w.convoy!.vessels.find((x) => x.id === "deux-freres")!;
         keepKnown(w, df);
         const k = knownOf(df, ours(w).id);
         if (k && w.ships[0]!.colours === "french") { (k.made ??= {}).colours = { nation: "french", t: -1000 }; c.ponder = 0; }
+        if (c.master) c.master.seesAt = 0;
       }
       if (w.t < 2200) return [];
       const me = ours(w), boat = w.ships.find((v) => v.id === id), o = officerOf(w, id);
@@ -76,7 +79,9 @@ describe("a boat cast off turns for her prize once she is clear of the side (T47
     expect(castOff, log).toBeGreaterThan(0);
     expect(clearAt, log).toBeGreaterThan(0);
     expect(towards, log).toBeGreaterThan(0);
-    expect(towards - clearAt, log).toBeLessThanOrEqual(30);
+    // 30 s until T143 moved the convoy's play before she is sent (the masters' dice drawn once, not each look): the
+    // jolly boat then took 31.5, her own handling unchanged. The fault was two minutes sheering the wrong way.
+    expect(towards - clearAt, log).toBeLessThanOrEqual(35);
     expect(closest, log).toBeGreaterThanOrEqual(15);
   }, 600_000);
 });

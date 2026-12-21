@@ -630,8 +630,41 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
 - **Waiting:** 5 (one rule for lowering with way:
   `deck.ts`, `officers.ts`, wet-sails), 10 (the carpenter names the pairs: `lieutenant.ts`, `text.ts`, wet-sails),
   and the offline words (the fixtures and the queue, rerecord-prep and wet-sails).
+### T143: the ruse by distance (2026-12-20, cheer-doubt worktree, session 21)
+
+The user's interview (tickets.md T143): "he spots us as English at 1/2 mile, and strikes at 1/4 mile ... When using
+cheering as an additional ruse, maybe he spots us 1 cable closer". T134's model by the minute is replaced.
+
+- **The model** (`seesThrough`, `src/orders/merchant-master.ts`). Each master draws his range once by his own dice
+  (`Master.seesAt`, from `SEES_AT`: ordinary 4 to 6 cables, timid 5 to 7, stubborn none) at his first look, and sees
+  through her the first look she is within it, brought in by the square root of her disguise's share (`doubtOf`,
+  unchanged but for the wave and the hail) and by a cheer's cables (`Master.closer`). Beyond his range nothing is
+  judged (the old guard beyond half a mile, which kept masters far off from finding her out by belief alone under our
+  own colours). Within hail he is certain unless a fluent hail holds him (`Doubt.plain` false), which now holds his
+  range too. `Master.watched` and `undone`, `DOUBT_PER_MINUTE`, `DOUBT_RANGE`, `CHEER_UNDOES`, `WAVE_HELPS`,
+  `HAIL_HELPS` and `SEEN_THROUGH_MERCHANT` (unread) are gone; the master's dice draw once, not each look.
+- **The cheer** (`cheerSeen`, `src/orders/disguise.ts`): seen within `WAVE_SEEN`, now seven cables (decided here: at
+  half a mile it came after most masters had seen through her), it adds `CHEER_CLOSER` (a cable, half for a timid
+  master) times `CHEER_AGAIN` per earlier cheer in the approach, which ends beyond a mile.
+- **Striking**: `STRIKE_RANGE` in `convoy.ts`, two and a half cables (was two).
+- **A cheer is a moment** (T147, fault 3 of `docs/review/agent-uat-2026-12-20.md`: at seed 1 the people were still
+  waving eighteen minutes on, which made the master's doubt faster): `CHEER_LASTS` (60 s), then `stepDisguise` ends
+  the wave with the first lieutenant's `CheerDone`; `WAVE_FOR`, `WAVE_ODD`, `oddTold` and `CheeringOdd` are gone. A
+  rally cheer (`RALLY_CHEER`, "give her a cheer") is carried out as the disguise's cheer unless `world.nerve` and we
+  are at quarters (`carryOutDeck` in `src/cli/deck.ts`); without --nerve it was a bare "Aye aye, sir." The lexicon's
+  wave frame reads "give them another cheer", "cheer them again" and "have the people cheer her".
+- **Measured** in `the-merchant-masters.md` ("By distance"): an ordinary master, closed at two knots, sees through
+  her at 5.0 cables on average with nothing (1.8 before, when most let her within hail), 4.0 with a cheer begun at
+  seven cables, 3.1 with the people below, 2.6 with below and slack. The warning-shot plan's seed moved from 7 to 9
+  (`first-command-strategies.test.ts`: it takes her at 3 and 9 of 1 to 12, against 7, 9 and 11).
+- **Tests**: `test/orders/disguise.test.ts` (by distance, the cheer's cable), `merchant-masters.test.ts` (an ordinary
+  master's range over 100 dice), `convoy.test.ts` (the merchant within his range; the strike tests read our colours,
+  as their premise is a merchant who knows us). The help's `disguise` and `first-command` topics and the guide's
+  "What the French make of you", "Disguise" and "Taking prizes" say it.
 
 ### T134: a cheer sets a merchant master's doubt back (2026-12-20, cheer-doubt worktree, session 21)
+
+Replaced by T143 (above) the same day: the minutes a cheer took back became the cable it buys.
 
 The user's interview (tickets.md T134), after T120 measured that a cheer bought almost nothing.
 

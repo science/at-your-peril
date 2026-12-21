@@ -119,9 +119,10 @@ fly decide most of it (the orders are in [Signals](signals.md#colours)):
 - **Your own colours** are made out within two miles.
 - **No colours** draw a harder look: you are known for what you are within a mile.
 - **French colours** pass at a distance. An escort's officers see through your British build
-  and cut of sail within three cables. A merchant's master sees it plain within hail (a cable
-  and a half), and inside half a mile he may come to doubt you, about one chance in fifty each
-  minute. A stubborn master takes you for French whatever he sees, until your own colours go up.
+  and cut of sail within three cables. A merchant's master sees through you as you close: an
+  ordinary one at about half a mile (four to six cables, by his own eye), a timid one a cable
+  further off, and any of them within hail (a cable and a half). A stubborn master takes you for
+  French whatever he sees, until your own colours go up.
 - **A gun fired** is heard five miles off, whatever colours fly.
 - **A merchant seen to strike to you,** her colours down and hove to, tells
   any French vessel within two miles (less in fog) what you are.
@@ -159,8 +160,8 @@ alarm herself, so it runs down the convoy to the escorts. Your masthead reports 
 sees ("Deck there! Deux Frères has a flag at her masthead, and she's fired a musket!"), and under
 French colours the first lieutenant offers, once, to hoist your own, since the French ones will
 deceive nobody now. Then the master who found you out flees under all she can carry, unless she
-is already under your guns: within two cables, your guns run out and bearing on her. Then he
-strikes. Where she flees:
+is already under your guns: within a quarter mile (two and a half cables), your guns run out
+and bearing on her. Then he strikes. Where she flees:
 
 - **Under the gun-brig's guns,** a cable and a half beyond her on her far side from you, moving
   round her as you move, but only before the fighting begins. She goes there if the brig is nearer
@@ -204,51 +205,54 @@ gun."), and a gun fired that way is treated as one fired under French colours.
 
 ## Disguise
 
-French colours get you close, but a merchant's master inside half a mile may still come to doubt
-you, at about one chance in fifty each minute, and within hail he sees your English build plain.
-A disguise slows his doubt. It works on the merchants only: an escort's officers see through you
-within three cables whatever you do.
+French colours get you close, but not under a merchant's guns. His master sees through your build
+and crowded deck as you close: an ordinary master at about half a mile (between four and six
+cables, by his own eye), a timid one a cable further off, a stubborn one never, and within hail
+any other sees you plain. Most masters find you out and run before you are within a quarter mile,
+where they would strike, so a chase follows. A disguise brings him nearer before he sees through
+you, and the chase is shorter. It works on the merchants only: an escort's officers see through
+you within three cables whatever you do.
 
-- **Wave and cheer** (`have the people wave and cheer`, `line the rail and wave`): seen within
-  three cables, a cheer sets his doubt back, as if he had watched you ten minutes less (a timid
-  master five). Each cheer after it, in the same approach, sets it back half as far as the one
-  before; a cheer at first sight sets nothing back, as he has not yet watched you. While it goes
-  on his doubt runs at half its rate for five minutes. Kept up past that it looks put on, and his
-  doubt runs at double; the first lieutenant tells you when it has gone on long enough. A cheer
-  seen only after that sets nothing back. One cheer after ten minutes of his watching takes an
-  ordinary master's mean time to see through you at three cables from 51 minutes to 59; one every
-  quarter of an hour, from 57 to 71. Not again within a quarter of an hour. It brings up any people you sent below. Under our
-  own colours, or none, the first lieutenant will not: "They can see our own colours."
+- **Wave and cheer** (`have the people wave and cheer`, `give her a cheer`, `cheer them again`):
+  the people line the rail and cheer for about a minute, then the first lieutenant sends them back
+  to their work ("That'll do, lads: back to your work."). Seen within seven cables, a cheer brings
+  an ordinary master a cable nearer before he sees through you (a timid master half a cable). Each
+  cheer after it, in the same approach, is worth half the one before. Cheer before he knows you:
+  at seven cables it is in time for any master. Not again within a quarter of an hour. It brings
+  up any people you sent below. Under our own colours, or none, the first lieutenant will not:
+  "They can see our own colours." With `--nerve`, at quarters, "give them a cheer" is instead the
+  cheer that steadies your own people.
 - **Send the people below** (`send the people below`): all but a dozen hands go below, and she
-  shows no more men than a merchantman. His doubt runs at 0.4 of its rate wherever he can make out
-  your people. The cost: the sails take about three times as long to work, and no gun is worked.
+  shows no more men than a merchantman. Wherever he can make out your people, he sees through you
+  at about three cables, not five. The cost: the sails take about three times as long to work, and no gun is worked.
   `up the people` or beating to quarters brings them up. If you order quarters quietly while they
   are below, the first lieutenant asks first, since it shows every man of them.
 - **Hail her in French** (`hail her in french`): an officer who has French hails every friendly
-  merchant within hail. Mr Lisle speaks it like a Frenchman: for ten minutes the master is not
-  certain of you even within hail, and his doubt runs at half. An officer with poor French gives
+  merchant within hail. Mr Lisle speaks it like a Frenchman: for ten minutes the master takes you
+  for a friend, even within hail. An officer with poor French gives
   you away about one time in three. With no one aboard who has it, or Mr Lisle away in a boat:
   "None of us has the French for it, sir."
 - **A slack ship** (`look like a slack ship`): the master's standing order. No topgallants or
-  studding sails, and a coaster's careless trim. His doubt runs at 0.7 of its rate, and she loses
-  about a tenth of her speed. It holds the master's own sail work too: closing a vessel or
+  studding sails, and a coaster's careless trim. He sees through you at about four cables, not
+  five, and she loses about a tenth of her speed. It holds the master's own sail work too: closing a vessel or
   keeping station he sets no topgallants or studding sails. Only your own order ends it (all
   sail, carrying sail, or setting a topgallant), and the master says so.
 - `belay the disguise` ends all of it. While the people are below or she is slack, `status` says so.
 
-How much each buys, for an ordinary master at three cables (on average; his doubt is chance):
-none, about 50 minutes before he sees through you; the people below, about two hours; a slack
-ship, about 70 minutes; both, about two and a half hours. Waving for five minutes buys little;
-kept up, it costs you, about half an hour. The hail's worth is within hail, where nothing else
-holds.
+Where an ordinary master sees through you, closing him at two knots (on average; his eye is his
+own): with no disguise, at five cables; a cheer begun at seven, four; a slack ship, about four;
+the people below, about three; both, about two and a half; both and a cheer, about a cable and a
+half, within hail. A timid master sees each about a cable further off, and half a cable nearer for
+a cheer. The people below mean no gun is worked, so to take him you must still bring them up. The
+hail's worth is within hail, where nothing else holds.
 
 With the ship's company in action (`--nerve`), men below for a disguise are not counted as men
 who ran.
 
 ## Taking prizes
 
-A merchant strikes (hauls down her colours) when she is under your guns: within two cables of
-you, with your guns run out and bearing on her, whether she has just found you out or you have
+A merchant strikes (hauls down her colours) when she is under your guns: within a quarter mile
+(two and a half cables) of you, with your guns run out and bearing on her, whether she has just found you out or you have
 overhauled her as she runs. A shot of yours falling close by her may make her strike, a [warning
 shot](gunnery.md#the-warning-shot) across her bows above all, as a master weighs it:
 

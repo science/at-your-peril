@@ -1117,6 +1117,8 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "storm") return stormAnswer(world, order);
   if (order.kind === "withdraw") return withdrawAnswer(world);
   if (order.kind === "discretion") return [giveDiscretion(world)];
+  // A cheer is the nerve's rally only under --nerve at quarters; else the disguise's cheer, as to a friend (T147).
+  if (order.kind === "rally" && order.how === "cheer" && !(world.nerve && ours(world).quarters)) return [orderDisguise(world, { kind: "disguise", how: "wave" })];
   if (order.kind === "rally") return [orderRally(world, order)];
   if (order.kind === "disguise") return [orderDisguise(world, order)];
   if (order.kind === "sweeps") {

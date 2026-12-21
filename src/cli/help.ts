@@ -801,32 +801,36 @@ ${more("signals.md")}`,
     guide: "first-command.md",
     body: `DISGUISE UNDER FALSE COLOURS
 
-Under French colours a merchant's master may still come to doubt you inside half a mile, by
-your build and your crowded deck, and within hail he sees you plain. A disguise slows his doubt.
-It works on the merchants only: an escort's officers see through you as before.
+Under French colours a merchant's master sees through you as you close, by your build and your
+crowded deck: an ordinary one at about half a mile (four to six cables, by his own eye), a timid
+one a cable further off, a stubborn one never; within hail any other sees you plain. Most run
+before they are under your guns. A disguise brings him nearer before he sees it. It works on the
+merchants only: an escort's officers see through you within three cables as before.
 
-  have the people wave and cheer   seen within three cables, it sets his doubt back, as if he
-                              had watched you ten minutes less (a timid master five), and half
-                              as much at each cheer after; at first sight there is nothing to
-                              set back. His doubt runs at half for five minutes. Kept up past
-                              that it looks put on, and runs at double: the first lieutenant
-                              says when. Not again within a quarter of an hour. It brings the
-                              people up from below. Not under our colours.
-  send the people below       all but a dozen hands: his doubt at 0.4 wherever he can make out
-                              your people. The sails take about three times as long to work,
-                              and no gun is worked. "Up the people", or beating to quarters,
-                              brings them up. To beat to quarters quietly, the first
-                              lieutenant asks first, for it shows them.
+  have the people wave and cheer   a minute's cheer, then back to work. Seen within seven
+                              cables, it brings him a cable nearer before he sees through you
+                              (a timid master half a cable), and half as far at each cheer
+                              after in the same approach. Cheer before he knows you: at seven
+                              cables it is in time. Not again within a quarter of an hour. It
+                              brings the people up from below. Not under our colours. "Give
+                              her a cheer" is this, but at quarters with --nerve a rally.
+  send the people below       all but a dozen hands: wherever he can make out your people,
+                              he sees through you at about three cables, not five. The sails
+                              take about three times as long to work, and no gun is worked.
+                              "Up the people", or beating to quarters, brings them up. To beat
+                              to quarters quietly, the first lieutenant asks first, for it
+                              shows them.
   hail her in French          an officer with French hails every friendly merchant within
                               hail. Mr Lisle speaks it like a Frenchman: for ten minutes she
-                              is not certain of you even within hail, and doubts at half. An
-                              officer with poor French gives you away about one time in three.
-                              With no one able, or Mr Lisle away in a boat: "None of us has
-                              the French for it, sir."
+                              takes you for a friend, even within hail. An officer with poor
+                              French gives you away about one time in three. With no one
+                              able, or Mr Lisle away in a boat: "None of us has the French
+                              for it, sir."
   look like a slack ship      the master's standing order: no topgallants or studding sails,
-                              and a coaster's careless trim. His doubt at 0.7, and she loses
-                              about a tenth of her speed; the master sets no more of his own.
-                              Only your order to make all sail, or more sail, ends it.
+                              and a coaster's careless trim. He sees through you at about
+                              four cables, not five, and she loses about a tenth of her
+                              speed; the master sets no more of his own. Only your order to
+                              make all sail, or more sail, ends it.
   up the people               the people up from below, or the cheering stopped
   belay the disguise          all of it ended
 
@@ -1535,17 +1539,17 @@ their names, but not which sail is which: each is made out as she closes (help g
 What the French make of you (help colours for the orders):
   - Under your own colours they know you within two miles; under none, within a mile.
   - Under French colours they take you for a friend: an escort's officers see through you within
-    three cables, a merchant's master within hail, or he may doubt you inside half a mile; a
-    stubborn master never. A merchant nearer you than the gun-brig comes to you, to sail astern
+    three cables, a merchant's master at about half a mile (help disguise); a stubborn master
+    never. A merchant nearer you than the gun-brig comes to you, to sail astern
     of you; the rest gather on the gun-brig.
   - They judge by what they see, not through fog; a gun is heard five miles off. A merchant seen
     to strike tells all within two miles. An escort that loses you searches, then listens.
   - A merchant who finds you out gives the alarm (an ensign at her masthead, a musket): heard a
     mile off, seen two. Whoever has it knows you, and a merchant passes it on.
   - An escort that knows you clears for action and fights, keeping within half a mile of the
-    merchants in its care. A merchant gives the alarm, then strikes if she is under your guns
-    (within two cables, run out and bearing). If not, she makes for the brig's far side if clear,
-    else for the fog (ENE), all the way, seen or not; an escort struck or "every man": she runs.
+    merchants in its care. A merchant gives the alarm, then strikes if under your guns (a quarter
+    mile, run out and bearing); else she makes for the brig's far side if clear, or the fog (ENE),
+    seen or not; an escort struck or "every man": she runs.
   - The escorts fight as consorts; the officer of the watch reports the brig's signals as seen.
 
 Prizes: a shot near a merchant may make her strike: a timid master at once, an ordinary one at

@@ -324,7 +324,8 @@ the private signal.
 
 - **Wave and cheer** (`how: "wave"`). Seen within three cables. The doubt runs at 0.5 for five
   minutes, then at 2 while it goes on; the first lieutenant says once, at five minutes, that it
-  will look odd. Not again within fifteen minutes of the last. It ends "below".
+  will look odd. Not again within fifteen minutes of the last. It ends "below". (As T120 built it; T143 and T147,
+  below, make it a minute's cheer seen within seven cables that brings his range in a cable.)
   **A cheer sets his doubt back** (T134, the user, 2026-12-20). A master's doubt has no store to
   undo: each minute inside half a mile he may doubt her, and one doubt is enough for any but a
   stubborn master. So a cheer takes back some of his watching instead (`cheerSeen`): the first
@@ -369,8 +370,46 @@ below half belief), the time until he sees through us, from 4,000 draws of `sees
 The slack ship's speed, at seed 1 in the first command's breeze, on three courses: 8.3 to 9.1 per
 cent off. Of that, the careless trim is about 1.5 per cent; the rest is the topgallants in.
 
+**By distance (T143, the user, 2026-12-20).** The user: "he spots us as English at 1/2 mile, and strikes at 1/4 mile
+... captains typically figure out the ruse and start to run before they are in range of the guns ... When using
+cheering as an additional ruse, maybe he spots us 1 cable closer, making the chase less difficult?" So the doubt by
+the minute (DOUBT_PER_MINUTE, the cheer's minutes taken back) is gone. Each master has his own range (`Master.seesAt`,
+drawn once by his own dice from `SEES_AT`: an ordinary master four to six cables, a timid one five to seven, a stubborn
+one none), and sees through her the first look she is within it. A disguise's share of the doubt (`Doubt.rate`, the
+figures above unchanged) brings the range in by its square root, so the people below (0.4) bring five cables to about
+three. A cheer seen brings it in by `CHEER_CLOSER` (a cable for an ordinary master, half one for a timid one), half as
+much again at each cheer after in the same approach (`Master.closer`); the approach ends beyond a mile. Within hail
+(PLAIN_RANGE) he is certain, as before. He strikes within `STRIKE_RANGE`, now two and a half cables (a quarter mile;
+two before), under our guns run out and bearing. Measured, closing an ordinary master at two knots, 2,000 draws, where
+he sees through us (before, with the doubt by the minute; after):
+- no disguise: mean 1.8 cables, 16 per cent outside 2.5 cables; mean 5.0 (4.2 to 5.8 for the middle 80 per cent), all;
+- the people below: 1.6, 7 per cent; 3.1, all;
+- a slack ship: 1.7, 11 per cent; 4.2, all;
+- below and slack: 1.5, 4 per cent; 2.6, 65 per cent;
+- a cheer begun at seven cables: no effect before (seen only within three, by then put on); 4.0, all;
+- below, slack and a cheer: 1.7, 0 per cent outside 2.5.
+A timid master about a cable further in each (6.0 with nothing), a cheer worth half a cable (5.5). Before T143 most
+masters let her come within hail and were certain there; now nearly every one runs from about half a mile, and the
+chase is the game. The first command's warning-shot plan (`first-command-strategies.test.ts`) took Marie-Jeanne at
+seeds 7, 9 and 11 of 1 to 12 before, 3 and 9 after.
+
 ### Decided here, for the user to overrule
 
+- **The cheer is seen within seven cables** (T143), not the user's half a mile: a master who sees through us at five
+  to seven cables would otherwise have seen through us before he saw the cheer, so it could serve only the masters who
+  would let us closest. Seven is the furthest any master judges our build (`WAVE_SEEN`, from `SEES_AT`).
+- **A disguise brings the range in by the square root of its share** (T143): a share was a rate, and a rate over the
+  minutes of an approach gave about that. Below and slack together then bring an ordinary master to about two and a
+  half cables, the strike range: no disguise alone puts him under our guns, and the people below leave no gun worked.
+- **A fluent hail holds him for its ten minutes, his range as well as the certainty within hail** (T143): it is given
+  within hail, always well inside his range, so it would otherwise never serve. The doubt at half while hailed is gone
+  (`HAIL_HELPS`).
+- **The cheer's slowing for its first five minutes is gone** (T143): its worth is the cable it buys.
+- **A cheer is a moment** (T147, fault 3 of the agent's UAT of 2026-12-20, the coordinator's default): the people
+  cheer for `CHEER_LASTS` (a minute) and the first lieutenant sends them back to their work ("That'll do, lads: back
+  to your work.", `CheerDone`), so there is no cheering kept up to look odd (`WAVE_ODD`, `CheeringOdd` gone). "Give
+  her a cheer" is the disguise's cheer unless the nerve model is on and we are at quarters, when it is the rally
+  (`deck.ts`); "give them another cheer", "cheer them again" and "have the people cheer her" are read offline.
 - **Only Mr Lisle has French** in the *Pelican*. So the poor hail never happens in mission 1
   unless he is away and someone else has a little; no one does. A midshipman with poor French
   would make the risk real.
@@ -381,7 +420,7 @@ cent off. Of that, the careless trim is about 1.5 per cent; the rest is the topg
 - **A cheer while the people are below** brings them up first ("Up from below, lads!").
 - **Wave and cheer for five minutes buys almost nothing** by the measure (51 minutes against 49).
   The user chose (2026-12-20, T134) that a cheer sets his doubt back; the slowing while it goes
-  on is kept beside it.
+  on is kept beside it. (Both replaced by the cable it buys, T143.)
 
 ## Decided here, for the user to overrule
 

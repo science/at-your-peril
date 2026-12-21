@@ -52,7 +52,6 @@ import { hasStruck } from "./strike.ts";
 export const COLOURS_READ = 2 * NAUTICAL_MILE; // an ensign made out by glass in daylight (ESTIMATE)
 export const HEARD = 5 * NAUTICAL_MILE; // a gun heard over a quiet sea (ESTIMATE)
 export const SEEN_THROUGH = 3 * CABLE; // an escort's officers, under French colours: her British build and cut of sail (ESTIMATE)
-export const SEEN_THROUGH_MERCHANT = 1.5 * CABLE; // a merchant master sees it only within hail (ESTIMATE): merchant-master.ts PLAIN_RANGE, for a master without one
 export const SEEN_THROUGH_NONE = 1 * NAUTICAL_MILE; // with no colours shown, a stranger is looked at harder (ESTIMATE)
 export const COME_TO = 2.5 * NAUTICAL_MILE; // a merchant taking her for a friend closes her for news and protection
 /**
@@ -68,7 +67,8 @@ export const PONDER: readonly [number, number] = [180, 480];
 export const TURN_SEEN = 1.5 * POINT;
 /** One that bore up and has not been seen to turn (she lay already near her new course) is told after this (s). */
 export const STANDING_SEEN = 180;
-export const STRIKE_RANGE = 2 * CABLE;
+/** Within this of our guns, run out and bearing, a master who knows us is overhauled (MM4; T143, the user: "strikes at 1/4 mile"). */
+export const STRIKE_RANGE = 2.5 * CABLE;
 export const ACROSS_BOWS = 1.5 * CABLE;
 /** "She stands on" is not said again within this (s). */
 const STOOD_ON_S = 20;
@@ -287,7 +287,7 @@ const ourColoursSeen = (w: World, v: Vessel) => knownOf(v, ours(w).id)?.made?.co
 /** A master with no character drawn (a convoy made by hand) is an ordinary one. */
 const masterOf = (cv: ConvoyVessel): Master => (cv.master ??= { kind: "ordinary", kept: 1 });
 
-/** Whether the sloop's guns are run out and bear on her, within two cables: she is overhauled (MM4). */
+/** Whether the sloop's guns are run out and bear on her, within STRIKE_RANGE: she is overhauled (MM4, T143). */
 function underOurGuns(w: World, v: Vessel): boolean {
   const us = ours(w);
   if (rangeTo(us.ship, v.ship) > STRIKE_RANGE) return false;
@@ -928,7 +928,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
         if (gaveAway(us, v.id)) knowEnemy(w, cv, v, "the hail", out);
         else {
           cheerSeen(w, masterOf(cv), range); // a cheer he sees sets his doubt back (T134)
-          if (seesThrough(w, masterOf(cv), range, diceOf(w, cv), LOOK_EVERY, doubtOf(w, v, range))) knowEnemy(w, cv, v, "seen through", out);
+          if (seesThrough(w, masterOf(cv), range, diceOf(w, cv), doubtOf(w, v, range))) knowEnemy(w, cv, v, "seen through", out);
         }
       } else if (range <= (flying === null ? SEEN_THROUGH_NONE : SEEN_THROUGH)) knowEnemy(w, cv, v, "seen through", out);
     }

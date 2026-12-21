@@ -9,7 +9,7 @@ import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { Rng } from "../../src/core/rng.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
-import { belief, DOUBT_RANGE, drawMaster, MASTER_KINDS, PLAIN_RANGE, strikeChance, type MasterKind } from "../../src/orders/merchant-master.ts";
+import { belief, drawMaster, MASTER_KINDS, PLAIN_RANGE, SEES_AT, strikeChance, type MasterKind } from "../../src/orders/merchant-master.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { colours, showColours } from "../../src/orders/colours.ts";
 import { ACROSS_BOWS, ALARM_HEARD, ALARM_UP, COLOURS_READ, COVER, LOOK_EVERY, SHUN, STOOD_ON_TELL, STRIKE_RANGE, stepConvoy } from "../../src/orders/convoy.ts";
@@ -148,24 +148,23 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
     }
   });
 
-  it("inside half a mile, out of hail, an ordinary master comes to doubt her at about 2% a minute; beyond it, never", () => {
-    let doubted = 0, beyond = 0;
-    const trials = 200, minutes = 10;
-    for (let i = 0; i < trials; i++) {
-      for (const [range, near] of [[DOUBT_RANGE - CABLE, true], [DOUBT_RANGE + CABLE, false]] as const) {
-        const w = knowTheFrenchIn(createFirstCommand(1));
-        showColours(ours(w), "french");
-        masterOf(w, "marie-jeanne", "ordinary");
-        w.convoy!.dice = { "marie-jeanne": new Rng(1000 + i) };
-        put(w, "marie-jeanne", range, "astern");
-        for (let k = 0; k < (minutes * 60) / LOOK_EVERY; k++) look(w);
-        if (cvOf(w, "marie-jeanne").believes === "enemy") near ? doubted++ : beyond++;
+  it("an ordinary master sees through her at about half a mile as she closes, each at his own range; beyond it, never (T143)", () => {
+    const at: number[] = [];
+    for (let i = 0; i < 100; i++) {
+      const w = knowTheFrenchIn(createFirstCommand(1));
+      showColours(ours(w), "french");
+      masterOf(w, "marie-jeanne", "ordinary");
+      w.convoy!.dice = { "marie-jeanne": new Rng(1000 + i) };
+      for (let r = 8 * CABLE; r > PLAIN_RANGE; r -= 0.1 * CABLE) {
+        put(w, "marie-jeanne", r, "astern");
+        look(w);
+        if (cvOf(w, "marie-jeanne").believes === "enemy") { at.push(r); break; }
       }
     }
-    // 1 - 0.98^10 is 18%.
-    expect(doubted / trials).toBeGreaterThan(0.1);
-    expect(doubted / trials).toBeLessThan(0.27);
-    expect(beyond).toBe(0);
+    expect(at.length).toBe(100);
+    expect(Math.min(...at)).toBeGreaterThan(SEES_AT.ordinary![0] - 0.2 * CABLE);
+    expect(Math.max(...at)).toBeLessThanOrEqual(SEES_AT.ordinary![1]);
+    expect(at.reduce((a, b) => a + b, 0) / at.length / CABLE).toBeCloseTo(5, 0);
   });
 
   it("found out, she gives the alarm before anything else: her ensign at the masthead and a musket fired", () => {
