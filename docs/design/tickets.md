@@ -1671,6 +1671,37 @@ The coordinator's defaults (the user may overrule them in UAT):
 
    Update the help on the glass (what the study tells).
 
+### T164. The Vigilante lies stalled while we rake her from astern (at-your-peril-21, before T155) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "the vigilante is performing atrociously, show me her fantail and not even trying to turn to avoid
+it. This seems bad."
+
+The journal is `journal/2026-12-21T04-28-56-first-command.jsonl` (seed 69910, real damage, coordinated escorts,
+`--nerve`). The wind was from 200°, 7.2 to 7.5 knots.
+- t 4740 to 4980: the Vigilante steered 297° to 316° at 3.3 to 4.2 knots, with the Pelican on her larboard side
+  (-68° to -98°), 800 m closing to 430 m.
+- t 5039.5: she raked us across the bow (the master's warning), and signalled her convoy at 5040.5.
+- t 5040 to 5340 (five minutes):
+  - Her head came to 254° to 258°, about 55° off the wind, and her way fell from 2.6 to 0.7 knots.
+  - The Pelican came round onto her quarter and then astern: -117°, -142°, -162°, then 171° off her head, at 266 to
+    281 m.
+  - We fired into her stern again and again. She never turned.
+
+Find out why, and mend it:
+1. **Her state.** Get it from the replay or a test at this seed: her sails and plan, her rigging (braces cut and
+   `keepFull`'s holding off, T128), her rudder, her nerve (`--nerve`: groups broken, her captain down, T139 part 4),
+   and her captain's plan and rule of the moment.
+2. **Why she lay there.** Was she in irons, pinched up by full-and-by with braces cut, waiting on a rule, or unable
+   to turn at 0.7 knots? A ship stalled with an enemy on her quarter should wear, back a headsail or box her off to
+   bring her broadside round, or at least fall off to gather way. Her captain's coded rules already turn a
+   broadside to an enemy unborne for 30 s (`captain-by-the-labels.md`): why did that not happen in five minutes?
+3. **Mend** the cause, with a test from this game: the Vigilante with the sloop astern of her within three cables
+   turns to bring a broadside to bear, or gathers way to, within a minute, unless she truly cannot (no sail she can
+   set, rudder gone), in which case the god view says why.
+4. **Measure** the first command's plans before and after (20 seeds each, real damage and nerve), and say what it
+   costs the player.
+5. Tell the coordinator the cause in a few plain lines, for the user.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
