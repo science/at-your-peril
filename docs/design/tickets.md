@@ -2059,6 +2059,73 @@ Do the parts in this order, after T172 items 1 and 2. Each lands on its own.
 terminal. The user's choice: leave the guard on until the gate (part 1) is on main. After that, the user starts the
 coordinator's session, and any session holding a long wait, with the switch. No session sets it.
 
+### T174. Prize crews of three for a small merchant, and "follow us" by signal or hail for the cutter and every manned prize (at-your-peril-21, after T155 and before T171) (the user's interview, 2026-12-21)
+
+T155 left two questions, and the user answered both against the recommendation.
+
+1. **A small merchant takes a prize crew of three** (the user: "Three for a small merchant"). So the cutter's ten men
+   take two merchants and keep four, enough to pull her home.
+   - "Small merchant" means a merchant vessel of the chasse-marée's size or smaller: every merchant in the first
+     command. A prize of war (the gun-brig, the lugger) keeps the crew she takes now.
+   - Take the crew size from the vessel's class, in one place, so a larger merchant in a later mission can take five.
+   - Change every text that says five men: the first lieutenant's offers, help (first-command, prizes), the player
+     guide, `signalling-prizes.md` and `the-convoy-and-the-summons.md`.
+   - The second prize no longer has to take an empty cutter in tow. With four men left she rows home or follows by
+     signal. Keep the tow where the cutter truly has too few men to pull, say fewer than four.
+   - Re-measure the first command's plans over the usual seeds and say what moved: prizes taken, and the time to send
+     the cutter back for men.
+2. **"Follow us" by signal and by hail, for the cutter and for every manned prize** (the user: "Yes add 'follow us'
+   signal and hail ... This should apply to cutter and to manned prizes").
+   - **The cutter:** "signal the cutter to follow us", "cutter, follow us", "hail the cutter to follow". She makes
+     for our wake and keeps a cable or two astern, under oars or sail as the wind serves. She falls behind when we
+     outsail her, and the officer of the watch reports it when she is more than half a mile astern ("The cutter is
+     dropping astern, sir: she cannot keep up with us."). She keeps following until another signal or the recall.
+   - **Manned prizes** already take flag 88, keep in my wake (`signalling-prizes.md`). Add the hail within a cable
+     ("hail the Deux Frères to follow us").
+3. **The false answers the user saw.** In the journal `journal/2026-12-21T04-28-56-first-command.jsonl`:
+   - At t 3669, "signal the cutter to follow us" got "The cutter is not ours to order, sir." That is untrue: she is
+     ours. The lexicon placed "the cutter" as a strange vessel. Mend the answer with item 2. Then make sure no order
+     naming our own boat can get that line.
+   - At t 6490 to 6573, "signal vigilante to follow us" and the same for the Deux Frères and the Marie-Jeanne were
+     each acknowledged with flag 88. The user's memory is that an officer said a vessel would follow when she could
+     not. Replay that journal (`npx tsx src/cli/journal.ts replay ...`) and check that each of the three really
+     followed. Check in particular any of them with no prize crew aboard, or one still struck and unmanned. A vessel
+     with no prize crew of ours must not be signalled as if she were ours. The signal midshipman says so instead
+     ("The Vigilante has no prize crew in her, sir: there is no one to answer our signal.").
+   - Report what the replay showed, which answer was false, and the test that holds it.
+4. A new intent or a new frame needs the parser's full set (`command-system.md`, "Every order goes through the
+   parser"): lexicon and Jev fixture lines, queued in `docs/review/rerecord-queue.md` for the Jev-only re-record.
+   Update help and the guide.
+
+### T175. The capsize on the 28th ends the Jersey mission: without the gold, the service is lost (at-your-peril-21, after T174) (the user's interview, 2026-12-21)
+
+T170 built the 28th's forced landing as a likely capsize (0.7) with the gold lost, the passengers got out, and the
+mission going on without the gold. The user chose otherwise: "Capsize ends the mission and the delivery of gold was
+vital to the espionage, so there's not much point to rally allies and do the political on shore work if they show up
+without the specie. This should be reflected in the failure narrative."
+
+1. **A capsize ends the mission.** The passengers and the boat's crew are got back aboard, as now. The level ends
+   there; there is no landing on the 29th without the gold.
+   - The 30th's gale (the ship cannot close the coast) and a landing never made also end it, as now.
+2. **The failure narrative says why.** The specie was the point of the service: the friends ashore need it to pay
+   their people and to buy the help the agents came to rally. Without it, the agents have nothing to work with, and
+   landing them would only risk their lives for nothing.
+   - Written in the period's voice, from those who would say it. The agents, aboard again, wet and furious or
+     resigned by their characters. The first lieutenant, quietly. Then the letter home: d'Auvergne's private
+     displeasure, and Sir Edmund told in confidence. Nothing in the Gazette.
+   - Make it a scene in the career frame's way (`the-career-frame.md`), so the scenes design (S1 to S10) can later
+     show it ashore.
+3. **The career afterwards:** a retry of the level is allowed, as now. A career that goes on carries the secret
+   failure: lowered standing, d'Auvergne's regard down, and the whispered consequences T170 names. Say in the landing
+   what the hidden numbers become.
+4. **Tests:** the forced landing on the 28th at a seed that capsizes ends the level, with the narrative's lines. A
+   seed that does not capsize (0.3) goes on as now. Update the Jersey level's help, the guide and `the-week.md` or
+   `night-and-boats.md` wherever "without the gold" is said.
+
+T160 is confirmed as built (the user, 2026-12-21): a sail plan the captain names is the master's ceiling, and the
+master says when it costs the chase ("Furet has the heels of us, sir, under fighting sail, as you ordered. She'd
+carry all sail."). He does not raise sail past the order, and he does not ask.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
