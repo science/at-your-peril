@@ -22,10 +22,11 @@
 import { isOurBoat } from "./boats.ts";
 import { clarity, objectTarget, POSTS, seeing, vesselTarget, type Post, type Target } from "./clarity.ts";
 import { reckoningOf } from "../crew/watch.ts";
-import { CABLE, toKnots } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { isOurs, type GameEvent, type Vessel, type World } from "./world.ts";
-import { kindWord, readStages, rigWord, stageWords, type MadeOut } from "./stages.ts";
+import { kindWord, judgeFacts, judgeHer, readStages, rigWord, stageWords, canMakeOut, LOOK_AGAIN, type MadeOut } from "./stages.ts";
+import { againWords, bandOf, firstWords, shortWord, type Judgement } from "./character.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
@@ -62,6 +63,10 @@ export interface Known {
   made?: MadeOut;
   /** What the captain made out of her through the glass, while it holds (study.ts; the user's UAT, 2026-12-17). */
   studied?: Study;
+  /** What our officers last judged her to be (T133, character.ts): a supposition until her ports are counted. */
+  judged?: Judgement;
+  /** Since when they have been looking at her again, come into a nearer band. */
+  lookingAgain?: number;
 }
 
 export interface KnownBook {
@@ -144,11 +149,26 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
         const name = nameOf(world, k);
         for (const r of readStages(world, v, ship, (k.made ??= {}))) {
           if (!ours) continue;
+          // Her character (T133): judged now, a supposition with his reason.
+          if (r.detail === "character") {
+            const j = (k.judged = judgeHer(world, v, ship));
+            events.push({ t: world.t, type: "MadeOut", significance: 1, data: { id: k.id, detail: "character", by: r.by, name, words: firstWords(j, k.made!.colours?.nation ?? null) } });
+            continue;
+          }
           // Named as she was before this stage: "The brig is a brig-sloop of 18 guns", not "The brig-sloop is" (T27).
           const before = r.detail === "rig" ? name : r.detail === "force" && k.made!.rig !== undefined ? rigName(world, ship) : r.detail === "force" ? name : nameOf(world, k);
           const data: Record<string, unknown> = { id: k.id, detail: r.detail, by: r.by, name: before, words: r.detail === "rig" ? rigStageWords(world, ship) : stageWords(ship.cls, r.detail, r.nation) };
           if (r.detail === "colours") { data.nation = r.nation ?? null; if (r.was !== undefined) data.was = r.was; }
+          // Her ports counted show she is not what he supposed (T133): "She's no gun-brig after all, sir".
+          if (r.detail === "force" && k.judged) {
+            const f = judgeFacts(world, v, ship);
+            if (k.judged.character !== f.character || k.judged.cls !== f.cls) data.after = shortWord(k.judged);
+          }
           events.push({ t: world.t, type: "MadeOut", significance: 1, data });
+        }
+        if (ours && k.judged && k.made?.force === undefined) {
+          const again = lookAgain(world, v, ship, k);
+          if (again) events.push(again);
         }
       } else if (k.named && !ours && moving && isOurs(world, moving)) {
         // Another ship goes on reading our colours when she knows us by name: what we fly is what a French master
@@ -335,4 +355,22 @@ export function madeWords(world: World, k: Known): string[] {
   if (k.made?.rig !== undefined) words.push(rigWord(s.cls));
   if (k.made?.force !== undefined && kindWord(s.cls) !== rigWord(s.cls)) words.push(kindWord(s.cls));
   return words;
+}
+
+/**
+ * Her character looked at again (T133): come into a nearer band with it still to be read, after a fresh look of a
+ * minute he judges her again; he speaks when his opinion has changed, or to give her build for the first time.
+ */
+function lookAgain(world: World, v: Vessel, ship: Vessel, k: Known): GameEvent | null {
+  const was = k.judged!;
+  const band = bandOf(Math.hypot(ship.ship.x - v.ship.x, ship.ship.y - v.ship.y) / NAUTICAL_MILE);
+  const by = (["deck", "masthead"] as const).find((p) => canMakeOut(world, v, p, ship, "character"));
+  if (band <= was.band || !by) { delete k.lookingAgain; return null; }
+  k.lookingAgain ??= world.t;
+  if (world.t - k.lookingAgain < LOOK_AGAIN) return null;
+  delete k.lookingAgain;
+  const j = (k.judged = judgeHer(world, v, ship));
+  if (was.build && !j.build) j.build = was.build;
+  const words = againWords(j, was, k.made?.colours?.nation ?? null);
+  return words ? { t: world.t, type: "MadeOut", significance: 1, data: { id: k.id, detail: "character", again: true, by, name: nameOf(world, k), words } } : null;
 }

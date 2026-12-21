@@ -1949,6 +1949,10 @@ function damageWords(d: Record<string, unknown>, cls: ShipClass): string | null 
 /** A stage of a strange sail made out (the-captains-view.md, model 4): her rig, her colours, her force. */
 function madeOutWords(d: Record<string, unknown>): string {
   const who = cap(String(d.name)), hail = d.by === "masthead" ? "Deck there! " : "";
+  // Her character, a supposition (T133): "The brig looks like a man-of-war, sir, by ...", or looked at again.
+  if (d.detail === "character") return `${hail}${who} ${d.words}`;
+  // Her ports counted, and she is not what he supposed: "She's no gun-brig after all, sir: the brig is ...".
+  if (d.detail === "force" && d.after) return `${hail}She's no ${d.after} after all, sir: ${String(d.name)} is ${d.words}.`;
   if (d.detail === "colours") {
     if (d.nation === null) return `${hail}${who} has hauled down her colours, sir.`;
     return d.was !== undefined && d.was !== null ? `${hail}${who} has hoisted ${d.words}, sir.` : `${hail}${who} is showing ${d.words}, sir.`;

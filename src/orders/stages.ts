@@ -19,24 +19,35 @@
  * stages → signals → world.
  */
 import { norm180 } from "../core/angles.ts";
+import { Rng } from "../core/rng.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
+import { airClarity, USUAL_VISIBILITY } from "../weather/visibility.ts";
 import { heightsOf } from "../ship/heights.ts";
 import { shapeOf } from "../ship/shape.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { seeing, vesselTarget, type Post } from "./clarity.ts";
 import { colours, NATION_NAMES, type Nation } from "./colours.ts";
+import { bandOf, buildOf, characterOf, classWordOf, judge, type Judgement, type JudgeFacts } from "./character.ts";
+import { knownOf } from "./known.ts";
 import { EDGE_ON, flagAngle, GLASS } from "./signals.ts";
-import type { Vessel, World } from "./world.ts";
+import { seedFor, type Vessel, type World } from "./world.ts";
 
 /** The stages after the first: what can be made out of her. */
-export type Detail = "rig" | "colours" | "force";
-export const DETAILS: readonly Detail[] = ["rig", "colours", "force"];
+export type Detail = "rig" | "character" | "colours" | "force";
+export const DETAILS: readonly Detail[] = ["rig", "character", "colours", "force"];
 
 /** How long each must hold to be read (s). */
-export const READING: Readonly<Record<Detail, number>> = { rig: 60, colours: 20, force: 120 };
+export const READING: Readonly<Record<Detail, number>> = { rig: 60, character: 300, colours: 20, force: 120 };
+/** A fresh look at her character as she comes into a nearer band (s; the-glass-far-off.md). */
+export const LOOK_AGAIN = 60;
+/** Her character is read within this (m), with this much of her truck's height hidden at most (T133, ESTIMATE). */
+export const CHARACTER_WITHIN = 12 * 1852, CHARACTER_HIDDEN = 0.3;
 
 /** What our people have made out of a vessel: when each stage was read, and the colours last read. */
 export interface MadeOut {
   rig?: number;
+  /** Her character read (T133): a supposition, judged in the book (`Known.judged`). */
+  character?: number;
   force?: number;
   /** The colours she showed when last read (null: none), and when. */
   colours?: { nation: Nation | null; t: number };
@@ -46,7 +57,7 @@ export interface MadeOut {
 
 const ARC = (minutes: number) => (minutes / 60) * (Math.PI / 180);
 /** Arcs (minutes) each detail must fill, and the share of her contrast each needs through the air (sighting.md, 4). */
-const NEEDS = { rig: { arc: 4, contrast: 0.1 }, colours: { arc: 8, contrast: 0.2 }, force: { arc: 3, contrast: 0.2 } };
+const NEEDS = { rig: { arc: 4, contrast: 0.1 }, character: { arc: 4, contrast: 0.1 }, colours: { arc: 8, contrast: 0.2 }, force: { arc: 3, contrast: 0.2 } };
 const END_ON = 20, OFF_BEAM = 60, PORT_GAP = 1.5;
 
 /** Whether `from`'s people at this post can make out this detail of `target` now. */
@@ -65,6 +76,8 @@ export function canMakeOut(world: World, from: Vessel, post: Post, target: Vesse
   switch (detail) {
     case "rig":
       return s.hidden <= 0.5 * truck && fills(mastGap(target.cls)) && off >= END_ON && off <= 180 - END_ON;
+    case "character":
+      return s.hidden <= CHARACTER_HIDDEN * truck && range <= CHARACTER_WITHIN && fills(mastGap(target.cls));
     case "colours":
       return s.hidden <= 0.5 * truck && fills(ensignHoist(target.cls)) && flagAngle(world, target, from) >= EDGE_ON;
     case "force":
@@ -82,7 +95,9 @@ export function readStages(world: World, v: Vessel, target: Vessel, made: MadeOu
   for (const detail of DETAILS) {
     const shown = colours(target);
     // A stage read once is not read again; colours are, when she changes them.
-    const done = detail === "colours" ? made.colours !== undefined && made.colours.nation === shown : made[detail] !== undefined;
+    // Her character is a supposition: not read once her ports are counted, which say what she is (T133).
+    const done = detail === "colours" ? made.colours !== undefined && made.colours.nation === shown
+      : detail === "character" ? made.character !== undefined || made.force !== undefined : made[detail] !== undefined;
     if (done || (detail === "colours" && shown === null && made.colours === undefined)) { delete reading[detail]; continue; }
     if (detail !== "rig" && made.rig === undefined) continue; // her rig first: then her colours and her force
     const by = (["deck", "masthead"] as const).find((p) => canMakeOut(world, v, p, target, detail === "colours" && shown === null ? "rig" : detail));
@@ -146,4 +161,35 @@ function ensignHoist(cls: ShipClass): number {
 /** Her port sills above the water (m): about her waist deck, and never under half a metre. */
 function portSill(cls: ShipClass): number {
   return Math.max(0.5, shapeOf(cls).hull.deck + 0.4);
+}
+
+/** Whether `from` lies within about two points of her bow or stern (her aspect hides her rig, her ports and her class). */
+export function endOnTo(from: Vessel, target: Vessel): boolean {
+  const dx = from.ship.x - target.ship.x, dy = from.ship.y - target.ship.y;
+  const off = Math.abs(norm180((Math.atan2(dx, dy) * 180) / Math.PI - target.ship.heading));
+  return off < END_ON || off > 180 - END_ON;
+}
+
+/** What `v`'s people judge `her` to be now, from her range, the air and her aspect (character.ts, T133). */
+export function judgeFacts(world: World, v: Vessel, her: Vessel): JudgeFacts {
+  const range = Math.hypot(her.ship.x - v.ship.x, her.ship.y - v.ship.y);
+  const role = world.convoy?.vessels.find((c) => c.id === her.id)?.role;
+  const rig = rigWord(her.cls), character = characterOf(her.cls, role);
+  const air = seeing(world, v, "deck", vesselTarget(her)).air;
+  return {
+    rig, character, cls: classWordOf(her.cls, rig, character), build: buildOf(her.cls),
+    colours: knownOf(v, her.id)?.made?.colours?.nation ?? null,
+    band: bandOf(range / NAUTICAL_MILE), dim: air < airClarity(range, USUAL_VISIBILITY), endOn: endOnTo(v, her),
+  };
+}
+
+/**
+ * `v`'s people judge `her` (T133): drawn on her own dice (`world.umpires["judge:<id>"]`), seeded from the world's
+ * stream without drawing from it, so nothing else in the game moves when a judgement is made.
+ */
+export function judgeHer(world: World, v: Vessel, her: Vessel): Judgement {
+  world.umpires ??= {};
+  const key = `judge:${her.id}`;
+  const dice = (world.umpires[key] ??= new Rng(seedFor(world.rng, key)));
+  return judge(dice, judgeFacts(world, v, her), world.t);
 }
