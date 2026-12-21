@@ -6488,10 +6488,10 @@
         "send the hands to spare to the pumps"
       ],
       "jev": [
-        "let the idlers take a spell at the pumps"
+        "get the spare hands working the pumps"
       ],
       "model": [
-        "whoever has nothing to do, the idlers and the like, get them on the pumps"
+        "whoever has nothing to do, get them on the pumps"
       ]
     },
     {
@@ -6511,8 +6511,12 @@
         "put the idlers on the pumps",
         "man the pumps with the idlers"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "let the idlers take a spell at the pumps"
+      ],
+      "model": [
+        "whoever has nothing to do, the idlers and the like, get them on the pumps"
+      ]
     },
     {
       "id": "pumps-stop",

@@ -111,12 +111,14 @@ repair's men are read by `findRepairParty` (from the guns or the trimmers only).
 `pumps-spare`, `repair-leak-guns` and `repair-mainmast-guns`, lexicon lines on main. Prepared on branch
 `worktree-rerecord-prep`, with T113's, T120's, T125's and T130's pieces:
 - lines (no request change): `pumps-side` jev "take four hands off the starboard guns for the pumps", model "we're
-  making water, pull four men from the starboard battery and put them on the pumps"; `pumps-spare` jev "let the idlers
-  take a spell at the pumps", model "whoever has nothing to do, the idlers and the like, get them on the pumps";
+  making water, pull four men from the starboard battery and put them on the pumps"; `pumps-spare` jev "get the spare
+  hands working the pumps", model "whoever has nothing to do, get them on the pumps" (the idlers' lines, "let the idlers
+  take a spell at the pumps" and "whoever has nothing to do, the idlers and the like, get them on the pumps", moved to
+  T138's `pumps-idlers`, as "the idlers" is read apart since T138);
   `repair-leak-guns` jev "fother that leak using the gun crews", model "don't wait for spare hands, take the gun crews
   and get a sail fothered over that leak"; `repair-mainmast-guns` jev "use the gun crews to fish the mainmast", model
   "the mainmast won't stand much more, take men from the guns and fish it now".
-- descriptions (change the requests): Jev's `man_pumps` names a side of the guns and the hands to spare (the idlers),
+- descriptions (change the requests): Jev's `man_pumps` names a side of the guns, the idlers and the hands to spare,
   Jev's `repair` "men from the guns"; the model's `man-pumps` and `repair` the same.
 
 Found while preparing it: the lexicon reads "take men off the guns to fother the leak" as taking men off a place by
