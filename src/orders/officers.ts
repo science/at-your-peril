@@ -19,7 +19,7 @@ import { lightNow } from "./clarity.ts";
 import { lightsShow } from "../weather/light.ts";
 import { stayChecks } from "./wreck.ts";
 import { causeOf } from "./balance.ts";
-import { shiftable } from "./spares.ts";
+import { rouseSpares, shiftable } from "./spares.ts";
 import { bendTimes, menToBend, sparesBelow, STILL_FACTOR } from "../crew/bending.ts";
 import { foeOf, pressing } from "./pressing.ts";
 import { nearestFoe, refitSeconds, refitWanted } from "./refit.ts";
@@ -355,7 +355,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const m = ours(world).crew.manoeuvre;
   if (ours(world).crew.sails.plan !== null || (m !== null && !m.done)) o.changedAt = t;
 
-  const said: GameEvent[] = [];
+  const said: GameEvent[] = [...sparesSentUp(world)];
   // Under "all the sail she can carry" the master shifts sail himself, once something material has changed and the
   // sail work in hand is done. One plan he does not let the hands finish: studding sails going up with the wind come
   // forward of the beam (T128: they went on going up for five minutes after "full and by"); he judges again half a
@@ -1104,6 +1104,23 @@ function stormChecks(world: World): Seen[] {
 /** The first lieutenant offers to get the spare topsails up this long after the drum beats to quarters (s). */
 const SPARES_UP_GRACE = 20;
 
+/** At quarters with an enemy seen, the spare topsails still in the sail room and none being got up (C5). */
+function sparesWanted(world: World, v: Vessel): boolean {
+  if (!v.quarters || v.crew.bending?.rousing?.length || !sparesBelow(v.cls, v.ship, v.crew.bending).length) return false;
+  const seen = (id: string) => { const k = knownOf(v, id); return !!k && (k.deck || k.masthead); };
+  return world.ships.some((o) => foeOf(world, v, o) && seen(o.id));
+}
+
+/**
+ * A good first lieutenant (K6c, the-ships-company-plan.md) has the spare topsails got up himself, when a par one would
+ * offer it, and says so: once, for they are then on their way up or in the tops.
+ */
+function sparesSentUp(world: World): GameEvent[] {
+  const v = ours(world);
+  if ((world.skills?.["first-lieutenant"] ?? 0) < 1 || !sparesWanted(world, v) || world.t - v.quarters!.since < SPARES_UP_GRACE) return [];
+  return rouseSpares(world, v).length ? [{ t: world.t, type: "SparesSent", significance: 1, data: { role: "first-lieutenant" } }] : [];
+}
+
 /**
  * The first lieutenant clearing for action with an enemy in sight (balance-and-spares.md, C5; the user's
  * answer to Q13): the spare topsails are still in the sail room, and he offers to have them got up into the
@@ -1111,10 +1128,10 @@ const SPARES_UP_GRACE = 20;
  */
 function sparesUpChecks(world: World): Seen[] {
   const v = ours(world);
-  if (!v.quarters || v.crew.bending?.rousing?.length || !sparesBelow(v.cls, v.ship, v.crew.bending).length) return [];
-  const seen = (id: string) => { const k = knownOf(v, id); return !!k && (k.deck || k.masthead); };
-  if (!world.ships.some((o) => foeOf(world, v, o) && seen(o.id))) return [];
-  return [noticed("spares-below", { grace: SPARES_UP_GRACE, matter: `quarters:${v.quarters.since}`, facts: {}, proposal: { kind: "bend", up: true } })];
+  if (!sparesWanted(world, v)) return [];
+  // His foresight (K6c): a poor first lieutenant does not think of them; a good one has sent them up himself (sparesSentUp).
+  if ((world.skills?.["first-lieutenant"] ?? 0) !== 0) return [];
+  return [noticed("spares-below", { grace: SPARES_UP_GRACE, matter: `quarters:${v.quarters!.since}`, facts: {}, proposal: { kind: "bend", up: true } })];
 }
 
 /**

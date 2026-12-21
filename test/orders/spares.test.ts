@@ -202,3 +202,29 @@ describe("at quarters, a no stands (the play of seed 27205)", () => {
     expect(describeEvent(q[0]!, w)).toMatch(/fore topsail and the main topsail|main topsail and the fore topsail/);
   });
 });
+
+describe("the first lieutenant's foresight (K6c, the-ships-company-plan.md; T140)", () => {
+  /** The sham fight at quarters, the Circe in sight. */
+  function atQuarters() {
+    const w = createTrial("sham-fight", 1, { par: false });
+    beatToQuarters(w);
+    return w;
+  }
+
+  it("a poor one does not think of the spare topsails at quarters", () => {
+    const w = atQuarters();
+    w.skills = { "first-lieutenant": -1 };
+    expect(asked(sail(w, 600), "spares-below")).toHaveLength(0);
+    expect(ours(w).crew.bending?.rousing?.length ?? 0).toBe(0);
+  });
+
+  it("a good one has them sent up without asking, and says so", () => {
+    const w = atQuarters();
+    w.skills = { "first-lieutenant": 1 };
+    const events = sail(w, 120);
+    expect(asked(events, "spares-below")).toHaveLength(0);
+    expect(said(events, "SparesSent", w)).toEqual(["First lieutenant: I've sent hands to get the spare topsails up into the tops, sir, ready to bend."]);
+    expect(ours(w).crew.bending?.rousing?.map((r) => r.sail).sort()).toEqual(["fore-topsail", "main-topsail", "mizzen-topsail"]);
+    expect(said(sail(w, 600), "SparesSent", w)).toEqual([]); // once
+  });
+});
