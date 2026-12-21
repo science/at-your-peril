@@ -353,8 +353,9 @@ steer south-east, sir?"
   you may get under way and steer as you please once she has cast off: she will not race you for
   your bow. A vessel lying still she passes on whichever side is nearer her way.
 - **Possession.** Mr Lisle, the second lieutenant, takes her alongside the prize's lee side and
-  puts five men aboard: "Marie-Jeanne is ours, sir. Mr Lisle has put five men aboard her, and our
-  colours fly over hers." The prize lies to under her prize crew.
+  puts a prize crew aboard: "Marie-Jeanne is ours, sir. Mr Lisle has put three men aboard her, and our
+  colours fly over hers." The prize lies to under her prize crew. A merchant of the chasse-marée's size
+  or smaller takes three men; a man-of-war taken, or a larger merchant, five.
 - **Which boat the first lieutenant names.** When a merchant strikes he says which boat to send:
   "Sainte-Anne has struck, sir! Send the jolly boat, and the master's mate will take possession of
   her." He names the cutter, under Mr Lisle, when she is free. A boat in tow of a prize, or with no
@@ -368,9 +369,10 @@ steer south-east, sir?"
   possession of the vessel indicated", at the main. Mr Lisle answers it when he has read it and
   goes to her. Only the boat it is made to answers it, and if she cannot read it the signal midshipman
   names her, not another boat. While she lies by her prize, `status` says "The cutter is lying by the
-  Marie-Jeanne"; if the prize has sailed off under her standing orders, it says how far off she is. The boat's ten men make two prize crews. Sent to another prize with
-  none left in her, the first lieutenant offers to recall her for more men. With the second aboard nobody is left to
-  sail her: Mr Lisle takes the empty cutter in tow astern of his prize, and she answers no signal
+  Marie-Jeanne"; if the prize has sailed off under her standing orders, it says how far off she is. The boat's ten men make two prize crews of three for the
+  merchants and keep four to pull her home. Sent to another prize with none left in her, the first lieutenant offers
+  to recall her for more men. When a prize crew would leave fewer than four in her, the rest go too and nobody is left
+  to sail her: Mr Lisle takes the empty cutter in tow astern of his prize, and she answers no signal
   (`status`: "The cutter is in tow astern of the Deux Frères"). To get her back, lay the sloop
   within a cable of that prize with the way off both (heave to by her, or signal her to close),
   then "recall the cutter" (or "recover", "collect", "get the cutter back", "hoist in the
@@ -383,7 +385,7 @@ steer south-east, sir?"
   steady head; at bare poles her head wanders and he could not range up on her. He lays the sloop on
   her weather side as he would the hoy. Alongside, the first lieutenant has the grapnels away of
   himself ("Alongside her, sir: grapnels away!"); hauled taut and lashed, Mr Lisle goes across with
-  five men (or, with Mr Lisle away in the cutter, the master's mate; with both away, a midshipman), she is taken under your colours, and the lines are cast off. Her prize crew take in her
+  her prize crew (or, with Mr Lisle away in the cutter, the master's mate; with both away, a midshipman), she is taken under your colours, and the lines are cast off. Her prize crew take in her
   sail and lie to, and she goes on as any prize. If she draws out of reach before she is lashed, the
   men leave off after two throws and begin again when the master has her alongside.
 - **An escort is not laid aboard** until she has struck: "Board her, sir? She's fighting yet, and the
@@ -408,8 +410,8 @@ steer south-east, sir?"
   your men go down into it, and pulled back. The officer of the watch says each as it comes, without
   stopping the clock: "The Vigilante's getting her boat in the water, sir.", "Her boat's pulling
   across, sir.", "Her boat's alongside, sir: her captain's coming up the side with his papers.", "Mr
-  Lisle is away to her with five men." Status says where it is ("the Vigilante's boat: alongside").
-  Then: "Vigilante is ours, sir. Mr Lisle has gone across in her own boat with five men, and our
+  Lisle is away to her with five men." (three to a merchant). Status says where it is ("the Vigilante's boat:
+  alongside"). Then: "Vigilante is ours, sir. Mr Lisle has gone across in her own boat with five men, and our
   colours fly over hers. Her captain is aboard us with his papers, a prisoner." Further off: "She's
   beyond hail, sir: we must close her first", and the master offers to close her to half a cable.
 - **No boat to send.** With every boat that can carry a prize crew away, the first lieutenant offers
@@ -682,7 +684,7 @@ An escort that is still fighting may go for one of your prizes rather than for y
 
 ## Signalling the prizes
 
-A prize taken carries a prize master and five men, with written orders. His **standing orders** are
+A prize taken carries a prize master and his prize crew (three men in a merchant, five in a man-of-war), with written orders. His **standing orders** are
 to keep two miles from the enemy: nearer than that to an armed French vessel he bears away from her,
 and clear of her he lies to.
 

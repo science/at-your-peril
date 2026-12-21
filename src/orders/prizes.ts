@@ -11,7 +11,7 @@
  *   given), then heave to; sail to a port (Plymouth if none is named), after which she is "sent in" once hull
  *   down and counted taken, recapture not modelled; keep a distance from a vessel, friend or enemy (a mile if
  *   none is given); and the annul, which puts her back to what she did before the last signal.
- * - **Her crew of five** sail her as her own people did (the user, 2026-12-11: a chasse-marée's crew is six):
+ * - **Her prize crew** (three in a small merchant, five else: T174) sail her as her own people did (the user, 2026-12-11: a chasse-marée's crew is six):
  *   her ordinary sail plans, at her class's own rate.
  * She obeys a duty by the orders any vessel takes (`issueOrder`): sail plans, a course, or the master's
  * keeping station on a vessel ("close" or "separate" to a range, or a station astern).

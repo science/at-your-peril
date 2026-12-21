@@ -63,15 +63,15 @@ describe("laying a struck merchant aboard", () => {
     expect(layAboard(w, "sainte-anne")).toEqual({ error: "Sainte-Anne has not struck, sir. Bring her to first, and we'll lay her aboard." });
   });
 
-  it("alongside, the first lieutenant grapples her; lashed, five men go across; she is taken under our colours; then cast off", () => {
+  it("alongside, the first lieutenant grapples her; lashed, three men go across; she is taken under our colours; then cast off", () => {
     const w = scene();
     const c = layAboard(w, "marie-jeanne") as { specs: OrderSpec[] };
     issueOrders(w, c.specs);
     const out = run(w, 2400, has("PrizeCastOff"));
     const said = (type: string) => out.filter((e) => e.type === type).map((e) => describeEvent(e, w));
     expect(said("PrizeGrapnels")[0]).toBe("First lieutenant: Alongside her, sir: grapnels away!");
-    expect(said("PrizeFast")[0]).toBe("First lieutenant: Fast, sir: she's lashed alongside. Mr Lisle is going across with five men.");
-    expect(said("PrizeTaken")[0]).toContain("Marie-Jeanne is ours, sir. Mr Lisle has put five men aboard her");
+    expect(said("PrizeFast")[0]).toBe("First lieutenant: Fast, sir: she's lashed alongside. Mr Lisle is going across with three men.");
+    expect(said("PrizeTaken")[0]).toContain("Marie-Jeanne is ours, sir. Mr Lisle has put three men aboard her");
     expect(said("PrizeCastOff")[0]).toBe("First lieutenant: Cast off, sir. She lies clear of us under her prize crew.");
     expect(cv(w, "marie-jeanne").state).toBe("taken");
     expect(colours(ship(w, "marie-jeanne"))).toBe("british");

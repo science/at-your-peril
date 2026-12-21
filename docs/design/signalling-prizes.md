@@ -109,7 +109,7 @@ She'll heave to at the end of it by her orders."
 - **The answer:** the British jack at her main, for a minute; the signal midshipman reports it ("The
   Marie-Jeanne answers, sir"), and the hoist comes down.
 - **Obeyed** as her own crew would have sailed her. The level's merchants are chasse-marées, whose
-  complement is six (`src/ship/classes/chasse-maree.ts`): a prize crew of five is near enough her own
+  complement is six (`src/ship/classes/chasse-maree.ts`): a prize crew of five (three since T174, the user's choice) is near enough her own
   people, and a lugger's two or three sails need few hands (the user, 2026-12-11). She sets her sail plans
   at her class's own rate, and steers by the pilot's code as the cutter does (`navigateTo`).
 

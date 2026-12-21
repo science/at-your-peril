@@ -46,7 +46,8 @@ export function boatsAway(w: World): World {
     run(w, 1200, has("BoatHoistedOut"));
     struckAt(w, prize, 0, (boat === "jolly-boat" ? -3 : 3) * CABLE);
     possess(w, prize, boat);
-    officerOf(w, boat)!.crews = 1;
+    // Her last men (T174): five left in the cutter, too few to keep four after a crew of three; the jolly boat's three.
+    if (boat === "first-cutter") officerOf(w, boat)!.men = 5;
     run(w, 1800, has("PrizeTaken", prize));
     expect(officerOf(w, boat)!.duty).toBe("in-tow");
   }

@@ -7,7 +7,7 @@
  * - Alongside her (the grapnels' reach, abreast, nearly her speed and heading: grapnels.ts `alongsideOf`),
  *   the first lieutenant grapples without being asked. The lines across and hauled taut take GRAPPLE's
  *   times; then she is lashed, her ship held to ours after each step as a boat on her boat rope is.
- * - Lashed, a prize crew of five goes across under Mr Lisle (GRAPPLE.board). She is taken under our own
+ * - Lashed, a prize crew goes across under Mr Lisle (GRAPPLE.board): three to a small merchant, five else (`prizeCrewFor`). She is taken under our own
  *   colours only, by the convoy's `PrizeBoarded` (convoy.ts): under any other the first lieutenant asks for
  *   ours once, and she waits. Taken, the lines are cast off and she lies clear under her prize crew.
  * - If she draws out of reach before she is lashed, the men leave off after two throws, as at the hoy, and
@@ -23,12 +23,10 @@ import { colours, nationOf } from "./colours.ts";
 import { offerColoursToTakeHer } from "./officers.ts";
 import type { GameEvent } from "./types.ts";
 import { issueOrder } from "./orders.ts";
-import { shipPrizeOfficer } from "./boats.ts";
+import { prizeCrewFor, shipPrizeOfficer } from "./boats.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { bodyOf, ours, type Vessel, type World } from "./world.ts";
 
-/** The men of a prize crew put across from the ship (the cutter's figures); who leads them is `shipPrizeOfficer` (ticket T24). */
-export const SHIP_PRIZE_CREW = 5;
 /** Cast off, she is ours to keep clear of until she lies this far off (m) or this long has passed (s). */
 const CLEAR_AT = 185, CLEAR_FOR = 120;
 
@@ -137,7 +135,7 @@ export function stepBoardPrize(world: World): GameEvent[] {
     b.lashed = { x: at.x, y: at.y, dh: v.ship.heading - me.ship.heading };
     b.phase = "fast";
     b.next = t + GRAPPLE.board;
-    return [ev(world, "PrizeFast", 2, { vessel: v.id, name: v.ship.name, men: SHIP_PRIZE_CREW, officer: shipPrizeOfficer(world) })];
+    return [ev(world, "PrizeFast", 2, { vessel: v.id, name: v.ship.name, men: prizeCrewFor(v.cls), officer: shipPrizeOfficer(world) })];
   }
   if (b.phase === "fast") {
     if (t < b.next) return [];
@@ -149,7 +147,7 @@ export function stepBoardPrize(world: World): GameEvent[] {
       return asked ? [asked] : [];
     }
     b.phase = "across";
-    return [ev(world, "PrizeBoarded", 0, { vessel: v.id, men: SHIP_PRIZE_CREW, officer: shipPrizeOfficer(world), fromShip: true })];
+    return [ev(world, "PrizeBoarded", 0, { vessel: v.id, men: prizeCrewFor(v.cls), officer: shipPrizeOfficer(world), fromShip: true })];
   }
   if (b.phase === "clear") {
     if (t >= b.next || Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) > CLEAR_AT) world.boardPrize = null;

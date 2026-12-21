@@ -127,7 +127,7 @@ describe("the cutter sent to lie by a vessel (T155, item 3)", () => {
   it("with no prize crew left the first lieutenant offers to recall her for more men (item 4)", () => {
     const w = marieJeanneNear(), s = createSession(w);
     w.officers.enabled = true;
-    officerOf(w)!.crews = 0;
+    officerOf(w)!.men = 0;
     Object.assign(cv(w, "marie-jeanne"), { state: "struck", struckAt: w.t, weighAt: Infinity });
     showColours(ship(w, "marie-jeanne"), "none");
     expect(execute(s, "send the cutter to take possession of the marie-jeanne").join("\n")).toMatch(/The cutter has no prize crew left in her, sir: recalled, she can take more men\. Shall I make her recall\?/);
@@ -135,13 +135,13 @@ describe("the cutter sent to lie by a vessel (T155, item 3)", () => {
     expect(officerOf(w)!.recalled).toBeDefined();
     const w2 = marieJeanneNear(), s2 = createSession(w2);
     w2.officers.enabled = true;
-    officerOf(w2)!.crews = 0;
+    officerOf(w2)!.men = 0;
     expect(execute(s2, "send the cutter to lie by the marie-jeanne").join("\n")).toMatch(/The cutter has no prize crew left in her, sir: recalled, she can take more men\. Shall I make her recall\?/);
   });
 
   it("with no prize crew left she does not board, and the first lieutenant says so", () => {
     const w = marieJeanneNear(), s = createSession(w), mj = ship(w, "marie-jeanne");
-    officerOf(w)!.crews = 0;
+    officerOf(w)!.men = 0;
     execute(s, "send the cutter to lie by the marie-jeanne");
     for (let i = 0; i < 2 * 1200; i++) step(w);
     Object.assign(cv(w, "marie-jeanne"), { state: "struck", struckAt: w.t });

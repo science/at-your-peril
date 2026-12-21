@@ -21,7 +21,7 @@ import { reachOf } from "./tactics.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
-/** Under her guns this close (m) for this long (s), the prize crew of five yield: they cannot fight her (ESTIMATES). */
+/** Under her guns this close (m) for this long (s), the prize crew (three or five, boats.ts `prizeCrewFor`) yield: they cannot fight her (ESTIMATES). */
 export const RETAKE_WITHIN = 2 * CABLE, RETAKE_S = 120;
 /** The prize nearer her than this share of the sloop's range (ESTIMATE). */
 export const RETAKE_NEARER = 0.5;

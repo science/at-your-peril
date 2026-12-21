@@ -25,7 +25,7 @@ describe("a struck vessel hailed to send her boat (T62)", () => {
     const w = scene();
     struckAt(w, "sainte-anne", 0, 0.6 * CABLE);
     const r = hailHerBoat(w, "sainte-anne");
-    expect(r).toMatchObject({ ok: true, officer: "Mr Lisle", men: 5 });
+    expect(r).toMatchObject({ ok: true, officer: "Mr Lisle", men: 3 });
     const t0 = w.t;
     const es = run(w, 1800, has("PrizeTaken", "sainte-anne"));
     expect(state(w, "sainte-anne")).toBe("taken");
@@ -35,7 +35,7 @@ describe("a struck vessel hailed to send her boat (T62)", () => {
     expect(w.t - t0).toBeGreaterThan(300);
     expect(w.t - t0).toBeLessThan(900);
     const said = describeEvent(taken, w)!;
-    expect(said).toContain("Sainte-Anne is ours, sir. Mr Lisle has gone across in her own boat with five men, and our colours fly over hers.");
+    expect(said).toContain("Sainte-Anne is ours, sir. Mr Lisle has gone across in her own boat with three men, and our colours fly over hers.");
     expect(said).toContain("Her master is aboard us with his papers, a prisoner.");
     // Said once: no other report of her boat on the way.
     expect(es.filter((e) => describeEvent(e, w)?.includes("prisoner")).length).toBe(1);
@@ -122,7 +122,7 @@ describe("her boat seen coming across (T168, the user's UAT)", () => {
       "Officer of the watch: The Sainte-Anne's getting her boat in the water, sir.",
       "Officer of the watch: Her boat's pulling across, sir.",
       "Officer of the watch: Her boat's alongside, sir: her master's coming up the side with his papers.",
-      "Officer of the watch: Mr Lisle is away to her with five men.",
+      "Officer of the watch: Mr Lisle is away to her with three men.",
       expect.stringContaining("Sainte-Anne is ours, sir."),
     ]);
     for (const e of told.slice(0, 4)) for (const mode of ["normal", "aggressive"] as const) expect(interrupts(e, 1, mode)).toBe(false);

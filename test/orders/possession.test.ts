@@ -1,12 +1,12 @@
 /**
  * Taking possession by boat (docs/design/the-convoy-and-the-summons.md, section 5): the cutter goes to
- * the struck vessel named and to nothing else, comes alongside her lee side and puts five men aboard;
+ * the struck vessel named and to nothing else, comes alongside her lee side and puts a prize crew of three aboard;
  * she lies by that prize until the ship signals her to take another, or recalls her.
  */
 import { describe, expect, it } from "vitest";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
-import { officerOf, possess, PRIZE_CREWS } from "../../src/orders/boat-officer.ts";
+import { officerOf, possess } from "../../src/orders/boat-officer.ts";
 import { boatVessel, hoistOut } from "../../src/orders/boats.ts";
 import { colours, showColours } from "../../src/orders/colours.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
@@ -54,7 +54,7 @@ function scene(): World {
 }
 
 describe("taking possession by boat", () => {
-  it("sent to a struck merchant, the cutter goes alongside her and puts five men aboard: she is taken, under our colours", () => {
+  it("sent to a struck merchant, the cutter goes alongside her and puts three men aboard (T174): she is taken, under our colours", () => {
     const w = scene();
     struckAt(w, "marie-jeanne", 0, 3 * CABLE);
     expect(possess(w, "marie-jeanne")).toEqual({ ok: true, how: "away" });
@@ -64,7 +64,8 @@ describe("taking possession by boat", () => {
     expect(colours(ship(w, "marie-jeanne"))).toBe("british");
     const o = officerOf(w)!;
     expect(o.duty).toBe("lying-by");
-    expect(o.crews).toBe(PRIZE_CREWS - 1);
+    expect(o.men).toBe(7);
+    expect(out.find((e) => e.type === "PrizeBoarded")?.data?.men).toBe(3);
     const b = boatVessel(w)!.ship, mj = ship(w, "marie-jeanne").ship;
     expect(Math.hypot(b.x - mj.x, b.y - mj.y)).toBeLessThan(60);
   });
@@ -80,7 +81,7 @@ describe("taking possession by boat", () => {
     expect(Math.hypot(b.x - mj.ship.x, b.y - mj.ship.y)).toBeLessThan(mj.cls.hull.lwl / 2 + 40);
   });
 
-  it("lying by her first prize she does not go on to a second struck vessel until the ship signals her to; then she takes her", () => {
+  it("lying by her first prize she does not go on to a second struck vessel until the ship signals her to; then she takes her, and keeps four to pull home", () => {
     const w = scene();
     struckAt(w, "marie-jeanne", 0, 3 * CABLE);
     struckAt(w, "deux-freres", 3 * CABLE, 3 * CABLE);
@@ -93,7 +94,8 @@ describe("taking possession by boat", () => {
     const out = run(w, 1800, has("PrizeTaken", "deux-freres"));
     expect(cv(w, "deux-freres").state).toBe("taken");
     expect(out.some((e) => e.type === "BoatTakesSignal")).toBe(true);
-    expect(officerOf(w)!.crews).toBe(PRIZE_CREWS - 2);
+    expect(officerOf(w)!.men).toBe(4);
+    expect(officerOf(w)!.duty).toBe("lying-by");
   });
 
   it("with her last prize crew aboard, the empty cutter is taken in tow astern of that prize, and stays there as she sails (UAT)", async () => {
@@ -102,7 +104,7 @@ describe("taking possession by boat", () => {
     const w = scene();
     struckAt(w, "marie-jeanne", 0, 3 * CABLE);
     possess(w, "marie-jeanne");
-    officerOf(w)!.crews = 1; // her first prize crew already put aboard another
+    officerOf(w)!.men = 5; // five left: a crew of three would leave too few to pull, so all five go (T174)
     const out = run(w, 1800, has("PrizeTaken", "marie-jeanne"));
     const o = officerOf(w)!;
     expect(o.duty).toBe("in-tow");
@@ -131,7 +133,7 @@ describe("taking possession by boat", () => {
     possess(w, "marie-jeanne");
     run(w, 60);
     expect(possess(w, "deux-freres")).toEqual({ ok: false, why: "on her way" });
-    officerOf(w)!.crews = 0;
+    officerOf(w)!.men = 0;
     expect(possess(w, "deux-freres")).toEqual({ ok: false, why: "no men" });
   });
 

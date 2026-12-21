@@ -16,8 +16,7 @@ import { rangeTo } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
 import { bodyToWorld } from "../ship/outline.ts";
 import { HAIL } from "./boat-officer.ts";
-import { shipPrizeOfficer } from "./boats.ts";
-import { SHIP_PRIZE_CREW } from "./board-prize.ts";
+import { PRIZE_CREW, prizeCrewFor, shipPrizeOfficer } from "./boats.ts";
 import type { ConvoyVessel } from "./convoy.ts";
 import type { GameEvent } from "./types.ts";
 import { spokenName } from "./known.ts";
@@ -66,7 +65,7 @@ export function hailHerBoat(world: World, id: string): HailHerAnswer {
   if (!cv || cv.state !== "struck") return { ok: false, why: "not struck" };
   if (cv.herBoat) return { ok: false, why: "hailed" };
   if (!withinHail(world, id)) return { ok: false, why: "far" };
-  const officer = shipPrizeOfficer(world), men = SHIP_PRIZE_CREW;
+  const v = world.ships.find((x) => x.id === id), officer = shipPrizeOfficer(world), men = v ? prizeCrewFor(v.cls) : PRIZE_CREW;
   cv.herBoat = { phase: "lowering", next: world.t + LOWER_S, since: world.t, officer, men };
   return { ok: true, officer, men };
 }

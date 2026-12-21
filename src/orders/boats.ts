@@ -23,6 +23,7 @@ import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
 import { aboard, boatWorkInHand, queueHoistOut, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind, type SecureAnswer } from "../crew/boats.ts";
 import type { Weatherliness } from "../crew/master.ts";
+import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
 import { bodyToWorld } from "../ship/outline.ts";
 import { isSet } from "../ship/ship.ts";
@@ -257,10 +258,29 @@ export function hoistOutToTow(world: World, id: string = FIRST_CUTTER): HoistAns
   return r;
 }
 
-/** The prize crews a boat carries, and the men in each (BoatSpec; the cutter's two of five when left out). */
-export function prizeCrewsOf(cls: ShipClass, id: string): { crews: number; men: number } {
+/** The men a boat carries for prize crews (BoatSpec's crews times their men; the cutter's ten when left out). */
+export function prizeMenOf(cls: ShipClass, id: string): number {
   const b = cls.boats?.find((x) => x.id === id);
-  return { crews: b?.prizeCrews ?? 2, men: b?.prizeCrew ?? 5 };
+  return (b?.prizeCrews ?? 2) * (b?.prizeCrew ?? 5);
+}
+
+/**
+ * The prize crew a vessel takes, by her class (T174, item 1; the user: "Three for a small merchant"): an unarmed merchant
+ * of the chasse-marée's size or smaller SMALL_PRIZE_CREW, any other PRIZE_CREW (a prize of war, or a larger merchant in
+ * a later mission). The one place the size is decided. A boat keeps PULL_MEN to pull her home.
+ */
+export const PRIZE_CREW = 5, SMALL_PRIZE_CREW = 3, PULL_MEN = 4;
+export function prizeCrewFor(cls: ShipClass): number {
+  return !cls.armament?.length && cls.hull.displacement <= CHASSE_MAREE.hull.displacement ? SMALL_PRIZE_CREW : PRIZE_CREW;
+}
+
+/**
+ * The men a boat with `men` for prize crews puts aboard a prize that takes `need`: her crew, or all the boat has if that is
+ * fewer; and all of them (`last`, the empty boat taken in tow by the prize) if fewer than PULL_MEN would be left to pull.
+ */
+export function crewToPut(men: number, need: number): { men: number; last: boolean } {
+  const give = Math.min(men, need);
+  return men - give < PULL_MEN ? { men, last: true } : { men: give, last: false };
 }
 
 /** Who commands the boat away, in the officers' words. */
@@ -298,7 +318,7 @@ export function boatToSend(world: World): { boat: string; name: string; officer:
   const able = sailing.filter((b) => {
     const o = boatOfficerOf(boatVessel(world, b.id));
     // In tow astern of us she is free (T36): hauled up and manned, she goes; in tow of a prize she has no men left.
-    return !o || (o.duty === "in-tow" ? o.towedBy === ours(world).id : (o.crews ?? 1) > 0);
+    return !o || (o.duty === "in-tow" ? o.towedBy === ours(world).id : (o.men ?? 1) > 0);
   });
   const busy = (id: string) => boatOfficerOf(boatVessel(world, id))?.duty === "possessing";
   const b = able.find((x) => !busy(x.id)) ?? able[0];

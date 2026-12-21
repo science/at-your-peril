@@ -49,7 +49,7 @@ function cutterInTow(): World {
   run(w, 1200, has("BoatHoistedOut"));
   struckAt(w, "marie-jeanne", 0, 3 * CABLE);
   possess(w, "marie-jeanne");
-  officerOf(w)!.crews = 1;
+  officerOf(w)!.men = 5; // her last men (T174): a crew of three would leave too few to pull
   run(w, 1800, has("PrizeTaken", "marie-jeanne"));
   expect(officerOf(w)!.duty).toBe("in-tow");
   return w;

@@ -83,8 +83,8 @@ describe("one name for each vessel at each stage", () => {
     const w = knowTheFrenchIn(createFirstCommand(3));
     sighted(w, { rig: 0, force: 0 });
     w.convoy!.vessels.find((x) => x.id === "jeune-adele")!.state = "taken";
-    const taken: GameEvent = { t: w.t, type: "PrizeTaken", significance: 2, data: { vessel: "jeune-adele", name: "Jeune Adèle", officer: "Mr Lisle", men: 5 } };
-    expect(describeEvent(taken, w)).toMatch(/^First lieutenant: The chasse-marée is ours, sir: her papers name her the Jeune Adèle\. Mr Lisle has put five men aboard her/);
+    const taken: GameEvent = { t: w.t, type: "PrizeTaken", significance: 2, data: { vessel: "jeune-adele", name: "Jeune Adèle", officer: "Mr Lisle", men: 3 } };
+    expect(describeEvent(taken, w)).toMatch(/^First lieutenant: The chasse-marée is ours, sir: her papers name her the Jeune Adèle\. Mr Lisle has put three men aboard her/);
     keepKnown(w, ours(w));
     expect(bookOf(ours(w)).list["jeune-adele"]!.named).toBe(true);
     expect(describeEvent(taken, w)).toMatch(/^First lieutenant: The chasse-marée is ours, sir: her papers name her the Jeune Adèle\./);

@@ -46,8 +46,8 @@ describe("hail a struck vessel to send her boat, with every boat of ours away (T
     expect(out).toContain(OFFER);
     const yes = say(s, "yes");
     expect(yes).toContain("Sainte-Anne ahoy! Send your boat across, with your master and his papers!");
-    expect(yes).toContain("A midshipman and five men will go back to her in it, sir.");
-    expect(say(s, "next 20")).toContain("Sainte-Anne is ours, sir. A midshipman has gone across in her own boat with five men, and our colours fly over hers. Her master is aboard us with his papers, a prisoner.");
+    expect(yes).toContain("A midshipman and three men will go back to her in it, sir.");
+    expect(say(s, "next 20")).toContain("Sainte-Anne is ours, sir. A midshipman has gone across in her own boat with three men, and our colours fly over hers. Her master is aboard us with his papers, a prisoner.");
     expect(state(s, "sainte-anne")).toBe("taken");
   });
 

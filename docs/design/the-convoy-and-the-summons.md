@@ -272,7 +272,7 @@ same re-record.
   - So the first lieutenant asks to heave to first, as he already does when recovering a boat
     (`recovering-the-boat.md`).
 - **The boat's officer** sails or pulls to the prize's lee side, comes alongside her as she lies to,
-  and puts five men aboard.
+  and puts five men aboard (three in a merchant of the chasse-marée's size or smaller since T174).
   - That is possession: "The Marie-Jeanne is ours, sir. Mr Lisle has her."
   - The French colours come down for good, and she flies British colours over them.
   - The boat's officer is the coded officer who already sails the cutter ahead and back in working

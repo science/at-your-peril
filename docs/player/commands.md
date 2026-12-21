@@ -1623,10 +1623,10 @@ What the French make of you (help colours for the orders):
 
 Prizes: a shot near a merchant may make her strike (timid at once, ordinary one in two, stubborn
 only when hit; a broadside always); an escort by her captain's decision. Struck, she is yours when
-your cutter puts five men aboard under your colours (he offers to hoist them), lowered once the way
-is off; it lies by her, or goes on to a second. Or lay her aboard, or hail her to send her boat
-(seen pulled across and back; status says where). Left 2 min with nothing of ours within 3/4 mile,
-a struck merchant may run again.
+your cutter puts a prize crew aboard under your colours (he offers to hoist them), lowered once
+the way is off: three men in a merchant, five in a man-of-war. It lies by her, or goes on to a
+second. Or lay her aboard, or hail her to send her boat (seen pulled across and back; status says
+where). Left 2 min with nothing of ours within 3/4 mile, a struck merchant may run again.
 
   send the cutter to take possession of the Marie-Jeanne   (or take possession of her)
   fire at the Vigilante as they bear      names the vessel the guns are laid on

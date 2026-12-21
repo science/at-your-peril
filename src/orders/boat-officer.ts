@@ -43,7 +43,7 @@ import type { ShipClass } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { roundVessels, type Clearing } from "./clear-way.ts";
-import { ALONGSIDE_GAP, boatName, boatOfficerName, boatVessel, FIRST_CUTTER, HAUL_IN, prizeCrewsOf } from "./boats.ts";
+import { ALONGSIDE_GAP, boatName, boatOfficerName, boatVessel, crewToPut, FIRST_CUTTER, HAUL_IN, prizeCrewFor, prizeMenOf } from "./boats.ts";
 import {
   answerTo, executeHoist, GLASS, haulDown, hoistsFlying, hoistsOf, inSight, legible, makeHoist, MOST_POINTS, NOTICE_TIME, numberFor, READ_TIME,
   signalFor, type Hoist, type Signal,
@@ -141,8 +141,8 @@ export interface BoatOfficer extends Clearing {
   repeatedLeg?: number;
   /** The vessel he is going to take possession of, or lies by having taken her. */
   prize?: string;
-  /** Prize crews still in the boat (her `prizeCrewsOf` when she goes away to take one). */
-  crews?: number;
+  /** Men still in the boat for prize crews (her `prizeMenOf` when she goes away to take one; T174, item 1). */
+  men?: number;
   /** In tow: the prize she is towed astern of. */
   towedBy?: string;
   /** Pulling the last stretch to his prize under oars, her sails down (ticket T24). */
@@ -191,8 +191,6 @@ export interface BoatOfficer extends Clearing {
   muffled?: boolean;
 }
 
-/** The cutter's crew of ten makes two prize crews of five (the-first-command.md, "The boat"); other boats by `prizeCrewsOf`. */
-export const PRIZE_CREWS = 2;
 /** Prize crews go aboard within this of her side's point (m): the boat is alongside. */
 const ALONGSIDE_PRIZE = 15;
 /** Within this of that point he lets fly his sheets to come alongside slowly (m). */
@@ -565,7 +563,7 @@ export function sendToLieBy(world: World, vessel: string, id: string = FIRST_CUT
   if (!r.ok || r.fromTow) return r;
   const o = boatVessel(world, id)!.officer as BoatOfficer;
   o.signalled = { kind: "lie-by", vessel };
-  o.crews = prizeCrewsOf(ours(world).cls, id).crews;
+  o.men = prizeMenOf(ours(world).cls, id);
   return r;
 }
 
@@ -583,7 +581,7 @@ export function possess(world: World, prize: string, id: string = FIRST_CUTTER):
       return { ok: true, how: "from-tow" };
     }
     if (o.duty === "returning") return { ok: false, why: "returning" };
-    if (o.prize !== undefined && (o.crews ?? 0) <= 0) return { ok: false, why: "no men" };
+    if (o.prize !== undefined && (o.men ?? 0) <= 0) return { ok: false, why: "no men" };
     if (o.duty !== "lying-by") return { ok: false, why: o.duty === "possessing" || o.duty === "making-sail" ? "on her way" : "away" };
     if (hoistsOf(ours(world)).some((h) => (h.kind === "possess" || h.kind === "recall") && h.down === undefined)) return { ok: false, why: "hoisted" };
     makeHoist(world, ours(world), { kind: "possess", indicated: prize, dice: boat!, boat: id });
@@ -593,7 +591,7 @@ export function possess(world: World, prize: string, id: string = FIRST_CUTTER):
   if (!r.ok) return r;
   const n = boatVessel(world, id)!.officer as BoatOfficer;
   n.prize = prize;
-  n.crews = prizeCrewsOf(ours(world).cls, id).crews;
+  n.men = prizeMenOf(ours(world).cls, id);
   return { ok: true, how: "away" };
 }
 
@@ -603,15 +601,16 @@ function prizeSide(world: World, her: Vessel, boat: Vessel): Pt {
   return bodyToWorld(her.ship, 0, lee * (her.cls.hull.beam / 2 + boat.cls.hull.beam / 2 + PRIZE_GAP));
 }
 
-/** Going to his prize: steer for her lee side, letting fly as he closes; alongside, five men go aboard her. */
+/** Going to his prize: steer for her lee side, letting fly as he closes; alongside, her prize crew go aboard her (`crewToPut`). */
 function goToPrize(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: Said[]): void {
   const her = world.ships.find((v) => v.id === o.prize);
   if (!her) { lieBy(world, boat, o); return; }
   const at = prizeSide(world, her, boat), off = Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y);
   if (off <= ALONGSIDE_PRIZE) {
-    o.crews = Math.max(0, (o.crews ?? PRIZE_CREWS) - 1);
-    const last = o.crews === 0;
-    const men = prizeCrewsOf(ours(world).cls, boat.id).men;
+    // Her prize crew by her class (T174): three for a small merchant, five else; all the boat has left if too few would pull.
+    const put = crewToPut(o.men ?? prizeMenOf(ours(world).cls, boat.id), prizeCrewFor(her.cls));
+    o.men = (o.men ?? prizeMenOf(ours(world).cls, boat.id)) - put.men;
+    const last = put.last, men = put.men;
     said.push({ type: "PrizeBoarded", significance: 0, data: { ...named(world, boat.id), vessel: her.id, men, officer: boatOfficerName(ours(world).cls, boat.id), ...(last ? { last: true } : {}) } });
     if (last) takeInTow(world, boat, o, her);
     else if (o.next && world.convoy?.vessels.some((x) => x.id === o.next && x.state === "struck")) { o.prize = o.next; delete o.next; o.since = world.t; }
@@ -1054,7 +1053,7 @@ function haulUp(world: World, boat: Vessel, o: BoatOfficer): void {
   const plan = planFor(windKn(world));
   boat.officer = { kind: "boat", duty: "making-sail", since: world.t, course: [], leg: 0, plan, clear: false, sheer: 0, standingOff: false, runIn: false, say: [], hauled: true };
   if (send.course) boat.officer.given = send.course;
-  if (send.prize) { boat.officer.prize = send.prize; boat.officer.crews = prizeCrewsOf(ours(world).cls, boat.id).crews; }
+  if (send.prize) { boat.officer.prize = send.prize; boat.officer.men = prizeMenOf(ours(world).cls, boat.id); }
 }
 
 /** About how long making sail from the boat rope takes her, once manned (s; measured, T36: 24 s in force 3). For the words. */
@@ -1497,7 +1496,7 @@ export function carryOutSignal(world: World, boat: Vessel, steps: readonly Prize
   }
   else if (step.kind === "lie-by") {
     o.signalled = { kind: "lie-by", vessel: step.vessel };
-    o.crews ??= prizeCrewsOf(ours(world).cls, boat.id).crews;
+    o.men ??= prizeMenOf(ours(world).cls, boat.id);
     delete o.away;
     return;
   }
@@ -1597,7 +1596,7 @@ function keepBy(world: World, boat: Vessel, o: BoatOfficer, sg: Extract<BoatSign
   if (!her) { delete o.signalled; delete o.away; lieTo(world, boat); return; }
   if (struckState(world, her) === "struck") {
     const name = world.ships.find((v) => v.id === her.id)!.ship.name;
-    if ((o.crews ?? prizeCrewsOf(ours(world).cls, boat.id).crews) > 0) {
+    if ((o.men ?? prizeMenOf(ours(world).cls, boat.id)) > 0) {
       said.push({ type: "BoatBoardsStruck", significance: 1, data: { ...named(world, boat.id), vessel: her.id, prize: name } });
       delete o.signalled;
       delete o.away;

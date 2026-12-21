@@ -45,7 +45,7 @@ import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
 import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToSummon, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerMenFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
-import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, prizeCrewsOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
+import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, crewToPut, prizeCrewFor, prizeMenOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
 import { awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
@@ -610,10 +610,14 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
     return asked ? [aye, `${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}`] : [aye];
   }
   // A second prize ordered while the boat is hoisted out for another, or on her way to her (T83, item 5): she goes on
-  // to this one when she has put her first prize crew aboard, if she has men for two.
+  // to this one when she has put her first prize crew aboard, if she has men for two (T174: crews by the prize's class).
   const hoisting = me.boats.sendTo?.boat === id ? me.boats.sendTo : undefined, bo = officerOf(world, id);
-  const first = hoisting?.vessel ?? (bo && (bo.duty === "possessing" || bo.duty === "making-sail") && bo.prize !== undefined && (bo.crews ?? 0) >= 2 ? bo.prize : undefined);
-  if (first && first !== her.id && (hoisting ? prizeCrewsOf(me.cls, id).crews >= 2 : true)) {
+  const forTwo = (men: number, first: string) => {
+    const cls = world.ships.find((v) => v.id === first)?.cls;
+    return !!cls && !crewToPut(men, prizeCrewFor(cls)).last;
+  };
+  const first = hoisting?.vessel ?? (bo && (bo.duty === "possessing" || bo.duty === "making-sail") && bo.prize !== undefined && forTwo(bo.men ?? 0, bo.prize) ? bo.prize : undefined);
+  if (first && first !== her.id && (hoisting ? forTwo(prizeMenOf(me.cls, id), first) : true)) {
     if (hoisting) hoisting.then = her.id; else bo!.next = her.id;
     const firstName = spokenName(world, first) ?? world.ships.find((v) => v.id === first)?.ship.name ?? "her";
     const how = hoisting ? `The ${name} is being hoisted out for the ${firstName}` : `The ${name}'s on her way to the ${firstName}`;
@@ -630,7 +634,7 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
     case "stove": return [`The ${name}'s stove, sir: she'll not swim again today.`];
     case "hauling in": return [`The ${name}'s not alongside yet, sir: they're hauling her in.`];
     case "on her way": return [`${Name}'s on her way to ${going ?? "her"}, sir.`];
-    case "no men": return offerRecall(world, id, "no-men") ? [inquiryWords(world.officers.inquiry!, world)] : [`${Name} has put both her prize crews aboard, sir. Recall her, and she can take more men.`];
+    case "no men": return offerRecall(world, id, "no-men") ? [inquiryWords(world.officers.inquiry!, world)] : [`${Name} has put all her men into prizes, sir. Recall her, and she can take more men.`];
     case "returning": return [`${Name}'s on her way back to us, sir.`];
     case "hoisted": return [`The signal is flying, sir: the ${name} has not answered it yet.`];
     case "away": return [`${Name}'s away on other work, sir.`];
@@ -1568,7 +1572,7 @@ function boatSignalAnswer(world: World, id: string, steps: PrizeStep[], note: st
   }
   // Sent to lie by a vessel with no prize crew left in her (T155, item 4): the signal is made, and the first lieutenant
   // offers to recall her for more men.
-  const left = boatOfficerOf(boatVessel(world, id)), empty = lie.kind === "lie-by" && !!left && (left.crews ?? 1) <= 0;
+  const left = boatOfficerOf(boatVessel(world, id)), empty = lie.kind === "lie-by" && !!left && (left.men ?? 1) <= 0;
   const r = signalBoat(world, id, given);
   if (r.ok && empty && offerRecall(world, id, "no-men")) return [...boatSignalWords(world, name, given, r.hailed, note), `${ROLE_NAMES["first-lieutenant"]}: ${inquiryWords(world.officers.inquiry!, world)}`];
   if (!r.ok) {

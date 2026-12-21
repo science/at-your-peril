@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { CABLE, knots, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { officerOf, possess } from "../../src/orders/boat-officer.ts";
-import { boatShapeId, boatVessel, hoistOut, prizeCrewsOf } from "../../src/orders/boats.ts";
+import { boatShapeId, boatVessel, crewToPut, hoistOut, prizeCrewFor, prizeMenOf } from "../../src/orders/boats.ts";
 import { scaledShape, shapeOf } from "../../src/ship/shape.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { colours, showColours } from "../../src/orders/colours.ts";
@@ -15,6 +15,9 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { CUTTER, JOLLY_DRAG } from "../../src/ship/classes/cutter.ts";
+import { CHASSE_MAREE } from "../../src/ship/classes/chasse-maree.ts";
+import { GUN_BRIG } from "../../src/ship/classes/gun-brig.ts";
+import { LUGGER } from "../../src/ship/classes/lugger.ts";
 import { createShip } from "../../src/ship/ship.ts";
 import { stepShip } from "../../src/sailing/step.ts";
 import { Rng } from "../../src/core/rng.ts";
@@ -59,8 +62,23 @@ describe("the jolly boat", () => {
       expect(jolly).toMatchObject({ crew: 5, prizeCrews: 1, prizeCrew: 3 });
       expect(cls.boats!.find((b) => b.id === "first-cutter")).toMatchObject({ vessel: "cutter", crew: 10, prizeCrews: 2, prizeCrew: 5 });
     }
-    expect(prizeCrewsOf(ALBATROSS, "jolly-boat")).toEqual({ crews: 1, men: 3 });
-    expect(prizeCrewsOf(ALBATROSS, "first-cutter")).toEqual({ crews: 2, men: 5 });
+    expect(prizeMenOf(ALBATROSS, "jolly-boat")).toBe(3);
+    expect(prizeMenOf(ALBATROSS, "first-cutter")).toBe(10);
+  });
+
+  it("a prize crew by the prize's class (T174): three for a small merchant, five for a prize of war; four kept to pull", () => {
+    expect(prizeCrewFor(CHASSE_MAREE)).toBe(3);
+    expect(prizeCrewFor(GUN_BRIG)).toBe(5);
+    expect(prizeCrewFor(LUGGER)).toBe(5);
+    // The cutter's ten: two small merchants and four left to pull home; a third takes the last four, and the boat in tow.
+    expect(crewToPut(10, 3)).toEqual({ men: 3, last: false });
+    expect(crewToPut(7, 3)).toEqual({ men: 3, last: false });
+    expect(crewToPut(4, 3)).toEqual({ men: 4, last: true });
+    // A gun-brig then a merchant: five, then the last five.
+    expect(crewToPut(10, 5)).toEqual({ men: 5, last: false });
+    expect(crewToPut(5, 3)).toEqual({ men: 5, last: true });
+    // The jolly boat's three to a gun-brig: all she has.
+    expect(crewToPut(3, 5)).toEqual({ men: 3, last: true });
   });
 
   it("sent to a struck merchant she puts her three men aboard and is taken in tow astern of the prize, her one crew gone", () => {
