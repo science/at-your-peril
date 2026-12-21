@@ -10,6 +10,7 @@ import { perceive } from "../present/view.ts";
 import { exerciseObjects } from "../exercise/exercise.ts";
 import { nameKey } from "../objects/objects.ts";
 import { isOurs, ours } from "../orders/world.ts";
+import { isOurBoat } from "../orders/boats.ts";
 import { trackedVessel, vesselNames } from "../orders/tracked.ts";
 import { gunTarget } from "../orders/firing.ts";
 import { isOurBoat } from "../orders/boats.ts";
@@ -156,7 +157,9 @@ export function contextFor(world: World): ParseContext {
   if (latest) ctx.sighted = latest.id;
   else if (near) ctx.sighted = near.id;
   // Our boats and our prizes: an order addressed to one is answered as such (addressee.ts).
-  const boats = world.ships.filter((v) => v !== me && isOurs(world, v)).map((v) => v.id);
+  // Our boats afloat (T155: this asked isOurs, true only of our own ship, so the list was always empty and a boat
+  // signalled was answered "not ours to order").
+  const boats = world.ships.filter((v) => v !== me && isOurBoat(world, v.id)).map((v) => v.id);
   const prizes = world.convoy?.vessels.filter((x) => x.state === "taken").map((x) => x.id) ?? [];
   if (boats.length || prizes.length) ctx.ours = { boats, prizes };
   if (me.guns?.fire === "held") ctx.heldForWord = true;
