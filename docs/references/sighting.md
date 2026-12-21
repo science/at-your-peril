@@ -330,6 +330,20 @@ could have been read.
 - **Estimate:** her force, by port count, at the port range above; her class, if she is one the
   officers would know, at the same range, with a chance of error for large merchantmen and prizes of
   foreign build.
+- **Qualified by `identifying-a-ship.md` (2026-12-20), and built so (T133,
+  `docs/design/the-glass-far-off.md`):** a judgement of her character and likely class comes before
+  the port count, as a supposition that may be wrong, from her rig, canvas and handling; end-on hides
+  her class as well as her rig; a pendant within about 4 miles is strong evidence; and an officer
+  sent aloft gives the masthead a glass.
+- **The figures the game reads (T133, question 9).** The stages read the ship shapes
+  (`src/ship/heights.ts`, `shape.ts`; `ship-shapes.md`), the figures the deck page draws by, so that
+  what the officers report matches what the captain sees. The heights are this note's (a frigate's
+  main truck 47 m, a brig-sloop's 35 m; `ship-shapes.md` 3.5 works a frigate's to about 42 m from
+  Steel, which is not used). The gap the rig is read by is from her foremost to her aftmost mast, so
+  it is larger than this note's fore-to-main figures: about 26 m in a frigate (with the mizzen), 15 m
+  in a brig-sloop or gun-brig, 16 m in a lugger, 12 m in a chasse-marée. By eye that reads a rig
+  further off than the ranges below; with a glass the air or the horizon limits first, so it matters
+  only at the masthead by eye.
 
 ### Small things are lost sooner
 

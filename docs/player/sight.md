@@ -88,25 +88,71 @@ your people call her by what they know.
 2. **Her rig:** "Officer of the watch: The strange sail is a brig, sir." From then on she is "the
    brig", and you may call her that. Her rig cannot be read while she is end-on to you, within
    about two points of bow or stern on.
-3. **Her colours,** if she shows any: "The brig is showing French colours, sir." If she changes
-   them, or hauls them down, you are told.
-4. **Her force:** "The brig is a brig-sloop of 18 guns, sir." Her ports must be above the horizon
+3. **What she looks to be:** after about five minutes of study, hull down or nearer, within twelve
+   miles: "Officer of the watch: The brig looks like a man-of-war, sir, by her royals and the square
+   spread of her yards: a brig-sloop, I should think. It's guess-work yet." This is a supposition,
+   and he may be wrong (below). She is still "the brig". It is not said once her ports have been
+   counted first: they say what she is.
+4. **Her colours,** if she shows any: "The brig is showing French colours, sir." If she changes
+   them, or hauls them down, you are told. Colours decide nothing until she fires under them.
+5. **Her force:** "The brig is a brig-sloop of 18 guns, sir." Her ports must be above the horizon
    and in view, so not when she is end-on. From then on she is "the brig-sloop", and still answers
-   to "the brig".
-5. **Her name:** read on her stern with the glass within two cables, from the deck: "Officer of the
+   to "the brig". If he had supposed her something else, he says so: "She's no gun-brig after all,
+   sir: the brig is a brig-sloop of 18 guns."
+6. **Her name:** read on her stern with the glass within two cables, from the deck: "Officer of the
    watch: The chasse-marée is the Jeune Adèle, sir: I can read her name on her stern." A prize
    taken is known by her papers: "First lieutenant: The chasse-marée is ours, sir: her papers name
    her the Jeune Adèle." From then on she is called by her name, and answers to it in your orders.
+
+### How sure he is
+
+What she looks to be is drawn against how often officers of the time were right, by her range.
+The figures are estimates from the logs and accounts (`docs/references/identifying-a-ship.md`):
+
+- **Beyond 6 miles:** man-of-war or merchantman, right two times in three; her class three in
+  five.
+- **4 to 6 miles:** four times in five; her class three in four.
+- **2 to 4 miles:** nine times in ten, her class too. A man-of-war's pendant, seen in fair air,
+  settles that she is one (though a privateer may wear one falsely). Here he also gives an opinion
+  of where she was built: "A Frenchman by the cut of her sails, though she shows British colours."
+  He is right four times in five, and no better than one in two where her colours are not her
+  build's (a prize keeps her build; a ruse hides it).
+- **1 to 2 miles:** nineteen times in twenty; within a mile, in daylight, he is sure.
+
+Haze, dusk and an end-on aspect make him wrong more often, and when he is wrong about her class
+he errs toward the larger: a gun-brig called a brig-sloop, a frigate a two-decker. End-on, her
+class is no better than a guess. He gives his reason in a few words: her royals and the spread of
+her yards far off, the way she handles her canvas, her pendant, the crowd on her deck. Paint is
+never a reason: in 1796 it told nothing of a man-of-war.
+
+He looks at her again as she comes within four miles, two miles and one, and speaks when he
+changes his mind: "The brig is no brig-sloop, sir, I think: a gun-brig, rather, by her pendant."
+
+Ask the master "what do you make of her?" and, until her ports are counted, he gives the same
+supposition. Study her through your own glass on the deck (`study the brig`, or hold the glass on
+her in the captain's view) and your own look is added under her course and sails: "a man-of-war,
+a gun-brig, by her look; French-built".
+
+### An officer aloft with a glass
+
+"Take a glass to the masthead" (or "Mr Lisle, take a glass to the masthead", "send an officer
+aloft with a glass") sends Mr Lisle up, or the next officer if he is away in a boat. After a
+minute's climb the masthead reads a strange sail with a glass, as the deck does, and sees her
+beyond the deck's horizon: "Mr Lisle, at the masthead: Deck there! The strange sail is a brig,
+sir." He is away from the deck while he is up there: he comes down to his guns when you beat to
+quarters ("Mr Lisle has come down from the masthead to his guns, sir"), and to take his boat when
+she is sent away; he is not sent at quarters. "Come down from the masthead" calls him down.
 
 Every officer calls her by the same words at each stage: the officer of the watch, the first
 lieutenant and the master's list alike. Nothing is said of a vessel nobody aboard has sighted,
 and her striking is told once.
 
 The officer of the watch reads her with his glass, so the deck makes her out at about eight
-times the range the eye alone would allow; the masthead lookout sees by eye. The air limits both
+times the range the eye alone would allow; the masthead lookout sees by eye, unless an officer is
+up there with a glass. The air limits both
 alike: in haze or near fog, her rig is read only well inside the distance she is seen at, and her
 colours and ports nearer still. Each stage takes a while to read with the glass on her: her rig
-about a minute, her colours twenty seconds, her ports two minutes.
+about a minute, what she looks to be five minutes, her colours twenty seconds, her ports two minutes.
 
 A vessel known by name from the start of a level is not made out in stages: you know her already.
 
@@ -148,7 +194,7 @@ For a vessel in sight he then says what he can make of her force, and it grows a
 - Her rig made out: "She's brig-rigged." (or ship-rigged, a lugger, cutter-rigged).
 - Within about two miles, with her side toward you: her ports a side, and what she looks to be,
   a man-of-war, a privateer or a merchantman. "She's brig-rigged, with six ports a side: a
-  man-of-war, by her look: her ports painted, and a crowd on deck."
+  man-of-war, by her ports and the crowd on her deck."
 - Within about a mile: a guess at the weight of her long guns, given as her true size and the
   next heavier ("I'd guess sixes or eights, long guns"), so the guess is never lighter than the
   truth. If she carries carronades he says there are short guns among them, and inside about four

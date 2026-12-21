@@ -613,6 +613,40 @@ The user's interview (tickets.md T134), after T120 measured that a cheer bought 
   as before. Golden untouched: no golden script cheers, and the frames carry none of the new fields.
 - Tests: `test/orders/disguise.test.ts`, "T134". Help `disguise`, `docs/player/first-command.md`, the design's
   "Disguise" section.
+### T133: the glass far off (2026-12-20, glass-far worktree, session ce)
+
+The user's interview on T129 part 2 (tickets.md T133; the plan `the-glass-far-off.md`, with its "As built"; the
+research `docs/references/identifying-a-ship.md`). What our officers make of a strange sail before her ports are
+counted, and how sure.
+
+- **`src/orders/character.ts`** (new, shared code; nothing of the French reads it yet): the truth (`characterOf`:
+  man-of-war, privateer, merchantman), each rig's ladder of class words, `buildOf` by class; `judge(dice, facts)`
+  draws character, class and, within 4 miles, build against `SURE` by band (`bandOf`: beyond 6, 4 to 6, 2 to 4, 1 to
+  2, within 1 mile), errors half as likely again in haze, dusk or end-on (`LEAN`), class errors one size up; a
+  pendant within 4 miles in fair air makes her a man-of-war. The words: `firstWords`, `againWords`,
+  `supposedWords`, `studyLooks`.
+- **`stages.ts`:** a fourth detail, `character`, between rig and force (`READING` 300 s; `CHARACTER_WITHIN` 12
+  miles; her truck's lower 30% hidden at most; 10% contrast); skipped once her force is read. `judgeHer` draws on
+  `world.umpires["judge:<id>"]`, seeded by `seedFor` without drawing from the world's stream, so nothing else moves.
+  `judgeFacts`, `endOnTo`. The masthead has the glass's gain while an officer is aloft (`glassAloft`).
+- **`known.ts`:** `Known.judged` (the last judgement) and `lookingAgain`; `lookAgain` judges her again a minute after
+  she comes into a nearer band, and reports only a changed opinion or her build given for the first time. A force
+  report carries `after` when the judgement differed ("She's no gun-brig after all, sir"). `MadeOut` detail
+  `character` (with `again`), and `aloft` (the officer's name) on a masthead report while he is up.
+- **`force.ts`:** "what do you make of her?" gives the supposition until her ports are counted; "by her ports and the
+  crowd on her deck" in place of "her ports painted" (question 8). **`study.ts`:** `Study.looks`, the captain's own
+  supposition, carried in the frame and drawn under her sails on the deck page (`tools/deck/src/study.ts`).
+- **`src/orders/aloft.ts`** (new): `sendAloft`, `callDown`, `glassAloft`, `stepAloft` (down at quarters, or when his
+  boat is away; `AloftDown`). `Vessel.aloft`. The order: intent `glass-aloft` (`down?: true`), `readGlassAloft` in
+  `deck-lexicon.ts`, `aloftAnswer` in `cli/deck.ts`; fixture groups `glass-aloft`, `glass-aloft-down`; in
+  `WAITING_FOR_RERECORD`, with the rerecord-queue entry "T133".
+- **Help:** a new topic `glass` (the stages, how sure at each range, the order); `sight`'s stages paragraph points to
+  it. `docs/player/sight.md` "Making out a strange sail", "How sure he is", "An officer aloft with a glass".
+  `docs/references/sighting.md` notes the figures the game reads (question 9).
+- **What moved:** nothing in the first command (its vessels are known by name from the start). Tests:
+  `test/orders/character.test.ts`, `glass-far.test.ts`, `aloft.test.ts`, additions to `force.test.ts`,
+  `study.test.ts`, `test/deck/study.test.ts`, and `test/cli/glass-aloft.test.ts`.
+- **Not built** (the plan's "Not built now"): disguise of her look, expectation, the French judging us by it.
 
 ### T128: the wear that went the tacking way (2026-12-19, wear-way worktree, session 21)
 

@@ -59,6 +59,7 @@ Type help <topic> for any of these:
   status     what each part of the status line and the reports means
   speech     plain speech, the three tiers, keys, 'I don't understand'
   sight      how far off things are seen, from the deck and from the masthead; fog banks; night
+  glass      a strange sail made out by stages: what the officers suppose her, and how sure
   chart      go below to the chart in your cabin, and back on deck; the pencil marks and the eraser
   deck       play from your own quarterdeck in the browser, seeing only what you could see
   record     keep the orders to replay a game exactly; the journal of what you typed
@@ -1810,11 +1811,8 @@ on the larboard bow"); a thing lost in fog or the dark is reported, and again wh
   marks                       what is in sight, what the masthead reports that the deck cannot
                               see, and what was lost in fog: where it was last seen, how long ago
 A sail whose name nobody aboard knows is "the strange sail" (or "the sail"). As she closes she is
-made out by stages, each reported once: her rig ("the strange sail is a brig, sir"; she is then
-"the brig"), her colours if she shows any, and her force ("a brig-sloop of 18 guns"; then "the
-brig-sloop"). Her rig is not read while she is end-on. Her name is read on her stern within two
-cables, or from her papers when she is taken. An order about a vessel out of sight is answered
-with where she was last seen.
+made out by stages: her rig, what she looks to be, her colours, her force, her name (help glass).
+An order about a vessel out of sight is answered with where she was last seen.
 
 Ranges are judged by eye and the glass, so they are rounded: to the half cable inside five
 cables, the cable inside two miles, the half mile inside five miles, the mile beyond. A ship
@@ -1828,6 +1826,47 @@ whose hull is below the horizon is "hull down": her bearing is known, her range 
   study the brig [harm]       her course, speed and sails through the glass (and her harm); the
                               captain's view sends it when the glass is held on her 2 s (5 s)
                               a mile off; at once close aboard, longer far off
+More: docs/player/sight.md
+```
+
+## help glass: Making out a strange sail: what the glass tells, and how sure
+
+Also found by: stages, strange sail, character, glass aloft, masthead, what is she, her build. The guide's page: [Making out a strange sail: what the glass tells, and how sure](sight.md).
+
+```text
+MAKING OUT A STRANGE SAIL
+
+As a strange sail closes she is made out by stages, each reported once:
+  1. A sail, on a bearing: "Sail ho!"
+  2. Her rig: "The strange sail is a brig, sir." She is then "the brig". Not read end-on.
+  3. What she looks to be, after five minutes' study, hull down or nearer: "The brig looks like a
+     man-of-war, sir, by her royals and the square spread of her yards: a brig-sloop, I should
+     think. It's guess-work yet." A supposition, and he may be wrong.
+  4. Her colours, if she shows any. They decide nothing until she fires under them.
+  5. Her force, her ports counted: "The brig is a gun-brig of 10 guns, sir." Now it is known; if
+     he supposed otherwise: "She's no brig-sloop after all, sir." Not read end-on.
+  6. Her name, on her stern within two cables, or from her papers when she is taken.
+
+What he can tell, and how often he is right (in fair air, broadside on):
+  beyond 6 miles   man-of-war or merchantman two times in three; her class three in five
+  4 to 6 miles     four in five; her class three in four
+  2 to 4 miles     nine in ten, her class too; a man-of-war's pendant settles that she is one;
+                   where she was built: "a Frenchman by the cut of her sails, though she shows
+                   British colours" (a prize keeps her build)
+  1 to 2 miles     nineteen in twenty; within a mile, sure in daylight
+Haze, dusk and end-on make him wrong more often, and he errs toward the larger (a gun-brig
+called a brig-sloop, a frigate a two-decker). End-on, her class is a guess. He looks again as
+she comes within 4, 2 and 1 miles, and says so when he changes his mind: "The brig is no
+brig-sloop, sir, I think: a gun-brig, rather, by her pendant." Paint is no evidence.
+
+  what do you make of her?    the master gives what she is supposed until her ports are counted
+  study the brig              your own look through the glass adds what you make of her
+  take a glass to the masthead
+                              Mr Lisle goes aloft with a glass (a minute's climb): the masthead
+                              then reads her as the deck does, beyond the deck's horizon, and he
+                              reports in his own name. He comes down to his guns at quarters, or
+                              to take his boat; not sent at quarters
+  come down from the masthead calls him down
 More: docs/player/sight.md
 ```
 

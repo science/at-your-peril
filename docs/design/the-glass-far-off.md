@@ -97,3 +97,28 @@ frame, fixture lines in every tier, a Jev verb and the model's kind; its words w
 4. The officer aloft: the order through the parser, the masthead with a glass, the cost.
 5. Help (a topic `glass`), `docs/player/sight.md`, `sighting.md`'s note; the first command's demo and strategy
    tests measured; the handoff and the UAT guide.
+
+## As built (2026-12-20)
+
+Steps 1 to 5 are built as planned. What differs, and what was found:
+
+- **The stage reads like the rig.** At first it needed 15% of her contrast, which put it short of the rig in a clear
+  day (at 10 miles in twenty-mile air the rig was read and her character never). It needs 10%, as the rig does; the
+  horizon (her truck's lower 30% hidden at most) and the 12 miles limit it.
+- **A pendant settles it.** A man-of-war's pendant seen within 4 miles in fair air makes her a man-of-war in his
+  words, never a merchantman; her class is still drawn.
+- **Her ports counted first, no supposition.** Within about 4 miles broadside on, the force stage (two minutes)
+  comes before the character stage (five), and then nothing is supposed. The supposition is heard further off, or
+  when she is end-on.
+- **Build by class** (`buildOf` in `character.ts`), not a field on `ShipClass`: the French classes French, ours
+  English.
+- **Paint.** The master's answer within two miles said "a man-of-war, by her look: her ports painted, and a crowd on
+  deck". Question 8 says paint is no evidence: it says "a man-of-war, by her ports and the crowd on her deck".
+- **The captain's study** adds his own supposition (`Study.looks`, drawn on the same dice as his officers'), shown
+  under her sails on the deck page.
+- **The officer aloft** is Mr Lisle, or the next officer if he is away in a boat (`shipPrizeOfficer`). He reports a
+  masthead stage in his own name ("Mr Lisle, at the masthead: Deck there! ...").
+- **What moved in the first command:** nothing. Its French vessels are known by name from the start (the book is
+  first kept with them in sight), so no stage is made out of them, and the judgements draw on their own dice. The
+  first command's demo, its strategies, its real-damage demo, the player's words, and the thick-weather, chart,
+  landing and week demos pass unchanged.
