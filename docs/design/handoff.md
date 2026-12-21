@@ -991,6 +991,13 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
   `issueOrder` (orders.ts): an order to make sail that fills her away drops the kept plan. Our own ship had the same
   fault ("heave to", "make topsails" as she lay, then "make all plain sail" filled away under topsails). Test
   `test/orders/fill-away-plan.test.ts`.
+- Item 1, prize crews by the prize's class: `prizeCrewFor` (boats.ts), three for an unarmed merchant of the
+  chasse-marée's displacement or less, five else; the boat counts her men (`BoatOfficer.men`, `prizeMenOf`: the
+  cutter's ten, the jolly boat's three) and `crewToPut` keeps PULL_MEN (four) in her, the rest going too, and the boat
+  towed by the prize, only when fewer would be left. The ship's own crew across and a struck vessel's own boat take
+  the same figure. Measured, the first command over 20 seeds, real damage, the escorts together, three against five:
+  every seed identical (ruse won 18, 6 merchants taken, par 6; straight won 14, none taken). The scripted plans take
+  at most one merchant a game, so the second crew and the boat sent back for men never arise in them.
 - Item 3, the rest. The cutter "not ours to order" at t 3669 was mended by T155 item 1 (the context's list of our
   boats was always empty); `test/cli/follow-us.test.ts` holds that no signal to our cutter, away or aboard, gets that
   line. A struck vessel with no prize crew of ours: the parse context lists them (`ParseContext.struck`), a signal to
