@@ -34,7 +34,7 @@ describe("the great guns at a mark, played through the REPL", () => {
     expect(say(s, "bring to by the cask", log).join("\n")).toMatch(/aye aye, sir/i);
     until(s, "next 2", () => has(log, /Cleared for action, sir/), log);
     // The gunner draws the damp sea charges and loads fresh from the ship's own stores (every-order-understood.md, O2).
-    expect(has(log, /Cleared for action, sir\. The gunner has drawn the sea charges and loaded fresh from our own stores[\s\S]*four good broadsides/)).toBe(true);
+    expect(has(log, /Cleared for action, sir, and the sails wetted\. The gunner has drawn the sea charges and loaded fresh from our own stores[\s\S]*four good broadsides/)).toBe(true);
     expect(say(s, "run out the starboard guns", log).join("\n")).toMatch(/aye aye/i);
     until(s, "next 2", () => w.ships[0]!.crew.manoeuvre?.kind === "heave-to" && w.ships[0]!.crew.manoeuvre.phase === "hove to", log);
     expect(has(log, /There's nothing to engage/)).toBe(false); // the mark is what she is at quarters for

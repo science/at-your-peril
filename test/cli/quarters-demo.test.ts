@@ -54,7 +54,7 @@ describe("quarters, played through the REPL", () => {
     for (let i = 0; i < 40 && !has(log, /Alongside, sir/, aboard); i++) say(s, "next 2", log);
     expect(say(s, "grapple her", log).join("\n")).toMatch(/Grapnels away, sir!/);
     for (let i = 0; i < 20 && !ex.progress.fast; i++) say(s, "next 1", log);
-    expect(has(log, /Cleared for action, sir\./, chase)).toBe(true);
+    expect(has(log, /Cleared for action, sir, and the sails wetted\./, chase)).toBe(true);
     expect(say(s, "boarders away", log).join("\n")).toMatch(/Away boarders, aye aye, sir!/);
     for (let i = 0; i < 20 && !ex.progress.finished; i++) say(s, "next 1", log);
     expect(ex.progress.taken).toBe(true);
