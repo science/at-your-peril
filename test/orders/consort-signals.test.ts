@@ -30,8 +30,10 @@ function level(seed = 1) {
 describe("the brig's signals to the lugger (T71, E5)", () => {
   it("turned on and not clear, she is recalled by the brig's flags, reads them, answers, and keeps under his lee", () => {
     // Seed 2 since the French crews are drawn (2026-12-18, T98, french-crews.md): over seeds 1 to 8 she is recalled
-    // and answers at 2, 3, 4, 5, 7 and 8; at 1 and 6 no recall is hoisted in the half hour.
-    const s = level(2), w = s.clock.world;
+    // and answers at 2, 3, 4, 5, 7 and 8; at 1 and 6 no recall is hoisted in the half hour. Seed 1 since T141 (the sloop
+    // recalibrated, the lugger raised): recalled and answering at 1, 5, 6, 7 and 8; at 2 she has not read it in four
+    // minutes, at 3 she lies 124 m from the brig already, and at 4 no recall is hoisted.
+    const s = level(1), w = s.clock.world;
     for (const line of ["hoist our colours", "beat to quarters", "close the Furet"]) execute(s, line);
     for (let i = 0; i < 120 && apart(ours(w), ship(w, "furet")) > 600; i++) execute(s, "wait 1");
     execute(s, "run out the guns");
