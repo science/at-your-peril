@@ -1066,15 +1066,19 @@ gave 21.3 minutes out of station; a least speed a knot under hers in place of 3 
 is left is mostly at her turns: he overruns his station as she turns and comes out of it slow. Golden unchanged (no
 golden script follows a boat long). `test/exercise/boat-in-hand.test.ts`.
 
-**T135 item 1, tried and held (2026-12-20, session 21; the user to decide).** The close work by the sail table's ladder
+**T135 item 1, tried and struck (2026-12-20, session 21; the user agreed: the hoy left as it is).** The close work by the sail table's ladder
 (`tabled` on the alongside keeper while he ranges up), measured by `./scripts/test.sh stages --seeds 1-8`, the normal
 way: before, close work 268 to 345 s (mean 298), touched her before fast at 2 of 8. By the table throughout, 253 to 648
 (mean 345): at seed 2 she hung fifteen metres astern of her place for five minutes, the table's steps too coarse for the
 last 0.4 kn. By the table and by eye within 40 m of her place: mean 324, touched 3 of 8; within 80 m, 252 to 415 (mean
 321), 2 of 8; within 120 m, 254 to 406 (mean 332), none. Found on the way: steps the table had given up on (`shunned`)
 went on barring his fixed ladder's rungs after "Alongside" while `tabled` stayed set, so when the grapnels parted he
-could not drop back (seed 3: two hours to make fast); the draft sets `tabled` only while he works by the table. Not
-landed: the coordinator's default (a), his own ladders kept.
+could not drop back (seed 3: two hours to make fast); the draft set `tabled` only while he worked by the table. Nothing
+on main sets `tabled` on that keeper, so the draft is not kept. The touches "before fast" are gentle: at seeds 1 and 2
+every one came after his "Alongside", while the grapnels were thrown, closing at 0.03 to 0.33 kn (gentle is under 0.5
+kn and costs nothing; only a hard blow, over 1.5, costs the fifteen minutes), the ships coming together as boarding
+meant. The spread of the close work matters only to the hoy's hidden par, and so to the master's word on a player's
+time. Decided: his own ladders kept.
 
 **Kept: the master's close work laying a vessel aboard varies.** `./scripts/test.sh stages --seeds 1-8`: the close work
 takes 268 to 345 s by the normal way (mean 298) and 346 to 468 s by the intercept (mean 405); she touched the hoy before

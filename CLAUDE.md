@@ -151,8 +151,9 @@ entry there, and here change only the line it changes.
   varies from 37 to 50 minutes over eight seeds (55 before T135 kept sail in hand following a boat),
   the master still out of station astern of her up to 5½ minutes where he overruns his station at
   her turns; the master's close work in laying a vessel aboard varies by a minute and a half on
-  its own fixed ladder of spilled sails (the sail table's ladder tried, T135: slower and no
-  steadier, the user to decide); the table of sail plans is wrong
+  its own fixed ladder of spilled sails (kept, the user, 2026-12-20: the sail table's ladder was
+  slower and no steadier, and its touches of the hoy are gentle, after "Alongside", and no fault);
+  the table of sail plans is wrong
   in two regimes: its cells read a knot or more high in light airs (what the master advises and
   the first lieutenant's reckoning read), and its ladders' tops read 1 to 2 knots high
   close-hauled in force 5 to 7 (what the master keeping a speed or station reads);
