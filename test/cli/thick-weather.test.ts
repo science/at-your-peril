@@ -45,9 +45,12 @@ describe("the captain's view, the demo script (thick weather)", () => {
     const next = say(s, "next", log).join("\n");
     expect(next).toMatch(/sir|Sail|lost/i);
     // 6. She is seen from the deck as a plain sail, then made out: a brig, her colours, her force.
-    waitFor(s, /The strange sail is a brig, sir\./, log, 60);
+    // A minute at a time (T141): the sloops close faster since the recalibration, and five minutes on her name is read.
+    waitFor(s, /The strange sail is a brig, sir\./, log, 300, 1);
+    // Her force is made out a minute or two after (T141; before it, in the same minute): she is the brig-sloop (T27: one
+    // name at each stage).
+    for (let i = 0; i < 5 && frame(s).things.find((t) => t.id === "sylphe")?.name === "the brig"; i++) say(s, "wait 1", log);
     const brig = frame(s).things.find((t) => t.id === "sylphe");
-    // Her force is made out in the same minute: she is the brig-sloop (T27: one name at each stage).
     expect(brig).toMatchObject({ shape: "albatross", name: "the brig-sloop" });
     // She answers to "the brig" now, and is chased by that name, never her own (make-for-and-intercept.md).
     expect(say(s, "make for the brig", log).join("\n")).toMatch(/Make for the brig-sloop, aye aye, sir\./);
