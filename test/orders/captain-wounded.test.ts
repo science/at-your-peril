@@ -6,7 +6,8 @@
 import { describe, expect, it } from "vitest";
 import { rulingsOf, stepRulings } from "../../src/orders/rulings.ts";
 import { stationOf } from "../../src/orders/cabin.ts";
-import { captainDown, CAPTAIN_AT, woundCaptain } from "../../src/orders/wounded.ts";
+import { captainDown, CAPTAIN_AT, fallOdds, FIRST_TAKES_DECK, woundCaptain } from "../../src/orders/wounded.ts";
+import { shockOdds } from "../../src/orders/nerve.ts";
 import { captainOf, createCaptain } from "../../src/orders/captain.ts";
 import { addVessel, ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -37,6 +38,20 @@ function rake(w: World, u: number, n: number): GameEvent[] {
   }
   return out;
 }
+
+describe("the first lieutenant takes the deck when the captain falls (T139, 2)", () => {
+  it("says so for all to hear: 'I have the ship! Stand to your guns!'", () => {
+    const w = fight();
+    expect(describeEvent(woundCaptain(w, "target"), w)).toMatch(/I have the ship! Stand to your guns!/);
+  });
+
+  it("which halves the shock's odds of breaking a crew, unless the officers are down already", () => {
+    const ordinary = { quality: 0, confidence: 0, belief: 0 };
+    expect(fallOdds(1, ordinary, true)).toBeCloseTo(shockOdds("captain-down", 1, ordinary) * FIRST_TAKES_DECK, 9);
+    expect(fallOdds(1, ordinary, false)).toBeCloseTo(shockOdds("captain-down", 1, ordinary), 9);
+    expect(FIRST_TAKES_DECK).toBeLessThan(1);
+  });
+});
 
 describe("the captain wounded and carried below (--nerve)", () => {
   it("grape sweeping the quarterdeck where he stands strikes him down at last; he is carried below to the cockpit", () => {

@@ -184,7 +184,7 @@ export function liftNerve(world: World, v: Vessel, group: string | "all", amount
  * odds that rise as its nerve falls (shockOdds). A group that breaks jolts the rest. Nothing
  * with nerve off or the ship not at quarters. Returns the groups that broke.
  */
-export function nerveShock(world: World, v: Vessel, kind: ShockKind, data: { groups?: string[]; by?: string } = {}): string[] {
+export function nerveShock(world: World, v: Vessel, kind: ShockKind, data: { groups?: string[]; by?: string; soften?: number } = {}): string[] {
   const n = v.nerve;
   if (!world.nerve || !n) return [];
   n.shocks.push(data.by ? { t: world.t, kind, by: data.by } : { t: world.t, kind });
@@ -196,7 +196,7 @@ export function nerveShock(world: World, v: Vessel, kind: ShockKind, data: { gro
     (g.jolts ??= []).push({ amount: SHOCK_JOLT, at: world.t });
     if (g.state !== "holding" && g.state !== "flagging") continue;
     if (tooFewToBreak(v, id)) continue;
-    if (rng.next() < shockOdds(kind, nerve, companyOf(v).groups[id] ?? PAR_TEMPER)) { breakGroup(world, g); broke.push(id); }
+    if (rng.next() < shockOdds(kind, nerve, companyOf(v).groups[id] ?? PAR_TEMPER) * (data.soften ?? 1)) { breakGroup(world, g); broke.push(id); }
   }
   for (const id of broke) for (const [other, g] of Object.entries(n.groups)) if (other !== id) (g.jolts ??= []).push({ amount: CONTAGION, at: world.t });
   return broke;

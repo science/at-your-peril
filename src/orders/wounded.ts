@@ -15,7 +15,8 @@ import type { ShipClass } from "../ship/types.ts";
 import { onDeck, stationOf } from "./cabin.ts";
 import { captainOf, createCaptain } from "./captain.ts";
 import { hasStruck } from "./strike.ts";
-import { nerveShock } from "./nerve.ts";
+import { nerveShock, shockOdds } from "./nerve.ts";
+import type { Temper } from "../crew/company.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type Vessel, type World } from "./world.ts";
 
@@ -25,9 +26,20 @@ export const CAPTAIN_AT = -0.35;
 export const CAPTAIN_REACH = 5;
 /**
  * The chance that a man put out of action at the captain's very place is the captain (ESTIMATE): set so that the coded
- * captain is struck down in about one first command in five (the-captain-wounded.md, W4 measures it).
+ * captain is struck down in about one first command in ten (T139, 2: the user's choice, from one in five; W4's measure).
  */
-export const CAPTAIN_SHARE = 0.065;
+export const CAPTAIN_SHARE = 0.0325;
+/**
+ * The first lieutenant takes the deck at once, for all to hear (T139, 2: the user's choice): the shock of the captain's
+ * fall to each crew is this much of its odds (ESTIMATE), unless the officers are down already.
+ */
+export const FIRST_TAKES_DECK = 0.5;
+
+/** A crew's odds of breaking at the captain's fall, the first lieutenant taking the deck or not (T139, 2). */
+export function fallOdds(nerve: number, temper: Temper, firstOnDeck: boolean): number {
+  return shockOdds("captain-down", nerve, temper) * (firstOnDeck ? FIRST_TAKES_DECK : 1);
+}
+
 /** Carried down three ladders to the cockpit (s; ESTIMATE). */
 export const CARRY_S = 60;
 /** A midshipman runs an order up from the cockpit to the first lieutenant, in action (s; ESTIMATE). */
@@ -90,7 +102,9 @@ export function woundCaptain(world: World, by: string): GameEvent {
   world.wounded = { t: world.t, by };
   world.officers.inquiry = null; // a question put to him goes unanswered: the first lieutenant decides now
   // The worst shock of all to her people (the-remedies.md, R1; 21's K2): nothing with --nerve off or before quarters.
-  nerveShock(world, ours(world), "captain-down");
+  // The first lieutenant takes the deck, unless the officers are down already (T139, 2).
+  const officersDown = !!ours(world).nerve?.shocks.some((s) => s.kind === "officers-down");
+  nerveShock(world, ours(world), "captain-down", officersDown ? {} : { soften: FIRST_TAKES_DECK });
   const c = stationOf(world);
   world.cabin = { ...c, at: "deck", moving: { to: "below", from: world.t, arrives: world.t + CARRY_S } };
   return { t: world.t, type: "CaptainWounded", significance: 3, data: { by } };

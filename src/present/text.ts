@@ -268,7 +268,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     const was = e.data?.was ? `The ${e.data.was} ${why}, sir. ` : "";
     return spoken("first-lieutenant", e.data?.name ? `${was}I'm engaging the ${e.data.name}.` : `${was}There's none fighting us now. I await your orders, sir.`);
   }
-  if (e.type === "CaptainWounded") return `(You are struck down.)\n${spoken("first-lieutenant", "The captain's hit! Carry him below, handsomely there. I have the ship, sir.")}`;
+  if (e.type === "CaptainWounded") return `(You are struck down.)\n${spoken("first-lieutenant", "The captain's hit! Carry him below, handsomely there. I have the ship! Stand to your guns!")}`;
   const words = eventWords(e, world);
   // An officer aloft with a glass reports in his own name (aloft.ts, T133).
   if (words !== null && e.type === "MadeOut" && typeof e.data?.aloft === "string") return `${e.data.aloft}, at the masthead: ${words}`;
