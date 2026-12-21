@@ -1597,8 +1597,7 @@ What the French make of you (help colours for the orders):
   - Under your own colours they know you within two miles; under none, within a mile.
   - Under French colours they take you for a friend: an escort's officers see through you within
     three cables, a merchant's master at about half a mile (help disguise); a stubborn master
-    never. A merchant nearer you than the gun-brig comes to you, to sail astern
-    of you; the rest gather on the gun-brig.
+    never. A merchant nearer you than the gun-brig falls in astern of you; the rest gather on her.
   - They judge by what they see, not through fog; a gun is heard five miles off. A merchant seen
     to strike tells all within two miles. An escort that loses you searches, then listens.
   - A merchant who finds you out gives the alarm (an ensign at her masthead, a musket): heard a
@@ -1612,8 +1611,9 @@ What the French make of you (help colours for the orders):
 Prizes: a shot near a merchant may make her strike (timid at once, ordinary one in two, stubborn
 only when hit; a broadside always); an escort by her captain's decision. Struck, she is yours when
 your cutter puts five men aboard under your colours (he offers to hoist them), lowered once the way
-is off; it lies by her, or goes on to a second. Or lay her aboard, or hail her. Left 2 min with
-nothing of ours within 3/4 mile, a struck merchant may run again.
+is off; it lies by her, or goes on to a second. Or lay her aboard, or hail her to send her boat
+(seen pulled across and back; status says where). Left 2 min with nothing of ours within 3/4 mile,
+a struck merchant may run again.
 
   send the cutter to take possession of the Marie-Jeanne   (or take possession of her)
   fire at the Vigilante as they bear      names the vessel the guns are laid on

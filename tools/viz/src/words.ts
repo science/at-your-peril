@@ -22,6 +22,11 @@ export function coloursText(f: Partial<Pick<ShipFrame, "colours" | "nation" | "p
 export const COLOURS_COLOR: Record<string, number> = { french: 0x7aa7ff, british: 0xff7a7a };
 const NAME = 0xc9d6de, FRIEND = 0x9ec5a8, ENEMY = 0xe07a5f, HOLD = 0xe0b04f, STRUCK = 0xf2e8c9;
 
+/** A struck vessel's own boat hailed for (T168): her name, where she is in her errand and how she goes. */
+export function herBoatText(b: { name: string; stage: string; going: "oars" | "lying" | "sail" }): string {
+  return `${b.name}: ${b.stage}, ${GOING[b.going]}`;
+}
+
 /** Her lines, each with its colour: her name first. */
 export function vesselLines(f: Partial<Words> & { name: string }): { text: string; color: number }[] {
   // Her letter in our book first, while she is a stranger to us (T150).

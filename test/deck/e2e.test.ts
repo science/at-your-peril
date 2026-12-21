@@ -1186,6 +1186,53 @@ describe.skipIf(!RUN)("our boat in the water, named on her side (T122, the user'
   }, 30_000);
 });
 
+describe.skipIf(!RUN)("a struck vessel's own boat seen coming across (T168, the user's UAT)", () => {
+  let browser: Browser, page: Page, server: VizServer;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
+    const { createFirstCommand } = await import("../../src/exercise/first-command.ts");
+    const { quietScene, struckAt, run } = await import("../orders/prize-scene.ts");
+    const { hailHerBoat } = await import("../../src/orders/her-boat.ts");
+    const { CABLE } = await import("../../src/core/units.ts");
+    // The Sainte-Anne struck half a cable and more on our beam, hailed for her boat, which is pulling across.
+    const w = createFirstCommand(1);
+    quietScene(w);
+    struckAt(w, "sainte-anne", 0, 0.6 * CABLE);
+    hailHerBoat(w, "sainte-anne");
+    run(w, 240);
+    const session = createSession(w, { seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("draws her boat on the water under oars, named as hers", async () => {
+    type O = { __deck: DeckHandle & { oars(id: string): number } };
+    await page.waitForFunction(() => (window as unknown as O).__deck.oars("sainte-anne:boat") === 4, undefined, { timeout: 10_000 });
+    await page.waitForFunction(() => [...document.querySelectorAll("#labels .label")].some((e) => /Sainte-Anne's boat/.test(e.textContent ?? "")), undefined, { timeout: 10_000 });
+    if (SHOTS) {
+      // From the starboard side of the quarterdeck, clear of the ensign, looking toward her boat.
+      await page.keyboard.press("Alt+KeyD");
+      const yaw = await page.evaluate(() => { const f = (window as unknown as { __deck: { latest(): { own: { heading: number }; things: { id: string; dx: number; dy: number }[] } } }).__deck.latest()!; const b = f.things.find((t) => t.id === "sainte-anne:boat")!; return ((Math.atan2(b.dx, b.dy) * 180) / Math.PI - f.own.heading + 540) % 360 - 180; });
+      await page.evaluate((y) => { const l = (window as unknown as { __deck: DeckHandle }).__deck.look; l.yaw = y; l.pitch = -4; }, yaw);
+      mkdirSync(SHOTS, { recursive: true }); await page.waitForTimeout(500); await page.screenshot({ path: join(SHOTS, "25-her-boat.png") });
+    }
+    expect(errors).toEqual([]);
+  }, 30_000);
+});
+
 describe.skipIf(!RUN)("the wind dial's zone of the points she cannot sail (T121, the user's UAT, 2026-12-19)", () => {
   type Dial = { wind: number; wedge: { from: number; to: number }; zone: { from: number; to: number } | null };
   let browser: Browser;

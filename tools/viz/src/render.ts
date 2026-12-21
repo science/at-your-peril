@@ -13,7 +13,7 @@ import {
   vesselDrawScale, alongsidePose, stationSpan } from "./geometry.ts";
 import type { Place, PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
-import { anchorShare, anchorText, coloursText, lowWaterText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
+import { anchorShare, anchorText, coloursText, herBoatText, lowWaterText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
 import { errandText, lanternLook, skyText, tideText, SKY_COLOR } from "./night.ts";
 import { agroundText, bottomErrorText, coastText, errorLook } from "./coast.ts";
 import { arcPoints, batteryText, raidText, BATTERY_COLOR } from "./batteries.ts";
@@ -263,6 +263,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.events) drawEvents(s.world, c, d.events);
   if (L.night !== false) drawBeaches(s, c, frame);
   if (L.night !== false) drawLanterns(s, c, frame);
+  drawHerBoats(s, c, frame);
   if (L.batteries !== false) drawBatteries(s, c, frame);
   if (L.course) drawPlaces(s, c, d.places ?? []);
   if (L.night !== false) for (const v of frame.ships) if (v.lit) { const p = worldToScreen(c, v.pose); s.overlay.circle(p.x, p.y, 3).fill(0xffd36a); }
@@ -459,6 +460,22 @@ function drawPlaces(s: Scene, c: Camera, places: Place[]): void {
     const p = worldToScreen(c, pl), r = 7;
     s.overlay.moveTo(p.x, p.y - r).lineTo(p.x + r, p.y).lineTo(p.x, p.y + r).lineTo(p.x - r, p.y).closePath().stroke({ width: 2, color: COLORS.place });
     label(s, pl.name, p.x + r + 4, p.y + 4, COLORS.place, 12);
+  }
+}
+
+/** A struck vessel's own boat coming across and back (T168): a small boat's outline along her heading, and her words. */
+function drawHerBoats(s: Scene, c: Camera, frame: Frame): void {
+  for (const b of frame.herBoats ?? []) {
+    const p = worldToScreen(c, b), h = (b.heading * Math.PI) / 180;
+    // At least a few pixels long, as a boat at any scale: 7 m by 2 m, her bow toward her heading.
+    const len = Math.max(8, 7 * c.scale) / 2, half = Math.max(2.5, 1 * c.scale);
+    // Her heading on the screen, as the camera turns the world.
+    const ahead = worldToScreen(c, { x: b.x + Math.sin(h), y: b.y + Math.cos(h) }), n = Math.hypot(ahead.x - p.x, ahead.y - p.y) || 1;
+    const fx = (ahead.x - p.x) / n, fy = (ahead.y - p.y) / n, sx = -fy, sy = fx;
+    s.overlay.moveTo(p.x + fx * len, p.y + fy * len).lineTo(p.x - fx * len * 0.6 + sx * half, p.y - fy * len * 0.6 + sy * half)
+      .lineTo(p.x - fx * len + sx * half * 0.7, p.y - fy * len + sy * half * 0.7).lineTo(p.x - fx * len - sx * half * 0.7, p.y - fy * len - sy * half * 0.7)
+      .lineTo(p.x - fx * len * 0.6 - sx * half, p.y - fy * len * 0.6 - sy * half).closePath().fill(COLORS.hullEdge);
+    label(s, herBoatText(b), p.x + 10, p.y - 6, COLORS.hullEdge, 10);
   }
 }
 

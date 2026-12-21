@@ -393,14 +393,20 @@ steer south-east, sir?"
   colours. If she strikes while you show French colours, or none, the first lieutenant says so and
   asks "Shall I hoist them?"; an order to take possession under them is answered the same way, and
   a yes hoists ours and sends the boat.
-- **Her own boat.** Within a cable, hail a struck vessel to send her own boat: "hail the Vigilante to
-  send her boat", "order her to send her captain across", "have her send a boat". Her people lower it
-  and pull across with her captain (a merchant's master) and his papers; five of your men under the
-  officer free to go (Mr Lisle, else the master's mate, else a midshipman) go back in it, and she is
-  yours under your colours, in about eight minutes at half a cable: "Vigilante is ours, sir. Mr Lisle
-  has gone across in her own boat with five men, and our colours fly over hers. Her captain is aboard
-  us with his papers, a prisoner." Further off: "She's beyond hail, sir: we must close her first", and
-  the master offers to close her to half a cable.
+- **Her own boat.** Within a cable, hail a struck vessel to send her own boat: "hail the Vigilante
+  to send her boat", "order her to send her captain across", "have her send a boat". Her people
+  lower it and pull across with her captain (a merchant's master) and his papers; five of your men
+  under the officer free to go (Mr Lisle, else the master's mate, else a midshipman) go back in it,
+  and she is yours under your colours, in about seven minutes at half a cable. You see her boat on
+  the water (and in the god view), lying at her side while it is lowered, pulled across to some
+  thirty metres off your lee quarter, there half a minute while her captain comes up your side and
+  your men go down into it, and pulled back. The officer of the watch says each as it comes, without
+  stopping the clock: "The Vigilante's getting her boat in the water, sir.", "Her boat's pulling
+  across, sir.", "Her boat's alongside, sir: her captain's coming up the side with his papers.", "Mr
+  Lisle is away to her with five men." Status says where it is ("the Vigilante's boat: alongside").
+  Then: "Vigilante is ours, sir. Mr Lisle has gone across in her own boat with five men, and our
+  colours fly over hers. Her captain is aboard us with his papers, a prisoner." Further off: "She's
+  beyond hail, sir: we must close her first", and the master offers to close her to half a cable.
 - **No boat to send.** With every boat that can carry a prize crew away, the first lieutenant offers
   it when a vessel strikes: "We've no boat to send, sir, but her people can do the pulling. Shall we
   hail the Vigilante to send her boat across, with her captain and his papers?" He offers it too when

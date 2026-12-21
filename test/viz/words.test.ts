@@ -5,7 +5,7 @@
 import type { Alert } from "../../src/present/alerts.ts";
 import { alertItems, hudAlertLines } from "../../tools/viz/src/words.ts";
 import { describe, expect, it } from "vitest";
-import { coloursText, offView, shortLines, SHORT, towards, vesselLines } from "../../tools/viz/src/words.ts";
+import { coloursText, herBoatText, offView, shortLines, SHORT, towards, vesselLines } from "../../tools/viz/src/words.ts";
 
 describe("the god view's words for a vessel (T29)", () => {
   it("says colours are false only when she flies another nation's and is not ours by capture", () => {
@@ -147,5 +147,12 @@ describe("a boat's label says how she goes (T167)", () => {
     expect(vesselLines({ name: "The cutter", going: "sail" }).map((l) => l.text)).toEqual(["The cutter", "under sail"]);
     expect(vesselLines({ name: "The jolly boat", going: "lying" }).map((l) => l.text)).toEqual(["The jolly boat", "lying on her oars"]);
     expect(vesselLines({ name: "Circe" }).map((l) => l.text)).toEqual(["Circe"]);
+  });
+});
+
+describe("a struck vessel's own boat in the god view (T168)", () => {
+  it("her name, where she is in her errand and how she goes", () => {
+    expect(herBoatText({ name: "the Furet's boat", stage: "alongside", going: "lying" })).toBe("the Furet's boat: alongside, lying on her oars");
+    expect(herBoatText({ name: "the Furet's boat", stage: "pulling across", going: "oars" })).toBe("the Furet's boat: pulling across, under oars");
   });
 });

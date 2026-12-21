@@ -659,7 +659,7 @@ From journal `2026-12-21T04-28-56-first-command.jsonl` (`npx tsx src/cli/journal
 - **T169, "at your peril".** The Admiralty's Jersey orders (`interlude.ts`) and both forms of the raid's
   (`raid-level.ts`) now carry the warning. `test/cli/at-your-peril.test.ts` creates every scenario and reads its
   `levelOrders`, and reads every intro page and scene beat titled as orders, so a new level or scene cannot leave it out.
-### T163, T165, T166 and T167: the holes and the glass agree, the master's course mark, the chart panned by any button, and boats under oars (2026-12-20, deck-marks worktree, session 75)
+### T163, T165, T166, T167 and T168: the holes and the glass agree, the master's course mark, the chart panned by any button, boats under oars, and a struck vessel's boat seen (2026-12-20, deck-marks worktree, session 75)
 
 **T163, the holes drawn and the harm the glass reports agree.** The page drew a hole for every strike within
 reach, and the glass told of shot-holes by another range and from the umpires' rulings, so the two disagreed.
@@ -701,11 +701,26 @@ and keeps the browser's menu off the canvas.
   way, the blade dipped on the pull) and `ShipModel.oars` in `ship3d.ts`, which also unsteps her mast unless she
   sails. On her boat rope alongside her oars are boated.
 
-**Tests:** `test/orders/rulings.test.ts`, `glass-hits.test.ts`, `test/present/captain-frame.test.ts`,
+**T168, a struck vessel's own boat seen coming across.** Her boat stays an abstraction (`src/orders/her-boat.ts`):
+no vessel, no orders, nothing in the parser.
+- **Where it is** (`herBoatAt`): at her side toward us while lowered; along the line from there to some 30 m off our
+  lee quarter (`OFF_QUARTER`, the lee by the mean wind) as the phase's time runs; there while the men change over;
+  and back. `HerBoat.since` holds when the phase began. `CHANGE_S` is now 30 s (was 120).
+- **Told** as routine (`HerBoatStage`, significance 0, the officer of the watch's): her boat in the water at the
+  hail, pulling across, alongside with her captain or master coming up the side, our officer away to her with his
+  men; then `PrizeTaken` as before. The convoy step now passes these events out (`convoy.ts`).
+- **Seen:** `herBoatsSeen(world)` gives each boat's id (`<vessel>:boat`), name, place, stage and how it goes (oars
+  across and back, lying at either side). The captain's frame adds a `SeenThing` drawn as a cutter with four oars
+  (`HER_BOAT_OARS`), when the deck can see the spot; the god view's `Frame.herBoats`, drawn as a small hull with
+  `herBoatText` ("the Furet's boat: alongside, lying on her oars"). Status adds "the Furet's boat: alongside"
+  (`herBoatsReport`, joined to our boats' line in `perceive`).
+
+**Tests:** `test/orders/her-boat.test.ts` (T168's place in each phase, the events in order, 30 s alongside, the
+whole time, status), `test/orders/rulings.test.ts`, `glass-hits.test.ts`, `test/present/captain-frame.test.ts`,
 `test/deck/holes.test.ts`, `ribbon.test.ts`, `chart.test.ts`, `oars.test.ts`, `test/viz/words.test.ts`, and in
 `test/deck/e2e.test.ts`: "the holes drawn agree with what the glass reports", the ribbon's captain's mark then the
 master's after "full and by", a right drag under the eraser panning and erasing nothing, and "draws her oars out
-and sweeping when she is pulled" (picture 24).
+and sweeping when she is pulled" (picture 24), and "a struck vessel's own boat seen coming across" (picture 25).
 
 ### T149 and T145: the day complete with a success, and alerts on both pages (2026-12-20, strangers worktree, session ce)
 
