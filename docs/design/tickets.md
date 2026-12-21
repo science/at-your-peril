@@ -1075,6 +1075,26 @@ overrule in UAT. Fault numbers are the report's.
 Each owner says in the landing which faults it mends. When each reaches main, tell the coordinator, and add it to the
 UAT guide.
 
+### T148. Orders by Jev alone: four coded mends, then the model behind a flag and frozen (at-your-peril-48) (the user's interview, 2026-12-20)
+
+From 48's offline study, `docs/design/jev-only-orders.md` and `docs/review/jev-only-lines.md`: without the model the
+user's journals lose 11 of 1,296 lines and the commands fixture 85 of 2,571, none carried out wrongly. The user chose:
+1. **Jev-only by default, with the mends first.** The model's tier goes behind a flag, its code, schema and recordings
+   kept, not deleted.
+2. **All four mends,** in this order: (b) the leftover words (knots, cables, minutes, yards) read so a sure Jev answer
+   is not thrown away; (a) a question back from Jev's top two verbs when unsure; (c) questions answered by code
+   through ask_* verbs (our speed, has she struck, are we at quarters, the guns' range; new ask_quarters and
+   ask_struck); (d) a confirming question when Jev is sure but a negation or several-orders flag sent it up ("Beg
+   pardon, sir: cease firing?"). New Jev verbs go to the Jev re-record queue.
+3. **The model tier is frozen ("Never"):** a new order gets no model kind and no model lines. `coverage.test.ts` stops
+   requiring them; the existing model recordings stay as they are and are not re-recorded. The paid re-record becomes
+   Jev's half alone.
+Measure the fixture and the journals again with the mends (16 right first time, 55 as a question back, 14 lost was the
+study's estimate) and say it in the landing. Update the rule "Every order goes through the parser" in CLAUDE.md and
+`command-system.md`, the re-record queue's instructions, `decisions.md`, the help where it speaks of the model, and the
+handoff. The flag's name and how to turn the model on for a playtest go in CLAUDE.md's Commands. When it reaches main,
+tell the coordinator, and add it to the UAT guide.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
