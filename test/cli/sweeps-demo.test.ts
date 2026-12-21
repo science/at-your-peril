@@ -28,11 +28,12 @@ describe("the sweeps' demo: the first command made calm", () => {
     // The French squadron brought within a mile and a quarter of her, as it lay.
     const k = 1 - (12 * CABLE) / range(), dx = (vig.ship.x - us.ship.x) * k, dy = (vig.ship.y - us.ship.y) * k;
     for (const v of w.ships) if (v !== us && v.officer?.kind !== "boat") { v.ship.x -= dx; v.ship.y -= dy; }
-    // Waits a minute at a time until `text` is said. Asked to alter course from a rake, the captain stands on: the
-    // officers ask one question at a time, and an open one holds back the next.
+    // Waits a minute at a time until `text` is said, for `minutes` of game time (T141: in the fight the reports stop each
+    // wait short), at most twenty waits a minute. Asked to alter course from a rake, the captain stands on: the officers
+    // ask one question at a time, and an open one holds back the next.
     const until = (text: string, minutes: number) => {
       let said = "";
-      for (let i = 0; i < minutes && !said.includes(text); i++) {
+      for (let i = 0, end = w.t + minutes * 60; i < minutes * 20 && w.t < end && !said.includes(text); i++) {
         const now = words(execute(s, "wait 1")).join("\n");
         said += now + "\n";
         if (!said.includes(text) && /Shall we alter course/.test(now)) said += words(execute(s, "no")).join("\n") + "\n";
