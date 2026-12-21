@@ -970,6 +970,14 @@ When each reaches main, tell the coordinator, and add it to the UAT guide.
   - Raise the lugger within the research, as 4b proposed: lugs sheeted at 18°, a fine keel's grip, 480 m².
   - The lugger should then weather the brig in forces 3 and 4.
 - **Measure** the first command's plans before and after, and say what it costs the player in a chase to windward.
+- **As found (4b, 2026-12-21).** No fit of her hull or rig brought the Albatross nearer than 62° within her speed
+  targets: her boom mainsail and headsails keep driving her where her square sails barely draw. So each brig class
+  gets a figure for the closest her crew sail her full and by, six points. Her speeds on the other points of sail are
+  unchanged. To windward in force 3 she makes good 1.59 knots (was 1.85), and the raised lugger 1.79.
+- **The gun-brig lies six points too** (the user, 2026-12-21, in 4b's window). She makes good 1.34 knots to windward
+  in force 3. The user's reason, which shapes the escorts' tactics: the lugger is the weatherly one of the escort.
+  Sink the lugger first while the gun-brig is near, and the gun-brig won't run. Take the gun-brig first, and the
+  lugger may fight a weatherly battle to windward that the Pelican cannot win, and must break off.
 
 ### T142. Gun crews crouch when they hide the enemy from the captain's eye (at-your-peril-75, after T138, while T136 waits on T141) (the user's interview, 2026-12-20)
 
