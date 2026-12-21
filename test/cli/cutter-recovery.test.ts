@@ -22,7 +22,7 @@ function cutterInTow(): Session {
   if ("error" in r) throw new Error(r.error);
   const s = r.session;
   for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns",
-    "keep station on the Marie-Jeanne's larboard beam, half a cable off"]) execute(s, line);
+    "keep station on the Marie-Jeanne's larboard beam, a cable off"]) execute(s, line);
   hoistOnHerBeam(s);
   for (const line of ["send the cutter to take possession of the Marie-Jeanne", "next 20"]) execute(s, line);
   const w = s.clock.world;

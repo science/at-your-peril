@@ -3,6 +3,7 @@
  * by the ruse at seed 1, then told by flag signal what to do, in the words a captain uses.
  */
 import { knownLevel } from "../support/briefed.ts";
+import { hoistOnHerBeam, KEEP_ON_HER_BEAM } from "./ruse.ts";
 import { beforeAll, describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -26,12 +27,9 @@ let takenSaid: string;
 beforeAll(() => {
   const s = started();
   for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns",
-    "keep station on the Marie-Jeanne's larboard beam, half a cable off"]) execute(s, line);
-  // On her beam, our own colours shown: she gives the alarm and strikes under our guns (T114; first-command-demo.test.ts).
-  let said = "";
-  for (let i = 0; i < 60 && !said.includes("On station"); i++) said += execute(s, "wait 1").join("\n");
-  execute(s, "hoist our colours");
-  for (let i = 0; i < 30 && s.clock.world.convoy!.vessels.find((x) => x.id === "marie-jeanne")!.state !== "struck"; i++) execute(s, "wait 1");
+    KEEP_ON_HER_BEAM]) execute(s, line);
+  // On her beam or close aboard, our own colours shown: she gives the alarm and strikes under our guns (T114, T141; ruse.ts).
+  hoistOnHerBeam(s);
   execute(s, "send the cutter to take possession of the Marie-Jeanne");
   takenSaid = execute(s, "next 20").join("\n");
   if (!takenSaid.includes("Marie-Jeanne is ours")) throw new Error(`not taken:\n${takenSaid}`);

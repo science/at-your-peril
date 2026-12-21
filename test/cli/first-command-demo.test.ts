@@ -13,6 +13,7 @@ import { execute, type Session } from "../../src/cli/session.ts";
 import { parMet } from "../../src/orders/convoy.ts";
 import { CABLE } from "../../src/core/units.ts";
 import type { World } from "../../src/orders/world.ts";
+import { closeAboard } from "./ruse.ts";
 
 const say = (s: Session, line: string, log: string[]) => {
   const out = execute(s, line);
@@ -58,8 +59,11 @@ describe("the first command's demo script", () => {
     // T114: she comes to us in her own time, by her own sight of our colours, and nobody else comes within hail to see
     // through us and give the alarm (before, the Deux Frères did, and the Marie-Jeanne struck under our French colours).
     say(s, "run out the guns", log);
-    say(s, "keep station on her larboard beam, half a cable off", log);
-    expect(until(s, () => /On station, sir: half a cable on [^.]*'s larboard beam\./.test(log.join("\n")), log, 60)).toContain("On station");
+    // A cable off; our colours up on station or close aboard her, whichever first: as the wind freshens she all but
+    // stops, slower than the master can hold the sloop without a reef (T141, T177; ruse.ts).
+    say(s, "keep station on her larboard beam, a cable off", log);
+    until(s, () => /On station, sir: a cable on [^.]*'s larboard beam\./.test(log.join("\n")) || closeAboard(s), log, 60);
+    expect(closeAboard(s) || /On station/.test(log.join("\n"))).toBe(true);
     // Her name read on her stern within two cables (T144).
     expect(log.join("\n")).toContain("is the Marie-Jeanne, sir: I can read her name on her stern.");
     expect(say(s, "hoist our colours", log)).toMatch(/colours/i);
