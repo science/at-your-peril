@@ -4,6 +4,7 @@
  * clear five. Hoisted as flags and read as the prize masters read ours: noticed, read with the glass when legible,
  * answered; recalled, she fights by the rules as now under his lee. No shared truth.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute } from "../../src/cli/session.ts";
@@ -20,7 +21,7 @@ const ship = (w: World, id: string) => w.ships.find((v) => v.id === id)!;
 const apart = (a: Vessel, b: Vessel) => Math.hypot(a.ship.x - b.ship.x, a.ship.y - b.ship.y);
 
 function level(seed = 1) {
-  const r = startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null, escorts: "coordinated" });
+  const r = knownLevel(startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null, escorts: "coordinated" }));
   if ("error" in r) throw new Error(r.error);
   r.session.clock.world.damage = "umpires";
   return r.session;
@@ -130,7 +131,7 @@ describe("the god view of the escorts together (T71, E6)", () => {
     while (!captainOf(furet)!.consort?.recalled && w.t < 600) stepWorld(w);
     expect(words("furet").doing).toMatch(/recalled: closing the commodore/);
 
-    const own = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null, escorts: "as-now" });
+    const own = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null, escorts: "as-now" }));
     if ("error" in own) throw new Error(own.error);
     const f = snapshot(own.session.clock.world, []).ships.find((x) => x.id === "furet")!.convoy!;
     expect(f.doing).toBeUndefined();

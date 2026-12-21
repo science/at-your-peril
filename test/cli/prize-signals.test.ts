@@ -2,6 +2,7 @@
  * Signalling the prizes, played through the REPL (docs/design/signalling-prizes.md): the Marie-Jeanne taken
  * by the ruse at seed 1, then told by flag signal what to do, in the words a captain uses.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { beforeAll, describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -10,7 +11,7 @@ import { legible } from "../../src/orders/signals.ts";
 import { ours } from "../../src/orders/world.ts";
 
 function started(): Session {
-  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   return r.session;
 }

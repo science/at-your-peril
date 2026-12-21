@@ -4,6 +4,7 @@
  * being taken, and the end of the day. A stand-in for phase 2's convoy, belief and prizes, begun on the
  * user's overnight direction (docs/review/first-command-overnight.md).
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { captainOf } from "../../src/orders/captain.ts";
@@ -62,7 +63,7 @@ function struckToUs(w: World, id: string): void {
 
 describe("the first command's world", () => {
   it("lays out six French vessels flying French colours: two escorts whose captains wait, and four merchants", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     expect(w.ships.slice(1).map((v) => v.id)).toEqual(FRENCH.map((b) => b.id));
     for (const v of w.ships.slice(1)) {
       expect(v.nation).toBe("french");
@@ -76,7 +77,7 @@ describe("the first command's world", () => {
   });
 
   it("the lugger is sound (T72, the user: pushback 2 dropped for her): her main lug and its topsail can be set", () => {
-    const furet = vessel(createFirstCommand(1), "furet");
+    const furet = vessel(knowTheFrenchIn(createFirstCommand(1)), "furet");
     expect(furet.ship.sails["main-lug"]!.lost).toBe(false);
     expect(furet.ship.sails["main-lug-topsail"]!.lost).toBe(false);
     expect(furet.ship.sails["fore-lug"]!.lost).toBe(false);
@@ -85,7 +86,7 @@ describe("the first command's world", () => {
 
 describe("what the French believe of the sloop", () => {
   it("British colours made out by her own people (her book: T114): the escort clears for action and her captain fights", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "own");
     place(w, "vigilante", 60, NAUTICAL_MILE);
     // Not in the step they go up: when her people have read them.
@@ -100,7 +101,7 @@ describe("what the French believe of the sloop", () => {
   });
 
   it("British colours too far off to be read are not made out, nor streaming edge-on to her (T114)", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "own");
     for (const id of ["marie-jeanne", "deux-freres", "sainte-anne", "jeune-adele"]) place(w, id, 270, 5 * NAUTICAL_MILE); // nor their alarm (MM5)
     place(w, "vigilante", 60, 4 * NAUTICAL_MILE);
@@ -112,7 +113,7 @@ describe("what the French believe of the sloop", () => {
   });
 
   it("under French colours an escort's officers see through her only within three cables, a merchant's master within hail", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "french");
     masterOf(w, "marie-jeanne", "ordinary"); // a stubborn master is not taken in by her build (merchant-masters.test.ts)
     place(w, "vigilante", 45, SEEN_THROUGH + 50);
@@ -129,7 +130,7 @@ describe("what the French believe of the sloop", () => {
   });
 
   it("with no colours shown, a stranger is looked at harder: seen through within a mile", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "none");
     place(w, "vigilante", 45, NAUTICAL_MILE - CABLE);
     look(w);
@@ -137,7 +138,7 @@ describe("what the French believe of the sloop", () => {
   });
 
   it("a gun fired is heard: every vessel within five miles knows her an enemy, whatever colours fly", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "own");
     const out = stepConvoy(w, [{ t: w.t, type: "ShotsFired", significance: 1, data: {} }]);
     expect(cv(w, "vigilante").believes).toBe("enemy");
@@ -148,7 +149,7 @@ describe("what the French believe of the sloop", () => {
 
 describe("the merchants", () => {
   it("under French colours a merchant nearer the sloop than the gun-brig comes to her, to leeward or to windward, and takes station astern of her; the master remarks on it once", () => {
-    const w = createFirstCommand(1); // the wind from the south-south-west
+    const w = knowTheFrenchIn(createFirstCommand(1)); // the wind from the south-south-west
     showColours(ours(w), "french");
     // Off the line our ensign streams along (dead to leeward or windward it is edge-on, and not read: T114).
     place(w, "marie-jeanne", 60, NAUTICAL_MILE); // to leeward of the sloop: she beats up
@@ -163,7 +164,7 @@ describe("the merchants", () => {
   });
 
   it("with no colours shown, or once the French colours come down, a merchant makes for the gun-brig instead", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "none");
     place(w, "marie-jeanne", 60, 1.5 * NAUTICAL_MILE); // beyond the mile at which a stranger with no colours is seen through
     look(w);
@@ -178,14 +179,14 @@ describe("the merchants", () => {
   });
 
   it("a merchant nearer the gun-brig than the sloop goes on to the brig, French colours or not", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "french");
     look(w);
     expect(cv(w, "sainte-anne").state).toBe("gathering");
   });
 
   it("found out within two cables under our guns, run out and bearing, a merchant strikes; further off she runs", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "own");
     runOutAll(w);
     abeam(w, "marie-jeanne", STRIKE_RANGE - 50);
@@ -200,7 +201,7 @@ describe("the merchants", () => {
   });
 
   it("a running merchant overhauled within two cables, our guns bearing, strikes", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "own");
     place(w, "deux-freres", 70, STRIKE_RANGE + 3 * CABLE);
     look(w);
@@ -214,7 +215,7 @@ describe("the merchants", () => {
   });
 
   it("a shot of ours falling close by a merchant is a gun across her bows: a timid master strikes", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     masterOf(w, "marie-jeanne", "timid");
     const v = vessel(w, "marie-jeanne").ship;
     const out = stepConvoy(w, [{ t: w.t, type: "ShotFell", significance: 0, data: { by: ours(w).id, x: v.x + 100, y: v.y } }]);
@@ -223,7 +224,7 @@ describe("the merchants", () => {
   });
 
   it("struck, she is taken when our boat comes alongside her with a prize crew (the-convoy-and-the-summons.md, 5), and our colours go up over hers", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     struckToUs(w, "marie-jeanne");
     const out = stepConvoy(w, [boarded("marie-jeanne")]);
     expect(cv(w, "marie-jeanne").state).toBe("taken");
@@ -233,7 +234,7 @@ describe("the merchants", () => {
   });
 
   it("possession is taken only under our own colours (the user's UAT, 2026-12-10): she struck to a King's ship", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     struckToUs(w, "marie-jeanne");
     expect(cv(w, "marie-jeanne").state).toBe("struck");
     for (const flying of ["french", "none"] as const) {
@@ -247,14 +248,14 @@ describe("the merchants", () => {
   });
 
   it("a boat alongside a vessel that has not struck takes nothing", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "own");
     stepConvoy(w, [boarded("deux-freres")]);
     expect(cv(w, "deux-freres").state).not.toBe("taken");
   });
 
   it("a merchant striking to us under French colours: the first lieutenant asks to hoist our own before we take her", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "french");
     masterOf(w, "marie-jeanne", "ordinary");
     runOutAll(w);
@@ -268,7 +269,7 @@ describe("the merchants", () => {
   });
 
   it("under our own colours, a merchant striking raises no question", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "own");
     runOutAll(w);
     abeam(w, "marie-jeanne", STRIKE_RANGE - 50);
@@ -281,7 +282,7 @@ describe("the merchants", () => {
 
 describe("an escort beaten", () => {
   it("her colours come down at once, and our guns, laid on her, are no longer laid on her", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     setGunTarget(w, "vigilante");
     const v = vessel(w, "vigilante");
     v.rulings = { ...(v.rulings ?? {}), beaten: { t: 0, why: "men" } } as Vessel["rulings"];
@@ -292,7 +293,7 @@ describe("an escort beaten", () => {
   });
 
   it("struck, she lies to under bare poles, and is a prize once our boat has put a prize crew aboard her", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     const v = vessel(w, "furet");
     v.rulings = { ...(v.rulings ?? {}), beaten: { t: 0, why: "men" } } as Vessel["rulings"];
     stepConvoy(w, []);
@@ -308,7 +309,7 @@ describe("an escort beaten", () => {
 
 describe("false colours and the end of the day", () => {
   it("a gun fired under French colours is told once, and the day's verdict is to be superseded", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "french");
     const fired = [{ t: w.t, type: "ShotsFired", significance: 1 as const, data: {} }];
     expect(types(stepConvoy(w, fired))).toContain("FiredUnderFalseColours");
@@ -317,7 +318,7 @@ describe("false colours and the end of the day", () => {
   });
 
   it("a gun fired under no colours, with the French in sight, is treated as one under French colours (the-convoy-orders.md, 1)", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "none");
     const fired = [{ t: w.t, type: "ShotsFired", significance: 1 as const, data: {} }];
     const e = stepConvoy(w, fired).find((x) => x.type === "FiredUnderFalseColours")!;
@@ -328,7 +329,7 @@ describe("false colours and the end of the day", () => {
   });
 
   it("the evening fog ends the day: whatever was not taken or struck is lost in it, and the letter says so", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     w.t = DAY_LENGTH;
     const out = look(w);
     expect(out.find((e) => e.type === "ConvoyEnded")?.data?.how).toBe("fog");
@@ -342,7 +343,7 @@ describe("false colours and the end of the day", () => {
   });
 
   it("par (the user's) is both escorts beaten and one merchant taken", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     expect(parMet(w)).toBe(false);
     cv(w, "marie-jeanne").state = "taken";
     for (const id of ["vigilante", "furet"]) vessel(w, id).rulings = { ...(vessel(w, id).rulings ?? {}), beaten: { t: 0, why: "men" } } as Vessel["rulings"];
@@ -352,7 +353,7 @@ describe("false colours and the end of the day", () => {
   });
 
   it("the day is written into the career: a deed for each vessel beaten or taken, the Gazette at par, a stain for false colours", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     cv(w, "marie-jeanne").state = "taken";
     for (const id of ["vigilante", "furet"]) vessel(w, id).rulings = { ...(vessel(w, id).rulings ?? {}), beaten: { t: 600, why: "men" } } as Vessel["rulings"];
     w.t = 3600;
@@ -368,7 +369,7 @@ describe("false colours and the end of the day", () => {
   });
 
   it("an hour of the world runs with every vessel sailing and nothing thrown", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     for (let i = 0; i < (3600 / 0.5); i++) stepWorld(w);
     expect(w.t).toBeCloseTo(3600, 5);
     expect(LOOK_EVERY).toBeGreaterThan(0);
@@ -380,7 +381,7 @@ describe("merchants coming to us, told once (UAT)", () => {
     const { sail } = await import("./support.ts");
     const { showColours } = await import("../../src/orders/colours.ts");
     const { describeEvent } = await import("../../src/present/text.ts");
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "french");
     sail(w, 10); // our book kept: both in sight
     // Both bore up a while ago, their people having read our French colours (T114), and are seen to come at the same look.
@@ -402,7 +403,7 @@ describe("the merchants come to French colours by their own sight, and in their 
   const seenOfUs = (w: World, id: string) => knownOf(vessel(w, id), ours(w).id)?.made?.colours;
 
   it("her master's pause before bearing up is drawn for each master, 3 to 8 minutes", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     const drawn = w.convoy!.vessels.filter((x) => x.role === "merchant").map((x) => ponderOf(w, x));
     for (const p of drawn) { expect(p).toBeGreaterThanOrEqual(PONDER[0]); expect(p).toBeLessThanOrEqual(PONDER[1]); }
     expect(PONDER).toEqual([180, 480]);
@@ -411,7 +412,7 @@ describe("the merchants come to French colours by their own sight, and in their 
   });
 
   it("she does not bear up in the look the French colours go up: only once her people have made them out and her master has thought it over", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     place(w, "marie-jeanne", 60, NAUTICAL_MILE);
     showColours(ours(w), "french");
     look(w);
@@ -425,7 +426,7 @@ describe("the merchants come to French colours by their own sight, and in their 
   });
 
   it("coming to us, she goes back to the brig only when her people have seen our French colours come down", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     place(w, "marie-jeanne", 60, NAUTICAL_MILE);
     showColours(ours(w), "french");
     until(w, 15, () => cv(w, "marie-jeanne").state === "closing");
@@ -438,7 +439,7 @@ describe("the merchants come to French colours by their own sight, and in their 
   });
 
   it("she is said to stand towards us, and the master remarks on it, only when our people see her head come round", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     place(w, "marie-jeanne", 60, NAUTICAL_MILE);
     showColours(ours(w), "french");
     const before = until(w, 15, () => cv(w, "marie-jeanne").state === "closing");
@@ -458,7 +459,7 @@ describe("the merchants come to French colours by their own sight, and in their 
   });
 
   it("the other ships go on reading our colours when they know us by name (known.ts): our own book does not", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "french");
     until(w, 6, () => false);
     const read = w.convoy!.vessels.filter((x) => x.role === "merchant").map((x) => knownOf(vessel(w, x.id), ours(w).id)).filter((k) => k && (k.deck || k.masthead));
@@ -481,7 +482,7 @@ describe("a shot's result told once, of the vessel it was fired at (T81, 6; T83)
   };
 
   it("a warning shot fallen wide of her: told that she stands on, the shot wide", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     masterOf(w, "deux-freres", "stubborn");
     ensureGuns(ours(w)).warned = { gun: "upper-starboard-1", target: "deux-freres", t: w.t };
     const said = tell(w, [fell(w, "deux-freres", 5 * CABLE, "deux-freres")]).filter((e) => e.type === "MerchantStandsOn");
@@ -490,7 +491,7 @@ describe("a shot's result told once, of the vessel it was fired at (T81, 6; T83)
   });
 
   it("shot laid on the Vigilante falling about a merchant near her: no word that the merchant stands on", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     masterOf(w, "sainte-anne", "stubborn");
     const said = tell(w, [fell(w, "sainte-anne", 0.5 * CABLE, "vigilante"), fell(w, "sainte-anne", 0.3 * CABLE, "vigilante")]);
     expect(said.filter((e) => e.type === "MerchantStandsOn")).toEqual([]);
@@ -507,14 +508,14 @@ describe("the day waits for a struck escort to be taken (T79)", () => {
   }
 
   it("with a struck escort within two miles still to be boarded, the day goes on", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     bothStruck(w, 2 * CABLE);
     expect(types(look(w))).not.toContain("ConvoyEnded");
     expect(w.convoy!.ended).toBeNull();
   });
 
   it("it ends once she is taken possession of", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     bothStruck(w, 2 * CABLE);
     look(w);
     showColours(ours(w), "own");
@@ -525,7 +526,7 @@ describe("the day waits for a struck escort to be taken (T79)", () => {
   });
 
   it("it waits an hour at most from her striking, then ends as before", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     bothStruck(w, 2 * CABLE);
     look(w);
     w.t += 3600 - 10;
@@ -536,13 +537,13 @@ describe("the day waits for a struck escort to be taken (T79)", () => {
   });
 
   it("beyond two miles of the sloop she does not hold it", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     bothStruck(w, 2.2 * NAUTICAL_MILE);
     expect(look(w).find((e) => e.type === "ConvoyEnded")?.data?.how).toBe("all-done");
   });
 
   it("the evening fog, coming within the hour, ends it all the same", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     w.t = DAY_LENGTH - 600;
     bothStruck(w, 2 * CABLE);
     look(w);

@@ -127,7 +127,7 @@ export function contextFor(world: World): ParseContext {
   if (named && world.t - named.t <= NAMED_S && vessels.includes(named.id)) ctx.named = named.id;
   // Only the names our people know her by: a stranger's true name is no name of hers to them (T144).
   const names = Object.fromEntries(Object.entries(vesselNames(world)).flatMap(([n, id]) => {
-    if (!strange(id)) return [[n, id]];
+    if (!strange(id) || !world.briefing?.strangers.includes(id)) return [[n, id]];
     const k = knownOf(me, id), as = k ? nameOf(world, k).toLowerCase().replace(/^the /, "") : null;
     return as ? [[as, id]] : [];
   })), ids = [...new Set(Object.values(names))], st = ours(world).crew;

@@ -5,6 +5,7 @@
  * for a timid master, nothing under British colours (docs/references/merchant-masters.md). He takes her
  * for French while it is above one half. The god view shows both.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { Rng } from "../../src/core/rng.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
@@ -33,7 +34,7 @@ describe("the merchant masters", () => {
   });
 
   it("every merchant of the convoy has a master, the same for the same seed, and not all alike over seeds", () => {
-    const kinds = (seed: number) => createFirstCommand(seed).convoy!.vessels.filter((x) => x.role === "merchant").map((x) => x.master!.kind);
+    const kinds = (seed: number) => knowTheFrenchIn(createFirstCommand(seed)).convoy!.vessels.filter((x) => x.role === "merchant").map((x) => x.master!.kind);
     expect(kinds(1)).toEqual(kinds(1));
     expect(kinds(1)).toHaveLength(4);
     const all = new Set([1, 2, 3, 4, 5, 6].flatMap(kinds));
@@ -41,7 +42,7 @@ describe("the merchant masters", () => {
   });
 
   it("believes her French by her colours: 90% under French colours, 70% with none, none under British; a timid master 15 points less", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     const us = ours(w);
     const m = { kind: "ordinary" as const, kept: 1 }, t = { kind: "timid" as const, kept: 1 };
     showColours(us, "french");
@@ -54,7 +55,7 @@ describe("the merchant masters", () => {
   });
 
   it("the god view says what each merchant is doing, in words: making for the brig, joining us, the alarm given and where she runs", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     const cv = (id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
     const doing = (id: string) => snapshot(w).ships.find((s) => s.id === id)?.convoy?.doing;
     cv("sainte-anne").state = "gathering";
@@ -73,7 +74,7 @@ describe("the merchant masters", () => {
   });
 
   it("the god view shows each master's character and how sure he is of her", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "french");
     const f = snapshot(w).ships.find((s) => s.id === "marie-jeanne")!;
     expect(f.convoy?.master).toMatch(/^(timid|ordinary|stubborn)$/);
@@ -87,7 +88,7 @@ describe("the merchant masters", () => {
 describe("gathering at the gun-brig (MM2)", () => {
   /** The level with our sloop taken far out of sight, so nothing alarms the convoy and nothing draws a merchant to her. */
   const alone = (seed: number) => {
-    const w = createFirstCommand(seed);
+    const w = knowTheFrenchIn(createFirstCommand(seed));
     ours(w).ship.x -= 30 * 1852;
     return w;
   };
@@ -138,7 +139,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
 
   it("under French colours, within hail her English build is plain to a timid or ordinary master; a stubborn master believes her French until her colours change", () => {
     for (const kind of ["timid", "ordinary", "stubborn"] as const) {
-      const w = createFirstCommand(1);
+      const w = knowTheFrenchIn(createFirstCommand(1));
       showColours(ours(w), "french");
       masterOf(w, "marie-jeanne", kind);
       put(w, "marie-jeanne", PLAIN_RANGE - 20, "astern");
@@ -152,7 +153,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
     const trials = 200, minutes = 10;
     for (let i = 0; i < trials; i++) {
       for (const [range, near] of [[DOUBT_RANGE - CABLE, true], [DOUBT_RANGE + CABLE, false]] as const) {
-        const w = createFirstCommand(1);
+        const w = knowTheFrenchIn(createFirstCommand(1));
         showColours(ours(w), "french");
         masterOf(w, "marie-jeanne", "ordinary");
         w.convoy!.dice = { "marie-jeanne": new Rng(1000 + i) };
@@ -168,7 +169,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
   });
 
   it("found out, she gives the alarm before anything else: her ensign at the masthead and a musket fired", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "own");
     put(w, "marie-jeanne", 3 * CABLE);
     readOurColours(w, "marie-jeanne");
@@ -182,7 +183,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
 
   it("found out within two cables she runs while our guns do not bear on her; under our guns, run out and bearing, she strikes, whatever her master", () => {
     for (const kind of ["timid", "ordinary", "stubborn"] as const) {
-      const w = createFirstCommand(1);
+      const w = knowTheFrenchIn(createFirstCommand(1));
       showColours(ours(w), "own");
       masterOf(w, "marie-jeanne", kind);
       masterOf(w, "deux-freres", kind);
@@ -220,7 +221,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
     const trials = 100;
     for (const kind of MASTER_KINDS) {
       for (let i = 0; i < trials; i++) {
-        const w = createFirstCommand(1);
+        const w = knowTheFrenchIn(createFirstCommand(1));
         masterOf(w, "marie-jeanne", kind);
         w.convoy!.dice = { "marie-jeanne": new Rng(i + 1) };
         stepConvoy(w, [fell(w, "marie-jeanne", ACROSS_BOWS - 30)]);
@@ -234,7 +235,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
   });
 
   it("two shots falling in successive steps are told once that she stands on (playtest 2026-12-11: said twice in a second)", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     masterOf(w, "marie-jeanne", "stubborn");
     stepConvoy(w, [fell(w, "marie-jeanne")]);
     w.t += 0.5;
@@ -248,13 +249,13 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
   it("she is said to stand on a minute after the shot, and not if she has struck by then", () => {
     const standsOn = (e: GameEvent) => e.type === "MerchantStandsOn";
     const after = (w: World) => { const told: GameEvent[] = []; for (let s = 0; s < 90; s += 0.5) { w.t += 0.5; told.push(...stepConvoy(w, []).filter(standsOn)); } return told; };
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     masterOf(w, "marie-jeanne", "stubborn");
     expect(stepConvoy(w, [fell(w, "marie-jeanne")]).filter(standsOn)).toEqual([]);
     const told = after(w);
     expect(told).toHaveLength(1);
     expect(told[0]!.t).toBeGreaterThanOrEqual(STOOD_ON_TELL);
-    const w2 = createFirstCommand(1);
+    const w2 = knowTheFrenchIn(createFirstCommand(1));
     masterOf(w2, "marie-jeanne", "stubborn");
     stepConvoy(w2, [fell(w2, "marie-jeanne")]);
     cvOf(w2, "marie-jeanne").state = "struck";
@@ -262,7 +263,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
   });
 
   it("a shot near her that does not make her strike sets her running, and she counts it: the next is the second shot", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     masterOf(w, "marie-jeanne", "stubborn");
     stepConvoy(w, [fell(w, "marie-jeanne")]);
     expect(cvOf(w, "marie-jeanne").believes).toBe("enemy");
@@ -279,7 +280,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
 
   it("the odds move: twenty more with the sloop plainly faster within a quarter mile; twenty less with an escort fighting within a mile, or the fog within half a mile", async () => {
     const { strikeModifier } = await import("../../src/orders/convoy.ts");
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     const mj = ship(w, "marie-jeanne");
     put(w, "marie-jeanne", 2 * CABLE); // inside a quarter mile (463 m)
     mj.ship.u = 3 * KNOT;
@@ -298,7 +299,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
   });
 
   it("struck under French colours by a shot near her, a merchant leaves her colours down for ours", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "french");
     masterOf(w, "marie-jeanne", "timid");
     stepConvoy(w, [fell(w, "marie-jeanne")]);
@@ -322,7 +323,7 @@ describe("the alarm heard and seen (MM5)", () => {
    * gives the alarm. The rest are taken far from us, where only her alarm can reach them.
    */
   function alarmed(): World {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "french");
     for (const v of w.ships.slice(1)) v.ship.x += 40 * 1852;
     cvOf(w, "marie-jeanne").master = { kind: "ordinary", kept: 1 };
@@ -365,7 +366,7 @@ describe("the alarm heard and seen (MM5)", () => {
 
   // Ticket T30, the playtest's seeds 5 and 6 at 08:00: "She has seen the convoy's alarm" before our lookout reported it.
   it("an escort alerted by an alarm we have not seen: the officer of the watch cannot say what alarmed her", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "french");
     for (const v of w.ships.slice(1)) v.ship.x += 40 * 1852;
     const mj = cvOf(w, "marie-jeanne");
@@ -428,7 +429,7 @@ describe("where a runner goes (MM6)", () => {
    * far to the east. Every merchant but the Sainte-Anne is taken far off; she is put where the test says.
    */
   function scene(): World {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     showColours(ours(w), "own");
     for (const v of w.ships.slice(1)) v.ship.x += 60 * 1852;
     at(w, "vigilante", 0, 0);

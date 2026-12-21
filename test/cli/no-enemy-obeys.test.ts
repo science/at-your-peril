@@ -4,6 +4,7 @@
  * does. Every order that names a vessel is given about each free enemy in the first command, and each enemy's
  * orders, sail, course and colours are as they were: nothing of ours reaches her.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -19,7 +20,7 @@ const ORDERS = [
 ];
 
 function firstCommand(): Session {
-  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   // Under our own colours, where a struck vessel would be taken: the case most open to a wrong obedience.
   execute(r.session, "hoist our colours");

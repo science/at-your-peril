@@ -6,6 +6,7 @@
  * four knots and waits when our ship falls a cable behind it; while it waited, the speed asked fell to
  * the small correction toward it. Behind her station, she is asked the rate still: her best.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -19,7 +20,7 @@ const range = (w: World, id: string) => {
 
 describe("the brig closing a vessel far off in light airs", () => {
   it("makes sail and keeps it: no word of overrunning her while she is miles off, and she closes faster than she ambled", () => {
-    const r = startLevel("first-command", { seed: 2, autoPause: "off", station: null, save: null, replay: null });
+    const r = knownLevel(startLevel("first-command", { seed: 2, autoPause: "off", station: null, save: null, replay: null }));
     if ("error" in r) throw new Error(r.error);
     const s: Session = r.session;
     execute(s, "hoist French colours");

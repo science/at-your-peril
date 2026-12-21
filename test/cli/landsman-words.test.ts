@@ -2,6 +2,7 @@
  * A landsman's word taken, and answered in the sea's (T108, docs/design/words-aboard.md): the order is carried out,
  * the officer's answer names the sea's word, and the first time in a game he adds a word of it.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -43,7 +44,7 @@ describe("the officer answers a landsman's order in the sea's word (T108)", () =
   });
 
   it("asked with the master at the helm, the master asks which (the agent's UAT, 2026-12-19: at quarters the officer of the watch asked)", () => {
-    const s = createSession(createFirstCommand(1), { autoPause: "off" });
+    const s = createSession(knowTheFrenchIn(createFirstCommand(1)), { autoPause: "off" });
     execute(s, "make for the vigilante");
     expect(conOf(s.clock.world).helm).toBe("master");
     const said = execute(s, "turn her round");

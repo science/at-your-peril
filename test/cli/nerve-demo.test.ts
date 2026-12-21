@@ -5,6 +5,7 @@
  * the raking shots and dismounted guns and run below, and when the Vigilante lays her aboard the marines give way and
  * the waist runs below, as the Chesapeake's and the Carnation's people did. The muster to repel boarders buys almost nothing, and she is taken.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -22,7 +23,7 @@ describe("K2's demo: a poor crew's nerve gives way", () => {
     // Seed 4 since a gun its crew cannot work no longer holds its side's broadside (T130): at seed 2 the raw company's
     // broadsides now go on after crews break, and she is never laid aboard. Of seeds 1 to 20 every step holds at 4, 14,
     // 18 and 19. (Seed 2 since T125, when the French began hauling up their courses: at seed 1 she beat the Vigilante.)
-    const r = startLevel("first-command", { seed: 4, autoPause: "off", station: null, save: null, replay: null, nerve: true, damage: "real" });
+    const r = knownLevel(startLevel("first-command", { seed: 4, autoPause: "off", station: null, save: null, replay: null, nerve: true, damage: "real" }));
     if ("error" in r) throw new Error(r.error);
     const s = r.session, w = s.clock.world, log: string[] = [];
     expect(w.nerve).toBe(true);

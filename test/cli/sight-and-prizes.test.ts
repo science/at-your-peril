@@ -3,12 +3,13 @@
  * answer. The master names every vessel the deck can see, how she bears, how far off and what she is to us; the
  * first lieutenant names our prizes and what has struck and is not yet boarded.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 
 function play(): Session {
-  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   return r.session;
 }

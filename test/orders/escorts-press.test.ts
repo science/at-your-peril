@@ -3,6 +3,7 @@
  * his odds; the sloop beaten and an escort within a cable of her for a minute, the French board and she is
  * taken; the letter is written from a French prison, and the court martial acquits or dismisses.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { CABLE } from "../../src/core/units.ts";
 import { newCareer } from "../../src/exercise/career.ts";
@@ -33,7 +34,7 @@ function run(w: World, s: number, stop?: (e: GameEvent) => boolean): GameEvent[]
 
 /** The first command, the Vigilante knowing us and `cables` off our beam; the rest of the convoy far off. */
 function scene(cables = 4): World {
-  const w = createFirstCommand(1);
+  const w = knowTheFrenchIn(createFirstCommand(1));
   w.officers.enabled = false;
   for (const v of w.ships.slice(1)) if (v.id !== "vigilante") v.ship.x += 100_000;
   const vig = ship(w, "vigilante"), at = bodyToWorld(ours(w).ship, 0, cables * CABLE);

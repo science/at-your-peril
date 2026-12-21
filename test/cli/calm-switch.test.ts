@@ -4,6 +4,7 @@
  * rising breeze put off. Not a level of its own and not in the menu (the user's choice). Kept in the game's header, so a
  * replay and every move of play.ts play the same; a header without it is the level's own weather.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -31,20 +32,20 @@ describe("--calm: the first command in a flat calm", () => {
   });
 
   it("lays the level in a flat calm that lasts: no breeze rises in its first hour", () => {
-    const r = startLevel("first-command", { ...OPTS, calm: true });
+    const r = knownLevel(startLevel("first-command", { ...OPTS, calm: true }));
     if ("error" in r) throw new Error(r.error);
     const w = r.session.clock.world;
     expect(isCalm(w)).toBe(true);
     execute(r.session, "wait 60");
     expect(w.wind.meanSpeed + w.wind.gust).toBeLessThan(BECALMED);
     // Without it, the level's own breeze.
-    const own = startLevel("first-command", { ...OPTS });
+    const own = knownLevel(startLevel("first-command", { ...OPTS }));
     if ("error" in own) throw new Error(own.error);
     expect(isCalm(own.session.clock.world)).toBe(false);
   });
 
   it("in the calm the master does not tell the wind's direction wandering, and the status says she is becalmed", () => {
-    const r = startLevel("first-command", { ...OPTS, calm: true });
+    const r = knownLevel(startLevel("first-command", { ...OPTS, calm: true }));
     if ("error" in r) throw new Error(r.error);
     const said = execute(r.session, "wait 90").join("\n");
     expect(said).not.toMatch(/The wind's (come aft|hauling forward)/);
@@ -52,17 +53,17 @@ describe("--calm: the first command in a flat calm", () => {
   });
 
   it("the opening says a flat calm, not light airs; without it, light airs", () => {
-    const r = startLevel("first-command", { ...OPTS, calm: true });
+    const r = knownLevel(startLevel("first-command", { ...OPTS, calm: true }));
     if ("error" in r) throw new Error(r.error);
     expect(r.lines.join("\n")).toContain("steering north in a flat calm at daybreak");
     expect(r.lines.join("\n")).not.toContain("light airs");
-    const own = startLevel("first-command", { ...OPTS });
+    const own = knownLevel(startLevel("first-command", { ...OPTS }));
     if ("error" in own) throw new Error(own.error);
     expect(own.lines.join("\n")).toContain("steering north in light airs at daybreak");
   });
 
   it("the merchants that take us for a friend would come to us, but lie becalmed: no coming about", () => {
-    const r = startLevel("first-command", { ...OPTS, calm: true });
+    const r = knownLevel(startLevel("first-command", { ...OPTS, calm: true }));
     if ("error" in r) throw new Error(r.error);
     // T114: each reads our colours herself. In the calm nothing moves, so at seed 1 the Marie-Jeanne lies end-on with our
     // ensign edge-on to her, and the Deux Frères is too far off in the haze to read it: put within a mile, on our beams.
@@ -83,7 +84,7 @@ describe("--calm: the first command in a flat calm", () => {
   // 75's agent UAT (seed 4, --calm): "Vigilante has the heels of us, sir, under all the sail she'll bear" while she
   // swept at a knot and we made one and a half; "Marie-Jeanne has made all sail and is running" in a flat calm.
   it("in the calm nobody speaks of sail for speed, and a merchant that would run lies becalmed", () => {
-    const r = startLevel("first-command", { ...OPTS, calm: true });
+    const r = knownLevel(startLevel("first-command", { ...OPTS, calm: true }));
     if ("error" in r) throw new Error(r.error);
     const s = r.session, w = s.clock.world;
     execute(s, "out sweeps");
@@ -104,7 +105,7 @@ describe("--calm: the first command in a flat calm", () => {
   });
 
   it("a speed ordered in the calm: the master says nothing of the sail it would take", () => {
-    const r = startLevel("first-command", { ...OPTS, calm: true });
+    const r = knownLevel(startLevel("first-command", { ...OPTS, calm: true }));
     if ("error" in r) throw new Error(r.error);
     const s = r.session;
     execute(s, "out sweeps");
@@ -114,25 +115,25 @@ describe("--calm: the first command in a flat calm", () => {
   });
 
   it("is kept in the REPL's record and played again by the replay; a header without it is the level's own weather", () => {
-    const r = startLevel("first-command", { ...OPTS, calm: true });
+    const r = knownLevel(startLevel("first-command", { ...OPTS, calm: true }));
     if ("error" in r) throw new Error(r.error);
     const file = join(root(), "rec.jsonl");
     execute(r.session, `record ${file}`);
     const log = readGame(readFileSync(file, "utf8"));
     expect(log.header.calm).toBe(true);
-    const again = startLevel("first-command", { ...OPTS, replay: log });
+    const again = knownLevel(startLevel("first-command", { ...OPTS, replay: log }));
     if ("error" in again) throw new Error(again.error);
     expect(isCalm(again.session.clock.world)).toBe(true);
 
     const { calm: _, ...bare } = log.header;
-    const old = startLevel("first-command", { ...OPTS, replay: { ...log, header: bare } });
+    const old = knownLevel(startLevel("first-command", { ...OPTS, replay: { ...log, header: bare } }));
     if ("error" in old) throw new Error(old.error);
     expect(isCalm(old.session.clock.world)).toBe(false);
   });
 
   it("is written in the parse journal's start record, and the journal's replay plays it calm and says so", () => {
     const journal = join(root(), "j.jsonl");
-    const r = startLevel("first-command", { ...OPTS, calm: true, journal });
+    const r = knownLevel(startLevel("first-command", { ...OPTS, calm: true, journal }));
     if ("error" in r) throw new Error(r.error);
     const start = readRecords(readFileSync(journal, "utf8")).find((x) => x.rec === "start");
     expect(start?.rec === "start" && start.calm).toBe(true);

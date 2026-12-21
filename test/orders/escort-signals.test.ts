@@ -4,6 +4,7 @@
  * sloop an enemy, "make for the fog" when the lugger is beaten, and "every man for himself" as she
  * strikes. Each master who sees a signal obeys it three times in four, by his own dice.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { Rng } from "../../src/core/rng.ts";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
@@ -27,7 +28,7 @@ function put(w: World, id: string, from: Vessel, along: number, out: number): vo
 
 /** Our colours up; the brig a mile off on our starboard beam and knowing us; the Marie-Jeanne beyond us from her; the rest far off. */
 function scene(): World {
-  const w = createFirstCommand(1);
+  const w = knowTheFrenchIn(createFirstCommand(1));
   showColours(ours(w), "own");
   for (const v of w.ships.slice(1)) v.ship.x += 60 * NAUTICAL_MILE;
   put(w, "vigilante", ours(w), 0, NAUTICAL_MILE);

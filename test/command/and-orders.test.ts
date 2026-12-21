@@ -4,6 +4,7 @@
  * lexicon reads whole; "and" inside one order ("three hundred and thirty", "meet her and steady")
  * keeps it whole.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { contextFor } from "../../src/command/context.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
@@ -31,7 +32,7 @@ describe("two orders joined by and", () => {
   });
 
   it("reads '..., yawing as each broadside is ready' as '... and yaw as each broadside is ready' (the agent's UAT, 2026-12-19)", () => {
-    const fc = contextFor(createFirstCommand(1));
+    const fc = contextFor(knowTheFrenchIn(createFirstCommand(1)));
     const r = interpretOffline("fire by broadsides at the vigilante, yawing as each broadside is ready", fc);
     expect(r.unresolved).toBe(false);
     expect(r.reply).toEqual(interpretOffline("fire by broadsides at the vigilante and yaw as each broadside is ready", fc).reply);

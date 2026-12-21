@@ -4,7 +4,7 @@
  * first lieutenant asks before the guns fire under false colours, and the day ends in the fog with the
  * captain's letter.
  */
-import { knowTheFrench } from "./briefed.ts";
+import { knowTheFrench } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";

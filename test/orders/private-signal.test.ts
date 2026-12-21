@@ -3,6 +3,7 @@
  * her convoy; unanswered within ANSWER_DUE she knows her for an enemy, and every master who sees it
  * doubts her. Ruses buy time: wrong flags, a fouled halyard, flags up and down.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
@@ -21,7 +22,7 @@ const look = (w: World): GameEvent[] => { w.convoy!.nextLook = 0; return stepCon
 
 /** French colours; the brig `at` off on our starboard beam, the Sainte-Anne astern of her; the rest far off. */
 function scene(at = 0.8 * NAUTICAL_MILE): World {
-  const w = createFirstCommand(1);
+  const w = knowTheFrenchIn(createFirstCommand(1));
   showColours(ours(w), "french");
   for (const v of w.ships.slice(1)) v.ship.x += 60 * NAUTICAL_MILE;
   for (const [id, out] of [["vigilante", at], ["sainte-anne", at + CABLE]] as const) {

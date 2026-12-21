@@ -4,6 +4,7 @@
  * the names taken out, every line is the line the game printed before: nothing else changed. Working up's
  * Apollo, a level with no names, keeps the posts.
  */
+import { knowTheFrench } from "../support/briefed.ts";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -18,7 +19,7 @@ import type { World } from "../../src/orders/world.ts";
 const level = (name: string, journal?: string) => {
   const r = startLevel(name, { seed: 1, autoPause: "off", station: null, save: null, replay: null, ...(journal ? { journal } : {}) });
   if ("error" in r) throw new Error(r.error);
-  return r.session;
+  return knowTheFrench(r.session); // the Vigilante named in its orders (T144)
 };
 
 const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
@@ -66,7 +67,7 @@ describe("the officers named in their lines (T49)", () => {
     expect(interruptPrompt(s, asked, null)).toBe("⚑ Answer the first lieutenant: yes; no; or a new order");
 
     const { log } = newGame("first-command", 1, { par: false });
-    const move = moveGame(log, ["show no colours", "fire at the Vigilante as they bear"], { minutes: 0, par: false });
+    const move = moveGame(log, ["show no colours", "fire at the nearest strange sail as they bear"], { minutes: 0, par: false });
     expect(move.lines).toContain("⚑ Answer Mr Ashby: yes; no; or a new order");
   });
 

@@ -3,6 +3,7 @@
  * "The master's helm and sail work"). Each case plays the opening of one of the agent's games
  * (docs/review/uat-games/) to the moment the fault showed, and holds the master to what he should have done.
  */
+import { knowTheFrenchIn, knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { norm180 } from "../../src/core/angles.ts";
 import { bearingTo, rangeTo } from "../../src/core/relative.ts";
@@ -20,7 +21,7 @@ import { presetArea, presetSet, setSailArea } from "../../src/ship/ship.ts";
 const OPTS = { autoPause: "normal", station: null, save: null, par: false, damage: "real" } as const;
 
 function game(seed: number): Session {
-  const r = startLevel("first-command", { ...OPTS, seed });
+  const r = knownLevel(startLevel("first-command", { ...OPTS, seed }));
   if ("error" in r) throw new Error(r.error);
   return r.session;
 }
@@ -45,7 +46,7 @@ function run(w: World, s: number): GameEvent[] {
  * starboard), steering our course under `preset`, with no captain to change it; the rest of the convoy far off.
  */
 function action(cables: number, bearing: number, preset: string, heading = 45, herHeading = heading): World {
-  const w = createFirstCommand(1);
+  const w = knowTheFrenchIn(createFirstCommand(1));
   w.officers.enabled = false;
   Object.assign(w.wind, { meanDir: 191, meanSpeed: knots(8), pending: [], ramp: undefined }); // as it blew at 09:51 in uat-2
   const me = ours(w);
@@ -123,7 +124,7 @@ describe("closing an enemy who holds her distance (T80, 3)", () => {
 
 describe("all plain sail ordered while hove to (T80, 4)", () => {
   it("is set in full, the courses with it, when she fills away (uat-11, 08:33 to 08:57)", () => {
-    const w = createFirstCommand(1);
+    const w = knowTheFrenchIn(createFirstCommand(1));
     w.officers.enabled = false;
     const me = ours(w);
     issueOrder(w, { kind: "make-sail", preset: "all sail" });

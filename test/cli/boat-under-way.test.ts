@@ -4,6 +4,7 @@
  * and the first lieutenant offered to send the cutter already ordered. Now the order asks once whether to heave to or
  * wait; the status says she waits for the way to come off; and the boat ordered closes his offer of her.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -16,7 +17,7 @@ import { minutesWords } from "../../src/present/view.ts";
 import { struckAt } from "../orders/prize-scene.ts";
 
 function underWay(): Session {
-  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   const w = r.session.clock.world;
   showColours(ours(w), "own");

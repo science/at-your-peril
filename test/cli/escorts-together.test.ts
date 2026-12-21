@@ -4,7 +4,7 @@
  * on the side away from the brig and reaches it; as now, she hardly comes there. Turned on first, she hauls off when
  * the sloop's broadside bears (after her reflexes: a raking chance is still taken), and is beaten one at a time.
  */
-import { knowTheFrench } from "./briefed.ts";
+import { knowTheFrench } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";

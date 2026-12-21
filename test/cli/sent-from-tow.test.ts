@@ -3,6 +3,7 @@
  * the cutter hoisted out and towed astern before the escorts are engaged, and when the Marie-Jeanne strikes she is
  * sent from tow. She is away in about two minutes from the order: lowered from her davits (T35) she takes about four.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { hoistOnHerBeam } from "./ruse.ts";
@@ -34,7 +35,7 @@ const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === i
 const away = (w: World) => officerOf(w, "first-cutter")?.duty === "possessing";
 
 function toTheStrike(tow: boolean): { s: Session; log: string[] } {
-  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   const s = r.session, log: string[] = [];
   say(s, "hoist French colours", log);
@@ -76,7 +77,7 @@ describe("the cutter towed astern in the first command (T36)", () => {
 
 describe("a boat alongside on the side to fire (T36)", () => {
   it("the first lieutenant says the guns abreast her will hold their fire while she's there", () => {
-    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+    const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
     if ("error" in r) throw new Error(r.error);
     const s = r.session, log: string[] = [];
     say(s, "hoist our colours", log);

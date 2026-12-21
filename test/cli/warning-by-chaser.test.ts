@@ -4,6 +4,7 @@
  * chasing ship fires her warning shot from the bow chaser: the first lieutenant says so, and with the chasers
  * shifted to the bow ports the shot is fired.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -11,7 +12,7 @@ import { ours, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 
 function play(): Session {
-  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   return r.session;
 }

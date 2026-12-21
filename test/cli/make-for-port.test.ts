@@ -4,6 +4,7 @@
  * Once both escorts have struck the day may be ended: by the first lieutenant's offer, by the captain's order, or by
  * quit; judged as it stands, the merchants not taken counted as escaped.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { keepCareer, type CareerStore } from "../../src/cli/saves.ts";
@@ -14,7 +15,7 @@ import { rulingsOf } from "../../src/orders/rulings.ts";
 import type { World } from "../../src/orders/world.ts";
 
 function play(): Session {
-  const r = startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   return r.session;
 }

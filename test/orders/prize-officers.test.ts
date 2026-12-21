@@ -3,6 +3,7 @@
  * boat, whose officer is the master's mate; he boarded a prize laid alongside the sloop while he was in the cutter
  * miles off; and the first lieutenant said "Send the cutter" with the cutter in tow of a prize.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
@@ -33,7 +34,7 @@ function struckAt(w: World, id: string, along: number, out: number): void {
   issueOrder(w, { kind: "make-sail", preset: "bare poles" }, v);
 }
 function scene(): World {
-  const w = createFirstCommand(1);
+  const w = knowTheFrenchIn(createFirstCommand(1));
   showColours(ours(w), "own");
   for (const v of w.ships.slice(1)) v.ship.x += 60 * NAUTICAL_MILE;
   issueOrder(w, { kind: "make-sail", preset: "bare poles" });

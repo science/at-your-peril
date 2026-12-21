@@ -615,6 +615,24 @@ The user's interview (tickets.md T134), after T120 measured that a cheer bought 
   as before. Golden untouched: no golden script cheers, and the frames carry none of the new fields.
 - Tests: `test/orders/disguise.test.ts`, "T134". Help `disguise`, `docs/player/first-command.md`, the design's
   "Disguise" section.
+### T144: the first command's ships judged as they close (2026-12-20, strangers worktree, session ce)
+
+The user's interview (tickets.md T144; the plan and its "As built", `strangers-as-they-close.md`). The French are
+named in the briefing but are strangers when first seen; the escorts' names are supposed by the glass and confirmed
+by their ports or their fire; the merchants are named by their sterns or papers.
+
+- **Code:** `World.briefing` (set in `src/exercise/first-command.ts`); `Known.supposed`, `suppose`, `briefedName`,
+  `likeliestFor`, `alikeOf`, `baseNameOf` and the bearing in `nameOf` (`src/orders/known.ts`); `quarterOf`
+  (`src/core/angles.ts`); the words in `character.ts` (`firstWords`/`againWords` take the briefed name) and
+  `text.ts` (the force report's `confirmed`); the parser's `briefed`, `nearestStrangers` and the watch names kept
+  from strangers (`src/command/context.ts`); the session's likeliest line and the question (`src/cli/session.ts`);
+  `trackedVessel` names a briefed stranger as our people do (`src/orders/tracked.ts`).
+- **Tests and the helper:** `test/orders/strangers.test.ts`; `test/support/briefed.ts` gives the names known to tests
+  of other matters (44 files). A new test of the first command that names a French ship from the start needs it, or
+  plays her as a stranger.
+- **What moved:** see the plan's "As built", "Measured". Help `glass` and `first-command`, the guides' "Making out a
+  strange sail" and the first command's convoy section; the level's opening no longer suggests naming the Vigilante.
+
 ### T133: the glass far off (2026-12-20, glass-far worktree, session ce)
 
 The user's interview on T129 part 2 (tickets.md T133; the plan `the-glass-far-off.md`, with its "As built"; the

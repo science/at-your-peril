@@ -1,6 +1,7 @@
 /**
  * T27 (the pre-UAT playtest's reading gaps): lines for orders that exist, read offline by the lexicon.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -9,7 +10,7 @@ import { interpretOffline } from "../../src/command/interpret.ts";
 import type { World } from "../../src/orders/world.ts";
 
 function game(): Session {
-  const r = startLevel("first-command", { seed: 3, autoPause: "off", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 3, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   execute(r.session, "wait 1");
   return r.session;

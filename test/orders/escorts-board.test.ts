@@ -4,6 +4,7 @@
  * Before, a pressing escort's plans kept her two cables off or more, and a captain whose enemy was ruled beaten
  * stood down, so the taken ending was reached in no game.
  */
+import { knowTheFrenchIn, knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { CABLE } from "../../src/core/units.ts";
 import { createFirstCommand, firstCommandReport } from "../../src/exercise/first-command.ts";
@@ -28,7 +29,7 @@ function run(w: World, s: number): GameEvent[] {
 
 /** Seed 1, the Vigilante (and the Furet if asked) knowing us, `cables` off; the merchants far off; we hove to. */
 function scene(o: { cables?: number; furet?: number; temperament?: "eager" | "careful" } = {}): World {
-  const w = createFirstCommand(1);
+  const w = knowTheFrenchIn(createFirstCommand(1));
   w.officers.enabled = false;
   for (const v of w.ships.slice(1)) if (v.id !== "vigilante" && !(v.id === "furet" && o.furet)) v.ship.x += 100_000;
   const place = (id: string, cables: number, side: number) => {
@@ -146,7 +147,7 @@ describe("repelling boarders (T82)", () => {
 
 describe("in the game", () => {
   it("the player beaten and hove to hears her come, and the day ends taken with the letter from a French prison", () => {
-    const r = startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null });
+    const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null }));
     if ("error" in r) throw new Error(r.error);
     const s = r.session, w = s.clock.world;
     for (const v of w.ships.slice(1)) if (v.id !== "vigilante") v.ship.x += 100_000;
@@ -172,7 +173,7 @@ describe("in the game", () => {
   });
 
   it("her boarders mustering, the first lieutenant offers to call away ours to repel them; yes gives the order", () => {
-    const r = startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null });
+    const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null }));
     if ("error" in r) throw new Error(r.error);
     const s = r.session, w = s.clock.world;
     for (const v of w.ships.slice(1)) if (v.id !== "vigilante") v.ship.x += 100_000;
@@ -189,7 +190,7 @@ describe("in the game", () => {
   });
 
   it("'prepare to repel boarders': the people to the side with pikes and cutlasses", () => {
-    const r = startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null });
+    const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null }));
     if ("error" in r) throw new Error(r.error);
     const s = r.session, w = s.clock.world;
     expect(execute(s, "prepare to repel boarders").join("\n")).toContain("Repel boarders, aye aye, sir! Pikes and cutlasses to the side, and the marines with them.");

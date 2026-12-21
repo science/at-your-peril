@@ -4,6 +4,7 @@
  * that she could not read brought no word for two hours. He asks only once she is coming back; the signal
  * midshipman says when she has not answered a possession signal, and why, as he does for the recall.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
@@ -35,7 +36,7 @@ function struckAt(w: World, id: string, along: number, out: number): void {
 }
 /** The first prize taken by the cutter, then the cutter and that prize carried four miles off. */
 function cutterFarOff(): World {
-  const w = createFirstCommand(1);
+  const w = knowTheFrenchIn(createFirstCommand(1));
   showColours(ours(w), "own");
   for (const v of w.ships.slice(1)) v.ship.x += 60 * NAUTICAL_MILE;
   issueOrder(w, { kind: "make-sail", preset: "bare poles" });

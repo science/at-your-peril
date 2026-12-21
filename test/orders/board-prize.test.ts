@@ -4,6 +4,7 @@
  * a prize crew goes across, she is taken under our colours, and the lines are cast off. An armed enemy that
  * has not struck is refused: boarding her belongs to milestone 2.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
@@ -34,7 +35,7 @@ const has = (type: string) => (es: GameEvent[]) => es.some((e) => e.type === typ
 
 /** Our colours up under topsails, the convoy far off, the Marie-Jeanne struck and lying to `ahead` m ahead and a cable to leeward-ish. */
 function scene(): World {
-  const w = createFirstCommand(1);
+  const w = knowTheFrenchIn(createFirstCommand(1));
   showColours(ours(w), "own");
   for (const v of w.ships.slice(1)) v.ship.x += 60 * NAUTICAL_MILE;
   w.officers.enabled = false;

@@ -5,6 +5,7 @@
  * fixed at casting off, while the sloop came round toward her; then, judged by the sloop's drifting track and not
  * her hull, she was sent round the sloop's far side and beat away to windward.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -41,6 +42,7 @@ describe("a boat cast off turns for her prize once she is clear of the side (T47
     let castOff = -1, clearAt = -1, towards = -1, closest = Infinity;
     const seen: string[] = [];
     const observe = (w: World): string[] => {
+      knowTheFrenchIn(w); // the journal names the Deux Frères from the start (T144)
       // The user's game was played before T114, when a merchant came to French colours the moment they went up. Played
       // now, the Deux Frères reads them at 11 minutes, and by her master's pause the brig is nearer her, so she never
       // comes. As then: her people have read our French colours, and her master bears up at once.

@@ -3,13 +3,14 @@
  * the Deux Frères struck to us, each of the user's lines sends the cutter to the Marie-Jeanne. When the first
  * lieutenant must still ask, he names the choice; a vessel he does not know, he says so.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { ours } from "../../src/orders/world.ts";
 
 function twoStruck(): Session {
-  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   const w = r.session.clock.world;
   for (const id of ["marie-jeanne", "deux-freres"]) w.convoy!.vessels.find((x) => x.id === id)!.state = "struck";

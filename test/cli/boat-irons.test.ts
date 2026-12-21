@@ -4,6 +4,7 @@
  * sloop, keeping station on the Marie-Jeanne, turning onto her with nothing giving way. The cutter takes her prize,
  * is never left in irons, and the sloop gives her room.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { norm180 } from "../../src/core/angles.ts";
 import { startLevel } from "../../src/cli/game.ts";
@@ -28,7 +29,7 @@ function clearOfHull(w: World): number {
 
 describe("the cutter sent from the davits in the first command (T41)", () => {
   it("she takes her prize, is never in irons above 20 s and a little, and the sloop never comes within 20 m of her", () => {
-    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+    const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
     if ("error" in r) throw new Error(r.error);
     const s = r.session, log: string[] = [];
     for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns", "keep station on the Marie-Jeanne's larboard beam, half a cable off"]) say(s, line, log);

@@ -2,6 +2,7 @@
  * T82: orders the agent typed in its UAT of the first command (docs/review/first-command-agent-uat-2026-12-16.md,
  * "Orders the game did not understand"), each read offline now and answered as it was meant.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -11,7 +12,7 @@ import { ours, type World } from "../../src/orders/world.ts";
 
 const NOT_READ = /I don't understand|No such sail plan|Steer what course/;
 function game(): { s: Session; w: World } {
-  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   return { s: r.session, w: r.session.clock.world };
 }

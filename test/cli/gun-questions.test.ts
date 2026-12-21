@@ -3,12 +3,13 @@
  * escorts together): "will the guns bear on Vigilante?" was answered "You'd best ask that of the officer who keeps
  * that reckoning". Now the first lieutenant answers it, and "when will the guns be ready?".
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute } from "../../src/cli/session.ts";
 
 function userGame() {
-  const r = startLevel("first-command", { seed: 27205, autoPause: "off", station: null, save: null, replay: null, damage: "real", escorts: "coordinated" });
+  const r = knownLevel(startLevel("first-command", { seed: 27205, autoPause: "off", station: null, save: null, replay: null, damage: "real", escorts: "coordinated" }));
   if ("error" in r) throw new Error(r.error);
   return r.session;
 }

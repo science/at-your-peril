@@ -5,6 +5,7 @@
  * warning shot across her bows" just after the Marie-Jeanne was named asked "At which vessel?"; the question whether
  * to hoist our own colours first stood after our colours were hoisted by order.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -17,7 +18,7 @@ import { inquiryQuestion } from "../../src/present/text.ts";
 import { ours } from "../../src/orders/world.ts";
 
 function game(): Session {
-  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   return r.session;
 }

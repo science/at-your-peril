@@ -3,7 +3,7 @@
  * 1, 4, 5, 6 and 9, and the defaults Q5 and Q6. Each scene is built to the moment the
  * career's game showed (`docs/review/uat-games/career-*.jsonl`, game times in the report).
  */
-import { knowTheFrench } from "./briefed.ts";
+import { knowTheFrench } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute } from "../../src/cli/session.ts";

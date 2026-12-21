@@ -3,6 +3,7 @@
  * command, journal 2026-12-18T02-45-04, t=5820, "not sensible"): "The Furet has struck, sir, and lies 4.28 cables
  * off: shall I send the jolly boat?" "No." "Aye aye, sir. We'll not hoist our own colours and fire."
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -16,7 +17,7 @@ import { PRIZE_WAIT_S } from "../../src/orders/lieutenant.ts";
 import { inquiryWords } from "../../src/present/text.ts";
 
 function play(): Session {
-  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   return r.session;
 }

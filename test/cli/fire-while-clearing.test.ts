@@ -3,6 +3,7 @@
  * 08:02 was refused, "We're not cleared for action yet, sir: six minutes more", though the load order beside it was
  * kept): kept, and carried out once she is cleared, as a fire order given with the drum is.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
@@ -12,7 +13,7 @@ import { ours, stepWorld } from "../../src/orders/world.ts";
 
 describe("a fire order while clearing for action", () => {
   it("is kept: once cleared, the guns are run out and fire as ordered", () => {
-    const s = createSession(createFirstCommand(1), { autoPause: "off" }), w = s.clock.world;
+    const s = createSession(knowTheFrenchIn(createFirstCommand(1)), { autoPause: "off" }), w = s.clock.world;
     execute(s, "hoist our colours");
     execute(s, "beat to quarters");
     const said = execute(s, "fire by broadsides at the vigilante").join(" ");

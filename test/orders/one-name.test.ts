@@ -3,6 +3,7 @@
  * officer, by what the ship knows (known.ts, stages.ts). The Jeune Adèle was "a strange sail", "the lugger" and
  * "a chasse-marée" in one list, "Jeune Adèle" before she was sighted, and her striking was told twice.
  */
+import { knowTheFrenchIn, knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { bookOf, keepKnown, nameOf, rigStageWords, type Known } from "../../src/orders/known.ts";
@@ -32,7 +33,7 @@ const runs = (w: World): GameEvent => ({ t: w.t, type: "MerchantRuns", significa
 
 describe("one name for each vessel at each stage", () => {
   it("the strange sail, then her rig, then her kind: the same name wherever she is named", () => {
-    const w = createFirstCommand(3);
+    const w = knowTheFrenchIn(createFirstCommand(3));
     expect(nameOf(w, sighted(w))).toBe("the strange sail");
     // Lug-rigged, and not "the lugger" while an armed lugger is in the game (T81, the agent's UAT: read as the Furet).
     expect(nameOf(w, sighted(w, { rig: 0 }))).toBe("the lug-rigged sail");
@@ -40,7 +41,7 @@ describe("one name for each vessel at each stage", () => {
   });
 
   it("the armed lugger herself, by her rig, is the lugger; the stage is told as lug-rigged for any other", () => {
-    const w = createFirstCommand(3);
+    const w = knowTheFrenchIn(createFirstCommand(3));
     const furet = w.ships.find((v) => v.id === "furet")!;
     const k: Known = { id: "furet", kind: "vessel", first: { t: w.t, by: "deck" }, last: { t: w.t, by: "deck", x: furet.ship.x, y: furet.ship.y, bearing: 0, range: 4000 }, deck: true, masthead: true, named: false, made: { rig: 0 } };
     expect(nameOf(w, k)).toBe("the lugger");
@@ -49,14 +50,14 @@ describe("one name for each vessel at each stage", () => {
   });
 
   it("an event about a vessel never sighted is not told", () => {
-    const w = createFirstCommand(3);
+    const w = knowTheFrenchIn(createFirstCommand(3));
     keepKnown(w, ours(w));
     expect(bookOf(ours(w)).list["jeune-adele"]).toBeUndefined();
     expect(describeEvent(runs(w), w)).toBeNull();
   });
 
   it("a convoy event about a strange sail names her as the book does", () => {
-    const w = createFirstCommand(3);
+    const w = knowTheFrenchIn(createFirstCommand(3));
     sighted(w, { rig: 0, force: 0 });
     expect(describeEvent(runs(w), w)).toBe("Officer of the watch: The chasse-marée has made all sail and is running, sir. She has made out our colours.");
     expect(describeEvent({ t: w.t, type: "MerchantStruck", significance: 2, data: { vessel: "jeune-adele", name: "Jeune Adèle" } }, w))
@@ -64,7 +65,7 @@ describe("one name for each vessel at each stage", () => {
   });
 
   it("her name is read on her stern within two cables, and told", () => {
-    const w = createFirstCommand(3);
+    const w = knowTheFrenchIn(createFirstCommand(3));
     sighted(w, { rig: 0, force: 0 });
     const us = ours(w), v = her(w);
     v.ship.x = us.ship.x + 1.5 * CABLE;
@@ -79,7 +80,7 @@ describe("one name for each vessel at each stage", () => {
   });
 
   it("taken, she is known by her papers, and the report that she is ours says so", () => {
-    const w = createFirstCommand(3);
+    const w = knowTheFrenchIn(createFirstCommand(3));
     sighted(w, { rig: 0, force: 0 });
     w.convoy!.vessels.find((x) => x.id === "jeune-adele")!.state = "taken";
     const taken: GameEvent = { t: w.t, type: "PrizeTaken", significance: 2, data: { vessel: "jeune-adele", name: "Jeune Adèle", officer: "Mr Lisle", men: 5 } };
@@ -91,7 +92,7 @@ describe("one name for each vessel at each stage", () => {
   });
 
   it("her striking is told once: her colours hauled down are not told again when she has struck", () => {
-    const w = createFirstCommand(3);
+    const w = knowTheFrenchIn(createFirstCommand(3));
     sighted(w, { rig: 0, force: 0 });
     w.convoy!.vessels.find((x) => x.id === "jeune-adele")!.state = "struck";
     expect(describeEvent({ t: w.t, type: "MadeOut", significance: 1, data: { id: "jeune-adele", detail: "colours", by: "deck", name: "the chasse-marée", nation: null, was: "fr", words: "no colours" } }, w)).toBeNull();
@@ -104,7 +105,7 @@ describe("orders by her name", () => {
     return r.kind === "directive" ? r.directive.intent : r;
   };
   it("are read once her name is known, accent or none", () => {
-    const w = createFirstCommand(3);
+    const w = knowTheFrenchIn(createFirstCommand(3));
     sighted(w, { rig: 0, force: 0 }).named = true;
     for (const line of ["intercept the Jeune Adèle", "intercept the jeune adele", "lay the Jeune Adèle aboard", "send the jolly boat to the Jeune Adèle"]) {
       expect(JSON.stringify(intentOf(w, line)), line).toContain("jeune-adele");
@@ -112,7 +113,7 @@ describe("orders by her name", () => {
   });
 
   it("before it is known, her name means nothing to the deck, and her rig and kind do", () => {
-    const w = createFirstCommand(3);
+    const w = knowTheFrenchIn(createFirstCommand(3));
     sighted(w, { rig: 0, force: 0 });
     expect(JSON.stringify(intentOf(w, "intercept the chasse-marée"))).toContain("jeune-adele");
     expect(JSON.stringify(intentOf(w, "intercept the Jeune Adèle"))).not.toContain("jeune-adele");
@@ -121,7 +122,7 @@ describe("orders by her name", () => {
 
 describe("a vessel out of sight", () => {
   it("an order about her is answered with where she was last seen, not as a mark the deck cannot find", () => {
-    const r = startLevel("first-command", { seed: 3, autoPause: "off", station: null, save: null, replay: null });
+    const r = knownLevel(startLevel("first-command", { seed: 3, autoPause: "off", station: null, save: null, replay: null }));
     if ("error" in r) throw new Error(r.error);
     const s = r.session, w = s.clock.world, us = ours(w);
     execute(s, "wait 1");
@@ -138,7 +139,7 @@ describe("a vessel out of sight", () => {
   });
 
   it("a name the ship does not know is not repeated back in lower case, nor called a mark: he names the vessels he can see", () => {
-    const r = startLevel("first-command", { seed: 3, autoPause: "off", station: null, save: null, replay: null });
+    const r = knownLevel(startLevel("first-command", { seed: 3, autoPause: "off", station: null, save: null, replay: null }));
     if ("error" in r) throw new Error(r.error);
     const said = execute(r.session, "make for the Belle Poule").join("\n");
     expect(said).toMatch(/^Officer of the watch: I know of no vessel by that name, sir\. Which vessel, .*Vigilante.*\?$/);
@@ -147,7 +148,7 @@ describe("a vessel out of sight", () => {
 
 describe("our own boats", () => {
   it("are known by name the moment they are seen: never hailed as a sail, nor their names read on their sterns", () => {
-    const w = createFirstCommand(3);
+    const w = knowTheFrenchIn(createFirstCommand(3));
     keepKnown(w, ours(w));
     expect(hoistOut(w, "jolly-boat")).toMatchObject({ ok: true });
     sail(w, 900);

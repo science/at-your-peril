@@ -5,6 +5,7 @@
  * the ship that kept pace with her, 50 m off and closing to 29 m, for four minutes, until the officer of
  * the watch called "Cutter close aboard". The journal's lines up to "course 045" are the fixture.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -63,6 +64,8 @@ describe("a boat sent to a prize astern while her ship gets under way (T39)", ()
     const seen: string[] = [];
     const observe = (w: World): string[] => {
       asBeforeT114(w);
+      knowTheFrenchIn(w); // the journal names the Deux Frères from the start (T144)
+      knowTheFrenchIn(w); // the journal names the Deux Frères from the start (T144)
       const me = ours(w), boat = w.ships.find((v) => v.id === id), o = officerOf(w, id);
       if (!boat) return [];
       if (o?.duty === "possessing" && o.clear && clearAt < 0) clearAt = w.t;

@@ -4,6 +4,7 @@
  * hail of that prize with little way on either, the prize crew veer her down to us on her painter; we take her
  * line as we do a returning boat's, and she can be hoisted in. Farther off, the first lieutenant says how.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -17,7 +18,7 @@ const say = (s: Session, line: string) => execute(s, line).join("\n");
 
 /** At seed 1 the Marie-Jeanne taken; then the cutter put in tow astern of her, as when her last crew goes aboard. */
 function cutterInTow(): Session {
-  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   const s = r.session;
   for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns",

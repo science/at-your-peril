@@ -3,6 +3,7 @@
  * enemy she means to fight, the master offers to haul up the courses and take in the topgallants; let fall again in
  * action, he obeys and says he would have them up again before she fires.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -14,7 +15,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { decidesNow } from "../../src/orders/stops.ts";
 
 function play(): Session {
-  const r = startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null, par: false });
+  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null, par: false }));
   if ("error" in r) throw new Error(r.error);
   return r.session;
 }

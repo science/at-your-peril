@@ -3,6 +3,21 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-20 (T144, the first command's ships judged as they close)
+
+- **An order naming a ship not yet made out takes the likeliest sail** (the user's choice, through the coordinator).
+  With one sail of her rig in sight, not put to another name, the officer says "The brig on the starboard bow is
+  likeliest her, sir." and the order is carried out on her; the name is then supposed of her. With none, or two:
+  "Which is the Vigilante, sir? We've not made her out yet." Why: a captain names the ship his orders name, and his
+  officers would take the obvious sail rather than stall; only a real doubt is asked about.
+- **The escorts' names supposed by their look, confirmed by their ports or their colours under fire; the merchants
+  named only by stern or papers** (session ce's defaults, accepted by the user through the coordinator). Each escort
+  is the only one of her kind in the briefing; the four chasse-marées cannot be told apart by look.
+- **Strangers alike are told apart by where they lie** (session ce's default, for the UAT): "the chasse-marée on the
+  starboard bow", two on one bearing "the nearer" and "the farther", and "the nearest sail" or "the nearest
+  chasse-marée" in an order. "Her" is the sail being closed or kept station on. An order's own words name her
+  without her bearing ("Keep station on the chasse-marée's larboard beam"), since the order has just named her.
+
 ## 2026-12-20 (the user's interview: the career's arc, mission 3, capture)
 
 - **Post rank comes later, after more Pelican missions** (the user). The crew and the love of the ship are built over

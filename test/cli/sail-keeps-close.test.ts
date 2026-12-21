@@ -4,6 +4,7 @@
  * Vigilante: you have the ship". A player who says "chase her, and crack on" means both. The sail is then the
  * captain's: the master keeps the helm, steering for her, and neither makes, shortens nor spills sail himself.
  */
+import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -16,7 +17,7 @@ const range = (w: World, id: string) => {
 };
 
 function closing(): Session {
-  const r = startLevel("first-command", { seed: 2, autoPause: "off", station: null, save: null, replay: null });
+  const r = knownLevel(startLevel("first-command", { seed: 2, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   execute(r.session, "hoist French colours");
   execute(r.session, "close the Vigilante");
@@ -44,7 +45,7 @@ describe("a sail order during a close", () => {
   }, 300_000);
 
   it("intercepting her, 'crack on' keeps the chase", () => {
-    const r = startLevel("first-command", { seed: 2, autoPause: "off", station: null, save: null, replay: null });
+    const r = knownLevel(startLevel("first-command", { seed: 2, autoPause: "off", station: null, save: null, replay: null }));
     if ("error" in r) throw new Error(r.error);
     const s = r.session, us = s.clock.world.ships[0]!;
     execute(s, "hoist French colours");

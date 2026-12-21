@@ -4,6 +4,7 @@
  * "engage Vigilante" while the Furet raked us. An engage order on a new ship replaces the old; a struck ship is no
  * target.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { carryOutDeck } from "../../src/cli/deck.ts";
@@ -27,7 +28,7 @@ function run(w: World, s: number): GameEvent[] {
 
 /** The sloop at quarters under her colours, the merchants far off; the Vigilante 4 cables ahead, the Furet `furet` cables on our beam. */
 function scene(furet: number): World {
-  const w = createFirstCommand(1);
+  const w = knowTheFrenchIn(createFirstCommand(1));
   showColours(ours(w), "own");
   for (const v of w.ships.slice(1)) v.ship.x += 60 * NAUTICAL_MILE;
   w.officers.enabled = false;

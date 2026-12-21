@@ -50,3 +50,40 @@ where each lies. But each sail is a stranger when first seen, and the officers m
 2. The order line: the supposed name; sails alike told apart by bearing and "the nearest"; the likeliest rule.
 3. The level's opening and help; the first command's demo and strategy tests re-timed; measured before and after.
 4. Handoff, the UAT guide.
+
+## As built (2026-12-20, session ce)
+
+- **The briefing** is `World.briefing` (`src/orders/world.ts`): the names (id, name, rig), the escorts (with their
+  class word), and the strangers. `createFirstCommand` sets it. The book's first keeping records a briefed vessel as
+  not known by name; `knownByName` and `spokenName` treat her so even before the book is kept.
+- **The supposition** is `Known.supposed` (`src/orders/known.ts`): set by `suppose()` when a judgement (T133) makes
+  her a man-of-war of an escort's rig, taken off any other sail, dropped when a later judgement is not; a name put to
+  her by the captain's order stands unless she is judged an escort. `nameOf` gives it ("the Vigilante"). Confirmed
+  by her force read with the escort's class word (the report ends "...: the Vigilante." unless it already named her),
+  or by a shot of hers at us (`World.firedOnUs`) while she shows colours.
+- **Sails alike**: `nameOf` adds where she lies when another stranger in sight is called the same (`quarterOf` in
+  `src/core/angles.ts`: ahead, astern, bow, beam, quarter); two on one bearing are "the nearer" and "the farther";
+  more, to the point (`describeRelative`). `alikeOf` finds them. The parser's context gives the nearest of each
+  group, and the nearest stranger of all, the names "nearest <kind>" and "nearest sail", by what the eye sees now
+  (`nearestStrangers` in `src/command/context.ts`), so they work before the book is kept.
+- **The likeliest rule**: `likeliestFor` (`known.ts`); `contextFor` gives the likely sail the briefed name as an
+  alias (`ParseContext.briefed`); the session says "<her> is likeliest her, sir." first and supposes the name of her
+  (`takenAsLikeliest`), or answers a line naming an unmade briefed name with the question (`unmadeNamed`). Said
+  with where she lies, even when she is the only one so called.
+- **Names kept from strangers**: the parser's watch names no longer carry a briefed stranger's true name
+  (`contextFor`), and `trackedVessel` names a briefed stranger as our people do, without her bearing, so an order's
+  words never give her true name ("Keep station on the chasse-marée's larboard beam"). Only briefed strangers are
+  affected: other levels' strangers are as before.
+- **Tests**: `test/orders/strangers.test.ts` (the stages, the names, the orders, and a play of the first hour that
+  fails on any French name said before it is known). Tests of other matters that name the French from the start
+  know them by name through `test/support/briefed.ts` (`knowTheFrench`, `knowTheFrenchIn`, `knownLevel`); 44 files.
+  The demo (`first-command-demo`, `-real`) closes "the nearest strange sail" (the Marie-Jeanne) and keeps station
+  "on her larboard beam"; the strategies' warning shot fires at her by the name she is called; the straight fight
+  steers north-east until the brig is made out, then names the Vigilante. `scripts/escorts.ts` plays the same way.
+- **Measured** (`./scripts/test.sh escorts ruse straight --seeds 1-20 --damage umpires --escorts coordinated`, both on
+  the code before T138): the ruse won 20 of 20 before and after, par met at 8 both times, the median fight 52 minutes
+  before and 50 after. The straight fight won 14 before and 17 after (lost at 2, 16 and 20, against 5, 6, 7, 8, 10
+  and 17), the median fight 34 minutes before and 39 after: its plan now stands towards the brig until she is made
+  out, rather than closing her from 08:00.
+- **Not done**: the question "what do you make of the Vigilante?" before any sail is put to her is answered of the
+  sail last sighted, as before, not asked which.

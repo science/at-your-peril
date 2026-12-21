@@ -4,6 +4,7 @@
  * have the ship, sir." The turn is a step within the close order: he steers it for the minute, then takes up the
  * station again. With no station in force it is the captain's helm, as before.
  */
+import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { norm180 } from "../../src/core/angles.ts";
@@ -15,7 +16,7 @@ import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
 
 function scene(): World {
-  const w = createFirstCommand(1);
+  const w = knowTheFrenchIn(createFirstCommand(1));
   showColours(ours(w), "own");
   for (const v of w.ships.slice(1)) v.ship.x += 60 * NAUTICAL_MILE;
   const me = ours(w).ship, v = w.ships.find((x) => x.id === "vigilante")!, at = bodyToWorld(me, 6 * CABLE, 2 * CABLE);
