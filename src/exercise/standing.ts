@@ -3,6 +3,7 @@
  * outcome written into the career: the attempt counted, the letter kept, the path moved on by the mission
  * graph, or the career ended. Pure: each returns a new career and leaves the one given as it was.
  */
+import { GOLD_LOST_COST } from "./gold-lost.ts";
 import type { Career, Letter, Treatment } from "./career.ts";
 import { treated } from "./treatment.ts";
 import { MISSIONS, type MissionId, type Outcome } from "./missions.ts";
@@ -50,6 +51,8 @@ const STANDING: Record<MissionId, Partial<Record<Outcome, OutcomeStanding>>> = {
       regard: { dauvergne: 2 }, esteem: SERVICE_ESTEEM },
     approved: { admiral: 1, seamanship: 1, regard: { dauvergne: 1 }, esteem: SERVICE_ESTEEM },
     empty: { regard: { dauvergne: -1 } },
+    // The gold lost and the service failed (T175): d'Auvergne's displeasure, Sir Edmund told privately, her seamanship.
+    failed: { admiral: GOLD_LOST_COST.carrow, seamanship: GOLD_LOST_COST.seamanship, regard: { dauvergne: GOLD_LOST_COST.dauvergne } },
   },
 };
 

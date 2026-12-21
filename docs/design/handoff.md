@@ -981,6 +981,25 @@ The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coord
 - **Waiting:** 5 (one rule for lowering with way:
   `deck.ts`, `officers.ts`, wet-sails), 10 (the carpenter names the pairs: `lieutenant.ts`, `text.ts`, wet-sails),
   and the offline words (the fixtures and the queue, rerecord-prep and wet-sails).
+### T175: the capsize ends the Jersey mission (2026-12-21, cheer-doubt worktree, session 21; the user's interview)
+
+- The level: `watchService` (landing.ts) ends the night with `ended: "capsized"` once the gold is lost, the party is
+  aboard again and no boat is out; the officer of the watch says "Everyone's aboard again, sir, and the boat is in.
+  Without the gold there is nothing to land them for." No 29th follows; the 30th's gale is as before.
+- The career: `landingEnded(..., "capsized")` sets `service.capsized` (the night not counted); the pages offer
+  "Play the night of the 28th again" or "Let it stand: the service has failed" (`serviceFailed`, service.ts),
+  which records the outcome "failed" (an honest attempt, so the skip stays open) and routes to the scene `gold-lost`
+  (`src/exercise/gold-lost.ts`): the passengers the morning after, by character and regard (the count calm or
+  cold, the chevalier furious with the surf or with us, the abbé saying his office, Mademoiselle Corlay plain about
+  the men in Lamballe); the first lieutenant, quietly; d'Auvergne at Mont Orgueil; his private letter to Sir Edmund
+  and Sir Edmund's note in confidence, kept or the copy burned. Nothing in the Gazette.
+- The hidden numbers, `GOLD_LOST_COST` (ESTIMATES): d'Auvergne's regard -2, Sir Edmund's -1, seamanship standing
+  -1, before the scene's own choices (d'Auvergne +1 or -1, the count and Mademoiselle Corlay +1, the chevalier -1,
+  Sir Edmund +1 for the burned copy). T170's "go on without the gold" (`goOnWithoutGold`) is gone; a save made
+  after it still carries `goldLost`, and the close's letters still read it.
+- Tests: test/cli/landing-nights.test.ts (the capsize ends the level with the words), test/exercise/landing-nights.test.ts
+  (the outcome, the route, the numbers, and the pages through to the scene).
+
 ### T174: prize crews by the prize's class, "follow us" for the cutter and the prizes, and two false answers (2026-12-21, cheer-doubt worktree, session 21)
 
 - Item 3, the Vigilante that answered and never followed (journal 2026-12-21T04-28-56, t 6490 to 7339): she had a

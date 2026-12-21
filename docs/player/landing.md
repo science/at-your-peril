@@ -157,7 +157,9 @@ The swell is the night's own: each game's seed gives it. On about one night in s
 is too heavy to land, and it goes down toward midnight; on about half he runs her in stern-first; on
 the rest it is light. In the career the landing's nights are designed, not drawn: on the 28th of November 1796
 the wind is west-north-west, 16 knots, with nearly a metre and a half of surf at eight, and a boat forced in will
-most likely broach and capsize (the first lieutenant advises against it when the light is seen); on the 29th, the
+most likely broach and capsize (the first lieutenant advises against it when the light is seen). Her people and the
+passengers are got out, but the gold goes to the bottom, and without it there is nothing to land them for: the night
+ends when everyone is aboard again, and the service has failed. On the 29th, the
 new moon, the wind is west, 7 knots, with a moderate surf. High water at the cove is about half past six in the
 evening, so the tide is falling while the boat is in, unless she waits for the middle watch.
 

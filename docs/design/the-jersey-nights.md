@@ -20,7 +20,9 @@ in place of "dark" or "half-moon". Each night's wind and sea are set by design, 
 
 **The career through the nights** (`landingEnded`, `service.landingNight`):
 - Not landed on the 28th, the boat not sent or turned back: the 29th follows, and nothing is counted against him.
-- Capsized on the 28th: the secret failure. The career offers the night again, or to go on. Going on, the 29th
+- Capsized on the 28th: the secret failure. **Superseded by T175** (the user, 2026-12-21): the capsize ends the
+  mission, as there is no landing without the gold; the night again, or let it stand (`serviceFailed`, the scene
+  `gold-lost`). What follows is T170's first form. The career offers the night again, or to go on. Going on, the 29th
   follows with the passengers and without the gold; d'Auvergne's regard falls by two, Sir Edmund is told privately
   (a line in his answer, and one in d'Auvergne's letter to him), and nothing goes in the Gazette (**default**:
   standing's seamanship one less too).
@@ -70,7 +72,7 @@ All six steps are built, test-first, in the order above.
   (`src/orders/landing.ts`). The first lieutenant's `SurfAdvice` comes after the first light is seen
   (`lanterns.ts`). The pickup's nights are `PICKUP_NIGHTS`, 6 to 9.
 - **Step 2** (`src/exercise/service.ts`, `landingEnded`): a night not used goes on to the next, nothing counted.
-  The 28th capsized offers the night again or `goOnWithoutGold` (d'Auvergne's regard -2, seamanship -1, a line
+  The 28th capsized offers the night again or, since T175, `serviceFailed` (the outcome "failed", the scene `gold-lost`; before T175, `goOnWithoutGold`: d'Auvergne's regard -2, seamanship -1, a line
   in his letter and in Sir Edmund's answer). The 29th not used: the 30th's gale is told and the landing has
   failed, an honest attempt played again from the 28th. The plan's first default said the outcome was "empty";
   it was changed to an honest attempt, so that the career is not ended by a night not used.

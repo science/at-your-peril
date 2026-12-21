@@ -92,8 +92,11 @@ The mission is played in parts, in order:
    November, and you land them only on their signal. The 28th blows fresh from the west-north-west,
    with a heavy surf on the beach; the 29th, the new moon, is a fair night, though not a calm one.
    When a night ends, choose `quit` to go on with the career. A night not used is followed by the
-   next, nothing counted. A boat capsized in the surf brings everyone back but loses the gold: the
-   career's pages offer that night again, or to go on to the 29th without it, which is remembered.
+   next, nothing counted. A boat capsized in the surf brings everyone back but loses the gold, and
+   with it the service: the friends ashore needed the money, and without it there is nothing to land
+   the passengers for. The night ends when everyone is aboard again. The career's pages offer that
+   night again, or to let it stand: the service has failed, which is told and remembered, though
+   never printed.
    If the 29th is not used, the 30th blows a gale, she cannot close the coast, and the landing has
    failed: it counts as an attempt and is played again from the 28th (or skipped, as any mission
    tried honestly). Left unfinished, the career waits at it.

@@ -8,7 +8,7 @@
 export type MissionId = "first-command" | "a-particular-service";
 
 /** The scenes between missions (interlude.ts). */
-export type SceneId = "letters" | "dockyard" | "flagship" | "jersey" | "passengers" | "council" | "service-close" | "carrow-answer";
+export type SceneId = "letters" | "dockyard" | "flagship" | "jersey" | "passengers" | "council" | "service-close" | "carrow-answer" | "gold-lost";
 
 /** A step of the career: a mission or a scene. */
 export type StepId = MissionId | SceneId;
@@ -18,7 +18,9 @@ export type StepId = MissionId | SceneId;
  * gazetted (par), driven off, the prize-hunter's stain, empty (nothing struck, nothing taken), the sloop
  * lost and he acquitted, dismissed, superseded (fired under false colours), and skipped (counted as par).
  */
-export type Outcome = "distinguished" | "gazetted" | "gazetted-below" | "approved" | "driven-off" | "prize-hunter" | "empty" | "lost" | "dismissed" | "superseded" | "skipped";
+export type Outcome = "distinguished" | "gazetted" | "gazetted-below" | "approved" | "driven-off" | "prize-hunter" | "empty" | "lost" | "dismissed" | "superseded" | "skipped"
+  /** The service lost with the gold (T175): let stand, the career goes on with the secret failure. */
+  | "failed";
 
 /** Where an outcome leads: the steps that follow, whether it passed the mission, and why the career ended if it did. */
 export interface Route {
@@ -62,7 +64,8 @@ export const MISSIONS: Record<MissionId, Mission> = {
     // The landing night first; the week that follows is played in the career's own pages (mission-2-joined.md).
     level: "landing",
     // Closed at Gorey and Mont Orgueil, then by Sir Edmund's answer to d'Auvergne's letter (T110), then nothing more yet.
-    route: () => ({ passed: true, next: ["service-close", "carrow-answer"] }),
+    // Failed with the gold lost on the 28th (T175): the scene of it, and nothing more yet.
+    route: (outcome) => ({ passed: true, next: outcome === "failed" ? ["gold-lost"] : ["service-close", "carrow-answer"] }),
   },
 };
 

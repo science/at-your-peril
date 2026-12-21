@@ -15,7 +15,7 @@ import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
 import { numberWords } from "../present/brief.ts";
 import type { CareerStore } from "./saves.ts";
-import { dayInHand, goOnWithoutGold, inHandLevel, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
+import { dayInHand, inHandLevel, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
 import { weekDays } from "../exercise/week.ts";
 import { weekLine, weekLines, type WeekFlow } from "./week-flow.ts";
@@ -35,7 +35,7 @@ type Stage =
   | { kind: "ended" }
   | { kind: "scene"; beat: number; beats: Beat[]; place: string }
   | { kind: "week"; flow: WeekFlow }
-  /** The boat capsized on the 28th (T170): the night again, or on without the gold. */
+  /** The boat capsized on the 28th (T170): the night again, or the service let fail (T175). */
   | { kind: "capsized" }
   | { kind: "done" };
 
@@ -100,11 +100,11 @@ function service(f: CareerFlow): FlowResult {
       : `${capital(BATTERY_NAMES[pending.choice.battery] ?? pending.choice.battery)}, ${pending.night ? "by night" : "by day"}`;
     return { lines: [...title, ...wrap(`${what}: the day is still to be played.`)], then: { level: inHandLevel(pending), service: true } };
   }
-  // The boat capsized on the 28th (T170): the secret failure, the captain's choice.
+  // The boat capsized on the 28th (T170): the gold lost, and with it the service (T175); the night again, or let it stand.
   if (c.service?.capsized) {
     f.stage = { kind: "capsized" };
-    return { lines: [...title, ...wrap("The cutter capsized in the surf on the night of the 28th. Mr Lisle got everyone out, and the passengers are aboard again, wet and silent; the gold is at the bottom of the cove. Nobody on deck will speak of it unless you do."),
-      ...choices("What now?", ["Play the night of the 28th again, from the evening.", "Go on to the 29th, without the gold."])] };
+    return { lines: [...title, ...wrap("The cutter capsized in the surf on the night of the 28th. Mr Lisle got everyone out, and the passengers are aboard again, wet and silent; the gold is at the bottom of the cove. The friends ashore needed it to pay their people and to buy the help the passengers came to rally: without it there is nothing to land them for, and the service has failed."),
+      ...choices("What now?", ["Play the night of the 28th again, from the evening.", "Let it stand: the service has failed."])] };
   }
   if (servicePart(c) === "week" && c.service?.week) {
     const flow: WeekFlow = { week: structuredClone(c.service.week), inHand: playedInHand };
@@ -229,8 +229,8 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
         keep(f, { ...c, service: rest });
         return again(f, SERVICE);
       }
-      keep(f, goOnWithoutGold(c));
-      return service(f);
+      keep(f, serviceFailed(c));
+      return proceed(f);
     }
     case "decide": {
       const k = pick(said, 3);

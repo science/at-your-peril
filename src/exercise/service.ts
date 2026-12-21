@@ -22,8 +22,9 @@ export function servicePart(c: Career): "landing" | "week" | "pickup" {
  * The landing night ended (the landing level's `world.service.ended`): landed, the week begins, its seed drawn from
  * the night's; not landed by daylight, the night counts as an honest attempt and the career stays at it.
  */
-export function landingEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore", seed: number, stranded: Stranded | null = null, night: { goldLost?: boolean } = {}): Career {
+export function landingEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore" | "capsized", seed: number, stranded: Stranded | null = null, night: { goldLost?: boolean } = {}): Career {
   const date = c.service?.landingNight ?? 28;
+  if (ended === "capsized") return nightNotUsed(c, date, true);
   if (ended === "not-landed" || ended === "taken-off" || ended === "left-ashore") {
     if (stranded && !stranded.floats) return wrecked(c);
     return nightNotUsed(c, date, !!night.goldLost);
@@ -44,8 +45,8 @@ export function landingEnded(c: Career, ended: "landed" | "boat-out" | "not-land
 
 /**
  * A landing night ended without the passengers landed (T170, the user's decisions): on the 28th the friends come
- * down again the next night, nothing counted; the boat capsized on the 28th, the captain chooses (the secret failure,
- * `goOnWithoutGold`); the 29th not used, the 30th blows a gale, she cannot close the coast, and the landing has failed:
+ * down again the next night, nothing counted; the boat capsized on the 28th, the night again or the service let fail
+ * (T175, `serviceFailed`); the 29th not used, the 30th blows a gale, she cannot close the coast, and the landing has failed:
  * an honest attempt, played again from the 28th.
  */
 function nightNotUsed(c: Career, date: 28 | 29 | 30, goldLost: boolean): Career {
@@ -63,20 +64,14 @@ function nightNotUsed(c: Career, date: 28 | 29 | 30, goldLost: boolean): Career 
   return tried;
 }
 
-/** The regard d'Auvergne loses, and the seamanship standing, for the gold lost in the surf (T170; ESTIMATES). */
-const GOLD_LOST = { regard: -2, seamanship: -1 };
-
 /**
- * On to the 29th without the gold (T170, the secret failure): d'Auvergne's regard and her seamanship the less, Sir
- * Edmund told privately in the close, and nothing in any Gazette.
+ * The capsize let stand (T175, the user: "Capsize ends the mission and the delivery of gold was vital to the
+ * espionage"): the service has failed, an honest attempt; d'Auvergne's regard, Sir Edmund's and her seamanship the less
+ * (standing.ts, `GOLD_LOST_COST`), nothing in any Gazette; the career goes on to the scene of it (gold-lost.ts).
  */
-export function goOnWithoutGold(c: Career): Career {
-  const out = structuredClone(c);
-  const d = out.ashore.find((p) => p.id === "dauvergne");
-  if (d) d.regard += GOLD_LOST.regard;
-  out.standing.seamanship += GOLD_LOST.seamanship;
-  const { capsized: _was, ...rest } = out.service ?? {};
-  out.service = { ...rest, landingNight: 29, goldLost: true, evening: "The passengers go in tomorrow night, if the friends come down, with their letters and without the gold. Nobody aboard speaks of it, and nobody need: Captain d'Auvergne will know." };
+export function serviceFailed(c: Career): Career {
+  const { capsized: _was, ...rest } = c.service ?? {};
+  const out = recordOutcome({ ...c, service: { ...rest, goldLost: true } }, SERVICE, "failed", {});
   return out;
 }
 
@@ -220,7 +215,7 @@ function pickupNotMade(c: Career, night: 6 | 7 | 8 | 9): Career {
  * (a-particular-service.md, "Outcomes"): one battery destroyed is par ("approved": nothing of this service goes in
  * the Gazette, J7), a second or a prize as well is better, none is empty. Its close is the scene "service-close". Left ashore at daybreak, the night counts as an honest attempt and stays ahead.
  */
-export function pickupEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore", stranded: Stranded | null = null): Career {
+export function pickupEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore" | "capsized", stranded: Stranded | null = null): Career {
   if (ended !== "taken-off") {
     if (stranded && !stranded.floats) return wrecked(c);
     return pickupNotMade(c, c.service?.pickupNight ?? 6);

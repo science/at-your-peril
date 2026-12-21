@@ -1680,9 +1680,9 @@ condemned pleases your people and makes the yard at Plymouth slow for you; let p
 obliges you and your people, who eat it, are the sourer for it. The next mission, A particular
 service: the landing, the 28th or 29th of November (quit when it ends to go on); the week's
 mornings to 5 December in the career's pages, each kept as done (a raid chosen is played);
-the pickup on the 6th, or the three nights after. The passengers taken off end the mission.
-Then Gorey, where they go ashore, d'Auvergne at Mont Orgueil, and Sir Edmund's answer to his
-private letter. Nothing goes in the Gazette: the service esteems you.
+the pickup on the 6th, or the three nights after; taken off, they go ashore at Gorey, d'Auvergne
+writes privately to Sir Edmund, and nothing is gazetted. A boat capsized on the landing night
+loses the gold, and the service with it: play the night again, or let it stand, told privately.
 
 Your papers (type papers at the menu or in a scene): your commission, your name in the service,
 the letters kept, your accounts, the people you know and how each stands with you, the yards

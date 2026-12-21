@@ -33,6 +33,7 @@ function sendBoat(seed: number, night: 28 | 29): { said: string; w: World } {
   for (let i = 0; i < 20 && !log.some((l) => /cutter's in the water/.test(l)); i++) say("wait 2");
   say("Mr Lisle, land the passengers at the cove");
   for (let i = 0; i < 60 && !log.some((l) => /The cutter's back, sir/.test(l)); i++) say("wait 5");
+  for (let i = 0; i < 12 && !w.service?.ended; i++) say("wait 5");
   return { said: log.join("\n"), w };
 }
 
@@ -67,6 +68,9 @@ describe("the landing's nights (T170)", () => {
       expect(r.said).toMatch(/the gold went to the bottom/);
       expect(r.w.service?.goldLost).toBe(true);
       expect(r.w.shoreParties![0]!.where).toBe("ship");
+      // The capsize ends the mission there (T175): without the gold there is nothing to land them for.
+      expect(r.w.service?.ended).toBe("capsized");
+      expect(r.said).toMatch(/Without the gold there is nothing to land them for/);
     }
   });
 

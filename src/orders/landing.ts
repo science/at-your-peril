@@ -534,7 +534,7 @@ export interface Service {
   /** Landing the party (the landing), or taking it off (the pickup, mission-2-joined.md J5); absent, landing. */
   how?: "land" | "take-off";
   dark?: true;
-  ended?: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore";
+  ended?: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore" | "capsized";
   /** The night's chance that a broach in the surf capsizes the boat (T170: the 28th, too rough), and whether it did, the gold lost. */
   capsize?: number;
   goldLost?: true;
@@ -561,6 +561,11 @@ export function watchService(world: World): Said[] {
       return [{ type: "ServiceEnded", significance: 2, data: { how: "left-ashore", party: party?.name ?? "" } }];
     }
     return [];
+  }
+  // The boat capsized and the gold lost (T175): everyone aboard again and no boat out, the night, and the service, are over.
+  if (sv.goldLost && party?.where === "ship" && !out) {
+    sv.ended = "capsized";
+    return [{ type: "ServiceEnded", significance: 2, data: { how: "capsized", party: party.name } }];
   }
   if (party?.where === "ashore" && party.place === sv.place && !out) {
     sv.ended = "landed";
