@@ -595,6 +595,41 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T137: fighting sail's two open questions, and T147 fault 2 (2026-12-20, wet-sails worktree, session 4b)
+
+From the user's interview of 2026-12-20, passed on by the coordinator; fault 2 of 48's agent UAT
+(`docs/review/agent-uat-2026-12-20.md`) mended in the same code.
+
+**Q6, the courses hauled up unanswered.** In `stepOfficers` (`src/orders/officers.ts`): the master's `fighting-sail`
+question open `FIGHTING_SAIL_WAIT` (120 s) with no answer, and the nearest closing armed enemy (`closingFoe`, split out
+of the finding in `src/orders/lieutenant.ts`) inside `HALF_MILE`, he takes his own proposal as a yes (`answerQuestion`,
+then `issueOrders`) and says so: event `FightingSailTaken` {fore, light}, the master's: "I've hauled up the fore course
+and taken in the topgallants, sir, as she's closing." Under normal auto-pause the question stops the clock as before;
+it times out only if the captain resumes without answering, or with auto-pause off (the scripted games).
+
+**Q8, the sails wetted** (`src/orders/wet-sails.ts`, new). `Vessel.sailsWetAt`. `stepQuarters` wets them as she clears
+for action ("Cleared for action, sir, and the sails wetted."; `ClearedForAction` data gains `wet`), and once cleared
+calls `stepWetting`, which wets them again `REWET_S` (1800 s) after the last, for every ship (the French by the same
+routine), event `SailsWetted` {again}, spoken by the officer of the watch (the second lieutenant's voice; the game does
+not yet know which ships carry one). They stay wet `DRY_S` (2400 s, ESTIMATE). `courseFireChance` (`fire.ts`) is
+`COURSE_FIRE_PER_GUN` times `WET_FIRE_FACTOR` (0.25, ESTIMATE, the coordinator's default) while wet; the dice are
+drawn as before. The order `wet the sails`: intent `{ kind: "wet-sails" }`, `readWetSails` in the deck lexicon,
+answered by the first lieutenant in `src/cli/deck.ts`; Jev's verb and the model's kind queued (`rerecord-queue.md`,
+T137; `WAITING_FOR_RERECORD`). Roadmap line: re-wetting slipping on a poorly run ship.
+
+**Fault 2** (T147). Keeping station on an armed enemy in action with her courses up (`coursesUp`, none set nor being
+set), `stationLimits` (`src/orders/judgement.ts`) makes the ceiling `FIGHTING_SAIL` and filters his table to plans with
+no course, topgallant, royal or studding sail (`fightingPlan`, through `planSpeeds`'s new `keep`): he keeps pace by the
+topsails and spills. `Quarters.sailAsked` makes the question once a fight whatever the answer (before, a yes let it come
+again after `REASK_GAP`). Facts gain `within` (mile, half, close; `CLOSE_ABOARD` two cables, ESTIMATE). The proposal
+names a brig's one course ("the fore course and the topgallants"); `sailWorkWords` and the report say "Haul up the
+fore course and take in the topgallants" and "Fore course hauled up and the topgallants taken in, sir."
+
+**Tests moved:** nerve-demo seed 4 to 19 (every step holds at 3, 6, 19, 20 of 1 to 20); escorts-together seed 2 to 4
+(both checks hold at 1, 4, 8 of 1 to 8).
+
+**Measured:** the course fires over the 80 first-command fights, before and after, follow in a docs-only landing.
+
 ### T147, 48's part: mends from the agent's UAT of the afternoon (2026-12-20, uat-mends worktree, session 48)
 
 The faults are in `docs/review/agent-uat-2026-12-20.md`; the parts are the coordinator's split (tickets.md T147).
