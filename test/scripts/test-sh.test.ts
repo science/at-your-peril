@@ -337,8 +337,13 @@ describe("the gate: what each kind of run asks for", () => {
     expect(needs("typecheck")).toBe("--mb 1024 --cores 1 --label the type check");
     expect(needs("deck")).toBe("--mb 2304 --cores 3 --label the deck's browser test");
     expect(needs("viz")).toBe("--mb 2304 --cores 3 --label the god view's browser test");
-    for (const tool of ["golden", "bench", "profile", "keeper", "ways", "stages", "escorts", "balance"]) expect(needs(tool, "x")).toBe(`--mb 640 --cores 1 --label ${tool} x`);
+    for (const tool of ["golden", "bench", "profile", "keeper", "ways", "stages", "balance"]) expect(needs(tool, "x")).toBe(`--mb 640 --cores 1 --label ${tool} x`);
     expect(needs("counts")).toBe("--mb 384 --cores 1 --label counts");
+  });
+
+  it("the fight measure is asked for nothing here: it shares its games among workers and asks the gate itself", () => {
+    // T173 part 4. Only the tool knows how many games it has, and so how many workers it can use.
+    expect(needs("escorts", "ruse", "--seeds", "1-50")).toBe("");
   });
 
   it("a run waits at the gate when what it asks does not fit, says so, and then runs", () => {

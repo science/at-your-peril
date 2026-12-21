@@ -38,9 +38,15 @@ export function gateArgs(needs: GateNeeds, env: Env): string[] | null {
   ];
 }
 
-/** The number of workers the gate granted this process, or `otherwise` where it was not asked. */
-export function grantedWorkers(otherwise: number, env: Env = process.env): number {
-  return Number(env.AYP_GATE_WORKERS) || otherwise;
+/**
+ * The number of workers this process may start, given the `most` it can use. The gate's grant, where this tool asked
+ * for workers; never more than it can use. One, where the gate is held by a job that started this tool and asked for
+ * no workers: the tool has leave for none of its own. Its own figure where there is no gate (switched off).
+ */
+export function grantedWorkers(most: number, env: Env = process.env): number {
+  const granted = Number(env.AYP_GATE_WORKERS);
+  if (granted) return Math.min(granted, most);
+  return env.AYP_GATE_HELD ? 1 : most;
 }
 
 /**

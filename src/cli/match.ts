@@ -4,7 +4,8 @@
  * Claude when Jev is unsure). The coded pairing is par, and costs nothing: it runs in the suite as a
  * check. A live pairing is paid and needs the user's approval (P10).
  *
- *   npx tsx src/cli/match.ts [--pairing coded|swapped] [--seeds 1-8] [--write]
+ *   npx tsx src/cli/match.ts [--pairing coded|swapped] [--seeds 1-8] [--jobs N] [--write]
+ *     (coded matches are shared among worker processes, as many as the gate has room for: T173 part 4)
  *   LIVE_JEV=1 npx tsx src/cli/match.ts --pairing jev-circe|jev-both ...   paid: the user's approval
  *
  * - **coded:** coded Apollo against coded Circe, each with her own people. The Apollo should win.
@@ -13,7 +14,10 @@
  * - **jev-circe**, **jev-both:** Jev's Circe against the coded Apollo; Jev in both.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { throughGate } from "../core/gate.ts";
+import { availableParallelism } from "node:os";
+import { fileURLToPath } from "node:url";
+import { grantedWorkers, throughGate } from "../core/gate.ts";
+import { inOrder, isWorker, serveTasks, shareTasks, type ShareOptions } from "../core/workers.ts";
 import { AnthropicCaptain, LiveCaptainMind, TypeSafeCaptain } from "../command/captain-mind.ts";
 import { loadKeys } from "../command/keys.ts";
 import { engageOrders } from "../exercise/par.ts";
@@ -203,11 +207,27 @@ function seedsOf(arg: string | undefined): number[] {
   return m ? Array.from({ length: Number(m[2]) - Number(m[1]) + 1 }, (_, i) => Number(m[1]) + i) : arg.split(",").map(Number);
 }
 
+/**
+ * Play coded matches, in this process with one job, or shared among `jobs` worker processes (this file run again with
+ * `--worker`; T173 part 4). A match is its seed's, so it is the same whichever process plays it. `done` is called with
+ * each match's index and report, in whatever order they finish.
+ */
+export async function playMatches(setups: readonly MatchSetup[], jobs: number, done: (i: number, r: MatchReport) => void, opts: ShareOptions = {}): Promise<void> {
+  if (jobs <= 1) { setups.forEach((s, i) => done(i, codedMatch(s))); return; }
+  await shareTasks<MatchSetup, MatchReport>(fileURLToPath(import.meta.url), setups, jobs, done, opts);
+}
+
+/**
+ * What the gate is asked for each worker playing matches, in megabytes, and for the processes that only wait for
+ * them: the fight measure's figures (scripts/escorts.ts), whose games are longer and hold more ships.
+ */
+const MATCH_WORKER_MB = 300, WAITING_MB = 400;
+
 async function main(argv: string[]): Promise<void> {
   const flag = (f: string) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : undefined; };
   const name = flag("--pairing") ?? "coded";
   const pairing = PAIRINGS[name];
-  if (!pairing) { console.log(`usage: npx tsx src/cli/match.ts [--pairing ${Object.keys(PAIRINGS).join("|")}] [--seeds 1-8] [--write]`); return; }
+  if (!pairing) { console.log(`usage: npx tsx src/cli/match.ts [--pairing ${Object.keys(PAIRINGS).join("|")}] [--seeds 1-8] [--jobs N] [--write]`); return; }
   const live = pairing.apollo === "live" || pairing.circe === "live";
   let mind: CaptainMind | null = null;
   if (live) {
@@ -219,13 +239,22 @@ async function main(argv: string[]): Promise<void> {
   }
   const reports: MatchReport[] = [];
   const lines: string[] = [];
-  for (const seed of seedsOf(flag("--seeds"))) {
-    const r = mind ? await liveMatch({ seed, ...pairing }, mind) : codedMatch({ seed, ...pairing });
+  const seeds = seedsOf(flag("--seeds"));
+  const tell = (r: MatchReport) => {
     reports.push(r);
     const l = matchLines(r);
     lines.push(...l);
     console.log(l.join("\n"));
-  }
+  };
+  // Through the gate (scripts/gate.sh, T173 parts 1 and 4). Coded matches are shared among worker processes: as many
+  // as the gate has room for, up to --jobs or all the processors but one, and no more than there are matches, as
+  // background work, which leaves room for the suite. Each is printed in its seed's turn. A live match waits on a
+  // paid service and they are played in turn, in this process.
+  const most = mind ? 1 : Math.max(1, Math.min(seeds.length, Number(flag("--jobs")) || availableParallelism() - 1));
+  const label = `matches ${argv.join(" ")}`.trim();
+  await throughGate(most === 1 ? { mb: 640, label } : { mb: WAITING_MB, cores: 0, workers: [1, most], mbEach: MATCH_WORKER_MB, background: true, label });
+  if (mind) for (const seed of seeds) tell(await liveMatch({ seed, ...pairing }, mind));
+  else await playMatches(seeds.map((seed) => ({ seed, ...pairing })), most === 1 ? 1 : grantedWorkers(most), inOrder<MatchReport>(seeds.length, (_, r) => tell(r)));
   const sum = summaryLines(reports);
   console.log(sum.join("\n"));
   if (argv.includes("--write")) {
@@ -237,7 +266,6 @@ async function main(argv: string[]): Promise<void> {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  // Through the gate (scripts/gate.sh, T173 part 1): one process playing whole fights.
-  await throughGate({ mb: 640, label: `matches ${process.argv.slice(2).join(" ")}`.trim() });
-  await main(process.argv.slice(2));
+  if (isWorker()) serveTasks(codedMatch);
+  else await main(process.argv.slice(2));
 }

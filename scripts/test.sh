@@ -40,7 +40,7 @@
 #                                how the master holds a speed asked in steps: time to it, how far
 #                                past, how well held, words to the braces, helm (scripts/keeper-bench.ts:
 #                                before and after a change to the speed keeper or his tables)
-#   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated]
+#   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated] [--jobs N]
 #                                the first command's escorts as now and together under the commodore's orders,
 #                                by the sloop's plans, seed by seed (scripts/escorts.ts; T71, the-escorts-together.md)
 #   ./scripts/test.sh ways [trial...] [--seeds 1-8]
@@ -109,7 +109,8 @@ gate_needs() {
     typecheck) printf '%s\n' --mb 1024 --cores 1 --label "the type check" ;;
     viz) printf '%s\n' --mb 2304 --cores 3 --label "the god view's browser test" ;;
     deck) printf '%s\n' --mb 2304 --cores 3 --label "the deck's browser test" ;;
-    golden | bench | profile | keeper | ways | stages | escorts | balance) printf '%s\n' --mb 640 --cores 1 --label "$mode$(rest "${@:2}")" ;;
+    escorts) ;; # asked for nothing here: the tool shares its games among workers and asks the gate itself (T173 part 4)
+    golden | bench | profile | keeper | ways | stages | balance) printf '%s\n' --mb 640 --cores 1 --label "$mode$(rest "${@:2}")" ;;
     counts) printf '%s\n' --mb 384 --cores 1 --label "counts" ;;
     files) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 300 --label "files$(rest "${@:2}")" ;;
     slow) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 300 --label "slow$(rest "${@:2}")" ;;
@@ -135,7 +136,8 @@ elif [ "${1:-}" != "--rpc-check" ] && [ "${1:-}" != "--quiet" ]; then
   # Through the gate, and then this script again. A run started by a job that holds the gate (a test that runs this
   # script, inside the suite) passes straight through with its fewest workers.
   mapfile -t asked < <(gate_needs "$@")
-  exec scripts/gate.sh "${asked[@]}" -- "$0" --gated "$@"
+  # A kind of run that asks for nothing goes on ungated: its tool asks the gate itself.
+  if [ "${#asked[@]}" -gt 0 ]; then exec scripts/gate.sh "${asked[@]}" -- "$0" --gated "$@"; fi
 fi
 
 if [ ! -d node_modules ]; then

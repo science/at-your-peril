@@ -33,6 +33,15 @@ describe("a tool asking the gate", () => {
     expect(grantedWorkers(5, { AYP_GATE_WORKERS: "" })).toBe(5);
   });
 
+  it("takes no more workers than it can use, and one where a job that holds the gate started it and asked for none", () => {
+    // Granted more than it has tasks for (the script that started it asked for every processor).
+    expect(grantedWorkers(2, { AYP_GATE_WORKERS: "7", AYP_GATE_HELD: "1" })).toBe(2);
+    // The gate is held by whatever started this tool, which asked for no workers: it has leave for none of its own.
+    expect(grantedWorkers(5, { AYP_GATE_HELD: "1" })).toBe(1);
+    // The gate switched off: its own figure.
+    expect(grantedWorkers(5, { AYP_GATE: "off" })).toBe(5);
+  });
+
   it("runs itself again under the gate, with its arguments, its granted workers and its exit status", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-gate-tool-"));
     try {

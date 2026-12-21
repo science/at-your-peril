@@ -3,7 +3,12 @@
  * the sloop's scripted plans, with the escorts as now and under the commodore's orders, in umpires' and real damage,
  * seed by seed; what came of each game, and each group summed.
  *
- *   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated] [--lugger-whole] [--calm] [--nerve] [--quality N] [--belief N]
+ *   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated] [--lugger-whole] [--calm] [--nerve] [--quality N] [--belief N] [--jobs N] [--limit minutes]
+ *
+ * The games are shared among worker processes (T173 part 4): as many as the gate has room for (`scripts/gate.sh`), no
+ * more than `--jobs`, and no more than there are games. Every game is its seed's, so its line is the same whichever
+ * process plays it; the lines are printed in the same order as when the games were played in turn. `--jobs 1` plays
+ * them in this process. `--limit` ends each game after so many minutes (a quick look; the measure's own is LIMIT).
  *
  * `--remedies` (with `--nerve`) plays the captain's remedies (the-remedies.md): the hatches and the colours at quarters,
  * a cheer and an officer for each crew said to be flagging.
@@ -40,7 +45,10 @@ import { rakeOf, reachOf } from "../src/orders/tactics.ts";
 import { ours, type World } from "../src/orders/world.ts";
 import { knownByName, likeliestFor } from "../src/orders/known.ts";
 import { compassName } from "../src/core/angles.ts";
-import { throughGate } from "../src/core/gate.ts";
+import { fileURLToPath } from "node:url";
+import { availableParallelism } from "node:os";
+import { grantedWorkers, throughGate } from "../src/core/gate.ts";
+import { inOrder, isWorker, serveTasks, shareTasks, type ShareOptions } from "../src/core/workers.ts";
 import { flatCalm } from "../src/weather/wind.ts";
 import { companyFor } from "../src/crew/company.ts";
 import { captainDown } from "../src/orders/wounded.ts";
@@ -51,6 +59,9 @@ export const PLANS = ["ruse", "straight", "lugger-first"] as const;
 export type PlanName = (typeof PLANS)[number];
 /** A game is called unfinished this long after it began (game minutes). */
 export const LIMIT = 360;
+
+/** How a measure's games are played: the experiments, the company's temper, and `limit`, minutes a game where not LIMIT. */
+export interface GameOptions { luggerWhole?: boolean; calm?: boolean; nerve?: boolean; quality?: number; belief?: number; remedies?: boolean; limit?: number }
 
 export interface Game {
   plan: PlanName; seed: number; damage: "umpires" | "real"; escorts: "as-now" | "coordinated";
@@ -89,7 +100,8 @@ const over = (w: World) => (beaten(w, "vigilante") && beaten(w, "furet")) || !!s
 const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
 
 /** Play one game: the plan's lines, a minute at a time, watching the lugger and the guns. */
-export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real", escorts: "as-now" | "coordinated", tell?: (line: string, said: string[]) => void, o: { luggerWhole?: boolean; calm?: boolean; nerve?: boolean; quality?: number; belief?: number ; remedies?: boolean } = {}): Game {
+export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real", escorts: "as-now" | "coordinated", tell?: (line: string, said: string[]) => void, o: GameOptions = {}): Game {
+  const limit = o.limit ?? LIMIT;
   const swept = new Set<string>(), flagged = new Set<string>(), broke = new Set<string>(), shocks: string[] = [];
   const herBroke: Record<string, Set<string>> = { vigilante: new Set(), furet: new Set() };
   const run = (line: string) => {
@@ -134,7 +146,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
   // Our people's nerve (K2), and their temper.
   if (o.nerve) w.nerve = true;
   if (o.quality || o.belief) ours(w).company = companyFor(ours(w).cls, { quality: o.quality ?? 0, belief: o.belief ?? 0 });
-  const end = w.t + LIMIT * 60, order: string[] = [];
+  const end = w.t + limit * 60, order: string[] = [];
   let firstGun: number | null = null, quarter = 0, raking = 0;
   const minute = () => {
     run("wait 1");
@@ -193,7 +205,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     for (const line of ["hoist our colours", "beat to quarters"]) say(line);
     for (const name of plan === "straight" ? ["Vigilante", "Furet"] : ["Furet", "Vigilante"]) engage(name);
   }
-  until(() => false, LIMIT); // to the end, if the plan's lines ran out first
+  until(() => false, limit); // to the end, if the plan's lines ran out first
   const brig = ship(w, "vigilante"), furet = ship(w, "furet");
   const signals = hoistsOf(brig).filter((h) => h.kind === "consort").map((h) => {
     const a = hoistsOf(furet).find((x) => x.answers?.serial === h.serial && x.answers.vessel === brig.id);
@@ -249,9 +261,34 @@ export function summary(gs: Game[]): string {
   return `  swept in ${swept} of ${gs.length}${nv}${mv}; won ${won.length}, lost ${lost.length} (${lost.map((g) => g.seed).join(", ") || "none"}), unfinished ${gs.length - won.length - lost.length}; our men out mean ${f1(mean(gs.map((g) => g.ourMen)))}; won fights median ${f1(median(fights))} min, mean ${f1(mean(fights))}; par ${gs.filter((g) => g.par).length}; lugger beaten first in ${lugFirst} of the wins; lugger on quarter mean ${f1(mean(gs.map((g) => g.quarter)))} min (reached in ${gs.filter((g) => g.quarter > 0).length}), raking mean ${f1(mean(gs.map((g) => g.raking)))} min${hurt.length ? `; captain struck down in ${hurt.length} (won ${hurt.filter((g) => g.outcome === "won").length}, lost ${hurt.filter((g) => g.outcome === "lost").length})` : ""}; outcomes ${[...new Set(gs.map((g) => g.career))].sort().map((o) => `${o} ${gs.filter((g) => g.career === o).length}`).join(", ")}`;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  // Through the gate (scripts/gate.sh, T173 part 1): one process, 0.6 GB at its measured peak.
-  await throughGate({ mb: 640, label: `the fight measure ${process.argv.slice(2).join(" ")}`.trim() });
+/** One game of a measure, as it is handed to whichever process plays it. */
+export interface GameTask { plan: PlanName; seed: number; damage: Game["damage"]; escorts: Game["escorts"]; o: GameOptions }
+
+/** A measure's games in the order their lines are printed: by plan, damage and escorts, then by seed. */
+export function gameTasks(plans: readonly PlanName[], seeds: readonly number[], damages: readonly Game["damage"][], modes: readonly Game["escorts"][], o: GameOptions = {}): GameTask[] {
+  return plans.flatMap((plan) => damages.flatMap((damage) => modes.flatMap((escorts) => seeds.map((seed) => ({ plan, seed, damage, escorts, o })))));
+}
+
+export const playTask = (k: GameTask): Game => playGame(k.plan, k.seed, k.damage, k.escorts, undefined, k.o);
+
+/**
+ * Play the games, in this process with one job, or shared among `jobs` worker processes (this file run again with
+ * `--worker`). `done` is called with each game's index and result, in whatever order they finish.
+ */
+export async function playGames(tasks: readonly GameTask[], jobs: number, done: (i: number, g: Game) => void, opts: ShareOptions = {}): Promise<void> {
+  if (jobs <= 1) { tasks.forEach((k, i) => done(i, playTask(k))); return; }
+  await shareTasks<GameTask, Game>(fileURLToPath(import.meta.url), tasks, jobs, done, opts);
+}
+
+/**
+ * What the gate is asked for each worker playing games, in megabytes, and for the processes that only wait for them.
+ * Measured with four workers playing twelve whole games: 234 MB the largest process, 1,286 MB the whole tree.
+ */
+const GAME_WORKER_MB = 300, WAITING_MB = 400;
+
+if (import.meta.url === `file://${process.argv[1]}` && isWorker()) {
+  serveTasks(playTask);
+} else if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const opt = (name: string, dflt: string) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1]! : dflt; };
   const seeds = seedsOf(opt("--seeds", "1-20"));
@@ -266,11 +303,25 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const remedies = args.includes("--remedies");
   if (remedies) args.splice(args.indexOf("--remedies"), 1);
   const quality = Number(opt("--quality", "0")), belief = Number(opt("--belief", "0"));
+  const jobsAsked = Number(opt("--jobs", "0")), limit = Number(opt("--limit", "0"));
   const plans = (args.length ? args : [...PLANS]) as PlanName[];
-  for (const plan of plans) for (const damage of damages) for (const escorts of modes) {
-    console.log(`${plan}, ${damage} damage, escorts ${escorts}${whole ? ", the lugger's mainmast whole" : ""}${calm ? ", a flat calm" : ""}${nerve ? `, nerve (quality ${quality}, belief ${belief})${remedies ? ", the remedies" : ""}` : ""}:`);
-    const gs: Game[] = [];
-    for (const seed of seeds) { const g = playGame(plan, seed, damage, escorts, undefined, { luggerWhole: whole, calm, nerve, quality, belief, remedies }); gs.push(g); console.log(gameLine(g)); }
-    console.log(summary(gs));
-  }
+  const o: GameOptions = { luggerWhole: whole, calm, nerve, quality, belief, remedies, ...(limit ? { limit } : {}) };
+  const tasks = gameTasks(plans, seeds, damages, modes, o);
+  // Through the gate (scripts/gate.sh, T173 parts 1 and 4). With workers this process only waits for them: it asks
+  // for as many as it has games, up to --jobs or all the processors but one, as background work, which leaves room
+  // for the suite. With one job it plays the games itself.
+  const most = Math.max(1, Math.min(tasks.length, jobsAsked || availableParallelism() - 1));
+  const label = `the fight measure ${process.argv.slice(2).join(" ")}`.trim();
+  await throughGate(most === 1 ? { mb: 640, label } : { mb: WAITING_MB, cores: 0, workers: [1, most], mbEach: GAME_WORKER_MB, background: true, label });
+  const jobs = most === 1 ? 1 : grantedWorkers(most);
+  // A group is one plan, damage and escorts over every seed: its heading before its first game, its sum after its last.
+  const games: Game[] = [];
+  const print = inOrder<Game>(tasks.length, (i, g) => {
+    const k = tasks[i]!;
+    if (i % seeds.length === 0) console.log(`${k.plan}, ${k.damage} damage, escorts ${k.escorts}${whole ? ", the lugger's mainmast whole" : ""}${calm ? ", a flat calm" : ""}${nerve ? `, nerve (quality ${quality}, belief ${belief})${remedies ? ", the remedies" : ""}` : ""}:`);
+    games[i] = g;
+    console.log(gameLine(g));
+    if (i % seeds.length === seeds.length - 1) console.log(summary(games.slice(i + 1 - seeds.length, i + 1)));
+  });
+  await playGames(tasks, jobs, print);
 }

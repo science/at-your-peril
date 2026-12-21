@@ -21,13 +21,13 @@
  * ladder), and test/trials/sail-table.test.ts compares sample cells with live trials, so a stale
  * table fails a test.
  */
-import { fork } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { POINT } from "../core/angles.ts";
 import { grantedWorkers, throughGate } from "../core/gate.ts";
+import { isWorker, serveTasks, shareTasks, type ShareOptions } from "../core/workers.ts";
 import type { SpillState } from "../crew/speed-keeper.ts";
 import { SHIP_CLASSES } from "../ship/classes/index.ts";
 import type { ShipClass } from "../ship/types.ts";
@@ -277,41 +277,16 @@ async function generateLaddersShared(cls: ShipClass, t: SailTable, jobs: number,
   return pickLadders(cls, t, states);
 }
 
-/**
- * A worker's heap, capped as a test worker's is (vitest.config.ts; T173 part 2): a worker measuring trials holds
- * little live data, and uncapped it keeps garbage resident that V8 has not troubled to collect.
- */
-const WORKER_HEAP = ["--max-old-space-size=384", "--max-semi-space-size=16"];
 /** What the gate is asked for each worker, in megabytes: the largest measured was 172 MB (the Apollo, seven workers). */
 const WORKER_MB = 200;
 
 /**
- * A table's tasks shared among `jobs` worker processes, each this file run again with `--worker`. A worker is given
- * one task at a time and the next when it answers, so that none is left idle while another still has a long list
- * (the tasks differ a hundredfold in what they cost). `done` is called with each task's index and result, in whatever
- * order they come back; every trial starts from its own fixed seed, so the order changes nothing. `execArgv` is how
- * node is told to run TypeScript: the parent's own way by default (tsx), named by a test that runs under vitest.
- * `silent` keeps what the workers print to themselves (a test of a worker that fails).
+ * A table's tasks shared among `jobs` worker processes, each this file run again with `--worker` (`shareTasks` in
+ * core/workers.ts: one task at a time to each worker, the heaps capped). `done` is called with each task's index and
+ * result, in whatever order they come back; every trial starts from its own fixed seed, so the order changes nothing.
  */
-export async function shareAmong(cls: ShipClass, kind: "cell" | "ladder", tasks: readonly (CellTask | LadderTask)[], jobs: number, done: (i: number, result: unknown) => void, opts: { execArgv?: string[]; silent?: boolean } = {}): Promise<void> {
-  let next = 0;
-  const children = Array.from({ length: Math.max(1, Math.min(jobs, tasks.length)) }, () => fork(fileURLToPath(import.meta.url), ["--worker"], { execArgv: [...(opts.execArgv ?? process.execArgv), ...WORKER_HEAP], silent: opts.silent ?? false }));
-  try {
-    await Promise.all(children.map((child) => new Promise<void>((resolve, reject) => {
-      const give = () => {
-        if (next >= tasks.length) { child.disconnect(); return; }
-        const i = next++;
-        child.send({ cls: cls.id, kind, i, task: tasks[i] });
-      };
-      child.on("message", (m: { i: number; result: unknown }) => { done(m.i, m.result); give(); });
-      child.on("error", reject);
-      child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`a sail table worker ended with code ${code}`))));
-      give();
-    })));
-  } finally {
-    // One worker failed: the others are not left working for a table that will not be written.
-    for (const child of children) if (child.exitCode === null) child.kill();
-  }
+export function shareAmong(cls: ShipClass, kind: "cell" | "ladder", tasks: readonly (CellTask | LadderTask)[], jobs: number, done: (i: number, result: unknown) => void, opts: ShareOptions = {}): Promise<void> {
+  return shareTasks(fileURLToPath(import.meta.url), tasks, jobs, done, { ...opts, init: { cls: cls.id, kind } });
 }
 
 /** Write a table: into the game, or into `folder` to be compared and not used (`--out`). */
@@ -344,11 +319,12 @@ function writeIndex(ids: string[]): void {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  if (process.argv[2] === "--worker") {
-    // A worker: measure each task it is sent and answer it; it ends when the parent has no more (the channel closes).
-    process.on("message", (m: { cls: string; kind: "cell" | "ladder"; i: number; task: CellTask | LadderTask }) => {
-      const cls = SHIP_CLASSES.find((c) => c.id === m.cls)!;
-      process.send!({ i: m.i, result: m.kind === "cell" ? measureCellTask(cls, m.task as CellTask) : measureLadderTask(cls, m.task as LadderTask) });
+  if (isWorker()) {
+    // A worker: measure each task it is sent and answer it; it ends when the parent has no more.
+    serveTasks<CellTask | LadderTask, unknown>((task, init) => {
+      const { cls: id, kind } = init as { cls: string; kind: "cell" | "ladder" };
+      const cls = SHIP_CLASSES.find((c) => c.id === id)!;
+      return kind === "cell" ? measureCellTask(cls, task as CellTask) : measureLadderTask(cls, task as LadderTask);
     });
   } else {
     const args = process.argv.slice(2);
