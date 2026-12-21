@@ -210,7 +210,7 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
     if (!g.written && g.service && !raid && !anchorage && w.service?.ended) {
       const c = store.load();
       const stranded = strandedAt(w);
-      if (c) store.save(withChartNotes(g.level === "pickup" ? pickupEnded(c, w.service.ended, stranded) : landingEnded(c, w.service.ended, m.session.meta.seed ?? 1, stranded), w));
+      if (c) store.save(withChartNotes(g.level === "pickup" ? pickupEnded(c, w.service.ended, stranded) : landingEnded(c, w.service.ended, m.session.meta.seed ?? 1, stranded, { goldLost: !!w.service.goldLost }), w));
       g.written = true;
       out.push("", `(The night is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
     }

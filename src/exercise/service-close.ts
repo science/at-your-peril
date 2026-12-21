@@ -143,9 +143,11 @@ export function dauvergneLetter(c: Career): Letter {
   const lost = [w.killed ? `${numberWords(w.killed)} of his men` : "", w.officers.length ? officersLost(w.officers) : ""].filter(Boolean);
   const cost = lost.length ? ` He lost ${lost.join(", and ")}; I am sorry for it, and they will be in my mind when I write to London.` : "";
   const close = regard >= 2 ? ` I should be glad of him again, if you can spare him.` : regard < 0 ? ` I shall not need him again this winter.` : "";
+  // The gold lost in the surf on the first night (T170), between the two of them.
+  const gold = c.service?.goldLost ? " You will wish to know, privately, that his boat capsized in the surf on the first night and the gold went to the bottom; my friends went in without it on the next." : "";
   return {
     date: "December 1796", from: "Captain d'Auvergne", to: "Admiral Sir Edmund Carrow",
-    lines: [`Sir, ${opening} ${deeds}${ashore}${cost}${close} You will understand that nothing of it goes in the Gazette: those who need to know, know. I am, sir, your most obedient servant, d'Auvergne.`],
+    lines: [`Sir, ${opening} ${deeds}${ashore}${cost}${gold}${close} You will understand that nothing of it goes in the Gazette: those who need to know, know. I am, sir, your most obedient servant, d'Auvergne.`],
   };
 }
 
@@ -157,7 +159,9 @@ export function carrowLetter(c: Career): Letter {
     : w.outcome === "empty" ? `I enclose a copy of Captain d'Auvergne's letter, so that you may see how you are spoken of at Jersey. He is satisfied that his people are returned, and so am I. I had hoped you would find more to do on that coast than you did.`
     : `I enclose a copy of Captain d'Auvergne's letter, which you are not to show to anybody. He is satisfied, and so am I. Nothing of this will be printed, but it will not be forgotten at Plymouth.`;
   const tail = regard >= 3 ? ` I am glad to have been right about you, ${surname}.` : regard <= -1 ? " You will find me less easy to satisfy than Captain d'Auvergne." : "";
-  return { date: "December 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`Sir, ${body}${tail} I am, sir, your obedient humble servant, E. Carrow.`] };
+  // The gold lost in the surf on the first night (T170): told to him privately, and said once.
+  const gold = c.service?.goldLost ? " Captain d'Auvergne tells me privately of the gold lost in the surf on the first night. I say no more of it; nor, I think, will you." : "";
+  return { date: "December 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`Sir, ${body}${gold}${tail} I am, sir, your obedient humble servant, E. Carrow.`] };
 }
 
 /** Sir Edmund's answer, with the copy of d'Auvergne's letter to him (Decided here 18): what the captain does with them. */

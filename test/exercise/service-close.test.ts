@@ -162,3 +162,16 @@ describe("Sir Edmund's answer, with the copy of d'Auvergne's letter to him", () 
     expect(regard(applyEffects(e, scene(e).beats.at(-1)!.choices![1]!.effects, "x"), "carrow")).toBe(regard(e, "carrow"));
   });
 });
+
+describe("the gold lost in the surf (T170, the secret failure)", () => {
+  it("d'Auvergne tells Sir Edmund privately, and Sir Edmund says so; nothing of it anywhere else", () => {
+    const at = atPickup(["erquy"]);
+    const c = pickupEnded({ ...at, service: { ...at.service, goldLost: true } }, "taken-off");
+    const said = text(SCENES["carrow-answer"]!(c));
+    expect(said).toMatch(/the gold/);
+    expect(said).toMatch(/I say no more of it/);
+    expect(c.gazetted).toEqual([]);
+    const plain = text(SCENES["carrow-answer"]!(pickupEnded(atPickup(["erquy"]), "taken-off")));
+    expect(plain).not.toMatch(/the gold/);
+  });
+});

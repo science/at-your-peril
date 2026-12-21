@@ -423,11 +423,15 @@ export interface Service {
   landingNight?: 28 | 29 | 30;
   /** The night of the pickup in hand, in December 1796 (T170): the 6th to the 9th. */
   pickupNight?: 6 | 7 | 8 | 9;
+  /** The boat capsized on the 28th (T170), the captain yet to choose: the night again, or on without the gold. */
+  capsized?: true;
+  /** Gone on without the gold, lost when the boat capsized on the 28th (T170). */
+  goldLost?: true;
 }
 
 /** The date of mission 2's night in hand (T170): the pickup's in December, else the landing's in November. */
 export function serviceDate(c?: Career | null): number {
-  return c?.service?.part === "pickup" ? c.service.pickupNight ?? 6 : c?.service?.landingNight ?? 29;
+  return c?.service?.part === "pickup" ? c.service.pickupNight ?? 6 : c?.service?.landingNight ?? 28;
 }
 
 /** The night the passengers are landed: as chosen at Jersey, else the dark of the moon (a career that skipped it, or none). */

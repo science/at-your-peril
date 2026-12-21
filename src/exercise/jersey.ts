@@ -23,7 +23,7 @@ function firstOutcome(c: Career): Outcome {
 }
 
 /** How d'Auvergne first stands with him, by Sir Edmund's letter: by the first command's outcome. */
-function dauvergne(c: Career): Acquaintance {
+export function dauvergne(c: Career): Acquaintance {
   const o = firstOutcome(c);
   const regard = o === "distinguished" || o === "gazetted" ? 1 : o === "prize-hunter" ? -1 : 0;
   return { id: "dauvergne", name: "Captain Philippe d'Auvergne, Prince de Bouillon", short: "Captain d'Auvergne", who: "commanding the armed vessels at Jersey, on a Secretary of State's instructions", regard };

@@ -108,16 +108,25 @@ describe("mission 2 in the career", () => {
     expect(r.career!.quit()).toBe("written");
   });
 
-  it("a landing not done by daylight is tried again, from the career as it stood", () => {
+  it("a landing not done by daylight on the 28th goes on to the 29th; on the 29th, the gale, and it is tried again (T170)", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
     atService(dir);
     const r = landing(dir);
+    expect(new Date(r.session.clock.world.epoch!).getUTCDate()).toBe(28);
     r.session.clock.world.service!.ended = "not-landed";
     execute(r.session, "wait 1");
-    const c = careerStore("hale", dir).load()!;
+    let c = careerStore("hale", dir).load()!;
     expect(c.path[0]).toBe("a-particular-service");
     expect(c.service!.part ?? "landing").toBe("landing");
+    expect(c.service!.landingNight).toBe(29);
+    expect(c.missions["a-particular-service"]?.attempts ?? 0).toBe(0);
+    const again = landing(dir);
+    expect(new Date(again.session.clock.world.epoch!).getUTCDate()).toBe(29);
+    again.session.clock.world.service!.ended = "not-landed";
+    execute(again.session, "wait 1");
+    c = careerStore("hale", dir).load()!;
     expect(c.missions["a-particular-service"]).toMatchObject({ attempts: 1 });
+    expect(c.service!.landingNight).toBe(28);
   });
 });
 

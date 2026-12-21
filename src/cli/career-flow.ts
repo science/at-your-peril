@@ -15,7 +15,7 @@ import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
 import { numberWords } from "../present/brief.ts";
 import type { CareerStore } from "./saves.ts";
-import { dayInHand, inHandLevel, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
+import { dayInHand, goOnWithoutGold, inHandLevel, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
 import { WEEK_DAYS } from "../exercise/week.ts";
 import { weekLine, weekLines, type WeekFlow } from "./week-flow.ts";
@@ -35,6 +35,8 @@ type Stage =
   | { kind: "ended" }
   | { kind: "scene"; beat: number; beats: Beat[]; place: string }
   | { kind: "week"; flow: WeekFlow }
+  /** The boat capsized on the 28th (T170): the night again, or on without the gold. */
+  | { kind: "capsized" }
   | { kind: "done" };
 
 export interface CareerFlow {
@@ -98,6 +100,12 @@ function service(f: CareerFlow): FlowResult {
       : `${capital(BATTERY_NAMES[pending.choice.battery] ?? pending.choice.battery)}, ${pending.night ? "by night" : "by day"}`;
     return { lines: [...title, ...wrap(`${what}: the day is still to be played.`)], then: { level: inHandLevel(pending), service: true } };
   }
+  // The boat capsized on the 28th (T170): the secret failure, the captain's choice.
+  if (c.service?.capsized) {
+    f.stage = { kind: "capsized" };
+    return { lines: [...title, ...wrap("The cutter capsized in the surf on the night of the 28th. Mr Lisle got everyone out, and the passengers are aboard again, wet and silent; the gold is at the bottom of the cove. Nobody on deck will speak of it unless you do."),
+      ...choices("What now?", ["Play the night of the 28th again, from the evening.", "Go on to the 29th, without the gold."])] };
+  }
   if (servicePart(c) === "week" && c.service?.week) {
     const flow: WeekFlow = { week: structuredClone(c.service.week), inHand: playedInHand };
     f.stage = { kind: "week", flow };
@@ -145,7 +153,10 @@ function proceed(f: CareerFlow): FlowResult {
       f.stage = { kind: "decide", mission: head };
       // A day that ended with nothing struck or taken does not pass the gate: say so (T83, C4).
       const why = r.outcome === "empty" ? " The Admiral will not let a day stand in which nothing was struck or taken: play it again, or skip it." : "";
-      return { lines: ["", ...wrap(`${m.title}: tried ${times(r.attempts)}, and not yet done.${why}`),
+      // How the service's last night went, shown once (T170: the 30th's gale).
+      const evening = head === SERVICE && c.service?.evening ? ["", ...wrap(c.service.evening)] : [];
+      if (evening.length) { const { evening: _shown, ...rest } = c.service!; keep(f, { ...c, service: rest }); }
+      return { lines: [...evening, "", ...wrap(`${m.title}: tried ${times(r.attempts)}, and not yet done.${why}`),
         ...choices("What now?", ["Play it again.", "Skip it: it will count as par (the par letter, and nothing better).", "Go back to the levels."])] };
     }
     if (head === SERVICE) return service(f);
@@ -207,6 +218,18 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       }
       f.stage = { kind: "done" };
       return { lines: [], then: { level: st.level } };
+    }
+    case "capsized": {
+      const k = pick(said, 2);
+      if (k === null) return { lines: ["(Choose 1 or 2.)"] };
+      const c = f.career!;
+      if (k === 0) {
+        const { capsized: _was, ...rest } = c.service ?? {};
+        keep(f, { ...c, service: rest });
+        return again(f, SERVICE);
+      }
+      keep(f, goOnWithoutGold(c));
+      return service(f);
     }
     case "decide": {
       const k = pick(said, 3);

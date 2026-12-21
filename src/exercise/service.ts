@@ -22,11 +22,15 @@ export function servicePart(c: Career): "landing" | "week" | "pickup" {
  * The landing night ended (the landing level's `world.service.ended`): landed, the week begins, its seed drawn from
  * the night's; not landed by daylight, the night counts as an honest attempt and the career stays at it.
  */
-export function landingEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore", seed: number, stranded: Stranded | null = null): Career {
-  if (ended === "not-landed" || ended === "taken-off" || ended === "left-ashore") return recordAttempt(c, SERVICE);
+export function landingEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore", seed: number, stranded: Stranded | null = null, night: { goldLost?: boolean } = {}): Career {
+  const date = c.service?.landingNight ?? 28;
+  if (ended === "not-landed" || ended === "taken-off" || ended === "left-ashore") {
+    if (stranded && !stranded.floats) return wrecked(c);
+    return nightNotUsed(c, date, !!night.goldLost);
+  }
   if (stranded && !stranded.floats) return wrecked(c);
   const week = createWeek(seed);
-  const out: Career = { ...structuredClone(c), service: { ...c.service, part: "week", landed: ended, week } };
+  const out: Career = { ...structuredClone(c), service: { ...c.service, part: "week", landed: ended, week, landingNight: date } };
   if (!stranded) return out;
   hazarded(out, stranded, "landing");
   if (stranded.seen) raise(week.attention, COVE_DISTRICT, "seen-by-day");
@@ -35,6 +39,44 @@ export function landingEnded(c: Career, ended: "landed" | "boat-out" | "not-land
     endDay(week, { kind: "offing" }, "reported", "repaired", "She was holed forward on the rock, sir. We lay in the offing while the carpenter got a sheet of lead over it, and the pumps kept her.");
     out.service!.evening = `${off} She was holed forward on the rock: the carpenter will want the day.`;
   } else out.service!.evening = off;
+  return out;
+}
+
+/**
+ * A landing night ended without the passengers landed (T170, the user's decisions): on the 28th the friends come
+ * down again the next night, nothing counted; the boat capsized on the 28th, the captain chooses (the secret failure,
+ * `goOnWithoutGold`); the 29th not used, the 30th blows a gale, she cannot close the coast, and the landing has failed:
+ * an honest attempt, played again from the 28th.
+ */
+function nightNotUsed(c: Career, date: 28 | 29 | 30, goldLost: boolean): Career {
+  const out = structuredClone(c);
+  if (date === 28 && goldLost) {
+    out.service = { ...out.service, capsized: true, landingNight: 28 };
+    return out;
+  }
+  if (date === 28) {
+    out.service = { ...out.service, landingNight: 29, evening: "Master: She stood off before the light, sir, and lay the day out of sight of the land. Our friends will come down again tomorrow night: the new moon, and the sea going down." };
+    return out;
+  }
+  const tried = recordAttempt(out, SERVICE);
+  tried.service = { ...tried.service, landingNight: 28, evening: "On the 30th it blows a gale from the west-south-west, and she cannot close the coast. On the 1st the sea is no better, and the friends ashore will not come down again: the landing has failed. (The service is to be played again, from the 28th.)" };
+  return tried;
+}
+
+/** The regard d'Auvergne loses, and the seamanship standing, for the gold lost in the surf (T170; ESTIMATES). */
+const GOLD_LOST = { regard: -2, seamanship: -1 };
+
+/**
+ * On to the 29th without the gold (T170, the secret failure): d'Auvergne's regard and her seamanship the less, Sir
+ * Edmund told privately in the close, and nothing in any Gazette.
+ */
+export function goOnWithoutGold(c: Career): Career {
+  const out = structuredClone(c);
+  const d = out.ashore.find((p) => p.id === "dauvergne");
+  if (d) d.regard += GOLD_LOST.regard;
+  out.standing.seamanship += GOLD_LOST.seamanship;
+  const { capsized: _was, ...rest } = out.service ?? {};
+  out.service = { ...rest, landingNight: 29, goldLost: true, evening: "The passengers go in tomorrow night, if the friends come down, with their letters and without the gold. Nobody aboard speaks of it, and nobody need: Captain d'Auvergne will know." };
   return out;
 }
 
