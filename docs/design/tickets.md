@@ -1702,6 +1702,36 @@ Find out why, and mend it:
    costs the player.
 5. Tell the coordinator the cause in a few plain lines, for the user.
 
+### T165. The ribbon shows the course aimed for under full and by and the master's steering, in the master's own colour (at-your-peril-75, with T163) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "full and by command does not show the intended heading as an open triangle at the top. Possibly
+when the master is controlling heading the open triangle should be a different color instead of yellow?"
+
+How it stands: the frame's `own.course` (`courseOf` in `src/present/captain-frame.ts`) carries a course only when
+the helm is given a compass course and the master is not steering by eye (`BY_EYE`). So the ribbon draws no hollow
+caret under full and by, by the wind, keeping station, chasing, intercepting or laying a vessel aboard
+(`drawRibbon` in `tools/deck/src/main.ts`).
+
+The coordinator's defaults (the user may overrule them in UAT):
+1. **A course mark whenever she is steered for a heading.**
+   - A compass course: as now.
+   - Full and by, or by the wind: the heading the helm is aiming for now, the wind's direction and the angle she
+     lies at. It moves with the wind.
+   - The master's own steering (station, a chase, an intercept, alongside, under way, the course held off for cut
+     braces): the heading he is steering for at that moment.
+   - Hove to, at anchor or in irons: none.
+2. **Whose it is, by colour.**
+   - The captain's compass course keeps the hollow caret in its present colour.
+   - Any heading the master chooses is a hollow caret in a second colour that stands apart from the gold of her
+     head: a pale blue, for instance.
+   - Full and by counts as the master's, since he chooses the heading.
+3. **A word with it.** Under the master's caret, a short word says what he steers by: "full and by", "station",
+   "chase", "alongside". The pinned form at the ribbon's end says the same ("◀ master: full and by").
+4. **The frame** gains `courseBy: "captain" | "master"` and a short `steering` word beside `course`. Tests that build
+   an `OwnShip` by hand may need them.
+5. **Tests:** the frame under full and by, a compass course, station and hove to; the ribbon's mark and word as a
+   pure function; the browser test's ribbon check. Help (the deck topic).
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
