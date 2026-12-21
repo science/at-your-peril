@@ -33,6 +33,7 @@ describe("a letter in a tag's place (T150)", () => {
   it("a letter no sail has, or after a figure, is left alone", () => {
     expect(tagsRead("make for d", ctx)).toBe("make for d");
     expect(tagsRead("100 b", ctx)).toBe("100 b");
+    expect(tagsRead("make for sail b", ctx)).toBe("make for sail b");
   });
 });
 

@@ -12,6 +12,9 @@ import { nameKey } from "../objects/objects.ts";
 import { isOurs, ours } from "../orders/world.ts";
 import { trackedVessel, vesselNames } from "../orders/tracked.ts";
 import { gunTarget } from "../orders/firing.ts";
+import { isOurBoat } from "../orders/boats.ts";
+import { rangeWords } from "../core/distance.ts";
+import type { OfKind } from "./kinds.ts";
 
 export interface MarkRef {
   id: string;
@@ -55,6 +58,8 @@ export interface ParseContext {
   briefed?: { likely: { id: string; name: string; briefed: string }[]; unmade: string[] };
   /** The strangers' letters (T150), lower case, to her id: each mark carries "sail b" too, which `tagsRead` puts for "b". */
   tags?: Record<string, string>;
+  /** The sails in sight by kind word, named or not (T150 item 5): "chasse maree" to each; `kindRead` reads the word. */
+  kinds?: Record<string, OfKind[]>;
 }
 
 /**
@@ -149,10 +154,40 @@ export function contextFor(world: World): ParseContext {
   const prizes = world.convoy?.vessels.filter((x) => x.state === "taken").map((x) => x.id) ?? [];
   if (boats.length || prizes.length) ctx.ours = { boats, prizes };
   if (me.guns?.fire === "held") ctx.heldForWord = true;
+  // The sails in sight by kind, named or not (T150 item 5).
+  const ofKind = kindsInSight(world, me);
+  if (Object.keys(ofKind).length) ctx.kinds = ofKind;
   // The letters of the sails the context can name (T150).
   const tags = Object.fromEntries(marks.flatMap((m) => { const t = knownOf(me, m.id)?.tag; return t ? [[t.toLowerCase(), m.id]] : []; }));
   if (Object.keys(tags).length) ctx.tags = tags;
   return ctx;
+}
+
+/** The eight points a sail is said to lie towards, in a question which (T150 item 5). */
+const EIGHT = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
+/** A word as the parser has it: lower case, no hyphen, no accent. */
+const plainWord = (w: string) => w.toLowerCase().replace(/-/g, " ").normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+/**
+ * The sails in our book in sight now, by each kind word that fits her (T150 item 5): her kind and rig if she is known
+ * by name, else what is made out of her. Each with the name the parser reads her by (her letter's alias, else her name)
+ * and the officer's words for her in a question which: her name or kind, her range as last judged, where she lies.
+ */
+function kindsInSight(world: World, me: Vessel): Record<string, OfKind[]> {
+  const out: Record<string, OfKind[]> = {};
+  for (const k of Object.values(me.known?.list ?? {})) {
+    const v = world.ships.find((x) => x.id === k.id);
+    if (!v || v === me || k.kind !== "vessel" || k.lostAt !== undefined || !(k.deck || k.masthead) || isOurBoat(world, k.id)) continue;
+    const named = knownByName(world, me, k.id);
+    const words = named ? [...new Set([kindWord(v.cls), rigWord(v.cls)])] : madeWords(world, k);
+    if (!words.length) continue;
+    const name = named ? nameOf(world, k) : baseNameOf(world, k);
+    const way = EIGHT[Math.round((((k.last.bearing % 360) + 360) % 360) / 45) % 8]!;
+    const say = `${/^the /.test(name) ? name : `the ${name}`}, ${rangeWords(k.last.range / 1852)} to the ${way}`;
+    const call = k.tag ? `sail ${k.tag.toLowerCase()}` : plainWord(name).replace(/^the /, "");
+    for (const w of words) (out[plainWord(w)] ??= []).push({ id: k.id, call, say, way: plainWord(way) });
+  }
+  return out;
 }
 
 /**

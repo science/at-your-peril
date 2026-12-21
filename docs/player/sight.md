@@ -81,6 +81,11 @@ speed. The officers speak from it.
   what they call her ("Aye aye, sir: the chasse-marée on the lee bow"). Once she is named, her name
   takes the letter's place on the pages; the letter still serves in orders, and is never given to
   another sail in the same game.
+- **A sail named by her kind** ("make for the chasse-marée", "close the brig") means any sail of
+  that kind in sight, known by name or not. If one fits, she is meant. If several do, the officer
+  asks which, by where each lies: "Would that be the Marie-Jeanne, three cables to the north-west,
+  or the chasse-marée, eight cables to the south-east, sir?" Answer with her name, her letter, or
+  the way he gave ("the one to the south-east"), and the order is given on her.
 - **An order about a vessel out of sight** ("make for the strange sail", "keep station on her")
   is answered by the master with what he has: "The strange sail was last seen WSW, three miles
   off, twelve minutes ago, sir. I cannot work on her till she is in sight again." A buoy lost in

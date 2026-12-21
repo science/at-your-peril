@@ -91,6 +91,8 @@ import { lexiconWords } from "../command/lexicon.ts";
 import { findVessel, readDeck } from "../command/deck-lexicon.ts";
 import { findMark } from "../command/slots.ts";
 import { normalise } from "../command/normalise.ts";
+import { tagsRead } from "../command/tags.ts";
+import { wayAnswered } from "../command/kinds.ts";
 import { correctSlips, VALUE_WORDS } from "../command/slips.ts";
 import { inSeaWords } from "./sea-words.ts";
 import { landsmanAsk, landsmanPlace, landsmanRow, seaLine } from "../command/landsman.ts";
@@ -137,6 +139,8 @@ export interface Session {
   lastAsked?: { role: Speaker; nature: string; t: number } | null;
   /** The order the officer last asked back about (T27): a bare name given next completes it. */
   clarified?: string;
+  /** The ways the officer gave in a question which (T150 item 5), to the sail each names: an answer by bearing. */
+  clarifiedWays?: Record<string, string>;
   /** The order asked about in "Beg pardon, sir: cease firing?" (T148): carried out if the next line is a yes, dropped if a no. */
   confirming?: Reply;
   /**
@@ -218,7 +222,8 @@ function noteNamed(world: World, text: string): void {
  */
 function completeClarified(asked: string, name: string, ctx: ParseContext): ReturnType<typeof interpretOffline> | null {
   const bare = name.replace(/[.!?]+$/, "").trim();
-  if (!findObject(ctx.marks, bare)) return null;
+  // Her letter is a name of hers (T150).
+  if (!findObject(ctx.marks, bare) && !findObject(ctx.marks, tagsRead(normalise(bare).text, ctx))) return null;
   const tries = [asked.replace(/\b(?:her|she)\b/i, bare), `${asked.replace(/[.!?]+$/, "")} ${bare}`];
   for (const line of tries) {
     if (line === asked) continue;
@@ -750,9 +755,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     // The vessel he names in an order or a question is "her" a while after (the deck worker's replay, 2026-12-18).
     if (!command) noteNamed(world, text);
     // "Which vessel, sir?" answered with her name alone (T27): the order asked about, on her.
-    const asked0 = s.clarified;
-    delete s.clarified;
-    if (understood?.unresolved && asked0) understood = completeClarified(asked0, text, contextFor(world)) ?? understood;
+    const asked0 = s.clarified, ways = s.clarifiedWays;
+    delete s.clarified; delete s.clarifiedWays;
+    // Or by the bearing he gave (T150 item 5): the answer, whatever else the words might be read as.
+    const byWay = ways ? wayAnswered(text, ways) : null;
+    if ((understood?.unresolved || byWay) && asked0) understood = completeClarified(asked0, byWay ?? text, contextFor(world)) ?? understood;
     // "How far to larboard, sir?" answered "two points" (T108): two points to larboard.
     const howFar = s.askedHowFar;
     delete s.askedHowFar;
@@ -788,7 +795,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     }
     if (reply.kind === "clarify") {
       note(s, { kind: "clarify" });
-      if (understood) s.clarified = text;
+      if (understood) s.clarified = reply.complete ?? text;
+      if (reply.ways) s.clarifiedWays = reply.ways;
       if (reply.confirm) s.confirming = { kind: "directive", directive: reply.confirm };
       const asked = understood?.landsman?.asked ? landsmanAsk(seaLine(understood.text)?.text ?? understood.text) : null;
       if (asked?.ask.complete) s.askedHowFar = { complete: (answer) => asked.ask.complete!(answer, asked.m), words: understood!.landsman!.words };

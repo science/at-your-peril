@@ -20,7 +20,8 @@ export function tagsRead(text: string, ctx: ParseContext): string {
     // Two letters only as a doubled tag ("aa"), never a compass point or a word.
     if (m[1]!.length === 2 && m[1]![0] !== m[1]![1]) return word;
     const before = words[i - 1], after = words[i + 1];
-    if (before !== undefined && /^\d/.test(before)) return word;
+    // After a figure ("100 m"), or already her alias ("sail b").
+    if (before !== undefined && (/^\d/.test(before) || before === "sail")) return word;
     if (m[1] === "a" && !m[2] && after !== undefined && !AFTER_TAG.has(after)) return word;
     return `sail ${m[1]}${m[2] ?? ""}`;
   }).join(" ");
