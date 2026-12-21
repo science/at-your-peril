@@ -215,17 +215,26 @@ function buildSentence(build: Nation, colours: Nation | null): string {
  * His first word on her, after her name: "looks like a man-of-war, sir, by her royals and the square spread of her
  * yards: a brig-sloop, I should think. It's guess-work yet."
  */
-export function firstWords(j: Judgement, colours: Nation | null): string {
+export function firstWords(j: Judgement, colours: Nation | null, briefed?: string | null): string {
   const guess = j.band === 0 ? " It's guess-work yet." : "";
   const build = j.build ? ` ${buildSentence(j.build, colours)}` : "";
-  return `looks like ${lookWords(j)}, sir, ${j.reason}${classPart(j)}.${guess}${build}`;
+  return `looks like ${looksAs(j, briefed)}, sir, ${j.reason}${namePart(j, briefed)}.${guess}${build}`;
+}
+
+/** Her look with a briefed name to follow (T144): her class itself, "a gun-brig", for "...: the Vigilante, I should think". */
+function looksAs(j: Judgement, briefed?: string | null): string {
+  return briefed && j.character !== "merchantman" && j.cls !== "lugger" && j.cls !== "cutter" ? `${article(j.cls)} ${j.cls}` : lookWords(j);
+}
+/** Her likely class, or with a briefed name supposed, that name (T144): ": the Vigilante, I should think". */
+function namePart(j: Judgement, briefed?: string | null): string {
+  return briefed ? `: ${briefed}, I should think` : classPart(j);
 }
 
 /**
  * His word on her looked at again, after her name, or null when he has nothing new to say: his opinion changed ("is
  * no brig-sloop, sir, I think: a gun-brig, rather, by her pendant."), or her build given for the first time.
  */
-export function againWords(j: Judgement, was: Judgement, colours: Nation | null): string | null {
+export function againWords(j: Judgement, was: Judgement, colours: Nation | null, briefed?: string | null): string | null {
   const build = j.build && !was.build ? buildSentence(j.build, colours) : null;
   if (sameLook(j, was)) {
     if (!build) return null;
@@ -234,7 +243,7 @@ export function againWords(j: Judgement, was: Judgement, colours: Nation | null)
   }
   const changed = j.character === was.character && j.character !== "merchantman"
     ? `is no ${was.cls}, sir, I think: ${article(j.cls)} ${j.cls}, rather, ${j.reason}.`
-    : `is no ${shortWord(was)}, sir, I think: she looks like ${lookWords(j)} now, ${j.reason}${classPart(j)}.`;
+    : `is no ${shortWord(was)}, sir, I think: she looks like ${looksAs(j, briefed)} now, ${j.reason}${namePart(j, briefed)}.`;
   return build ? `${changed} ${build}` : changed;
 }
 

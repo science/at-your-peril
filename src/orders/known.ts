@@ -26,7 +26,7 @@ import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { isOurs, type GameEvent, type Vessel, type World } from "./world.ts";
 import { kindWord, judgeFacts, judgeHer, readStages, rigWord, stageWords, canMakeOut, LOOK_AGAIN, type MadeOut } from "./stages.ts";
-import { againWords, bandOf, firstWords, shortWord, type Judgement } from "./character.ts";
+import { againWords, bandOf, firstWords, sameLook, shortWord, type Judgement } from "./character.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
@@ -68,6 +68,8 @@ export interface Known {
   judged?: Judgement;
   /** Since when they have been looking at her again, come into a nearer band. */
   lookingAgain?: number;
+  /** The briefed escort they suppose her to be (T144): her id in `World.briefing`; a supposition until confirmed. */
+  supposed?: string;
 }
 
 export interface KnownBook {
@@ -117,7 +119,9 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
       // Our own boats (T24) and our prizes (T27) are known by name, and not hailed as a sail.
       const own = ourBoat(target.id) || (ours && !!world.convoy?.vessels.some((c) => c.id === target.id && c.state === "taken"));
       if (first || own || kind === "mark") {
-        k = book.list[target.id] = record(world, v, target, kind, by, first || own);
+        // A vessel the level's briefing names is a stranger all the same when first seen (T144).
+        const stranger = ours && !own && !!world.briefing?.strangers.includes(target.id);
+        k = book.list[target.id] = record(world, v, target, kind, by, own || (first && !stranger));
       } else {
         const noticed = notice(world, book, target.id, seen);
         if (!noticed) continue;
@@ -153,7 +157,8 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
           // Her character (T133): judged now, a supposition with his reason.
           if (r.detail === "character") {
             const j = (k.judged = judgeHer(world, v, ship));
-            events.push({ t: world.t, type: "MadeOut", significance: 1, data: { id: k.id, detail: "character", by: r.by, name, words: firstWords(j, k.made!.colours?.nation ?? null), ...aloftBy(world, v, r.by) } });
+            const briefed = suppose(world, v, k, ship);
+            events.push({ t: world.t, type: "MadeOut", significance: 1, data: { id: k.id, detail: "character", by: r.by, name, words: firstWords(j, k.made!.colours?.nation ?? null, briefed), ...aloftBy(world, v, r.by) } });
             continue;
           }
           // Named as she was before this stage: "The brig is a brig-sloop of 18 guns", not "The brig-sloop is" (T27).
@@ -165,9 +170,21 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
             const f = judgeFacts(world, v, ship);
             if (k.judged.character !== f.character || k.judged.cls !== f.cls) data.after = shortWord(k.judged);
           }
+          // Her force confirms a briefed escort's name, supposed or not (T144): "...: the Vigilante."
+          if (r.detail === "force") {
+            const escort = world.briefing?.escorts.find((e) => e.id === k!.id && e.kind === kindWord(ship.cls));
+            delete k.supposed;
+            if (escort) { k.named = true; data.confirmed = escort.name; }
+          }
           events.push({ t: world.t, type: "MadeOut", significance: 1, data });
+          if (k.named) break;
         }
-        if (ours && k.judged && k.made?.force === undefined) {
+        // Her colours under fire confirm the name supposed (T144): she fired on us showing them.
+        if (ours && !k.named && k.supposed === k.id && k.made?.colours?.nation && world.firedOnUs?.includes(k.id)) {
+          delete k.supposed;
+          k.named = true;
+        }
+        if (ours && !k.named && k.judged && k.made?.force === undefined) {
           const again = lookAgain(world, v, ship, k);
           if (again) events.push(again);
         }
@@ -204,7 +221,9 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
  * just begun), the book names her, or she is our own boat.
  */
 export function knownByName(world: World, v: Vessel, id: string): boolean {
-  if (!v.known || knownOf(v, id)?.named) return true;
+  // Before her book is kept, she knows every vessel by name but a briefed stranger (T144).
+  if (!v.known) return !(isOurs(world, v) && world.briefing?.strangers.includes(id));
+  if (knownOf(v, id)?.named) return true;
   return isOurs(world, v) && isOurBoat(world, id);
 }
 
@@ -215,10 +234,11 @@ export function knownByName(world: World, v: Vessel, id: string): boolean {
 export function spokenName(world: World, id: string): string | null {
   const us = world.ships[0]!, s = world.ships.find((x) => x.id === id);
   const own = s ? (s.cls.boat ? `the ${s.ship.name}` : s.ship.name) : null;
-  if (!us.known) return own;
+  const stranger = !!world.briefing?.strangers.includes(id);
+  if (!us.known && !stranger) return own;
   // A prize of ours is known by her papers from the moment she is taken.
   if (world.convoy?.vessels.some((c) => c.id === id && c.state === "taken")) return own;
-  const k = us.known.list[id];
+  const k = us.known?.list[id];
   if (k) return nameOf(world, k);
   // Not in the book yet, the lookout not yet sure of her: as the deck sees her now, if it does.
   if (!s) return null;
@@ -237,6 +257,9 @@ export function calledBefore(world: World, id: string): string | null {
 /** How our people speak of a thing they know: by its name if they know it, or as a strange sail. */
 export function nameOf(world: World, k: Known): string {
   if (k.kind === "mark") return world.objects.find((o) => o.id === k.id)?.name ?? k.id;
+  // A briefed escort's name supposed of her (T144): "the Vigilante", until it is confirmed or dropped.
+  const briefed = !k.named ? briefedName(world, k) : null;
+  if (briefed) return briefed;
   if (!k.named) {
     const s = k.made?.rig !== undefined ? world.ships.find((x) => x.id === k.id) : undefined;
     // Her kind once her force is made out ("the chasse-marée"), her rig before (T27: one name at each stage).
@@ -370,13 +393,35 @@ function lookAgain(world: World, v: Vessel, ship: Vessel, k: Known): GameEvent |
   k.lookingAgain ??= world.t;
   if (world.t - k.lookingAgain < LOOK_AGAIN) return null;
   delete k.lookingAgain;
+  const name = k.supposed ? rigName(world, ship) : nameOf(world, k), wasBriefed = briefedName(world, k);
   const j = (k.judged = judgeHer(world, v, ship));
   if (was.build && !j.build) j.build = was.build;
-  const words = againWords(j, was, k.made?.colours?.nation ?? null);
-  return words ? { t: world.t, type: "MadeOut", significance: 1, data: { id: k.id, detail: "character", again: true, by, name: nameOf(world, k), words, ...aloftBy(world, v, by) } } : null;
+  const briefed = suppose(world, v, k, ship);
+  const words = briefed !== wasBriefed && sameLook(j, was) ? (briefed ? `is ${briefed}, I should think, sir.` : null)
+    : againWords(j, was, k.made?.colours?.nation ?? null, briefed);
+  return words ? { t: world.t, type: "MadeOut", significance: 1, data: { id: k.id, detail: "character", again: true, by, name, words, ...aloftBy(world, v, by) } } : null;
 }
 
 /** A stage read from the masthead by an officer aloft with a glass (aloft.ts): his name, for the report. */
 function aloftBy(world: World, v: Vessel, by: Post): { aloft?: string } {
   return by === "masthead" && glassAloft(world, v) ? { aloft: v.aloft!.officer } : {};
+}
+
+/** The briefed escort's name supposed of her, "the Vigilante", or null (T144). */
+function briefedName(world: World, k: Known): string | null {
+  const e = k.supposed ? world.briefing?.escorts.find((x) => x.id === k.supposed) : undefined;
+  return e ? `the ${e.name}` : null;
+}
+
+/**
+ * Put a briefed escort's name to her, or take it off (T144): judged a man-of-war of an escort's rig, she is supposed
+ * that escort, and any other sail supposed so is no longer; judged otherwise, her supposition is dropped. Returns the
+ * name supposed, or null.
+ */
+function suppose(world: World, v: Vessel, k: Known, ship: Vessel): string | null {
+  const escort = k.judged?.character !== "merchantman" ? world.briefing?.escorts.find((e) => e.rig === rigWord(ship.cls)) : undefined;
+  if (!escort) { delete k.supposed; return null; }
+  for (const other of Object.values(bookOf(v).list)) if (other !== k && other.supposed === escort.id) delete other.supposed;
+  k.supposed = escort.id;
+  return `the ${escort.name}`;
 }

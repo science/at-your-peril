@@ -10,6 +10,7 @@
  * orders/convoy.ts. The escorts are commanded by the coded opposing captain (captain.ts), who waits
  * until his belief says the sloop is an enemy.
  */
+import { kindWord, rigWord } from "../orders/stages.ts";
 import { NAUTICAL_MILE, knots } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
 import { numberWords } from "../core/words.ts";
@@ -102,6 +103,11 @@ export function createFirstCommand(seed = 1): World {
       : { id: b.id, role: "merchant", believes: "friend", state: b.speedKn === 0 ? "lying-to" : "in-company", master: drawMaster(new Rng(seedFor(world.rng, `${b.id}:master`))) });
   }
   world.convoy = createConvoy(vessels, FOG_BANK, DAY_LENGTH);
+  // The briefing names them, but each is a stranger when first seen (T144).
+  world.briefing = {
+    strangers: FRENCH.map((b) => b.id),
+    escorts: FRENCH.filter((b) => b.cls === GUN_BRIG || b.cls === LUGGER).map((b) => ({ id: b.id, name: b.name, rig: rigWord(b.cls), kind: kindWord(b.cls) })),
+  };
   world.officers = createOfficers(world);
   return world;
 }
