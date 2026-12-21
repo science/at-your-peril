@@ -6,7 +6,7 @@
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
 import { callDown, sendAloft } from "../orders/aloft.ts";
-import { coloursExcused, escortsNotStruck, mayMakeForPort } from "../orders/convoy.ts";
+import { coloursExcused, escortsNotStruck, mayMakeForPort, summon } from "../orders/convoy.ts";
 import { takeDeparture } from "../orders/departure.ts";
 import { orderSweeps } from "../orders/sweeps.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
@@ -43,7 +43,7 @@ import type { World } from "../orders/world.ts";
 import { presetSet, spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
-import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerMenFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToSummon, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerMenFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, prizeCrewsOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
 import { awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
@@ -77,7 +77,7 @@ import { billFor } from "../crew/quarter-bill.ts";
 import { specOf } from "../orders/findings.ts";
 import { isOurs, ours, type Vessel } from "../orders/world.ts";
 import { normalise } from "../command/normalise.ts";
-import { hailHerBoat, herBoatFacts } from "../orders/her-boat.ts";
+import { hailHerBoat, herBoatFacts, withinHail } from "../orders/her-boat.ts";
 import { oneSlip } from "../command/slips.ts";
 import { reachOf } from "../orders/tactics.ts";
 import { enemyOf } from "../orders/gun-reports.ts";
@@ -486,6 +486,32 @@ function hailBoatAnswer(world: World, vessel?: string): string[] {
       const said = ["She's beyond hail, sir: we must close her first."];
       return offerCloseToHail(world, her.id) ? [...said, `${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}`] : said;
     }
+  }
+}
+
+/**
+ * "Hail the Deux Frères and order her to strike" (T155, item 5): within hail of a merchant, the hail, her master's answer
+ * to come (`summon`, convoy.ts); under colours not our own, the first lieutenant asks to hoist them first; to an escort,
+ * beyond hail, or to one struck already, why not.
+ */
+function summonAnswer(world: World, vessel?: string): string[] {
+  const me = ours(world), id = vessel ?? world.named?.id;
+  const her = id ? world.ships.find((v) => v.id === id && v !== me) : undefined;
+  if (!her) return ["Which vessel, sir?"];
+  const Hers = capital(spokenName(world, her.id) ?? her.ship.name);
+  const cv = world.convoy?.vessels.find((x) => x.id === her.id);
+  if (!cv) return [`${Hers} is no enemy of ours to summon, sir.`];
+  if (cv.state !== "struck" && cv.state !== "taken" && cv.role !== "escort" && withinHail(world, her.id) && colours(me) !== nationOf(me)
+    && offerColoursToSummon(world, spokenName(world, her.id) ?? her.ship.name, her.id)) return [inquiryWords(world.officers.inquiry!, world)];
+  const r = summon(world, her.id);
+  if (r.ok) return [`Aye aye, sir. ${Hers} ahoy! Strike your colours!`];
+  switch (r.why) {
+    case "taken": return [`${Hers} is ours already, sir.`];
+    case "struck": return [`${Hers} has struck already, sir.`];
+    case "escort": return [`The ${spokenName(world, her.id) ?? her.ship.name} is a man-of-war, sir: she'll strike to our guns, not to a hail.`];
+    case "summoned": return [`We've hailed her, sir: her master is making up his mind.`];
+    case "far": return ["She's beyond hail, sir: we must close her first."];
+    case "none": return ["Which vessel, sir?"];
   }
 }
 
@@ -1139,7 +1165,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     if (r.ok && r.from === "order" && r.short) offerMenFromGuns(world, r, { kind: "pumps", men: r.total, from: "guns" }, "men for the pumps from the guns");
     return [`${shared}${pumpsWords(r)}`];
   }
-  if (order.kind === "hail-boat") return hailBoatAnswer(world, order.vessel);
+  if (order.kind === "hail-boat") return order.strike ? summonAnswer(world, order.vessel) : hailBoatAnswer(world, order.vessel);
   if (order.kind === "repel-boarders") return [repelAnswer(world)];
   if (order.kind === "man-guns") return [order.from === "work" ? menBackAnswer(world, order.side) : order.from === "crews" ? crewsAnswer(world, order.side) : manGunsAnswer(world, order.from)];
   if (order.kind === "storm") return stormAnswer(world, order);

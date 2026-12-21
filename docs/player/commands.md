@@ -953,6 +953,10 @@ covers the point, a long six before a carronade, the foremost first.
 It is heard five miles off like any gun, so every escort within hearing knows you. It may hit her.
 A merchant's master weighs it as a shot fallen near him (help first-command); if it does not bring
 her to, or falls wide of her, the first lieutenant says she stands on.
+
+Within hail (a cable) a merchant may be summoned instead: "hail the Deux Frères and order her to
+strike". Her master weighs it as he would the shot, and strikes for certain with your guns run out
+and bearing on him; if not, "she makes no answer to our hail". An escort strikes to guns only.
 More: docs/player/gunnery.md
 ```
 

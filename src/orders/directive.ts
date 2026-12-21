@@ -182,7 +182,8 @@ export type DeckIntent =
   | { kind: "tow"; what: "take"; vessel: string }
   | { kind: "tow"; what: "cast-off" }
   /** Hail a struck vessel to send her own boat across, with her captain and papers (her-boat.ts, T62). No vessel named: the one struck. */
-  | { kind: "hail-boat"; vessel?: string }
+  /** Hail a struck vessel to send her boat (T62); with `strike`, hail one not struck and summon her to strike (T155). */
+  | { kind: "hail-boat"; vessel?: string; strike?: true }
   /**
    * Repairs (the-convoy-orders.md, 7): asked after, answered by whoever's work it is; the leak fothered or a
    * mast section fished by a party of men. Nothing named: every repair.

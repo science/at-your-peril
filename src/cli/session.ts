@@ -1078,7 +1078,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
     // Then the lay-aboard as the captain ordered it, answered by the master (the-convoy-orders.md, 4).
     if (hoist.then.how === "lay-aboard") return drain(s, [...said, spoken("master", issueAndAcknowledge(world, [{ kind: "lay-aboard", target: hoist.then.target, name: hoist.then.name }]))]);
     // Then the hail for her boat (T62).
-    if (hoist.then.how === "hail") return drain(s, [...said, ...carryOutDeck(world, { kind: "hail-boat", vessel: hoist.then.target })]);
+    if (hoist.then.how === "hail") return drain(s, [...said, ...carryOutDeck(world, { kind: "hail-boat", vessel: hoist.then.target, ...(hoist.then.strike ? { strike: true as const } : {}) })]);
     if (hoist.then.how === "chasers") return drain(s, [...said, ...carryOutDeck(world, { kind: "fire", how: "chasers", ...(hoist.then.port ? { port: hoist.then.port } : {}), ...(hoist.then.target ? { target: hoist.then.target } : {}) })]);
     return drain(s, [...said, ...carryOutDeck(world, { kind: "fire", how: hoist.then.how, ...(hoist.then.side ? { side: hoist.then.side } : {}), ...(hoist.then.target ? { target: hoist.then.target } : {}) })]);
   }

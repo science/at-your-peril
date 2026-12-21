@@ -443,6 +443,21 @@ the shot has not brought her to." A warning shot that falls too far from her for
 it is told too: "The shot fell wide of Deux Frères, sir: she stands on." Only shot laid on her is
 said to have not brought her to; shot at an escort falling about her is not.
 
+### The summons by hail
+
+Within hail of a merchant, a cable, you may summon her instead of firing: `hail the Deux Frères and
+order her to strike` (or "hail her to strike", "order the Deux Frères to strike her colours",
+"summon her to strike"). The officer of the watch hails her ("Deux Frères ahoy! Strike your
+colours!"), and some seconds later her master answers as he would a warning shot fallen near him:
+a timid master strikes, an ordinary one may, a stubborn one will not. With your guns run out and
+bearing on him he strikes for certain. If he does not, the officer of the watch says so: "The Deux
+Frères makes no answer to our hail, sir." Either way he knows you for an enemy now.
+
+- Beyond hail: "She's beyond hail, sir: we must close her first."
+- An escort is a man-of-war, and strikes to your guns, not to a hail.
+- Under colours not your own, the first lieutenant asks to hoist them first; yes hoists them and
+  makes the hail.
+
 ## Firing at a mark
 
 `npm start great-guns`, or "The great guns at a mark" in the level menu. Captain Broke of the

@@ -657,7 +657,9 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "sweeps": return ok(sweepsValues(clause, ctx));
     case "hail_for_boat": {
       const { vessel: target } = possessedVessel(clause, ctx, findMark);
-      return ok(target ? { kind: "hail-boat", vessel: target } : { kind: "hail-boat" });
+      // "Hail her and order her to strike" (T155): a summons, not a call for her boat.
+      const strike = /\b(?:strike|surrender|yield|haul down)\b/.test(clause) && !/\b(?:boat|send|papers)\b/.test(clause) ? { strike: true as const } : {};
+      return ok(target ? { kind: "hail-boat", vessel: target, ...strike } : { kind: "hail-boat", ...strike });
     }
     case "hoist_colours": {
       // Our own hauled down, or none shown, is `any`: answered on deck, and refused in sight of an enemy (it is to strike).

@@ -1090,6 +1090,13 @@ const HER_PEOPLE = "(?:her|a|his|their|the|your|its) (?:boat|captain|master|skip
  * papers", "hail her for her boat". The vessel named, or "her" for the one struck.
  */
 function readHailBoat(said: string, ctx: ParseContext): DeckIntent | null {
+  // "Hail the Deux Frères and order her to strike" (T155, item 5): a summons to strike.
+  const strike = /^(?:hail|order|tell|summon|call on|bid|call upon) (.+?) (?:and )?(?:(?:order|tell|bid|summon|call on) (?:her|them|him) )?(?:to )?(?:strike|surrender|yield|haul down (?:her|their|his) colou?rs|strike (?:her|their|his) colou?rs)$/.exec(said);
+  if (strike) {
+    const target = readTarget(strike[1]!, ctx);
+    if (target === null || BOAT_IDS.has(target) || ctx.ours?.boats.includes(target)) return null;
+    return target === "her" ? { kind: "hail-boat", strike: true } : { kind: "hail-boat", vessel: target, strike: true };
+  }
   const m = new RegExp(`^(?:hail|order|tell|have|get|bid|call on) (.+?) (?:to )?send (?:over |across )?${HER_PEOPLE}(?: .*)?$`).exec(said)
     ?? new RegExp(`^hail (.+?) for ${HER_PEOPLE}$`).exec(said);
   if (!m) return null;

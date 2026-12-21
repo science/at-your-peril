@@ -31,7 +31,7 @@ import { coasterSail } from "./coaster.ts";
 import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
 import { boatBoundFor, boatToSend, isOurBoat, manPrize, shipPrizeOfficer } from "./boats.ts";
-import { officerOf } from "./boat-officer.ts";
+import { HAIL, officerOf } from "./boat-officer.ts";
 import { stepHerBoats, type HerBoat } from "./her-boat.ts";
 import { gunsOf } from "./guns.ts";
 import { bears, ceaseFiring, setGunTarget } from "./firing.ts";
@@ -151,6 +151,8 @@ export interface ConvoyVessel {
   struckAt?: number;
   /** Possession: since when the sloop has lain by her, struck. */
   byUsSince?: number | null;
+  /** Summoned by hail to strike (T155, item 5): when her master gives his answer (s). */
+  summonedAt?: number;
   /** Merchants: her master (the-merchant-masters.md, MM1). */
   master?: Master;
   /** Merchants: when she gave the alarm, her ensign at the masthead and a musket fired (MM4). */
@@ -478,6 +480,47 @@ export function coloursExcused(w: World, target: string | null | undefined): boo
 
 /** Whether a merchant still has a choice to make: not struck, taken or escaped. */
 const free = (cv: ConvoyVessel) => cv.state !== "struck" && cv.state !== "taken" && cv.state !== "escaped";
+
+/** Her master answers a summons by hail this long after it (s): he looks at us, and at his people. ESTIMATE. */
+export const SUMMONS_ANSWER = 15;
+
+export type SummonAnswer = { ok: true } | { ok: false; why: "none" | "taken" | "struck" | "escort" | "far" | "summoned" };
+
+/**
+ * "Hail the Deux Frères and order her to strike" (T155, item 5): within hail (a cable, `HAIL`) of a merchant not struck,
+ * her master answers in SUMMONS_ANSWER seconds, as he would a warning shot fallen near him (`stepSummons`). An escort is
+ * a man-of-war: she strikes to our guns, not to a hail.
+ */
+export function summon(w: World, id: string): SummonAnswer {
+  const cv = w.convoy?.vessels.find((x) => x.id === id), v = vesselOf(w, id);
+  if (!cv || !v) return { ok: false, why: "none" };
+  if (cv.state === "taken") return { ok: false, why: "taken" };
+  if (cv.state === "struck" || v.rulings?.beaten) return { ok: false, why: "struck" };
+  if (cv.role === "escort") return { ok: false, why: "escort" };
+  if (rangeTo(ours(w).ship, v.ship) > HAIL) return { ok: false, why: "far" };
+  if (cv.summonedAt !== undefined) return { ok: false, why: "summoned" };
+  cv.summonedAt = w.t + SUMMONS_ANSWER;
+  return { ok: true };
+}
+
+/**
+ * Her master's answer to the summons: he knows us for an enemy now, and weighs striking as for a shot fallen near him
+ * (a timid master strikes, a stubborn one does not), and as overhauled with our guns run out and bearing on him. Not
+ * striking, he makes no answer, and the officer of the watch says so.
+ */
+function stepSummons(w: World, c: Convoy, out: GameEvent[]): void {
+  for (const cv of c.vessels) {
+    if (cv.summonedAt === undefined || w.t + 1e-9 < cv.summonedAt) continue;
+    delete cv.summonedAt;
+    const v = vesselOf(w, cv.id);
+    if (!v || !free(cv)) continue;
+    knowEnemy(w, cv, v, "our hail", out);
+    if (!free(cv)) continue;
+    const cause: StrikeCause = underOurGuns(w, v) ? "overhauled" : "shot near";
+    if (weighStriking(w, cv, v, cause, "summoned", out)) continue;
+    out.push(ev(w, "SummonsRefused", 1, { vessel: v.id, name: v.ship.name, ...(cv.state === "running" ? { runs: true } : {}) }));
+  }
+}
 
 /** Her master weighs striking, for what has just happened: he strikes, or not, by his own dice. */
 function weighStriking(w: World, cv: ConvoyVessel, v: Vessel, cause: StrikeCause, why: string, out: GameEvent[]): boolean {
@@ -935,6 +978,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
     c.firedUnder = colours(us) === null ? "none" : "french";
     out.push(ev(w, "FiredUnderFalseColours", 3, c.firedUnder === "none" ? { none: true } : {}));
   }
+  stepSummons(w, c, out);
   // The boat alongside a struck vessel with a prize crew: she is ours, under our colours over hers. Her own boat,
   // hailed for (T62), brings our men to her as ours would.
   const hers = stepHerBoats(w, c.vessels);

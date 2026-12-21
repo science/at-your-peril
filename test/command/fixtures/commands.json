@@ -5110,6 +5110,32 @@
       ]
     },
     {
+      "id": "summon-hoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hail the hoy and order her to strike",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hail-boat",
+          "vessel": "hoy",
+          "strike": true
+        }
+      },
+      "lexicon": [
+        "hail the hoy and order her to strike",
+        "hail the hoy to strike",
+        "order the hoy to strike her colours",
+        "summon the hoy to strike",
+        "hail the hoy and tell her to surrender"
+      ],
+      "jev": [
+        "call on the hoy to haul down her colours",
+        "hail the hoy, tell her master to strike or we fire"
+      ],
+      "model": []
+    },
+    {
       "id": "lights-off",
       "section": "deck",
       "status": "active",

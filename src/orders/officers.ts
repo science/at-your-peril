@@ -764,6 +764,20 @@ export function offerColoursToTakeHer(world: World, name: string, then?: { how: 
 }
 
 /**
+ * A summons by hail under colours not our own (T155, item 5): the first lieutenant asks to hoist our own first, and then
+ * to hail her to strike.
+ */
+export function offerColoursToSummon(world: World, name: string, target: string): GameEvent | null {
+  const o = world.officers;
+  if (!o.enabled) return null;
+  const flying = colours(ours(world)), facts = { summon: name, colours: flying === null ? "no" : flying === "french" ? "French" : "false" };
+  const his = ofKind("false-colours");
+  const proposal: OrderSpec = { kind: "colours", show: "own", then: { how: "hail", target, strike: true } };
+  o.inquiry = { ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }), offered: true };
+  return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
+}
+
+/**
  * A vessel struck and not yet ours, and no boat of ours to send to her (T62): the first lieutenant offers to hail her
  * to send her own boat across, with her captain (a merchant's master) and his papers. Offered in answer to the
  * captain's words (where are the boats, a boat in the water, possession, boarding or laying her aboard); his own

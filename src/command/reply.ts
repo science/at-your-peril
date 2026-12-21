@@ -68,7 +68,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
         && (i.any === undefined || (i.any === true && i.how === "as-they-bear" && i.target === undefined)) && (i.within === undefined || (i.within === "effective" && i.how === "as-they-bear"));
     case "aim": return i.aim === "hull" || i.aim === "rigging" || i.aim === "decks";
     case "cease-fire": case "grapple": case "cast-off": return true;
-    case "hail-boat": return i.vessel === undefined || mark(i.vessel) || known(i.vessel);
+    case "hail-boat": return (i.vessel === undefined || mark(i.vessel) || known(i.vessel)) && (i.strike === undefined || i.strike === true);
     case "repel-boarders": return true;
     case "sweeps": return i.work === "out" || i.work === "half" || i.work === "in" || i.work === "relieve";
     case "man-guns": return ["marines", "trimmers", "both", "work", "crews"].includes(i.from) && (i.side === undefined || ((i.from === "work" || i.from === "crews") && (i.side === "larboard" || i.side === "starboard")));

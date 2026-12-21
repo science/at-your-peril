@@ -522,7 +522,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "pumps": return spec.stop ? "secure the pumps" : `${spec.men ? `${spec.men} men` : "men"} to the pumps${spec.from === "trimmers" ? " from the sail trimmers" : ""}`;
     case "colours": {
       const then = !spec.then ? "" : spec.then.how === "possess" ? " and send a boat to take possession" : spec.then.how === "lay-aboard" ? ` and lay ${spec.then.name} aboard`
-        : spec.then.how === "hail" ? " and hail her to send her boat" : " and fire";
+        : spec.then.how === "hail" ? (spec.then.strike ? " and summon her to strike" : " and hail her to send her boat") : " and fire";
       return spec.show === "none" ? "haul down the colours" : `hoist ${spec.show === "own" ? "our own" : spec.show} colours${then}`;
     }
     case "shiver": return `shiver ${spec.name}`;

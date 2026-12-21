@@ -40,6 +40,9 @@ fixture, with its own context: the cutter away). No new verb: Jev's `signal_priz
 cables to the west and lie on her oars", "tell the boat to pull six cables westward and wait there". And the new step
 `lie-by` (`boat-lie-by`): "send the cutter to lie by the hoy", "cutter, close the hoy and wait"; Jev: "have the cutter
 wait near the hoy and take her if she strikes", "the boat is to hang about a cable off the hoy until she strikes".
+And the summons (`summon-hoy`: `hail-boat` with `strike: true`, read from `hail_for_boat` when the words say strike,
+surrender or haul down and not boat, send or papers): "hail the hoy and order her to strike"; Jev: "call on the hoy to
+haul down her colours", "hail the hoy, tell her master to strike or we fire".
 
 ### T161: how is she firing (48, 2026-12-21)
 

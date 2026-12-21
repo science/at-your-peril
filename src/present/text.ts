@@ -656,6 +656,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatAnswersSignal": return `The ${d.name ?? "cutter"} answers our signal, sir.`;
     case "BoatBoardsStruck": return `The ${d.prize ?? "vessel"} has struck, sir: the ${d.name ?? "cutter"} is going alongside to take possession of her.`;
     case "BoatNoPrizeCrew": return `The ${d.prize ?? "vessel"} has struck, sir, but the ${d.name ?? "cutter"} has no prize crew left in her.`;
+    case "SummonsRefused": return `${capital(theOf(String(d.name ?? "the vessel")))} makes no answer to our hail, sir.${d.runs ? " She's making sail." : ""}`;
     case "BoatCourseRun": return `The ${d.name ?? "cutter"} has run her ${boatDistanceWords(Number(d.miles))}, sir, and lies on her oars.`;
     case "BoatTakesSignal": return `The ${d.name ?? "cutter"} answers our signal, sir: she's going to the ${d.prize ?? "vessel indicated"}.`;
     case "PrizeTaken": {
@@ -1406,6 +1407,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     }
     case "false-colours":
       if (f.struck) return end(`${capital(String(f.struck))} has struck to us, sir. We must show our own colours before we take possession of her.`);
+      if (f.summon) return end(`${f.colours === "no" ? "We're showing no colours" : `We're under ${f.colours ?? "false"} colours`}, sir. We must show our own before we summon ${theOf(String(f.summon))} to strike.`);
       if (f.alarm) return `That's the alarm given, sir: ${f.alarm} is telling the convoy what we are. Our French colours will deceive nobody now. Shall I hoist our own?`;
       if (f.colours === "no") return end("We're showing no colours, sir. We must show our own before we fire a gun.");
       return end(`We're under ${f.colours ?? "false"} colours, sir. To fire under them is a ruse no court will pardon.`);

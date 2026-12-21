@@ -978,7 +978,16 @@ to order", and the user wanted the cutter near the other merchant before taking 
   "Hailing the cutter, sir", then the officer of the watch hails her.
 - Tests: `test/cli/boat-course-distance.test.ts`; the scene is `test/support/cutter-away.ts`. The commands fixture's
   group `boat-course-distance` (its own context: the cutter away, `vessels` and `ours`, new in `test/command/corpus.ts`).
+- Item 5, the summons (t 2905, "hail the deux freres and order her to strike"): the order `hail-boat` gains
+  `strike: true` (no new verb: Jev's `hail_for_boat` reads it from the words). `summon` and `stepSummons` in
+  `convoy.ts`: within hail (a cable) of a merchant not struck, her master answers in SUMMONS_ANSWER (15 s): he knows us
+  for an enemy (`knowEnemy`), then weighs it as "shot near", or as "overhauled" under our guns run out and bearing.
+  Not striking: `SummonsRefused` (officer of the watch). To an escort, beyond hail, struck or taken: why not. Under
+  colours not our own: `offerColoursToSummon` (officers.ts), yes hoists them and hails. Tests `test/cli/summons.test.ts`;
+  fixture group `summon-hoy`.
 - Decided here (the coordinator's defaults taken; the user may overrule them in UAT):
+  - The summons is weighed as a warning shot fallen near him (a timid master strikes, a stubborn one does not), certain
+    under our guns; her master answers 15 s after the hail. Knowing us now, a merchant left free runs as for any alarm.
   - She makes for the end point, not a run measured along the course, so the stream and her leeway do not carry
     her wide of it.
   - The flags give a boat's distance in cables under the number pendant (her distances are short), in miles from a
