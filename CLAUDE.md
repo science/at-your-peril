@@ -444,10 +444,10 @@ are fair game.
   work, the grapnels, and whether she touched the hoy before she was fast. Run it before and
   after a change to `src/crew/alongside.ts`; the whole trial's time at a few seeds is mostly the
   grapnels' dice.
-- `./scripts/test.sh keeper [course...] [--seeds 1,2] [--turns] [--class id] [--wind kn] [-v]`: how well the master keeps
+- `./scripts/test.sh keeper [course...] [--seeds 1,2] [--turns] [--class id] [--wind kn] [--speeds a,b,c,d,e] [-v]`: how well the master keeps
   a speed (`scripts/keeper-bench.ts`): the time to come within a quarter of a knot, how far she
   runs past, how well she holds it, the changes at the braces and the most helm. Run it before
-  and after a change to `src/crew/speed-keeper.ts` or to the tables.
+  and after a change to `src/crew/speed-keeper.ts` or to the tables. In light airs give `--speeds` she can make: the bench says when one asked is above her best tabled plan.
 
 ## Architecture
 

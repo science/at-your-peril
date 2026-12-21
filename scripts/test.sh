@@ -36,7 +36,7 @@
 #                                the engine under the V8 profiler: the functions that cost most, by
 #                                their own time and with what they call (scripts/profile.ts: which
 #                                part of the engine to make quicker, and whether a change did)
-#   ./scripts/test.sh keeper [course...] [--seeds 1,2] [--turns] [--class id] [--wind kn] [-v]
+#   ./scripts/test.sh keeper [course...] [--seeds 1,2] [--turns] [--class id] [--wind kn] [--speeds a,b,c,d,e] [-v]
 #                                how the master holds a speed asked in steps: time to it, how far
 #                                past, how well held, words to the braces, helm (scripts/keeper-bench.ts:
 #                                before and after a change to the speed keeper or his tables)
