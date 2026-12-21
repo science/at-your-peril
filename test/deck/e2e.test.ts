@@ -445,7 +445,8 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     await page.mouse.move(m!.x + m!.w / 2, m!.y + m!.h / 2);
     await page.mouse.down();
     await page.mouse.up();
-    expect(await page.inputValue("#cmd-input")).toMatch(/^make for (the strange sail|Sylphe)/i);
+    // Her letter, while she is a stranger (T150), else her name.
+    expect(await page.inputValue("#cmd-input")).toMatch(/^make for (the strange sail|Sylphe|[A-Z]{1,2}\s*$)/i);
     const yaw = await deck(() => (window as unknown as W).__deck.look.yaw);
     expect(Math.abs(((yaw - rel + 540) % 360) - 180)).toBeLessThan(5);
     await page.fill("#cmd-input", "");
