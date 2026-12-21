@@ -5,7 +5,8 @@
 import type { CoastGrid } from "./land.ts";
 import type { BottomError, ChartError } from "../../../src/inspect/coast-grid.ts";
 import { mindPanelShown, pageParams, shownLayers, shownShip } from "./eye.ts";
-import { tackleLines } from "./words.ts";
+import { alertItems, hudAlertLines, tackleLines } from "./words.ts";
+import type { Alert } from "../../../src/present/alerts.ts";
 import GUI from "lil-gui";
 import { Application } from "pixi.js";
 import { formatLat, formatLon, toLatLon } from "../../../src/core/geo.ts";
@@ -45,6 +46,8 @@ const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceSca
 const replay = { playing: false, rate: 5 };
 const cam = { cx: 0, cy: 0, scale: 1.4, rotation: 0 };
 let ghost: { x: number; y: number; heading: number }[] | null = null;
+/** What is open and wants the captain (T145), as the server last sent it. */
+let alerts: Alert[] = [];
 /** The coast's grid, sent once with the hello (NB13). */
 let ruler: { a: Pt; b: Pt } | null = null;
 /** Bearing marks: click the water; q then click for a bearing between points; x takes the last back; c clears; click a point to delete it. */
@@ -199,6 +202,7 @@ function connect(): void {
     } else if (msg.type === "live") store.setLive(msg.frame as Frame);
     else if (msg.type === "log") for (const l of msg.lines as string[]) logLine(l, l.startsWith(">") ? "cmd" : "");
     else if (msg.type === "ghost") ghost = msg.points as typeof ghost;
+    else if (msg.type === "alerts") { alerts = msg.alerts as Alert[]; showAlerts(); }
   };
 }
 
@@ -397,6 +401,41 @@ function tooltipAt(p: Pt, c: Camera): void {
 
 // ── Panels ───────────────────────────────────────────────────────────────────────────────────
 
+/** The log's Alerts (T145): every open alert with a button for each answer, sent as if typed; the tab counts them. */
+function showAlerts(): void {
+  const box = $("alerts");
+  box.replaceChildren(...alertItems(alerts).map((a) => {
+    const div = document.createElement("div");
+    div.className = a.urgent ? "alert urgent" : "alert";
+    div.textContent = a.text;
+    if (a.answers.length) {
+      const row = document.createElement("div");
+      for (const answer of a.answers) {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = answer;
+        b.onclick = () => sendCommand(answer);
+        row.appendChild(b);
+      }
+      div.appendChild(row);
+    }
+    return div;
+  }));
+  if (!alerts.length) { const none = document.createElement("div"); none.className = "none"; none.textContent = "Nothing open, sir."; box.replaceChildren(none); }
+  $("alerts-tab").textContent = alerts.length ? `Alerts (${alerts.length})` : "Alerts";
+  const f = store.current();
+  if (f) panels(f);
+}
+
+/** The log shows the lines, or the open alerts in their place (T145). */
+function showLog(which: "all" | "alerts"): void {
+  $("log").hidden = which !== "all";
+  $("alerts").hidden = which !== "alerts";
+  for (const b of document.querySelectorAll<HTMLButtonElement>("#log-filter button")) b.classList.toggle("on", b.dataset.show === which);
+}
+for (const b of document.querySelectorAll<HTMLButtonElement>("#log-filter button")) {
+  b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); showLog(b.dataset.show as "all" | "alerts"); };
+}
+
 function logLine(text: string, cls: string, t?: number): void {
   const log = $("log");
   const div = document.createElement("div");
@@ -469,7 +508,8 @@ function panels(frame: Frame): void {
     hud.push(`${ex.title}: ${p.finished ? `finished ${dur(p.total ?? 0)}` : `next ${ex.next ?? "—"}`}`
       + `${p.elapsed !== null && !p.finished ? `  ·  ${dur(p.elapsed)}` : ""}${p.penalties ? `  +${dur(p.penalties)}` : ""}`);
   }
-  $("hud").textContent = hud.join("\n");
+  // The urgent alerts first, before the ship's own state (T145).
+  $("hud").textContent = [...hudAlertLines(alerts), ...hud].join("\n");
   trialPanel(frame);
 
   const c = s.captain!; // ships[0] is ours, and ours always has it

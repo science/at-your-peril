@@ -2,6 +2,8 @@
  * What the god view writes beside another vessel (tools/viz/src/words.ts, T29): her name, her colours,
  * what she takes us for, a prize's orders, her guns holding; as one block of lines.
  */
+import type { Alert } from "../../src/present/alerts.ts";
+import { alertItems, hudAlertLines } from "../../tools/viz/src/words.ts";
 import { describe, expect, it } from "vitest";
 import { coloursText, offView, shortLines, SHORT, towards, vesselLines } from "../../tools/viz/src/words.ts";
 
@@ -107,5 +109,21 @@ describe("the god view's words for an anchor (anchoring.md, A11)", () => {
     expect(tackleLines([{ ...down, spring: { from: { x: 0, y: 0 } } }])).toEqual(["best bower: 40 fm, 12 of 301 kN, holding; a spring on it"]);
     expect(tackleLines([{ ...down, spring: { from: { x: 0, y: 0 }, rigging: true } }])).toEqual(["best bower: 40 fm, 12 of 301 kN, holding; a spring being rigged"]);
     expect(tackleLines([{ ...down, work: "veer" }, { ...down, id: "sheet", name: "sheet anchor", work: "heave" }])).toEqual(["best bower: 40 fm, 12 of 301 kN, holding; veering", "sheet anchor: 40 fm, 12 of 301 kN, holding; heaving in"]);
+  });
+});
+
+describe("the alerts on the god view (T145, docs/design/alerts.md)", () => {
+  const a = (urgent: boolean, text: string): Alert => ({ kind: urgent ? "danger" : "question", t: 3600 * 3 + 14 * 60, who: "Master", text, answers: urgent ? [] : ["yes", "no"], urgent });
+
+  it("the heads-up puts the urgent alerts first, marked; the rest are left to the log's Alerts", () => {
+    expect(hudAlertLines([a(false, "Shall I?"), a(true, "She'll rake us.")])).toEqual(["⚑ [11:14] Master: She'll rake us."]);
+    expect(hudAlertLines([])).toEqual([]);
+  });
+
+  it("the log's Alerts list: each line with its answers, the urgent first", () => {
+    expect(alertItems([a(false, "Shall I?"), a(true, "She'll rake us.")])).toEqual([
+      { text: "⚑ [11:14] Master: She'll rake us.", answers: [], urgent: true },
+      { text: "[11:14] Master: Shall I?", answers: ["yes", "no"], urgent: false },
+    ]);
   });
 });

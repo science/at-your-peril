@@ -220,15 +220,22 @@ the hands stand and work.
   on: what you typed, and every answer and report. A page opened late, or reloaded, is told it all.
   The bar above them filters what is shown: **All**; **Orders**, your orders and the answers to
   them; **Captain**, your orders alone; **Officers and crew**, everything said by anyone aboard;
-  **Ship**, the rest (the ship's state, the clock, the briefing). Its ground is thin, so the sea
+  **Ship**, the rest (the ship's state, the clock, the briefing); **Alerts** (⚑ when narrow), in
+  place of the words, what is open and wants you: the question put to you, a danger raised and still
+  standing, or the call for orders when the clock has stopped, each with its time, who raised it,
+  the urgent first and marked ⚑, and a button for each answer, sent as if typed. Its tab counts
+  them: "Alerts (2)". Its ground is thin, so the sea
   shows through it. **Size it** by dragging its left edge (narrower or wider), its foot (shorter or
   taller) or the brass corner between them, down to a narrow strip a few lines high; when narrow,
   the filter bar's words are shortened. **Fold it** with **Alt+O** or the ▾ at the left of its bar:
   it then shows only the newest three lines the filter shows, and any question put to you since you
   last gave an order or answer, whatever the filter, until you answer it. Alt+O or ▸ opens it again.
   The page remembers its size and whether it is folded.
-- **The slate**, on the left: what you are told. Her head by the compass, the speed by the log,
-  the wind, her point of sailing and heel, the sail she carries, and the orders in force.
+- **The slate**, on the left: what you are told. Urgent alerts first, marked ⚑ (a danger
+  raised and standing, a question of danger or strain, the call for orders), until answered or
+  gone. Then her head by the compass, the speed by the log, the wind, her point of sailing and
+  heel, the sail she carries, and the orders in force. Our boat in tow of another vessel is told
+  in the words when it happens, and not kept on the slate.
 - **The binnacle**, above the order line: the compass card round her head, as the compass gives it.
 - **The wind dial**, just left of the binnacle: her outline seen from above, bow always up, with
   the true wind as an arrow flying in from where it comes, so you read it against her as for

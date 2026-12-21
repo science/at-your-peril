@@ -108,7 +108,9 @@ ghost. With it the page is fair to play from; without it, it is for looking back
 
 - **The HUD** (top left): time, position, heading, speed through the water and over the ground,
   leeway, heel, rudder (as ordered and as it is), the wind true and apparent, the helmsman's
-  order, and in a trial the next mark, the time and penalties (par is never shown).
+  order, and in a trial the next mark, the time and penalties (par is never shown). An urgent
+  alert (a danger raised and standing, a question of danger or strain, or the clock stopped for your
+  orders) goes at the top, marked ⚑, before the ship's own state, until it is answered or gone.
 - **Officers**: the objectives at the top (each with its state: on track, at risk, failing, and
   the estimated finish against the time allowed), then each officer's findings as they form,
   with their state (watching, asked, declined, silenced) and when he may speak again. Kinds of
@@ -187,6 +189,12 @@ ghost. With it the page is fair to play from; without it, it is for looking back
   the first command (real damage, no umpires) it is the truth of her harm, and below it what her
   captain has been told: the men down and the guns dismounted as reported to him, the findings not
   yet told, and, for a French ship, how many men told down would make him strike.
+- **Log**: everything said, as at the terminal. **All** shows it; **Alerts** shows in its place
+  what is open and wants you: the question put to you, a danger raised and still standing, or the
+  call for orders when the clock has stopped. Each has its time, who raised it and his words, the
+  urgent first and marked ⚑, and a button for each answer ("yes", "no", or the choices named).
+  A button sends the answer as if typed in the order line, so it is kept in the command log. The
+  tab counts what is open: "Alerts (2)". "Nothing open, sir." when nothing is.
 - **Strip charts**: speed (by log and over the ground, with the wind for scale); heading,
   with the helmsman's target and the wind direction; rudder, heel and leeway; and the drive and
   side forces with the spars' strain.

@@ -1965,7 +1965,7 @@ where it is, its shore at the tide, the sea breaking on rock.
   F2, F3                      the ribbon of bearings and the glass's aim mark; names, and the
                               markers at the edges for ships and marks out of the picture
   click a marker at the edge  her name goes into the order line, and the eye turns to her
-  F4, or the bar over words   filter the words: all, orders, captain, officers and crew, ship
+  F4, or the bar over words   filter: all, orders, captain, officers and crew, ship, alerts (open)
   Alt+O, or ▾ by the bar      fold the words to the newest lines; drag an edge to size them
   click a ship, boat or buoy  its name goes into the order line, to finish the order with
   hold the right button       the wheel of common orders: let go over one to give it
@@ -1975,9 +1975,9 @@ where it is, its shore at the tide, the sea breaking on rock.
 
 Every order and command is typed in the order line, as at the terminal; everything the terminal
 says appears on the right, from the level's opening on, and a page opened late is told it all.
-The slate on the left is what you are told: her head, the log, the wind, the sail, your orders. The
-ribbon across the top gives bearings (by the degree with the glass up), her head (a gold bow), the
-course she steers (a hollow caret), and marks a sail the masthead reports that the deck cannot see.
+The slate on the left: urgent alerts first (⚑), her head, the log, the wind, the sail, your orders.
+The ribbon across the top gives bearings (by the degree with the glass up), her head (a gold bow),
+the course she steers (a hollow caret), and marks a sail the masthead reports the deck cannot see.
 The wind dial left of the binnacle shows her from above, bow up: the true wind's arrow, in red the
 points she cannot sail, two pale lines where you look, a tick for north. A study through the glass
 brings a plot to the right: her, where you come nearest and the course to meet her. A thing lost in
@@ -2034,7 +2034,8 @@ The game builds a page first if its code changed since it was built (npm run bui
 
 On the page: drag to pan, the wheel to zoom, double-click to follow the ship again; shift-drag
 measures range and bearing; click the ship to inspect her; click the water for a bearing line;
-layers on the right turn on and off. Orders can be typed in the page's order box too.
+layers on the right turn on and off. Orders can be typed in the page's order box too. The log's
+Alerts shows what is open, with a button for each answer; urgent ones lead the heads-up (⚑).
 
 In the sham fight it shows her captain's mind (his plan, the decision in hand, his reckoning of
 you) and the damage the umpires have ruled. The captain's eye, in the layer controls, hides his

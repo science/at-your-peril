@@ -31,6 +31,10 @@ main { display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
 .bar.lost span:first-child { text-decoration: line-through; color: #ff6b6b; }
 #crew { font-size: 12px; } #crew div { margin: 1px 0; }
 #log { flex: 1; overflow-y: auto; font: 11.5px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; min-height: 80px; }
+#log-filter { margin-left: 8px; } #log-filter button { font-size: 11px; padding: 0 6px; margin-right: 2px; }
+#log-filter button.on { color: var(--accent); border-color: var(--accent); }
+#alerts { flex: 1; overflow-y: auto; font: 11.5px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; min-height: 80px; }
+#alerts .alert { margin-bottom: 6px; } #alerts .urgent { color: #ffb86b; } #alerts button { font-size: 11px; margin: 2px 4px 0 0; }
 #log .cmd { color: var(--accent); } #log .ev { color: #9fd3ff; cursor: pointer; } #log .ev:hover { text-decoration: underline; }
 #inspector { max-height: 320px; overflow: auto; font-size: 11px; margin: 4px 0; }
 #cmd { display: flex; gap: 4px; } #cmd input { flex: 1; }

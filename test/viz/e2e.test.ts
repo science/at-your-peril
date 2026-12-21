@@ -116,6 +116,25 @@ describe.skipIf(!RUN)("the god-view page", () => {
     expect(errors).toEqual([]);
   });
 
+  it("shows what is open under the log's Alerts, with a button for each answer, and the urgent first in the heads-up (T145)", async () => {
+    const w = session.clock.world;
+    w.officers.inquiry = { kind: "to-quarters", role: "first-lieutenant", nature: "danger", facts: { object: "x", name: "the brig" }, proposal: { kind: "quarters", beat: "to" }, at: w.t, matter: "e2e" };
+    await page.waitForFunction(() => /\(1\)/.test(document.querySelector("#alerts-tab")?.textContent ?? ""), undefined, { timeout: 10_000 });
+    await page.click('#log-filter button[data-show="alerts"]');
+    expect(await page.evaluate(() => (document.querySelector("#log") as HTMLElement).hidden)).toBe(true);
+    expect(await page.textContent("#alerts .alert.urgent")).toMatch(/^⚑ \[\d\d:\d\d\] First lieutenant: .*beat to quarters/i);
+    expect(await page.evaluate(() => [...document.querySelectorAll("#alerts .alert button")].map((b) => b.textContent))).toEqual(["yes", "no"]);
+    await page.waitForFunction(() => (document.querySelector("#hud")?.textContent ?? "").startsWith("⚑ ["), undefined, { timeout: 5_000 });
+    await shot("t145-alerts");
+    await page.click("#alerts .alert button:nth-of-type(2)");
+    await page.waitForFunction(() => document.querySelector("#alerts .none")?.textContent === "Nothing open, sir.", undefined, { timeout: 10_000 });
+    expect(w.officers.inquiry).toBeNull();
+    await page.waitForFunction(() => !(document.querySelector("#hud")?.textContent ?? "").startsWith("⚑"), undefined, { timeout: 5_000 });
+    await page.click('#log-filter button[data-show="all"]');
+    expect(await page.textContent("#log")).toContain("> no");
+    expect(errors).toEqual([]);
+  });
+
   it("scrubs back to an earlier moment and returns to live", async () => {
     await viz(() => (window as unknown as { __viz: VizHandle }).__viz.store.seek(120));
     await page.waitForTimeout(400);

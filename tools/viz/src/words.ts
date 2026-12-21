@@ -3,6 +3,7 @@
  * us for, a prize's orders and her guns holding, as one block of lines, so that the blocks of ships in
  * close action can be laid out clear of each other (src/core/labels.ts). Pure: tested in test/viz.
  */
+import { alertLine, byUrgency, type Alert } from "../../../src/present/alerts.ts";
 import type { AnchorFrame, ShipFrame } from "../../../src/inspect/frame.ts";
 
 type Words = Pick<ShipFrame, "name" | "colours" | "nation" | "convoy" | "prize" | "holding">;
@@ -118,4 +119,14 @@ export function anchorText(a: AnchorFrame): string {
   if (a.where === "slipped" || a.where === "lost") return `${a.name}: ${a.where === "lost" ? "cut" : "slipped"}${a.buoy ? ", buoyed" : ""}`;
   const holds = !a.bitten ? "not bitten" : a.dragging ? `dragging${a.slid ? ` ${Math.round(a.slid)} m` : ""}` : "holding";
   return `${a.name}: ${Math.round((a.out ?? 0) / FATHOM_M)} fm, ${Math.round((a.tension ?? 0) / 1000)} of ${Math.round((a.strength ?? 0) / 1000)} kN, ${holds}${a.foul ? ", foul" : ""}`;
+}
+
+/** The urgent alerts for the heads-up, top left, before the ship's own state (T145): marked, one line each. */
+export function hudAlertLines(alerts: readonly Alert[]): string[] {
+  return alerts.filter((a) => a.urgent).map((a) => `⚑ ${alertLine(a)}`);
+}
+
+/** The log's Alerts list (T145): every open alert as a line with its answers, the urgent first and marked. */
+export function alertItems(alerts: readonly Alert[]): { text: string; answers: string[]; urgent: boolean }[] {
+  return byUrgency(alerts).map((a) => ({ text: `${a.urgent ? "⚑ " : ""}${alertLine(a)}`, answers: [...a.answers], urgent: a.urgent }));
 }
