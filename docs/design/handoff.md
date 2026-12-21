@@ -1536,6 +1536,19 @@ UAT, and both cost machine time):
   reads honest, bare poles included, and no ladder is regenerated (ESTIMATE: 20 to 40 minutes of the machine a decked
   class). Moves what the master advises in light airs and the first lieutenant's times, so golden; par only where his own
   run follows his advice in force 1 or 2 (the first command's opening breeze).
+- **(a) done for four classes, 2026-12-21 (T136 part 1, sail-light worktree, session 75).** `trialFor(windKn)` in
+  `src/trials/sail-table.ts`: at force 2 or less a plan is measured for two hours (`LIGHT_SECONDS`) from half a knot,
+  else five minutes from six as before (two hours from half a knot agreed with four-hour runs: all sail at 50.6°, 0.42;
+  bare poles abeam 0.05 against 0.03). `--light <class...>` re-measures only force 1's and 2's cells, keeps every ladder
+  and throws on a stale fingerprint (`lightCellsAgain`), about a minute a class with `SAIL_TABLE_JOBS=3`. Regenerated:
+  the Apollo, the Thames, the chasse-marée and the gun-brig; no cell above force 2 and no ladder changed. Apollo,
+  topsails: force 1 abeam 2.68 to 1.43, close-hauled (56°) 2.40 to 0.79; all plain sail force 1 abeam 2.83 to 1.94;
+  bare poles force 1 close-hauled 2.43 to -0.23 (she drives astern). Force 2 moves less (topsails abeam 3.44 to 2.85).
+  At 56° the Apollo's topsails read 0.69 in force 2 against 0.79 in force 1: inside what she can lie, nearly no way,
+  noisy. Not regenerated: the Albatross and the lugger (after T141's changes to them, part 2), the cutter (open).
+  Measured: golden unchanged in all 21 scenarios; the first command (20 seeds, both plans, both damages, escorts
+  coordinated) identical seed for seed, since the Pelican's own table is the Albatross's and her opening breeze is
+  above force 2. Tests: four light-air cells in `test/trials/sail-table.test.ts` and `trialFor`.
 - (b): find why the generator's close-hauled ladder tops differ from a steady run (her head not held, or another starting
   speed, are the likely causes), mend it, and regenerate the ladders: hours of the machine, and par moves wherever she
   keeps a speed or station close-hauled in a breeze. With the next item.
