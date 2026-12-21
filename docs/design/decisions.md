@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-20 (the user's interview: the career's arc, mission 3, capture)
+
+- **Post rank comes later, after more Pelican missions** (the user). The crew and the love of the ship are built over
+  more missions, so that being made post hurts: the Pelican's people are broken up and only a core follows him, as
+  many as his regard with the Admiralty and the people's willingness allow. The story must own a captain who sees more
+  action than twenty real ones did. Proposals for the arc: tickets.md, T146. Mission 3 waits for them and for the UAT
+  of missions 1 and 2.
+- **Mission 3: the invasion's failure is fixed by the weather;** the heart of it is the orders against following the
+  fleet.
+- **A ship taken by the enemy:** the player chooses to replay, or to play the capture branch.
+
 ## 2026-12-20 (T128: studding sails close-hauled, and the start's luff)
 
 - **The master takes in studding sails being set when she hauls her wind, and sets them only for a lasting run**

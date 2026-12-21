@@ -967,6 +967,71 @@ the captain's line of sight crouch by their guns while his eye rests on her (as 
 step aside), standing again to load and fire. The page's alone (`tools/deck/src/crew.ts`, `figures.ts`); a browser
 test with the enemy a cable and a half ahead. When it reaches main, tell the coordinator, and add it to the UAT guide.
 
+### T143. The ruse by distance: a master sees through us at half a mile, runs before our guns, and a cheer buys a cable (at-your-peril-21, after T135 item 2) (the user's interview, 2026-12-20)
+
+As built (T120, T134): a French merchant master starts doubting us within half a mile (`DOUBT_RANGE`), is certain
+within 1.5 cables (`PLAIN_RANGE`, `src/orders/merchant-master.ts`), a cheer is seen within 3 cables (`WAVE_SEEN`) and
+takes back minutes of his watching, and he strikes within 2 cables of our guns (`STRIKE_RANGE`, `convoy.ts`). The
+user: "I'd say the cheer at half a mile works, he spots us as English at 1/2 mile, and strikes at 1/4 mile (or
+whatever the rounding numbers work out for cables). The idea that captains typically figure out the ruse and start to
+run before they are in range of the guns both makes sense to me historically, and makes the game more fun. When using
+cheering as an additional ruse, maybe he spots us 1 cable closer, making the chase less difficult?"
+1. **The ordinary master sees through us at about half a mile** as we close, and bears away to run before he is
+   within our guns. Keep the masters' characters (stubborn, timid) and the dice as spread about that figure; the other
+   disguises (people below, a slack ship, the hail) still move it.
+2. **He strikes within a quarter mile (2.5 cables)** of our guns, long guns or carronades alike.
+3. **A cheer seen within half a mile works,** by distance alone: he sees through us about a cable closer than he
+   would have (repeats worth less, as T134), so the chase that follows is shorter. The first-sight rule matters only
+   when he first sees us inside half a mile (fog, thick weather).
+Measure as T120 did (where the ordinary master sees through us, by range, with and without each disguise) and the
+first command's strategies; say in the landing what moved. The help's disguise topic and the guide follow. When it
+reaches main, tell the coordinator, and add it to the UAT guide.
+
+### T144. The first command's ships judged as they close (at-your-peril-ce, after T133) (the user's interview, 2026-12-20)
+
+T133's "what she looks to be" is not heard in the first command, because the French ships are known by name from the
+start. The user chose that they be **judged as they close**: the briefing names the escorts and the convoy, but each
+sail is a stranger when first seen, and the officers make her out by the glass's stages ("a brig-sloop, by her
+handling: the Vigilante, I should think"), the name a supposition until her force or her colours under fire confirm
+it. Re-time the demo and strategy tests, measure the first command, and say what moved.
+
+### T145. Alerts: a filter for what is open, and the status panels keeping only what matters (at-your-peril-75, after T142) (the user's interview, 2026-12-20)
+
+The user, on resume past an open question (kept as built): "I think we need a "noticed/alert" filter in the dialog
+box - so you can see the active alerts that are out there. And really important ones go into the left hand status
+area (which is vastly more important than "Deux Freres is towing the cutter" -- that seems like it doesn't belong in
+the left hand info status box?" On the deck page and the god view both:
+1. **An alerts filter in the dialogue pane:** a toggle showing only what is open: the questions awaiting the
+   captain's answer, the flagged reports (⚑), the dangers, each with its time and a way to answer it.
+2. **The left status panel puts the important first:** the open questions that cannot wait and the dangers at the
+   top; routine state of other vessels ("Deux Frères is towing the cutter") goes lower, to its vessel's own entry, or
+   out of the panel.
+A design note first (short: what is an alert, how it ages and is cleared), then build; browser tests on both pages.
+When it reaches main, tell the coordinator, and add it to the UAT guide.
+
+### T146. The career's arc: more Pelican missions before post rank, and the followers (proposals for the user; a session when one is free, after the user's UAT of missions 1 and 2) (the user's interview, 2026-12-20)
+
+Mission 3 ("The fleet is out") is not to go ahead yet: the user wants to finish the UAT of missions 1 and 2 and to give
+more input on its design and plot. Settled now:
+- **The invasion's failure is fixed by the weather;** the player's news changes the letters, his captures and his
+  career. **The heart of it is the orders against following the fleet** (Colpoys against Ireland, Falmouth between).
+- **Taken by a French frigate,** in any mission: the player chooses to replay, or to go into the capture branch
+  (prison, exchange, court martial, as scenes).
+- **Post rank comes later, after more Pelican missions.** The user: "I think post captain comes later in the game,
+  with more Pelican missions first. The challenge with this game relative to history is that no matter what we do,
+  like the O'Brian novels, we have a single captain (M&C then post then admiral) who is going to see more action than
+  any 20 actual captain's would have in the real navy. O'Brian nods to this with "Lucky Jack Aubrey" and we'll have to
+  narratively deal with it too.. But even so, I think we should built the crew and the love of the Pelican in more
+  missions, so getting post hurts as it does in the novels b/c the pelican crew is broken up, and only a small core of
+  "pelicans" go with the captain to his next ship (and how many he can bring would be an attribute probably related to
+  esteem within the admirality as well as with his crew, in terms of how many are willing to leave with him)".
+What to write, as proposals with options for the interview (not built): a revision of `the-full-game.md`'s chapter 1
+arc (how many Pelican missions and of what kinds, where mission 3 falls in it, when post rank comes); the followers
+when he is made post (who may follow, how many by his regard with the Admiralty and the people's belief from K5's
+ledger, the named hands among them); and how the story owns his luck (period ways: a "lucky" captain's name, the
+service's envy, the Admiralty's choosing him for active stations). Then the mission 3 interview, with Q6 to Q9 of
+`the-fleet-is-out.md` still open.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
