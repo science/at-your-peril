@@ -208,7 +208,10 @@ braces who are needed at the guns.
 - you are not chasing a ship that runs from you, nor working for the weather gauge.
 
 He asks "Shall I haul up the courses and take in the topgallants?" once in a fight, and not again
-after a no. It stops the clock under normal auto-pause. A brig hauls up only her fore course,
+after a no. It stops the clock under normal auto-pause. If you leave the question unanswered (you
+resume the clock without a word, or auto-pause is off) for two minutes, and the enemy is still
+closing and inside half a mile, he does it himself and says so: "I've hauled up the courses, sir,
+as she's closing." A brig hauls up only her fore course,
 because her main lower sail is the boom mainsail. If you let the courses fall in action he obeys,
 and says he would have them up again before she fires.
 
@@ -220,6 +223,14 @@ down on deck, and is fought there like any other fire. When our people can make 
 sails, the officer of the watch tells her course afire ("The Vigilante's fore course is afire, sir!"),
 and then its going out or its coming down on her deck, if they see it. The French take the same risk, and haul up
 their courses within a mile as you do; a lugger keeps her lugs.
+
+**The sails wetted.** Clearing for action, the sail trimmers hoist buckets to the tops and wet the
+sails. Wet, a course is about a quarter as likely to take fire (an estimate). The canvas dries in
+about forty minutes, so while she stays at quarters they wet it again every half hour, and the
+second lieutenant says so ("The sails are wetted again, sir."). `wet the sails` (or `wet down the
+canvas`, `get water on the sails`) has it done at once, at quarters or not. The French wet theirs
+by the same routine. For now every ship keeps this routine; a poorly run ship that lets it slip
+unless ordered is on the roadmap.
 
 ## Furled, in its gear, or split
 

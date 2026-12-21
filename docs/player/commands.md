@@ -208,7 +208,7 @@ To slow her without taking sail in, spill the wind: the yards braced to it, the 
                               square sails are clewed up instead
   fill the main topsail       draw again; "fill the sails" fills every one shivered or spilled
 To stop her: "lay all aback" (help aback). For action, "make fighting sail": the courses hauled up,
-topgallants in ("up courses"; "let fall the courses"); offered as foes close; set, they can burn.
+topgallants in ("up courses"); offered as foes close, and done unasked at half a mile (help firing).
 More: docs/player/sails.md
 ```
 
@@ -1131,6 +1131,8 @@ for an average crew, about 70 seconds for a crack one. A gun with under half its
 Each shot then flies: a long gun's ball a second or two to her at 500 yards, a carronade's
 slower. It goes through her sails, into her hull or a mast, or grazes the sea and skips on.
 Grape and canister spread, laid at her upper works; round shot between wind and water.
+A course set may catch fire from the guns, wet much less: the sails are wetted as she clears for
+action and every half hour at quarters ("The sails are wetted again, sir"); "wet the sails" now.
 
 status names the target and the way of firing. In the god view, the "fall of shot (table)" and
 "shot in flight" layers draw where each shot was laid, where it fell, and what it struck.

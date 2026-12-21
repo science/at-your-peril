@@ -278,6 +278,8 @@ the lookouts and the watch on vessels; the time to clear for action (6, 8 or 12 
 skilled, average or raw company; skilled for now); and the officers of the quarters drawing the
 damp sea charges and loading fresh at quarters, where an unskilled officer would fire them and
 risk misfires (skilled for now, so no misfire model yet; `every-order-understood.md`).
+The sails wetted again every half hour at quarters (T137; `src/orders/wet-sails.ts`) is kept by every
+ship for now: on a poorly run ship (low morale or skill) it is to slip unless the captain orders it.
 
 ### The captain's view: a first build now, the rest after milestone 6
 
