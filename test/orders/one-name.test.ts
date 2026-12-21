@@ -64,11 +64,11 @@ describe("one name for each vessel at each stage", () => {
       .toMatch(/The chasse-marée has struck, sir! Send the cutter/);
   });
 
-  it("her name is read on her stern within two cables, and told", () => {
+  it("her name is read on her stern within a cable from any side, and told (T156: farther only when she shows her stern)", () => {
     const w = knowTheFrenchIn(createFirstCommand(3));
     sighted(w, { rig: 0, force: 0 });
     const us = ours(w), v = her(w);
-    v.ship.x = us.ship.x + 1.5 * CABLE;
+    v.ship.x = us.ship.x + 0.8 * CABLE;
     v.ship.y = us.ship.y;
     const said = keepKnown(w, us);
     const k = bookOf(us).list["jeune-adele"]!;

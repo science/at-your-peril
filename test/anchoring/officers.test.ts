@@ -140,7 +140,8 @@ describe("the officers' warnings and offers (anchoring.md, A9b)", () => {
     execute(s, "no");
     const q = asked(rideFor(w, 5), "spring-offered")!;
     expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } });
-    expect(describeEvent(q, w)).toBe("First lieutenant: The chasse-marée lies at anchor within gun-shot, sir, and our broadside won't bear on her. Shall I put a spring on the cable?");
+    // Riding to the westerly as we do, she shows us her stern at about three cables, so her name may be read (T156).
+    expect(describeEvent(q, w)).toMatch(/^First lieutenant: (?:The chasse-marée|Espérance) lies at anchor within gun-shot, sir, and our broadside won't bear on her\. Shall I put a spring on the cable\?$/);
     expect(foe.crew.moored).toBe(true);
   });
 

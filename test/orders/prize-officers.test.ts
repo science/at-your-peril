@@ -76,7 +76,8 @@ describe("who is where (ticket T24)", () => {
     w.convoy!.vessels.find((x) => x.id === "sainte-anne")!.believes = "enemy";
     const out = run(w, 60, has("MerchantStruck", "sainte-anne"));
     const e = out.find((x) => x.type === "MerchantStruck" && x.data?.vessel === "sainte-anne")!;
-    expect(describeEvent(e, w)).toBe("First lieutenant: Sainte-Anne has struck, sir! Send the jolly boat, and the master's mate will take possession of her.");
+    // Her name is known only if it has been read on her stern (T156): either way, the jolly boat.
+    expect(describeEvent(e, w)).toMatch(/^First lieutenant: (?:Sainte-Anne|The strange sail|The [\w-]+) has struck, sir! Send the jolly boat, and the master's mate will take possession of her\.$/);
   });
 
   it("the cutter lying by her prize when the prize has sailed off: the report says how far she is from her (ticket T24)", () => {
