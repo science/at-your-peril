@@ -70,6 +70,11 @@ export interface Known {
   lookingAgain?: number;
   /** The briefed escort they suppose her to be (T144): her id in `World.briefing`; a supposition until confirmed. */
   supposed?: string;
+  /**
+   * Her letter (T150): given when she first enters our own book a stranger, in the order sighted, never twice in a
+   * game, kept when she is named. Shown while she is neither named nor supposed (`tagShown`).
+   */
+  tag?: string;
 }
 
 export interface KnownBook {
@@ -78,6 +83,30 @@ export interface KnownBook {
   list: Record<string, Known>;
   /** Things in sight not yet reported: since when each post has had them. */
   noticing: Record<string, Partial<Record<Post, number>>>;
+  /** How many letters our book has given strange sails (T150): the next is `tagLetter(tags)`. */
+  tags?: number;
+}
+
+/**
+ * The letters given strange sails in turn (T150, docs/design/strange-sails-lettered.md): E, N, S and W are compass
+ * points, I a word, O a nought and X the clock's "x5", so they are skipped; after Z the letters doubled, AA, BB...
+ */
+const TAG_LETTERS = "ABCDFGHJKLMPQRTUVYZ";
+export function tagLetter(n: number): string {
+  const l = TAG_LETTERS[n % TAG_LETTERS.length]!;
+  return l.repeat(Math.floor(n / TAG_LETTERS.length) + 1);
+}
+
+/** Her letter as the pages show it (T150): while she is neither known by name nor supposed a briefed escort. */
+export function tagShown(k: Known): string | null {
+  return k.tag && !k.named && !k.supposed ? k.tag : null;
+}
+
+/** A stranger entering our own book is given the next letter (T150). */
+function giveTag(book: KnownBook, k: Known): void {
+  if (k.kind !== "vessel" || k.named || k.tag) return;
+  k.tag = tagLetter(book.tags ?? 0);
+  book.tags = (book.tags ?? 0) + 1;
 }
 
 /** Her name is read on her stern with the glass within this range, from the deck (m; T27, ESTIMATE). */
@@ -122,10 +151,12 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
         // A vessel the level's briefing names is a stranger all the same when first seen (T144).
         const stranger = ours && !own && !!world.briefing?.strangers.includes(target.id);
         k = book.list[target.id] = record(world, v, target, kind, by, own || (first && !stranger));
+        if (ours) giveTag(book, k);
       } else {
         const noticed = notice(world, book, target.id, seen);
         if (!noticed) continue;
         k = book.list[target.id] = record(world, v, target, kind, noticed, false);
+        if (ours) giveTag(book, k);
         if (ours) events.push(sightedEvent(world, v, target, noticed));
       }
     }

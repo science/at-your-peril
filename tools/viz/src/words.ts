@@ -6,7 +6,7 @@
 import { alertLine, byUrgency, type Alert } from "../../../src/present/alerts.ts";
 import type { AnchorFrame, ShipFrame } from "../../../src/inspect/frame.ts";
 
-type Words = Pick<ShipFrame, "name" | "colours" | "nation" | "convoy" | "prize" | "holding">;
+type Words = Pick<ShipFrame, "name" | "tag" | "colours" | "nation" | "convoy" | "prize" | "holding">;
 
 /**
  * The colours she flies, empty when she shows none. False when they are not her nation's, unless she is
@@ -23,7 +23,8 @@ const NAME = 0xc9d6de, FRIEND = 0x9ec5a8, ENEMY = 0xe07a5f, HOLD = 0xe0b04f;
 
 /** Her lines, each with its colour: her name first. */
 export function vesselLines(f: Partial<Words> & { name: string }): { text: string; color: number }[] {
-  const lines = [{ text: f.name, color: NAME }];
+  // Her letter in our book first, while she is a stranger to us (T150).
+  const lines = [{ text: f.tag ? `${f.tag} · ${f.name}` : f.name, color: NAME }];
   const flies = coloursText(f);
   if (flies) lines.push({ text: flies, color: COLOURS_COLOR[f.colours!] ?? NAME });
   // The first command: what she takes us for, and what she is doing.

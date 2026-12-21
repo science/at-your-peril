@@ -127,3 +127,10 @@ describe("the alerts on the god view (T145, docs/design/alerts.md)", () => {
     ]);
   });
 });
+
+describe("strange sails lettered in the god view (T150)", () => {
+  it("her letter before her true name", () => {
+    expect(vesselLines({ name: "Marie-Jeanne", tag: "B" })[0]!.text).toBe("B · Marie-Jeanne");
+    expect(vesselLines({ name: "Marie-Jeanne" })[0]!.text).toBe("Marie-Jeanne");
+  });
+});

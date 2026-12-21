@@ -26,7 +26,7 @@ import { depthAt, tideHeight } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
 import { draughtOf } from "../orders/lighten.ts";
 import { skyPlace } from "../core/sky.ts";
-import { nameOf } from "../orders/known.ts";
+import { nameOf, tagShown } from "../orders/known.ts";
 import { EFFECTIVE } from "../ballistics/strike.ts";
 import { toDeg } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
@@ -600,6 +600,8 @@ export interface PowderFrame { left: number; issued: number; blank: boolean }
 export interface ShipFrame {
   id: string;
   name: string;
+  /** Her letter in our book (T150), while she is a stranger to us: the god view writes it before her name. */
+  tag?: string;
   classId: string;
   className: string;
   dims: { lwl: number; beam: number; clrX: number };
@@ -916,7 +918,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     sea: { waveHeight: world.sea.waveHeight, period: seaYawSpectrum(world.sea.waveHeight).period },
     current: { ...world.current },
     chart: { origin: { ...world.origin } },
-    ships: world.ships.map((v) => shipFrame(world, v)),
+    ships: world.ships.map((v) => { const k = world.ships[0]!.known?.list[v.id], tag = k ? tagShown(k) : null; const f = shipFrame(world, v); return tag ? { ...f, tag } : f; }),
     objects: world.objects.map((o) => ({
       id: o.id, name: o.name, kind: o.kind, pose: { x: o.x, y: o.y, heading: o.heading },
       footprint: { ...o.footprint }, height: o.height, touching: !!world.contacts.touching[o.id],

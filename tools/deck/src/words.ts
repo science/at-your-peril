@@ -104,3 +104,18 @@ export function gunsOut(quarters: string | null | undefined): { larboard: boolea
     larboard: both || /larboard (guns )?(partly )?run out/.test(quarters),
   };
 }
+
+/** A vessel's words on her mark (T150): her letter, while she is a stranger, before what our people call her. */
+export function markName(t: { name: string; tag?: string }): string {
+  return t.tag ? `${t.tag}, ${t.name}` : capital(t.name);
+}
+
+/** A sail's words pencilled on the chart (T150): her letter while she is a stranger, else as she was called. */
+export function pencilName(m: { name: string; tag?: string }): string {
+  return m.tag ?? m.name;
+}
+
+/** What a click on her puts in the order line (T150): her letter while she is a stranger, else her name. */
+export function orderName(t: { name: string; tag?: string }): string {
+  return t.tag ?? t.name.replace(/^a /, "the ");
+}

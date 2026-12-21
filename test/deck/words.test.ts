@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clockLine, compassPoint, ladderOrder, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
+import { clockLine, compassPoint, ladderOrder, markName, orderName, pencilName, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { alertLine, byUrgency, type Alert } from "../../src/present/alerts.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
@@ -99,5 +99,16 @@ describe("F6, the ladder (the user, 2026-12-17)", () => {
     expect(ladderOrder({ at: "deck", to: "below" })).toBe("go on deck");
     expect(ladderOrder({ at: "below", to: "deck" })).toBe("go below");
     expect(ladderOrder(undefined)).toBe("go below");
+  });
+});
+
+describe("strange sails lettered on the deck and the chart (T150)", () => {
+  it("a lettered sail's mark reads her letter then her words; the chart's pencil the letter and the time; a click puts the letter in the order line", () => {
+    expect(markName({ name: "the chasse-marée on the lee bow", tag: "B" })).toBe("B, the chasse-marée on the lee bow");
+    expect(markName({ name: "the Vigilante" })).toBe("The Vigilante");
+    expect(pencilName({ name: "the lug-rigged sail ahead", tag: "A" })).toBe("A");
+    expect(pencilName({ name: "the Furet" })).toBe("the Furet");
+    expect(orderName({ name: "the chasse-marée", tag: "B" })).toBe("B");
+    expect(orderName({ name: "a strange sail" })).toBe("the strange sail");
   });
 });
