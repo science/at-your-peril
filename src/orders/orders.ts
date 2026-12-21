@@ -4,6 +4,7 @@
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
 import { fireSignalGun } from "./signal-gun.ts";
+import { orderRally } from "./remedies.ts";
 import { sailEndsSlack } from "./disguise.ts";
 import { orderSweeps } from "./sweeps.ts";
 import { orderedPlace, placeTarget } from "./level-orders.ts";
@@ -161,6 +162,11 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   if (spec.kind === "bend") {
     if (spec.up) rouseSpares(world, v); else if (spec.down) strikeSpares(world, v); else if (spec.storm !== undefined) bendStorm(world, v, spec.storm); else bendSails(world, v, spec.sails);
     enforce(world, v);
+    order.status = "completed";
+    return order;
+  }
+  if (spec.kind === "rally") {
+    orderRally(world, spec.deck, v);
     order.status = "completed";
     return order;
   }
@@ -731,6 +737,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
   switch (spec.kind) {
     case "tow":
     case "anchor":
+    case "rally":
     case "deep-sea-lead":
     case "leadsman-out":
     case "leave-the-day":

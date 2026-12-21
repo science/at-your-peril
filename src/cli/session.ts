@@ -912,6 +912,8 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
     const then = asked.orders.map((x) => describeOrder(x)).join(", then ");
     if (weighing) return drain(s, [spoken("master", `Aye aye, sir. I'll weigh first: ${minutesSaid(weighing.seconds + CAT_S)} at the capstan, then ${then}.`)]);
   }
+  // Yes to the first lieutenant's offer of an officer to the guns she will rake (T139, 3): the order on deck.
+  if (specs.length === 1 && specs[0]!.kind === "rally") return drain(s, carryOutDeck(world, specs[0]!.deck));
   // Yes to an officer's offer at the anchors (anchor-watch.ts): the order on deck, answered as it is.
   const anchor = specs.length === 1 && specs[0]!.kind === "anchor" ? specs[0]! : null;
   if (anchor?.kind === "anchor") return drain(s, carryOutDeck(world, anchor.deck));
@@ -1692,6 +1694,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
   switch (spec.kind) {
     case "tow": return "Aye aye, sir.";
     case "anchor": return "Aye aye, sir.";
+    case "rally": return "Aye aye, sir.";
     case "hail-boat": return "Aye aye, sir.";
     case "signal-gun": return `A gun to ${spec.to}, aye aye, sir.`;
     case "deep-sea-lead": return "Aye aye, sir.";

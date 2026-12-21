@@ -26,6 +26,7 @@ import { byEye, rangeWords } from "../core/distance.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { bestMadeGoodKn, estimateFinish, madeGoodKn, nextWaypoint, type Waypoint } from "./objectives.ts";
 import { noticed } from "./findings.ts";
+import { officerToSend } from "./remedies.ts";
 import type { Seen } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { reckon, type Forecast } from "./reckoning.ts";
@@ -243,7 +244,8 @@ function quartersChecks(world: World): Seen[] {
     const o = world.objects.find((x) => x.id === id);
     return [noticed("to-quarters", { grace: TO_QUARTERS_GRACE, facts: { object: id, name: o?.name ?? id }, matter: ex.trial, proposal: { kind: "quarters", beat: "to" } })];
   }
-  const fight = clearedForAction(world) ? [rakeComing(world), heelAgainstGuns(world), beyondGoodWork(world)].filter((x): x is Seen => x !== null) : [];
+  const rake = clearedForAction(world) ? rakeComing(world) : null;
+  const fight = clearedForAction(world) ? [rake, rakeOfficer(world, rake), heelAgainstGuns(world), beyondGoodWork(world)].filter((x): x is Seen => x !== null) : [];
   const fighting = fightingSail(world);
   if (fighting) fight.push(fighting);
   const allowance = allowanceFired(world);
@@ -378,6 +380,25 @@ function rakeComing(world: World): Seen | null {
     facts: { name: spokenName(world, her.id) ?? her.ship.name, rake, now: f.sheRakes ? "yes" : "no", ...(best ? { alter: `${POINTS_WORDS[n]} to ${best.turn > 0 ? "starboard" : "larboard"}` } : {}) },
     matter: her.id,
     proposal: best ? { kind: "steer", heading: Math.round(best.h) } : null,
+  });
+}
+
+/**
+ * An officer to the guns she will rake (T139, 3; the-remedies.md's proposal, accepted), behind --nerve: offered with the
+ * master's warning when that end has no officer sent to it. Each division has its own officer already (K2's baseline),
+ * so the one sent goes "as well".
+ */
+function rakeOfficer(world: World, rake: Seen | null): Seen | null {
+  const me = ours(world);
+  if (!rake || !world.nerve || !me.nerve) return null;
+  const end = rake.facts.rake === "stern" ? "stern" : "bow", to = end === "stern" ? "after guns" : "forward guns";
+  const o = officerToSend(world, me, to);
+  if (!o) return null;
+  return noticed("rake-officer", {
+    due: world.t,
+    facts: { from: end === "stern" ? "astern" : "ahead", officer: o.name, to },
+    matter: `${rake.matter}:${end}`,
+    proposal: { kind: "rally", deck: { kind: "rally", how: "officer", to, who: o.who } },
   });
 }
 

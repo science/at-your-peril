@@ -120,6 +120,8 @@ export type OrderSpec =
   | { kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?: number; from?: "guns" | "trimmers" | "idlers" }
   /** Take a vessel in tow (tow.ts): the first lieutenant's offer for one that cannot make sail, carried out as the order on deck. */
   | { kind: "tow"; what: "take"; vessel: string }
+  /** An officer sent to a group at quarters (remedies.ts; T139, 3): the first lieutenant's offer, carried out as the order on deck. */
+  | { kind: "rally"; deck: Extract<DeckIntent, { kind: "rally" }> }
   /** An order at the anchors (anchors.ts, anchor-watch.ts): an officer's offer, carried out as the order on deck. */
   | { kind: "anchor"; deck: Extract<DeckIntent, { kind: "anchor" }> }
   /** A cast of the deep-sea lead (deep-sea.ts): the master's offer, carried out as the order on deck. */

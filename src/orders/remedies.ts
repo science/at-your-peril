@@ -25,13 +25,13 @@ import { GUN_KINDS } from "../ship/guns.ts";
 import { onDeck, stationOf } from "./cabin.ts";
 import { companyOf } from "./company.ts";
 import type { DeckIntent } from "./directive.ts";
-import { liftNerve, wearOf, whereOf } from "./nerve.ts";
+import { liftNerve, OFFICER_SLOWS, wearOf, whereOf } from "./nerve.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
 /** The share of a breaking group a guard at the hatchways holds at its work (ESTIMATE). */
 export const GUARD = 0.5;
-/** The share of its further wear a group feels while an officer, or the captain, stands with it (ESTIMATE: "say by half"). */
-export const OFFICER_SLOWS = 0.5;
+/** The share of its further wear a group feels while an officer, or the captain, stands with it: nerve.ts's. */
+export { OFFICER_SLOWS };
 /** The nerve above which a group steadied by an officer holds again, and a group turned back at the hatches rallies
  * (ESTIMATE: "say 0.35", against K2's STEADY 0.5 and RALLY 0.6). */
 export const STEADY_WITH = 0.35;
@@ -105,6 +105,18 @@ function nameOf(world: World, post: string): string {
   const named = world.people?.find((p) => p.role === role)?.short;
   if (named) return named;
   return role === "midshipman" ? "a midshipman" : `the ${role.replace(/-/g, " ")}`;
+}
+
+/**
+ * The officer the first lieutenant would send to `to` (T139, 3): none when one stands with any of its groups already, or
+ * none is free. His name as said, and the words the order names him by.
+ */
+export function officerToSend(world: World, v: Vessel, to: string): { name: string; who: string } | null {
+  const ids = groupsNamed(v, to), r = remediesOf(v);
+  if (!ids.length || Object.values(r.placed).some((at) => at.some((id) => ids.includes(id)))) return null;
+  const who = whoGoes(world, v, undefined);
+  if ("no" in who) return null;
+  return { name: nameOf(world, who.post), who: who.post.startsWith("midshipman") ? "midshipman" : who.post.replace(/-/g, " ") };
 }
 
 /** Who is to go: his post, or why none can. */

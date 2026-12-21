@@ -196,10 +196,21 @@ export function nerveShock(world: World, v: Vessel, kind: ShockKind, data: { gro
     (g.jolts ??= []).push({ amount: SHOCK_JOLT, at: world.t });
     if (g.state !== "holding" && g.state !== "flagging") continue;
     if (tooFewToBreak(v, id)) continue;
-    if (rng.next() < shockOdds(kind, nerve, companyOf(v).groups[id] ?? PAR_TEMPER) * (data.soften ?? 1)) { breakGroup(world, g); broke.push(id); }
+    if (rng.next() < groupShockOdds(world, v, id, kind, nerve) * (data.soften ?? 1)) { breakGroup(world, g); broke.push(id); }
   }
   for (const id of broke) for (const [other, g] of Object.entries(n.groups)) if (other !== id) (g.jolts ??= []).push({ amount: CONTAGION, at: world.t });
   return broke;
+}
+
+/**
+ * The share of what wears a group, and of its odds of breaking at a shock, while an officer (or the captain) stands with
+ * it (ESTIMATE: "say by half"; remedies.ts for the wear, T139 part 3 for the shock: the user's choice).
+ */
+export const OFFICER_SLOWS = 0.5;
+
+/** A group's odds of breaking at a shock of `kind`: its nerve and temper, halved with an officer standing by it (T139, 3). */
+export function groupShockOdds(world: World, v: Vessel, id: string, kind: ShockKind, nerve = nerveNow(world, v, id)): number {
+  return shockOdds(kind, nerve, companyOf(v).groups[id] ?? PAR_TEMPER) * (v.nerve?.officerAt?.[id] ? OFFICER_SLOWS : 1);
 }
 
 /**

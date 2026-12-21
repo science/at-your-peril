@@ -114,6 +114,9 @@ export const FINDINGS = {
   // The master's, in a fight (gunnery.md, section 8; D10): the ship we fight will rake us, or rakes us
   // now; and her heel keeps the guns of the side engaged from reaching her.
   "rake-coming": { role: "master", nature: "danger", about: "quarters", closedBy: "cause", reask: RAKE_REASK },
+  // The first lieutenant's, behind --nerve (T139, 3): the master warns that she will rake us and that end has no officer
+  // sent to it; shall he send one there as well? One matter for each ship and each end.
+  "rake-officer": { role: "first-lieutenant", nature: "danger", about: "quarters", closedBy: "cause", reask: ONCE },
   "heel-against": { role: "master", nature: "harm", about: "quarters", closedBy: "cause" },
   // The master's (T125, fighting sail; docs/references/fighting-sail.md): at quarters, an armed enemy within a mile and
   // closing, the courses set: shall he haul them up and take in the topgallants? Once a fight: told no, he lets it be.
