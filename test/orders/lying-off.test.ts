@@ -37,11 +37,13 @@ function heldShort(): World {
 }
 
 describe("hove to short of the cove by the master's rule", () => {
-  it("is lying off: no reminder of where the cove bears until the light is due", () => {
+  it("is lying off: no reminder of where the cove bears while she lies within three cables of where she was hove to", () => {
     const w = heldShort();
     expect(landingStep(w)!.aim).toMatch(/^Lie off the cove, darkened, until eight/);
-    const due = w.lanterns![0]!.from;
-    expect(reminders(run(w, due - w.t - 60))).toEqual([]);
+    // T170's 29th: she drifts about a quarter of a knot hove to, so three cables take her about an hour and a quarter.
+    const held = { x: ours(w).ship.x, y: ours(w).ship.y };
+    expect(reminders(run(w, 45 * 60))).toEqual([]);
+    expect(Math.hypot(ours(w).ship.x - held.x, ours(w).ship.y - held.y)).toBeLessThan(3 * CABLE);
   });
 
   it("drifted more than three cables from where she was hove to, the first lieutenant says where the cove bears again", () => {
