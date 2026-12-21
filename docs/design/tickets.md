@@ -1294,6 +1294,48 @@ The coordinator's defaults (the user may overrule them in UAT):
    - the chart's picture in the browser test, if one draws the chart.
 6. Help (the chart topic) and the chart's player page.
 
+### T154. A ship that has struck is said to have struck: in every answer about her, and in her label (at-your-peril-48, next) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "it's not longer clear in labels that a ship has struck, and the questions about whether she's struck
+that I'm asking aren't properly answered. Any question about the status of a ship should include "surrendered" or
+"struck" if that status is true - including just "what do you make of the [name]""
+
+How it stands (the coordinator's reading of main at f5a9cf8):
+- "What do you make of her?" (`makeOf` in `src/cli/deck.ts`) gives her bearing, range, course and speed, and her
+  force. It never says she has struck.
+- "What vessels are in sight?" (`sightAnswer`) already says ", struck" and ", our prize".
+- "Has she struck?" (`ask_struck`, `readStruckQuestion`) comes with T148, which is staged and not yet on main. Its
+  Jev verb waits on the Jev-only re-record.
+- The labels: since strangers were named as our people know them (`strangers-as-they-close.md`), the deck page's,
+  the chart's and the god view's labels show no sign of a struck ship. Find where it was lost, if it was ever there,
+  and say so in the handoff.
+
+The rule (the user): any answer about a ship's state says "struck" when she has struck. The coordinator's defaults:
+1. **Said first.** In any answer about one ship, her state leads:
+   - "The Vigilante has struck, sir. She bears..."
+   - "The chasse-marée on the lee bow has struck, sir: our boat is on its way to her."
+   - "The Marie-Jeanne is our prize, sir: Mr Lisle has her."
+
+   This covers "what do you make of", "where is", "what is she doing", what sail she is under, the watch's course and
+   speed, and "has she struck?". "Has she struck?" of one that has not is answered "No, sir: her colours are still
+   flying", or "...she shows none" if she shows none.
+2. **The states told:**
+   - struck: colours down, not yet ours;
+   - beaten: the umpires' ruling, in the exercises, said as "ruled beaten";
+   - taken: our prize;
+   - struck and run again, after T151, with 21: "She struck, sir, and is making sail".
+
+   They are told only when our people would know: by her colours seen hauled down, by the report of her striking,
+   or by our boat's word. A ship out of sight is told as last known: "She had struck when last seen, sir."
+3. **The words the player may use** for the question: struck, surrendered, given up, hauled down her colours,
+   "is she ours?". These need lexicon frames and Jev fixture lines, for the next Jev-only re-record.
+4. **Labels.** On the deck page's mark, the chart's vessel mark and the god view's label, a struck ship shows
+   "struck", and a prize "prize" ("B · struck", "the Vigilante · struck" with T150's letters). The god view's shows
+   it in its own colour, as for the truth.
+5. **Tests:** make-of of a struck escort and of a struck merchant; "has she struck?" yes and no; the label's text as
+   a pure function in each page's words module; one play test asking about a ship before and after she strikes.
+6. Help (the asking topic) and the first command's player page.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
