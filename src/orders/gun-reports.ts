@@ -23,7 +23,7 @@ import { groundVelocity } from "../sailing/apparent.ts";
 import { GUN_KINDS, printedGraze, type GunSide } from "../ship/guns.ts";
 import { nameOfSails } from "../ship/groups.ts";
 import type { ShipClass } from "../ship/types.ts";
-import { bears, targetName } from "./firing.ts";
+import { bears, broadsideReady, broadsideWithin, targetName } from "./firing.ts";
 import { gunsOf } from "./guns.ts";
 import { fireToldLately } from "./seen.ts";
 import { clearedForAction, engaged } from "./quarters.ts";
@@ -182,6 +182,9 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
   for (const side of SIDES) {
     if (bearing === side) {
       if (r.bore[side] !== undefined) continue;
+      // Firing by broadsides or held, a side run out bears when its broadside would go, not by the longest gun (T147, 1).
+      const broadside = (st.fire === "by-broadside" || st.fire === "held") && out.has(side);
+      if (broadside && !broadsideWithin(me, side, her.ship, t)) continue;
       const lately = r.gone[side] !== undefined && t - r.gone[side]! < REBEAR;
       r.bore[side] = t;
       // Her coming to this side is over: the next is another.
@@ -189,6 +192,8 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
       delete r.gone[side];
       // Firing as they bear on a side run out, the guns themselves say it.
       if (lately || (st.fire === "as-they-bear" && out.has(side))) continue;
+      // A ready broadside goes at once, or, held, says itself that it bears (firing.ts, tellReady): no word from him.
+      if (broadside && broadsideReady(st, me, side, t)) continue;
       const other = side === "starboard" ? "larboard" : "starboard";
       const ready = out.has(side) ? "out" : out.has(other) ? "other" : "in";
       // In a yaw the captain ordered she is turned to bear: said, and the game runs on (the coordinator's default 4, 2026-12-19).

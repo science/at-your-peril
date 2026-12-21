@@ -111,10 +111,10 @@ describe("yawing to fire as the broadside is ready (T107 part 3)", () => {
     const w = ahead(40, 1.5);
     carryOutDeck(w, { kind: "yaw", target: "vigilante", each: true });
     const out: GameEvent[] = [];
-    for (let i = 0; i < 8 * 60 && !out.some((e) => e.type === "GunsBear" && ours(w).yaw); i++) out.push(...run(w, 0.5));
-    const bear = out.filter((e) => e.type === "GunsBear");
-    expect(bear.length).toBeGreaterThan(0);
-    expect(bear.every((e) => isRoutine(e))).toBe(true);
+    for (let i = 0; i < 8 * 60 && !out.some((e) => e.type === "ShotsFired"); i++) out.push(...run(w, 0.5));
+    // The broadside is ready as the yaw brings it to bear, so it goes and nobody says she bears (T147, 1); if he does, it is routine.
+    expect(out.some((e) => e.type === "ShotsFired")).toBe(true);
+    expect(out.filter((e) => e.type === "GunsBear").every((e) => isRoutine(e))).toBe(true);
   });
 
   it("a question of the fight comes before a prize's: the prize's offer, unanswered, gives way, and is asked afresh after (the coordinator's default 2, 2026-12-19)", () => {

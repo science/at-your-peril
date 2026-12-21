@@ -339,6 +339,17 @@ function sideBears(st: GunsState, v: Vessel, side: GunSide, target: Pt, t: numbe
   return able.length > 0 && able.length >= BROADSIDE_SHARE * workingGuns(st, v, side, t).length;
 }
 
+/**
+ * Whether a side's broadside would go at this target once loaded: BROADSIDE_SHARE of its working guns bearing within
+ * the gun captains' range, ready or not. "Guns bear" is said by this when firing by broadsides or held (T147, 1: at
+ * seed 1 it was said by the long six's reach at six cables, twice, the carronades out of reach and nothing fired).
+ */
+export function broadsideWithin(v: Vessel, side: GunSide, target: Pt, t: number): boolean {
+  const st = gunsOf(v), range = rangeTo(v.ship, target), guns = workingGuns(st, v, side, t);
+  const able = guns.filter((g) => bears(v, g, target) && inRangeFor(st, g, range));
+  return able.length > 0 && able.length >= BROADSIDE_SHARE * guns.length;
+}
+
 /** A broadside fires when this share of the side's working guns bears and is within range (T107; ESTIMATE). */
 export const BROADSIDE_SHARE = 0.75;
 
