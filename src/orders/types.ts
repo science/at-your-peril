@@ -132,6 +132,8 @@ export type OrderSpec =
   | { kind: "make-for-port" }
   /** Yawing to fire beyond the guns' best work, the captain's yes (T107 part 3): held until the range changes band. */
   | { kind: "yaw-beyond" }
+  /** A gun fired with no shot (signal-gun.ts): the signal midshipman's offer with a recall unread (T147, 6). */
+  | { kind: "signal-gun"; to: "leeward" | "windward" }
   /** Hail a struck vessel to send her own boat (her-boat.ts, T62): the first lieutenant's offer, carried out as the order on deck. */
   | { kind: "hail-boat"; vessel: string }
   /** Draw the charges in the guns and load with this shot (guns.ts, drawAndLoad): the first lieutenant's offer (T91). */

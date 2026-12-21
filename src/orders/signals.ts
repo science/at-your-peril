@@ -180,6 +180,8 @@ export interface Hoist {
   answers?: { vessel: string; serial: number };
   /** A signal made again because the other vessel asked for it with the interrogative. */
   repeat?: true;
+  /** When a gun was fired while it flew (signal-gun.ts): it draws a boat's eye to it, and a boat of ours takes a recall so (T147, 6). */
+  gun?: number;
   /** "Take possession of the vessel indicated": the vessel (the-convoy-and-the-summons.md, 5). */
   indicated?: string;
   /** A recall or a possession signal: the boat it is made to (ticket T24). Only she answers it. */

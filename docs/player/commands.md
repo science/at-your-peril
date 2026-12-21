@@ -789,7 +789,7 @@ The recall (recall the cutter) is your signal to her: her pendant over a weft, a
   - Her officer sees it 5 to 20 seconds after it flies, within about 1.7 miles, and has read it
     10 to 30 seconds later unless your flags are end-on to him. Then he answers and turns back:
     "The cutter answers our recall, sir." Within a cable no flag goes up: she is hailed.
-  - Unanswered after a minute and a half, the midshipman tells you why she cannot read it.
+  - Unanswered after 90 s, the midshipman says why, and offers a gun (fire a gun with the recall).
 More: docs/player/signals.md
 ```
 

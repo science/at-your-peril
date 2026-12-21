@@ -17,6 +17,19 @@ Phrasings the UAT finds missing go into the next pre-UAT run.
 
 ## Queued
 
+### T147: a gun fired with the recall (48, 2026-12-20)
+
+No new Jev verb or model kind: the order is the `gun` intent to windward (`signal_gun` and the model's `gun`), which
+both know. The user's choice (via the coordinator): our boat not reading the recall, the signal midshipman offers "Shall
+I fire a gun with the recall, sir?", and a gun fired while the recall flies is taken as the recall by a boat that can
+see us. The lexicon reads "fire a gun with the recall", "...with the signal", "a gun with our recall", "fire a gun to
+recall the cutter", "fire a gun to call the boat back", "fire a gun to draw her attention" (fixture `gun-windward`). The
+model's description of `gun` may say at the run that a gun to draw a boat's eye to a signal is fired to windward. At the
+next run, add these lines to `gun-windward`'s tiers and record them:
+
+- jev: "give the cutter a gun, she's not seen the recall"; "a gun to make the boat look at our signal"
+- model: "she hasn't twigged the recall, wake her up with a gun"
+
 ### T113: "ready the cutter" is clearing her away (ce, 2026-12-19)
 
 No new Jev verb or model kind: the order is the `hoist` intent with way `clear` (T37), which both know already. Since

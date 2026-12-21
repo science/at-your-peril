@@ -3,6 +3,7 @@
  * A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
+import { fireSignalGun } from "./signal-gun.ts";
 import { sailEndsSlack } from "./disguise.ts";
 import { orderSweeps } from "./sweeps.ts";
 import { orderedPlace, placeTarget } from "./level-orders.ts";
@@ -67,6 +68,12 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   const { crew, ship, cls } = v;
   const mine = isOurs(world, v);
   const env = envOf(world);
+  if (spec.kind === "signal-gun") {
+    // At once, beside the orders in force: the gunner sees to it.
+    fireSignalGun(world, spec.to);
+    order.status = "completed";
+    return order;
+  }
   if (spec.kind === "repel-boarders") {
     // At once, alongside the orders in force, as the drum is.
     repelBoarders(world, v);
@@ -730,6 +737,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "make-for-port":
     case "yaw-beyond":
     case "hail-boat":
+    case "signal-gun":
     case "draw":
     case "repel-boarders":
     case "tack":

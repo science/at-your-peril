@@ -1036,6 +1036,7 @@ function remedyWords(f: Record<string, string>): [string, string] {
     case "leeward": return [" Shall we bear away to leeward of her wake, sir?", "Shall we bear away to leeward of her wake?"];
     // Our own flags to our boat (T147, 6): the ship put where they stand open to her.
     case "abeam": return [" Shall we take station on her beam, sir, where she can read our flags?", "Shall we take station on her beam?"];
+    case "gun": return [" Shall I fire a gun with the recall, sir?", "Shall I fire a gun with the recall?"];
     case "quarter": return [" Shall we take station on her quarter, sir, where she can read our flags?", "Shall we take station on her quarter?"];
     default: return ["", ""];
   }

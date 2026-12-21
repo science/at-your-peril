@@ -11,7 +11,9 @@ import { awayBoat, layCourse, officerOf, recallBoat, signalAt } from "../../src/
 import { boatInPlace, boatsReport, boatVessel, FIRST_CUTTER, hoistOut } from "../../src/orders/boats.ts";
 import { answerSignal, GLASS, hoistsFlying, hoistsOf, legible, numberFor, signalFor, signalToAnswer, type Hoist } from "../../src/orders/signals.ts";
 import { describeEvent } from "../../src/present/text.ts";
-import { answerInquiry } from "../../src/orders/officers.ts";
+import { answerInquiry, answerQuestion } from "../../src/orders/officers.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { fireSignalGun } from "../../src/orders/signal-gun.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
@@ -275,7 +277,63 @@ describe("the recall", () => {
     expect(legible(w, ours(w), boat(w), GLASS).ok).toBe(true);
     const remarks = said.filter((e) => (e.type === "Remark" || e.type === "Inquiry") && e.data!.kind === "recall-unanswered");
     expect(remarks).toHaveLength(1);
-    expect(describeEvent(remarks[0]!, w)).toBe("Signal midshipman: The cutter has not answered our recall, sir: our flags blow straight toward her. Shall we take station on her quarter, sir, where she can read our flags?");
+    expect(describeEvent(remarks[0]!, w)).toBe("Signal midshipman: The cutter has not answered our recall, sir: our flags blow straight toward her. Shall I fire a gun with the recall, sir?");
+  });
+
+  // T147, 6 (the user's choice, passed on by the coordinator 2026-12-20): a gun fired with the recall draws the boat's eye to
+  // it, and a boat lying in sight of the ship takes it as the recall even with our flags edge-on to her (21's case: the
+  // cutter lying to at the end of her course, dead to leeward of the hove-to ship).
+  /** The cutter lying to at the end of her course, put dead to leeward of the ship: our flags stream straight at her. */
+  const lyingToLeeward = (): World => {
+    const w = away();
+    w.officers.captainSailAt = 1e9;
+    until(w, () => officerOf(w)!.duty === "lying-to", 2 * 3600);
+    boat(w).ship.x = ours(w).ship.x;
+    boat(w).ship.y = ours(w).ship.y - 8 * CABLE;
+    expect(legible(w, ours(w), boat(w), GLASS)).toMatchObject({ ok: false, why: "edge-on" });
+    return w;
+  };
+
+  it("lying to dead to leeward, with no gun the recall goes unread", () => {
+    const w = lyingToLeeward();
+    recallBoat(w);
+    sailSayingNo(w, 300, () => officerOf(w)!.duty === "returning");
+    expect(officerOf(w)!.duty).toBe("lying-to");
+  });
+
+  it("the recall unread, edge-on: the midshipman offers a gun to windward; fired, she takes it as the recall within a minute or so", () => {
+    const w = lyingToLeeward();
+    recallBoat(w);
+    const asked: GameEvent[] = [];
+    for (const end = w.t + 300; w.t < end && w.officers.inquiry?.kind !== "recall-unanswered";) {
+      if (w.officers.inquiry) answerInquiry(w, false); // her own signal, which we cannot read from here
+      asked.push(...stepWorld(w));
+    }
+    const q = asked.find((e) => e.type === "Inquiry" && e.data?.kind === "recall-unanswered");
+    expect(q?.data?.proposal).toEqual({ kind: "signal-gun", to: "windward" });
+    expect(describeEvent(q!, w)).toBe("Signal midshipman: The cutter has not answered our recall, sir: our flags blow straight toward her. Shall I fire a gun with the recall, sir?");
+    const specs = answerQuestion(w, true)!;
+    expect(specs).toEqual([{ kind: "signal-gun", to: "windward" }]);
+    for (const spec of specs) issueOrder(w, spec);
+    const t0 = w.t;
+    const fired = until(w, () => !!w.lastGun, 90);
+    expect(fired.some((e) => e.type === "SignalGunFired" && e.data?.to === "windward")).toBe(true);
+    expect(legible(w, ours(w), boat(w), GLASS).ok).toBe(false); // still edge-on
+    until(w, () => officerOf(w)!.duty === "returning", 180);
+    expect(officerOf(w)!.duty).toBe("returning");
+    expect(w.t - t0).toBeLessThan(150);
+  });
+
+  it("a gun fired by order while the recall flies unread does the same", () => {
+    const w = lyingToLeeward();
+    recallBoat(w);
+    sailSayingNo(w, 120);
+    expect(officerOf(w)!.duty).toBe("lying-to");
+    expect(fireSignalGun(w, "leeward").ok).toBe(true);
+    const t0 = w.t;
+    sailSayingNo(w, 240, () => officerOf(w)!.duty === "returning");
+    expect(officerOf(w)!.duty).toBe("returning");
+    expect(w.t - t0).toBeLessThan(150);
   });
 
   it("lying to at the end of her course she sees it too, makes sail and comes back", () => {

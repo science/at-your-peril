@@ -132,7 +132,7 @@ export interface BoatOfficer extends Clearing {
    */
   recalled?: number;
   /** The ship's recall as he has seen it flying: its serial, and when he will have had his look at it with the glass (s). */
-  recall?: { serial: number; lookAt: number };
+  recall?: { serial: number; lookAt: number; gunAt?: number };
   /** The ship's interrogative likewise, and whether he has done with it. */
   asked?: { serial: number; lookAt: number; done?: boolean };
   /** The leg whose signal he has made again at the ship's asking: once for each turn. */
@@ -305,6 +305,8 @@ const HEAVE_SPEED = 1.5;
  * a cable, cautious for a trumpet in force 3 or 4 (recalling-the-boat.md, R4; the project's estimate).
  */
 export const HAIL = CABLE;
+/** Seconds from a gun fired with our recall to her officer taking it as the recall (T147, 6; ESTIMATES): he looks to the ship. */
+export const GUN_HEEDED: readonly [number, number] = [20, 60];
 /**
  * The way he allows himself (m/s over the ship's) by the distance still to go: this much at his place, and
  * more by this factor for each metre further off. With her sheets flying a boat's way falls off by about
@@ -1281,6 +1283,13 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
       const dice = rngOf(world, boat);
       if (inSight(world, me, boat)) o.recall = { serial: recall.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
     } else if (world.t >= o.recall.lookAt && legible(world, me, boat, GLASS).ok) obeyRecall(world, boat, o, recall);
+    // A gun fired with it (T147, 6): heard, he looks to the ship and takes it as the recall, unread or not, so long as he
+    // can see her; some seconds to turn his glass on her (GUN_HEEDED).
+    else if (recall.gun !== undefined && inSight(world, me, boat)) {
+      const r = (o.recall ??= { serial: recall.serial, lookAt: Infinity });
+      r.gunAt ??= recall.gun + Math.round(rngOf(world, boat).range(GUN_HEEDED[0], GUN_HEEDED[1]));
+      if (world.t >= r.gunAt) obeyRecall(world, boat, o, recall);
+    }
   }
   // "Repeat": the ship's interrogative, seen and read as the recall is. He makes his signal again.
   if (o.duty === "leading" || o.duty === "lying-to") {

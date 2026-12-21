@@ -9,9 +9,14 @@
  * colours. What the French make of it is the convoy's (`stepConvoy`): to windward, or under our own
  * colours or none, it is heard as any gun; to leeward under French colours it tells them nothing, and
  * while the brig's private signal stands it is a ruse that buys time (`gainTime` with "gun").
+ *
+ * Fired while a signal of ours flies, it is noted on the hoist (`Hoist.gun`): in the period a gun drew a boat's eye to a
+ * signal, and a boat of ours that can see the ship takes it as the recall when the recall is flying, though our flags
+ * are edge-on to her or too far to read (T147, 6, the user's choice).
  */
 import { norm180 } from "../core/angles.ts";
 import { ensureGuns } from "./guns.ts";
+import { hoistsFlying } from "./signals.ts";
 import { atQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type World } from "./world.ts";
@@ -45,5 +50,7 @@ export function stepSignalGun(world: World): GameEvent[] {
   // The wind on her starboard side: her lee is larboard.
   const windToStarboard = norm180(world.wind.meanDir - us.ship.heading) > 0;
   const lee = windToStarboard ? "larboard" : "starboard", weather = windToStarboard ? "starboard" : "larboard";
+  // Fired with a signal flying, it draws the eye to it (T147, 6): our boat takes a recall so (boat-officer.ts).
+  for (const h of hoistsFlying(us, world.t)) h.gun ??= world.t;
   return [{ t: world.t, type: "SignalGunFired", significance: 1, data: { to: g.to, side: g.to === "leeward" ? lee : weather } }];
 }

@@ -246,6 +246,18 @@ function ourRemedy(world: World, boat: Vessel, why: Unreadable): { proposal: Ord
   return null;
 }
 
+/**
+ * Our recall unread by our own boat (T147, 6, the user's choice): a gun fired with it, to windward, which she takes as the
+ * recall if she can see the ship (boat-officer.ts). Not once a gun has been fired with it, nor with one already to fire,
+ * nor with no gun or no powder.
+ */
+function gunRemedy(world: World, boat: Vessel, recall: Hoist): { proposal: OrderSpec; remedy: string } | null {
+  const me = ours(world), g = me.guns;
+  if (recall.gun !== undefined || !me.cls.armament?.length || g?.signalGun || (g?.powder && g.powder.left <= 0)) return null;
+  if (!inSight(world, me, boat)) return null;
+  return { proposal: { kind: "signal-gun", to: "windward" }, remedy: "gun" };
+}
+
 /** The facts behind his words: whose flags, why they cannot be read, and what he would do. */
 function matter(world: World, v: Vessel, why: Unreadable): { facts: Record<string, string>; proposal: OrderSpec | null } {
   const r = remedy(world, v, why);
@@ -278,8 +290,9 @@ export function signalChecks(world: World): Seen[] {
       if (!why) continue; // she can read it: her answer is only a matter of seconds
       const facts: Record<string, string> = { name: nameOf(world, boat.id), why, ours: "yes", ...(r.kind === "possess" && r.indicated ? { prize: nameOf(world, r.indicated) } : {}), ...(r.kind === "prize" ? { signal: "yes" } : {}) };
       if (why === "edge-on") facts.toward = blowsToward(world, me, boat) ? "yes" : "no";
-      // Where the ship might lie for her to read it (T147, 6: at seed 1 he said so once and offered nothing for 86 minutes).
-      const fix = ourRemedy(world, boat, why);
+      // Where the ship might lie for her to read it (T147, 6: at seed 1 he said so once and offered nothing for 86 minutes);
+      // the recall, a gun fired with it, which she takes as the recall if she can see us (the user's choice, T147, 6).
+      const fix = r.kind === "recall" ? gunRemedy(world, boat, r) ?? ourRemedy(world, boat, why) : ourRemedy(world, boat, why);
       if (fix) facts.remedy = fix.remedy;
       out.push(noticed("recall-unanswered", { matter: `${boat.id}#${r.serial}`, due: r.up + RECALL_UNANSWERED, facts, proposal: fix?.proposal ?? null }));
     }

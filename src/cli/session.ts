@@ -1665,6 +1665,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "tow": return "Aye aye, sir.";
     case "anchor": return "Aye aye, sir.";
     case "hail-boat": return "Aye aye, sir.";
+    case "signal-gun": return `A gun to ${spec.to}, aye aye, sir.`;
     case "deep-sea-lead": return "Aye aye, sir.";
     case "leadsman-out": return "Aye aye, sir.";
     case "leave-the-day": return "Aye aye, sir.";

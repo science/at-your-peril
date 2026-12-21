@@ -192,6 +192,12 @@ on her beam or her quarter, "where she can read our flags". Yes puts the master 
 he asks again after a quarter of an hour, then half an hour, then each hour while she has not
 answered. A signal sending her to take possession of a prize is the same.
 
+For the recall he offers a gun first, if she can see the ship: "Shall I fire a gun with the recall,
+sir?" A gun to windward, powder only, draws her eye to us, and she takes it as the recall within a
+minute or so, even with our flags edge-on to her. Any gun fired while the recall flies does the
+same: "fire a gun with the recall", "fire a gun to call the cutter back", or "fire a gun to
+windward".
+
 ## Other signals to a boat away
 
 A boat of ours away from the ship, going to a prize, lying by one, on her course, or coming back

@@ -481,6 +481,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "anchor": return spec.deck.what === "veer" ? "veer to the long service" : spec.deck.what === "let-go" ? "let go another anchor" : spec.deck.what === "kedge" ? "carry out the stream anchor"
       : spec.deck.what === "bend" ? "bend the cables" : spec.deck.what === "slip" ? "slip the cable" : spec.deck.what === "spring" ? "put a spring on the cable" : "see to the anchors";
     case "hail-boat": return "hail her to send her boat";
+    case "signal-gun": return `fire a gun to ${spec.to}`;
     case "deep-sea-lead": return "heave her to for a cast of the deep-sea lead";
     case "leadsman-out": return "take the leadsman out of the chains";
     case "leave-the-day": return "leave the rest of the day to the officers";

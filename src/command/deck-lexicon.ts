@@ -1328,6 +1328,17 @@ const GUN_FRAMES: RegExp[] = [
   /^(?:fire |give (?:her|them) |let off )?(?:a |one )?(?:signal |saluting )?(?:gun|salute) (?:to |on the |from the )?(leeward|lee|windward|weather)(?: side)?(?: as a friend)?$/,
   /^(?:fire |give (?:her|them) )?(?:a |one )?(lee|leeward|weather|windward) gun$/,
 ];
+/**
+ * "Fire a gun with the recall", "a gun to call the cutter back", "fire a gun to draw her attention" (T147, 6, the user's
+ * choice): a gun to draw our boat's eye to our signal, fired to windward; she takes it as the recall if she can see us.
+ */
+const RECALLED = "(?:our )?(?:cutter|jolly boat|launch|pinnace|barge|boat|her)"; // "the" is gone (wordsOf)
+const GUN_WITH_SIGNAL: RegExp[] = [
+  /^(?:fire |give (?:her|them) )?(?:a |one )?(?:signal )?gun (?:with|for) (?:our |my )?(?:recall|signal|hoist)$/,
+  new RegExp(`^(?:fire )?(?:a |one )?(?:signal )?gun to (?:recall|call back|bring back) ${RECALLED}$`),
+  new RegExp(`^(?:fire )?(?:a |one )?(?:signal )?gun to call ${RECALLED} back$`),
+  /^(?:fire )?(?:a |one )?(?:signal )?gun to draw (?:her|their|(?:cutter|jolly boat|launch|pinnace|barge|boat)(?: ?'?s)?) (?:attention|eye)(?: to (?:our )?(?:recall|signal))?$/,
+];
 
 /**
  * "Yaw", "yaw to bring the guns to bear on the brig", "yaw and fire on her" (T97): the master yaws her until the vessel is
@@ -1358,6 +1369,7 @@ function readGun(said: string): DeckIntent | null {
     const m = f.exec(said);
     if (m) return { kind: "gun", to: GUN_SIDE[m[1]!]! };
   }
+  if (GUN_WITH_SIGNAL.some((f) => f.test(said))) return { kind: "gun", to: "windward" };
   return null;
 }
 
