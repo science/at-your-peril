@@ -357,6 +357,12 @@ describe("the verbs taught at the re-record of 2026-12-19, their values read fro
     expect(read("we've done enough, take us back to the admiral", jev("make_for_port"))).toEqual(exact({ kind: "make-port" }));
   });
 
+  it("an officer sent aloft with a glass, and called down (T133)", () => {
+    expect(read("I want somebody up the mast with a telescope to look at her", jev("glass_aloft"))).toEqual(exact({ kind: "glass-aloft" }));
+    expect(read("she's hull down, get a man aloft with the long glass", jev("glass_aloft"))).toEqual(exact({ kind: "glass-aloft" }));
+    expect(read("that's enough looking, tell him to climb back down", jev("glass_aloft"))).toEqual(exact({ kind: "glass-aloft", down: true }));
+  });
+
   it("the readings mended after the live run of 2026-12-19", () => {
     expect(read("just man every other oar so we keep some guns going", jev("sweeps"))).toEqual(exact({ kind: "sweeps", work: "half" }));
     expect(read("the breeze is back, bring the oars inboard", jev("sweeps"))).toEqual(exact({ kind: "sweeps", work: "in" }));

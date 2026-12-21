@@ -164,6 +164,12 @@ and answered by the first lieutenant in `src/cli/deck.ts` (`aloftAnswer`, `src/o
 - Tests: `["glass_aloft", "glass-aloft"]` in `test/command/deck-jev.test.ts`, and `["glass-aloft", "glass-aloft"]`
   in `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
 
+Prepared on branch `worktree-rerecord-prep` (75, 2026-12-20), as above, with two differences: Jev's verbs carry no
+values in this parser, so `down` is read from the words (`glassAloftValues` in `deck-lexicon.ts`: "down" calls him
+down, "hull down" does not), and the model's kind puts "down" in `detail_words`, read the same way. `decide.ts`'s check
+for unused measures lets "glass" pass for this order: the telescope, not the half-hour glass. `WAITING_FOR_RERECORD` is
+empty.
+
 ## Done
 
 ### The re-record of 2026-12-19 (branch worktree-rerecord-morning, run 2026-12-19)

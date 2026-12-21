@@ -306,6 +306,12 @@ describe("the kinds taught at the re-record of 2026-12-19", () => {
     expect(deck("make-port")).toEqual(intent({ kind: "make-port" }));
   });
 
+  it("an officer sent aloft with a glass, and called down (T133)", () => {
+    expect(deck("glass-aloft")).toEqual(intent({ kind: "glass-aloft" }));
+    expect(deck("glass-aloft", "she's hull down")).toEqual(intent({ kind: "glass-aloft" }));
+    expect(deck("glass-aloft", "come down to the deck")).toEqual(intent({ kind: "glass-aloft", down: true }));
+  });
+
   it("men for the pumps and the repairs by side, the idlers and the guns (T131)", () => {
     expect(deck("man-pumps", "four men from the starboard battery")).toEqual(intent({ kind: "pumps", men: 4, from: "guns", side: "starboard" }));
     expect(deck("man-pumps", "the idlers")).toEqual(intent({ kind: "pumps", from: "spare" }));

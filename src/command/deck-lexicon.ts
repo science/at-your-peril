@@ -979,6 +979,15 @@ function readGlassAloft(said: string): DeckIntent | null {
   return null;
 }
 
+/** The officer aloft with a glass, from Jev's or the model's words (T133): called down when they say "down", "hull down"
+ * (a ship far off) not counting. */
+export function glassAloftValues(clause: string): DeckIntent {
+  const said = clause.toLowerCase().trim();
+  const lexed = readGlassAloft(said);
+  if (lexed) return lexed;
+  return /\bdown\b/.test(said.replace(/\bhull down\b/g, "")) ? { kind: "glass-aloft", down: true } : { kind: "glass-aloft" };
+}
+
 /** The people, as the captain names them for a disguise. */
 const PEOPLE = "(?:the )?(?:people|hands|men|crew|ship's company|lads|watch below)";
 /** Disguise under false colours (T120; the-merchant-masters.md, "Disguise"). Read from words with "the" dropped (`wordsOf`). */

@@ -18,7 +18,7 @@ import type { StationMode } from "../crew/station.ts";
 import { findPlaceAsked } from "./lexicon.ts";
 import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, TOW_ASTERN, findChaserPort, findColours, findFiringChasers, findColoursDown, findOwnUp, findFresh, findGunSide, findParty, findRepairParty, findPrizeSteps,
   findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, possessedVessel, workJob,
-  anchorValues, departureValues, findFreeFire, findGunKind, findYawEach, landingValues, manGunsValues, rallyValues, disguiseValues, showLightValues, stormValues, sweepsValues, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
+  anchorValues, departureValues, findFreeFire, findGunKind, findYawEach, landingValues, manGunsValues, rallyValues, disguiseValues, glassAloftValues, showLightValues, stormValues, sweepsValues, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
 
 /**
  * Thresholds, tuned on the commands fixture's recorded answers (jev-1.14.0, 2026-12-03). Each
@@ -83,7 +83,7 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   land_party: "land", take_off_party: "take-off", storm_battery: "storm", withdraw_party: "withdraw", ask_tide: "ask", ask_bearing: "ask",
   ask_aground: "ask", ask_float: "ask", ask_moon: "ask", ask_bottom: "ask", ask_draught: "ask", take_departure: "departure", yaw_to_fire: "yaw",
   ask_our_speed: "ask", ask_gun_range: "ask", ask_guns_bear: "ask", ask_guns_ready: "ask", sweeps: "sweeps",
-  ask_people: "ask", rally_people: "rally", use_discretion: "discretion", disguise_ship: "disguise", make_for_port: "make-port",
+  ask_people: "ask", rally_people: "rally", use_discretion: "discretion", disguise_ship: "disguise", make_for_port: "make-port", glass_aloft: "glass-aloft",
 };
 /** The verbs that are questions the officers answer: a question is sent up the tiers only when it is none of these. */
 const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions", "ask_advice", "ask_signal", "ask_guns", "ask_losses", "sound_well", "ask_damage",
@@ -123,7 +123,7 @@ const SAY: Record<Verb, string> = {
   ask_bottom: "tell you the bottom", ask_draught: "tell you what she draws", take_departure: "take a departure", yaw_to_fire: "yaw her to fire",
   ask_our_speed: "give you our speed", ask_gun_range: "tell you how far the guns reach", ask_guns_bear: "tell you whether the guns bear",
   ask_guns_ready: "tell you when the guns will be ready", sweeps: "see to the sweeps",
-  ask_people: "tell you how the people are", rally_people: "steady the people", use_discretion: "fight her as I see fit", disguise_ship: "disguise her", make_for_port: "make for the rendezvous",
+  ask_people: "tell you how the people are", rally_people: "steady the people", use_discretion: "fight her as I see fit", disguise_ship: "disguise her", make_for_port: "make for the rendezvous", glass_aloft: "send an officer aloft with a glass",
 };
 
 export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: { single: boolean }): JevOutcome {
@@ -568,6 +568,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "use_discretion": return ok({ kind: "discretion" });
     case "disguise_ship": return ok(disguiseValues(clause, ctx));
     case "make_for_port": return ok({ kind: "make-port" });
+    case "glass_aloft": return ok(glassAloftValues(clause));
     case "yaw_to_fire": {
       const target = vessel(), each = findYawEach(clause) ? { each: true as const } : {};
       return ok({ kind: "yaw", ...(target ? { target } : {}), ...each });
@@ -718,8 +719,10 @@ function unusedMeasure(clause: string, outcome: JevOutcome, ctx: ParseContext): 
   // An anchoring order holds its fathoms, a departure by bearing its distance (the re-record of 2026-12-19).
   const holds = outcome.status === "exact" ? outcome.intent : null;
   // At anchor "cable" is the anchor's cable, no measure.
+  // An officer aloft with a glass (T133): the glass is his telescope, not the half-hour glass.
   const kept = holds?.kind === "anchor" ? (holds.fathoms !== undefined ? /^(?:fathoms?|cables?)$/ : /^cables?$/)
-    : holds?.kind === "departure" && holds.by?.kind === "bearing" ? /^(?:miles?|nm|cables?)$/ : null;
+    : holds?.kind === "departure" && holds.by?.kind === "bearing" ? /^(?:miles?|nm|cables?)$/
+    : holds?.kind === "glass-aloft" ? /^glass(?:es)?$/ : null;
   if (kept) {
     const unused = [...clause.matchAll(MEASURE)].map((m) => m[0]).filter((x) => !kept.test(x));
     return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;

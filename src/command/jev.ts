@@ -124,6 +124,7 @@ export const VERB_OPTIONS = {
   rally_people: "Steady the people's nerve in action: lay the hatches with a guard so none run below, give them a cheer, declare the colours will not be struck, or send an officer to steady the men at a group of guns: 'lay the hatches', 'give them a cheer', 'nail the colours to the mast', 'send Mr Lisle to the after guns'.",
   use_discretion: "Leave the fight to the first lieutenant's judgement while the captain is below: 'fight her as you see fit', 'use your discretion'.",
   make_for_port: "End the day's work and make for the rendezvous, letting the rest of the convoy go: 'make for port', 'that will do for today', 'gather the prizes and make sail for home'.",
+  glass_aloft: "Send an officer to the masthead with a telescope to look at a distant ship, or call him down: 'take a glass to the masthead', 'Mr Lisle, take a glass aloft', 'come down from the masthead'.",
   disguise_ship: "Make her look a harmless French merchantman: 'have the people wave and cheer', 'send the people below', 'hail her in French', 'look like a slack ship', 'up the people', 'belay the disguise'.",
   shiver_sails: "Shiver a topsail or the topsails: brace the yards so the wind spills from them and they lift, to check her way: 'shiver the main topsail', 'let the main topsail lift'.",
   fill_sails: "Fill sails that were shivered, spilled or aback, so they draw again: 'fill the sails', 'fill the main topsail', 'let her sails draw again'.",
