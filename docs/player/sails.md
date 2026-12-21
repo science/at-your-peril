@@ -207,11 +207,19 @@ braces who are needed at the guns.
 - the wind is above light airs;
 - you are not chasing a ship that runs from you, nor working for the weather gauge.
 
-He asks "Shall I haul up the courses and take in the topgallants?" once in a fight, and not again
-after a no. It stops the clock under normal auto-pause. If you leave the question unanswered (you
+He asks "Shall I haul up the courses and take in the topgallants?" once in a fight, whatever the
+answer, and says how near she is: within a mile, within half a mile, or close aboard (inside about
+two cables). A brig's one course is named as one ("Shall I haul up the fore course...?"), and the
+answer and the report say the topgallants are taken in ("Fore course hauled up and the topgallants
+taken in, sir."). It stops the clock under normal auto-pause. If you leave the question unanswered (you
 resume the clock without a word, or auto-pause is off) for two minutes, and the enemy is still
 closing and inside half a mile, he does it himself and says so: "I've hauled up the courses, sir,
-as she's closing." A brig hauls up only her fore course,
+as she's closing."
+
+**Keeping station with fighting sail.** Keeping station on an enemy at quarters with the courses
+hauled up, the master keeps her pace by the topsails, spilling them as he must. He sets no course,
+topgallant or studding sail to do it, so a faster enemy may draw away; let fall the courses
+(`let fall the courses`) if you want her speed back, and he goes back to his usual table. A brig hauls up only her fore course,
 because her main lower sail is the boom mainsail. If you let the courses fall in action he obeys,
 and says he would have them up again before she fires.
 
