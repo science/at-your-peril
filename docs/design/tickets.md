@@ -959,6 +959,18 @@ answers change it). When it reaches main, tell the coordinator, and add it to th
 
 When each reaches main, tell the coordinator, and add it to the UAT guide.
 
+
+**Part 2, the brig's pointing** (the user, 2026-12-20, on 4b's finding):
+- **The finding.** The recalibrated Albatross lies 50.6° off the wind close-hauled in force 3, with 3° of leeway. She
+  beats the lugger to windward: 1.97 knots made good against 1.62.
+- **The research** (`first-command-ships.md`) has a brig at about 6 points (67½°) and a war lugger at 5 to 5½.
+- **The user's choice,** asked which should change: the brig.
+  - Refit the Albatross to lie about 6 points off the wind. Keep her speeds on the other points of sail as near as
+    the fit allows.
+  - Raise the lugger within the research, as 4b proposed: lugs sheeted at 18°, a fine keel's grip, 480 m².
+  - The lugger should then weather the brig in forces 3 and 4.
+- **Measure** the first command's plans before and after, and say what it costs the player in a chase to windward.
+
 ### T142. Gun crews crouch when they hide the enemy from the captain's eye (at-your-peril-75, after T138, while T136 waits on T141) (the user's interview, 2026-12-20)
 
 The deck page's fault 16. At quarters the gun crews stay at their guns (the user, 2026-12-17), so with the enemy a
