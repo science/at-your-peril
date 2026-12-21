@@ -809,7 +809,9 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.detail === "colours" && d.nation === null && (struck === "struck" || struck === "taken" || beaten)) return null;
       return madeOutWords(d);
     }
-    case "NameRead": return `${capital(String(d.was))} is ${theOf(d.name)}, sir: I can read her name on her stern.`;
+    // Shown her stern in range of the glass (T156): her name as it is painted there, without "the".
+    case "NameRead": return d.how === "stern" ? `She's showing us her stern, sir: ${String(d.name).replace(/^the /, "")}.`
+      : `${capital(String(d.was))} is ${theOf(d.name)}, sir: I can read her name on her stern.`;
     case "SightedAgain": return d.by === "masthead" ? `Deck there! ${cap(String(d.name))} again, ${describeRelative(Number(d.rel))}.` : `${cap(String(d.name))} again, sir, ${describeRelative(Number(d.rel))}.`;
     case "BoatLyingTo": return `The ${d.name} has lowered her sails, sir: she lies to, waiting for our signal to come alongside and be hoisted in.`; // at the end of her course alone (recalling-the-boat.md, R1)
     case "SignalSeen": return `${ROLE_NAMES.lookout}: Deck there! ${cap(String(d.name))}'s made a signal.`;

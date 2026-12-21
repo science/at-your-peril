@@ -1801,7 +1801,10 @@ As a strange sail closes she is made out by stages, each reported once:
   4. Her colours, if she shows any. They decide nothing until she fires under them.
   5. Her force, her ports counted: "The brig is a gun-brig of 10 guns, sir." Now it is known; if
      he supposed otherwise: "She's no brig-sloop after all, sir." Not read end-on.
-  6. Her name, on her stern within two cables, or from her papers when she is taken.
+  6. Her name, when she shows you her stern (within 60 degrees of stern-on): the officer's glass
+     reads it within 3 cables, a man-of-war's larger letters within 5, less in haze, fog or dusk;
+     your own glass (study her) reads it at once. Close aboard, a cable, from any side; or from
+     her papers when she is taken.
 
 Ships your orders name (the first command's convoy) are strangers all the same when first seen.
 An escort judged a man-of-war of her rig is given her name as a supposition, "the Vigilante, I

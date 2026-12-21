@@ -21,6 +21,7 @@
  */
 import { CLEAR, inSight, pickBy, type Superlative } from "./superlatives.ts";
 import { isOurBoat } from "./boats.ts";
+import { NAME_READ, nameReadable } from "./stern.ts";
 import { clarity, objectTarget, POSTS, seeing, vesselTarget, type Post, type Target } from "./clarity.ts";
 import { reckoningOf } from "../crew/watch.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -128,8 +129,7 @@ function giveTag(book: KnownBook, k: Known): void {
   book.tags = (book.tags ?? 0) + 1;
 }
 
-/** Her name is read on her stern with the glass within this range, from the deck (m; T27, ESTIMATE). */
-export const NAME_READ = 2 * CABLE;
+export { NAME_READ } from "./stern.ts";
 
 /** How often the book is brought up to date (s): with the watch's sightings. */
 export const KNOWN_EVERY = 5;
@@ -196,11 +196,13 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
       const moving = world.ships.find((x) => x.id === k!.id);
       if (moving) k.seen = motionOf(world, moving);
       const ship = !k.named ? world.ships.find((x) => x.id === k!.id) : undefined;
-      // Her name read on her stern (T27): within NAME_READ, seen from the deck.
-      if (ship && seen.deck > 0 && Math.hypot(target.x - v.ship.x, target.y - v.ship.y) <= NAME_READ) {
+      // Her name read on her stern (T27, T156): by the glass when she shows it us, or close aboard from any side.
+      const how = ship && seen.deck > 0 ? nameReadable(world, v, ship) : null;
+      if (how) {
         const was = nameOf(world, k);
         k.named = true;
-        if (ours) events.push({ t: world.t, type: "NameRead", significance: 1, data: { id: k.id, was, name: nameOf(world, k), how: "stern" } });
+        delete k.supposed;
+        if (ours) events.push({ t: world.t, type: "NameRead", significance: 1, data: { id: k.id, was, name: nameOf(world, k), how } });
       }
       if (ship && !k.named) {
         const name = nameOf(world, k), rigBefore = k.made?.rig !== undefined;

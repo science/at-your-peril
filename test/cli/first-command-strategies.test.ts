@@ -66,9 +66,10 @@ describe("the first command, played by other plans", () => {
       expect(answer).toMatch(/A shot across her bows, aye aye, sir/);
       struck += until(g, () => state(w, "marie-jeanne") === "struck", 4);
     }
-    expect(struck).toMatch(/Marie-Jeanne has struck, sir! Send the cutter/);
-    expect(say(g, "send the cutter to take possession of the Marie-Jeanne")).toMatch(/Mr Lisle will take her to Marie-Jeanne/);
-    expect(until(g, () => state(w, "marie-jeanne") === "taken", 40)).toMatch(/Marie-Jeanne is ours, sir/);
+    // Struck on our beam, her stern not shown: her name not read yet (T156), she is called as our people know her.
+    expect(struck).toMatch(/(?:Marie-Jeanne|chasse-marée) has struck, sir! Send the cutter/);
+    expect(say(g, `send the cutter to take possession of ${called(w, "marie-jeanne")}`)).toMatch(/Mr Lisle will take her to /);
+    expect(until(g, () => state(w, "marie-jeanne") === "taken", 40)).toMatch(/Marie-Jeanne is ours, sir|is ours, sir: her papers name her the Marie-Jeanne/);
     expect(say(g, "signal the Marie-Jeanne to make for Plymouth")).toMatch(/the Marie-Jeanne's pendant, and seventy-six with the number for Plymouth/);
     expect(until(g, () => false, 6)).toMatch(/Marie-Jeanne (answers|has answered)/);
   });

@@ -23,6 +23,7 @@ import { canMakeOut, judgeHer } from "./stages.ts";
 import { studyLooks } from "./character.ts";
 import type { Ruling } from "./rulings.ts";
 import { ours, type Vessel, type World } from "./world.ts";
+import { nameReadable } from "./stern.ts";
 
 /** Her sails are named within this (m; ESTIMATE: as the officers make out a sail shot away, `DETAIL_RANGE` in seen.ts, written out
  * here because known.ts, which imports this module, is itself imported by seen.ts: the constant may not be ready yet). */
@@ -57,7 +58,7 @@ export interface Study {
   base: StudyBase;
 }
 
-export type StudyResult = { ok: true; study: Study; harmTooFar?: true } | { ok: false; why: "below" | "unknown" | "not-in-sight" | "own-boat" };
+export type StudyResult = { ok: true; study: Study; harmTooFar?: true; /** Her name read on her stern by this study (T156). */ nameRead?: true } | { ok: false; why: "below" | "unknown" | "not-in-sight" | "own-boat" };
 
 /** Her true way over the ground (deg, kn). */
 function wayOf(world: World, her: Vessel): { course: number; speedKn: number } {
@@ -121,11 +122,14 @@ export function studyHer(world: World, id: string, opts: { steady?: boolean; har
       s.looks = studyLooks(judgeHer(world, us, her));
     }
   }
+  // Her name on her stern, read by the captain himself (T156): at once, and no officer says it after.
+  let nameRead: true | undefined;
+  if (!k.named && nameReadable(world, us, her)) { k.named = true; delete k.supposed; nameRead = true; }
   if (opts.harm && s.harm === undefined) {
-    if (d > DETAIL_RANGE) return { ok: true, study: s, harmTooFar: true };
+    if (d > DETAIL_RANGE) return { ok: true, study: s, harmTooFar: true, ...(nameRead ? { nameRead } : {}) };
     s.harm = inAction(her) ? herHarm(her, d, true) : null;
   }
-  return { ok: true, study: s };
+  return { ok: true, study: s, ...(nameRead ? { nameRead } : {}) };
 }
 
 /** Why a study was dropped (T126): she is gone, it is old, or she has altered course, speed, sail, masts or struck. */

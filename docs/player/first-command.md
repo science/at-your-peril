@@ -100,8 +100,8 @@ sighted, on her mark, the chart and the god view, until she is named or supposed
   known once her ports are counted ("The brig is a gun-brig of 12 guns, sir: the Vigilante.") or
   she fires on you under her colours.
 - **The merchants** are four chasse-marées, alike in rig and size. Each is "the chasse-marée"
-  until her name is read on her stern within two cables, or her papers name her when she is
-  taken.
+  until her name is read on her stern (within 3 cables when she shows it you, and at once through
+  your own glass; see the sight page), or her papers name her when she is taken.
 - **Sails alike are told apart by where they lie**: "the chasse-marée on the starboard bow", "the
   nearer lugger ahead". In an order you may say so, or "the nearest sail", "the nearest
   chasse-marée". "Her" is the sail you are closing or keeping station on.

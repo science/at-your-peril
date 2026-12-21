@@ -119,8 +119,14 @@ your people call her by what they know.
    and in view, so not when she is end-on. From then on she is "the brig-sloop", and still answers
    to "the brig". If he had supposed her something else, he says so: "She's no gun-brig after all,
    sir: the brig is a brig-sloop of 18 guns."
-6. **Her name:** read on her stern with the glass within two cables, from the deck: "Officer of the
-   watch: The chasse-marée is the Jeune Adèle, sir: I can read her name on her stern." A prize
+6. **Her name:** read on her stern, painted there with her port, when she shows it you: within 60
+   degrees of stern-on, her quarter or her stern, not her beam or her bow. The officer of the watch
+   reads it with his glass within 3 cables, a man-of-war's larger letters within 5, and less far in
+   haze, fog or failing light: "Officer of the watch: She's showing us her stern, sir: Jeune
+   Adèle." Your own glass reads it at once when you study her in range with her stern to you:
+   "You read her name on her stern: the Jeune Adèle." (on the deck page, her name then shows in
+   the glass), and no officer says it after. Close aboard, within a cable, it is read from any
+   side: "The chasse-marée is the Jeune Adèle, sir: I can read her name on her stern." A prize
    taken is known by her papers: "First lieutenant: The chasse-marée is ours, sir: her papers name
    her the Jeune Adèle." From then on she is called by her name, and answers to it in your orders.
 

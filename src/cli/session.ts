@@ -1375,7 +1375,8 @@ function studyCommand(s: Session, rest: string[]): string[] {
   const harm = r.harmTooFar ? "too far to make out her harm" : f.harm;
   // Her force counted already (T147, 13): the glass shows the captain no less than his officers made out.
   const her = world.ships.find((v) => v.id === id)!, counted = k.made?.force !== undefined ? `${stageWords(her.cls, "force")}, by her ports counted; ` : "";
-  return [`Through the glass, ${who.startsWith("a ") ? who : `the ${who.replace(/^the /, "")}`}: ${speed}; ${f.sails ?? `${counted}too far to make out her sails`}${harm ? `; ${harm}` : ""}.`];
+  const read = r.nameRead ? [`You read her name on her stern: ${who.startsWith("the ") ? who : `the ${who}`}.`] : [];
+  return [...read, `Through the glass, ${who.startsWith("a ") ? who : `the ${who.replace(/^the /, "")}`}: ${speed}; ${f.sails ?? `${counted}too far to make out her sails`}${harm ? `; ${harm}` : ""}.`];
 }
 
 /** The vessel a study names: by her id (as the deck page sends it), or by the name the ship knows her by, never her true one. */

@@ -24,6 +24,22 @@ evidence confirms or contradicts them.
 Period quotations come from OCR of scans, with spelling lightly regularised. A mile here is a
 nautical mile (1,852 m) unless stated. A league is three miles.
 
+## Her name on her stern (T156, 2026-12-20)
+
+- **British and Irish merchant ships.** The Registry Act of 1786 (26 Geo. III c. 60) made registration compulsory for
+  every decked ship over fifteen tons (crewlist.org.uk's summary of the legislation:
+  https://crewlist.org.uk/about/legislation). Its own clause on the stern was not reached in this pass. The Irish
+  Registry of Ships Act of 1787 has it: the owners are to "paint, or cause to be painted in white or yellow Roman
+  letters, of length not less than four inches, upon a black ground, on some conspicuous part of the stern" her name
+  and the port she belongs to (https://www.irishstatutebook.ie/1787/en/act/pub/0023/sec0022.html). That the British
+  Act of 1786 says the same is an inference, since the Irish act followed it, not yet confirmed from its text.
+- **French ships.** Whether a French law of the 1790s required the same is not confirmed. The search reached the
+  Convention's navigation act of 21 September 1793, but not its text. The game assumes a name on the stern (since T27).
+- **Men-of-war** carried their names in larger carved or painted letters on the stern.
+- **The game's ranges** (`src/orders/stern.ts`, ESTIMATES): four-inch letters through a glass of 8 on a rolling deck
+  are read within 3 cables, a man-of-war's within 5, while she shows her stern (within 60 degrees of stern-on) and
+  the air lets enough of her through; within a cable from any side.
+
 ## Main sources
 
 New in this note (the sources of `sighting.md` are not listed again):
