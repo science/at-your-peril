@@ -38,6 +38,15 @@ describe("coming to an anchor at the captain's spot (anchoring.md, M6 and A5; th
     expect(v.comingTo).toBeUndefined();
   });
 
+  it("hove to she still forereaches (six points, a fresh breeze): he lays her yards aback, and lets go as her way comes off", () => {
+    // (T141: hove to at six points in a fresh breeze the sloop carries a knot through the water, and the anchor waited
+    // for her way to come off for as long as she lay there.)
+    const { w, v } = standingIn({ windKn: 24 });
+    comeTo(w, v, {});
+    rideFor(w, 6);
+    expect(tackleOf(v)[0]!.where).toBe("down");
+  });
+
   it("'anchor in twelve metres': he stands on with the lead going until it gives the depth, and anchors there", () => {
     const { w, v } = standingIn({ y: -1100 });
     const want = 12;

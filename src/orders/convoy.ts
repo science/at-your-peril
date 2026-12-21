@@ -23,7 +23,7 @@ import { takePrize } from "./prizes.ts";
 import { noteOurShots, stepPress } from "./press.ts";
 import { stepRetake } from "./retake.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
-import { norm180, POINT } from "../core/angles.ts";
+import { norm180, norm360, POINT } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { BECALMED, beaufortForce } from "../weather/beaufort.ts";
@@ -45,7 +45,8 @@ import { CHALLENGE_RANGE, endChallenge, gainTime, makeChallenge, type Challenge 
 import { beatToQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
 import { visibleAt } from "../weather/visibility.ts";
-import { ours, seedFor, type Vessel, type World } from "./world.ts";
+import { envOf, ours, seedFor, type Vessel, type World } from "./world.ts";
+import { startBoxOff } from "../crew/manoeuvres.ts";
 import { sightOf } from "./sight.ts";
 import { hasStruck } from "./strike.ts";
 
@@ -756,6 +757,26 @@ function run(w: World, v: Vessel): void {
  * fog and within the angle that SHUN subtends at her range of the straight way; then the course that passes her at
  * SHUN on the fog's side. Inside SHUN she bears away square from her.
  */
+/** Her head this far inside the closest she lies, and her way under this (m/s), she lies in irons. */
+const IRONS_INSIDE = 10, IRONS_WAY = 0.5;
+
+/** A heading she can lie: one in the wind's eye is steered close-hauled on the nearer tack (T141). */
+function lyingHeading(w: World, v: Vessel, h: number): number {
+  const wind = w.wind.meanDir + w.wind.veer, close = v.crew.weatherliness.closeHauledTwa, off = norm180(h - wind);
+  return Math.abs(off) < close ? Math.round(norm360(wind + (off >= 0 ? close : -close))) : h;
+}
+
+/**
+ * In irons with no way and no manoeuvre in hand, he boxes her off onto the tack that serves (T141: the anchorage's
+ * stranger, weighed from two anchors head to wind, lay an hour in irons with the helm alone).
+ */
+function castOutOfIrons(w: World, v: Vessel, heading: number): void {
+  if (v.crew.manoeuvre) return;
+  const wind = w.wind.meanDir + w.wind.veer, close = v.crew.weatherliness.closeHauledTwa;
+  if (Math.abs(norm180(wind - v.ship.heading)) >= close - IRONS_INSIDE || v.ship.u >= IRONS_WAY) return;
+  v.crew.manoeuvre = startBoxOff(v.ship, envOf(w, v.ship), close, norm180(wind - heading) >= 0 ? 1 : -1);
+}
+
 function fogHeading(w: World, v: Vessel): number {
   const fog = w.convoy!.fog, us = ours(w).ship;
   const straight = bearingTo(v.ship, fog), range = rangeTo(v.ship, us);
@@ -1169,7 +1190,11 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
         if (rangeTo(v.ship, c.fog) < CABLE * 3 || rangeTo(us.ship, v.ship) >= ESCAPED) {
           cv.state = "escaped";
           out.push(ev(w, "MerchantEscaped", 1, { vessel: v.id, name: v.ship.name, ...(c.stranger ? { seaward: true } : {}) }));
-        } else issueOrder(w, { kind: "steer", heading: fogHeading(w, v) }, v);
+        } else {
+          const heading = lyingHeading(w, v, fogHeading(w, v));
+          castOutOfIrons(w, v, heading);
+          if (!v.crew.manoeuvre) issueOrder(w, { kind: "steer", heading }, v);
+        }
         break;
       default:
         break;

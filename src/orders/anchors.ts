@@ -764,6 +764,9 @@ export interface ComingTo {
   side?: number;
   /** The anchor has bitten since it was let go. */
   bitten?: boolean;
+  /** Hove to with way still on, how long (s); and whether he has laid her yards aback to take it off (T141). */
+  wayOn?: number;
+  aback?: boolean;
   /** The cable veered: since when, and how far the anchor had slid then (m); `last`, how far at the last step. */
   veered?: { t: number; slid: number; last?: number };
 }
@@ -783,6 +786,8 @@ export const COMMON_SCOPE = 5, LONG_SCOPE = 7;
 export const LONG_SCOPE_KN = 21;
 /** He lets go when her way through the water is under this (m/s): about half a knot. */
 const WAY_OFF = 0.3;
+/** Hove to with way on, how long he waits before laying her yards aback to take it off (s). */
+const WAY_ON_WAIT = 60;
 
 /**
  * The scope he plans her swing for: the long service if it blows a strong breeze, or the level's orders look for a
@@ -912,7 +917,17 @@ function stepComingTo(world: World, v: Vessel): GameEvent[] {
     return [];
   }
   if (c.phase === "rounding-to") {
-    if (Math.abs(v.ship.u) > WAY_OFF) return [];
+    // Hove to she may still forereach (T141: the sloop at six points carries a knot in a fresh breeze): after a minute
+    // he lays her square yards aback, the head yards with the main, and she gathers sternway; he lets go as it comes.
+    const m = v.crew.manoeuvre;
+    if (!c.aback && m?.kind === "heave-to" && m.done && v.ship.u > WAY_OFF) c.wayOn = (c.wayOn ?? 0) + DT;
+    if (!c.aback && (c.wayOn ?? 0) >= WAY_ON_WAIT && v.cls.sails.some((x) => x.kind === "square")) {
+      c.aback = true;
+      v.crew.manoeuvre = null;
+      for (const g of ["fore", "main"] as const) v.ship.trim[g].mode = "aback";
+      orderHelm(v.crew, { kind: "rudder", angle: 0 });
+    }
+    if (v.ship.u > WAY_OFF || (!c.aback && v.ship.u < -WAY_OFF)) return [];
     // The cable still being bent: she lies hove to until the anchor is cock-billed.
     if (!a.bent || a.work?.kind === "bend") return [];
     const depth = Math.max(0, depthAt(world, hawseOf(v)));
@@ -921,6 +936,7 @@ function stepComingTo(world: World, v: Vessel): GameEvent[] {
     veerTo(world, v, c.anchor, Math.round((scope * depth) / FATHOM) * FATHOM);
     belay(world, v);
     orderHelm(v.crew, { kind: "rudder", angle: 0 });
+    if (c.aback) for (const g of ["fore", "main"] as const) v.ship.trim[g].mode = "auto"; // the yards laid aback to stop her
     if (v.cls.presets["bare poles"]) issueOrder(world, { kind: "make-sail", preset: "bare poles", own: true }, v);
     c.phase = "veering";
     return [];

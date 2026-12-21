@@ -50,7 +50,8 @@ describe("the anchors in the frame (anchoring.md, A11)", () => {
   });
 
   it("dragging: the track it has dragged along the ground since it last held", () => {
-    const { w } = riding({ windKn: 34, scope: 5, sea: 4.8 });
+    // (Scope 3 since T141: the recalibrated sloop held at five for the hour.)
+    const { w } = riding({ windKn: 34, scope: 3, sea: 4.8 });
     let x: ReturnType<typeof snapshot>["ships"][number]["anchors"] = undefined;
     for (let m = 0; m < 60 && !x?.[0]?.dragFrom; m++) { rideFor(w, 1); x = snapshot(w).ships[0]!.anchors; }
     const a = x![0]!;
