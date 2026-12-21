@@ -152,7 +152,7 @@ export function perceive(world: World): CaptainView {
     sails: sailsSet(world),
     ...sweepsSaid(world),
     sea: seaDescription(world.sea.waveHeight),
-    order: ours(world).order ? describeOrder(ours(world).order!.spec) : null,
+    order: ours(world).order ? describeOrder(ours(world).order!.spec) : heldCourse(ours(world)),
     sailOrder: ours(world).sailOrder ? describeOrder(ours(world).sailOrder!.spec) : null,
     activity: activity(world),
     mark: task ? {
@@ -462,6 +462,17 @@ export function declinedWords(spec: OrderSpec): string {
   if (spec.kind === "repair" && spec.what === "sails") return "The sailmaker will have no more hands: he and his mates go on with the sails as they are.";
   const what = spec.kind === "make-sail" ? `set ${spec.preset}` : spec.kind === "pumps" && !spec.stop ? "send men to the pumps" : describeOrder(spec);
   return `We'll not ${what}.`;
+}
+
+/**
+ * A course the captain ordered that the master holds her off while cut braces leave yards aback on it (full-and-by.ts,
+ * keepCourse): the standing order is done, and the status would read "Orders: none" (T147, 15).
+ */
+function heldCourse(v: Vessel): string | null {
+  const o = v.crew.helm.order;
+  if (o.kind !== "course" || !o.off || o.ordered === undefined) return null;
+  const groups = o.held ?? [], gear = groups.length > 1 ? `${groups.slice(0, -1).join(", ")} and ${groups.at(-1)}` : groups[0];
+  return `steer ${compassName(o.ordered)} (held to ${compassName(o.heading)}${gear ? ` till the ${gear} braces are knotted` : ""})`;
 }
 
 export function describeOrder(spec: OrderSpec): string {

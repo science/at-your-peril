@@ -20,7 +20,8 @@ east, 180 south, 270 west.
     says so once: "She'll not hold W by S with the fore braces cut, sir: the best she'll lie is NW
     by N till they're knotted." A point or less off it he steers without a word. When the braces
     are knotted he comes back to your course: "The fore braces are knotted, sir: she'll hold W by S
-    now."
+    now." Meanwhile `status` shows "Orders: steer W by S (held to NW by N till the fore braces are
+    knotted)".
 - `steer ESE 9.3 cables`, `steer 330 for 2 miles`: a course for a set distance. When she has
   run it, the officer reports, and `next` stops there. A cable is a tenth of a nautical mile.
 - `two points to starboard`, `ten degrees to port`, `a point to larboard`: a turn from the

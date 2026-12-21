@@ -11,6 +11,7 @@ import { KNOT } from "../../src/core/units.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { perceive } from "../../src/present/view.ts";
 import { brigBracesCut } from "./support.ts";
 
 const twaOf = (w: World) => norm180(200 - ours(w).ship.heading);
@@ -51,6 +52,17 @@ describe("a course ordered with the fore braces cut (T128, part 4)", () => {
     expect(told).toHaveLength(1);
     expect(describeEvent(told[0]!, w)).toMatch(/Master: The fore braces are knotted, sir: she'll hold W by S now\.$/);
     expect(Math.abs(norm180(ours(w).ship.heading - 259))).toBeLessThan(10);
+  }, 60_000);
+
+  // T147, 15 (the agent's UAT of 2026-12-20, game b, 09:48): held off so, the status read "Orders: none".
+  it("held off, the captain's view names the course ordered and the one she is held to", () => {
+    const w = brigBracesCut({ foreBrace: 104 });
+    issueOrder(w, { kind: "steer", heading: 259 });
+    watch(w, 600);
+    expect(perceive(w).order).toMatch(new RegExp(`^steer W by S \\(held to ${POINT_NAME} till the fore braces are knotted\\)$`));
+    delete ours(w).ship.fouled;
+    watch(w, 400, 300);
+    expect(perceive(w).order ?? "").not.toMatch(/held/);
   }, 60_000);
 
   it("a course well off the wind, where the yards draw as they are: steered as ordered, and nothing said", () => {
