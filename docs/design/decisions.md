@@ -3,6 +3,18 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-21 (T173 part 2: test workers' heaps capped at 384 MB)
+
+The user's choice in the performance survey's interview ("smaller test workers").
+
+- **384 MB of old space and 16 MB semi-spaces for every test worker,** where it was 1 GB. Why: a worker's live data
+  is 60 to 150 MB; the rest of its memory was garbage that V8 had not yet collected, because it was allowed to grow
+  instead. Measured, the same tests take a quarter less memory and no more time.
+- **One cap for the whole pool.** If a file runs out of heap the cap is raised for all and the file named, not
+  given a pool of its own: one number to reason about.
+- **A worker is reckoned at 300 MB, where it was 450,** wherever workers are counted (the gate's requests, and
+  vitest's own rule when run directly).
+
 ## 2026-12-21 (T173 part 1: the gate for heavy jobs)
 
 The user's choice in the performance survey's interview: a gate as a script first, with no change to coord.

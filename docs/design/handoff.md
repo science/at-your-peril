@@ -595,6 +595,19 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T173 part 2: smaller test workers (2026-12-21, perf-survey worktree)
+
+- **A test worker's heap is capped at 384 MB of old space and 16 MB semi-spaces** (`vitest.config.ts`,
+  `WORKER_HEAP_MB` and `WORKER_YOUNG_MB`); it was 1 GB. V8 collects lazily while a heap may grow, so the larger cap
+  kept garbage resident. Why it is safe: the most any heap grew to in a whole run was 239 MB.
+- **Measured:** eight heavy files on seven workers, 2,616 MB at the peak before and 1,972 MB after, the largest
+  worker 359 MB and 251 MB; the smoke set 2,266 MB and 1,939 MB, the largest worker 365 MB and 275 MB
+  (`docs/review/test-throughput.md`, "Smaller workers").
+- **A worker is reckoned at 300 MB, where it was 450:** in `vitest.config.ts` (`WORKER_MB`, for vitest run
+  directly) and in what `scripts/test.sh` asks the gate for each worker.
+- **If a test file runs out of heap,** raise `WORKER_HEAP_MB` for the whole pool and name the file in the comment
+  beside it. `test/scripts/worker-heap.test.ts` checks that the worker it runs in has the cap.
+
 ### T173 part 1: the gate for heavy jobs (2026-12-21, perf-survey worktree)
 
 The first remedy of the performance survey (`docs/review/performance-survey.md`, option 1; the user chose "script

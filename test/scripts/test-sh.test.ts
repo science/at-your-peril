@@ -312,19 +312,19 @@ describe("the gate: what each kind of run asks for", () => {
   });
 
   it("the smoke set asks for the type check and two to four workers, or as many as SMOKE_WORKERS says", () => {
-    expect(needs("smoke")).toBe("--mb 1024 --cores 1 --workers 2-4 --mb-each 350 --label the smoke set");
+    expect(needs("smoke")).toBe("--mb 1024 --cores 1 --workers 2-4 --mb-each 300 --label the smoke set");
     expect(sh(["--gate-needs", "smoke"], { env: { SMOKE_WORKERS: "6" } }).out).toContain("2-6");
   });
 
   it("the full suite asks for the type check and at least four workers, up to six tenths of the cores", () => {
-    expect(needs()).toMatch(/^--mb 1024 --cores 1 --workers \d+-\d+ --mb-each 400 --label the full suite$/);
+    expect(needs()).toMatch(/^--mb 1024 --cores 1 --workers \d+-\d+ --mb-each 300 --label the full suite$/);
     expect(needs("all")).toBe(needs());
-    expect(needs("unit")).toMatch(/^--mb 384 --cores 1 --workers \d+-\d+ --mb-each 400 --label every test$/);
+    expect(needs("unit")).toMatch(/^--mb 384 --cores 1 --workers \d+-\d+ --mb-each 300 --label every test$/);
   });
 
   it("an area run asks for one worker at least and takes what is free", () => {
-    expect(needs("test/orders")).toMatch(/^--mb 384 --cores 1 --workers 1-\d+ --mb-each 400 --label tests test\/orders$/);
-    expect(needs("files", "a.test.ts")).toMatch(/^--mb 384 --cores 1 --workers 1-\d+ --mb-each 400 --label files a.test.ts$/);
+    expect(needs("test/orders")).toMatch(/^--mb 384 --cores 1 --workers 1-\d+ --mb-each 300 --label tests test\/orders$/);
+    expect(needs("files", "a.test.ts")).toMatch(/^--mb 384 --cores 1 --workers 1-\d+ --mb-each 300 --label files a.test.ts$/);
     expect(needs("trials")).toMatch(/--workers 1-\d+ .*--label the trials' tests$/);
     expect(needs("command")).toMatch(/--workers 1-\d+ .*--label the order parser's tests$/);
   });
@@ -363,7 +363,7 @@ describe("the gate: what each kind of run asks for", () => {
     const dir = mkdtempSync(join(tmpdir(), "test-sh-gate-"));
     try {
       // A budget with room for the run itself and two workers of the four the run would take.
-      const gate = { GATE_DIR: join(dir, "gate"), GATE_MB: "1184", GATE_CORES: "8", GATE_AVAILABLE_MB: "100000", GATE_MARGIN_MB: "0", GATE_SMALL_MB: "0", GATE_SMALL_CORES: "0", AYP_GATE: "" };
+      const gate = { GATE_DIR: join(dir, "gate"), GATE_MB: "1024", GATE_CORES: "8", GATE_AVAILABLE_MB: "100000", GATE_MARGIN_MB: "0", GATE_SMALL_MB: "0", GATE_SMALL_CORES: "0", AYP_GATE: "" };
       const r = sh(["--gate-run", "files", "a.test.ts", "b.test.ts", "c.test.ts", "d.test.ts", "--", "bash", "-c", "echo workers=$AYP_GATE_WORKERS"], { env: gate });
       expect(r.out).toContain("workers=2");
     } finally {

@@ -84,7 +84,8 @@ cd "$(dirname "$0")/.."
 # of run asks, one argument to a line: a fixed amount (the type check, vitest's own process, a tool's one process),
 # and for a run of tests from the fewest to the most workers it can use. The gate grants as many as fit just now
 # (AYP_GATE_WORKERS). The figures are measured peaks (docs/review/performance-survey.md): the type check 0.75 GB warm
-# and 1.3 GB cold, a worker 250 to 480 MB, vitest's own process 0.33 GB, a browser test 2.1 to 2.4 GB.
+# and 1.3 GB cold, a worker up to 275 MB with its heap capped (vitest.config.ts; T173 part 2), vitest's own process
+# 0.33 GB, a browser test 2.1 to 2.4 GB.
 gate_needs() {
   local mode="${1:-all}" cores most least rest
   cores="$(nproc)"
@@ -93,28 +94,28 @@ gate_needs() {
   # What a run is called in a waiting line: its first argument's name, and how many more there are.
   rest() { if [ $# -eq 0 ]; then echo ""; elif [ $# -eq 1 ]; then echo " ${1##*/}"; else echo " ${1##*/} and $(( $# - 1 )) more"; fi; }
   case "$mode" in
-    all) printf '%s\n' --mb 1024 --cores 1 --workers "$least-$most" --mb-each 400 --label "the full suite" ;;
+    all) printf '%s\n' --mb 1024 --cores 1 --workers "$least-$most" --mb-each 300 --label "the full suite" ;;
     heap)
-      if [ $# -le 1 ]; then printf '%s\n' --mb 384 --cores 1 --workers "$least-$most" --mb-each 400 --label "the full suite, its heap measured"
-      else printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "heap$(rest "${@:2}")"; fi ;;
-    unit) printf '%s\n' --mb 384 --cores 1 --workers "$least-$most" --mb-each 400 --label "every test" ;;
+      if [ $# -le 1 ]; then printf '%s\n' --mb 384 --cores 1 --workers "$least-$most" --mb-each 300 --label "the full suite, its heap measured"
+      else printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 300 --label "heap$(rest "${@:2}")"; fi ;;
+    unit) printf '%s\n' --mb 384 --cores 1 --workers "$least-$most" --mb-each 300 --label "every test" ;;
     check)
       local files=$(( $# - 1 )); [ "$files" -le 4 ] || files=4; [ "$files" -ge 1 ] || files=1
       printf '%s\n' --mb 1024 --cores 1 --workers "1-$files" --mb-each 300 --label "check$(rest "${@:2}")" ;;
-    smoke) printf '%s\n' --mb 1024 --cores 1 --workers "2-${SMOKE_WORKERS:-4}" --mb-each 350 --label "the smoke set" ;;
+    smoke) printf '%s\n' --mb 1024 --cores 1 --workers "2-${SMOKE_WORKERS:-4}" --mb-each 300 --label "the smoke set" ;;
     typecheck) printf '%s\n' --mb 1024 --cores 1 --label "the type check" ;;
     viz) printf '%s\n' --mb 2304 --cores 3 --label "the god view's browser test" ;;
     deck) printf '%s\n' --mb 2304 --cores 3 --label "the deck's browser test" ;;
     golden | bench | profile | keeper | ways | stages | escorts | balance) printf '%s\n' --mb 640 --cores 1 --label "$mode$(rest "${@:2}")" ;;
     counts) printf '%s\n' --mb 384 --cores 1 --label "counts" ;;
-    files) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "files$(rest "${@:2}")" ;;
-    slow) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "slow$(rest "${@:2}")" ;;
-    trials) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "the trials' tests" ;;
-    command) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "the order parser's tests" ;;
-    live | live-model) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "the order parser's tests, live" ;;
+    files) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 300 --label "files$(rest "${@:2}")" ;;
+    slow) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 300 --label "slow$(rest "${@:2}")" ;;
+    trials) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 300 --label "the trials' tests" ;;
+    command) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 300 --label "the order parser's tests" ;;
+    live | live-model) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 300 --label "the order parser's tests, live" ;;
     *) # The patterns as they were typed: a folder's name alone ("orders") says less than its path.
-      if [ $# -eq 1 ]; then printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "tests $1"
-      else printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 400 --label "tests $1 and $(( $# - 1 )) more"; fi ;;
+      if [ $# -eq 1 ]; then printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 300 --label "tests $1"
+      else printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each 300 --label "tests $1 and $(( $# - 1 )) more"; fi ;;
   esac
 }
 if [ "${1:-}" = "--gate-needs" ]; then gate_needs "${@:2}"; exit; fi # for testing what each kind of run asks

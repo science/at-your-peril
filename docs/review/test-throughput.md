@@ -143,10 +143,11 @@ The budget is the machine's memory less 3 GB (8,864 MB on dev-1) and every core 
 - The type check alone: 1,024 MB and one core.
 - A `check` step: 1,024 MB for the type check and vitest's own process, and 300 MB and a core for each worker, one
   worker for each file named up to four. One file is 1,324 MB and two cores.
-- The smoke set: 1,024 MB, and two to four workers at 350 MB (2,424 MB with four).
-- The whole suite: 1,024 MB, and four to seven workers at 400 MB (3,824 MB with seven). coord's suite on staging
+- The smoke set: 1,024 MB, and two to four workers at 300 MB (2,224 MB with four).
+- The whole suite: 1,024 MB, and four to seven workers at 300 MB (3,124 MB with seven). coord's suite on staging
   is this run, so it holds its share of the budget like any other job.
-- An area's tests (`./scripts/test.sh test/orders`): 384 MB, and one to seven workers at 400 MB.
+- An area's tests (`./scripts/test.sh test/orders`): 384 MB, and one to seven workers at 300 MB.
+- (A worker was asked at 350 to 400 MB until part 2 capped its heap the same day; see "Smaller workers" below.)
 - A browser test (`deck`, `viz`): 2,304 MB and three cores. It now runs its one file on one worker, where it used
   to start seven.
 - A tool of one process (`golden`, `bench`, `profile`, `keeper`, `ways`, `stages`, `escorts`, `balance`, and
@@ -209,6 +210,31 @@ Alone, the suite takes 333 to 390 s and such a check step 7 to 12 s.
   which the gate allows. The gate earns its keep in the case this measure does not reach: a fourth and fifth heavy
   job (a sail table, a browser test, a second session's smoke set) that would have started regardless and now
   waits, or starts on fewer workers.
+
+## Smaller workers (T173 part 2, 2026-12-21)
+
+A test worker is a node process that vitest starts to run test files. Its memory is mostly V8's heap, in two parts:
+the old space, where objects that survive live, and the young space, where new objects are made and most die. V8
+collects garbage lazily: while the heap may still grow it prefers growing to collecting. So the limit a process is
+given decides how much dead data it keeps resident, as well as how much live data it may hold.
+
+- **The cap is now 384 MB of old space and 16 MB semi-spaces for the young** (`--max-old-space-size=384
+  --max-semi-space-size=16`, in `vitest.config.ts`). It was 1 GB of old space with the young space left to V8.
+  A worker's live heap is 60 to 150 MB and the most any heap grew to in a whole run was 239 MB (below), so the cap
+  leaves room for every test there is.
+- **Measured, the same files before and after.** Eight heavy files on seven workers (the first command's demos and
+  strategies, working up, a match, the sail tables' test, the profile's, thick weather): the whole tree peaked at
+  2,616 MB before and 1,972 MB after; the largest worker 359 MB before and 251 MB after; 43 s and 31 s. The smoke
+  set on four workers with the type check: 2,266 MB before and 1,939 MB after; the largest worker 365 MB and 275 MB;
+  83 s and 73 s. The times are not a gain to count on: the machine was busier during the runs before.
+- **What a worker is reckoned at: 300 MB, where it was 450.** That is the figure the gate is asked for each worker
+  (`gate_needs` in `scripts/test.sh`), and the figure `vitest.config.ts` uses when vitest is run directly. A suite
+  on seven workers now asks the gate for 3,124 MB where it asked 3,824.
+- **If a test file runs out of heap** (the worker ends with "JavaScript heap out of memory"), the ticket's rule is
+  to raise the cap for the whole pool, in `vitest.config.ts`, and name the file in the comment there. A cap for one
+  file would need a pool of its own.
+- `test/scripts/worker-heap.test.ts` reads the limit of the worker it runs in, so a config that stops applying the
+  cap fails a test.
 
 ## The heap, file by file (one full run, 2026-12-17)
 
