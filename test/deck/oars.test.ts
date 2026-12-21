@@ -1,0 +1,26 @@
+/** A boat's oars drawn (T167, the user's UAT). */
+import { describe, expect, it } from "vitest";
+import { oarPoses, STROKE_S, SWEEP_DEG } from "../../tools/deck/src/oars.ts";
+
+describe("a boat's oars (T167)", () => {
+  it("none while she sails; her oars in pairs, a side each, while pulled or lying on them: fewer for the jolly boat than the cutter", () => {
+    expect(oarPoses(8, 6.9, "sail", 0)).toEqual([]);
+    expect(oarPoses(8, 6.9, "oars", 0)).toHaveLength(8);
+    expect(oarPoses(4, 4.4, "lying", 0)).toHaveLength(4);
+    expect(oarPoses(8, 6.9, "oars", 0).filter((o) => o.side === 1)).toHaveLength(4);
+  });
+
+  it("pulled, they sweep slowly with the stroke; lying on her oars, they stay square and still", () => {
+    const at = (t: number) => oarPoses(8, 6.9, "oars", t)[0]!.swing;
+    expect(Math.abs(at(STROKE_S / 4))).toBeCloseTo(SWEEP_DEG, 6);
+    expect(at(STROKE_S / 4)).toBeCloseTo(-at((3 * STROKE_S) / 4), 6);
+    expect(STROKE_S).toBeGreaterThanOrEqual(2);
+    for (const t of [0, 0.7, 1.9]) expect(oarPoses(4, 4.4, "lying", t).every((o) => o.swing === 0 && o.dip === 0)).toBe(true);
+  });
+
+  it("the pairs stand along her middle half, forward to aft", () => {
+    const xs = oarPoses(8, 6.9, "oars", 0).filter((o) => o.side === 1).map((o) => o.x);
+    expect(xs[0]).toBeCloseTo(6.9 / 4, 6);
+    expect(xs.at(-1)).toBeCloseTo(-6.9 / 4, 6);
+  });
+});

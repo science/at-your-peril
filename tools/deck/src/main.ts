@@ -662,6 +662,9 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   for (const s of model.shape.sails) sails[s.id] = { shown: set.has(s.id), reef: 0, gear: false, flogging: false };
   const braces: Record<string, number> = {};
   if (t.trim) for (const [g, b] of Object.entries(t.trim)) if (b !== undefined) braces[g] = b;
+  // A boat's oars, out while she is pulled or lies on them; her mast stepped only under sail (T167). Before update, which hides the mast.
+  // On her boat rope alongside her oars are boated: she is held by the rope, not her oars.
+  if (t.boat) oarsDrawn.set(t.id, model.oars(t.alongside ? "sail" : t.boat.going, t.alongside ? 0 : t.boat.oars, wall));
   model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, windSpeed: f.wind.speed, time: wall, colours: t.colours ?? null, pennant: t.colours ?? null });
   model.holes(holes.of(t.id));
   model.fade(Math.sqrt(t.air), fogColour);
@@ -1009,6 +1012,9 @@ function drawAim(f: PovFrame): void {
   el.hidden = !at;
   if (at) { el.style.left = `${at.x}px`; el.style.top = `${at.y}px`; }
 }
+
+/** How many oars each boat in sight has drawn out (T167), for the browser test. */
+const oarsDrawn = new Map<string, number>();
 
 /** The course mark's glide (T165 item 6, ribbon.ts): kept from one picture to the next. */
 let courseGlideState: Glide | null = null;
@@ -1706,6 +1712,7 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   },
   /** The shot holes the page has seen, by ship ("own" for ours) (T17). */
   holes: (id: string) => holes.of(id),
+  oars: (id: string) => oarsDrawn.get(id) ?? 0,
   /** Her guns that may go to a chase port, as drawn (T17). */
   chaseDrawn: () => own?.chaseDrawn() ?? [],
   /** Her pitch as the picture shows it (deg), under the F8 setting. */

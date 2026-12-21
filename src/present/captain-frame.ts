@@ -31,6 +31,7 @@ import { lyingFast } from "../orders/anchor-watch.ts";
 import { inIrons } from "../crew/under-way.ts";
 import { compassName, norm360, POINT } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
+import { boatGoing } from "../orders/boats.ts";
 import { clarity, eyeOf, judgedRange, LANTERN_RANGE, lightClarity, momentOf, POSTS, seeing, showsLights, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
 import { skyLight } from "../weather/light.ts";
 import { numberWords } from "./brief.ts";
@@ -238,6 +239,11 @@ export interface SeenThing {
    * it; it is not a thing to be made out. She is in the frame however little of her shows over the rail.
    */
   alongside?: "larboard" | "starboard";
+  /**
+   * A boat: how she goes, under sail, under oars (pulled), or lying on her oars; and how many oars she pulls, by her crew
+   * (T167, the user's UAT: "Jolly boat shows no sail apparently while at sea").
+   */
+  boat?: { going: "sail" | "oars" | "lying"; oars: number };
   /** The colours she shows, when made out (model 4). */
   colours?: Nation;
   /** A vessel whose rig is made out: her heel, her yards and which sails are set (by sail id); her flags. */
@@ -438,6 +444,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     };
     const struck = struckLabel(world, v, me);
     if (struck) base.struck = struck;
+    if (v.cls.boat) base.boat = boatGoing(world, v);
     // Her colours: as last read of a strange sail; of one known by name, when they can be read now.
     const flown = named ? (colours(v) !== null && canMakeOut(world, me, "deck", v, "colours") ? colours(v) : null) : (k?.made?.colours?.nation ?? null);
     if (flown) base.colours = flown;

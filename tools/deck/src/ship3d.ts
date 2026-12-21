@@ -19,6 +19,7 @@ import { CLOTH_TILE, PLANK_TILE, grating, planks, sailcloth, sidePlanks } from "
 import { buildFlags, type Flags } from "./flags.ts";
 import { HAMMOCKS, nettingAt, sheerAt } from "./rail.ts";
 import { blocks } from "./blocked.ts";
+import { oarPoses } from "./oars.ts";
 
 /** How each sail stands, as the page knows it. */
 export interface SailLook {
@@ -65,6 +66,11 @@ export interface ShipModel {
   fade(air: number, toward: THREE.Color): void;
   /** Leave off the fine work (ratlines, running rigging, small fittings) beyond a few cables (m from the eye). */
   detail(distance: number): void;
+  /**
+   * A boat's oars (T167, oars.ts): out and sweeping while she is pulled, out and still lying on her oars, in while she
+   * sails; her mast is stepped only while she sails. Returns how many oars are drawn.
+   */
+  oars(going: "sail" | "oars" | "lying", count: number, time: number): number;
   /** Shot holes in her side (holes.ts): each drawn outside and in, where it struck. */
   holes(list: readonly { x: number; side: 1 | -1; z: number; scar?: true }[]): void;
   /** Each gun that may go to a chase port, as drawn: at its broadside port or the chase port, in or out, and which way it points (body x, y). */
@@ -312,6 +318,41 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
 
   const levelOf = (section: string) => (section.endsWith("-topgallant") ? 2 : section.endsWith("-top") ? 1 : 0);
   const runningPts: P3[] = [];
+  // A boat's oars (T167): made when first out, each a loom and blade turned about its rowlock; and whether her mast is stepped.
+  let oarGroup: THREE.Group | null = null, stepped = true;
+  const oarLength = 0.62 * h.lwl, oarMat = lambert(COLORS.mast);
+  const oarMesh = () => {
+    const loom = new THREE.CylinderGeometry(0.028, 0.035, oarLength, 6);
+    loom.rotateX(Math.PI / 2);
+    loom.translate(0, 0, oarLength * 0.2); // a fifth inboard of the rowlock, the rest outboard
+    const blade = new THREE.BoxGeometry(0.02, 0.14, oarLength * 0.22);
+    blade.translate(0, 0, oarLength * 0.59);
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(loom, oarMat), new THREE.Mesh(blade, oarMat));
+    return g;
+  };
+  const drawOars = (going: "sail" | "oars" | "lying", count: number, time: number): number => {
+    stepped = going === "sail";
+    const poses = oarPoses(count, h.lwl, going, time);
+    if (!poses.length) { if (oarGroup) oarGroup.visible = false; return 0; }
+    if (!oarGroup || oarGroup.children.length !== poses.length) {
+      if (oarGroup) { root.remove(oarGroup); oarGroup.traverse((x) => { if (x instanceof THREE.Mesh) x.geometry.dispose(); }); }
+      oarGroup = new THREE.Group();
+      for (let i = 0; i < poses.length; i++) oarGroup.add(oarMesh());
+      root.add(oarGroup);
+    }
+    oarGroup.visible = true;
+    const out = oarLength * 0.8, z0 = new THREE.Vector3(0, 0, 1);
+    poses.forEach((p, i) => {
+      const o = oarGroup!.children[i]!, half = halfBreadthAt(h.outline, p.x), sw = (p.swing * Math.PI) / 180;
+      // The blade at the water on the pull, lifted a little on the recovery.
+      const drop = Math.min(0.95, (h.rail + 0.05 - 0.2 * Math.min(0, p.dip)) / out);
+      const dir = new THREE.Vector3(-Math.sin(sw), -drop, p.side * Math.cos(sw)).normalize();
+      o.position.set(p.x, h.rail, p.side * half);
+      o.quaternion.setFromUnitVectors(z0, dir);
+    });
+    return poses.length;
+  };
   const chaseDrawn = () => Object.entries(chaseGroups).map(([gun, cg]) => {
     const there = cg.port[0]!.visible || cg.port[1]!.visible;
     const out = there ? cg.port[1]!.visible : cg.broad[1]!.visible || gunGroups[`${cg.side}:true:true`]!.visible;
@@ -379,7 +420,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       const lost = new Set(state.lost);
       for (const sec of sections) {
         const gone = [...lost].some((id) => id.startsWith(`${sec.mast}-`) && levelOf(id) <= sec.level);
-        sec.mesh.visible = !gone;
+        sec.mesh.visible = !gone && stepped;
       }
       if (bowsprit) bowsprit.visible = !lost.has("bowsprit");
       runningPts.length = 0;
@@ -478,6 +519,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       fine.visible = distance < 1500;
       if (ratlines) ratlines.visible = distance < 500;
     },
+    oars: drawOars,
     dispose() {
       root.traverse((x) => { if (x instanceof THREE.Mesh || x instanceof THREE.LineSegments) x.geometry.dispose(); });
       for (const { m } of materials) m.dispose();

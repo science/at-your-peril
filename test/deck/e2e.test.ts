@@ -152,11 +152,15 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(ahead.relative.length).toBeGreaterThan(3);
     await deck(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = 90; });
     await page.waitForFunction(() => { const w = (window as unknown as { __deck: { windDial(): Dial | null } }).__deck.windDial(); return !!w && Math.abs((w.wedge.from + w.wedge.to) / 2 - 90) < 1; }, undefined, { timeout: 5000 });
-    // Her head is off the ribbon's span looking abeam: pinned to its left end. The course ordered (make for No. 1) is marked.
+    // Her head is off the ribbon's span looking abeam: pinned to its left end. The course the level opens on is marked.
     expect((await d((h) => h.ribbon())).head!.pinned).toBe(-1);
     expect((await d((h) => h.ribbon())).course).not.toBeNull();
-    // Making for the buoy, the master steers: his mark, in its own colour (T165).
-    expect((await d((h) => h.ribbon())).by).toBe("master");
+    // A compass course is the captain's own: his mark, coral (T165).
+    expect((await d((h) => h.ribbon())).by).toBe("captain");
+    // Full and by, the master steers by the wind: his mark, pale blue with his word.
+    execute(session, "full and by");
+    execute(session, "wait 0.01");
+    await page.waitForFunction(() => (window as unknown as { __deck: { ribbon(): { by?: string } } }).__deck.ribbon().by === "master", undefined, { timeout: 10_000 });
     await deck(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = 0; });
     await page.keyboard.press("Tab");
     await page.waitForTimeout(400);
@@ -1120,7 +1124,7 @@ describe.skipIf(!RUN)("the Fix tool on the chart in the browser (the coordinator
 });
 
 describe.skipIf(!RUN)("our boat in the water, named on her side (T122, the user's UAT)", () => {
-  let browser: Browser, page: Page, server: VizServer;
+  let browser: Browser, page: Page, server: VizServer, session: Session, w: import("../../src/orders/world.ts").World;
   const errors: string[] = [];
 
   beforeAll(async () => {
@@ -1129,10 +1133,10 @@ describe.skipIf(!RUN)("our boat in the water, named on her side (T122, the user'
     const { APOLLO } = await import("../../src/ship/classes/apollo.ts");
     const { hoistOut } = await import("../../src/orders/boats.ts");
     // Hove to, the wind on her starboard bow: the cutter goes in under the lee, to larboard.
-    const w = createWorld({ cls: APOLLO, name: "Apollo", preset: "bare poles", heading: 330, speedKn: 0, wind: { from: 0, kn: 8.5 }, seed: 1, weatherliness: 0.5 } as never);
+    w = createWorld({ cls: APOLLO, name: "Apollo", preset: "bare poles", heading: 330, speedKn: 0, wind: { from: 0, kn: 8.5 }, seed: 1, weatherliness: 0.5 } as never);
     hoistOut(w);
     for (let i = 0; i < 2400 && w.ships.length < 2; i++) stepWorld(w);
-    const session = createSession(w, { seed: 1, autoPause: false });
+    session = createSession(w, { seed: 1, autoPause: false });
     server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
     const { chromium } = loadPlaywright();
     browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
@@ -1158,6 +1162,26 @@ describe.skipIf(!RUN)("our boat in the water, named on her side (T122, the user'
     // Looking aft over the starboard quarter she is out of the picture: a marker on the edge says where.
     await page.evaluate(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = 150; });
     await page.waitForFunction(() => [...document.querySelectorAll("#labels .label.edge")].some((e) => /The cutter alongside to larboard/.test(e.textContent ?? "")), undefined, { timeout: 10_000 });
+    expect(errors).toEqual([]);
+  }, 30_000);
+
+  it("draws her oars out and sweeping when she is pulled, her mast struck; none on her boat rope (T167)", async () => {
+    type O = { __deck: DeckHandle & { oars(id: string): number } };
+    expect(await page.evaluate(() => (window as unknown as O).__deck.oars("first-cutter"))).toBe(0);
+    // Cast off from the rope, her people pull her clear: way on her and no sail set.
+    const { boatVessel } = await import("../../src/orders/boats.ts");
+    const { ours } = await import("../../src/orders/world.ts");
+    const { KNOT } = await import("../../src/core/units.ts");
+    ours(w).boatRope = null;
+    const boat = boatVessel(w, "first-cutter")!, me = ours(w).ship, beam = ((me.heading - 90) * Math.PI) / 180;
+    // Clear of our side, 40 m out on the larboard beam, so she is seen over the rail.
+    boat.ship.x = me.x + 40 * Math.sin(beam); boat.ship.y = me.y + 40 * Math.cos(beam);
+    for (let i = 0; i < 6; i++) { boat.ship.u = 2 * KNOT; execute(session, "wait 0.01"); await page.waitForTimeout(150); }
+    await page.waitForFunction(() => (window as unknown as O).__deck.oars("first-cutter") === 8, undefined, { timeout: 10_000 });
+    // From the larboard side of the quarterdeck, looking down over the rail at her.
+    await page.keyboard.press("Alt+KeyA");
+    await page.evaluate(() => { const l = (window as unknown as { __deck: DeckHandle }).__deck.look; l.yaw = -90; l.pitch = -6; });
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: join(SHOTS, "24-cutter-under-oars.png") }); }
     expect(errors).toEqual([]);
   }, 30_000);
 });

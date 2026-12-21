@@ -55,7 +55,7 @@ import { DANGER_CLEARANCE } from "../orders/lieutenant.ts";
 import { recommendSail } from "../orders/judgement.ts";
 import { matterOf, reaskWait, type Raised } from "../orders/officers.ts";
 import { atQuarters, clearedForAction } from "../orders/quarters.ts";
-import { boatName } from "../orders/boats.ts";
+import { boatGoing, boatName, type BoatGoing } from "../orders/boats.ts";
 import { boatOfficerOf, returnMarks, signalledWords, weatherWords, type BoatDuty } from "../orders/boat-officer.ts";
 import { captainOf, foreseeOf } from "../orders/captain.ts";
 import { menOut, BEATEN_MEN } from "../orders/rulings.ts";
@@ -618,6 +618,8 @@ export interface ShipFrame {
   lit?: boolean;
   /** A boat sent to land a party or take one off (model 7): what, where, and the stage it is at. */
   errand?: { how: "land" | "take-off"; place: string; party: string; stage: string };
+  /** A boat: how she goes, under sail, under oars or lying on her oars (T167). */
+  going?: BoatGoing;
   /** Her signal hoists, going up or flying (added 2026-12-06; absent when she has none). */
   hoists?: HoistFrame[];
   /**
@@ -1338,6 +1340,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(officer ? { officer } : {}),
     ...(world.epoch !== undefined ? { lit: showsLights(v) && lightsShow(skyFrame(world).lux) } : {}),
     ...errandFrame(world, v),
+    ...(cls.boat ? { going: boatGoing(world, v).going } : {}),
     ...(hoists.length ? { hoists } : {}),
     ...(sight ? { sight } : {}),
     ...(ship.aground ? { aground: { at: ship.aground.at, bottom: ship.aground.bottom, lacking: Math.round(ship.aground.lacking * 100) / 100, ...(ship.aground.bilged !== undefined ? { bilged: true as const } : {}) } } : {}),

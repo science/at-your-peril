@@ -140,3 +140,12 @@ describe("strange sails lettered in the god view (T150)", () => {
     expect(vesselLines({ name: "Marie-Jeanne" })[0]!.text).toBe("Marie-Jeanne");
   });
 });
+
+describe("a boat's label says how she goes (T167)", () => {
+  it("under sail, under oars, or lying on her oars; nothing for a ship", () => {
+    expect(vesselLines({ name: "The cutter", going: "oars" }).map((l) => l.text)).toEqual(["The cutter", "under oars"]);
+    expect(vesselLines({ name: "The cutter", going: "sail" }).map((l) => l.text)).toEqual(["The cutter", "under sail"]);
+    expect(vesselLines({ name: "The jolly boat", going: "lying" }).map((l) => l.text)).toEqual(["The jolly boat", "lying on her oars"]);
+    expect(vesselLines({ name: "Circe" }).map((l) => l.text)).toEqual(["Circe"]);
+  });
+});

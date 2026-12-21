@@ -25,6 +25,7 @@ import { aboard, boatWorkInHand, queueHoistOut, secureBoat, startClearAway, star
 import type { Weatherliness } from "../crew/master.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
 import { bodyToWorld } from "../ship/outline.ts";
+import { isSet } from "../ship/ship.ts";
 import type { ShipClass } from "../ship/types.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -72,6 +73,19 @@ export function boatName(cls: ShipClass, id: string): string {
 }
 
 /** The boat as a vessel in the world, or null while she is aboard (or lost). */
+/** Way through the water (kn) above which a boat with no sail set is being pulled, not lying on her oars. */
+const PULLED_KN = 0.5;
+
+/** How a boat goes (T167): under sail with any sail set; pulled under oars; or lying on her oars. Her oars: her crew less her coxswain, in pairs. */
+export type BoatGoing = "sail" | "oars" | "lying";
+export function boatGoing(world: World, v: Vessel): { going: BoatGoing; oars: number } {
+  const spec = world.ships.flatMap((s) => s.cls.boats ?? []).find((b) => b.id === v.id);
+  const crew = spec?.crew ?? v.cls.complement ?? 10, oars = Math.max(2, Math.floor((crew - 1) / 2) * 2);
+  if (v.cls.sails.some((x) => isSet(v.ship.sails[x.id]!))) return { going: "sail", oars };
+  const pulled = !!boatOfficerOf(v)?.oars || toKnots(v.ship.u) > PULLED_KN;
+  return { going: pulled ? "oars" : "lying", oars };
+}
+
 export function boatVessel(world: World, id: string = FIRST_CUTTER): Vessel | null {
   return world.ships.slice(1).find((v) => v.id === id) ?? null;
 }

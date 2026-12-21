@@ -105,6 +105,11 @@ the hands stand and work.
   water on the crests as the wind rises. A ship under way throws white water at her bow and
   leaves a **wake** of foam where she has been, whiter the faster she went, which stays in the
   water where she made it.
+- **A boat** shows how she goes. Pulled, her oars are out and sweep slowly with the stroke: eight
+  for a cutter, four for the jolly boat, ten for a launch. Lying on her oars, they are out and
+  still. Under sail her mast is stepped and her sails set, and her oars are in. Her mast is up only
+  while she sails. On her boat rope alongside her oars are boated. The god view writes the same
+  under her name: under sail, under oars, or lying on her oars.
 - **Her people** stand at their posts: two men at the wheel, the master by the binnacle, the
   officer of the watch on the weather side, a little forward of you and inboard, marines along the
   quarterdeck, the watch in the waist, a lookout at each crosstrees; at quarters, a crew at every

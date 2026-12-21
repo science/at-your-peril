@@ -307,6 +307,33 @@ describe("the wind for the deck's dial (the user's UAT, 2026-12-17)", () => {
   });
 });
 
+describe("how a boat goes: under sail, under oars, or lying on her oars (T167, the user's UAT)", () => {
+  it("says which, with her oars by her crew: the cutter eight", async () => {
+    const { frigateAtSea } = await import("../orders/support.ts");
+    const { hoistOut, FIRST_CUTTER, boatVessel } = await import("../../src/orders/boats.ts");
+    const { boatOfficerOf } = await import("../../src/orders/boat-officer.ts");
+    const { KNOT } = await import("../../src/core/units.ts");
+    const w = frigateAtSea({ preset: "bare poles", heading: 0, windKn: 8.5, speedKn: 0 });
+    hoistOut(w);
+    sail(w, 900, (types) => types.includes("BoatInWater"));
+    const boat = boatVessel(w, FIRST_CUTTER)!, thing = () => captainFrame(w).things.find((x) => x.id === FIRST_CUTTER)!;
+    for (const x of boat.cls.sails) boat.ship.sails[x.id] = { ...boat.ship.sails[x.id]!, stage: "furled" };
+    boat.ship.u = 0;
+    expect(thing().boat).toEqual({ going: "lying", oars: 8 });
+    // Pulled: way on her with no sail set (her officer's oars, on an errand, say the same).
+    boat.ship.u = 1.5 * KNOT;
+    expect(thing().boat).toEqual({ going: "oars", oars: 8 });
+    expect(boatOfficerOf(boat)?.oars ?? false).toBe(false);
+    boat.ship.sails[boat.cls.sails[0]!.id] = { ...boat.ship.sails[boat.cls.sails[0]!.id]!, stage: "set" };
+    expect(thing().boat).toEqual({ going: "sail", oars: 8 });
+    // A ship is no boat.
+    expect(captainFrame(w).own).not.toHaveProperty("boat");
+    // The god view's frame says the same of her (T167).
+    const { snapshot } = await import("../../src/inspect/frame.ts");
+    expect(snapshot(w).ships.find((x) => x.id === FIRST_CUTTER)!.going).toBe("sail");
+  });
+});
+
 describe("our boat in the water (T122, the user's UAT: 'it seems like the cutter should get a label like any other ship')", () => {
   it("from the moment she is afloat alongside she is in the frame, named, with the side she lies on", async () => {
     const { frigateAtSea } = await import("../orders/support.ts");

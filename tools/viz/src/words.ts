@@ -6,7 +6,8 @@
 import { alertLine, byUrgency, type Alert } from "../../../src/present/alerts.ts";
 import type { AnchorFrame, ShipFrame } from "../../../src/inspect/frame.ts";
 
-type Words = Pick<ShipFrame, "name" | "tag" | "struck" | "colours" | "nation" | "convoy" | "prize" | "holding">;
+type Words = Pick<ShipFrame, "name" | "tag" | "struck" | "colours" | "nation" | "convoy" | "prize" | "holding" | "going">;
+const GOING: Record<NonNullable<ShipFrame["going"]>, string> = { sail: "under sail", oars: "under oars", lying: "lying on her oars" };
 
 /**
  * The colours she flies, empty when she shows none. False when they are not her nation's, unless she is
@@ -27,6 +28,8 @@ export function vesselLines(f: Partial<Words> & { name: string }): { text: strin
   const lines = [{ text: f.tag ? `${f.tag} · ${f.name}` : f.name, color: NAME }];
   // Struck, our prize or ruled beaten, the truth, in its own colour (T154).
   if (f.struck) lines.push({ text: f.struck, color: STRUCK });
+  // A boat: how she goes (T167).
+  if (f.going) lines.push({ text: GOING[f.going], color: NAME });
   const flies = coloursText(f);
   if (flies) lines.push({ text: flies, color: COLOURS_COLOR[f.colours!] ?? NAME });
   // The first command: what she takes us for, and what she is doing.
