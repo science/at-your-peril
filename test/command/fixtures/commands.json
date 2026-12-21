@@ -3783,7 +3783,6 @@
       ],
       "model": [
         "tell the gunner to look to his breechings",
-        "don't let a man fire until I give the word",
         "signal the hoy to wear and stand to the southward"
       ]
     },
@@ -4555,8 +4554,39 @@
         "nobody fires until I give the word"
       ],
       "model": [
-        "load, run out and hold everything for my order",
-        "stand by the guns, and fire only when I say"
+        "stand by the guns, and fire only when I say",
+        "don't let a man fire until I give the word"
+      ]
+    },
+    {
+      "id": "then-load-run-out-held",
+      "section": "compound",
+      "status": "active",
+      "canonical": "load, then run out the guns, then stand by to fire a broadside",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "load"
+        },
+        "then": {
+          "intent": {
+            "kind": "guns",
+            "work": "run-out"
+          },
+          "then": {
+            "intent": {
+              "kind": "fire",
+              "how": "held"
+            }
+          }
+        }
+      },
+      "lexicon": [
+        "load, then run out the guns, then stand by to fire a broadside"
+      ],
+      "jev": [],
+      "model": [
+        "load, run out and hold everything for my order"
       ]
     },
     {

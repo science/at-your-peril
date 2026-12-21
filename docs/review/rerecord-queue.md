@@ -30,7 +30,40 @@ next run, add these lines to `gun-windward`'s tiers and record them:
 - jev: "give the cutter a gun, she's not seen the recall"; "a gun to make the boat look at our signal"
 - model: "she hasn't twigged the recall, wake her up with a gun"
 
-### T113: "ready the cutter" is clearing her away (ce, 2026-12-19)
+## Done
+
+### The re-record of 2026-12-20 (branch worktree-rerecord-prep, run 2026-12-20)
+
+Every item below was taught in one paid run (`./scripts/test.sh live`), made on the user's approval in this session's
+window ("You can schedule a re-record of the command words for jev/claude whenever appropriate. This should happen
+after T138 has landed."), once T138 was on main. It was made on main at e37a022. The run took about seven
+minutes. What was added: the Jev verbs `disguise_ship`, `make_for_port` and `glass_aloft` and their model kinds; the
+descriptions and prompt lines of T113, T125, T130, T131 and T138 (the idlers named apart from the hands to spare);
+and the lines of every item below. `WAITING_FOR_RERECORD` is empty. T147's gun with the recall reached main after the run and
+stays queued.
+
+Scorecard of the live run: Jev right 484, asked 22, wrong 2; the model right 198, asked 12, wrong 4. The replies
+check reads 21 of 23 right ("Let him have her, then" read unclear, as before; "Don't bother me with the lay lines
+again, I'll judge them myself" read unclear, new in this run, not mended).
+
+Mended in code after the run:
+- "forget the act, go back to normal" (Jev: belay 0.70): belay with the act or the disguise named is the disguise
+  ended (`decide.ts`);
+- "the prizes are to make for home" (Jev: make for port 0.76, signal the prizes 0.21): the prizes the subject is a
+  signal to them;
+- "it's coming on to blow, get the storm sails on her" (Jev: make sail 0.78, bend sail 0.14): "storm sails" or
+  "storm canvas", not the storm staysails, asks "bend the storm canvas, or set the storm staysails?";
+- "whoever has nothing to do, get them on the pumps" (Jev: the pumps, no men named): "nothing to do" and "idle
+  hands" are the hands to spare, after any station named (`IDLE_HANDS` in `deck-lexicon.ts`; "the sail trimmers
+  have nothing to do" stays the trimmers).
+
+Fixture lines moved, the model's reading right by a later rule:
+- "don't let a man fire until I give the word" (model): from `no-order` to `fire-held`, as T130 holds the broadside
+  "until I give the word" (Jev's "nobody fires until I give the word" was already there);
+- "load, run out and hold everything for my order" (model): read as three orders, load, run out, then hold, which a
+  held broadside needs when the guns are not out; given a group of its own, `then-load-run-out-held`.
+
+#### T113: "ready the cutter" is clearing her away (ce, 2026-12-19)
 
 No new Jev verb or model kind: the order is the `hoist` intent with way `clear` (T37), which both know already. Since
 T113 part 5 (the user: "ready the cutter and clear away the cutter seem like synonyms") that one order readies her:
@@ -47,7 +80,7 @@ In the user's UAT the paid tiers read "ready the cutter to go in the water" as h
 clear away the boat?" of "belay readying the cutter". The second can no longer happen: a line that begins "belay" is
 not sent on to them unless the lexicon has read it as something else.
 
-### Disguise under false colours (T120, 2026-12-19)
+#### Disguise under false colours (T120, 2026-12-19)
 
 Intent `{ kind: "disguise"; how: "wave" | "below" | "hail-french" | "slack" | "up" | "end" }` (`src/orders/directive.ts`;
 docs/design/the-merchant-masters.md, "Disguise"): the people to wave and cheer at a merchantman, the people sent below
@@ -67,7 +100,7 @@ To add just before the run:
 - Tests: `["disguise_ship", "disguise"]` in `test/command/deck-jev.test.ts`, and `["disguise", "disguise"]` in
   `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
 
-### T125: fighting sail (4b, 2026-12-19)
+#### T125: fighting sail (4b, 2026-12-19)
 
 No new intent, Jev verb or model kind: hauling up the courses and letting them fall are `handle-sail` (work `clew-up`
 or `set`, sails `courses` or one course), which both know. The lexicon reads "up courses", "let fall the courses",
@@ -84,7 +117,7 @@ just before the run:
   the foresail and mainsail", model "we need the speed, let fall the courses again"; `landsman-fighting-sail` jev "put
   her under fighting sail", model "strip her down to fighting canvas before we close".
 
-### T130: a broadside held for the captain's word (4b, 2026-12-19 night)
+#### T130: a broadside held for the captain's word (4b, 2026-12-19 night)
 
 No new intent kind, Jev verb or model kind: the held broadside is the `fire` intent with `how: "held"`, as firing by
 broadsides (T107) is `how: "by-broadside"`, its words deciding inside the broadside's verb and kind. The lexicon reads
@@ -103,7 +136,7 @@ user's "what's the status of the guns" (`ask-guns`). To add just before the run:
 - Lines to record: `fire-held` jev "have the guns ready and wait for my word to fire", "nobody fires until I give the
   word"; model "load, run out and hold everything for my order", "stand by the guns, and fire only when I say".
 
-### T131: men for work from the hands to spare, a side named, a repair from the guns (75, 2026-12-19 night)
+#### T131: men for work from the hands to spare, a side named, a repair from the guns (75, 2026-12-19 night)
 
 No new intent kind, Jev verb or model kind. The pumps intent gains `from: "spare"` ("the idlers", "the spare hands")
 and `side` ("from the starboard guns"), read by `findParty` after Jev's `man_pumps` and the model's `man-pumps`; a
@@ -124,7 +157,7 @@ repair's men are read by `findRepairParty` (from the guns or the trimmers only).
 Found while preparing it: the lexicon reads "take men off the guns to fother the leak" as taking men off a place by
 boat (`take-off`, place "guns to fother leak"), so it never reaches Jev. Not mended; the Jev line was changed instead.
 
-### T132: making for port once both escorts have struck (ce, 2026-12-19)
+#### T132: making for port once both escorts have struck (ce, 2026-12-19)
 
 Intent `{ kind: "make-port" }` (`src/orders/directive.ts`; tickets.md, T132): the first command's day ended once both
 escorts have struck, the sloop making for the rendezvous with what prizes she has and the rest let go. Read by
@@ -143,7 +176,7 @@ lines unrecorded until the run. Listed in `WAITING_FOR_RERECORD`. To add just be
 - Tests: `["make_for_port", "make-port"]` in `test/command/deck-jev.test.ts`, and `["make-port", "make-port"]` in
   `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
 
-### T133: an officer sent aloft with a glass (ce, 2026-12-20)
+#### T133: an officer sent aloft with a glass (ce, 2026-12-20)
 
 Intent `{ kind: "glass-aloft"; down?: true }` (`src/orders/directive.ts`; tickets.md, T133, question 6): an officer
 sent to the masthead with a glass, so that it reads a strange sail's stages as the deck does, and called down again.
@@ -171,8 +204,6 @@ values in this parser, so `down` is read from the words (`glassAloftValues` in `
 down, "hull down" does not), and the model's kind puts "down" in `detail_words`, read the same way. `decide.ts`'s check
 for unused measures lets "glass" pass for this order: the telescope, not the half-hour glass. `WAITING_FOR_RERECORD` is
 empty.
-
-## Done
 
 ### The re-record of 2026-12-19 (branch worktree-rerecord-morning, run 2026-12-19)
 

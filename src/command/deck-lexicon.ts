@@ -156,6 +156,8 @@ const PUMP_STOP = /^(?:secure|belay|stop|avast|ease) (?:pumps|pumping)$|^stop pu
 const PUMP_MAN = /^(?:man|rig|work|start|ply) pumps$|^(?:hands|men|all hands) to pumps$|^(?:set|get) pumps going$|^pump (?:her|ship) out$|^start pumping$|^keep pumps going$|^pump ship$|^man (?:both|all) (?:the )?pumps$|^pump her$/;
 /** The hands to spare (T131): the spare hands, the hands or men to spare, the surplus. */
 const SPARE_HANDS = /\b(?:spare (?:hands|men)|(?:hands|men) to spare|surplus(?: hands| men)?)\b/;
+/** Men with nothing to do, none named (the live run of 2026-12-20): the hands to spare, after any station named. */
+const IDLE_HANDS = /\b(?:nothing (?:else )?to do|idle (?:hands|men))\b/;
 /** The idlers (T138, the user): the cook and his mates, the cooper, the servants; drawn first, then the hands to spare. */
 const IDLERS = /\bidlers\b/;
 const PUMP_FROM = (w: string): "guns" | "trimmers" | "spare" | "idlers" | null | undefined =>
@@ -1642,7 +1644,8 @@ export function findParty(clause: string): { men?: number; from?: "guns" | "trim
   const n = /\b(\d+) (?:more |of (?:the |our )?)?(?:men|hands|seamen)\b/.exec(clause);
   // The idlers first, then the hands to spare (T138, the user: "the idlers" means both, in order), not the sail trimmers.
   const from = IDLERS.test(clause) ? "idlers" : SPARE_HANDS.test(clause) ? "spare" : /\b(?:waisters|trimmers|afterguard|after guard|topmen)\b/.test(clause) ? "trimmers"
-    : /\b(?:from|off) (?:the )?(?:after |aftermost |starboard |larboard |port )?(?:guns?|battery)\b|\bguns?'? crews?\b|\bgunners\b/.test(clause) ? "guns" : undefined;
+    : /\b(?:from|off) (?:the )?(?:after |aftermost |starboard |larboard |port )?(?:guns?|battery)\b|\bguns?'? crews?\b|\bgunners\b/.test(clause) ? "guns"
+    : IDLE_HANDS.test(clause) ? "spare" : undefined;
   const side = from === "guns" ? PUMP_SIDE(clause) : undefined;
   return { ...(n ? { men: Number(n[1]) } : {}), ...(from ? { from } : {}), ...(side ? { side } : {}) };
 }

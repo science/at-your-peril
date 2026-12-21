@@ -148,6 +148,20 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
       return { status: "clarify", verb: VERB_KIND[top![0]], question: `Beg pardon, sir: ${SAY[top![0]]}, or ${SAY[second[0]]}?` };
     }
   }
+  // Mended after the live run of 2026-12-20. "Forget the act": belay with the disguise named is the disguise ended.
+  if (top![0] === "belay" && /\b(?:act|acting|disguise|masquerade|pretence|pretense|pretending|play)\b/.test(clause)) {
+    return { status: "exact", intent: { kind: "disguise", how: "end" } };
+  }
+  const torn = second && top![1] + second[1] >= T.pair ? new Set([top![0], second[0]]) : null;
+  // The prizes the subject ("the prizes are to make for home"): a signal to them, not our own course for port.
+  if (torn?.has("signal_prizes") && /^(?:the )?prizes? (?:are|is) to\b/.test(clause)) {
+    const signal = values("signal_prizes", clause, a, ctx);
+    if (signal.status === "exact") return unusedMeasure(clause, signal, ctx);
+  }
+  // "The storm sails", not the storm staysails: bending the storm canvas or setting the storm staysails; he asks.
+  if (torn?.has("make_sail") && torn.has("bend_sail") && /\bstorm (?:sails|canvas)\b/.test(clause)) {
+    return { status: "clarify", options: [VERB_KIND.bend_sail, VERB_KIND.make_sail], question: "Beg pardon, sir: bend the storm canvas, or set the storm staysails?" };
+  }
   if (top![1] >= T.accept) return unusedMeasure(clause, values(top![0], clause, a, ctx), ctx);
   // Torn between taking her in tow and hoisting out a boat, with one of our own boats named: she is hoisted out and towed
   // astern, for our own boat can be towed no other way (T58, the user's UAT).
