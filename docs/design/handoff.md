@@ -765,6 +765,16 @@ lines (`tools/deck/src/words.ts`, `main.ts`); the god view's log All and Alerts 
 Also: the deck's eraser browser test now clicks marks clear of the others (T144 pencils a stranger again as more of
 her is made out, and two marks a few pixels apart took each other's click).
 
+**The re-measure (2026-12-21), stopped short.** The coordinator asked for T149 measured before and after with a poor
+crew (quality -2), `--nerve`, the remedies, real damage and coordinated escorts, ruse and straight, seeds 1 to 20,
+one game at a time (`scripts/escorts.ts`). All 40 games ran before T149: the ruse 6 gazetted and 14 driven off,
+straight 18 driven off and 2 lost. After T149, ruse seeds 1 to 9 were run, and each was identical to its game before
+in every figure: outcome, casualties, fight length, the time the day was first complete (10:01 at seed 3, 10:48 at
+seed 9) and the time it ended. None became gazetted-below and none ended sooner. Ruse seeds 10 to 20 and the whole
+straight plan were not run after: the machine fell under 3 GB of memory available, and the user dropped the rest
+(via the coordinator). The measure cannot see the offer itself, "The day's work may be counted a success": it is
+said only in answer to an order such as "make for port", which the scripted plans never give.
+
 ### T137: fighting sail's two open questions, and T147 fault 2 (2026-12-20, wet-sails worktree, session 4b)
 
 From the user's interview of 2026-12-20, passed on by the coordinator; fault 2 of 48's agent UAT
