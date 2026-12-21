@@ -703,7 +703,16 @@ well down the list.
   - **Golden:** every scenario changes, for each script opens with "make plain sail", whose reply now ends "I have
     the sails, sir.", and the master shifts sail as she turns. Par, the master's own run, moves with it.
   - **Measured** (the first command, ruse and straight plans, seeds 1 to 20, umpires' damage, escorts
-    coordinated, `scripts/escorts.ts`): FIGURES.
+coordinated, `scripts/escorts.ts`, on main at 77d127c and with T160): by the ruse she won 14 of 20 (16 before),
+    par 6 (6), our men out a mean of 26.1 (24.9); straight, 6 of 20 (8), par 0 (0), 39.3 (38.5). Of the 40 games 36
+    are as before. The four lost (ruse seeds 1 and 8, straight 9 and 16) are the same fault in the scripted plans: they
+    name fighting sail and then order her to close an escort. Before, the master made all sail of himself to close
+    her; now fighting sail is his ceiling (the user's default 2) and the escort outsails her. A player hears why and
+    can raise the sail; the scripts do not.
+  - **Found by the measure and mended:** in those games he said "Furet has the heels of us, sir, under all the sail
+    she'll bear", which was not so. Held by the captain's plan he now says "Furet has the heels of us, sir, under
+    fighting sail, as you ordered. She'd carry all sail." (`heldByPlan`, `src/orders/judgement.ts`, added to his
+    `SpeedBeyond` in `src/orders/world.ts`). The games are otherwise unchanged.
 
 ## Out of scope
 

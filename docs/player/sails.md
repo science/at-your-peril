@@ -47,6 +47,11 @@ and shakes the reefs out when it falls. He never sets more than your plan: under
 course or topgallant goes up, and under fighting sail the courses stay hauled up and the
 topgallants in. If she could carry more, he asks, as he would of a plan in your own hands.
 
+Ordered to close a ship, keep station on her or keep a speed, he keeps to your plan as well. If
+she cannot keep up under it, he says it is your plan that holds her, and what she would carry:
+"Furet has the heels of us, sir, under fighting sail, as you ordered. She'd carry all sail."
+Order more sail ("make all sail", "carry all the sail she'll bear") if you want her to close.
+
 A sail you order by name stays yours: "Set the fore course, aye aye, sir. The fore course is
 yours, sir; I keep the rest." He leaves it as you ordered it until you name a plan again or give
 him the sails. Taking in a course, a topgallant, a royal or a studding sail is different: it

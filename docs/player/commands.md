@@ -167,9 +167,9 @@ Also found by: sail, canvas, reef, studding. The guide's page: [Sails](sails.md)
 ```text
 SAILS
 
-Sail is set as a plan: a named set of sails, from bare poles up to all sail. A plan you name is
-the master's to keep, no more than it, shifted and reefed as wind and heading change (help con).
-  sails                       list the plans, and any canvas in its gear, let fly or split
+Sail is set as a plan, from bare poles up to all sail. A plan you name is the master's to keep:
+no more than it, shifted and reefed as she turns, kept in a chase, said if it holds her (help con).
+  sails                      list the plans, and any canvas in its gear, let fly or split
   make sail topsails          or just "topsails", "set plain sail", "reef topsails"
   make sail all sail          everything, studding sails too ("set studding sails", "crowd sail")
   shorten sail                one step less sail ("take in sail"); make more sail: one more
