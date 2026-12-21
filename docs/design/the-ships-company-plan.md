@@ -517,6 +517,24 @@ groups. All behind `--nerve`.
 - **The measure:** `./scripts/test.sh escorts straight ruse --seeds 1-20 --damage real --escorts coordinated --nerve`,
   before (main with ce's parts 2 and 3) and after, with how often a French captain fell and how many French crews broke.
 
+### As built (2026-12-20, session 21)
+
+Built as planned above (the handoff log has where). Golden unchanged. The measure, 20 seeds a plan, real damage,
+escorts coordinated, nerve on, before and after (French counted over both escorts, 40 a plan):
+- **Ordinary crew, straight:** won 17 -> 19 (lost 6, 7, 10 -> 6); ours broke in 9 -> 7; men out 37.8 -> 34.1; French
+  groups broke 8 -> 6, strikes for nerve 7 -> 9 of 37 -> 39; her captain down 10 of 40; an officer to the rake in 40.
+- **Ordinary crew, ruse:** won 19 -> 20; ours broke in 8 -> 8; French groups broke 7 -> 7, strikes for nerve 5 -> 6;
+  captain down 7; officers 40.
+- **Poor crew (`--quality -2`), straight:** won 19 (1 unfinished) -> 20; ours broke in 10 -> 8; French broke 7 -> 6;
+  captain down 10.
+- **Poor crew, ruse:** won 19 -> 19; ours broke in 12 -> 10; French broke 13 -> 3; captain down 6.
+
+What it says: the fight is no harder for us. Her officers sent to the raked guns steady her crews there (fewer French
+groups broke where they had broken most); her captain's fall, about one French ship in four, is a shock her people
+mostly take with her second on deck. Every French ship sends an officer at some point, since a rake is foreseen in
+nearly every fight. A French captain falls more often than ours (about one first command in ten) because her
+quarterdeck is swept more: the sloop rakes her, and she seldom rakes the sloop.
+
 ## What mission 3 needs (proposals for the interview)
 
 Mission 3 (`the-fleet-is-out.md`) needs nothing from K for its phases 1 and 2. Its later phases lean on the company
