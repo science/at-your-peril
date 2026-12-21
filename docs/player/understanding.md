@@ -8,9 +8,9 @@ You can type orders the way a captain would say them, not only in the short form
 shows. "Master, set a course nor'nor'west", "bring her two points to starboard", "come about,
 then make for the weather mark" are all orders the game understands.
 
-## Three tiers
+## Two tiers, and a third with `--model`
 
-Each line is read by up to three tiers, one after another. A tier hands the line on only if it
+Each line is read by up to two tiers, one after another. A tier hands the line on only if it
 cannot place it.
 
 1. **The lexicon**: the game's own list of words, phrasings and order patterns. It is free,
@@ -20,8 +20,12 @@ cannot place it.
 2. **Jev**: a classifier, a service that answers fixed questions about a line (which order is
    this, is it a question, is it a negative) with a probability for each answer. It handles
    phrasings the lexicon does not know, cheaply and in a second or so. It needs a TypeSafe key.
-3. **Claude**: a language model, for lines Jev cannot place with confidence. It needs an
-   Anthropic key.
+   When it is unsure, the officer asks rather than guesses: between the two orders it thinks
+   likeliest, or whether the one it thinks you mean is meant.
+
+With `--model`, a third tier reads what Jev cannot place: **Claude**, a language model. It needs
+an Anthropic key. It is off by default, and knows only the orders the game had when it was set
+aside: orders added since are read by the lexicon and Jev alone.
 
 Keys are read from the environment, or from the file `credentials/env.production`, which is
 never committed. Without keys, or with `--offline`, only the lexicon is used. The lines printed
@@ -35,15 +39,23 @@ While a line is with Jev or Claude, game time stands still.
   whether he understood you correctly. If he did not, say `belay` and give the order again.
 - **"Steer what course, sir?"**, **"Which mark, sir?"**: part of the order is missing or could
   mean more than one thing. Give the order again, whole.
+- **"Beg pardon, sir: bear away, or keep station on her?"**: your words might be either. Give the
+  one you mean.
+- **"Beg pardon, sir: cease firing?"**: the order he thinks you mean, when your words had a "not"
+  in them, or seemed to hold several orders, or he was not sure. `yes` (or `aye`) carries it out;
+  `no` lets it go; any other order forgets it.
+- **"Beg pardon, sir: I don't follow the 4 knots."**: a distance, a speed or a time in your words
+  that the order cannot hold ("steer 330 at 4 knots"). Give the order again, and that part as an
+  order of its own ("steer 330", then "make 4 knots").
 - **"No such sail plan, sir. Try: ..."**: a sail order he could not match to a plan.
 - **"I don't understand, sir."**: no tier could place the line. Try the forms in `help`, or
   other words. Offline, this is the answer to anything the lexicon does not know.
 - An order the ship cannot carry out (a mark that is not in sight, say) is refused with the
   reason.
 
-Negatives and questions ("don't tack", "what's our heading?") are never taken as orders. A line
-with a doubtful meaning is asked about rather than guessed: a wrong order at sea is worse than a
-question.
+A negative ("don't tack") is never carried out unasked, and a question ("are we at quarters?",
+"has she struck?") is answered by the officer whose matter it is. A line with a doubtful meaning is
+asked about rather than guessed: a wrong order at sea is worse than a question.
 
 ## Slips of the pen
 

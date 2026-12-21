@@ -1,6 +1,8 @@
 # Jev-only orders: a study and a plan (2026-12-20)
 
-**Status: a study for the user's decision. Nothing here is decided or built.**
+**Status: decided and built (T148, 2026-12-20).** The user chose Jev alone by default, all four mends in the order
+(b), (a), (c), (d), and no model kind or model lines for any new order. "As built" at the end says what was built and
+what it measures; the study below is as it was written.
 
 The user asked whether to go Jev-only for orders: the model costs nearly all of each re-record ($3 to $5 a run, against
 Jev's cents, and most of its six to eight minutes), and every new order needs a model kind and model lines as well as a
@@ -151,3 +153,42 @@ new cost. None needs a new Jev verb except the two new `ask_*` verbs in (c).
    turn most of the fixture's losses into questions back.
 3. Whether new orders still get model lines and a model kind when they are cheap to write (keeping the flag useful), or
    none.
+
+## As built (T148, 2026-12-20)
+
+- **The flag.** `--model` (`src/cli/args.ts`; the rule in `orderTiers`, `src/cli/tiers.ts`): Claude reads orders only
+  with it and a key. The opening line says which tiers are on.
+- **(b)** `decide.ts`: the amounts "a half", "half", ¼ ½ ¾ and "a couple of" (`slots.ts`, `core/distance.ts`); a
+  station's distance behind her, off her, short of her and between us, with a loose rate beside it ("a knot or so");
+  "the yards" and "to knot and splice" no measures. A measure still unplaced is a question naming it: "Beg pardon,
+  sir: I don't follow the 4 knots. Give me the order again, and that as an order of its own." Found on the way: "get
+  the main and mizzen yards round aback, and keep the fore drawing" backed the fore as well, hidden until now behind
+  the escalation; a mast kept drawing is no longer backed (`findBacking`).
+- **(a)** Jev's top verb at 0.2 or more: a question between the top two when the second has a quarter of the first's
+  share, else whether the one is meant. Never of a word alone, after the journal replay: "unpause" was asked "Beg
+  pardon, sir: belay?" and "save" "secure the guns?".
+- **(c)** A plain question (Jev 0.9 sure) whose top verb is a question at 0.4 is answered. New, read by the lexicon
+  and answered in code (`src/present/state-answers.ts`): "are we at quarters?" and "has she struck?". "What about
+  the Vigilante" and "what distance is ..." are her make-of. Their Jev verbs wait in the re-record queue.
+- **(d)** Jev 0.95 sure under a negation or several orders: "Beg pardon, sir: cease firing?". The order rides on the
+  reply (`confirm`); the session carries it out on a yes, lets it go on a no, and forgets it at any other line
+  (`test/cli/confirm-order.test.ts`).
+- **The rule and the re-record**: `command-system.md`'s checklist, `coverage.test.ts` (no model kind asked; the model
+  frozen at 66 kinds), `./scripts/test.sh live` Jev's half alone and `live-model` for the model's, the queue's
+  instructions. The pipeline test scores a question offering other orders "misasked", and checks the whole fixture with
+  Jev alone: no line carried out wrongly.
+
+Measured again with the mends, offline:
+
+- **The fixture** (2,624 lines; 12 new lexicon lines for the two questions), Jev alone: right 2,508, asked 83, misasked
+  10, not understood 23; none carried out wrongly. Before the mends (2,612 lines): right 2,479, asked 38, not
+  understood 95. Of those 95: 18 right, 45 asked, 9 misasked, 23 still not understood. One line that was "I don't
+  understand" ("tell the gunner to look to his breechings", no order) is now asked "aim the guns, or run out the
+  guns?". With `--model` (the frozen model on what still escalates): right 2,531, asked 83, misasked 10.
+- **The journals' 49 model lines**, today's lexicon then `decide()` on Jev's recorded top verb (the second is not
+  recorded, so (a) is judged on the top alone): the lexicon reads 24; Jev reads 5 (the four speeds over the hoy, the
+  yards aback). Of the 11 lost before: 6 right, 3 asked the right question ("sail to the wind": "full and by?"; "let's
+  return to port": "Make for what, sir?"; "cut loose the cutter": "hoist out the boat?"), 1 misasked ("set 065 with
+  all the sails she'll carry": "What sail shall I make, sir?"), 1 not understood ("what distance is the new sail?",
+  the new sail being no name the deck knows). The two the model deflected are answered. The nine mistyped controls are
+  "I don't understand", as before.

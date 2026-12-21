@@ -14,9 +14,9 @@ import { MODEL_INTENT_KINDS } from "../../src/command/model.ts";
 /** Kinds with no verb of their own in Jev. */
 const NO_JEV_VERB = new Set<IntentKind>(["shift-sail" /* named make_sail: the step is read from the words */]);
 /**
- * Kinds read by the lexicon whose Jev verb and model kind wait in docs/review/rerecord-queue.md for the
- * paid re-record: a new verb or kind changes the key of every recorded answer, so they are added together
- * just before the run. Each must be in the queue; empty the set as the run is made.
+ * Kinds read by the lexicon whose Jev verb waits in docs/review/rerecord-queue.md for the paid re-record: a new
+ * verb changes the key of every recorded answer, so they are added together just before the run. Each must be
+ * in the queue; empty the set as the run is made.
  */
 const WAITING_FOR_RERECORD = new Set<IntentKind>(["wet-sails"]);
 
@@ -39,12 +39,22 @@ describe("every kind of order is in the parser", () => {
       expect(groups.flatMap((g) => g.lexicon).length, kind).toBeGreaterThan(0);
     });
     if (WAITING_FOR_RERECORD.has(kind)) {
-      it(`${kind}: its Jev verb and model kind are queued for the paid re-record`, () => {
+      it(`${kind}: its Jev verb is queued for the paid re-record`, () => {
         expect(readFileSync("docs/review/rerecord-queue.md", "utf8")).toContain(`Intent \`{ kind: "${kind}"`);
       });
       continue;
     }
     if (!NO_JEV_VERB.has(kind)) it(`${kind}: Jev has a verb for it`, () => expect(Object.values(VERB_KIND)).toContain(kind));
-    if (!NO_JEV_VERB.has(kind)) it(`${kind}: the model has a kind for it`, () => expect(MODEL_INTENT_KINDS.has(kind)).toBe(true));
   }
+});
+
+/**
+ * The model tier is frozen behind --model (jev-only-orders.md, T148, the user's decision 2026-12-20): a new order gets
+ * no model kind and no model lines, and the model's recordings are left as they are. It keeps the kinds it had.
+ */
+describe("the model tier, frozen", () => {
+  it("gains no kind of order", () => {
+    expect(MODEL_INTENT_KINDS.size).toBe(66);
+    for (const k of MODEL_INTENT_KINDS) expect(Object.keys(KINDS), k).toContain(k);
+  });
 });

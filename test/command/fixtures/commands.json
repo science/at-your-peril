@@ -3352,6 +3352,70 @@
       ]
     },
     {
+      "id": "ask-quarters",
+      "section": "questions",
+      "status": "active",
+      "canonical": "are we at quarters?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "quarters"
+        }
+      },
+      "lexicon": [
+        "are we at quarters?",
+        "are we at quarters yet?",
+        "are the people at their quarters?",
+        "is the ship cleared for action?",
+        "have we beat to quarters yet?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-struck",
+      "section": "questions",
+      "status": "active",
+      "canonical": "has she struck?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "struck"
+        }
+      },
+      "lexicon": [
+        "has she struck?",
+        "has she struck her colours?",
+        "have they struck yet?",
+        "is she struck?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-struck-named",
+      "section": "questions",
+      "status": "active",
+      "canonical": "has the hoy struck?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "struck",
+          "of": "hoy"
+        }
+      },
+      "lexicon": [
+        "has the hoy struck?",
+        "has the hoy hauled down her colours?",
+        "is the hoy taken?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-gun-range",
       "section": "questions",
       "status": "active",

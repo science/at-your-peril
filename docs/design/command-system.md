@@ -65,10 +65,15 @@ What this buys:
 
 ## Part 1: Understanding
 
-### Every order goes through the parser (the rule; the user, 2026-12-07)
+### Every order goes through the parser (the rule; the user, 2026-12-07; Jev alone, 2026-12-20)
 
 Every order to the ship or to her people is understood by this layered parser: the offline
-lexicon, then Jev, then Claude. No order is matched by a fixed list of phrases anywhere else,
+lexicon, then Jev. Claude is the third tier only with `--model`: since T148 (the user, 2026-12-20,
+`jev-only-orders.md`) the model tier is frozen, and what Jev cannot place is mended in code
+(`decide()`): the words a value reader left unread are read or asked about, a question back is
+asked from Jev's top two verbs, a plain question is answered by code, and an order Jev is sure of
+under a negation or several orders is asked about ("Beg pardon, sir: cease firing?") and carried
+out on a yes. No order is matched by a fixed list of phrases anywhere else,
 in the session or in `src/cli/deck.ts`. The orders on deck (the guns, quarters, the boarders,
 the grapnels, the boats, the signals, shivering and filling) were built as fixed phrases. Since
 `every-order-understood.md` O3 they are `Intent` kinds (`DeckIntent` in `src/orders/directive.ts`)
@@ -84,14 +89,15 @@ A new order is not finished until it has all of these:
    once;
 2. a lexicon frame with slot readers (`src/command/lexicon.ts`) that takes the order with its
    ordinary fillers and modifiers, not a single phrasing;
-3. a group in the commands fixture with `lexicon`, `jev` and `model` lines, and trap lines that
-   look alike and mean something else;
+3. a group in the commands fixture with `lexicon` and `jev` lines, and trap lines that look alike
+   and mean something else (no `model` lines: the model tier is frozen, T148);
 4. a Jev verb option (`VERB_OPTIONS` in `src/command/jev.ts`), with its values read in code
    (`decide.ts`);
-5. its kind and fields in the model's schema and prompt (`src/command/model.ts`); an order on deck
-   takes one kind for each closed value, with its open values in `detail_words`, so that the schema
-   stays within the API's limit of union-typed fields;
-6. a live re-record of the recordings (`./scripts/test.sh live`);
+5. no model kind: the model keeps the kinds it had at the freeze, and `test/command/coverage.test.ts`
+   fails if it gains one. With `--model` it answers an order it has no kind for with a question or
+   "not understood";
+6. a live re-record of Jev's recordings (`./scripts/test.sh live`, cents; the model's are left as
+   they are, `./scripts/test.sh live-model` only before `--model` is to be used);
 7. its help topic and player guide page.
 
 What an officer says when the words are no order is written in code, in every tier: the model

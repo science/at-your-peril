@@ -150,6 +150,8 @@ The levels:
   second game at once.
 - `--offline`: understand orders with the game's own word list only, never calling Jev or
   Claude. See [How your orders are understood](understanding.md).
+- `--model`: Claude reads the orders Jev cannot place (an Anthropic key; off by default). See
+  [How your orders are understood](understanding.md).
 - `--live-captain`: in the sham fight, Jev (and Claude, when Jev is unsure) command the *Circe*
   instead of the game's coded rules. It needs keys and costs a little money each fight, and it is
   not yet calibrated: see [The great guns](gunnery.md). Without it, or with `--offline`, the coded

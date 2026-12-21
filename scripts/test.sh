@@ -17,9 +17,12 @@
 #   ./scripts/test.sh viz        build the god-view page and run its browser smoke test
 #   ./scripts/test.sh deck       build the captain's view and run its browser smoke test
 #   ./scripts/test.sh command    the order parser against the commands fixture (offline, recorded)
-#   ./scripts/test.sh live       the same with live Jev and Claude calls, re-recording their
-#                                answers, and Jev on the first lieutenant's corpus (costs money;
-#                                needs keys in credentials/env.production)
+#   ./scripts/test.sh live       the same with live Jev calls, re-recording its answers, and Jev
+#                                on the first lieutenant's corpus (costs cents; needs keys in
+#                                credentials/env.production). The model is frozen (T148): its
+#                                recordings are left as they are.
+#   ./scripts/test.sh live-model the model's half alone, re-recording its answers (dollars; only
+#                                before --model is to be used, and with the user's approval)
 #   ./scripts/test.sh golden [save|check] [scenario...] [-v]
 #                                play every scenario through fixed orders and print one hash
 #                                each; `save` keeps them as the baseline, `check` fails if any
@@ -304,7 +307,10 @@ case "$mode" in
     exit "$status"
     ;;
   live)
-    LOGS=1 LIVE_JEV=1 LIVE_GM=1 vitest test/command test/cli/lieutenant-jev.test.ts
+    LOGS=1 LIVE_JEV=1 vitest test/command test/cli/lieutenant-jev.test.ts
+    ;;
+  live-model)
+    LOGS=1 LIVE_GM=1 vitest test/command
     ;;
   *)
     vitest "$@"

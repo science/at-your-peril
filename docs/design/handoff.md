@@ -651,6 +651,29 @@ in the waist and forecastle hid her. They still keep their guns (2026-12-17), bu
   run out the guns.
 - **Not done:** the other ship's people are drawn with no gun crews (the frame does not say whether her guns are out),
   so there is nothing of hers to crouch.
+### T148: orders read by Jev alone (2026-12-20, uat-mends worktree, session 48)
+
+The user's decision on 48's study (`docs/design/jev-only-orders.md`, its "As built" has the figures): Jev alone by
+default, the model tier frozen behind `--model`, four mends in code for what Jev cannot place.
+
+- **Where it lives.** `orderTiers` (`src/cli/tiers.ts`) picks the tiers for `main.ts`. The mends are all in
+  `decide()` (`src/command/decide.ts`): `unused()` and `measuresIn()` for (b), with the readers in `slots.ts`
+  (`AMOUNT_WORDS`, `UNTIL_SAID`, `OFF`, `LOOSE_RATE`, "behind" in `POSITIONS`) and `core/distance.ts`; the block
+  after the pair question for (a); `askingOf` with `T.asking` and `T.plainQuestion` for (c); `doubt` and
+  `confirmed()` for (d). `JevOutcome` and `Reply` clarify carry `confirm`; `settle()` builds it; the session keeps it
+  as `s.confirming` and reads the next line with `CONFIRM_YES` and `CONFIRM_NO`.
+- **The questions** "are we at quarters?" and "has she struck?" are `ask` with about `quarters` and `struck`
+  (`readQuartersQuestion`, `readStruckQuestion` in `deck-lexicon.ts`), answered by `src/present/state-answers.ts`.
+- **Tests.** `test/command/jev-only.test.ts` (each mend with stubbed answers), `test/cli/confirm-order.test.ts`,
+  `test/present/state-answers.test.ts`, `test/cli/tiers.test.ts`; the pipeline test's "Jev alone" pass;
+  `coverage.test.ts`'s freeze (66 model kinds).
+- **What was found.** Behind the escalation on "yards", "keep the fore drawing" backed the fore too (`findBacking`
+  now leaves a mast kept drawing). A question back to a single word turned mistyped game controls into "Beg pardon,
+  sir: belay?", so (a) needs two words. "I want to know what water we're in the whole way" is an order Jev scores a
+  question at 0.70, hence the plain-question bar of 0.9 for (c).
+- **Left for the user.** The scoring of a question that offers other orders ("misasked", allowed): 10 fixture
+  lines. The thresholds (0.2, a quarter, 0.4, 0.9, 0.95) are first guesses from the fixture and the journals; the
+  next UAT's journal (`npx tsx src/cli/journal.ts`) will show the questions asked back.
 
 ### T147, 48's part: mends from the agent's UAT of the afternoon (2026-12-20, uat-mends worktree, session 48)
 

@@ -33,6 +33,8 @@ her.
   the same, without the drum and fife. The boatswain's mates pass the word along the decks instead,
   and clearing for action takes the same time. No other ship hears the drum either way.
   `status` says how long is left.
+- `are we at quarters?` (or `are we cleared for action?`): the first lieutenant says whether the
+  people are at their watch stations, at quarters and clearing (with the time left), or cleared.
 - The boarders are armed and mustered as she clears, so `boarders away` waits for it. Before the
   drum: "We're not at quarters, sir: the boarders aren't called." While clearing: "We're not
   cleared for action yet, sir: four minutes more." Grappling needs no quarters.

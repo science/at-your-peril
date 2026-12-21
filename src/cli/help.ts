@@ -61,7 +61,7 @@ or a name. npm run game <level> starts one at once: demo, sail-drill, working-up
 (help trials). npm start takes the same. quit at the menu, or Ctrl-D, ends the program.
 Play on the deck: open the address printed after Play: (help deck). Useful flags: --seed N (each
 game draws its own otherwise, and says it), --no-viz (the terminal alone, no pages; help viz),
---offline (help speech).
+--offline and --model (help speech).
 
 Topics: help orders, sails, aback, time, officers, trials, status, speech, record, viz, dev, terms.
 ${more("getting-started.md")}`,
@@ -477,7 +477,7 @@ at four knots, 80 to 150 degrees off the wind, keeping that angle as the wind sh
 range up alongside at her speed, grapple and board her. In working up she is the second part.
 
   beat to quarters            the drum beats (or clear for action; add "quietly": no drum): every
-                              man to his station at once, cleared for action in six minutes
+                              man to his station at once, cleared in six ("are we at quarters?")
   beat the retreat            stand down from quarters (or secure from quarters)
   lay her aboard              the master chases her, comes up on her quarter and lays the ship
                               alongside at her speed ("come alongside the hoy"). "starboard side
@@ -1574,7 +1574,7 @@ The day ends when all is struck or gone, at the evening fog, when an escort boar
 (three in five down, or disabled; "repel boarders" holds her off), or once both escorts have
 struck by your word: make for port (or quit), the rest let go. A struck escort near holds it.
 ${more("first-command.md")}`,
-    examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "lay the Marie-Jeanne aboard", "fire at the Vigilante as they bear", "how many men have we lost?", "how are the people?", "damage report", "what work is in hand?", "is a crew fishing the mainmast?", "sound the well", "man the pumps", "fother the leak", "fish the mainmast", "send men back to the guns", "shift work crews back to the starboard guns", "repair the damage", "haul off and refit", "what vessels are in sight?", "how many prizes have we?", "hail the Vigilante to send her boat", "where are our boats?", "prepare to repel boarders", "make for port"], commands: ["status"] },
+    examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "lay the Marie-Jeanne aboard", "fire at the Vigilante as they bear", "how many men have we lost?", "how are the people?", "damage report", "what work is in hand?", "is a crew fishing the mainmast?", "sound the well", "man the pumps", "fother the leak", "fish the mainmast", "send men back to the guns", "shift work crews back to the starboard guns", "repair the damage", "haul off and refit", "what vessels are in sight?", "how many prizes have we?", "hail the Vigilante to send her boat", "where are our boats?", "prepare to repel boarders", "make for port", "has the Vigilante struck?"], commands: ["status"] },
   },
   {
     id: "career", title: "Your career", aliases: ["papers", "skip", "background", "birth", "scenes", "interlude", "standing", "letters"],
@@ -1713,20 +1713,21 @@ ${more("status.md")}`,
     guide: "understanding.md",
     body: `HOW YOUR ORDERS ARE UNDERSTOOD
 
-Type orders the way a captain would say them. Three tiers read them, in turn:
+Type orders the way a captain would say them. Two tiers read them, in turn:
   1. The lexicon: the game's own list of words and phrasings. Free, instant, offline.
      It knows the forms in help orders, sails and trials, and many more.
   2. Jev, a classifier: for phrasings the lexicon cannot place. Needs a TypeSafe key.
-  3. Claude, a language model: for what Jev cannot place. Needs an Anthropic key.
+With --model, Claude, a language model, reads what Jev cannot place (an Anthropic key).
 Keys are read from the environment or the gitignored credentials/env.production. Without keys,
 or with --offline, only the lexicon is used. The opening lines say which tiers are on.
 
 What you may hear back:
   Aye aye, sir: ...           understood; the readback says what will be done
   Steer what course, sir?     a question back: part of the order is missing
-  Which mark, sir?            the same, for a mark he cannot tell from your words
+  Bear away, or keep station on her?   two orders your words might be: give the one you mean
+  Beg pardon, sir: cease firing?       the order he thinks you mean: yes carries it out, no not
   I don't understand, sir.    no tier could place it. Try the forms in help, or other words.
-Negatives and questions ("don't tack", "how's the wind?") are never taken as orders.
+Negatives are never carried out unasked, and questions ("how's the wind?") are answered.
 A slip of the pen is put right when the line makes no sense as typed and does with one word of
 five letters or more mended by a letter ("lay the hoy alonside"). The readback names the order
 as it was taken, so read it; a figure, a short word or a doubtful word is never mended.

@@ -1,21 +1,46 @@
 # Waiting for the paid re-record
 
-Orders and questions read by the lexicon now, whose Jev verb and model kind wait for the next paid
-re-record (`./scripts/test.sh live`, which calls Jev and Claude and costs money; the user approves
-each run). Adding a Jev verb or a model kind changes the request every recorded answer is keyed by,
-so until the run every recorded Jev and model line in the suite would be skipped as unrecorded. So
-the verb and the kind are written here, and added just before the run, all of them together.
+Orders and questions read by the lexicon now, whose Jev verb waits for the next paid re-record
+(`./scripts/test.sh live`, which calls Jev and costs cents; the user approves each run). Adding a Jev
+verb changes the request every recorded answer is keyed by, so until the run every recorded Jev line
+in the suite would be skipped as unrecorded. So the verb is written here, and added just before the
+run, all of them together.
 
-Before the run: add each item's Jev verb and model kind as below, run `./scripts/test.sh live`
-(credentials from `credentials/env.production`; from a worktree see the memory note on linking the
-main checkout's credentials folder), check `./scripts/test.sh command` is green offline from the new
-recordings, and move the item to "Done" with the date.
+**The model tier is frozen** (the user, 2026-12-20, T148; `docs/design/jev-only-orders.md`): orders go
+to Jev alone by default, and Claude reads them only with `--model`. A new order gets no model kind and
+no model lines, and the re-record is Jev's half alone: `./scripts/test.sh live` no longer calls Claude,
+and the model's recordings are left as they are. `./scripts/test.sh live-model` re-records the model's
+half, only before `--model` is to be used (a playtest by someone new, say) and with the user's approval.
+
+Before the run: add each item's Jev verb as below, run `./scripts/test.sh live` (credentials from
+`credentials/env.production`; from a worktree see the memory note on linking the main checkout's
+credentials folder), check `./scripts/test.sh command` is green offline from the new recordings, and
+move the item to "Done" with the date.
 
 **The paid re-record is the last step before each UAT** (the user's standing rule): the coordinator asks for it
-once the order-bearing landings are on main, so the play has Jev and the model knowing every new order.
-Phrasings the UAT finds missing go into the next pre-UAT run.
+once the order-bearing landings are on main, so the play has Jev knowing every new order. Phrasings the UAT finds
+missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
+
+### T148: whether we are at quarters, and whether she has struck (48, 2026-12-20)
+
+Questions the model only deflected in the journals ("You'd best ask that of the officer who keeps that reckoning"),
+now read by the lexicon and answered in code (`src/present/state-answers.ts`): `{ kind: "ask", about: "quarters" }`
+and `{ kind: "ask", about: "struck", of? }` (fixture groups `ask-quarters`, `ask-struck`, `ask-struck-named`). At the
+run, add the Jev verbs, their values read in `decide.ts` (`values`) as the other `ask_*` verbs are, with a vessel named
+for `ask_struck` (`findVessel`, as `ask_guns_bear` reads one):
+
+- `ask_quarters`: "tell you whether we are at quarters", about `quarters`
+- `ask_struck`: "tell you whether she has struck", about `struck`
+
+and these lines to the groups' jev tiers:
+
+- `ask-quarters`: "is everybody at their station for the fight?"; "are we ready for action?"
+- `ask-struck`: "has she given up?"; "are her colours down?"
+- `ask-struck-named`: "has the hoy given up the fight?"
+
+No model kind or model lines (the model tier is frozen).
 
 ### T147: a gun fired with the recall (48, 2026-12-20)
 
@@ -28,7 +53,7 @@ model's description of `gun` may say at the run that a gun to draw a boat's eye 
 next run, add these lines to `gun-windward`'s tiers and record them:
 
 - jev: "give the cutter a gun, she's not seen the recall"; "a gun to make the boat look at our signal"
-- model: "she hasn't twigged the recall, wake her up with a gun"
+- model (frozen, T148: not added): "she hasn't twigged the recall, wake her up with a gun"
 
 ### T137: wet the sails (4b, 2026-12-20)
 

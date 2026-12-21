@@ -251,6 +251,10 @@ who ran.
 
 ## Taking prizes
 
+To ask whether a vessel has struck, say "has the Vigilante struck?" (or "has she struck?", for the
+vessel just named or the guns' target). The officer of the watch answers by what is seen: "Yes,
+sir: Vigilante has struck.", "No, sir: ...", or that she is not in sight.
+
 A merchant strikes (hauls down her colours) when she is under your guns: within a quarter mile
 (two and a half cables) of you, with your guns run out and bearing on her, whether she has just found you out or you have
 overhauled her as she runs. A shot of yours falling close by her may make her strike, a [warning

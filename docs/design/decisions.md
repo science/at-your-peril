@@ -3,6 +3,25 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-20 (T148: orders read by Jev alone)
+
+- **Orders go to Jev alone by default; the model tier is frozen behind `--model`** (the user, through the
+  coordinator, on 48's study, `jev-only-orders.md`). Why: the model cost nearly all of each re-record ($3 to $5 a
+  run against Jev's cents, and most of its minutes) and a model kind and lines for every new order, for 49 of 1,296
+  order lines in the UAT journals, of which Jev alone lost 11. Its code, schema and recordings are kept.
+- **What Jev cannot place is mended in code, in this order** (the user): (b) the words a value reader left unread
+  read, or asked about; (a) a question back from Jev's top two verbs when unsure (never of a word alone: those were
+  game controls mistyped); (c) plain questions answered by code, with "are we at quarters?" and "has she struck?"
+  new; (d) an order Jev is 0.95 sure of under a negation or several orders asked about ("Beg pardon, sir: cease
+  firing?") and carried out on a yes. Why: the study found most of the losses within reach of each; a question
+  back costs the player one line, an order carried out wrongly costs the game.
+- **New orders get no model kind and no model lines, ever** (the user: "Never"). The re-record is Jev's half alone;
+  the model's recordings stay untouched. `coverage.test.ts` no longer asks for a model kind and fails if the model
+  gains one.
+- **A question back offering other orders is "misasked", not "wrong"** (48's default, for the user's UAT): nothing
+  is carried out but what the captain then says yes to by name. The pipeline test allows it and counts it; it also
+  checks the whole fixture with Jev alone, and no line may be carried out wrongly.
+
 ## 2026-12-20 (T139 parts 2 and 3: the captain's fall, and an officer to the raked guns)
 
 - **The captain is struck about half as often, and the first lieutenant takes the deck when he falls** (the user's
