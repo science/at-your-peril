@@ -173,7 +173,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   RaidExplosion: "officer-of-the-watch", RaidAtBeach: "officer-of-the-watch", RaidTroops: "officer-of-the-watch",
   RaidAway: "officer-of-the-watch", RaidLanded: "officer-of-the-watch", RaidPartyLost: "officer-of-the-watch",
   // The flags: the masthead sees a hoist, the signal midshipman reads it.
-  SignalSeen: "lookout", SignalRead: "signal-midshipman", DistressRead: "signal-midshipman", RecallAnswered: "signal-midshipman", BoatTakesSignal: "signal-midshipman", BoatAnswersSignal: "signal-midshipman", GivingWay: "master", BackOnCourse: "master", YawDone: "master", YawToFire: "master", PrizeAnswers: "signal-midshipman", PrizeSignalUnread: "signal-midshipman", PrizeHoveTo: "master", PrizeSentIn: "lookout", SignalExecuted: "signal-midshipman",
+  SignalSeen: "lookout", SignalRead: "signal-midshipman", DistressRead: "signal-midshipman", RecallAnswered: "signal-midshipman", BoatTakesSignal: "signal-midshipman", BoatAnswersSignal: "signal-midshipman", GivingWay: "master", BackOnCourse: "master", YawDone: "master", YawToFire: "master", PrizeAnswers: "signal-midshipman", HerBoatStage: "officer-of-the-watch", PrizeSignalUnread: "signal-midshipman", PrizeHoveTo: "master", PrizeSentIn: "lookout", SignalExecuted: "signal-midshipman",
 };
 
 /** Orders the first lieutenant answers: quarters, the guns and the boats. The master answers the rest, the ship's sailing. */

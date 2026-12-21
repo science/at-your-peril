@@ -360,3 +360,28 @@ describe("our boat in the water (T122, the user's UAT: 'it seems like the cutter
     expect(t?.alongside).toBeUndefined();
   });
 });
+
+describe("a struck vessel's own boat seen coming across (T168)", () => {
+  it("is in the frame where the phase puts her, under oars, named as hers; and in the god view's", async () => {
+    const { createFirstCommand } = await import("../../src/exercise/first-command.ts");
+    const { quietScene, struckAt, run } = await import("../orders/prize-scene.ts");
+    const { hailHerBoat, herBoatAt } = await import("../../src/orders/her-boat.ts");
+    const { CABLE } = await import("../../src/core/units.ts");
+    const { snapshot } = await import("../../src/inspect/frame.ts");
+    const w = quietScene(createFirstCommand(1));
+    struckAt(w, "sainte-anne", 0, 0.6 * CABLE);
+    hailHerBoat(w, "sainte-anne");
+    run(w, 240);
+    const cv = w.convoy!.vessels.find((x) => x.id === "sainte-anne")!, at = herBoatAt(w, cv)!, me = ours(w).ship;
+    expect(cv.herBoat!.phase).toBe("across");
+    const boat = captainFrame(w).things.find((t) => t.id === "sainte-anne:boat")!;
+    expect(boat).toMatchObject({ kind: "vessel", name: "the Sainte-Anne's boat", shape: "cutter", boat: { going: "oars", oars: 4 } });
+    expect(boat.dx).toBeCloseTo(at.x - me.x, 0);
+    expect(boat.dy).toBeCloseTo(at.y - me.y, 0);
+    expect(snapshot(w).herBoats).toEqual([expect.objectContaining({ id: "sainte-anne:boat", name: "the Sainte-Anne's boat", stage: "pulling across" })]);
+    // Gone once our men are aboard her.
+    run(w, 900, (es) => es.some((e) => e.type === "PrizeTaken"));
+    expect(captainFrame(w).things.some((t) => t.id === "sainte-anne:boat")).toBe(false);
+    expect(snapshot(w).herBoats ?? []).toEqual([]);
+  });
+});

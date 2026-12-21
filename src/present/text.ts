@@ -661,6 +661,16 @@ function eventWords(e: GameEvent, world: World): string | null {
         : `${ours0} ${Who} has put ${men} men aboard her, and our colours fly over hers. Her prize master has his orders: to keep two miles from the enemy.`;
     }
     case "PrizeAnswers": return `The ${d.name} answers, sir: our jack at her main.`;
+    // Her own boat hailed for, seen coming across (T168): routine, told as each phase begins.
+    case "HerBoatStage": {
+      const Her = capital(theOf(d.name)), who = capital(String(d.officer ?? "Mr Lisle"));
+      switch (d.stage) {
+        case "lowering": return `${Her}'s getting her boat in the water, sir.`;
+        case "across": return "Her boat's pulling across, sir.";
+        case "alongside": return `Her boat's alongside, sir: her ${d.his ?? "master"}'s coming up the side with his papers.`;
+        default: return `${who} is away to her with ${countWords(Number(d.men ?? 5))} men.`;
+      }
+    }
     case "PrizeSignalUnread": return `The ${d.name} has not answered our signal, sir: ${unreadWords({ ours: "yes", why: String(d.why ?? "too-far") })}.`;
     case "PrizeHoveTo": return `The ${d.name} has run her distance and hove to, sir.`;
     case "PrizeSentIn": return `Deck there! The ${d.name}'s hull down to the ${compassWords(Number(d.bearing))}, bound for ${d.port}.`;

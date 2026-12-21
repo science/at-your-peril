@@ -34,6 +34,7 @@ import { atQuarters, clearedForAction, clearingLeft } from "../orders/quarters.t
 import { gunsOf, type GunStage } from "../orders/guns.ts";
 import { gunTarget, targetName } from "../orders/firing.ts";
 import { boatsReport, boatsReportRoutine } from "../orders/boats.ts";
+import { herBoatsReport } from "../orders/her-boat.ts";
 
 export interface CaptainView {
   t: number;
@@ -129,7 +130,9 @@ export function perceive(world: World): CaptainView {
   const { ship, crew } = ours(world);
   const env = envOf(world);
   const tel = ours(world).tel;
-  const boats = boatsReport(world, minutesWords);
+  // Our boats, then a struck vessel's own boat hailed for (T168).
+  const ourBoats = boatsReport(world, minutesWords), hers = herBoatsReport(world);
+  const boats = ourBoats && hers ? `${ourBoats}; ${hers}` : ourBoats ?? (hers ? hers.charAt(0).toUpperCase() + hers.slice(1) : null);
   // Off the wind, the point of sail goes by the wind as the watch last told it, as the wind's words do, so the two
   // agree (T28; the agent's UAT, 2026-12-19: "two points on the quarter" and "running before the wind"). Close to the
   // wind it goes by the wind of the moment: she is close-hauled or in the wind's eye by what she feels.

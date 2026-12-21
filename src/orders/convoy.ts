@@ -937,7 +937,10 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
   }
   // The boat alongside a struck vessel with a prize crew: she is ours, under our colours over hers. Her own boat,
   // hailed for (T62), brings our men to her as ours would.
-  for (const e of [...events, ...stepHerBoats(w, c.vessels)]) {
+  const hers = stepHerBoats(w, c.vessels);
+  // Her boat's stages as she comes across (T168): told as they come.
+  out.push(...hers.filter((e) => e.type === "HerBoatStage"));
+  for (const e of [...events, ...hers]) {
     if (e.type !== "PrizeBoarded") continue;
     const cv = c.vessels.find((x) => x.id === e.data?.vessel), v = cv && vesselOf(w, cv.id);
     if (!cv || !v || cv.state !== "struck" || !underOurColours(w)) continue;

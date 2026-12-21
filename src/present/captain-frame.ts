@@ -32,6 +32,9 @@ import { inIrons } from "../crew/under-way.ts";
 import { compassName, norm360, POINT } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { boatGoing } from "../orders/boats.ts";
+import { HER_BOAT_OARS, herBoatsSeen } from "../orders/her-boat.ts";
+import { byEye } from "../core/distance.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
 import { clarity, eyeOf, judgedRange, LANTERN_RANGE, lightClarity, momentOf, POSTS, seeing, showsLights, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
 import { skyLight } from "../weather/light.ts";
 import { numberWords } from "./brief.ts";
@@ -463,6 +466,16 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     }
     if (rope) base.alongside = rope.y > 0 ? "starboard" : "larboard";
     things.push(base);
+  }
+  // A struck vessel's own boat coming across (T168): seen as a small thing on the water is, under oars.
+  for (const b of herBoatsSeen(world)) {
+    const s = seeing(world, me, "deck", { id: "", x: b.x, y: b.y, height: 1 });
+    if (s.clarity <= 0) continue;
+    things.push({
+      id: b.id, kind: "vessel", name: b.name, shape: "cutter", dx: b.x - at.x, dy: b.y - at.y, heading: b.heading, height: 1,
+      clarity: s.clarity, air: s.air, hidden: s.hidden, range: s.hidden < 1 ? byEye(Math.hypot(b.x - at.x, b.y - at.y) / NAUTICAL_MILE) : null,
+      boat: { going: b.going, oars: HER_BOAT_OARS },
+    });
   }
   things.sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy) || (a.id < b.id ? -1 : 1));
   const seenIds = new Set(things.map((t) => t.id));
