@@ -1433,6 +1433,40 @@ The coordinator's defaults (the user may overrule them in UAT):
    - the play test of the first hour still names no French ship before she is known.
 7. Help (the glass, and how ships are named) and the first command's player page.
 
+### T157. The edge markers flicker again, a strange sail at the edge of sight (at-your-peril-ce, first, before T145's god-view half) (the user's UAT, 2026-12-20)
+
+The user, in UAT: "I'm seeing a bunch of flickering labels again - so maybe that fix never landed or it was
+ineffective, or there's a new bug?" Asked, they said:
+- it is the edge markers, the ones for ships out of the picture;
+- the text keeps changing, and markers blink on and off;
+- "It appears like the strange sail was driving the mess - not totally clear what was happening b/c it was
+  flickering rapidly but I think it was maybe strange sail at the edge of range or something? Not sure exactly."
+
+T123's fix (`EdgeHold`, `tools/deck/src/edge-hold.ts`, 549b0874) is on main, and `main.ts` uses it. So either it
+does not cover this case or something since has undone it. Candidates for the coordinator to rule out first:
+- **A changing key.** A stranger's id, or the key EdgeHold is given, differs between frames: seen against last
+  seen, the masthead against the deck, or the frame's id for a sail not known by name (T144, T133's stages). EdgeHold
+  then sees two things, one going and one coming.
+- **Changing words.** `nameOf` gives a different name from frame to frame for a sail at the edge of sight: "a strange
+  sail", her rig, "the chasse-marée on the lee bow" (`quarterOf`, when another sail alike comes and goes). Or the
+  words take the "last seen" form whenever `clarity()` dips under the line.
+- **Seen and unseen.** A sail at the edge of sight goes in and out of the frame faster than EdgeHold's 1 s and 5 s,
+  or comes back under a new key.
+
+The fix:
+1. **Reproduce it.** Use the user's game (seed 69910, `--nerve`, real damage; the journal is
+   `journal/2026-12-21T04-28-56-first-command.jsonl`, and `--replay` from its command log if one is kept). Otherwise
+   use a stranger held at the edge of sight in a test. Record the frames' marker words and keys over 30 s.
+2. **Hold the words as well as the place.** A marker's words change at most once every 5 s, unless what changes is
+   that she was made out further (a stage gained) or named. A sail whose sight comes and goes keeps one marker, as
+   T123 meant.
+3. **Tests:**
+   - a stranger at the edge of sight for 60 s, sighted and lost at 2 Hz, shows one marker whose words change at most
+     once in any 5 s;
+   - the key is the same, seen or not;
+   - two strangers alike, one coming and going, do not change the other's words faster than that.
+4. Tell the coordinator the cause in a few plain lines, for the user.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
