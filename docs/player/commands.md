@@ -1822,6 +1822,8 @@ on the larboard bow"); a thing lost in fog or the dark is reported, and again wh
                               see, and what was lost in fog: where it was last seen, how long ago
 A sail whose name nobody aboard knows is "the strange sail" (or "the sail"). As she closes she is
 made out by stages: her rig, what she looks to be, her colours, her force, her name (help glass).
+Each has a letter, A, B, C (no E, I, N, O, S, W or X), on her mark, the chart and the god view, for
+your orders ("make for B", "fire at C as they bear"); your officers name her in their own words.
 An order about a vessel out of sight is answered with where she was last seen.
 
 Ranges are judged by eye and the glass, so they are rounded: to the half cable inside five

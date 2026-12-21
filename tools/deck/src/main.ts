@@ -25,7 +25,7 @@ import { calmed, calmTarget, duskOf, easeToward, motionStep, steadySway, swaySiz
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { alertLine, byUrgency, type Alert } from "../../../src/present/alerts.ts";
-import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, WORDS_FILTERS, type WordsFilter } from "./words.ts";
+import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, markName, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
@@ -804,9 +804,9 @@ function drawLabels(f: PovFrame): void {
       const at = offsetToScene(t.dx, t.dy), range = t.alongside ? `alongside to ${t.alongside}` : t.range === null ? "hull down" : rangeWords(t.range);
       const top = markHeight(t);
       // Every thing the ship knows, vessel or mark, is marked at the edge when out of the picture or the glass.
-      const edge = { id: t.id, name: capital(t.name), words: range, dx: t.dx, dy: t.dy, ...(t.stage !== undefined ? { stage: t.stage } : {}) };
+      const edge = { id: t.id, name: markName(t), words: range, dx: t.dx, dy: t.dy, ...(t.stage !== undefined ? { stage: t.stage } : {}) };
       const mark = nameAt(t, top, w, h);
-      place(t.id, mark.x, mark.y, mark.z, `${esc(capital(t.name))} <small>${range}</small>${studyHtml(t)}`, "", Math.hypot(t.dx, t.dy), edge);
+      place(t.id, mark.x, mark.y, mark.z, `${esc(markName(t))} <small>${range}</small>${studyHtml(t)}`, "", Math.hypot(t.dx, t.dy), edge);
     }
     // The charted shore at night, where it is nearest her by the chart and the reckoning (charted.ts).
     if (chartedShown && chartedNearest) {
@@ -830,8 +830,8 @@ function drawLabels(f: PovFrame): void {
     }
     for (const g of f.ghosts) {
       const at = offsetToScene(g.dx, g.dy), ago = `last seen ${minutes(g.ago)} ago`;
-      const edge = { id: g.id, name: capital(g.name), words: ago, dx: g.dx, dy: g.dy, ...(g.stage !== undefined ? { stage: g.stage } : {}) };
-      place(`ghost:${g.id}`, at[0], at[1] + 30, at[2], `${esc(capital(g.name))} <small>${ago}</small>`, "ghost", 1e9 + Math.hypot(g.dx, g.dy), edge);
+      const edge = { id: g.id, name: markName(g), words: ago, dx: g.dx, dy: g.dy, ...(g.stage !== undefined ? { stage: g.stage } : {}) };
+      place(`ghost:${g.id}`, at[0], at[1] + 30, at[2], `${esc(markName(g))} <small>${ago}</small>`, "ghost", 1e9 + Math.hypot(g.dx, g.dy), edge);
     }
   }
   if (look.names) {
@@ -987,7 +987,7 @@ function turnToMarker(el: HTMLDivElement): void {
   }
   const t = el.dataset.ghost ? f.ghosts.find((g) => g.id === el.dataset.id) : f.things.find((x) => x.id === el.dataset.id);
   if (!t) return;
-  nameInOrder(input, t.name.replace(/^a /, "the "));
+  nameInOrder(input, orderName(t));
   look.yaw = relativeBearing(t.dx, t.dy, f.own.heading);
   if (!look.glass) look.pitch = -2;
   input.focus();
@@ -1060,7 +1060,7 @@ function drawRibbon(f: PovFrame): void {
   for (const r of f.reported) {
     const x = xOf(r.bearing);
     g.beginPath(); g.moveTo(x - 5, 0); g.lineTo(x + 5, 0); g.lineTo(x, 9); g.fill();
-    g.fillText(`masthead: ${r.name}, ${minutes(r.ago)} ago`, x, h - 2);
+    g.fillText(`masthead: ${markName(r)}, ${minutes(r.ago)} ago`, x, h - 2);
   }
 }
 
@@ -1366,7 +1366,7 @@ function pick(px: number, py: number): string | null {
       const sx = ((p.x + 1) / 2) * window.innerWidth, sy = ((1 - p.y) / 2) * window.innerHeight;
       const d = Math.hypot(sx - px, sy - py);
       // "A strange sail" is "the strange sail" in an order.
-      if (d < 36 && (!best || d < best.d)) best = { d, name: t.name.replace(/^a /, "the ") };
+      if (d < 36 && (!best || d < best.d)) best = { d, name: orderName(t) };
     }
   }
   return best?.name ?? null;

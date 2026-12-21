@@ -53,6 +53,8 @@ export interface ParseContext {
    * takes as likeliest (her id, and the briefed name lower case); `unmade`, the rest, asked about.
    */
   briefed?: { likely: { id: string; name: string; briefed: string }[]; unmade: string[] };
+  /** The strangers' letters (T150), lower case, to her id: each mark carries "sail b" too, which `tagsRead` puts for "b". */
+  tags?: Record<string, string>;
 }
 
 /**
@@ -71,8 +73,10 @@ export function contextFor(world: World): ParseContext {
   const nearest = nearestStrangers(world, me, strange);
   const made = (id: string) => { const k = knownOf(me, id); return [...likely(id), ...(nearest.get(id) ?? []), ...(k ? madeWords(world, k) : [])]; };
   const kinds = kindNames(world, me);
-  const aliases = (id: string) => strange(id) ? ["sail", "strange sail", "stranger", ...made(id)]
-    : world.objects.find((o) => o.id === id)?.aliases ?? world.batteries?.find((b) => b.id === id)?.aliases ?? world.ships.slice(1).filter((v) => v.id === id).flatMap((v) => [v.ship.name, ...(kinds.get(v.id) ?? [])]);
+  // Her letter (T150), named or not: "sail b", which tagsRead puts for "b" in a tag's place.
+  const lettered = (id: string) => { const t = knownOf(me, id)?.tag; return t ? [`sail ${t.toLowerCase()}`] : []; };
+  const aliases = (id: string) => strange(id) ? ["sail", "strange sail", "stranger", ...made(id), ...lettered(id)]
+    : world.objects.find((o) => o.id === id)?.aliases ?? world.batteries?.find((b) => b.id === id)?.aliases ?? world.ships.slice(1).filter((v) => v.id === id).flatMap((v) => [v.ship.name, ...(kinds.get(v.id) ?? []), ...lettered(v.id)]);
   const ex = world.exercise;
   const inHand = new Set(ex && !ex.result ? exerciseObjects(ex) : []);
   const seen = perceive(world).marks;
@@ -145,6 +149,9 @@ export function contextFor(world: World): ParseContext {
   const prizes = world.convoy?.vessels.filter((x) => x.state === "taken").map((x) => x.id) ?? [];
   if (boats.length || prizes.length) ctx.ours = { boats, prizes };
   if (me.guns?.fire === "held") ctx.heldForWord = true;
+  // The letters of the sails the context can name (T150).
+  const tags = Object.fromEntries(marks.flatMap((m) => { const t = knownOf(me, m.id)?.tag; return t ? [[t.toLowerCase(), m.id]] : []; }));
+  if (Object.keys(tags).length) ctx.tags = tags;
   return ctx;
 }
 

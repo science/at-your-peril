@@ -9,6 +9,7 @@
  * (click a pencil mark to rub it out, by a command kept in the log; or one of the page's own legs),
  * and "rub out older than…", which sends the eraser's command.
  */
+import { pencilName } from "./words.ts";
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
@@ -487,7 +488,7 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
         g.beginPath(); g.moveTo(s.px, s.py); g.lineTo(end.px, end.py); g.stroke();
         line(m.id, s, end);
       }
-      write(m.id, `${m.name}, ${m.when}`, s.px + 8, s.py - 6);
+      write(m.id, `${pencilName(m)}, ${m.when}`, s.px + 8, s.py - 6);
     } else {
       const a = at(m.from), b = at(alongBearing(m.from, m.bearing, 12));
       g.save(); g.setLineDash([8, 4]);

@@ -16,7 +16,8 @@ import { decide, type JevOutcome } from "./decide.ts";
 import type { Classifier, JevAnswers } from "./jev.ts";
 import { parseClause, type ClauseParse } from "./lexicon.ts";
 import type { ModelInterpreter } from "./model.ts";
-import { normalise } from "./normalise.ts";
+import { normalise as plainWords } from "./normalise.ts";
+import { tagsRead } from "./tags.ts";
 import { isValidDirective, type Reply } from "./reply.ts";
 import { guardAddressee } from "./addressee.ts";
 import { landsmanAsk, seaLine } from "./landsman.ts";
@@ -108,7 +109,7 @@ function interpretLexicon(line: string, ctx: ParseContext): Interpretation {
  * or the officer's question where the words have two sea meanings or no amount; null if neither.
  */
 function landsmans(line: string, ctx: ParseContext): Interpretation | null {
-  const { text, to } = normalise(line);
+  const { text, to } = normaliseIn(line, ctx);
   const sea = seaLine(text);
   const asked = landsmanAsk(sea?.text ?? text);
   const words = [...(sea?.used.map((u) => u.id) ?? []), ...(asked && !sea ? [asked.ask.id] : [])];
@@ -125,8 +126,14 @@ function landsmans(line: string, ctx: ParseContext): Interpretation | null {
   return { ...r, landsman: { words, sea: sea.text } };
 }
 
+/** The line in plain words, with a stranger's letter put as her name (T150). */
+function normaliseIn(line: string, ctx: ParseContext): ReturnType<typeof plainWords> {
+  const n = plainWords(line);
+  return { ...n, text: tagsRead(n.text, ctx) };
+}
+
 function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretation {
-  const { text, to } = normalise(line);
+  const { text, to } = normaliseIn(line, ctx);
   // A signal to a vessel is one order, whatever joins its steps ("steer west for three miles, then heave to").
   const clauses = wholeSignalToVessel(text, ctx) ? [text] : splitClauses(text).flatMap((c) => ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? [c]);
   const base = { text, clauses };
@@ -189,7 +196,7 @@ async function interpretAll(line: string, ctx: ParseContext, providers: Provider
   const offline = interpretLexicon(line, ctx);
   if (!offline.unresolved || (!providers.jev && !providers.model)) return offline;
   const { text, clauses } = offline;
-  const { to } = normalise(line);
+  const { to } = plainWords(line);
   const base = { text, clauses };
 
   const lexical = clauses.map((c) => parseClause(c, ctx));

@@ -74,6 +74,13 @@ speed. The officers speak from it.
   sail" or "the stranger"; her own name means nothing to your people until they know it. A name
   nobody aboard knows is answered "I know of no vessel by that name, sir", with the vessels in
   sight to choose from; answering with one of them alone ("Vigilante") gives the order on her.
+- **Each strange sail has a letter**, A, B, C and on, in the order she was first sighted: on her
+  mark on the deck, on the chart and in the god view. The letters skip E, N, S and W (the compass
+  points), I, O and X. Use it in any order: "make for B", "fire at C as they bear", "keep station
+  on A's larboard beam", "what do you make of B?". Your officers never say it: they answer with
+  what they call her ("Aye aye, sir: the chasse-marée on the lee bow"). Once she is named, her name
+  takes the letter's place on the pages; the letter still serves in orders, and is never given to
+  another sail in the same game.
 - **An order about a vessel out of sight** ("make for the strange sail", "keep station on her")
   is answered by the master with what he has: "The strange sail was last seen WSW, three miles
   off, twelve minutes ago, sir. I cannot work on her till she is in sight again." A buoy lost in

@@ -90,7 +90,9 @@ A French convoy lies scattered over the sea before you:
 
 You know their names from your orders, but not which sail is which. Each is a stranger when
 first seen, and your officers make her out as she closes, stage by stage
-([Sight](sight.md#making-out-a-strange-sail)):
+([Sight](sight.md#making-out-a-strange-sail)). Each also has a letter, A, B, C, in the order
+sighted, on her mark, the chart and the god view, until she is named or supposed: "make for B",
+"fire at C as they bear". Your officers answer in their own words, never by the letter.
 
 - **The escorts** are each the only one of their kind. Once a brig is judged a man-of-war, the
   officer puts the name to her: "The brig looks like a gun-brig, sir, by her pendant: the
