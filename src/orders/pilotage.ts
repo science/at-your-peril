@@ -283,7 +283,7 @@ function notWhereReckoned(world: World, v: Vessel): Seen | null {
   // again a minute after the yes, and offered again after the cast, a yes letting a matter be raised again).
   if (v.deepSea || (v.deepSounded !== undefined && v.deepSounded >= (world.reckoned?.doubt?.t ?? 0))) return null;
   // He offers the deep-sea lead, which finds bottom where the hand line cannot.
-  return noticed("no-bottom-where-chart", { grace: 0, facts: { chart: String(Math.round((chart / FATHOM) * 4) / 4), paper: String(printedFathoms(world, v.casts!.at(-1)!.reckoned ?? v.casts!.at(-1)!)) }, matter: lessMatter(world, v, v.casts!.at(-1)!), proposal: { kind: "deep-sea-lead" } });
+  return noticed("no-bottom-where-chart", { grace: 0, facts: { ...(v.crew.manoeuvre?.kind === "heave-to" ? { hove: "yes" } : {}), chart: String(Math.round((chart / FATHOM) * 4) / 4), paper: String(printedFathoms(world, v.casts!.at(-1)!.reckoned ?? v.casts!.at(-1)!)) }, matter: lessMatter(world, v, v.casts!.at(-1)!), proposal: { kind: "deep-sea-lead" } });
 }
 
 /**

@@ -51,7 +51,10 @@ export function anchorAnswer(world: World, o: AnchorOrder): string[] {
   const v = ours(world);
   if (!tackleOf(v).length) return [`${LIEUTENANT}She carries no anchors, sir.`];
   // An order that takes the ship in hand answers any question standing, as a helm order does (T89, 23).
+  // The course or sail the master was asking about waits till she is free (the landing played, 2026-12-22: it was lost).
+  const held = world.officers.inquiry?.kind === "riding-sail" && o.what === "slip" ? world.officers.inquiry.orders : undefined;
   if (TAKES_HER.has(o.what)) closeInquiry(world);
+  if (held?.length) v.afterWeigh = held;
   switch (o.what) {
     case "bend": return [bendAnswer(world, v, o)];
     case "come-to": return [comeToAnswer(world, v, o)];

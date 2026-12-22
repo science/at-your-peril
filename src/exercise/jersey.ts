@@ -162,7 +162,7 @@ export function council(c: Career): SceneScript {
             effects: [{ service: { pilot: "master" } }, { regard: "master", by: 1 }] },
         ] },
       { title: "The tide", lines: paragraphs(
-          `${penhallow} lays it out on the table. The new moon is the twenty-ninth, and the tides are springs: high water at the cove about seven in the evening, then a fall of near forty feet, the beach a quarter of a mile of sand at low water, the streams off the cape running hard, and a boat that touches on a falling tide left high and dry.`,
+          `${penhallow} lays it out on the table. The new moon is the twenty-ninth, and the tides are springs: high water at the cove about six in the evening, then a fall of near forty feet, the beach a quarter of a mile of sand at low water, the streams off the cape running hard, and a boat that touches on a falling tide left high and dry.`,
           `"We could send her in on the flood, sir, near high water, with the last of the dusk on the water: the boat floats all the way to the sand and off again, and they'll see us come. Or we send her in the middle watch, in the full dark, whatever the tide is doing, and the people haul her down to the water after." ${lisle} says the moon is no help to anyone either way: it sets with the sun.`),
         question: "When does the boat go in?",
         choices: [

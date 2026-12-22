@@ -73,7 +73,7 @@ const BOAT_WORDS: Record<string, string> = {
 /** The ways of ordering a boat out or in, with `*` where her name goes. */
 const HOIST_OUT_FRAMES = ["hoist out *", "hoist * out", "out *", "get * out", "get out *", "lower *", "lower away *", "hoist * over side", "man *",
   // The user's UAT (T62): "put a boat in the water"; "a boat" is the cutter, as in a possession order.
-  "put * in the water", "put * in water", "put * into the water", "get * in the water", "put * over the side", "put * over side"];
+  "put * in the water", "put * in water", "get * in water", "get * into water", "call away *", "call * away", "put * into the water", "get * in the water", "put * over the side", "put * over side"];
 /** Making her ready to hoist out, in advance, and standing her down again (T37). */
 const CLEAR_AWAY_FRAMES = ["clear away *", "clear * away", "prepare to hoist out *", "prepare to hoist * out", "prepare to lower *", "get * ready for lowering",
   "get * ready to hoist out", "get * ready for hoisting out", "make * ready to hoist out", "make * ready for lowering", "have * cleared away", "get * cleared away",
@@ -82,7 +82,7 @@ const CLEAR_AWAY_FRAMES = ["clear away *", "clear * away", "prepare to hoist out
   "ready * to go in water", "ready * for water", "ready * for lowering", "ready * to hoist out", "make * ready to go in water", "make ready * to go in water",
   "get * ready to go in water", "prepare * to go in water", "prepare * for lowering", "prepare * for hoisting out"];
 const SECURE_BOAT_FRAMES = ["secure *", "secure * again", "stand down *", "stand * down", "gripe * down", "gripe * down again", "gripe down *"];
-const HOIST_IN_FRAMES = ["hoist in *", "hoist * in", "in *", "get * in", "get in *", "hoist * aboard", "hoist * inboard", "recover *", "take in *", "take * in", "take * aboard"];
+const HOIST_IN_FRAMES = ["hoist in *", "hoist * in", "in *", "get * in", "get in *", "hoist * aboard", "hoist * inboard", "recover *", "take in *", "take * in", "take * aboard", "get * aboard", "get * back aboard", "bring * aboard"];
 /**
  * A boat towed astern (T36): hoisted out first if she is on the booms, veered astern if she is in the water. Read
  * before the tow of a vessel, so that "take the cutter in tow" is this whether she is afloat or not.
@@ -123,7 +123,9 @@ const PRONOUN_FRAMES = new Set(["hoist out *", "hoist * out", "hoist * in", "hoi
 /** "hoist the cutter out" (its words, without "the") → the cutter's id, if the words fit one of the frames. */
 function boatIn(said: string, frames: string[]): string | null {
   for (const [name, id] of Object.entries(BOAT_WORDS)) if (frames.some((f) => f.replace("*", name) === said)) return id;
-  if (frames === HOIST_OUT_FRAMES && ["a boat", "the boat", "boat"].some((name) => frames.some((f) => f.startsWith("put ") && f.replace("*", name) === said))) return "first-cutter";
+  // "Lower a boat", "call away the boat", "get the boat ready" (the landing played, 2026-12-22): the cutter.
+  const plain = frames === HOIST_OUT_FRAMES ? /^(?:put|lower|call|man|get .* (?:in|into) water)\b/ : frames === CLEAR_AWAY_FRAMES ? /^(?:get|make|have|ready|prepare)\b/ : frames === HOIST_IN_FRAMES ? /^(?:get|bring|take) .* aboard$/ : null;
+  if (plain?.test(said) && ["a boat", "the boat", "boat"].some((name) => frames.some((f) => f.replace("*", name) === said))) return "first-cutter";
   for (const [name, id] of Object.entries(BOAT_PRONOUNS)) if (frames.some((f) => PRONOUN_FRAMES.has(f) && f.replace("*", name) === said)) return id;
   return null;
 }
@@ -880,7 +882,7 @@ export function possessedVessel(clause: string, ctx: ParseContext, find: (c: str
  */
 const LANDING_PARTIES = "(?:(?:our )?passengers|(?:shore |landing |raiding |boarding )?party|them|agents|guests|friends|our friends|marines|men|people|seamen)";
 const LANDING_BOAT = new RegExp(`^send (${Object.keys(BOAT_WORDS).join("|")}|boat) (?:in )?to `);
-const LANDING_IN = new RegExp(` (?:in|into) (${Object.keys(BOAT_WORDS).join("|")})$`);
+const LANDING_IN = new RegExp(` (?:in|into|by) (${Object.keys(BOAT_WORDS).join("|")}|boat)$`);
 /** "Load the landing party in the cutter", "load the cutter" (T93, the user's UAT): the party into a boat named is landing them. */
 const LOAD_PARTY = new RegExp(`^(?:load|put|set) (${LANDING_PARTIES})$`);
 const LOAD_BOAT = new RegExp(`^load (?:up )?(${Object.keys(BOAT_WORDS).join("|")}|boat)$`);
@@ -892,6 +894,9 @@ const LAND = [
   // cove in the cutter", the landing's aim in its own words (found in play from the chart).
   new RegExp(`^(?:take|carry|row|pull|send) (${LANDING_PARTIES}) (?:ashore|on shore)(?: (?:at|on|in|to) (.+))?$`),
   new RegExp(`^(?:take|carry|row|pull|send) (${LANDING_PARTIES}) (?:in to|into|in) (.+)$`),
+  // "Send the passengers in", as the orders say it (the landing played, 2026-12-22).
+  new RegExp(`^(?:row|pull|send) (${LANDING_PARTIES}) in$`),
+  new RegExp(`^(?:row|pull|send) in (${LANDING_PARTIES})$`),
 ];
 const TAKE_OFF = [
   new RegExp(`^(?:take|bring|fetch|get) off (${LANDING_PARTIES})(?: (?:from|at|on|off) (.+))?$`),
@@ -906,7 +911,7 @@ function readLanding(said: string): DeckIntent | null {
   const load = LOAD_BOAT.exec(said);
   if (load) return { kind: "land", boat: BOAT_WORDS[load[1]!] ?? "first-cutter" };
   const inBoat = LANDING_IN.exec(said);
-  if (inBoat) { boat = BOAT_WORDS[inBoat[1]!]!; said = said.slice(0, inBoat.index); }
+  if (inBoat) { boat = BOAT_WORDS[inBoat[1]!] ?? "first-cutter"; said = said.slice(0, inBoat.index); }
   const loaded = inBoat ? LOAD_PARTY.exec(said) : null;
   if (loaded) return { kind: "land", boat, ...(loaded[1] === "them" ? {} : { party: loaded[1]!.replace(/^our /, "") }) };
   for (const [kind, frames] of [["land", LAND], ["take-off", TAKE_OFF]] as const) {

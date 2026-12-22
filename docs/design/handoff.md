@@ -595,6 +595,22 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Mission 2's landing nights played, and small faults mended (2026-12-22, landing-nights worktree)
+
+The three nights played through the career in ordinary words, offline. What was found, what was mended and the eight
+choices left for the user are in `docs/review/mission-2-nights-played.md`. In the code:
+
+- **Plain orders** (`deck-lexicon.ts`): "send the passengers in", "lower a boat", "call away the cutter", "get the boat
+  ready", "get the boat aboard". `boatIn` takes "a boat" and "the boat" as the cutter in the frames whose verb is a boat's
+  alone. No new intent, so nothing for the re-record.
+- **A course ordered as the cable is slipped** waits in `Vessel.afterWeigh`, which until now held only the orders waiting
+  on the capstan, and is given by `giveWaiting` when she is free (`anchors.ts`). The master no longer offers to weigh an
+  anchor whose cable is being slipped (`ridingTo`, `officers.ts`).
+- **Words:** no distance in the landing's and the pickup's opening lines; high water at the cove about six at Jersey; the
+  deep-sea lead offered without heaving to again; the no to "Shall I fill and stand off?".
+
+Tests: `test/cli/landing-words.test.ts`.
+
 ### T178 part 4: `next` taught while the boat is away (2026-12-21, landing-nights worktree)
 
 `errandBoat` (`src/orders/landing.ts`) is the boat of ours away on a landing's errand. `teachNext`, beside it, sends the

@@ -334,6 +334,7 @@ export function declinedAnswer(asked: Pick<Inquiry, "kind" | "facts">): string |
   // The boat for a struck vessel (the user's UAT, 2026-12-18: "We'll not hoist our own colours and fire" was not sensible).
   if (asked.kind === "prize-waiting") return asked.facts.enemy ? `She'll keep till ${theOf(asked.facts.enemy)}'s dealt with.` : "She'll keep: I'll have an eye on her.";
   if (asked.kind === "anchor-to-wait") return "We'll lie to, then.";
+  if (asked.kind === "setting-down") return "We'll hold on as we are, then.";
   if (asked.kind === "buoy-offered") return "We'll leave the cable as it is.";
   if (asked.kind === "leave-the-night") return "We'll stand on with it, then.";
   return null;
@@ -1185,7 +1186,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     }
     case "repel-boarders": { const ask = "Shall I call away the boarders and pikemen to repel them?"; return [ask, ask]; }
     case "draw": { const ask = `Shall I draw it and load ${f.all === "no" ? "them " : ""}with ${SHOT_NAMES[p.shot]}${f.clearing === "yes" ? " as she clears for action" : ""}?`; return [ask, ask]; }
-    case "deep-sea-lead": { const ask = "Shall I heave her to for a cast of the deep-sea lead?"; return [ask, ask]; }
+    case "deep-sea-lead": { const ask = f.hove ? "Shall I get a cast of the deep-sea lead?" : "Shall I heave her to for a cast of the deep-sea lead?"; return [ask, ask]; }
     case "leadsman-out": return ["Shall I take him out? The anchor watch will feel for her dragging.", "Shall I take the leadsman out of the chains?"];
     case "risk-boat": { const ask = "Shall we risk it, or come back tomorrow?"; return [ask, ask]; }
     case "another-night": { const ask = "Shall we leave it for tonight all the same?"; return [ask, ask]; }

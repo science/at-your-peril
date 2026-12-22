@@ -548,6 +548,15 @@ export function weighThen(world: World, v: Vessel, specs: OrderSpec[]): { second
   return { seconds };
 }
 
+/** Free of her last anchor, the orders that waited on it are given (weighThen; or a course ordered as the cable was slipped). */
+function giveWaiting(world: World, v: Vessel): boolean {
+  if (!v.afterWeigh || tackleOf(v).some((x) => x.where === "down" && !x.lead)) return false;
+  const specs = v.afterWeigh;
+  delete v.afterWeigh;
+  issueOrders(world, specs, v);
+  return true;
+}
+
 function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   const w = a.work!, ours = v === world.ships[0];
   const say = (type: string, data: Record<string, unknown> = {}, significance: GameEvent["significance"] = 1): GameEvent[] =>
@@ -613,7 +622,9 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.mean = 0;
     a.watch = 0;
     if (v.comingTo?.anchor === a.id) delete v.comingTo;
-    return say("CableSlipped", {}, 2);
+    const slipped = say("CableSlipped", {}, 2);
+    giveWaiting(world, v);
+    return slipped;
   }
   if (w.kind === "recover") {
     if (world.t < w.until - 1e-9) return [];
@@ -674,12 +685,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   a.mean = 0;
   a.watch = 0;
   // The last anchor a-weigh with orders waiting on it (weighThen): she is free, and they are given now.
-  if (v.afterWeigh && !tackleOf(v).some((x) => x.where === "down" && !x.lead)) {
-    const specs = v.afterWeigh;
-    delete v.afterWeigh;
-    issueOrders(world, specs, v);
-    return say("AnchorAweigh", { then: "under-way" });
-  }
+  if (giveWaiting(world, v)) return say("AnchorAweigh", { then: "under-way" });
   return say("AnchorAweigh");
 }
 

@@ -621,6 +621,9 @@ function sails(x: OrderSpec): boolean {
   return ["steer", "full-and-by", "tack", "wear", "make-for", "chase", "sail-course", "round", "beat-to", "keep-station", "lay-aboard", "fill", "keep-speed", "carry-sail"].includes(x.kind);
 }
 
+/** The anchors she rides to, none being weighed or its cable slipped: she is leaving those already. */
+const ridingTo = (v: Vessel) => tackleOf(v).filter((a) => a.where === "down" && !a.lead && !(a.work?.kind === "heave" && a.work.weigh) && a.work?.kind !== "slip");
+
 /**
  * Sail or helm ordered while she rides to an anchor (T93, item 4; the user's UAT: topsails set and a course steered
  * with the anchor down, and nobody said a word): the master says so and offers to weigh first, or to veer and let her
@@ -630,7 +633,9 @@ function sails(x: OrderSpec): boolean {
 function questionAtAnchor(world: World, first: OrderSpec, specs: OrderSpec[]): GameEvent | null {
   const o = world.officers, v = ours(world);
   if (!o.enabled || o.silenced.includes("riding-sail") || v.ship.aground || !sails(first)) return null;
-  const down = tackleOf(v).filter((a) => a.where === "down" && !a.lead && !(a.work?.kind === "heave" && a.work.weigh));
+  const down = ridingTo(v);
+  // Her cable being slipped already: the course or sail is given again the moment she is free (anchors.ts).
+  if (!down.length && tackleOf(v).some((a) => a.work?.kind === "slip")) v.afterWeigh = specs;
   if (!down.length || down.every((a) => a.sailAsked)) return null;
   for (const a of down) a.sailAsked = true;
   const his = ofKind("riding-sail"), facts = {};
