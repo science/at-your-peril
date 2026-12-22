@@ -6,8 +6,9 @@ import type { OrderSpec } from "../../src/orders/types.ts";
 import type { SailWork } from "../../src/ship/groups.ts";
 import { isSet } from "../../src/ship/ship.ts";
 import type { World } from "../../src/orders/world.ts";
-import { frigateAtSea, sail } from "./support.ts";
-import { ours } from "../../src/orders/world.ts";
+import { F5_WEATHERLINESS, frigateAtSea, sail } from "./support.ts";
+import { createWorld, ours } from "../../src/orders/world.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 
 /** Orders for named sails (docs/design/working-the-sails.md, R5): compiled against her sails as they are. */
 
@@ -50,6 +51,14 @@ describe("compiling an order for named sails", () => {
     expect(order(world, "reef", "fore course")).toBe("The fore course is not set, sir.");
     ours(world).ship.sails["fore-topsail"]!.reef = 3;
     expect(order(world, "reef", "fore topsail")).toBe("The fore topsail is close-reefed already, sir.");
+  });
+
+  it("a brig's boom mainsail takes a balance reef past its three bands (T136), and no more", () => {
+    const world = createWorld({ cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 90, speedKn: 5, wind: { from: 0, kn: 14 }, seed: 1, weatherliness: F5_WEATHERLINESS }), boom = ours(world).ship.sails.spanker!;
+    boom.reef = 3;
+    expect(order(world, "reef", "boom mainsail")).toMatchObject({ work: "reef", sails: ["spanker"] });
+    boom.reef = 4;
+    expect(order(world, "reef", "boom mainsail")).toBe("The boom mainsail is balance-reefed already, sir.");
   });
 });
 

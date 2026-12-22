@@ -101,6 +101,11 @@ export function isSet(state: SailState): boolean {
   return state.stage === "set" && !state.lost && !state.split;
 }
 
+/** How many reef bands a sail has, a balance reef not counted: close-reefed is this many taken in. */
+export function reefBands(spec: SailSpec): number {
+  return spec.reefFactors.length - (spec.reefCeX ? 2 : 1);
+}
+
 /** The canvas a sail spreads to the wind (m², reefs taken in): nothing unless it is set. */
 export function effectiveSailArea(spec: SailSpec, state: SailState): number {
   return isSet(state) ? planSailArea(spec, { set: true, reef: state.reef }) * (1 - (state.holes ?? 0)) * (state.storm ? stormArea(spec) : 1) : 0;

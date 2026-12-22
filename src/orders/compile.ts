@@ -295,7 +295,7 @@ function compileSailWork(world: World, work: SailWork, words: string): OrderSpec
       if (spec.reefFactors.length < 2) return `${Name} takes no reef, sir.`;
       if (ship.sails[id]!.split) return `${Name} is split, sir.`;
       if (stage(id) !== "set") return `${Name} is not set, sir.`;
-      if (ship.sails[id]!.reef >= spec.reefFactors.length - 1) return `${Name} is close-reefed already, sir.`;
+      if (ship.sails[id]!.reef >= spec.reefFactors.length - 1) return `${Name} is ${spec.reefCeX ? "balance-reefed" : "close-reefed"} already, sir.`;
       doing = [id];
       break;
     }

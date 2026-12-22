@@ -10,7 +10,7 @@ import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { LUGGER } from "../../src/ship/classes/lugger.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
-import { createShip } from "../../src/ship/ship.ts";
+import { createShip, reefBands } from "../../src/ship/ship.ts";
 import type { ShipClass } from "../../src/ship/types.ts";
 import { damageCases, measureDamaged, outOfAction } from "../../src/trials/damaged.ts";
 import { knots } from "../../src/core/units.ts";
@@ -106,7 +106,7 @@ describe("when he acts", () => {
     b.ship.sails.spanker!.stage = "gear"; b.sails.plan = null; // the hands have brailed it up
     b.ship.rudder = 22; // brailed, she pays off
     for (const end = t + 300; t < end; t += 0.5) stepBalance(b.state, { ...b, cls: ALBATROSS, dt: 0.5, t, steady: true });
-    const bands = ALBATROSS.sails.find((s) => s.id === "spanker")!.reefFactors.length - 1;
+    const bands = reefBands(ALBATROSS.sails.find((s) => s.id === "spanker")!);
     expect((b.sails as { plan: Record<string, unknown> | null }).plan?.spanker).toEqual({ stage: "set", reef: bands });
     expect(b.state.taken.at(-1)).toMatchObject({ kind: "reef", sail: "spanker", reef: bands });
   });

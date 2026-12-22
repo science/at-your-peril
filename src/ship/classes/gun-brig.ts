@@ -39,6 +39,7 @@ const sails: SailSpec[] = ALBATROSS.sails.map((s) => ({
   ...s,
   area: Math.round(s.area * AREA),
   ceX: Math.round(s.ceX * K * 10) / 10,
+  ...(s.reefCeX ? { reefCeX: s.reefCeX.map((x) => Math.round(x * K * 100) / 100) } : {}),
 }));
 
 export const GUN_BRIG: ShipClass = {

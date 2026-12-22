@@ -39,6 +39,12 @@ export interface SailSpec {
   /** Area multiplier by number of reefs taken in; index 0 = no reefs (1.0). */
   reefFactors: readonly number[];
   /**
+   * The last reef is a balance reef (T136; Steel, 1794: a band "from the nock ... to the uppermost reef-cringle on the
+   * after-leech"), which leaves a narrow strip along the gaff and the leech: how far each reef moves her centre along the
+   * ship (m, forward positive). Left out where the reefs are all bands.
+   */
+  reefCeX?: readonly number[];
+  /**
    * A studding sail: one entry stands for the pair, set outboard of the yard on either side. It
    * shares its mast's yards and trim, draws only with the wind abaft the beam, and adds load to
    * its section without adding to the section's rated strength.

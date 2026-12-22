@@ -31,7 +31,12 @@ const TOPSAIL_REEFS = [1, 0.85, 0.7, 0.55] as const; // three reef bands, then c
 const COURSE_REEFS = [1, 0.85] as const;
 const NO_REEFS = [1] as const;
 /** Steel's brig's mainsail: three reef bands parallel to the foot, the upper nearly half way up (ESTIMATE as shares). */
-const BOOM_REEFS = [1, 0.8, 0.62, 0.45] as const;
+const BOOM_REEFS = [1, 0.8, 0.62, 0.45, 0.267] as const;
+/**
+ * The last is the balance reef (Steel, 1794, "Brig's Main-sail"), 27% of the sail by his measures: the strip along the
+ * gaff and the leech, its middle further aft (docs/design/what-she-can-lie.md).
+ */
+const BALANCE_REEF = BOOM_REEFS.length - 1;
 
 /*
  * Sails (ESTIMATES, first-command-ships.md, 1.5): the Cruizer's areas by her scaled spars, times 0.95
@@ -52,7 +57,7 @@ const sails: SailSpec[] = [
   { id: "main-topgallant", name: "main topgallant", mast: "main", section: "main-topgallant", kind: "square", trim: "main", area: 55, ceX: -4.9, ceZ: 26.2, reefFactors: NO_REEFS },
   { id: "main-royal", name: "main royal", mast: "main", section: "main-topgallant", kind: "square", trim: "main", area: 19, ceX: -4.9, ceZ: 31.1, reefFactors: NO_REEFS },
   // The boom mainsail, its centre about 6.5 m abaft the main mast
-  { id: "spanker", name: "boom mainsail", mast: "main", section: "main-lower", kind: "fore-aft", trim: "spanker", area: 190, ceX: -11.5, ceZ: 10.2, reefFactors: BOOM_REEFS },
+  { id: "spanker", name: "boom mainsail", mast: "main", section: "main-lower", kind: "fore-aft", trim: "spanker", area: 190, ceX: -11.5, ceZ: 10.2, reefFactors: BOOM_REEFS, reefCeX: [0, 0, 0, 0, -0.93] },
   // Head sails and staysails
   { id: "jib", name: "jib", mast: "bowsprit", section: "jibboom", kind: "fore-aft", trim: "head", area: 50, ceX: 17.5, ceZ: 10.5, reefFactors: NO_REEFS },
   // "Probably a flying jib on the jib boom" (first-command-ships.md, 1.5, an estimate). A brig needs
@@ -80,14 +85,16 @@ const ids = new Set(sails.map((s) => s.id));
  * left full it gives her more weather helm than her rudder can hold; it is reefed once more where no
  * courses are set, since her fore course is the sail that balances it forward. The other: the flying jib is set with
  * the jib until the topsails are double-reefed.
+ * Under close-reefed topsails, with the courses or without, the Apollo sets nothing on her mizzen; a brig so has nothing
+ * abaft her main mast and falls off with the wheel hard over, so she sets the boom mainsail balance-reefed (T136).
  */
 function brigPlan(entries: readonly PresetEntry[]): PresetEntry[] {
   const topsailReef = entries.find((e) => e.sail === "main-topsail")?.reef ?? 0;
   const courses = entries.some((e) => e.sail === "fore-course");
   return entries.filter((e) => ids.has(e.sail)).flatMap((e) =>
-    e.sail === "spanker" ? [{ sail: e.sail, reef: Math.min(BOOM_REEFS.length - 1, Math.max(e.reef ?? 0, topsailReef, courses ? 0 : 1)) }]
+    e.sail === "spanker" ? [{ sail: e.sail, reef: Math.min(BALANCE_REEF - 1, Math.max(e.reef ?? 0, topsailReef, courses ? 0 : 1)) }]
     : e.sail === "jib" && topsailReef < 2 ? [e, { sail: "flying-jib" }]
-    : [e]);
+    : [e]).concat(topsailReef === TOPSAIL_REEFS.length - 1 ? [{ sail: "spanker", reef: BALANCE_REEF }] : []);
 }
 const presets: Record<string, readonly PresetEntry[]> = Object.fromEntries(
   Object.entries(APOLLO.presets).map(([name, entries]) => [name, brigPlan(entries)]),

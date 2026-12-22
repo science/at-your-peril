@@ -219,7 +219,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     X += fx;
     Y += fy;
     if (loose <= 0 && !lifted[spec.trim]) drawingDrive += fx;
-    N += spec.ceX * fy;
+    N += (spec.ceX + (spec.reefCeX?.[ship.sails[spec.id]!.reef] ?? 0)) * fy;
     heelMoment += fy * (spec.ceZ + hull.draught / 2);
     sailForce[i] = Math.hypot(fx, fy);
     sailForces[spec.id] = { x: fx, y: fy };

@@ -23,6 +23,7 @@
  * what he took in, and works it out afresh. He acts only with damage aloft (a sail split or carried
  * away, a spar lost): a sound ship is left as her plan has her.
  */
+import { reefBands } from "../ship/ship.ts";
 import { norm180 } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
@@ -159,7 +160,7 @@ export function nextStep(cls: ShipClass, ship: ShipState, side: BalanceSide, sai
     .sort((a, b) => (side === "fore" ? b.ceX - a.ceX : a.ceX - b.ceX));
   const first = foreAft[0];
   if (first) {
-    const reef = ship.sails[first.id]!.reef, bands = first.reefFactors.length - 1;
+    const reef = ship.sails[first.id]!.reef, bands = reefBands(first);
     // Hard over and flying up, the quick thing: brail it up. Otherwise a band at a time.
     if (side === "aft" && hard) return { kind: "brail", sail: first.id, side, label: first.name };
     if (side === "aft" && bands > 0 && reef < bands) return { kind: "reef", sail: first.id, side, reef: reef + 1, label: first.name };
@@ -285,7 +286,7 @@ export function stepBalance(state: BalanceState, c: BalanceContext): BalanceStep
     state.taken.pop();
     // Brailed up hard over, and now she pays off: the sail is set again close-reefed, not whole, and he judges
     // on from there (found with the rudder's drag: the brig with her fore topsail and jib split).
-    const spec = cls.sails.find((s) => s.id === last.sail), bands = (spec?.reefFactors.length ?? 1) - 1, st = ship.sails[last.sail];
+    const spec = cls.sails.find((s) => s.id === last.sail), bands = spec ? reefBands(spec) : 0, st = ship.sails[last.sail];
     if (last.kind === "brail" && bands > 0 && st && !st.split && !st.lost) {
       takeStep(state, { kind: "reef", sail: last.sail, side: last.side, reef: bands, label: last.label }, ship, cls, sails, windKn);
       state.overFor = 0;

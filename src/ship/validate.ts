@@ -42,6 +42,7 @@ export function validateClass(cls: ShipClass): string[] {
     if (!TRIM_GROUPS.includes(sail.trim)) errors.push(`sail ${sail.id} has bad trim group ${sail.trim}`);
     if (!(sail.area > 0)) errors.push(`sail ${sail.id} has no area`);
     if (sail.reefFactors[0] !== 1) errors.push(`sail ${sail.id} reefFactors must start at 1`);
+    if (sail.reefCeX && sail.reefCeX.length !== sail.reefFactors.length) errors.push(`sail ${sail.id} gives a centre for some of its reefs only`);
   }
   for (const [name, entries] of Object.entries(cls.presets)) {
     for (const e of entries) {
