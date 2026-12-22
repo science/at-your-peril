@@ -20,7 +20,7 @@
  * sails.
  */
 import { norm180, POINT } from "../core/angles.ts";
-import { toKnots } from "../core/units.ts";
+import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { presetArea, presetNames, presetPlan } from "../ship/ship.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { measurePlan, tabledLadder, tabledPlan } from "../trials/sail-table.ts";
@@ -28,7 +28,7 @@ import { BEAUFORT, beaufortForce } from "../weather/beaufort.ts";
 import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
 import type { KeepLimits, PlanSpeed } from "../crew/speed-keeper.ts";
-import { atQuarters, enemyInSight } from "./quarters.ts";
+import { atQuarters, enemiesInSight, enemyInSight } from "./quarters.ts";
 import { armedEnemy } from "./enemies.ts";
 import { fightingCourses } from "./fighting-sail.ts";
 import { sailsInHand } from "../crew/sail-handling.ts";
@@ -230,8 +230,13 @@ export function stationLimits(world: World, v: Vessel = ours(world), course?: nu
   const keep = (p: string) => (!kept || fightingPlan(v.cls, p)) && (!captains || withinCeiling(v.cls, p, captains));
   const plans = v === ours(world) ? planSpeeds(world, floor, course, kept || captains ? keep : undefined) : null;
   const most = plans?.length ? Math.max(...plans.map((p) => p.speedKn)) : Infinity;
-  return { ceiling: kept ? fighting : ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}), ...(fighting ? { leastKn: Math.min(ACTION_WAY_KN, most) } : {}), ...(on && !foe && v === ours(world) ? { letsDraw: true as const } : {}) };
+  return { ceiling: kept ? fighting : ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}), ...(fighting ? { leastKn: Math.min(ACTION_WAY_KN, most) } : {}), ...(on && !foe && v === ours(world) && !enemyNear(world, v) ? { letsDraw: true as const } : {}) };
 }
+
+/** An armed enemy in sight within this (m), he keeps way on the ship: she would be in gunshot in the time it takes to get it on again. ESTIMATE. */
+const ENEMY_NEAR = NAUTICAL_MILE;
+const enemyNear = (world: World, v: Vessel): boolean =>
+  enemiesInSight(world, v).some((o) => armedEnemy(world, v, o) && Math.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y) < ENEMY_NEAR);
 
 /**
  * Fighting sail (T80; the-opposing-captain.md, "Its sail"): topsails, jib and spanker, the courses hauled up. The

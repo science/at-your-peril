@@ -3,7 +3,9 @@ import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { resolvePreset } from "../../src/ship/ship.ts";
 import { judgeSail, recommendSail, designWindKn, presetWithin, stationLimits } from "../../src/orders/judgement.ts";
 import { createTrial } from "../../src/exercise/trials.ts";
-import { ours } from "../../src/orders/world.ts";
+import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { ours, stepWorld } from "../../src/orders/world.ts";
 import { frigateAtSea, shamFight } from "./support.ts";
 
 const studding = (preset: string) =>
@@ -101,5 +103,18 @@ describe("whether he may heave to and let her draw ahead (T177)", () => {
     circe.prize = {} as NonNullable<typeof circe.prize>;
     expect(stationLimits(w, ours(w), undefined, circe).letsDraw).toBe(true);
     expect(stationLimits(w, circe, undefined, ours(w)).letsDraw).toBeUndefined();
+  });
+
+  it("not with an armed enemy in sight within a mile: he keeps way on the ship", () => {
+    // Found in the ruse at seeds 7 and 10: he lay hove to ten minutes by the struck merchant, the gun-brig half a mile
+    // off, and began the fight from a standstill.
+    const w = createFirstCommand(1), of = (id: string) => w.ships.find((x) => x.id === id)!;
+    const brig = of("vigilante"), mj = of("marie-jeanne"), us = ours(w).ship;
+    const at = (range: number) => { brig.ship.x = us.x + range; brig.ship.y = us.y; for (let i = 0; i < 120; i++) stepWorld(w); return stationLimits(w, ours(w), undefined, mj).letsDraw; };
+    of("furet").ship.x = us.x + 9 * NAUTICAL_MILE;
+    expect(at(2 * NAUTICAL_MILE)).toBe(true);
+    expect(at(0.6 * NAUTICAL_MILE)).toBeUndefined();
+    w.convoy!.vessels.find((x) => x.id === "vigilante")!.state = "struck"; // she is no danger then
+    expect(stationLimits(w, ours(w), undefined, mj).letsDraw).toBe(true);
   });
 });
