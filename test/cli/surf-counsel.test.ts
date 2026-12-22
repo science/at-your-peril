@@ -82,6 +82,21 @@ describe("the officers' counsel on the 28th (T178 part 2)", () => {
     });
   }
 
+  it("left unanswered, it gives way to the master's warning that she is setting down on the shoal, and is asked again after (T187, 7)", () => {
+    // Measured: made for the cove with the clock running on, she was hove to closer in than he reckoned, and took the
+    // ground eleven minutes later with this question still open and his warning never heard.
+    const s = createSession(landingLevel(2, 28), { scenario: "landing", seed: 2, autoPause: "off" }), w = s.clock.world, heard: string[] = [];
+    const until = (kind: string, minutes: number) => { for (let i = 0; i < minutes && w.officers.inquiry?.kind !== kind; i++) heard.push(...execute(s, "wait 1")); return w.officers.inquiry?.kind; };
+    execute(s, "have the cables bent");
+    execute(s, "keep the lead going");
+    execute(s, "make for the cove");
+    expect(until("surf-counsel", 20)).toBe("surf-counsel");
+    expect(until("setting-down", 20), heard.join("\n")).toBe("setting-down");
+    expect(ours(w).ship.aground).toBeFalsy();
+    execute(s, "yes");
+    expect(until("surf-counsel", 20)).toBe("surf-counsel");
+  });
+
   it("a question or another order is not taken for an answer", () => {
     const p = asked();
     p.say("what would you advise?");
