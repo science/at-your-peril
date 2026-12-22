@@ -292,7 +292,7 @@ Canvas splits in two ways:
   itself to pieces. The light sails (royals, topgallants, staysails and the jib) are the first to
   go. As a guide, at the height of the sail:
   - let fly, its sheets let go: light canvas is safe to about 22 knots of wind, the topsails,
-    courses and spanker to about 28;
+    courses and spanker to about 28. A lugger's big lugs are stout canvas like a topsail, a boat's lugs are light;
   - shivering, or spilled while it is being clewed up: about 5 knots more;
   - hanging in its gear, clewed up: about 17 knots more. Canvas clewed up in a squall at force 5
     or 6 is safe as long as you like, even going to windward; left hanging into a gale, it blows

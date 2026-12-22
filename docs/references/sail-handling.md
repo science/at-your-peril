@@ -232,6 +232,20 @@ Beaufort's 1806 version of the same scale.
 - Topsails and courses let fly in force 8 or more split within a minute or two unless clewed
   up. Their limit is about 28 knots (top of force 6), so at 36 knots (force 8) they last about a
   minute.
+- **A lugger's lugs are heavy canvas, a boat's light** (T181, 2026-12-21). No source was found that names the canvas of
+  a lugger's lugs, English or French; what is sourced is what small vessels of other rigs carried, in Steel (1794,
+  vol. 1, "The Practice of Sail-making"; No. 1 is the heaviest, No. 8 the lightest):
+  - a cutter's mainsail and a sloop's: No. 1 or 2;
+  - a smack's mainsail, foresail and jib: No. 1 or 2, every working sail she has;
+  - a sloop's jib: No. 2 to 6;
+  - a sloop's topsail: No. 6 or 7; her topgallant sail and gaff topsail: No. 8;
+  - for comparison, a ship's fore and main topsails: No. 2 or 3; her topgallants and jib: No. 6 or 7;
+  - a boat's lug: No. 7 or 8. Kipping (*The Elements of Sailmaking*, 1847, art. 181) has No. 6 or 7.
+
+  **Inference:** a lugger's fore, main and mizzen lugs are her working sails, as the mainsail and foresail are a
+  smack's, so they were of the same stout canvas, at least as heavy as a ship's topsail; her topsails were light. Her
+  jib is left light, as a ship's is, though a smack's was not. Steel adds of luggers: "In blowing weather they have small
+  lug-sails" (LUGGER): they shifted to smaller lugs. The game reefs the ones she has.
 - Canvas shivering with its sheets home, the wind on its edge, shakes less than canvas let
   fly. Hutchinson braces it aback to keep it quiet. Its limit is set 5 knots above the
   let-fly limit.
