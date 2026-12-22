@@ -71,6 +71,7 @@ import { targetName } from "../orders/firing.ts";
 import { awaitBriefed, goForRightShip, noteBriefed } from "../orders/wrong-ship.ts";
 import { leaveForTonight, riskTheBoat, surfNow } from "../orders/surf-counsel.ts";
 import { adviseCaptain, answerQuestion, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
+import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
@@ -895,7 +896,12 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if (acts.length) {
       const work = vesselWork(world), was = conOf(world);
       s.beforeLastOrder = belayMarks(world);
-      deckSaid.push(...acts.flatMap((a) => carryOutDeck(world, a)));
+      for (const a of acts) {
+        const open = world.officers.inquiry, said = carryOutDeck(world, a);
+        // The order does what an officer has just asked about: it is his answer (T193). Refused, the question stands.
+        if (open && !open.orders && world.officers.inquiry === open && settles(a, open.proposal) && said.some((l) => DONE.test(l))) closeInquiry(world);
+        deckSaid.push(...said);
+      }
       // An answer that asks which ("Which, sir? The forward guns, ...", "At which vessel, sir?"): the next line may name one (T158, 3).
       if (deckSaid.some((l) => CHOICE_ASKED.test(l))) { s.clarified = text; s.clarifiedKinds = acts.map((a) => a.kind); }
       // What the master leaves off and who has the ship now are his to say: on his own line of the answer, or a line of his own.
@@ -1021,6 +1027,9 @@ function deckActs(d: Directive): { acts: DeckIntent[]; rest: Directive | null } 
   const rest = others.reduceRight<Directive | null>((then, x) => (then ? { ...x, then } : x), null);
   return { acts, rest };
 }
+
+/** An order on deck taken up, by its answer: "aye aye", or the anchor let go at once. A refusal says neither. */
+const DONE = /\baye\b|\bLet go, sir\./i;
 
 /** Orders that need the master's figures for how close she lies under the sail set now. */
 const WINDWARD_ORDERS: string[] = ["beat-to", "full-and-by", "tack", "sail-course", "round", "make-for", "bring-to", "chase"];

@@ -251,7 +251,9 @@ A danger on the course reads like this:
 - **The choice named**, when he offers two ("Shall I heave to, or wait?"; "shall I send the cutter, or
   will she keep till the Vigilante's dealt with?"): `wait` or `she'll keep` is a no, `heave to` or
   `send her` (or `signal her`) a yes. The prompt names them: "(heave to; wait; or a new order)".
-- **An order of your own** answers the question too: he takes it that you have decided.
+- **An order of your own** answers the question too: he takes it that you have decided. Any order for the course or the
+  sails does. An order on deck (the guns, the boats, the anchors) answers only the question it settles: `send the cutter`
+  answers "Shall I send the cutter?", and `hoist our colours` leaves it open.
 - **`resume`** (or `go`) is not an answer: a question that stopped the clock (a danger, or one that
   cannot wait) is asked again, and it stays open until you say yes or no or give an order. One that
   can wait stays open too, flagged ⚑ in the prompt, and `resume` runs the clock on meanwhile.

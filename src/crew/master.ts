@@ -9,7 +9,7 @@
  */
 import { norm180 } from "../core/angles.ts";
 import { stepAlongside, type AlongsideTask } from "./alongside.ts";
-import { arrivedBy, standsBack, stationDrawnOff, stepStation, type StationTask } from "./station.ts";
+import { arrivedBy, routine, standsBack, stationDrawnOff, stepStation, type StationTask } from "./station.ts";
 import { stepMatchCourse, type CourseTask } from "./match-course.ts";
 import { createKeeper, keepSpeed, release, type KeepLimits, type SpeedKeeper } from "./speed-keeper.ts";
 import { createWatch, stepWatch, type Watch } from "./watch.ts";
@@ -239,7 +239,7 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
     const close = crew.weatherliness.closeHauledTwa;
     if ((crew.route || crew.task?.kind === "beat" || crew.station?.conned) && Math.abs(norm180(env.wind.dir - ship.heading)) < close) crew.manoeuvre = startBoxOff(ship, env, close);
   } else crew.helmAmidships = false;
-  return events;
+  return routine(crew.station, events);
 }
 
 function stepBeat(crew: CrewState, task: BeatTask, ship: ShipState, env: Env, cls?: ShipClass): CrewEvent[] {

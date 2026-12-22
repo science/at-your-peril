@@ -190,12 +190,12 @@ function waitChecks(world: World, v: Vessel): Seen[] {
   if ((world.batteries ?? []).some((b) => canServe(b) && Math.hypot(b.x - v.ship.x, b.y - v.ship.y) <= BATTERY_REACH)) return [];
   const bower = tackleOf(v).find((a) => (a.id === "best-bower" || a.id === "small-bower") && (a.where === "stowed" || a.where === "cock-billed"));
   if (!bower) return [];
-  const { depth } = believedDepth(world, v, v.ship), scope = plannedScope(world);
+  const { depth, by, noBottom } = believedDepth(world, v, v.ship), scope = plannedScope(world);
   const cable = v.cls.groundTackle?.anchors.find((s) => s.id === bower.id)?.cable.length ?? 0;
   if (!(depth > 0) || depth > MOST_WATER || depth * scope > cable) return [];
   const ground = chartBottom(world, v.ship);
   if (rocky(ground) || swingFoul(world, v, v.ship, scope)) return [];
-  const facts = { fathoms: String(Math.round(depth / FATHOM)), ground, ...(open ? { open: "yes" } : {}) };
+  const facts = { fathoms: String(Math.round(depth / FATHOM)), ground, ...(by === "chart" || noBottom ? { chart: "yes" } : {}), ...(open ? { open: "yes" } : {}) };
   return [noticed("anchor-to-wait", { due: world.t, facts, matter: "an anchorage to wait in", proposal: { kind: "anchor", deck: { kind: "anchor", what: "come-to" } } })];
 }
 

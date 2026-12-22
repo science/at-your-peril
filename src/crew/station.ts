@@ -150,6 +150,8 @@ export interface StationTask extends StationOrder {
   /** When he last hove to by her (s), and (T191) by a ship lying to, that he has said he dropped away from her, and that he has to be often at it. */
   layTo?: number;
   dropped?: { often?: true };
+  /** How often our own master has filled away to go back to his station by a ship lying still or nearly (T193): after the first the work is not cried. */
+  goings?: number;
   /** She has lowered her sails and lies to: he has seen it (and will say once more where we lie by her). */
   lying?: boolean;
   /** For the god view: the station point he steers for (null when matching her speed) and the speed through the water he wants (m/s). */
@@ -642,15 +644,24 @@ const OFTEN = LIES_FOR;
 
 /**
  * He fills away to go back to his station (`stationDrawnOff`). By a ship lying to he says so the first time, and says when he
- * is on station again; after that nothing, but once, that he is often at it.
+ * is on station again; by one making a little way he fills unsaid, the work cried. After that he makes one report each time,
+ * and the work is not cried (T193; `routine`); once, by a ship lying to, that he is often at it.
  */
 export function standsBack(task: StationTask, now: number): CrewEvent[] {
-  if (!task.target.lyingTo) { task.refilled = true; return []; }
+  const again: CrewEvent[] = (task.goings ?? 0) > 0 ? [{ type: "DroppedAway", again: true }] : [];
+  if (letsHerDraw(task)) task.goings = (task.goings ?? 0) + 1;
+  if (!task.target.lyingTo) { task.refilled = true; return again; }
   if (!task.dropped) { task.dropped = {}; task.reported = false; return [{ type: "DroppedAway" }]; }
   task.refilled = true;
-  if (task.dropped.often || now - (task.layTo ?? now) >= OFTEN) return [];
+  if (task.dropped.often || now - (task.layTo ?? now) >= OFTEN) return again;
   task.dropped.often = true;
   return [{ type: "DroppedAway", often: true }];
+}
+
+/** Going back again and again to his station by a ship lying to or making a little way, the cries of the work and its being done are marked not to be told. */
+export function routine(task: StationTask | null, events: CrewEvent[]): CrewEvent[] {
+  if (!task || (task.goings ?? 0) < 2 || !(task.target.lyingTo || Math.hypot(task.target.east, task.target.north) < SLOW_TO_KN * KNOT)) return events;
+  return events.map((e) => (e.type === "ManoeuvrePhase" || e.type === "ManoeuvreCompleted" ? { ...e, quiet: true } : e));
 }
 
 /** Hove to short of his station with way still on (T177), she has come to lie on it: said once, as any station is. */

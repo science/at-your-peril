@@ -170,6 +170,8 @@ describe("what the officers say, and what status shows", () => {
     expect(e("HeavesToBy", {})).toBe("Master: I'll heave her to, sir, and let the hoy draw ahead.");
     expect(e("DroppedAway", {})).toBe("Master: We've dropped away from the hoy, sir: I'll fill and stand back to our station.");
     expect(e("DroppedAway", { often: true })).toContain("I can't keep our station on the hoy lying to, sir");
+    expect(e("DroppedAway", { again: true })).toBe("Master: I'm standing back to our station on the hoy, sir.");
+    expect(e("ManoeuvrePhase", { phase: "ready about", quiet: true })).toBeNull();
     expect(e("SailForSpeed", { preset: "close-reefed topsails", more: false })).toBe("Master: She'll not go slow enough under the least of her canvas, sir: I'll close-reef the topsails.");
     expect(e("SailForSpeed", { preset: "topsails", more: false })).toBe("Master: I must shorten sail not to overrun the hoy, sir: topsails.");
     expect(e("SpeedBeyond", { why: "overrun" })).toBe("Master: We'll overrun the hoy, sir, even with every sail spilled.");

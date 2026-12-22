@@ -175,7 +175,13 @@ function slipAnswer(world: World, v: Vessel, o: AnchorOrder): string {
 function buoyAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const coming = v.comingTo && tackleOf(v).find((a) => a.id === v.comingTo!.anchor);
   const a = chosen(v, o, ["down"]) ?? coming;
-  if (!a) return notAnchored;
+  // Not at anchor yet (T193): the order is kept for the anchor to come (anchors.ts, stepAnchors).
+  if (!a) {
+    if (v.ship.aground || !tackleOf(v).some((x) => BOWERS.includes(x.id))) return notAnchored;
+    v.buoyNext = true;
+    return `${LIEUTENANT}Aye aye, sir: we'll buoy it when we let go.`;
+  }
+  delete v.buoyNext;
   const r = buoyCable(world, v, a.id);
   if (r.ok) return `${LIEUTENANT}Buoy the cable, aye aye, sir: a rope and a buoy on its end, within ${minutesWords(r.seconds!)}.`;
   return r.why === "already" ? `${LIEUTENANT}It's buoyed already, sir, and ready to slip.` : r.why === "in hand" ? `${LIEUTENANT}They're about it now, sir.` : notAnchored;

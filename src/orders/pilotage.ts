@@ -72,15 +72,15 @@ function castNear(v: Vessel, pt: { x: number; y: number }, reckoned = false): Ca
 /**
  * The water the master believes is at a point at time `t` (m): the chart and the tide, or the nearest cast
  * within a cable corrected for the tide since it was taken. A cast that found no bottom says at least the
- * line's length.
+ * line's length (`noBottom`).
  */
-export function believedDepth(world: World, v: Vessel, pt: { x: number; y: number }, t: number = world.t, reckoned = false): { depth: number; by: "chart" | "lead" } {
+export function believedDepth(world: World, v: Vessel, pt: { x: number; y: number }, t: number = world.t, reckoned = false): { depth: number; by: "chart" | "lead"; noBottom?: true } {
   const tide = tideHeight(world, t, pt);
   const charted = chartDepth(world, pt) + tide;
   const cast = castNear(v, pt, reckoned);
   if (!cast) return { depth: charted, by: "chart" };
   const since = tide - tideHeight(world, cast.t, pt);
-  if (cast.fathoms === null) return { depth: Math.max(charted, LINE_FATHOMS * FATHOM + since), by: "lead" };
+  if (cast.fathoms === null) return { depth: Math.max(charted, LINE_FATHOMS * FATHOM + since), by: "lead", noBottom: true };
   return { depth: cast.fathoms * FATHOM + since, by: "lead" };
 }
 

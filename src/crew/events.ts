@@ -7,8 +7,8 @@ export type CrewEvent =
   | { type: "SailHandled"; sail: string; op: SailOp }
   /** The sails are as ordered: the plan named, or null for sails ordered by name. */
   | { type: "SailPlanSet"; preset: string | null }
-  | { type: "ManoeuvrePhase"; kind: ManoeuvreKind; phase: string }
-  | { type: "ManoeuvreCompleted"; kind: ManoeuvreKind }
+  | { type: "ManoeuvrePhase"; kind: ManoeuvreKind; phase: string; quiet?: true }
+  | { type: "ManoeuvreCompleted"; kind: ManoeuvreKind; quiet?: true }
   | { type: "MissedStays" }
   /** Heaving to, sails that would put a mast over its limit aback are taken in first (crew/manoeuvres.ts; laying-aback.md, L3). */
   | { type: "TakenInToBack"; sails: string[] }
@@ -44,7 +44,7 @@ export type CrewEvent =
   /** By a vessel making less way than he can hold his own ship to, he heaves to and lets her draw ahead (T177). */
   | { type: "HeavesToBy" }
   /** Hove to by a ship lying to, he has dropped away from his station and stands back to it; `often`: he cannot keep it lying to (T191). */
-  | { type: "DroppedAway"; often?: true }
+  | { type: "DroppedAway"; often?: true; again?: true }
   /**
    * Steering a vessel's course (crew/match-course.ts): his first figure for her course, or an alteration of hers
    * he has followed ("up": she has hauled her wind; "away": she has borne away).

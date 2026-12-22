@@ -315,6 +315,8 @@ export function stepAnchors(world: World): GameEvent[] {
     const out: GameEvent[] = v === world.ships[0] ? told : [];
     if (v.comingTo) out.push(...stepComingTo(world, v));
     for (const a of v.anchors) if (a.work) out.push(...stepWork(world, v, a));
+    const riding = v.buoyNext && v.anchors.find((a) => a.where === "down" && !a.lead);
+    if (riding) { delete v.buoyNext; buoyCable(world, v, riding.id); }
     for (const a of v.anchors) if (a.buoying !== undefined && world.t >= a.buoying - 1e-9) {
       delete a.buoying;
       a.buoyed = true;

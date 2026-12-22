@@ -10,9 +10,11 @@ import { anchorAnswer } from "../../src/cli/anchor-deck.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { BUOY_S, SLIP_READY_S, SLIP_S, buoyCable, slip, tackleOf } from "../../src/orders/anchors.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { anchorChecks } from "../../src/orders/anchor-watch.ts";
+import { inquiryWords } from "../../src/present/text.ts";
 import { rideFor, riding } from "./support.ts";
 
-const OFFER = /Master: Shall I let go the anchor, sir\? \w+(?:-\w+)? fathoms, (?:sand|mud)\./;
+const OFFER = /Master: Shall I let go the anchor, sir\? (?:\w+(?:-\w+)?|The chart gives \w+(?:-\w+)?) fathoms, (?:sand|mud)\./;
 const BUOY = /First lieutenant: I'd buoy the cable, sir, so we can slip it if she drags\./;
 
 interface Play { s: Session; w: World; say: (line: string) => string; said: () => string }
@@ -67,6 +69,34 @@ describe("the master's offer to anchor (T178 part 3)", () => {
     }
     expect(log.join("\n")).toMatch(/Master: I'll heave her to here, sir/);
     expect(log.join("\n")).toMatch(OFFER);
+  });
+
+  it("says whose figure the depth is: the chart's where the lead has found no bottom, or has not been hove (T193, 3)", () => {
+    const p = off(1400);
+    p.say("steer north");
+    p.say("heave to");
+    until(p, "anchor-to-wait");
+    const q = p.w.officers.inquiry!, words = (facts: Record<string, string>) => inquiryWords({ ...q, facts }, p.w);
+    expect(words({ fathoms: "25", ground: "sand", chart: "yes" })).toBe("Shall I let go the anchor, sir? The chart gives twenty-five fathoms, sand.");
+    expect(words({ fathoms: "12", ground: "sand" })).toBe("Shall I let go the anchor, sir? Twelve fathoms, sand.");
+    const v = ours(p.w);
+    const offered = (fathoms: number | null) => {
+      const cast = { t: p.w.t, x: v.ship.x, y: v.ship.y, fathoms };
+      v.casts = [cast as NonNullable<typeof v.casts>[number]];
+      return anchorChecks(p.w).find((f) => f.kind === "anchor-to-wait")?.facts.chart;
+    };
+    expect(offered(null)).toBe("yes");
+    expect(offered(12)).toBeUndefined();
+  });
+
+  it("'buoy the cable' before she is at anchor is kept for the anchor to come (T193, 2)", () => {
+    const p = off(1400);
+    expect(p.say("buoy the cable")).toMatch(/First lieutenant: Aye aye, sir: we'll buoy it when we let go\./);
+    until(p, "none", 12); // the cables bent
+    p.say("let go the anchor");
+    until(p, "none", 25);
+    expect(tackleOf(ours(p.w)).find((a) => a.where === "down")?.buoyed, p.said()).toBe(true);
+    expect(p.said()).toMatch(/First lieutenant: The cable's buoyed, sir, and ready to slip\./);
   });
 
   it("told no, he leaves her hove to, and does not ask again", () => {
@@ -147,7 +177,6 @@ describe("a buoyed cable (T178 part 3)", () => {
 
   it("by the captain's word: \"buoy the cable\", with the anchor's order or after it", () => {
     const p = off(1400);
-    expect(p.say("buoy the cable")).toMatch(/Master: We're not at anchor, sir\./);
     until(p, "none", 12);
     const said = p.say("drop anchor and buoy the cable");
     expect(said).toMatch(/Let go, sir/);

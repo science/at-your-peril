@@ -78,6 +78,21 @@ describe("a station on a vessel making a little way", () => {
     expect(Math.max(...r.toStation.slice(1800))).toBeLessThan(4 * CABLE);
   });
 
+  it("going back to it again and again: the first time cried in full, after it one line each time and no cries (T193, 4)", () => {
+    const r = setup({ x: 0, y: 0, heading: 135, kn: 0.3 }, { mode: "station", vessel: "brig", at: { bearing: -90, range: CABLE / 2 } }, { x: -Math.sin(rad(135)) * 6 * CABLE, y: -Math.cos(rad(135)) * 6 * CABLE, heading: 135 });
+    let fills = 0, hove = false;
+    for (let i = 0; i < 240; i++) { run(r, 60, 0); const h = r.crew.manoeuvre?.kind === "heave-to"; if (hove && !h) fills++; hove = h; }
+    expect(fills).toBeGreaterThan(2);
+    const at = r.events.findIndex((e) => e.type === "DroppedAway"), cries = (es: CrewEvent[]) => es.filter((e) => (e.type === "ManoeuvrePhase" || e.type === "ManoeuvreCompleted") && !e.quiet);
+    expect(cries(r.events.slice(0, at)).length).toBeGreaterThan(0);
+    expect(cries(r.events.slice(at))).toEqual([]);
+    expect(r.events.filter((e) => e.type === "DroppedAway" && e.again).length).toBe(fills - 1);
+    // She fills and stands on: he follows her, and his work is told as any is.
+    r.her.kn = 4; r.events.length = 0;
+    run(r, 900, 0);
+    expect(r.events.filter((e) => "quiet" in e)).toEqual([]);
+  });
+
   it("under a knot, his ship too fast under the least of her canvas: he heaves to before he overruns her, says so, and lies within a cable of his station (T177)", () => {
     // By his table in force 3 a frigate under topsails, every sail spilled that he may, still makes two knots and more.
     // He came to his station at two and a half, sailed on past it, and was half an hour working back to it.
@@ -145,8 +160,18 @@ describe("a station on a ship lying to under bare poles (T191)", () => {
 
   it("he says so the first time, and says when he is on station again; then no more of it", () => {
     const { r } = lyingBy();
-    expect(r.events.filter((e) => e.type === "DroppedAway" && !e.often).length).toBe(1);
+    expect(r.events.filter((e) => e.type === "DroppedAway" && !e.often && !e.again).length).toBe(1);
     expect(r.events.filter((e) => e.type === "OnStation").length).toBeLessThanOrEqual(2);
+  });
+
+  it("the first going back is told in full; after it one report each time, and none of the cries (T193, 4)", () => {
+    const { r, fills } = lyingBy();
+    expect(fills).toBeGreaterThan(2);
+    const at = r.events.findIndex((e) => e.type === "DroppedAway" && (e.often || e.again));
+    const cries = (es: typeof r.events) => es.filter((e) => (e.type === "ManoeuvrePhase" || e.type === "ManoeuvreCompleted") && !e.quiet);
+    expect(cries(r.events.slice(0, at)).length).toBeGreaterThan(0);
+    expect(cries(r.events.slice(at))).toEqual([]);
+    expect(r.events.filter((e) => e.type === "DroppedAway").length).toBe(fills);
   });
 
   it("another ship's master lies as he did", () => {

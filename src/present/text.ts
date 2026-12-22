@@ -363,6 +363,7 @@ const theOf = (n: unknown) => (/^the /i.test(String(n)) ? String(n) : `the ${Str
 function eventWords(e: GameEvent, world: World): string | null {
   const d = namedByBook(e, world);
   if (d === null) return null;
+  if (d.quiet) return null; // the work of a routine already told once (T193)
   switch (e.type) {
     case "ManoeuvrePhase": {
       const call = CALLS[String(d.phase)]?.replace("the spanker", `the ${spankerName(ours(world).cls)}`);
@@ -408,6 +409,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return null;
     }
     case "DroppedAway": return d.often ? `I can't keep our station on ${vesselName(world, d.vessel)} lying to, sir: we drop away from her, and I must fill and stand back to her every quarter of an hour.`
+      : d.again ? `I'm standing back to our station on ${vesselName(world, d.vessel)}, sir.`
       : `We've dropped away from ${vesselName(world, d.vessel)}, sir: I'll fill and stand back to our station.`;
     case "HeavesToBy": return `I'll heave her to, sir, and let ${vesselName(world, d.vessel)} draw ahead.`;
     case "AlongsidePhase": {
@@ -1469,7 +1471,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "cables-unbent":
       return end("We're in soundings, sir, and the cables are not bent.");
     case "anchor-to-wait":
-      return `Shall I let go the anchor, sir? ${cap(fathomsSaid(Number(f.fathoms)))}${f.ground === "unknown" ? "" : `, ${f.ground}`}.`;
+      // The chart's figure, where the hand line has found no bottom or has not been hove, is said to be the chart's (T193).
+      return `Shall I let go the anchor, sir? ${f.chart ? `The chart gives ${fathomsSaid(Number(f.fathoms))}` : cap(fathomsSaid(Number(f.fathoms)))}${f.ground === "unknown" ? "" : `, ${f.ground}`}.`;
     case "buoy-offered":
       return end("We're open to the sea here, sir, with the land under our lee.");
     case "slip-offered":

@@ -595,6 +595,20 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T193: four small things met by typing both missions through (2026-12-22, scripts-wait worktree)
+
+- **An order on deck answers the question it settles.** An order for the course or the sails has always closed an officer's question. One on
+  deck (guns, boats, anchors) closed none: "Shall I send the cutter?" stayed in the prompt after "send the cutter", and the clock stayed
+  stopped, until the next step of the world found its cause gone. `settles` (`src/orders/settles.ts`) says which order serves for which
+  proposal, for every proposal that is an order on deck. `src/cli/session.ts` closes the question when the order is taken up; refused, it stands.
+- **"Buoy the cable" before she is at anchor** is kept (`Vessel.buoyNext`) and done when the anchor is down (`stepAnchors`).
+- **Whose figure the depth is.** Offering to anchor, the master says "The chart gives twenty-five fathoms, sand" where the hand line found
+  no bottom or has not been hove (`believedDepth`'s `noBottom`). The figure is the chart's with the tide added.
+- **Lying by a prize,** the first going back to his station is told in full. After it he says "I'm standing back to our station on the
+  Marie-Jeanne, sir." each time, and the cries are not told (`routine`, `goings`, `src/crew/station.ts`). It covers a ship under bare poles and
+  one making under two knots. The events are still there, marked `quiet`, at significance 0.
+- **In action the cries stay.** With an enemy engaged he follows his fighting rules for a station, and there each manoeuvre is news.
+
 ### T192: the scripted games wait for what happens (2026-12-22, scripts-wait worktree)
 
 The games the tests play through the REPL gave their orders by the clock. Each change to how a ship sails broke some, and they were moved
@@ -622,10 +636,9 @@ to other seeds. Now each order waits for what was said or seen. Nothing in the g
 - **Met in that play:**
   - *Mended:* the master, his question about the courses unanswered, shortens her to fighting sail himself. He then said the Furet had the heels
     of us "under fighting sail, as you ordered". He now says "as I shortened her for action" (`SailCeiling.own`).
-  - *Not mended:* told to send the cutter, the first lieutenant leaves his own "Shall I send the cutter?" standing.
+  - *Mended by T193 above:* the cutter's question left standing, the buoy ordered early, whose figure the depth is, the cries by a prize.
   - *Not mended:* on the landing's 29th (seed 3) the master hove to twice short of a mile north of the cove, 22 cables and then 11, though the
-    wind was light. He says "No bottom with the hand line" and in the next line offers to anchor in "Twenty-five fathoms, sand", which is
-    the chart's figure. The first lieutenant advises buoying the cable, and `buoy the cable` then gets "We're not at anchor, sir"; `yes` does both.
+    wind was light. It waits on the user's decision about how he stands in.
   - The landing's night played through by its guide page: the light at eight, anchored, the cutter away at 20:28 and back at 22:22, all
     four landed, and `stand out to sea` ended the night.
 
@@ -641,7 +654,7 @@ Told to keep station on a prize under bare poles, he hove to near her, dropped f
   and in one case of the small world stood on for ever. By a ship lying to he now keeps three knots to turn (`BACK_KN`).
 - **Tried:** eight headings of hers at six seeds, three hours each (`test/crew/station-slow.test.ts` has five of the headings). He is within a cable of his
   station in 27 minutes at most, and after that never more than 745 m from it.
-- **Found in play since, not mended:** those tries were at three cables. Kept half a cable from the prize for three and a half hours (seed 4 of
+- **Found in play since; the cries mended by T193:** those tries were at three cables. Kept half a cable from the prize for three and a half hours (seed 4 of
   the first command), he filled and hove to about every twenty minutes, some ten times. Each time the cries at the braces are printed
   ("Hands about ship!", "Back the main topsail!"). A captain who lingers there reads them all.
 

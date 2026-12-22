@@ -379,6 +379,8 @@ export interface Vessel {
   sailsWetAt?: number;
   /** The master bringing her to an anchor (anchors.ts, comeTo): absent unless he is. */
   comingTo?: ComingTo;
+  /** "Buoy the cable" given before she was at anchor (T193): done when the next anchor is down (anchors.ts, stepAnchors). */
+  buoyNext?: true;
   /** Orders to give once her anchors are a-weigh (anchors.ts, weighThen): "get her under way" given at anchor. */
   afterWeigh?: OrderSpec[];
   /** Taken: her prize master, his orders and her pendant (prizes.ts). Absent unless she is a prize. */
@@ -1128,7 +1130,7 @@ const CREW_SIGNIFICANCE: Record<CrewEvent["type"], GameEvent["significance"]> = 
 
 function fromCrew(t: number, e: CrewEvent): GameEvent {
   const { type, ...data } = e;
-  return { t, type, significance: CREW_SIGNIFICANCE[type], data };
+  return { t, type, significance: "quiet" in e ? 0 : CREW_SIGNIFICANCE[type], data };
 }
 
 /** A shift of a point is told when it has held this long (s); one of two points or more at once (T89). */
