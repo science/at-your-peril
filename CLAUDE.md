@@ -208,6 +208,9 @@ entry there, and here change only the line it changes.
   an officer to a group, the colours nailed, his example), built (ce); K4 the enemy's nerve (4b) built: the French
   crews' nerve from their drawn crews, a French captain counting men gone below as men lost (`strike.ts`), her people
   seen leaving the guns, boarders who will not cross.
+- **Built 2026-12-22, the new naval view, by request only** (`the-naval-view.md`, T183, T194; the user: "can go to main"): the deck page drawn anew at
+  `/deck/?view=new` (`&quality=low` for a weaker card; `tools/deck/src/fine/`): sky, sea, ship, people, smoke, harm and sound. The page's alone, nothing in the game changes;
+  today's view is the default until the user says otherwise. `stepMan` in `figures.ts` is shared by both views.
 - **Built 2026-12-18, words aboard** (`words-aboard.md`, T108): an order in a landsman's word ("two points to the
   left", "speed up", "stop") is carried out and answered in the sea's ("Two points to larboard, aye aye, sir."), the
   word of it once a game (`src/command/landsman.ts`, `src/cli/sea-words.ts`); "turn her round" asks tack or wear;

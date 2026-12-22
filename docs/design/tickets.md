@@ -2615,6 +2615,13 @@ the window away as well unless that looks wrong, and say which. Look at our broa
 The user: "we need a mixer to adjust/reduce their relative volume levels maybe, but they are all fine for now." Levels for the guns, the sea and wind, the ship's own
 noises and the voices, on the page, kept between games. In the new view every sound meets at one gain (`out` in `tools/deck/src/fine/sound.ts`).
 
+### T197. A test of the god view is out of date (at-your-peril-9a, after T195) (found in T194, 2026-12-22)
+
+"shows the officers" in `test/viz/e2e.test.ts` fails on main. It waits for the master to notice studding sails set with the wind forward of the beam; since T160 he
+takes them in himself under a plan the captain named. Give it another matter of stale sail that he does only notice, so that it still proves what it was written to prove: his
+judgement of sail, and what he has noticed with its grace clock. These browser tests run only in `./scripts/test.sh viz`, so nobody saw it: when a change moves what the
+master does of himself, that run belongs with it.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
