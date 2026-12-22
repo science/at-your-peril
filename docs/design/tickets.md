@@ -2436,6 +2436,31 @@ cutter is waited for, what order the script gives and when it is obeyed, and whe
 2. If it is only the scripts, whose waits were fitted to the old timing, say so. Change no rule, and don't tune the scripts to win.
 3. If the seeds alone explain it, 20 fresh seeds (41 to 60) will show it.
 
+### T187. What a player meets on mission 2's nights and nobody answers for (at-your-peril-9a, after T186) (found by playing them, 2026-12-22)
+
+From `docs/review/mission-2-nights-played.md`, whose numbers these are. Items 2 to 8 are the coordinator's defaults, in the spirit of T178
+("listen to his crew and the environment"); the user is told and may change them. **Item 1 waits for the user.**
+
+1. **Waits for the user: the dusk plan against the friends' signal.** The master likes best a landing in the last of the dusk on the
+   flood, and the orders forbid it before the light, which is shown from eight. Suggested: the friends, who are told the
+   plan from Jersey, show their light from about half past five on the flood plan and from eleven on the other.
+2. **A landing with no signal seen.** The first lieutenant asks once: "We've not had their light, sir. Shall we wait for it?"
+3. **"Stand out to sea"** is an order ("stand off the land", "make an offing"): the master takes her clear of the land. With the
+   passengers ashore and the boat aboard it ends the night, and he says so.
+4. **"How is the surf?"** and its like are answered in the words of the counsel, or "too far off to tell yet, sir"; "what would you
+   advise?" on these nights speaks of the surf as well.
+5. **A boat ordered while she has way on** is held at the falls until the way is off, and the officer says so; "lower her now" lowers her.
+   Look at `recovering-the-boat.md` first: the rule may be there already for the other direction. When both boats are stove he
+   says that there is no landing tonight.
+6. **The offer to anchor** comes also when the master heaves to by himself, at the end of "make for the cove".
+7. **He heaves to where she cannot lie:** find out why. He stopped her eight cables off, and a minute later she was twelve minutes from the
+   shoal. Since T141 a brig hove to goes ahead at up to a knot and a half; if his choice of place does not count that, it
+   is the fault.
+8. **`next` typed twice** keeps the rule of 2026-12-03. After the second he says that "yes" is what he waits for.
+
+New orders and questions go through the parser, with their lexicon and Jev fixture lines; the lines for the paid re-record go to
+`docs/review/rerecord-queue.md`. Also play the boat that is risked on the 28th as far as the surf, which this play did not reach.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
