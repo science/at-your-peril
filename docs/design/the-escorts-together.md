@@ -139,8 +139,8 @@ captain's state is `Captain.windward`, and none of the plans a live provider is 
   and a half, or in a raking position within her carronades' reach) she thinks again at once and stands to rake her,
   though the broadside is turned on her, until a fifth of her own people are out.
 - **The brig struck, she runs:** close-hauled on the tack that takes her from the sloop, under all the sail she can carry.
-  Round shot, laid high, from the guns that bear, while the sloop is within reach. She does not yaw to fire, look for a
-  lost sloop, or try for a prize.
+  Round shot, laid high, from the guns that bear, while the sloop is within reach; with the sloop astern she shifts her
+  after pair to the stern (`chasers.md`). She does not yaw to fire, look for a lost sloop, or try for a prize.
 - **Alone with the brig still fighting** (`--escorts as-now`, or he is out of her sight) she keeps the weather gauge:
   outside the sloop's carronades and within her own long shot, coming down after her if she stands away.
 - **Crippled** (a mast or the wheel gone, or a third of her canvas), or the sloop beaten, she fights by the rules as

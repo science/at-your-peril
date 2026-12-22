@@ -1974,8 +1974,11 @@ The user's direction, with the coordinator's defaults:
 measured, before and after, and the seeded tests that move.
 
 Decided here (cheer-doubt, 2026-12-21), for the user to overrule:
-- **She does not yaw to fire** as she runs. The user has her stay as far off as she can, and a yaw loses ground. Her
-  class has no stern chasers, so a sloop dead astern is not fired on; one that falls off to her lee quarter or beam is.
+- **She does not yaw to fire** as she runs. The user has her stay as far off as she can, and a yaw loses ground.
+- **She has stern chasers:** her aftermost pair of long 6s, shifted to the stern when she runs with the sloop astern, in
+  about 2½ minutes, and then off her broadside (`docs/design/chasers.md`). The evidence is one direct account, James's of
+  the *Revanche* in 1798; a museum model of a small lugger shows no stern ports (`docs/references/chase-guns.md`). Between
+  the stern guns' arc and the broadside's, about 25 to 45 degrees off her stern, nothing of hers bears.
 - **She does not come back** once she runs, look for a sloop lost to sight, or try for a prize, unless the sloop is
   beaten.
 - **Alone, "using the wind gauge"** is keeping to windward of the sloop, outside her carronades and within the lugger's

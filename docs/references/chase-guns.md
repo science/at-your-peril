@@ -97,4 +97,36 @@ What the game takes (`src/orders/chasers.ts`, `ChaseMount.under`; ESTIMATES):
 - **A bridle port's gun** (the Thames's main-deck 12s, `under: true`) bears within 25° of right ahead.
   Its port is shut whenever the sea is 2 m or more, from any quarter.
 - **The gun-brig** has one long 6 forward, shifted to a port in the bow bulwark (the user's answer,
-  2026-12-11). The lugger and the chasse-marée have none.
+  2026-12-11). The chasse-marée has none. The lugger has a pair for the stern since T171 (below).
+
+## Luggers firing astern (2026-12-21, for T171)
+
+Asked: did French privateer luggers of the 1790s fire on a chaser over the stern? The evidence is thin. One account says
+so directly, and nothing found says they could not.
+
+For it:
+
+- **The *Revanche*, February 1798.** A lugger privateer of Calais, 16 guns and 62 men, "the largest that sailed out of
+  Calais", chased for nine hours by the hired armed cutter *Cobourg*. James: "to a smart fire from whose musketry and
+  stern-chasers the Cobourg had been exposed for the last two hours of the nine" (William James, *Naval History of Great
+  Britain*, vol. 2, p. 228, [archive.org scan](https://archive.org/details/navalhistoryofgr02jameuoft), read in the text).
+  He says nothing of where the guns stood, or how many they were. The *Cobourg* had "considerable damage in her spars,
+  sails, and rigging" from the whole action.
+- Lieutenant Webb's own letter gives the nine hours' chase, then "a running Fight of Two Hours, close alongside", and does
+  not speak of stern-chasers ([London Gazette 14094, p. 184](https://www.thegazette.co.uk/London/issue/14094/page/184)).
+  So the stern-chasers rest on James alone.
+
+Against it, or silent:
+
+- **The Greenwich model of a French 8-gun lugger of about 1800** (SLR0606,
+  [RMG](https://www.rmg.co.uk/collections/objects/rmgc-object-66567)) shows no port in the stern: its photographs have a
+  transom of solid planking, with the mizzen's outrigger over the middle of the taffrail.
+- The six volumes of James, searched for stern-chasers, stern guns or a taffrail near the word lugger, have the *Revanche*
+  alone (a machine-read text, so one could be missed). The accounts found of other luggers taken after long chases do not
+  say how they fired. Web searches in French for *canons de retraite* on a *lougre* found nothing.
+- Not read: the plans of the *Bon Marcel* (ZAZ4734, 4735) and of the *Coureur* (ZAZ6170; Boudriot and Berti), which would
+  show whether their sterns were pierced.
+
+What the game takes: the lugger is modelled on the *Bon Marcel*, a Boulogne privateer of 14 guns and 60 men, a vessel of the
+*Revanche*'s kind and crew. She may shift her aftermost pair of long 6s to the stern, one each side of the outrigger.
+ESTIMATE: that the guns were shifted from the broadside, that they were a pair, and their places.

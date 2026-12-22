@@ -108,9 +108,13 @@ export function chaseHindered(world: World, v: Vessel, g: GunSpec, port: ChasePo
  * and his long guns' reach, and only with guns listed for it. A port in use is kept until she draws CHASE_KEEP
  * off its line or turns as far across his course, then the guns go back (null). A fight, not a chase, is
  * fought with the broadside.
+ *
+ * `running` (T171, windward-fight.ts): he means only to get away, and has no broadside fight to weaken. The stern is
+ * wanted whenever she lies astern, at any range and whatever her heading, and kept until she draws CHASE_KEEP off it.
  */
-export function chaseWanted(v: Vessel, rel: number, range: number, across: number, now: ChasePort | null): ChasePort | null {
+export function chaseWanted(v: Vessel, rel: number, range: number, across: number, now: ChasePort | null, running = false): ChasePort | null {
   const off = (p: ChasePort) => Math.abs(norm180(rel - (p === "bow" ? 0 : 180)));
+  if (running) return chasersFor(v, "stern").length && off("stern") <= (now === "stern" ? CHASE_KEEP : CHASE_ON) ? "stern" : null;
   const reach = reachOf(v.cls).long, turned = Math.abs(norm180(across));
   if (turned <= CHASE_SAME_WAY && range >= CHASE_MIN && range <= reach)
     for (const p of ["bow", "stern"] as const) if (chasersFor(v, p).length && off(p) <= CHASE_ON) return p;

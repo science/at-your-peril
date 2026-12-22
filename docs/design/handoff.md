@@ -852,6 +852,13 @@ was decided.
 - **To re-seed on T141's hull before landing:** three games that her support of the brig moves on today's hull:
   `escorts-together.test.ts` (her quarter, seed 3), `first-command-strategies.test.ts` (the straight fight in real damage,
   seed 1) and `first-command-demo.test.ts` (through to par).
+- **Her stern guns:** `LUGGER.chasers`, and `chaseWanted`'s `running` (`chasers.ts`), asked by `workChasers`.
+- **Why the last two of those games are lost** (traced on today's hull): the brig boards and takes the sloop, much cut up,
+  after the lugger has lain within three cables of her for half an hour and more, unanswered: 30 of our men fell to her
+  against 8 before at the straight fight, 19 against 6 in the demo. Nearly all by broadsides and close grape, not by raking.
+  The player is told of her fire and her grape, and asked whether to call away the boarders; the scripts answer nothing and
+  never fire on her. Not told: that she has come down to draw us off, nor that she rakes us, as the master's rake warning
+  speaks only of the ship we fight (`rakeComing`).
 - **It needs T141:** before it `estimateWeatherliness` gives every class of the level 56.25 degrees, and she must lie three
   closer than the sloop. The tests give the ships their own figures.
 - **Found on the way:** our guns silent five minutes, she took us for beaten and turned back from her flight to board us

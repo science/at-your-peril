@@ -22,12 +22,33 @@ const ship = (w: World, id: string) => w.ships.find((x) => x.id === id)!;
 const off = (v: Vessel, rel: number, range: number) => bodyToWorld(v.ship, range * Math.cos((rel * Math.PI) / 180), range * Math.sin((rel * Math.PI) / 180));
 
 describe("which ships have chase guns", () => {
-  it("the gun-brig has a long gun forward that shifts to a bow port; the lugger and the chasse-marée none", () => {
+  it("the gun-brig has a long gun forward that shifts to a bow port; the lugger a pair for the stern (T171); the chasse-marée none", () => {
     const w = createFirstCommand(1);
     const vig = ship(w, "vigilante");
     expect(chasersFor(vig, "bow").map((g) => g.kind)).toEqual(["french-long-6"]);
     expect(chasersFor(vig, "stern")).toEqual([]);
-    for (const v of w.ships.filter((x) => /lugger|chasse/.test(x.cls.id))) expect(v.cls.chasers ?? []).toEqual([]);
+    expect(chasersFor(ship(w, "furet"), "bow")).toEqual([]);
+    expect(chasersFor(ship(w, "furet"), "stern").map((g) => g.kind)).toEqual(["french-long-6", "french-long-6"]);
+    for (const v of w.ships.filter((x) => /chasse/.test(x.cls.id))) expect(v.cls.chasers ?? []).toEqual([]);
+  });
+});
+
+describe("running from her enemy (T171)", () => {
+  const furet = () => ship(createFirstCommand(1), "furet");
+  it("the stern is wanted with her astern at any range and on any heading of hers; not running, only in a chase between three cables and the long guns' reach", () => {
+    const v = furet();
+    for (const cables of [1, 4, 9]) for (const across of [0, 110]) {
+      expect(chaseWanted(v, 175, cables * CABLE, across, null, true), `${cables} ${across}`).toBe("stern");
+    }
+    expect(chaseWanted(v, 175, 1 * CABLE, 0, null)).toBeNull();
+    expect(chaseWanted(v, 175, 9 * CABLE, 0, null)).toBeNull();
+    expect(chaseWanted(v, 175, 4 * CABLE, 0, null)).toBe("stern");
+  });
+  it("kept until she draws up towards the beam, then back to the broadside", () => {
+    const v = furet();
+    expect(chaseWanted(v, 120, 3 * CABLE, 0, "stern", true)).toBe("stern");
+    expect(chaseWanted(v, 95, 3 * CABLE, 0, "stern", true)).toBeNull();
+    expect(chaseWanted(v, 120, 3 * CABLE, 0, null, true)).toBeNull();
   });
 });
 

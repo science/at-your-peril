@@ -565,7 +565,7 @@ function workChasers(l: Look): ChasePort | null {
   const { world, v, f } = l;
   if (!v.cls.chasers?.length) return null;
   const now = chasePortInUse(v);
-  const wanted = chaseWanted(v, relativeBearing(v.ship, l.her), f.range, l.her.heading - v.ship.heading, now);
+  const wanted = chaseWanted(v, relativeBearing(v.ship, l.her), f.range, l.her.heading - v.ship.heading, now, l.c.windward?.how === "run");
   if (wanted === now) return now;
   // Another port wanted: those in use go back first, and he shifts to it at a later look.
   const r = shiftChasers(world, now && wanted ? null : wanted, v);

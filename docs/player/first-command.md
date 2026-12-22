@@ -20,7 +20,8 @@ as commodore, gave the lugger her orders before the day began:
   cables to draw it back.
 - **The lugger is the weatherly one.** If she lies closer to the wind than you do, she keeps your weather quarter, and
   comes down to rake you when you close the brig to board or rake him. Once he has struck she runs: she beats away to
-  windward, where you cannot follow, firing ball at your rigging and sails from any gun that bears. The first
+  windward, where you cannot follow, firing ball at your rigging and sails from any gun that bears. Follow in her wake
+  and she shifts two guns to her stern, which takes her a few minutes. The first
   lieutenant says when she hauls her wind. If you want her, deal with her before the brig, while she is near enough for
   your carronades. An escaped lugger is a success still, but below the best.
 - **The brig signals the lugger** with flags: "close the commodore" when your broadside has lain on

@@ -135,3 +135,13 @@ What differs from the plan, and what was found:
 - Under false colours the first lieutenant asks first, as for any fire.
 - The status line says "firing the bow chasers at ...".
 - Queued for the re-record. Tests in `test/orders/fire-chasers.test.ts`.
+
+## As built, the lugger's stern guns (T171, 2026-12-21, cheer-doubt)
+
+- **The lugger** has her aftermost pair of French long 6s listed for the stern (`docs/references/chase-guns.md`, "Luggers
+  firing astern": thin evidence, one direct account). About 2½ minutes to shift at an average crew's pace, and they are then
+  off her broadside, one from each side.
+- **A captain who is running** (`Captain.windward`, `chaseWanted`'s `running`) wants them there whenever his enemy lies within
+  30 degrees of right astern, at any range and whatever her heading, and keeps them until she draws 75 degrees off it. The
+  least range of three cables is for a captain who may yet fight his broadside; she has no such fight.
+- The same guns now serve a lugger's captain in any chase by the older rule (the second pass, above).

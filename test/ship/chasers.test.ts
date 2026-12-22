@@ -6,6 +6,7 @@ import { GUN_KINDS } from "../../src/ship/guns.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { LUGGER } from "../../src/ship/classes/lugger.ts";
 import { THAMES } from "../../src/ship/classes/thames.ts";
 import { classFingerprint } from "../../src/trials/sail-table.ts";
 
@@ -32,6 +33,9 @@ describe("the chase guns of each class", () => {
   it("the Thames shifts long 12s both ways, the brig-sloop her long 6s to the bow only", () => {
     expect(THAMES.chasers!.map((c) => c.port).sort()).toEqual(["bow", "bow", "stern", "stern"]);
     expect(ALBATROSS.chasers!.map((c) => c.port)).toEqual(["bow", "bow"]);
+  });
+  it("the lugger shifts her aftermost pair of long 6s to the stern, and has none for the bow (chase-guns.md, the Revanche)", () => {
+    expect(LUGGER.chasers).toEqual([{ gun: "upper-larboard-4", port: "stern" }, { gun: "upper-starboard-4", port: "stern" }]);
   });
   it("the chase guns change nothing in her sailing: the sail table's fingerprint leaves them out", () => {
     expect(classFingerprint({ ...APOLLO, chasers: [] })).toBe(classFingerprint(APOLLO));

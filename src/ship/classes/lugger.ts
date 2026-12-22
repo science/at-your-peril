@@ -71,6 +71,10 @@ export const LUGGER: ShipClass = {
   armament: armament([
     { deck: "upper", kind: "french-long-6", each: 4, fore: 5, aft: -5, sill: feet(3) },
   ]),
+  // Her aftermost pair, shifted to fire over the stern when she is chased (T171; docs/references/chase-guns.md, "Luggers"):
+  // the Calais privateer lugger Revanche, 16 guns and 62 men, fired "stern-chasers" on the cutter Cobourg for two hours
+  // in 1798 (James). ESTIMATE: that they are these guns, a pair, and one each side of the mizzen's outrigger. None for the bow.
+  chasers: [{ gun: "upper-larboard-4", port: "stern" }, { gun: "upper-starboard-4", port: "stern" }],
   // Her ground tackle (anchoring.md, M2): Steel at her 139 tons burthen.
   groundTackle: steelTackle(139),
   hull: {

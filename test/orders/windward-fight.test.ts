@@ -13,6 +13,8 @@ import { windwardOf } from "../../src/core/relative.ts";
 import { CABLE, KNOT } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { captainOf, lookOf } from "../../src/orders/captain.ts";
+import { chasePortInUse, chasersFor } from "../../src/orders/chasers.ts";
+import { gunsOf } from "../../src/orders/guns.ts";
 import { consortWords } from "../../src/orders/consort.ts";
 import { setEscorts } from "../../src/orders/consort.ts";
 import { SLACK_S } from "../../src/orders/press.ts";
@@ -193,26 +195,45 @@ describe("ball at her rigging as she runs (T171, 2; the user, 2026-12-21)", () =
     expect(shotAndAim(look(w, 3 * CABLE))).toEqual({ shot: "round", aim: "hull" });
   });
 
-  it("she fires what bears: the sloop on her lee beam she fires, dead astern nothing, and she does not yaw for it", () => {
-    /** Her shot in five minutes (time to run her guns out on that side) with the sloop held three cables off, `rel` degrees from her bow, and the most she turned from her course. */
-    const shotAt = (rel: number) => {
-      const w = scene(), f = ship(w, "furet"), us = ours(w);
-      run(w, 300); // she has hauled her wind and settled
-      const heading = f.ship.heading;
-      let turned = 0;
-      const shots = () => w.gunnery?.next[f.id] ?? 1, before = shots(); // the shot in flight's own numbering
-      run(w, 300, () => {
-        const b = ((f.ship.heading + rel) * Math.PI) / 180;
-        Object.assign(us.ship, { x: f.ship.x + 3 * CABLE * Math.sin(b), y: f.ship.y + 3 * CABLE * Math.cos(b) });
-        turned = Math.max(turned, Math.abs(norm180(f.ship.heading - heading)));
-      });
-      return { fired: shots() - before, turned };
-    };
-    const lee = Math.sign(norm180(scene().wind.meanDir + 180 - ship(scene(), "furet").ship.heading)) * 90;
-    expect(shotAt(lee).fired).toBeGreaterThan(0);
-    const astern = shotAt(180);
-    expect(astern.fired).toBe(0);
-    expect(astern.turned).toBeLessThan(12);
+  /** With the sloop held `cables` off, `rel` degrees from her bow, for ten minutes: her shot, what they were and at what, and the most she turned from her course. */
+  const held = (rel: number, cables = 3) => {
+    const w = scene(), f = ship(w, "furet"), us = ours(w);
+    run(w, 300); // she has hauled her wind and settled
+    const heading = f.ship.heading, shots = () => w.gunnery?.next[f.id] ?? 1, before = shots();
+    let turned = 0;
+    run(w, 600, () => {
+      const b = ((f.ship.heading + rel) * Math.PI) / 180;
+      Object.assign(us.ship, { x: f.ship.x + cables * CABLE * Math.sin(b), y: f.ship.y + cables * CABLE * Math.cos(b) });
+      turned = Math.max(turned, Math.abs(norm180(f.ship.heading - heading)));
+    });
+    return { fired: shots() - before, turned, port: chasePortInUse(f), aim: gunsOf(f).aim,
+      stern: chasersFor(f, "stern").map((g) => gunsOf(f).state[g.id]!) };
+  };
+  const lee = () => Math.sign(norm180(scene().wind.meanDir + 180 - ship(scene(), "furet").ship.heading)) * 90;
+
+  it("the sloop on her lee beam, her broadside fires, every gun at its own port", () => {
+    const h = held(lee());
+    expect(h.fired).toBeGreaterThan(0);
+    expect(h.port).toBeNull();
+  });
+
+  it("the sloop in her wake, near or far, she shifts her after pair to the stern and fires ball at the rigging, and does not yaw for it", () => {
+    for (const cables of [1.5, 4]) {
+      const h = held(180, cables);
+      expect(h.port, `${cables}`).toBe("stern");
+      expect(h.fired, `${cables}`).toBeGreaterThan(2);
+      expect(h.aim).toBe("rigging");
+      expect(h.stern.map((s) => s.shot)).toEqual(["round", "round"]);
+      expect(h.turned).toBeLessThan(12);
+    }
+  });
+
+  it("the shift takes the time it takes any ship: nothing is fired astern in the first two minutes", () => {
+    const w = scene(), f = ship(w, "furet"), us = ours(w);
+    run(w, 300);
+    const n = w.gunnery?.next[f.id] ?? 1;
+    run(w, 120, () => { const b = ((f.ship.heading + 180) * Math.PI) / 180; Object.assign(us.ship, { x: f.ship.x + 3 * CABLE * Math.sin(b), y: f.ship.y + 3 * CABLE * Math.cos(b) }); });
+    expect(w.gunnery?.next[f.id] ?? 1).toBe(n);
   });
 });
 
