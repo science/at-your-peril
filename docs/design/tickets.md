@@ -1964,6 +1964,23 @@ The user's direction, with the coordinator's defaults:
    - Re-tune any seeded tests that move, with the seeds recorded. Update help (first-command) and
      `the-escorts-together.md`.
 
+**Groundwork built 2026-12-21** (cheer-doubt, before T141 is on main): the measure of item 1, items 2 and 3, and item 4.
+Left for T141: item 1's support of the brig, every fight measured, and the figures tuned.
+
+Decided here (cheer-doubt, 2026-12-21), for the user to overrule:
+- **Bold** is a figure drawn for each escort's captain from dice of its own, half of them bold. The lugger's captain is
+  always "careful" in this level, so by temperament alone she would always flee.
+- **She flees only once the brig has struck** (or a running battle has gone badly). Alone while he still fights, she
+  fights to windward whatever her captain's boldness.
+- **Fleeing is for good:** she does not come back that day, unless the sloop is beaten.
+- **Chain in the running battle as far as it carries** (3.9 cables). The user's rule of T105, chain within two cables
+  only, holds for every other fight. Asked of the user, since the sloop's carronades reach 2.8 cables and she is to keep
+  outside them: within two cables only, she would never fire chain from where this ticket puts her.
+- **No new words for her chain:** the first lieutenant already says "The Furet is firing chain at our rigging, sir."
+  (T106, the user's own request that he should be the one to say it). The lookout's words would say it twice.
+- **Silent guns do not call her back:** an escort takes a sloop who has not fired for five minutes for beaten, and closes
+  to board; the lugger to windward does not.
+
 ### T172. Four faults found by the performance survey: a profile case that runs out of memory, a deck browser test red on main, and two sail tables out of step with the engine (owners below) (found by at-your-peril-9a's survey, 2026-12-21)
 
 The memory and speed survey (`docs/review/performance-survey.md`, from `worktrees/perf-survey`) found four faults

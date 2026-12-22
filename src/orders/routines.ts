@@ -26,6 +26,7 @@ import type { OrderSpec } from "./types.ts";
 import { Rng } from "../core/rng.ts";
 import { envOf, seedFor, type Vessel, type World } from "./world.ts";
 import { closestToWind } from "../crew/helmsman.ts";
+import { chainReach, windwardCourse, type WindwardHow } from "./windward-fight.ts";
 import { chasePortInUse, chaseWanted, shiftChasers, type ChasePort } from "./chasers.ts";
 
 export type RoutineStatus = "going" | "succeeded" | "failed";
@@ -121,10 +122,13 @@ function station(l: Look, bearing: number, range: number): void {
   issue(l, `station:${bearing}:${r}`, [{ kind: "keep-station", target: l.enemy.id, name: l.enemy.ship.name, mode: "station", at: { bearing, range: r }, tackWayKn: LIGHT_WAY_KN }]);
 }
 
+/** He steers this much freer than her close-hauled angle (deg). */
+const SAILABLE_SPARE = 3;
+
 /** The nearest heading to `want` she can steer: no nearer the wind than close-hauled. */
 export function sailable(l: Look, want: number): number {
   if (becalmed(l)) return norm360(want);
-  const close = l.v.crew.weatherliness.closeHauledTwa + 3, from = l.f.wind.from;
+  const close = l.v.crew.weatherliness.closeHauledTwa + SAILABLE_SPARE, from = l.f.wind.from;
   const off = norm180(want - from);
   if (Math.abs(off) >= close) return norm360(want);
   return norm360(from + (off >= 0 ? close : -close));
@@ -489,6 +493,23 @@ export function runRoutine(l: Look): RoutineStatus {
 }
 
 /**
+ * Fighting to windward and not close-hauled, she alters course only for this much (deg; T171): the sloop yaws a few
+ * degrees each way, and he is not to follow every yaw. ESTIMATE, well inside the arc his guns train through.
+ */
+const WINDWARD_STEP = 10;
+
+/** The weatherly escort worked to windward (T171, windward-fight.ts): fleeing under all the sail she can carry, or fighting under her fighting canvas. */
+export function runWindward(l: Look, how: WindwardHow): RoutineStatus {
+  const flee = how === "flee", close = l.v.crew.weatherliness.closeHauledTwa + SAILABLE_SPARE, given = /^steer:(\d+)$/.exec(l.c.plan!.issued ?? "")?.[1];
+  let course = windwardCourse(l, how, close);
+  // Off the wind, the course he gave serves while it is within WINDWARD_STEP of the one he wants.
+  const hauled = Math.abs(norm180(course - l.f.wind.from)) <= close + STEER_STEP;
+  if (!hauled && given !== undefined && Math.abs(norm180(course - Number(given))) <= WINDWARD_STEP) course = Number(given);
+  steer(l, course, flee ? sailFor(l, l.c.plan!, chaseSail(l), true) : sailFor(l, l.c.plan!));
+  return "going";
+}
+
+/**
  * Chain shot is loaded for her rigging within this range (m; T105 item 5, the user's decision 2026-12-18): Douglas's
  * 400 m for dismantling shot, about two cables. It was four (raking-fire.md, R5).
  */
@@ -503,6 +524,9 @@ const CHAIN_REACH = 2 * CABLE;
  */
 export function shotAndAim(l: Look): { shot: ShotKind; aim: "hull" | "rigging" } {
   const { c, f } = l;
+  // The weatherly escort to windward (T171): her aim is to cripple the sloop aloft, with chain as far as it carries.
+  // The two cables below are for a captain fighting broadside to broadside.
+  if (c.windward) return { shot: f.range <= chainReach(l.v.cls) ? "chain" : "round", aim: "rigging" };
   if (f.iRake || f.iWillRake) return { shot: "round", aim: "hull" };
   if (f.range <= CLOSE) return { shot: "grape", aim: "hull" };
   if (c.temperament === "careful" && f.range <= CHAIN_REACH) return { shot: "chain", aim: "rigging" };

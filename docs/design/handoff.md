@@ -837,6 +837,22 @@ allows the other, in the words T141 has on its branch.
 
 Tests: `test/anchoring/stranger-casts.test.ts` (seeds 3, 4, 5 and 7, the ticket's). The plan: `anchoring.md`, Decided
 here 19.
+### T171, the groundwork: the lugger fights as the weatherly one (2026-12-21, cheer-doubt worktree)
+
+`docs/design/the-escorts-together.md`, "The weatherly one", has the rules; `tickets.md`, T171, what was decided.
+
+- **`src/orders/windward-fight.ts`:** `windwardChoice` (the rule, on a plain record), `windwardFacts` (from his look; null
+  for any ship but a convoy's escort), `windwardCourse`, `runningRange`, `chainReach`, `watchWindward` (the event
+  `EscortHaulsWind`) and `windwardWords` (the god view's line, through `consortWords`).
+- **`captain.ts`:** `Captain.windward` and `Captain.bold`; `weighWindward` and `fightWindward` in `commandShip`. She works
+  under a "haul-off" plan, which keeps the orders she has given. `routines.ts`: `runWindward`, and `shotAndAim`'s chain.
+- **Nothing of it happens before T141:** `estimateWeatherliness` gives every class of the level 56.25 degrees, and she must
+  lie three closer than the sloop. The tests give the ships their own figures.
+- **Found on the way:** our guns silent five minutes, she took us for beaten and turned back from her flight to board us
+  (`press.ts` now leaves a ship to windward out of it); steering at the sloop's bearing each look, she altered course for
+  every yaw; and in light airs she tacked away with too little way and hung in stays four minutes.
+- **The measure** (`scripts/escorts.ts`): each game's line says for how many of the minutes the brig fought the lugger lay
+  within four cables of him, what she did to windward or to leeward once he struck, and whether she got away.
 
 ### T173 part 5: a quicker ship's step (T16 round two) (2026-12-21, perf-survey worktree)
 

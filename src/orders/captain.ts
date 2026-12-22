@@ -38,8 +38,9 @@ import { pressing } from "./pressing.ts";
 import { hasStruck } from "./strike.ts";
 import { refitWanted } from "./refit.ts";
 import { BRACED, menOut } from "./rulings.ts";
-import { captainDice, LIGHT_WAY_KN, chaseSail, fightingSail, runRoutine, sailable, sailOrders, workGuns, type RoutineStatus } from "./routines.ts";
+import { captainDice, LIGHT_WAY_KN, chaseSail, fightingSail, runRoutine, runWindward, sailable, sailOrders, workGuns, type RoutineStatus } from "./routines.ts";
 import { sightOf } from "./sight.ts";
+import { windwardChoice, windwardFacts, type WindwardHow } from "./windward-fight.ts";
 import { GATHER_ON } from "./convoy.ts";
 import { CLOSE, factsOf, FORESEE_S, reachOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
 import { DT, rngOf, seedFor, type Vessel, type World } from "./world.ts";
@@ -230,6 +231,10 @@ export interface Captain {
    * Held in his own mind: what he knows of the consort in the fight is his own sight of her, and her signals.
    */
   consort?: Consort;
+  /** How bold he is, 0 to 1, drawn with the game for the convoy's escorts (T171): what the lugger's captain does once the brig has struck. */
+  bold?: number;
+  /** The weatherly escort (T171, windward-fight.ts): she flees to windward or fights a running battle there, since when, and whether our officers have told it. */
+  windward?: { how: WindwardHow; since: number; told?: true };
   /** His judgement of the range (the-imperfect-captain.md): his error, a share of the range, and when he made it. */
   judged?: { e: number; t: number };
   /** How many orders he has given, and how often he has been inside the half-cable limit (looks). */
@@ -564,16 +569,20 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   if (!l) return [];
   c.nextLook = world.t + LOOK_EVERY - DT / 2;
   c.home ??= { x: v.ship.x, y: v.ship.y };
-  if (l.her.lost !== undefined) { searchFor(l); return []; }
+  // Fleeing (T171), she stands on when the sloop is lost to sight: she looks for nobody.
+  if (l.her.lost !== undefined) { if (c.windward?.how === "flee") ceaseFiring(world, v); else searchFor(l); return []; }
   if (c.search) {
     // Sighted again: he thinks again at once, the grounds of any plan gone.
     delete c.search;
     c.alarmed = {};
     raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
   }
+  const windward = weighWindward(l);
+  if (windward === "flee") { fightWindward(l, windward); return []; }
   if (retakingPrize(l)) return [];
   if (lyingBy(l)) return [];
   if (refitting(l)) return [];
+  if (windward) { fightWindward(l, windward); return []; }
   learn(l);
   if (l.f.range <= 0.5 * CABLE) c.fouls++;
   // Reflex: inside the limit, or about to be. He hauls off at once, and thinks again after.
@@ -609,6 +618,37 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   captainSweeps(world, v);
   workGuns(seen);
   return [];
+}
+
+/**
+ * The weatherly escort weighs, each look, whether to flee to windward or fight a running battle there (T171,
+ * windward-fight.ts). Taking either up, his plan and any question in hand are put by; given up, he thinks again at once.
+ */
+function weighWindward(l: Look): WindwardHow | null {
+  const { world, c } = l, facts = windwardFacts(l), how = facts && windwardChoice(facts);
+  if (how && c.windward?.how !== how) {
+    // One spell, told once: the running battle broken off is the same hauling of her wind, seen from our deck.
+    c.windward = { ...c.windward, how, since: world.t };
+    c.plan = null;
+    delete c.chase;
+    if (how === "flee") { delete c.retaking; delete c.gaveUp; delete c.refit; }
+  } else if (!how && c.windward) {
+    delete c.windward;
+    c.plan = null;
+    c.alarmed = {};
+    raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
+  }
+  return how;
+}
+
+/** One look of it: the ship worked to windward and her guns served, under a haul-off plan that keeps the orders he has given. */
+function fightWindward(l: Look, how: WindwardHow): void {
+  const { c } = l;
+  if (c.plan?.kind !== "haul-off") startPlan(l, "haul-off");
+  c.pending = null;
+  const seen = judgedLook(l);
+  c.status = runWindward(seen, how);
+  workGuns(seen);
 }
 
 /**

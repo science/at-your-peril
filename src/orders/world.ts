@@ -66,6 +66,7 @@ import { clearEquivalent, targetOf as sightTarget } from "./clarity.ts";
 import type { Nation } from "./colours.ts";
 import { stepConvoy, type Convoy } from "./convoy.ts";
 import { stepConsorts } from "./consort.ts";
+import { watchWindward } from "./windward-fight.ts";
 import { stepSignalGun } from "./signal-gun.ts";
 import { stepMidshipman } from "./midshipman.ts";
 import { heldByPlan, stationLimits } from "./judgement.ts";
@@ -885,6 +886,8 @@ export function stepWorld(world: World): GameEvent[] {
   if (world.ships.some((v) => v.prize)) events.push(...stepPrizes(world));
   // The escorts together (T71, the default since T72): the commodore's signals to his consort, and our sight of them.
   if (world.escorts === "coordinated") events.push(...stepConsorts(world));
+  // The weatherly escort hauling her wind, as the first lieutenant sees it (T171).
+  if (world.convoy && !world.forecast) events.push(...watchWindward(world));
   events.push(...wearAndTear(world, me, tel));
   events.push(...watchFor(world, tel));
   events.push(...updateOrders(world, me, crewEvents, tel));

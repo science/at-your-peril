@@ -24,6 +24,9 @@
  * the escorts' (K4): how many of each one's groups ever broke, sampled each minute (a group that broke in the minute she
  * struck, her nerve cleared with her colours, is not counted), and why she struck ("nerve" for her people gone below).
  *
+ * Every game says how the lugger supported the brig and what she did once he struck (T171): the minutes he fought with
+ * her within SUPPORT_RANGE of him, and after, her minutes to windward of the sloop and to leeward, and her end.
+ *
  * The French are strangers when first seen (T144): the ruse closes "the nearest strange sail" (the Marie-Jeanne), and
  * an escort is stood towards until she is made out before she is named.
  *
@@ -36,7 +39,8 @@ import { firstCommandOutcome } from "../src/exercise/first-command.ts";
 import { startLevel } from "../src/cli/game.ts";
 import type { SloopArmament } from "../src/exercise/first-command.ts";
 import { execute, type Session } from "../src/cli/session.ts";
-import { relativeBearing } from "../src/core/relative.ts";
+import { relativeBearing, windwardOf } from "../src/core/relative.ts";
+import { CABLE } from "../src/core/units.ts";
 import { parMet } from "../src/orders/convoy.ts";
 import { sloopBeaten } from "../src/orders/press.ts";
 import { clearedForAction } from "../src/orders/quarters.ts";
@@ -60,6 +64,8 @@ export const PLANS = ["ruse", "straight", "lugger-first"] as const;
 export type PlanName = (typeof PLANS)[number];
 /** A game is called unfinished this long after it began (game minutes). */
 export const LIMIT = 360;
+/** The lugger supports the brig within this of him (m; T171, the ticket's figure). */
+export const SUPPORT_RANGE = 4 * CABLE;
 
 /** How a measure's games are played: the experiments, the company's temper, and `limit`, minutes a game where not LIMIT. */
 export interface GameOptions { luggerWhole?: boolean; calm?: boolean; nerve?: boolean; quality?: number; belief?: number; remedies?: boolean; armament?: SloopArmament; limit?: number }
@@ -82,6 +88,12 @@ export interface Game {
   par: boolean;
   /** Minutes the lugger lay on the sloop's quarter within her reach, and in a raking place, while both escorts fought. */
   quarter: number; raking: number;
+  /** Minutes the brig fought the sloop, both escorts still fighting, and of those the minutes the lugger lay within SUPPORT_RANGE of him (T171). */
+  support: { within: number; of: number };
+  /** The brig struck and the lugger not: her minutes to windward of the sloop, and to leeward (T171). */
+  after: { windward: number; leeward: number };
+  /** The lugger's end: beaten; got away (the brig struck and she not, the sloop out of her long reach); or fighting still. */
+  lugger: "beaten" | "away" | "fighting";
   /** The brig's signals to the lugger, and how long each took to be answered (s); null, not answered. */
   signals: (number | null)[];
   /** The ships that ever had their sweeps out, and how many of the sloop's were shot away. */
@@ -99,6 +111,22 @@ const apart = (w: World, id: string) => { const a = ours(w).ship, b = ship(w, id
 const beaten = (w: World, id: string) => !!ship(w, id).rulings?.beaten;
 const over = (w: World) => (beaten(w, "vigilante") && beaten(w, "furet")) || !!sloopBeaten(w) || w.convoy?.ended === "taken";
 const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
+
+/**
+ * The lugger's support of the brig now (T171): null when he is not fighting the sloop (either escort struck, he not yet
+ * told to fight, or the sloop out of his long reach); else whether she lies within SUPPORT_RANGE of him.
+ */
+export function supportNow(w: World): "within" | "beyond" | null {
+  const brig = ship(w, "vigilante"), f = ship(w, "furet");
+  if (beaten(w, "vigilante") || beaten(w, "furet") || !captainOf(brig)?.fighting || apart(w, "vigilante") > reachOf(brig.cls).long) return null;
+  return Math.hypot(brig.ship.x - f.ship.x, brig.ship.y - f.ship.y) <= SUPPORT_RANGE ? "within" : "beyond";
+}
+
+/** The brig struck and the lugger not: whether she lies to windward of the sloop or to leeward; else null (T171). */
+export function windwardNow(w: World): "windward" | "leeward" | null {
+  if (!beaten(w, "vigilante") || beaten(w, "furet")) return null;
+  return windwardOf(ship(w, "furet").ship, ours(w).ship, w.wind.meanDir) >= 0 ? "windward" : "leeward";
+}
 
 /** Play one game: the plan's lines, a minute at a time, watching the lugger and the guns. */
 export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real", escorts: "as-now" | "coordinated", tell?: (line: string, said: string[]) => void, o: GameOptions = {}): Game {
@@ -149,11 +177,15 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
   if (o.quality || o.belief) ours(w).company = companyFor(ours(w).cls, { quality: o.quality ?? 0, belief: o.belief ?? 0 });
   const end = w.t + limit * 60, order: string[] = [];
   let firstGun: number | null = null, quarter = 0, raking = 0;
+  const support = { within: 0, of: 0 }, after = { windward: 0, leeward: 0 };
   const minute = () => {
     run("wait 1");
     const shot = w.convoy?.lastShot ?? Infinity, theirs = Math.min(...(w.convoy?.vessels.map((x) => x.firedAt ?? Infinity) ?? [Infinity]));
     if (firstGun === null && Math.min(shot, theirs) < Infinity) firstGun = Math.min(shot, theirs);
     for (const id of ["vigilante", "furet"]) if (beaten(w, id) && !order.includes(id)) order.push(id);
+    const near = supportNow(w), side = windwardNow(w);
+    if (near) { support.of++; if (near === "within") support.within++; }
+    if (side) after[side]++;
     if (!beaten(w, "vigilante") && !beaten(w, "furet")) {
       const us = ours(w), f = ship(w, "furet"), d = apart(w, "furet"), reach = reachOf(f.cls).long;
       if (d <= reach && Math.abs(relativeBearing(us.ship, f.ship)) >= 135) quarter++;
@@ -218,7 +250,8 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     ...(!won && lost ? { lostBy: sloopBeaten(w) ?? "taken" } : {}),
     ourMen: menOut(ours(w)), theirMen: { vigilante: menOut(brig), furet: menOut(furet) },
     merchants: merchantsAtEnd(w),
-    fight: firstGun === null ? null : (w.t - firstGun) / 60, par: parMet(w), quarter, raking, signals,
+    fight: firstGun === null ? null : (w.t - firstGun) / 60, par: parMet(w), quarter, raking, signals, support, after,
+    lugger: beaten(w, "furet") ? "beaten" : beaten(w, "vigilante") && apart(w, "furet") > reachOf(furet.cls).long ? "away" : "fighting",
     swept: [...swept], sweepsBroken: ours(w).sweeps?.broken ?? 0,
     ...(o.nerve ? { nerve: { flagged: flagged.size, broke: broke.size, shocks } } : {}),
     ...(o.nerve ? { hers: Object.fromEntries(Object.entries(herBroke).map(([id, b]) => [id, { broke: b.size, why: ship(w, id).rulings?.beaten?.why ?? null,
@@ -238,6 +271,12 @@ const median = (xs: number[]) => { if (!xs.length) return NaN; const a = [...xs]
 const mean = (xs: number[]) => (xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : NaN);
 const f1 = (x: number) => (Number.isNaN(x) ? "-" : x.toFixed(1));
 
+/** The lugger's support of the brig, and what she did once he struck (T171). */
+function supportLine(g: Game): string {
+  const struck = g.after.windward + g.after.leeward ? `; he struck, to windward ${g.after.windward} min, to leeward ${g.after.leeward}` : "";
+  return `; lugger within 4 cables of the brig ${g.support.within} of his ${g.support.of} min fighting${struck}${g.lugger === "away" ? "; she got away" : ""}`;
+}
+
 /** One game in a line. */
 export function gameLine(g: Game): string {
   const sig = g.signals.length ? ` signals ${g.signals.map((x) => (x === null ? "unread" : `${Math.round(x)}s`)).join(",")}` : "";
@@ -245,7 +284,7 @@ export function gameLine(g: Game): string {
   const sw = g.swept.length ? `; swept: ${g.swept.join(", ")}${g.sweepsBroken ? ` (${g.sweepsBroken} of ours shot away)` : ""}` : "";
   const hv = g.hers ? `; hers: ${Object.entries(g.hers).map(([id, h]) => `${id} ${h.broke} broke${h.why ? `, struck (${h.why})` : ""}${h.down ? ", her captain down" : ""}${h.officer ? ", an officer to the rake" : ""}`).join("; ")}` : "";
   const nv = (g.nerve ? `; nerve: ${g.nerve.flagged} flagged, ${g.nerve.broke} broke${g.nerve.shocks.length ? ` (shocks ${g.nerve.shocks.join(", ")})` : ""}` : "") + hv;
-  return `  seed ${String(g.seed).padStart(2)}: ${(g.lostBy ? `${g.outcome} (${g.lostBy})` : g.outcome).padEnd(10)} beaten [${g.beaten.join(", ")}] our men ${g.ourMen}, brig ${g.theirMen.vigilante}, lugger ${g.theirMen.furet}; merchants taken ${g.merchants.taken}, struck ${g.merchants.struck}, escaped ${g.merchants.escaped}${g.merchants.ranAfter ? `, ran after striking ${g.merchants.ranAfter}` : ""}; fight ${g.fight === null ? "-" : `${g.fight.toFixed(0)} min`}${g.par ? "; par" : ""}; lugger on quarter ${g.quarter} min, raking ${g.raking} min${sig}${sw}${nv}${hurt}; outcome ${g.career}`;
+  return `  seed ${String(g.seed).padStart(2)}: ${(g.lostBy ? `${g.outcome} (${g.lostBy})` : g.outcome).padEnd(10)} beaten [${g.beaten.join(", ")}] our men ${g.ourMen}, brig ${g.theirMen.vigilante}, lugger ${g.theirMen.furet}; merchants taken ${g.merchants.taken}, struck ${g.merchants.struck}, escaped ${g.merchants.escaped}${g.merchants.ranAfter ? `, ran after striking ${g.merchants.ranAfter}` : ""}; fight ${g.fight === null ? "-" : `${g.fight.toFixed(0)} min`}${g.par ? "; par" : ""}; lugger on quarter ${g.quarter} min, raking ${g.raking} min${supportLine(g)}${sig}${sw}${nv}${hurt}; outcome ${g.career}`;
 }
 
 /** A group summed: wins, losses, unfinished, our men, the fights' length, par, the lugger's work. */
@@ -259,7 +298,10 @@ export function summary(gs: Game[]): string {
   const nv = (gs.some((g) => g.nerve) ? `; nerve: a group broke in ${gs.filter((g) => (g.nerve?.broke ?? 0) > 0).length} of ${gs.length}, flagged in ${gs.filter((g) => (g.nerve?.flagged ?? 0) > 0).length}` : "") + fr;
   const sum = (k: keyof Game["merchants"]) => gs.reduce((t, g) => t + g.merchants[k], 0);
   const mv = `; merchants taken ${sum("taken")}, struck not taken ${sum("struck")}, escaped ${sum("escaped")}, ran after striking ${sum("ranAfter")}`;
-  return `  swept in ${swept} of ${gs.length}${nv}${mv}; won ${won.length}, lost ${lost.length} (${lost.map((g) => g.seed).join(", ") || "none"}), unfinished ${gs.length - won.length - lost.length}; our men out mean ${f1(mean(gs.map((g) => g.ourMen)))}; won fights median ${f1(median(fights))} min, mean ${f1(mean(fights))}; par ${gs.filter((g) => g.par).length}; lugger beaten first in ${lugFirst} of the wins; lugger on quarter mean ${f1(mean(gs.map((g) => g.quarter)))} min (reached in ${gs.filter((g) => g.quarter > 0).length}), raking mean ${f1(mean(gs.map((g) => g.raking)))} min${hurt.length ? `; captain struck down in ${hurt.length} (won ${hurt.filter((g) => g.outcome === "won").length}, lost ${hurt.filter((g) => g.outcome === "lost").length})` : ""}; outcomes ${[...new Set(gs.map((g) => g.career))].sort().map((o) => `${o} ${gs.filter((g) => g.career === o).length}`).join(", ")}`;
+  // Of the minutes the brig fought, over the group, not a mean of each game's share: a short fight weighs little.
+  const of = gs.reduce((t, g) => t + g.support.of, 0), within = gs.reduce((t, g) => t + g.support.within, 0);
+  const sup = `; lugger supporting ${of ? `${Math.round((100 * within) / of)}%` : "-"} of the brig's fighting; got away in ${gs.filter((g) => g.lugger === "away").length}`;
+  return `  swept in ${swept} of ${gs.length}${nv}${mv}; won ${won.length}, lost ${lost.length} (${lost.map((g) => g.seed).join(", ") || "none"}), unfinished ${gs.length - won.length - lost.length}; our men out mean ${f1(mean(gs.map((g) => g.ourMen)))}; won fights median ${f1(median(fights))} min, mean ${f1(mean(fights))}; par ${gs.filter((g) => g.par).length}; lugger beaten first in ${lugFirst} of the wins; lugger on quarter mean ${f1(mean(gs.map((g) => g.quarter)))} min (reached in ${gs.filter((g) => g.quarter > 0).length}), raking mean ${f1(mean(gs.map((g) => g.raking)))} min${sup}${hurt.length ? `; captain struck down in ${hurt.length} (won ${hurt.filter((g) => g.outcome === "won").length}, lost ${hurt.filter((g) => g.outcome === "lost").length})` : ""}; outcomes ${[...new Set(gs.map((g) => g.career))].sort().map((o) => `${o} ${gs.filter((g) => g.career === o).length}`).join(", ")}`;
 }
 
 /** One game of a measure, as it is handed to whichever process plays it. */

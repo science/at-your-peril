@@ -301,7 +301,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
 
 /** The convoy's events, about a French vessel: named as our book names her (T27). */
 const NAMED_BY_BOOK = new Set(["EngagedStruck", "EscortAlerted", "MerchantCloses", "MerchantRuns", "PrivateSignal", "EscortSignal", "ConsortSignalSeen", "GunsHolding",
-  "MerchantStandsOn", "MerchantTakesCover", "MerchantAlarmSeen", "MerchantEscaped", "MerchantStruck", "PrizeTaken", "EscortBoarding", "EscortPressing"]);
+  "MerchantStandsOn", "MerchantTakesCover", "MerchantAlarmSeen", "MerchantEscaped", "MerchantStruck", "PrizeTaken", "EscortBoarding", "EscortPressing", "EscortHaulsWind"]);
 
 /**
  * An event's data with the vessels in it named as our people know them (T27: one name for each vessel at each
@@ -712,6 +712,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "WreckPounding": return `The wreck's pounding her side, sir: it's stove a plank by the waterline. Cut it away, or it'll do it again.`;
     case "EscortBoarding": return `${capital(theOf(d.name))}'s coming to lay us aboard, sir: her boarders are mustering in her waist.`;
+    case "EscortHaulsWind": return `${capital(theOf(d.name))}'s hauling her wind, sir: she means to keep the weather gauge of us.`;
     case "EscortPressing": return d.why === "slack" ? `${capital(theOf(d.name))}'s bearing down on us, sir: ${d.laid ? "no gun of ours has borne on her these five minutes" : "our guns have been silent"}, and she takes us for beaten.` : `${capital(theOf(d.name))}'s bearing down on us, sir: she means to board.`;
     case "Fothered": return `The sail's fothered over the leak, sir: she's taking in a quarter of what she was. The men are back at their ${d.quarters ? "quarters" : "work"}.`;
     case "MastFished": return `The ${d.mast}'s fished, sir: she'll bear more than she did, though not what she was.`;

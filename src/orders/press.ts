@@ -114,8 +114,9 @@ export function stepPress(w: World): GameEvent[] {
     cv.shots = shots;
     const firedOn = cv.firedAt !== undefined && w.t - cv.firedAt <= SLACK_S;
     // Under the commodore's orders (T71) the raker keeps her station against a sloop that is only slack: she is there
-    // to rake, and the holder judges; she presses a beaten one.
-    const slack = range <= reachOf(us.cls).long && w.t - ref.t >= SLACK_S && firedOn && cap.consort?.role !== "rake";
+    // to rake, and the holder judges; she presses a beaten one. So with the weatherly escort to windward (T171): she
+    // fights or flees out of our reach, where our guns may well be silent.
+    const slack = range <= reachOf(us.cls).long && w.t - ref.t >= SLACK_S && firedOn && cap.consort?.role !== "rake" && !cap.windward;
     if ((beaten || slack) && !cap.pressing) {
       cap.pressing = true;
       // Our guns laid on her under an order to fire, and silent: none has borne (T83, career-peer-1: "our guns have been

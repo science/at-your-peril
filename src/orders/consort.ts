@@ -12,6 +12,7 @@ import { sightOf } from "./sight.ts";
 import { GLASS, haulDown, hoistsFlying, hoistsOf, inSight, legible, makeHoist, NOTICE_TIME, READ_TIME, type Hoist } from "./signals.ts";
 import { reachOf, sideBearing, type ShipSeen } from "./tactics.ts";
 import type { GameEvent } from "./types.ts";
+import { windwardWords } from "./windward-fight.ts";
 import { ours, rngOf, type Vessel, type World } from "./world.ts";
 
 /** His captain, if a coded captain commands her (captain.ts's `captainOf`, kept here to keep this module below it). */
@@ -208,6 +209,8 @@ function rakerWatch(world: World, v: Vessel, c: Captain, holder: Vessel): void {
 /** The god view's words for an escort under the commodore's orders (T71, E6): her part as she plays it, and the holder's signal flying to the raker. */
 export function consortWords(world: World, v: Vessel): { doing?: string; signal?: string } {
   const c = captainOf(v), k = c?.consort;
+  const windward = c ? windwardWords(world, v, c) : null;
+  if (windward) return { doing: windward };
   if (!c || !k) return {};
   const mate = consortOf({ world, c }), mateName = world.ships.find((x) => x.id === k.with)?.ship.name ?? k.with;
   const enemy = world.ships.find((x) => x.id === c.enemy), her = enemy ? sightOf(world, v, enemy) : null;
