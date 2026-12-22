@@ -1417,11 +1417,12 @@ again, and status gives your aim of the moment. Left twenty minutes with nothing
 the first lieutenant reminds you of the next step. It ends "landed unseen" when they are ashore
 and the boat is back. Hove to she goes ahead up to a knot: stand in, come to an anchor a mile off
 (have the cables bent first; heave to there and the master offers it) and send the boat in. Ask
-the master "where is the cove?", or "make for the cove": he steers for it by his reckoning, which starts a mile or two out;
-at five fathoms at low water with no sight of it he stands back the way she came. Find her place
-by the lead, the land and the light, and give him it: "take a departure: the cove
-bears south, two miles", two bearings ("the west point bears SW, the east point SE") or "our
-position is 48 41.5 N 2 28.3 W". The watch reports the land when it is made out; at night, close in.
+the master "where is the cove?", or "make for the cove": he steers for it by his reckoning, which
+starts a mile or two out; at five fathoms at low water with no sight of it he stands back the way
+she came. Find her place by the lead, the land and the light, and give him it: "take a departure:
+the cove bears south, two miles", two bearings ("the west point bears SW, the east point SE") or
+"our position is 48 41.5 N 2 28.3 W". The watch reports the land when it is made out; at night,
+close in.
 
 At the landing your officers say what they see of the surf as you stand in, and on a bad night the
 first lieutenant asks: "Shall we risk it, or come back tomorrow?" The clock waits for you.

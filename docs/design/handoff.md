@@ -595,12 +595,31 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T178 part 3: anchoring to wait, offered (2026-12-21, landing-nights worktree)
+
+`waitChecks` in `src/orders/anchor-watch.ts` raises two findings. `anchor-to-wait` is the master's: hove to by order
+(`Officers.hoveByOrder`, set in `issueOrder`) near the coast with a boat to wait for, he offers to let go the anchor. `buoy-offered` is the first lieutenant's, once
+she is at anchor in an open place. The look over the chart is taken every 30 s and kept (`Officers.waitLook`), because
+it samples the depth all round her. `openToTheSea` (`pilotage.ts`) says whether the place is open.
+
+- A new work of the anchor order, `buoy` (`buoyCable` in `anchors.ts`): `AnchorState.buoying`, then `buoyed`, and the
+  event `CableBuoyed`. A buoyed cable slips in `SLIP_READY_S`. The answer to the master's offer is `anchorToWait`
+  (`src/cli/anchor-deck.ts`).
+- Both findings are "objective" and not "opportunity": an opportunity is not spoken of while a boat is away.
+- Found: a test that puts the ship somewhere by hand puts the master's reckoning out, and he then corrects it by the
+  lead. That is the test's doing and not a fault.
+- Tests: `test/anchoring/anchor-to-wait.test.ts`. The Jev verb `buoy_cable` is queued in `rerecord-queue.md`.
+- Golden: `raid` and `raid-night` alone change, at the master's question.
+
 ### T181: a lugger's lugs are heavy canvas, a boat's light (2026-12-21, lugs-heavy-canvas worktree)
 
 **What changed** (`canvasWeight`, `src/sailing/canvas.ts`). Canvas that is out but not drawing flogs, and above a limit
 of wind it may split. The lugger's and the chasse-marée's fore and main lugs now have a topsail's limit (28 knots let
 fly, 33 shivering, 45 in their gear) and not a jib's (22, 27, 39). Their mizzens already had it. Both lugs of a ship's
 boat are light; her main lug had been heavy. The evidence is in `docs/references/sail-handling.md`, section 4.
+Both weights are inferences, and no source gives either outright. The lugger's is reasoned from the canvas of a smack's,
+a sloop's and a cutter's working sails. The boat's is a reading of Steel's figures for boats' sails, which the
+coordinating session has accepted.
 
 **The stranger in the anchorage** (T179), seeds 1 to 10 with T141 in: before, she failed at 7, her fore and main lugs
 split as she went about in force 8; now she gets away at all ten. `stranger-casts.test.ts` plays seed 7 again.
@@ -622,18 +641,6 @@ chasse-marée and the cutter, came out the same with the rule and without. In th
 changed, in frames alone (they carry each flogging sail's share of its limit).
 ### T178 part 2: the officers' counsel on the landing's nights (2026-12-21, landing-nights worktree)
 
-- **T178 part 3: anchoring to wait, offered (landing-nights, 2026-12-21).** `waitChecks` in `src/orders/anchor-watch.ts`
-  raises two findings. `anchor-to-wait` is the master's: hove to by order (`Officers.hoveByOrder`, set in `issueOrder`)
-  near the coast with a boat to wait for, he offers to let go the anchor. `buoy-offered` is the first lieutenant's, once
-  she is at anchor in an open place. The look over the chart is taken every 30 s and kept (`Officers.waitLook`), because
-  it samples the depth all round her. `openToTheSea` (`pilotage.ts`) says whether the place is open.
-  - A new work of the anchor order, `buoy` (`buoyCable` in `anchors.ts`): `AnchorState.buoying`, then `buoyed`, and the
-    event `CableBuoyed`. A buoyed cable slips in `SLIP_READY_S`. The answer to the master's offer is `anchorToWait`
-    (`src/cli/anchor-deck.ts`).
-  - Both findings are "objective" and not "opportunity": an opportunity is not spoken of while a boat is away.
-  - Found: a test that puts the ship somewhere by hand puts the master's reckoning out, and he then corrects it by the
-    lead. That is the test's doing and not a fault.
-  - Tests: `test/anchoring/anchor-to-wait.test.ts`. The Jev verb `buoy_cable` is queued in `rerecord-queue.md`.
 - **What it does.** As she stands in with the passengers aboard, the master says what he makes of the surf and the wind.
   On the 28th (`Service.capsize` set) the first lieutenant then asks "Shall we risk it, or come back tomorrow?", and the
   clock stops. On the 29th he says it is not good, but can be done, and asks nothing.
