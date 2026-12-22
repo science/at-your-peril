@@ -2415,6 +2415,27 @@ and the Admiral's answer read well, but on deck two things go unsaid:
 
 Each is said once, and again only if things change. They go by what can be seen from our deck.
 
+### T186. Since T177 the plans that take the Marie-Jeanne first do worse, and nobody knows why (at-your-peril-9a, after T184) (found in T171's and T177's measures, 2026-12-22)
+
+T177 (our master heaves to by a vessel nearly stopped; the *Marie-Jeanne* holds her course for us, a point freer than we can lie)
+is on `main`. Every plan that opens by taking her has done worse since, at seeds 1 to 20 in real damage:
+
+- the ruse: won 19, then 15; par 12, then 8;
+- the demo's old plan, on `main` without T171: won 17, then 12; par 16, then 12;
+- the lugger first with round shot, with T171: won 19, then 15; par 19, then 15.
+
+Straight, which does not take her, is identical. The same 20 seeds and the same opening lie behind all three, so they are not three
+separate proofs; but it is more than one plan's bad luck, and one clue is known: after the prize is taken she needs a median of 28 minutes to
+come within 600 m of the brig, for 18 before (handoff, "T177").
+
+Find what those ten minutes are. Compare game by game from the minute she strikes: way on the ship, the sail set, who has the con, whether the
+cutter is waited for, what order the script gives and when it is obeyed, and where the escorts have got to. Then:
+
+1. If the master or an officer wastes the time (still under short sail, still keeping station on a ship that has struck, waiting for a boat
+   nobody told him to wait for), it is a fault: mend it, with a failing test first.
+2. If it is only the scripts, whose waits were fitted to the old timing, say so. Change no rule, and don't tune the scripts to win.
+3. If the seeds alone explain it, 20 fresh seeds (41 to 60) will show it.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
