@@ -69,13 +69,13 @@ describe("the pages built at start", () => {
       ["deck", "deck:build", "/r/tools/deck/dist"],
       ["god view", "viz:build", "/r/tools/viz/dist"],
     ]);
-    expect(pages[0]!.sources).toEqual(["/r/tools/deck/src", "/r/src/core", "/r/src/inspect", "/r/src/present"]);
+    expect(pages[0]!.sources).toEqual(["/r/tools/deck/src", "/r/tools/deck/public", "/r/src/core", "/r/src/inspect", "/r/src/present"]);
   });
 });
 
 describe("where the pages are", () => {
-  it("the deck first, as the place to play, then the god view as the truth (T112)", () => {
-    expect(pagesLines("http://localhost:5174/")).toEqual(["Play: http://localhost:5174/deck/", "God view (the truth): http://localhost:5174/"]);
+  it("the deck first, as the place to play, its new view beside it (T194), then the god view as the truth (T112)", () => {
+    expect(pagesLines("http://localhost:5174/")).toEqual(["Play: http://localhost:5174/deck/", "The deck in the new view: http://localhost:5174/deck/?view=new", "God view (the truth): http://localhost:5174/"]);
   });
 
   it("with the pages off, how to have them", () => {

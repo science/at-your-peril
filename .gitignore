@@ -35,3 +35,5 @@ data/coast/raw/
 
 # The type check's incremental record (scripts/test.sh): each checkout's own
 .tsbuildinfo/
+tools/deck/fine/raw/
+__pycache__/

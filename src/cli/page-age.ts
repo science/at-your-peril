@@ -14,7 +14,7 @@ export interface Page { name: string; sources: readonly string[]; dist: string; 
 export function gamePages(root: string): Page[] {
   const shared = [join(root, "src", "core"), join(root, "src", "inspect"), join(root, "src", "present")];
   return [
-    { name: "deck", sources: [join(root, "tools", "deck", "src"), ...shared], dist: join(root, "tools", "deck", "dist"), script: "deck:build" },
+    { name: "deck", sources: [join(root, "tools", "deck", "src"), join(root, "tools", "deck", "public"), ...shared], dist: join(root, "tools", "deck", "dist"), script: "deck:build" },
     { name: "god view", sources: [join(root, "tools", "viz", "src"), ...shared], dist: join(root, "tools", "viz", "dist"), script: "viz:build" },
   ];
 }
@@ -72,9 +72,9 @@ export function freshenPages(pages: readonly Page[], build: (script: string) => 
   }
 }
 
-/** Where the pages are, the deck first as the place to play (T112); with none served, how to have them. */
+/** Where the pages are, the deck first as the place to play (T112), then the same deck in the new view, by request only (T194); with none served, how to have them. */
 export function pagesLines(url: string | null): string[] {
-  return url ? [`Play: ${url}deck/`, `God view (the truth): ${url}`] : ["The pages are off (started with --no-viz): start the game without it to play on the deck."];
+  return url ? [`Play: ${url}deck/`, `The deck in the new view: ${url}deck/?view=new`, `God view (the truth): ${url}`] : ["The pages are off (started with --no-viz): start the game without it to play on the deck."];
 }
 
 /** When the page in `dist` was built (ms), for the server's hello; undefined if it is not built. */

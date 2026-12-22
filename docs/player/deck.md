@@ -16,6 +16,20 @@ same order line, and the officers answer as they do at the terminal.
 If the picture is slow, open `/deck/?bench`: the page measures how fast it draws, view by view
 and part by part, and reports it (`docs/design/the-deck-drawn.md`, "The graphics bench").
 
+### The new view
+
+The same deck can be seen in a new view, with truer light, sea, ships, people and sound. Open the address printed after
+`The deck in the new view:`, `http://localhost:5174/deck/?view=new`. The plain address opens the view described on this page, as before.
+
+- **The game is the same.** The orders, the keys, the glass, the slate and what your officers say do not differ, and you can go from one
+  view to the other in the middle of a game by changing the address. Harm done before you opened the page is not drawn on the ships.
+- **It wants a graphics card.** It begins at its finest and steps down by itself if it cannot keep up. To choose, add `&quality=medium`
+  or `&quality=low`: `http://localhost:5174/deck/?view=new&quality=low`. Without a graphics card it draws very slowly, even at low.
+- **With the glass up** you step a pace aside if your own mast or a posted man stands in the way.
+- **Its sound** is all made by the page as it goes, and turns about you as you turn your head. F9 silences it.
+
+### The god view beside it
+
 The god view, at the plain address printed after `God view (the truth):`, shows the truth: every ship where she really is, the fog
 banks, and what your ship has seen. Keep it open beside the deck to compare.
 

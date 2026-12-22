@@ -43,6 +43,11 @@ export class LandView {
     for (const r of [this.showing, this.breaking]) { r.count = 0; r.frustumCulled = false; this.scene.add(r); }
   }
 
+  /** The land's meshes, for the new view to dress (docs/design/the-naval-view.md). */
+  get wide(): THREE.Mesh | null { return this.mesh; }
+  get rocks(): THREE.Mesh | null { return this.showing; }
+  get sent(): LandSheet | null { return this.sheet; }
+
   /** Lay the land where this frame says it lies; nothing on the open sea. */
   place(at: LandPlace | undefined): void {
     if (!this.mesh || !this.sheet || !at) { if (this.mesh) this.mesh.visible = false; return; }

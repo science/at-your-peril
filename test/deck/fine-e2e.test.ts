@@ -1,0 +1,51 @@
+/**
+ * The new view (docs/design/the-naval-view.md) opened in a browser against a real game: that it starts, draws, takes an order and shows no
+ * error, with the glass up and down. Not how it looks: that is judged by eye. Skipped unless DECK_E2E=1; ./scripts/test.sh deck builds the page and runs it.
+ */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { chromium, type Browser, type Page } from "playwright";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { thickWeather } from "../../src/cli/thick-weather.ts";
+import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
+import { ours } from "../../src/orders/world.ts";
+
+const PAGE = join(import.meta.dirname, "../../tools/deck/dist");
+
+describe.skipIf(process.env.DECK_E2E !== "1")("the new view in the browser", () => {
+  let browser: Browser, page: Page, server: VizServer, session: Session; const errors: string[] = [];
+  const renders = () => page.evaluate("window.__deck.renders") as Promise<number>;
+
+  beforeAll(async () => {
+    if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
+    session = createSession(thickWeather(1), { scenario: "thick-weather", seed: 1, autoPause: false }); execute(session, "wait 2");
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 5 });
+    // Drawn by the processor, as on a machine with no card: slow, and so small.
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 480, height: 300 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e))); page.on("console", (m) => { if (m.type() === "error") errors.push(`${m.text()} ${m.location().url}`); });
+    await page.goto(`${server.url}deck/?view=new&fine=plain`);
+    await page.waitForFunction("window.__deck && window.__deck.connected && window.__deck.framesIn > 0 && window.__deck.renders > 2", undefined, { timeout: 120_000 });
+  }, 150_000);
+  afterAll(async () => { await browser?.close(); await server?.close(); });
+
+  it("is the new view, and draws something: neither one flat colour nor black", async () => {
+    // Its first picture took 27 to 31 s of a busy machine's processor (load 21, 2026-12-22): Playwright's own 30 s is no measure of anything here.
+    const shot = (await page.screenshot({ type: "png", timeout: 150_000 })).toString("base64");
+    const seen = await page.evaluate(`(async () => { const i = new Image(); i.src = "data:image/png;base64,${shot}"; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d"); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, kinds = new Set(); let sum = 0; for (let k = 0; k < d.length; k += 4 * 37) { sum += d[k] + d[k + 1] + d[k + 2]; kinds.add((d[k] >> 4) * 256 + (d[k + 1] >> 4) * 16 + (d[k + 2] >> 4)); } return { mean: sum / (d.length / 148) / 3, kinds: kinds.size }; })()`) as { mean: number; kinds: number };
+    expect(seen.kinds).toBeGreaterThan(40); expect(seen.mean).toBeGreaterThan(30); expect(seen.mean).toBeLessThan(235);
+  }, 180_000);
+  it("takes an order typed in the order line", async () => {
+    await page.fill("#cmd-input", "make for number one"); await page.press("#cmd-input", "Enter");
+    await page.waitForFunction("/make for number one/.test(document.querySelector('#words').textContent)", undefined, { timeout: 30_000 });
+    expect(ours(session.clock.world).order?.spec.kind).toBe("make-for");
+  }, 60_000);
+  it("goes on drawing with the glass up, and astern, with no error", async () => {
+    for (const look of ["{ glass: true, yaw: 20 }", "{ glass: false, yaw: 180 }"]) {
+      const was = await renders(); await page.evaluate(`Object.assign(window.__deck.look, ${look})`);
+      await page.waitForFunction(`window.__deck.renders > ${was + 2}`, undefined, { timeout: 60_000 });
+    }
+    expect(errors).toEqual([]);
+  }, 150_000);
+});

@@ -65,6 +65,22 @@ export interface Standing {
   platforms: { x: number; z: number; halfX: number; halfY: number }[];
 }
 
+/** One side's shrouds as canvas meets them: a leaning ladder from its foot to its head, its foremost and aftmost rope at each end (starboard; larboard is its image). */
+export interface Ladder { z0: number; z1: number; fore0: number; aft0: number; y0: number; fore1: number; aft1: number; y1: number }
+
+/** The ladders of one mast's shrouds, lower and topmast. */
+export function shroudsBy(shape: ShipShape, id: string | undefined): Ladder[] {
+  const m = shape.masts.find((x) => x.id === id);
+  if (!m || shape.hull.open) return [];
+  const L = levelsOf(shape, m), h = shape.hull;
+  if (L.top === null) return [];
+  const channel = (h.raised?.rail ?? h.rail) - 0.5, x = m.x + 0.4, aft = x - (shroudsOf(m) - 1) * SHROUD_STEP, head = mastAt(shape, m, L.top - 0.4), tx = mastAt(shape, m, L.top), cross = mastAt(shape, m, L.crosstrees! - 0.4);
+  return [
+    { z0: channel, z1: L.top - 0.4, fore0: x, aft0: aft, y0: sideAt(shape, x), fore1: head, aft1: head, y1: 0.35 },
+    { z0: L.top + 0.1, z1: L.crosstrees! - 0.4, fore0: tx + 0.2, aft0: tx - 1.15, y0: L.topHalf * 0.95, fore1: cross, aft1: cross, y1: 0.2 },
+  ];
+}
+
 /** Lines from points on two shrouds at each height between `from` and `to`: the ratlines. */
 function ratlinesBetween(a: [P3, P3], b: [P3, P3], from: number, to: number, out: P3[]): void {
   const at = (s: [P3, P3], z: number): P3 => {

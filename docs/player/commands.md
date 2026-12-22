@@ -2018,8 +2018,7 @@ where it is, its shore at the tide, the sea breaking on rock.
   click a ship, boat or buoy  its name goes into the order line, to finish the order with
   hold the right button       the wheel of common orders: let go over one to give it
   F8                          her pitch as it is, eased to a third, or steadied (the picture only)
-  F6, F9                      go below to the chart or up on deck; the deck's sounds off and on
-  F1                          the keys
+  F6, F9, F1                  go below to the chart or up on deck; the sounds off and on; the keys
 
 Every order and command is typed in the order line, as at the terminal; everything the terminal
 says appears on the right, from the level's opening on, and a page opened late is told it all.
@@ -2036,7 +2035,8 @@ steps aside (a gun's crew crouch by the gun, and stand to work it). A boat pulle
 sweeping, still as she lies on them; her mast is up only under sail. The deck's sounds (wind, sea,
 the wood working, guns heard late, the bell each half hour) begin at your first key or click.
 
-The god view (the same address without /deck/) shows the truth beside it.
+/deck/?view=new is a new view of the same deck, with truer light, sea and sound, for a graphics
+card; if slow, add &quality=low. The god view (the address without /deck/) shows the truth.
 More: docs/player/deck.md
 ```
 

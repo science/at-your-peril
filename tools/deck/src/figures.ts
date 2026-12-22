@@ -98,6 +98,35 @@ export interface Crew {
   dispose(): void;
 }
 
+/** A man of hers: his post, where he stands now, whether out of his place, and how far down (0 standing, 1 crouched). */
+export interface Man { post: Post; x: number; y: number; aside: boolean; fresh: boolean; low: number }
+
+/** One man moved on by a picture's time: to his post, out of the captain's room and his gaze, and down by his gun or up to work it. Both views' people go by this. */
+export function stepMan(shape: ShipShape, m: Man, s: CrewState): { z: number; turned: number; moving: boolean; working: boolean } {
+  // His place: his post, out of the captain's room (T29); a man new to his post is there at once.
+  const free = !m.post.fixed && s.onDeck;
+  const p = free ? { ...m.post, ...clearOfCaptain(shape, m.post, s.eye.x, s.eye.y) } : m.post;
+  if (m.fresh) { m.x = p.x; m.y = p.y; m.fresh = false; }
+  let to: { x: number; y: number } = { x: p.x, y: p.y };
+  const steps = free && stepsAside(m.post);
+  if (steps && s.held >= DWELL) {
+    const aside = asideOf(shape, p, s.eye.x, s.eye.y, s.gaze);
+    if (aside) to = clearOfCaptain(shape, aside, s.eye.x, s.eye.y);
+  } else if (steps && m.aside) {
+    // Still in the way of a gaze that has not yet rested: he stays where he went until the captain looks elsewhere.
+    const aside = asideOf(shape, p, s.eye.x, s.eye.y, s.gaze);
+    if (aside) to = { x: m.x, y: m.y };
+  }
+  const w = walk({ x: m.x, y: m.y }, to, s.dt);
+  m.aside = Math.hypot(w.x - p.x, w.y - p.y) > 0.05;
+  const turned = w.moving ? Math.atan2(to.y - m.y, to.x - m.x) : (p.facing * Math.PI) / 180;
+  m.x = w.x; m.y = w.y;
+  // A gun's crew in his line of sight crouch by the gun while his eye rests there, and stand to work it (T142).
+  const working = !!m.post.gun && !!s.working?.has(m.post.gun);
+  m.low = crouchStep(m.low, free && crouches(shape, p, s.eye.x, s.eye.y, s.gaze, s.held, working), s.dt);
+  return { z: p.z, turned, moving: w.moving, working };
+}
+
 /**
  * The ship's people, for her shape: every man in one batched mesh (three's BatchedMesh), each his own
  * figure with his own place, drawn in one call, and one more for the shadows (T17, the page's speed:
@@ -107,7 +136,7 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
   const root = new THREE.Group();
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
   const base = mat.color.clone();
-  const men = new Map<string, { post: Post; at: number; x: number; y: number; aside: boolean; fresh: boolean; low: number }>();
+  const men = new Map<string, Man & { at: number }>();
   let batch: THREE.BatchedMesh | null = null;
   let key = "";
   const ensure = (weather: 1 | -1, quarters: boolean) => {
@@ -139,31 +168,11 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
       ensure(s.weather, s.quarters);
       let i = 0;
       for (const m of men.values()) {
-        // His place: his post, out of the captain's room (T29); a man new to his post is there at once.
-        const free = !m.post.fixed && s.onDeck;
-        const p = free ? { ...m.post, ...clearOfCaptain(shape, m.post, s.eye.x, s.eye.y) } : m.post;
-        if (m.fresh) { m.x = p.x; m.y = p.y; m.fresh = false; }
-        let to: { x: number; y: number } = { x: p.x, y: p.y };
-        const steps = free && stepsAside(m.post);
-        if (steps && s.held >= DWELL) {
-          const aside = asideOf(shape, p, s.eye.x, s.eye.y, s.gaze);
-          if (aside) to = clearOfCaptain(shape, aside, s.eye.x, s.eye.y);
-        } else if (steps && m.aside) {
-          // Still in the way of a gaze that has not yet rested: he stays where he went until the captain looks elsewhere.
-          const aside = asideOf(shape, p, s.eye.x, s.eye.y, s.gaze);
-          if (aside) to = { x: m.x, y: m.y };
-        }
-        const w = walk({ x: m.x, y: m.y }, to, s.dt);
-        m.aside = Math.hypot(w.x - p.x, w.y - p.y) > 0.05;
-        const turned = w.moving ? Math.atan2(to.y - m.y, to.x - m.x) : (p.facing * Math.PI) / 180;
-        m.x = w.x; m.y = w.y;
-        const bob = w.moving ? 0.04 * Math.abs(Math.sin(s.time * 7 + i)) : 0;
-        // A gun's crew in his line of sight crouch by the gun while his eye rests there, and stand to work it (T142).
-        const working = !!m.post.gun && !!s.working?.has(m.post.gun);
-        m.low = crouchStep(m.low, free && crouches(shape, p, s.eye.x, s.eye.y, s.gaze, s.held, working), s.dt);
+        const { z, turned, moving } = stepMan(shape, m, s);
+        const bob = moving ? 0.04 * Math.abs(Math.sin(s.time * 7 + i)) : 0;
         euler.set(0.025 * Math.sin(s.time * 0.6 + i * 1.7), -turned, 0.02 * Math.sin(s.time * 0.45 + i), "YXZ");
         size.set(1, 1 - (1 - CROUCH) * m.low, 1);
-        batch!.setMatrixAt(m.at, place.compose(where.set(m.x, p.z + bob, m.y), turn.setFromEuler(euler), size));
+        batch!.setMatrixAt(m.at, place.compose(where.set(m.x, z + bob, m.y), turn.setFromEuler(euler), size));
         i++;
       }
     },

@@ -316,7 +316,7 @@ case "$mode" in
     ;;
   deck)
     npx vite build --config tools/deck/vite.config.ts --logLevel warn
-    DECK_E2E=1 vitest --maxWorkers=1 test/deck/e2e.test.ts
+    DECK_E2E=1 vitest --maxWorkers=1 test/deck/e2e.test.ts test/deck/fine-e2e.test.ts
     ;;
   trials)
     vitest test/trials

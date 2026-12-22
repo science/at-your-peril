@@ -9,7 +9,7 @@ import type { PovFrame, SeenThing, Ghost } from "../../../src/present/captain-fr
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import { createFeed } from "./feed.ts";
 import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
-import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
+import { buildShip, type RigState, type SailLook, type ShipModel, wheelPlace } from "./ship3d.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
 import { edgeText, inPicture, markHeight, offView, placeMarkers, type Edge } from "./edges.ts";
 import { EdgeHold, type Sighted } from "./edge-hold.ts";
@@ -36,16 +36,32 @@ import { STATIONS, goWords, nextStation, shroudsStep, stationAt, stationForKey, 
 import { blockersOf, hiddenBehind, inTheWay, type Blockers } from "./blocked.ts";
 import { fadeStep, seeThroughHole, wantsFade, REST_S, type Hole } from "./sail-fade.ts";
 import { buildCrew, type Crew } from "./figures.ts";
-import { asideOf, dwellStep } from "./crew.ts";
+import { Folk, Wardrobe } from "./fine/folk.ts";
+import { asideOf, dwellStep, roomAt } from "./crew.ts";
+import { mastAt } from "./rigging.ts";
 import { BowMesh, Track, WakeMesh, wakeMaterial } from "./wake.ts";
-import { DeckSound, soundsWanted } from "./sound.ts";
+import { DeckSound, soundsWanted, type Sounds } from "./sound.ts";
+import { FineSound } from "./fine/sound.ts";
 import { WHEEL, wheelChoice } from "./wheel.ts";
 import { muzzleOf, Puffs } from "./puffs.ts";
 import { HoleBook } from "./holes.ts";
+import { Harm, HarmBook } from "./fine/harm.ts";
+import { paceAside, UP } from "./fine/aside.ts";
+import { Handing } from "./fine/handing.ts";
+import { Flights } from "./fine/flights.ts";
+import { Wreck } from "./fine/wreck.ts";
 import { bodyToScene, sailLook } from "./geometry.ts";
 import { buildMarkModel, floatOn } from "./marks3d.ts";
 import { AnchorGear } from "./anchors3d.ts";
 import { reportLines, type BenchReport, type Layer } from "./bench.ts";
+import { projected } from "./projected.ts";
+import { GRADES, type Grade } from "./fine/grade.ts";
+import { firedBy, firedClose, ourFire, type Fired } from "./fine/fired.ts";
+import { hullMaker } from "./fine/hull.ts";
+import { shownAt } from "./fine/clear.ts";
+import { HOY, hoyTrim } from "./fine/hoy.ts";
+import { sailMaker } from "./fine/sails.ts";
+import { FineView } from "./fine/view.ts";
 import { BenchRun, type BenchOptions } from "./bench-run.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -54,7 +70,9 @@ const FOV = 60, GLASS_GAIN = 8;
 
 // --- The scene ---------------------------------------------------------------------------------
 const canvas = $<HTMLCanvasElement>("view");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, preserveDrawingBuffer: true });
+/** The new view, on trial (docs/design/the-naval-view.md): `?view=new`. Without it nothing here is changed. */
+const NEW_VIEW = new URLSearchParams(location.search).get("view") === "new";
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !NEW_VIEW, logarithmicDepthBuffer: !NEW_VIEW, reversedDepthBuffer: NEW_VIEW, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -128,7 +146,13 @@ function drawCharted(f: PovFrame, dark: number): void {
 }
 /** The night's colours: the haze at the horizon, the sky overhead and the sea. */
 const NIGHT_HAZE = new THREE.Color(0x0b1018), NIGHT_ZENITH = new THREE.Color(0x03060c), NIGHT_SEA = new THREE.Color(0x020507);
-const sea = buildSea();
+/** A grade asked for in the address (`&quality=low`, `medium` or `full`), or none: then the view finds its own. */
+const asGrade = (s: string | null): Grade | null => (s === "low" ? "plain" : s !== null && s in GRADES ? (s as Grade) : null);
+const fine = NEW_VIEW ? new FineView(renderer, sun, asGrade(new URLSearchParams(location.search).get("quality") ?? new URLSearchParams(location.search).get("fine"))) : null;
+/** The new view's people, made by the tailor (tools/deck/fine/people). */
+const wardrobe = NEW_VIEW ? new Wardrobe() : null;
+const sea = fine ? fine.ocean : buildSea();
+if (fine) scene.add(fine.smoke.mesh);
 scene.add(sea.sky, sea.mesh);
 /** Her anchor gear: cables, buoys, the launch's hawser (anchoring.md, A11). */
 const anchorGear = new AnchorGear(scene);
@@ -138,10 +162,12 @@ scene.fog = new THREE.FogExp2(0xbac8d1, fogDensity(7400));
 const fogColour = new THREE.Color(0xbac8d1);
 
 // --- What the page holds -----------------------------------------------------------------------
-const feed = createFeed();
+const feed = createFeed({ catchUp: NEW_VIEW });
 let shapes: Record<string, ShipShape> = {};
 let own: ShipModel | null = null;
 const vessels = new Map<string, { model: ShipModel; shape: string; scale: number; bow: BowMesh; crew?: Crew }>();
+/** In the new view, the sail each other ship is taking in (fine/handing.ts). */
+const handing = new Map<string, Handing>();
 /** The sails' glow as last drawn (night.ts, `sailGlow`), for a ship built after it; and whether the moon is drawn. */
 let glowNow = 1, moonUp = false;
 /** Within this range (m) another ship's people are drawn on her deck. */
@@ -167,12 +193,20 @@ const wakeMat = wakeMaterial();
 let ownWake: { track: Track; mesh: WakeMesh } | null = null;
 let ownBow: BowMesh | null = null;
 const wakes = new Map<string, { track: Track; mesh: WakeMesh }>();
-const sound = new DeckSound(soundsWanted(location.search));
+const sound: Sounds = fine ? new FineSound() : new DeckSound(soundsWanted(location.search));
 let lastShot: PovFrame["shot"] = [];
 /** Sails drawn split though the game has them whole: set only by the browser test's `tear`, to judge the look. */
 const torn = new Set<string>();
 /** Shot holes seen in a hull, ours and others' (holes.ts), kept while the page is open. */
 const holes = new HoleBook();
+/** What else is struck, and what is drawn of it: the new view's only. */
+const blows = new HarmBook(), harms = new WeakMap<ShipModel, Harm>();
+/** What hangs of our own spars shot away (fine/wreck.ts). */
+let wreck: Wreck | null = null;
+function showHarm(id: string, m: ShipModel, f: PovFrame, heading: number, wall: number, lost: readonly string[] = []): void {
+  let h = harms.get(m); if (!h) harms.set(m, h = new Harm(m, id === "own"));
+  const a = (f.wind.from + 180 - heading) * RAD, v = id === "own" ? f.wind.apparentSpeed : f.wind.speed; h.show(blows.of(id), holes.of(id), f.t, wall, { x: Math.cos(a) * v, z: Math.sin(a) * v }, lost);
+}
 /** The guns' smoke: decoration where each gun fires, kept in the water (puffs.ts). */
 const puffs = new Puffs(scene, camera);
 
@@ -220,6 +254,20 @@ let lastHole: Hole | null = null;
 let seeThroughOff = false, gazeOnSails = false;
 const gazeRay = new THREE.Raycaster(), MIDDLE = new THREE.Vector2(0, 0);
 
+/** In the new view, with the glass up he steps round his own mast (fine/aside.ts); `aside` is how far he has gone (m). */
+let aside = 0;
+/** How far he has got up to look through the glass (m). */
+let gotUp = 0;
+function stepAside(shape: ShipShape, station: THREE.Vector3, dt: number, serving: ReadonlySet<string>): void {
+  const half = Math.atan(Math.tan((FOV / GLASS_GAIN / 2) * RAD) * camera.aspect) / RAD, onDeck = station.y < shape.hull.deck + 3.2;
+  // The men who will not step out of his way themselves: those who keep a post, and a gun's crew serving it.
+  const where = look.glass && onDeck ? crew?.where() ?? {} : {}, men = look.glass && onDeck ? (crew?.posts() ?? []).filter((p) => where[p.id] && p.z > shape.hull.deck - 3 && (p.fixed || (p.gun && serving.has(p.gun)))).map((p) => ({ ...where[p.id]!, r: 0.28 })) : [];
+  const want = look.glass && onDeck ? paceAside({ x: station.x, y: station.z }, look.yaw, half, [...shape.masts.map((m) => ({ x: mastAt(shape, m, station.y), r: 0.24 })), ...men], aside) : 0;
+  aside = Math.abs(want - aside) < 0.002 ? want : aside + (want - aside) * Math.min(1, Math.max(0, dt) * 5);
+  gotUp += ((look.glass && onDeck ? UP : 0) - gotUp) * Math.min(1, Math.max(0, dt) * 5); station.y += gotUp;
+  const a = look.yaw * RAD, room = roomAt(shape, station.x) + 0.05;
+  station.x -= Math.sin(a) * aside; station.z = Math.max(-room, Math.min(room, station.z + Math.cos(a) * aside));
+}
 function stationPoint(shape: ShipShape, frame: PovFrame): THREE.Vector3 {
   // Body axes to the ship's local: x forward, y up, z starboard (ship3d.ts).
   const p = stationAt(shape, look.station, frame.own.eye, shroudSide ?? (frame.wind.apparentAngle >= 0 ? 1 : -1));
@@ -242,23 +290,26 @@ function connect(): void {
       if (!stationChosen) { look.station = weatherSide(frame.wind.apparentAngle); stationChosen = true; }
       feed.push(frame, msg.rate as number, msg.paused as boolean);
       // A ball newly in flight is a gun fired where it first appears: heard when its sound has crossed the water.
+      const fresh: { dx: number; dy: number }[] = [];
       for (const sh of frame.shot) {
         if (lastShot.some((p) => Math.hypot(p.dx - sh.dx, p.dy - sh.dy) < 600)) continue;
-        sound.gun(`${Math.round(frame.t)}:${Math.round(sh.dx / 25)}:${Math.round(sh.dy / 25)}`, Math.hypot(sh.dx, sh.dy), (msg.rate as number) || 1);
+        sound.gun(`${Math.round(frame.t)}:${Math.round(sh.dx / 25)}:${Math.round(sh.dy / 25)}`, Math.hypot(sh.dx, sh.dy), (msg.rate as number) || 1, aboutHer(sh, frame.own.heading));
         // Its flash and smoke at the side of the ship that fired it, kept where it was in the water.
         // Each ship's outline along her heading, so a ball from her bow or stern chasers smokes at her bow or stern.
         const ownHull = shapes[frame.own.shape]?.hull;
         const near = [{ dx: 0, dy: 0, half: (ownHull?.beam ?? 10) / 2, ...(ownHull ? { length: ownHull.lwl, heading: frame.own.heading } : {}) },
           ...frame.things.filter((t) => t.kind === "vessel" && shapes[t.shape]).map((t) => ({ dx: t.dx, dy: t.dy, half: shapes[t.shape]!.hull.beam / 2, length: shapes[t.shape]!.hull.lwl, heading: t.heading }))];
         const m = muzzleOf(sh, near);
-        puffs.fire({ dx: m.dx + run.east, dy: m.dy + run.north, z: Math.min(sh.z, 4) }, frame.t);
+        if (fine) fresh.push(sh); else puffs.fire({ dx: m.dx + run.east, dy: m.dy + run.north, z: Math.min(sh.z, 4) }, frame.t);
       }
       lastShot = frame.shot;
+      if (fine) fineGuns(frame, fresh);
       // Strikes seen on a hull become holes in it.
       const ownShape = shapes[frame.own.shape];
       if (ownShape) {
         const others = frame.things.filter((t) => t.kind === "vessel" && shapes[t.shape]).map((t) => ({ id: t.id, dx: t.dx, dy: t.dy, heading: t.heading, lwl: shapes[t.shape]!.hull.lwl, beam: shapes[t.shape]!.hull.beam }));
         holes.see(frame.t, frame.falls, { heading: frame.own.heading, lwl: ownShape.hull.lwl, beam: ownShape.hull.beam, east: run.east, north: run.north }, others);
+        if (fine) blows.see(frame.t, frame.falls, { heading: frame.own.heading, lwl: ownShape.hull.lwl, beam: ownShape.hull.beam, east: run.east, north: run.north }, others);
       }
     }
     else if (msg.type === "log") {
@@ -421,7 +472,8 @@ function clearWorld(): void {
   for (const g of ghosts.values()) scene.remove(g.root);
   vessels.clear(); marks.clear(); ghosts.clear();
   puffs.clear();
-  holes.clear();
+  fine?.smoke.clear();
+  holes.clear(); blows.clear(); flights.clear(); theirFire = -99; ballsNew = null; toFire = [];
   if (own) { scene.remove(own.root); own.dispose(); own = null; ownBow?.dispose(); ownBow = null; }
   if (crew) { crew.dispose(); crew = null; }
   for (const w of [...wakes.values(), ...(ownWake ? [ownWake] : [])]) { scene.remove(w.mesh.mesh); w.mesh.dispose(); }
@@ -436,11 +488,12 @@ function drawFrame(f: PovFrame, wall: number): void {
   if (!own || own.shape.id !== shape.id) {
     if (own) { scene.remove(own.root); own.dispose(); ownBow?.dispose(); }
     if (crew) crew.dispose();
-    own = buildShip(shape, { own: true });
+    own = buildShip(shape, { own: true, ...(fine ? { sails: sailMaker, hull: hullMaker } : {}) });
     ownBlockers = blockersOf(own.root);
     ownBow = new BowMesh(wakeMat, shape.hull.outline, shape.hull.lwl);
     own.root.add(ownBow.mesh);
-    crew = buildCrew(shape, { shadows: true });
+    wreck = fine ? new Wreck(own.root, shape) : null;
+    crew = wardrobe ? new Folk(shape, { shadows: true }, wardrobe) : buildCrew(shape, { shadows: true });
     own.root.add(crew.root);
     scene.add(own.root);
   }
@@ -490,19 +543,22 @@ function drawFrame(f: PovFrame, wall: number): void {
   const stern = bodyToScene(-shape.hull.lwl / 2, 0, 0, yawOf(f.own.heading));
   ownWake.track.add(stern[0] + water.x, stern[2] + water.z, f.t);
   ownBow?.update(f.own.speed);
-  ownWake.mesh.update(ownWake.track, { x: stern[0] + water.x, z: stern[2] + water.z }, shape.hull.beam, f.t, water, waterLine);
+  // In the new view the wake is in the water's own foam, and to work the ribbon out as well took most of the page's time.
+  if (!fine) ownWake.mesh.update(ownWake.track, { x: stern[0] + water.x, z: stern[2] + water.z }, shape.hull.beam, f.t, water, waterLine);
 
   // Her own ship, from her heading, heel and roll, and her pitch (bow up turns her body's forward x toward y).
   // Her roll and pitch: the game's own at x1; at speed a steady sway of the same size, so the deck does not shake (pace.ts).
   const roll = calmed(f.own.roll, steadySway(pace.roll, f.sea.period, pace.motion), pace.calm);
   const pitch = calmed(f.own.pitch ?? 0, steadySway(pace.pitch, f.sea.period, pace.motion, Math.PI / 2), pace.calm);
   own.root.rotation.set((f.own.heel + roll) * RAD, yawOf(f.own.heading), pitchShown(pitch, look.steadied) * RAD);
-  own.root.position.set(0, 0, 0);
+  // In the new view she rises and falls with the water she lies in.
+  own.root.position.set(0, fine ? fineHeave(shape, f) : 0, 0);
   own.update(ownRig(f, wall));
   // Her own ensign is not in her captain's glass (the user's seed replayed, 2026-12-18): looking aft, it streamed across
   // half the glass's field and hid the Furet. He would step round it; the picture leaves it out while the glass is up.
-  own.flagsRoot.visible = !look.glass;
+  own.flagsRoot.visible = own.sparsRoot.visible = !look.glass;
   own.holes(holes.of("own"));
+  if (fine) { showHarm("own", own, f, f.own.heading, wall, f.own.lost); wreck?.show(f.own.lost, f.t, wall, f.own.roll + f.own.heel, f.wind.apparentAngle >= 0 ? -1 : 1); }
   own.root.updateMatrixWorld(true);
 
   // In the weather shrouds, a tack or wear brings him down to the weather side of the quarterdeck (T119), the glass
@@ -516,6 +572,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   }
   // The eye: at its station, looking where the captain looks, the glass swaying with her.
   const station = stationPoint(shape, f);
+  if (fine) stepAside(shape, station, wall - lastWall, new Set(f.own.working ?? []));
   const eye = own.root.localToWorld(station.clone());
   camera.position.copy(eye);
   // Her people: anyone in the captain's way steps aside once his eye has rested a moment.
@@ -523,6 +580,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   lastWall = wall;
   dwell = dwellStep(dwell, look.yaw, dt);
   eyeAt = { x: station.x, y: station.z };
+  if (crew instanceof Folk) { crew.helm = f.own.rudder ?? 0; crew.lost = f.own.lost; blowOver(crew, f, f.own.heading); }
   crew?.update({
     weather: f.wind.apparentAngle >= 0 ? 1 : -1, quarters: !!f.told.quarters, time: wall, dt,
     eye: { x: station.x, y: station.z }, gaze: look.yaw, held: dwell.held, onDeck: f.captain?.at !== "below",
@@ -551,15 +609,115 @@ function drawFrame(f: PovFrame, wall: number): void {
   own.seeThrough(lastHole);
 
   drawThings(f, wall);
-  anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, sea.heightAt);
+  anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, (x, z) => sea.heightAt(x, z));
   landView.place(f.land);
   const dry = dryPlaces(eye, shape);
   dryNow = dry.length;
   sea.dry(dry);
   drawGhosts(f.ghosts);
   drawShot(f);
+  if (fine) {
+    splashes.forEach((m) => { m.visible = false; });
+    fineFire(f);
+    // A strike belongs to its own moment: the newest frame's are told before the picture has come to it.
+    const told = Math.max(f.t, feed.latest()?.t ?? f.t);
+    for (const e of f.falls) { const age = f.t - (told - e.age); if (age < 0) continue; const at = offsetToScene(e.dx, e.dy); const fresh = fine.smoke.fall(at[0] + run.east, at[2] - run.north, () => (e.kind === "strike" ? (e.z ?? 2) : sea.heightAt(at[0], at[2])), age, f.t, e.kind); if (fresh) { const q = aboutHer(e, f.own.heading); sound.fall?.(e.kind, q.ahead, q.right); } }
+    drawFine(f, toSun, seen, fogginess, dt);
+  }
   const toward = (f.wind.from + 180) * RAD, density = fogDensity(seen);
   puffs.update(f.t, f.wind.speed, { x: Math.sin(toward), z: -Math.cos(toward) }, (dx, dy) => offsetToScene(dx - run.east, dy - run.north), (d) => Math.exp(-((density * d) ** 2)));
+}
+
+/** The wind along a deck, for the clothes of the people on it. */
+function blowOver(c: Folk, f: PovFrame, heading: number): void { const to = (f.wind.from + 180 - heading) * RAD; c.wind.set(Math.cos(to), 0, Math.sin(to)).multiplyScalar(f.wind.speed); }
+
+/** The new view's own work for the moment, once everything is in its place (docs/design/the-naval-view.md). */
+function drawFine(f: PovFrame, toSun: THREE.Vector3, seen: number, fogginess: number, dt: number): void {
+  const v = fine!, shape = own!.shape, down = (f.wind.from + 180) * RAD;
+  v.dress(own!.root, true);
+  // As plain to the eye as in the old view, whose fog was darker: hence the power. In clear weather no paler than the air itself makes her.
+  const clearOf = (id: string) => { const t = f.things.find((x) => x.id === id); return t ? Math.max(shownAt(t.air, fogginess), Math.exp(-((Math.hypot(t.dx, t.dy) * fogDensity(seen)) ** 2))) : 1; };
+  for (const [id, x] of vessels) { const clear = clearOf(id); if (x.shape === "sail") { v.unknown(x.model.root, x.model.shape.masts[0]!.tops.at(-1)!, clear); continue; } v.dress(x.model.root, false, clear); x.model.fade(1, fogColour); x.crew?.fade(1, fogColour); x.bow.mesh.visible = false; }
+  for (const [id, x] of marks) { v.dress(x.model.root, false, clearOf(id)); x.model.fade(1, fogColour); }
+  v.land(landView.wide, landView.rocks, landView.sent, f.land, scene);
+  // Their wakes are in the water's own foam.
+  for (const w of [...wakes.values(), ...(ownWake ? [ownWake] : [])]) w.mesh.mesh.visible = false;
+  if (ownBow) ownBow.mesh.visible = false;
+  fogWall.root.visible = false;
+  v.prepare({
+    sun: toSun, sunAltitude: f.sky?.sun.altitude ?? 40, moon: f.sky && f.sky.moon.altitude > 0 ? new THREE.Vector3(...skyVector(f.sky.moon.bearing, f.sky.moon.altitude)) : null, day: f.sky ? daylight(f.sky.lux) : 1, force: f.wind.force, windFrom: f.wind.from, t: f.t, seen, density: fogDensity(seen), fogginess, eye: camera.position, seaTime: pace.motion,
+    lamp: lampAt(), glass: look.glass ? glassAt(f) : null, shift: { x: -run.east, z: run.north }, wind: { x: Math.sin(down) * f.wind.speed, z: -Math.cos(down) * f.wind.speed },
+    keep: f.things.filter((t) => t.kind === "vessel").slice(0, 4).map((t) => { const at = offsetToScene(t.dx, t.dy); return { x: at[0], y: at[1] + t.height * 0.4, z: at[2], r: Math.max(t.height * 0.55, 6) }; }),
+    hulls: [
+      { x: 0, z: 0, heading: f.own.heading, length: shape.hull.lwl, beam: shape.hull.beam, speed: f.own.speed, ...above(shape) },
+      ...f.things.filter((t) => t.kind === "vessel" && !t.alongside && vessels.has(t.id) && t.shape !== "sail").sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy)).slice(0, 3).map((t) => {
+        const m = vessels.get(t.id)!, at = offsetToScene(t.dx, t.dy);
+        return { x: at[0], z: at[2], heading: t.heading, length: m.model.shape.hull.lwl, beam: m.model.shape.hull.beam, speed: wakes.get(t.id)?.track.speed() ?? 0, ...above(m.model.shape) };
+      }),
+    ],
+  }, dt);
+}
+
+/** The lamp in our binnacle, in the scene. */
+function lampAt(): { x: number; y: number; z: number; way: THREE.Vector3 } {
+  const w = wheelPlace(own!.shape), p = own!.root.localToWorld(new THREE.Vector3(w.x + 0.90, w.z + 0.72, 0)), q = own!.root.localToWorld(new THREE.Vector3(w.x - 0.10, w.z + 0.82, 0));
+  return { x: p.x, y: p.y, z: p.z, way: q.sub(p).normalize() };
+}
+/** A place so far east and north of us, as forward and to starboard of us. */
+function aboutHer(p: { dx: number; dy: number }, heading: number): { ahead: number; right: number } { const h = heading * RAD; return { ahead: p.dx * Math.sin(h) + p.dy * Math.cos(h), right: p.dx * Math.cos(h) - p.dy * Math.sin(h) }; }
+/** How high her side stands above the water and how high her sails, for what the sea shows of her. */
+function above(s: ShipShape): { rail: number; tall: number } { return { rail: s.hull.open ? s.hull.rail : (s.hull.raised?.rail ?? s.hull.rail), tall: Math.max(2, ...s.masts.map((m) => m.tops.at(-1)! * 0.72)) }; }
+/** Where on the sea the glass is looking: a cable or two off, or the vessel nearest the middle of it. */
+function glassAt(f: PovFrame): { x: number; z: number } {
+  const a = (f.own.heading + look.yaw) * RAD, on = f.things.filter((t) => t.kind === "vessel").map((t) => ({ d: Math.hypot(t.dx, t.dy), off: Math.abs(Math.atan2(Math.sin(Math.atan2(t.dx, t.dy) - a), Math.cos(Math.atan2(t.dx, t.dy) - a))) })).filter((x) => x.off < 0.12).sort((p, q) => p.off - q.off)[0], d = Math.min(1500, Math.max(120, on?.d ?? 350));
+  return { x: Math.sin(a) * d, z: -Math.cos(a) * d };
+}
+
+/** The guns fired, for the new view: found from two sightings of each ball (fine/fired.ts), and shown when the picture comes to their moment. */
+/** The new view's balls (fine/flights.ts): each leaves its gun with the flash. */
+const flights = new Flights(), flown: THREE.Mesh[] = [];
+let theirFire = -99, ballsNew: { t: number; balls: { dx: number; dy: number }[]; working: string[] } | null = null, toFire: { t: number; g: Fired }[] = [];
+function fineGuns(frame: PovFrame, fresh: { dx: number; dy: number }[]): void {
+  // A frame told while the clock stands is no moment passing.
+  if (latestPaused) { ballsNew = { t: frame.t, balls: [], working: frame.own.working }; return; }
+  flights.note(frame.t, frame.shot, frame.falls);
+  const ships = [{ id: "own", dx: 0, dy: 0, heading: frame.own.heading, shape: frame.own.shape }, ...frame.things.filter((t) => t.kind === "vessel")].flatMap((t) => { const s = shapes[t.shape]; return s ? [{ id: t.id, dx: t.dx, dy: t.dy, heading: t.heading ?? 0, length: s.hull.lwl, guns: s.guns }] : []; });
+  const was = ballsNew && frame.t > ballsNew.t && frame.t < ballsNew.t + 3 ? ballsNew : null, t = was?.t ?? frame.t, once: { dx: number; dy: number }[] = [];
+  // Our own guns by which of them have gone back to loading, with shot about; whatever its track, no ball of ours is then another's.
+  const now = frame.falls.filter((e) => e.age < 0.6), loading = was ? frame.own.working.filter((g) => !was.working.includes(g)) : [], ours = loading.length > 0 && (was!.balls.length > 0 || now.length > 0) && ships[0]?.id === "own";
+  if (ours) for (const g of ourFire(loading, ships[0]!, t)) toFire.push({ t, g });
+  if (was?.balls.length) {
+    // Both sightings from where we are now: she has sailed on between them.
+    const sailed = frame.own.speed * (frame.t - was.t), h = frame.own.heading * RAD, first = was.balls.map((b) => ({ dx: b.dx - Math.sin(h) * sailed, dy: b.dy - Math.cos(h) * sailed }));
+    // Shown as soon as told, though she fired up to a second ago: a flash already over would never be seen.
+    for (const g of firedBy(first, was.t, frame.shot, frame.t, ships, once)) if (!(ours && g.ship === "own")) { toFire.push({ t, g }); if (g.ship !== "own") theirFire = frame.t; }
+  }
+  if (was && !ours) {
+    const struck = now.filter((e) => e.kind === "strike" && Math.hypot(e.dx, e.dy) < 20);
+    if (once.length || (frame.t - theirFire > 3 && !fresh.length && !frame.shot.length)) for (const g of firedClose(once, struck, t, ships)) { toFire.push({ t, g }); theirFire = frame.t; }
+  }
+  ballsNew = { t: frame.t, balls: fresh, working: frame.own.working };
+}
+function fineFire(f: PovFrame): void {
+  toFire = toFire.filter(({ t, g }) => {
+    if (t > f.t) return t < f.t + 90;
+    const p = offsetToScene(g.east, g.north);
+    if (sound instanceof FineSound) {
+      sound.fired(Math.hypot(g.east, g.north), aboutHer({ dx: g.east, dy: g.north }, f.own.heading));
+      if (g.pass) sound.passed(aboutHer({ dx: g.pass.east, dy: g.pass.north }, f.own.heading), g.pass.t - f.t);
+    }
+    flights.launch(g, f.t);
+    fine!.smoke.gun({ x: p[0] + run.east, y: g.up + sea.heightAt(p[0], p[2]) * 0.6, z: p[2] - run.north }, { x: g.de, y: 0.02, z: -g.dn }, g.bore, f.t);
+    return false;
+  });
+}
+
+/** How far the sea lifts her (m): the height of the water along her keel, the short waves evened out by her length. */
+function fineHeave(shape: ShipShape, f: PovFrame): number {
+  const a = f.own.heading * RAD, L = shape.hull.lwl;
+  let s = 0;
+  for (const k of [-0.36, -0.12, 0.12, 0.36]) s += sea.heightAt(Math.sin(a) * k * L, -Math.cos(a) * k * L);
+  return 0.8 * (s / 4) * (1 - pace.calm * 0.5);
 }
 
 /**
@@ -615,13 +773,19 @@ function dryPlaces(eye: THREE.Vector3, ownShape: ShipShape): DryPlace[] {
   return out.sort((a, b) => a.d - b.d).slice(0, DRY_MAX);
 }
 
+/** In the new view another ship lies in the sea along her whole length, and pitches to it a little, where a small thing takes the height under its middle. */
+function lieInSea(m: ShipModel, heading: number, at: readonly [number, number, number], y: number): void {
+  const a = heading * RAD, L = m.shape.hull.lwl, w = [-0.42, -0.21, 0, 0.21, 0.42].map((k) => sea.heightAt(at[0] + Math.sin(a) * k * L, at[2] - Math.cos(a) * k * L)), mean = w.reduce((s, h) => s + h, 0) / 5;
+  m.root.position.y = L < 14 ? y + (m.shape.hull.open ? 0.16 : 0) : mean - 0.12; m.root.rotation.z = Math.atan((0.42 * (w[4]! - w[0]!) + 0.21 * (w[3]! - w[1]!)) / (0.441 * L)) * (L < 14 ? 0.8 : 0.45);
+}
+
 function drawThings(f: PovFrame, wall: number): void {
   const here = new Set<string>();
   for (const t of f.things) {
     here.add(t.id);
     const at = offsetToScene(t.dx, t.dy);
     const y = at[1] + (Math.hypot(t.dx, t.dy) < 1400 ? sea.heightAt(at[0], at[2]) - at[1] : 0);
-    if (t.kind === "vessel" && shapes[t.shape]) drawVessel(t, at[0], y, at[2], f, wall);
+    if (t.kind === "vessel" && shapeDrawn(t.shape)) { drawVessel(t, at[0], y, at[2], f, wall); if (fine && !t.alongside && Math.hypot(t.dx, t.dy) < 2500) lieInSea(vessels.get(t.id)!.model, t.heading, at, y); }
     else drawMark(t, at[0], y, at[2]);
   }
   for (const [id, v] of vessels) if (!here.has(id)) { scene.remove(v.model.root); v.model.dispose(); v.bow.dispose(); v.crew?.dispose(); vessels.delete(id); }
@@ -629,14 +793,17 @@ function drawThings(f: PovFrame, wall: number): void {
   for (const [id, m] of marks) if (!here.has(id)) { scene.remove(m.model.root); m.model.dispose(); marks.delete(id); }
 }
 
+/** A vessel's shape: the game's, or for the hoy, which it sends none for, the new view's own (fine/hoy.ts). */
+function shapeDrawn(id: string): ShipShape | undefined { return shapes[id] ?? (fine && id === "hoy" ? HOY : undefined); }
+
 function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, wall: number): void {
   let v = vessels.get(t.id);
   if (!v || v.shape !== t.shape) {
     if (v) { scene.remove(v.model.root); v.model.dispose(); v.bow.dispose(); v.crew?.dispose(); }
-    const shape = shapes[t.shape]!;
+    const shape = shapeDrawn(t.shape)!;
     // A sail not made out is drawn from the plain shape, as tall as what is seen of her.
     const scale = t.shape === "sail" ? t.height / Math.max(...shape.masts.map((m) => m.tops.at(-1)!)) : 1;
-    v = { model: buildShip(shape), shape: t.shape, scale, bow: new BowMesh(wakeMat, shape.hull.outline, shape.hull.lwl) };
+    v = { model: buildShip(shape, fine ? { sails: sailMaker, hull: hullMaker } : {}), shape: t.shape, scale, bow: new BowMesh(wakeMat, shape.hull.outline, shape.hull.lwl) };
     v.model.glow(glowNow);
     v.model.root.add(v.bow.mesh);
     v.model.root.scale.setScalar(scale);
@@ -644,7 +811,9 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
     vessels.set(t.id, v);
   }
   const model = v.model;
-  model.root.position.set(x, y, z);
+  // An open boat floats with her gunwale clear of the chop the new view draws on the waves.
+  const float = fine && model.shape.hull.open ? 0.16 : 0;
+  model.root.position.set(x, y + float, z);
   model.root.rotation.set((t.heel ?? 0) * RAD, yawOf(t.heading), 0);
   // Her wake, from her stern, kept in the water; none for a sail too far off to show one.
   let w = wakes.get(t.id);
@@ -656,27 +825,31 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   // Alongside on her boat rope she makes no wake of her own (T122): she goes as we go, in our water.
   v.bow.update(t.shape === "sail" || t.alongside ? 0 : w.track.speed());
   w.mesh.mesh.visible = !t.alongside && Math.hypot(t.dx, t.dy) < 9000;
-  if (w.mesh.mesh.visible) w.mesh.update(w.track, { x: sx, z: sz }, model.shape.hull.beam * v.scale, f.t, water, waterLine);
+  if (!fine && w.mesh.mesh.visible) w.mesh.update(w.track, { x: sx, z: sz }, model.shape.hull.beam * v.scale, f.t, water, waterLine);
   const sails: Record<string, SailLook> = {};
   const set = new Set(t.set ?? model.shape.sails.map((s) => s.id));
-  for (const s of model.shape.sails) sails[s.id] = { shown: set.has(s.id), reef: 0, gear: false, flogging: false };
+  const inGear = new Set(fine ? (handing.get(t.id) ?? handing.set(t.id, new Handing()).get(t.id)!).inGear([...set], f.t) : []);
+  for (const s of model.shape.sails) sails[s.id] = { shown: set.has(s.id), reef: 0, gear: inGear.has(s.id), flogging: false };
   const braces: Record<string, number> = {};
+  if (t.shape === "hoy") Object.assign(braces, hoyTrim(((f.wind.from - t.heading + 540) % 360) - 180));
   if (t.trim) for (const [g, b] of Object.entries(t.trim)) if (b !== undefined) braces[g] = b;
   // A boat's oars, out while she is pulled or lies on them; her mast stepped only under sail (T167). Before update, which hides the mast.
   // On her boat rope alongside her oars are boated: she is held by the rope, not her oars.
   if (t.boat) oarsDrawn.set(t.id, model.oars(t.alongside ? "sail" : t.boat.going, t.alongside ? 0 : t.boat.oars, wall));
   model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, windSpeed: f.wind.speed, time: wall, colours: t.colours ?? null, pennant: t.colours ?? null });
   model.holes(holes.of(t.id));
+  if (fine) showHarm(t.id, model, f, t.heading, wall);
   model.fade(Math.sqrt(t.air), fogColour);
   model.detail(Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1));
   // Her people, when she is near enough to make them out (or the glass brings her so near).
   const near = t.shape !== "sail" && Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1) < PEOPLE_RANGE;
-  if (near && !v.crew) { v.crew = buildCrew(model.shape); model.root.add(v.crew.root); }
+  if (near && !v.crew) { v.crew = wardrobe ? new Folk(model.shape, {}, wardrobe) : buildCrew(model.shape); model.root.add(v.crew.root); }
   if (!near && v.crew) { model.root.remove(v.crew.root); v.crew.dispose(); v.crew = undefined; }
   if (v.crew) {
     // Her weather side from the wind and her heading. Not her gun crews: the frame does not yet say
     // whether her guns are run out.
     const off = ((f.wind.from - t.heading + 540) % 360) - 180;
+    if (v.crew instanceof Folk) { if (t.boat) v.crew.boat = { going: t.boat.going, oars: t.boat.oars || 8 }; v.crew.away = Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1); blowOver(v.crew, f, t.heading); }
     v.crew.update({
       weather: off >= 0 ? 1 : -1, quarters: false, time: wall, dt: Math.max(0, Math.min(1, wall - lastWall)),
       eye: { x: 0, y: 0 }, gaze: 0, held: 0, onDeck: false,
@@ -695,7 +868,7 @@ function drawMark(t: SeenThing, x: number, y: number, z: number): void {
   }
   m.model.root.position.set(x, y, z);
   // Near enough to see it, it rides the waves and tilts with their slope.
-  const lie = Math.hypot(t.dx, t.dy) < 1400 ? floatOn(sea.heightAt, x, z, t.shape === "hoy" ? 5 : 1.2) : { y: 0, rx: 0, rz: 0 };
+  const lie = Math.hypot(t.dx, t.dy) < 1400 ? floatOn((a, b) => sea.heightAt(a, b), x, z, t.shape === "hoy" ? 5 : 1.2) : { y: 0, rx: 0, rz: 0 };
   m.model.root.rotation.set(lie.rx, yawOf(t.heading), lie.rz);
   m.model.fade(Math.sqrt(t.air), fogColour);
 }
@@ -718,9 +891,20 @@ function drawGhosts(list: Ghost[]): void {
   for (const [id, gh] of ghosts) if (!here.has(id)) { scene.remove(gh.root); ghosts.delete(id); }
 }
 
+const FORWARD = new THREE.Vector3(0, 0, 1), FORWARD_TO = new THREE.Vector3();
 function drawShot(f: PovFrame): void {
-  while (shots.length < f.shot.length) { const m = buildShot(); shots.push(m); scene.add(m); }
-  shots.forEach((m, i) => {
+  if (fine) {
+    const at = flights.at(f.t);
+    while (flown.length < at.length) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), new THREE.MeshBasicMaterial({ color: 0x0b0b0c, transparent: true, opacity: 0.8 })); flown.push(m); scene.add(m); }
+    flown.forEach((m, i) => {
+      const s = at[i]; m.visible = !!s; if (!s) return;
+      const q = offsetToScene(s.dx, s.dy), v = offsetToScene(s.de, s.dn); m.position.set(q[0], q[1] + s.z, q[2]); m.quaternion.setFromUnitVectors(FORWARD, FORWARD_TO.set(v[0], 0, v[2]).normalize());
+      // As small as it is, but never smaller than an eye that looks for it can find; and drawn out by its speed.
+      const r = Math.max(0.055, m.position.distanceTo(camera.position) * 0.0011 / (look.glass ? GLASS_GAIN : 1)); m.scale.set(r, r, Math.max(r, 1.1));
+    });
+  }
+  else while (shots.length < f.shot.length) { const m = buildShot(); shots.push(m); scene.add(m); }
+  if (!fine) shots.forEach((m, i) => {
     const s = f.shot[i];
     m.visible = !!s;
     if (s) { const at = offsetToScene(s.dx, s.dy); m.position.set(at[0], at[1] + s.z, at[2]); }
@@ -747,13 +931,13 @@ const labels = new Map<string, HTMLDivElement>();
  */
 function nameAt(t: SeenThing, top: number, w: number, h: number): THREE.Vector3 {
   const [x, y, z] = offsetToScene(t.dx, t.dy), first = new THREE.Vector3(x, y + top, z);
-  if (t.kind !== "vessel" || inPicture(first.clone().project(camera), look.glass, w, h)) return first;
+  if (t.kind !== "vessel" || inPicture(projected(first.clone(), camera), look.glass, w, h)) return first;
   const len = shapes[t.shape]?.hull.lwl ?? 0, hd = t.heading * RAD, tall = Math.max(t.height, 3);
   for (const up of [0.75, 0.5, 0.25, 0.1]) {
     for (const k of [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45]) {
       const [a, b, c] = offsetToScene(t.dx + k * len * Math.sin(hd), t.dy + k * len * Math.cos(hd));
       const v = new THREE.Vector3(a, b + up * tall, c);
-      if (inPicture(v.clone().project(camera), look.glass, w, h)) return v;
+      if (inPicture(projected(v.clone(), camera), look.glass, w, h)) return v;
     }
   }
   return first;
@@ -789,7 +973,7 @@ function drawLabels(f: PovFrame): void {
   // last seen, which says which markers are drawn, on which edge and in what order.
   const sighted: Sighted<EdgeWords>[] = [];
   const place = (key: string, x: number, y: number, z: number, html: string, cls: string, order: number, edge?: { id: string; name: string; words: string; dx: number; dy: number; stage?: string }) => {
-    const p = new THREE.Vector3(x, y, z).project(camera);
+    const p = projected(new THREE.Vector3(x, y, z), camera);
     const shown = inPicture(p, look.glass, w, h);
     if (edge) {
       sighted.push({ id: edge.id, off: offView(trueBearing(edge.dx, edge.dy), centre), p: { x: p.x, y: p.y, z: p.z }, inPicture: shown,
@@ -884,7 +1068,7 @@ function stepHold(f: PovFrame, now: number): void {
       if (t.kind !== "vessel") continue;
       const on: THREE.Vector3[] = [], pts: { x: number; y: number }[] = [];
       for (const v of herGrid(t)) {
-        const p = v.clone().project(camera);
+        const p = projected(v.clone(), camera);
         if (p.z > 1) continue;
         on.push(v);
         pts.push({ x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight });
@@ -960,7 +1144,7 @@ function drawMarkers(f: PovFrame, pinned: { key: string; el: HTMLDivElement; edg
   const panels = panelBoxes();
   // The horizon on the bearing the eye looks along: where the left and right markers stand.
   const b = (f.own.heading + look.yaw) * RAD, far = offsetToScene(4000 * Math.sin(b), 4000 * Math.cos(b));
-  const horizonY = ((1 - new THREE.Vector3(...far).project(camera).y) / 2) * h;
+  const horizonY = ((1 - projected(new THREE.Vector3(...far), camera).y) / 2) * h;
   const markers = pinned.map((m) => ({ key: m.key, edge: m.edge, x: m.x, w: m.el.offsetWidth, h: m.el.offsetHeight }));
   const at = placeMarkers(markers, { left: 4, top: LABELS_TOP, right: w - 4, bottom: h - 4 }, panels, horizonY);
   return pinned.map((m, i) => {
@@ -1386,7 +1570,7 @@ function pick(px: number, py: number): string | null {
   for (const t of f.things) {
     const at = offsetToScene(t.dx, t.dy);
     for (const h of [0.3, 0.6, 0.9]) {
-      const p = new THREE.Vector3(at[0], at[1] + Math.max(t.height, 3) * h, at[2]).project(camera);
+      const p = projected(new THREE.Vector3(at[0], at[1] + Math.max(t.height, 3) * h, at[2]), camera);
       if (p.z > 1) continue;
       const sx = ((p.x + 1) / 2) * window.innerWidth, sy = ((1 - p.y) / 2) * window.innerHeight;
       const d = Math.hypot(sx - px, sy - py);
@@ -1432,7 +1616,7 @@ function boot(): void {
   $("log").hidden = true;
   status();
   connect();
-  let lastSlate = 0;
+  let lastSlate = 0, drawnAt = 0;
   const start = performance.now();
   renderer.setAnimationLoop(() => {
     const now = performance.now();
@@ -1444,7 +1628,7 @@ function boot(): void {
       drawFrame(f, wall);
       sound.update({
         wind: f.wind.apparentSpeed, speed: f.own.speed, waveHeight: f.sea.waveHeight, period: f.sea.period,
-        flogging: f.own.sails.some((x) => x.flogging), t: f.t, running: !latestPaused, below: f.captain?.at === "below", wall, roll: f.own.roll,
+        flogging: f.own.sails.some((x) => x.flogging), t: f.t, running: !latestPaused, below: f.captain?.at === "below", wall, roll: f.own.roll, pitch: f.own.pitch ?? 0, yaw: look.yaw, force: f.wind.force,
       });
       stepHold(f, now);
       drawLabels(f);
@@ -1464,7 +1648,8 @@ function boot(): void {
     if (!$("chart").hidden && !$("below").hidden) chartPage.draw();
     const renderAt = performance.now();
     if (drawing) bench?.beforeRender();
-    renderer.render(scene, camera);
+    if (fine) { if (drawing) fine.draw(scene, camera, Math.min(0.2, wall - drawnAt), wall); drawnAt = wall; }
+    else renderer.render(scene, camera);
     if (drawing) bench?.afterRender(now, renderAt, performance.now());
     renders++;
   });
@@ -1596,6 +1781,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
 
 /** For the browser test (test/deck/e2e.test.ts). */
 (window as unknown as { __deck: object }).__deck = {
+  sound, sceneOf: () => scene,
+  gpu: fine ? () => fine.gpu() : undefined, exposure: () => fine?.finish.exposure(), fine,
   get connected() { return connected; },
   get renders() { return renders; },
   get framesIn() { return framesIn; },
@@ -1653,7 +1840,7 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
     const t = feed.latest()?.things.find((x) => x.id === id);
     if (!t) return null;
     const at = offsetToScene(t.dx, t.dy);
-    const p = new THREE.Vector3(at[0], at[1] + Math.max(t.height, 3) * 0.6, at[2]).project(camera);
+    const p = projected(new THREE.Vector3(at[0], at[1] + Math.max(t.height, 3) * 0.6, at[2]), camera);
     return p.z > 1 ? null : { x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight };
   },
   /** The charted shore at night: whether drawn, and how many points (charted.ts). */

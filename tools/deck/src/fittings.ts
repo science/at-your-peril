@@ -11,11 +11,11 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { GunShape } from "../../../src/ship/shape.ts";
 
-export type Stuff = "darkWood" | "wood" | "paleWood" | "iron" | "ochre" | "canvas" | "brass" | "paint" | "rope" | "grating" | "glass";
+export type Stuff = "darkWood" | "wood" | "paleWood" | "iron" | "ochre" | "canvas" | "brass" | "paint" | "rope" | "grating" | "glass" | "tar" | "ochreYellow" | "lamp";
 
 export const STUFF: Record<Stuff, number> = {
   darkWood: 0x3b2a1b, wood: 0x7d5c38, paleWood: 0xa88d66, iron: 0x37373b, ochre: 0x8c3b26,
-  canvas: 0xcfc5ad, brass: 0xb8913f, paint: 0xe3ddcf, rope: 0x6e5c40, grating: 0xffffff, glass: 0xffe2a0,
+  canvas: 0xcfc5ad, brass: 0xb8913f, paint: 0xe3ddcf, rope: 0x6e5c40, grating: 0xffffff, glass: 0xffe2a0, tar: 0x1b1a18, ochreYellow: 0xc39a45, lamp: 0xffe2a1,
 };
 
 /** Shapes gathered by what they are made of, to be merged into one mesh each. */
@@ -146,12 +146,12 @@ export function wheel(radius: number): { fixed: Kit; wheels: THREE.Group } {
 }
 
 /** The binnacle: a cabinet with its hood, the compass lit within. */
-export function binnacle(kit: Kit, bx: number, by: number, bz: number): void {
+export function binnacle(kit: Kit, bx: number, by: number, bz: number, hoodOf: Stuff = "brass"): void {
   box(kit, "paleWood", 0.55, 0.9, 1.0, bx, by, bz);
   const hood = new THREE.CylinderGeometry(0.28, 0.28, 0.9, 10, 1, false, 0, Math.PI);
   hood.rotateX(Math.PI / 2);
   hood.rotateY(Math.PI / 2);
-  kit.add("brass", hood, bx, by, bz + 1.0);
+  kit.add(hoodOf, hood, bx, by, bz + 1.0);
   box(kit, "glass", 0.4, 0.3, 0.12, bx + 0.05, by, bz + 0.95);
 }
 

@@ -17,7 +17,11 @@ export interface Feed {
   latest(): PovFrame | null;
 }
 
-export function createFeed(): Feed {
+/**
+ * `catchUp` (the new view): after a hitch the picture runs a little quicker until it is up with the game again, and if it is far
+ * behind it goes there at once. Without it the picture stays behind by as much as every hitch has cost.
+ */
+export function createFeed(o: { catchUp?: boolean } = {}): Feed {
   let older: PovFrame | null = null, newer: PovFrame | null = null;
   let t = 0, rate = 1, paused = false, lastWall = 0;
   return {
@@ -36,7 +40,9 @@ export function createFeed(): Feed {
       if (!older || !newer) return null;
       const dt = Math.max(0, wall - lastWall);
       lastWall = wall;
-      t = paused ? newer.t : Math.min(newer.t, t + dt * rate);
+      const late = (newer.t - t) / Math.max(rate, 1e-6);
+      if (o.catchUp && late > 4) t = newer.t - 0.5 * rate;
+      t = paused ? newer.t : Math.min(newer.t, t + dt * rate * (o.catchUp ? 1 + 0.3 * Math.min(1, Math.max(0, 3 * (late - 0.55))) : 1));
       return blendAt(older, newer, t);
     },
     latest: () => newer,

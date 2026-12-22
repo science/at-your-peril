@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-22 (T194: the new naval view lands, by request)
+
+- **The new view of the deck is in the game, at `/deck/?view=new`.** The user judged it and said "It all looks good and can go to main". The plain address opens the
+  view there was, and that one is drawn as it was, to the pixel.
+- **What our own scripts make is kept in the repository,** 1.3 MB for the people and 0.6 MB of recorded days, each named with how it was made (`the-naval-view.md`,
+  "Sources and licences"). The fight's recording and MakeHuman's sources are not kept.
+- **Smoke that thins before a ship is not wanted:** it is an advantage the captain would not have. It goes in a landing of its own (T195), so that the first is what the user saw.
+- **Which view opens by default,** and whether the old one is kept, are still the user's to decide (`the-naval-view-to-main.md`, pieces 4 and 5).
+
 ## 2026-12-22 (T192: scripted games wait for what happens)
 
 - **A scripted game gives each order when what was said, or what is seen, shows that its time has come.** A number of minutes is only

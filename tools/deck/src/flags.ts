@@ -38,10 +38,11 @@ export interface Flags {
 }
 
 /** The ensign of a nation, drawn: the British red ensign with the union in the canton, or the tricolour. */
-export function ensignCanvas(nation: string): HTMLCanvasElement {
+export function ensignCanvas(nation: string, fine = 1): HTMLCanvasElement {
   const c = document.createElement("canvas");
-  c.width = 96; c.height = 48;
+  c.width = 96 * fine; c.height = 48 * fine;
   const g = c.getContext("2d")!;
+  g.scale(fine, fine);
   if (nation === "french") {
     ["#1d2f7a", "#f4f1ea", "#c8102e"].forEach((col, i) => { g.fillStyle = col; g.fillRect(i * 32, 0, 32, 48); });
   } else {
@@ -70,11 +71,12 @@ function pennantCanvas(nation: string): HTMLCanvasElement {
   return c;
 }
 
-const COLS = 14, ROWS = 3;
+const COLS_ = 14, ROWS_ = 3;
 
-interface Flag { mesh: THREE.Mesh; len: number; hoist: number; taper: number; nation: string; at: [number, number, number] }
+interface Flag { fine: number; mesh: THREE.Mesh; len: number; hoist: number; taper: number; nation: string; at: [number, number, number] }
 
-function flagMesh(canvas: HTMLCanvasElement, keep: <M extends THREE.Material & { color: THREE.Color }>(m: M) => M): THREE.Mesh {
+function flagMesh(canvas: HTMLCanvasElement, keep: <M extends THREE.Material & { color: THREE.Color }>(m: M) => M, fine: number): THREE.Mesh {
+  const COLS = COLS_ * fine, ROWS = ROWS_ * fine;
   const g = new THREE.BufferGeometry();
   const n = (COLS + 1) * (ROWS + 1);
   g.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
@@ -94,7 +96,7 @@ function flagMesh(canvas: HTMLCanvasElement, keep: <M extends THREE.Material & {
   return mesh;
 }
 
-export function buildFlags(shape: ShipShape, keep: <M extends THREE.Material & { color: THREE.Color }>(m: M) => M): Flags {
+export function buildFlags(shape: ShipShape, keep: <M extends THREE.Material & { color: THREE.Color }>(m: M) => M, fine = 1): Flags {
   const root = new THREE.Group();
   const h = shape.hull, top = h.raised?.rail ?? h.rail;
   const truck = Math.max(...shape.masts.map((m) => m.tops.at(-1)!));
@@ -111,7 +113,7 @@ export function buildFlags(shape: ShipShape, keep: <M extends THREE.Material & {
   let ensign: Flag | null = null, pennant: Flag | null = null;
   const drop = (f: Flag | null) => { if (f) { root.remove(f.mesh); f.mesh.geometry.dispose(); } return null; };
   const write = (f: Flag, windFrom: number, droop: number, t: number, ripple: number) => {
-    const pos = f.mesh.geometry.getAttribute("position") as THREE.BufferAttribute;
+    const pos = f.mesh.geometry.getAttribute("position") as THREE.BufferAttribute, COLS = COLS_ * f.fine, ROWS = ROWS_ * f.fine;
     for (let i = 0; i <= ROWS; i++) for (let j = 0; j <= COLS; j++) {
       const u = j / COLS, v = i / ROWS;
       // A pennant narrows to its fly.
@@ -129,11 +131,11 @@ export function buildFlags(shape: ShipShape, keep: <M extends THREE.Material & {
       if (pennant && pennant.nation !== pennantOf) pennant = drop(pennant);
       if (h.open) return;
       if (!ensign && colours) {
-        ensign = { mesh: flagMesh(ensignCanvas(colours), keep), len: 2 * hoist, hoist, taper: 0, nation: colours, at: staffTop };
+        ensign = { fine, mesh: flagMesh(ensignCanvas(colours, fine), keep, fine), len: 2 * hoist, hoist, taper: 0, nation: colours, at: staffTop };
         root.add(ensign.mesh);
       }
       if (!pennant && pennantOf && main) {
-        pennant = { mesh: flagMesh(pennantCanvas(pennantOf), keep), len: Math.max(4, 0.3 * h.lwl), hoist: 0.08 * hoist + 0.25, taper: 0.85, nation: pennantOf, at: pennantAt };
+        pennant = { fine, mesh: flagMesh(pennantCanvas(pennantOf), keep, fine), len: Math.max(4, 0.3 * h.lwl), hoist: 0.08 * hoist + 0.25, taper: 0.85, nation: pennantOf, at: pennantAt };
         root.add(pennant.mesh);
       }
       const droop = droopOf(windSpeed);

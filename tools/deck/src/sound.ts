@@ -53,8 +53,13 @@ export function soundsWanted(search: string): { flogging: boolean } {
   return { flogging: new URLSearchParams(search).get("sounds") === "all" };
 }
 
+/** What the sound is told of each picture; the last four are for the new view's (fine/sound.ts). */
+export interface Heard { wind: number; speed: number; waveHeight: number; period: number; flogging: boolean; t: number; running: boolean; below: boolean; wall: number; roll: number; pitch?: number; yaw?: number; force?: number }
+/** What the page asks of its sounds, today's or the new view's. */
+export interface Sounds { muted: boolean; start(): void; setMuted(m: boolean): void; update(o: Heard): void; gun(key: string, distance: number, rate?: number, at?: { ahead: number; right: number }): void; fall?(kind: string, ahead: number, right: number): void }
+
 /** The deck's sounds, played in the page's browser. */
-export class DeckSound {
+export class DeckSound implements Sounds {
   constructor(private readonly wanted: { flogging: boolean } = { flogging: true }) {}
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -113,7 +118,7 @@ export class DeckSound {
    * (m/s), the sea's height (m) and period (s), whether canvas flogs, game time (s), whether the clock
    * runs, and whether the captain is below (the sea and wind muffled).
    */
-  update(o: { wind: number; speed: number; waveHeight: number; period: number; flogging: boolean; t: number; running: boolean; below: boolean; wall: number; roll: number }): void {
+  update(o: Heard): void {
     const ctx = this.ctx, n = this.nodes;
     if (!ctx || !n) return;
     const now = ctx.currentTime, k = o.below ? 0.25 : 1, tc = 0.4;

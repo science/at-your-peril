@@ -595,6 +595,23 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T194: the new naval view, by request only (2026-12-22, naval-view worktree)
+
+- **Where it is.** `/deck/?view=new`, in `tools/deck/src/fine/`; the design, the costs, the licences and what may still mislead are in `the-naval-view.md`. `main.ts` makes
+  `fine` (a `FineView`) only when the address asks, and nearly every new path in today's files is taken only when `fine`, or the makers it hands to `buildShip`, are there.
+- **What both views share.** `stepMan` (`figures.ts`) says where each of her people stands, and `projected` (`projected.ts`) where a point falls in the picture. The new view
+  keeps its depth the other way round, so `Vector3.project` alone no longer says what is behind the eye: use `projected`.
+- **Today's view was proved unchanged.** Both builds were given the same recorded moments with the page's clock, its picture loop and `Math.random` fixed. Seven pictures (ahead,
+  astern, a broadside, the glass, night, fog, land) came out the same to the pixel.
+- **The recorded days** came out byte for byte the same when made again at 194e9fb0. At today's engine they differ in small figures. They are pictures' material, and no test
+  reads them.
+- **Found in reading it:** the noise functions in `glsl.ts` are David Hoskins's (MIT); his notice now stands beside them.
+- **A page is also older than its source** when `tools/deck/public` has changed (`page-age.ts`).
+- **The browser tests of both views** run in `./scripts/test.sh deck` and not in the plain suite: 52 tests, eight and a half
+  minutes on dev-1, where the processor does the drawing. Three of them are the new view's.
+- **A god-view test out of date on main:** "shows the officers" in `test/viz/e2e.test.ts` waits for the master to notice studding sails forward of the beam. Since T160 he takes
+  them in himself under a plan the captain has named, so the notice never comes. It is in `./scripts/test.sh viz` only, which staging does not run. Not mended here.
+
 ### T193: four small things met by typing both missions through (2026-12-22, scripts-wait worktree)
 
 - **An order on deck answers the question it settles.** An order for the course or the sails has always closed an officer's question. One on

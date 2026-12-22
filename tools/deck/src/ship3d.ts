@@ -8,15 +8,22 @@
  *
  * Local axes: x forward, y up, z to starboard (a body point (x, y, z) is (x, z, y) here).
  */
+import { clewed } from "./fine/handing.ts";
+import { fit as fitted, holeCloth } from "./fine/holes.ts";
+import { leftStanding, stands, stumpOf } from "./fine/wreck.ts";
 import * as THREE from "three";
 import type { ShipShape, SailShape } from "../../../src/ship/shape.ts";
 import { halfBreadthAt } from "../../../src/core/shapes.ts";
 import { rags } from "./textures.ts";
 import { clipOutline, reefSail, smoothOutline, swingForeAft, swingSquare, type P3 } from "./geometry.ts";
 import { Kit, STUFF, binnacle, boatHull, box, capstan, gun, hatch, lantern, post, rod, wheel, type Stuff } from "./fittings.ts";
-import { levelsOf, mastAt, standingRigging, yardRigging } from "./rigging.ts";
+import { levelsOf, mastAt, standingRigging, yardRigging, shroudsBy } from "./rigging.ts";
 import { CLOTH_TILE, PLANK_TILE, grating, planks, sailcloth, sidePlanks } from "./textures.ts";
 import { buildFlags, type Flags } from "./flags.ts";
+import { INBOARD, slope } from "./fine/boatmen.ts";
+import { sparsOf } from "./fine/spars.ts";
+import type { SailMaker } from "./fine/sails.ts";
+import type { HullMaker } from "./fine/hull.ts";
 import { HAMMOCKS, nettingAt, sheerAt } from "./rail.ts";
 import { blocks } from "./blocked.ts";
 import { oarPoses } from "./oars.ts";
@@ -60,6 +67,8 @@ export interface ShipModel {
   update(state: RigState): void;
   /** Her ensign and pennant, to be hidden from her own captain's glass (main.ts). */
   flagsRoot: THREE.Group;
+  /** Her gaff and boom (the new view's), hidden from her own captain's glass likewise: he would stoop under the boom. */
+  sparsRoot: THREE.Group;
   /** The sails' own pale glow, as a share of the day's (night.ts, `sailGlow`). */
   glow(share: number): void;
   /** Fade toward the colour of the air: 1 plain, 0 gone (the frame's `air`). */
@@ -82,6 +91,8 @@ export interface ShipModel {
   seeThrough(hole: { x: number; y: number; r: number; opacity: number } | null): void;
   /** Whether a ray (in the scene) strikes one of her sails as drawn now (T119). */
   sailHit(ray: THREE.Raycaster): boolean;
+  /** Her sails' cloth, each with its id (the new view's shot holes in it, fine/harm.ts). */
+  canvas(): { id: string; mesh: THREE.Mesh }[];
   dispose(): void;
 }
 
@@ -90,11 +101,15 @@ const COLORS = {
   sail: 0xffffff, standing: 0x1a140f, running: 0x75644a, furl: 0xe2dac6, port: 0x0b0a09,
 };
 
-interface SailMesh { shape: SailShape; meshes: THREE.Mesh[]; yard?: THREE.Mesh; furl?: THREE.Mesh }
+interface SailMesh { shape: SailShape; meshes: THREE.Mesh[]; yard?: THREE.Mesh; furl?: THREE.Mesh; /** The new view's gaff, boom or lug yard (fine/spars.ts). */ spars: THREE.Mesh[] }
 
 export interface BuildOptions {
   /** Our own ship: her sails and spars cast shadows on her deck. */
   own?: boolean;
+  /** The new view's sails and flags (docs/design/the-naval-view.md); without it, the page's own. */
+  sails?: SailMaker;
+  /** The new view's hull, rail and guns; without it, the page's own. */
+  hull?: HullMaker;
 }
 
 export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
@@ -135,8 +150,8 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   const fine = new THREE.Group(); // what is left off a far ship
   root.add(fine);
 
-  if (h.open) buildBoat(shape, root, addKit);
-  else buildHull(shape, outline, root, fine, { lambert, addKit, shadows });
+  if (h.open) buildBoat(shape, root, addKit, o.hull);
+  else buildHull(shape, outline, root, fine, { lambert, addKit, shadows, maker: o.hull, own: o.own ?? false });
 
   // Masts in sections, so a section carried away can be taken out.
   const mastMat = lambert(COLORS.mast);
@@ -144,14 +159,16 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   // The caps, tops and crosstrees: one kit for a ship in sight, one a mast for our own, kept with its mast as one
   // part in the glass's way (blocked.ts, T117).
   const shared = new Kit();
+  // In the new view, what stands on a mast's upper sections, apart, so that it goes with them (fine/wreck.ts).
+  const aloft: { at: P3; meshes: THREE.Mesh[] }[] = [];
   for (const m of shape.masts) {
-    const spars = o.own ? new Kit() : shared;
+    const spars = o.own ? new Kit() : shared, upper = o.own && o.hull ? new Kit() : spars;
     let from = h.open ? 0.2 : h.deck - 0.2;
     const L = levelsOf(shape, m);
     m.tops.forEach((top, level) => {
       const r = m.radius * (1 - 0.28 * level);
       const len = top - from;
-      const g = new THREE.CylinderGeometry(r * 0.78, r, len, 10);
+      const g = new THREE.CylinderGeometry(r * 0.78, r, len, o.hull ? 24 : 10);
       const mesh = new THREE.Mesh(g, mastMat);
       const mid = from + len / 2;
       mesh.position.set(mastAt(shape, m, mid), mid, 0);
@@ -159,10 +176,12 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       shadows(mesh, true, false);
       root.add(blocks(mesh, mastWord(shape, m.id)));
       sections.push({ mast: m.id, level, mesh });
+      const bands = level === 0 && !h.open ? o.hull?.woolding(r, r * 0.78, len) : null;
+      if (bands) mesh.add(shadows(new THREE.Mesh(bands, stuffMat("rope")), false, true));
       // The cap at the head of each section but the last.
       if (level < m.tops.length - 1) {
         const cap = new THREE.BoxGeometry(r * 4.2, 0.35, r * 2.4);
-        spars.add("darkWood", cap, mastAt(shape, m, top) - r * 0.9, 0, top - 0.2);
+        (level > 0 ? upper : spars).add("darkWood", cap, mastAt(shape, m, top) - r * 0.9, 0, top - 0.2);
       }
       from = level === 0 ? (L.top ?? top - 0.12 * len) : (L.crosstrees ?? top - 0.1 * len);
     });
@@ -175,16 +194,17 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       spars.add("darkWood", plat, tx - 0.3 * L.topHalf, 0, L.top);
       box(spars, "darkWood", 0.55 * L.topHalf, 2 * L.topHalf, 0.14, tx - 0.55 * L.topHalf, 0, L.top - 0.07);
       const cx = mastAt(shape, m, L.crosstrees!);
-      for (const dx of [-0.5, 0.35]) box(spars, "darkWood", 0.12, 2 * L.crossHalf, 0.12, cx + dx, 0, L.crosstrees!);
-      for (const dy of [-0.3, 0.3]) box(spars, "darkWood", 1.4, 0.12, 0.14, cx - 0.1, dy, L.crosstrees!);
+      for (const dx of [-0.5, 0.35]) box(upper, "darkWood", 0.12, 2 * L.crossHalf, 0.12, cx + dx, 0, L.crosstrees!);
+      for (const dy of [-0.3, 0.3]) box(upper, "darkWood", 1.4, 0.12, 0.14, cx - 0.1, dy, L.crosstrees!);
     }
     if (o.own) for (const mesh of addKit(spars)) blocks(mesh, mastWord(shape, m.id));
+    if (upper !== spars && L.crosstrees !== null) { const meshes = addKit(upper); for (const mesh of meshes) blocks(mesh, mastWord(shape, m.id)); aloft.push({ at: [mastAt(shape, m, L.crosstrees), 0, L.crosstrees], meshes }); }
   }
   let bowsprit: THREE.Mesh | null = null;
   if (shape.bowsprit) {
     const { from, to } = shape.bowsprit;
     const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    const g = new THREE.CylinderGeometry(0.12, Math.max(0.15, len / 60), len, 8);
+    const g = new THREE.CylinderGeometry(0.12, Math.max(0.15, len / 60), len, o.hull ? 20 : 8);
     bowsprit = new THREE.Mesh(g, mastMat);
     bowsprit.position.set((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, 0);
     bowsprit.rotation.z = -Math.atan2(to[0] - from[0], to[1] - from[1]);
@@ -205,9 +225,23 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
     l.frustumCulled = false;
     return l;
   };
-  if (rig.lines.length) root.add(lines(rig.lines, standingMat));
+  const standing = rig.lines.length ? lines(rig.lines, standingMat) : null;
+  if (standing) root.add(standing);
   const ratlines = rig.ratlines.length ? lines(rig.ratlines, standingMat) : null;
   if (ratlines) fine.add(ratlines);
+  // In the new view the rigging of a mast shot away goes with it.
+  let gone = "";
+  const takeDown = (lost: readonly string[]) => {
+    if (!o.hull || lost.join() === gone) return;
+    gone = lost.join();
+    for (const [l, all] of [[standing, rig.lines], [ratlines, rig.ratlines]] as const) {
+      if (!l) continue;
+      const at = l.geometry.getAttribute("position") as THREE.BufferAttribute, left = leftStanding(shape, all, lost);
+      for (let i = 0; i < at.count; i++) { const p = left[i]; if (p) at.setXYZ(i, p[0], p[2], p[1]); else at.setXYZ(i, 0, -4 - 0.001 * (i % 2), 0); }
+      at.needsUpdate = true;
+    }
+    for (const x of aloft) for (const m of x.meshes) m.visible = stands(shape, lost, x.at);
+  };
 
   // Sails: each a grid of points, so it can belly; cloth on it.
   const cloth = sailcloth();
@@ -224,12 +258,27 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   if (uHole.z > 0.0) gl_FragColor.a *= mix(1.0, uHole.w, 1.0 - smoothstep(uHole.z * 0.92, uHole.z, distance(gl_FragCoord.xy, uHole.xy)));`);
     };
   }
+  // In the new view a sail with a hole hides what is beyond it all round the hole, whatever is drawn after it: other ships' ropes come first
+  // and the smoke last, so once the sails are laid their depth is written, but for the hole.
+  let veils: THREE.Mesh[] | null = null;
+  const veil = (on: boolean): void => {
+    if (on && !veils) {
+      const m = new THREE.ShaderMaterial({ uniforms: { uHole: hole }, side: THREE.DoubleSide, colorWrite: false, transparent: true,
+        vertexShader: "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        fragmentShader: "uniform vec4 uHole; void main() { if (distance(gl_FragCoord.xy, uHole.xy) < uHole.z) discard; gl_FragColor = vec4(1.0); }" });
+      veils = sails.flatMap((s) => s.meshes.map((mesh) => { const v = new THREE.Mesh(mesh.geometry, m); v.frustumCulled = false; v.renderOrder = 1.7; mesh.add(v); return v; }));
+    }
+    for (const v of veils ?? []) v.visible = on;
+    for (const s of sails) for (const mesh of s.meshes) mesh.renderOrder = on ? 1.6 : 0;
+  };
   const yardMat = lambert(COLORS.yard);
   const furlMat = lambert(COLORS.furl);
+  const sparsRoot = new THREE.Group(); root.add(sparsRoot);
   const sails: SailMesh[] = shape.sails.map((s) => {
     const parts = s.kind === "studding" ? [s.points.slice(0, 4), s.points.slice(4)] : [s.points];
     const meshes = parts.map((pts) => {
-      const g = sailGeometry(pts);
+      const g = o.sails ? o.sails.geometry(s.kind, s.id, pts) : sailGeometry(pts);
+      if (o.sails && s.kind !== "studding") g.userData.bears = shroudsBy(shape, s.mast);
       const mesh = new THREE.Mesh(g, sailMat);
       shadows(mesh, true, false);
       root.add(mesh);
@@ -238,19 +287,25 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
     let yard: THREE.Mesh | undefined, furl: THREE.Mesh | undefined;
     if (s.yard) {
       const r = Math.max(0.08, Math.min(0.24, s.yard.length / 90));
-      yard = new THREE.Mesh(yardGeometry(s.yard.length, r), yardMat);
+      yard = new THREE.Mesh(yardGeometry(s.yard.length, r, o.hull ? 18 : 8), yardMat);
       yard.position.set(s.pivot!, s.yard.z, 0);
       shadows(yard, true, false);
       root.add(yard);
       // The sail furled on its yard: a roll of canvas along its top.
-      const fg = new THREE.CylinderGeometry(r * 2.2, r * 2.2, s.yard.length * 0.86, 8);
-      fg.rotateX(Math.PI / 2);
-      fg.translate(0, r * 1.2, 0);
+      const fg = o.hull ? o.hull.furl(s.yard.length, r) : new THREE.CylinderGeometry(r * 2.2, r * 2.2, s.yard.length * 0.86, 8);
+      if (!o.hull) { fg.rotateX(Math.PI / 2); fg.translate(0, r * 1.2, 0); }
       furl = new THREE.Mesh(fg, furlMat);
       yard.add(furl);
       blocks(yard, yardWord(shape, s));
     }
-    return { shape: s, meshes, yard, furl };
+    // The new view gives a gaff sail its gaff and boom, and a lug its yard: a length of one, stretched to the sail's corners as it swings.
+    const spars = o.sails && s.kind === "fore-aft" ? sparsOf(s.id, s.points).map((sp) => {
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(sp.r * 0.7, sp.r, 1, 14), mastMat);
+      shadows(mesh, true, false);
+      sparsRoot.add(mesh);
+      return mesh;
+    }) : [];
+    return { shape: s, meshes, yard, furl, spars };
   });
 
   // The running rigging: rewritten as the yards swing.
@@ -272,7 +327,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   if (shape.guns.length) {
     for (const side of ["larboard", "starboard"] as const) for (const out of [false, true]) for (const whole of chaseIds.size ? [true, false] : [true]) {
       const kit = new Kit();
-      for (const g of shape.guns.filter((x) => x.side === side && (whole || !chaseIds.has(x.id)))) gun(kit, g, out);
+      for (const g of shape.guns.filter((x) => x.side === side && (whole || !chaseIds.has(x.id)))) (o.hull?.gun ?? gun)(kit, g, out);
       const grp = new THREE.Group();
       addKit(kit, grp);
       grp.visible = whole && !out;
@@ -285,7 +340,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       const make = (atPort: boolean, out: boolean) => {
         const kit = new Kit();
         // At the chase port: built as a starboard gun at the origin, then turned to point fore or aft.
-        gun(kit, atPort ? { ...g, x: 0, y: 0 } : g, out);
+        (o.hull?.gun ?? gun)(kit, atPort ? { ...g, x: 0, y: 0 } : g, out);
         const grp = new THREE.Group();
         addKit(kit, grp);
         if (atPort) { grp.rotation.y = c.port === "bow" ? Math.PI / 2 : -Math.PI / 2; grp.position.set(c.x, 0, c.y); }
@@ -313,7 +368,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
     wheels = w.wheels;
   }
 
-  const flags: Flags = buildFlags(shape, keep);
+  const flags: Flags = buildFlags(shape, keep, o.sails ? 4 : 1);
   root.add(flags.root);
 
   const levelOf = (section: string) => (section.endsWith("-topgallant") ? 2 : section.endsWith("-top") ? 1 : 0);
@@ -324,9 +379,10 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   const oarMesh = () => {
     const loom = new THREE.CylinderGeometry(0.028, 0.035, oarLength, 6);
     loom.rotateX(Math.PI / 2);
-    loom.translate(0, 0, oarLength * 0.2); // a fifth inboard of the rowlock, the rest outboard
+    const over = o.hull ? 0.5 - INBOARD : 0.2;
+    loom.translate(0, 0, oarLength * over); // a fifth inboard of the rowlock, the rest outboard
     const blade = new THREE.BoxGeometry(0.02, 0.14, oarLength * 0.22);
-    blade.translate(0, 0, oarLength * 0.59);
+    blade.translate(0, 0, oarLength * (over + 0.39));
     const g = new THREE.Group();
     g.add(new THREE.Mesh(loom, oarMat), new THREE.Mesh(blade, oarMat));
     return g;
@@ -342,11 +398,11 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       root.add(oarGroup);
     }
     oarGroup.visible = true;
-    const out = oarLength * 0.8, z0 = new THREE.Vector3(0, 0, 1);
+    const fineOars = !!o.hull, out = oarLength * 0.8, z0 = new THREE.Vector3(0, 0, 1);
     poses.forEach((p, i) => {
       const o = oarGroup!.children[i]!, half = halfBreadthAt(h.outline, p.x), sw = (p.swing * Math.PI) / 180;
       // The blade at the water on the pull, lifted a little on the recovery.
-      const drop = Math.min(0.95, (h.rail + 0.05 - 0.2 * Math.min(0, p.dip)) / out);
+      const drop = fineOars ? slope(h.rail, h.lwl, p.dip) : Math.min(0.95, (h.rail + 0.05 - 0.2 * Math.min(0, p.dip)) / out);
       const dir = new THREE.Vector3(-Math.sin(sw), -drop, p.side * Math.cos(sw)).normalize();
       o.position.set(p.x, h.rail, p.side * half);
       o.quaternion.setFromUnitVectors(z0, dir);
@@ -364,7 +420,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   });
   // Shot holes (T17): one mesh of instances, two faces a hole, the outside and the inside of her side.
   const HOLES = 60;
-  const holeMat = new THREE.MeshLambertMaterial({ map: holeMap(), alphaTest: 0.5, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const holeMat = new THREE.MeshLambertMaterial({ map: o.hull ? holeCloth() : holeMap(), alphaTest: 0.5, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   materials.push({ m: holeMat, base: holeMat.color.clone() });
   const holeMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.42, 0.42), holeMat, HOLES * 2);
   holeMesh.count = 0;
@@ -384,7 +440,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   const holes = (list: readonly { x: number; side: 1 | -1; z: number; scar?: true }[]) => {
     if (list.length === holesShown) return;
     holesShown = list.length;
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), tilt = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
     let n = 0, scars = 0;
     for (const hole of list.slice(0, HOLES)) {
       const x = Math.max(-h.lwl / 2 + 0.5, Math.min(h.lwl / 2 - 0.5, hole.x));
@@ -396,10 +452,10 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
         scarMesh.setMatrixAt(scars++, m);
         continue;
       }
-      for (const face of [1, -1]) {
+      for (const face of [1, -1] as const) {
         // The plane faces the scene's +z (her starboard): turned for the larboard side, and again for the inside.
         q.setFromAxisAngle(up, hole.side * face > 0 ? 0 : Math.PI);
-        m.compose(new THREE.Vector3(x + form.rake(x, z), z, hole.side * (half + face * 0.03)), q, one);
+        m.compose(new THREE.Vector3(x + form.rake(x, z), z, hole.side * (half + face * 0.03)), o.hull ? q.multiply(tilt.setFromAxisAngle(new THREE.Vector3(0, 0, 1), fitted(hole, face).tilt + Math.PI * fitted(hole, face).turn)) : q, o.hull ? new THREE.Vector3(fitted(hole, face).wide, fitted(hole, face).high, 1) : one);
         holeMesh.setMatrixAt(n++, m);
       }
     }
@@ -414,10 +470,13 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
     root,
     chaseDrawn,
     holes,
+    canvas: () => sails.flatMap((s) => s.meshes.map((mesh, k) => ({ id: `${s.shape.id}${k || ""}`, mesh }))),
     flagsRoot: flags.root,
+    sparsRoot,
     shape,
     update(state) {
       const lost = new Set(state.lost);
+      takeDown(state.lost);
       for (const sec of sections) {
         const gone = [...lost].some((id) => id.startsWith(`${sec.mast}-`) && levelOf(id) <= sec.level);
         sec.mesh.visible = !gone && stepped;
@@ -427,7 +486,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       for (const sm of sails) {
         const s = sm.shape, look = state.sails[s.id] ?? { shown: false, reef: 0, gear: false, flogging: false };
         const brace = state.braces[s.group] ?? (s.kind === "fore-aft" ? 0 : 90);
-        const mastGone = sections.some((sec) => sec.mast === s.mast && !sec.mesh.visible && sec.level <= 1);
+        const mastGone = o.hull && s.yard ? s.yard.z > stumpOf(shape, s.mast, state.lost) : sections.some((sec) => sec.mast === s.mast && !sec.mesh.visible && sec.level <= 1);
         if (sm.yard) {
           sm.yard.visible = !mastGone;
           sm.yard.rotation.y = -((brace - 90) * Math.PI) / 180;
@@ -442,6 +501,13 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
           }
         }
         const show = (look.shown || look.gear || !!look.torn) && !mastGone;
+        if (sm.spars.length) sparsOf(s.id, swingForeAft(s.points, brace)).forEach((sp, i) => {
+          // A lug's yard comes down with its sail; a gaff and boom stand.
+          const mesh = sm.spars[i]!; mesh.visible = !mastGone && (show || sm.spars.length > 1);
+          const a = new THREE.Vector3(sp.from[0], sp.from[2], sp.from[1]), b = new THREE.Vector3(sp.to[0], sp.to[2], sp.to[1]), d = b.clone().sub(a);
+          mesh.position.copy(a).add(b).multiplyScalar(0.5); mesh.scale.set(1, d.length(), 1); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+        });
+        const sprit = shape.bowsprit, steeve = sprit && s.mast === "bowsprit" ? (sprit.to[1] - sprit.from[1]) / (sprit.to[0] - sprit.from[0]) : undefined;
         const parts = s.kind === "studding" ? [s.points.slice(0, 4), s.points.slice(4)] : [s.points];
         parts.forEach((pts, i) => {
           const mesh = sm.meshes[i]!;
@@ -449,9 +515,10 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
           if (!show) return;
           mesh.material = look.torn ? tornMat : sailMat;
           // Rags hang half the sail's height from the yard.
-          let p: P3[] = reefSail(pts, look.torn ? 3 : look.gear ? 4.5 : look.reef);
-          p = s.kind === "fore-aft" ? swingForeAft(p, brace) : swingSquare(p, s.pivot ?? p[0]![0], brace);
-          writeSail(mesh.geometry, p, state.windFrom, look.flogging ? state.time : null, s.id.length);
+          let p: P3[] = o.sails && look.gear && !look.torn ? clewed(pts, s.kind, steeve) : reefSail(pts, look.torn ? 3 : look.gear ? 4.5 : look.reef);
+          p = s.kind === "fore-aft" ? (o.sails && look.gear && pts.length < 4 ? p : swingForeAft(p, brace)) : swingSquare(p, s.pivot ?? p[0]![0], brace);
+          if (o.sails) o.sails.write(mesh.geometry, p, state.windFrom, !!look.flogging, state.time, s.id.length);
+          else writeSail(mesh.geometry, p, state.windFrom, look.flogging ? state.time : null, s.id.length);
           // A course's sheets to the side abaft its mast, when it is set.
           if (s.kind === "square" && look.shown && !look.gear && s.yard && s.yard.z < (levelsOf(shape, shape.masts.find((m) => m.id === s.mast)!).top ?? 0) && p.length >= 4) {
             for (const [k, side] of [[2, 1], [3, -1]] as const) {
@@ -500,6 +567,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
     },
     seeThrough(h) {
       const on = !!h && h.opacity < 1;
+      if (o.sails) veil(on);
       hole.value.set(h?.x ?? 0, h?.y ?? 0, on ? h!.r : 0, h?.opacity ?? 1);
       for (const m of [sailMat, tornMat]) {
         if (m.transparent === on) continue;
@@ -531,6 +599,8 @@ interface HullKit {
   lambert: (color: number, extra?: THREE.MeshLambertMaterialParameters) => THREE.MeshLambertMaterial;
   addKit: (kit: Kit, parent?: THREE.Object3D, cast?: boolean) => THREE.Mesh[];
   shadows: (mesh: THREE.Object3D, cast: boolean, receive: boolean) => THREE.Object3D;
+  maker?: HullMaker | undefined;
+  own: boolean;
 }
 
 /** Where the wheel stands: abaft the mizzen on the quarterdeck, or well aft in a ship with none. */
@@ -544,7 +614,13 @@ function yardWord(shape: ShipShape, s: SailShape): string {
   return s.id.endsWith("-course") ? `${s.mast} yard` : `${s.id.replace(/-/g, " ")} yard`;
 }
 
-function wheelPlace(shape: ShipShape): { x: number; z: number } {
+/** Where the capstan stands along her in the new view, or null if she has none: clear of the binnacle, which in a brig would share its place. */
+export function capstanPlace(shape: ShipShape): number | null {
+  const main = shape.masts.find((m) => m.id === "main"), mizzen = shape.masts.find((m) => m.id === "mizzen" && m.tops.length >= 3), L = shape.hull.lwl;
+  return !main || shape.hull.open ? null : mizzen ? (main.x + mizzen.x) / 2 : Math.max(main.x - 0.12 * L, Math.min(wheelPlace(shape).x + 1.2 + 2.1, main.x - 1.5));
+}
+
+export function wheelPlace(shape: ShipShape): { x: number; z: number } {
   const h = shape.hull;
   const mizzen = shape.masts.find((m) => m.id === "mizzen" && m.tops.length >= 3);
   const x = mizzen ? mizzen.x - 2.6 : -0.36 * h.lwl;
@@ -564,6 +640,9 @@ function hullForm(h: ShipShape["hull"]) {
   const rake = (x: number, z: number) => (x > 0.3 * L ? 0.22 * Math.max(0, z) * (x / L - 0.3) / 0.2 : x < -0.4 * L ? -0.12 * Math.max(0, z) * (-x / L - 0.4) / 0.1 : 0);
   return { sheer, top, tumble, rake };
 }
+
+/** Half her breadth `x` forward of midships at a height above the water (m), as her side is drawn. */
+export function sideAt(shape: ShipShape, x: number, z: number): number { return halfBreadthAt(shape.hull.outline, Math.max(-shape.hull.lwl / 2 + 0.5, Math.min(shape.hull.lwl / 2 - 0.5, x))) * hullForm(shape.hull).tumble(z); }
 
 /** A shot hole and its splinters: a ragged black hole in a ring of raw wood, clear beyond. */
 let holeTexture: THREE.Texture | null = null;
@@ -645,22 +724,28 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
       }
       run += seg;
     }
-    const g = new THREE.BufferGeometry();
+    const form = { sheer, top, tumble, rake, bandLo, bandHi };
+    const g = k.maker ? k.maker.side(shape, outline, form) : new THREE.BufferGeometry();
+    if (!k.maker) {
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
     g.computeVertexNormals();
+    }
     // The sides are wound with their front faces inward: the outside is drawn from their backs in
     // the hull's colours, the inside of the bulwarks in red ochre, as the navy painted them.
     const outside = k.lambert(0xffffff, { side: THREE.BackSide, vertexColors: true, map: sidePlanks() });
     const inside = k.lambert(COLORS.inside);
+    k.maker?.tell(outside, shape, form, false);
+    k.maker?.tell(inside, shape, form, true);
     // In the glass's way (T117): her bows forward, the bulwark elsewhere.
     const side = (at: THREE.Vector3) => (at.x > 0.4 * shape.hull.lwl ? "bow" : "bulwark");
     root.add(blocks(k.shadows(new THREE.Mesh(g, outside), false, true), side), blocks(k.shadows(new THREE.Mesh(g, inside), false, true), side));
   }
   // The ports of the upper deck, black in the band; their lids open when the guns are out (not shown).
   const fit = new Kit();
-  for (const g of upper) {
+  if (k.maker) k.maker.fit(fit, shape, outline, { sheer, top, tumble, rake, bandLo, bandHi }, k.own);
+  else for (const g of upper) {
     const y = halfBreadthAt(h.outline, g.x) * tumble(g.z) + 0.04;
     const port = new THREE.PlaneGeometry(0.7, 0.62);
     port.rotateY(g.y > 0 ? 0 : Math.PI);
@@ -712,7 +797,7 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
   }
   // The cap rail along the bulwarks, and the hammock nettings on it.
   const n = outline.length;
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n && !k.maker; i++) {
     const a = outline[i]!, b = outline[(i + 1) % n]!;
     if (Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[0] + L / 2) < 0.5) {
       // The taffrail across the stern.
@@ -736,14 +821,15 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
   }
   // The stern lantern and the ensign staff.
   const stern = -L / 2, sternZ = top + sheer(stern);
-  lantern(fit, stern + rake(stern, sternZ) + 0.1, 0, sternZ + 0.1, Math.max(0.6, L / 45));
+  (k.maker?.lantern ?? lantern)(fit, stern + rake(stern, sternZ) + 0.1, 0, sternZ + 0.1, Math.max(0.6, L / 45));
   // The wheel's binnacle; the capstan; the gratings and the boats in the waist.
   const w = wheelPlace(shape);
-  binnacle(fit, w.x + 1.2, 0, w.z);
+  (k.maker?.binnacle ?? binnacle)(fit, w.x + 1.2, 0, w.z);
   const main = shape.masts.find((m) => m.id === "main"), fore = shape.masts.find((m) => m.id === "fore");
   const mizzen = shape.masts.find((m) => m.id === "mizzen" && m.tops.length >= 3);
   if (main) {
-    const cx = mizzen ? (main.x + mizzen.x) / 2 : main.x - 0.12 * L;
+    // In the new view it stands clear of the binnacle, which in a brig would share its place.
+    const cx = k.maker ? capstanPlace(shape)! : mizzen ? (main.x + mizzen.x) / 2 : main.x - 0.12 * L;
     const cz = r && cx < r.aftOf ? r.deck : h.deck;
     capstan(fit, cx, 0, cz, Math.min(1, h.beam / 11));
   }
@@ -760,7 +846,7 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
       for (const side of [-0.9, 0.9]) rod(fit, "wood", 0.14, [to + 0.5, side, boomZ], [from - 0.5, side, boomZ]);
       boats.forEach((b, i) => {
         const len = Math.min(b.length, span + 2) * (i === 0 ? 1 : 0.82);
-        boatHull(fit, len, to + span / 2, 0, boomZ + 0.15 + i * 0.35, 0, "paint", "paleWood");
+        if (k.maker) { if (i === 0) k.maker.boat(fit, len, to + span / 2, 0, boomZ + 0.30, boomZ + 0.10); } else boatHull(fit, len, to + span / 2, 0, boomZ + 0.15 + i * 0.35, 0, "paint", "paleWood");
       });
     }
   }
@@ -776,17 +862,18 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
 }
 
 /** An open boat: her hull from the boatbuilder's sections, thwarts and gunwale. */
-function buildBoat(shape: ShipShape, root: THREE.Group, addKit: HullKit["addKit"]): void {
+function buildBoat(shape: ShipShape, root: THREE.Group, addKit: HullKit["addKit"], maker?: HullMaker): void {
   const kit = new Kit();
   // Her hull's bottom below the water: the sections rise from her keel to the gunwale at the rail's height.
   const depth = Math.max(0.55, 0.12 * shape.hull.lwl);
-  boatHull(kit, shape.hull.lwl, 0, 0, shape.hull.rail - depth - 0.15 * depth, 0, "paint", "paleWood");
+  if (maker) maker.boat(kit, shape.hull.lwl, 0, 0, shape.hull.rail - depth - 0.15 * depth, null);
+  else boatHull(kit, shape.hull.lwl, 0, 0, shape.hull.rail - depth - 0.15 * depth, 0, "paint", "paleWood");
   addKit(kit, root);
 }
 
 /** A yard, thickest in its slings and tapered to its arms, lying across the ship (local z). */
-function yardGeometry(length: number, r: number): THREE.BufferGeometry {
-  const g = new THREE.CylinderGeometry(r, r, length, 7, 8);
+function yardGeometry(length: number, r: number, round = 8): THREE.BufferGeometry {
+  const g = new THREE.CylinderGeometry(r, r, length, round === 8 ? 7 : round, round === 8 ? 8 : 14);
   const p = g.getAttribute("position") as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
     const t = (2 * p.getY(i)) / length, k = 1 - 0.55 * t * t;
