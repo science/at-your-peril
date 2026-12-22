@@ -2400,6 +2400,20 @@ guns for an hour and a half with 17 guns loaded and silent. Seed 8 is another.
 
 Tests first, at seeds 5 and 8 of the first command, and one in which the likeliest sail was the right one and nothing is said.
 
+### T185. When the chase is plainly getting away, the master says so, and the first lieutenant asks whether to go back for the beaten brig (at-your-peril-21, `worktrees/cheer-doubt`, after T184) (found in T171, 2026-12-21)
+
+With T171 the commonest first try, the brig first, ends with the *Furet* running to windward. Played to nightfall, the letter
+and the Admiral's answer read well, but on deck two things go unsaid:
+
+1. **That she cannot be caught.** The master says once that she "has the heels of us". He should add, when the watch's own bearings and
+   ranges show it, that she lies closer to the wind and is gaining, and that we shall not come up with her.
+2. **That the brig lies there beaten.** The *Vigilante* struck at 10:20 and lay until the fog two hours later, and nobody offered to take
+   possession of him. The first lieutenant asks whether to give up the chase and go back for him. Find out first why
+   no offer was made: the cutter had gone to the *Marie-Jeanne*. If she was away, he says so and what he proposes; if she was
+   back, the offer has a fault.
+
+Each is said once, and again only if things change. They go by what can be seen from our deck.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
