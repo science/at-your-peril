@@ -372,8 +372,17 @@ const ROUND_STERN = 25;
  */
 const KEEP_OUT = 40;
 const BEAR_AWAY = 50;
-/** Beating up to the gate he stands no further than this either side of the wind's line through it (m). */
-const RETURN_LANE = 80;
+/**
+ * And only within this of her (m; ESTIMATE, about two of her lengths). Further off there is nothing to keep clear of,
+ * and the line of her keel is no more than a line: beating up to a ship head to wind he crosses it on every board, and
+ * bore away at each crossing till he had lost all he had made (T180).
+ */
+const KEEP_OUT_WITHIN = 100;
+/**
+ * Beating up to the gate he stands no further than this either side of the wind's line through it (m), or than this
+ * share of the way still to go (ESTIMATE): in 80 m a boat goes about every minute and a half (T180).
+ */
+const RETURN_LANE = 80, RETURN_LANE_SHARE = 0.25;
 /** Coming back on a coast he looks again at the water between him and the ship this often (s). ESTIMATE. */
 const ROUND_EVERY = 15;
 /** He lays his way round again when what he makes for has moved this far from where it was (m). ESTIMATE. */
@@ -1879,7 +1888,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   let aim = o.standingOff ? { x: -half, y: lee * STAND_BY }
     : o.runIn ? place
     : out < 0 && b.x > -(half + ROUND_STERN) ? { x: -(half + ROUND_STERN + 15), y: -lee * 15 }
-    : out < keepOut ? { x: b.x + Math.sign(gate.x) * BEAR_AWAY, y: lee * (Math.max(out, 0) + BEAR_AWAY) }
+    : out < keepOut && Math.hypot(b.x, b.y) < KEEP_OUT_WITHIN ? { x: b.x + Math.sign(gate.x) * BEAR_AWAY, y: lee * (Math.max(out, 0) + BEAR_AWAY) }
     : gate;
   const mine = groundVelocity(boat.ship, streamAt(world, boat.ship)), hers = groundVelocity(T, streamAt(world, T));
   const ve = mine.east - hers.east, vn = mine.north - hers.north, over = Math.hypot(ve, vn); // his way over hers
@@ -1929,7 +1938,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   else if (avoid) keep(boat.crew, { kind: "course", heading: bearingTo(boat.ship, to) }); // the helm over, away from her: no tack
   else if (round) navigateTo(boat.crew, boat.ship, env, round, RETURN_LANE);
   else if (headed) keep(boat.crew, { kind: "wind", twa: side * boat.crew.weatherliness.closeHauledTwa });
-  else navigateTo(boat.crew, boat.ship, env, to, RETURN_LANE);
+  else navigateTo(boat.crew, boat.ship, env, to, Math.max(RETURN_LANE, RETURN_LANE_SHARE * r));
   // Slowing as he closes: the sheets fly whenever he has more way than the distance still to go allows. A boat
   // with her sheets flying loses her way slowly, so he begins before the gate. Standing by, the distance is to
   // his station; else to his place, by the gate if he has not made it.

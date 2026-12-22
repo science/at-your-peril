@@ -214,6 +214,20 @@ describe("coming back to a ship riding head to wind (T141: the landing's 28th, p
   it.each([[1, 2750, 0], [2, 2700, -600]])("a mile and a half to leeward, as far as she is pulled in to a landing, she is pulled home (about an hour and a half dead to windward in force 4; under sail, not in three) (seed %i)", (seed, x, y) => {
     expect(homeward(toTheRidingShip(seed, { x, y }), 2 * 3600).home).toBe(true);
   }, 600_000);
+
+  // T180: beating up, she crosses the line of the ship's keel on every board, and was told each time to bear away as if
+  // she were close under her stern: three hours and no nearer.
+  it.each([[2, 5600, 0], [3, 5600, 0]])("from further than she is pulled, she beats up under her lugs: more than half a mile nearer in forty minutes (seed %i)", (seed, x, y) => {
+    const w = toTheRidingShip(seed, { x, y }), off = () => Math.hypot(boatVessel(w)!.ship.x - ours(w).ship.x, boatVessel(w)!.ship.y - ours(w).ship.y);
+    const from = off();
+    homeward(w, 2400);
+    expect(officerOf(w)!.oars ?? false).toBe(false);
+    expect(from - off()).toBeGreaterThan(926);
+  }, 600_000);
+
+  it("and is home within two hours and a half, pulling the last two miles", () => {
+    expect(homeward(toTheRidingShip(1, { x: 4260, y: 0 }), 2.5 * 3600).home).toBe(true);
+  }, 600_000);
 });
 
 describe("no way round to be found (mission 2's agent UAT, 2026-12-18)", () => {

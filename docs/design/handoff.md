@@ -610,6 +610,27 @@ choices left for the user are in `docs/review/mission-2-nights-played.md`. In th
   deep-sea lead offered without heaving to again; the no to "Shall I fill and stand off?".
 
 Tests: `test/cli/landing-words.test.ts`.
+### T180: a boat beats home to windward (2026-12-22, recalibrate worktree)
+
+- **The cutter was sound.** Beating to a mark a mile and a half dead to windward by the pilot alone she is there in 66 to
+  121 minutes in 7, 12 and 16 knots of wind. A tack takes about half a minute and loses a few metres at most.
+- **The fault was in the officer's way home** (`comeAlongside`, `src/orders/boat-officer.ts`). Close under the ship's lee,
+  or astern of her, he bears away to a point 50 m further out. That was judged by how far he lay from the line of her keel
+  and not by how far off she was. A ship at anchor lies head to wind, so a boat beating up from leeward crosses that line
+  on every board, and at each crossing bore away and ran back what she had made. The rule now holds only within 100 m of
+  her (`KEEP_OUT_WITHIN`, ESTIMATE).
+- **The lane he beats in** was 80 m either side of the wind's line at any distance, so he went about every minute and a
+  half. It is now a quarter of the way still to go, and 80 m at the least (`RETURN_LANE_SHARE`, ESTIMATE). Going round a
+  point on a coast it is still 80 m.
+- **Measured,** recalled to a ship at anchor 2.3 miles dead to windward, eight runs in 7, 12 and 16 knots: never home in
+  three hours before; 81 to 136 minutes now, pulling the last two miles.
+- **The rule for pulling home within two miles (T141) is kept.** From a mile and a half it takes 43, 59 and 88 minutes in
+  7, 12 and 16 knots. Sailing up and pulling only the last 300 m takes about 112, 84 and 93. Under sail alone five runs of
+  eight were home in three hours, in 83 to 170 minutes. The others came within a few hundred metres and could not get
+  alongside. Why was not looked into; the ship lies head to wind and gives a boat no lee.
+- **Nothing else moved:** golden is the same in 21 scenarios. Boats sent to prizes and sent ahead steer by other code,
+  read and not measured here, that has no such rule.
+- **Her sail table is untouched,** and so is `ENGINE_VERSION`.
 
 ### T178 part 4: `next` taught while the boat is away (2026-12-21, landing-nights worktree)
 
@@ -750,7 +771,7 @@ The figures, each test moved and why, and what is left: `docs/review/albatross-r
 - **Tools.** `./scripts/test.sh keeper ... --speeds a,b,c,d,e`; `./scripts/test.sh escorts ... --armament 24s` (T99's
   measure; the game itself does not offer the 24s yet).
 - **Not mended:** the master cannot hold a speed under his ladder's slowest step (T177, since built: he heaves to); the cutter makes no ground to
-  windward under her lugs (T180). (`ENGINE_VERSION` went to 2 with T172 items 3 and 4.)
+  windward under her lugs (T180, since mended: above). (`ENGINE_VERSION` went to 2 with T172 items 3 and 4.)
 
 ### T173 part 6: the workers' heap limit raised to 2,048 MB (2026-12-21, perf-survey worktree)
 

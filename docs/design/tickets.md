@@ -2269,7 +2269,7 @@ split. The mend, in `src/orders/coaster.ts`: in force 7 and over she bears away 
 lugs there, and rounds to under the mizzen. All sixteen then get away. If she loses her fore lug some other way in a
 gale, she still cannot cast.
 
-### T180. A cutter beating to windward under her lugs makes almost no ground (`worktrees/recalibrate`, after T172) (found by worktrees/recalibrate in T141, 2026-12-21)
+### T180. A cutter beating to windward under her lugs makes almost no ground (done 2026-12-22 by `worktrees/recalibrate`: the officer's way home, not the cutter; handoff log, "T180") (found by worktrees/recalibrate in T141, 2026-12-21)
 
 Found on the 28th's landing. The cutter, recalled to the ship at anchor a mile and a half to windward, beat for three
 hours in winds of 7, 12 and 16 knots and was not home, even with no stream. T141 mends that case only: coming back to

@@ -321,7 +321,8 @@ come down again and no flags are used.
 
 **To a ship at anchor.** At anchor you lie head to wind and do not drift down to her. If you lie too near
 the wind for her to sail to you, and within two miles, she takes in her sails and pulls: an hour and a half
-for a mile and a half dead to windward in a fresh breeze, half that in a light one.
+for a mile and a half dead to windward in a fresh breeze, half that in a light one. From further off she beats up
+under her lugs first, making a knot or so to windward.
 
 **A line, when she is close under your lee already.** If, when you recall her, she lies within a
 heaving line's throw (about 25 metres of clear water) of your lee side, abreast of the hull, with

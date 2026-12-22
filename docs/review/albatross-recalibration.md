@@ -316,7 +316,7 @@ run, and we are on her quarter. Left to the coordinator whether to ticket it.
   (T24). From 2,750 m to leeward, 0, 30 and 48 degrees off the wind: 44, 42 and 40 minutes in 7 knots; 59, 54 and 48
   in 12; 89, 76 and 62 in 16; under sail not home in three hours in any. All 12 nights of the 28th now end, the boat
   back by 22:01 (looked for at 23:00), and the 29th's at seeds 1 to 4 by 21:45.
-- **For T180, not mended: the cutter makes no ground to windward under her lugs.** Beating dead to windward from
+- **For T180, since mended (handoff log, "T180"; the cause was her officer's way home): the cutter makes no ground to windward under her lugs.** Beating dead to windward from
   2,750 m to leeward of a ship at anchor, no stream, seed 1, metres to leeward at each half hour for two hours: in 7
   knots 3329, 3343, 3662, 3432 (mean 2.3 knots through the water); in 12, 3251, 3315, 3024, 4100 (3.5 knots); in 16,
   3386, 3710, 3958, 4469 (3.8 knots). On the 28th she was seen to tack every few minutes, on headings near 000 and 220
