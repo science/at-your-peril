@@ -617,8 +617,9 @@ be quicker. Not tried.
 - **A page is also older than its source** when `tools/deck/public` has changed (`page-age.ts`).
 - **The browser tests of both views** run in `./scripts/test.sh deck` and not in the plain suite: 52 tests, eight and a half
   minutes on dev-1, where the processor does the drawing. Three of them are the new view's.
-- **A god-view test out of date on main:** "shows the officers" in `test/viz/e2e.test.ts` waits for the master to notice studding sails forward of the beam. Since T160 he takes
-  them in himself under a plan the captain has named, so the notice never comes. It is in `./scripts/test.sh viz` only, which staging does not run. Not mended here.
+- **A god-view test was out of date on main,** and is mended (T197). "Shows the officers" in `test/viz/e2e.test.ts` waited for the master to notice studding sails forward of the
+  beam. Since T160 he takes them in himself under a plan the captain has named. It now has him notice, under topsails, that she could carry more. These tests run in
+  `./scripts/test.sh viz` only, which staging does not run: run it with any change to what the master does of himself.
 
 ### T193: four small things met by typing both missions through (2026-12-22, scripts-wait worktree)
 

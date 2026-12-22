@@ -9,7 +9,8 @@ const TAU = Math.PI * 2;
 /** A small seeded chance: the same sounds each time the page is opened. */
 export function chanceFrom(seed: number): Chance { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-/** Noise with as much in each octave (`pink`), or falling away above the lowest (`brown`): what wind and water are made of. Its end runs into its beginning. */
+/** Noise with as much in each octave (`pink`), or falling away above the lowest (`brown`): what wind and water are made of. Its end runs into its beginning.
+ * The pink is Paul Kellet's filter of three poles, with his seven constants (musicdsp.org, "Pink noise filter", 2002; no licence was found stated there). */
 export function noise(n: number, r: Chance, kind: "white" | "pink" | "brown"): Float32Array {
   const join = Math.min(4800, n >> 2), all = new Float32Array(n + join); let a = 0, b = 0, c = 0, l = 0;
   for (let i = 0; i < all.length; i++) {

@@ -200,13 +200,18 @@ describe.skipIf(!RUN)("the god-view page", () => {
     execute(session, "make sail all sail");
     execute(session, "steer SW"); // the wind right aft: he would carry it all
     execute(session, "wait 15");
-    execute(session, "steer SE"); // the wind abeam: the studding sails no longer draw
+    // Short sail by the captain's own order, and then the wind abeam: under a plan the captain named the master shifts and reefs of himself
+    // (T160: he takes in the studding sails unasked), and only notices that she could carry more than it (T197).
+    execute(session, "make sail topsails");
+    execute(session, "wait 5");
+    execute(session, "steer SE");
     execute(session, "wait 2");
     await viz(() => (window as unknown as { __viz: VizHandle }).__viz.store.goLive());
-    await page.waitForFunction(() => /studding forward of beam/.test(document.querySelector("#officers")!.textContent ?? ""), undefined, { timeout: 10_000 });
+    await page.waitForFunction(() => /topsails \(as set\).*could carry more/s.test(document.querySelector("#officers")!.textContent ?? ""), undefined, { timeout: 10_000 });
     const text = await page.textContent("#officers");
-    expect(text).toMatch(/master would carry: all plain sail/);
-    expect(text).toMatch(/\d:\d\d of 2:00/);
+    expect(text).toMatch(/master would carry: topsails \(as set\)/);
+    expect(text).toMatch(/proposes make sail: all plain sail/);
+    expect(text).toMatch(/\d:\d\d of 5:00/);
     await shot("officers");
     expect(errors).toEqual([]);
   });

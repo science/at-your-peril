@@ -4,6 +4,7 @@
  */
 import * as THREE from "three";
 
+// The sine hash: its author is not known (smoke.ts).
 const at = (n: number) => { const s = Math.sin(n) * 43758.5453; return s - Math.floor(s); };
 /** How large to draw the hole at a place on her side, for its outer (1) or inner (-1) face, against a square of 0.42 m; and whether to turn it end for end. */
 export function fit(h: { x: number; z: number }, face: 1 | -1): { wide: number; high: number; turn: 0 | 1; tilt: number } {

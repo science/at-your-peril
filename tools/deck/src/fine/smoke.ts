@@ -11,6 +11,7 @@ import { DAYLIGHT, type Light } from "./light.ts";
 const MOST = 1100, SMOKE_LIFE = 26, SPRAY_LIFE = 2.6;
 export interface Bit { kind: 0 | 1 | 1.2 | 2; x: number; y: number; z: number; dx: number; dy: number; dz: number; reach: number; size: number; born: number; seed: number; k: number; /** Spray torn off by the wind: how far it is drawn out along its way (its length to its breadth), and it is gone sooner. */ streak?: number }
 
+// The chance here and below is the sine hash, `fract(sin(x) * 43758.5453)`, copied everywhere with its constants. Its author is not known (looked for in T194).
 /** Where a bit of smoke or spray is at an age (s): its place from where it began, its half-breadth (m) and how thick it is. Pure. */
 export function bitAt(b: Bit, age: number, wind: { x: number; z: number }): { x: number; y: number; z: number; r: number; a: number } | null {
   if (age < 0) return null;

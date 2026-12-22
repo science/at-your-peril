@@ -36,6 +36,7 @@ export interface HullMaker {
 }
 
 export const PORT = { half: 0.39, low: 0.40, high: 0.42 } as const;
+// The sine hash: its author is not known (smoke.ts).
 const chance = (i: number) => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
 
 /** A section (out, up) carried along a path of body points; `up` and `out` may swell with the distance run. */
