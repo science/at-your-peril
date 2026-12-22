@@ -20,6 +20,7 @@ settled questions.
 - **She must be able to come up.** With the gauge he keeps her course, and in action never less than three knots (T80). A
   ship making no more than that would never come up, so he does not wait for her.
 - **He gives way to a boat of ours only before his beam**, the same limit at which he calls her past.
+
 ## 2026-12-22 (T184: orders that stay on the wrong ship)
 
 - **A sail already seen not to be her is not taken for her.** T144 gave an order naming an unseen escort to the only sail of

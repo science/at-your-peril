@@ -232,13 +232,12 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     if (chain) { say("load with chain shot"); if (w.officers.inquiry?.kind === "draw-shot") say("yes"); }
     say("run out the guns");
     say(`fire at the ${name} as they bear`);
-    // The sail our people took for her ("is likeliest her, sir") proves another, and she is named further off: the orders
-    // stand on the first till they are given again, as a player would who heard her named.
-    const mistaken = () => { const at = ours(w).guns?.target; return at !== undefined && at !== id && knownByName(w, ours(w), id); };
-    until(() => apart(w, id) < 600 || beaten(w, id) || mistaken(), 120);
-    if (mistaken()) {
-      say(`close the ${name}`);
-      say(`fire at the ${name} as they bear`);
+    // The sail our people took for her ("is likeliest her, sir") proves another, and she is made out further off: the
+    // officer of the watch asks whether to go for her (T184), and the yes moves the course and the guns.
+    const asked = () => w.officers.inquiry?.kind === "wrong-ship";
+    until(() => apart(w, id) < 600 || beaten(w, id) || asked(), 120);
+    if (asked()) {
+      say("yes");
       until(() => apart(w, id) < 600 || beaten(w, id), 120);
     }
     say(`keep station on the ${name}'s larboard beam, ${gap} off`);

@@ -78,14 +78,15 @@ describe("the lugger hunted first (T171): the demo's opening, the lugger, then t
     expect(given).not.toContain("close the Vigilante");
   }, 300_000);
 
-  it("gives the orders again when the ship our people took for the Furet proves another, and she is named (seed 5)", () => {
-    // "The chasse-marée on the larboard beam is likeliest her, sir": the Deux Frères. The Furet is made out a quarter of
-    // an hour later, and the orders to close and fire stand on the merchant till they are given again.
+  it("goes to the Furet herself, ordered once, where our people had taken a merchant of her rig for her (seed 5; T184)", () => {
+    // Before T184 the orders to close and fire went to the Deux Frères, a chasse-marée seen to show no guns, and stood on
+    // her till they were given again. Now no sail already seen not to be the Furet is taken for her.
     const given: string[] = [], told: string[] = [];
     const g = playGame("hunt", 5, "real", "coordinated", (line, said) => { if (!line.startsWith("wait")) given.push(line); told.push(...said); }, { limit: 150 });
     expect(told.join("\n")).toContain("is likeliest her, sir.");
-    expect(given.filter((l) => l === "close the Furet").length).toBe(2);
-    expect(given.filter((l) => l === "fire at the Furet as they bear").length).toBe(2);
+    expect(told.join("\n")).not.toMatch(/The sail we took for the Furet is another, sir/);
+    expect(given.filter((l) => l === "close the Furet").length).toBe(1);
+    expect(given.filter((l) => l === "fire at the Furet as they bear").length).toBe(1);
     expect(g.theirMen.furet).toBeGreaterThan(0);
   }, 300_000);
 });

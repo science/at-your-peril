@@ -659,6 +659,8 @@ course and the guns stayed on the merchant, and nobody said so. All of it is in 
   (to-quarters under fire, beyond-good-work, heel-against, repel-offered), not looked into.
 - **Why nobody spoke in that hour and a half:** the officers' reports of bearing go by the guns' target, which was the
   merchant. Only the slack sloop's warning (`press.ts`) speaks of silent guns, once, and it offers nothing.
+- **The measure's script** (`engage` in `scripts/escorts.ts`) had given the orders again when the Furet was named (T171). It now
+  answers the officer's question with "yes". At seed 5 the question no longer arises: the merchant is not taken for her.
 
 ### T178 part 4: `next` taught while the boat is away (2026-12-21, landing-nights worktree)
 

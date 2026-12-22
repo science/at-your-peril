@@ -168,7 +168,7 @@ describe("the guns idle under an enemy's fire", () => {
     const s = underFire(), w = s.clock.world;
     const far = ship(w, "vigilante").ship, me = ours(w).ship;
     far.x = me.x + 1.5 * NAUTICAL_MILE; far.y = me.y; // on the other side, out of reach
-    ours(w).known!.list.vigilante = { ...knownOf(ours(w), "furet")!, id: "vigilante" };
+    ours(w).known!.list.vigilante = { ...knownOf(ours(w), "furet")!, id: "vigilante", named: true, supposed: undefined }; // known by name
     say(s, "fire at the Vigilante as they bear");
     let said = "";
     for (let i = 0; i < 12 && !/firing on us/.test(said); i++) {
