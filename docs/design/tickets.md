@@ -2250,6 +2250,13 @@ does not cast. This fails on `main` as well, at seeds 3, 4, 5 and 7. A lugger ca
 close-reefed fore lug or the mizzen and a jib, or back a sail by hand. Find which sails the class may carry in force 8
 and give her a way to cast; test at those four seeds.
 
+**The cause, found by at-your-peril-9a (2026-12-21; worktree `chasse-maree-casts`).** Her fore lug was not unset: it had
+split before she ever slipped. She hove to under all three lugs to let go her anchor, and they flogged for minutes. Over
+seeds 1 to 16 on `main`, the eight that fail to cast (3, 4, 5, 7, 8, 11, 13, 16) are exactly the eight whose fore lug
+split. The mend, in `src/orders/coaster.ts`: in force 7 and over she bears away before the wind, lowers her fore and main
+lugs there, and rounds to under the mizzen. All sixteen then get away. If she loses her fore lug some other way in a
+gale, she still cannot cast.
+
 ### T180. A cutter beating to windward under her lugs makes almost no ground (owner later) (found by worktrees/recalibrate in T141, 2026-12-21)
 
 Found on the 28th's landing. The cutter, recalled to the ship at anchor a mile and a half to windward, beat for three
@@ -2268,6 +2275,20 @@ A ship's cutter under lugs was a fair sailer to windward, so this looks like a f
    lieutenant gives for a boat's return.
 
 After T172 items 3 and 4, which regenerate the cutter's stale table.
+
+### T181. A lugger's working lugs split as easily as a jib or a royal (owner later) (found by at-your-peril-9a in T179, 2026-12-21)
+
+`canvasWeight` in `src/sailing/canvas.ts` calls every fore-and-aft sail but the spanker light canvas. A lugger's fore and
+main lugs are her working sails, but let fly they may split from 22 knots of wind, as a jib or a royal may; a topsail
+stands to 28. This bears on the lugger escort, the chasse-marées and our own boats.
+
+1. Count a lugger's working lugs (fore, main and mizzen) as heavy canvas, and her jib and any light sails as light. Look
+   for what the period says of the canvas luggers' sails were cut from, and record it.
+2. Measure what it changes: the first command over the usual seeds, before and after, as the escorts' sails will last
+   longer; and T179's sixteen seeds.
+3. See whether T179's way of coming to in a gale is still wanted. It is good seamanship either way.
+
+After T141 reaches main, and best before T171's fights are measured, since T171 turns on how the lugger lasts to windward.
 
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
