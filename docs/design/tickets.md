@@ -2551,6 +2551,14 @@ and the handoff). He should steer for where she will be, on one heading, and alt
 the reckoning already (`src/orders/chase.ts`, `interceptTime` in `src/core/relative.ts`). A small world test first, then the closing times
 measured as in T186. If the mend is not small, write down what it needs and stop.
 
+### T190. In a close fight the deck page draws the smoke of our broadside at the enemy (owner later) (found by the scenes agent in T183, 2026-12-22)
+
+The page is not told who fired a ball. It gives the ball to the ship nearest to where it is first seen (`muzzleOf` in `tools/deck/src/puffs.ts`, called from
+`main.ts`). Within about a cable a ball has flown most of the way across by then, so the flash and smoke of our own guns are drawn at her side and none at ours.
+In the recorded fight, at 125 m, our seven balls were first seen 79 to 115 m from us. Tell the two apart by the way the ball is going, from two sightings of it, or
+have the frame say which ship fired when the captain could see it. The new naval view mends it for itself. Like T188 this waits until the user has judged T183;
+if the new view is not taken, mend both together.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
