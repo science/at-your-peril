@@ -156,7 +156,11 @@ measure reports how often she gets away.
 ### The weatherly one, measured
 
 `docs/review/lugger-first-measure.md` has the figures, over seeds 1 to 20 in real damage, before T177 and after it.
-- **The brig first,** the sloop beats him and the lugger gets away: in 13 or 14 games of 20 by every plan of that order.
+- **The brig first,** the sloop beats him and the lugger gets away: in 13 or 14 games of 20 by every plan of that order
+  (played before the mend below; to be measured again).
+- **The sloop to windward of her when he strikes,** she does not beat up towards it (mended 2026-12-22, found by the suite on
+  staging): she lies as high as she can with the sloop no further forward than her beam, never with the wind abaft her beam, and
+  hauls up again as the sloop draws aft.
 - **The lugger first,** with round shot, makes par at 19 and then 15 of 20. So it is the demo's plan since T171. Chain at her
   first made par at 12 and then 13.
 - **Hunted first she never considers standing off to windward,** since she counts as supporting the brig. Whether she

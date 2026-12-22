@@ -7,6 +7,11 @@ The first command over seeds 1 to 20 for each plan, in real damage, the escorts 
 
 It was measured twice, because T177 changed how the Marie-Jeanne is closed in the middle of the work.
 
+**The brig-first "after" figures here are out of date** (2026-12-22): `straight`, `ruse` and `demo`, in both measures. They were
+played with a fault in T171, since mended: with the sloop to windward of her, the lugger beat up towards it. They are to be
+measured again. The lugger-first plan, `hunt`, played the same line for line after the mend at the six seeds tried (1, 2, 6, 15,
+17, 18), for she had struck, or was still supporting the brig, throughout. `hunt-chain` was not tried again.
+
 **The plans.** `straight` fights under our own colours, the brig and then the lugger, and takes no merchant, so it can never
 make par. `ruse`, `demo`, `hunt` and `hunt-chain` take the Marie-Jeanne first under French colours. `ruse` and `demo` then
 fight the brig first, `hunt` and `hunt-chain` the lugger. `hunt` fires round shot throughout. `hunt-chain` fires chain at the
