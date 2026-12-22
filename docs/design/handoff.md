@@ -595,6 +595,32 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T141 (parts 1 and 2) and T178 part 1: the Albatross recalibrated, the brigs at six points, the lugger raised, and mission 2 played at anchor (2026-12-21, recalibrate worktree)
+
+The figures, each test moved and why, and what is left: `docs/review/albatross-recalibration.md`.
+
+- **The classes.** The Albatross on fit 3 (`src/ship/classes/albatross.ts`, targets in `src/trials/targets.ts`): 5.99
+  knots close-hauled in force 5 (5.27 before), 8.6 on the beam. `ShipClass.fullAndBy` is the closest a class's crew sail
+  her, 67.5 degrees for the Albatross and the gun-brig; `estimateWeatherliness` reads it, and so does everything that
+  tacks, heaves to, beats or keeps station. The lugger has more sail, more grip and lugs sheeted closer: she now makes
+  more ground to windward than the Pelican (1.79 knots to 1.59 in force 3).
+- **Hove to at six points a brig goes ahead half a knot to a knot and a half.** She no longer lies still. Hence:
+  - the landing and the pickup open on the offshore tack (`offshoreHeading`, `src/cli/landing-level.ts`), and
+    `test/cli/offing.test.ts` leaves the landing and the raid alone four hours;
+  - coming to an anchor, with way still on her after a minute hove to, the head yards are laid aback as well
+    (`ManoeuvreState.allAback`), and the scope is chosen by the mean wind (`src/orders/anchors.ts`);
+  - the station keeper steers for the station itself when the vessel he keeps it on is nearly stopped
+    (`src/crew/station.ts`, `test/crew/station-slow.test.ts`);
+  - a merchant in irons is boxed off (`castOutOfIrons`, `src/orders/convoy.ts`).
+- **A boat coming back to a ship at anchor pulls** when the ship lies too near the wind to sail to, within two miles
+  (`pullsToRider`, `src/orders/boat-officer.ts`, `test/orders/way-home.test.ts`). She used to beat for hours and be
+  set away by the stream.
+- **The master has a man in the chains** from six cables off a place the orders name (`nearingPlace`, `src/orders/lead.ts`).
+- **Tools.** `./scripts/test.sh keeper ... --speeds a,b,c,d,e`; `./scripts/test.sh escorts ... --armament 24s` (T99's
+  measure; the game itself does not offer the 24s yet).
+- **Not mended:** the master cannot hold a speed under his ladder's slowest step (T177); the cutter makes no ground to
+  windward under her lugs (T180). `ENGINE_VERSION` is still 1: T172 items 3 and 4 bump it.
+
 ### T173 part 6: the workers' heap limit raised to 2,048 MB (2026-12-21, perf-survey worktree)
 
 - **What changed.** A worker's heap limit is 2,048 MB of old space, where it was capped at 384 MB; the young

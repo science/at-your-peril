@@ -156,7 +156,7 @@ entry there, and here change only the line it changes.
   the table of sail plans is wrong
   in two regimes: its cells read a knot or more high in light airs (what the master advises and
   the first lieutenant's reckoning read; mended 2026-12-21 for the Apollo, the Thames, the
-  chasse-marée and the gun-brig by T136 part 1, the Albatross and the lugger after T141, the cutter
+  chasse-marée and the gun-brig by T136 part 1, the Albatross and the lugger by T141, the cutter
   open), and its ladders' tops read 1 to 2 knots high
   close-hauled in force 5 to 7 (what the master keeping a speed or station reads);
   close-hauled the tables have no ladder to speak of, and he works by eye with up to 35° of helm.
