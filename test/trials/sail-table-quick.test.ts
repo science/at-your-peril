@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
 import { measureSettled, measureSteady } from "../../src/trials/sea-trials.ts";
 import {
-  cellTasks, classFingerprint, generateSailTable, ladderTasks, measureCellTask, measureLadderTask, measurePlan, quickPlan, shareAmong,
+  cellTasks, classFingerprint, generateLadders, generateSailTable, ladderTasks, lightAirsAgain, measureCellTask, measureLadderTask, measurePlan, quickPlan, shareAmong,
   trialFor, ENGINE_VERSION, LIGHT_SECONDS, TABLE_TWAS,
 } from "../../src/trials/sail-table.ts";
 import { BEAUFORT } from "../../src/weather/beaufort.ts";
@@ -45,6 +45,32 @@ describe("the engine's version in a table's fingerprint", () => {
   it("makes every table stale when it is bumped, as a change to the step should (T172 item 3)", () => {
     expect(classFingerprint(CUTTER)).toBe(classFingerprint(CUTTER, ENGINE_VERSION));
     expect(classFingerprint(CUTTER, ENGINE_VERSION + 1)).not.toBe(classFingerprint(CUTTER));
+  });
+});
+
+describe("the light airs of a table made again (`--light`)", () => {
+  // The cutter on one point of sail, in a light air and a fresh breeze, each cell and ladder marked so that a kept one shows.
+  const only = { forces: [2, 5], twas: [TABLE_TWAS[16]!] };
+  const kept = () => {
+    const t = generateSailTable(CUTTER, () => {}, only);
+    t.cells = t.cells.map((byTwa) => byTwa.map((byPreset) => byPreset.map(([, stress]): [number, number] => [99, stress])));
+    t.ladders = t.cells.map((byTwa) => byTwa.map((byPreset) => byPreset.map(() => "kept")));
+    return t;
+  };
+
+  it("force 1 and 2's plans and their ladders are measured again, and everything from force 3 up is kept (T172 item 4)", () => {
+    const t = kept();
+    const light = generateSailTable(CUTTER, () => {}, { ...only, forces: [2] });
+    light.ladders = generateLadders(CUTTER, light);
+    expect(light.ladders[0]![0]!.some((text) => text.split(" ").length > 1)).toBe(true);
+    const again = lightAirsAgain(CUTTER, t, light);
+    expect(again.cells).toEqual([light.cells[0], t.cells[1]]);
+    expect(again.ladders).toEqual([light.ladders[0], t.ladders[1]]);
+  });
+
+  it("a stale table is refused: the whole of it wants making again", () => {
+    const t = { ...kept(), fingerprint: "old" };
+    expect(() => lightAirsAgain(CUTTER, t, t)).toThrow(/stale/);
   });
 });
 

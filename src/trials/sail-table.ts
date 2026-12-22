@@ -12,7 +12,7 @@
  * Every class that sails has her tables before she is put into service (the user, 2026-12-07).
  * Regenerate after any change to a ship class or the sailing model:
  *   npx tsx src/trials/sail-table.ts [class id...]        (every class in ship/classes/index.ts, or those named)
- *   npx tsx src/trials/sail-table.ts --light <class id...> (only force 1 and 2's cells, the ladders kept)
+ *   npx tsx src/trials/sail-table.ts --light <class id...> (only force 1 and 2: their plans and their ladders)
  *   npx tsx src/trials/sail-table.ts --out <folder> [class id...] (written there and not into the game: to compare)
  * The ladders are about twenty minutes of one processor's work for the frigate, and nearly all of a
  * table's time; the table of plans and the ladders are both shared among as many worker processes
@@ -172,11 +172,6 @@ export function measureCellTask(cls: ShipClass, k: CellTask): [number, number][]
   return Object.keys(cls.presets).map((p) => quickPlan(cls, p, k.twa, BEAUFORT[k.force]!.maxKn).map(r3) as [number, number]);
 }
 
-/** One force's cells: every plan on every point of sail. */
-function forceCells(cls: ShipClass, force: number): [number, number][][] {
-  return TABLE_TWAS.map((twa) => measureCellTask(cls, { f: 0, a: 0, force, twa }));
-}
-
 /** A table of plans with no cell measured yet, for all the forces and points of sail or those named. */
 function emptyTable(cls: ShipClass, only: { forces?: number[]; twas?: number[] } = {}): SailTable {
   const forces = only.forces ?? TABLE_FORCES, twas = only.twas ?? TABLE_TWAS;
@@ -195,8 +190,8 @@ export function generateSailTable(cls: ShipClass, log: (s: string) => void = () 
 }
 
 /** The same, the cells shared among `jobs` processes. */
-async function generateSailTableShared(cls: ShipClass, jobs: number, log: (s: string) => void): Promise<SailTable> {
-  const t = emptyTable(cls), tasks = cellTasks(cls);
+async function generateSailTableShared(cls: ShipClass, jobs: number, log: (s: string) => void, forces: number[] = TABLE_FORCES): Promise<SailTable> {
+  const t = emptyTable(cls, { forces }), tasks = cellTasks(cls, forces);
   let done = 0;
   await shareAmong(cls, "cell", tasks, jobs, (i, cells) => {
     t.cells[tasks[i]!.f]![tasks[i]!.a] = cells as [number, number][];
@@ -205,20 +200,19 @@ async function generateSailTableShared(cls: ShipClass, jobs: number, log: (s: st
   return t;
 }
 
+/** The light airs, forces 1 and 2: where a plan is measured by the long trial (`trialFor`). */
+const LIGHT_FORCES = TABLE_FORCES.filter((force) => trialFor(BEAUFORT[force]!.maxKn).initialKn !== undefined);
+
 /**
- * A current table with its light airs' cells measured again (`trialFor`) and everything else kept, the ladders
- * included: their tops were honest there (T136, part 1). For a class whose hull, rig or plans have changed, regenerate
- * the whole table instead.
+ * A current table with its light airs, forces 1 and 2, taken from `light` (a table of those forces alone), plans and
+ * ladders both, and everything from force 3 up kept (T136 part 1; T172 item 4: the ladders had been kept, though a
+ * ladder's trials start from its plan's speed, and so the game held ladders the engine would not make). For a class
+ * whose hull, rig or plans have changed, regenerate the whole table instead.
  */
-export function lightCellsAgain(cls: ShipClass, t: SailTable, log: (s: string) => void = () => {}): SailTable {
+export function lightAirsAgain(cls: ShipClass, t: SailTable, light: SailTable): SailTable {
   if (t.fingerprint !== classFingerprint(cls)) throw new Error(`${cls.id}'s table is stale: regenerate it whole`);
-  const cells = t.cells.map((byTwa, f) => {
-    const force = t.forces[f]!;
-    if (BEAUFORT[force]!.maxKn > BEAUFORT[2]!.maxKn) return byTwa;
-    log(`force ${force}`);
-    return forceCells(cls, force);
-  });
-  return { ...t, cells };
+  const from = <T>(kept: T[], made: T[]): T[] => t.forces.map((force, f) => made[light.forces.indexOf(force)] ?? kept[f]!);
+  return { ...t, cells: from(t.cells, light.cells), ladders: from(t.ladders, light.ladders) };
 }
 
 /** One cell's ladder to measure: where it goes in the table, and the trial. */
@@ -336,18 +330,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // SAIL_TABLE_JOBS or all the processors but one, and as background work, which leaves room for the suite.
     const most = Math.max(1, Number(process.env.SAIL_TABLE_JOBS) || availableParallelism() - 1);
     const label = `sail tables (${classes.map((c) => c.id).join(", ")}${light ? ", the light airs" : ""})`;
-    await throughGate(light ? { mb: 500, label } : { mb: 400, cores: 0, workers: [1, most], mbEach: WORKER_MB, background: true, label });
-    const jobs = light ? 1 : grantedWorkers(most);
+    await throughGate({ mb: 400, cores: 0, workers: [1, most], mbEach: WORKER_MB, background: true, label });
+    const jobs = grantedWorkers(most);
     for (const cls of classes) {
       const began = Date.now();
-      if (light) {
-        // Only the light airs' cells (T136, part 1): `npx tsx src/trials/sail-table.ts --light <class id...>`.
-        const t = lightCellsAgain(cls, SAIL_TABLES[cls.id]!, (s) => console.log(`${cls.id}: ${s}`));
-        console.log(`wrote ${writeTable(t, out)} in ${Math.round((Date.now() - began) / 1000)} s`);
-        continue;
-      }
-      const t = await generateSailTableShared(cls, jobs, (s) => console.log(s));
+      // Of a stale table the light airs alone cannot be made again: say so before the work, not after.
+      if (light) lightAirsAgain(cls, SAIL_TABLES[cls.id]!, SAIL_TABLES[cls.id]!);
+      let t = await generateSailTableShared(cls, jobs, (s) => console.log(s), light ? LIGHT_FORCES : TABLE_FORCES);
       t.ladders = await generateLaddersShared(cls, t, jobs, (s) => console.log(s));
+      if (light) t = lightAirsAgain(cls, SAIL_TABLES[cls.id]!, t);
       console.log(`wrote ${writeTable(t, out)} in ${Math.round((Date.now() - began) / 1000)} s on ${jobs} worker${jobs === 1 ? "" : "s"}`);
     }
     // Every class that has a table file, the ones just written included.
