@@ -23,7 +23,8 @@ lets you move through that time quickly, and stops when something needs you.
   stops for anything that needs you.
   - If the order in hand has no definite end (a course with no distance, `full and by`, no
     orders at all), `next` asks first, because she could run on for hours. Answer `yes` to run
-    on (four hours at most), or anything else to drop it.
+    on (four hours at most), or anything else to drop it. `next` typed again is no answer, so that
+    typing it twice from habit is safe: he tells you that "yes" is what he waits for.
 - `next 30` runs on for 30 game minutes at most, stopping early in the same way.
 - `wait 10` runs on 10 game minutes (10 if no number is given). It does not stop when the order
   is done, so it is the way to watch her hold a course. Anything that needs you still stops it.

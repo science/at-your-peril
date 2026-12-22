@@ -390,6 +390,17 @@ describe("the REPL in a sea trial", () => {
 describe("'next' only runs unasked when there is a definite end to wait for", () => {
   const yes = /no end to wait for.*yes/is;
 
+  it("typed twice from habit, it runs nothing on, and he says that yes is what he waits for (T187, 8)", () => {
+    const s = session();
+    execute(s, "steer 270");
+    expect(execute(s, "next").join("\n")).toMatch(yes);
+    const t = s.clock.world.t;
+    expect(execute(s, "next").join("\n")).toBe('Master: I wait for your "yes", sir, to run on: she has nothing in hand that ends. (yes; or give a time: next 30, wait 30)');
+    expect(s.clock.world.t).toBe(t);
+    execute(s, "yes");
+    expect(s.clock.world.t).toBeGreaterThan(t);
+  });
+
   it("a course with no distance has no end: 'next' asks first, and time stands still", () => {
     const s = session();
     execute(s, "steer 191");
@@ -408,14 +419,6 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
     expect(s.clock.world.t).toBeLessThanOrEqual(240 * 60);
     expect(s.clock.paused).toBe(true);
     expect(out.some((l) => /\| S/.test(l))).toBe(true); // the status line
-  });
-
-  it("typing 'next' again is not an answer: it asks again", () => {
-    const s = session();
-    execute(s, "full and by");
-    execute(s, "next");
-    expect(execute(s, "next").join("\n")).toMatch(yes);
-    expect(s.clock.world.t).toBe(0);
   });
 
   it("'no', or any other command, lets the question drop", () => {

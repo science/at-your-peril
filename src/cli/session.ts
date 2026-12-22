@@ -1363,7 +1363,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     // With a boat away on a landing, there is something to wait for, and no need to ask (T178 part 4).
     if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world)) return compress(s, rest[0] !== undefined ? Number(rest[0]) * 60 : NEXT_LIMIT, true);
     s.askedNext = true;
-    return [spoken("master", nextQuestion(world))];
+    // Typed again from habit, it is no answer (the rule of 2026-12-03), and he says what is (T187, 8).
+    return [spoken("master", asked ? NEXT_AGAIN : nextQuestion(world))];
   }
   const call = callWords(cmd, rest);
   if (call !== null) return callAt(s, call);
@@ -1681,6 +1682,9 @@ function nextQuestion(world: World): string {
     : "There are no orders in hand to see through, sir: she'll carry on as she is.";
   return `${why} Run on until something turns up, four hours at most? (yes; or give a time: next 30, wait 30)`;
 }
+
+/** `next` typed again at his question: what he waits for (T187, 8). */
+const NEXT_AGAIN = 'I wait for your "yes", sir, to run on: she has nothing in hand that ends. (yes; or give a time: next 30, wait 30)';
 
 /**
  * Run time compressed: "next" stops when an order completes, and when the order with a definite
