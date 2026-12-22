@@ -181,6 +181,41 @@ describe("held aground, and coming back to a ship at anchor (NB21, 4b's raid-nig
   });
 });
 
+describe("coming back to a ship riding head to wind (T141: the landing's 28th, played from the anchor)", () => {
+  /** Open water ten fathoms and more deep, a fresh breeze from the west, the frigate riding to her anchor, her cutter recalled `to` leeward of her. */
+  function toTheRidingShip(seed: number, to: { x: number; y: number }): World {
+    const c = testCoast();
+    c.depth.fill(200);
+    c.dangers = [];
+    const w = createWorld({
+      cls: APOLLO, name: "Apollo", preset: "bare poles", heading: 270, speedKn: 0, wind: { from: 270, kn: 16 }, seed,
+      weatherliness: F5_WEATHERLINESS, origin: TEST_ORIGIN, coast: c,
+    });
+    const me = ours(w);
+    Object.assign(me.ship, { x: 0, y: 0, u: 0, v: 0, r: 0 });
+    tackleOf(me)[0]!.bent = true;
+    if (!letGo(w, me, tackleOf(me)[0]!.id, 200).ok) throw new Error("the anchor would not let go");
+    for (let i = 0; i < 2 * 600; i++) stepWorld(w); // she brings up and lies head to wind
+    if (!hoistOut(w).ok) throw new Error("the cutter would not hoist out");
+    sail(w, 2400, (t) => t.includes("BoatHoistedOut"));
+    if (!awayBoat(w).ok) throw new Error("the cutter would not go away");
+    me.boatRope = null; // cast off
+    Object.assign(boatVessel(w)!.ship, { x: me.ship.x + to.x, y: me.ship.y + to.y, heading: 0, u: 0, v: 0, r: 0 });
+    obeyRecall(w, boatVessel(w)!, officerOf(w)!, null);
+    return w;
+  }
+
+  it.each([[1, 400, 0], [2, 400, 150], [3, 300, -150]])("dead to leeward of her, she pulls the last of it and is alongside within a quarter of an hour (seed %i)", (seed, x, y) => {
+    const w = toTheRidingShip(seed, { x, y });
+    expect(homeward(w, 900).home).toBe(true);
+    expect(ours(w).boats.boats[boatVessel(w)!.id]?.stage).toBe("afloat");
+  }, 600_000);
+
+  it.each([[1, 2750, 0], [2, 2700, -600]])("a mile and a half to leeward, as far as she is pulled in to a landing, she is pulled home (about an hour and a half dead to windward in force 4; under sail, not in three) (seed %i)", (seed, x, y) => {
+    expect(homeward(toTheRidingShip(seed, { x, y }), 2 * 3600).home).toBe(true);
+  }, 600_000);
+});
+
 describe("no way round to be found (mission 2's agent UAT, 2026-12-18)", () => {
   /** The cape made a wall of rock right across the bay: there is no way round it. */
   function walledOff(): World {

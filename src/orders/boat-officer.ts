@@ -1823,6 +1823,31 @@ function oarsHome(world: World, boat: Vessel, o: BoatOfficer, aim: Pt, ship: Pt)
   return true;
 }
 
+/** Whether she lies to an anchor of her own. */
+function ridingToAnchor(v: Vessel): boolean {
+  return tackleOf(v).some((a) => a.where === "down" && !a.lead);
+}
+
+/**
+ * He pulls back to a ship riding to her anchor from as far as a boat is pulled in to a landing (m): a landing's
+ * reckoned time (`dueBack`, landing.ts) is of both ways pulled. Set farther off than the second, he makes sail again.
+ */
+const RIDER_FROM = 2 * NAUTICAL_MILE, RIDER_LEAVE = 2.5 * NAUTICAL_MILE;
+
+/**
+ * Coming back to a ship riding to her anchor (T141; the landing's 28th): she lies head to wind and drifts down to nobody,
+ * so a boat to leeward cannot fetch her under sail, and beat up to her for hours while the stream set her away. With her
+ * place too near the wind to fetch, he lowers his sails and pulls, as to a prize (T24), until he is alongside. Whether
+ * she is pulling so.
+ */
+function pullsToRider(world: World, boat: Vessel, o: BoatOfficer, place: Pt): boolean {
+  const off = Math.hypot(boat.ship.x - place.x, boat.ship.y - place.y);
+  if (ridingToAnchor(ours(world)) && ((off <= RIDER_FROM && upWind(world, boat, place)) || (o.oars && off <= RIDER_LEAVE))) { delete o.homeOars; return true; }
+  // Set away again, or the anchor weighed: under sail as before (pulling home along a coast is oarsHome's to end).
+  if (o.oars && !o.homeOars) { o.oars = false; setSail(world, boat, o.plan); }
+  return false;
+}
+
 function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Said[] {
   const me = ours(world), T = me.ship, said: Said[] = [];
   const { lee, shipTwa } = lying(world); // from the mean wind: a gust that veers must not move his marks
@@ -1837,7 +1862,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
     o.standingSince = world.t;
     // Far off, she is not "under our lee": she cannot come up with us (playtest 2026-12-11, twelve cables off).
     // At anchor her way through the water is the tide running past her, which no order takes off (the agent's UAT, 2026-12-19).
-    const riding = tackleOf(me).some((a) => a.where === "down" && !a.lead);
+    const riding = ridingToAnchor(me);
     said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...(Math.hypot(b.x, b.y) > STAND_OFF_RANGE ? { far: true } : {}), ...(riding ? { riding: true } : {}) } });
   } else if (o.standingOff && way < WAY_OFF) o.standingOff = false;
 
@@ -1883,6 +1908,15 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   }
   // On a coast, with ground between him and her, he goes round it (NB14).
   const round = world.coast && !avoid && !o.runIn ? wayRound(world, boat, o, to) : null;
+  // To a ship riding to her anchor she pulls the last of it (T141).
+  if (!round && !o.standingOff && pullsToRider(world, boat, o, bodyToWorld(T, place.x, place.y))) {
+    const at = b.x > -(half + ROUND_STERN) && out < 0 ? { x: -(half + ROUND_STERN + 15), y: b.y } // up her weather side: back, and round her stern
+      : b.x < -half && out < beam + 1 ? { x: -(half + 10), y: lee * (beam + 10) } // astern: her lee quarter, then up along the side
+      : place;
+    if (toPlace < HEAVE && out > beam + 1 && over < HEAVE_SPEED) { takeLine(world, boat, o.wayIn); return said; }
+    pull(world, boat, o, bodyToWorld(T, at.x, at.y), toPlace);
+    return said;
+  }
   if (world.coast && !avoid && !o.runIn && !o.standingOff && oarsHome(world, boat, o, round ?? to, T)) {
     pull(world, boat, o, round ?? to, Infinity);
     return said;
