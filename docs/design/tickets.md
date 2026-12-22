@@ -2252,7 +2252,7 @@ in UAT: "the captain had to sail in, drop anchor and then put the cutter in the 
    the help line says that `next` runs on until something happens (the boat sighted, a light, a change in the
    weather), and that this is how a captain waits. It is shown in the landing's orders or its first hint, in
    `help landing` and the player guide's page for the landing.
-5. **Part 1 is on `main`** (T141, f4cf9a2c). **Parts 2 to 4** are with at-your-peril-9a, in `worktrees/landing-nights`.
+5. **All four parts are built:** part 1 in T141, part 2 on `main`, parts 3 and 4 staged 2026-12-22 (at-your-peril-9a).
 
 ### T179. A chasse-marée in force 8 cannot cast from head to wind to cut and run (done by at-your-peril-9a, on `main` 2026-12-21) (found by at-your-peril-4b in T141, 2026-12-21)
 
@@ -2382,7 +2382,7 @@ The plan is `the-naval-view-remade.md`: what makes today's view crude, why the b
 N0 to N7, and the first night's work (the Pelican's quarterdeck in force 5 with an enemy at two cables). It begins only
 when T182's scene works from beginning to end. A prototype at an address of its own; today's view stays the default.
 
-### T184. The orders stay on the wrong ship when the right one is made out, and nobody says so (at-your-peril-21, `worktrees/cheer-doubt`, after T171) (found in T171's measure, 2026-12-21)
+### T184. The orders stay on the wrong ship when the right one is made out, and nobody says so (at-your-peril-9a, after T178) (found in T171's measure, 2026-12-21)
 
 "Close the Furet", given before she is made out, goes to the sail likeliest to be her (T144). When an officer later makes
 out the real *Furet*, the orders to close and to fire stay on the first sail, and nobody tells the captain. In the first command
@@ -2400,7 +2400,7 @@ guns for an hour and a half with 17 guns loaded and silent. Seed 8 is another.
 
 Tests first, at seeds 5 and 8 of the first command, and one in which the likeliest sail was the right one and nothing is said.
 
-### T185. When the chase is plainly getting away, the master says so, and the first lieutenant asks whether to go back for the beaten brig (at-your-peril-21, `worktrees/cheer-doubt`, after T184) (found in T171, 2026-12-21)
+### T185. When the chase is plainly getting away, the master says so, and the first lieutenant asks whether to go back for the beaten brig (at-your-peril-21, `worktrees/cheer-doubt`, after T171) (found in T171, 2026-12-21)
 
 With T171 the commonest first try, the brig first, ends with the *Furet* running to windward. Played to nightfall, the letter
 and the Admiral's answer read well, but on deck two things go unsaid:
