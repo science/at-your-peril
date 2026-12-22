@@ -2426,6 +2426,9 @@ answer, take its recommended default and list it.
 open it, pictures of it, and a short honest account: what it is, what it cost to make, what a further scene would cost,
 what failed, and the choices for the user.
 
+**Before any of T182 comes to `main`** (the scenes agent, 2026-12-22): `tools/scene/src/film.ts`, line 16, is one of David Hoskins's hashes and needs his MIT notice beside it, as
+`glsl.ts` has; `pen.ts`, line 74, is mulberry32. Its design page names neither.
+
 ### T183. The naval view remade: sea, sky, ships, guns and sound at a modern standard (the scenes agent on the host, once T182 is done) (the user, 2026-12-21)
 
 The user: "examining how the graphics of the naval action, playable game can be greatly improved, along with sounds...
@@ -2621,6 +2624,13 @@ noises and the voices, on the page, kept between games. In the new view every so
 takes them in himself under a plan the captain named. Give it another matter of stale sail that he does only notice, so that it still proves what it was written to prove: his
 judgement of sail, and what he has noticed with its grace clock. These browser tests run only in `./scripts/test.sh viz`, so nobody saw it: when a change moves what the
 master does of himself, that run belongs with it.
+
+### T198. The new view's sources, named in full (at-your-peril-9a, with T197 or after it) (2026-12-22)
+
+The scenes agent has gone through its shaders again and says which pieces it wrote from knowledge of published work, with nothing pasted. The whole list is in its letter
+(`/home/steve/dev/at-your-peril-scenes/mail/to-coordinator/read/`, the newest, "The smoke without its window"). Put it in `docs/design/the-naval-view.md`'s sources, and beside the code where the likeness is close:
+`roughened` in `light.ts` is in substance three.js's `perturbNormalArb` (MIT), after Mikkelsen (2010), and the air in `glsl.ts` and `sky.ts` follows Hillaire's own sample code (MIT).
+Say plainly in the page that the list may not be whole. Words and comments only.
 
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
