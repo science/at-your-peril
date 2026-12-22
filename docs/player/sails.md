@@ -29,6 +29,15 @@ lists them, roughly from storm canvas up to the most she can spread:
 A reef ties part of a sail up to its yard, making it smaller. "Reefed topsails" has one reef
 in, "double-reefed" two, "close-reefed" all of them.
 
+**A brig's balance reef.** A brig has no mizzen mast, so under close-reefed topsails (plans 3 and 4) a
+brig-sloop or a gun-brig also sets her boom mainsail, the big fore-and-aft sail at the stern, with the
+**balance reef** in it: a slanting reef that leaves only the strip along the gaff and the after edge,
+about a quarter of the sail. It holds her head up to the wind, where she would otherwise fall off with
+the wheel hard over. Steered as close to the wind as she will lie in a gale (force 7 and up), under
+the topsails and without the courses, she can come up too far and be caught head to wind: give her half
+a point more, or set the courses. By name the sail takes three ordinary reefs and then this one: `reef
+the boom mainsail`, a reef at a time.
+
 ## Orders
 
 - `make sail topsails`, or simply `topsails`, `set topsails`, `shorten sail to topsails`.

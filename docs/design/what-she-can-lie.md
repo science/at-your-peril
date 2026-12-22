@@ -1,7 +1,7 @@
 # What she can lie: the master's knowledge of her close-hauled, and taking way off her
 
-**Status: a plan, for the user's decision** (T136 item 2; asked for by the coordinator, 2026-12-21). Nothing here is
-built. Four pieces, in the order they would be done. The first is a fault in the ship herself and comes before the rest.
+**Status: a plan, for the user's decision** (T136 item 2; asked for by the coordinator, 2026-12-21). Of what is here only
+piece 1 is built, in part, as it says. Four pieces, in the order they would be done. The first is a fault in the ship herself and comes before the rest.
 
 ## What was found
 
@@ -157,6 +157,9 @@ that hold balance, drift and par. It would go in with the balance reef, for one 
 **Limits.** One seed for each figure here, a steady wind, and nobody at the braces.
 
 ## 1. The brigs' short sail (first)
+
+**Built under the two close-reefed topsail plans only** (the handoff log, "T136: a brig's boom mainsail balance-reefed").
+The three ordinary reefs and the storm staysails are left as they were.
 
 - **Close-reefed topsails, with and without the courses:** add the boom mainsail, balance-reefed. It wants a fourth reef
   of 27% and its own centre, since the sail that is left lies further aft.

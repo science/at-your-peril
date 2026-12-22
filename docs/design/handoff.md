@@ -821,6 +821,37 @@ course and the guns stayed on the merchant, and nobody said so. All of it is in 
 - **The measure's script** (`engage` in `scripts/escorts.ts`) had given the orders again when the Furet was named (T171). It now
   answers the officer's question with "yes". At seed 5 the question no longer arises: the merchant is not taken for her.
 
+### T136: a brig's boom mainsail balance-reefed under close-reefed topsails (balance-reef worktree)
+
+- **What it is.** The brigs' plans are the frigate's with the mizzen struck out, so under close-reefed topsails, with the
+  courses or without, they had nothing abaft the main mast and fell off with the wheel hard over. Both plans now set the
+  boom mainsail with Steel's balance reef (1794): 27% of the sail, its middle 0.93 m further aft (`docs/design/
+  what-she-can-lie.md`, piece 1). The storm staysails are as they were: with the reef she goes into irons under them.
+- **Where.** `BALANCE_REEF` and `brigPlan` in `src/ship/classes/albatross.ts`, which the gun-brig shares;
+  `SailSpec.reefCeX` (how far a reef moves the sail's centre), read by `src/sailing/step.ts`; `reefBands`
+  (`src/ship/ship.ts`), the ordinary bands without the balance reef, which is as far as the master reefs her when he
+  balances a damaged ship. An order for the sail by name takes three reefs and then this one.
+- **How she lies,** steered for 67.5 degrees off the wind for an hour, twelve seeds, in forces 6, 7 and 8. Main first:
+  - Albatross, close-reefed topsails: 89, 99, 108; now 67 in all three.
+  - Albatross, with the courses: 85, 94, 108; now 68, 73, 82.
+  - Gun-brig, close-reefed topsails: 92, 103, 111; now 67, 68, 73.
+  - Gun-brig, with the courses: 87, 102, 112; now 72, 78, 93.
+- **Its cost: the Albatross can be taken aback.** Under the topsails alone at 67.5 degrees she was caught head to wind in
+  none of twelve runs in force 6, 6 in force 7 and 4 in force 8. In the game itself, full and by for two hours with nobody
+  helping her, 2 of 6 in 30 knots and 3 of 6 in 36, and in four of those five she was still caught at the end. Half a
+  point further off (73 degrees) it never happened, nor with the courses set, nor to the gun-brig. On main it never
+  happens, because she cannot come up that far. **For the user:** should the master sail the brigs half a point fuller
+  under close-reefed topsails? Not built.
+- **Storm canvas.** With the main trysail bent in the boom mainsail's place, these plans set it as if it too were
+  balance-reefed: 23 m². She was never in irons so in the trial (71 to 108 degrees off, forces 6 to 8), and a whole trysail of 85 m²
+  puts her in irons. That a trysail was reefed so has no source here.
+- **Tables:** the two brigs' made again (their figures are in their own fingerprints); `ENGINE_VERSION` stays 2, since no
+  other class sails differently. The table's test asked for headway at every angle but 45 degrees; it now asks from the
+  class's `fullAndBy` up (67.5 for the brigs), as closer cells are not read and the reef brings her head to wind in them.
+- **Tests:** `test/trials/gale-plans.test.ts`, `test/orders/handle-sail.test.ts`, `test/crew/balance.test.ts`.
+- **Measured:** golden, 21 scenarios unchanged. The first command's 20 seeds by both plans, line for line as on main. So
+  nothing in the levels as they are played there sets these plans.
+
 ### T178 part 4: `next` taught while the boat is away (2026-12-21, landing-nights worktree)
 
 `errandBoat` (`src/orders/landing.ts`) is the boat of ours away on a landing's errand. `teachNext`, beside it, sends the

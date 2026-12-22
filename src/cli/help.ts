@@ -140,8 +140,8 @@ no more than it, shifted and reefed as she turns, kept in a chase, said if it ho
   make all sail she can carry the most she will bear, with no plan over it ("crack on")
 A step goes from the plan she has or is making: all sail; all plain sail; plain sail; reefed
 topsails and topgallants; reefed topsails; double-reefed topsails; courses and close-reefed
-topsails; close-reefed topsails; storm staysails; bare poles. Off that ladder with topsails set
-(under topsails, say), a step is one reef in the topsails or one out, and nothing else.
+topsails; close-reefed topsails (a brig's with her boom mainsail, balance-reefed); storm staysails;
+bare poles. Off it with topsails set (under topsails, say), a step is one reef in them or out.
 
 Or work sails by name: one ("the fore topsail", "the mainsail") or a kind on every mast (royals,
 topgallants, topsails, courses, headsails, staysails, everything). It is yours; he keeps the rest.
