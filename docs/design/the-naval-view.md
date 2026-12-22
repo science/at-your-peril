@@ -159,11 +159,26 @@ None of these is needed for what is built.
 - **The recorded days** (`tools/deck/fine/days/`, 0.6 MB) are frames of our own game, made by `record.ts` and `record-land.ts` beside them at 194e9fb0. Made again they
   differ in small figures, as the game's engine has changed since.
 - **The noise functions** `h11`, `h21`, `h22` and `h33` (`glsl.ts`) are David Hoskins's "Hash without Sine", MIT licence, copyright 2014; his notice stands beside them.
-- **Methods, from papers and talks:** Hillaire, "A Scalable and Production Ready Sky and Atmosphere Rendering Technique" (2020); Tessendorf's
-  ocean notes (2004); Cox and Munk on the sea's slopes (1954); Monahan on whitecaps; Bruneton and others on the far sea (2010); Wrenninge on light in clouds. Also Schneider's clouds (2015); Jimenez's glare and his
-  interleaved gradient noise (2014: one line with its three constants, `finish.ts`); the cubic smoothing of a picture by four looks (GPU Gems 2, chapter 20).
-- **Small formulas in common use, taken with their constants:** the sine hash, `fract(sin(x * 12.9898 + y * 78.233) * 43758.5453)` and its like; Paul Kellet's three-pole filter for pink
-  noise (`voices.ts`; musicdsp.org, 2002); the seeded generator known as mulberry32, which today's page also uses; the turned layers of noise in `f2` (`glsl.ts`). Each is a line or two. No licence was found stated for the first two.
+- **This list may not be whole.** The shaders were written from knowledge of published work, with no text pasted from a page or a file. Some pieces came out nearly as published. Those that were
+  recognised, in two readings, are named here.
+- **Close to somebody's code, both under the MIT licence:**
+  - `roughened` (`light.ts`), which makes a surface uneven: Mikkelsen, "Bump Mapping Unparametrized Surfaces on the GPU" (2010). It is in substance three.js's `perturbNormalArb`, shortened
+    (copyright three.js authors).
+  - The air (`glsl.ts`, `sky.ts`): Hillaire, "A Scalable and Production Ready Sky and Atmosphere Rendering Technique" (2020). The figures for the air, haze and ozone are his, and so is the step
+    that adds up each slice of air. His sample code is github.com/sebh/UnrealEngineSkyAtmosphere (copyright 2020 Epic Games, Inc.).
+- **Methods, from papers and talks:**
+  - The sea: Tessendorf's ocean notes (2004); Cox and Munk on its slopes (1954); Monahan on whitecaps; Bruneton and others on the far sea (2010); the usual Stockham transform by fours, which adds up the waves.
+  - The inverse of the normal curve (`ocean.ts`): Abramowitz and Stegun, formula 26.2.23, after Hastings.
+  - The clouds: Schneider (2015), his mixture of noises and his weights; Wrenninge on light in clouds.
+  - The shine of a rough surface (`ggx` and `vis`, `light.ts`): Walter and others (2007), and Schlick's form of Smith's shadowing as Karis gave it (2013).
+  - The glare (`DOWN` and `UP`, `finish.ts`): Jimenez (2014), his thirteen looks and their weights. His interleaved gradient noise is there too, one line with its three constants.
+  - The cubic smoothing of a picture by four looks: GPU Gems 2, chapter 20.
+- **Small formulas in common use, taken with their constants.** Each is a few lines at most:
+  - The sine hash, `fract(sin(x * 12.9898 + y * 78.233) * 43758.5453)` and its like. Its author is not known, and no licence was found.
+  - Paul Kellet's three-pole filter for pink noise (`voices.ts`; musicdsp.org, 2002). No licence was found stated.
+  - The seeded generator known as mulberry32, which today's page also uses.
+  - `n2` and `f2` (`glsl.ts`), value noise and its turned layers, best known from Inigo Quilez's articles.
+- **Called from three.js and not copied:** `interleavedGradientNoise` and `vogelDiskSample`, for the shadows (`light.ts`).
 - **AgX,** the curve that brings brightness into range, is three.js's own code (`tonemapping_pars_fragment`, MIT licence, copyright three.js authors), used from the installed
   package and not copied. The small change of depth and colour after it is this view's.
 - The salute cannon above was used to compare with, and is not in the repository.

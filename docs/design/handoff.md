@@ -601,7 +601,10 @@ be quicker. Not tried.
   taken out. A test holds that `Smoke` is told nothing of ships (`fine-fired.test.ts`).
 - **Looked at,** before and after, at the same recorded moments: our broadside and hers, glass down and up, shot falling before her, and force 8. Our smoke covers her from the
   first second or two; at 6 s her hull is hidden, at 10 s she is veiled, at 15 s clear (force 5, fired to leeward, two cables).
-- **Cost.** Not timed on a graphics card. The same patches are drawn over the same pixels, each with less work, so it should be no dearer.
+- **Cost: no difference to be seen.** Timed by the host's agent on its graphics card at 2560 by 1440: 4 to 5.5 ms a picture, with the window or without. The processor's share was not settled,
+  as the machine was busy; the change only takes work off it.
+- **Seen then, and left:** in its first second a puff of our own smoke is a smooth ball with a round edge.
+- **Sources (T198).** `the-naval-view.md`, "Sources and licences", names what in the shaders and the sound came out near to published work. The list may not be whole.
 
 ### T194: the new naval view, by request only (2026-12-22, naval-view worktree)
 

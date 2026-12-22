@@ -12,6 +12,7 @@ const W = 8192, H = 2048, COLS = 16, ROWS = 16;
 /** The sun above the air, in the picture's own units: everything else is reckoned from it. */
 export const SUN_E = 20;
 
+// The air here and below is Hillaire's method (2020), and close to his own sample code (MIT): see `AIR` in glsl.ts.
 const TRANSMITTANCE = /* glsl */ `
   ${AIR}
   void main() {

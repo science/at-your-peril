@@ -36,7 +36,9 @@ export const PANORAMA = /* glsl */ `
   vec3 panoDir(vec2 uv) { float a = (uv.x - 0.5) * 6.2831853, e = uv.y * uv.y * 1.5707963; return vec3(sin(a) * cos(e), sin(e), -cos(a) * cos(e)); }
 `;
 
-/** The air: Rayleigh, haze and ozone, after Hillaire (2020), "A Scalable and Production Ready Sky and Atmosphere Rendering Technique". Kilometres. */
+/** The air: Rayleigh, haze and ozone, after Hillaire (2020), "A Scalable and Production Ready Sky and Atmosphere Rendering Technique". Kilometres.
+ * The figures for the air and the step
+ * that adds up each slice of it are his; the code was written from the method, but is close to his own sample (github.com/sebh/UnrealEngineSkyAtmosphere, MIT licence, copyright 2020 Epic Games, Inc.). */
 export const AIR = /* glsl */ `
   const float RG = 6360.0, RT = 6460.0, PI = 3.14159265;
   const vec3 RAY = vec3(5.802, 13.558, 33.1) * 1e-3, OZ = vec3(0.650, 1.881, 0.085) * 1e-3;
