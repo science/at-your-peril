@@ -96,9 +96,8 @@ Manoeuvres:
                               topgallants come in first. Making sail fills her again
   stand out to sea            the master takes her clear of the land ("make an offing")
   get her under way           the master takes the ship until she sails: out of irons, aback, hove
-                              to or lying still. He says how, and gives her back. "... on the
-                              starboard tack", "..., then steer W". Also "get us out of irons",
-                              "fill away", "get way on her"
+                              to. "... on the starboard tack", "..., then steer W". Also "get us
+                              out of irons", "fill away", "get way on her"
   belay                       stop what is in hand: "belay that" is your last order while in hand;
                               else he asks which (name one, "the last", "all"). Or name it: "belay
                               the sail", "belay grappling", "belay hoisting out the cutter"
