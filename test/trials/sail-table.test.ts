@@ -117,7 +117,9 @@ describe("every class has her tables before she is put into service", () => {
         // Making way, except at the table's closest point, 45 degrees off the wind: closer than a square-rigger lies, the
         // trial steering her there may pinch her into irons, the rudder's drag taking off what way she has
         // (rudder-and-pitch.md; the Albatross under plain sail in force 5).
-        if (twa > t.twas[0]!) expect(ladder[0]!.speedKn, where).toBeGreaterThan(0);
+        // Nor closer than her class is sailed full and by: the master reads no cell there (`estimateWeatherliness`), and a
+        // brig under close-reefed topsails, balanced by her balance-reefed boom mainsail, comes up into the wind (T136).
+        if (twa > t.twas[0]! && twa >= (cls.fullAndBy ?? 0)) expect(ladder[0]!.speedKn, where).toBeGreaterThan(0);
         // In moderate winds, off the wind enough to sail, it is the speed the table of plans gives. (The one trial pins
         // her head for five minutes from six knots, the other steers her until she has settled: in light airs the
         // table of plans reads high, and the ladder's figure is the one the master goes by, orders/judgement.ts.)
