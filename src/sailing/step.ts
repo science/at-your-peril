@@ -12,7 +12,7 @@ import type { SailKind, SailSpec, SailState, ShipClass, ShipState, TrimGroupId }
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { STORM_HAZARD } from "../ship/storm.ts";
 import { apparentIn, groundVelocity, windFrame } from "./apparent.ts";
-import { CN_RATING, sectionStress, strengthLeft } from "./rig-loads.ts";
+import { CN_RATING, sectionStressOf, strengthLeft } from "./rig-loads.ts";
 import { FLOGGING_LOAD, floggingLimit, floggingLoadShare, floggingOf, floggingRate, holedStrength, pressureRate, type CanvasStrain } from "./canvas.ts";
 import { handlingModifiers } from "./modifiers.ts";
 import { abackBrace, bestBrace, braceSide, clampBrace, cn, GROUP_KIND, LIFTED_DEG, liftBrace, sailNormal, WING_TURN, wingBrace } from "./trim.ts";
@@ -157,7 +157,8 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   }
 
   // Sail forces.
-  const sailForce: Record<string, number> = {};
+  // Each sail's force (N) and whether it is aback, by its place in the class's list: what the spars' stress is reckoned from.
+  const sailForce = new Float64Array(cls.sails.length), abackAt = new Uint8Array(cls.sails.length);
   const sailForces: Record<string, { x: number; y: number }> = {};
   const aback: Record<string, boolean> = {};
   let anyAback = false;
@@ -213,14 +214,14 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
       fy = fn * ny + d * flowY;
       // A square sail whose own force is sternward is aback: it presses its mast from ahead.
       // Aback, and not merely caught aback in stays: it presses the mast from ahead, where the mast is weaker.
-      if (spec.kind === "square" && fn * nx < 0 && !ship.inStays) { aback[spec.id] = true; anyAback = true; }
+      if (spec.kind === "square" && fn * nx < 0 && !ship.inStays) { aback[spec.id] = true; abackAt[i] = 1; anyAback = true; }
     }
     X += fx;
     Y += fy;
     if (loose <= 0 && !lifted[spec.trim]) drawingDrive += fx;
     N += spec.ceX * fy;
     heelMoment += fy * (spec.ceZ + hull.draught / 2);
-    sailForce[spec.id] = Math.hypot(fx, fy);
+    sailForce[i] = Math.hypot(fx, fy);
     sailForces[spec.id] = { x: fx, y: fy };
     // Canvas flogging: near its limit it may split, and above it, it jerks at its spar.
     const how = floggingOf(st, lifted[spec.trim] ? "luff" : "auto");
@@ -230,7 +231,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
       const weak = ratio / Math.sqrt(holedStrength(st.holes ?? 0));
       canvas[spec.id] = { flogging: how, ratio: weak, rate: floggingRate(weak) * (st.storm ? STORM_HAZARD : 1) };
       const full = q * planSailArea(spec, { set: true, reef: st.reef }) * CN_RATING * rig.efficiency;
-      sailForce[spec.id] = sailForce[spec.id]! + FLOGGING_LOAD * full * floggingLoadShare(ratio);
+      sailForce[i] = sailForce[i]! + FLOGGING_LOAD * full * floggingLoadShare(ratio);
     }
   }
   // Pitching in a head sea shakes the wind out of her sails: part of their drive is lost (the user, 2026-12-11).
@@ -352,8 +353,8 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   // is judged against the spar whole: a wounded mast, or one with a stay cut, or one pressed from
   // ahead by a sail aback, is weaker; its sails are not.
   const left = strengthLeft(cls, ship);
-  const stress = sectionStress(cls, sailForce, ship.sectionsLost, left, anyAback ? aback : undefined);
-  const canvasStress = left || anyAback ? sectionStress(cls, sailForce, ship.sectionsLost) : stress;
+  const stress = sectionStressOf(cls, sailForce, ship.sectionsLost, left, anyAback ? abackAt : undefined);
+  const canvasStress = left || anyAback ? sectionStressOf(cls, sailForce, ship.sectionsLost) : stress;
   for (const spec of cls.sails) {
     const st = ship.sails[spec.id]!;
     if (canvas[spec.id] || st.lost || st.split || st.stage === "furled") continue;

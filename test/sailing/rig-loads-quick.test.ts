@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { Rng } from "../../src/core/rng.ts";
-import { sectionStrengths, sectionStress } from "../../src/sailing/rig-loads.ts";
+import { sectionStrengths, sectionStress, sectionStressOf } from "../../src/sailing/rig-loads.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import type { ShipClass } from "../../src/ship/types.ts";
 
@@ -42,6 +42,13 @@ describe("sectionStress made quick", () => {
           const want = longWay(cls, force, lost, w, a), got = sectionStress(cls, force, lost, w, a);
           expect(Object.keys(got)).toEqual(Object.keys(want));
           for (const k of Object.keys(want)) if (got[k] !== want[k]) expect({ cls: cls.id, k, got: got[k] }).toEqual({ cls: cls.id, k, got: want[k] });
+          // The step's own form (T173 part 5): each sail's force and whether it is aback by the sail's place in the
+          // class's list, not by its name. A sail with no force is nothing there, as it is left out by name.
+          const forces = Float64Array.from(cls.sails, (sail) => force[sail.id] ?? 0);
+          const flags = a ? Uint8Array.from(cls.sails, (sail) => (a[sail.id] ? 1 : 0)) : undefined;
+          const byPlace = sectionStressOf(cls, forces, lost, w, flags);
+          expect(Object.keys(byPlace)).toEqual(Object.keys(want));
+          for (const k of Object.keys(want)) if (byPlace[k] !== want[k]) expect({ cls: cls.id, k, byPlace: byPlace[k] }).toEqual({ cls: cls.id, k, byPlace: want[k] });
         }
       }
     }

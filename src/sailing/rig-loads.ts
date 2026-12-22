@@ -54,29 +54,52 @@ export function strengthLeft(cls: ShipClass, ship: ShipState): Record<string, nu
 export function sectionStress(
   cls: ShipClass, sailForce: Record<string, number>, lost: Record<string, boolean>, wounded?: Record<string, number>, aback?: Record<string, boolean>,
 ): Record<string, number> {
-  const strength = sectionStrengths(cls);
+  return sectionStressOf(
+    cls, cls.sails.map((sail) => sailForce[sail.id] ?? 0), lost, wounded,
+    aback && cls.sails.map((sail) => (aback[sail.id] ? 1 : 0)),
+  );
+}
+
+/**
+ * `sectionStress` with each sail's force, and whether it is aback, given by the sail's place in the class's list
+ * of sails and not by its name: the form the step keeps them in (T173 part 5). A sail that is not set has no force.
+ * The loads are summed in the same order as ever, so the figures are the same to the last bit.
+ */
+export function sectionStressOf(
+  cls: ShipClass, forces: ArrayLike<number>, lost: Record<string, boolean>, wounded?: Record<string, number>, aback?: ArrayLike<number>,
+): Record<string, number> {
+  const all = bearing(cls);
   const out: Record<string, number> = {};
-  for (const { sec, sails } of bearing(cls)) {
+  for (let n = 0; n < all.length; n++) {
+    const { sec, at, strength } = all[n]!;
     if (lost[sec.id]) continue;
     let load = 0;
-    for (const id of sails) load += (sailForce[id] ?? 0) / (aback?.[id] ? sec.fromAhead ?? 1 : 1);
-    out[sec.id] = load / (strength[sec.id]! * Math.max(0.05, wounded?.[sec.id] ?? 1));
+    if (aback) {
+      const ahead = sec.fromAhead ?? 1;
+      for (let i = 0; i < at.length; i++) load += forces[at[i]!]! / (aback[at[i]!] ? ahead : 1);
+    } else {
+      for (let i = 0; i < at.length; i++) load += forces[at[i]!]!;
+    }
+    out[sec.id] = load / (strength * Math.max(0.05, wounded?.[sec.id] ?? 1));
   }
   return out;
 }
 
-const bearingCache = new WeakMap<ShipClass, { sec: ShipClass["sections"][number]; sails: string[] }[]>();
+interface Bearing { sec: ShipClass["sections"][number]; at: Uint16Array; strength: number }
+const bearingCache = new WeakMap<ShipClass, Bearing[]>();
 
-/** Each section, with the sails that bear on it (on its mast, at its level or above), in the class's order of sails. */
-function bearing(cls: ShipClass): { sec: ShipClass["sections"][number]; sails: string[] }[] {
+/** Each section with its strength, and the places in the class's list of the sails that bear on it (on its mast, at its level or above), in that list's order. */
+function bearing(cls: ShipClass): Bearing[] {
   let out = bearingCache.get(cls);
   if (out) return out;
+  const strength = sectionStrengths(cls);
   out = cls.sections.map((sec) => ({
     sec,
-    sails: cls.sails.filter((sail) => {
+    strength: strength[sec.id]!,
+    at: Uint16Array.from(cls.sails.flatMap((sail, i) => {
       const on = cls.sections.find((x) => x.id === sail.section)!;
-      return on.mast === sec.mast && on.level >= sec.level;
-    }).map((sail) => sail.id),
+      return on.mast === sec.mast && on.level >= sec.level ? [i] : [];
+    })),
   }));
   bearingCache.set(cls, out);
   return out;
