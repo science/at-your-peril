@@ -3,6 +3,16 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-22 (T192: scripted games wait for what happens)
+
+- **A scripted game gives each order when what was said, or what is seen, shows that its time has come.** A number of minutes is only
+  a guard against waiting for ever. A script timed by the clock held at one seed of eight, and each change to how a ship sails broke it.
+- **The script answers its officers as a captain would:** `yes` to the boarders called away, `yes` to going for the ship when the sail proves another.
+- **Where the thing to be shown is itself chance, the test plays on, a seed at a time, until it comes up,** eight games at most.
+  It is not moved to a seed where it happens to hold.
+- **A lost fight stays lost.** The demo makes par at seven of seeds 1 to 8. At seed 7 the brig carries the sloop by boarding.
+- **Nothing in the game was changed.**
+
 ## 2026-12-22 (T191: keeping station on a ship lying to)
 
 - **He goes back when he is half his distance from her off his station, a cable at least** (an estimate). Hove to he drops down the wind on

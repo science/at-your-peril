@@ -56,7 +56,9 @@ describe("the first command, played", () => {
     expect(out).toContain("Marie-Jeanne has struck, sir!");
     // Possession by boat (the-convoy-and-the-summons.md, 5): lowered from her davits (T35), then away to her as soon as she is manned.
     expect(say(s, "send the cutter to take possession of the Marie-Jeanne")).toContain("Hoist out the cutter, aye aye, sir. She'll be in the water and manned in three minutes, and Mr Lisle will take her to Marie-Jeanne.");
-    expect(say(s, "next 20")).toContain("Marie-Jeanne is ours, sir. Mr Lisle has put three men aboard her, and our colours fly over hers.");
+    let ours = "";
+    for (let i = 0; i < 60 && !ours.includes("Marie-Jeanne is ours"); i++) ours += say(s, "wait 1");
+    expect(ours).toContain("Marie-Jeanne is ours, sir. Mr Lisle has put three men aboard her, and our colours fly over hers.");
     expect(say(s, "status")).toMatch(/The convoy: one prize taken; 0 of 2 escorts struck; \d h \d+ min until the evening fog\./);
   });
 

@@ -12,7 +12,7 @@ import { norm180 } from "../../src/core/angles.ts";
 import { relativeBearing } from "../../src/core/relative.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { captainOf } from "../../src/orders/captain.ts";
-import { threatens } from "../../src/orders/consort.ts";
+import { raking, threatens } from "../../src/orders/consort.ts";
 import { reachOf } from "../../src/orders/tactics.ts";
 import { ours, type Vessel, type World } from "../../src/orders/world.ts";
 
@@ -45,33 +45,43 @@ const onQuarter = (w: World) => {
   return Math.abs(relativeBearing(us.ship, f.ship)) >= 135 && apart(us, f) <= reachOf(f.cls).long;
 };
 
+/** The first test plays this many games, and goes on to FEW_LOOKS looks at her station, at most this many seeds. */
+const GAMES = 3, FEW_LOOKS = 3, MOST = 8, FIRST = 1;
+/** Between two long games, so that the test's worker can answer vitest: a minute's silence is counted an error. */
+const breathe = () => new Promise((r) => setImmediate(r));
+
 describe("the escorts together at sea (T71, E4)", () => {
-  it("the lugger takes the sloop's weather quarter, keeps by the brig, and lies on the quarter longer than as now (seed 3)", () => {
+  it("the lugger takes the sloop's weather quarter, keeps by the brig, and lies on the quarter longer than as now (three games together)", async () => {
     // T171 (the user, 2026-12-21): the weatherly one keeps to windward; before it her station was the quarter away from
-    // the brig, and still is where neither quarter lies clearly to windward (consort-rules.test.ts). The seeds this test
-    // went through until then are in its history. Over seeds 1 to 8 on T141's hulls: her station on the weather side at
-    // 8 looks of 9 (4 of 4 at 7, 2 of 2 at 2, 2 of 3 at 8, none at the others, where she rakes or brings her guns to
-    // bear); on the sloop's quarter longer than as now at every seed (10 minutes against none at 7), and within four
-    // cables of the brig longer at every seed (38 against none). As now, each fighting alone, she keeps the weather gauge.
-    // Seed 3 since T189, the brig closed sooner on one course: of seeds 1 to 8 the whole story holds at 3 alone; without it at 7 alone.
-    let lee = 0, sides = 0, quarter = 0, near = 0;
+    // the brig, and still is where neither quarter lies clearly to windward (consort-rules.test.ts). How long she lies in
+    // a place is chance in any one game: played at one seed the test held at one seed of eight, and was moved to another
+    // at each change to how a ship sails. So three games are played each way and the minutes added up (T192).
+    // Her station with the wind clear on one side of the sloop comes up in about half the games: more are played till it has.
     const nearBrig = (w: World) => apart(ship(w, "furet"), ship(w, "vigilante")) <= 4 * CABLE;
-    fight("coordinated", 40, (w) => {
-      const c = captainOf(ship(w, "furet"))!, wind = relativeWind(w);
-      if ((c.plan?.kind === "engage-abeam" || c.plan?.kind === "close") && c.plan.beam !== undefined && Math.abs(Math.sin((wind * Math.PI) / 180)) > 0.35) {
-        sides++;
-        if (Math.sign(c.plan.beam) !== Math.sign(wind)) lee++;
-      }
-      if (onQuarter(w)) quarter++;
-      if (nearBrig(w)) near++;
-    }, "Vigilante", 3);
-    expect(sides).toBeGreaterThan(0);
-    expect(lee).toBe(0);
-    let quarterAlone = 0, nearAlone = 0;
-    fight("as-now", 40, (w) => { if (onQuarter(w)) quarterAlone++; if (nearBrig(w)) nearAlone++; }, "Vigilante", 3);
-    expect(quarter).toBeGreaterThan(quarterAlone);
-    expect(near).toBeGreaterThan(nearAlone);
-  }, 600_000);
+    const together = { lee: 0, sides: 0, quarter: 0, near: 0 }, alone = { quarter: 0, near: 0 };
+    for (let n = 0; n < GAMES || (together.sides < FEW_LOOKS && n < MOST); n++) {
+      const seed = FIRST + n, counted = n < GAMES;
+      await breathe();
+      fight("coordinated", 40, (w) => {
+        const c = captainOf(ship(w, "furet"))!, wind = relativeWind(w);
+        // Only while she has that station: recalled by the brig's signal, she keeps under his guns on whichever side.
+        if (raking({ world: w, c }) && (c.plan?.kind === "engage-abeam" || c.plan?.kind === "close") && c.plan.beam !== undefined && Math.abs(Math.sin((wind * Math.PI) / 180)) > 0.35) {
+          together.sides++;
+          if (Math.sign(c.plan.beam) !== Math.sign(wind)) together.lee++;
+        }
+        if (counted && onQuarter(w)) together.quarter++;
+        if (counted && nearBrig(w)) together.near++;
+      }, "Vigilante", seed);
+      await breathe();
+      if (counted) fight("as-now", 40, (w) => { if (onQuarter(w)) alone.quarter++; if (nearBrig(w)) alone.near++; }, "Vigilante", seed);
+    }
+    // Her station is on the sloop's weather side at every look at which she has one.
+    expect(together.sides).toBeGreaterThan(0);
+    expect(together.lee).toBe(0);
+    // Longer on the sloop's quarter and by the brig than as now, and by a good deal: not a minute or two of chance.
+    expect(together.quarter).toBeGreaterThan(2 * alone.quarter);
+    expect(together.near).toBeGreaterThan(2 * alone.near);
+  }, 900_000);
 
   it("turned on (the sloop closes her first), she hauls off when the broadside bears and she does not press a beaten sloop", () => {
     let threatened = 0, hauled = 0;

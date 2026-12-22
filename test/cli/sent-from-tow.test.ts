@@ -49,7 +49,9 @@ function toTheStrike(tow: boolean): { s: Session; log: string[] } {
   hoistOnHerBeam(s, (x, line) => say(x, line, log));
   // She strikes after running a little (T114): hove to beside her, the cutter is sent with the way off, from tow or davits.
   say(s, "heave to", log);
-  until(s, (w) => Math.hypot(ours(w).ship.u, ours(w).ship.v) < 0.5, log, 10);
+  until(s, (w) => Math.hypot(ours(w).ship.u, ours(w).ship.v) < 0.5, log, 30);
+  // Swayed out while she had way on, the cutter is lowered when it is off.
+  if (tow) until(s, () => log.join("\n").includes("veered astern: she tows on her painter"), log, 30);
   return { s, log };
 }
 

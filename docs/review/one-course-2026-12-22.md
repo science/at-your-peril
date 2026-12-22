@@ -12,7 +12,11 @@ under the commodore's orders, seeds 1 to 60, played with `./scripts/test.sh esco
 ## Our own ship
 
 - **The brig closed in the ruse, seeds 1 to 20,** from the order to within 600 m: mean 24.2 minutes without, 19.4 with. The
-  longest was 54, then 66.
+  longest was 54, then 66. T186's entry in the handoff log gives 14.2, not 24.2, because it counts only the 13 games in which the
+  Marie-Jeanne is taken first and the brig is near. Both sets, before T186, with T186, and with T189 on top:
+  - those 13 games: 24.5, 14.2, 10.1 minutes;
+  - the other 7: 48.7, 42.9, 36.9;
+  - all 20: 33.0, 24.2, 19.4.
 - **The straight fight's first close, seeds 1 to 8:** mean 63.5 minutes, then 55.5, and slower at none.
 - **The lugger first (`hunt`),** without, then with: won 50, then 50. Par 50, then 49. Our men out 38.9, then 38.8. Merchants escaped
   129, then 108.
@@ -56,7 +60,7 @@ Eight failed with T189. Played at seeds 1 to 8, the six that open with the Marie
 Six are played at another seed, noted in each. At seed 1 the demo's plan no longer makes par, with the old opening at any wait from 0 to 8 minutes nor with the new at two: the lugger has not been made out
 when it orders "close the Furet", and a script does not try again.
 
-## Found, not mended
+## Found here, and mended since by T191
 
 Ordered to keep station on a ship lying to, the master may heave to astern of her instead ("Marie-Jeanne lies to, sir: I'll heave to here,
 astern of her"). The two then drift apart, 390 m to 890 in 50 minutes, and he never goes back. It happens without T189 too (seed 5).

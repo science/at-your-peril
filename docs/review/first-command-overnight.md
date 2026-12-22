@@ -14,28 +14,42 @@ gathered at the end, each with what was done meanwhile so nothing waits on them.
     npm run viz:build && npm start first-command -- --viz    # with the god view
 
 You are asked your name, then four pages (Enter turns them, `skip` goes on deck). The demo script
-(`test/cli/first-command-demo.test.ts`) reaches par at `--seed 1` with these lines, waiting
-between them for each thing to happen:
+(`test/cli/first-command-demo.test.ts`) is below. Each order is given when something has happened, not after
+so many minutes: the minutes differ from game to game (T192, 2026-12-22). `next` runs on until something is
+said; type it again until you read what the script waits for.
 
     hoist French colours
     beat to quarters
-    close the Marie-Jeanne                   # she and the Deux Frères come to you (the master remarks)
-    next 20
-    run out the guns
-    keep station on the Marie-Jeanne's larboard beam, half a cable off
-                                             # the Deux Frères sees through you and gives the alarm;
-                                             # the Marie-Jeanne, under your guns, strikes
-    yes                                      # hoist our colours: she is taken
-    close the Vigilante                      # the alarm has reached the escorts: they fight
-    fire at the Vigilante as they bear
-    keep station on the Vigilante's larboard beam, half a cable off
-                                             # the Sainte-Anne, under the brig's guns, strikes too
-    fire at the Furet as they bear           # once the Vigilante has struck
-    keep station on the Furet's larboard beam, half a cable off
+    close the nearest strange sail
 
-(The merchants' part of this record is out of date: they follow the merchant masters now,
-`docs/design/the-merchant-masters.md`, MM1 to MM7, built 2026-12-10. The play script above is
-the current demo.)
+- Wait for the officer of the watch: "Marie-Jeanne has made sail and is standing towards us, sir. She takes us
+  for a friend." It may take ten minutes or forty. She cannot read our flag while it blows end-on to her.
+
+      run out the guns
+      keep station on her larboard beam, half a cable off
+
+- Wait for the master: "On station, sir: half a cable on Marie-Jeanne's larboard beam." If she strikes sooner, or
+  he has not said it within the hour, go on.
+
+      hoist our colours
+
+- Wait for "Marie-Jeanne has struck, sir!"
+
+      send the cutter to take possession of the Marie-Jeanne
+
+- Wait for "Marie-Jeanne is ours, sir." Then the lugger first: if the brig strikes first, she runs to windward and is not
+  caught (T171). While our officers have not yet made her out, stand towards her by the bearing the lookout gives.
+
+      close the Furet
+      run out the guns
+      fire at the Furet as they bear
+
+- Wait until she is within three cables. If the officer of the watch says the sail is not her and asks whether to go for her, `yes`.
+
+      keep station on the Furet's larboard beam, a cable off
+
+- Wait for "Furet has struck her colours, sir! Cease firing!" If the first lieutenant asks whether to call away the
+  boarders, `yes`. Then the same for the brig, half a cable off, until the Vigilante strikes.
 
 `status` shows the count and the daylight left; `help first-command` and
 `docs/player/first-command.md` give the rules. The god view writes under each French vessel what

@@ -595,6 +595,26 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T192: the scripted games wait for what happens (2026-12-22, scripts-wait worktree)
+
+The games the tests play through the REPL gave their orders by the clock. Each change to how a ship sails broke some, and they were moved
+to other seeds. Now each order waits for what was said or seen. Nothing in the game was changed.
+
+- **The shared play is in `test/cli/ruse.ts`:** `order`, `waitFor`, `takeTheMarieJeanne` (the ruse, to the prize taken) and `engage` (an escort
+  made out, closed and fought till she strikes). `engage` answers the officers: the boarders called away, and the ship that proves another.
+- **What each proves, and at how many of seeds 1 to 8 it held, before and after:**
+  - `first-command-demo`: the ruse, the lugger first, then the brig, make par and the Gazette. 1, then 7. At seed 7 the brig boards and takes us.
+  - `first-command-real`: the same in real damage, our loss told. 2, then 7 (seed 7 again).
+  - `prize-signals`: a prize told by flags what to do, and the station on her other beam. 1, then 8.
+  - `escorts-together`: the lugger keeps the sloop's weather quarter, near the brig, longer than when each fights alone. 1, then 8 starting
+    points. Three games are added up, and more are played until her station has been seen three times.
+  - `first-command-strategies`, the brig first: he strikes, the lugger gets away, the day is won in part. 5, then 8 starting points. About half
+    the games run so, and it plays on until one does.
+  - `sent-from-tow`: a cutter in tow is away sooner than one on the davits. 6 of 8 until it waited for the boat to be lowered, then 8.
+- **Found on the way:** the lugger holds the weather quarter only while the brig has not recalled her. All ten looks at which she lay to
+  leeward, over 18 seeds, were while she was recalled. The old test counted those too.
+- **The demo as typed at a UAT** (`docs/review/first-command-overnight.md`) says what to wait for before each order.
+
 ### T191: keeping station on a ship lying to (2026-12-22, one-course worktree)
 
 Told to keep station on a prize under bare poles, he hove to near her, dropped from 390 m to 890 in 50 minutes, and never went back.
@@ -619,7 +639,7 @@ Told to keep station on a prize under bare poles, he hove to near her, dropped f
 - **The first command's opening moved:** the Marie-Jeanne comes some three minutes later, our flag being edge-on to her longer. Six
   scripted games are at other seeds, each saying why. The demo's plan makes par at seed 4 and no longer at seed 1.
 - **To watch:** the brig-first plan loses 6.6 more men a game (standard error 4.1) over 60 seeds. It may be chance.
-- **Found, not mended:** keeping station on a ship lying to, the master may heave to astern of her and then drift away from her without going back.
+- **Found, and mended by T191 above:** keeping station on a ship lying to, the master drifted away from her without going back.
 
 ### T186: the ten minutes lost in closing the brig, found and mended (2026-12-22, closing-her worktree)
 
