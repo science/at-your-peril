@@ -19,7 +19,8 @@ as commodore, gave the lugger her orders before the day began:
   the wind. She hauls off when you turn your broadside on her, and the brig then closes to two
   cables to draw it back.
 - **The lugger is the weatherly one.** If she lies closer to the wind than you do, she keeps your weather quarter, and
-  comes down to rake you when you close the brig to board or rake him. Once he has struck she runs: she beats away to
+  comes down to rake you when you close the brig to board or rake him; the first lieutenant tells you when he sees it,
+  and the master warns when she will rake you. Once he has struck she runs: she beats away to
   windward, where you cannot follow, firing ball at your rigging and sails from any gun that bears. Follow in her wake
   and she shifts two guns to her stern, which takes her a few minutes. The first
   lieutenant says when she hauls her wind. If you want her, deal with her before the brig, while she is near enough for

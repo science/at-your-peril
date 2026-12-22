@@ -382,9 +382,9 @@ At the guns, cleared for action against a ship (help firing): the lieutenant of 
 Circe will bear on our starboard side in two minutes, sir", and, once her shot arrives, what she
 fires and where ("The Circe is firing chain at our rigging, sir"; round at the hull is not said);
 the lieutenant of the deck, "We're firing over her, sir" or the lee guns short, with the heel; the
-officer of the watch, her sails flying loose and her fire slackening. The master asks when she will
-rake you ("Shall we alter course four points to starboard, sir?"), and when the heel keeps the lee
-guns from reaching her ("Shall I shorten sail to double-reefed topsails?").
+officer of the watch, her sails flying loose and her fire slackening. The master asks when she or
+another enemy will rake you ("Shall we alter course four points to starboard, sir?"), and when the
+heel keeps the lee guns from her ("Shall I shorten sail to double-reefed topsails?").
 ${more("officers.md")}`,
     examples: {
       replies: [["yes", "yes"], ["aye", "yes"], ["make it so", "yes"], ["yes, bend them", "yes"], ["no", "no"], ["not now", "no"], ["no, she'll do as she is", "no"],

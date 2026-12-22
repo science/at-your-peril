@@ -4,11 +4,13 @@
  * (docs/references/escorts-together.md). The game since T72; `--escorts as-now` runs none of it.
  */
 import { norm180 } from "../core/angles.ts";
-import { rangeTo, relativeBearing } from "../core/relative.ts";
-import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
+import { closingRate, rangeTo, relativeBearing } from "../core/relative.ts";
+import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { GATHER_ON } from "./convoy.ts";
 import type { Captain, Look } from "./captain.ts";
 import type { RuleFacts } from "./captain-rules.ts";
+import { clarity, vesselTarget } from "./clarity.ts";
+import { spokenName } from "./known.ts";
 import { sightOf } from "./sight.ts";
 import { GLASS, haulDown, hoistsFlying, hoistsOf, inSight, legible, makeHoist, NOTICE_TIME, READ_TIME, type Hoist } from "./signals.ts";
 import { CLOSE, rakeOf, reachOf, sideBearing, type ShipSeen } from "./tactics.ts";
@@ -159,7 +161,7 @@ export function stepConsorts(world: World): GameEvent[] {
     if (c.consort.role === "hold") holderWatch(world, v, c, mate);
     else rakerWatch(world, v, c, mate);
   }
-  return ourWatch(world);
+  return [...ourWatch(world), ...(world.forecast ? [] : watchRelief(world))];
 }
 
 /**
@@ -227,6 +229,39 @@ function rakerWatch(world: World, v: Vessel, c: Captain, holder: Vessel): void {
   k.recalled = h.number === CONSORT_SIGNAL.recall;
 }
 
+/** Whether the raker comes down now to draw the enemy off her consort, pressed (T171): standing to rake her, by the raker's own sight of them. */
+function comesDown(world: World, v: Vessel, c: Captain, mate: Vessel): boolean {
+  if (c.consort?.role !== "rake" || c.consort.recalled || c.pressing || c.boarding || c.plan?.kind !== "rake") return false;
+  const enemy = world.ships.find((x) => x.id === c.enemy), her = enemy ? sightOf(world, v, enemy) : null, seen = sightOf(world, v, mate);
+  return !!her && !!seen && seen.lost === undefined && closesOn(her, seen);
+}
+
+/** Her coming down is not told again within this (s; T171, 4). ESTIMATE. */
+export const RELIEF_AGAIN_S = 1800;
+/** Closing us at this and more (kn), anyone on our deck can see she stands down towards us. ESTIMATE. */
+const COMING_KN = 1;
+
+/**
+ * The first lieutenant sees the raker come down on us while we press her consort (T171, 4): once for each time she does
+ * it, when she can be seen from our deck to be closing us, and not again within RELIEF_AGAIN_S.
+ */
+function watchRelief(world: World): GameEvent[] {
+  const out: GameEvent[] = [], us = ours(world);
+  for (const v of world.ships) {
+    const c = captainOf(v), k = c?.consort;
+    if (!c || k?.role !== "rake") continue;
+    const mate = v.rulings?.beaten ? null : consortOf({ world, c });
+    if (!mate || !comesDown(world, v, c, mate)) { if (k.down) delete k.down.now; continue; }
+    if (k.down?.now || (k.down?.told !== undefined && world.t - k.down.told < RELIEF_AGAIN_S)) continue;
+    const me = sightOf(world, us, us), her = sightOf(world, us, v);
+    if (!me || !her || her.lost !== undefined || closingRate(me, her) < COMING_KN * KNOT) continue;
+    if (spokenName(world, v.id) === null || clarity(world, us, "deck", vesselTarget(v)) <= 0) continue;
+    k.down = { now: true, told: world.t };
+    out.push({ t: world.t, type: "EscortComesDown", significance: 2, data: { vessel: v.id, name: v.ship.name, consort: spokenName(world, mate.id) } });
+  }
+  return out;
+}
+
 /** The god view's words for an escort under the commodore's orders (T71, E6): her part as she plays it, and the holder's signal flying to the raker. */
 export function consortWords(world: World, v: Vessel): { doing?: string; signal?: string } {
   const c = captainOf(v), k = c?.consort;
@@ -237,7 +272,7 @@ export function consortWords(world: World, v: Vessel): { doing?: string; signal?
   const enemy = world.ships.find((x) => x.id === c.enemy), her = enemy ? sightOf(world, v, enemy) : null;
   const doing = !mate ? `fights alone: the ${mateName} is beaten`
     : k.role === "rake" && k.recalled ? "recalled: closing the commodore"
-    : k.role === "rake" && her && c.plan?.kind === "rake" && (() => { const seen = sightOf(world, v, mate); return !!seen && closesOn(her, seen); })() ? `comes down to draw her off the ${mateName}`
+    : k.role === "rake" && comesDown(world, v, c, mate) ? `comes down to draw her off the ${mateName}`
     : k.role === "rake" && her && threatens(her, { x: v.ship.x, y: v.ship.y }) ? "commodore's orders: hauls off, her broadside bears"
     : k.role === "rake" ? `commodore's orders: rakes her from her quarter${c.plan?.beam === undefined ? "" : c.plan.beam > 0 ? " (starboard)" : " (larboard)"}`
     : her && (() => { const seen = sightOf(world, v, mate); return !!seen && threatens(her, seen); })() ? `commodore's orders: closes to draw her broadside off the ${mateName}`

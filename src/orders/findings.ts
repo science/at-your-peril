@@ -111,8 +111,8 @@ export const FINDINGS = {
   // The first lieutenant's, for the carpenter (the-convoy-orders.md, 7): a shot hole he cannot come at and no
   // sail fothered over it, or a mast wounded and not fished; he begs for hands. Closed when the work is in hand.
   "hands-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause", reask: ONCE }, // declined, again only when worse (T81, 11)
-  // The master's, in a fight (gunnery.md, section 8; D10): the ship we fight will rake us, or rakes us
-  // now; and her heel keeps the guns of the side engaged from reaching her.
+  // The master's, in a fight (gunnery.md, section 8; D10): the ship we fight, or any enemy able
+  // to (T171), will rake us or rakes us now; and her heel keeps the guns of the side engaged from reaching her.
   "rake-coming": { role: "master", nature: "danger", about: "quarters", closedBy: "cause", reask: RAKE_REASK },
   // The first lieutenant's, behind --nerve (T139, 3): the master warns that she will rake us and that end has no officer
   // sent to it; shall he send one there as well? One matter for each ship and each end.

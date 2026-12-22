@@ -408,6 +408,8 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   keepMemory(o, t);
   // A question whose cause has gone (the captain saw to it himself) is dropped unasked-for.
   if (o.inquiry && !o.inquiry.orders && !o.inquiry.offered && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
+  // Either of two enemies may rake us (T171, 4): his question is about the one, and goes with her.
+  if (o.inquiry?.kind === "rake-coming" && !o.inquiry.orders && !o.inquiry.offered && !o.findings.some((f) => f.kind === "rake-coming" && matterOf(f) === o.inquiry!.matter)) o.inquiry = null;
   if (o.inquiry?.offered && o.inquiry.kind === "to-quarters" && ours(world).quarters) o.inquiry = null; // the drum has beaten
   if (o.inquiry?.offered && o.inquiry.kind === "false-colours" && (o.inquiry.facts.struck || o.inquiry.facts.alarm) && colours(ours(world)) === nationOf(ours(world))) o.inquiry = null; // ours hoisted by order
   if (o.inquiry?.offered && o.inquiry.kind === "run-out" && o.inquiry.proposal.kind === "guns" && wantedOut(ours(world), o.inquiry.proposal.side)) o.inquiry = null; // run out by order

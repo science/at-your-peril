@@ -8,10 +8,11 @@ import { describe, expect, it } from "vitest";
 import { CABLE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { captainOf, lookOf } from "../../src/orders/captain.ts";
-import { consortFacts, consortWords, quarterBeam, setEscorts } from "../../src/orders/consort.ts";
+import { consortFacts, consortWords, quarterBeam, RELIEF_AGAIN_S, setEscorts } from "../../src/orders/consort.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
 
 const ship = (w: World, id: string) => w.ships.find((x) => x.id === id)!;
 
@@ -83,5 +84,50 @@ describe("her station is the weather quarter (T171, 1)", () => {
     const w = scene(90, 4, -90);
     ship(w, "furet").crew.weatherliness = { closeHauledTwa: 67.5, madeGoodTwa: 72 };
     expect(quarterBeam(look(w), undefined)).toBeGreaterThan(0);
+  });
+});
+
+describe("the first lieutenant sees her come down (T171, 4)", () => {
+  const told = (w: World, s: number, each?: () => void) => {
+    const out: string[] = [];
+    for (let i = 0; i < 2 * s; i++) { each?.(); for (const e of stepWorld(w)) if (e.type === "EscortComesDown") out.push(describeEvent(e, w)!); }
+    return out;
+  };
+
+  it("once as she does it, what he sees and what he takes her to mean", () => {
+    const w = scene(90, 1.2, 90);
+    expect(told(w, 240)).toEqual(["First lieutenant: The Furet's coming down on us, sir: I take it she means to draw us off the Vigilante."]);
+  });
+
+  it("not while the sloop stands off from the brig", () => {
+    expect(told(scene(90, 4, 90), 60)).toEqual([]);
+  });
+
+  it("not when she cannot be seen from our deck", () => {
+    const w = scene(90, 1.2, 90);
+    w.visibility = { clear: 15_000, fog: { banks: [{ x: ours(w).ship.x, y: ours(w).ship.y, radius: 30_000 }], thick: 100, edge: 50, drift: { east: 0, north: 0 } } };
+    expect(told(w, 120)).toEqual([]);
+  });
+
+  /** The scene, her last coming down told `ago` seconds since, and over. */
+  const before = (ago: number) => { const w = scene(90, 1.2, 90); captainOf(ship(w, "furet"))!.consort!.down = { told: w.t - ago }; return w; };
+  it("another time she does it is told, but not within half an hour of the last", () => {
+    expect(RELIEF_AGAIN_S).toBe(1800);
+    expect(told(before(RELIEF_AGAIN_S - 300), 240)).toEqual([]);
+    expect(told(before(RELIEF_AGAIN_S), 240)).toHaveLength(1);
+  });
+
+  it("not once she comes to board us, though she still stands to rake: he has said that, and it is another thing", () => {
+    /** Already coming down, and told; then `then` befalls her, with the half hour gone by. */
+    const after = (then: (c: NonNullable<ReturnType<typeof captainOf>>) => void) => {
+      const w = scene(90, 1.2, 90), c = captainOf(ship(w, "furet"))!;
+      for (let i = 0; i < 480 && c.consort!.down?.told === undefined; i++) stepWorld(w);
+      expect(c.plan?.kind).toBe("rake");
+      c.consort!.down = { told: w.t - RELIEF_AGAIN_S };
+      then(c);
+      return told(w, 2);
+    };
+    expect(after(() => {})).toHaveLength(1);
+    expect(after((c) => { c.pressing = true; })).toEqual([]);
   });
 });

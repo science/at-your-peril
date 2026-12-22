@@ -34,9 +34,9 @@ import { cloneWorld, envOf, meantVessels, type Vessel, type World, ours } from "
 import { shortOfLayLine } from "../crew/pilot.ts";
 import { atQuarters, clearedForAction, enemyInSight, engaged } from "./quarters.ts";
 import { enemyOf } from "./gun-reports.ts";
-import { gunsOf } from "./guns.ts";
+import { gunPace, gunsOf } from "./guns.ts";
 import { shotAllowed, withinWill } from "./firing.ts";
-import { factsOf, heelAgainst, reachOf, sideBearing } from "./tactics.ts";
+import { factsOf, heelAgainst, rakeOf, reachOf, sideBearing } from "./tactics.ts";
 import { sightOf } from "./sight.ts";
 import { armedEnemy } from "./enemies.ts";
 import { CLOSE_ABOARD, fightingCourses, FIGHTING_SAIL_RANGE, HALF_MILE } from "./fighting-sail.ts";
@@ -45,7 +45,7 @@ import { beaufortForce } from "../weather/beaufort.ts";
 import { presetSet } from "../ship/ship.ts";
 import { trialInHand } from "../exercise/board.ts";
 import { bearingFrom as bearingBetween, distanceWords, stationPoint } from "../exercise/orders.ts";
-import { GUN_KINDS, type ShotKind } from "../ship/guns.ts";
+import { GUN_KINDS, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { bearingTo, rangeTo, relativeBearing } from "../core/relative.ts";
 import { pressing } from "./pressing.ts";
@@ -244,8 +244,8 @@ function quartersChecks(world: World): Seen[] {
     const o = world.objects.find((x) => x.id === id);
     return [noticed("to-quarters", { grace: TO_QUARTERS_GRACE, facts: { object: id, name: o?.name ?? id }, matter: ex.trial, proposal: { kind: "quarters", beat: "to" } })];
   }
-  const rake = clearedForAction(world) ? rakeComing(world) : null;
-  const fight = clearedForAction(world) ? [rake, rakeOfficer(world, rake), heelAgainstGuns(world), beyondGoodWork(world)].filter((x): x is Seen => x !== null) : [];
+  const rakes = clearedForAction(world) ? rakesComing(world) : [];
+  const fight = clearedForAction(world) ? [...rakes, ...rakes.map((r) => rakeOfficer(world, r)), heelAgainstGuns(world), beyondGoodWork(world)].filter((x): x is Seen => x !== null) : [];
   const fighting = fightingSail(world);
   if (fighting) fight.push(fighting);
   const allowance = allowanceFired(world);
@@ -358,13 +358,35 @@ const HEEL_GRACE = 20;
 const POINTS_WORDS = ["", "a point", "two points", "three points", "four points", "five points", "six points", "seven points", "eight points", "nine points", "ten points", "eleven points", "twelve points"];
 
 /**
- * In a fight, the master (gunnery.md, section 8; D10): the ship we fight will cross our bow or stern
+ * The rakes the master warns of, the ship we fight first, then any other enemy able to rake us (T171, 4): a consort of
+ * hers crossing our stern while we look to her. In an exercise there is only the ship we fight.
+ */
+function rakesComing(world: World): Seen[] {
+  const fought = enemyOf(world), me = ours(world);
+  const others = world.exercise ? [] : world.ships.filter((v) => v !== fought && ableToRake(world, me, v));
+  return [fought ? rakeComing(world, fought) : null, ...others.map((v) => rakeComing(world, v, fought ? [fought, ...others] : others))].filter((x): x is Seen => x !== null);
+}
+
+/**
+ * An enemy who can fire on us (T171, 4): armed, unstruck, no merchant, cleared for action, and with a gun she can still
+ * serve on a side (`side`, or either). All of it shows from our deck within her guns' reach: her ports, and her people.
+ */
+function ableToRake(world: World, me: Vessel, v: Vessel, side?: GunSide): boolean {
+  if (!armedEnemy(world, me, v) || !clearedForAction(world, v) || world.convoy?.vessels.some((c) => c.id === v.id && c.role === "merchant")) return false;
+  const st = v.guns;
+  return !!st && (v.cls.armament ?? []).some((g) => (!side || g.side === side) && !st.state[g.id]?.dismounted && gunPace(v, st, g) !== null);
+}
+
+/**
+ * In a fight, the master (gunnery.md, section 8; D10): she will cross our bow or stern
  * within the minute and rake us, by dead reckoning, or rakes us now. He proposes the turn that brings
  * her abeam, the nearer way she will lie: our broadside toward her, and our bow and stern away.
+ *
+ * `foes` is given for a ship other than the one we fight (T171, 4), and is every enemy able to rake us: he then proposes
+ * no turn that would lay us open to another of them, nor one that gives up our own rake in hand, and with none left he
+ * only warns.
  */
-function rakeComing(world: World): Seen | null {
-  const her = enemyOf(world);
-  if (!her) return null;
+function rakeComing(world: World, her: Vessel, foes?: readonly Vessel[]): Seen | null {
   const me = ours(world);
   // Our own rake of her in hand: the turn he would propose gives it up (the coordinator's default 6, 2026-12-19).
   const spec = me.order?.spec;
@@ -373,10 +395,12 @@ function rakeComing(world: World): Seen | null {
   if (!seen || seen.lost !== undefined) return null; // he speaks only of a ship in sight
   const f = factsOf(sightOf(world, me, me)!, seen, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t);
   const rake = f.sheRakes ?? f.sheWillRake;
-  if (!rake) return null;
+  if (!rake || (foes && f.sheRakes && f.herSide && !ableToRake(world, me, her, f.herSide))) return null;
+  const inHand = spec?.kind === "chase" && spec.how === "rake" && !me.order!.rake?.done;
+  const open = (h: number) => !!foes?.some((o) => o !== her && Math.hypot(o.ship.x - me.ship.x, o.ship.y - me.ship.y) <= reachOf(o.cls).long && rakeOf(o.ship, { ...me.ship, heading: h }));
   const windDir = world.wind.meanDir + world.wind.veer, her_ = norm360(me.ship.heading + f.herBearing);
   const lies = (h: number) => Math.abs(norm180(windDir - h)) >= me.crew.weatherliness.closeHauledTwa;
-  const turns = [norm360(her_ - 90), norm360(her_ + 90)].filter(lies).map((h) => ({ h, turn: norm180(h - me.ship.heading) })).sort((a, b) => Math.abs(a.turn) - Math.abs(b.turn));
+  const turns = [norm360(her_ - 90), norm360(her_ + 90)].filter((h) => lies(h) && !(foes && (inHand || open(h)))).map((h) => ({ h, turn: norm180(h - me.ship.heading) })).sort((a, b) => Math.abs(a.turn) - Math.abs(b.turn));
   const best = turns[0];
   const n = best ? Math.min(POINTS_WORDS.length - 1, Math.max(1, Math.round(Math.abs(best.turn) / POINT))) : 0;
   return noticed("rake-coming", {

@@ -60,6 +60,8 @@ export interface Consort {
   /** The raker: the holder's hoist she is reading and when she will have read it, and those she has answered. */
   reading?: { serial: number; lookAt: number };
   answered?: number[];
+  /** The raker, coming down to draw the enemy off her consort (T171, 4): this time of it told, and when our first lieutenant last told one. */
+  down?: { now?: true; told?: number };
 }
 export const STRATEGIES = ["weather-gauge", "leeward", "close"] as const;
 export type Strategy = (typeof STRATEGIES)[number];

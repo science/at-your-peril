@@ -310,6 +310,7 @@ he is laying her alongside, or she is lashed there.
 
 Against a ship with the guns, the officers report when she bears and when she will, what the heel
 does to the guns, what can be seen of her, and what she is firing at you and where, once it arrives; and the master asks when she will rake you, and
+when any other enemy able to fire on you will (he names her; with no turn that is safe from both, he only warns), and
 when the heel keeps the guns from reaching her. See
 [The officers at the guns](gunnery.md#the-officers-at-the-guns).
 

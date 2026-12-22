@@ -145,6 +145,8 @@ captain's state is `Captain.windward`, and none of the plans a live provider is 
   outside the sloop's carronades and within her own long shot, coming down after her if she stands away.
 - **Crippled** (a mast or the wheel gone, or a third of her canvas), or the sloop beaten, she fights by the rules as
   before.
+- **Told** by the first lieutenant when she comes down on us to draw us off the brig (once each time, half an hour apart at
+  least), and by the master when she will rake us, though it is the brig we fight (`rakesComing`, `lieutenant.ts`).
 - **Told** by the first lieutenant once she lies close-hauled in sight: "The Furet's hauling her wind, sir: she means to
   keep the weather gauge of us." Her fire at our rigging is told by his word on any change of her shot or aim (T106).
 

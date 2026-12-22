@@ -1,0 +1,119 @@
+/**
+ * The master warns of a rake by any enemy able to rake us, not only the ship we are fighting (T171, 4; the coordinator,
+ * 2026-12-21): the lugger comes down across our stern while we fight the brig. He names her; he says nothing of one who
+ * cannot fire on us; and he offers no turn that would lay us open to the other.
+ */
+import { knowTheFrenchIn } from "../support/briefed.ts";
+import { describe, expect, it } from "vitest";
+import { norm180 } from "../../src/core/angles.ts";
+import { CABLE } from "../../src/core/units.ts";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { captainOf } from "../../src/orders/captain.ts";
+import { setGunTarget } from "../../src/orders/firing.ts";
+import { ensureGuns } from "../../src/orders/guns.ts";
+import { answerQuestion, closeInquiry } from "../../src/orders/officers.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { beatToQuarters } from "../../src/orders/quarters.ts";
+import { rulingsOf } from "../../src/orders/rulings.ts";
+import { rakeOf } from "../../src/orders/tactics.ts";
+import { ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+
+const ship = (w: World, id: string) => w.ships.find((x) => x.id === id)!;
+type Berth = { rel: number; cables: number; across: number };
+const ABEAM: Berth = { rel: 90, cables: 3, across: 0 }, ASTERN: Berth = { rel: 180, cables: 2, across: 90 };
+
+/** We fight the brig, broadside to broadside three cables off; the lugger lies where `lugger` puts her (her bow `across` our course). */
+function scene(o: { lugger?: Berth; brig?: Berth } = {}) {
+  const w = knowTheFrenchIn(createFirstCommand(1)), us = ours(w);
+  for (const v of w.ships.slice(1)) if (!["vigilante", "furet"].includes(v.id)) v.ship.x += 100_000;
+  const h = (w.wind.meanDir + 90) % 360;
+  us.ship.heading = h;
+  issueOrder(w, { kind: "steer", heading: Math.round(h) });
+  const berths: Record<string, Berth> = { vigilante: o.brig ?? ABEAM, furet: o.lugger ?? ASTERN };
+  const hold = () => {
+    for (const [id, b] of Object.entries(berths)) {
+      const r = ((us.ship.heading + b.rel) * Math.PI) / 180;
+      Object.assign(ship(w, id).ship, { x: us.ship.x + b.cables * CABLE * Math.sin(r), y: us.ship.y + b.cables * CABLE * Math.cos(r), heading: (us.ship.heading + b.across) % 360, u: 1, v: 0, r: 0 });
+    }
+  };
+  hold();
+  for (const v of [us, ship(w, "vigilante"), ship(w, "furet")]) { beatToQuarters(w, v); v.quarters!.readyAt = w.t; ensureGuns(v); }
+  for (const id of ["vigilante", "furet"]) {
+    w.convoy!.vessels.find((x) => x.id === id)!.believes = "enemy";
+    captainOf(ship(w, id))!.fighting = true;
+  }
+  setGunTarget(w, "vigilante", us);
+  /** Run `s` seconds with both held in their berths, every other question put by: his warnings of a rake, asked with a turn or said without. */
+  const asked = (s: number, before?: () => void): GameEvent[] => {
+    const out: GameEvent[] = [];
+    for (let i = 0; i < 2 * s; i++) {
+      hold();
+      before?.();
+      for (const e of stepWorld(w)) if ((e.type === "Inquiry" || e.type === "Remark") && e.data!.kind === "rake-coming") out.push(e);
+      if (w.officers.inquiry && w.officers.inquiry.kind !== "rake-coming") closeInquiry(w);
+    }
+    return out;
+  };
+  return { w, us, lugger: ship(w, "furet"), brig: ship(w, "vigilante"), berths, asked };
+}
+
+describe("a rake by the ship we are not fighting (T171, 4)", () => {
+  it("the lugger across our stern while we fight the brig: he warns, and names her", () => {
+    const s = scene(), [q] = s.asked(20);
+    expect(q).toBeDefined();
+    expect(describeEvent(q!, s.w)).toMatch(/^Master: The Furet is raking us across the stern, sir!/);
+  });
+
+  it("not when she lies on our beam, nor out of her guns' reach", () => {
+    expect(scene({ lugger: { rel: -90, cables: 3, across: 0 } }).asked(20)).toEqual([]);
+    expect(scene({ lugger: { ...ASTERN, cables: 7 } }).asked(20)).toEqual([]);
+  });
+
+  it("not of one who cannot fire on us: struck, not cleared for action, or with no gun left on the side that bears", () => {
+    const struck = scene();
+    rulingsOf(struck.lugger).beaten = { t: struck.w.t, why: "men" };
+    expect(struck.asked(20)).toEqual([]);
+
+    const housed = scene();
+    expect(housed.asked(20, () => { delete housed.lugger.quarters; })).toEqual([]);
+
+    const disarmed = scene();
+    const side = norm180((Math.atan2(disarmed.us.ship.x - disarmed.lugger.ship.x, disarmed.us.ship.y - disarmed.lugger.ship.y) * 180) / Math.PI - disarmed.lugger.ship.heading) > 0 ? "starboard" : "larboard";
+    for (const g of disarmed.lugger.cls.armament!) if (g.side === side) ensureGuns(disarmed.lugger).state[g.id]!.dismounted = true;
+    expect(disarmed.asked(20)).toEqual([]);
+  });
+
+  it("the turn he offers does not lay us open to the other: no turn, and he only warns", () => {
+    // Open to her astern: abeam of the lugger we should lie bow or stern on to the brig on our beam.
+    const s = scene(), [q] = s.asked(20);
+    expect(q!.type).toBe("Remark"); // said, and nothing asked
+    expect(describeEvent(q!, s.w)).toBe("Master: The Furet is raking us across the stern, sir!");
+    // The brig ahead on the bow, past her broadside's arc: a turn that serves is offered.
+    const t = scene({ brig: { rel: 0, cables: 3, across: 0 } }), [r] = t.asked(20);
+    const p = r!.data!.proposal as { kind: string; heading: number } | null;
+    expect(p?.kind).toBe("steer");
+    expect(rakeOf(t.brig.ship, { ...t.us.ship, heading: p!.heading })).toBeNull();
+  });
+
+  it("each ship is her own matter: told no of the lugger, he still warns of the brig", () => {
+    const s = scene({ brig: { rel: 0, cables: 3, across: 0 } });
+    expect(s.asked(20)).toHaveLength(1);
+    answerQuestion(s.w, false);
+    expect(s.asked(60)).toEqual([]);
+    const both = scene({ brig: { rel: 0, cables: 3, across: 90 } });
+    const names = new Set<string>();
+    for (let i = 0; i < 6; i++) { for (const e of both.asked(20)) names.add((e.data!.facts as Record<string, string>).name!); if (both.w.officers.inquiry) answerQuestion(both.w, false); }
+    expect(names.size).toBe(2);
+  });
+
+  it("his question about one is dropped when she no longer rakes us, though the other does", () => {
+    const brig: Berth = { rel: 0, cables: 3, across: 90 }, s = scene({ brig, lugger: { rel: -90, cables: 3, across: 0 } });
+    expect(s.asked(20)).toHaveLength(1);
+    expect(s.w.officers.inquiry?.matter).toBe("rake-coming|vigilante");
+    Object.assign(brig, ABEAM);
+    Object.assign(s.berths.furet!, ASTERN);
+    s.asked(5);
+    expect(s.w.officers.inquiry?.matter).not.toBe("rake-coming|vigilante");
+  });
+});
