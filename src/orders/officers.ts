@@ -29,6 +29,7 @@ import { goodWork } from "./gun-range.ts";
 import { herBoatFacts } from "./her-boat.ts";
 import { damageAloft } from "../crew/balance.ts";
 import { untold } from "./damage.ts";
+import { couldLie, stoppedOnPurpose } from "./fuller.ts";
 import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
 import { boatName } from "./boats.ts";
 import { tackleOf } from "./anchors.ts";
@@ -672,7 +673,7 @@ function questionCourse(world: World, first: Extract<OrderSpec, { kind: "steer" 
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return null;
   const close = v.crew.weatherliness.closeHauledTwa, wind = meanWindDir(world);
   const off = norm180(wind - first.heading);
-  if (Math.abs(off) >= close) return null;
+  if (Math.abs(off) >= couldLie(v)) return null; // one she could lie he steers, with a warning if her sail asks for more (fuller.ts)
   const side = off > 0 || (off === 0 && norm180(wind - v.ship.heading) >= 0) ? 1 : -1;
   const tack = side > 0 ? "starboard" : "larboard";
   const facts = { course: String(first.heading), nearest: String(norm360(wind - side * close)), tack, ahead: Math.abs(off) < POINT ? "yes" : "no" };
@@ -693,7 +694,7 @@ export function takeNearest(world: World, specs: OrderSpec[]): OrderSpec[] {
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return specs;
   const close = v.crew.weatherliness.closeHauledTwa, wind = meanWindDir(world);
   const off = norm180(wind - first.heading);
-  if (Math.abs(off) >= close || Math.abs(off) < POINT) return specs;
+  if (Math.abs(off) >= couldLie(v) || Math.abs(off) < POINT) return specs;
   const side = off > 0 ? 1 : -1;
   const point = (deg: number) => Math.round(norm360(deg) / POINT) % 32;
   if (point(first.heading) !== point(wind - side * close)) return specs;
@@ -1358,13 +1359,11 @@ function handlingChecks(world: World): Seen[] {
   const twa = norm180(env.wind.dir - ship.heading);
   // In irons, or held inside the wind by a course she cannot lie: she will not sail so, whatever way she carries for a moment.
   // (A course she could lie when it was given, and the wind has headed her, is "headed", with its own proposal.)
-  const cannotLie = helm.kind === "course" && o.courseLay?.inside === true && Math.abs(norm180(env.wind.dir - helm.heading)) < close - IRONS_MARGIN && Math.abs(twa) < close - IRONS_MARGIN;
+  const cannotLie = helm.kind === "course" && o.courseLay?.inside === true && Math.abs(norm180(env.wind.dir - helm.heading)) < couldLie(v) - IRONS_MARGIN && Math.abs(twa) < couldLie(v) - IRONS_MARGIN;
   const irons = inIrons(ship, env, close) || cannotLie;
   // Stopped on purpose, he says nothing of it (under-way.md, U3): no canvas set to drive her, a yard laid aback
   // or waiting to be, or a boat of hers away (lying to for it).
-  const canvas = v.cls.sails.some((s) => (s.id.endsWith("-topsail") || s.id.endsWith("-course")) && isSet(ship.sails[s.id]!));
-  const onPurpose = !canvas || !!v.backing || TRIM_GROUPS.some((g) => ship.trim[g].mode === "aback") || world.ships.slice(1).some((x) => boatOfficerOf(x) !== null);
-  if (onPurpose) return [];
+  if (stoppedOnPurpose(world, v)) return [];
   if (irons || ship.u < NO_WAY) {
     const onto = chooseCourse(ship, helm, env, close);
     const tack = onto.tack > 0 ? "starboard" : "larboard";
@@ -1431,7 +1430,7 @@ function checks(world: World, twa: number): Seen[] {
   const o = world.officers, { ship, cls } = ours(world);
   const was = (k: FindingKind) => o.findings.some((f) => f.kind === k);
   const out: Seen[] = [];
-  const close = ours(world).crew.weatherliness.closeHauledTwa;
+  const close = couldLie(ours(world));
   const tack = twa >= 0 ? "starboard" : "larboard";
   const facts = { pointOfSail: o.pointOfSail, tack };
 

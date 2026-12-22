@@ -32,6 +32,8 @@ export interface Weatherliness {
   closeHauledTwa: number;
   /** The angle she actually makes good close-hauled, counting leeway (degrees). */
   madeGoodTwa: number;
+  /** While the master keeps her fuller than she could lie, for the sail she is under: what it is without (orders/fuller.ts). */
+  fuller?: Weatherliness;
 }
 
 export interface BeatTask {

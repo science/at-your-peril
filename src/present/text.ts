@@ -500,6 +500,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "RefitLyingTo": return "We're clear of her guns, sir. I'm heaving her to to refit.";
     case "Refitted": return `She's refitted, sir: the new sails bent and the rigging knotted. ${d.under ? "Still standing away from her." : "Lying to."}${d.pressed ? " She's pressing us again, sir." : ""}`;
     case "FullAndByHeldOff": return `The ${cutGear(d.groups as string[])} are cut, sir: the ${yardsOf(d.groups as string[])} won't brace up, and she'll lie no nearer the wind than ${compassName(Number(d.course))} full and by till they're knotted.`;
+    case "KeptFuller": return "I'll keep her half a point fuller under this canvas, sir: any closer and she may be taken aback.";
+    case "MayBeTakenAback": return "She'll lie it, sir, but it's close for this canvas: she may be taken aback.";
+    case "BoxingOff": return "Back the head yards! I'm boxing her off, sir, and I'll have her on her course again.";
     case "FullAndByAgain": return `The ${cutGear(d.groups as string[])} are knotted, sir: she's full and by again, ${compassName(Number(d.course))}.`;
     case "CourseHeldOff": return `She'll not hold ${compassName(Number(d.ordered))} with the ${cutGear(d.groups as string[])} cut, sir: the best she'll lie is ${compassName(Number(d.course))} till they're knotted.`;
     case "CourseRestored": return `The ${cutGear(d.groups as string[])} are knotted, sir: she'll hold ${compassName(Number(d.course))} now.`;

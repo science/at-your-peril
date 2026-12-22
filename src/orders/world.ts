@@ -116,6 +116,7 @@ import { conOf, handsChanged } from "./con.ts";
 import { createOfficers, stepOfficers, type Officers } from "./officers.ts";
 import { keepBalance } from "./balance.ts";
 import { keepCourse, keepFull } from "./full-and-by.ts";
+import { keepFuller, type Fuller } from "./fuller.ts";
 import { keepSpares } from "./spares.ts";
 import { closestApproaches, type Approach } from "./reckoning.ts";
 import { streamAt } from "../coast/streams.ts";
@@ -310,6 +311,8 @@ export interface Vessel {
   /** Unique in the world: ours is her name in lower case. */
   id: string;
   cls: ShipClass;
+  /** While the master keeps her fuller for the sail she is under: what he has said of it (fuller.ts). */
+  fuller?: Fuller;
   /** Her lights at night: shown or darkened (night-and-boats.md, model 4). Left out, a ship shows them and a boat does not. */
   lights?: "shown" | "darkened";
   ship: ShipState;
@@ -666,7 +669,7 @@ export function stepWorld(world: World): GameEvent[] {
   if (me.officer?.kind === "captain") command(world, me, env);
   // Holding a speed of our own: the sail he may carry for it, as the wind and the course stand now.
   if (me.crew.speed && Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) me.crew.speed.limits = stationLimits(world, me);
-  const balanced = [...keepSpares(world, me, env, DT), ...keepBalance(world, me, env), ...keepFull(world, me, env), ...keepCourse(world, me, env)];
+  const balanced = [...keepSpares(world, me, env, DT), ...keepBalance(world, me, env), ...keepFuller(world, me, env), ...keepFull(world, me, env), ...keepCourse(world, me, env)];
   // Tow lines: their pull on both ships, set before either is stepped; the tow's helm and sail (towing.md).
   clearPulls(world); // every pull is set again each step by whatever pulls (anchoring.md, M1)
   const towing = stepTows(world);
@@ -698,6 +701,7 @@ export function stepWorld(world: World): GameEvent[] {
     followChase(world, v); // an escort making for a prize (retake.ts)
     keepSpares(world, v, own, DT);
     keepBalance(world, v, own);
+    keepFuller(world, v, own); // a brig under close-reefed topsails (T136)
     keepFull(world, v, own); // full and by with braces cut (T128); a course so is our master's alone (keepCourse)
     steerTow(world, v);
     allowForTow(world, v);

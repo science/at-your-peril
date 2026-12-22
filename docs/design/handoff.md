@@ -836,19 +836,28 @@ course and the guns stayed on the merchant, and nobody said so. All of it is in 
   - Albatross, with the courses: 85, 94, 108; now 68, 73, 82.
   - Gun-brig, close-reefed topsails: 92, 103, 111; now 67, 68, 73.
   - Gun-brig, with the courses: 87, 102, 112; now 72, 78, 93.
-- **Its cost: the Albatross can be taken aback.** Under the topsails alone at 67.5 degrees she was caught head to wind in
-  none of twelve runs in force 6, 6 in force 7 and 4 in force 8. In the game itself, full and by for two hours with nobody
-  helping her, 2 of 6 in 30 knots and 3 of 6 in 36, and in four of those five she was still caught at the end. Half a
-  point further off (73 degrees) it never happened, nor with the courses set, nor to the gun-brig. On main it never
-  happens, because she cannot come up that far. **For the user:** should the master sail the brigs half a point fuller
-  under close-reefed topsails? Not built.
+- **Its cost, and the master's answer** (`src/orders/fuller.ts`; the coordinator, 2026-12-22). Under the topsails alone, held
+  at 67.5 degrees, the Albatross is sometimes caught head to wind. In the game, full and by for two hours, with nobody
+  answering the master's offer to get her under way: 14 runs of 24 in 30 and 36 knots, and 12 of them still caught at the
+  end. (The first measure was six seeds at each wind, 5 of 12.) The gun-brig never. On main neither can come up that far.
+  - **He sails her half a point fuller.** From force 6, while the balance reef draws and no course is set, his figure for
+    how close she lies (`crew.weatherliness`) goes up by 5.6 degrees, and all his work to windward follows it; what it was
+    is kept in `weatherliness.fuller`, and `couldLie` reads it. He says so once. Measured again: 0 of 24, both brigs, at
+    73 to 74 degrees but for one run that averaged 87.
+  - **A closer course the captain names** he steers, and warns once. (One closer than six points he questions, as before.)
+    Held at 67.5 degrees by the captain's order she is taken aback in 23 runs of 24, once to 18 times in two hours.
+  - **Taken aback under that sail, he boxes her off** after ten seconds in irons, then takes up the captain's order. She
+    was never caught for more than a minute and a half, and never at the end. Not with a yard laid aback on purpose, nor
+    with a boat away. Before, with the captain conning her, he only offered to (`handlingChecks`).
+  - **Under any other sail nothing is changed:** taken aback on the captain's own order, she waits for his answer. That is
+    the rule of `under-way.md` and was left.
 - **Storm canvas.** With the main trysail bent in the boom mainsail's place, these plans set it as if it too were
   balance-reefed: 23 m². She was never in irons so in the trial (71 to 108 degrees off, forces 6 to 8), and a whole trysail of 85 m²
   puts her in irons. That a trysail was reefed so has no source here.
 - **Tables:** the two brigs' made again (their figures are in their own fingerprints); `ENGINE_VERSION` stays 2, since no
   other class sails differently. The table's test asked for headway at every angle but 45 degrees; it now asks from the
   class's `fullAndBy` up (67.5 for the brigs), as closer cells are not read and the reef brings her head to wind in them.
-- **Tests:** `test/trials/gale-plans.test.ts`, `test/orders/handle-sail.test.ts`, `test/crew/balance.test.ts`.
+- **Tests:** `test/trials/gale-plans.test.ts`, `test/orders/handle-sail.test.ts`, `test/crew/balance.test.ts`, `test/orders/fuller.test.ts`.
 - **Measured:** golden, 21 scenarios unchanged. The first command's 20 seeds by both plans, line for line as on main. So
   nothing in the levels as they are played there sets these plans.
 

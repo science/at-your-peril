@@ -33,10 +33,15 @@ in, "double-reefed" two, "close-reefed" all of them.
 brig-sloop or a gun-brig also sets her boom mainsail, the big fore-and-aft sail at the stern, with the
 **balance reef** in it: a slanting reef that leaves only the strip along the gaff and the after edge,
 about a quarter of the sail. It holds her head up to the wind, where she would otherwise fall off with
-the wheel hard over. Steered as close to the wind as she will lie in a gale (force 7 and up), under
-the topsails and without the courses, she can come up too far and be caught head to wind: give her half
-a point more, or set the courses. By name the sail takes three ordinary reefs and then this one: `reef
-the boom mainsail`, a reef at a time.
+the wheel hard over. By name the sail takes three ordinary reefs and then this one: `reef the boom
+mainsail`, a reef at a time.
+
+Under that sail, without the courses and from force 6, a brig steered as close to the wind as she can
+lie may come up too far and be caught head to wind. So the master sails her half a point fuller, and
+says so: "I'll keep her half a point fuller under this canvas, sir: any closer and she may be taken
+aback." Name a course closer than that and he steers it, with a warning: "She'll lie it, sir, but it's
+close for this canvas: she may be taken aback." If she is, he boxes her off without waiting to be
+told, turning her head back off the wind with the head yards aback, and takes up your order again.
 
 ## Orders
 
