@@ -12,7 +12,7 @@ import { careerStore } from "../../src/cli/saves.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { newCareer, withTaught } from "../../src/exercise/career.ts";
-import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
+import { errandBoat } from "../../src/orders/landing.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 
 const TAUGHT = /First lieutenant: We'll keep a lookout for her, sir, and call you for anything that turns up\. \(next runs on until something happens: the boat sighted, a light, a change in the weather\. That is how a captain waits\.\)/g;
@@ -43,7 +43,7 @@ describe("`next` taught while the boat is away (T178 part 4)", () => {
     const said = p.say("next");
     expect(said).not.toMatch(/Run on until something turns up/);
     expect(p.w.t).toBeGreaterThan(t + 60);
-    for (let i = 0; i < 30 && p.w.ships.some((v) => boatOfficerOf(v)?.landing) && !p.w.service?.ended; i++) p.say("next");
+    for (let i = 0; i < 30 && errandBoat(p.w) && !p.w.service?.ended; i++) p.say("next");
     expect(p.said()).toMatch(/reports the passengers landed/);
     expect(p.said().match(TAUGHT)).toHaveLength(1);
   });
