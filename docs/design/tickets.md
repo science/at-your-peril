@@ -2290,6 +2290,74 @@ stands to 28. This bears on the lugger escort, the chasse-marées and our own bo
 
 After T141 reaches main, and best before T171's fights are measured, since T171 turns on how the lugger lasts to windward.
 
+### T182. Scenes in pictures: a prototype of the game's opening and of the first command's close, in rooms rendered by code (a new agent, worktree of its own, overnight 2026-12-21) (the user, 2026-12-21)
+
+The user, on a film Claude Code made in Blender under Ethan Mollick's direction, every object written as a program: "This
+makes me feel like you can do something similar to get high quality "more than cut scenes" for this game, adding depth,
+richness and flavor to the experience of interacting with our role play system... I'm not saying we should use the
+system described here, but the effects were great, and it seems like we should be able to build some kind of amazing
+experience for interactions? See how far you can have an agent get working overnight on this while I'm afk. I think the
+game start and the end of first-command are good targets for developing prototypes or design concepts (at least one)
+that enriches the game substantially."
+
+The transcript of the film's making is on the user's machine and is not to be committed: it is someone else's text, and
+this repository is public.
+
+**What the film teaches that we can use:**
+1. Every object is a program, and only what the camera sees is built.
+2. Block a shot out in boxes to find the camera; only then make the real things.
+3. Perfection gives it away. Turn things a degree or two, round the edges, lay dust, wear the varnish where hands go.
+4. Light is what makes it real: path-traced, with true reflectances (snow gives back 80%, soot 3%), then a pass that
+   treats the picture as a lens and film would.
+5. No faces, because computed people go wrong there first. Coats, hands, backs, hats, shadows.
+6. One list of events drives picture, light and sound together.
+7. Nobody says a thing is done without looking at it, and programs check what stills cannot show.
+
+**Where we differ.** The film is fixed; ours must answer the player. It had two computers for 42 hours at two seconds a
+picture; we have one processor, no graphics card, shared with the other sessions. So the aim is not film. It is
+**a room the player is in**, few pictures and each very good, brought to life in the browser.
+
+**The coordinator's proposed technique, to be tested first and dropped if something better is found:** plates, rendered
+once in Cycles and composited live in the deck page's three.js.
+- **A pass for each light** (the candle, the window, the lantern, the fire). The page adds them together with its own
+  weights, so a candle flickers, dusk falls, a door opens or lightning strikes, all from one render.
+- **A depth pass,** so the view shifts a little with the pointer and near things move against far.
+- **A pass of the paper's own coordinates (UV),** so that live text lies on the rendered paper in true perspective and
+  light. The player's own name stands on his commission; his letter grows line by line as he composes it.
+- **A pass that says which object each point belongs to,** so that things in the room can be pointed at and taken up.
+- The alternative to weigh against it: a small real-time room with the light baked into it, which can be looked round
+  freely and looks less good.
+
+**The two scenes:**
+1. **The game's opening.** Today it is a typed question about birth, a name, and four pages of text
+   (`src/exercise/intro.ts`, `src/cli/career-flow.ts`). A half-pay officer's lodging, a wet spring evening in 1796, one
+   candle, and a packet with the Admiralty's seal. What stands in the room could say who he was born; he breaks the
+   seal and reads his own commission.
+2. **The first command's close.** Today it is the clerk's letter and the admiral's answer, printed
+   (`firstCommandReport`, `src/exercise/first-command.ts`). The Pelican's cabin that evening. **The room shows how the
+   day went,** read from the game: the damage she took, the surgeon's list with its true figures, an enemy's ensign on
+   the locker if one struck. He writes his letter to the admiral by choices (the design is
+   `scenes-ashore-and-aboard.md`, "The letter to the admiral, composed by choices"). The cabin is worth the most,
+   since every mission can come back to it.
+
+**How it must sit with the game** (`scenes-ashore-and-aboard.md`, "Positions the design rests on", which still hold):
+the career flow stays the one authority; the page sends back only what a player could type; no hidden number is shown;
+nothing the captain could not know; every scene ends in a choice that writes something; real text, readable without the
+picture. The captain is never shown. That design's sixteen questions are not yet answered: where the prototype needs an
+answer, take its recommended default and list it.
+
+**Bounds for the night:**
+- It is a prototype for the user to see and judge. Nothing in the game as played changes: it is reached by an address
+  of its own.
+- No paid service. Free tools and free sources only, each source's licence written down.
+- No rendered pictures or other large files on `main`: they stay on the branch until the user has seen them. The
+  repository is public and its history keeps every file for good.
+- The machine is shared: renders go through the gate in short jobs, at low priority.
+
+**What is wanted in the morning:** at least one scene that works from beginning to end in the browser, one command to
+open it, pictures of it, and a short honest account: what it is, what it cost to make, what a further scene would cost,
+what failed, and the choices for the user.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
