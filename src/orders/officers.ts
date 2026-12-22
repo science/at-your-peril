@@ -56,6 +56,7 @@ import { designWindKn, judgeSail, presetWithin, recommendSail, sailTerms, spareW
 import { nameOfSails } from "../ship/groups.ts";
 import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
 import { surfChecks, watchSurf } from "./surf-counsel.ts";
+import { idleGunsChecks, wrongShipChecks } from "./wrong-ship.ts";
 import { closingFoe, createLieutenant, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
 import { FIGHTING_SAIL_WAIT, HALF_MILE } from "./fighting-sail.ts";
 // orders.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -399,7 +400,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
   const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world), ...surfChecks(world),
-    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...pilotageChecks(world), ...enemyFireChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
+    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...pilotageChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -438,6 +439,11 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     delete o.memory[o.inquiry.matter];
     o.inquiry = null;
   }
+  // A question that can wait gives way to the ship gone for being the wrong one, or the guns idle under fire (T184).
+  if (o.inquiry && CAN_WAIT.has(o.inquiry.kind) && o.findings.some((f) => FIGHT_FIRST.has(f.kind) && t >= f.dueAt && mayRaise(o, f, t, inAction)) && !world.wounded) {
+    delete o.memory[o.inquiry.matter];
+    o.inquiry = null;
+  }
   if (o.inquiry?.kind === "nothing-aback" && (m !== null || Math.abs(norm180(envOf(world).wind.dir - ours(world).ship.heading)) <= ABACK_TWA)) o.inquiry = null; // rounding to, or the wind no longer aft
   // Asked to haul up the courses and given no answer (T137, Q6, the user's interview, 2026-12-20): two minutes on, with
   // the enemy closing inside half a mile, the master does it himself, as the captain's yes would, and says so.
@@ -452,7 +458,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const due = o.findings
     // The captain below wounded (--nerve): what an officer would propose is the first lieutenant's to decide, not put to him.
     .filter((f) => t >= f.dueAt && mayRaise(o, f, t, inAction) && !(world.wounded && f.proposal))
-    .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature]);
+    .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature] || Number(FIGHT_FIRST.has(q.kind)) - Number(FIGHT_FIRST.has(p.kind)));
   const f = due[0];
   if (!f) return said;
   const matter = matterOf(f);
@@ -1066,6 +1072,12 @@ function askedOnce(world: World, kind: FindingKind): void {
   const q = ours(world).quarters;
   if (kind === "fighting-sail" && q) q.sailAsked = true;
 }
+
+/** Questions left open while the ship goes on, which give way to a matter of the fight. */
+const CAN_WAIT = new Set<FindingKind>(["spares-below", "spares-aloft", "prize-waiting", "cables-unbent"]);
+
+/** Matters of the fight that go before others of their nature, and that those above give way to (T184). */
+const FIGHT_FIRST = new Set<FindingKind>(["wrong-ship", "guns-idle"]);
 
 /** The captain gave an order of his own instead: that closes any question (it stays raised, as if he had said no). */
 export function closeInquiry(world: World): void {

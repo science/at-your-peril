@@ -228,7 +228,7 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
           if (r.detail === "force") {
             const escort = world.briefing?.escorts.find((e) => e.id === k!.id && e.kind === kindWord(ship.cls));
             delete k.supposed;
-            if (escort) { k.named = true; data.confirmed = escort.name; }
+            if (escort) { k.named = true; data.confirmed = escort.name; onlyOne(book, k, escort.id); }
           }
           events.push({ t: world.t, type: "MadeOut", significance: 1, data });
           if (k.named) break;
@@ -237,6 +237,7 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
         if (ours && !k.named && k.supposed === k.id && k.made?.colours?.nation && world.firedOnUs?.includes(k.id)) {
           delete k.supposed;
           k.named = true;
+          onlyOne(book, k, k.id);
         }
         if (ours && !k.named && k.judged && k.made?.force === undefined) {
           const again = lookAgain(world, v, ship, k);
@@ -548,9 +549,21 @@ function briefedName(world: World, k: Known): string | null {
 export function likeliestFor(world: World, me: Vessel, id: string): Known | null {
   const b = world.briefing?.names.find((x) => x.id === id);
   if (!b || !me.known || Object.values(me.known.list).some((k) => k.supposed === id || (k.id === id && k.named))) return null;
+  const escort = world.briefing?.escorts.find((e) => e.id === id);
+  // What has been made out of her rules her out (T184): her force, or a merchantman's look for an escort.
+  const cannotBe = (k: Known) => {
+    const kind = kindWord(world.ships.find((s) => s.id === k.id)!.cls);
+    if (k.made?.force !== undefined) return escort ? kind !== escort.kind : !!world.briefing?.escorts.some((e) => e.kind === kind);
+    return !!escort && k.judged?.character === "merchantman";
+  };
   const fits = Object.values(me.known.list).filter((k) => k.kind === "vessel" && !k.named && !k.supposed && k.lostAt === undefined
-    && (k.deck || k.masthead) && k.made?.rig !== undefined && rigWord(world.ships.find((s) => s.id === k.id)!.cls) === b.rig);
+    && (k.deck || k.masthead) && k.made?.rig !== undefined && rigWord(world.ships.find((s) => s.id === k.id)!.cls) === b.rig && !cannotBe(k));
   return fits.length === 1 ? fits[0]! : null;
+}
+
+/** One sail at a time goes by a name: any other supposed her is so no longer. */
+function onlyOne(book: KnownBook, k: Known, id: string): void {
+  for (const other of Object.values(book.list)) if (other !== k && other.supposed === id) delete other.supposed;
 }
 
 /**
@@ -563,7 +576,9 @@ function suppose(world: World, v: Vessel, k: Known, ship: Vessel): string | null
   // A name the captain's order put to her (likeliestFor) stands unless she is judged an escort.
   if (!escort && k.supposed && !world.briefing?.escorts.some((e) => e.id === k.supposed)) return briefedName(world, k);
   if (!escort) { delete k.supposed; return null; }
-  for (const other of Object.values(bookOf(v).list)) if (other !== k && other.supposed === escort.id) delete other.supposed;
+  // She is known already, and is another sail (T184: two of them called the Furet at once).
+  if (bookOf(v).list[escort.id]?.named && escort.id !== k.id) { delete k.supposed; return null; }
+  onlyOne(bookOf(v), k, escort.id);
   k.supposed = escort.id;
   return `the ${escort.name}`;
 }

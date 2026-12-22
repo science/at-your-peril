@@ -219,6 +219,10 @@ export const FINDINGS = {
   "close-to-hail": { role: "master", nature: "objective", about: "boats", closedBy: "cause" },
   // The first lieutenant's (T178 part 2; surf-counsel.ts): closing the beach on a night too rough for the boat, shall we risk
   // her or come back tomorrow? The clock stops for it. And the master's, on a fair night the captain would give up.
+  // The officer of the watch's and the first lieutenant's (T184; wrong-ship.ts): the ship the captain named is another sail than
+  // the one his orders went to; an enemy firing on us with no gun of ours ordered to answer her. Each once for that ship.
+  "wrong-ship": { role: "officer-of-the-watch", nature: "objective", about: "convoy", closedBy: "cause", reask: ONCE, stops: true },
+  "guns-idle": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE, stops: true },
   "surf-counsel": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
   "leave-the-night": { role: "master", nature: "objective", about: "boats", closedBy: "cause", stops: true },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },

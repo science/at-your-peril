@@ -21,7 +21,7 @@ const KINDS: FindingKind[] = [
   "will-miss-stays", "in-irons", "aback-strain", "nothing-aback",
   "way-on-for-boat", "boat-waiting", "boat-coming-back", "hook-on-with-way",
   "stalled", "griping", "cannot-lie", "out-of-balance", "spare-wanted", "storm-canvas", "refit-wanted", "refit-in-reach", "refit-followed", "spares-below", "spares-aloft", "stay-gone", "her-boat-offered", "close-to-hail",
-  "prize-waiting", "give-up-chase", "convoy-lost", "leave-the-day", "surf-counsel", "leave-the-night", "make-for-port", "repel-offered", "battery-height", "battery-low",
+  "prize-waiting", "give-up-chase", "convoy-lost", "leave-the-day", "wrong-ship", "guns-idle", "surf-counsel", "leave-the-night", "make-for-port", "repel-offered", "battery-height", "battery-low",
   "riding-hard", "anchor-driving", "stream-offered", "cables-unbent", "slip-offered", "spring-offered", "anchor-to-wait", "buoy-offered", "leadsman-at-anchor", "riding-sail",
   "shoal-water", "less-than-chart", "no-bottom-where-chart", "shoaling-fast", "losing-water", "setting-down", "lee-shore", "enemy-shot",
 ];
@@ -79,6 +79,7 @@ const ROLES: Record<FindingKind, OfficerRole> = {
   "her-boat-offered": "first-lieutenant", // new with T62
   "close-to-hail": "master", // new with T62
   "give-up-chase": "first-lieutenant", // new with T185
+  "wrong-ship": "officer-of-the-watch", "guns-idle": "first-lieutenant", // new with T184
   "prize-waiting": "first-lieutenant", "convoy-lost": "first-lieutenant", // new with T83 (d)
   "leave-the-day": "first-lieutenant", // T109
   "anchor-to-wait": "master", "buoy-offered": "first-lieutenant", // T178 part 3
@@ -111,6 +112,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "her-boat-offered": "opportunity", // new with T62
   "close-to-hail": "objective", // new with T62
   "give-up-chase": "objective", // new with T185
+  "wrong-ship": "objective", "guns-idle": "objective", // new with T184
   "prize-waiting": "objective", "convoy-lost": "objective", // new with T83 (d)
   "leave-the-day": "objective", // T109
   "anchor-to-wait": "objective", "buoy-offered": "objective", // T178 part 3
@@ -143,12 +145,12 @@ describe("the table of the kinds of finding", () => {
     expect(kindsAbout("canvas")).toEqual(["shaking-canvas", "flogging-in-gear", "spare-wanted", "storm-canvas"]);
     expect(COURSE_KINDS).toEqual(["standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station"]);
     expect(BOARD_KINDS).toEqual(["board-done", "next-station"]);
-    expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "repel-offered", "battery-height", "battery-low", "coming-up-hard", "run-out", "draw-shot", "allowance-fired", "false-colours", "pumps-wanted", "men-from-guns", "hands-wanted", "rake-coming", "rake-officer", "heel-against", "fighting-sail", "beyond-good-work", "yaw-beyond", "out-ranged", "sweeps-tiring", "refit-wanted", "refit-in-reach", "refit-followed", "spares-below", "spares-aloft", "enemy-shot"]);
+    expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "repel-offered", "battery-height", "battery-low", "coming-up-hard", "run-out", "draw-shot", "allowance-fired", "false-colours", "pumps-wanted", "men-from-guns", "hands-wanted", "rake-coming", "rake-officer", "heel-against", "fighting-sail", "beyond-good-work", "yaw-beyond", "out-ranged", "sweeps-tiring", "guns-idle", "refit-wanted", "refit-in-reach", "refit-followed", "spares-below", "spares-aloft", "enemy-shot"]);
     expect(SIGNAL_KINDS).toEqual(["signal-unread", "signals-blind", "recall-unanswered"]);
     expect(kindsAbout("handling")).toEqual(["will-miss-stays", "in-irons", "aback-strain", "nothing-aback", "stalled", "becalmed", "sails-drawing", "cannot-lie", "griping", "out-of-balance", "stay-gone", "tow-offered", "riding-hard", "anchor-driving", "stream-offered", "cables-unbent", "slip-offered", "spring-offered", "anchor-to-wait", "buoy-offered", "leadsman-at-anchor", "riding-sail"]);
     expect(kindsAbout("boats")).toEqual(["way-on-for-boat", "boat-waiting", "boat-coming-back", "her-boat-offered", "close-to-hail", "surf-counsel", "leave-the-night", "hook-on-with-way"]);
     // Every kind is about one thing, so the lists together are all of them.
-    expect(kindsAbout("convoy")).toEqual(["prize-waiting", "give-up-chase", "convoy-lost", "leave-the-day", "make-for-port"]);
+    expect(kindsAbout("convoy")).toEqual(["prize-waiting", "give-up-chase", "convoy-lost", "leave-the-day", "make-for-port", "wrong-ship"]);
     expect(kindsAbout("pilotage")).toEqual(["shoal-water", "less-than-chart", "no-bottom-where-chart", "shoaling-fast", "losing-water", "setting-down", "lee-shore"]);
     expect((["sail", "canvas", "course", "board", "quarters", "signals", "handling", "boats", "convoy", "pilotage"] as const).flatMap(kindsAbout).sort()).toEqual([...KINDS].sort());
   });
@@ -159,7 +161,7 @@ describe("the table of the kinds of finding", () => {
       "not-making-ground": "first-lieutenant", "time-at-risk": "first-lieutenant",
       "board-done": "first-lieutenant", "next-station": "first-lieutenant",
       "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant", "repel-offered": "first-lieutenant", "battery-height": "first-lieutenant", "battery-low": "master", "run-out": "first-lieutenant", "draw-shot": "first-lieutenant", "allowance-fired": "first-lieutenant", "false-colours": "first-lieutenant", "pumps-wanted": "first-lieutenant", "men-from-guns": "first-lieutenant", "hands-wanted": "first-lieutenant",
-      "rake-coming": "master", "rake-officer": "first-lieutenant", "heel-against": "master", "fighting-sail": "master", "beyond-good-work": "first-lieutenant", "yaw-beyond": "first-lieutenant", "out-ranged": "first-lieutenant", "sweeps-tiring": "first-lieutenant", "refit-wanted": "first-lieutenant", "refit-in-reach": "master", "refit-followed": "master", "spares-below": "first-lieutenant", "spares-aloft": "first-lieutenant", "enemy-shot": "first-lieutenant",
+      "rake-coming": "master", "rake-officer": "first-lieutenant", "heel-against": "master", "fighting-sail": "master", "beyond-good-work": "first-lieutenant", "yaw-beyond": "first-lieutenant", "out-ranged": "first-lieutenant", "sweeps-tiring": "first-lieutenant", "guns-idle": "first-lieutenant", "refit-wanted": "first-lieutenant", "refit-in-reach": "master", "refit-followed": "master", "spares-below": "first-lieutenant", "spares-aloft": "first-lieutenant", "enemy-shot": "first-lieutenant",
     });
   });
 

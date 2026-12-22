@@ -29,7 +29,7 @@ import { fireToldLately } from "./seen.ts";
 import { clearedForAction, engaged } from "./quarters.ts";
 import { DT, ours, type GameEvent, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
-import { knownOf } from "./known.ts";
+import { knownOf, spokenName } from "./known.ts";
 
 /** What has been told, so each thing is told once. Kept with our guns, so it is cloned with the world. */
 export interface GunReports {
@@ -170,7 +170,7 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
   const r = (st.reports ??= { bore: {}, gone: {} });
   // Another enemy: where the last one bore, and his forecast of her, are nothing to this one.
   if (r.of !== her.id) { r.bore = {}; r.gone = {}; delete r.forecast; r.of = her.id; }
-  const t = world.t, events: GameEvent[] = [], name = her.ship.name;
+  const t = world.t, events: GameEvent[] = [], name = spokenName(world, her.id) ?? her.ship.name; // as our people call her (T184)
   const arc = arcs(me), reach = carry(me);
   const range = rangeTo(me.ship, her.ship);
   const bearing = range <= reach ? sideIn(me.ship, her.ship, arc) : null;

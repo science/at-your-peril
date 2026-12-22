@@ -81,6 +81,7 @@ describe("she bears, with two enemies (T127, the agent's UAT: 'Larboard guns bea
     expect(words(w, sail(w, 2), "GunsBear")).toEqual(["Lieutenant of the main deck: Starboard guns bear, sir."]);
     const me = ours(w).ship;
     addVessel(w, { id: "furet", cls: target(w).cls, name: "Furet", preset: "bare poles", heading: 90, speedKn: 0, x: me.x, y: me.y + 900, weatherliness: target(w).crew.weatherliness });
+    ours(w).known!.list.furet = { ...ours(w).known!.list.target!, id: "furet", named: true }; // known by name: a stranger's is not said (T184)
     setGunTarget(w, "furet");
     expect(words(w, sail(w, 2), "GunsBear")).toEqual(["Lieutenant of the main deck: Larboard guns bear on the Furet, sir."]);
     // Back to the first, after she has been out of the arc a while: named, for she is not the last said to bear.

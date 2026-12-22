@@ -67,6 +67,8 @@ export type { Alert } from "../present/alerts.ts";
 import { answerTo, castOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming, type Speaker } from "../present/speaker.ts";
 import { clockTime, damageReport, damageStatus, declinedAnswer, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
+import { targetName } from "../orders/firing.ts";
+import { awaitBriefed, goForRightShip, noteBriefed } from "../orders/wrong-ship.ts";
 import { leaveForTonight, riskTheBoat } from "../orders/surf-counsel.ts";
 import { adviseCaptain, answerQuestion, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { lastSignal } from "../orders/midshipman.ts";
@@ -862,6 +864,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if (unmade) {
       note(s, { kind: "clarify" });
       if (understood) s.clarified = text;
+      if (!ASKS.test(text)) awaitBriefed(world, briefedIn(world, text), text);
       return [spoken("officer-of-the-watch", `Which is the ${unmade}, sir? We've not made her out yet.`)];
     }
     if (reply.kind === "clarify") {
@@ -887,6 +890,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     // An order naming a briefed vessel no sail has been put to, taken to the likeliest (T144).
     const likeliest = reply.kind === "directive" ? takenAsLikeliest(world, text, contextFor(world)) : null;
     if (likeliest) deckSaid.push(likeliest);
+    if (reply.kind === "directive" && world.briefing) noteBriefed(world, briefedIn(world, text));
     if (acts.length) {
       const work = vesselWork(world), was = conOf(world);
       s.beforeLastOrder = belayMarks(world);
@@ -1069,6 +1073,15 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   if (specs.length === 1 && specs[0]!.kind === "leadsman-out") { leadAskedAt(ours(world)); return drain(s, carryOutDeck(world, { kind: "lead", what: "stop" })); }
   // Yes to yawing and firing beyond the guns' best work (T107 part 3): held until the range changes band.
   if (specs.length === 1 && specs[0]!.kind === "yaw-beyond") { acceptYawBeyond(world); return drain(s, [spoken("first-lieutenant", "Aye aye, sir.")]); }
+  // Yes to going for the ship he named (T184, wrong-ship.ts): the guns and the course moved to her; or the guns laid on her.
+  if (specs.length === 1 && specs[0]!.kind === "go-for") {
+    const p = specs[0]!, target = p.target;
+    if (p.lines) return carryKept(s, p.lines, p.name);
+    if (!p.from) return drain(s, carryOutDeck(world, { kind: "fire", how: "as-they-bear", target }));
+    const guns = ours(world).guns?.target === p.from, moved = goForRightShip(world, p);
+    const laid = guns ? [spoken("first-lieutenant", `Aye aye, sir: the guns are for ${targetName(p.name)} now.`)] : [];
+    return drain(s, [...(moved.length ? [spoken("master", issueAndAcknowledge(world, moved))] : []), ...laid]);
+  }
   // Yes to his offer to leave the rest of the anchorage's day to the officers (T109): the day ends at once.
   if (specs.length === 1 && specs[0]!.kind === "leave-the-day") {
     s.pending.push(spoken("first-lieutenant", "Aye aye, sir."));
@@ -1903,7 +1916,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "signal-gun": return `A gun to ${spec.to}, aye aye, sir.`;
     case "deep-sea-lead": return "Aye aye, sir.";
     case "leadsman-out": return "Aye aye, sir.";
-    case "leave-the-day": return "Aye aye, sir.";
+    case "leave-the-day": case "go-for": return "Aye aye, sir.";
     case "make-for-port": case "risk-boat": case "another-night": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";
@@ -2177,6 +2190,37 @@ function devCommand(s: Session, cmd: string, rest: string[], arg: string): strin
     return [`Tracing to ${file}.`];
   }
   return null;
+}
+
+/** A line that asks something, and orders nothing. */
+const ASKS = /\?\s*$|^(?:where|what|which|who|how|is|are|can|do|does|has|have|why|when)\b/i;
+
+/**
+ * Orders for a briefed ship given before she was made out (T184, wrong-ship.ts), carried out now as the captain gave them,
+ * and not logged again: the log has his yes, and a replay carries them out by it. With none that is an order, she is closed.
+ */
+function carryKept(s: Session, lines: readonly string[], name: string): string[] {
+  const world = s.clock.world, kept = s.history.length, record = s.record, carrying = s.carrying, note = s.note;
+  const orders = lines.map((line) => ({ line, reply: interpretOffline(line, contextFor(world)).reply })).filter((o) => o.reply.kind === "directive");
+  const out: string[] = [];
+  s.carrying = true;
+  s.record = null;
+  s.note = null;
+  try {
+    for (const o of orders.length ? orders : [{ line: `close ${targetName(name)}`, reply: undefined }]) out.push(...run(s, o.line, o.reply, false) as string[]);
+  } finally {
+    s.record = record;
+    s.note = note;
+    s.history.length = kept;
+    if (carrying === undefined) delete s.carrying; else s.carrying = carrying;
+  }
+  return out;
+}
+
+/** The briefed ships a line names, by id (T184, wrong-ship.ts). */
+function briefedIn(world: World, text: string): string[] {
+  const said = normalise(text).text;
+  return world.briefing!.names.filter((n) => new RegExp(`\\b${normalise(n.name).text}\\b`).test(said)).map((n) => n.id);
 }
 
 /** The briefed name a line gives that no sail in sight has been put to, and none is likeliest (T144). */

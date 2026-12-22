@@ -144,6 +144,10 @@ export interface World {
    * judged a man-of-war of her rig (her rig and class word here), confirmed by her ports or her colours under fire.
    */
   briefing?: { escorts: { id: string; name: string; rig: string; kind: string }[]; strangers: readonly string[]; names: { id: string; name: string; rig: string }[] };
+  /** The briefed ships the captain has named in an order, by id, and the sail each order went to (T184, wrong-ship.ts). */
+  namedFor?: Record<string, string>;
+  /** Orders naming a briefed ship not made out yet, by her id, as the captain gave them: offered again when she is (wrong-ship.ts). */
+  awaited?: Record<string, string[]>;
   /** Other ships' courses afire as our people have told them (T125, seen.ts `watchHerFires`), by "<ship>:<sail>". */
   herFires?: Record<string, "afire" | "deck" | "out">;
   /**
