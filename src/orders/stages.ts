@@ -7,7 +7,8 @@
  * - **Her rig:** half her truck's height above the horizon; the gap between her masts filling 4
  *   minutes of arc; 10% of her contrast left through the air; not within 20° of end-on.
  * - **Her colours:** only when she shows some; her ensign's hoist filling 8 minutes of arc, as
- *   signal flags are read; 20% of her contrast; the flag not streaming edge-on to us.
+ *   signal flags are read; 20% of her contrast; the flag not streaming edge-on to us, unless so near that
+ *   the folds it streams in fill the same arc (`FOLDS`: a brig's ensign within some four cables, T177).
  * - **Her force:** the gaps between her ports (1.5 m) filling 3 minutes of arc; her port sills
  *   above the horizon; 20% of her contrast; within 60° of her beam.
  *
@@ -60,6 +61,11 @@ const ARC = (minutes: number) => (minutes / 60) * (Math.PI / 180);
 /** Arcs (minutes) each detail must fill, and the share of her contrast each needs through the air (sighting.md, 4). */
 const NEEDS = { rig: { arc: 4, contrast: 0.1 }, character: { arc: 4, contrast: 0.1 }, colours: { arc: 8, contrast: 0.2 }, force: { arc: 3, contrast: 0.2 } };
 const END_ON = 20, OFF_BEAM = 60, PORT_GAP = 1.5;
+/**
+ * Streaming straight at the eye an ensign is not a line: it streams in folds, and shows this share of its hoist as
+ * width (T177, ESTIMATE). A brig-sloop's, 20 cm, is read with a glass to 690 m, and by eye to 86 m.
+ */
+const FOLDS = 0.1;
 
 /** Whether `from`'s people at this post can make out this detail of `target` now. */
 export function canMakeOut(world: World, from: Vessel, post: Post, target: Vessel, detail: Detail): boolean {
@@ -81,7 +87,7 @@ export function canMakeOut(world: World, from: Vessel, post: Post, target: Vesse
     case "character":
       return s.hidden <= CHARACTER_HIDDEN * truck && range <= CHARACTER_WITHIN && fills(mastGap(target.cls));
     case "colours":
-      return s.hidden <= 0.5 * truck && fills(ensignHoist(target.cls)) && flagAngle(world, target, from) >= EDGE_ON;
+      return s.hidden <= 0.5 * truck && fills(ensignHoist(target.cls)) && (fills(FOLDS * ensignHoist(target.cls)) || flagAngle(world, target, from) >= EDGE_ON);
     case "force":
       return s.hidden <= portSill(target.cls) && fills(PORT_GAP) && Math.abs(90 - off) <= OFF_BEAM;
   }

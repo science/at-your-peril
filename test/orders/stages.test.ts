@@ -7,6 +7,7 @@ import { LUGGER } from "../../src/ship/classes/lugger.ts";
 import { knownOf, nameOf } from "../../src/orders/known.ts";
 import { canMakeOut, kindWord, rigWord, stageWords } from "../../src/orders/stages.ts";
 import { showColours } from "../../src/orders/colours.ts";
+import { EDGE_ON, flagAngle } from "../../src/orders/signals.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
@@ -55,6 +56,18 @@ describe("sighting in stages (the-captains-view.md, model 4)", () => {
     expect(canMakeOut(w, ours(w), "deck", brig(w), "colours")).toBe(true); // close enough to read them if hoisted
     const events = sail(w, 300);
     expect(events.filter((e) => e.type === "MadeOut" && e.data?.detail === "colours")).toEqual([]);
+  });
+
+  it("edge-on, her colours are read close aboard by the folds of the flag, and not at a mile (T177)", () => {
+    // Dead to windward of us her ensign streams straight at us. Found in the ruse at seed 1: the Marie-Jeanne, 174 m to
+    // leeward, never read the British ensign our sloop had hoisted over her, and struck only to the Vigilante's signal.
+    const w = brigOff(1);
+    w.wind.meanDir = 90; w.wind.veer = 0;
+    expect(flagAngle(w, brig(w), ours(w))).toBeLessThan(EDGE_ON / 2);
+    expect(canMakeOut(w, ours(w), "deck", brig(w), "colours")).toBe(false);
+    brig(w).ship.x = ours(w).ship.x + 170;
+    expect(flagAngle(w, brig(w), ours(w))).toBeLessThan(EDGE_ON / 2);
+    expect(canMakeOut(w, ours(w), "deck", brig(w), "colours")).toBe(true);
   });
 
   it("reports each stage of a strange sail once, in order, and calls her by what is known", () => {
