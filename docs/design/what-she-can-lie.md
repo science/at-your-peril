@@ -72,17 +72,8 @@ The brigs sailed with it, half an hour at three seeds. Mean degrees off the wind
 seeds of three in force 6 and at all three in force 7. A real ship was more forgiving, and her master trimmed her: the
 trial has a helmsman and nobody at the braces or sheets.
 
-**The wind on her hull, masts and rigging** turns her not at all in the step (`windage` has no turning moment). Tried in a
-copy of the step:
-
-- Centred three metres before her middle, about where a brig's two masts put it, at its present size: a slightly wider
-  window. The Albatross at 51 m² lies to in force 8 at every seed; at 54 m² she still goes into irons in force 7.
-- The same, five times as large broadside on: wider again, but the Apollo then falls off from 69 to 93 under storm
-  staysails, and hers is right now. So it is not five times as large.
-- Centred three metres abaft her middle: worse, into irons.
-
-It is a real effect, a small one, and not the cure. A ship of three masts has its centre near her middle, so it would move
-the frigates hardly at all.
+**The wind on her hull, masts and rigging** turns her not at all in the step (`windage` has no turning moment), and its size
+is far too small. See "The cause" below.
 
 **What a brig really set in a gale.** The one brig's record found so far is Dana's, in *Two Years Before the Mast*: the
 *Pilgrim*, a merchant brig, off Cape Horn in November 1834. She is forty years late, and not a man-of-war. Her
@@ -97,33 +88,95 @@ the frigates hardly at all.
   staysails and nothing else, which is what our plan sets.
 
 **Ours will not lie to under a fore topsail alone.** Both brigs fall off past 120 degrees in force 6 and run nearly before
-the wind in force 8, the wheel hard over. Holding the yards braced sharp up does not cure it. So something in our brigs'
-balance is wrong besides the missing sail, and the balance reef hides it rather than mends it. Where the fault lies is not
-known. Two figures to look at first: the centre of her side force (`clrX`, above), and the wind on her hull and masts
-(`windageArea`), which is 15 m² for both brigs, at the lower bound of the calibration, against the frigate's 103.5. Under
-bare poles in force 8 ours moves through the water at a third of a knot, which looks too little.
+the wind in force 8, the wheel hard over. Holding the yards braced sharp up does not cure it.
 
 Other plans tried, in forces 6 to 9: the balanced boom mainsail alone, and with the fore topmast staysail, both end in
 irons. Under bare poles both brigs lie between 65 and 77 degrees off the wind. A reefed foresail alone was not tried.
+
+## The cause: too little wind on her hull and masts, in every ship
+
+Looked for on 2026-12-21, in trials only. **It is not the brigs' fault alone.** The Apollo falls off to 167 degrees under a
+fore topsail alone in force 7. Under a close-reefed main topsail alone she sits at 42 degrees going slowly astern. Real
+ships lay to under exactly that sail: Lever has it "generally" used, and the *Alert* lay "under a close-reefed main topsail,
+drifting bodily off to leeward" (Dana, 1836).
+
+**The windage is far too small.** Reckoned from each ship's topsides, masts, yards and rigging by one rule (ESTIMATES: a
+bluff side, round spars, as much again for the rigging as for the masts), as an area of full drag:
+
+- Albatross: about 163 m² with the wind abeam. The game has 15.
+- Gun-brig: about 140, scaled from hers. The game has 15.
+- Apollo: about 387. The game has 103.5.
+
+The game's figure is one area for every direction of the wind, and it has no turning moment.
+
+**Why it is so small.** The calibration fits speeds, and windage costs speed to windward. It went to its lower bound in the
+brigs' first fits, on 9 December; T141's speeds came later and did not put it there. The Thames and the lugger are at
+theirs too. Given its true size, plain sail in force 5 at 67.5 degrees off the wind makes 5.6 knots for 6.0 (Albatross), 4.3 for
+4.5 (gun-brig) and 5.6 for 6.7 (Apollo). So the fit has probably been making up for a lack of drive close-hauled by taking
+the wind off the hull.
+
+**With the windage at its true size**, turning her about a point a little before her middle that moves toward the weather
+end as the wind draws ahead (that movement is an ESTIMATE, 0.15 of her length at most):
+
+- A close-reefed main topsail alone, force 7: the Albatross lies at 68 degrees for 34 in irons now, the gun-brig at 78, and
+  the Apollo at 80, all making a knot or two ahead.
+- **Steel's balance reef works under all three gale plans.** The Albatross in forces 6, 7 and 8: storm staysails 71, 76 and
+  82; close-reefed topsails 74, 81 and 89; with the courses 76, 83 and 96. She goes into irons in none of them; today she
+  does in four of the nine. The gun-brig falls off further, 83 to 108.
+- Without the balance reef the brigs still fall off to between 90 and 112. The two mends answer different faults.
+- The Apollo's own gale plans get worse, 79 to 88 degrees for 69 to 77 now, so she would need looking at again.
+
+**Not cured by anything tried: the fore topsail alone.** At best the Albatross lies at 127 in force 7. Dana does not say how
+far off the wind the *Pilgrim* lay, so how wrong this is cannot be said.
+
+**Tried and set aside:**
+
+- *Where the side force of the hull acts* (`clrX`). The brigs have it 0.05 of their length before the middle, the Apollo
+  0.12. A published rule for ships' hulls (Inoue and others, 1981, read from a poor scan) gives the Albatross about 0.19 for
+  her draught and her trim by the stern. Alone it does not cure her. Moved without moving her sails' centres too, it puts
+  her in irons under plain sail in forces 4 and 5. So it is probably wrong, but it cannot be mended by itself.
+- *Her resistance to going sideways* (`crossflowCoeff`), 4.4 times what her underwater profile gives (the Apollo's is
+  right). It changes how fast she drifts, hardly how she lies.
+- *The force of her canvas* (`efficiency` 1.8, against 1 for the sail's own curve). Lowered, she lies a little better under
+  the fore topsail and worse under the main.
+
+**What a mend would change in ordinary winds,** before any new calibration, plain sail, forces 3 to 5:
+
+- Close-hauled: slower by 0.3 to 0.4 knots (Albatross), 0.2 to 0.4 (gun-brig), 0.4 to 1.1 (Apollo).
+- Wind abeam: slower by 0.2 to 0.4. Wind on the quarter or astern: the same, within 0.1.
+- More lee helm close-hauled in force 5: 10 degrees for 2 (Albatross), 22 for 9 (gun-brig). The Apollo's 5 of weather helm
+  goes.
+- Hove to or bare of sail, every ship drifts faster.
+
+**What it costs.** The step gains an area abeam and a turning moment. Every decked class wants its two areas reckoned from
+her dimensions and held there, then its other figures fitted again to the same target speeds. Every sail table is made again,
+`ENGINE_VERSION` goes up, and the measures are run again: the first command's 20 seeds, the boat trial, the hoy, the sham
+fight. The seven tables take something under an hour on a busy machine. The fits were not timed. The labour is in the tests
+that hold balance, drift and par. It would go in with the balance reef, for one regeneration.
+
+**Limits.** One seed for each figure here, a steady wind, and nobody at the braces.
 
 ## 1. The brigs' short sail (first)
 
 - **Close-reefed topsails, with and without the courses:** add the boom mainsail, balance-reefed. It wants a fourth reef
   of 27% and its own centre, since the sail that is left lies further aft.
 - **Three reefs** to leave 50% and not 45, by Steel. A small change to plans that are right now; it can be left.
-- **Storm staysails:** leave this plan as it is for now. The books' plan for the same weather is a close-reefed fore
-  topsail alone, and ours cannot lie to under it until the balance above is understood. A trysail of about 38 m² does
-  balance the staysails, but that size was found by trial and has no source. The storm main trysail the game already has
-  (`src/ship/storm.ts`) is 85 m², too large, and no short plan of a brig sets it.
-- **The windage's turning moment:** a figure for each class, nought unless given, and given to the brigs alone.
+- **Storm staysails:** with the true windage, the same balance-reefed mainsail serves here too. Without it she goes into
+  irons, and the plan is best left as it is: a trysail of about 38 m² balances her, but that size was found by trial and has
+  no source. The storm main trysail the game already has (`src/ship/storm.ts`) is 85 m², too large, and no short plan of a
+  brig sets it.
+- **The windage:** as "The cause" above, for every decked ship, if the user takes the second choice below.
 
 The lugger, the chasse-marée and the cutter need the same look at their short sail; they were not measured.
 
-**For the user:** the balance-reefed mainsail under close-reefed topsails is recommended, on the word of Steel, Falconer
-and Dana. The brigs' balance under a fore topsail alone is a second question: whether to look for that fault first. Mending
-it may change how both brigs sail at all times, and so their calibration, which the reef does not.
+**For the user,** two choices:
 
-**Cost.** The step: one term, nought for the other classes. The keeper: nothing. The words: a "balance reef" in the
+1. The balance-reefed mainsail for the brigs, on the word of Steel, Falconer and Dana. Recommended.
+2. The true windage for every ship. Recommended too, and together with the first, since the reef balances her far better
+   with it. It is much the larger work, and it touches how every ship sails to windward. The reef can go in alone, under
+   close-reefed topsails only.
+
+**Cost of the sail alone.** The step: nothing. The keeper: nothing. The words: a "balance reef" in the
 master's reports and the help. The god view and the deck: the reefed sail drawn as three-cornered, which can wait. The
 two brigs' tables regenerated. The other classes' tables stay good, as a class's own figures are in its fingerprint.
 
