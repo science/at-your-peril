@@ -153,7 +153,9 @@ A way to play it:
    or wait for it to show again, and answer once more.
 4. `hoist out the cutter`, and when she is in the water, `land the passengers at the cove` (or
    `send the passengers in to the cove in the cutter`).
-5. When she is back alongside, her officer's report is passed on deck. With the passengers ashore
+5. She is away an hour or two. Say `next`, and time runs on until something happens: the boat sighted again, a light, a
+   change in the weather, a question ([Time](time.md)). Say it again to go on waiting.
+6. When she is back alongside, her officer's report is passed on deck. With the passengers ashore
    and the boat back, the level ends: "landed unseen". `weigh anchor` and stand out before daylight. If day breaks with them still aboard, or
    with them ashore and the boat not back, it ends unfinished.
 

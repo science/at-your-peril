@@ -595,6 +595,19 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T178 part 4: `next` taught while the boat is away (2026-12-21, landing-nights worktree)
+
+`errandBoat` (`src/orders/landing.ts`) is the boat of ours away on a landing's errand. `teachNext`, beside it, sends the
+event `NextTaught` once and sets `World.nextTaught`.
+
+- The career keeps it: `Career.taught`, written by `withTaught`. `broughtBack` (`src/exercise/career.ts`) joins it to the
+  captain's soundings, and is what a level's end now calls. A log's header carries `nextTaught`, so a replay prints the
+  same lines.
+- `next` in `src/cli/session.ts` runs on with no question while `errandBoat` finds a boat. `runUntil`
+  (`src/time/controller.ts`) takes `stopAt`, an event to stop at that does not otherwise interrupt.
+- The raid's boats are not on a landing's errand, so `next` still asks there, and nothing is taught.
+- Tests: `test/cli/next-taught.test.ts`.
+
 ### T178 part 3: anchoring to wait, offered (2026-12-21, landing-nights worktree)
 
 `waitChecks` in `src/orders/anchor-watch.ts` raises two findings. `anchor-to-wait` is the master's: hove to by order

@@ -54,6 +54,7 @@ import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
 import { estimateWeatherliness, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
+import { errandBoat } from "../orders/landing.ts";
 import { belayMarks, vesselWork, type Belayable, type BelayKey, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
 import { compileDirective, FIRST_LIEUTENANT_REFUSALS, OWN_BOAT } from "../orders/compile.ts";
@@ -168,7 +169,7 @@ export interface Session {
   /** Watchers called after every step with that step's events (the dev visualizer, recorders). */
   observers: ((world: World, events: GameEvent[]) => void)[];
   /** What is being played, for viewers and recordings. */
-  meta: { scenario: string | null; seed: number | null; station: string | null; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[] };
+  meta: { scenario: string | null; seed: number | null; station: string | null; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; nextTaught?: true };
   /**
    * Every command from the start of the game, with its game time (the command log). An order
    * understood by a paid tier (Jev or the model) carries the reply, so a replay needs neither.
@@ -282,11 +283,11 @@ function keepFirstWords(reply: Reply, open: string | undefined, kinds: readonly 
   return { ...reply, directive: { ...reply.directive, intent: { ...first, ...said } as Intent } };
 }
 
-export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind } = {}): Session {
+export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; nextTaught?: true; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? "normal" });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
-    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null, ...(opts.damage ? { damage: opts.damage } : {}), ...(opts.escorts ? { escorts: opts.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}), ...(opts.night ? { night: opts.night } : {}), ...(opts.hour ? { hour: opts.hour } : {}), ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.blow ? { blow: opts.blow } : {}), ...(opts.stranger === false ? { stranger: false as const } : {}), ...(opts.raid ? { raid: opts.raid } : {}), ...(opts.pickup ? { pickup: opts.pickup } : {}), ...(opts.anchorage ? { anchorage: opts.anchorage } : {}), ...(opts.chartNotes?.length ? { chartNotes: opts.chartNotes } : {}) }, history: [], startAutoPause: clock.autoPause, record: null,
+    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null, ...(opts.damage ? { damage: opts.damage } : {}), ...(opts.escorts ? { escorts: opts.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}), ...(opts.night ? { night: opts.night } : {}), ...(opts.hour ? { hour: opts.hour } : {}), ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.blow ? { blow: opts.blow } : {}), ...(opts.stranger === false ? { stranger: false as const } : {}), ...(opts.raid ? { raid: opts.raid } : {}), ...(opts.pickup ? { pickup: opts.pickup } : {}), ...(opts.anchorage ? { anchorage: opts.anchorage } : {}), ...(opts.chartNotes?.length ? { chartNotes: opts.chartNotes } : {}), ...(opts.nextTaught ? { nextTaught: true as const } : {}) }, history: [], startAutoPause: clock.autoPause, record: null,
     providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false, askedBelay: null,
     journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null,
     startProgress: world.board ? structuredClone(world.board.progress) : null, dayEnded: false, saveProgress: null, desk: null, resume: null,
@@ -457,7 +458,7 @@ export function alertsOf(s: Session): Alert[] {
   } else if (stopped) {
     out.push({
       kind: "orders", t: s.clock.interrupt!.t, who: SPEAKER_NAMES["officer-of-the-watch"], text: "Your orders, sir?",
-      answers: ["resume", ...(objectiveInHand(world) ? ["next"] : []), "belay"], urgent: true,
+      answers: ["resume", ...(objectiveInHand(world) || errandBoat(world) ? ["next"] : []), "belay"], urgent: true,
     });
   }
   const told = new Set<string>();
@@ -485,7 +486,7 @@ export const interruptPrompt = (s: Session, printed: readonly string[] = s.pendi
     return `⚑ ${answerTo(q.role)}: ${answers}; or a new order`;
   }
   if (q) return `⚑ ${spoken(q.role, inquiryQuestion(q, s.clock.world))} (${answers}; or a new order)`;
-  return `⚑ ${SPEAKER_NAMES["officer-of-the-watch"]}: Your orders, sir? (resume${objectiveInHand(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
+  return `⚑ ${SPEAKER_NAMES["officer-of-the-watch"]}: Your orders, sir? (resume${objectiveInHand(s.clock.world) || errandBoat(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
 };
 
 
@@ -1339,7 +1340,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     return [AUTO_PAUSE_WORDS[s.clock.autoPause]];
   }
   if (cmd === "next") {
-    if (rest[0] !== undefined || objectiveInHand(world)) return compress(s, rest[0] !== undefined ? Number(rest[0]) * 60 : NEXT_LIMIT, true);
+    // With a boat away on a landing, there is something to wait for, and no need to ask (T178 part 4).
+    if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world)) return compress(s, rest[0] !== undefined ? Number(rest[0]) * 60 : NEXT_LIMIT, true);
     s.askedNext = true;
     return [spoken("master", nextQuestion(world))];
   }
@@ -1382,6 +1384,7 @@ function record(s: Session, file: string | null): string[] {
     ...(s.meta.pickup ? { pickup: s.meta.pickup } : {}),
     ...(s.meta.anchorage ? { anchorage: s.meta.anchorage } : {}),
     ...(s.meta.chartNotes ? { chartNotes: s.meta.chartNotes } : {}),
+    ...(s.meta.nextTaught ? { nextTaught: true as const } : {}),
   };
   writeFileSync(file, [header, ...s.history].map((r) => JSON.stringify(r)).join("\n") + "\n");
   s.record = file;
@@ -1673,7 +1676,9 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean, qui
   const world = s.clock.world;
   const until = stopOnCompletion && objectiveInHand(world) ? () => !objectiveInHand(world) : undefined;
   const hush = quiet ? { quiet: (e: GameEvent) => QUIET_WHILE_CALLED.has(e.type) } : {};
-  const r = runUntil(s.clock, until ? { maxSeconds, stopOnCompletion, until, ...hush } : { maxSeconds, stopOnCompletion, ...hush });
+  // Waiting for a boat, he is called as she is sighted again, and not only when she is alongside.
+  const call = stopOnCompletion ? { stopAt: (e: GameEvent) => e.type === "SightedAgain" && e.data?.id === errandBoat(world)?.id } : {};
+  const r = runUntil(s.clock, until ? { maxSeconds, stopOnCompletion, until, ...hush, ...call } : { maxSeconds, stopOnCompletion, ...hush, ...call });
   s.compressing = false;
   if (r.reason === "waiting") {
     // Game time stands still for an answer; "next" goes on from here once it comes (tick).

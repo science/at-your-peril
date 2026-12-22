@@ -14,6 +14,18 @@ settled questions.
 - **A boat's main lug becomes light.** It had counted as heavy only because it is trimmed with the spanker's group.
 - **T179's way of coming to an anchor in a gale is kept.** With heavy lugs she gets away without it too, but it is
   good seamanship.
+## 2026-12-21 (T178 part 4: `next` taught while the boat is away)
+
+- **It is taught as the boat leaves**, the first time in a career that one goes to land people or to fetch them. That is
+  the moment the user named: the captain has nothing to do but wait. The first lieutenant says they will keep a lookout,
+  and the words about the command itself stand in brackets, as the officers' other hints do.
+- **`next` asks nothing while a boat is away on such an errand.** It asked "Run on until something turns up?" each time,
+  because no order with an end was in hand. A boat to wait for is such an end.
+- **It stops as the boat is sighted again,** and not only when she is alongside. `wait 30` runs on past the sighting, as
+  before.
+- **What he has been taught is kept in the career** (`Career.taught`) when the night is written to it. A night quit before
+  its end is not written, so he is told again. A level played alone tells him once each time it is played.
+
 ## 2026-12-21 (T178 part 3: anchoring to wait, offered)
 
 - **He offers when she is hove to by an order, not when a level opens with her hove to.** He offers only with a boat to

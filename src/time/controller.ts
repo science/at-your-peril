@@ -114,7 +114,7 @@ export interface RunUntilResult {
  */
 export function runUntil(
   clock: Clock,
-  opts: { maxSeconds: number; stopOnCompletion?: boolean; until?: () => boolean; quiet?: (e: GameEvent) => boolean },
+  opts: { maxSeconds: number; stopOnCompletion?: boolean; until?: () => boolean; quiet?: (e: GameEvent) => boolean; stopAt?: (e: GameEvent) => boolean },
 ): RunUntilResult {
   resume(clock);
   const events: GameEvent[] = [];
@@ -127,6 +127,8 @@ export function runUntil(
     if (stop) return { reason: "interrupt", events, event: clock.interrupt! };
     const done = events.slice(from).find((e) => e.type === "OrderCompleted");
     if (done && stopOnCompletion) return { reason: "completed", events, event: done };
+    const at = opts.stopAt && events.slice(from).find(opts.stopAt);
+    if (at) return { reason: "completed", events, event: at };
     if (opts.until?.()) return { reason: "completed", events, event: done };
   }
   return { reason: "limit", events };

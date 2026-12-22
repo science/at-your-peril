@@ -51,6 +51,8 @@ export interface CommandLogHeader {
   anchorage?: AnchorageDay;
   /** The captain's own soundings on this coast's chart from the career, as the level began with them (T103). */
   chartNotes?: ChartNote[];
+  /** He had been taught before how `next` waits for a boat (T178 part 4), so he is not told again. */
+  nextTaught?: true;
   stranger?: false;
   /** How the first command's escorts fight (--escorts; T71, T72). A log without it plays the default, together. */
   escorts?: "as-now" | "coordinated";

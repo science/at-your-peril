@@ -189,6 +189,8 @@ export interface Career {
    * level on that coast, and taken back at its end, so the chart he learns is kept through the mission and the career.
    */
   charts?: Record<string, ChartNote[]>;
+  /** What the game has taught him once, and does not teach again (T178 part 4): that `next` waits for a boat. */
+  taught?: "next"[];
   letters: Letter[];
   missions: Partial<Record<MissionId, MissionRecord>>;
   /** The steps still before him, in order; the head is where the career stands. Empty when it has ended. */
@@ -317,6 +319,14 @@ export function newCareer(name: string, background: Background = "parson"): Care
 export function withExpended(career: Career, entries: readonly Expended[], level: string): Career {
   return entries.length ? { ...career, expended: [...career.expended, ...entries.map((e) => ({ ...e, level }))] } : career;
 }
+
+/** That he has been taught how `next` waits for a boat (T178 part 4), kept in the career so that he is not told again. */
+export function withTaught(career: Career, w: { nextTaught?: true }): Career {
+  return !w.nextTaught || career.taught?.includes("next") ? career : { ...career, taught: [...(career.taught ?? []), "next"] };
+}
+
+/** What a level's end brings back to the career besides its outcome: the soundings on the chart, and what he was taught. */
+export const broughtBack = (career: Career, w: Parameters<typeof withChartNotes>[1] & Parameters<typeof withTaught>[1]): Career => withTaught(withChartNotes(career, w), w);
 
 /**
  * The soundings a level ended with, kept in the career under its coast's name (T103): they replace that coast's, the

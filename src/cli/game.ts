@@ -84,6 +84,8 @@ export interface LevelOptions {
   anchorage?: AnchorageDay;
   /** The captain's own soundings by coast, likewise (T103): the level takes those of its own coast. */
   charts?: Record<string, ChartNote[]>;
+  /** He has been taught how `next` waits for a boat (T178 part 4), likewise. */
+  nextTaught?: true;
 }
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
@@ -143,6 +145,9 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const charts = serviceStore ? serviceStore.load()?.charts : o.charts;
   const chartNotes = replay ? replay.header.chartNotes : coastName ? charts?.[coastName] : undefined;
   if (chartNotes?.length) world.chartNotes = structuredClone(chartNotes);
+  // What he has been taught once (T178 part 4): from the log played again, else the career's, else as passed; a level may set it too.
+  const nextTaught = replay ? replay.header.nextTaught : serviceStore?.load()?.taught?.includes("next") || o.nextTaught;
+  if (nextTaught) world.nextTaught = true;
   const damage = replay ? (replay.header.damage ?? null) : (o.damage ?? null);
   if (damage) world.damage = damage;
   // The escorts together (T71, the default since T72): the commodore's orders given before the action, where the level has two escorts.
@@ -185,7 +190,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
     ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(marines ? { marines } : {}),
     ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}), ...(raidDay ? { raid: raidDay } : {}),
     ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
-    ...(chartNotes?.length ? { chartNotes } : {}),
+    ...(chartNotes?.length ? { chartNotes } : {}), ...(nextTaught ? { nextTaught: true as const } : {}),
     ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
     // Attached whatever the level: working up's sham fight brings the Circe only when it is begun. With no captain aboard it is never asked.
     ...(o.captainMind ? { captainMind: o.captainMind } : {}),

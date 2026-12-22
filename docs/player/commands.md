@@ -338,6 +338,7 @@ TIME
   next                        run on quickly until the order in hand is done (a course of set
                               length run, a mark rounded, a tack finished). With no definite end
                               (a course with no distance, full and by, no orders) it asks first.
+                              A boat away on a landing: until she is sighted, or anything happens
   next 30                     run on for 30 game minutes at most
   wait 10                     run on 10 game minutes (default 10), without stopping when the
                               order is done
@@ -1428,6 +1429,9 @@ At the landing your officers say what they see of the surf as you stand in, and 
 first lieutenant asks: "Shall we risk it, or come back tomorrow?" The clock waits for you.
   risk it (or yes)              the boat goes in when you order her
   come back tomorrow (or no)    you stand out to sea, and the night is over
+While the boat is away say next: time runs on until something happens (the boat sighted, a light, a
+change in the weather). That is how a captain waits.
+
 Order the boat in with him unanswered and he asks again first. "Come back tomorrow" may be ordered
 at any time before the passengers leave the ship.
 More: docs/player/landing.md

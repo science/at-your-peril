@@ -546,6 +546,19 @@ export interface Service {
   goldLost?: true;
 }
 
+/** A boat of ours away on a landing's errand, to land people or to take them off, and not yet back. */
+export function errandBoat(world: World): Vessel | null {
+  // Pulled off the beach and coming back, her errand waits in `landingsDue` to be reported.
+  return world.ships.slice(1).find((v) => !!boatOfficerOf(v)?.landing || world.landingsDue?.some((d) => d.boat === v.id)) ?? null;
+}
+
+/** The first time a boat is away on such an errand (T178 part 4), the first lieutenant says how a captain waits for her: once in a career. */
+export function teachNext(world: World): Said[] {
+  if (world.nextTaught || !world.officers.enabled || !errandBoat(world)) return [];
+  world.nextTaught = true;
+  return [{ type: "NextTaught", significance: 1, data: {} }];
+}
+
 /**
  * After each step, in a level with a service: it ends when the party is ashore at the place and no boat is still out
  * on the errand ("landed unseen": nothing French watches in this phase), or at daybreak with the party not landed.

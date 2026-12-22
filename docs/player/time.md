@@ -75,6 +75,14 @@ always stop it (unless auto-pause is off).
 
 Start the game with a setting: `npm start -- --autopause aggressive`, or `--no-autopause`.
 
+## Waiting for a boat
+
+With a boat away landing people or fetching them, there may be an hour or two with nothing to order. Say `next`. Time
+runs on until something happens, four hours at most, and then stops for you: the boat is sighted again or comes
+alongside, a light shows, the weather changes, an officer has a question. Say `next` again to go on waiting. The officers
+keep the lookout, so there is no need to run the clock fast and watch it. The first time in a career that a boat goes
+away on such an errand, the first lieutenant tells you so.
+
 ## The call for orders
 
 When the clock stops for you, the game asks for orders, marked with a flag:
@@ -82,7 +90,7 @@ When the clock stops for you, the game asks for orders, marked with a flag:
     ⚑ Officer of the watch: Your orders, sir? (resume or next to stay the course; belay; or a new order)
 
 - `resume` carries on at the rate set; `next` jumps ahead. ("next" is offered only when the
-  order in hand has a definite end.)
+  order in hand has a definite end, or a boat of yours is away landing people or fetching them.)
 - `belay` stops what is in hand; with several things in hand he asks which
   ([Orders](orders.md)).
 - Any new order replaces it.
