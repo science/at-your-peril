@@ -102,13 +102,10 @@ const changed = (a: SpillTrim, b: SpillTrim) => TRIM_GROUPS.filter((g) => a[g] !
  * (one list each). A state is a step only if in each of them she kept her course with no more
  * than fifteen degrees of helm. A list in which she could not keep her course even with every sail
  * drawing is left out: that is closer to the wind than she lies, and she will not be sailed there.
- *
- * No ladder at all where she cannot keep her own course with every sail drawing (T136): she falls off to one she can lie,
- * and the speeds are of that. The master has the table of plans there, measured with her head held.
  */
 export function pickLadder(all: readonly Spilled[], beside: readonly (readonly Spilled[])[] = []): Spilled[] {
   const first = all.find((s) => Object.keys(s.trim).length === 0);
-  if (!first || first.offCourse) return [];
+  if (!first) return [];
   const sailed = beside.filter((list) => list.some((x) => Object.keys(x.trim).length === 0 && !x.offCourse));
   const handyBeside = (s: Spilled) => sailed.every((list) => {
     const there = list.find((x) => changed(x.trim, s.trim) === 0);
