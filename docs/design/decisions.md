@@ -14,6 +14,22 @@ settled questions.
 - **A boat's main lug becomes light.** It had counted as heavy only because it is trimmed with the spanker's group.
 - **T179's way of coming to an anchor in a gale is kept.** With heavy lugs she gets away without it too, but it is
   good seamanship.
+## 2026-12-21 (T178 part 3: anchoring to wait, offered)
+
+- **He offers when she is hove to by an order, not when a level opens with her hove to.** He offers only with a boat to
+  wait for: one away, or a party to be landed, fetched or sent against a battery.
+- **Where he offers** (ESTIMATES): within four miles of land by the chart, in at most 25 fathoms, on ground that is not
+  rock, with room to swing. Not at quarters, with an enemy in sight, or in reach of a battery that can fire.
+- **Not on the 28th until the captain has said to risk the boat.** Before that he may be going home.
+- **One question, and one answer for both officers.** The first lieutenant's word on the buoy follows the master's
+  question, and yes anchors her and buoys the cable. Two questions in turn would stop the player twice for one thing.
+- **"Open" means** shoal water or land within two miles under her lee (the lee-shore rule's own look, four points and more
+  either side) and, by the chart, no land for two miles to windward.
+- **Buoying the cable takes five minutes, and then slipping takes 15 seconds, not 60** (ESTIMATES). The practice is in the
+  sources: Steel (1794) has the buoy rope passed before a cable is slipped, and Dana (1840) has ships on an open coast
+  lying "ready to slip and go to sea at a moment's warning" (`docs/references/anchors.md`, 2.5).
+- **A boat officer gives the surf in feet**, where he gave it in metres.
+
 ## 2026-12-21 (T178 part 2: the officers' counsel on the landing's nights)
 
 - **The 28th is a test of listening** (the user, 2026-12-21). Both officers say what they see before the boat is called

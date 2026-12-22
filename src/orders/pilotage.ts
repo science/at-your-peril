@@ -491,6 +491,9 @@ export const ROUND_TO_S = 120;
 /** Within this of close-hauled (degrees) she is working to windward, as near as she will lie. */
 const CLOSE_SLACK = 20;
 
+/** How far to windward (m) land would shelter an anchorage, looked for in the wind's eye and a point either side of it (ESTIMATES). */
+const SHELTER_LOOK = 2 * NAUTICAL_MILE;
+
 /** Is she working to windward as near as she will lie: close-hauled, going about, or standing off a danger? Not hove to. */
 function clawing(world: World, v: Vessel): boolean {
   const m = v.crew.manoeuvre;
@@ -548,6 +551,19 @@ function seaRoom(world: World, v: Vessel, place: { at: { x: number; y: number };
     if (s && (least === null || s.distance < least.room)) least = { room: s.distance, land: s.depth <= 0 };
   }
   return least;
+}
+
+/**
+ * Whether the water she lies in is an open anchorage with the wind on the land (T178 part 3): shoal water or the land
+ * under her lee, as the lee-shore rule looks for it, and by the chart no land to windward to break the sea.
+ */
+export function openToTheSea(world: World, v: Vessel): boolean {
+  if (!world.coast || !seaRoom(world, v, { at: v.ship, byLand: true })) return false;
+  for (const off of [-POINT, 0, POINT]) {
+    const a = ((world.wind.meanDir + off) * Math.PI) / 180;
+    for (let d = CABLE; d <= SHELTER_LOOK; d += CABLE) if (chartSays(world, { x: v.ship.x + d * Math.sin(a), y: v.ship.y + d * Math.cos(a) }) <= 0) return false;
+  }
+  return true;
 }
 
 /**

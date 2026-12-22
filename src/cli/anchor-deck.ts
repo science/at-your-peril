@@ -9,7 +9,7 @@ import { norm360 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
 import {
-  BEND_S, CAT_S, HAWSE_HEIGHT, HEAVE_RATE, LONG_SCOPE, LONG_SCOPE_KN, COMMON_SCOPE, bearOn, bendAndLayOut, bendCable, comeTo, cut, heaveSpring, heaveTo,
+  BEND_S, CAT_S, HAWSE_HEIGHT, HEAVE_RATE, LONG_SCOPE, LONG_SCOPE_KN, COMMON_SCOPE, bearOn, bendAndLayOut, bendCable, buoyCable, comeTo, cut, heaveSpring, heaveTo,
   hawseOf, layOut, letGo, recover, rigSpring, slip, tackleOf, veerTo, weigh, type AnchorState,
 } from "../orders/anchors.ts";
 import type { DeckIntent } from "../orders/directive.ts";
@@ -60,6 +60,7 @@ export function anchorAnswer(world: World, o: AnchorOrder): string[] {
     case "heave-in": return [heaveInAnswer(world, v, o)];
     case "weigh": return [weighAnswer(world, v, o)];
     case "slip": case "cut": return [slipAnswer(world, v, o)];
+    case "buoy": return [buoyAnswer(world, v, o)];
     case "spring": return [springAnswer(world, v, o)];
     case "kedge": return [kedgeAnswer(world, v, o)];
     case "recover": return [recoverAnswer(world, v, o)];
@@ -159,8 +160,36 @@ function slipAnswer(world: World, v: Vessel, o: AnchorOrder): string {
     cut(world, v, a.id);
     return `${LIEUTENANT}Cut, sir. ${capital(anchorWords(a.id))} is gone, with its buoy.`;
   }
+  if (a.buoyed) {
+    slip(world, v, a.id);
+    return `${LIEUTENANT}Slip the cable, aye aye, sir: it's buoyed, and she'll be free of it directly.`;
+  }
   slip(world, v, a.id);
   return `${LIEUTENANT}Slip the cable, aye aye, sir: a buoy on the end, and she'll be free of it in a minute.`;
+}
+
+/** "Buoy the cable" (T178 part 3): the cable she rides by, or of the anchor she is being brought to. */
+function buoyAnswer(world: World, v: Vessel, o: AnchorOrder): string {
+  const coming = v.comingTo && tackleOf(v).find((a) => a.id === v.comingTo!.anchor);
+  const a = chosen(v, o, ["down"]) ?? coming;
+  if (!a) return notAnchored;
+  const r = buoyCable(world, v, a.id);
+  if (r.ok) return `${LIEUTENANT}Buoy the cable, aye aye, sir: a rope and a buoy on its end, within ${minutesWords(r.seconds!)}.`;
+  return r.why === "already" ? `${LIEUTENANT}It's buoyed already, sir, and ready to slip.` : r.why === "in hand" ? `${LIEUTENANT}They're about it now, sir.` : notAnchored;
+}
+
+/**
+ * Yes to the master's offer to anchor and wait (T178 part 3): the cables bent first if they are not, she is brought to
+ * where she is, and the cable buoyed too where the first lieutenant said he would.
+ */
+export function anchorToWait(world: World, buoy: boolean): string[] {
+  const v = ours(world);
+  const unbent = !tackleOf(v).some((a) => BOWERS.includes(a.id) && (a.bent || a.work?.kind === "bend"));
+  return [
+    ...(unbent ? anchorAnswer(world, { kind: "anchor", what: "bend" }) : []),
+    ...anchorAnswer(world, { kind: "anchor", what: "come-to" }),
+    ...(buoy ? anchorAnswer(world, { kind: "anchor", what: "buoy" }) : []),
+  ];
 }
 
 function springAnswer(world: World, v: Vessel, o: AnchorOrder): string {

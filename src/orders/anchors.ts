@@ -91,6 +91,9 @@ export interface AnchorState {
   foul?: boolean;
   /** A6: slipped or cut, where its buoy floats (m); the length of its cable lost by cutting (m). */
   buoy?: { x: number; y: number };
+  /** T178: a rope and a buoy being passed to its cable's end (done at this time), and passed: ready to slip (`buoyCable`). */
+  buoying?: number;
+  buoyed?: true;
   /** A13: lost (slipped, cut or parted), its circumstances judged as it went (anchor-loss.ts); dropped if recovered. */
   loss?: AnchorLoss;
   cableLost?: number;
@@ -312,6 +315,11 @@ export function stepAnchors(world: World): GameEvent[] {
     const out: GameEvent[] = v === world.ships[0] ? told : [];
     if (v.comingTo) out.push(...stepComingTo(world, v));
     for (const a of v.anchors) if (a.work) out.push(...stepWork(world, v, a));
+    for (const a of v.anchors) if (a.buoying !== undefined && world.t >= a.buoying - 1e-9) {
+      delete a.buoying;
+      a.buoyed = true;
+      out.push({ t: world.t, type: "CableBuoyed", significance: 1, data: { anchor: a.id } });
+    }
     // Riding to an anchor at her hawse: the master does not take her surging back for sternway (crew/master.ts).
     const moored = v.anchors.some((a) => a.where === "down" && !a.lead);
     if (moored) v.crew.moored = true;
@@ -600,6 +608,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     delete a.work;
     a.where = "slipped";
     a.buoy = hawseOf(v);
+    unbuoy(a);
     a.tension = 0;
     a.mean = 0;
     a.watch = 0;
@@ -659,6 +668,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   w.up = vertical - HAWSE_HEIGHT;
   if (a.foul) { w.foul = true; delete a.foul; }
   delete a.at;
+  unbuoy(a);
   a.out = 0;
   a.tension = 0;
   a.mean = 0;
@@ -971,6 +981,8 @@ function stepComingTo(world: World, v: Vessel): GameEvent[] {
 
 /** Slipping (s): the buoy bent on, the clinch cast off, the cable run out. */
 export const SLIP_S = 60;
+/** Slipping a cable already buoyed (s): the stoppers and the clinch cast off, no more. And buoying it beforehand (s). ESTIMATES. */
+export const SLIP_READY_S = 15, BUOY_S = 300;
 /** How near the buoy she must be to recover it (m): two cables. */
 export const RECOVER_RANGE = 370;
 /** Recovering: hoisting out a boat and the cable's end brought aboard (s), and the boat's pull there and back (m/s). ESTIMATES. */
@@ -988,8 +1000,30 @@ export function slip(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such
   if (a.work) releaseParty(v, partyIdOf(id));
   dropSpring(v, a);
   noteLoss(world, v, a, "slipped");
-  a.work = { kind: "slip", until: world.t + SLIP_S };
-  return { ok: true, seconds: SLIP_S };
+  const seconds = a.buoyed ? SLIP_READY_S : SLIP_S;
+  a.work = { kind: "slip", until: world.t + seconds };
+  return { ok: true, seconds };
+}
+
+/**
+ * Pass a rope and a buoy to a cable's end beforehand (T178 part 3), so that it can be slipped "at a moment's warning" and
+ * the anchor come back for: Steel has it done before a cable is slipped (1794, pp. 308-309), and ships on an open coast
+ * lay so (Dana 1840, ch. IX; docs/references/anchors.md, 2.5). For an anchor down, or the one she is being brought to.
+ */
+export function buoyCable(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such anchor" | "not down" | "already" | "in hand"> {
+  const a = anchorOf(v, id);
+  if (!a) return { ok: false, why: "no such anchor" };
+  if (a.where !== "down" && v.comingTo?.anchor !== id) return { ok: false, why: "not down" };
+  if (a.buoyed) return { ok: false, why: "already" };
+  if (a.buoying !== undefined) return { ok: false, why: "in hand" };
+  a.buoying = world.t + BUOY_S;
+  return { ok: true, seconds: BUOY_S };
+}
+
+/** The buoy is off the cable's end again: weighed, slipped or cut. */
+function unbuoy(a: AnchorState): void {
+  delete a.buoying;
+  delete a.buoyed;
 }
 
 /** Cut an anchor's cable at the hawse: at once. */
@@ -1000,6 +1034,7 @@ export function cut(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such 
   if (a.work) { releaseParty(v, partyIdOf(id)); delete a.work; }
   dropSpring(v, a);
   noteLoss(world, v, a, "cut");
+  unbuoy(a);
   a.where = "slipped";
   a.buoy = { ...a.at! };
   a.cableLost = (a.cableLost ?? 0) + a.out;

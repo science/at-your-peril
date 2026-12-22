@@ -1163,6 +1163,7 @@ ${more("towing.md")}`,
   weigh anchor                (or up anchor): heave in, break it out, cat and fish it; with
                               none named, every anchor she rides to, the spring cast off;
                               "get her under way" at anchor weighs first
+  buoy the cable              a buoy on its end beforehand, five minutes: then she can slip at once
   slip the cable              (or slip and buoy it): about a minute; the anchor stays, buoyed
   cut the cable               (or cut and run): at once; the cable outboard is lost
   recover the anchor          a slipped anchor, by its buoy: within two cables, no way on her
@@ -1188,11 +1189,10 @@ a sail is made out an enemy, and a spring when a battery or an enemy at anchor i
 her. A gale blown out, an hour down to force 4 with her holding, he offers to leave the rest of the
 day to the officers: yes ends the level. The slate names her anchors; the chart, where.
 
-Aground, the stream anchor or the kedge laid out and hove on is the first answer, but in sand they
-often come home before she moves; a bower carried out by the launch (in smooth water only) holds
-far better. Hard aground, she comes off with the flood, or lightened. Fast aground a minute, the
-first lieutenant offers to carry out the stream anchor the way she came on, or, if it is not bent,
-to have its cable bent first. An anchor laid out is reported bitten, ready to heave, or come home.
+Hove to near the coast to wait for a boat, the master offers to anchor; in the open with the land
+under your lee, the first lieutenant would buoy the cable (yes does both).
+Aground, heave on the stream anchor or the kedge laid out; in sand they often come home, and a bower
+carried out by the launch (smooth water only) holds better. Hard aground: the flood, or lighten her.
 ${more("anchoring.md")}`,
     examples: { orders: ["have the cables bent", "anchor in nine fathoms", "veer to the long service", "weigh anchor", "slip the cable", "carry out the kedge"] },
   },
@@ -1366,7 +1366,7 @@ evening, four passengers aboard. Your written orders are printed at the start; o
 again, and status gives your aim of the moment. Left twenty minutes with nothing done toward it,
 the first lieutenant reminds you of the next step. It ends "landed unseen" when they are ashore
 and the boat is back. Hove to she goes ahead up to a knot: stand in, come to an anchor a mile off
-(have the cables bent first) and send the boat from there. Ask the master "where is the cove?", or
+(have the cables bent first; heave to there and the master offers it) and send the boat in. Ask the master "where is the cove?", or
 "make for the cove": he steers for it by his reckoning, which starts a mile or two out;
 at five fathoms at low water with no sight of it he stands back the way she came. Find her place
 by the lead, the land and the light, and give him it: "take a departure: the cove

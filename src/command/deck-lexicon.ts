@@ -365,6 +365,8 @@ function readTow(said: string, ctx: ParseContext): DeckIntent | null {
 
 // ---- The anchors (anchoring.md, "The orders, each through the parser") ----
 
+/** What a captain may add to it: "buoy the cable, ready to slip", "... so we can slip it". */
+const READY_TO_SLIP = "(?: (?:and (?:have it |be )?)?(?:ready|so (?:that )?we can|in case we (?:must|have to)|to be ready)(?: to)? slip(?: it)?(?: if she drags)?)?";
 const AN = "(best bower|small bower|sheet anchor|sheet|stream anchor|stream|kedge anchor|kedge|bower)";
 const FATHOMS = "(\\d+(?:\\.\\d+)?) fathoms?";
 const ON_CABLE = "(?: on (?:cable|our cable|her cable))?";
@@ -417,6 +419,8 @@ function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
   if ((r = m(`heave in(?: cable)?(?: to)? ${FATHOMS}`))) return anchorOrder("heave-in", { fathoms: Number(r[1]) });
   if ((r = m(`weigh|up anchor|weigh anchor|weigh ${AN}(?: anchor)?`))) return anchorOrder("weigh", named(r[1]));
   if ((r = m(`slip (?:cable|our cable|${AN}(?:'s)? cable)(?: and buoy it)?|slip and buoy (?:it|cable|our cable)`))) return anchorOrder("slip", named(r[1]));
+  // Buoyed beforehand, ready to slip (T178 part 3): "buoy the cable", "have the cable buoyed", "put a buoy on the cable".
+  if ((r = m(`(?:buoy|put (?:a )?buoy on) (?:it|(?:our )?(?:cable|anchor)|${AN}(?: anchor)?(?:(?:'s)? cable)?)${READY_TO_SLIP}|(?:have|get) (?:our )?(?:cable|anchor) buoyed${READY_TO_SLIP}`))) return anchorOrder("buoy", named(r[1]));
   if ((r = m(`cut (?:cable|our cable|${AN}(?:'s)? cable)(?: at hawse)?|cut and run`))) return anchorOrder("cut", named(r[1]));
   if (m(`(?:put|get|clap|rig) (?:a )?spring${ON_CABLE}`)) return anchorOrder("spring", { how: "rig" });
   if (m("(?:heave|haul) (?:on|in) spring")) return anchorOrder("spring", { how: "heave" });

@@ -12,15 +12,16 @@
  * drag by design. The thresholds are ESTIMATES, measured on the frigate riding in sand (anchoring.md, "Decided here").
  */
 import { FATHOM, anchorName, type AnchorId } from "../ship/ground-tackle.ts";
-import { bottomAt, chartSays, depthAt } from "../coast/coast.ts";
+import { bottomAt, chartBottom, chartSays, depthAt, rocky } from "../coast/coast.ts";
+import { believedDepth, openToTheSea } from "./pilotage.ts";
 import { batteryBears, canServe } from "./battery.ts";
 import { enemiesInSight } from "./quarters.ts";
 import { bears } from "./firing.ts";
 import { spokenName } from "./known.ts";
-import { seaRisk } from "./boat-officer.ts";
-import { toKnots } from "../core/units.ts";
+import { boatOfficerOf, seaRisk } from "./boat-officer.ts";
+import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
-import { LONG_SCOPE, holdingOf, tackleOf, type AnchorState } from "./anchors.ts";
+import { LONG_SCOPE, holdingOf, plannedScope, swingFoul, tackleOf, type AnchorState } from "./anchors.ts";
 import { noticed } from "./findings.ts";
 import type { Seen } from "./officers.ts";
 import type { OrderSpec } from "./types.ts";
@@ -63,7 +64,11 @@ function watchChecks(world: World, v: Vessel): Seen[] {
   const watched = tackleOf(v).filter((a) => a.where === "down" && !a.lead && !a.work && a.at);
   const driving = watched.find((a) => a.dragging && (a.slid ?? 0) > DRIVING_M);
   if (driving) {
-    const { proposal, facts } = advice(world, v, driving);
+    const best = advice(world, v, driving);
+    // No more cable and no other anchor to give her, and the cable buoyed for it (T178 part 3): he would slip.
+    const slips = !best.proposal && driving.buoyed;
+    const proposal: OrderSpec | null = slips ? { kind: "anchor", deck: { kind: "anchor", what: "slip", anchor: driving.id } } : best.proposal;
+    const facts = { ...best.facts, ...(slips ? { buoyed: "yes" } : {}) };
     return [noticed("anchor-driving", { due: world.t, facts: { anchor: anchorName(driving.id), ...facts }, matter: driving.id, proposal })];
   }
   // An anchor being let go, veered or hove at: the hands are at it, and he waits to see how she rides after.
@@ -145,7 +150,62 @@ function threatChecks(world: World, v: Vessel): Seen[] {
 /** The officers' findings at anchor and aground, and of the cables nearing land, for our own ship. */
 export function anchorChecks(world: World): Seen[] {
   const v = ours(world);
-  return [...watchChecks(world, v), ...agroundChecks(world, v), ...cablesChecks(world, v), ...threatChecks(world, v), ...leadChecks(v)];
+  return [...watchChecks(world, v), ...agroundChecks(world, v), ...cablesChecks(world, v), ...threatChecks(world, v), ...leadChecks(v), ...waitChecks(world, v)];
+}
+
+/** How near the coast (m) he offers to anchor her, "within a few miles", and in how much water (m) at most: deeper, the cable is long to veer and longer to weigh. ESTIMATES. */
+const NEAR_COAST = 4 * NAUTICAL_MILE, MOST_WATER = 25 * FATHOM;
+
+/** How often (s) he looks over the chart about her: it changes slowly, and the look is the costly part. */
+const WAIT_LOOK = 30;
+
+/** A boat of ours away, or a party still to be landed, fetched or taken off by one: she must wait hereabouts. */
+function boatToWaitFor(world: World): boolean {
+  const sv = world.service;
+  // Not on a night too rough for the boat till the captain has said to risk her (T178 part 2): he may be going home.
+  if (sv && !sv.ended) return sv.capsize === undefined || !!sv.risked;
+  return (!!world.raidLevel && !world.raidLevel.ended) || world.ships.slice(1).some((x) => !!boatOfficerOf(x)) || (world.landingsDue?.length ?? 0) > 0;
+}
+
+/**
+ * Waiting for a boat off the coast (T178 part 3; the user, 2026-12-21). Hove to by order, in water his cable serves, on
+ * ground that holds, clear to swing and out of the reach of a battery and of an enemy, the master offers to anchor. At
+ * anchor in the open, the first lieutenant offers to buoy the cable; with the master's offer he only says he would.
+ */
+function waitChecks(world: World, v: Vessel): Seen[] {
+  const o = world.officers;
+  if (!world.coast || v.ship.aground || v.comingTo) return [];
+  if (v.crew.manoeuvre?.kind !== "heave-to") delete o.hoveByOrder;
+  if (!boatToWaitFor(world)) return [];
+  const down = tackleOf(v).filter((a) => a.where === "down" && !a.lead);
+  if (!down.length && !o.hoveByOrder) return [];
+  if (!o.waitLook || world.t - o.waitLook.t >= WAIT_LOOK) o.waitLook = { t: world.t, near: coastNear(world, v), open: openToTheSea(world, v) };
+  const { near, open } = o.waitLook;
+  if (down.length) {
+    const a = down[0]!;
+    if (!(a.bitten || a.upTold) || (a.slid ?? 0) > DRIVING_M || a.work || a.buoyed || a.buoying !== undefined || !open) return [];
+    return [noticed("buoy-offered", { due: world.t, facts: {}, matter: "the cable buoyed", proposal: { kind: "anchor", deck: { kind: "anchor", what: "buoy", anchor: a.id } } })];
+  }
+  if (!near || v.quarters || enemiesInSight(world, v, { madeOut: true }).length) return [];
+  if ((world.batteries ?? []).some((b) => canServe(b) && Math.hypot(b.x - v.ship.x, b.y - v.ship.y) <= BATTERY_REACH)) return [];
+  const bower = tackleOf(v).find((a) => (a.id === "best-bower" || a.id === "small-bower") && (a.where === "stowed" || a.where === "cock-billed"));
+  if (!bower) return [];
+  const { depth } = believedDepth(world, v, v.ship), scope = plannedScope(world);
+  const cable = v.cls.groundTackle?.anchors.find((s) => s.id === bower.id)?.cable.length ?? 0;
+  if (!(depth > 0) || depth > MOST_WATER || depth * scope > cable) return [];
+  const ground = chartBottom(world, v.ship);
+  if (rocky(ground) || swingFoul(world, v, v.ship, scope)) return [];
+  const facts = { fathoms: String(Math.round(depth / FATHOM)), ground, ...(open ? { open: "yes" } : {}) };
+  return [noticed("anchor-to-wait", { due: world.t, facts, matter: "an anchorage to wait in", proposal: { kind: "anchor", deck: { kind: "anchor", what: "come-to" } } })];
+}
+
+/** Whether his chart shows land within NEAR_COAST of her. */
+function coastNear(world: World, v: Vessel): boolean {
+  for (let deg = 0; deg < 360; deg += 15) {
+    const ex = Math.sin((deg * Math.PI) / 180), ny = Math.cos((deg * Math.PI) / 180);
+    for (let d = CABLE; d <= NEAR_COAST; d += CABLE) if (chartSays(world, { x: v.ship.x + d * ex, y: v.ship.y + d * ny }) <= 0) return true;
+  }
+  return false;
 }
 
 /**
@@ -187,5 +247,6 @@ export function ridingAnswer(world: World, v: Vessel): string {
     : (a.watch ?? 0) > RIDING_HARD * holdingOf(world, v, a) ? "She's riding hard, sir."
     : "She holds, sir.";
   const others = tackle.filter((x) => x !== a && x.where === "down" && !x.lead);
-  return `${where}${others.length ? ` ${others.map((x) => anchorName(x.id)).join(" and ").replace(/^t/, "T")} ${others.length === 1 ? "is" : "are"} down too.` : ""} ${how}`;
+  const buoyed = a.buoyed ? " The cable's buoyed, ready to slip." : "";
+  return `${where}${others.length ? ` ${others.map((x) => anchorName(x.id)).join(" and ").replace(/^t/, "T")} ${others.length === 1 ? "is" : "are"} down too.` : ""} ${how}${buoyed}`;
 }

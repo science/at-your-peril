@@ -9844,6 +9844,31 @@
       ]
     },
     {
+      "id": "anchor-buoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "buoy the cable",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "buoy"
+        }
+      },
+      "lexicon": [
+        "buoy the cable",
+        "buoy our cable",
+        "put a buoy on the cable",
+        "have the cable buoyed",
+        "buoy the anchor",
+        "buoy it",
+        "buoy the cable so we can slip it",
+        "buoy the cable, ready to slip"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "anchor-cut",
       "section": "deck",
       "status": "active",

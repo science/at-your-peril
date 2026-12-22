@@ -126,7 +126,9 @@ A way to play it:
 
 1. Wait for the light to go ("The light's going, sir"), `darken ship`, and `have the cables bent`.
 2. Toward seven, stand in toward the cove to about a mile off, where there are some sixteen fathoms, and
-   `come to an anchor`. She lies there while the boat is away. Hove to she does not lie still: she goes
+   `come to an anchor`. She lies there while the boat is away. If you `heave to` instead, the master offers to
+   anchor, and the first lieutenant to buoy the cable, so that you can slip and stand out at once if she drags
+   (see [Anchoring](anchoring.md)). Hove to she does not lie still: she goes
    ahead half a knot to a knot, and on the wrong tack that takes her onto the beach. The level opens with
    her hove to on the tack that takes her off the land, so by seven she is some miles farther out. Ask the
    master `where is the cove?` and steer as he answers ("The cove bears south by west, 1.5 miles, by

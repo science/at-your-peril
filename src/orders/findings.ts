@@ -192,6 +192,10 @@ export const FINDINGS = {
   "cables-unbent": { role: "master", nature: "objective", about: "handling", closedBy: "cause", reask: ONCE },
   "slip-offered": { role: "first-lieutenant", nature: "danger", about: "handling", closedBy: "cause", reask: ONCE },
   "spring-offered": { role: "first-lieutenant", nature: "harm", about: "handling", closedBy: "cause", reask: ONCE },
+  // T178 part 3: hove to by order near the coast to wait for a boat, the master offers to anchor; at anchor in the open
+  // with the wind on the land, the first lieutenant to buoy the cable, ready to slip. Objectives, for an opportunity is not spoken of with a boat away.
+  "anchor-to-wait": { role: "master", nature: "objective", about: "handling", closedBy: "cause", reask: ONCE },
+  "buoy-offered": { role: "first-lieutenant", nature: "objective", about: "handling", closedBy: "cause", reask: ONCE },
   "leadsman-at-anchor": { role: "master", nature: "opportunity", about: "handling", closedBy: "cause", reask: ONCE },
   // The master's (T93, item 4): sail or helm ordered while she rides to an anchor. He offers to weigh first; asked
   // once for the anchors she lies to (anchors.ts, `sailAsked`).

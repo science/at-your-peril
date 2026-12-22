@@ -91,6 +91,18 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
 - Swinging right over the anchor with the cable slack (the turn of the tide in a calm), the cable may
   now and then take a turn round it. A foul anchor holds poorly and is slow to clear when weighed.
 
+### Anchoring to wait for a boat
+
+Hove to, a ship does not lie still: she goes ahead up to a knot, and drifts to leeward. So when you order her to
+`heave to` within about four miles of the coast, with a boat away or a party still to land or fetch, the master asks:
+"Shall I let go the anchor, sir? Twelve fathoms, sand." He asks only where the chart shows no more than twenty-five
+fathoms, ground that holds and room to swing, and not with an enemy in sight, at quarters, or a battery in reach.
+`yes` brings her to an anchor where she is (the cables are bent first, if they are not); `no` leaves her hove to.
+
+Where the anchorage is open to the sea and the land lies under your lee, the first lieutenant adds that he would buoy the
+cable, "so we can slip it if she drags". Yes to the master then does both. If you anchored by your own order, the
+first lieutenant asks about the buoy once she is brought up.
+
 ## Leaving
 
 - `weigh anchor` (or `up anchor`): the capstan heaves her up to it, breaks it out and brings it to
@@ -99,6 +111,10 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
   the cable is cast off.
 - `get her under way` at anchor: the master weighs first, says how long, and gets her under way
   himself as soon as the anchor is a-weigh.
+- `buoy the cable` (or `have the cable buoyed`): a rope and a buoy are passed to the cable's end while she still rides
+  to it, which takes about five minutes. Then `slip the cable` frees her in a quarter of a minute. It may be ordered as
+  she is being brought to: `drop anchor and buoy the cable`. If she drives with all her cable out, no other anchor
+  ready, and the cable buoyed, the master offers to slip.
 - `slip the cable` (or `slip and buoy it`): a buoy on the cable's end, and she is free in a minute.
   The anchor stays where it lay. `recover the anchor` sends a boat to the buoy when she is within two
   cables of it with no way on her, and the anchor is weighed.

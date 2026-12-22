@@ -35,6 +35,7 @@ import { quartersAnswer, struckAnswer } from "../present/state-answers.ts";
 import { nextStepAdvice } from "../present/advice.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
+import { anchorToWait } from "./anchor-deck.ts";
 import { carryOutDeck, STAND_OUT, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
 import { colours, nationOf, showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive, type Intent, type IntentKind } from "../orders/directive.ts";
@@ -1054,6 +1055,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   if (specs.length === 1 && specs[0]!.kind === "rally") return drain(s, carryOutDeck(world, specs[0]!.deck));
   // Yes to an officer's offer at the anchors (anchor-watch.ts): the order on deck, answered as it is.
   const anchor = specs.length === 1 && specs[0]!.kind === "anchor" ? specs[0]! : null;
+  if (asked?.kind === "anchor-to-wait" && anchor) return drain(s, anchorToWait(world, !!asked.facts.open));
   if (anchor?.kind === "anchor") return drain(s, carryOutDeck(world, anchor.deck));
   // Yes to his offer to draw the shot in the guns and load with the shot ordered (T91): the order on deck.
   const draw = specs.length === 1 && specs[0]!.kind === "draw" ? specs[0]! : null;

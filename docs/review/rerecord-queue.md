@@ -23,6 +23,19 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+### T178 part 3: the cable buoyed beforehand (landing-nights, 2026-12-21)
+
+A new work of the anchor intent, read by the lexicon (`readAnchor` in `deck-lexicon.ts`): Intent `{ kind: "anchor", what:
+"buoy" }`, fixture group `anchor-buoy`. Its Jev verb, to add before the run (with `VERB_KIND` "anchor", `SAY` "buoy the
+cable" and its place beside `slip_cable` in `values()`): `buoy_cable`, "Pass a rope and a buoy to the cable's end now, so
+that it can be slipped at once later; she still rides to it: 'buoy the cable', 'have the cable buoyed'." And `slip_cable`
+says "let the cable go now", so that the two are not taken for each other. Jev lines for the group: "get a buoy on that
+cable in case we have to leave in a hurry", "I want to be able to slip if she drags, so buoy it"; and for `anchor-slip`:
+"let the cable go, the buoy's on it".
+
+Replies to the master's "Shall I let go the anchor, sir? Twelve fathoms, sand.": yes: "aye, let's lie here", "yes, and
+buoy it"; no: "no, keep her under way", "I'd sooner lie to".
+
 ### T178 part 2: the landing left for tonight, and the boat risked in the surf (landing-nights, 2026-12-21)
 
 A new order, read by the lexicon (`ANOTHER_NIGHT` in `deck-lexicon.ts`): Intent `{ kind: "another-night" }`, fixture

@@ -333,6 +333,8 @@ function namedByBook(e: GameEvent, world: World): Record<string, unknown> | null
 export function declinedAnswer(asked: Pick<Inquiry, "kind" | "facts">): string | null {
   // The boat for a struck vessel (the user's UAT, 2026-12-18: "We'll not hoist our own colours and fire" was not sensible).
   if (asked.kind === "prize-waiting") return asked.facts.enemy ? `She'll keep till ${theOf(asked.facts.enemy)}'s dealt with.` : "She'll keep: I'll have an eye on her.";
+  if (asked.kind === "anchor-to-wait") return "We'll lie to, then.";
+  if (asked.kind === "buoy-offered") return "We'll leave the cable as it is.";
   if (asked.kind === "leave-the-night") return "We'll stand on with it, then.";
   return null;
 }
@@ -581,6 +583,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "AnchorNotLaidOut": return `The ${String(d.boat ?? "launch")} never got away with it, sir: the anchor is still aboard.`;
     case "AnchorLaidOut": return `The ${d.anchor === "stream" ? "stream anchor" : String(d.anchor).replace("-", " ")} is laid out ${d.side}, sir, ${d.yards} yards off. Ready to heave.`;
     case "CableSlipped": return `Cable slipped and buoyed, sir.`;
+    case "CableBuoyed": return `The cable's buoyed, sir, and ready to slip.`;
+    case "BuoyAdvised": return `I'd buoy the cable, sir, so we can slip it if she drags.`;
     case "CableRecovered": return `We have the cable's end aboard, sir: heaving in.`;
     // The work at the anchors (anchoring.md, A4).
     case "CableBent": if (typeof d.layingOut === "number") return `The ${String(d.anchor).replace("-", " ")}'s ${["stream", "kedge"].includes(String(d.anchor)) ? "hawser" : "cable"} is bent, sir, and ${d.anchor === "kedge" && !ours(world).cls.boats?.some((b) => b.heavy && b.vessel) ? "the cutter" : "the launch"} is carrying it out ${d.astern ? "astern" : "ahead"}: about ${minutesWords(d.layingOut)}.`;
@@ -1064,6 +1068,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
+  "anchor-to-wait": "an anchorage to wait in", "buoy-offered": "buoying the cable",
   "surf-counsel": "the surf on the beach", "leave-the-night": "leaving the landing for another night", "battery-height": "a battery on a height", "battery-low": "a battery low or without works", "run-out": "running out the guns", "draw-shot": "another shot in the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "men-from-guns": "men for the pumps from the guns", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "cables-unbent": "the cables not bent in soundings", "slip-offered": "an enemy in sight at anchor", "spring-offered": "a battery bearing on her at anchor, or an enemy at anchor the broadside does not bear on", "riding-sail": "sail or helm ordered at anchor", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "leave-the-day": "the rest of the day left to the officers", "make-for-port": "making for the rendezvous, both escorts struck", "rake-coming": "being raked", "rake-officer": "an officer to the guns she will rake", "beyond-good-work": "firing beyond our guns' good work", "yaw-beyond": "yawing to fire beyond the guns' best work", "heel-against": "the heel against the guns", "fighting-sail": "the courses set as she closes an enemy",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
@@ -1173,7 +1178,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
       const d = p.deck;
       const ask = d.what === "veer" ? "Shall I veer to the long service?" : d.what === "let-go" ? `Shall I let go ${f.next ?? "another anchor"}?`
         : d.what === "bend" ? (d.anchor ? "Shall I have its cable bent, to carry it out?" : f.unbent === "yes" ? "Shall I have the cables bent, to let go while there's room?" : "Shall I have them bent?")
-        : d.what === "come-to" ? "Shall I bring her to an anchor while there's room?" : d.what === "slip" ? "Shall I slip the cable and buoy it?" : d.what === "spring" ? "Shall I put a spring on the cable?"
+        : d.what === "come-to" ? "Shall I bring her to an anchor while there's room?" : d.what === "buoy" ? "Shall I buoy the cable, so we can slip it if she drags?" : d.what === "slip" ? (f.buoyed ? "The cable's buoyed: shall I slip it?" : "Shall I slip the cable and buoy it?") : d.what === "spring" ? "Shall I put a spring on the cable?"
         : d.what === "kedge" ? `Shall I carry out ${f.anchor ?? "the stream anchor"} ${d.ahead ? "ahead" : "astern"}, the way she came on?` : "Shall I see to the anchors?";
       return [ask, ask];
     }
@@ -1444,6 +1449,10 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(f.unbent ? `She's fast aground, sir, and ${f.anchor ?? "the stream anchor"} not bent.` : "She's fast aground, sir.");
     case "cables-unbent":
       return end("We're in soundings, sir, and the cables are not bent.");
+    case "anchor-to-wait":
+      return `Shall I let go the anchor, sir? ${cap(fathomsSaid(Number(f.fathoms)))}${f.ground === "unknown" ? "" : `, ${f.ground}`}.`;
+    case "buoy-offered":
+      return end("We're open to the sea here, sir, with the land under our lee.");
     case "slip-offered":
       return end("An enemy's in sight, sir, and we're riding at anchor.");
     case "riding-sail":
@@ -2095,11 +2104,10 @@ function landingWords(d: Record<string, unknown>): string {
   return `${boat} ${who} reports ${how}${met}${notes.length ? `; ${notes.join("; ")}` : ""}.${alone}`;
 }
 
-/** Surf in words, to the half metre: "a foot or two", "a metre", "two metres". */
+/** Surf in a seaman's words, in feet: "a foot or two", "three feet", "five feet". */
 function surfWords(m: number): string {
   if (m < 0.6) return "a foot or two";
-  const halves = Math.round(m * 2) / 2;
-  return halves === 1 ? "a metre" : `${halves % 1 ? `${numberWords(Math.floor(halves))} and a half` : numberWords(halves)} metres`;
+  return `${numberWords(Math.round(m / 0.3048))} feet`;
 }
 
 /**

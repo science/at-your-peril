@@ -266,7 +266,7 @@ export type DeckIntent =
   };
 
 /** What an anchoring order does. */
-export type AnchorWhat = "bend" | "come-to" | "let-go" | "veer" | "heave-in" | "weigh" | "slip" | "cut" | "spring" | "kedge" | "recover";
+export type AnchorWhat = "bend" | "come-to" | "let-go" | "veer" | "heave-in" | "weigh" | "slip" | "cut" | "buoy" | "spring" | "kedge" | "recover";
 
 export type DeckKind = DeckIntent["kind"];
 /**

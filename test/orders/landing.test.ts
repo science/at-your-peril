@@ -59,6 +59,16 @@ function nextTurn(w: World, from: number, kind: "high" | "low"): number {
   throw new Error("no turn");
 }
 
+describe("the surf in the boat officer's words", () => {
+  it("is given in feet, as a seaman of 1796 gives it", () => {
+    const w = offTheCove();
+    const say = (surf: number) => describeEvent({ t: w.t, type: "LandingReported", significance: 2, data: { name: "cutter", officer: "Mr Lisle", how: "land", count: 4, party: "the passengers", done: true, sternFirst: true, surf } }, w)!;
+    expect(say(0.4)).toMatch(/through a foot or two of surf/);
+    expect(say(1)).toMatch(/through three feet of surf/);
+    expect(say(1.5)).toMatch(/through five feet of surf/);
+  });
+});
+
 describe("landing the passengers", () => {
   it("the cutter lands all four and comes back, and her officer's report is passed on deck", () => {
     const w = offTheCove();

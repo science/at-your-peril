@@ -622,6 +622,18 @@ chasse-marée and the cutter, came out the same with the rule and without. In th
 changed, in frames alone (they carry each flogging sail's share of its limit).
 ### T178 part 2: the officers' counsel on the landing's nights (2026-12-21, landing-nights worktree)
 
+- **T178 part 3: anchoring to wait, offered (landing-nights, 2026-12-21).** `waitChecks` in `src/orders/anchor-watch.ts`
+  raises two findings. `anchor-to-wait` is the master's: hove to by order (`Officers.hoveByOrder`, set in `issueOrder`)
+  near the coast with a boat to wait for, he offers to let go the anchor. `buoy-offered` is the first lieutenant's, once
+  she is at anchor in an open place. The look over the chart is taken every 30 s and kept (`Officers.waitLook`), because
+  it samples the depth all round her. `openToTheSea` (`pilotage.ts`) says whether the place is open.
+  - A new work of the anchor order, `buoy` (`buoyCable` in `anchors.ts`): `AnchorState.buoying`, then `buoyed`, and the
+    event `CableBuoyed`. A buoyed cable slips in `SLIP_READY_S`. The answer to the master's offer is `anchorToWait`
+    (`src/cli/anchor-deck.ts`).
+  - Both findings are "objective" and not "opportunity": an opportunity is not spoken of while a boat is away.
+  - Found: a test that puts the ship somewhere by hand puts the master's reckoning out, and he then corrects it by the
+    lead. That is the test's doing and not a fault.
+  - Tests: `test/anchoring/anchor-to-wait.test.ts`. The Jev verb `buoy_cable` is queued in `rerecord-queue.md`.
 - **What it does.** As she stands in with the passengers aboard, the master says what he makes of the surf and the wind.
   On the 28th (`Service.capsize` set) the first lieutenant then asks "Shall we risk it, or come back tomorrow?", and the
   clock stops. On the 29th he says it is not good, but can be done, and asks nothing.

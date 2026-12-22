@@ -195,6 +195,10 @@ function keepMemory(o: Officers, t: number): void {
 }
 
 export interface Officers {
+  /** She was hove to by an order given since the level began, and lies so yet (T178 part 3, the master's offer to anchor). */
+  hoveByOrder?: true;
+  /** What he last made of the chart about her as a place to wait (anchor-watch.ts, every WAIT_LOOK): the land near, and open to the sea. */
+  waitLook?: { t: number; near: boolean; open: boolean };
   /** False in a copy of the world sailed for par: nobody there to ask. */
   enabled: boolean;
   /** Each foe the officer of the quarters has said is within range, and the beat to quarters he said it in (K6d). */
@@ -454,7 +458,9 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (!f.proposal) return [...said, { t, type: "Remark", significance: 1, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts } }];
   o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t, matter };
   askedOnce(world, f.kind);
-  return [...said, { t, type: "Inquiry", significance: 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } }];
+  const asks: GameEvent = { t, type: "Inquiry", significance: 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } };
+  // The master's offer to anchor in the open (T178 part 3): the first lieutenant would have the cable buoyed. Yes does both.
+  return [...said, asks, ...(f.kind === "anchor-to-wait" && f.facts.open ? [{ t, type: "BuoyAdvised", significance: 1, data: {} } as GameEvent] : [])];
 }
 
 /**

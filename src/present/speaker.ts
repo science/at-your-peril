@@ -148,6 +148,8 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   BoatHoistedOut: "first-lieutenant", BoatVeered: "first-lieutenant", BoatSwamped: "first-lieutenant", BoatSwampedAway: "lookout", BoatStowed: "first-lieutenant", BoatClearedAway: "first-lieutenant", BoatHeld: "first-lieutenant", BoatAway: "first-lieutenant", BoatNotHoisted: "first-lieutenant",
   // Closing the beach (T178 part 2): what the master sees of the surf, and that the boat can go in.
   SurfSeen: "master", SurfFair: "first-lieutenant",
+  // The cable buoyed, ready to slip (T178 part 3).
+  BuoyAdvised: "first-lieutenant", CableBuoyed: "first-lieutenant",
   BoatLyingTo: "first-lieutenant", BoatAlongside: "first-lieutenant", BoatStandingOff: "first-lieutenant", BoatStove: "first-lieutenant",
   GrapnelThrown: "first-lieutenant", GrapnelsGivenUp: "first-lieutenant", Fast: "first-lieutenant", GrapnelsParted: "first-lieutenant",
   Boarded: "first-lieutenant",
