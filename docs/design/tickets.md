@@ -2190,6 +2190,61 @@ The user chose: "Scripts now, keeper later".
 4. **Measure:** the keeper bench with asked speeds below the ladder's slowest step (`--speeds`), before and after,
    on the Albatross and the Apollo.
 
+### T178. The landing nights sailed as the user designed them: she stands in from the offing, the officers counsel against the 28th, and on the 29th she anchors with the cable buoyed and waits for her boat; the player meets "next" (part 1 inside T141 by at-your-peril-4b; parts 2 to 4 after T141) (the user's interview, 2026-12-21)
+
+Found in T141's mission 2 re-fit (T176). Hove to at six points the Albatross forereaches 0.8 to 1.5 kn, where on
+`main` she lay almost still. The landing and the raid start her hove to on the inshore tack, with the wind along or
+onto the coast, so she creeps onto the land. On the 28th she grounds after the light, and on the raid by day she
+grounds on the drying bank and the day never ends.
+
+The user's answer was not a choice between the tacks. It was the level as they meant it, and as they last played it
+in UAT: "the captain had to sail in, drop anchor and then put the cutter in the water." In full:
+
+> "with the 4 agents, we want the captain to sail in towards shore, and the master and 1st LT both say that it seems
+> like the water and wind is too rough for the cutter, and it'll be challenging to get the boat onto shore, should we
+> risk it captain? And the right answer is no, let's come back tomorrow. That's the first test for the captain: listen
+> to your crew and the environment. Then the next night it's not great, but seems do-able; then the third night, if
+> 2nd is skipped, is totally unmanageable - winds back onto land and increase in force, where even beating to the
+> drop-off is very difficult. But yes, on the second night, sail in, drop and buoy the anchor and then drop the
+> cutter, wait for her return, and leave. This could a point to introduce the "next" command to players, instead of
+> simply using fast forward."
+
+1. **Inside T141 (at-your-peril-4b, as the mend of the moved tests).** No level should open with her hove to close
+   under the land.
+   - The landing opens with her in the offing, under easy sail, far enough off that nothing she does while waiting
+     for the friends' light puts her on the coast. The raid by day the same.
+   - The scripts and par sail in, anchor in the depth the landing place gives (10 to 20 fathoms), buoy the cable,
+     hoist out the cutter, wait for her, weigh or slip, and stand out. Where a level truly has no anchorage, they
+     heave to on the offshore tack, and the level says why.
+   - The 28th's capsize test: the boat sent against the officers' counsel, from the ship anchored off.
+   - Par and the smart way are measured again; each change goes into T141's "As found".
+2. **After T141: the officers' counsel on the 28th.** As she stands in on the 28th, before the boat is called away:
+   - The master speaks of the sea: the surf on the beach, the wind onshore and freshening.
+   - The first lieutenant speaks of the boat: "It'll be hard work to get the cutter through that surf, sir, and harder
+     to get her off again. Shall we risk it, or come back tomorrow?" (T170 had him warn; now they both speak, and he
+     asks.)
+   - "Come back tomorrow" (or "no", "not tonight") stands her out to sea, and the night is logged as refused, which is
+     the right answer. "Risk it" or "yes" sends the boat, with the 0.7 capsize (T175: a capsize ends the mission).
+   - On the 29th they say it is not good but can be done. The 30th is as T170 has it: the wind backs onto the land
+     and rises, and even beating in to the landing place is very hard.
+3. **After T141: anchoring to wait, offered.** Ordered to heave to within a few miles of the coast to wait for a boat,
+   the master asks: "Shall I let go the anchor, sir? Twelve fathoms, sand." Where the wind is onshore and the
+   anchorage open, the first lieutenant adds: "I'd buoy the cable, sir, so we can slip it if she drags." "Buoy the
+   cable" and "slip the cable" go through the parser if they do not already (`anchoring.md`).
+4. **After T141: "next" taught here.** While the boat is away, the first time in a career, the first lieutenant or
+   the help line says that `next` runs on until something happens (the boat sighted, a light, a change in the
+   weather), and that this is how a captain waits. It is shown in the landing's orders or its first hint, in
+   `help landing` and the player guide's page for the landing.
+5. **Owner for parts 2 to 4:** at-your-peril-21 (`worktrees/cheer-doubt`) after T171, or at-your-peril-4b after T177,
+   whichever is free first. Both touch the landing; they do not run at once.
+
+### T179. A chasse-marée in force 8 cannot cast from head to wind to cut and run (owner later) (found by at-your-peril-4b in T141, 2026-12-21)
+
+The stranger at anchor in mission 2 cuts and runs from head to wind. In force 8 her fore lug cannot be set, and she
+does not cast. This fails on `main` as well, at seeds 3, 4, 5 and 7. A lugger casting in a gale would show a
+close-reefed fore lug or the mizzen and a jib, or back a sail by hand. Find which sails the class may carry in force 8
+and give her a way to cast; test at those four seeds.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
