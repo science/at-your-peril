@@ -34,7 +34,7 @@ export interface Coaster {
   berth: Pt;
   via?: Pt;
   offing: Pt;
-  phase: "standing-in" | "anchoring" | "anchored" | "weighing" | "bearing-away";
+  phase: "standing-in" | "lowering" | "anchoring" | "anchored" | "weighing" | "bearing-away";
   /** The heading last ordered, so an order is given only when it changes. */
   steering?: number;
   nextLook: number;
@@ -77,9 +77,53 @@ function steerFor(world: World, v: Vessel, c: Coaster, to: Pt): void {
   issueOrder(world, { kind: "steer", heading: h }, v);
 }
 
+/** From this force he handles her as in a gale: his lugs double-reefed, and lowered before he rounds to. */
+const GALE_FORCE = 7;
+
+/** He lowers his lugs in a gale with the wind at least this far round, steering to bring it this far round (deg off her bow). */
+const RUNNING = 145, BEFORE_IT = 165;
+/**
+ * The room she takes while they are lowered (m), measured in force 8, so that she lets go where she would have with no
+ * lugs to lower: her run to leeward, and the way she makes on her course before her head is off.
+ */
+const LOWERING_RUN = 150, LOWERING_WAY = 110;
+const LUGS = ["fore-lug", "main-lug"];
+
+const inGale = (world: World): boolean => beaufortForce(toKnots(world.wind.meanSpeed)) >= GALE_FORCE;
+/** Her fore and main lugs still up (one split is furled with the plan at her anchor). */
+const lugsUp = (v: Vessel): string[] => LUGS.filter((id) => { const s = v.ship.sails[id]; return !!s && !s.split && (s.stage === "set" || s.stage === "flying"); });
+
+/** Where he stands in for: his berth, or in a gale as far to windward of it as she will run while her lugs are lowered. */
+function roundingMark(world: World, v: Vessel, berth: Pt): Pt {
+  if (!inGale(world) || !lugsUp(v).length) return berth;
+  const from = ((world.wind.meanDir + world.wind.veer) * Math.PI) / 180;
+  return { x: berth.x + LOWERING_RUN * Math.sin(from), y: berth.y + LOWERING_RUN * Math.cos(from) };
+}
+
+/**
+ * To come to an anchor in a gale he bears away before the wind, lowers his fore and main lugs there, and then rounds
+ * to under the mizzen (T179). Hove to under all three, the main let fly and the fore spilled by turns, they flog for
+ * minutes until her way is off, and in force 8 one or both split: she carries no spare of either, and without a fore
+ * lug nothing will cast her head when she slips. Running, her own way comes off the wind they flog in as they are
+ * lowered: lowered with it abeam, the fore lug still split at three seeds of sixteen. True once they are down.
+ */
+function lugsLowered(world: World, v: Vessel, c: Coaster): boolean {
+  const up = inGale(world) ? lugsUp(v) : [];
+  if (!up.length) return true;
+  const from = world.wind.meanDir + world.wind.veer, off = norm180(from - v.ship.heading);
+  const before = Math.round(norm360(from - (off >= 0 ? 1 : -1) * BEFORE_IT));
+  if (c.steering === undefined || Math.abs(norm180(before - c.steering)) >= STEER_STEP) {
+    c.steering = before;
+    issueOrder(world, { kind: "steer", heading: before }, v);
+  }
+  const lowering = v.sailOrder?.status === "active" && v.sailOrder.spec.kind === "handle-sail";
+  if (!lowering && Math.abs(off) >= RUNNING) issueOrder(world, { kind: "handle-sail", work: "furl", sails: up, name: "the fore and main lugs" }, v);
+  return false;
+}
+
 /** The sail he carries standing out, by the wind's force (ESTIMATE: a coaster's master's, not the sail table's). */
 export function coasterSail(force: number): string {
-  return force >= 7 ? "double-reefed lugs" : force >= 5 ? "reefed lugs" : "plain sail";
+  return force >= GALE_FORCE ? "double-reefed lugs" : force >= 5 ? "reefed lugs" : "plain sail";
 }
 
 /** Weighed, he stands out for the offing under sail for the wind, and she is the convoy's, a merchant running. */
@@ -112,11 +156,19 @@ export function commandCoaster(world: World, v: Vessel): void {
   if (cv && cv.state !== "sheltering") return;
   const down = tackleOf(v).some((a) => a.where === "down");
   switch (c.phase) {
-    case "standing-in":
+    case "standing-in": {
       // By the mark to windward first, then down to the berth.
       if (c.via && Math.hypot(v.ship.x - c.via.x, v.ship.y - c.via.y) <= 2 * ARRIVE) delete c.via;
       if (c.via) return steerFor(world, v, c, c.via);
-      if (Math.hypot(v.ship.x - c.berth.x, v.ship.y - c.berth.y) > ARRIVE) return steerFor(world, v, c, c.berth);
+      const mark = roundingMark(world, v, c.berth);
+      const within = mark === c.berth ? ARRIVE : ARRIVE + LOWERING_WAY;
+      if (Math.hypot(v.ship.x - mark.x, v.ship.y - mark.y) > within) return steerFor(world, v, c, mark);
+      c.phase = "lowering";
+      return;
+    }
+    case "lowering":
+      if (!lugsLowered(world, v, c)) return;
+      delete c.steering;
       if (comeTo(world, v, { anchor: "best-bower" }).ok) c.phase = "anchoring";
       return;
     case "anchoring":

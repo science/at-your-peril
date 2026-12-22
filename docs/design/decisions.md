@@ -21,6 +21,15 @@ settled questions.
   The limit is still set, and not left to V8, so that it is the same on every machine.
 - **Do not lower the limit below 2,048 MB to save memory.** Ask the gate for more for each worker if the workers
   are found to hold more than was counted.
+## 2026-12-21 (T179: a chasse-marée comes to her anchor in a gale without losing her fore lug)
+
+- **The mend is in how her master anchors, not in how she casts.** She could not cast her head because her fore lug
+  had split before she ever slipped. With it whole she casts from head to wind every time. So nothing in the
+  manoeuvres, her sail plans or her sail table is changed.
+- **He runs before the wind to lower his lugs, then rounds to under the mizzen**, from force 7. Lowered with the wind
+  abeam, the fore lug still split at three seeds of sixteen: running, her own way comes off the wind it flogs in.
+- **No jib in place of a lost fore lug.** Tried in force 8, it threw her head off and then blew out before she had way
+  on: she got away at one seed of eight.
 
 ## 2026-12-21 (T173 part 5: a quicker ship's step)
 

@@ -624,6 +624,33 @@ be quicker. Not tried.
   quicker 200 games or the Apollo's table come out: part 4's three-games measure says about 12%); and the whole
   suite's peak on staging. `python3 scripts/suite-mem.py -- <command>` measures each.
 - **If a test file runs out of heap** it is a runaway now, not a small cap: find what it keeps.
+### T179: the anchorage's chasse-marée cuts and runs from head to wind in force 8 (2026-12-21, chasse-maree-casts worktree)
+
+**The cause.** Her fore lug had split before she slipped. Her master hove to under all three lugs to take her way off
+and let go his anchor, and in force 8 they flogged for minutes. Over seeds 1 to 16 she failed to cast at eight (3, 4,
+5, 7, 8, 11, 13, 16), and those are exactly the eight at which the fore lug had split. A split sail is not set again,
+and she carries no spare fore lug (`locker: "few"`). Under the mizzen alone nothing throws her head off.
+
+**The mend** (`src/orders/coaster.ts` only). From force 7 (`GALE_FORCE`) he has a phase "lowering" between standing in
+and anchoring (`lugsLowered`): he bears away before the wind, lowers the fore and main lugs once it is 145° or more off
+her bow, and then comes to as before, under the mizzen. He starts sooner and stands in for a point to windward of his
+berth (`roundingMark`, `LOWERING_RUN`, `LOWERING_WAY`, measured), so her anchor goes down where it did. Below force 7
+nothing changes.
+
+**Measured, seeds 1 to 16:** her fore lug is whole at every one, and she gets away at all of them, at most from head to
+wind. Lowering the lugs with the wind abeam was not enough: the fore lug still split at 3 of 16 in the seconds it hung
+spilled.
+
+**What is still so.** If she loses her fore lug in a gale some other way, she still cannot cast. The jib in its place
+was tried, with her head boxed off: it blew out, and she got away at 1 seed of 8. The lugs split so readily because
+`canvasWeight` (`src/sailing/canvas.ts`) counts them as light canvas, as a jib is: T181.
+
+She lets go her second bower five to ten minutes after the first at seeds 1 to 8, on main before this as well. The
+stranger's first test (`stranger.test.ts`) looked just before that at seed 1; it now asks for the best bower first and
+allows the other, in the words T141 has on its branch.
+
+Tests: `test/anchoring/stranger-casts.test.ts` (seeds 3, 4, 5 and 7, the ticket's). The plan: `anchoring.md`, Decided
+here 19.
 
 ### T173 part 5: a quicker ship's step (T16 round two) (2026-12-21, perf-survey worktree)
 

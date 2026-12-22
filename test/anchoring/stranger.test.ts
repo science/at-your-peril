@@ -30,7 +30,9 @@ describe("the anchorage's stranger (Decided here 19)", () => {
 
   it("taking the brig for French, she stands in and comes to an anchor near her berth in the cove", { timeout: 600_000 }, () => {
     const s = fromKept(anchoredAtRest), log = [...toAnchor];
-    expect(down(her(s)), log.slice(-20).join("\n")).toEqual(["best-bower"]);
+    // Her best bower; and her small bower too if the best came home in the gale, as any master would (Decided here 19;
+    // since T141 she has let it go at 8 seeds of 1 to 10).
+    expect(down(her(s))[0], log.slice(-20).join("\n")).toBe("best-bower");
     const at = tackleOf(her(s)).find((a) => a.id === "best-bower")!.at!;
     expect(Math.hypot(at.x - STRANGER.berth.x, at.y - STRANGER.berth.y)).toBeLessThan(2 * CABLE);
     // About three cables off, on the brig's bow: her broadside does not bear without a spring.

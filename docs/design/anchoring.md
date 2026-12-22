@@ -545,6 +545,10 @@ Each step lands green; the game is unchanged by A0 and A1.
     over 20 m (`DRIFT_FULL_LWL`, `driftShare`; ESTIMATE): a body short against the seas rides them. Without it a
     coaster of 14 m dragged two bowers through the gale and could not weigh against the sea her five men hove on.
     The sloop and every larger class are unchanged.
+    In a gale (force 7 and over) he comes to his anchor another way (T179, 2026-12-21): he bears away before the wind,
+    lowers his fore and main lugs there, and rounds to under the mizzen. Hove to under all three lugs they flogged
+    until one or both split, and with the fore lug gone she could not cast her head when he slipped. Our reading of
+    good practice; no source was found for how a lugger came to an anchor in a gale.
     Fired on, taken, and the level's end: Decided here 20; the spring offered against her at anchor, 21.
 
 20. **The stranger fired on and taken** (T91 Q75 step 2, 2026-12-17; the coordinator's defaults, to be put to the
