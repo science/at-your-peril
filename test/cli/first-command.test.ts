@@ -5,7 +5,7 @@
  * captain's letter.
  */
 import { knowTheFrench } from "../support/briefed.ts";
-import { KEEP_ON_HER_BEAM, untilSheStandsToUs } from "./ruse.ts";
+import { hoistOnHerBeam, KEEP_ON_HER_BEAM, untilSheStandsToUs } from "./ruse.ts";
 import { describe, expect, it } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -27,6 +27,11 @@ function play(): { s: Session; opening: string } {
 }
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 
+/** The master of this merchant given his character, which the seed draws: what a scene set by hand needs. */
+const masterIs = (s: Session, id: string, kind: "timid" | "ordinary" | "stubborn"): void => {
+  s.clock.world.convoy!.vessels.find((x) => x.id === id)!.master!.kind = kind;
+};
+
 describe("the first command, played", () => {
   it("opens at daybreak with the sloop steering north and a sail to the north-east", () => {
     const { s, opening } = play();
@@ -36,6 +41,7 @@ describe("the first command, played", () => {
 
   it("the ruse: under French colours Marie-Jeanne comes to the sloop; laid on her beam with the guns run out, our colours shown, she gives the alarm and strikes, and is taken", () => {
     const { s } = play();
+    masterIs(s, "marie-jeanne", "stubborn");
     expect(say(s, "hoist French colours")).toContain("French colours, aye aye, sir.");
     say(s, "beat to quarters");
     expect(say(s, "close the Marie-Jeanne")).toContain("Close Marie-Jeanne to a cable");
@@ -45,13 +51,9 @@ describe("the first command, played", () => {
     expect(came).toMatch(/\(Master\): Look at 'em come about, sir, like ducklings to the old duck/);
     say(s, "run out the guns");
     say(s, KEEP_ON_HER_BEAM);
-    // On station, or close aboard her if she all but stops as the wind freshens (T141; ruse.ts).
+    // On station our own colours go up, and she knows us (ruse.ts). Her master is a stubborn one: he does not see through us sooner.
     let out = "";
-    for (let i = 0; i < 60 && !out.includes("On station, sir: half a cable on Marie-Jeanne's larboard beam."); i++) out += say(s, "wait 1");
-    expect(out).toContain("On station");
-    // Her master is stubborn at seed 1, and nobody else comes within hail: our own colours shown, she knows us.
-    out = say(s, "hoist our colours");
-    for (let i = 0; i < 30 && !out.includes("Marie-Jeanne has struck"); i++) out += say(s, "wait 1");
+    hoistOnHerBeam(s, (x, line) => { const o = say(x, line); out += o; return o; });
     expect(out).toContain("Lookout: Deck there! Marie-Jeanne has a flag at her masthead, and she's fired a musket!");
     expect(out).toContain("Marie-Jeanne has struck, sir!");
     // Possession by boat (the-convoy-and-the-summons.md, 5): lowered from her davits (T35), then away to her as soon as she is manned.
@@ -76,7 +78,8 @@ describe("the first command, played", () => {
     if ("error" in r) throw new Error(r.error);
     const s = knowTheFrench(r.session), w = s.clock.world, us = ours(w).ship, df = w.ships.find((v) => v.id === "deux-freres")!.ship;
     execute(s, "hoist French colours");
-    // Her master (ordinary at seed 1) sees through us within hail, abeam, our guns run out and bearing on her.
+    masterIs(s, "deux-freres", "ordinary");
+    // Her master sees through us within hail, abeam, our guns run out and bearing on her.
     for (const g of Object.values(ensureGuns(ours(w)).state)) { g.stage = "run-out"; g.want = "run-out"; }
     const r90 = ((us.heading + 90) * Math.PI) / 180;
     df.x = us.x + Math.sin(r90) * 150;
@@ -92,7 +95,8 @@ describe("the first command, played", () => {
     if ("error" in r) throw new Error(r.error);
     const s = knowTheFrench(r.session), w = s.clock.world, us = ours(w).ship, df = w.ships.find((v) => v.id === "deux-freres")!.ship;
     execute(s, "hoist French colours");
-    df.x = us.x - 150; // within hail, astern of the beam: our guns housed, she runs (her master is ordinary at seed 1)
+    masterIs(s, "deux-freres", "ordinary");
+    df.x = us.x - 150; // within hail, astern of the beam: our guns housed, she runs
     df.y = us.y - 150;
     const said = execute(s, "wait 1").join("\n");
     expect(said).toContain("Lookout: Deck there! Deux Frères has a flag at her masthead, and she's fired a musket!");
@@ -113,8 +117,11 @@ describe("the first command, played", () => {
     const yes = execute(s, "yes").join("\n");
     expect(yes).toContain("Hoist our colours!");
     expect(yes).toContain("A shot across her bows, aye aye, sir. The long six will be cast loose and fired in two minutes.");
-    expect(execute(s, "wait 3").join("\n")).toContain("Vigilante has hoisted her colours and is clearing for action, sir. She heard our guns.");
-    expect(w.convoy!.vessels.find((x) => x.id === "deux-freres")!.shotsNear).toBe(1);
+    let shot = "";
+    for (let i = 0; i < 10 && !shot.includes("Guns secured, sir."); i++) shot += execute(s, "wait 1").join("\n");
+    expect(shot).toContain("Vigilante has hoisted her colours and is clearing for action, sir. She heard our guns.");
+    // Near her, and counted; or wide, and told so.
+    if (!shot.includes("The shot fell wide of Deux Frères, sir")) expect(w.convoy!.vessels.find((x) => x.id === "deux-freres")!.shotsNear).toBe(1);
     expect(w.convoy!.firedUnderFalseColours).toBe(false);
   });
 

@@ -611,6 +611,10 @@ to other seeds. Now each order waits for what was said or seen. Nothing in the g
   - `first-command-strategies`, the brig first: he strikes, the lugger gets away, the day is won in part. 5, then 8 starting points. About half
     the games run so, and it plays on until one does.
   - `sent-from-tow`: a cutter in tow is away sooner than one on the davits. 6 of 8 until it waited for the boat to be lowered, then 8.
+  - `nerve-demo`: a raw company's guns flag, then crews run below, and the marines and the waist give way when she is boarded. 2, then 8
+    starting points. It played on one seed and asked for the after guns first; which guns go first is chance.
+  - `first-command`: the ruse, and scenes set by hand. 1, then 8. The scenes name the merchant master's character (`masterIs`), where they
+    had leaned on what seed 1 draws. A warning shot may fall wide, and then the first lieutenant must say so.
 - **Found on the way:** the lugger holds the weather quarter only while the brig has not recalled her. All ten looks at which she lay to
   leeward, over 18 seeds, were while she was recalled. The old test counted those too.
 - **The demo as typed at a UAT** (`docs/review/first-command-overnight.md`) says what to wait for before each order.
