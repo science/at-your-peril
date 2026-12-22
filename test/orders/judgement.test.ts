@@ -93,13 +93,13 @@ describe("what he has judged is remembered for the class it was judged for", () 
 });
 
 
-describe("the limits of a station kept on an enemy (T177)", () => {
-  it("each ship's master knows the vessel for an enemy with guns; a merchant or a friend is none", () => {
+describe("whether he may heave to and let her draw ahead (T177)", () => {
+  it("our own master, on a vessel that is no armed enemy; no other ship's", () => {
     const { w, circe } = shamFight();
-    expect(stationLimits(w, ours(w), undefined, circe).onEnemy).toBe(true);
-    expect(stationLimits(w, circe, undefined, ours(w)).onEnemy).toBe(true);
-    expect(stationLimits(w, ours(w)).onEnemy).toBeUndefined();
+    expect(stationLimits(w, ours(w), undefined, circe).letsDraw).toBeUndefined();
+    expect(stationLimits(w, circe, undefined, ours(w)).letsDraw).toBeUndefined();
     circe.prize = {} as NonNullable<typeof circe.prize>;
-    expect(stationLimits(w, ours(w), undefined, circe).onEnemy).toBeUndefined();
+    expect(stationLimits(w, ours(w), undefined, circe).letsDraw).toBe(true);
+    expect(stationLimits(w, circe, undefined, ours(w)).letsDraw).toBeUndefined();
   });
 });

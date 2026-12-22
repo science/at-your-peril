@@ -18,7 +18,8 @@ import type { ShipState } from "../../src/ship/types.ts";
 const DT = 0.5;
 const env: Env = { wind: { dir: 0, speed: knots(14) }, waveHeight: 0, current: { east: 0, north: 0 } };
 const rad = (d: number) => (d * Math.PI) / 180;
-const LIMITS = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn: 14, topKn: 15.4 };
+/** Our own master's, on a vessel that is no armed enemy (`stationLimits`, orders/judgement.ts). */
+const LIMITS: KeepLimits = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn: 14, topKn: 15.4, letsDraw: true };
 
 interface Her { x: number; y: number; heading: number; kn: number }
 interface Run { ship: ShipState; crew: CrewState; her: Her; events: CrewEvent[]; toStation: number[]; limits: KeepLimits }
@@ -96,12 +97,12 @@ describe("a station on a vessel making a little way", () => {
     expect(Math.max(...after)).toBeLessThan(2 * CABLE);
   });
 
-  // Our master keeps three knots beside an enemy in action (`stationLimits`, orders/judgement.ts); a French captain has no
-  // such floor, and keeps his station on the sloop by this same keeper: heaving to beside her he changed the fights in the first
-  // command (scripts/escorts.ts: of 20 the sloop lost 7, where she had lost 1).
-  it.each([["our master, three knots his least", 3], ["a French captain", 0]])("on an enemy's beam he does not heave to under her guns: %s (T80, T177)", (_, leastKn) => {
+  // Our master beside an enemy in action keeps three knots. Every other ship keeps her stations by this same keeper: a
+  // French captain on the sloop's beam, and the merchants gathering on the gun-brig. With this rule they sailed
+  // otherwise, and the fights in the first command with them (scripts/escorts.ts), so it is our master's alone.
+  it.each([["our master, three knots his least", 3], ["another ship's master", 0]])("on an enemy's beam he does not heave to under her guns: %s (T80, T177)", (_, leastKn) => {
     const her = { x: 0, y: 0, heading: 135, kn: 0.9 };
-    const r = setup(her, { mode: "station", vessel: "brig", at: { bearing: 270, range: CABLE / 2 } }, { x: -Math.sin(rad(135)) * 3 * CABLE, y: -Math.cos(rad(135)) * 3 * CABLE, heading: 135 }, { ...LIMITS, onEnemy: true, ...(leastKn ? { leastKn } : {}) });
+    const r = setup(her, { mode: "station", vessel: "brig", at: { bearing: 270, range: CABLE / 2 } }, { x: -Math.sin(rad(135)) * 3 * CABLE, y: -Math.cos(rad(135)) * 3 * CABLE, heading: 135 }, { ...LIMITS, letsDraw: undefined, ...(leastKn ? { leastKn } : {}) });
     let hove = false;
     for (let i = 0; i < 40; i++) { run(r, 60, 0); hove ||= r.crew.manoeuvre?.kind === "heave-to"; }
     expect(hove).toBe(false);

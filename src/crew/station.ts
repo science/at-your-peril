@@ -368,7 +368,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     // From the other side of her, he goes under her stern first.
     const clear = task.target.halfBeam + 30;
     if (Math.sign(offset.starboard) !== Math.sign(starboard) && offset.ahead > -CROSS_ASTERN + 10 && Math.abs(starboard) > clear) {
-      crossing = true;
+      crossing = letsHerDraw(task);
       point = { x: her.x - f.x * CROSS_ASTERN + s.x * Math.sign(offset.starboard || 1) * clear * 0.5, y: her.y - f.y * CROSS_ASTERN + s.y * Math.sign(offset.starboard || 1) * clear * 0.5 };
     }
   }
@@ -677,11 +677,11 @@ const TO_WINDWARD = 5;
 
 /**
  * Whether he may heave to by a vessel slower than his own ship can be held, and let her draw ahead (T177): keeping a
- * station, not on a boat, and not on an armed enemy, whoever's master he is: there he must keep way on to steer and
- * turn (T80).
+ * station, not on a boat, and not beside an armed enemy, where he must keep way on to steer and turn (T80). Our own
+ * master's alone (`stationLimits`, orders/judgement.ts).
  */
 function letsHerDraw(task: StationTask): boolean {
-  return task.mode === "station" && !task.target.boat && !task.limits.onEnemy;
+  return task.mode === "station" && !task.target.boat && !!task.limits.letsDraw;
 }
 
 /** Whether he keeps his station by a vessel making a little way: one he lies by, or any under two knots he may let draw ahead. */

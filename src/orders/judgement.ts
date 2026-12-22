@@ -217,6 +217,8 @@ export function stationLimits(world: World, v: Vessel = ours(world), course?: nu
   // Whether she is an armed enemy to him, or either is the ship the other's captain fights (in the sham fight the two are of
   // one nation, and she is no enemy by her colours until the guns are laid on her).
   const fights = (a: Vessel, b: Vessel) => a.officer?.kind === "captain" && a.officer.enemy === b.id && [a, b].every((x) => !x.prize && !x.rulings?.beaten);
+  // Our own master alone heaves to for a slow vessel (T177): the merchants gathering on the brig, and the French captains,
+  // keep station by the same keeper, and their convoy sailed otherwise by it.
   const foe = !!on && (armedEnemy(world, v, on) || fights(v, on) || fights(on, v));
   // The captain's plan, while it stands (T160): his table holds only plans under it, and the least sail is no more than it.
   const captains = sailCeiling(world, v);
@@ -228,7 +230,7 @@ export function stationLimits(world: World, v: Vessel = ours(world), course?: nu
   const keep = (p: string) => (!kept || fightingPlan(v.cls, p)) && (!captains || withinCeiling(v.cls, p, captains));
   const plans = v === ours(world) ? planSpeeds(world, floor, course, kept || captains ? keep : undefined) : null;
   const most = plans?.length ? Math.max(...plans.map((p) => p.speedKn)) : Infinity;
-  return { ceiling: kept ? fighting : ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}), ...(fighting ? { leastKn: Math.min(ACTION_WAY_KN, most) } : {}), ...(foe ? { onEnemy: true as const } : {}) };
+  return { ceiling: kept ? fighting : ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}), ...(fighting ? { leastKn: Math.min(ACTION_WAY_KN, most) } : {}), ...(on && !foe && v === ours(world) ? { letsDraw: true as const } : {}) };
 }
 
 /**
