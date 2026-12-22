@@ -669,7 +669,9 @@ changed, in frames alone (they carry each flogging sail's share of its limit).
   far from the brig and as far to windward of her, and four more games are lost (9, 17, 19, 20).
 - **Found, and not explained:** three of those four are among the nine games in which he lay hove to six minutes or
   more while she was taken. He has two knots on again within three minutes of the order to close the brig, but takes a
-  median of 28 minutes to come within 600 m of her, for 18. It may be chance.
+  median of 28 minutes to come within 600 m of her, for 18. It may be chance. The mile was kept: in all nine both
+  escorts were in sight and over 1,852 m off for every minute he lay hove to, and in the two where one came inside it he
+  had filled within the minute. (Par fell by five: those four, and seed 29, won but with no prize at the end.)
 - **Not met:** in force 5 and 6 on a vessel at 1.5 to 2.5 knots, and with her course closer to the wind than his own ship
   can lie, he is often a cable or more from his station. With a freer course the ruse at seeds 1, 2 and 5 keeps within some
   30 m of it for an hour.
