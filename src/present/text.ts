@@ -756,7 +756,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       const g = d.groups as string[];
       return g.length > 1 ? `The ${g.slice(0, -1).join(", ")} and ${g[g.length - 1]} topsails are aback, sir.` : `The ${g[0]} topsail is aback, sir.`;
     }
-    case "BoatHeld": return d.kind === "hoist-out" ? `The ${d.name} is swayed out ready, sir: we'll lower her when the way is off the ship.` : `The tackles are overhauled, sir: we'll hook on the ${d.name} when the way is off her.`;
+    case "BoatHeld": return d.kind === "hoist-out" ? `The ${d.name} is swayed out ready, sir: we'll lower her when the way is off the ship.${d.choice ? " (heave to; or lower her now)" : ""}` : `The tackles are overhauled, sir: we'll hook on the ${d.name} when the way is off her.`;
     case "BoatAway": return `The ${d.name}'s away, sir.`;
     // The boat that waited her turn could not be hoisted out when the hands were free (T58).
     case "BoatNotHoisted": return d.why === "blowing too hard" ? `It's come on to blow too hard to hoist out the ${d.name}, sir: she stays where she is.`
@@ -876,8 +876,9 @@ function eventWords(e: GameEvent, world: World): string | null {
       : `The ${d.name}'s standing by under our lee, sir: she'll not come alongside while we have this way on.`;
     case "BoatStove": {
       const when = d.kind === "hoist-in" ? "as we hooked on" : "as she took the water";
-      return d.cause === "sea" ? `The ${d.name}'s stove, sir! The sea threw her against the side ${when}.`
-        : `The ${d.name}'s stove, sir! She was dashed against the side ${when}: we have too much way on.`;
+      const none = !d.last ? "" : ` There's not a boat left that will swim: ${d.last === "take-off" ? "there's no taking them off tonight." : "there's no landing tonight. (come back tomorrow)"}`;
+      return (d.cause === "sea" ? `The ${d.name}'s stove, sir! The sea threw her against the side ${when}.`
+        : `The ${d.name}'s stove, sir! She was dashed against the side ${when}: we have too much way on.`) + none;
     }
     case "GrapnelsParted": return `The grapnel ${Number(d.held) > 1 ? "lines have" : "line has"} parted, sir! She's away from us.`;
     case "Boarded": return `Boarders aboard her, sir. ${capital(String(d.name ?? objectName(world, d.object)))} is ours.`;

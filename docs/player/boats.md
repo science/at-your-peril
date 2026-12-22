@@ -432,8 +432,11 @@ boat is dragged along the side and may be stove (her planking broken in).
 - In force 5 the sea alone may do it with the ship stopped, about one time in ten; in force 6,
   about one in three.
 
-So heave to, wait for her way to come off, and then give the order. Only her way at the moment
-of danger counts. Way on while the hands clear away does no harm.
+Only her way at the moment of danger counts. Way on while the hands clear away does no harm. So no
+boat is lowered with more than a knot and a half of way on unless you say so. She is held at the falls
+(the tackles she hangs from), and the first lieutenant tells you once: "The cutter is swayed out ready,
+sir: we'll lower her when the way is off the ship. (heave to; or lower her now)". This holds too when the
+ship lay still as you gave the order and gathered way after it. Heave to, or say `lower her now`.
 
 **Hoisting out with more than a knot and a half of way on,** the first lieutenant acknowledges the
 order and the hands begin, and the master asks: "We've five knots of way on, sir: lowered now, the
@@ -447,6 +450,9 @@ answer.
 - `lower her now` (or `lower away`): she is lowered as soon as she is swayed out, with the way on,
   and may be stove. "Lower away, aye aye, sir: she may be stove against the side as she takes the
   water."
+
+On a night when people are to be landed or taken off, the last boat stove ends it: "There's not a boat
+left that will swim: there's no landing tonight."
 
 With less way, in a sea, the first lieutenant names the danger as he acknowledges the order:
 "There's a sea running, sir: she may be stove against the side as she takes the water."

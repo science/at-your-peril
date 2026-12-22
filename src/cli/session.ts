@@ -86,6 +86,7 @@ import { beaufortForce } from "../weather/beaufort.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
 import { hookOnWhen } from "../crew/boats.ts";
+import { heldForWay } from "../orders/boats.ts";
 import { agoWords, canvasOut, declinedWords, describeOrder, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
 import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
@@ -1213,10 +1214,13 @@ function choiceWords(q: { kind: string; facts: Record<string, string | undefined
   return lowerNowAsked(q) ? `${c.say[0]}; ${c.say[1]}; lower her now` : `${c.say[0]}; ${c.say[1]}`;
 }
 
-/** The captain's "lower her now": the question closed, the boat lowered with the way on, and the risk said. */
+/**
+ * The captain's "lower her now": the question closed, the boat lowered with the way on, and the risk said. It is taken
+ * too while a boat waits at the falls with no question open, as he says when she is ready (T187, 5).
+ */
 function lowerNow(s: Session, text: string): string[] | null {
-  const world = s.clock.world, q = world.officers.inquiry;
-  if (!q || !lowerNowAsked(q)) return null;
+  const world = s.clock.world, open = world.officers.inquiry, q = open && lowerNowAsked(open) ? open : null;
+  if (!q && !heldForWay(world)) return null;
   const said = text.toLowerCase().replace(/[.,!?;:]+/g, " ").replace(/\bsir\b/g, "").replace(/\s+/g, " ").trim();
   if (!LOWER_NOW.test(said)) return null;
   const entry: CommandEntry = { t: world.t, line: text };
@@ -1224,8 +1228,10 @@ function lowerNow(s: Session, text: string): string[] | null {
   if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
   note(s, { kind: "answer", answer: "no", tier: "lexicon" });
   noteCaptain(world);
-  s.lastAsked = null;
-  answerQuestion(world, "no");
+  if (q) {
+    s.lastAsked = null;
+    answerQuestion(world, "no");
+  }
   resume(s.clock);
   hookOnWhen(ours(world).boats, "now");
   return drain(s, [spoken("master", "Lower away, aye aye, sir: she may be stove against the side as she takes the water.")]);

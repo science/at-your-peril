@@ -374,9 +374,9 @@ function hoistAnswer(world: World, way: "out" | "in" | "clear" | "secure", id: s
   if (way === "in" && wayKn > SAFE_WAY) return [`${aye} We've ${knotsWords(wayKn)} of way on, sir: we'll hook on when the way is off her.`];
   // Hoisting out with way on, the master asks: heave to, wait, or lower her now (T147 fault 5, the user's option (a)).
   if (way === "out" && wayKn > SAFE_WAY && wayAtLowering(world, id, name, true)) {
-    me.boats.work!.hookOn = "way-off";
     return [aye, `${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}`];
   }
+  if (way === "out" && wayKn > SAFE_WAY) return [`${aye}${waitsForWay(world)}`];
   const danger = hoistDanger(world, way);
   return [danger ? `${aye} ${danger}` : aye];
 }
@@ -396,6 +396,12 @@ function nextAnswer(world: World, id: string, tow: boolean): string[] {
   const after = w ? boatName(me.cls, w.boat) : "other boat";
   return [tow ? `The ${name} after her, aye aye, sir: she'll be veered astern of the ${after} in ${minutesWords(r.seconds)}.`
     : `The ${name} after her, aye aye, sir: she'll be in the water and manned in ${minutesWords(r.seconds)}.`];
+}
+
+/** " We've three knots of way on, sir: I'll lower her when it is off the ship.", or nothing with little way on her (T187, 5). */
+function waitsForWay(world: World): string {
+  const wayKn = Math.abs(toKnots(ours(world).ship.u));
+  return wayKn > SAFE_WAY ? ` We've ${knotsWords(wayKn)} of way on, sir: I'll lower her when it is off the ship.` : "";
 }
 
 /** The danger of hoisting as things are, said after the aye aye: the way on her or a sea running; null if there is none. */
@@ -423,11 +429,9 @@ function towBoatAnswer(world: World, id: string): string[] {
   // The hands at another boat: this one is hoisted out and towed after her (T58).
   if (!r.ok && r.why === "in hand") return nextAnswer(world, id, true);
   if (!r.ok) return hoistAnswer(world, "out", id);
-  // Lowered only when the way is off the ship, as a boat sent for a prize is, so that she is not stove.
-  me.boats.work!.hookOn = "way-off";
   const aye = `Hoist out the ${name} and veer her astern, aye aye, sir. She'll be in tow in ${minutesWords(r.seconds)}, rigged and ready, with nobody in her.`;
-  const wayKn = Math.abs(toKnots(me.ship.u));
-  if (wayKn > SAFE_WAY) return [`${aye} We've ${knotsWords(wayKn)} of way on, sir: I'll lower her when it is off the ship.`];
+  const wait = waitsForWay(world);
+  if (wait) return [`${aye}${wait}`];
   const danger = hoistDanger(world, "out");
   return [danger ? `${aye} ${danger}` : aye];
 }
@@ -600,13 +604,10 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
   const b = me.boats.boats[id];
   // Aboard, or cleared away, or being cleared away (T37): hoisted out from where she stands.
   if (aboard(b) && (!me.boats.work || (me.boats.work.kind === "clear-away" && me.boats.work.boat === id))) {
-    // Sent for a prize she is lowered only when the way is off the ship, so that she is not stove (the plan, section 5).
     const r = hoistOut(world, id);
     if (!r.ok) return hoistAnswer(world, "out", id);
-    me.boats.work!.hookOn = "way-off";
     me.boats.sendTo = { boat: id, vessel: her.id };
-    const wayKn = Math.abs(toKnots(me.ship.u)), asked = wayAtLowering(world, id, name);
-    const wait = asked ? "" : wayKn > SAFE_WAY ? ` We've ${knotsWords(wayKn)} of way on, sir: I'll lower her when it is off the ship.` : "";
+    const asked = wayAtLowering(world, id, name), wait = asked ? "" : waitsForWay(world);
     const aye = `Hoist out the ${name}, aye aye, sir. She'll be in the water and manned in ${minutesWords(r.seconds)}, and ${boatOfficerName(me.cls, id)} will take her to ${hers}.${wait}`;
     return asked ? [aye, `${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}`] : [aye];
   }
@@ -1680,8 +1681,8 @@ function landAnswer(world: World, how: "land" | "take-off", named: string, party
       me.boats.landAfter = { boat: boatId, how, party: party.id, place: place.id };
       const when = `as soon as she's manned, in ${minutesWords(h.seconds)}`;
       return how === "land"
-        ? `Land ${party.name} at ${place.name}, aye aye, sir. I'll hoist out the ${name}: ${officer} will take them in ${when}.${surfWarning(world)}`
-        : `Take off ${party.name} from ${place.name}, aye aye, sir. I'll hoist out the ${name}: ${officer} will go for them ${when}.${surfWarning(world)}`;
+        ? `Land ${party.name} at ${place.name}, aye aye, sir. I'll hoist out the ${name}: ${officer} will take them in ${when}.${waitsForWay(world)}${surfWarning(world)}`
+        : `Take off ${party.name} from ${place.name}, aye aye, sir. I'll hoist out the ${name}: ${officer} will go for them ${when}.${waitsForWay(world)}${surfWarning(world)}`;
     }
   }
   switch (r.why) {

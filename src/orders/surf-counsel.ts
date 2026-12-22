@@ -10,6 +10,7 @@ import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind } from "./findings.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
+import { noBoatLeft } from "./boats.ts";
 import type { Service } from "./landing.ts";
 import type { Seen } from "./officers.ts";
 import { lastSeenLantern } from "./lanterns.ts";
@@ -104,7 +105,7 @@ export function whyNotAnotherNight(world: World): "no landing" | "taking off" | 
 
 /** On a night the boat can be sent, the master doubts there will be a better, and asks before it is given up. False where he has no such doubt. */
 export function offerToLeaveNight(world: World): boolean {
-  if (world.service?.capsize !== undefined || !world.officers.enabled) return false;
+  if (world.service?.capsize !== undefined || !world.officers.enabled || noBoatLeft(world)) return false;
   world.officers.inquiry = { ...ofKind("leave-the-night"), facts: {}, proposal: { kind: "another-night" }, at: world.t, matter: "a better night", offered: true };
   return true;
 }

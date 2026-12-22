@@ -5,7 +5,7 @@
 import { onErrand } from "./landing.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
-import { boatName, boatOfficerName, boatVessel, shoreBoat } from "./boats.ts";
+import { boatName, boatOfficerName, boatVessel, noBoatLeft, shoreBoat } from "./boats.ts";
 import { counselUnanswered } from "./surf-counsel.ts";
 import { answerReminder, lastSeenLantern } from "./lanterns.ts";
 import { ours, type World } from "./world.ts";
@@ -43,6 +43,12 @@ export function landingStep(world: World): LevelStep | null {
   if (onErrand(world, "land")) return { aim: "Wait for the cutter to come back from the cove." };
   if (party?.where === "ashore") return { aim: "Done: the passengers are ashore. Stand off the land before daylight." };
   if (party?.where === "boat") return { aim: "Wait for the cutter to come back from the cove." };
+  if (noBoatLeft(world)) {
+    return {
+      aim: "No boat is left that will swim: there is no landing tonight. Come back tomorrow.",
+      remind: "There's not a boat left that will swim, sir: there's no landing tonight. Shall we stand off, and come back tomorrow? (come back tomorrow)",
+    };
+  }
   // The surf too rough for the boat, and his officers have said so (T178 part 2): the answer first. No reminder while the
   // question is open, for it stands at the prompt.
   if (counselUnanswered(world)) {

@@ -5,7 +5,7 @@
 import { onErrand } from "./landing.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
-import { boatName, boatOfficerName, boatVessel, shoreBoat } from "./boats.ts";
+import { boatName, boatOfficerName, boatVessel, noBoatLeft, shoreBoat } from "./boats.ts";
 import { answerReminder, lastSeenLantern } from "./lanterns.ts";
 import { lyingOff } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
@@ -18,6 +18,12 @@ export function pickupStep(world: World): LevelStep | null {
   if (onErrand(world, "take-off")) return { aim: "Wait for the cutter to come back with the passengers." };
   if (party?.where === "ship") return { aim: "Done: the passengers are aboard. Stand off the land before daylight." };
   if (party?.where === "boat") return { aim: "Wait for the cutter to come back with the passengers." };
+  if (noBoatLeft(world)) {
+    return {
+      aim: "No boat is left that will swim: they cannot be taken off tonight. Stand off the land.",
+      remind: "There's not a boat left that will swim, sir: we can't take them off tonight. We should stand off the land before daylight.",
+    };
+  }
   const lantern = world.lanterns?.[0];
   if (lantern?.answered !== undefined) {
     const id = shoreBoat(world), boat = boatName(me.cls, id);

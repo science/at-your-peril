@@ -5,6 +5,7 @@ import { boatAlongside, boatVessel, FIRST_CUTTER, hoistIn, hoistOut } from "../.
 import { cloneWorld, meantVessels, ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { describeEvent as eventText } from "../../src/present/text.ts";
 import { perceive } from "../../src/present/view.ts";
+import { hookOnWhen } from "../../src/crew/boats.ts";
 import { isSet } from "../../src/ship/ship.ts";
 import { worldToBody } from "../../src/ship/outline.ts";
 import { frigateAtSea, sail } from "./support.ts";
@@ -203,10 +204,13 @@ describe("the boat stove", () => {
   /** A frigate with way on: plain sail in force 4, six knots and more. */
   const underWay = (seed: number) => frigateAtSea({ windKn: 13.5, speedKn: 7, seed });
 
-  it("hoisted out with way on the ship, she may be stove as she takes the water: reported at once, and no boat appears", () => {
+  it("lowered at once with way on the ship ('lower her now'), she may be stove as she takes the water: reported at once, and no boat appears", () => {
     let stove = 0;
     for (let seed = 1; seed <= 8; seed++) {
-      const { w, events } = hoistedOut(underWay(seed));
+      const w = underWay(seed);
+      expect(hoistOut(w).ok).toBe(true);
+      hookOnWhen(ours(w).boats, "now"); // of herself she would wait at the falls for the way to come off (T187, 5)
+      const events = sail(w, 1200, (t) => t.includes("BoatHoistedOut") || t.includes("BoatStove"));
       const end = events.at(-1)!;
       if (end.type !== "BoatStove") { expect(w.ships).toHaveLength(2); continue; }
       stove++;

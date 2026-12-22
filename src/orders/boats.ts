@@ -22,7 +22,7 @@ import { aboutTimeWords } from "../core/clock.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
-import { aboard, boatWorkInHand, queueHoistOut, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind, type SecureAnswer } from "../crew/boats.ts";
+import { aboard, boatWorkInHand, queueHoistOut, SAFE_WAY, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind, type SecureAnswer } from "../crew/boats.ts";
 import type { Weatherliness } from "../crew/master.ts";
 import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
@@ -106,6 +106,19 @@ export function shoreBoat(world: World): string {
   return sound.sort((a, b) => rank(a) - rank(b))[0]?.id ?? FIRST_CUTTER;
 }
 
+/** No boat in use is left that will swim: all of them stove (T187, 5). */
+export function noBoatLeft(world: World): boolean {
+  const boats = Object.values(ours(world).boats.boats).filter((b) => b.vessel);
+  return boats.length > 0 && boats.every((b) => b.stage === "stove");
+}
+
+/** The boat being hoisted out waits at the falls for the way to come off, or will: "lower her now" would lower her (T187, 5). */
+export function heldForWay(world: World): boolean {
+  const me = ours(world), w = me.boats.work, at = boatWorkInHand(me.boats);
+  if (w?.kind !== "hoist-out" || w.hookOn !== "way-off" || at?.stage === "man the boat") return false;
+  return !!w.held || Math.abs(toKnots(me.ship.u)) > SAFE_WAY;
+}
+
 /** Whether a vessel afloat is one of our own boats (any of them, not only the cutter). */
 export function isOurBoat(world: World, id: string): boolean {
   return !!ours(world).cls.boats?.some((b) => b.id === id) && !!boatVessel(world, id);
@@ -128,7 +141,11 @@ export const boatShapeId = (cls: string, drawn: number): string => `${cls}@${dra
 export function hoistOut(world: World, id: string = FIRST_CUTTER): HoistAnswer {
   const me = ours(world);
   if (me.boatRope && me.boatRope.vessel !== id && aboard(me.boats.boats[id])) return { ok: false, why: "rope taken" };
-  return ordered(world, startHoistOut(me.boats, id, windKn(world), me.ship.crew));
+  const r = ordered(world, startHoistOut(me.boats, id, windKn(world), me.ship.crew));
+  // Whatever her errand, she is lowered only when the way is off the ship (T187, 5): the ship may gather way after the
+  // order. "Lower her now" lowers her regardless (hookOnWhen).
+  if (r.ok && me.boats.work) me.boats.work.hookOn = "way-off";
+  return r;
 }
 
 /** The boat work just begun is marked with the time it was ordered, for a belay (T113). */
@@ -415,6 +432,12 @@ function unship(world: World, id: string): void {
   removeVessel(world, id);
 }
 
+/** The last boat that would swim is stove, on a night when people are to be landed or taken off: which (T187, 5). */
+function lastOfThem(world: World): { last?: "landing" | "take-off" } {
+  const sv = world.service;
+  return sv && !sv.ended && noBoatLeft(world) ? { last: sv.how === "take-off" ? "take-off" : "landing" } : {};
+}
+
 /** One step of the evolution in hand, and what it does to the world. */
 export function stepBoatWork(world: World): GameEvent[] {
   const me = ours(world), work = me.boats.work;
@@ -441,9 +464,9 @@ export function stepBoatWork(world: World): GameEvent[] {
       case "BoatClearedAway": return { t, type: "BoatClearedAway", significance: 2, data: me.boats.boats[e.boat]?.readied ? { ...data, officer: boatOfficerName(me.cls, e.boat) } : data };
       case "BoatStove":
         unship(world, e.boat);
-        return { t, type: "BoatStove", significance: 3, data: { ...data, cause: e.cause } };
+        return { t, type: "BoatStove", significance: 3, data: { ...data, cause: e.cause, ...lastOfThem(world) } };
       // Ready to hook on, and waiting on the ship's way: the captain may want to take it off her.
-      case "BoatHeld": return { t, type: "BoatHeld", significance: 2, data: { ...data, wayKn: Math.abs(toKnots(me.ship.u)) } };
+      case "BoatHeld": return { t, type: "BoatHeld", significance: 2, data: { ...data, wayKn: Math.abs(toKnots(me.ship.u)), ...(me.boats.sendTo?.boat === e.boat || me.boats.towOut === e.boat ? {} : { choice: true }) } };
     }
   });
   // Her crew mustered at the side (T113 part 5) are in her once she is manned, and stand down when she is stowed or stove.
@@ -490,7 +513,6 @@ export function stepBoatWork(world: World): GameEvent[] {
   if (next && !me.boats.work) {
     me.boats.next = null;
     const r = next.tow ? hoistOutToTow(world, next.boat) : hoistOut(world, next.boat);
-    if (r.ok && next.tow) me.boats.work!.hookOn = "way-off";
     if (r.ok && next.at !== undefined) me.boats.work!.at = next.at; // ordered when she was put in the queue
     if (!r.ok) out.push({ t, type: "BoatNotHoisted", significance: 2, data: { boat: next.boat, name: boatName(me.cls, next.boat), kind: "hoist-out", why: r.why } });
   }
