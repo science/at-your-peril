@@ -2,6 +2,7 @@
  * Signalling the prizes, played through the REPL (docs/design/signalling-prizes.md): the Marie-Jeanne taken
  * by the ruse at seed 1, then told by flag signal what to do, in the words a captain uses.
  */
+import { CABLE } from "../../src/core/units.ts";
 import { knownLevel } from "../support/briefed.ts";
 import { hoistOnHerBeam, KEEP_ON_HER_BEAM } from "./ruse.ts";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -24,15 +25,26 @@ function started(): Session {
 let taken: Buffer;
 /** What was said as she was taken. */
 let takenSaid: string;
+/** How far off her he was when he said he was on station three cables off, if he had said it before we made any signal. */
+let onStationAt: number | null;
 beforeAll(() => {
   const s = started();
   for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns",
     KEEP_ON_HER_BEAM]) execute(s, line);
-  // On her beam or close aboard, our own colours shown: she gives the alarm and strikes under our guns (T114, T141; ruse.ts).
+  // On her beam, our own colours shown: she gives the alarm and strikes under our guns (T114; ruse.ts).
   hoistOnHerBeam(s);
   execute(s, "send the cutter to take possession of the Marie-Jeanne");
   takenSaid = execute(s, "next 20").join("\n");
   if (!takenSaid.includes("Marie-Jeanne is ours")) throw new Error(`not taken:\n${takenSaid}`);
+  // Within a cable of her the first lieutenant hails her and makes no flags (T174): on toward three cables off her other
+  // beam, until she lies beyond hail with our flags well across her line of sight (dead to windward or leeward of her
+  // they blow end-on to her, and she cannot read them).
+  execute(s, "keep station on the Marie-Jeanne's starboard beam, three cables off");
+  const w = s.clock.world, mj = w.ships.find((v) => v.id === "marie-jeanne")!;
+  const range = () => Math.hypot(ours(w).ship.x - mj.ship.x, ours(w).ship.y - mj.ship.y);
+  let said = "";
+  for (let i = 0; i < 40 && !(range() > 1.8 * CABLE && legible(w, ours(w), mj).ok && Math.abs(ours(w).ship.u) > 1); i++) said += execute(s, "wait 1").join("\n");
+  onStationAt = said.includes("On station") ? range() : null;
   const kept = keepSession(s);
   if (!kept) throw new Error("the first command could not be kept");
   taken = kept;
@@ -50,17 +62,19 @@ describe("signalling the prizes, played", () => {
     expect(takenSaid).toContain("Her prize master has his orders: to keep two miles from the enemy.");
   });
 
+  it("ordered to three cables off her other beam, he does not call himself on station at the point under her stern he passes on the way (T177)", () => {
+    // He hove to there, 120 m from her, and said "On station".
+    expect(onStationAt).toBeNull();
+    const s = takenMarieJeanne(), w = s.clock.world, mj = w.ships.find((v) => v.id === "marie-jeanne")!;
+    let said = "";
+    for (let i = 0; i < 40 && !said.includes("On station"); i++) said += say(s, "wait 1");
+    expect(said).toContain("On station, sir: three cables on Marie-Jeanne's starboard beam.");
+    expect(said).not.toContain("draw ahead"); // she lies hove to: she is going nowhere
+    expect(Math.hypot(ours(w).ship.x - mj.ship.x, ours(w).ship.y - mj.ship.y)).toBeGreaterThan(2 * CABLE);
+  });
+
   it("'signal the Marie-Jeanne to steer west for three miles and heave to': her pendant, 87 and the west flag; she answers with the jack", () => {
     const s = takenMarieJeanne();
-    // Where the sloop lies once she is taken depends on the close; dead to windward or leeward of her, our flags blow
-    // end-on to her and she cannot read them (a rule of its own). Close-hauled, the sloop cannot work into her wake
-    // (since T46 the prize is under way by then, and "astern" left the sloop dead to leeward); on her lee beam, two
-    // cables off, our flags stand well across her line of sight. Wait there until they can be read. Three cables: within
-    // one she would be hailed (T174), and keeping station two off the sloop came within it.
-    say(s, "keep station on the Marie-Jeanne's starboard beam, three cables off");
-    const w = s.clock.world, mj = w.ships.find((v) => v.id === "marie-jeanne")!;
-    say(s, "wait 6");
-    for (let i = 0; i < 20 && !legible(w, ours(w), mj).ok; i++) say(s, "wait 1");
     expect(say(s, "signal the Marie-Jeanne to steer west for three miles and heave to")).toBe(
       "Signal midshipman: Aye aye, sir: the Marie-Jeanne's pendant, and eighty-seven with the west quarter flag, the course W, and three under the number pendant for the miles; then ninety-two, heave to.");
     expect(say(s, "wait 2")).toContain("Signal midshipman: The Marie-Jeanne answers, sir: our jack at her main.");
