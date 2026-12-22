@@ -6,7 +6,7 @@
  * For an escort of the convoy who lies closer to the wind than the sloop (the lugger, never the brig):
  * - **While her consort fights beside her** under the commodore's orders she keeps her part (consort.ts).
  * - **Her consort struck, she runs:** close-hauled on the tack that takes her from the sloop, under all the sail she can
- *   carry. Her guns are laid high with round shot, and fire as they bear while the sloop is within their reach. She does
+ *   carry; or, the sloop to windward of her, as high as she can without closing it. Her guns are laid high with round shot, and fire as they bear while the sloop is within their reach. She does
  *   not yaw to bring one to bear: it would cost her ground, and ground is what saves her.
  * - **Alone with her consort still fighting** (`--escorts as-now`, or he is out of her sight) she does not desert him: she
  *   keeps the weather gauge, outside the sloop's carronades and within her own long guns.
@@ -106,7 +106,7 @@ export function runningRange(mine: ShipClass, hers: ShipClass): { near: number; 
 }
 
 /**
- * The course she wants (deg). Running, or with the sloop near or the gauge in doubt: close-hauled on the tack that takes
+ * The course she wants (deg). Running from a sloop to windward of her: as high as she can without closing it. Running, or with the sloop near or the gauge in doubt: close-hauled on the tack that takes
  * her from the sloop; in a calm, directly from the sloop. Keeping the gauge, the sloop beyond `far`: down to a place to windward of the sloop where she will
  * be; else the sloop abeam. `close` is the nearest she can steer to the wind.
  */
@@ -119,7 +119,12 @@ export function windwardCourse(l: Look, how: WindwardHow, close: number): number
   const way = toKnots(Math.hypot(me.east, me.north)) >= LIGHT_WAY_KN;
   const tack = way && cos(from - now * close, away) - cos(from + now * close, away) > TACK_GAIN ? -now : now;
   const hauled = norm360(from + tack * close);
-  if (how === "run") return hauled;
+  if (how === "run") {
+    // The sloop to windward of her: hauled, she would beat up towards the sloop. She lies as high as she can with the
+    // sloop no further forward than her beam, and hauls up again as it draws aft; never with the wind abaft her beam.
+    const off = norm180(bearingTo(me, her) - from) * tack;
+    return windwardOf(me, her, from) < 0 ? norm360(from + tack * Math.min(90, Math.max(close, off + 90))) : hauled;
+  }
   const { near, far } = runningRange(l.v.cls, l.enemy.cls), up = windwardOf(me, her, from);
   if (f.range < near || up < GAUGE_KEPT) return hauled;
   const mid = (near + far) / 2, r = (from * Math.PI) / 180;
@@ -137,13 +142,13 @@ const HAULED = 12;
 
 /**
  * The first lieutenant sees an escort haul her wind to keep the weather gauge (T171, 4): once for each spell of it, when
- * she lies close-hauled in sight from our deck.
+ * she lies close-hauled to windward of us, in sight from our deck.
  */
 export function watchWindward(world: World): GameEvent[] {
   const out: GameEvent[] = [], us = ours(world);
   for (const v of world.ships) {
     const w = captainOf(v)?.windward;
-    if (!w || w.told || v.rulings?.beaten || rangeTo(us.ship, v.ship) === 0) continue;
+    if (!w || w.told || v.rulings?.beaten || windwardOf(v.ship, us.ship, world.wind.meanDir) <= 0) continue;
     if (Math.abs(norm180(world.wind.meanDir - v.ship.heading)) > v.crew.weatherliness.closeHauledTwa + HAULED) continue;
     if (spokenName(world, v.id) === null || clarity(world, us, "deck", vesselTarget(v)) <= 0) continue;
     w.told = true;

@@ -130,11 +130,16 @@ describe("the brig struck, at sea (T171, 2)", () => {
     expect(Math.max(...off)).toBeLessThan(56.25 + 12);
   });
 
-  it("to leeward of the sloop when the brig strikes, she still hauls her wind", () => {
-    const w = scene({ up: -4 }), f = ship(w, "furet");
+  it("to leeward of the sloop when the brig strikes, she comes up from running, the wind never abaft her beam, and does not close the sloop", () => {
+    const w = scene({ up: -4 }), f = ship(w, "furet"), us = ours(w).ship;
     f.ship.heading = (w.wind.meanDir + 180) % 360; // running
+    const range = () => Math.hypot(f.ship.x - us.x, f.ship.y - us.y);
     run(w, 400);
-    expect(offWind(w, f)).toBeLessThan(56.25 + 12);
+    expect(offWind(w, f)).toBeLessThan(90 + 12);
+    const then = range();
+    run(w, 600);
+    expect(offWind(w, f)).toBeLessThan(90 + 12);
+    expect(range()).toBeGreaterThan(then);
   });
 
   it("under the commodore's orders likewise, he having struck", () => {
@@ -277,5 +282,24 @@ describe("the brig struck, in a calm (T171, sweeps.md S7)", () => {
     run(600);
     expect(sweepsOut(f)).toBe(false);
     expect(captainOf(f)!.windward?.how).toBe("run");
+  });
+});
+
+describe("the brig struck, she to leeward of us (T171; found by the day-complete test on staging, 2026-12-22)", () => {
+  it("does not beat up towards the sloop: she opens the range from the first, as high as she can without closing us", () => {
+    for (const across of [-6, 0, 6]) {
+      const w = scene({ up: -18, across }), us = ours(w).ship, f = ship(w, "furet");
+      const range = () => Math.hypot(f.ship.x - us.x, f.ship.y - us.y), begin = range();
+      let least = Infinity;
+      run(w, 180); // her turn made
+      run(w, 25 * 60, () => { least = Math.min(least, range()); });
+      expect(captainOf(f)!.windward?.how, String(across)).toBe("run");
+      expect(least, String(across)).toBeGreaterThan(begin - 2 * CABLE);
+      expect(range(), String(across)).toBeGreaterThan(begin);
+    }
+  });
+
+  it("the first lieutenant does not say she means to keep the weather gauge while she is to leeward", () => {
+    expect(run(scene({ up: -18 }), 600).filter((e) => e.type === "EscortHaulsWind")).toHaveLength(0);
   });
 });
