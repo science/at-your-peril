@@ -595,6 +595,19 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T191: keeping station on a ship lying to (2026-12-22, one-course worktree)
+
+Told to keep station on a prize under bare poles, he hove to near her, dropped from 390 m to 890 in 50 minutes, and never went back.
+
+- **Nothing looked.** `stationDrawnOff` (`src/crew/station.ts`), which fills away to follow a slow ship, left out a ship lying to. It now
+  sends our own master back when he is `droppedOff` from his station. `standsBack` says so (`DroppedAway`).
+- **Her drift was taken for her course** once it passed half a knot, and "her starboard beam" swung round by up to a right angle.
+  Her heading is used now (`drifts` in `stepStation`).
+- **She would not bear away.** Turning for his station he asked for one knot. With so much canvas spilled she did not answer her helm,
+  and in one case of the small world stood on for ever. By a ship lying to he now keeps three knots to turn (`BACK_KN`).
+- **Tried:** eight headings of hers at six seeds, three hours each (`test/crew/station-slow.test.ts` has five of the headings). He is within a cable of his
+  station in 27 minutes at most, and after that never more than 745 m from it.
+
 ### T189: closing a ship on one course (2026-12-22, one-course worktree)
 
 - **The cause:** `stepStation` (`src/crew/station.ts`) already aimed at where she would be. It also corrected toward the line of

@@ -168,6 +168,8 @@ describe("what the officers say, and what status shows", () => {
       .toBe("Master: She'll not make six knots, sir, under fighting sail, as you ordered. She'd carry plain sail.");
     // The slowest she will go is too fast for the vessel (T177, the user's words).
     expect(e("HeavesToBy", {})).toBe("Master: I'll heave her to, sir, and let the hoy draw ahead.");
+    expect(e("DroppedAway", {})).toBe("Master: We've dropped away from the hoy, sir: I'll fill and stand back to our station.");
+    expect(e("DroppedAway", { often: true })).toContain("I can't keep our station on the hoy lying to, sir");
     expect(e("SailForSpeed", { preset: "close-reefed topsails", more: false })).toBe("Master: She'll not go slow enough under the least of her canvas, sir: I'll close-reef the topsails.");
     expect(e("SailForSpeed", { preset: "topsails", more: false })).toBe("Master: I must shorten sail not to overrun the hoy, sir: topsails.");
     expect(e("SpeedBeyond", { why: "overrun" })).toBe("Master: We'll overrun the hoy, sir, even with every sail spilled.");

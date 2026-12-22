@@ -402,11 +402,13 @@ function eventWords(e: GameEvent, world: World): string | null {
       const until = d.until === undefined ? st?.until : Number(d.until);
       if (d.mode === "close") return `Closed to ${cablesWords(until ?? CABLE, true)} of ${name}, sir.`;
       if (d.mode === "separate") return `${capital(cablesWords(until ?? Number(d.range), true))} off ${name}, sir${st?.toSignals ? ": as far as her flags can be read by glass" : ""}.`;
-      if (d.lying) return `${capital(name)} lies to, sir: I'll heave to here, astern of her.`;
+      if (d.lying) return `${capital(name)} lies to, sir: I'll heave to here, ${/ astern of /.test(stationWords((d.at as StationAt | undefined) ?? st?.at, name)) ? "astern of her" : "by her"}.`;
       if (d.mode === "station" && st?.weather) return `We have the weather gauge of ${name}, sir: ${cablesWords(st.at && "range" in st.at ? st.at.range : CABLE, true)} to windward of her.`;
       if (d.mode === "station") return `On station, sir: ${stationWords((d.at as StationAt | undefined) ?? st?.at, name, true)}.`;
       return null;
     }
+    case "DroppedAway": return d.often ? `I can't keep our station on ${vesselName(world, d.vessel)} lying to, sir: we drop away from her, and I must fill and stand back to her every quarter of an hour.`
+      : `We've dropped away from ${vesselName(world, d.vessel)}, sir: I'll fill and stand back to our station.`;
     case "HeavesToBy": return `I'll heave her to, sir, and let ${vesselName(world, d.vessel)} draw ahead.`;
     case "AlongsidePhase": {
       const side = String(d.side);

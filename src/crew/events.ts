@@ -43,6 +43,8 @@ export type CrewEvent =
   | { type: "OnStation"; mode: "match" | "station" | "close" | "separate"; range: number; lying?: boolean }
   /** By a vessel making less way than he can hold his own ship to, he heaves to and lets her draw ahead (T177). */
   | { type: "HeavesToBy" }
+  /** Hove to by a ship lying to, he has dropped away from his station and stands back to it; `often`: he cannot keep it lying to (T191). */
+  | { type: "DroppedAway"; often?: true }
   /**
    * Steering a vessel's course (crew/match-course.ts): his first figure for her course, or an alteration of hers
    * he has followed ("up": she has hauled her wind; "away": she has borne away).

@@ -21,7 +21,7 @@ const rad = (d: number) => (d * Math.PI) / 180;
 /** Our own master's, on a vessel that is no armed enemy (`stationLimits`, orders/judgement.ts). */
 const LIMITS: KeepLimits = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn: 14, topKn: 15.4, letsDraw: true };
 
-interface Her { x: number; y: number; heading: number; kn: number }
+interface Her { x: number; y: number; heading: number; kn: number; lyingTo?: true; drift?: number }
 interface Run { ship: ShipState; crew: CrewState; her: Her; events: CrewEvent[]; toStation: number[]; limits: KeepLimits }
 
 /** The frigate under topsails at `us`, `her` on her heading at her speed; then `order`. */
@@ -33,14 +33,14 @@ function setup(her: Her, order: StationOrder, us: { x: number; y: number; headin
   keepStation(crew, order, target(r), limits);
   return r;
 }
-const target = (r: Run) => ({ id: "brig", x: r.her.x, y: r.her.y, heading: r.her.heading, east: Math.sin(rad(r.her.heading)) * r.her.kn * KNOT, north: Math.cos(rad(r.her.heading)) * r.her.kn * KNOT, halfBeam: 4 });
+const target = (r: Run) => ({ id: "brig", x: r.her.x, y: r.her.y, heading: r.her.heading, east: Math.sin(rad(r.her.heading)) * r.her.kn * KNOT, north: (Math.cos(rad(r.her.heading)) * r.her.kn - (r.her.drift ?? 0)) * KNOT, halfBeam: 4, ...(r.her.lyingTo ? { lyingTo: true as const } : {}) });
 /** Where the station lies: `astern` metres astern of her. */
 const station = (r: Run, astern: number) => ({ x: r.her.x - Math.sin(rad(r.her.heading)) * astern, y: r.her.y - Math.cos(rad(r.her.heading)) * astern });
 const rng = new Rng(1);
 function run(r: Run, seconds: number, astern: number) {
   for (let s = 0; s < seconds; s += DT) {
     r.her.x += Math.sin(rad(r.her.heading)) * r.her.kn * KNOT * DT;
-    r.her.y += Math.cos(rad(r.her.heading)) * r.her.kn * KNOT * DT;
+    r.her.y += (Math.cos(rad(r.her.heading)) * r.her.kn - (r.her.drift ?? 0)) * KNOT * DT; // the wind is north: she drifts south
     if (r.crew.station) { r.crew.station.target = target(r); r.crew.station.limits = r.limits; }
     r.events.push(...stepCrew(r.crew, r.ship, env, DT, rng, APOLLO));
     stepShip(r.ship, APOLLO, env, DT, rng);
@@ -107,5 +107,52 @@ describe("a station on a vessel making a little way", () => {
     for (let i = 0; i < 40; i++) { run(r, 60, 0); hove ||= r.crew.manoeuvre?.kind === "heave-to"; }
     expect(hove).toBe(false);
     expect(r.events.filter((e) => e.type === "HeavesToBy")).toEqual([]);
+  });
+});
+
+// T191: beside a prize under bare poles he hove to, dropped down the wind from 390 m to 890 in 50 minutes, and never went back.
+describe("a station on a ship lying to under bare poles (T191)", () => {
+  const abeam: StationOrder = { mode: "station", vessel: "brig", at: { bearing: 90, range: 3 * CABLE } };
+  const off = (r: Run) => Math.hypot(r.her.x + Math.sin(rad(r.her.heading + 90)) * 3 * CABLE - r.ship.x, r.her.y + Math.cos(rad(r.her.heading + 90)) * 3 * CABLE - r.ship.y);
+  /**
+   * Her head west, the wind north: her starboard beam is to windward of her. She drifts down the wind at half a knot, he
+   * hove to at a knot (in the first command he dropped ten metres a minute on the prize, a third of a knot).
+   */
+  function lyingBy(limits: KeepLimits = LIMITS, heading = 270) {
+    const r = setup({ x: 0, y: 0, heading, kn: 0, lyingTo: true, drift: 0.5 }, abeam, { x: 6 * CABLE, y: 0, heading: 330 }, limits);
+    const offs: number[] = []; let fills = 0, hove = false;
+    for (let i = 0; i < 180; i++) { run(r, 60, 0); offs.push(off(r)); const h = r.crew.manoeuvre?.kind === "heave-to"; if (hove && !h) fills++; hove = h; }
+    return { r, offs, fills };
+  }
+
+  it("he sees that he has dropped away, fills and stands back, and heaves to again; and is not for ever at it", () => {
+    const { offs, fills } = lyingBy();
+    const from = offs.findIndex((d) => d < CABLE);
+    expect(from).toBeGreaterThan(-1);
+    expect(Math.max(...offs.slice(from))).toBeLessThan(4 * CABLE); // before, for ever further
+    expect(fills).toBeGreaterThan(0);
+    expect(fills).toBeLessThanOrEqual(12); // three hours: no more than one in a quarter of an hour
+  });
+
+  // Her starboard beam to leeward: he passed under her stern at a knot, his canvas spilled, and would not bear away for it.
+  // And her head on other bearings: as she drifted he had taken the way she drifted for her course, and her beam with it.
+  it.each([90, 180, 0, 225])("her head %d: he comes to his station, and stays by it", (heading) => {
+    const { offs } = lyingBy(LIMITS, heading), from = offs.findIndex((d) => d < CABLE);
+    expect(from).toBeGreaterThan(-1);
+    expect(from).toBeLessThan(45);
+    expect(Math.max(...offs.slice(from))).toBeLessThan(4 * CABLE);
+  });
+
+  it("he says so the first time, and says when he is on station again; then no more of it", () => {
+    const { r } = lyingBy();
+    expect(r.events.filter((e) => e.type === "DroppedAway" && !e.often).length).toBe(1);
+    expect(r.events.filter((e) => e.type === "OnStation").length).toBeLessThanOrEqual(2);
+  });
+
+  it("another ship's master lies as he did", () => {
+    const { letsDraw: _, ...others } = LIMITS;
+    const { r, fills } = lyingBy(others);
+    expect(fills).toBe(0);
+    expect(r.events.filter((e) => e.type === "DroppedAway")).toEqual([]);
   });
 });

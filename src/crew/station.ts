@@ -147,6 +147,9 @@ export interface StationTask extends StationOrder {
   refilled?: boolean;
   /** He has said that he heaves to by her and lets her draw ahead (T177): once for the order. */
   hoveSaid?: boolean;
+  /** When he last hove to by her (s), and (T191) by a ship lying to, that he has said he dropped away from her, and that he has to be often at it. */
+  layTo?: number;
+  dropped?: { often?: true };
   /** She has lowered her sails and lies to: he has seen it (and will say once more where we lie by her). */
   lying?: boolean;
   /** For the god view: the station point he steers for (null when matching her speed) and the speed through the water he wants (m/s). */
@@ -253,7 +256,9 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   // Where he reckons she is now, her way, and her frame (her course; her heading if she lies still).
   const her = reckonedPlace(reck, now);
   const v = { x: est.east!, y: est.north! };
-  const course = est.speed! > 0.5 * KNOT ? est.course! : task.target.heading;
+  // A ship lying to under bare poles drifts, and has no course: her beam is where her head puts it, not her drift (T191).
+  const drifts = !!task.target.lyingTo && !task.target.boat;
+  const course = est.speed! > 0.5 * KNOT && !drifts ? est.course! : task.target.heading;
   const C = (course * Math.PI) / 180, f = { x: Math.sin(C), y: Math.cos(C) }, s = { x: Math.cos(C), y: -Math.sin(C) };
   const offset = { ahead: (ship.x - her.x) * f.x + (ship.y - her.y) * f.y, starboard: (ship.x - her.x) * s.x + (ship.y - her.y) * s.y };
   const range = Math.hypot(offset.ahead, offset.starboard);
@@ -442,9 +447,11 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(want.x, want.y))), ship, her, env, closestToWind(crew.weatherliness.closeHauledTwa, env));
     if (steerStation(crew, ship, env, heading, cls, inArc, dt)) return events;
     const off = Math.abs(norm180(heading - ship.heading));
+    // By a ship lying to (T191), going to his station or back to it, he keeps way enough to turn, and to work to windward.
+    const back = lying && sailing;
     // Turning toward it, he keeps steerage way; on it, as slow as the sail allows.
-    // (Filling away from lying hove to by her, more: at a knot he kept most of his canvas spilled, and lay dead (T177).)
-    const u = off > 45 ? (sailing && !lying ? TURNING_KN : MIN_WAY_KN) * KNOT : Math.max(0, (want.x * h.x + want.y * h.y) - (env.current.east * h.x + env.current.north * h.y));
+    // (More for our own master: at a knot, most of his canvas spilled, she lay dead (T177), or would not answer her helm and stood on for ever (T191).)
+    const u = off > 45 ? (back ? BACK_KN : sailing ? TURNING_KN : MIN_WAY_KN) * KNOT : Math.max(0, (want.x * h.x + want.y * h.y) - (env.current.east * h.x + env.current.north * h.y));
     task.view = { point: { ...point }, want: u };
     if (!task.captains) events.push(...keepSpeed(task.keeper, crew, ship, cls, env, u, dt, task.limits, holding(u)).filter((x) => !(x.type === "SpeedBeyond" && (x.why === "overrun" || x.why === "handy"))));
     // There, he heaves to and lies by her: a ship cannot lie still under sail any other way.
@@ -458,10 +465,10 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     // So too by a vessel making a little way, steering for his station (T177): waiting until he was there and under two
     // knots, he ran past it at the slowest his spilling would hold her, and was half an hour working back.
     const carries = lying || (sailing && off <= 45);
-    const on = crossing ? [] : onStation(task, carries ? Math.max(0, short - heaveToCarry(ship, env) * (lying ? 1 : ROUNDING)) : short, distance, range, carries ? 0 : Math.abs(ship.u), true);
+    const on = crossing ? [] : onStation(task, carries ? Math.max(0, short - heaveToCarry(ship, env) * (lying && !back ? 1 : ROUNDING)) : short, distance, range, carries ? 0 : Math.abs(ship.u), true);
     // His station abreast of him or astern, by her course, he does not turn round for it: he heaves to and lets her draw ahead.
     const passed = !crossing && sailing && !lying && short < PASSED_WITHIN && e.x * f.x + e.y * f.y < 0;
-    if (on.length || passed) task.lieTo = true;
+    if (on.length || passed) { task.lieTo = true; task.layTo = now; }
     if ((on.length || passed) && sailing && !lying) {
       if (!task.hoveSaid) {
         task.hoveSaid = true;
@@ -474,7 +481,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
       task.reported = true;
       if (on.length) { task.refilled = false; return events; }
     }
-    return [...events, ...on.map((x) => (lying && x.type === "OnStation" ? { ...x, lying: true } : x))];
+    return [...events, ...on.map((x) => (lying && x.type === "OnStation" && !task.dropped ? { ...x, lying: true } : x))];
   }
   // Never turn round to drop back: some way along her course, and no more than MOST_OFF off it.
   // (Measured from the station's way less its swing round her: going round her is never a reason to turn round.)
@@ -590,6 +597,11 @@ const DRAWS_KN = 0.3;
 const PASSED_WITHIN = 1.5 * CABLE, LET_HER_DRAW = 3 * CABLE;
 /** Turning for his station by such a vessel, the way he asks for (kn). */
 const TURNING_KN = 2;
+/**
+ * Turning for his station by a ship lying to, the way he keeps (kn; T191, measured): at a knot he sagged to leeward faster
+ * than he gained; and at two, his canvas spilled, she would not always bear away, and stood on for ever.
+ */
+const BACK_KN = 3;
 /** Heaving to by such a vessel from off the wind she rounds up as she loses her way: how much of the carry is toward the station (measured, T177). */
 const ROUNDING = 0.5;
 /**
@@ -604,17 +616,41 @@ export const DRAWN_OFF = CABLE / 2;
 
 /**
  * Hove to on station by a vessel making a little way, she has drawn off (T141): his station, where it lies now by her
- * head (astern of her, or on its bearing from her bow), is more than `DRAWN_OFF` from us. A vessel lying to, a boat,
- * or a station that is a close or a separation, never.
+ * head (astern of her, or on its bearing from her bow), is more than `DRAWN_OFF` from us. By a ship lying to he drops away himself
+ * (T191): our own master looks for that too (`droppedOff`). By a boat, or for a close or a separation, never.
  */
-export function stationDrawnOff(task: StationTask, ship: { x: number; y: number }): boolean {
+export function stationDrawnOff(task: StationTask, ship: { x: number; y: number }, now: number): boolean {
   const her = task.target;
   // (Not a boat: lying by her he waits for her, and a boat recalled pulls to him.)
-  if (her.lyingTo || her.boat || Math.hypot(her.east, her.north) < 0.1 * KNOT) return false;
+  if (her.boat || (!her.lyingTo && Math.hypot(her.east, her.north) < 0.1 * KNOT)) return false;
   const off = offStation(task, ship);
   if (off === null) return false;
+  if (her.lyingTo) return letsHerDraw(task) && off.dist > droppedOff(task) * (now - (task.layTo ?? 0) < LIES_FOR ? 2 : 1);
   // Only once his station has drawn ahead of him along her course (T177): before that he would have to turn round for it.
   return letsHerDraw(task) ? off.ahead > DRAWN_OFF || off.dist > LET_HER_DRAW : off.dist > DRAWN_OFF;
+}
+
+/**
+ * Hove to by a ship lying to, he fills and stands back when he is this far from his station (m; T191, ESTIMATE): half its
+ * distance from her, so that a prize yawing 30 degrees as she lies does not set him moving, and a cable at least.
+ */
+const droppedOff = (task: StationTask) => Math.max(CABLE, (!task.at ? 0 : "range" in task.at ? task.at.range : task.at.astern) / 2);
+/** Hove to again he lies so at least this long (s), unless he drops twice as far: it is not worth the hands' work sooner (ESTIMATE). */
+const LIES_FOR = 600;
+/** Having dropped so far within this of heaving to (s), he tells the captain that he cannot keep his station lying to (ESTIMATE). */
+const OFTEN = LIES_FOR;
+
+/**
+ * He fills away to go back to his station (`stationDrawnOff`). By a ship lying to he says so the first time, and says when he
+ * is on station again; after that nothing, but once, that he is often at it.
+ */
+export function standsBack(task: StationTask, now: number): CrewEvent[] {
+  if (!task.target.lyingTo) { task.refilled = true; return []; }
+  if (!task.dropped) { task.dropped = {}; task.reported = false; return [{ type: "DroppedAway" }]; }
+  task.refilled = true;
+  if (task.dropped.often || now - (task.layTo ?? now) >= OFTEN) return [];
+  task.dropped.often = true;
+  return [{ type: "DroppedAway", often: true }];
 }
 
 /** Hove to short of his station with way still on (T177), she has come to lie on it: said once, as any station is. */

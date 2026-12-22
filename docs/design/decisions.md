@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-22 (T191: keeping station on a ship lying to)
+
+- **He goes back when he is half his distance from her off his station, a cable at least** (an estimate). Hove to he drops down the wind on
+  a ship under bare poles, some ten metres a minute. Half the distance lets a prize yaw 30 degrees as she lies without moving him.
+- **He lies at least ten minutes between,** unless he drops twice as far. Measured, he fills two to six times in three hours.
+- **He says it the first time,** and says when he is on station again. If he drops twice as far within ten minutes, he says he cannot keep it lying to.
+- **A ship lying to has no course.** Her beam is where her head puts it. He had taken the way she drifted for her course.
+- **Our own master only,** as with letting a slow ship draw ahead (T177). He still waits for a boat of ours where he lies.
+
 ## 2026-12-22 (T189: closing her on one course)
 
 - **Far off, the close holds no line of bearing.** Until the last ten cables the master steers for where she will be, on one

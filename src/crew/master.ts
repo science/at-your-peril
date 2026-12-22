@@ -9,7 +9,7 @@
  */
 import { norm180 } from "../core/angles.ts";
 import { stepAlongside, type AlongsideTask } from "./alongside.ts";
-import { arrivedBy, stationDrawnOff, stepStation, type StationTask } from "./station.ts";
+import { arrivedBy, standsBack, stationDrawnOff, stepStation, type StationTask } from "./station.ts";
 import { stepMatchCourse, type CourseTask } from "./match-course.ts";
 import { createKeeper, keepSpeed, release, type KeepLimits, type SpeedKeeper } from "./speed-keeper.ts";
 import { createWatch, stepWatch, type Watch } from "./watch.ts";
@@ -204,10 +204,10 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
   else if (crew.task?.kind === "beat" && !crew.manoeuvre) events.push(...stepBeat(crew, crew.task, ship, env, cls));
   else if (crew.task?.kind === "alongside" && !crew.manoeuvre) events.push(...stepAlongside(crew, crew.task, ship, env, dt, cls));
   // Hove to by a vessel making a little way, she has drawn off: he fills away and closes her again (T141).
-  if (crew.station && cls && crew.manoeuvre?.kind === "heave-to" && crew.manoeuvre.done && stationDrawnOff(crew.station, ship)) {
+  if (crew.station && cls && crew.manoeuvre?.kind === "heave-to" && crew.manoeuvre.done && stationDrawnOff(crew.station, ship, crew.watch.t)) {
     crew.manoeuvre = null;
     for (const g of TRIM_GROUPS) ship.trim[g].mode = "auto";
-    crew.station.refilled = true;
+    events.push(...standsBack(crew.station, crew.watch.t));
   }
   // Hove to by her short of it, she has carried her way to his station (T177).
   if (crew.station && crew.manoeuvre?.kind === "heave-to") events.push(...arrivedBy(crew.station, ship));

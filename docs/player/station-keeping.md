@@ -321,6 +321,9 @@ knots".
   quickest way to stop a ship, and from five knots she still carries her way for more than a
   cable, so a station two cables astern leaves her about half a cable short of the vessel. The
   order stands while she lies there.
+- **By a ship lying to,** a prize under bare poles, say, he heaves to near his station. Hove to we drop
+  down the wind faster than she does, so every half hour or so he fills and stands back. He says so the
+  first time: "We've dropped away from Marie-Jeanne, sir: I'll fill and stand back to our station."
 - **A boat of ours in his way** that cannot keep clear of the ship (lying to, pulling, or in
   irons): he bears up or luffs to pass her, says so ("Bearing up to clear the cutter, sir."), and
   takes up his station again once she is past ([The ship's boats](boats.md)).
