@@ -22,6 +22,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { shotAndAim } from "../../src/orders/routines.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
+import { sweepsOut, sweepsPulling } from "../../src/orders/sweeps.ts";
 import { reachOf } from "../../src/orders/tactics.ts";
 import { runningRange, windwardChoice, windwardCourse, type WindwardFacts } from "../../src/orders/windward-fight.ts";
 import { ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
@@ -31,7 +32,7 @@ const ship = (w: World, id: string) => w.ships.find((x) => x.id === id)!;
 const cv = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
 
 /** The lugger, sound, the brig struck. */
-const facts = (o: Partial<WindwardFacts> = {}): WindwardFacts => ({ weatherlier: true, crippled: false, pressing: false, supporting: false, consortBeaten: true, ...o });
+const facts = (o: Partial<WindwardFacts> = {}): WindwardFacts => ({ weatherlier: true, crippled: false, pressing: false, supporting: false, consortBeaten: true, becalmed: false, ...o });
 
 describe("what she does (T171, 2 and 3)", () => {
   it("the brig struck, she runs to windward", () => {
@@ -41,6 +42,11 @@ describe("what she does (T171, 2 and 3)", () => {
   it("while the brig fights beside her she keeps her part under his orders; alone, or as now, she uses the weather gauge", () => {
     expect(windwardChoice(facts({ consortBeaten: false, supporting: true }))).toBeNull();
     expect(windwardChoice(facts({ consortBeaten: false }))).toBe("gauge");
+  });
+
+  it("in a calm there is no weather gauge to keep: alone she fights by the rules as before; the brig struck, she still runs", () => {
+    expect(windwardChoice(facts({ becalmed: true, consortBeaten: false }))).toBeNull();
+    expect(windwardChoice(facts({ becalmed: true }))).toBe("run");
   });
 
   it("no closer to the wind than the sloop, crippled, or pressing a beaten sloop, she fights by the rules as before", () => {
@@ -250,5 +256,26 @@ describe("our officers see it (T171, 4)", () => {
     // She knows where we are, by the test's word; none of our people can see her.
     captainOf(ship(w, "furet"))!.windward = { how: "run", since: w.t };
     expect(run(w, 60).filter((e) => e.type === "EscortHaulsWind")).toHaveLength(0);
+  });
+});
+
+describe("the brig struck, in a calm (T171, sweeps.md S7)", () => {
+  it("she gets her sweeps out and sweeps directly from the sloop; a breeze filling her sails, she lays them in and runs to windward", () => {
+    const w = scene({ up: 3 }), us = ours(w).ship, f = ship(w, "furet");
+    w.wind.meanSpeed = 0; w.wind.gust = 0; w.sea.waveHeight = 0;
+    f.ship.u = 0; us.u = 0;
+    const range = () => Math.hypot(f.ship.x - us.x, f.ship.y - us.y);
+    const run = (s: number) => { for (const end = w.t + s; w.t < end;) { us.u = 0; us.v = 0; stepWorld(w); } };
+    run(f.cls.sweeps!.outSeconds + 420);
+    expect(captainOf(f)!.windward?.how).toBe("run");
+    expect(sweepsPulling(w, f)).toBe(true);
+    const away = (Math.atan2(f.ship.x - us.x, f.ship.y - us.y) * 180) / Math.PI, before = range();
+    expect(Math.abs(norm180(f.ship.heading - away))).toBeLessThan(25);
+    run(300);
+    expect(range()).toBeGreaterThan(before + CABLE);
+    w.wind.meanSpeed = 10 * KNOT;
+    run(600);
+    expect(sweepsOut(f)).toBe(false);
+    expect(captainOf(f)!.windward?.how).toBe("run");
   });
 });

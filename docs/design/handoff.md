@@ -872,6 +872,8 @@ was decided.
 - **Found:** an order to close or fire on "the Furet" before she is made out stays on the sail first taken for her when
   the Furet is made out further off, and nobody says so (T184). Nobody says a chase can't be caught, or offers to go back
   for the struck brig (T185).
+- **In a calm** she has no gauge to keep: alone she fights by the old rules, and running she sweeps directly from the sloop
+  (`captainSweeps` is called from `fightWindward` too).
 - **No harm, said once** (`seen.ts`, `unhurtAt`): of a ship unhurt he says it again only once a gun has been fired between us.
 
 ### T173 part 5: a quicker ship's step (T16 round two) (2026-12-21, perf-survey worktree)

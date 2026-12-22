@@ -1644,7 +1644,7 @@ What the French make of you (help colours for the orders):
     merchants in its care. A merchant gives the alarm, then strikes if under your guns (a quarter
     mile, run out and bearing); else she makes for the brig's far side if clear, or the fog (ENE),
     seen or not; an escort struck or "every man": she runs.
-  - The escorts fight as consorts (the brig's signals told); he struck, she keeps to windward.
+  - The escorts fight as consorts (the brig's signals told); he struck, she's away: hunt her first.
 
 Prizes: a shot near a merchant may make her strike (timid at once, ordinary one in two, stubborn
 only when hit; a broadside always); an escort by her captain's decision. Struck, she is yours when

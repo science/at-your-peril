@@ -146,7 +146,7 @@ export function standsOnForWay(l: Look): boolean {
 }
 
 /** The true wind where she is is under a knot: nothing to keep out of the wind's eye for. */
-const becalmed = (l: Look): boolean => closestToWind(1, envOf(l.world, l.v.ship)) === 0;
+export const becalmed = (l: Look): boolean => closestToWind(1, envOf(l.world, l.v.ship)) === 0;
 
 /** Steer for a heading she can sail; tacking first if the shorter way round is through the wind. */
 /** Under this way (m/s, about two knots), a turn onto the other tack through the stern is a wear, not the helm alone (T164; ESTIMATE). */

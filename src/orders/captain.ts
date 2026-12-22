@@ -653,6 +653,7 @@ function fightWindward(l: Look, how: WindwardHow): void {
   c.pending = null;
   const seen = judgedLook(l);
   c.status = runWindward(seen, how);
+  captainSweeps(l.world, l.v);
   workGuns(seen);
 }
 

@@ -10,6 +10,8 @@
  *   not yaw to bring one to bear: it would cost her ground, and ground is what saves her.
  * - **Alone with her consort still fighting** (`--escorts as-now`, or he is out of her sight) she does not desert him: she
  *   keeps the weather gauge, outside the sloop's carronades and within her own long guns.
+ * - **In a calm** there is no wind to work to: running she sweeps directly from the sloop (sweeps.md, S7), and alone she
+ *   fights by the rules as before.
  * - **Crippled,** or pressing a beaten sloop (press.ts), she fights by the rules as before.
  *
  * It is a state of her captain's (`Captain.windward`), not one of the plans a live provider is asked about (`PLANS`), and
@@ -23,7 +25,7 @@ import { captainOf, type Captain, type Look } from "./captain.ts";
 import { clarity, vesselTarget } from "./clarity.ts";
 import { consortOf } from "./consort.ts";
 import { spokenName } from "./known.ts";
-import { LIGHT_WAY_KN } from "./routines.ts";
+import { becalmed, LIGHT_WAY_KN } from "./routines.ts";
 import { sightOf } from "./sight.ts";
 import { reachOf } from "./tactics.ts";
 import type { GameEvent } from "./types.ts";
@@ -42,6 +44,8 @@ export interface WindwardFacts {
   /** Her consort fights beside her under the commodore's orders, in her sight. */
   supporting: boolean;
   consortBeaten: boolean;
+  /** No wind where she lies: no gauge to keep. */
+  becalmed: boolean;
 }
 
 /**
@@ -55,7 +59,7 @@ export const CRIPPLED_SHARE = 1 / 3;
 export function windwardChoice(r: WindwardFacts): WindwardHow | null {
   if (!r.weatherlier || r.crippled || r.pressing) return null;
   if (r.consortBeaten) return "run";
-  return r.supporting ? null : "gauge";
+  return r.supporting || r.becalmed ? null : "gauge";
 }
 
 /** Whether she lies closer to the wind than her enemy, as her captain knows the two rigs. */
@@ -84,6 +88,7 @@ export function windwardFacts(l: Look): WindwardFacts | null {
   return {
     weatherlier: weatherlier(l), crippled: crippled(v), pressing: !!c.pressing,
     supporting: !!seen && seen.lost === undefined, consortBeaten: !!mate?.rulings?.beaten,
+    becalmed: becalmed(l),
   };
 }
 
@@ -102,13 +107,14 @@ export function runningRange(mine: ShipClass, hers: ShipClass): { near: number; 
 
 /**
  * The course she wants (deg). Running, or with the sloop near or the gauge in doubt: close-hauled on the tack that takes
- * her from the sloop. Keeping the gauge, the sloop beyond `far`: down to a place to windward of the sloop where she will
+ * her from the sloop; in a calm, directly from the sloop. Keeping the gauge, the sloop beyond `far`: down to a place to windward of the sloop where she will
  * be; else the sloop abeam. `close` is the nearest she can steer to the wind.
  */
 export function windwardCourse(l: Look, how: WindwardHow, close: number): number {
   const { me, her, f } = l, from = f.wind.from;
   const cos = (a: number, b: number) => Math.cos((norm180(a - b) * Math.PI) / 180);
   const now = norm180(me.heading - from) >= 0 ? 1 : -1, away = bearingTo(her, me);
+  if (becalmed(l)) return away;
   // With too little way to go about smartly she stands on, as the other captains do in light airs (routines.ts).
   const way = toKnots(Math.hypot(me.east, me.north)) >= LIGHT_WAY_KN;
   const tack = way && cos(from - now * close, away) - cos(from + now * close, away) > TACK_GAIN ? -now : now;
