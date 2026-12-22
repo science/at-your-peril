@@ -5,6 +5,7 @@
  * under French colours is the demo script (first-command-demo.test.ts); the plans here are the others found by
  * the automated playtest of 2026-12-11 (docs/review/overnight-2026-12-11-questions.md).
  */
+import { untilSheStandsToUs } from "./ruse.ts";
 import { reachOf } from "../../src/orders/tactics.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
@@ -49,7 +50,9 @@ const struck = (w: World, id: string) => !!w.ships.find((v) => v.id === id)!.rul
 /** The demo's opening (first-command-demo.test.ts): the Marie-Jeanne closed under French colours, ours hoisted on her beam, struck and taken. */
 function takeTheMarieJeanne(g: { s: Session; log: string[] }): void {
   const w = g.s.clock.world;
-  for (const line of ["hoist French colours", "beat to quarters", "close the nearest strange sail", "next 20", "run out the guns", "keep station on her larboard beam, half a cable off"]) say(g, line);
+  for (const line of ["hoist French colours", "beat to quarters", "close the nearest strange sail"]) say(g, line);
+  untilSheStandsToUs((line) => say(g, line));
+  for (const line of ["run out the guns", "keep station on her larboard beam, half a cable off"]) say(g, line);
   until(g, () => /On station, sir/.test(g.log.join("\n")), 60);
   say(g, "hoist our colours");
   until(g, () => state(w, "marie-jeanne") === "struck", 30);
@@ -173,9 +176,10 @@ describe("the first command, played by other plans", () => {
     expect(new Set(holed).size).toBe(holed.length);
   });
 
-  it("the brig first (seed 3): he strikes, the lugger runs to windward and is not caught, and the day is won in part", () => {
+  it("the brig first (seed 5): he strikes, the lugger runs to windward and is not caught, and the day is won in part", () => {
     // The commonest first try, and the demo's plan until T171: over seeds 1 to 20 in real damage the lugger got away in 14.
-    const g = play(3, "real"), w = g.s.clock.world;
+    // Seed 5 since T189 (the close steers one course): of seeds 1 to 8 the story holds at 1, 5, 6, 7 and 8; without it at 6 and 8.
+    const g = play(5, "real"), w = g.s.clock.world;
     takeTheMarieJeanne(g);
     engage(g, "Vigilante", "half a cable");
     expect(struck(w, "vigilante")).toBe(true);

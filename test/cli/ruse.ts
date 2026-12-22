@@ -32,3 +32,14 @@ export function hoistOnHerBeam(s: Session, say: Say = said): void {
   for (let i = 0; i < 30 && !struck(s); i++) say(s, "wait 1");
   if (!struck(s)) throw new Error("the Marie-Jeanne never struck");
 }
+
+/**
+ * The master closing the Marie-Jeanne, a minute at a time until she takes us for a friend and stands towards us, as a
+ * captain would wait, up to `limit` minutes. She comes when her master reads our French colours, which she cannot while
+ * they stream edge-on to her; closing her nearly before the wind that may take over 20 minutes (T189).
+ */
+export function untilSheStandsToUs(say: (line: string) => string | string[], limit = 40): string {
+  let said = "";
+  for (let i = 0; i < limit && !/standing towards us/.test(said); i++) said += [say("wait 1")].flat().join("\n") + "\n";
+  return said;
+}

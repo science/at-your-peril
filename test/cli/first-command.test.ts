@@ -5,7 +5,7 @@
  * captain's letter.
  */
 import { knowTheFrench } from "../support/briefed.ts";
-import { KEEP_ON_HER_BEAM } from "./ruse.ts";
+import { KEEP_ON_HER_BEAM, untilSheStandsToUs } from "./ruse.ts";
 import { describe, expect, it } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -40,7 +40,7 @@ describe("the first command, played", () => {
     say(s, "beat to quarters");
     expect(say(s, "close the Marie-Jeanne")).toContain("Close Marie-Jeanne to a cable");
     // She comes in her own time (T114): her people read our colours, and her master thinks it over.
-    const came = say(s, "next 20");
+    const came = untilSheStandsToUs((line) => say(s, line));
     expect(came).toContain("Officer of the watch: Marie-Jeanne has made sail and is standing towards us, sir. She takes us for a friend.");
     expect(came).toMatch(/\(Master\): Look at 'em come about, sir, like ducklings to the old duck/);
     say(s, "run out the guns");

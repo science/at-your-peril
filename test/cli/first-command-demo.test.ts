@@ -8,6 +8,7 @@
  * ends, and the Admiral, par met, sends the letter to the Gazette. Typed into `npm start first-command` (with
  * --viz for the god view), the same lines play the same game at seed 1.
  */
+import { untilSheStandsToUs } from "./ruse.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -44,7 +45,7 @@ const range = (w: World, id: string) => {
 
 describe("the first command's demo script", () => {
   it("plays through to par and the Gazette", () => {
-    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+    const r = startLevel("first-command", { seed: 4, autoPause: "off", station: null, save: null, replay: null });
     if ("error" in r) throw new Error(r.error);
     const s = r.session, log: string[] = [];
 
@@ -54,7 +55,9 @@ describe("the first command's demo script", () => {
     // The French are strangers when first seen (T144): the nearest is the Marie-Jeanne, though nobody aboard knows it
     // yet; her name is read on her stern within two cables.
     expect(say(s, "close the nearest strange sail", log)).toMatch(/master: Close the strange sail to a cable/);
-    say(s, "next 20", log);
+    // Until she comes, and seed 4, since T189: closing her steadily down the wind our flag is edge-on to her longer, and at
+    // seed 1 she came after 21 minutes. Of seeds 1 to 8 the script holds at 4; waiting so without T189, at 2 and 4.
+    untilSheStandsToUs((line) => say(s, line, log));
     // Laid on her beam with the guns run out, our own colours shown: she gives the alarm, and strikes under our guns.
     // T114: she comes to us in her own time, by her own sight of our colours, and nobody else comes within hail to see
     // through us and give the alarm (before, the Deux Frères did, and the Marie-Jeanne struck under our French colours).

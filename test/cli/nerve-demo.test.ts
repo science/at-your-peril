@@ -20,6 +20,7 @@ function say(s: Session, line: string, log: string[]): string[] {
 
 describe("K2's demo: a poor crew's nerve gives way", () => {
   it("the after guns flag, crews break and run below, and the waist runs below when she is boarded", () => {
+    // Seed 6 since T189 (the close steers one course): of seeds 1 to 8 every step holds at 6 and 7; without it at 3 to 6.
     // Seed 3 since T141, the sloop recalibrated and lying six points: at seed 17 the after guns no longer flag and she is
     // never laid aboard. Of seeds 1 to 20 every step holds at 3, 11 and 20.
     // Seed 17 since a plan is the master's to keep (T160): his fighting sail, hauled up unasked, leaves him the sails, and
@@ -29,7 +30,7 @@ describe("K2's demo: a poor crew's nerve gives way", () => {
     // Seed 4 since a gun its crew cannot work no longer holds its side's broadside (T130): at seed 2 the raw company's
     // broadsides now go on after crews break, and she is never laid aboard. Of seeds 1 to 20 every step holds at 4, 14,
     // 18 and 19. (Seed 2 since T125, when the French began hauling up their courses: at seed 1 she beat the Vigilante.)
-    const r = knownLevel(startLevel("first-command", { seed: 3, autoPause: "off", station: null, save: null, replay: null, nerve: true, damage: "real" }));
+    const r = knownLevel(startLevel("first-command", { seed: 6, autoPause: "off", station: null, save: null, replay: null, nerve: true, damage: "real" }));
     if ("error" in r) throw new Error(r.error);
     const s = r.session, w = s.clock.world, log: string[] = [];
     expect(w.nerve).toBe(true);

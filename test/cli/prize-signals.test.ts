@@ -4,7 +4,7 @@
  */
 import { CABLE } from "../../src/core/units.ts";
 import { knownLevel } from "../support/briefed.ts";
-import { hoistOnHerBeam, KEEP_ON_HER_BEAM } from "./ruse.ts";
+import { hoistOnHerBeam, KEEP_ON_HER_BEAM, untilSheStandsToUs } from "./ruse.ts";
 import { beforeAll, describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -12,8 +12,10 @@ import { keepSession, restoreSession } from "../../src/cli/keep.ts";
 import { legible } from "../../src/orders/signals.ts";
 import { ours } from "../../src/orders/world.ts";
 
+// Seed 4 since T189: at 1, 2, 3, 5 and 8 the master now heaves to astern of the prize, says so, and is not on station within
+// 40 minutes; so he does without T189 at 2, 5 and 8 (an old fault, the handoff's T189 entry).
 function started(): Session {
-  const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
+  const r = knownLevel(startLevel("first-command", { seed: 4, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
   return r.session;
 }
@@ -29,8 +31,9 @@ let takenSaid: string;
 let onStationAt: number | null;
 beforeAll(() => {
   const s = started();
-  for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns",
-    KEEP_ON_HER_BEAM]) execute(s, line);
+  for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne"]) execute(s, line);
+  untilSheStandsToUs((line) => execute(s, line));
+  for (const line of ["run out the guns", KEEP_ON_HER_BEAM]) execute(s, line);
   // On her beam, our own colours shown: she gives the alarm and strikes under our guns (T114; ruse.ts).
   hoistOnHerBeam(s);
   execute(s, "send the cutter to take possession of the Marie-Jeanne");

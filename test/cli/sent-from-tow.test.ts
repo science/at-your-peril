@@ -6,7 +6,7 @@
 import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
-import { hoistOnHerBeam } from "./ruse.ts";
+import { hoistOnHerBeam, untilSheStandsToUs } from "./ruse.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { officerOf } from "../../src/orders/boat-officer.ts";
@@ -41,7 +41,7 @@ function toTheStrike(tow: boolean): { s: Session; log: string[] } {
   say(s, "hoist French colours", log);
   say(s, "beat to quarters", log);
   say(s, "close the Marie-Jeanne", log);
-  say(s, "next 20", log);
+  untilSheStandsToUs((line) => say(s, line, log));
   say(s, "run out the guns", log);
   say(s, "keep station on the Marie-Jeanne's larboard beam, half a cable off", log);
   // Towed before the escorts are engaged: with way on she is lowered when the way comes off, beside the merchant.
