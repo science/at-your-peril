@@ -11,6 +11,7 @@ import { DETAIL_RANGE } from "../../src/orders/seen.ts";
 import { rulingsOf, stepRulings, type Ruling } from "../../src/orders/rulings.ts";
 import { tonsPerFoot } from "../../src/orders/water.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { gunsOf } from "../../src/orders/guns.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { describeEvent } from "../../src/present/text.ts";
 
@@ -84,6 +85,21 @@ describe("her damage, as seen from our deck", () => {
     beatToQuarters(w);
     beatToQuarters(w, her);
     expect(seen(w, 610).filter((x) => /as she looks|no harm/.test(x))).toEqual(["First lieutenant: The Vigilante shows no harm that I can see, sir."]);
+  });
+
+  it("still unhurt, he does not say it again while neither ship has fired since; a gun fired, and he does (T171)", () => {
+    // The lugger run to windward out of reach: "The Furet shows no harm that I can see, sir" every ten minutes for two hours.
+    const w = near(), her = brig(w);
+    rulingsOf(her);
+    beatToQuarters(w);
+    beatToQuarters(w, her);
+    const looks = (s: number) => seen(w, s).filter((x) => /as she looks|no harm/.test(x));
+    expect(looks(610)).toHaveLength(1);
+    expect(looks(3000)).toEqual([]);
+    gunsOf(her).lastFired = w.t;
+    expect(looks(1200)).toHaveLength(1);
+    her.ship.sails["fore-topsail"] = { ...her.ship.sails["fore-topsail"]!, lost: true };
+    expect(looks(1200).length).toBeGreaterThan(0);
   });
 
   it("water in her: the master sees her low in the water", () => {

@@ -40,6 +40,8 @@ export interface SeenOfHer {
   /** In the fight, when the first lieutenant next says how she looks, and her men down when he last did (T81, 11). */
   reportAt?: number;
   menSeen?: number;
+  /** When he last said she shows no harm (T171): not said again till a gun has been fired between us, or she is harmed. */
+  unhurtAt?: number;
   /** Her people as told (K4): 1 leaving her guns, 2 her deck emptying. */
   people?: 1 | 2;
   /** Her captain told carried below (T139 part 4). */
@@ -145,7 +147,12 @@ export function lookAtHer(world: World, her: Vessel): GameEvent[] {
     s.reportAt ??= world.t + LOOKS_EVERY_S;
     if (world.t >= s.reportAt - 1e-9) {
       s.reportAt = world.t + LOOKS_EVERY_S;
-      out.push(howSheLooks(world, us, her, s));
+      const looks = howSheLooks(world, us, her, s), at = s.unhurtAt;
+      if (!unhurt(looks)) delete s.unhurtAt;
+      else if (at === undefined || Math.max(us.guns?.lastFired ?? -Infinity, her.guns?.lastFired ?? -Infinity) >= at) s.unhurtAt = world.t;
+      // Unhurt still, and no gun fired either way since he said so: she is out of the fight, and he does not say it again
+      // (the lugger run to windward, T171: every ten minutes for two hours).
+      if (!unhurt(looks) || s.unhurtAt === world.t) out.push(looks);
     }
   } else delete s.reportAt;
   return out;
@@ -215,6 +222,9 @@ export function herHarm(her: Vessel, range = Infinity, glass = false): HarmSeen 
   if (log.filter((x) => x.kind === "rigging").length >= RIGGING_CUT) seen.rigging = true;
   return seen;
 }
+
+/** Whether a look of hers shows no harm at all. */
+const unhurt = (e: GameEvent): boolean => Object.entries(e.data ?? {}).every(([k, x]) => ["vessel", "name", "by"].includes(k) || !x || (Array.isArray(x) && !x.length));
 
 /** The first lieutenant's report of how she looks: her sails shot away and split, masts gone, her fire, her trim, men falling. */
 function howSheLooks(world: World, us: Vessel, her: Vessel, s: SeenOfHer): GameEvent {

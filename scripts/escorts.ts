@@ -113,7 +113,7 @@ export interface Game {
 const ship = (w: World, id: string) => w.ships.find((v) => v.id === id)!;
 const apart = (w: World, id: string) => { const a = ours(w).ship, b = ship(w, id).ship; return Math.hypot(a.x - b.x, a.y - b.y); };
 const beaten = (w: World, id: string) => !!ship(w, id).rulings?.beaten;
-const over = (w: World) => (beaten(w, "vigilante") && beaten(w, "furet")) || !!sloopBeaten(w) || w.convoy?.ended === "taken";
+const over = (w: World) => (beaten(w, "vigilante") && beaten(w, "furet")) || !!sloopBeaten(w) || !!w.convoy?.ended;
 const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
 
 /**
