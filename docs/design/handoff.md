@@ -600,7 +600,8 @@ be quicker. Not tried.
 - **An order on deck answers the question it settles.** An order for the course or the sails has always closed an officer's question. One on
   deck (guns, boats, anchors) closed none: "Shall I send the cutter?" stayed in the prompt after "send the cutter", and the clock stayed
   stopped, until the next step of the world found its cause gone. `settles` (`src/orders/settles.ts`) says which order serves for which
-  proposal, for every proposal that is an order on deck. `src/cli/session.ts` closes the question when the order is taken up; refused, it stands.
+  proposal, for every proposal that is an order on deck. `src/cli/session.ts` closes the question when the order is taken up; refused, it stands. A new kind
+  of order must be listed there, or it does not compile.
 - **"Buoy the cable" before she is at anchor** is kept (`Vessel.buoyNext`) and done when the anchor is down (`stepAnchors`).
 - **Whose figure the depth is.** Offering to anchor, the master says "The chart gives twenty-five fathoms, sand" where the hand line found
   no bottom or has not been hove (`believedDepth`'s `noBottom`). The figure is the chart's with the tide added.

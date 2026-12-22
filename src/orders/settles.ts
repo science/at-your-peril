@@ -32,6 +32,25 @@ export function settles(act: DeckIntent, asked: OrderSpec): boolean {
     case "rally": return act.kind === "rally" && act.how === asked.deck.how;
     case "sweeps": return act.kind === "sweeps" && act.work === asked.work;
     case "bend": return act.kind === "bend" && !!act.up === !!asked.up && !!act.down === !!asked.down && act.storm === asked.storm;
-    default: return false;
+    case "pumps": return act.kind === "pumps" && !act.stop === !asked.stop;
+    case "signal-gun": return act.kind === "gun" && act.to === asked.to;
+    case "shiver": return act.kind === "trim-sail" && act.work === "shiver" && covers(act.groups, asked.groups);
+    case "fill": return act.kind === "trim-sail" && act.work === "fill" && covers(act.groups, asked.groups);
+    case "back-sails": return act.kind === "trim-sail" && act.work === "back" && covers(act.groups, asked.groups);
+    // The ship he would engage; not where the course goes with the guns (`from`), for the fire order moves the guns alone.
+    case "go-for": return act.kind === "fire" && !asked.from && act.target === asked.target;
+    case "make-for-port": return act.kind === "make-port";
+    case "another-night": return act.kind === "another-night";
+    // The helm's and the sails': any order of those closes the question (session.ts). A new kind of order must be put
+    // in one list or the other, or this does not compile.
+    case "steer": case "full-and-by": case "tack": case "wear": case "heave-to": case "refit": case "make-sail": case "carry-sail":
+    case "handle-sail": case "beat-to": case "sail-course": case "round": case "make-for": case "chase": case "bring-to": case "lay-aboard":
+    case "keep-station": case "keep-speed": case "match-course": case "under-way":
+    // Ended by a rule of its own (officers.ts, `hook-on-with-way`), or by nothing but an answer.
+    case "hook-on": case "leave-the-day": case "risk-boat": case "wait-for-light": case "yaw-beyond":
+      return false;
   }
 }
+
+/** Whether the sails ordered take in those asked about; none named is every sail. */
+const covers = (ordered: readonly string[] | undefined, asked: readonly string[]): boolean => !ordered || asked.every((g) => ordered.includes(g));

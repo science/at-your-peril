@@ -77,6 +77,14 @@ describe("which order settles which offer", () => {
     ["the mast fished, asked of the leak", { kind: "repair", what: "mast" }, { kind: "repair", what: "leak" }, false],
     ["the leadsman stopped", { kind: "lead", what: "stop" }, { kind: "leadsman-out" }, true],
     ["the boat recalled", { kind: "boat", what: "recall", boat: "cutter" }, { kind: "recall-boat", boat: "cutter" }, true],
+    ["men to the pumps", { kind: "pumps" }, { kind: "pumps", from: "guns" }, true],
+    ["the pumps secured, asked for men", { kind: "pumps", stop: true }, { kind: "pumps" }, false],
+    ["a gun to windward", { kind: "gun", to: "windward" }, { kind: "signal-gun", to: "windward" }, true],
+    ["every sail filled, asked of one", { kind: "trim-sail", work: "fill" }, { kind: "fill", groups: ["main"], name: "the main topsail" }, true],
+    ["the main shivered, asked of the mizzen", { kind: "trim-sail", work: "shiver", groups: ["main"] }, { kind: "shiver", groups: ["mizzen"], name: "the mizzen topsail" }, false],
+    ["fire at the ship he would engage", { kind: "fire", how: "as-they-bear", target: "furet" }, { kind: "go-for", target: "furet", name: "Furet" }, true],
+    ["fire at another", { kind: "fire", how: "as-they-bear", target: "vigilante" }, { kind: "go-for", target: "furet", name: "Furet" }, false],
+    ["an order on deck, asked about the course", { kind: "cease-fire" }, { kind: "tack" }, false],
     ["the sweeps out", { kind: "sweeps", work: "out" }, { kind: "sweeps", work: "out" }, true],
   ])("%s", (_, act, proposal, yes) => {
     expect(settles(act, proposal)).toBe(yes);
