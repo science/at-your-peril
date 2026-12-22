@@ -84,21 +84,44 @@ copy of the step:
 It is a real effect, a small one, and not the cure. A ship of three masts has its centre near her middle, so it would move
 the frigates hardly at all.
 
+**What a brig really set in a gale.** The one brig's record found so far is Dana's, in *Two Years Before the Mast*: the
+*Pilgrim*, a merchant brig, off Cape Horn in November 1834. She is forty years late, and not a man-of-war. Her
+"trysail" is taken here for her gaff mainsail, the sail this page calls the boom mainsail.
+
+- **Beating to windward** (6 November): "under close-reefed top-sails, balance-reefed trysail, and fore top-mast
+  stay-sail". This is the plan recommended below, from a second source. Tried on ours at two seeds: the Albatross lies at
+  67 in forces 6 and 7, the gun-brig at 67 and 68.
+- **Hove to** (5 November): "close-reefed the fore-topsail, and furled the main, and hove her to". So a fore topsail
+  alone, and nothing aft. Another small brig, hove to off California, lay under a double-reefed fore topsail.
+- He also names "the storm-sails", and does not say which they were. No source found has a brig lying to under two storm
+  staysails and nothing else, which is what our plan sets.
+
+**Ours will not lie to under a fore topsail alone.** Both brigs fall off past 120 degrees in force 6 and run nearly before
+the wind in force 8, the wheel hard over. Holding the yards braced sharp up does not cure it. So something in our brigs'
+balance is wrong besides the missing sail, and the balance reef hides it rather than mends it. Where the fault lies is not
+known. Two figures to look at first: the centre of her side force (`clrX`, above), and the wind on her hull and masts
+(`windageArea`), which is 15 m² for both brigs, at the lower bound of the calibration, against the frigate's 103.5. Under
+bare poles in force 8 ours moves through the water at a third of a knot, which looks too little.
+
+Other plans tried, in forces 6 to 9: the balanced boom mainsail alone, and with the fore topmast staysail, both end in
+irons. Under bare poles both brigs lie between 65 and 77 degrees off the wind. A reefed foresail alone was not tried.
+
 ## 1. The brigs' short sail (first)
 
 - **Close-reefed topsails, with and without the courses:** add the boom mainsail, balance-reefed. It wants a fourth reef
   of 27% and its own centre, since the sail that is left lies further aft.
 - **Three reefs** to leave 50% and not 45, by Steel. A small change to plans that are right now; it can be left.
-- **Storm staysails:** a smaller sail than that. The game has one already and never sets it: `src/ship/storm.ts` gives a
-  brig a main trysail in the boom mainsail's place when storm canvas is bent, but no short plan of hers sets that place.
-  At 85 m² it is also too large. A trysail of about 38 m² balances her. That figure is ours, found by trial; Steel
-  describes the trysail for cutters and sloops, and the logs of 1805 have ships setting one in the gale after Trafalgar.
+- **Storm staysails:** leave this plan as it is for now. The books' plan for the same weather is a close-reefed fore
+  topsail alone, and ours cannot lie to under it until the balance above is understood. A trysail of about 38 m² does
+  balance the staysails, but that size was found by trial and has no source. The storm main trysail the game already has
+  (`src/ship/storm.ts`) is 85 m², too large, and no short plan of a brig sets it.
 - **The windage's turning moment:** a figure for each class, nought unless given, and given to the brigs alone.
 
 The lugger, the chasse-marée and the cutter need the same look at their short sail; they were not measured.
 
-**For the user:** the balance-reefed mainsail under topsails is recommended, on Steel's and Falconer's word. The trysail
-under storm staysails is the smaller question, since a brig is seldom under them.
+**For the user:** the balance-reefed mainsail under close-reefed topsails is recommended, on the word of Steel, Falconer
+and Dana. The brigs' balance under a fore topsail alone is a second question: whether to look for that fault first. Mending
+it may change how both brigs sail at all times, and so their calibration, which the reef does not.
 
 **Cost.** The step: one term, nought for the other classes. The keeper: nothing. The words: a "balance reef" in the
 master's reports and the help. The god view and the deck: the reefed sail drawn as three-cornered, which can wait. The
