@@ -1426,7 +1426,7 @@ the cove bears south, two miles", two bearings ("the west point bears SW, the ea
 close in.
 
 At the landing your officers say what they see of the surf as you stand in ("how is the surf?" asks
-them again), and on a bad night the first lieutenant asks: "Shall we risk it, or come back tomorrow?" The clock waits for you.
+them again). On a bad night the first lieutenant asks: "Shall we risk it, or come back tomorrow?"
   risk it (or yes)              the boat goes in when you order her
   come back tomorrow (or no)    you stand out to sea, and the night is over
 While the boat is away say next: time runs on until something happens (the boat sighted, a light, a
