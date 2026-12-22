@@ -3,6 +3,7 @@
  * officer, by what the ship knows (known.ts, stages.ts). The Jeune Adèle was "a strange sail", "the lugger" and
  * "a chasse-marée" in one list, "Jeune Adèle" before she was sighted, and her striking was told twice.
  */
+import { hookOnWhen } from "../../src/crew/boats.ts";
 import { knowTheFrenchIn, knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
@@ -151,6 +152,7 @@ describe("our own boats", () => {
     const w = knowTheFrenchIn(createFirstCommand(3));
     keepKnown(w, ours(w));
     expect(hoistOut(w, "jolly-boat")).toMatchObject({ ok: true });
+    hookOnWhen(ours(w).boats, "now"); // under way, she would wait at the falls (T187, 5)
     sail(w, 900);
     const boat = w.ships.find((v) => v.id === "jolly-boat")!, us = ours(w);
     expect(boat).toBeDefined();

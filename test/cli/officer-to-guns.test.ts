@@ -3,6 +3,7 @@
  * steady the gun crews took four lines. The order is read in one line; a question back keeps what the first line
  * said; a bare choice answers an open "Which, sir?"; and an officer away in a boat is neither offered nor sent.
  */
+import { hookOnWhen } from "../../src/crew/boats.ts";
 import { knownLevel } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
@@ -21,6 +22,7 @@ const say = (s: Session, l: string, given?: Reply) => execute(s, l, given).join(
 /** The cutter away from the ship, Mr Lisle in her (not alongside on the boat rope). */
 function cutterAway(w: World): void {
   if (!hoistOut(w).ok) throw new Error("no cutter");
+  hookOnWhen(ours(w).boats, "now"); // under way, she would wait at the falls (T187, 5)
   for (let i = 0; i < 2400 && !w.ships.some((v) => v.id === "first-cutter"); i++) stepWorld(w);
   delete ours(w).boatRope;
 }
