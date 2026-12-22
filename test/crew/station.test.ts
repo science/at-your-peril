@@ -328,6 +328,37 @@ describe("closing her from ahead, she astern of us and coming on (the user, 2026
   });
 });
 
+describe("closing her from far off, on one course (T189)", () => {
+  /** How far his heading ranges (deg) over `minutes`, and how much the range comes down (m). */
+  function steers(r: Run, minutes: number) {
+    const h0 = r.ship.heading, from = r.ranges[r.ranges.length - 1]!; let lo = 0, hi = 0;
+    for (let i = 0; i < minutes * 6; i++) { run(r, 10); const d = ((r.ship.heading - h0 + 540) % 360) - 180; lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    return { swing: hi - lo, closed: from - r.ranges[r.ranges.length - 1]! };
+  }
+  const close: StationOrder = { mode: "close", vessel: "hoy", until: CABLE };
+
+  // Two hundred metres off the line of bearing he had begun on, three miles from her, he swung his head 60 degrees to get
+  // back to it, ran past it, and swung back.
+  it("she standing across three miles off, he steers for where she will be and does not swing about it", () => {
+    const r = setup({ x: 0, y: 0, heading: 90, kn: 2.5 }, close, { x: 3900, y: 3600, heading: 150 });
+    run(r, 600);
+    const s = steers(r, 12);
+    expect(s.swing).toBeLessThan(40); // before: 90
+    expect(s.closed).toBeGreaterThan(1200);
+  });
+
+  // The line held in her frame went round with her as she turned, and his place on it with it, to the other side of her.
+  it("she turning after the order, he alters once for her new course and holds it", () => {
+    const r = setup({ x: 0, y: 0, heading: 296, kn: 2 }, close, { x: 2630, y: 5390, heading: 159 });
+    run(r, 600);
+    r.her.heading = 70;
+    run(r, 480); // the watch makes out her new course, and he comes round
+    const s = steers(r, 12);
+    expect(s.swing).toBeLessThan(40);
+    expect(s.closed).toBeGreaterThan(1200);
+  });
+});
+
 describe("closing an enemy that makes sternway, her head going round (the user's UAT, 2026-12-18)", () => {
   // Seed 27205 of the first command: "close with the Vigilante" with her two kilometres off to leeward, in irons and
   // drifting stern first, her head falling off through half the compass in six minutes. The Pelican ran at her for four

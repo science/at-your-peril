@@ -308,6 +308,13 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
       task.range = range;
       if (task.mode === "close") task.swing = { ...swingFrom(toDeg(Math.atan2(task.line.starboard, task.line.ahead))), range0: range };
     }
+    // Far off, before the swing begins, the line is the one we lie on now (T189). He steers for where she will be, on one
+    // course: with the line of bearing he began on to work back to, 200 m off it at three miles swung his head 60 degrees
+    // and he ran past it, and when she turned the line went round with her.
+    if (task.swing && range > 1 && range > until + (task.swing.byHead ? SWING_OVER_STILL : SWING_OVER)) {
+      task.line = { ahead: lo.ahead / range, starboard: lo.starboard / range };
+      task.swing = { ...swingFrom(toDeg(Math.atan2(task.line.starboard, task.line.ahead))), range0: range };
+    }
     // The line swung by how far the close has come, and how fast it swings for each metre closed (rad/m).
     let swingRate = 0;
     if (task.swing) {
