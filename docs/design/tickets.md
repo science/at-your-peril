@@ -1962,8 +1962,11 @@ The user's direction, with the coordinator's defaults:
      means to draw us off the Vigilante." Once each time she does it, and not again within half an hour (ESTIMATE; at ten minutes he
      said it nine times in the demo's fight), nor once she comes to board us.
    - The master's warning of a rake covers any enemy able to rake us, not only the ship we fight (the coordinator,
-     2026-12-21): named; not one struck, not cleared for action, or with no gun left to serve on the side that bears. He
-     offers no turn that would lay us open to the other: with none, he only warns.
+     2026-12-21): named; not one struck, not cleared for action, or with no gun left to serve on the side that bears. From
+     her he offers no turn that would lay us open to the ship we fight: he only warns. From the ship we fight he offers the
+     turn still, and says what it costs: "Shall we alter course eight points to starboard? But it opens our stern to the
+     Furet, sir." The other turn is never the safer: the two are opposite headings, so she would rake us on it too, by the
+     other end.
    - Her fire at our rigging, by the first lieutenant as he tells any change of an enemy's shot or aim (T106).
    - The god view shows her plan as it shows the others'.
 5. **Measure and tests:**

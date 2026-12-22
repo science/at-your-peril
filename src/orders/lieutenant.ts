@@ -364,7 +364,8 @@ const POINTS_WORDS = ["", "a point", "two points", "three points", "four points"
 function rakesComing(world: World): Seen[] {
   const fought = enemyOf(world), me = ours(world);
   const others = world.exercise ? [] : world.ships.filter((v) => v !== fought && ableToRake(world, me, v));
-  return [fought ? rakeComing(world, fought) : null, ...others.map((v) => rakeComing(world, v, fought ? [fought, ...others] : others))].filter((x): x is Seen => x !== null);
+  const foes = fought ? [fought, ...others] : others;
+  return foes.map((v) => rakeComing(world, v, foes, v === fought)).filter((x): x is Seen => x !== null);
 }
 
 /**
@@ -382,11 +383,12 @@ function ableToRake(world: World, me: Vessel, v: Vessel, side?: GunSide): boolea
  * within the minute and rake us, by dead reckoning, or rakes us now. He proposes the turn that brings
  * her abeam, the nearer way she will lie: our broadside toward her, and our bow and stern away.
  *
- * `foes` is given for a ship other than the one we fight (T171, 4), and is every enemy able to rake us: he then proposes
- * no turn that would lay us open to another of them, nor one that gives up our own rake in hand, and with none left he
- * only warns.
+ * `foes` is every enemy able to rake us (T171, 4), and `fought` whether she is the one we fight. The two turns that bring
+ * her abeam are opposite headings, so another of them who would rake us on the one would on the other, by the other end:
+ * neither is the safer. From the ship we fight he proposes the turn still, and says what it costs. From another he only
+ * warns, and likewise when the turn would give up our own rake in hand.
  */
-function rakeComing(world: World, her: Vessel, foes?: readonly Vessel[]): Seen | null {
+function rakeComing(world: World, her: Vessel, foes: readonly Vessel[], fought: boolean): Seen | null {
   const me = ours(world);
   // Our own rake of her in hand: the turn he would propose gives it up (the coordinator's default 6, 2026-12-19).
   const spec = me.order?.spec;
@@ -395,19 +397,28 @@ function rakeComing(world: World, her: Vessel, foes?: readonly Vessel[]): Seen |
   if (!seen || seen.lost !== undefined) return null; // he speaks only of a ship in sight
   const f = factsOf(sightOf(world, me, me)!, seen, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t);
   const rake = f.sheRakes ?? f.sheWillRake;
-  if (!rake || (foes && f.sheRakes && f.herSide && !ableToRake(world, me, her, f.herSide))) return null;
+  if (!rake || (!fought && f.sheRakes && f.herSide && !ableToRake(world, me, her, f.herSide))) return null;
   const inHand = spec?.kind === "chase" && spec.how === "rake" && !me.order!.rake?.done;
-  const open = (h: number) => !!foes?.some((o) => o !== her && Math.hypot(o.ship.x - me.ship.x, o.ship.y - me.ship.y) <= reachOf(o.cls).long && rakeOf(o.ship, { ...me.ship, heading: h }));
+  /** Another enemy in sight who would rake us on a heading, and across which end. */
+  const openTo = (h: number) => {
+    for (const o of foes) {
+      const at = o === her ? null : sightOf(world, me, o);
+      if (!at || at.lost !== undefined || Math.hypot(at.x - me.ship.x, at.y - me.ship.y) > reachOf(o.cls).long) continue;
+      const end = rakeOf(at, { ...me.ship, heading: h });
+      if (end && ableToRake(world, me, o, sideBearing(at, me.ship) ?? undefined)) return { opens: end, to: spokenName(world, o.id) ?? o.ship.name };
+    }
+    return null;
+  };
   const windDir = world.wind.meanDir + world.wind.veer, her_ = norm360(me.ship.heading + f.herBearing);
   const lies = (h: number) => Math.abs(norm180(windDir - h)) >= me.crew.weatherliness.closeHauledTwa;
-  const turns = [norm360(her_ - 90), norm360(her_ + 90)].filter((h) => lies(h) && !(foes && (inHand || open(h)))).map((h) => ({ h, turn: norm180(h - me.ship.heading) })).sort((a, b) => Math.abs(a.turn) - Math.abs(b.turn));
-  const best = turns[0];
+  const turns = [norm360(her_ - 90), norm360(her_ + 90)].filter((h) => lies(h) && (fought || !(inHand || openTo(h)))).map((h) => ({ h, turn: norm180(h - me.ship.heading) })).sort((a, b) => Math.abs(a.turn) - Math.abs(b.turn));
+  const best = turns[0], cost = best && fought ? openTo(best.h) : null;
   const n = best ? Math.min(POINTS_WORDS.length - 1, Math.max(1, Math.round(Math.abs(best.turn) / POINT))) : 0;
   return noticed("rake-coming", {
     due: world.t, // within the minute: no time to wait and see
     // One matter for the one ship, whichever end and whether coming or now: told no, he does not ask again a
     // minute later because she has come on to rake us (playtest 2026-12-11).
-    facts: { name: spokenName(world, her.id) ?? her.ship.name, rake, now: f.sheRakes ? "yes" : "no", ...(best ? { alter: `${POINTS_WORDS[n]} to ${best.turn > 0 ? "starboard" : "larboard"}` } : {}) },
+    facts: { name: spokenName(world, her.id) ?? her.ship.name, rake, now: f.sheRakes ? "yes" : "no", ...(best ? { alter: `${POINTS_WORDS[n]} to ${best.turn > 0 ? "starboard" : "larboard"}` } : {}), ...cost },
     matter: her.id,
     proposal: best ? { kind: "steer", heading: Math.round(best.h) } : null,
   });

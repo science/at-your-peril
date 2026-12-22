@@ -860,6 +860,7 @@ was decided.
   never fire on her. Two things were not told, and are now: that she comes down to draw us off (`EscortComesDown`,
   `watchRelief` in `consort.ts`), and that she rakes us while we fight the brig (`rakesComing` in `lieutenant.ts`, any enemy
   `ableToRake`; in an exercise, the ship we fight alone, as before). A question about one ship's rake goes with her.
+  The turn he offers from the ship we fight, if it opens us to the other, says so (`openTo`).
 - **It needs T141:** before it `estimateWeatherliness` gives every class of the level 56.25 degrees, and she must lie three
   closer than the sloop. The tests give the ships their own figures.
 - **Found on the way:** our guns silent five minutes, she took us for beaten and turned back from her flight to board us

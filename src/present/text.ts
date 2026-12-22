@@ -1511,6 +1511,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`We're coming up on ${f.name ?? "her"} too fast, sir. As she goes, we shall run aboard of her hard.`);
     case "rake-coming": {
       const where = f.rake === "stern" ? "stern" : "bow";
+      // The turn from her brings another across our bow or stern (T171, 4): he says so.
+      if (ask && f.opens && f.to) return `${capital(theOf(f.name!))} ${f.now === "yes" ? `is raking us across the ${where}, sir!` : `will cross our ${where} within the minute, sir, and rake us.`} ${ask.replace(/, sir\?$/, "?")} But it opens our ${f.opens} to ${theOf(f.to)}, sir.`;
       // Named (T81, the agent's UAT: with two escorts in sight "she" could be either).
       if (!f.name) return end(f.now === "yes" ? `She's raking us across the ${where}, sir!` : `She'll cross our ${where} within the minute, sir, and rake us.`);
       const who = capital(theOf(f.name));

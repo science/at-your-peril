@@ -117,3 +117,33 @@ describe("a rake by the ship we are not fighting (T171, 4)", () => {
     expect(s.w.officers.inquiry?.matter).not.toBe("rake-coming|vigilante");
   });
 });
+
+describe("his turn from the ship we fight, with the other in reach (T171, 4; the coordinator, 2026-12-21)", () => {
+  const AHEAD: Berth = { rel: 0, cables: 3, across: 90 }; // the brig across our bow, raking us
+  const words = (lugger: Berth) => {
+    const s = scene({ brig: AHEAD, lugger }), q = s.asked(20).find((e) => (e.data!.facts as Record<string, string>).name === "Vigilante")!;
+    return { q, said: describeEvent(q, s.w)!, s };
+  };
+
+  it("it would bring the lugger across our stern, or our bow: he offers it still, and says what it costs", () => {
+    // The wind on our larboard beam: the turn is to starboard.
+    expect(words({ rel: -90, cables: 3, across: 0 }).said).toBe("Master: The Vigilante is raking us across the bow, sir! Shall we alter course eight points to starboard? But it opens our stern to the Furet, sir.");
+    expect(words({ rel: 90, cables: 3, across: 0 }).said).toBe("Master: The Vigilante is raking us across the bow, sir! Shall we alter course eight points to starboard? But it opens our bow to the Furet, sir.");
+  });
+
+  it("the lugger out of reach, or with no gun to serve: his words as they always were", () => {
+    const plain = "Master: The Vigilante is raking us across the bow, sir! Shall we alter course eight points to starboard, sir?";
+    expect(words({ rel: -90, cables: 7, across: 0 }).said).toBe(plain);
+    const s = scene({ brig: AHEAD, lugger: { rel: -90, cables: 3, across: 0 } });
+    for (const g of s.lugger.cls.armament!) ensureGuns(s.lugger).state[g.id]!.dismounted = true;
+    expect(describeEvent(s.asked(20)[0]!, s.w)).toBe(plain);
+  });
+
+  it("the other turn is never the safer: they are opposite headings, and she who rakes us on one rakes us on the other", () => {
+    const { s } = words({ rel: -90, cables: 3, across: 0 }), at = s.us.ship.heading;
+    for (let h = 0; h < 180; h += 5) {
+      const one = rakeOf(s.lugger.ship, { ...s.us.ship, heading: at + h }), other = rakeOf(s.lugger.ship, { ...s.us.ship, heading: at + h + 180 });
+      expect(one === null, `${h}`).toBe(other === null);
+    }
+  });
+});
