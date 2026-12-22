@@ -2589,6 +2589,32 @@ Found by playing the two UAT scripts by hand, reading only what the player reads
 4. **Lying by a prize half a cable off** (T191), he fills and heaves to about every twenty minutes, with every cry printed: some ten times in three and a
    half hours. The first going back is told in full. After it, one line when he goes back and none of the cries of the work, as for any routine of his.
 
+### T194. The new naval view lands on main, by request only (at-your-peril-9a) (the user, 2026-12-22)
+
+The user tried T183's view on the host (the recorded fight, the quarterdeck, the first command played in it): "It all looks good and can go to main."
+It comes as one patch from the scenes agent, made against 194e9fb0. The plan is its own `docs/design/the-naval-view-to-main.md`, pieces 1 to 3: the shared
+rule for where her people stand, the view at `/deck/?view=new`, and the sound.
+
+- **Today's view stays the default and must look and behave as it does now.** The user has not said when the new one takes its place, or whether today's is kept.
+- Read the patch before applying it, the changed files of today's page line by line. The repository is public: nothing goes in that is not needed to
+  build, run or test the view, no path of the user's machine, and every binary file named with how it was made. MakeHuman's CC0 and three.js's MIT are noted where the repository keeps such things.
+- Run the browser tests of both pages, and the whole suite on staging as always. The new view is slow to draw where there is no graphics card: allow for it in time, not by checking less.
+- The player guide and the help say how to open it, and `&quality=low`. `npm start` prints its address beside the other.
+- `test/architecture.test.ts` and the rule that the game never depends on the pages hold as before.
+
+### T195. In the new view, smoke hides what is behind it (at-your-peril-9a, after T194) (the user, 2026-12-22)
+
+The user: "gun smoke seems to be transparent either around a ship or the telescope circle ... I think the smoke should not provide this 'cheat'." The cause: a round
+window follows each of up to four vessels in sight and thins the smoke before her to about a hundredth (`keep` in `tools/deck/src/main.ts`, `uKeep` in `tools/deck/src/fine/smoke.ts`).
+Take it away for smoke, her own included. Ship's parts before the glass stay clear as they are: the user names that one as a trade worth keeping. Shot spray: take
+the window away as well unless that looks wrong, and say which. Look at our broadside and at hers, with the glass down and up, and time it on the host if the scenes agent is there: thicker smoke is more to draw.
+**The picture only.** Whether smoke also blinds the lookouts, the gunners and the enemy in the game's rules is still a question for the user.
+
+### T196. A mixer for the sounds (owner later; low) (the user, 2026-12-22)
+
+The user: "we need a mixer to adjust/reduce their relative volume levels maybe, but they are all fine for now." Levels for the guns, the sea and wind, the ship's own
+noises and the voices, on the page, kept between games. In the new view every sound meets at one gain (`out` in `tools/deck/src/fine/sound.ts`).
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
