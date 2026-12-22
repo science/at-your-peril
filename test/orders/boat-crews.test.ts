@@ -4,6 +4,7 @@
  * available."
  */
 import { describe, expect, it } from "vitest";
+import { hookOnWhen } from "../../src/crew/boats.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { boatParty, boatVessel, clearAway, FIRST_CUTTER, hoistOut, manPrize, putPrizeCrew } from "../../src/orders/boats.ts";
 import { ensureGuns } from "../../src/orders/guns.ts";
@@ -109,6 +110,7 @@ describe("a boat's crew drawn as the period drew it (T138)", () => {
     const w = createFirstCommand(1), us = ours(w);
     beatToQuarters(w);
     expect(hoistOut(w, FIRST_CUTTER).ok).toBe(true);
+    hookOnWhen(us.boats, "now"); // under way, she would wait at the falls for the way to come off (T187, 5)
     until(w, () => !!boatVessel(w, FIRST_CUTTER) && !us.boats.work, 1200);
     expect(partyMen(partyOf(us, boatParty(FIRST_CUTTER)))).toBe(10);
     expect(partyOf(us, boatParty(FIRST_CUTTER))!.from["sail-trimmers"]).toBe(1); // her cox'n

@@ -42,6 +42,16 @@ In order of how much they would trouble a player who does not know the answer.
 **Since then (T187, 2026-12-22):** 2 to 6 and 8 are built as suggested. For 7 the cause was found: his reckoning, not his
 choice of place (`decisions.md`, T187). 1 waits for the user.
 
+**The risked boat, played to the surf (2026-12-22, the level alone, the 28th, seeds 1 and 2).** Both times he anchored first,
+so there was no way on the ship and the cutter was lowered safely.
+
+- **Seed 1:** sent in at 21:24 with no light seen, after both questions ("Shall we risk it?", then "Shall we wait for it?"). She
+  capsized. Mr Lisle got everyone out and brought them back at 23:36, wet through, with the gold lost.
+- **Seed 2:** the light answered at eight, the boat away at 20:04 and back at 20:57: all four landed, stern-first through five
+  feet of surf. So the risk can come off, as designed.
+- **Mended:** with the gold lost and the service over, the aim still said to send the passengers in, and the officers would
+  have pressed him to. It now says there is no landing, and to stand out to sea.
+
 1. **The dusk plan contradicts the orders.** At Jersey the master asks when the boat goes in, and the choice he likes best
    is "on the flood, near high water, in the last of the dusk". The orders say to send her only on the friends' signal,
    which starts at eight, two hours after high water, with the tide falling. A player who follows the plan lands them with

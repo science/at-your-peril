@@ -43,6 +43,7 @@ export function landingStep(world: World): LevelStep | null {
   if (onErrand(world, "land")) return { aim: "Wait for the cutter to come back from the cove." };
   if (party?.where === "ashore") return { aim: "Done: the passengers are ashore. Stand out to sea before daylight." };
   if (party?.where === "boat") return { aim: "Wait for the cutter to come back from the cove." };
+  if (world.service?.ended === "capsized") return { aim: "There is no landing now: the gold is lost. Stand out to sea before daylight." };
   if (noBoatLeft(world)) {
     return {
       aim: "No boat is left that will swim: there is no landing tonight. Come back tomorrow.",

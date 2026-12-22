@@ -643,6 +643,9 @@ Items 2 to 8 of the ticket, from `docs/review/mission-2-nights-played.md`. Item 
   danger. **Not mended:** in 4 of 12 games on the 28th he runs in at seven knots, too fast for the lead, on a reckoning up to
   ten cables out, heaves to five to twelve cables off the cove, and asks to stand off with four to six minutes of water left.
 - **8, `next` typed again:** `NEXT_AGAIN` in `session.ts`.
+- **The risked boat on the 28th** was played as far as the surf at two seeds: one capsized with the gold lost, one landed all four
+  (`docs/review/mission-2-nights-played.md`). `landingStep` no longer asks for the passengers to be sent in once the service has
+  ended by the capsize.
 
 ### Mission 2's landing nights played, and small faults mended (2026-12-22, landing-nights worktree)
 

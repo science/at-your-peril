@@ -9,6 +9,7 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { NAUTICAL_MILE, toKnots } from "../../src/core/units.ts";
 import { SURF_MOST, SURF_RUN } from "../../src/orders/landing.ts";
+import { landingStep } from "../../src/orders/landing-aims.ts";
 import { stepWorld } from "../../src/orders/world.ts";
 
 /** The level's sea at eight in the evening, when the light first shows. */
@@ -80,6 +81,7 @@ describe("the landing's nights (T170)", () => {
       // The capsize ends the mission there (T175): without the gold there is nothing to land them for.
       expect(r.w.service?.ended).toBe("capsized");
       expect(r.said).toMatch(/Without the gold there is nothing to land them for/);
+      expect(landingStep(r.w)).toEqual({ aim: "There is no landing now: the gold is lost. Stand out to sea before daylight." }); // T187
     }
   });
 
