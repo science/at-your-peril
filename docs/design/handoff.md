@@ -595,6 +595,32 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T181: a lugger's lugs are heavy canvas, a boat's light (2026-12-21, lugs-heavy-canvas worktree)
+
+**What changed** (`canvasWeight`, `src/sailing/canvas.ts`). Canvas that is out but not drawing flogs, and above a limit
+of wind it may split. The lugger's and the chasse-marée's fore and main lugs now have a topsail's limit (28 knots let
+fly, 33 shivering, 45 in their gear) and not a jib's (22, 27, 39). Their mizzens already had it. Both lugs of a ship's
+boat are light; her main lug had been heavy. The evidence is in `docs/references/sail-handling.md`, section 4.
+
+**The stranger in the anchorage** (T179), seeds 1 to 10 with T141 in: before, she failed at 7, her fore and main lugs
+split as she went about in force 8; now she gets away at all ten. `stranger-casts.test.ts` plays seed 7 again.
+Before T141, over seeds 1 to 16, she also got away at every one with T179's way of coming to an anchor taken out: it
+is no longer needed to save her fore lug, and it is kept as good seamanship.
+
+**The first command does not change at all.** Real damage, escorts coordinated, seeds 1 to 20, `main` at 785edbd against
+the same with this rule: the two outputs are the same byte for byte, for the ruse (won 19, lost 6; our men out 38.9;
+won fights' median 62 minutes; merchants taken 13, escaped 30) and for straight (won 16, lost 8, 10, 12 and 17; 45.0;
+67 minutes; escaped 27). The escorts last exactly as long: the brig is beaten a median 33 and 31 minutes after the
+first gun, the lugger 62 and 66.5. The reason is the wind, force 2 rising to 3. In the twelve games looked at closely
+(seeds 1 to 6 of each plan) no lug passed 0.52 of its old limit, and no French sail split in any of the forty. The
+measure was checked by a control with the limits set at 3 knots, in which sails split all over the squadron. So the rule
+bears on a lugger only in a strong breeze and up, which no fight of ours has yet.
+
+**The sail tables are not concerned**, nor `ENGINE_VERSION`. The rule bears on splitting and on the strain a flogging
+sail puts on its spar, not on her speed or helm. A sample of cells and ladders in forces 5 and 7, for the lugger, the
+chasse-marée and the cutter, came out the same with the rule and without. In the golden check only the first command
+changed, in frames alone (they carry each flogging sail's share of its limit).
+
 ### T141 (parts 1 and 2) and T178 part 1: the Albatross recalibrated, the brigs at six points, the lugger raised, and mission 2 played at anchor (2026-12-21, recalibrate worktree)
 
 The figures, each test moved and why, and what is left: `docs/review/albatross-recalibration.md`.

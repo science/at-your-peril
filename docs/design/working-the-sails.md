@@ -253,6 +253,7 @@ apparent wind at the sail's height and the sail's stage:
   over. So a topgallant let fly in force 7 lasts about a minute, and a topsail let fly in force
   8 a minute or two. That agrees with Hall's frigate, which saved her topsails in a squall and
   lost her topgallants.
+  (T181, 2026-12-21: a lugger's fore, main and mizzen lugs are heavy canvas, a boat's lugs light.)
 - **Shivering,** with the sheets home and the wind on the sail's edge: it shakes less than a
   sail let fly. Its limit is 5 knots higher.
 - **In its gear:** the clewlines and buntlines hold the folds, so the risk is much less. Its

@@ -3,6 +3,18 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-21 (T181: a lugger's lugs are heavy canvas, a boat's light)
+
+- **By what they were cut from, not by how they are trimmed.** The rule had called every fore-and-aft sail light but
+  one trimmed as a spanker. Steel (1794) cuts a cutter's, a sloop's or a smack's working sails from No. 1 or 2, the
+  heaviest there is, and a boat's lug from No. 7 or 8. No source was found that names a lugger's own canvas: that hers
+  were as a smack's is an inference (`docs/references/sail-handling.md`, section 4).
+- **A lugger's jib and topsails stay light**, though a smack's jib was not: a ship's jib and a sloop's topsail were
+  No. 6 or 7.
+- **A boat's main lug becomes light.** It had counted as heavy only because it is trimmed with the spanker's group.
+- **T179's way of coming to an anchor in a gale is kept.** With heavy lugs she gets away without it too, but it is
+  good seamanship.
+
 ## 2026-12-21 (T173 part 6: the workers' heap limit raised to 2,048 MB)
 
 - **A worker's heap limit is 2,048 MB, where it was capped at 384 MB** (the user's choice, passed on by the

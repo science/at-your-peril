@@ -549,6 +549,7 @@ Each step lands green; the game is unchanged by A0 and A1.
     lowers his fore and main lugs there, and rounds to under the mizzen. Hove to under all three lugs they flogged
     until one or both split, and with the fore lug gone she could not cast her head when he slipped. Our reading of
     good practice; no source was found for how a lugger came to an anchor in a gale.
+    Since T181 her lugs are heavy canvas and hold either way at sixteen seeds of sixteen; he keeps to it as the seamanlike way.
     Fired on, taken, and the level's end: Decided here 20; the spring offered against her at anchor, 21.
 
 20. **The stranger fired on and taken** (T91 Q75 step 2, 2026-12-17; the coordinator's defaults, to be put to the
