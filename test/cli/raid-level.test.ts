@@ -3,6 +3,7 @@
  * d'Erquy, the landing places, the ship four miles off, by day and by night; and what T88 reads of it, raidResult.
  */
 import { describe, expect, it } from "vitest";
+import { letGo, tackleOf } from "../../src/orders/anchors.ts";
 import { ERQUY, MARINES_LENT, raidLevel, raidOptionsFor } from "../../src/cli/raid-level.ts";
 import { newCareer } from "../../src/exercise/career.ts";
 import { LENT_MARINES } from "../../src/exercise/interlude.ts";
@@ -92,10 +93,14 @@ describe("the raid's level (BA9b)", () => {
   it("a party sent by day: the raid runs to its end, raidResult and the letter agree with it", () => {
     const w = raidLevel(2);
     w.officers.enabled = false;
-    // Hove to in deep water a mile off the cove, as her captain would lie while his boat is away.
+    // At anchor in deep water a mile off the cove, as her captain would lie while his boat is away (T178 part 1; hove to
+    // at six points she forereaches onto the drying bank).
     const cove = placeOf(w, "cove")!;
     ours(w).ship.x = cove.x - 1200;
     ours(w).ship.y = cove.y - 775;
+    const bower = tackleOf(ours(w))[0]!;
+    bower.bent = true;
+    expect(letGo(w, ours(w), bower.id, 150).ok).toBe(true);
     if (!hoistOut(w).ok) throw new Error("no boat");
     for (let i = 0; i < 3600 && ours(w).boats.boats["first-cutter"]?.stage !== "afloat"; i++) stepWorld(w);
     expect(openCouncil(w, {}).ok).toBe(true);

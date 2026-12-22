@@ -1,6 +1,6 @@
 /**
  * The raid's acceptance test (docs/design/batteries.md, demo script, as built): the level played through the REPL as a
- * player would type it. By day: French colours, down the west side of the Cap d'Erquy clear of its rocks, hove to
+ * player would type it. By day: French colours, down the west side of the Cap d'Erquy clear of its rocks, anchored
  * outside two miles of the batteries, the party sent to the cove; the battery on the cape carried and spiked, the
  * party brought off, the letter. By night: the furnace cold, the battery surprised, its guns destroyed and the
  * magazine blown. The coast's signal posts are on (Decided here 13).
@@ -51,8 +51,9 @@ function offThePoint(w: World) {
 
 /**
  * A day raid played two ways, for the smart way's proof (the coast's signal posts on, Decided here 13). Par: French
- * colours hoisted at the start, hove to outside two miles of every battery, the party sent to the cove, no gun fired.
- * Smart: French colours, hove to a mile off the cove, so the row is short. A battery takes no alarm at French colours
+ * colours hoisted at the start, anchored outside two miles of every battery, the party sent to the cove, no gun fired.
+ * Smart: French colours, anchored a mile off the cove, so the row is short. (Anchored since T178 part 1, the user's
+ * design: hove to at six points she forereaches a knot and is on the drying bank before the party is back.) A battery takes no alarm at French colours
  * until she is within three cables.
  */
 function dayRaid(seed: number, way: "par" | "smart") {
@@ -61,11 +62,13 @@ function dayRaid(seed: number, way: "par" | "smart") {
   const { say, waitUntil, heard } = player(s);
   say("go");
   say("hoist french colours");
+  say("have the cables bent");
   say("steer southwest by south");
   waitUntil(() => offThePoint(w).dx < -1500, 60);
   say("steer south");
   waitUntil(() => (way === "smart" ? offThePoint(w).dy < 900 : outsideTwoMiles(w)), 40);
-  say("heave to");
+  say("come to an anchor");
+  waitUntil(heard(/Brought up in/), 30);
   say("hoist out the cutter");
   waitUntil(heard(/The cutter's in the water, sir/), 20);
   say("storm the battery");
@@ -88,7 +91,7 @@ function outsideTwoMiles(w: World): boolean {
 }
 
 describe("the raid on Erquy, the demo script", () => {
-  it("by day: under French colours, hove to outside two miles, the party sent to the cove, the battery on the cape spiked (seed 2)", () => {
+  it("by day: under French colours, anchored outside two miles, the party sent to the cove, the battery on the cape spiked (seed 2)", () => {
     // With the coast's signal posts (Decided here 13), a ship of war under her own colours that closes the batteries,
     // or fires on one, alarms them all: the normal way is French colours (seed 1's party was seen on the climb).
     const w = raidLevel(2);
@@ -97,13 +100,15 @@ describe("the raid on Erquy, the demo script", () => {
     // 1. Hove to four miles north of the cape at one in the afternoon, 17 March 1796, her orders read.
     expect(Math.hypot(offThePoint(w).dx, offThePoint(w).dy)).toBeGreaterThan(3.5 * NAUTICAL_MILE);
     say("go");
-    // 2. French colours; down the west side, clear of the rocks north of the point, then south, hove to two miles off.
+    // 2. French colours; down the west side, clear of the rocks north of the point, then south, and anchored two miles off.
     say("hoist french colours");
+    say("have the cables bent");
     expect(say("steer southwest by south")).toMatch(/Aye aye, sir/);
     waitUntil(() => offThePoint(w).dx < -1500, 60);
     say("steer south");
     waitUntil(() => outsideTwoMiles(w), 30);
-    expect(say("heave to")).toMatch(/Heave to, aye aye, sir/);
+    expect(say("come to an anchor")).toMatch(/aye aye, sir/i);
+    waitUntil(heard(/Brought up in/), 30);
     expect(w.batteries!.every((b) => !b.alarm)).toBe(true);
     // 3. The cutter hoisted out, and the council: the cove, a twelve-minute climb.
     say("hoist out the cutter");
@@ -159,11 +164,13 @@ describe("the raid on Erquy, the demo script", () => {
     expect(batteryOf(w, ERQUY)!.guns.every((g) => g.state === "burst")).toBe(true);
   });
 
-  it("the smart way: under French colours, hove to a mile off the cove, the party sent unseen: as many spiked, under half the loss (seeds 5 to 8)", () => {
+  it("the smart way: under French colours, anchored a mile off the cove, the party sent unseen: as many spiked, under half the loss (seeds 5 to 8)", () => {
     // Measured 2026-12-17 with the coast's signal posts over seeds 1 to 8: par (French colours, two miles off) spiked 5
     // of 8 for 45 men killed and wounded, the smart way 7 of 8 for 26. The old par, English colours and the gun on the
     // point engaged to draw their fire, spiked 4 of 8 for 87: the post gives the alarm to the cape's guard. Seed by
     // seed it is not always better, so the proof is over seeds 5 to 8 (par 3 spiked for 16, smart 4 for 8).
+    // Measured again at T141, both at anchor, over seeds 1 to 8: par spiked 6 for 32 in 210 to 227 minutes, the smart
+    // way 7 for 11 in 123 to 137; over 5 to 8, par 3 for 20, smart 3 for 10.
     let parSpiked = 0, parLost = 0, smartSpiked = 0, smartLost = 0;
     for (let seed = 5; seed <= 8; seed++) {
       const par = dayRaid(seed, "par"), smart = dayRaid(seed, "smart");

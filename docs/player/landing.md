@@ -124,11 +124,13 @@ night, more sail told no stands until the force of the wind changes.
 
 A way to play it:
 
-1. Wait for the light to go ("The light's going, sir"), and `darken ship`.
-2. Toward seven, stand in toward the cove to about a mile off, and `heave to`. Hove to, she
-   drifts east, about half a mile in three hours, so ask the master `where is the cove?` and steer
-   as he answers ("The cove bears south by west, 1.5 miles, by account, sir."), or the rocks east of
-   the cove are under your lee. He answers from his reckoning, which is out from the start: she has
+1. Wait for the light to go ("The light's going, sir"), `darken ship`, and `have the cables bent`.
+2. Toward seven, stand in toward the cove to about a mile off, where there are some sixteen fathoms, and
+   `come to an anchor`. She lies there while the boat is away. Hove to she does not lie still: she goes
+   ahead half a knot to a knot, and on the wrong tack that takes her onto the beach. The level opens with
+   her hove to on the tack that takes her off the land, so by seven she is some miles farther out. Ask the
+   master `where is the cove?` and steer as he answers ("The cove bears south by west, 1.5 miles, by
+   account, sir."), or the rocks east of the cove are under your lee. He answers from his reckoning, which is out from the start: she has
    made the coast after a passage from Jersey, and his reckoning may be a mile or two wrong, in any
    direction. Find the cove yourself, by the lead and the bottom it brings up, the land when it is
    made out, and the friends' light, and tell him where she is (see "Taking a departure" below).
@@ -150,7 +152,7 @@ A way to play it:
 4. `hoist out the cutter`, and when she is in the water, `land the passengers at the cove` (or
    `send the passengers in to the cove in the cutter`).
 5. When she is back alongside, her officer's report is passed on deck. With the passengers ashore
-   and the boat back, the level ends: "landed unseen". If day breaks with them still aboard, or
+   and the boat back, the level ends: "landed unseen". `weigh anchor` and stand out before daylight. If day breaks with them still aboard, or
    with them ashore and the boat not back, it ends unfinished.
 
 The swell is the night's own: each game's seed gives it. On about one night in six the surf at eight

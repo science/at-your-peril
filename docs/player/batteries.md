@@ -125,7 +125,8 @@ them, the officer of the watch answers in his place.
 
 The damage is real, as in your first command: the batteries' shot kills and wounds, and the surgeon counts it.
 
-Keep the ship in deep water, a mile or so off, while the boat is away: Erquy's bay is shoal, and a ship hove to
-drifts. The level ends when the party is back aboard, or lost ashore with no boat to bring them off, when the ship
+Keep the ship in deep water, a mile or so off, while the boat is away, and at anchor (`have the cables bent` as you
+stand in, then `come to an anchor`): Erquy's bay is shoal, and a ship hove to goes ahead up to a knot and a half and
+would be on the drying bank before the party is back. The level ends when the party is back aboard, or lost ashore with no boat to bring them off, when the ship
 is lost to fire, or when you take her more than six miles from the battery with no party out. Your letter to the
 admiral says what was done and what it cost: the party's loss and the sloop's under the batteries' fire.

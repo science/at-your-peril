@@ -1355,8 +1355,9 @@ The landing level (npm start landing): the Pelican hove to three miles off a cov
 evening, four passengers aboard. Your written orders are printed at the start; orders reads them
 again, and status gives your aim of the moment. Left twenty minutes with nothing done toward it,
 the first lieutenant reminds you of the next step. It ends "landed unseen" when they are ashore
-and the boat is back. Hove to she drifts east: ask the master "where is the cove?" and steer as he
-says, or "make for the cove": he steers for it by his reckoning, which starts a mile or two out;
+and the boat is back. Hove to she goes ahead up to a knot: stand in, come to an anchor a mile off
+(have the cables bent first) and send the boat from there. Ask the master "where is the cove?", or
+"make for the cove": he steers for it by his reckoning, which starts a mile or two out;
 at five fathoms at low water with no sight of it he stands back the way she came. Find her place
 by the lead, the land and the light, and give him it: "take a departure: the cove
 bears south, two miles", two bearings ("the west point bears SW, the east point SE") or "our

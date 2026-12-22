@@ -572,6 +572,8 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
       every time, and four assaults were beaten back;
     - par now, French colours, hove to outside two miles, no gun fired: spiked 5 of 8, 45 lost;
     - the smart way, French colours, hove to a mile off the cove: spiked 7 of 8, 26 lost, as before.
+    - at T141, both at anchor (T178: hove to at six points she is on the drying bank before the party is back), seeds 1
+      to 8: par spiked 6 of 8, 32 lost; the smart way 7 of 8, 11 lost;
     So by day without the ruse the raid fails half the time and costs twice the men. The orders say so in Smith's
     voice: "The enemy keeps a good lookout from the heights, and the signal post on the cape will pass the alarm to
     every battery of Erquy." The day demo is now par under French colours, at seed 2 (seed 1's party is seen on the

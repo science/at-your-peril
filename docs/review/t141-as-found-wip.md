@@ -165,18 +165,27 @@ T177 (after T141 lands), from the coordinator:
   regenerated again after the sync. The T172 round bumps to 2 and regenerates every class; sail-table.test may then
   compare with quickPlan alone (mine to tighten or leave). `--out <folder>` and scripts/sail-table-diff.ts compare.
 
-## T178 part 1 (inside T141), where it stands at the pause (2026-12-21)
-- Done: `offshoreHeading(windFrom, seaward)` in src/cli/landing-level.ts; the landing (coveNight, also the pickup)
-  opens hove to on the offshore tack (test/cli/offing.test.ts, green). The raid's opening, four miles north, already
-  keeps the sea for four hours: no change, the test proves it.
-- Done: the landing demo stands in, has the cables bent, comes to an anchor a mile off (about sixteen fathoms),
-  lands them unseen and weighs (green; the boat due back at half past ten, as on main).
-- RED: test/cli/landing-nights.test.ts, the 28th's capsize. sendBoat now anchors her a mile and a half off (about
-  twenty fathoms); none of seeds 1 to 3 capsizes. Next: survey seeds 1 to 12 for the 28th's capsize from the
-  anchored ship (scratchpad capsize-survey.mts needs the anchoring added, as in sendBoat), choose recorded seeds, note
-  them here.
-- Left: raid-level.test (seed 2) and raid-demo's day plays (par and smart, and the by-day test) anchor where they
-  now heave to ("have the cables bent", "come to an anchor"); the day raid measured again over seeds 1 to 8 (par and
-  smart, scratchpad raid-survey.mts), each figure here. Then the rest of the mission 2 set and every test using the
-  landing and raid levels (grep landingLevel|raidLevel in test/).
-- Branch synced onto main after T173 parts 4 and 5 (scripts/escorts.ts merged: --armament kept in GameOptions).
+## T178 part 1 (inside T141), as found
+
+- **The landing opens hove to on the offshore tack, three miles off** (`offshoreHeading`, src/cli/landing-level.ts; the
+  pickup too). The coordinator's choice on these figures, the user told: left alone from four to eight at seed 1 she
+  lies 7 miles off on the 28th and 5 on the 29th; standing off under topsails, 14 and 8. The raid's opening, four miles
+  north, is unchanged. test/cli/offing.test.ts leaves each four hours: never aground.
+- **The scripts anchor** where they hove to: the landing demo a mile off (about sixteen fathoms), the 28th's boat from
+  a mile and a half, the raid's day plays outside two miles (par) and a mile off the cove (smart).
+- **The 28th's capsize.** From the anchored ship the surf roll is reached at every seed of 1 to 12, in 1.43 m of surf,
+  and 8 of the 12 capsize (0.67; the chance is 0.7): the night is unchanged, no seed chosen. But the boat never came
+  back to report it. A ship at anchor lies head to wind; the cutter beat up to her under sail for hours and the stream
+  set her away. The mend (`pullsToRider`, src/orders/boat-officer.ts): coming back to a ship riding to her anchor,
+  within two miles and with the ship within 50 degrees of the wind's eye, he lowers his sails and pulls, as to a prize
+  (T24). From 2,750 m to leeward, 0, 30 and 48 degrees off the wind: 44, 42 and 40 minutes in 7 knots; 59, 54 and 48
+  in 12; 89, 76 and 62 in 16; under sail not home in three hours in any. All 12 nights of the 28th now end, the boat
+  back by 22:01 (looked for at 23:00), and the 29th's at seeds 1 to 4 by 21:45.
+- **For T180, not mended: the cutter makes no ground to windward under her lugs.** Beating dead to windward from
+  2,750 m to leeward of a ship at anchor, no stream, seed 1, metres to leeward at each half hour for two hours: in 7
+  knots 3329, 3343, 3662, 3432 (mean 2.3 knots through the water); in 12, 3251, 3315, 3024, 4100 (3.5 knots); in 16,
+  3386, 3710, 3958, 4469 (3.8 knots). On the 28th she was seen to tack every few minutes, on headings near 000 and 220
+  with the wind about 292 to 325, and now and then to lie in irons.
+- **The raid by day,** seeds 1 to 8, at anchor. Par: ended at all 8, 210 to 227 minutes, spiked 6 for 32 men lost
+  (main, hove to: 197 to 218 minutes). The smart way: all 8, 123 to 137 minutes, spiked 7 for 11 lost. Hove to on the
+  branch par had not ended at 5 of 8.

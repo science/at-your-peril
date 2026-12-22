@@ -21,14 +21,15 @@ The playable end is act 1 of mission 2 alone: the run in and the landing.
 
 ### Demo script (the acceptance test, `test/cli/landing-demo.test.ts`)
 
-1. `npm start landing`. The *Pelican* lies hove to three miles off the cove at four in the evening of the
+1. `npm start landing`. The *Pelican* lies hove to on the offshore tack three miles off the cove at four in the evening of the
    night the orders name, the sun about to set. The four passengers are aboard. The wind is light from the
    west (as built: the plan's south-west put the cove inside the wind).
 2. The officer of the watch reports the light failing ("The light's going, sir"); by six it is full dark,
    with no moon (it is the dark of the moon, and she rose and set by day).
 3. "Darken ship." The first lieutenant: "Ship darkened, sir: no light shows." (The god view shows the lights
    out.)
-4. Toward seven, "steer south": she stands in under topsails to a mile off the cove; "heave to".
+4. Toward seven, "steer south": she stands in under topsails to a mile off the cove; "come to an anchor" (the
+   cables bent beforehand; T178, the user's design: she sails in, anchors, then sends the cutter).
 5. Toward eight the lookout: "A light on the shore, sir, broad on the larboard bow. Three flashes." The
    passengers' friends are on the beach.
 6. "Answer with one light." The signal midshipman shows the lantern once over the side toward the shore.
