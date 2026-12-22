@@ -307,35 +307,24 @@ describe("closing her from ahead, she astern of us and coming on (the user, 2026
     expect(onAt(r)).toBeLessThan(35 * 60); // before: not in the hour
   });
 
-  // T186: "close the Vigilante", the brig to leeward and standing past a mile off on our own tack. He took her for coming
-  // on, for a part of her way was toward us, and kept her course beside her for an hour at the same range.
+  // T186: "close the Vigilante", the brig to leeward and standing on a mile off, no faster than the least way he keeps in
+  // action. He took her for coming on, for a part of her way was toward us, and kept her company for an hour at one range.
   const nearIn = (r: Run, minutes: number) => { for (let i = 0; i < minutes; i++) { run(r, 60); if (r.ranges[r.ranges.length - 1]! < 3 * CABLE) return i + 1; } return Infinity; };
   const close: StationOrder = { mode: "close", vessel: "hoy", until: CABLE, letsHerCome: true };
   const IN_ACTION = { ...LIMITS, leastKn: 3 }; // the least way he keeps in action (T80)
 
-  it.each([["in action", IN_ACTION], ["at leisure", LIMITS]])("standing past us and not toward us, she is not coming: he goes down to her (%s)", (_, limits) => {
-    const r = setup({ x: 0, y: 0, heading: 90, kn: 2.5 }, close, { x: 875, y: 1457, heading: 90 });
+  it.each([["in action", IN_ACTION], ["at leisure", LIMITS]])("the range not coming down, he gives up waiting and goes to her (%s)", (_, limits) => {
+    const r = setup({ x: 0, y: 0, heading: 90, kn: 3 }, close, { x: 1300, y: 700, heading: 90 });
     r.limits = limits;
-    let let_ = 0;
-    const count = () => { if (r.crew.station?.letting) let_++; };
-    let near = Infinity;
-    for (let i = 0; i < 40 && near === Infinity; i++) { run(r, 60); count(); if (r.ranges[r.ranges.length - 1]! < 3 * CABLE) near = i + 1; }
-    expect(let_).toBe(0);
-    expect(near).toBeLessThan(25);
+    expect(nearIn(r, 60)).toBeLessThan(30);
   });
 
-  it("astern of us, but no faster than the least way he keeps in action: he does not wait for her", () => {
-    const r = setup({ x: 0, y: 0, heading: 90, kn: 3 }, close, { x: 2000, y: 200, heading: 90 });
+  it("she coming up, he goes on letting her come, in action too", () => {
+    const r = setup({ x: 0, y: 0, heading: 90, kn: 5 }, close, { x: 3000, y: 200, heading: 90 });
     r.limits = IN_ACTION;
-    expect(nearIn(r, 40)).toBeLessThan(25);
-  });
-
-  it("astern of us and faster than that, he lets her come in action too", () => {
-    const r = setup({ x: 0, y: 0, heading: 90, kn: 5 }, close, { x: 2000, y: 200, heading: 90 });
-    r.limits = IN_ACTION;
-    run(r, 120);
-    expect(r.crew.station?.letting).toBe(true);
-    expect(nearIn(r, 40)).toBeLessThan(30);
+    run(r, 420);
+    expect(r.crew.station?.letting).toBe(true); // past his first look
+    expect(nearIn(r, 60)).toBeLessThan(50); // as before T186
   });
 });
 
