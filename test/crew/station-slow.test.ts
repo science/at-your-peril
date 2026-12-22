@@ -8,6 +8,7 @@ import { Rng } from "../../src/core/rng.ts";
 import { CABLE, KNOT, knots, NAUTICAL_MILE } from "../../src/core/units.ts";
 import type { CrewEvent } from "../../src/crew/events.ts";
 import { createCrew, stepCrew, type CrewState } from "../../src/crew/master.ts";
+import type { KeepLimits } from "../../src/crew/speed-keeper.ts";
 import { keepStation, type StationOrder } from "../../src/crew/station.ts";
 import { stepShip, type Env } from "../../src/sailing/step.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
@@ -20,15 +21,15 @@ const rad = (d: number) => (d * Math.PI) / 180;
 const LIMITS = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn: 14, topKn: 15.4 };
 
 interface Her { x: number; y: number; heading: number; kn: number }
-interface Run { ship: ShipState; crew: CrewState; her: Her; events: CrewEvent[]; toStation: number[] }
+interface Run { ship: ShipState; crew: CrewState; her: Her; events: CrewEvent[]; toStation: number[]; limits: KeepLimits }
 
 /** The frigate under topsails at `us`, `her` on her heading at her speed; then `order`. */
-function setup(her: Her, order: StationOrder, us: { x: number; y: number; heading: number }): Run {
+function setup(her: Her, order: StationOrder, us: { x: number; y: number; heading: number }, limits: KeepLimits = LIMITS): Run {
   const ship = createShip(APOLLO, { name: "Test", preset: "topsails", heading: us.heading, speed: knots(4) });
   ship.x = us.x; ship.y = us.y;
   const crew = createCrew({ closeHauledTwa: 62, madeGoodTwa: 68 }, { kind: "course", heading: us.heading });
-  const r: Run = { ship, crew, her: { ...her }, events: [], toStation: [] };
-  keepStation(crew, order, target(r), LIMITS);
+  const r: Run = { ship, crew, her: { ...her }, events: [], toStation: [], limits };
+  keepStation(crew, order, target(r), limits);
   return r;
 }
 const target = (r: Run) => ({ id: "brig", x: r.her.x, y: r.her.y, heading: r.her.heading, east: Math.sin(rad(r.her.heading)) * r.her.kn * KNOT, north: Math.cos(rad(r.her.heading)) * r.her.kn * KNOT, halfBeam: 4 });
@@ -39,7 +40,7 @@ function run(r: Run, seconds: number, astern: number) {
   for (let s = 0; s < seconds; s += DT) {
     r.her.x += Math.sin(rad(r.her.heading)) * r.her.kn * KNOT * DT;
     r.her.y += Math.cos(rad(r.her.heading)) * r.her.kn * KNOT * DT;
-    if (r.crew.station) { r.crew.station.target = target(r); r.crew.station.limits = LIMITS; }
+    if (r.crew.station) { r.crew.station.target = target(r); r.crew.station.limits = r.limits; }
     r.events.push(...stepCrew(r.crew, r.ship, env, DT, rng, APOLLO));
     stepShip(r.ship, APOLLO, env, DT, rng);
     const p = station(r, astern);
@@ -93,5 +94,15 @@ describe("a station on a vessel making a little way", () => {
     for (const d of after) { together = d < CABLE ? together + DT : 0; most = Math.max(most, together); }
     expect(most).toBeGreaterThan(300);
     expect(Math.max(...after)).toBeLessThan(2 * CABLE);
+  });
+
+  it("in action with her he does not heave to under her guns: he keeps the way he must have to steer, and sheers off (T80, T177)", () => {
+    // The least way kept beside an enemy in action (`stationLimits`, orders/judgement.ts): three knots.
+    const her = { x: 0, y: 0, heading: 135, kn: 0.9 };
+    const r = setup(her, { mode: "station", vessel: "brig", at: { bearing: 270, range: CABLE / 2 } }, { x: -Math.sin(rad(135)) * 3 * CABLE, y: -Math.cos(rad(135)) * 3 * CABLE, heading: 135 }, { ...LIMITS, leastKn: 3 });
+    let hove = false;
+    for (let i = 0; i < 40; i++) { run(r, 60, 0); hove ||= r.crew.manoeuvre?.kind === "heave-to"; }
+    expect(hove).toBe(false);
+    expect(r.events.filter((e) => e.type === "HeavesToBy")).toEqual([]);
   });
 });

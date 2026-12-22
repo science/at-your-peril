@@ -423,7 +423,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   // close her again when she has drawn off (T141; crew/master.ts). With hysteresis, so that he does not hunt.
   const slowest = Math.max(Math.hypot(base.x, base.y), est.speed!);
   // Keeping a station on a vessel under sail, under a knot: he cannot hold his own ship so slow by spilling (T177).
-  const sailing = task.mode === "station" && !task.target.boat;
+  const sailing = letsHerDraw(task);
   task.lyingBy = slowest <= (sailing ? slowestHeld(task.limits.windKn) + (task.lyingBy ? SLOWEST_BAND_KN : 0) : task.lyingBy ? STILL_OUT_KN : STILL_KN) * KNOT;
   const still = lying || task.lyingBy;
   if (still) {
@@ -599,8 +599,9 @@ export function stationDrawnOff(task: StationTask, ship: { x: number; y: number 
   // (Not a boat: lying by her he waits for her, and a boat recalled pulls to him.)
   if (her.lyingTo || her.boat || Math.hypot(her.east, her.north) < 0.1 * KNOT) return false;
   const off = offStation(task, ship);
+  if (off === null) return false;
   // Only once his station has drawn ahead of him along her course (T177): before that he would have to turn round for it.
-  return off !== null && (off.ahead > DRAWN_OFF || off.dist > LET_HER_DRAW);
+  return letsHerDraw(task) ? off.ahead > DRAWN_OFF || off.dist > LET_HER_DRAW : off.dist > DRAWN_OFF;
 }
 
 /** Hove to short of his station with way still on (T177), she has come to lie on it: said once, as any station is. */
@@ -674,9 +675,17 @@ const BEAT_LANE = 3 * CABLE;
 /** The station this near the wind's eye from her, or nearer (degrees beyond close-hauled), is to windward. */
 const TO_WINDWARD = 5;
 
-/** Whether he keeps his station by a vessel making a little way: one he lies by, or any under two knots that is no boat. */
+/**
+ * Whether he may heave to by a vessel slower than his own ship can be held, and let her draw ahead (T177): keeping a
+ * station, not on a boat, and not beside an enemy in action, where he must keep way on to steer and turn (T80).
+ */
+function letsHerDraw(task: StationTask): boolean {
+  return task.mode === "station" && !task.target.boat && !task.limits.leastKn;
+}
+
+/** Whether he keeps his station by a vessel making a little way: one he lies by, or any under two knots he may let draw ahead. */
 function bySlow(task: StationTask, herWay: number): boolean {
-  return !task.target.lyingTo && (!!task.lyingBy || (task.mode === "station" && !task.target.boat && herWay < SLOW_TO_KN * KNOT));
+  return !task.target.lyingTo && (!!task.lyingBy || (letsHerDraw(task) && herWay < SLOW_TO_KN * KNOT));
 }
 
 /** Whether his station lies far enough to windward that he must beat up to it (with hysteresis). */
