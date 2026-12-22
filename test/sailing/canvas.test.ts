@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { Rng } from "../../src/core/rng.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { CHASSE_MAREE } from "../../src/ship/classes/chasse-maree.ts";
+import { CUTTER } from "../../src/ship/classes/cutter.ts";
+import { LUGGER } from "../../src/ship/classes/lugger.ts";
 import { canvasCheck, floggingLimit } from "../../src/sailing/canvas.ts";
 import { rigCheck, sectionStrengths } from "../../src/sailing/rig-loads.ts";
 import { stepShip, type Telemetry } from "../../src/sailing/step.ts";
@@ -65,6 +68,18 @@ describe("the limits of canvas", () => {
     expect(floggingLimit(SPEC("jib"), APOLLO, "let-fly", AVERAGE_CREW)).toBeCloseTo(22, 6);
     expect(floggingLimit(SPEC("main-course"), APOLLO, "let-fly", AVERAGE_CREW)).toBeCloseTo(28, 6);
     expect(floggingLimit(SPEC("spanker"), APOLLO, "let-fly", AVERAGE_CREW)).toBeCloseTo(28, 6);
+  });
+
+  it("a lugger's fore, main and mizzen lugs are heavy canvas, as a smack's working sails were; her topsails and jib light (T181)", () => {
+    for (const cls of [LUGGER, CHASSE_MAREE]) {
+      const limit = (id: string) => floggingLimit(cls.sails.find((s) => s.id === id)!, cls, "let-fly", AVERAGE_CREW);
+      for (const id of ["fore-lug", "main-lug", "mizzen-lug"]) expect(limit(id), `${cls.id} ${id}`).toBeCloseTo(28, 6);
+      for (const id of ["fore-lug-topsail", "main-lug-topsail", "jib"]) expect(limit(id), `${cls.id} ${id}`).toBeCloseTo(22, 6);
+    }
+  });
+
+  it("a boat's lugs are light canvas, both of them (Steel: No. 7 or 8)", () => {
+    for (const s of CUTTER.sails) expect(floggingLimit(s, CUTTER, "let-fly", AVERAGE_CREW), s.id).toBeCloseTo(22, 6);
   });
 
   it("a spilled sail, being clewed up, flogs at a shivering sail's risk; a poor crew adds risk, a good one none", () => {

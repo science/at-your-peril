@@ -6,8 +6,8 @@
  * in its gear. Up to a limit of apparent wind at the sail's height it takes no harm; above it, it
  * may split, at a rate that rises as a spar's does when overloaded (about ten minutes of grace at
  * 10 % over, a minute at 30 % over). Light canvas (royals, topgallants, staysails, the jib,
- * studding sails) is safe let fly to about 22 knots, heavy canvas (topsails, courses, the spanker)
- * to about 28. Shivering, the sheets home, it shakes less: 5 knots more. In its gear the clewlines
+ * studding sails, a boat's lugs) is safe let fly to about 22 knots, heavy canvas (topsails, courses,
+ * the spanker, a lugger's lugs) to about 28. Shivering, the sheets home, it shakes less: 5 knots more. In its gear the clewlines
  * and buntlines hold the folds: 17 knots more, so canvas in its gear holds through force 6 even going to windward. A spilled sail being clewed up flogs at a
  * shivering sail's risk, more for a poor crew, who do not clew up the weather clew first.
  *
@@ -42,8 +42,14 @@ export const FLOGGING_LOAD = 1 / 3;
 /** …rising to it over this much excess of wind over the limit. */
 const FLOGGING_LOAD_RAMP = 0.2;
 
+/**
+ * What a sail is cut from. A lugger's lugs are her working sails, and a small vessel's working sails were of the
+ * heaviest canvas (Steel 1794: a sloop's or a smack's mainsail and a smack's foresail No. 1 or 2, a ship's topsails
+ * No. 2 or 3); a boat's lug was of the lightest (No. 7 or 8). docs/references/sail-handling.md, section 4 (T181).
+ */
 export function canvasWeight(spec: SailSpec, cls: ShipClass): "light" | "heavy" {
   if (spec.studding) return "light";
+  if (spec.lug) return cls.boat ? "light" : "heavy";
   if (spec.kind === "fore-aft") return spec.trim === "spanker" ? "heavy" : "light";
   const level = cls.sections.find((s) => s.id === spec.section)?.level ?? 0;
   return level >= 2 ? "light" : "heavy";
