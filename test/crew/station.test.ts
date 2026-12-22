@@ -22,7 +22,7 @@ const rad = (d: number) => (d * Math.PI) / 180;
 const LIMITS = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn: 14, topKn: 15.4 };
 
 interface Her { x: number; y: number; heading: number; kn: number; lyingTo?: boolean }
-interface Run { ship: ShipState; crew: CrewState; her: Her; events: { t: number; e: CrewEvent }[]; t: number; ranges: number[]; track: { x: number; y: number }[] }
+interface Run { ship: ShipState; crew: CrewState; her: Her; events: { t: number; e: CrewEvent }[]; t: number; ranges: number[]; track: { x: number; y: number }[]; limits?: typeof LIMITS & { leastKn?: number } }
 
 /** The frigate heading east under topsails at `x`, `y` from the start (her own place), `her` on her course; then `order`. */
 function setup(her: Her, order: StationOrder | null, us = { x: 0, y: 0, heading: 90 }): Run {
@@ -41,7 +41,7 @@ function run(r: Run, seconds: number, turn?: (t: number, her: Her) => void, dice
     turn?.(r.t, r.her);
     r.her.x += Math.sin(rad(r.her.heading)) * r.her.kn * KNOT * DT;
     r.her.y += Math.cos(rad(r.her.heading)) * r.her.kn * KNOT * DT;
-    if (r.crew.station) { r.crew.station.target = target(r); r.crew.station.limits = LIMITS; }
+    if (r.crew.station) { r.crew.station.target = target(r); r.crew.station.limits = r.limits ?? LIMITS; }
     for (const e of stepCrew(r.crew, r.ship, env, DT, dice, APOLLO)) r.events.push({ t: r.t, e });
     stepShip(r.ship, APOLLO, env, DT, dice);
     r.t += DT;
@@ -305,6 +305,37 @@ describe("closing her from ahead, she astern of us and coming on (the user, 2026
     expect(toward).toBe(true);
     run(r, 1500);
     expect(onAt(r)).toBeLessThan(35 * 60); // before: not in the hour
+  });
+
+  // T186: "close the Vigilante", the brig to leeward and standing past a mile off on our own tack. He took her for coming
+  // on, for a part of her way was toward us, and kept her course beside her for an hour at the same range.
+  const nearIn = (r: Run, minutes: number) => { for (let i = 0; i < minutes; i++) { run(r, 60); if (r.ranges[r.ranges.length - 1]! < 3 * CABLE) return i + 1; } return Infinity; };
+  const close: StationOrder = { mode: "close", vessel: "hoy", until: CABLE, letsHerCome: true };
+  const IN_ACTION = { ...LIMITS, leastKn: 3 }; // the least way he keeps in action (T80)
+
+  it.each([["in action", IN_ACTION], ["at leisure", LIMITS]])("standing past us and not toward us, she is not coming: he goes down to her (%s)", (_, limits) => {
+    const r = setup({ x: 0, y: 0, heading: 90, kn: 2.5 }, close, { x: 875, y: 1457, heading: 90 });
+    r.limits = limits;
+    let let_ = 0;
+    const count = () => { if (r.crew.station?.letting) let_++; };
+    let near = Infinity;
+    for (let i = 0; i < 40 && near === Infinity; i++) { run(r, 60); count(); if (r.ranges[r.ranges.length - 1]! < 3 * CABLE) near = i + 1; }
+    expect(let_).toBe(0);
+    expect(near).toBeLessThan(25);
+  });
+
+  it("astern of us, but no faster than the least way he keeps in action: he does not wait for her", () => {
+    const r = setup({ x: 0, y: 0, heading: 90, kn: 3 }, close, { x: 2000, y: 200, heading: 90 });
+    r.limits = IN_ACTION;
+    expect(nearIn(r, 40)).toBeLessThan(25);
+  });
+
+  it("astern of us and faster than that, he lets her come in action too", () => {
+    const r = setup({ x: 0, y: 0, heading: 90, kn: 5 }, close, { x: 2000, y: 200, heading: 90 });
+    r.limits = IN_ACTION;
+    run(r, 120);
+    expect(r.crew.station?.letting).toBe(true);
+    expect(nearIn(r, 40)).toBeLessThan(30);
   });
 });
 
