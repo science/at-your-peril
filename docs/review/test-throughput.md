@@ -150,8 +150,11 @@ The budget is the machine's memory less 3 GB (8,864 MB on dev-1) and every core 
 - (A worker was asked at 350 to 400 MB until part 2 capped its heap the same day; see "Smaller workers" below.)
 - A browser test (`deck`, `viz`): 2,304 MB and three cores. It now runs its one file on one worker, where it used
   to start seven.
-- A tool of one process (`golden`, `bench`, `profile`, `keeper`, `ways`, `stages`, `escorts`, `balance`, and
-  `src/cli/match.ts`): 640 MB and one core.
+- A tool of one process (`golden`, `bench`, `profile`, `keeper`, `ways`, `stages`, `balance`): 640 MB and one core.
+- The fight measure (`escorts`) and the coded matches (`src/cli/match.ts`), since part 4: 400 MB, and one worker for
+  each game up to eleven, at 300 MB and a core each, as background work (below). `./scripts/test.sh escorts` asks
+  nothing itself: the tool asks, because only it knows how many games it has. With `--jobs 1`, and for the paid
+  matches, which are played in turn: 640 MB and one core.
 - The sail table script: 400 MB, and one to eleven workers at 300 MB and a core each (`SAIL_TABLE_JOBS` sets a
   lower most). It asks as background work (below), so on dev-1 it is given seven workers at most.
 
@@ -172,8 +175,8 @@ command again under the gate and ends with its exit status, so they are gated ho
   counted strictly and cores loosely for a reason: too many jobs for the memory stops them, and too many for the
   cores only slows them, and a small job is short. So a check step starts beside a suite and a sail table that
   have each taken all they may.
-- Background work leaves room for the suite. A job that says it is background (`--background`: the sail tables)
-  takes only as many workers as leave room for a suite on its fewest workers (2,624 MB and five cores). Every
+- Background work leaves room for the suite. A job that says it is background (`--background`: the sail tables,
+  the fight measure, the coded matches) takes only as many workers as leave room for a suite on its fewest workers (2,624 MB and five cores). Every
   landing waits on the staging suite; nothing waits on a table. Its fewest workers it takes regardless.
 - The count is not the whole truth, because the Claude Code sessions themselves and anything run outside the gate
   are not in it. So a job also waits while starting it would leave the machine with under 1 GB available
@@ -235,6 +238,26 @@ given decides how much dead data it keeps resident, as well as how much live dat
   file would need a pool of its own.
 - `test/scripts/worker-heap.test.ts` reads the limit of the worker it runs in, so a config that stops applying the
   cap fails a test.
+
+## What the cap costs in time (found 2026-12-21 in T173 part 4; not acted on)
+
+A heap limit under 2,048 MB makes the game run slower in this Node (v24.14), whatever the limit is, and the
+collector is not doing more work. The step is sharp: three whole games in one process take 31.5 s with the limit at
+2,048 MB or more, or not set, and 35 to 36 s at 1,900 MB or less. The cause is not found; the handoff entry for
+part 4 has what was ruled out.
+
+The smoke set's 42 files on four workers, each way twice, on a quiet machine:
+
+- At the cap (384 MB of old space, 16 MB semi-spaces): 69 s, 260 and 263 s of tests, 324 and 328 s of processor
+  time, 2,000 and 2,033 MB at the peak, the largest worker 272 MB.
+- With the limit at 2,048 MB (16 MB semi-spaces still): 60 s, 223 s of tests both times, 285 s of processor time,
+  2,201 and 2,218 MB at the peak, the largest worker 397 and 430 MB.
+
+So the cap costs 13% of the time and saves 9% of the memory. The 1 GB cap of 2026-12-17 was under the step as
+well, so the cost is as old as that cap. What the limit at 2,048 MB would lose is the early stop: a test that runs
+away would fill 2 GB before it failed, where it now fails at 384 MB. If the limit is raised, the gate should be
+asked for about 350 MB a worker where it is asked for 300 (the whole suite on seven workers peaked at 3.2 to 3.5 GB
+before any cap below 1 GB).
 
 ## The heap, file by file (one full run, 2026-12-17)
 

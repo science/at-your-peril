@@ -414,8 +414,10 @@ are fair game.
   the user's approval; `review` writes `docs/review/captain-labels.txt` from the live corpus, and
   `import` adds its labels to `labelled.jsonl`. `npm start sham-fight -- --live-captain` has Jev and Claude
   command the *Circe* (paid; gated on the labels).
-- `npx tsx src/cli/match.ts [--pairing coded|swapped] [--seeds 1-8] [--write]`: sham fights between
-  the captains (`the-opposing-captain.md`, P8), each ship coded or live, reported side by side;
+- `npx tsx src/cli/match.ts [--pairing coded|swapped] [--seeds 1-8] [--jobs N] [--write]`: sham fights between
+  the captains (`the-opposing-captain.md`, P8), each ship coded or live, reported side by side (coded matches are
+  shared among worker processes, as many as the gate has room for, and so are the fight measure's games,
+  `./scripts/test.sh escorts`: T173 part 4; `--jobs 1` plays them in turn);
   `--write` keeps them in `docs/review/matches-<pairing>.txt`. `jev-circe` and `jev-both` are paid
   (`LIVE_JEV=1`, the user's approval).
 - `npm run trials [-- cutter]`: sea-trials report for the Apollo class (or the cutter) against

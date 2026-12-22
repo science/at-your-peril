@@ -595,6 +595,65 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T173 part 4: the fight measures in parallel (2026-12-21, perf-survey worktree)
+
+Nothing in the game changes. The tools that play many whole games now share them among worker processes.
+
+- **One helper for sharing tasks among processes** (`src/core/workers.ts`). `shareTasks(file, tasks, jobs, done)`
+  starts `jobs` copies of a tool's own file with `--worker` and hands each one task at a time: a worker is given its
+  next task when it answers its last, so a long game does not hold up a queue behind it. `serveTasks(work)` is the
+  worker's side. `inOrder(count, emit)` hands answers on in their own order however they arrive, for a tool that
+  prints a line a task. Each worker's heap is capped as a test worker's is (`WORKER_HEAP`). The sail table script's
+  own copy of this (part 3) is gone: `shareAmong` now calls `shareTasks`, and the cutter's table comes out byte for
+  byte the same.
+- **The fight measure** (`scripts/escorts.ts`). `gameTasks` lists the games in the order their lines are printed (by
+  plan, damage and escorts, then by seed). `playGames` plays them in this process with one job, or among workers.
+  The command line asks the gate for one worker a game, up to all the processors but one, as background work, and
+  prints each group's heading, lines and sum in the same order as before. New options: `--jobs N` (1 plays them in
+  turn, in this process) and `--limit <minutes>` (a shorter game, for a quick look and for the test).
+- **The coded matches** (`src/cli/match.ts`): `playMatches`, the same way, with `--jobs N`. The paid matches wait on
+  a service and are still played in turn.
+- **Who asks the gate.** `./scripts/test.sh escorts` used to ask for one process's 640 MB and then start the tool,
+  which would have taken workers the gate had not counted. That kind of run now asks nothing in the script
+  (`gate_needs` prints nothing for it), and the tool asks for itself, because only it knows how many games it has.
+  `grantedWorkers(most)` in `src/core/gate.ts` now never gives more than the tool can use, and gives one where the
+  gate is held by a job that started the tool and asked for no workers.
+- **Tests.** `test/core/workers.test.ts` (order, one task at a time, no more workers than tasks, the heap cap, a
+  worker's failure, `inOrder`). `test/scripts/escorts-shared.test.ts`: four games of seventy minutes by the straight
+  plan, each with ten minutes and more of gunnery, come out the same among two workers as in turn, to the last
+  figure. `test/cli/match-shared.test.ts`: the same for three twenty-minute matches.
+- **Measured: 200 games** (`npx tsx scripts/escorts.ts ruse --seeds 1-50`: fifty seeds, both damage modes, both
+  ways the escorts fight).
+  - In turn, before: 2,182 s, 669 MB at the peak, one process of 384 MB.
+  - Shared among seven workers (what the gate grants background work on dev-1): 496 s, 2,064 MB at the peak, the
+    largest worker 260 MB. That is 4.4 times quicker.
+  - The 208 lines printed are the same, compared by `cmp`.
+  - Forty coded matches: 58 s in turn, 19 s shared; the output the same.
+- **Why 4.4 times and not 7.** Three things were measured.
+  - Seven games at once each run slower than one alone. Seven independent copies of the same four games took 60 s
+    each where one copy alone took 43 s (four copies: 47 s). A loop of pure arithmetic does not slow at all at seven
+    copies (44 s alone, 47 s), so the cores are not the limit: the games contend for something else, most likely the
+    processor's shared cache, since they allocate heavily. More workers than seven gain nothing: fourteen games took
+    53 s on five workers, 46 s on seven and 50 s on ten.
+  - The heap cap costs about 12%, below.
+  - The last games of a run leave workers idle.
+- **Found: a heap limit under 2,048 MB makes the game slower, and the collector is not doing more work.** Three
+  whole games in one process take 31.5 s with no limit set, or with `--max-old-space-size` at 2,048 or 4,096. They
+  take 35 to 36 s at 1,900, 1,536, 1,024 and 768, and 36.5 s at a test worker's 384 MB with 16 MB semi-spaces. The
+  step is sharp, between 1,900 and 2,048. At 768 the collector runs as often as with no limit (644 scavenges, 4 or
+  5 full collections, a few milliseconds each), so its pauses do not explain four seconds. The time is spread over
+  the world step's own functions. One thing known to change at that figure is V8's rule for how far the heap may
+  grow between collections (fourfold at 2,048 MB and over, as its source reads; not checked against this build).
+  Forcing fourfold growth under the cap (`--heap-growing-percent=300`) won back half of the time for the games and
+  none for the tests, so that is not all of it. The cause is not found.
+  - **It costs the tests the same.** The smoke set's 42 files on four workers, twice each way: at the cap (384 MB)
+    69 s, 260 s of tests, 2.0 GB at the peak, the largest worker 272 MB; with the limit at 2,048 MB 60 s, 223 s of
+    tests, 2.2 GB at the peak, the largest worker 430 MB. So the cap costs 13% of the time and saves 9% of the
+    memory. The 1 GB cap of 2026-12-17 was under the step too, so the cost is not new with part 2.
+  - **Not acted on.** Part 2's cap stands, in the tests and in these workers, until the user says which is wanted:
+    the question is with the coordinator. The limit for the tests is `WORKER_HEAP_MB` in `vitest.config.ts`, and
+    for the tools' workers `WORKER_HEAP` in `src/core/workers.ts`.
+
 ### T173 part 3: quicker sail tables, and the engine's version in their fingerprint (2026-12-21, perf-survey worktree)
 
 Nothing in the game changes: the golden check is the same before and after, and no committed table was regenerated.

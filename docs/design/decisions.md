@@ -3,6 +3,26 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-21 (T173 part 4: the fight measures in parallel)
+
+- **Whole games are shared among processes, one task at a time.** A game is its seed's and nothing else's, so it
+  comes out the same in any process and in any order; the tests hold that to the last figure. The lines are printed
+  in the order they always were, so two runs can still be compared with `cmp`.
+- **One helper, not three copies.** The sail tables, the fight measure and the matches share tasks the same way
+  (`src/core/workers.ts`). It lives in `core` beside the gate's helper because the tools of every layer use it;
+  nothing in the game calls it.
+- **A tool that starts workers asks the gate itself.** `./scripts/test.sh escorts` no longer asks on the tool's
+  behalf: the script cannot know how many games there are, and a fixed ask would either hold memory the tool does
+  not use or leave its workers uncounted. A tool started by a job that already holds the gate, which asked for no
+  workers, takes one.
+- **Background work, and no more than seven workers.** The fight measure asks as background work, as the sail
+  tables do, so it leaves room for the staging suite. Seven is what the gate grants on dev-1, and the measure shows
+  nothing is gained beyond it: games at once slow each other (60 s each for seven copies where one alone takes 43 s).
+- **The workers' heaps stay capped for now, though the cap costs time.** A heap limit under 2,048 MB makes the game
+  about 12% slower in this Node, in the tools and in the tests alike (the smoke set: 69 s at the cap, 60 s without,
+  for 9% more memory). The cap was the user's choice in the survey's interview, for memory. Whether to trade it for
+  the time is the user's to say, and the question is with the coordinator; until then one figure holds everywhere.
+
 ## 2026-12-21 (T173 part 3: quicker sail tables; the engine's version in the fingerprint)
 
 The user's choice in the performance survey's interview ("yes, forces 1 and 2"), and the coordinator's word on the

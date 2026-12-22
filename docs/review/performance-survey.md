@@ -397,6 +397,14 @@ Each part's entry in `docs/design/handoff.md` has what was built, where it lives
   210 s where it took 522 s. Every light cell within 0.1 kn of the exact trial; nine cells of 900 move more than
   0.005 kn, and they are named in the handoff entry. The tables on `main` were not regenerated: recalibrate does
   that once, with the first bump of the engine's version.
+- **Part 4, the fight measures in parallel** (2026-12-21): 200 games in 496 s on seven workers where they took
+  2,182 s in turn, 2,064 MB at the peak where one process took 669 MB; the lines printed are the same. Forty coded
+  matches in 19 s where they took 58 s. Seven games at once each run 40% slower than one alone, so seven workers
+  give about five times, and more than seven give nothing.
+- **Found in part 4, not acted on: the heap cap costs time.** A heap limit under 2,048 MB makes the game about 12%
+  slower in this Node, and the collector's pauses do not account for it. The smoke set takes 69 s at part 2's cap
+  and 60 s with the limit at 2,048 MB, for 9% more memory at the peak (2.2 GB where it was 2.0 GB). The figures are
+  in the handoff entry for part 4. The choice between the memory and the time is the user's.
 
 ## Faults found on the way
 
