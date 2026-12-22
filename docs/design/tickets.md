@@ -2382,6 +2382,24 @@ The plan is `the-naval-view-remade.md`: what makes today's view crude, why the b
 N0 to N7, and the first night's work (the Pelican's quarterdeck in force 5 with an enemy at two cables). It begins only
 when T182's scene works from beginning to end. A prototype at an address of its own; today's view stays the default.
 
+### T184. The orders stay on the wrong ship when the right one is made out, and nobody says so (at-your-peril-21, `worktrees/cheer-doubt`, after T171) (found in T171's measure, 2026-12-21)
+
+"Close the Furet", given before she is made out, goes to the sail likeliest to be her (T144). When an officer later makes
+out the real *Furet*, the orders to close and to fire stay on the first sail, and nobody tells the captain. In the first command
+at seed 5 the guns were laid on the *Deux Frères*, a merchant. She struck, we ceased fire, and then lay under the escorts'
+guns for an hour and a half with 17 guns loaded and silent. Seed 8 is another.
+
+1. When the ship an order named is made out to be another sail than the one it was given to, the officer who makes her out says so
+   at once, by name, and offers to go for the right one: "The sail we took for the Furet is another, sir: that's
+   the Furet, two points on the larboard bow. Shall we go for her?" It stops the clock as his other questions do.
+2. "Yes" moves every order that named her: the course, the station, the target of the guns. "No" leaves them, and he does not ask
+   again about that sail.
+3. The rule of sight holds: he speaks only when he could tell, and never from the truth.
+4. Find out also why nobody spoke in that hour and a half: guns loaded, an enemy firing on us within reach, and no target.
+   The first lieutenant should say it once and offer to engage her, unless he already has words for it which failed here.
+
+Tests first, at seeds 5 and 8 of the first command, and one in which the likeliest sail was the right one and nothing is said.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
