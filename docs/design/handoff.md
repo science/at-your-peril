@@ -734,7 +734,7 @@ The figures, each test moved and why, and what is left: `docs/review/albatross-r
 - **Tools.** `./scripts/test.sh keeper ... --speeds a,b,c,d,e`; `./scripts/test.sh escorts ... --armament 24s` (T99's
   measure; the game itself does not offer the 24s yet).
 - **Not mended:** the master cannot hold a speed under his ladder's slowest step (T177, since built: he heaves to); the cutter makes no ground to
-  windward under her lugs (T180). `ENGINE_VERSION` is still 1: T172 items 3 and 4 bump it.
+  windward under her lugs (T180). (`ENGINE_VERSION` went to 2 with T172 items 3 and 4.)
 
 ### T173 part 6: the workers' heap limit raised to 2,048 MB (2026-12-21, perf-survey worktree)
 
@@ -1008,6 +1008,24 @@ machine that every heavy job asks before it starts.
   before, 751 s for the suite and 26 to 32 s a check step; after, 634 s and 21 to 27 s. Nothing waited at the gate in
   that case (the three jobs fit the budget together), so the measure shows that the gate costs the suite nothing; it
   does not show a gain, and the 117 s is other sessions' work varying. A suite alone takes 333 to 390 s.
+
+### T172 items 3 and 4: every class's sail table made again, `ENGINE_VERSION` 2 (2026-12-22, recalibrate worktree)
+
+- **Every class's table regenerated in one round** with the engine as it is, and `ENGINE_VERSION` in
+  `src/trials/sail-table.ts` bumped to 2 (it is part of every table's fingerprint: "T173 part 3").
+  - The cutter: 93 of 1,267 ladders differ, in forces 4 to 11, and her light airs' speeds (T136 part 1's last class).
+  - The Apollo, Thames, chasse-marée and gun-brig: their force 1 and 2 ladders only (550, 550, 228 and 489); no
+    speed by more than 0.05 kn but for a few bare-pole cells of the Thames in force 1 (0.18 kn).
+  - The Albatross and the lugger: identical, as T141 left them.
+- **`--light` makes the light airs' ladders again** as well as their plans (`test/trials/sail-table-quick.test.ts`).
+- **`test/trials/sail-table.test.ts` compares a light cell with `quickPlan` alone.** It took either trial while the
+  committed tables were made by two.
+- **What it changed in play.** Golden: 21 scenarios unchanged. The boat trial, where the ship keeps station on the
+  cutter: par the same to the second at seeds 1 to 8, so the master's speed keeping there does nothing differently.
+  The keeper bench in light airs (`--wind 3` and `--wind 5`, speeds of
+  half a knot to a knot): within 0.03 kn of what it was in every class. The first command at 20 seeds by both
+  plans, real damage, escorts coordinated: every fight the same, line for line (the ruse won 15, par at 8; straight in
+  won 16, par at 0).
 
 ### T172 items 1 and 2: the profile's fight cases end, and the deck test's course mark (2026-12-21, perf-survey worktree)
 

@@ -362,6 +362,5 @@ class's table was regenerated and after:
 - **T177** (the keeper below his ladder's floor): why the Vigilante, 3.7 km off, reads our colours before the
   Marie-Jeanne at 92 m (and at 173 m) in the ruse at seed 1. If a fault in who sees what when, mend it and put the
   ruse scripts' hoist back at the old distance (`CLOSE_ABOARD`, test/cli/ruse.ts).
-- **T172 items 3 and 4:** every class regenerated once with `ENGINE_VERSION` 2; test/trials/sail-table.test.ts may then
-  compare with `quickPlan` alone.
+- **T172 items 3 and 4:** done, 2026-12-22 (handoff log).
 - **T180:** the cutter's beating, above. **T99 A** (T141 part 3): the 24-pounders' words.

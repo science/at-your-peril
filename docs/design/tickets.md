@@ -826,7 +826,7 @@ order. Each moves a trial's par (hidden) and the golden hashes: say in each land
 Update the "Found and not yet mended" line in CLAUDE.md and the audit entry as each is mended. When each reaches
 main, tell the coordinator, and add it to the UAT guide.
 
-### T136. The sail tables honest in light airs and close-hauled (item 1 done but for the cutter; item 2 by recalibrate, in one round with T172 items 3 and 4) (the user's interview, 2026-12-20)
+### T136. The sail tables honest in light airs and close-hauled (item 1 done, the cutter with T172; item 2 is a page, `what-she-can-lie.md`, with two choices for the user) (the user's interview, 2026-12-20)
 
 From 21's audit (`docs/design/handoff.md`, "Audit of the found-and-not-mended list", items 5 and 6); read it first.
 The user said yes to both, in this order:
@@ -2008,6 +2008,7 @@ outside its own work. None of them is a crash in play. Each makes a tool or a ch
      the chasse-marée and the gun-brig. Do the Albatross and the lugger with T141. Check whether `--light` regenerates
      the ladders too; if it does not, make it.
    - Run the keeper bench in light airs (`./scripts/test.sh keeper --wind 3`) before and after, and report it.
+   - **Items 3 and 4 done 2026-12-22** (handoff log, "T172 items 3 and 4").
    - Owner: `worktrees/recalibrate`, after T141 lands, in the same round as item 3. Both wait for T173 part 3 (fast
      light-air trials, the user's choice) to reach main, so that one regeneration of every class serves all three.
 

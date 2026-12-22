@@ -153,13 +153,11 @@ entry there, and here change only the line it changes.
   her turns; the master's close work in laying a vessel aboard varies by a minute and a half on
   its own fixed ladder of spilled sails (kept, the user, 2026-12-20: the sail table's ladder was
   slower and no steadier, and its touches of the hoy are gentle, after "Alongside", and no fault);
-  the table of sail plans is wrong
-  in two regimes: its cells read a knot or more high in light airs (what the master advises and
-  the first lieutenant's reckoning read; mended 2026-12-21 for the Apollo, the Thames, the
-  chasse-marée and the gun-brig by T136 part 1, the Albatross and the lugger by T141, the cutter
-  open), and its ladders' tops read 1 to 2 knots high
-  close-hauled in force 5 to 7 (what the master keeping a speed or station reads);
-  close-hauled the tables have no ladder to speak of, and he works by eye with up to 35° of helm.
+  under short sail, close-hauled in force 5 to 7, she cannot lie the course ordered and falls off
+  5 to 40 degrees with the wheel hard over, in every class, and nobody tells the captain: the cause
+  is too little windage on hull and masts (`what-she-can-lie.md`, two choices for the user; the sail
+  tables themselves are right there, and in light airs since T172); close-hauled the tables have no
+  ladder to speak of, and the master keeping a speed works by eye with up to 35° of helm.
 - **Being built: the first command** (`the-first-command.md`, revision 3, 2026-12-09), milestone
   2's target: a commander in an Albatross-class brig-sloop in 1796, closing a scattered French
   convoy under false colours; the intro, the career save, and the shipyard for new classes. Phase 1

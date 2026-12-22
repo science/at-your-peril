@@ -97,7 +97,7 @@ irons. Under bare poles both brigs lie between 65 and 77 degrees off the wind. A
 
 Looked for on 2026-12-21, in trials only. **It is not the brigs' fault alone.** The Apollo falls off to 167 degrees under a
 fore topsail alone in force 7. Under a close-reefed main topsail alone she sits at 42 degrees going slowly astern. Real
-ships lay to under exactly that sail: Lever has it "generally" used, and the *Alert* lay "under a close-reefed main topsail,
+ships lay to under exactly that sail: Lever has it "generally" used for "a heavy rolling Ship", and the *Alert* lay "under a close-reefed main topsail,
 drifting bodily off to leeward" (Dana, 1836).
 
 **The windage is far too small.** Reckoned from each ship's topsides, masts, yards and rigging by one rule (ESTIMATES: a
