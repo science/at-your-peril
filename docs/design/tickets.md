@@ -2002,6 +2002,19 @@ Decided here (cheer-doubt, 2026-12-21), for the user to overrule:
 - **Silent guns do not call her back:** an escort takes a sloop who has not fired for five minutes for beaten, and closes
   to board; the lugger to windward does not.
 
+Found, and waiting for the user (2026-12-21): **the lugger hunted first never considers standing off to windward.** While
+the brig is unbeaten and in her sight she counts as supporting him, and the rule for running or keeping the weather gauge
+gives nothing (`windwardChoice`); being the one attacked is no exception. What she has instead, at six seeds of the
+lugger-first plan (1, 2, 3, 4, 6 and 7), while within 900 m of the sloop:
+- She hauls off when the sloop's broadside bears on her within about four cables (T71's rule, which does not aim for the
+  weather gauge). In 52 minutes of hauling off the range opened in 18.
+- The brig's recall was flying for part of the fight at five of the six.
+- At four of the six she was never to windward of the sloop. The sloop comes down on the escorts with the wind, so to
+  stand off to windward she would first have to beat past her.
+
+The question: hunted first, should she stand off to windward and leave the brig to come up, or stay by him? Standing off
+leaves him alone with the sloop for a while. Nothing is changed for it.
+
 ### T172. Four faults found by the performance survey: a profile case that runs out of memory, a deck browser test red on main, and two sail tables out of step with the engine (owners below) (found by at-your-peril-9a's survey, 2026-12-21)
 
 The memory and speed survey (`docs/review/performance-survey.md`, from `worktrees/perf-survey`) found four faults

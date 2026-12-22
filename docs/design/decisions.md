@@ -56,6 +56,15 @@ settled questions.
 - **The 29th given up is questioned.** The master says the glass is falling, for the 30th blows a gale, and asks whether
   the captain means it. This is new: the ticket did not ask for it.
 - **"Come back tomorrow" is an order** (`another-night`), so it may be given without being asked.
+## 2026-12-21 (T171: "no harm" is not said again of a ship out of the fight)
+
+- **What changed.** Every ten minutes of a fight the first lieutenant says how the enemy looks, "whether it has changed
+  or not" (T81, 11 a). Now, of a ship that shows no harm at all, he says it once, and again only when either ship has
+  fired since. Of a ship that shows any harm he reports every ten minutes, as before.
+- **Why.** The lugger run to windward out of gunshot was reported on for two hours, in the same words each
+  time: "The Furet shows no harm that I can see, sir." T81's rule was the project's own default, from an agent's play,
+  not the user's decision (the coordinator, 2026-12-21). It was made because "the fight is blind"; with no gun fired
+  there is no fight to be blind in.
 
 ## 2026-12-21 (T173 part 6: the workers' heap limit raised to 2,048 MB)
 
