@@ -32,7 +32,7 @@ import { agroundAnswer, bottomAnswer, draughtAnswer, floatAnswer, moonAnswer } f
 import { gunRangeAnswer, type GunsAsked } from "../orders/gun-range.ts";
 import { gunsBearAnswer, gunsReadyAnswer } from "../present/gun-answers.ts";
 import { quartersAnswer, struckAnswer } from "../present/state-answers.ts";
-import { nextStepAdvice } from "../present/advice.ts";
+import { firstAnswer, nextStepAdvice, weatherlyAdvice } from "../present/advice.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
 import { anchorToWait } from "./anchor-deck.ts";
@@ -930,6 +930,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if ("ask" in compiled) {
       note(s, { kind: "question" });
       if (compiled.ask === "advice") return [...deckSaid, spoken("master", advice(s))];
+      if (compiled.ask === "first") return [...deckSaid, spoken("master", firstAnswer(world))];
       if (compiled.ask === "signal") return [...deckSaid, lastSignalWords(lastSignal(world))];
       if (compiled.ask === "guns") return [...deckSaid, ...(compiled.crews ? [gunCrewsWords(world)] : []), gunsInHand(world, compiled.side)];
       if (compiled.ask === "losses") return [...deckSaid, ...lossesAnswer(world)];
@@ -2000,6 +2001,9 @@ function advice(s: Session): string {
   if (ground) return ground;
   const aim = underWayAim(world);
   if (aim) return `I'm getting her under way, sir: I'll ${aim}.`;
+  // Both escorts to fight: which he would not leave till last (T171), before what he is about.
+  const foes = weatherlyAdvice(world);
+  if (foes) return foes;
   const con = conOf(world);
   if (con.helm === "master" || con.sails === "master") return intentions(world);
   // With the level's aim in hand (the raid, the anchorage), the next step toward it (T91).

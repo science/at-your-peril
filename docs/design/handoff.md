@@ -883,6 +883,12 @@ was decided.
   (`captainSweeps` is called from `fightWindward` too).
 - **No harm, said once** (`seen.ts`, `unhurtAt`): of a ship unhurt he says it again only once a gun has been fired between us.
 
+**Asked which to fight first** (the coordinator, 2026-12-22): "which should we go for first?" (`ask` about `first`,
+`readFirstQuestion`) and "what would you advise?" get the master's view of the lugger, with both escorts in sight, made out and
+neither struck (`weatherlyAdvice`, `firstAnswer` in `src/present/advice.ts`). Any question he already holds for the captain, and
+being aground or getting under way, come first. Unasked, he never says it: whether he should is with the user. The Jev verb is
+queued. Test: `test/cli/which-first.test.ts`.
+
 ### T173 part 5: a quicker ship's step (T16 round two) (2026-12-21, perf-survey worktree)
 
 Nothing in the game changes, to the last bit: the golden check was saved before and is unchanged after each of the

@@ -659,11 +659,11 @@ He says so each time one changes hands:
                               her off and get her under way?"), and yes does it. Aground, or
                               with a level's aim in hand, the next step: "Stand off out of
                               their reach and wait for dark, sir." Else "She's doing very well
-                              as she is, sir." Also "what would serve", "what do you recommend"
+                              as she is, sir." Also "what would serve", "which do we fight first?"
 
 status shows the same in a line beginning "Con:".
 ${more("officers.md")}`,
-    examples: { orders: ["who has the helm?", "who has the con?", "who has the sails?", "who has the ship?", "what are your intentions?", "master, what are your intentions?", "what do you intend?", "master, what are you about?", "what would you advise?", "master, what would serve?", "what do you recommend?"] },
+    examples: { orders: ["who has the helm?", "who has the con?", "who has the sails?", "who has the ship?", "what are your intentions?", "master, what are your intentions?", "what do you intend?", "master, what are you about?", "what would you advise?", "master, what would serve?", "what do you recommend?", "which should we fight first?"] },
   },
   {
     id: "boats", title: "The ship's boats", aliases: ["boat", "cutter", "jolly", "hoist", "hoisting", "stove", "away", "recall", "veer", "painter"],

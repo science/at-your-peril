@@ -2020,6 +2020,20 @@ export function readGunsBearQuestion(text: string, ctx: ParseContext): { kind: "
 }
 
 /**
+ * "Which should we go for first?", "should we take the lugger or the brig first?" (T171, the coordinator, 2026-12-22): of
+ * the enemies in sight, which the master would have us fight first.
+ */
+const FIRST_VERBS = "(?:go for|go after|make for|close(?: with)?|fight|engage|take(?: on)?|attack|tackle|deal with|chase|have a go at)";
+const FIRST_QUESTIONS = [
+  new RegExp(`^(?:which|who|whom)(?: (?:1|one|ship|vessel|escort|enemy|frenchman))?(?: of (?:them|the (?:2|two)))? (?:should|shall|do|would|ought) (?:we|i|you)(?: to)?(?: have us)? ${FIRST_VERBS} (?:1st|first)$`),
+  new RegExp(`^(?:should|shall|do|ought) (?:we|i)(?: to)? ${FIRST_VERBS} the (?:lugger|brig|gun-brig|gun brig|furet|vigilante) or the (?:lugger|brig|gun-brig|gun brig|furet|vigilante)(?: (?:1st|first))?$`),
+  /^(?:the )?(?:lugger|brig|gun-brig|gun brig|furet|vigilante) or (?:the )?(?:lugger|brig|gun-brig|gun brig|furet|vigilante) (?:1st|first)$/,
+];
+export function readFirstQuestion(text: string): { kind: "ask"; about: "first" } | null {
+  return FIRST_QUESTIONS.some((re) => re.test(text)) ? { kind: "ask", about: "first" } : null;
+}
+
+/**
  * "Are we at quarters yet?", "has the Vigilante struck?" (T148, c, from the UAT journals, where the model only deflected
  * them): the first lieutenant says whether we are at quarters and cleared for action; the officer of the watch whether
  * she has struck. The vessel named, if one is; "she" or none, the vessel in hand.

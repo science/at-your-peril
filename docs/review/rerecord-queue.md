@@ -127,6 +127,20 @@ whether `rally_people` beats `man_guns` on them:
 
 No new verb; no model lines.
 
+### T171: which to fight first (cheer-doubt, 2026-12-22)
+
+A new ask subject, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "first" }` ("which should we go
+for first?", "should we take the lugger or the brig first?"), read by `readFirstQuestion` and answered by the master
+(`firstAnswer`, `src/present/advice.ts`). Fixture group `ask-first`, with no Jev line yet. At the run:
+
+- Jev: verb `ask_first` ("ask the master which of the enemies in sight to fight first: 'which should we go for first?', 'the
+  lugger or the brig first?'"). In `src/command/decide.ts`: to `"ask"` in `VERB_KIND`, in `QUESTION_VERBS` and `SAY` ("tell you
+  which I'd fight first"), and `case "ask_first": return ok({ kind: "ask", about: "first" });`.
+- Jev lines for the group: "if you had the choice, which of those two would you be at before the other", "is it better to
+  settle the brig before we bother with the lugger".
+
+No model lines (T148).
+
 ### T148: whether we are at quarters, and whether she has struck (48, 2026-12-20)
 
 Questions the model only deflected in the journals ("You'd best ask that of the officer who keeps that reckoning"),

@@ -3225,6 +3225,30 @@
       ]
     },
     {
+      "id": "ask-first",
+      "section": "questions",
+      "status": "active",
+      "canonical": "which should we go for first?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "first"
+        }
+      },
+      "lexicon": [
+        "which should we go for first?",
+        "which of them should we fight first?",
+        "which one do we close first?",
+        "who should we go after first?",
+        "which escort should we engage first?",
+        "should we take the lugger or the brig first?",
+        "the brig or the lugger first?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-which",
       "section": "questions",
       "status": "active",

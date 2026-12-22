@@ -78,6 +78,12 @@ describe("the offer of a boat for a struck vessel (the first command's UAT)", ()
     const t = play(), v = struck(t, true);
     expect(asked(v)).toMatch(/or will she keep/);
     expect(say(t, "send the cutter")).not.toMatch(/keep till/);
+    // "Signal the cutter to her" is a yes too, when he offers a boat already away (T185).
+    const c = play(), x = struck(c, true);
+    expect(asked(x)).toMatch(/or will she keep/);
+    const to = say(c, "signal the cutter to her");
+    expect(to).not.toMatch(/keep till|don't understand/);
+    expect(x.officers.inquiry?.kind).not.toBe("prize-waiting");
     expect(v.officers.inquiry?.kind).not.toBe("prize-waiting");
   });
 

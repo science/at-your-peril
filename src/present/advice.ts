@@ -18,7 +18,10 @@ import { FATHOM } from "../orders/lead.ts";
 import { bearingWords } from "../orders/bearing-words.ts";
 import { floatsAt, groundWords } from "../orders/master-asks.ts";
 import { nextDark } from "../orders/raid-council.ts";
-import { ours, type World } from "../orders/world.ts";
+import { knownOf } from "../orders/known.ts";
+import { rigWord } from "../orders/stages.ts";
+import { crippled, WEATHERLIER } from "../orders/windward-fight.ts";
+import { ours, type Vessel, type World } from "../orders/world.ts";
 
 /** The ground he looks for to anchor in: this depth below datum (fathoms), not rock, within this reach (m), at this step. */
 const BERTH_FM = { from: 5, to: 6 }, BERTH_REACH = 4000, BERTH_STEP = 100;
@@ -106,6 +109,32 @@ function aimAdvice(world: World): string | null {
   }
   return null;
 }
+
+/** The convoy's escorts in sight, made out for what they are, and not struck. */
+function escortsToFight(world: World): Vessel[] {
+  const us = ours(world);
+  return (world.convoy?.vessels ?? []).filter((x) => x.role === "escort").flatMap((x) => {
+    const v = world.ships.find((s) => s.id === x.id), k = knownOf(us, x.id);
+    if (!v || v.rulings?.beaten || x.state === "struck" || x.state === "taken") return [];
+    return k && k.lostAt === undefined && (k.deck || k.masthead) && (k.named || k.supposed === x.id) ? [v] : [];
+  });
+}
+
+/**
+ * The seaman's view of two escorts to fight (T171, the coordinator, 2026-12-22), when he is asked and only then: the one
+ * that lies closer to the wind than we do, the other not, will be off if she is left till last. Null with no such pair.
+ */
+export function weatherlyAdvice(world: World): string | null {
+  const foes = escortsToFight(world), mine = ours(world).crew.weatherliness.closeHauledTwa;
+  if (foes.length < 2) return null;
+  const closer = foes.filter((v) => mine - v.crew.weatherliness.closeHauledTwa >= WEATHERLIER && !crippled(v));
+  if (closer.length !== 1) return null;
+  return `The ${rigWord(closer[0]!.cls)}'s the weatherly one, sir. Leave her till last and she'll be off to windward, and we'll not see her again.`;
+}
+
+/** "Which should we go for first?" */
+export const firstAnswer = (world: World): string => weatherlyAdvice(world)
+  ?? (escortsToFight(world).length < 2 ? "I don't see two of them to choose between, sir." : "There's little to choose between them, sir, that I can see.");
 
 /** What the master advises with an aim in hand or aground, or null for the advice as before. */
 export function nextStepAdvice(world: World): string | null {

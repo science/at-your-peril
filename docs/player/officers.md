@@ -151,6 +151,9 @@ Which order does what:
 - **The sails come back to you:** heave to. Hove to under "all sail she'll bear", the order waits:
   he takes the sails again when she fills.
 
+**Ask him which to fight first** ("which should we go for first?", "the lugger or the brig first?") with both of a convoy's
+escorts in sight and neither struck: he gives you a seaman's view of the two ships, and the choice is yours.
+
 **Ask him what he would advise** ("what would you advise?", "what would serve?", "what do you
 recommend?"). He puts the question he would have put to you, at once, without waiting out his
 usual time, and yes does it: stalled, "Shall I box her off onto the larboard tack and get her

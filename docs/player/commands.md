@@ -692,7 +692,7 @@ He says so each time one changes hands:
                               her off and get her under way?"), and yes does it. Aground, or
                               with a level's aim in hand, the next step: "Stand off out of
                               their reach and wait for dark, sir." Else "She's doing very well
-                              as she is, sir." Also "what would serve", "what do you recommend"
+                              as she is, sir." Also "what would serve", "which do we fight first?"
 
 status shows the same in a line beginning "Con:".
 More: docs/player/officers.md

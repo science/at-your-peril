@@ -7,7 +7,7 @@
  * Each tier is optional. With no providers, the lexicon alone answers, and anything it cannot
  * place is reported as unresolved rather than guessed.
  */
-import { boatsJoined, possessedVessel, wholeSignalToVessel } from "./deck-lexicon.ts";
+import { boatsJoined, possessedVessel, wholeSignalToVessel, readFirstQuestion } from "./deck-lexicon.ts";
 import { findMark, parseMark } from "./slots.ts";
 import type { Directive, Intent, IntentKind } from "../orders/directive.ts";
 import { splitClauses } from "./clauses.ts";
@@ -136,7 +136,8 @@ function normaliseIn(line: string, ctx: ParseContext): ReturnType<typeof plainWo
 function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretation {
   const n = normaliseIn(line, ctx), to = n.to;
   // A vessel named by her kind (T150 item 5): the one in sight, or the question which.
-  const kind = kindRead(pickRead(n.text, ctx), ctx);
+  // "The lugger or the brig first?" asks of the two escorts, and not which lugger is meant (T171).
+  const kind = readFirstQuestion(n.text) ? { text: n.text } : kindRead(pickRead(n.text, ctx), ctx);
   if ("ask" in kind) return { text: n.text, clauses: [n.text], reply: { kind: "clarify", question: kind.ask, complete: kind.complete, ways: kind.ways }, unresolved: false, tier: "lexicon" };
   const text = kind.text;
   // A signal to a vessel is one order, whatever joins its steps ("steer west for three miles, then heave to").
