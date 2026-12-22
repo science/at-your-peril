@@ -2536,6 +2536,13 @@ From `docs/review/mission-2-nights-played.md`, whose numbers these are. Items 2 
 New orders and questions go through the parser, with their lexicon and Jev fixture lines; the lines for the paid re-record go to
 `docs/review/rerecord-queue.md`. Also play the boat that is risked on the 28th as far as the surf, which this play did not reach.
 
+### T188. On the deck page shot strikes before the gun that fired it, after any hitch (owner later) (found by the scenes agent in T183, 2026-12-22)
+
+When the deck page has fallen behind the game (a slow moment, a tab left in the background), its picture stays behind, but the strikes and splashes
+are shown when their message comes. So a ball is seen and heard to strike before the gun that fired it. The new naval view (T183) mends it for
+itself; today's view still has it. Show every event at the same moment of game time as the picture, and let the picture catch up after a hitch.
+Wait until the user has judged T183: if the new view takes the old one's place, its mend serves both.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
