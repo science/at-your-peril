@@ -48,6 +48,17 @@ function masterSees(world: World, sv: Service, how: "seen" | "heard" | "felt"): 
   };
 }
 
+/**
+ * The surf as the officers would tell it now, asked by the captain (T187, 4) or by the master's own advice: what the
+ * master sees, hears or feels of it; "too far" from the beach to tell; null with nobody to send to a beach.
+ */
+export function surfNow(world: World): { seen: GameEvent; rough: boolean } | "too far" | null {
+  const sv = world.service;
+  if (!sv || sv.ended) return null;
+  const how = surfKnown(world, sv);
+  return how ? { seen: masterSees(world, sv, how), rough: sv.capsize !== undefined } : "too far";
+}
+
 /** The master's word of the surf, once, as she closes the beach; and on a night the boat can be sent, the first lieutenant's. */
 export function watchSurf(world: World): GameEvent[] {
   const sv = landingToMake(world);

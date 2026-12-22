@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { landingLevel, type LandingNight } from "../../src/cli/landing-level.ts";
+import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { landingStep } from "../../src/orders/landing-aims.ts";
@@ -163,5 +164,49 @@ describe("the 29th: not good, but it can be done", () => {
     p.say("come back tomorrow");
     p.say("yes");
     expect(p.w.service?.ended).toBe("refused");
+  });
+});
+
+describe("the captain asks how the surf is (T187, 4)", () => {
+  const TOO_FAR = "Master: It's too far off to tell yet, sir: we must stand in nearer the beach to see it.";
+
+  it("too far off to tell yet, then in the words of the counsel: the bad night and the fair one", () => {
+    const p = play(28);
+    p.say("have the cables bent");
+    ours(p.w).ship.y = 3 * NAUTICAL_MILE;
+    expect(p.say("how is the surf?")).toBe(TOO_FAR);
+    off(p, 1.5);
+    const said = p.say("how is the surf?");
+    expect(said).toMatch(MASTER_SEES);
+    expect(said).toMatch(/First lieutenant: It'll be hard work to get the cutter through that surf, sir, and harder to get her off again\.$/);
+    expect(p.w.officers.inquiry?.kind).toBe("surf-counsel"); // a question of his own is no answer, and his stands
+    const fair = play(29);
+    fair.say("have the cables bent");
+    off(fair, 1.5);
+    const its = fair.say("what's the surf like on that beach?");
+    expect(its).toMatch(/Master: There's some surf yet on that beach, sir, but /);
+    expect(its).toMatch(/First lieutenant: It's not good, sir, but it can be done: the cutter can be run in stern-first, and they'll get wet\.$/);
+  });
+
+  for (const line of ["how's the surf?", "what is the surf like?", "is there much surf?", "can we land in this surf?", "can the boat get through the surf?", "is it too rough to land?", "how is the beach?"]) {
+    it(`"${line}" is the same question`, () => {
+      const p = play(28);
+      ours(p.w).ship.y = 3 * NAUTICAL_MILE;
+      expect(p.say(line)).toBe(TOO_FAR);
+    });
+  }
+
+  it("with no beach to speak of, he says so", () => {
+    const s = createSession(anchorageLevel(1), { autoPause: "off" });
+    expect(execute(s, "how is the surf?").join("\n")).toBe("Master: We've nobody to send to a beach here, sir.");
+  });
+
+  it("his advice speaks of it: not to be made out yet, then what it is", () => {
+    const p = play(29);
+    p.say("have the cables bent");
+    ours(p.w).ship.y = 3 * NAUTICAL_MILE;
+    expect(p.say("what would you advise?")).toMatch(/I can't tell the surf from here\.$/);
+    off(p, 1.5);
+    expect(p.say("what would you advise?")).toMatch(/There's some surf on the beach, but the boat can be run in\.$/);
   });
 });

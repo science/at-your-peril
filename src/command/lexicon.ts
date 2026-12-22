@@ -704,6 +704,18 @@ const FRAMES: Frame[] = [
     read: nothing({ kind: "ask", about: "moon" }),
   },
   {
+    // The surf on the beach the boat is for (T187, 4): the master and the first lieutenant, as they have told him of it.
+    verb: "ask",
+    phrases: ["how is the surf", "how's the surf", "how is the surf on the beach", "how is the surf on that beach", "how's the surf on the beach", "how's the surf on that beach",
+      "what is the surf like", "what's the surf like", "what is the surf like on that beach", "what's the surf like on that beach", "what's the surf like on the beach",
+      "what do you make of the surf", "is there much surf", "is there any surf", "is there surf on the beach", "how bad is the surf", "how high is the surf",
+      "can the boat get through the surf", "can the cutter get through the surf", "will the boat get through the surf", "can she get through the surf",
+      "can we land in this surf", "can the boat land in this surf", "can we land them in this surf", "can the boat land", "is it too rough to land", "is it too rough for the boat",
+      "is the surf too heavy", "is the surf too high", "is the surf going down", "how is the beach", "how's the beach", "how does the beach look", "what is the beach like",
+      "what's the beach like", "the surf"],
+    read: nothing({ kind: "ask", about: "surf" }),
+  },
+  {
     // The bottom under her (T91): the master, from the arming of the lead, or the chart.
     verb: "ask",
     phrases: ["what is the bottom here", "what's the bottom here", "what is the bottom", "what's the bottom", "what bottom have we", "what bottom is it",

@@ -343,6 +343,10 @@ export function declinedAnswer(asked: Pick<Inquiry, "kind" | "facts">): string |
   return null;
 }
 
+/** What the first lieutenant makes of the surf for the boat: too rough, or to be done (T178 part 2, surf-counsel.ts). */
+export const SURF_HARD = "It'll be hard work to get the cutter through that surf, sir, and harder to get her off again.";
+export const SURF_FAIR = "It's not good, sir, but it can be done: the cutter can be run in stern-first, and they'll get wet.";
+
 /** What the master sees, hears or feels of the surf on the beach, and the wind (T178 part 2, surf-counsel.ts). */
 function surfSeenWords(d: Record<string, unknown>): string {
   const wind = `the wind's ${d.blow} in the ${d.wind}`;
@@ -743,7 +747,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return `The ${d.name}'s in the water, sir, and ${d.officer} is away to ${errand}${d.due !== undefined ? `: he looks to be back by ${aboutTimeWords(Number(d.due))}` : ""}.`;
     }
     case "SurfSeen": return surfSeenWords(d);
-    case "SurfFair": return "It's not good, sir, but it can be done: the cutter can be run in stern-first, and they'll get wet.";
+    case "SurfFair": return SURF_FAIR;
     case "BoatSwamped": return `The ${d.name}'s swamped astern, sir, in this sea: we've had to cut her adrift.`;
     case "BoatSwampedAway": {
       const lost = Number(d.lost ?? 0);
@@ -1495,7 +1499,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "guns-idle":
       return end(`${capital(theOf(f.name!))}'s firing on us, sir, and our guns ${f.laid ? `are laid on ${theOf(f.laid)}` : "have no orders for her"}.`);
     case "surf-counsel":
-      return end("It'll be hard work to get the cutter through that surf, sir, and harder to get her off again.");
+      return end(SURF_HARD);
     case "leave-the-night":
       return end("The glass is falling, sir, and I doubt we'll get a better night than this.");
     case "leave-the-day":

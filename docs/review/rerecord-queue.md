@@ -23,6 +23,14 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+### T187 item 4: "How is the surf?" (landing-nights, 2026-12-22)
+
+A new question of the ask intent, read by the lexicon: Intent `{ kind: "ask", about: "surf" }`, fixture group `ask-surf`.
+Its Jev verb, to add before the run (with `VERB_KIND` "ask", its place among the questions in `decide.ts`, `SAY` "tell you
+how the surf is" and a case in `values()`): `ask_surf`, "Ask how the surf or the sea is on the beach, and whether a boat
+could land there: 'how is the surf?', 'could the boat get ashore?'." Jev lines for the group: "would you take a boat in
+through that?", "what are the breakers doing", "will they get ashore dry".
+
 ### T178 part 3: the cable buoyed beforehand (landing-nights, 2026-12-21)
 
 A new work of the anchor intent, read by the lexicon (`readAnchor` in `deck-lexicon.ts`): Intent `{ kind: "anchor", what:

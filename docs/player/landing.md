@@ -165,6 +165,9 @@ As you stand in, about two miles off by day or a mile off in the dark, or when t
 master and the first lieutenant tell you what they make of the surf, the wind and the sea. They have both taken
 boats through surf. In the career the friends come down on more than one night, and the nights are not alike.
 
+Ask for it yourself at any time: `how is the surf?` (or `can we land in this surf?`, `how is the beach?`). They
+answer as they see it now, or "It's too far off to tell yet, sir". `what would you advise?` speaks of the surf too.
+
 On a night they do not like, the clock stops and the first lieutenant asks: "Shall we risk it, or come back
 tomorrow?"
 

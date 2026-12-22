@@ -6,7 +6,7 @@
  * - The anchorage, not yet brought up, by its written orders (T93): "Bring her to in about nine fathoms on the sand, sir:
  *   the anchorage bears south, about a mile." Without them, the nearest ground of five or six fathoms by the chart.
  */
-import { counselUnanswered } from "../orders/surf-counsel.ts";
+import { counselUnanswered, surfNow } from "../orders/surf-counsel.ts";
 import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
 import { withinWords } from "../core/words.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
@@ -79,16 +79,17 @@ function coveAdvice(world: World): string | null {
   const v = ours(world), r = reckonedOf(world), off = Math.hypot(cove.x - r.x, cove.y - r.y);
   const where = `the cove bears ${bearingWords(world, r, cove)} by my reckoning`;
   const hour = HOURS[(Math.floor(lantern.from / 3600) + 8) % 12]!, making = makingAt(world, lantern.from);
+  const surf = surfNow(world), beach = !surf ? "" : surf === "too far" ? " I can't tell the surf from here." : surf.rough ? "" : " There's some surf on the beach, but the boat can be run in.";
   const tide = making === null ? "" : ` At ${hour} the tide will be ${making ? "making" : "ebbing"}.`;
   const darken = v.lights === "darkened" ? "" : " We should darken ship before dusk.";
   // Too much surf for the boat, and he has said so (T178 part 2): his advice is the first lieutenant's.
   if (counselUnanswered(world)) return "I'd not send the boat in through that surf, sir: come back tomorrow, when the sea's gone down.";
   const dark = nextDark(world);
   if (dark !== null && dark > world.t) {
-    return `I'd keep the offing until dark, about ${aboutTimeWords(dark)}, sir, and then stand in: ${where}, and from the heights they'd see our topsails by daylight.${tide}${darken}`;
+    return `I'd keep the offing until dark, about ${aboutTimeWords(dark)}, sir, and then stand in: ${where}, and from the heights they'd see our topsails by daylight.${tide}${darken}${beach}`;
   }
-  if (off <= LYING_OFF_NEAR) return `We're near enough, sir: lie off in about ten fathoms and keep a sharp lookout for their light; ${where}.${tide}${darken}`;
-  return `I'd stand in for the cove now, sir, darkened, with the lead going, and lie off in about ten fathoms until we have their light: ${where}, and I'd not swear to her within ${withinWords(doubtOf(world))}.${tide}${darken}`;
+  if (off <= LYING_OFF_NEAR) return `We're near enough, sir: lie off in about ten fathoms and keep a sharp lookout for their light; ${where}.${tide}${darken}${beach}`;
+  return `I'd stand in for the cove now, sir, darkened, with the lead going, and lie off in about ten fathoms until we have their light: ${where}, and I'd not swear to her within ${withinWords(doubtOf(world))}.${tide}${darken}${beach}`;
 }
 
 /** With the level's aim in hand: the raid not yet sent, or the anchorage not yet reached. Null with none. */

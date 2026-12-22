@@ -69,7 +69,7 @@ import { clockTime, damageReport, damageStatus, declinedAnswer, describeEvent, d
 import { figureWithOrder } from "../orders/tracked.ts";
 import { targetName } from "../orders/firing.ts";
 import { awaitBriefed, goForRightShip, noteBriefed } from "../orders/wrong-ship.ts";
-import { leaveForTonight, riskTheBoat } from "../orders/surf-counsel.ts";
+import { leaveForTonight, riskTheBoat, surfNow } from "../orders/surf-counsel.ts";
 import { adviseCaptain, answerQuestion, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
@@ -119,7 +119,7 @@ import { peopleAnswer } from "../orders/company.ts";
 import { lastPumps, pumpsWords, stopPumpsWords, wellAnswer } from "../orders/water.ts";
 import { repairWords } from "../orders/repairs.ts";
 import { workAnswer, workStatus } from "../orders/work.ts";
-import { bendWords, sparesDownWords, sparesUpWords, stormWords } from "../present/text.ts";
+import { bendWords, SURF_FAIR, SURF_HARD, sparesDownWords, sparesUpWords, stormWords } from "../present/text.ts";
 
 /** A span of time in the master's words: "twelve minutes". */
 const minutesSaid = (s: number): string => { const n = Math.max(1, Math.round(s / 60)); return `${numberWords(n)} minute${n === 1 ? "" : "s"}`; };
@@ -963,6 +963,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       // The guns (T96 item 4): whether they bear on her, and when they will be ready.
       if (compiled.ask === "guns-bear") return [...deckSaid, spoken("first-lieutenant", gunsBearAnswer(world, compiled.of))];
       if (compiled.ask === "guns-ready") return [...deckSaid, spoken("first-lieutenant", gunsReadyAnswer(world, compiled.side === "larboard" || compiled.side === "starboard" ? compiled.side : undefined))];
+      if (compiled.ask === "surf") return [...deckSaid, ...surfAnswer(world)];
       if (compiled.ask === "moon") return [...deckSaid, spoken("master", moonAnswer(world))];
       // Whether we are at quarters, and whether she has struck (T148, c).
       if (compiled.ask === "quarters") return [...deckSaid, spoken("first-lieutenant", quartersAnswer(world))];
@@ -1670,6 +1671,14 @@ function status(s: Session): string[] {
   const silenced = s.clock.world.officers.silenced;
   if (silenced.length) lines.push(`Silenced: ${silenced.map((k) => FINDING_NAMES[k]).join(", ")} (speak freely to lift)`);
   return lines;
+}
+
+/** "How is the surf?" (T187, 4): what the master sees of it, and what the first lieutenant makes of it for the boat. */
+function surfAnswer(world: World): string[] {
+  const now = surfNow(world);
+  if (!now) return [spoken("master", "We've nobody to send to a beach here, sir.")];
+  if (now === "too far") return [spoken("master", "It's too far off to tell yet, sir: we must stand in nearer the beach to see it.")];
+  return [describeEvent(now.seen, world)!, spoken("first-lieutenant", now.rough ? SURF_HARD : SURF_FAIR)];
 }
 
 /**

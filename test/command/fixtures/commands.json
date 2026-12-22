@@ -3901,6 +3901,31 @@
       "model": []
     },
     {
+      "id": "ask-surf",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how is the surf?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "surf"
+        }
+      },
+      "lexicon": [
+        "how is the surf?",
+        "how's the surf on that beach?",
+        "what's the surf like?",
+        "is there much surf?",
+        "can the boat get through the surf?",
+        "can we land in this surf?",
+        "is it too rough to land?",
+        "how is the beach?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-bottom",
       "section": "questions",
       "status": "active",
