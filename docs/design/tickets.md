@@ -2576,6 +2576,19 @@ allow, and keep a time limit only as a guard. Take the three worst first. Each m
 for each, and at how many seeds of eight it holds before and after. Change nothing in the game to suit a test. The demo that the user types at a UAT
 gets the same treatment in its written form: what to wait for, and not how many minutes.
 
+### T193. Four small things met by typing both missions through (at-your-peril-9a) (2026-12-22)
+
+Found by playing the two UAT scripts by hand, reading only what the player reads. Each is small; if one is not, write down why and leave it.
+
+1. **An order answers the question it settles.** After "send the cutter", the first lieutenant's own "Shall I send the cutter?" stays open. The order
+   should close it. Look whether other offers stay open in the same way when the captain gives the order himself.
+2. **"Buoy the cable" before anchoring** is refused, though the first lieutenant has just advised it. Take it as said for the anchor to come:
+   "Aye aye, sir, we'll buoy it when we let go."
+3. **The depth he has not sounded.** With no bottom on the hand line he offers "Twenty-five fathoms, sand", which is the chart's figure. He should say whose
+   figure it is ("the chart gives twenty-five fathoms, sand").
+4. **Lying by a prize half a cable off** (T191), he fills and heaves to about every twenty minutes, with every cry printed: some ten times in three and a
+   half hours. The first going back is told in full. After it, one line when he goes back and none of the cries of the work, as for any routine of his.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
