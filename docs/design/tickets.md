@@ -2242,10 +2242,9 @@ in UAT: "the captain had to sail in, drop anchor and then put the cutter in the 
    the help line says that `next` runs on until something happens (the boat sighted, a light, a change in the
    weather), and that this is how a captain waits. It is shown in the landing's orders or its first hint, in
    `help landing` and the player guide's page for the landing.
-5. **Owner for parts 2 to 4:** at-your-peril-21 (`worktrees/cheer-doubt`) after T171, or at-your-peril-4b after T177,
-   whichever is free first. Both touch the landing; they do not run at once.
+5. **Part 1 is on `main`** (T141, f4cf9a2c). **Parts 2 to 4** are with at-your-peril-9a, in `worktrees/landing-nights`.
 
-### T179. A chasse-marée in force 8 cannot cast from head to wind to cut and run (owner later) (found by at-your-peril-4b in T141, 2026-12-21)
+### T179. A chasse-marée in force 8 cannot cast from head to wind to cut and run (done by at-your-peril-9a, on `main` 2026-12-21) (found by at-your-peril-4b in T141, 2026-12-21)
 
 The stranger at anchor in mission 2 cuts and runs from head to wind. In force 8 her fore lug cannot be set, and she
 does not cast. This fails on `main` as well, at seeds 3, 4, 5 and 7. A lugger casting in a gale would show a
@@ -2259,7 +2258,7 @@ split. The mend, in `src/orders/coaster.ts`: in force 7 and over she bears away 
 lugs there, and rounds to under the mizzen. All sixteen then get away. If she loses her fore lug some other way in a
 gale, she still cannot cast.
 
-### T180. A cutter beating to windward under her lugs makes almost no ground (owner later) (found by worktrees/recalibrate in T141, 2026-12-21)
+### T180. A cutter beating to windward under her lugs makes almost no ground (at-your-peril-9a, after T178) (found by worktrees/recalibrate in T141, 2026-12-21)
 
 Found on the 28th's landing. The cutter, recalled to the ship at anchor a mile and a half to windward, beat for three
 hours in winds of 7, 12 and 16 knots and was not home, even with no stream. T141 mends that case only: coming back to
@@ -2278,7 +2277,7 @@ A ship's cutter under lugs was a fair sailer to windward, so this looks like a f
 
 After T172 items 3 and 4, which regenerate the cutter's stale table.
 
-### T181. A lugger's working lugs split as easily as a jib or a royal (owner later) (found by at-your-peril-9a in T179, 2026-12-21)
+### T181. A lugger's working lugs split as easily as a jib or a royal (built by at-your-peril-9a, staged 2026-12-21) (found by at-your-peril-9a in T179, 2026-12-21)
 
 `canvasWeight` in `src/sailing/canvas.ts` calls every fore-and-aft sail but the spanker light canvas. A lugger's fore and
 main lugs are her working sails, but let fly they may split from 22 knots of wind, as a jib or a royal may; a topsail
@@ -2290,7 +2289,10 @@ stands to 28. This bears on the lugger escort, the chasse-marées and our own bo
    longer; and T179's sixteen seeds.
 3. See whether T179's way of coming to in a gale is still wanted. It is good seamanship either way.
 
-After T141 reaches main, and best before T171's fights are measured, since T171 turns on how the lugger lasts to windward.
+**As built (at-your-peril-9a, 2026-12-21).** A lugger's fore and main lugs have a topsail's limits; her mizzen had them already;
+her jib and topsails stay light. By Steel's grades of canvas, both of our boats' lugs are light (an inference: no source
+names a lugger's own). The first command does not change at all: 40 games are the same byte for byte, since its wind is
+only force 2 to 3. It matters in a strong breeze or more: the stranger now gets away at all of seeds 1 to 10.
 
 ### T182. Scenes in pictures: a prototype of the game's opening and of the first command's close, in rooms rendered by code (a new agent, worktree of its own, overnight 2026-12-21) (the user, 2026-12-21)
 
