@@ -3,6 +3,7 @@
  * the commodore's orders, given before the action as a commodore gave his consort written orders before sailing
  * (docs/references/escorts-together.md). The game since T72; `--escorts as-now` runs none of it.
  */
+import { norm180 } from "../core/angles.ts";
 import { rangeTo, relativeBearing } from "../core/relative.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { GATHER_ON } from "./convoy.ts";
@@ -10,9 +11,9 @@ import type { Captain, Look } from "./captain.ts";
 import type { RuleFacts } from "./captain-rules.ts";
 import { sightOf } from "./sight.ts";
 import { GLASS, haulDown, hoistsFlying, hoistsOf, inSight, legible, makeHoist, NOTICE_TIME, READ_TIME, type Hoist } from "./signals.ts";
-import { reachOf, sideBearing, type ShipSeen } from "./tactics.ts";
+import { CLOSE, rakeOf, reachOf, sideBearing, type ShipSeen } from "./tactics.ts";
 import type { GameEvent } from "./types.ts";
-import { windwardWords } from "./windward-fight.ts";
+import { weatherlier, windwardWords } from "./windward-fight.ts";
 import { ours, rngOf, type Vessel, type World } from "./world.ts";
 
 /** His captain, if a coded captain commands her (captain.ts's `captainOf`, kept here to keep this module below it). */
@@ -67,7 +68,14 @@ export function consortFacts(l: Look): RuleFacts["consort"] {
   const role = l.c.consort?.role, mate = consortOf(l);
   if (!role || !mate || l.c.consort?.recalled) return undefined;
   const seen = sightOf(l.world, l.v, mate);
-  return { role, onMe: threatens(l.her, l.me), onConsort: !!seen && threatens(l.her, seen) };
+  const pressed = role === "rake" && !!seen && seen.lost === undefined && closesOn(l.her, seen);
+  return { role, onMe: threatens(l.her, l.me), onConsort: !!seen && threatens(l.her, seen), ...(pressed ? { pressed: true } : {}) };
+}
+
+/** She presses a ship to board or rake her (T171): close aboard, or in a raking position within her carronades' reach (her long guns' half, if she has none). */
+export function closesOn(her: ShipSeen, at: ShipSeen): boolean {
+  const range = rangeTo(her, at), reach = reachOf(her.cls);
+  return range <= CLOSE || (range <= (reach.carronade || reach.long / 2) && rakeOf(her, at) !== null);
 }
 
 /**
@@ -79,8 +87,21 @@ export const QUARTER = 150;
 /** The holder this near ahead or astern of her (deg): he is on neither side, and the raker keeps the quarter she has. */
 const ENDWAYS = 20;
 
-/** The beam of hers the raker keeps: her quarter away from the holder as the raker sees him; else the one she has, or the side she is on. */
+/**
+ * One quarter counts as the weather one when it lies this much more to windward than the other, as the sine of the angle
+ * between the enemy's course and the wind (T171): the wind more than about twenty degrees off her bow or stern. ESTIMATE.
+ */
+const WEATHER_LEAD = 0.35;
+
+/**
+ * The weather quarter, for a raker closer-winded than the enemy (T171): from there she can always come down or haul off.
+ * With neither quarter to windward of the other, as below. Otherwise the beam of hers the raker keeps: her quarter away from the holder as the raker sees him; else the one she has, or the side she is on. */
 export function quarterBeam(l: Look, held: number | undefined): number {
+  if (weatherlier(l)) {
+    const wind = Math.sin((norm180(l.f.wind.from - l.her.heading) * Math.PI) / 180);
+    if (Math.abs(wind) >= WEATHER_LEAD) return wind > 0 ? QUARTER : -QUARTER;
+    if (held !== undefined) return held;
+  }
   const mate = consortOf(l), seen = mate ? sightOf(l.world, l.v, mate) : null;
   const rel = seen ? relativeBearing(l.her, seen) : null;
   if (rel === null || Math.abs(rel) < ENDWAYS || Math.abs(rel) > 180 - ENDWAYS) return held ?? (l.f.myAspect >= 0 ? QUARTER : -QUARTER);
@@ -216,6 +237,7 @@ export function consortWords(world: World, v: Vessel): { doing?: string; signal?
   const enemy = world.ships.find((x) => x.id === c.enemy), her = enemy ? sightOf(world, v, enemy) : null;
   const doing = !mate ? `fights alone: the ${mateName} is beaten`
     : k.role === "rake" && k.recalled ? "recalled: closing the commodore"
+    : k.role === "rake" && her && c.plan?.kind === "rake" && (() => { const seen = sightOf(world, v, mate); return !!seen && closesOn(her, seen); })() ? `comes down to draw her off the ${mateName}`
     : k.role === "rake" && her && threatens(her, { x: v.ship.x, y: v.ship.y }) ? "commodore's orders: hauls off, her broadside bears"
     : k.role === "rake" ? `commodore's orders: rakes her from her quarter${c.plan?.beam === undefined ? "" : c.plan.beam > 0 ? " (starboard)" : " (larboard)"}`
     : her && (() => { const seen = sightOf(world, v, mate); return !!seen && threatens(her, seen); })() ? `commodore's orders: closes to draw her broadside off the ${mateName}`

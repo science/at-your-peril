@@ -1940,44 +1940,53 @@ The user's direction, with the coordinator's defaults:
      bows or rakes her stern.
    - She keeps to windward of the fight where she can, so that she always has the choice to come down or haul off.
    - Measure how often the lugger is within supporting range (say 4 cables of the brig) before and after.
-2. **When the brig has struck, the lugger's captain chooses** by his character (drawn as now) and his state:
-   - **Flee:** she hauls her wind and claws off to windward, where the Pelican, at six points, cannot follow her.
-   - **Fight a running battle to windward:** she keeps close-hauled out of the sloop's reach and fires chain at her
-     rigging when it bears. The aim is to cripple the sloop so she cannot follow, take possession of the brig, or
-     catch the convoy. She breaks off when her own damage or the sloop's closing makes it hopeless.
-   - In either case she never runs to leeward of the sloop, unless she is crippled.
-   - The default weighting is to fight the running battle if she is little hurt and her captain is bold, and to flee
-     otherwise.
-3. **The same rules apply if the lugger is alone,** for example when the brig has been beaten or separated, or under
-   `--escorts as-now`: she uses the wind gauge rather than standing to fight broadside to broadside.
+2. **When the brig has struck, the lugger runs to windward** (the user, 2026-12-21, by the coordinator; it replaces a
+   choice between fleeing and a running battle with chain): "The core principle is keep the physics and tactics as
+   realistic as possible. The lugger will run and her best tactic is to run upwind, and fire ball at the chasing ship at
+   the rigging and sails, while trying to stay as far away as possible. Because she can beat upwind and hold higher into
+   the wind, she can get away upwind, and the sloop would need to fall back out of range of her guns. The best hope would
+   be to use the carronades with chain if the sloop were able to engage early, but likely the lugger will escape if she
+   is not hunted before the vigilante."
+   - She beats away, as far off as she can get, and does not linger at a chosen distance to fight.
+   - Round shot laid high at the sloop's rigging and sails while the sloop is within range. Only the guns that truly
+     bear fire; a yaw to bring more to bear costs her the ground it really costs.
+   - The two-cable rule for chain (T105) stands for every ship.
+   - She never runs to leeward of the sloop, unless she is crippled.
+   - No tuning toward a wanted escape rate: what comes out is reported.
+   - Par stays as it is ("Keep par; measure first"): an escaped lugger is a success below par.
+3. **Alone, with the brig still fighting** (separated from him, or under `--escorts as-now`), she uses the wind gauge
+   rather than standing to fight broadside to broadside.
 4. **Our officers see it:**
    - The first lieutenant: "The lugger's hauling her wind, sir: she means to keep the weather gauge of us."
-   - The lookout, when she fires chain: "Chain, sir: she's firing at our rigging."
+   - Her fire at our rigging, by the first lieutenant as he tells any change of an enemy's shot or aim (T106).
    - The god view shows her plan as it shows the others'.
 5. **Measure and tests:**
    - The first command over 20 seeds, both plans, real damage and nerve, before and after. Report wins, par, our men
      out, the lugger escaped or taken, and the time to beat both escorts.
    - Expect sinking the lugger first to come out the better order: the brig, at six points, can't get away from the
      Pelican.
-   - Tests: the lugger supporting the brig at the sloop's close approach; her choice when the brig strikes, at a fixed
-     seed for each choice; chain fired at range to windward; never to leeward unless crippled.
+   - Tests: the lugger supporting the brig at the sloop's close approach; her run
+     when he strikes; ball laid high as she runs, never chain; never to leeward unless crippled.
    - Re-tune any seeded tests that move, with the seeds recorded. Update help (first-command) and
      `the-escorts-together.md`.
 
-**Groundwork built 2026-12-21** (cheer-doubt, before T141 is on main): the measure of item 1, items 2 and 3, and item 4.
-Left for T141: item 1's support of the brig, every fight measured, and the figures tuned.
+**Built 2026-12-21** (cheer-doubt), before T141 and T181 are on main: items 1 to 4 and the measure. Left: every fight
+measured, before and after, and the seeded tests that move.
 
 Decided here (cheer-doubt, 2026-12-21), for the user to overrule:
-- **Bold** is a figure drawn for each escort's captain from dice of its own, half of them bold. The lugger's captain is
-  always "careful" in this level, so by temperament alone she would always flee.
-- **She flees only once the brig has struck** (or a running battle has gone badly). Alone while he still fights, she
-  fights to windward whatever her captain's boldness.
-- **Fleeing is for good:** she does not come back that day, unless the sloop is beaten.
-- **Chain in the running battle as far as it carries** (3.9 cables). The user's rule of T105, chain within two cables
-  only, holds for every other fight. Asked of the user, since the sloop's carronades reach 2.8 cables and she is to keep
-  outside them: within two cables only, she would never fire chain from where this ticket puts her.
-- **No new words for her chain:** the first lieutenant already says "The Furet is firing chain at our rigging, sir."
-  (T106, the user's own request that he should be the one to say it). The lookout's words would say it twice.
+- **She does not yaw to fire** as she runs. The user has her stay as far off as she can, and a yaw loses ground. Her
+  class has no stern chasers, so a sloop dead astern is not fired on; one that falls off to her lee quarter or beam is.
+- **She does not come back** once she runs, look for a sloop lost to sight, or try for a prize, unless the sloop is
+  beaten.
+- **Alone, "using the wind gauge"** is keeping to windward of the sloop, outside her carronades and within the lugger's
+  own long shot, firing as any careful captain does. She does not run while the brig fights: that would desert him.
+- **The sloop presses the brig** when she is within a cable and a half of him, or in a raking position within her
+  carronades' reach, as the lugger sees them. The lugger then stands to rake her, though the broadside is turned on
+  her, until a fifth of her own people are out.
+- **Her station is the sloop's weather quarter,** in place of the quarter away from the brig (T71), where one quarter
+  lies clearly to windward: from there she can come down or haul off. She may then be on the brig's side, and the sloop's
+  one broadside can bear on both.
+- **No bold or careful draw:** with one behaviour there is nothing for it to choose.
 - **Silent guns do not call her back:** an escort takes a sloop who has not fired for five minutes for beaten, and closes
   to board; the lugger to windward does not.
 

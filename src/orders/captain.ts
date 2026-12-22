@@ -28,7 +28,7 @@ import type { Env } from "../sailing/step.ts";
 import type { GunSide } from "../ship/guns.ts";
 import type { CrewSkill } from "../ship/types.ts";
 import type { Said } from "./boat-officer.ts";
-import { CHASE_WINDOW, DOCTRINE, EXCHANGE_WINDOW, exchangeMark, givesUpChase, planOn, pressesHome, winning, rulesAnswer, ruleFactsOf, weighedAnswer, type Leaning } from "./captain-rules.ts";
+import { CHASE_WINDOW, DOCTRINE, EXCHANGE_WINDOW, exchangeMark, givesUpChase, planOn, pressesHome, relieving, winning, rulesAnswer, ruleFactsOf, weighedAnswer, type Leaning } from "./captain-rules.ts";
 import { Rng } from "../core/rng.ts";
 import { ensureGuns } from "./guns.ts";
 import { ceaseFiring } from "./firing.ts";
@@ -231,9 +231,7 @@ export interface Captain {
    * Held in his own mind: what he knows of the consort in the fight is his own sight of her, and her signals.
    */
   consort?: Consort;
-  /** How bold he is, 0 to 1, drawn with the game for the convoy's escorts (T171): what the lugger's captain does once the brig has struck. */
-  bold?: number;
-  /** The weatherly escort (T171, windward-fight.ts): she flees to windward or fights a running battle there, since when, and whether our officers have told it. */
+  /** The weatherly escort (T171, windward-fight.ts): she runs to windward, or alone keeps the weather gauge, since when, and whether our officers have told it. */
   windward?: { how: WindwardHow; since: number; told?: true };
   /** His judgement of the range (the-imperfect-captain.md): his error, a share of the range, and when he made it. */
   judged?: { e: number; t: number };
@@ -291,10 +289,10 @@ export const RAKE_WAY = LIGHT_WAY_KN;
 export const turnsToRake = (f: Pick<Facts, "range">, wayKn: number): boolean => wayKn >= RAKE_WAY || f.range <= CLOSE;
 
 /** The options open to him for a plan, from what he sees: a closed list, the plans that make no sense now left out. */
-export function planOptions(f: Facts): PlanKind[] {
+export function planOptions(f: Facts, relieving = false): PlanKind[] {
   return PLANS.filter((p) => {
     switch (p) {
-      case "rake": return !!(f.iRake || f.iWillRake);
+      case "rake": return relieving || !!(f.iRake || f.iWillRake);
       case "bring-to-bear": return !f.mySide || !!f.sheRakes || !!f.sheWillRake;
       case "close": return f.range > 2 * CABLE;
       case "stand-off": return f.band !== "beyond";
@@ -303,6 +301,10 @@ export function planOptions(f: Facts): PlanKind[] {
     }
   });
 }
+
+/** The options open to him now. The raker who sees her consort pressed (T171) may stand to rake the sloop from wherever she lies. */
+const optionsNow = (l: Look): PlanKind[] => planOptions(l.f, relieves(l));
+const relieves = (l: Look): boolean => relieving(ruleFactsOf(l, { about: "plan", why: "review", options: [] }));
 
 /** Begin a plan. */
 /** What the umpires have ruled against a ship: men out of action, guns dismounted, and spars (a mast, the wheel, a set of braces). */
@@ -485,7 +487,7 @@ function resolve(l: Look): void {
     c.strategy = chosen as Strategy;
     c.basis = basisOf(l);
     // A strategy thought over again (V3) leaves the plan in hand: it chooses the beam of the plans to come.
-    if (!c.plan) raise(l, "plan", "start", planOptions(l.f), THINK_ALARM);
+    if (!c.plan) raise(l, "plan", "start", optionsNow(l), THINK_ALARM);
     return;
   }
   // Still the plan in hand: it goes on as it was, its clock of success and assumptions started again.
@@ -510,7 +512,8 @@ export function alarmsOf(l: Look, status: RoutineStatus | undefined): Partial<Re
     // A rake and a broadside brought to bear follow her round and end by their own test: her turning is no cause to
     // think again in mid-turn (T57: one change of plan in six was this, each asking about a hundred degrees of turn).
     "she-altered": !!plan && kind !== "rake" && kind !== "bring-to-bear" && Math.abs(norm180(l.her.heading - plan.herHeading)) > ALTERED,
-    assumption: status === "failed",
+    // Or the raker sees her consort newly pressed (T171): she thinks again at once.
+    assumption: status === "failed" || (!!plan && kind !== "rake" && relieves(l)),
     succeeded: status === "succeeded",
     ruling: !!plan && heavyRuling(l.v, plan.harm0 ?? { men: 0, guns: 0, spars: 0 }),
   };
@@ -569,16 +572,16 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   if (!l) return [];
   c.nextLook = world.t + LOOK_EVERY - DT / 2;
   c.home ??= { x: v.ship.x, y: v.ship.y };
-  // Fleeing (T171), she stands on when the sloop is lost to sight: she looks for nobody.
-  if (l.her.lost !== undefined) { if (c.windward?.how === "flee") ceaseFiring(world, v); else searchFor(l); return []; }
+  // Running to windward (T171), she stands on when the sloop is lost to sight: she looks for nobody.
+  if (l.her.lost !== undefined) { if (c.windward?.how === "run") ceaseFiring(world, v); else searchFor(l); return []; }
   if (c.search) {
     // Sighted again: he thinks again at once, the grounds of any plan gone.
     delete c.search;
     c.alarmed = {};
-    raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
+    raise(l, "plan", "assumption", optionsNow(l), THINK_ALARM);
   }
   const windward = weighWindward(l);
-  if (windward === "flee") { fightWindward(l, windward); return []; }
+  if (windward === "run") { fightWindward(l, windward); return []; }
   if (retakingPrize(l)) return [];
   if (lyingBy(l)) return [];
   if (refitting(l)) return [];
@@ -606,8 +609,8 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
       const quiet = (w: Why) => w !== "raked" && world.t - (c.lastRaised[w] ?? -Infinity) < ALARM_QUIET;
       const rising = ALARMS.find((w) => now[w] && !c.alarmed[w] && !quiet(w));
       c.alarmed = now;
-      if (rising) { c.lastRaised[rising] = world.t; raise(l, "plan", rising, planOptions(l.f), THINK_ALARM); }
-      else if (world.t + 1e-9 >= c.nextReview) raise(l, "plan", "review", planOptions(l.f), THINK_REVIEW);
+      if (rising) { c.lastRaised[rising] = world.t; raise(l, "plan", rising, optionsNow(l), THINK_ALARM); }
+      else if (world.t + 1e-9 >= c.nextReview) raise(l, "plan", "review", optionsNow(l), THINK_REVIEW);
     }
   }
   weighExchange(l);
@@ -621,22 +624,22 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
 }
 
 /**
- * The weatherly escort weighs, each look, whether to flee to windward or fight a running battle there (T171,
+ * The weatherly escort weighs, each look, whether to run to windward or keep the weather gauge there (T171,
  * windward-fight.ts). Taking either up, his plan and any question in hand are put by; given up, he thinks again at once.
  */
 function weighWindward(l: Look): WindwardHow | null {
   const { world, c } = l, facts = windwardFacts(l), how = facts && windwardChoice(facts);
   if (how && c.windward?.how !== how) {
-    // One spell, told once: the running battle broken off is the same hauling of her wind, seen from our deck.
+    // One spell, told once: from keeping the gauge to running is the same hauling of her wind, seen from our deck.
     c.windward = { ...c.windward, how, since: world.t };
     c.plan = null;
     delete c.chase;
-    if (how === "flee") { delete c.retaking; delete c.gaveUp; delete c.refit; }
+    if (how === "run") { delete c.retaking; delete c.gaveUp; delete c.refit; }
   } else if (!how && c.windward) {
     delete c.windward;
     c.plan = null;
     c.alarmed = {};
-    raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
+    raise(l, "plan", "assumption", optionsNow(l), THINK_ALARM);
   }
   return how;
 }
@@ -692,7 +695,7 @@ function retakingPrize(l: Look): boolean {
     delete c.retakeDone;
     if (v.order?.spec.kind === "chase" && v.order.status === "active") v.order.status = "belayed";
     c.alarmed = {};
-    raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
+    raise(l, "plan", "assumption", optionsNow(l), THINK_ALARM);
     return false;
   }
   if (!c.retaking) return false;
@@ -720,7 +723,7 @@ function refitting(l: Look): boolean {
   if (!active && c.refit) {
     delete c.refit;
     c.alarmed = {};
-    raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
+    raise(l, "plan", "assumption", optionsNow(l), THINK_ALARM);
     return false;
   }
   // Nor while he presses a beaten or slack enemy himself, closing to board her (press.ts; the-convoy-orders.md, 8).
@@ -817,7 +820,7 @@ function lyingBy(l: Look): boolean {
   delete c.gaveUp;
   if (refit) v.order!.status = "belayed";
   c.alarmed = {};
-  raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
+  raise(l, "plan", "assumption", optionsNow(l), THINK_ALARM);
   return false;
 }
 

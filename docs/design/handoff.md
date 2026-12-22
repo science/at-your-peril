@@ -837,17 +837,23 @@ allows the other, in the words T141 has on its branch.
 
 Tests: `test/anchoring/stranger-casts.test.ts` (seeds 3, 4, 5 and 7, the ticket's). The plan: `anchoring.md`, Decided
 here 19.
-### T171, the groundwork: the lugger fights as the weatherly one (2026-12-21, cheer-doubt worktree)
+### T171: the lugger fights as the weatherly one (2026-12-21, cheer-doubt worktree)
 
-`docs/design/the-escorts-together.md`, "The weatherly one", has the rules; `tickets.md`, T171, what was decided.
+`docs/design/the-escorts-together.md`, "The weatherly one", has the rules; `tickets.md`, T171, the user's words and what
+was decided.
 
-- **`src/orders/windward-fight.ts`:** `windwardChoice` (the rule, on a plain record), `windwardFacts` (from his look; null
-  for any ship but a convoy's escort), `windwardCourse`, `runningRange`, `chainReach`, `watchWindward` (the event
+- **`src/orders/windward-fight.ts`:** `windwardChoice` (run, keep the gauge, or neither), `windwardFacts` (from his look;
+  null for any ship but a convoy's escort), `weatherlier`, `windwardCourse`, `runningRange`, `watchWindward` (the event
   `EscortHaulsWind`) and `windwardWords` (the god view's line, through `consortWords`).
-- **`captain.ts`:** `Captain.windward` and `Captain.bold`; `weighWindward` and `fightWindward` in `commandShip`. She works
-  under a "haul-off" plan, which keeps the orders she has given. `routines.ts`: `runWindward`, and `shotAndAim`'s chain.
-- **Nothing of it happens before T141:** `estimateWeatherliness` gives every class of the level 56.25 degrees, and she must
-  lie three closer than the sloop. The tests give the ships their own figures.
+- **`captain.ts`:** `Captain.windward`; `weighWindward` and `fightWindward` in `commandShip`. She works under a "haul-off"
+  plan, which keeps the orders she has given. `routines.ts`: `runWindward`, and `shotAndAim`'s ball at the rigging.
+- **Her support of the brig:** `closesOn` and `quarterBeam` (`consort.ts`), `RuleFacts.consort.pressed` and `relieving`
+  (`captain-rules.ts`), and raking among her options while she relieves him (`planOptions`).
+- **To re-seed on T141's hull before landing:** three games that her support of the brig moves on today's hull:
+  `escorts-together.test.ts` (her quarter, seed 3), `first-command-strategies.test.ts` (the straight fight in real damage,
+  seed 1) and `first-command-demo.test.ts` (through to par).
+- **It needs T141:** before it `estimateWeatherliness` gives every class of the level 56.25 degrees, and she must lie three
+  closer than the sloop. The tests give the ships their own figures.
 - **Found on the way:** our guns silent five minutes, she took us for beaten and turned back from her flight to board us
   (`press.ts` now leaves a ship to windward out of it); steering at the sloop's bearing each look, she altered course for
   every yaw; and in light airs she tacked away with too little way and hung in stays four minutes.

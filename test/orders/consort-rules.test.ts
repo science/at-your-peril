@@ -8,6 +8,9 @@ import { describe, expect, it } from "vitest";
 import { CABLE } from "../../src/core/units.ts";
 import { DRAW_RANGE, GRAPE_RANGE, HOLD_RANGE, planOn, RAKE_RANGE, rangeFor, weighedAnswer, type Leaning, type RuleFacts } from "../../src/orders/captain-rules.ts";
 
+import { planOptions } from "../../src/orders/captain.ts";
+import type { Facts } from "../../src/orders/tactics.ts";
+
 /** The brig or the lugger against the sloop, at long range, unhurt, neither raking. */
 function facts(o: Partial<RuleFacts> = {}): RuleFacts {
   return {
@@ -41,6 +44,29 @@ describe("the range under the commodore's orders (T71)", () => {
 
   it("no longer than his own guns reach", () => {
     expect(rangeFor({ ...facts({ reach: 500 }), consort: HOLD })).toBeLessThanOrEqual(0.85 * 500 + 1e-6);
+  });
+});
+
+describe("the raker supports the holder (T171, 1)", () => {
+  const PRESSED = { ...RAKE, pressed: true } as const;
+  it("the sloop pressing the brig, she comes down to rake her, her broadside turned on her or not", () => {
+    expect(planOn(facts({ consort: PRESSED }))).toBe("rake");
+    expect(planOn(facts({ consort: { ...PRESSED, onMe: true } }))).toBe("rake");
+  });
+
+  it("not with a fifth of her own people out: then she hauls off as before", () => {
+    expect(planOn(facts({ out: { mine: 0.2, hers: 0 }, consort: { ...PRESSED, onMe: true } }))).toBe("haul-off");
+  });
+
+  it("too close, or raked, her reflexes come first", () => {
+    expect(planOn(facts({ band: "too-close", range: 0.5 * CABLE, consort: PRESSED }))).toBe("haul-off");
+    expect(planOn(facts({ sheRakes: true, consort: PRESSED }))).toBe("bring-to-bear");
+  });
+
+  it("raking is open to her then, whether or not a chance is foreseen", () => {
+    const f = { range: 4 * CABLE, band: "long", gauge: "mine", mySide: "starboard", iRake: null, iWillRake: null, sheRakes: null, sheWillRake: null } as unknown as Facts;
+    expect(planOptions(f)).not.toContain("rake");
+    expect(planOptions(f, true)).toContain("rake");
   });
 });
 

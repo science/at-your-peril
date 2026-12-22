@@ -65,7 +65,9 @@ export interface RuleFacts {
    * broadside or to rake her; whether her broadside is turned on him, and on his consort, as he sees them both
    * (consort.ts, `threatens`). Absent when he fights alone (as now, or his consort beaten), and in the labelled situations.
    */
-  consort?: { role: "hold" | "rake"; onMe: boolean; onConsort: boolean };
+  consort?: { role: "hold" | "rake"; onMe: boolean; onConsort: boolean;
+    /** The raker (T171): she sees the enemy press him, close aboard or raking him within her carronades' reach (consort.ts, `presses`). */
+    pressed?: true };
   /** He has gone in to finish her, and nothing has told against it since (T67). */
   goingIn?: boolean;
 }
@@ -252,6 +254,10 @@ export const givesUpChase = (r: Pick<RuleFacts, "chase" | "pressing">): boolean 
 /** Whether one of rules 1 to 3, his reflexes, decides: certain for every captain (the user, 2026-12-08). */
 export const reflexOn = (r: RuleFacts): boolean => r.about === "plan" && (tooClose(r) || rakeChance(r) || beingRaked(r));
 
+/** The raker comes down to draw the enemy off her consort, pressed (T171): his survival is her aim, until a great part of her own people are out. */
+export const relieving = (r: Pick<RuleFacts, "consort" | "out" | "pressing">): boolean =>
+  r.consort?.role === "rake" && !!r.consort.pressed && !r.pressing && r.out.mine < GREAT_PART;
+
 export function planOn(r: RuleFacts): PlanKind {
   const pick = (...ps: PlanKind[]): PlanKind | null => ps.find((p) => r.options.includes(p)) ?? null;
   // 1. Inside the half-cable limit, or about to be.
@@ -264,6 +270,8 @@ export function planOn(r: RuleFacts): PlanKind {
   // sloop; winning, either goes in as any captain does (rule 6); else each takes his station, the holder on her beam
   // and the raker on her quarter (routines.ts, the beam he keeps).
   if (r.consort) {
+    // Her consort pressed, she crosses the enemy's bows or stern, though the broadside is turned on her: that is to draw it (T171).
+    if (relieving(r) && r.options.includes("rake")) return "rake";
     if (r.consort.role === "rake" && r.consort.onMe && !r.pressing) return pick("haul-off") ?? "haul-off";
     if (!winning(r)) return pick("engage-abeam") ?? "engage-abeam";
   }

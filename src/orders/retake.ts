@@ -50,7 +50,7 @@ export function stepRetake(w: World, c: Convoy): GameEvent[] {
       } else delete prize!.under;
       continue;
     }
-    if (cap.pressing || cap.windward?.how === "flee" || dS <= reach) continue; // fleeing to windward (T171), she tries for nothing
+    if (cap.pressing || cap.windward?.how === "run" || dS <= reach) continue; // running to windward (T171), she tries for nothing
     const near = prizes
       .map((x) => ({ x, d: rangeTo(v.ship, shipOf(w, x.id)!.ship) }))
       .filter((o) => o.d < RETAKE_NEARER * dS && !underOurGuns(shipOf(w, o.x.id)!))

@@ -23,7 +23,7 @@ import { LUGGER } from "../ship/classes/lugger.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { drawFrenchCrew } from "../ship/crews.ts";
 import { crewCompany } from "../crew/enemy-company.ts";
-import { captainOf, createCaptain, drawCharacter } from "../orders/captain.ts";
+import { createCaptain, drawCharacter } from "../orders/captain.ts";
 import { seedFor } from "../orders/world.ts";
 import { belowParMet, convoyCount, createConvoy, dayComplete, mayMakeForPort, parMet, type ConvoyVessel } from "../orders/convoy.ts";
 import { drawMaster } from "../orders/merchant-master.ts";
@@ -110,8 +110,6 @@ export function createFirstCommand(seed = 1, o: { armament?: SloopArmament } = {
       v.company = crewCompany(v.cls, v.ship.crew);
       const character = drawCharacter(new Rng(seedFor(world.rng, `${b.id}:character`)));
       v.officer = createCaptain(ours(world).id, { temperament: b.cls === GUN_BRIG ? "eager" : "careful", believes: "unknown", fighting: false, character });
-      // His boldness (T171), from dice of its own too: whether the lugger fights on to windward once the brig has struck.
-      captainOf(v)!.bold = new Rng(seedFor(world.rng, `${b.id}:bold`)).next();
     }
     vessels.push(escort ? { id: b.id, role: "escort", believes: "friend" }
       : { id: b.id, role: "merchant", believes: "friend", state: b.speedKn === 0 ? "lying-to" : "in-company", master: drawMaster(new Rng(seedFor(world.rng, `${b.id}:master`))) });

@@ -1,11 +1,10 @@
 /**
- * The lugger fights as the weatherly one (tickets.md, T171; docs/design/the-escorts-together.md, "The weatherly one"):
- * an escort that lies closer to the wind than the sloop, once her consort has struck, flees to windward or fights a
- * running battle there with chain, by her captain's boldness and her own harm. Alone with the brig still fighting (as
- * now, or out of his sight) she fights the running battle. In neither does she run to leeward, unless crippled.
+ * The lugger fights as the weatherly one (tickets.md, T171; docs/design/the-escorts-together.md, "The weatherly one"): an
+ * escort that lies closer to the wind than the sloop, once her consort has struck, runs to windward, as far from the
+ * sloop as she can get, her guns laid high with ball while the sloop is within their reach. Alone with the brig still
+ * fighting (as before T72, or out of his sight) she keeps the weather gauge. Neither if she is crippled.
  *
- * Until T141 is on main every class lies 56 degrees by its estimate, so these tests give each ship her own figure:
- * the sloop six points, as T141 has her, the lugger five.
+ * These tests give each ship her own figure for how close she lies: the sloop six points, as T141 has her, the lugger five.
  */
 import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
@@ -22,48 +21,29 @@ import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { shotAndAim } from "../../src/orders/routines.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { reachOf } from "../../src/orders/tactics.ts";
-import { BOLD, chainReach, windwardChoice, windwardCourse, type WindwardFacts } from "../../src/orders/windward-fight.ts";
+import { runningRange, windwardChoice, windwardCourse, type WindwardFacts } from "../../src/orders/windward-fight.ts";
 import { ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 
 const ship = (w: World, id: string) => w.ships.find((x) => x.id === id)!;
 const cv = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
 
-/** The lugger, sound and bold, five cables from the sloop, the brig struck. */
-const facts = (o: Partial<WindwardFacts> = {}): WindwardFacts => ({
-  weatherlier: true, crippled: false, pressing: false, supporting: false, consortBeaten: true, bold: true,
-  menOut: 0, hurt: false, range: 5 * CABLE, closingKn: 0, held: null, ...o,
-});
+/** The lugger, sound, the brig struck. */
+const facts = (o: Partial<WindwardFacts> = {}): WindwardFacts => ({ weatherlier: true, crippled: false, pressing: false, supporting: false, consortBeaten: true, ...o });
 
-describe("her captain's choice (T171, 2 and 3)", () => {
-  it("the brig struck: bold and little hurt she fights the running battle; careful, or hurt, she flees", () => {
+describe("what she does (T171, 2 and 3)", () => {
+  it("the brig struck, she runs to windward", () => {
     expect(windwardChoice(facts())).toBe("run");
-    expect(windwardChoice(facts({ bold: false }))).toBe("flee");
-    expect(windwardChoice(facts({ menOut: 0.1 }))).toBe("flee");
-    expect(windwardChoice(facts({ hurt: true }))).toBe("flee");
   });
 
-  it("in the running battle she fights on with harm that would not have begun it, and breaks off when it is hopeless", () => {
-    expect(windwardChoice(facts({ held: "run", menOut: 0.1 }))).toBe("run");
-    expect(windwardChoice(facts({ held: "run", menOut: 0.2 }))).toBe("flee");
-    expect(windwardChoice(facts({ held: "run", range: 1.8 * CABLE, closingKn: 1 }))).toBe("flee");
-    expect(windwardChoice(facts({ held: "run", range: 1.8 * CABLE, closingKn: -1 }))).toBe("run");
-  });
-
-  it("fleeing, she does not turn back to it", () => {
-    expect(windwardChoice(facts({ held: "flee" }))).toBe("flee");
-  });
-
-  it("while the brig fights beside her she keeps her part under his orders; alone, or as now, she fights to windward", () => {
+  it("while the brig fights beside her she keeps her part under his orders; alone, or as now, she uses the weather gauge", () => {
     expect(windwardChoice(facts({ consortBeaten: false, supporting: true }))).toBeNull();
-    expect(windwardChoice(facts({ consortBeaten: false }))).toBe("run");
-    expect(windwardChoice(facts({ consortBeaten: false, bold: false }))).toBe("run");
+    expect(windwardChoice(facts({ consortBeaten: false }))).toBe("gauge");
   });
 
-  it("no closer to the wind than the sloop, crippled, or pressing a beaten sloop, she fights by the rules as now", () => {
-    for (const o of [{ weatherlier: false }, { crippled: true }, { pressing: true }]) {
-      expect(windwardChoice(facts(o)), JSON.stringify(o)).toBeNull();
-      expect(windwardChoice(facts({ ...o, held: "run" })), JSON.stringify(o)).toBeNull();
+  it("no closer to the wind than the sloop, crippled, or pressing a beaten sloop, she fights by the rules as before", () => {
+    for (const o of [{ weatherlier: false }, { crippled: true }, { pressing: true }]) for (const consortBeaten of [true, false]) {
+      expect(windwardChoice(facts({ ...o, consortBeaten })), JSON.stringify(o)).toBeNull();
     }
   });
 });
@@ -73,7 +53,7 @@ describe("her captain's choice (T171, 2 and 3)", () => {
  * The brig struck and out of the way; the lugger knowing us, `up` cables to windward of the sloop and `across` cables
  * along the wind's beam from her; the sloop close-hauled on the starboard tack.
  */
-function scene(o: { bold?: number; up?: number; across?: number; seed?: number; struck?: boolean; orders?: boolean } = {}): World {
+function scene(o: { up?: number; across?: number; seed?: number; struck?: boolean; orders?: boolean } = {}): World {
   const w = knowTheFrenchIn(createFirstCommand(o.seed ?? 1));
   for (const v of w.ships.slice(1)) if (v.id !== "furet") v.ship.x += 100_000;
   const us = ours(w), f = ship(w, "furet"), from = w.wind.meanDir, r = (from * Math.PI) / 180;
@@ -90,7 +70,6 @@ function scene(o: { bold?: number; up?: number; across?: number; seed?: number; 
   cv(w, "furet").believes = "enemy";
   const c = captainOf(f)!;
   c.fighting = true;
-  if (o.bold !== undefined) c.bold = o.bold;
   beatToQuarters(w, f);
   f.quarters!.readyAt = w.t;
   return w;
@@ -114,119 +93,141 @@ describe("the course she wants (T171)", () => {
 
   it("with way on her she goes about for the tack that takes her from the sloop", () => {
     const { l, from } = look(5);
-    expect(tackOf(windwardCourse(l, "flee", 59), from)).toBe(1);
+    expect(tackOf(windwardCourse(l, "run", 59), from)).toBe(1);
   });
 
   it("in light airs, with less than two knots, she stands on: a tack would cost her more than it gained", () => {
     const { l, from } = look(1.5);
-    expect(tackOf(windwardCourse(l, "flee", 59), from)).toBe(-1);
+    expect(tackOf(windwardCourse(l, "run", 59), from)).toBe(-1);
   });
 });
 
 describe("the brig struck, at sea (T171, 2)", () => {
-  it("each captain's boldness is drawn by the seed, on both sides of the line over a few seeds, and is the same again", () => {
-    const drawn = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => captainOf(ship(createFirstCommand(seed), "furet"))!.bold!);
-    expect(drawn.some((b) => b >= BOLD)).toBe(true);
-    expect(drawn.some((b) => b < BOLD)).toBe(true);
-    expect(captainOf(ship(createFirstCommand(3), "furet"))!.bold).toBe(drawn[2]);
-  });
-
-  it("careful, she flees: close-hauled, never to leeward of the sloop, and she makes ground to windward", () => {
-    const w = scene({ bold: 0 }), f = ship(w, "furet");
+  it("she beats away: close-hauled, never to leeward of the sloop, making ground to windward", () => {
+    const w = scene(), f = ship(w, "furet");
     run(w, 10);
-    expect(captainOf(f)!.windward?.how).toBe("flee");
+    expect(captainOf(f)!.windward?.how).toBe("run");
     const x0 = { x: f.ship.x, y: f.ship.y };
     run(w, 900, () => expect(upwind(w, f)).toBeGreaterThan(0));
     expect(offWind(w, f)).toBeLessThan(56.25 + 12);
     expect(windwardOf(f.ship, x0, w.wind.meanDir)).toBeGreaterThan(CABLE);
-    expect(consortWords(w, f).doing).toBe("flees to windward: the Vigilante has struck");
+    expect(consortWords(w, f).doing).toBe("runs to windward: the Vigilante has struck");
+  });
+
+  it("she does not linger at a distance to fight: the sloop standing on out of reach, she stands on too", () => {
+    const w = scene({ up: 7 }), f = ship(w, "furet");
+    run(w, 300);
+    const off: number[] = [];
+    run(w, 300, () => off.push(offWind(w, f)));
+    expect(Math.max(...off)).toBeLessThan(56.25 + 12);
   });
 
   it("to leeward of the sloop when the brig strikes, she still hauls her wind", () => {
-    const w = scene({ bold: 0, up: -4 }), f = ship(w, "furet");
+    const w = scene({ up: -4 }), f = ship(w, "furet");
     f.ship.heading = (w.wind.meanDir + 180) % 360; // running
     run(w, 400);
     expect(offWind(w, f)).toBeLessThan(56.25 + 12);
   });
 
-  it("bold, she fights a running battle to windward, keeping the weather gauge", () => {
-    const w = scene({ bold: 1 }), f = ship(w, "furet");
-    run(w, 10);
-    expect(captainOf(f)!.windward?.how).toBe("run");
-    expect(consortWords(w, f).doing).toBe("fights to windward, firing at her rigging: the Vigilante has struck");
-    run(w, 900, () => expect(upwind(w, f)).toBeGreaterThan(0));
-  });
-
-  it("the sloop standing on out of her reach, she comes down after her and stays to windward", () => {
-    const w = scene({ bold: 1, up: 7 }), f = ship(w, "furet"), us = ours(w);
-    const apart = () => Math.hypot(f.ship.x - us.ship.x, f.ship.y - us.ship.y);
-    const before = apart();
-    run(w, 600, () => expect(upwind(w, f)).toBeGreaterThan(0));
-    expect(captainOf(f)!.windward?.how).toBe("run");
-    expect(apart()).toBeLessThan(before);
-  });
-
   it("under the commodore's orders likewise, he having struck", () => {
-    for (const bold of [0, 1]) {
-      const w = scene({ bold, orders: true });
-      run(w, 10);
-      expect(captainOf(ship(w, "furet"))!.windward?.how).toBe(bold ? "run" : "flee");
-    }
+    const w = scene({ orders: true });
+    run(w, 10);
+    expect(captainOf(ship(w, "furet"))!.windward?.how).toBe("run");
   });
 
   it("our guns silent, she does not take us for beaten and turn back: she keeps to windward (press.ts)", () => {
-    const w = scene({ bold: 0 }), c = captainOf(ship(w, "furet"))!;
+    const w = scene(), c = captainOf(ship(w, "furet"))!;
     run(w, 2 * SLACK_S);
     expect(c.pressing).toBeUndefined();
-    expect(c.windward?.how).toBe("flee");
+    expect(c.windward?.how).toBe("run");
   });
 
-  it("in the running battle she does not change her course for every yaw of the sloop's", () => {
-    const w = scene({ bold: 1, up: 7 }), f = ship(w, "furet");
-    let given = "", changes = 0;
-    run(w, 600, () => { const now = captainOf(f)!.plan?.issued ?? ""; if (now !== given) { given = now; changes++; } });
-    expect(changes).toBeLessThan(20); // 33 when every five degrees was a new course
-  });
-
-  it("no closer to the wind than the sloop, she does neither, as now", () => {
-    const w = scene({ bold: 0 }), f = ship(w, "furet");
+  it("no closer to the wind than the sloop, she does not, as before", () => {
+    const w = scene(), f = ship(w, "furet");
     f.crew.weatherliness = { ...ours(w).crew.weatherliness };
     run(w, 20);
     expect(captainOf(f)!.windward).toBeUndefined();
   });
 });
 
-describe("chain at her rigging (T171, 2)", () => {
-  it("in the running battle: chain as far as it carries, beyond it round shot laid high; the sloop's carronades out of reach of it", () => {
-    const w = scene({ bold: 1, up: 3.5 }), f = ship(w, "furet");
-    run(w, 4);
-    const look = (range: number) => { const l = lookOf(w, f, captainOf(f)!)!; return { ...l, f: { ...l.f, range, iRake: null, iWillRake: null } }; };
-    expect(chainReach(f.cls)).toBeGreaterThan(reachOf(ours(w).cls).carronade);
-    expect(chainReach(f.cls)).toBeLessThan(reachOf(f.cls).long);
-    expect(shotAndAim(look(3.5 * CABLE))).toEqual({ shot: "chain", aim: "rigging" });
-    expect(shotAndAim(look(4.5 * CABLE))).toEqual({ shot: "round", aim: "rigging" });
+describe("alone, the brig still fighting (T171, 3)", () => {
+  it("she keeps the weather gauge within her guns' reach: the sloop far off, she comes down to a place to windward of her", () => {
+    const w = scene({ struck: false, up: 7 }), f = ship(w, "furet"), us = ours(w);
+    const apart = () => Math.hypot(f.ship.x - us.ship.x, f.ship.y - us.ship.y), before = apart();
+    let given = "", changes = 0;
+    run(w, 600, () => {
+      expect(upwind(w, f)).toBeGreaterThan(0);
+      const now = captainOf(f)!.plan?.issued ?? "";
+      if (now !== given) { given = now; changes++; }
+    });
+    expect(captainOf(f)!.windward?.how).toBe("gauge");
+    expect(apart()).toBeLessThan(before);
+    expect(changes).toBeLessThan(20); // 33 when every five degrees was a new course
+    expect(consortWords(w, f).doing).toBe("alone: keeps the weather gauge");
   });
 
-  it("otherwise chain stays within two cables, the user's rule (T105)", () => {
-    const w = scene({ bold: 1, struck: false }), f = ship(w, "furet"), c = captainOf(f)!;
-    delete c.windward;
-    const l = lookOf(w, f, c)!;
-    expect(shotAndAim({ ...l, f: { ...l.f, range: 3 * CABLE, iRake: null, iWillRake: null } }).shot).toBe("round");
+  it("outside the sloop's carronades and inside her own long guns", () => {
+    const w = scene(), { near, far } = runningRange(ship(w, "furet").cls, ours(w).cls);
+    expect(near).toBeGreaterThan(reachOf(ours(w).cls).carronade);
+    expect(far).toBeLessThan(reachOf(ship(w, "furet").cls).long);
+    expect(near).toBeLessThan(far);
+  });
+});
+
+describe("ball at her rigging as she runs (T171, 2; the user, 2026-12-21)", () => {
+  const look = (w: World, range: number, rake: "bow" | null = null) => {
+    const l = lookOf(w, ship(w, "furet"), captainOf(ship(w, "furet"))!)!;
+    return { ...l, f: { ...l.f, range, iRake: rake, iWillRake: null } };
+  };
+  it("round shot laid high at any range, never chain or grape", () => {
+    const w = scene();
+    run(w, 4);
+    for (const cables of [1, 1.8, 3.5, 4.5]) expect(shotAndAim(look(w, cables * CABLE)), `${cables}`).toEqual({ shot: "round", aim: "rigging" });
+    expect(shotAndAim(look(w, 3 * CABLE, "bow"))).toEqual({ shot: "round", aim: "rigging" });
+  });
+
+  it("not running, chain stays within two cables, the user's rule (T105)", () => {
+    const w = scene({ struck: false });
+    run(w, 4);
+    expect(shotAndAim(look(w, 1.8 * CABLE))).toEqual({ shot: "chain", aim: "rigging" });
+    expect(shotAndAim(look(w, 3 * CABLE))).toEqual({ shot: "round", aim: "hull" });
+  });
+
+  it("she fires what bears: the sloop on her lee beam she fires, dead astern nothing, and she does not yaw for it", () => {
+    /** Her shot in five minutes (time to run her guns out on that side) with the sloop held three cables off, `rel` degrees from her bow, and the most she turned from her course. */
+    const shotAt = (rel: number) => {
+      const w = scene(), f = ship(w, "furet"), us = ours(w);
+      run(w, 300); // she has hauled her wind and settled
+      const heading = f.ship.heading;
+      let turned = 0;
+      const shots = () => w.gunnery?.next[f.id] ?? 1, before = shots(); // the shot in flight's own numbering
+      run(w, 300, () => {
+        const b = ((f.ship.heading + rel) * Math.PI) / 180;
+        Object.assign(us.ship, { x: f.ship.x + 3 * CABLE * Math.sin(b), y: f.ship.y + 3 * CABLE * Math.cos(b) });
+        turned = Math.max(turned, Math.abs(norm180(f.ship.heading - heading)));
+      });
+      return { fired: shots() - before, turned };
+    };
+    const lee = Math.sign(norm180(scene().wind.meanDir + 180 - ship(scene(), "furet").ship.heading)) * 90;
+    expect(shotAt(lee).fired).toBeGreaterThan(0);
+    const astern = shotAt(180);
+    expect(astern.fired).toBe(0);
+    expect(astern.turned).toBeLessThan(12);
   });
 });
 
 describe("our officers see it (T171, 4)", () => {
   it("the first lieutenant says she hauls her wind, once", () => {
-    const w = scene({ bold: 0 });
+    const w = scene();
     const told = run(w, 600).filter((e) => e.type === "EscortHaulsWind");
     expect(told).toHaveLength(1);
     expect(describeEvent(told[0]!, w)).toBe("First lieutenant: The Furet's hauling her wind, sir: she means to keep the weather gauge of us.");
   });
 
   it("not while she is out of our sight", () => {
-    const w = scene({ bold: 0, up: 200 });
+    const w = scene({ up: 200 });
     // She knows where we are, by the test's word; none of our people can see her.
-    captainOf(ship(w, "furet"))!.windward = { how: "flee", since: w.t };
+    captainOf(ship(w, "furet"))!.windward = { how: "run", since: w.t };
     expect(run(w, 60).filter((e) => e.type === "EscortHaulsWind")).toHaveLength(0);
   });
 });

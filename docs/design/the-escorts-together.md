@@ -129,30 +129,27 @@ The counters the period knew, and the game must keep open:
 
 ## The weatherly one (T171, the user, 2026-12-21)
 
-"If the brig has struck, the lugger should try to flee or fight a running weatherly upwind battle firing chain." An
-escort who lies closer to the wind than the sloop by three degrees and more (the lugger, once T141 is on main; never
-the brig, who lies six points as the sloop does) does so. `src/orders/windward-fight.ts`; her captain's state is
-`Captain.windward`, and none of the plans a live provider is asked about.
+"The lugger will run and her best tactic is to run upwind, and fire ball at the chasing ship at the rigging and sails,
+while trying to stay as far away as possible." So an escort who lies closer to the wind than the sloop by three degrees
+and more (the lugger; never the brig, who lies six points as the sloop does) uses it. `src/orders/windward-fight.ts`; her
+captain's state is `Captain.windward`, and none of the plans a live provider is asked about.
 
-- **The choice, the brig struck.** Bold, and she little hurt (under 8% of her people out, no spar and fewer than two guns
-  lost), he fights the running battle; else he flees. His boldness is drawn with the game, from dice of its own: half
-  the captains are bold.
-- **Fleeing,** she hauls her wind on the tack that takes her from the sloop, under all the sail she can carry, and does
-  not turn back, look for a lost sloop, or try for a prize.
-- **The running battle.** She keeps to windward of the sloop, further off than her carronades reach and no further than
-  her own chain carries (3 to 3.9 cables of the Pelican), the sloop abeam where she can lie so; closed, she stands on
-  close-hauled; the sloop standing away, she comes down after her to a place still to windward. Her guns are laid on the
-  sloop's rigging: chain as far as it carries, round shot beyond.
-- **She breaks off** and flees with a fifth of her people out, or the sloop within two cables and closing.
-- **Alone with the brig still fighting** (`--escorts as-now`, or he is out of her sight) she fights the running battle
-  whatever her captain's boldness: she uses the wind, and does not desert him.
+- **While the brig fights, she supports him** (`consort.ts`). Her station is the sloop's weather quarter, where one lies
+  clearly to windward; else the quarter away from the brig, as above. When she sees the sloop press him (within a cable
+  and a half, or in a raking position within her carronades' reach) she thinks again at once and stands to rake her,
+  though the broadside is turned on her, until a fifth of her own people are out.
+- **The brig struck, she runs:** close-hauled on the tack that takes her from the sloop, under all the sail she can carry.
+  Round shot, laid high, from the guns that bear, while the sloop is within reach. She does not yaw to fire, look for a
+  lost sloop, or try for a prize.
+- **Alone with the brig still fighting** (`--escorts as-now`, or he is out of her sight) she keeps the weather gauge:
+  outside the sloop's carronades and within her own long shot, coming down after her if she stands away.
 - **Crippled** (a mast or the wheel gone, or a third of her canvas), or the sloop beaten, she fights by the rules as
   before.
 - **Told** by the first lieutenant once she lies close-hauled in sight: "The Furet's hauling her wind, sir: she means to
-  keep the weather gauge of us." Her chain is told by his word on any change of her shot (T106).
+  keep the weather gauge of us." Her fire at our rigging is told by his word on any change of her shot or aim (T106).
 
-Still to build, once T141 is on main and a fight can be measured: her support of the brig while he fights (item 1), and
-the tuning of the figures above.
+Nothing here is tuned toward a wanted result (the user: "keep the physics and tactics as realistic as possible"): the
+measure reports how often she gets away.
 
 ## In the labelled rules' terms
 

@@ -14,14 +14,15 @@ The two escorts fight as consorts (`docs/design/the-escorts-together.md`). The g
 as commodore, gave the lugger her orders before the day began:
 - **The Vigilante holds your broadside** at long shot, about four cables, outside your carronades'
   reach, where her long sixes still tell.
-- **The Furet works to your quarter**, on the side away from the brig, outside your broadside's arc,
+- **The Furet works to your quarter**, the weather one if she can, outside your broadside's arc,
   and rakes you from there. She is a privateer built for speed: she outsails you and lies closer to
   the wind. She hauls off when you turn your broadside on her, and the brig then closes to two
   cables to draw it back.
-- **The lugger is the weatherly one.** If she lies closer to the wind than you do, then once the brig has struck she
-  will not stand to fight you broadside to broadside. Her captain either flees, hauling his wind where you cannot
-  follow, or, if he is bold and she is little hurt, keeps to windward out of your carronades' reach and fires chain at
-  your rigging. The first lieutenant says when she hauls her wind. Beat her first, or cripple her aloft, and she cannot.
+- **The lugger is the weatherly one.** If she lies closer to the wind than you do, she keeps your weather quarter, and
+  comes down to rake you when you close the brig to board or rake him. Once he has struck she runs: she beats away to
+  windward, where you cannot follow, firing ball at your rigging and sails from any gun that bears. The first
+  lieutenant says when she hauls her wind. If you want her, deal with her before the brig, while she is near enough for
+  your carronades. An escaped lugger is a success still, but below the best.
 - **The brig signals the lugger** with flags: "close the commodore" when your broadside has lain on
   her two minutes and she has not got clear, and "take your station" once she lies clear again. She
   reads them with her glass as your prize masters read yours, so smoke, fog and range delay them.
