@@ -2120,6 +2120,19 @@ UAT, and both cost machine time):
 - (b): find why the generator's close-hauled ladder tops differ from a steady run (her head not held, or another starting
   speed, are the likely causes), mend it, and regenerate the ladders: hours of the machine, and par moves wherever she
   keeps a speed or station close-hauled in a breeze. With the next item.
+- **(b) answered 2026-12-21 (T136 item 2, recalibrate): the brigs' ladder tops are not the fault; nothing changed.** The
+  audit's "steady run" pins her head on the course (`measureSteady`); the ladder's trial has a helmsman. Close-hauled in
+  force 5 to 7 under short sail she cannot lie the course: the wheel is hard over and she falls off 5 to 40 degrees. She
+  does the same in play. Plans whose top and cell differ by half a knot or more, 62 to 73 degrees off the wind, sailed in
+  the world for half an hour at two seeds with no speed asked, the mean error of the cell and of the top: Albatross force
+  5, 0.89 and 0.03 kn; force 6, 1.23 and 0.28; gun-brig force 6, 1.07 and 0.14; Albatross force 7, 2.24 and 1.70 (under
+  topsails and reefed topsails she is mostly caught aback); Apollo force 6 (4 plans), 1.23 and 1.72, force 7, 1.30 and
+  1.30, so neither figure is good for her. A ladder left out where the first state is off course was built, measured and
+  reverted: the Albatross in 25 kn held a speed to 1.56 kn rms for 1.29 and ran past it by 1.20 kn for 0.59 (keeper
+  bench, courses 326 to 345, seeds 1 to 3), because by the cell he took her for slower than she is and made more sail. It
+  also threw away good ladders before the wind in force 8, where `offCourse` had caught only a yaw at the last instant.
+  What is wrong is that nothing in the table says she cannot lie the course under that plan: he reads a speed made on
+  another course as if it were on his. Open; it goes with the plan for easing sheets.
 
 **Kept: close-hauled, no ladder to speak of.** Cells with fewer than three steps, forces 2 to 5, topsails to all sail:
 at 45° every cell of every class (Apollo 16 of 16, Thames 16, Albatross 16, gun-brig 14 of 16; the lugger and
