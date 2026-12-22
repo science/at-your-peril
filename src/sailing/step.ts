@@ -11,7 +11,7 @@ import { effectiveSailArea, planSailArea } from "../ship/ship.ts";
 import type { SailKind, SailSpec, SailState, ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { STORM_HAZARD } from "../ship/storm.ts";
-import { apparentWind, groundVelocity } from "./apparent.ts";
+import { apparentIn, groundVelocity, windFrame } from "./apparent.ts";
 import { CN_RATING, sectionStress, strengthLeft } from "./rig-loads.ts";
 import { FLOGGING_LOAD, floggingLimit, floggingLoadShare, floggingOf, floggingRate, holedStrength, pressureRate, type CanvasStrain } from "./canvas.ts";
 import { handlingModifiers } from "./modifiers.ts";
@@ -120,7 +120,10 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   ship.rudder += Math.max(-maxMove, Math.min(maxMove, cmd - ship.rudder));
 
   // Bracing and sheeting toward the trim each group's mode calls for.
-  const ref = apparentWind(ship, env.wind, env.current);
+  // Her motion and the wind's direction are the same at every height: worked once, and each sail's apparent wind
+  // read from them (T173 part 5). Nothing below changes her heading or her way until the step is integrated.
+  const frame = windFrame(ship, env.wind, env.current);
+  const ref = apparentIn(frame);
   const handling = mods.handling;
   const leadCos = Math.cos(toRad(mods.forceLead)), leadSin = Math.sin(toRad(mods.forceLead));
   const lifted = {} as Record<TrimGroupId, boolean>;
@@ -161,14 +164,26 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const canvas: Record<string, CanvasStrain> = {};
   let X = 0, Y = 0, N = 0, heelMoment = 0, drawingDrive = 0;
   const cosHeel = Math.cos(toRad(ship.heel));
-  const masts = setAreaByMast(ship, cls, false);
-  const studdingMasts = setAreaByMast(ship, cls, true);
-  for (const spec of cls.sails) {
+  // Each sail's canvas spread, reckoned once: for its own force, and for the area set on each mast (the blanketing).
+  // That is kept in two layers. Studding sails stand outboard of the yardarms: the plain sail neither takes their
+  // wind nor has its own taken by them, but the main's studding sails, on longer yards, reach out behind the fore's
+  // and take theirs.
+  const count = cls.sails.length, heights = windHeights(cls);
+  const areas: number[] = new Array(count);
+  const masts: Record<string, number> = { bowsprit: 0, fore: 0, main: 0, mizzen: 0 };
+  const studdingMasts: Record<string, number> = { bowsprit: 0, fore: 0, main: 0, mizzen: 0 };
+  for (let i = 0; i < count; i++) {
+    const spec = cls.sails[i]!;
+    const a = areas[i] = effectiveSailArea(spec, ship.sails[spec.id]!);
+    if (spec.studding) studdingMasts[spec.mast]! += a; else masts[spec.mast]! += a;
+  }
+  for (let i = 0; i < count; i++) {
+    const spec = cls.sails[i]!;
     const st = ship.sails[spec.id]!;
-    let area = effectiveSailArea(spec, st);
+    let area = areas[i]!;
     const loose = area > 0 ? 0 : looseCanvas(spec, st);
     if (area <= 0 && loose <= 0) continue;
-    const aw = apparentWind(ship, env.wind, env.current, Math.pow(Math.max(spec.ceZ, 1) / 10, 1 / 7));
+    const aw = apparentIn(frame, heights[i]!);
     if (spec.studding && loose <= 0) area *= studdingDraw(aw.awa);
     if (area <= 0 && loose <= 0) continue;
     const q = 0.5 * RHO_AIR * aw.aws * aw.aws;
@@ -224,7 +239,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const windage: Force = { x: 0, y: 0, n: 0 };
   // Windage of hull, spars and rigging: drag along the apparent wind.
   {
-    const aw = apparentWind(ship, env.wind, env.current, Math.pow(rig.windageHeight / 10, 1 / 7));
+    const aw = apparentIn(frame, Math.pow(rig.windageHeight / 10, 1 / 7));
     if (aw.aws > 1e-9) {
       const d = 0.5 * RHO_AIR * aw.aws * rig.windageArea;
       X += d * aw.bodyX;
@@ -411,15 +426,15 @@ export function studdingDraw(awa: number): number {
 const MAST_ORDER = ["bowsprit", "fore", "main", "mizzen"] as const;
 
 /**
- * Set area per mast, for blanketing, in two layers. Studding sails stand outboard of the
- * yardarms: the plain sail neither takes their wind nor has its own taken by them, but the
- * main's studding sails, on longer yards, reach out behind the fore's and take theirs.
+ * How much stronger the wind is at each sail's height than at ten metres (the seventh-root law), in the class's
+ * order of sails. A class's figures do not change, so it is worked once for each class.
  */
-function setAreaByMast(ship: ShipState, cls: ShipClass, studding: boolean): Record<string, number> {
-  const out: Record<string, number> = { bowsprit: 0, fore: 0, main: 0, mizzen: 0 };
-  for (const spec of cls.sails) if (!!spec.studding === studding) out[spec.mast]! += effectiveSailArea(spec, ship.sails[spec.id]!);
+function windHeights(cls: ShipClass): Float64Array {
+  let out = heightsOf.get(cls);
+  if (!out) heightsOf.set(cls, out = Float64Array.from(cls.sails, (spec) => Math.pow(Math.max(spec.ceZ, 1) / 10, 1 / 7)));
   return out;
 }
+const heightsOf = new WeakMap<ShipClass, Float64Array>();
 
 /** Running before the wind, sails on the after masts take the wind from those forward of them. */
 function blanketFactor(mast: (typeof MAST_ORDER)[number], awa: number, areaByMast: Record<string, number>): number {

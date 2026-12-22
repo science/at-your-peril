@@ -1,7 +1,6 @@
 /** True and apparent wind, and ship velocity over the ground. */
 import { norm180, toDeg, toRad } from "../core/angles.ts";
 import type { Current } from "../sea/effects.ts";
-import { windVelocity } from "../weather/wind.ts";
 
 export interface Motion {
   heading: number;
@@ -30,21 +29,51 @@ export interface ApparentWind {
   bodyY: number;
 }
 
+/**
+ * What the apparent wind at any height has in common for one ship at one moment: her own motion over the ground and
+ * the sines and cosines of her heading and the wind's direction. The wind is stronger aloft, so each sail has its own
+ * apparent wind, but only the wind's strength differs: a step works this frame once and reads each sail's from it
+ * (T173 part 5). The sums are made in the same order as before, so the figures are the same to the last bit
+ * (test/sailing/apparent-quick.test.ts).
+ */
+export interface WindFrame {
+  /** The true wind's speed at the reference height (m/s) and its angle off the bow. */
+  speed: number;
+  twa: number;
+  sinDir: number; cosDir: number;
+  sinHeading: number; cosHeading: number;
+  /** The ship's velocity over the ground (m/s). */
+  east: number; north: number;
+}
+
+export function windFrame(s: Motion, wind: { dir: number; speed: number }, current: Current): WindFrame {
+  const a = toRad(wind.dir), h = toRad(s.heading);
+  const sinHeading = Math.sin(h), cosHeading = Math.cos(h);
+  return {
+    speed: wind.speed, twa: norm180(wind.dir - s.heading),
+    sinDir: Math.sin(a), cosDir: Math.cos(a), sinHeading, cosHeading,
+    north: s.u * cosHeading - s.v * sinHeading + current.north,
+    east: s.u * sinHeading + s.v * cosHeading + current.east,
+  };
+}
+
+/** The apparent wind in a frame, where the true wind is `heightFactor` times its strength at the reference height. */
+export function apparentIn(f: WindFrame, heightFactor = 1): ApparentWind {
+  const tws = f.speed * heightFactor;
+  const ae = -tws * f.sinDir - f.east;
+  const an = -tws * f.cosDir - f.north;
+  const bodyX = an * f.cosHeading + ae * f.sinHeading;
+  const bodyY = -an * f.sinHeading + ae * f.cosHeading;
+  const aws = Math.hypot(bodyX, bodyY);
+  const awa = aws < 1e-9 ? 0 : toDeg(Math.atan2(-bodyY, -bodyX));
+  return { awa, aws, twa: f.twa, tws, bodyX, bodyY };
+}
+
 export function apparentWind(
   s: Motion,
   wind: { dir: number; speed: number },
   current: Current,
   heightFactor = 1,
 ): ApparentWind {
-  const tws = wind.speed * heightFactor;
-  const w = windVelocity(wind.dir, tws);
-  const g = groundVelocity(s, current);
-  const ae = w.east - g.east;
-  const an = w.north - g.north;
-  const h = toRad(s.heading);
-  const bodyX = an * Math.cos(h) + ae * Math.sin(h);
-  const bodyY = -an * Math.sin(h) + ae * Math.cos(h);
-  const aws = Math.hypot(bodyX, bodyY);
-  const awa = aws < 1e-9 ? 0 : toDeg(Math.atan2(-bodyY, -bodyX));
-  return { awa, aws, twa: norm180(wind.dir - s.heading), tws, bodyX, bodyY };
+  return apparentIn(windFrame(s, wind, current), heightFactor);
 }
