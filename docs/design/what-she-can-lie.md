@@ -169,6 +169,9 @@ that hold balance, drift and par. It would go in with the balance reef, for one 
 
 The lugger, the chasse-marée and the cutter need the same look at their short sail; they were not measured.
 
+The second choice below has its own plan now, `true-windage-plan.md` (2026-12-22), which also finds our ships too fast in
+light winds.
+
 **For the user,** two choices:
 
 1. The balance-reefed mainsail for the brigs, on the word of Steel, Falconer and Dana. Recommended.
