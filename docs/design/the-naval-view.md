@@ -158,7 +158,9 @@ None of these is needed for what is built.
   as triangles and bone weights) is made from them by our own Blender scripts, `tools/deck/fine/people/run.sh`. The sources are kept out of git: the scripts look for them in `tools/deck/fine/raw/mh/`.
 - **The recorded days** (`tools/deck/fine/days/`, 0.6 MB) are frames of our own game, made by `record.ts` and `record-land.ts` beside them at 194e9fb0. Made again they
   differ in small figures, as the game's engine has changed since.
-- **The noise functions** `h11`, `h21`, `h22` and `h33` (`glsl.ts`) are David Hoskins's "Hash without Sine", MIT licence, copyright 2014; his notice stands beside them.
+- **The noise functions** `h11`, `h21`, `h22` and `h33` (`glsl.ts`) are David Hoskins's "Hash without Sine", MIT licence, copyright 2014; his notice is in `NOTICES.txt`.
+- **The notices themselves** are in `tools/deck/public/NOTICES.txt`, in full: three.js, Hillaire's sample code and Hoskins's hashes, all MIT. The build strips comments, so the file goes out beside
+  the built page. A new borrowed piece has its notice put there.
 - **This list may not be whole.** The shaders were written from knowledge of published work, with no text pasted from a page or a file. Some pieces came out nearly as published. Those that were
   recognised, in two readings, are named here.
 - **Close to somebody's code, both under the MIT licence:**

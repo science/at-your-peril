@@ -121,8 +121,8 @@ export class Light {
 
 /**
  * Small unevenness of a surface, and the shine of a rough one. `roughened` is Mikkelsen, "Bump Mapping Unparametrized Surfaces on the GPU" (2010), and is
- * in substance three.js's own `perturbNormalArb`, shortened (`bumpmap_pars_fragment`; MIT licence, copyright three.js authors). `ggx` is Walter and
- * others (2007); `vis` is Schlick's form of Smith's shadowing, as Karis gave it (2013).
+ * in substance three.js's own `perturbNormalArb`, shortened (`bumpmap_pars_fragment`; MIT licence, copyright three.js authors: the
+ * notice is in tools/deck/public/NOTICES.txt). `ggx` is Walter and others (2007); `vis` is Schlick's form of Smith's shadowing, as Karis gave it (2013).
  */
 const GRAIN = /* glsl */ `
   vec3 roughened(vec3 n, vec3 p, float h) {

@@ -2,20 +2,7 @@
 
 /**
  * Noise by arithmetic. The four hashes, h11, h21, h22 and h33, are David Hoskins's "Hash without Sine" (www.shadertoy.com/view/4djSRW), renamed:
- *
- * MIT License. Copyright (c) 2014 David Hoskins.
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the
- * "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish,
- * distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to
- * the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * MIT licence, copyright 2014 David Hoskins: his notice is in tools/deck/public/NOTICES.txt.
  */
 export const NOISE = /* glsl */ `
   float h11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
@@ -36,9 +23,11 @@ export const PANORAMA = /* glsl */ `
   vec3 panoDir(vec2 uv) { float a = (uv.x - 0.5) * 6.2831853, e = uv.y * uv.y * 1.5707963; return vec3(sin(a) * cos(e), sin(e), -cos(a) * cos(e)); }
 `;
 
-/** The air: Rayleigh, haze and ozone, after Hillaire (2020), "A Scalable and Production Ready Sky and Atmosphere Rendering Technique". Kilometres.
- * The figures for the air and the step
- * that adds up each slice of it are his; the code was written from the method, but is close to his own sample (github.com/sebh/UnrealEngineSkyAtmosphere, MIT licence, copyright 2020 Epic Games, Inc.). */
+/**
+ * The air: Rayleigh, haze and ozone, after Hillaire (2020), "A Scalable and Production Ready Sky and Atmosphere Rendering Technique". Kilometres.
+ * The figures for the air and the step that adds up each slice of it are his. The code was written from the method, but is close to his own
+ * sample (github.com/sebh/UnrealEngineSkyAtmosphere; MIT licence, copyright 2020 Epic Games, Inc.: the notice is in tools/deck/public/NOTICES.txt).
+ */
 export const AIR = /* glsl */ `
   const float RG = 6360.0, RT = 6460.0, PI = 3.14159265;
   const vec3 RAY = vec3(5.802, 13.558, 33.1) * 1e-3, OZ = vec3(0.650, 1.881, 0.085) * 1e-3;

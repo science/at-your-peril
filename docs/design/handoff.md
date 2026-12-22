@@ -605,6 +605,7 @@ be quicker. Not tried.
   as the machine was busy; the change only takes work off it.
 - **Seen then, and left:** in its first second a puff of our own smoke is a smooth ball with a round edge.
 - **Sources (T198).** `the-naval-view.md`, "Sources and licences", names what in the shaders and the sound came out near to published work. The list may not be whole.
+  The licence notices are in full in `tools/deck/public/NOTICES.txt`, which every build copies beside the page. Put the notice of any new borrowed piece there.
 
 ### T194: the new naval view, by request only (2026-12-22, naval-view worktree)
 
