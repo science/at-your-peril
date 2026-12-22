@@ -98,3 +98,31 @@ describe("the drive searches made quick", () => {
     expect(compared).toBeGreaterThan(50_000);
   });
 });
+
+describe("the drive searches passing over braces that cannot be best (T173 part 5)", () => {
+  // The search keeps, for each whole degree of wind, the braces that can be best within half a degree of it. So the
+  // winds to try are those at the edges of each whole degree's reach, where a kept brace is furthest from its bound,
+  // and a fine sweep between.
+  const EDGES = Array.from({ length: 361 }, (_, i) => -180 + i).flatMap((d) => [d, d + 0.5, d - 0.5, d + 0.4999999, d - 0.4999999, d + 0.25, d + 1e-7]);
+  const SWEEP = Array.from({ length: 7200 }, (_, i) => -180 + i * 0.05 + 0.0137);
+
+  it("finds the same brace as every brace scored, at the edges of every whole degree of wind and between", () => {
+    let compared = 0;
+    for (const { name, rig } of rigs()) {
+      for (const kind of ["square", "fore-aft"] as const) {
+        const table = kind === "square" ? rig.cnSquare : rig.cnForeAft;
+        for (const awa of [...EDGES, ...SWEEP]) {
+          const aback = abackBrace(rig, kind, awa), wantAback = searchLongWay(rig, kind, (b) => -driveFactor(table, b, awa));
+          if (aback !== wantAback) expect({ name, kind, awa, aback }).toEqual({ name, kind, awa, aback: wantAback });
+          // Both ranges of a fore-and-aft sail at once (a rig without lee sheets), and each side alone.
+          const free = { ...rig, leeSheets: false };
+          const got = bestBrace(free, kind, awa), want = searchLongWay(free, kind, (b) => driveFactor(table, b, awa));
+          if (got !== want) expect({ name, kind, awa, got }).toEqual({ name, kind, awa, got: want });
+          compared += 2;
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(500_000);
+  }, 120_000);
+});
+

@@ -63,17 +63,42 @@ export const clampBrace = (rig: RigSpec, kind: SailKind, brace: number): number 
 /**
  * The brace with the most drive (`sign` 1) or the most aback (`sign` -1): every 2 degrees between
  * the stops, then every quarter degree within 2 of the best of those; the first best kept.
+ *
+ * Not every brace is scored (T173 part 5). A brace's score moves with the wind no faster than the table is steep,
+ * so its score at the nearest whole degree of wind bounds its score now, and most braces are bounded below the best
+ * (`nearBest`): they could only lose, and are passed over. Those left are scored exactly as before and in the same
+ * order, so the brace found is the same to the last bit (test/sailing/trim-quick.test.ts).
  */
 function driveSearch(table: CnTable, awa: number, sign: 1 | -1, ranges: [number, number][]): number {
-  let best = 0, bestScore = -Infinity;
-  for (const [lo, hi] of ranges) {
-    const { b: bs, sin } = coarseGrid(table, lo, hi);
+  let best = 0, bestScore = -Infinity, bestGrid: Grid | null = null, bestRange = -1, bestAt = -1;
+  // The whole degree of wind nearest, 0 to 359; -1 for a wind that is no angle, which is scored the long way.
+  const at = Math.abs(awa) < 1e6 ? ((Math.round(awa) % 360) + 360) % 360 : -1;
+  for (let r = 0; r < ranges.length; r++) {
+    const g = coarseGrid(table, ranges[r]![0], ranges[r]![1]), bs = g.b, sin = g.sin;
+    if (at >= 0 && g.steep < Infinity) {
+      const near = (sign === 1 ? g.nearMost : g.nearLeast)[at] ??= nearBest(table, g, sign, at);
+      for (let i = 0; i < near.length; i++) {
+        const k = near[i]!, d = cn(table, awa - bs[k]!) * sin[k]!, s = sign === 1 ? d : -d;
+        if (s > bestScore) { bestScore = s; best = bs[k]!; bestGrid = g; bestRange = r; bestAt = k; }
+      }
+    } else {
+      for (let k = 0; k < bs.length; k++) {
+        const d = cn(table, awa - bs[k]!) * sin[k]!, s = sign === 1 ? d : -d;
+        if (s > bestScore) { bestScore = s; best = bs[k]!; bestGrid = g; bestRange = r; bestAt = k; }
+      }
+    }
+  }
+  const within = ranges.findIndex(([l, h]) => best >= l && best <= h);
+  if (bestGrid && within === bestRange) {
+    // The quarter degrees about a brace of the grid are the same every time: kept, with their sines.
+    const f = bestGrid.fine[bestAt] ??= fineGrid(ranges[within]![0], ranges[within]![1], best), bs = f.b, sin = f.sin;
     for (let k = 0; k < bs.length; k++) {
       const d = cn(table, awa - bs[k]!) * sin[k]!, s = sign === 1 ? d : -d;
       if (s > bestScore) { bestScore = s; best = bs[k]!; }
     }
+    return best;
   }
-  const [lo, hi] = ranges.find(([l, h]) => best >= l && best <= h)!;
+  const [lo, hi] = ranges[within]!;
   for (let b = Math.max(lo, best - 2); b <= Math.min(hi, best + 2) + 1e-9; b += 0.25) {
     const d = driveFactor(table, b, awa), s = sign === 1 ? d : -d;
     if (s > bestScore) { bestScore = s; best = b; }
@@ -81,8 +106,17 @@ function driveSearch(table: CnTable, awa: number, sign: 1 | -1, ranges: [number,
   return best;
 }
 
-/** The braces every 2 degrees from `lo` to `hi`, as the steps reach them, with the sine of each: the same each step, so kept (T16). */
-interface Grid { b: Float64Array; sin: Float64Array }
+/**
+ * The braces of a grid, as the steps reach them, with the sine of each: the same each step, so kept (T16). With
+ * them, how steep the table is, and for each whole degree of wind the braces that can be best there (`nearBest`),
+ * for the most drive and for the most aback; and the quarter degrees about each brace (`fineGrid`).
+ */
+interface Grid {
+  b: Float64Array; sin: Float64Array;
+  steep: number;
+  nearMost: (Uint16Array | undefined)[]; nearLeast: (Uint16Array | undefined)[];
+  fine: ({ b: Float64Array; sin: Float64Array } | undefined)[];
+}
 const grids = new WeakMap<CnTable, Map<number, Map<number, Grid>>>();
 function coarseGrid(table: CnTable, lo: number, hi: number): Grid {
   let byLo = grids.get(table);
@@ -93,11 +127,56 @@ function coarseGrid(table: CnTable, lo: number, hi: number): Grid {
   if (!g) {
     const bs: number[] = [];
     for (let b = lo; b <= hi + 1e-9; b += 2) bs.push(b);
-    g = { b: Float64Array.from(bs), sin: Float64Array.from(bs, (b) => Math.sin(toRad(b))) };
+    g = { b: Float64Array.from(bs), sin: Float64Array.from(bs, (b) => Math.sin(toRad(b))), steep: steepest(table), nearMost: [], nearLeast: [], fine: [] };
     byHi.set(hi, g);
   }
   return g;
 }
+
+/** The quarter degrees within 2 of a brace, between the stops, as driveSearch's second pass steps through them. */
+function fineGrid(lo: number, hi: number, about: number): { b: Float64Array; sin: Float64Array } {
+  const bs: number[] = [];
+  for (let b = Math.max(lo, about - 2); b <= Math.min(hi, about + 2) + 1e-9; b += 0.25) bs.push(b);
+  return { b: Float64Array.from(bs), sin: Float64Array.from(bs, (b) => Math.sin(toRad(b))) };
+}
+
+/**
+ * The steepest a table climbs or falls, in Cn for each degree of the angle of attack: Cn moves no faster than this
+ * as the wind moves. Infinity where nothing bounds it: a table that does not start at nothing at 0 degrees (Cn is
+ * odd, so it would jump as the wind crosses the chord) or whose corners do not climb in angle.
+ */
+function steepest(table: CnTable): number {
+  if (table.length === 0 || table[0]![0] !== 0 || table[0]![1] !== 0) return Infinity;
+  let steep = 0;
+  for (let i = 1; i < table.length; i++) {
+    const run = table[i]![0] - table[i - 1]![0];
+    if (!(run > 0)) return Infinity;
+    steep = Math.max(steep, Math.abs(table[i]![1] - table[i - 1]![1]) / run);
+  }
+  return Number.isFinite(steep) ? steep : Infinity;
+}
+
+/**
+ * The braces of a grid that can be the best with the wind within half a degree of a whole degree `at`, in the
+ * grid's order. Each brace's score there, give or take how far half a degree of wind can move it (the table's
+ * steepness by the brace's sine, and a little for rounding), bounds its score now. A brace whose most is under
+ * another's least cannot be the best, nor tie with it.
+ */
+function nearBest(table: CnTable, g: Grid, sign: 1 | -1, at: number): Uint16Array {
+  const n = g.b.length, most = new Float64Array(n);
+  let floor = -Infinity;
+  for (let k = 0; k < n; k++) {
+    const d = cn(table, at - g.b[k]!) * g.sin[k]!, s = sign === 1 ? d : -d;
+    const give = g.steep * Math.abs(g.sin[k]!) * 0.5 + NEAR_SLACK;
+    most[k] = s + give;
+    floor = Math.max(floor, s - give);
+  }
+  const out: number[] = [];
+  for (let k = 0; k < n; k++) if (most[k]! >= floor) out.push(k);
+  return Uint16Array.from(out);
+}
+/** Allowed for rounding in `nearBest`'s bounds: scores are of the order of 1 and exact to about 1e-15. */
+const NEAR_SLACK = 1e-9;
 
 /**
  * The brace that gives the most forward drive for an apparent wind angle.
