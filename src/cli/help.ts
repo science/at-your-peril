@@ -1849,6 +1849,7 @@ Sails alike are told by where they lie, "the chasse-marée on the starboard bow"
 lugger ahead"; "the nearest sail" or "the nearest chasse-marée" names one in an order. Name one
 not yet made out, and the only sail of her rig is taken: "The brig on the starboard bow is
 likeliest her, sir." With none, or two: "Which is the Vigilante, sir? We've not made her out yet."
+When she is made out, or proves another sail than the one you were given, he offers to go for her.
 
 What he can tell, and how often he is right (in fair air, broadside on):
   beyond 6 miles   man-of-war or merchantman two times in three; her class three in five
@@ -1866,9 +1867,8 @@ brig-sloop, sir, I think: a gun-brig, rather, by her pendant." Paint is no evide
   study the brig              your own look through the glass adds what you make of her
   take a glass to the masthead
                               Mr Lisle goes aloft with a glass (a minute's climb): the masthead
-                              then reads her as the deck does, beyond the deck's horizon, and he
-                              reports in his own name. He comes down to his guns at quarters, or
-                              to take his boat; not sent at quarters
+                              then reads her as the deck does, beyond the deck's horizon. He comes
+                              down to his guns at quarters (not sent then), or to take his boat
   come down from the masthead calls him down
 ${more("sight.md")}`,
     examples: { orders: ["take a glass to the masthead", "come down from the masthead", "Mr Lisle, take a glass to the masthead"], commands: ["status"] },

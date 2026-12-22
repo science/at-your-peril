@@ -11,6 +11,31 @@ settled questions.
   speed: that reckoning takes no account of her lying closer to the wind, and in played chases it spoke fitfully or never.
 - **An open question still holds back the others.** It hid the offer of a boat for three and a half hours in one scripted
   game. A player sees the question at the prompt, and changing the rule would touch every officer.
+## 2026-12-22 (T186: when a ship ordered closed is "coming on")
+
+- **The user's rule stands: "she is astern and coming on", and he lets her come** (Q6, 2026-12-11). What counts as coming on
+  is now what the words say. The code had taken any ship abaft his beam with half a knot of her way toward us, and so he
+  kept company with a brig standing past a mile off, ordered to close her.
+- **She must be coming to us:** lying as we do, she would pass within three cables; once he waits for her, five (estimates).
+- **She must be able to come up.** With the gauge he keeps her course, and in action never less than three knots (T80). A
+  ship making no more than that would never come up, so he does not wait for her.
+- **He gives way to a boat of ours only before his beam**, the same limit at which he calls her past.
+## 2026-12-22 (T184: orders that stay on the wrong ship)
+
+- **A sail already seen not to be her is not taken for her.** T144 gave an order naming an unseen escort to the only sail of
+  her rig. That sail could be one whose ports had been counted, or one the officer judged a merchantman, and he called her
+  "likeliest" all the same. He no longer does: he says the ship is not made out yet. (The coordinating session agreed the
+  narrowing.)
+- **An order turned away for that reason is kept and offered again** when she is made out. Otherwise the narrowing would
+  have replaced an order carried out on the wrong ship by one that nobody came back to.
+- **He speaks when he is sure.** With orders already on another sail he waits until the right one is known by name, or
+  until the first is known not to be her. With nothing in hand he offers as soon as he supposes her.
+- **"Yes" moves what still stands,** the course or station and the target of the guns, and leaves the kind of fire as it was
+  ordered. An order the captain has since ended is not given again.
+- **The guns idle under fire are the first lieutenant's to speak of, after two minutes** (an estimate). He says it once for
+  each ship. Guns told to hold their fire are the captain's own choice, and he says nothing.
+- **A question that can wait gives way to these two** (the spare topsails, a struck prize's boat, the cables): it is put
+  again afterwards.
 
 ## 2026-12-21 (T181: a lugger's lugs are heavy canvas, a boat's light)
 

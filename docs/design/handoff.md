@@ -639,6 +639,26 @@ words by the same code whoever reads the order.
 - **Nothing else moved:** golden is the same in 21 scenarios. Boats sent to prizes and sent ahead steer by other code,
   read and not measured here, that has no such rule.
 - **Her sail table is untouched,** and so is `ENGINE_VERSION`.
+### T184: orders that stay on the wrong ship (2026-12-22, wrong-ship worktree)
+
+"Close the Furet", given early in the first command, went to a merchant of her rig. When the real Furet was made out the
+course and the guns stayed on the merchant, and nobody said so. All of it is in `src/orders/wrong-ship.ts`.
+
+- **What the captain named** is read from his line in `session.ts` (`briefedIn`). `World.namedFor` keeps the sail each
+  briefed name went to. `World.awaited` keeps, as typed, up to three lines turned away because she was not made out.
+- **Two kinds of finding:** `wrong-ship` (the officer of the watch) and `guns-idle` (the first lieutenant). Both stop the
+  clock and are asked once. Both propose the order `go-for`, carried out in `answerOfficer`: `goForRightShip` moves the
+  orders held, `carryKept` gives the lines kept, and with neither the guns are ordered to fire as they bear.
+- **`carryKept` logs nothing**, as `carryUp` does not: the log has the "yes", and a replay carries the lines out by it.
+- **`CAN_WAIT` and `FIGHT_FIRST`** (`officers.ts`): a question that can wait gives way to these two, and they are put first
+  among matters of their nature.
+- **`known.ts`:** `likeliestFor` leaves out a sail whose force, or whose look, shows she is not the ship named. A name is on
+  one sail at a time (`onlyOne`): two sails had been called the Furet for seven minutes at seed 5.
+- **A leak of the truth mended:** the gun reports named a stranger ("The Furet will bear on our larboard side") before
+  anybody had made her out. They now use `spokenName`. `lieutenant.ts` still has the ship's own name in four places
+  (to-quarters under fire, beyond-good-work, heel-against, repel-offered), not looked into.
+- **Why nobody spoke in that hour and a half:** the officers' reports of bearing go by the guns' target, which was the
+  merchant. Only the slack sloop's warning (`press.ts`) speaks of silent guns, once, and it offers nothing.
 
 ### T178 part 4: `next` taught while the boat is away (2026-12-21, landing-nights worktree)
 

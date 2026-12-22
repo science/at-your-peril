@@ -164,6 +164,19 @@ describe("the guns idle under an enemy's fire", () => {
     expect(gunsOf(ours(w)).target).toBe("furet");
     expect(gunsOf(ours(w)).fire).toBe("as-they-bear");
   });
+  it("laid on another ship, he says which", () => {
+    const s = underFire(), w = s.clock.world;
+    const far = ship(w, "vigilante").ship, me = ours(w).ship;
+    far.x = me.x + 1.5 * NAUTICAL_MILE; far.y = me.y; // on the other side, out of reach
+    ours(w).known!.list.vigilante = { ...knownOf(ours(w), "furet")!, id: "vigilante" };
+    say(s, "fire at the Vigilante as they bear");
+    let said = "";
+    for (let i = 0; i < 12 && !/firing on us/.test(said); i++) {
+      said += say(s, "wait 1") + "\n";
+      if (w.officers.inquiry && w.officers.inquiry.kind !== "guns-idle") say(s, "no");
+    }
+    expect(said).toMatch(/The Furet's firing on us, sir, and our guns are laid on the Vigilante\. Shall we engage her\?/);
+  });
   it("not with the guns ordered to fire at her", () => {
     const s = underFire(), w = s.clock.world;
     say(s, "fire at the Furet as they bear");
@@ -215,4 +228,34 @@ describe("an order naming a ship not made out yet", () => {
     const { s } = askedFor("where is the Furet?");
     expect(s.clock.world.officers.inquiry?.kind).not.toBe("wrong-ship");
   });
+});
+
+describe("the first command as it was found (seed 8, the Marie-Jeanne first)", () => {
+  it("only merchants in sight, he will not call one the Furet; stood towards and made out, he offers to go for her", () => {
+    const s = session(8), w = s.clock.world;
+    w.damage = "real";
+    let said = "";
+    const run = (l: string) => { const x = say(s, l); said += x + "\n"; return x; };
+    const until = (f: () => boolean, m: number) => { for (let i = 0; i < m && !f(); i++) run("wait 1"); };
+    const state = (id: string) => w.convoy!.vessels.find((c) => c.id === id)!.state;
+    for (const l of ["hoist French colours", "beat to quarters", "close the nearest strange sail", "next 20", "run out the guns", "keep station on her larboard beam, half a cable off"]) run(l);
+    until(() => /On station, sir/.test(said), 60);
+    run("hoist our colours");
+    until(() => state("marie-jeanne") === "struck", 30);
+    run("send the cutter to take possession of the Marie-Jeanne");
+    until(() => state("marie-jeanne") === "taken", 30);
+    run("wait 3");
+    expect(run("close the Furet")).toMatch(/Which is the Furet, sir\? We've not made her out yet\./);
+    expect(gunsOf(ours(w)).target ?? null).not.toBe("deux-freres");
+    run("fire at the Furet as they bear");
+    const me = ours(w).ship, her = ship(w, "furet").ship;
+    run(`steer ${Math.round(((Math.atan2(her.x - me.x, her.y - me.y) * 180) / Math.PI + 360) % 360)}`);
+    said = "";
+    const open = () => w.officers.inquiry?.kind;
+    for (let i = 0; i < 60 && open() !== "wrong-ship"; i++) { run("wait 1"); if (open() && open() !== "wrong-ship") run("no"); }
+    expect(said).toMatch(/Officer of the watch: That's the Furet(?:, I should think)?, sir, [^.]+\. Shall we go for her\?/);
+    run("yes");
+    expect(gunsOf(ours(w)).target).toBe("furet");
+    expect(ours(w).order?.spec).toMatchObject({ target: "furet" });
+  }, 300_000);
 });

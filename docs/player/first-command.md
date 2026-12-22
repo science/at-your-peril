@@ -118,7 +118,19 @@ sighted, on her mark, the chart and the god view, until she is named or supposed
 - **Naming one not yet made out**: if only one sail of her rig is in sight, the officer takes her
   as likeliest and says so ("The brig on the starboard bow is likeliest her, sir."), and the order
   is carried out on her. If there are none or two: "Which is the Vigilante, sir? We've not made
-  her out yet."
+  her out yet." A sail he has seen to be another kind, or judges a merchantman, is never taken for
+  an escort.
+- **The wrong sail**: when the ship you named is made out to be another than the one your orders
+  went to, he says so and stops the clock: "The sail we took for the Furet is another, sir: that's
+  the Furet, two points on the larboard bow. Shall we go for her?" `yes` moves every order that
+  named her: the course or the station, and the target of the guns. `no` leaves them as they are,
+  and he does not ask again. An order he had to turn away ("We've not made her out yet") is offered
+  in the same way when she is made out, and `yes` carries out what you had ordered.
+- **The guns idle under fire**: at quarters under your own colours, your guns run out and none of
+  them firing, an escort within reach that has been firing on you for two minutes brings the first
+  lieutenant: "The Furet's firing on us, sir, and our guns have no orders for her. Shall we engage
+  her?" `yes` lays the guns on her, to fire as they bear. He asks it once of each ship, and not at
+  all if you have told the guns to hold their fire.
 
 Your guns are carronades: short guns that smash at close range but carry little beyond a few
 cables. The gun-brig's long sixes reach further. How you close her matters.
