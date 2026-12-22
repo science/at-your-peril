@@ -75,6 +75,12 @@ describe("the ladder picked from them", () => {
     expect(pickLadder([st(6, 13), st(5.5, 4, { spanker: "luff" })]).map((s) => s.speedKn)).toEqual([6, 5.5]);
   });
 
+  it("no ladder where she cannot hold the course with every sail drawing: her speed in that trial is of a freer course (T136)", () => {
+    // The frigate in force 7 at 50.6 degrees under double-reefed topsails: the wheel hard over, she lay twenty degrees off
+    // the course and made 5.29 knots, for 3.24 with her head held there. The master took her for two knots faster.
+    expect(pickLadder([{ ...st(5.29, 35), offCourse: true }, st(3, 4, { main: "luff" })])).toEqual([]);
+  });
+
   it("a step must leave her steerable half a point either side: one that is heavy or off her course there is left out", () => {
     // Found in the build: a state with seven degrees of helm at 144 degrees carried thirty and fell off her course at 138.
     const here = [st(6, 2), st(5.5, 3, { mizzen: "luff" }), st(5, 7, { main: "luff" }), st(4.5, 4, { head: "luff" }), st(4, 4, { spanker: "luff" })];
