@@ -156,8 +156,7 @@ measure reports how often she gets away.
 ### The weatherly one, measured
 
 `docs/review/lugger-first-measure.md` has the figures, over seeds 1 to 20 in real damage, before T177 and after it.
-- **The brig first,** the sloop beats him and the lugger gets away: in 13 or 14 games of 20 by every plan of that order
-  (played before the mend below; to be measured again).
+- **The brig first,** the sloop beats him and the lugger gets away: in 13 to 17 games of 20 by the three plans of that order.
 - **The sloop to windward of her when he strikes,** she does not beat up towards it (mended 2026-12-22, found by the suite on
   staging): she lies as high as she can with the sloop no further forward than her beam, never with the wind abaft her beam, and
   hauls up again as the sloop draws aft.

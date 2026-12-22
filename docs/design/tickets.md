@@ -1980,7 +1980,7 @@ The user's direction, with the coordinator's defaults:
      `the-escorts-together.md`.
 
 **Built 2026-12-21** (cheer-doubt), and measured on T141's hulls, before T177 and after it
-(`docs/review/lugger-first-measure.md`). The brig first, the lugger gets away in 13 or 14 games of 20; the lugger first with
+(`docs/review/lugger-first-measure.md`). The brig first, the lugger gets away in 13 to 17 games of 20; the lugger first with
 round shot, par at 19 and then 15 of 20. So the demo hunts the lugger first (the coordinator's decision); its seed and par are
 as they were.
 

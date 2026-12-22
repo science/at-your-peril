@@ -7,10 +7,9 @@ The first command over seeds 1 to 20 for each plan, in real damage, the escorts 
 
 It was measured twice, because T177 changed how the Marie-Jeanne is closed in the middle of the work.
 
-**The brig-first "after" figures here are out of date** (2026-12-22): `straight`, `ruse` and `demo`, in both measures. They were
-played with a fault in T171, since mended: with the sloop to windward of her, the lugger beat up towards it. They are to be
-measured again. The lugger-first plan, `hunt`, played the same line for line after the mend at the six seeds tried (1, 2, 6, 15,
-17, 18), for she had struck, or was still supporting the brig, throughout. `hunt-chain` was not tried again.
+**The brig-first "after" figures of the first two measures were played with a fault** in T171, since mended: with the sloop to
+windward of her, the lugger beat up towards it. The third measure below is theirs, on the mended code. The lugger-first plan, `hunt`,
+played the same line for line after the mend at the six seeds tried (1, 2, 6, 15, 17, 18); `hunt-chain` was not tried again.
 
 **The plans.** `straight` fights under our own colours, the brig and then the lugger, and takes no merchant, so it can never
 make par. `ruse`, `demo`, `hunt` and `hunt-chain` take the Marie-Jeanne first under French colours. `ruse` and `demo` then
@@ -43,9 +42,21 @@ when the Furet is named, as a player would.
   in 20, then 19. The brig at 57.5 minutes, then 64.
 - **`hunt-chain`,** after only: won 13, lost 7. Par 13. Men out 49.4. The lugger beaten in 17. The brig at 73 minutes.
 
+## Third: the brig-first plans on the mended code (2026-12-22, T171 and T185 on main at f1812e8a)
+
+"Before" for `ruse` and `straight` is recalibrate's measure of main at 1bf0193, without T171; for `demo` it is the second measure's (eb902f2).
+
+- **`demo`:** won 12, then 4. Lost 8, then 3. She got away in 0, then 13. Men out 48.4, then 36.0. Par 12, then 4.
+- **`ruse`:** won 15, then 1. Lost 5, then 2. She got away in 17 after. Men out 43.5, then 28.1. Par 8, then 1. Merchants taken 13
+  both times.
+- **`straight`:** won 16, then 2. Lost 4, then 4. She got away in 14 after. Men out 45.0, then 44.1.
+
+The mend itself changed little: the demo's plan had 4 won, 3 lost and 13 away with the fault as well. It matters where she lies well
+to leeward when the brig strikes, as in the test that found it.
+
 ## What it says
 
-- **The brig first, the lugger gets away** in about two games of three. The sloop is not beaten more often for it: what
+- **The brig first, the lugger gets away** in 13 to 17 games of 20. The sloop is not beaten more often for it: what
   were wins are now days won in part.
 - **The lugger first makes par** at 19 and then 15 of 20. While the brig fights she stays to support him, within the
   carronades' reach, and seldom gets clear. This is the user's foresight: "likely the lugger will escape if she is not hunted
