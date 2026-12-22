@@ -32,8 +32,12 @@
  *
  * Plans: `ruse` (the demo script: the Marie-Jeanne taken under French colours, then the brig and the lugger on their
  * beams), `straight` (our colours, firing as they bear, the brig then the lugger on their beams), `lugger-first` (the
- * same, the lugger first: the counter of beating them one at a time). A game ends when both escorts are beaten, the
- * sloop is beaten or taken, or at LIMIT minutes. No service is called; every game is its seed's.
+ * same, the lugger first: the counter of beating them one at a time). T171's three share the demo's own opening (the
+ * Marie-Jeanne closed to a cable under French colours, ours hoisted close aboard her, struck and taken before the
+ * escorts are engaged; `ruse` hoists ours sooner or later than that, and often loses her): `demo` (then the brig, then
+ * the lugger), `hunt` (then the lugger a cable off with round shot, then the brig) and `hunt-chain` (the same, the
+ * lugger first fired on with chain until a sail or a mast of hers is said to be gone, then with round).
+ * A game ends when both escorts are beaten, the sloop is beaten or taken, or at LIMIT minutes. No service is called; every game is its seed's.
  */
 import { firstCommandOutcome } from "../src/exercise/first-command.ts";
 import { startLevel } from "../src/cli/game.ts";
@@ -60,7 +64,7 @@ import { captainDown } from "../src/orders/wounded.ts";
 import { captainOf } from "../src/orders/captain.ts";
 import { seedsOf } from "./ways.ts";
 
-export const PLANS = ["ruse", "straight", "lugger-first"] as const;
+export const PLANS = ["ruse", "straight", "lugger-first", "demo", "hunt", "hunt-chain"] as const;
 export type PlanName = (typeof PLANS)[number];
 /** A game is called unfinished this long after it began (game minutes). */
 export const LIMIT = 360;
@@ -128,14 +132,22 @@ export function windwardNow(w: World): "windward" | "leeward" | null {
   return windwardOf(ship(w, "furet").ship, ours(w).ship, w.wind.meanDir) >= 0 ? "windward" : "leeward";
 }
 
+/** Whether `lines` tell of a sail or a mast of the `name`'s gone: what a captain firing chain at her rigging waits to hear. */
+export function rigSaid(name: string, lines: readonly string[]): boolean {
+  return lines.some((l) => l.includes(`${name}'s`) && /is shot away, sir!|is gone by the board, sir!/.test(l));
+}
+
 /** Play one game: the plan's lines, a minute at a time, watching the lugger and the guns. */
 export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real", escorts: "as-now" | "coordinated", tell?: (line: string, said: string[]) => void, o: GameOptions = {}): Game {
   const limit = o.limit ?? LIMIT;
+  /** Everything the player has been told, in order. */
+  const heard: string[] = [];
   const swept = new Set<string>(), flagged = new Set<string>(), broke = new Set<string>(), shocks: string[] = [];
   const herBroke: Record<string, Set<string>> = { vigilante: new Set(), furet: new Set() };
   const run = (line: string) => {
     const said = execute(s, line);
     tell?.(line, said);
+    heard.push(...said);
     for (const v of w.ships) if (v.sweeps) swept.add(v.id);
     for (const [id, g] of Object.entries(ours(w).nerve?.groups ?? {})) {
       if (g.state !== "holding") flagged.add(id);
@@ -208,7 +220,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
       until(() => madeOut(id), 5);
     }
   };
-  const engage = (name: string) => {
+  const engage = (name: string, gap = "half a cable", chain = false) => {
     const id = name.toLowerCase();
     if (beaten(w, id)) return;
     standTowards(id);
@@ -216,10 +228,19 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     // Her guns run out, and firing as they bear, once she is cleared for action: a sloop that holds her fire while the
     // escorts fire on her is taken for beaten (press.ts).
     until(() => clearedForAction(w), 15);
+    // Chain at her rigging: the round in the guns drawn while she is far off.
+    if (chain) { say("load with chain shot"); if (w.officers.inquiry?.kind === "draw-shot") say("yes"); }
     say("run out the guns");
     say(`fire at the ${name} as they bear`);
     until(() => apart(w, id) < 600 || beaten(w, id), 120);
-    say(`keep station on the ${name}'s larboard beam, half a cable off`);
+    say(`keep station on the ${name}'s larboard beam, ${gap} off`);
+    if (chain) {
+      // Until our officers say a sail or a mast of hers is gone; then round, each gun as it has fired its chain.
+      const from = heard.length;
+      until(() => beaten(w, id) || rigSaid(name, heard.slice(from)), 90);
+      say("load with round shot");
+      if (w.officers.inquiry?.kind === "draw-shot") say("no");
+    }
     until(() => beaten(w, id), 150);
   };
 
@@ -234,6 +255,18 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     say("hoist our colours");
     engage("Vigilante");
     engage("Furet");
+  } else if (plan === "demo" || plan === "hunt" || plan === "hunt-chain") {
+    // The demo script's opening (first-command-demo.test.ts).
+    for (const line of ["hoist French colours", "beat to quarters", "close the nearest strange sail", "next 20", "run out the guns", "keep station on her larboard beam, a cable off"]) say(line);
+    const from = heard.length;
+    until(() => apart(w, "marie-jeanne") < 50 || heard.slice(from).some((l) => l.includes("On station, sir")) || state(w, "marie-jeanne") === "struck", 60);
+    say("hoist our colours");
+    until(() => state(w, "marie-jeanne") === "struck", 30);
+    if (state(w, "marie-jeanne") === "struck") say("send the cutter to take possession of the Marie-Jeanne");
+    until(() => state(w, "marie-jeanne") === "taken", 30);
+    until(() => false, 3);
+    if (plan === "demo") { engage("Vigilante"); engage("Furet"); }
+    else { engage("Furet", "a cable", plan === "hunt-chain"); engage("Vigilante"); }
   } else {
     for (const line of ["hoist our colours", "beat to quarters"]) say(line);
     for (const name of plan === "straight" ? ["Vigilante", "Furet"] : ["Furet", "Vigilante"]) engage(name);

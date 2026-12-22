@@ -9,6 +9,8 @@ import { reachOf } from "../../src/orders/tactics.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
+import { compassName } from "../../src/core/angles.ts";
+import { parMet } from "../../src/orders/convoy.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { spokenName } from "../../src/orders/known.ts";
 
@@ -35,6 +37,11 @@ const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === i
 const range = (w: World, id: string) => {
   const a = ours(w).ship, b = w.ships.find((v) => v.id === id)!.ship;
   return Math.hypot(a.x - b.x, a.y - b.y);
+};
+/** The compass point she bears on, as the lookout would give it. */
+const towards = (w: World, id: string) => {
+  const a = ours(w).ship, b = w.ships.find((v) => v.id === id)!.ship;
+  return compassName((Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI);
 };
 
 describe("the first command, played by other plans", () => {
@@ -137,4 +144,37 @@ describe("the first command, played by other plans", () => {
     const holed = fight.split("\n").filter((l) => /Our canvas is holed/.test(l)).map((l) => l.slice(1, 6));
     expect(new Set(holed).size).toBe(holed.length);
   });
+
+  it("the lugger hunted first (seed 23): the Marie-Jeanne taken by the ruse, then the lugger beaten with round shot before the brig, and par", () => {
+    // T171 (the user, 2026-12-21: "likely the lugger will escape if she is not hunted before the vigilante"). The brig
+    // struck, the lugger runs to windward where the sloop cannot follow; while he fights she stays to support him,
+    // within the carronades' reach. Tried on seeds 21 to 32, kept apart from the measure's 1 to 20: this plan met par
+    // at ten of twelve, the same opening with the brig first at one, and with chain at the lugger until a sail of hers
+    // was gone at five (chain spares her people and her guns, and she fights on). docs/design/the-escorts-together.md.
+    const g = play(23, "real"), w = g.s.clock.world;
+    const beaten = (id: string) => !!w.ships.find((v) => v.id === id)!.rulings?.beaten;
+    for (const line of ["hoist French colours", "beat to quarters", "close the nearest strange sail", "next 20", "run out the guns", "keep station on her larboard beam, a cable off"]) say(g, line);
+    until(g, () => /On station, sir/.test(g.log.join("\n")) || range(w, "marie-jeanne") < 50, 60);
+    say(g, "hoist our colours");
+    expect(until(g, () => state(w, "marie-jeanne") === "struck", 30)).toMatch(/has struck, sir!/);
+    say(g, `send the cutter to take possession of ${called(w, "marie-jeanne")}`);
+    until(g, () => state(w, "marie-jeanne") === "taken", 30);
+    say(g, "wait 3");
+    // The lugger, stood towards until she is made out (T144).
+    for (let i = 0; i < 12 && !/the Furet, I should think|The Furet is a lugger/.test(g.log.join("\n")); i++) { say(g, `steer ${towards(w, "furet")}`); say(g, "wait 5"); }
+    expect(say(g, "close the Furet")).toMatch(/Close (?:the )?Furet to a cable/);
+    say(g, "run out the guns");
+    say(g, "fire at the Furet as they bear");
+    until(g, () => range(w, "furet") < 335 || beaten("furet"), 120);
+    say(g, "keep station on the Furet's larboard beam, a cable off");
+    expect(until(g, () => beaten("furet"), 150)).toContain("Furet has struck her colours, sir! Cease firing!");
+    expect(beaten("vigilante")).toBe(false);
+    say(g, "close the Vigilante");
+    say(g, "fire at the Vigilante as they bear");
+    until(g, () => range(w, "vigilante") < 600 || beaten("vigilante"), 90);
+    say(g, "keep station on the Vigilante's larboard beam, half a cable off");
+    expect(until(g, () => beaten("vigilante"), 150)).toContain("Vigilante has struck her colours, sir! Cease firing!");
+    expect(parMet(w)).toBe(true);
+    expect(w.convoy!.firedUnderFalseColours).toBe(false);
+  }, 300_000);
 });

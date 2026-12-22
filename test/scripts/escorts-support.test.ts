@@ -3,7 +3,7 @@
  * whether the lugger lies within SUPPORT_RANGE of him; and, he struck, whether she keeps to windward of the sloop.
  */
 import { describe, expect, it } from "vitest";
-import { gameLine, playTask, summary, SUPPORT_RANGE, supportNow, windwardNow } from "../../scripts/escorts.ts";
+import { gameLine, playGame, playTask, rigSaid, summary, SUPPORT_RANGE, supportNow, windwardNow } from "../../scripts/escorts.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { captainOf } from "../../src/orders/captain.ts";
@@ -57,4 +57,24 @@ describe("the lugger's support of the brig, measured (T171)", () => {
     expect(gameLine(shown)).toContain("lugger within 4 cables of the brig 6 of his 10 min fighting; he struck, to windward 3 min, to leeward 1; she got away");
     expect(summary([shown, { ...shown, support: { within: 0, of: 0 } }])).toContain("lugger supporting 60% of the brig's fighting; got away in 2");
   }, 60_000);
+});
+
+describe("the lugger hunted first (T171): the demo's opening, the lugger, then the brig", () => {
+  it("knows a sail or a mast of hers gone by what our officers say, and not from another ship's", () => {
+    expect(rigSaid("Furet", ["[10:40] Mr Penhallow (Master): The Furet's main lug topsail is shot away, sir!"])).toBe(true);
+    expect(rigSaid("Furet", ["The Furet's mainmast is gone by the board, sir!"])).toBe(true);
+    expect(rigSaid("Furet", ["The Furet as she looks, sir: her canvas full of holes; a shot in her mainmast."])).toBe(false);
+    expect(rigSaid("Furet", ["The Vigilante's main topsail is shot away, sir!"])).toBe(false);
+  });
+
+  it("takes the Marie-Jeanne, then closes the lugger and not the brig, with chain if that is the plan (seed 21)", () => {
+    const given: string[] = [];
+    playGame("hunt-chain", 21, "real", "coordinated", (line) => { if (!line.startsWith("wait")) given.push(line); }, { limit: 110 });
+    const at = (line: string) => given.indexOf(line);
+    expect(at("hoist our colours")).toBeGreaterThan(at("hoist French colours"));
+    expect(at("send the cutter to take possession of the Marie-Jeanne")).toBeGreaterThan(at("hoist our colours"));
+    expect(at("close the Furet")).toBeGreaterThan(at("send the cutter to take possession of the Marie-Jeanne"));
+    expect(at("load with chain shot")).toBeGreaterThan(at("close the Furet"));
+    expect(given).not.toContain("close the Vigilante");
+  }, 300_000);
 });
