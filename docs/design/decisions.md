@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-22 (T185: a chase that can't be won, and the boat offered for a struck vessel)
+
+- **The boat offered is one that can do the work** (the coordinator; T24's rule was ours, not the user's). Men enough first,
+  then free, then nearest. T24 had preferred the cutter wherever she lay.
+- **The master says a chase is lost only beyond our guns' reach,** and by the ranges seen, not by a reckoning of our best
+  speed: that reckoning takes no account of her lying closer to the wind, and in played chases it spoke fitfully or never.
+- **An open question still holds back the others.** It hid the offer of a boat for three and a half hours in one scripted
+  game. A player sees the question at the prompt, and changing the rule would touch every officer.
+
 ## 2026-12-21 (T181: a lugger's lugs are heavy canvas, a boat's light)
 
 - **By what they were cut from, not by how they are trimmed.** The rule had called every fore-and-aft sail light but

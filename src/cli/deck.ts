@@ -1086,7 +1086,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "grapple") return answer(grapple(world), "Grapnels away, sir!", GRAPPLE_SAYS);
   // A struck vessel named is taken possession of, not boarded (T62): the boat sent if one can go, else the offer of hers.
   if (order.kind === "boarders" && order.what === "away" && order.target && struckPrizes(world).some((v) => v.id === order.target)) {
-    const send = boatToSend(world);
+    const send = boatToSend(world, order.target);
     if (send) return possessAnswer(world, send.boat, order.target);
     const offer = herBoatOffer(world, order.target);
     return offer.length ? offer : [`${capital(herBoatFacts(world, order.target).name!)}'s boat is coming, sir.`];

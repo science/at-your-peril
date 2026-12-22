@@ -717,6 +717,13 @@ changed, in frames alone (they carry each flogging sail's share of its limit).
   reminder urged the boat in while his own question stood.
 - **Help and guide:** the new topic `help cove`, split from `help landing`, which had passed the page's length;
   `docs/player/landing.md`, "Your officers' counsel". Tests: `test/cli/surf-counsel.test.ts`.
+### T185: a chase getting away, and the struck brig behind us (2026-12-22, cheer-doubt)
+
+The ticket's "As built" has the whole of it. `watchLosing` (`src/orders/chase.ts`) keeps `Officers.losing` and says
+`ChaseHopeless`; `pursued` is the enemy our orders go after, by a chase or a close. The finding `give-up-chase` and the facts
+of the boat offered (`boatFacts`) are in `lieutenant.ts`. `boatToSend` takes the vessel, and gives the men the boat has and the
+men she needs. Tests: `test/orders/losing-chase.test.ts`.
+
 ### T177: the master by a vessel nearly stopped, and her colours read close aboard (2026-12-21, recalibrate worktree)
 
 - **He heaves to and lets her draw ahead.** Keeping station on a vessel under about a knot (more over force 4: `slowestHeld`,

@@ -2468,6 +2468,28 @@ and the Admiral's answer read well, but on deck two things go unsaid:
 
 Each is said once, and again only if things change. They go by what can be seen from our deck.
 
+**Built 2026-12-22** (cheer-doubt). As built:
+- **Why nobody offered to take the Vigilante, so that nobody hunts it again.** In the game that was read (the demo's plan, seed
+  2, real damage) the first lieutenant's question for the carpenter's hands was asked as the brig struck, and the script
+  never answered it. While one question is open no officer asks another, so nothing was asked for three and a half
+  hours, till the fog. With it answered, the offer of a boat comes ten minutes after he strikes, as it did at seeds 1, 3
+  and 4. That an open question holds back the others is left as it is (the coordinator, 2026-12-22): the player sees it at the prompt.
+- **Two faults behind it, mended.** The offer named the cutter while she lay by the Marie-Jeanne two miles off, and did not say
+  so. And with the brig more than two miles off it never came again.
+- **The boat** (`boatToSend(world, vessel)`, `boats.ts`; T24's rule changed, by the coordinator's leave): one with men enough
+  for the vessel, then one not on her way to another, then the nearest. The jolly boat, free aboard, carries three men: enough
+  for a small merchant, and two short for a man-of-war. For the brig he says that, says where the cutter lies, and
+  asks whether to signal her.
+- **The master** (`watchLosing`, `chase.ts`): "we shan't come up with her" of an armed enemy we chase or close, once, when she is
+  beyond our guns' reach and the range has opened two cables from its least, over a quarter of an hour or more. Never within reach
+  (the coordinator: a shot at her rigging might yet bring her to). Gained on by two cables, he judges afresh. The two
+  figures are estimates, set from the ranges of the lugger's chases at seven seeds.
+- **The first lieutenant** (`give-up-chase`): then, with an escort struck and no boat bound for her, shall we go back? Yes
+  closes her, and the boat is offered again within five cables.
+- **Played** at seeds 1, 2, 3 and 21, yes to both: he said it 16, 21, 83 and 40 minutes after the brig struck. At seed 1 the
+  Vigilante was ours at 51 minutes. At the other three she was not taken by the fog: at seeds 3 and 21 the first
+  lieutenant asked again about a recall the cutter had not read. Not looked into.
+
 ### T186. Since T177 the plans that take the Marie-Jeanne first do worse, and nobody knows why (at-your-peril-9a, after T184) (found in T171's and T177's measures, 2026-12-22)
 
 T177 (our master heaves to by a vessel nearly stopped; the *Marie-Jeanne* holds her course for us, a point freer than we can lie)

@@ -15,6 +15,8 @@ import type { RouteLeg } from "../crew/pilot.ts";
 import { bestMadeGoodKn } from "./objectives.ts";
 import { roundVessels } from "./clear-way.ts";
 import { sightOf } from "./sight.ts";
+import { armedEnemy } from "./enemies.ts";
+import { reachOf } from "./tactics.ts";
 import { trackedVessel } from "./tracked.ts";
 import type { GameEvent, OrderSpec } from "./types.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -23,6 +25,8 @@ export type ChaseSpec = Extract<OrderSpec, { kind: "chase" }>;
 
 /** Within this of her, intercepting, he steers for her and no longer for the meeting point (m). */
 export const CLOSE_IN = 3 * CABLE;
+/** Her course seen this much nearer the wind than we can lie (deg), she lies closer. ESTIMATE: what an eye tells from the deck. */
+const CLOSER_BY = 3;
 /** The chase is done within this of her (m). */
 export const UP_WITH = CABLE;
 
@@ -152,6 +156,46 @@ function chaseWords(world: World, v: Vessel, spec: ChaseSpec, q: Quarry): GameEv
     out.push({ t: world.t, type: "ChaseDrawingAhead", significance: 2, data: { vessel: spec.target, name: spec.name, range, ...(again ? { again } : {}) } });
   }
   return out;
+}
+
+/**
+ * The range opened by this much (m) since it was least, and this long since (s): she is plainly getting away (T185). In
+ * chases of the lugger at eight seeds it opened steadily from the first, by a cable in five to twenty minutes; in light
+ * airs a chase neither won nor lost wanders by a cable either way. ESTIMATES.
+ */
+const OPENED = 2 * CABLE, OPENING_FOR = 900;
+
+/** The enemy our orders go after, making for her, intercepting her or closing her; null with none. */
+export function pursued(world: World): { target: string; name: string } | null {
+  const o = ours(world).order, spec = o?.spec;
+  if (o?.status !== "active" || !spec || !("target" in spec)) return null;
+  if (!(spec.kind === "chase" && spec.how !== "rake") && !(spec.kind === "keep-station" && spec.mode !== "separate" && spec.mode !== "match")) return null;
+  const her = world.ships.find((v) => v.id === spec.target);
+  return her && armedEnemy(world, ours(world), her) ? { target: spec.target, name: spec.name } : null;
+}
+
+/**
+ * The master on a chase plainly getting away (T185), by the ranges seen from our deck: once, when she has opened OPENED
+ * from the least range of the chase in OPENING_FOR or more. Never while she lies within our guns' reach: a shot at her
+ * rigging might yet bring her to. He says why when it is her pointing that saves her. We gaining as much on her again,
+ * the chase has come good, and he judges it afresh. `Officers.losing` keeps it and not the order, so that the same order
+ * given again does not have it said again.
+ */
+export function watchLosing(world: World): GameEvent[] {
+  const me = ours(world), o = world.officers, chase = pursued(world);
+  if (o.losing && chase && o.losing.vessel !== chase.target) delete o.losing;
+  const q = chase && quarryOf(world, me, chase.target);
+  if (!chase || !q || q.lost !== undefined) return [];
+  const range = rangeTo(me.ship, q), reach = reachOf(me.cls);
+  if (range <= Math.max(reach.long, reach.carronade)) { delete o.losing; return []; }
+  const l = (o.losing ??= { vessel: chase.target, least: range, at: world.t });
+  if (l.told !== undefined) { if (range < l.told - OPENED) delete o.losing; return []; }
+  if (range < l.least) { l.least = range; l.at = world.t; }
+  if (!q.figured || range < l.least + OPENED || world.t - l.at < OPENING_FOR) return [];
+  l.told = range;
+  const course = (Math.atan2(q.east, q.north) * 180) / Math.PI;
+  const closer = Math.abs(norm180(course - world.wind.meanDir)) <= me.crew.weatherliness.closeHauledTwa - CLOSER_BY;
+  return [{ t: world.t, type: "ChaseHopeless", significance: 2, data: { vessel: chase.target, name: chase.name, ...(closer ? { closer } : {}) } }];
 }
 
 /** Each step of a chase: the leg moved to where she is, or where they will meet; told once if she is lost. */

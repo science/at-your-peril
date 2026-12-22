@@ -1179,7 +1179,7 @@ const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Reco
   },
   "prize-waiting": {
     say: ["send her", "she'll keep"],
-    yes: /^send (?:the |her |our |a )?(?:boat|cutter|jolly boat|launch|her|it|them|one)?(?: now| over| across)?$/,
+    yes: /^(?:send|signal) (?:the |her |our |a )?(?:boat|cutter|jolly boat|launch|her|it|them|one)?(?: to (?:her|him|the \w+))?(?: now| over| across)?$/,
     no: /^(?:she'?ll keep|she will keep|let her keep|she can keep|keep|wait|later|leave her(?: for now)?|not yet|after(?:wards)?)$/,
     when: (f) => !!f.enemy,
   },

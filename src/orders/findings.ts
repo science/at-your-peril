@@ -206,6 +206,8 @@ export const FINDINGS = {
   // The first lieutenant's (T83 d): the day's object. A struck vessel left ten minutes with no boat sent, and each hour
   // more; the convoy out of sight an hour, and each hour more (career-parson-1: five hours, and six).
   "prize-waiting": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause" },
+  // The first lieutenant's (T185): the master having said the chase can't be caught, shall we go back for the escort struck?
+  "give-up-chase": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause", reask: ONCE },
   "convoy-lost": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause" },
   // The first lieutenant's (T109): the anchorage's gale blown out, an hour quiet, shall he leave the rest of the day to
   // the officers? Told no, asked again each hour by its level.

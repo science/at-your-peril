@@ -336,6 +336,7 @@ export function declinedAnswer(asked: Pick<Inquiry, "kind" | "facts">): string |
   if (asked.kind === "anchor-to-wait") return "We'll lie to, then.";
   if (asked.kind === "setting-down") return "We'll hold on as we are, then.";
   if (asked.kind === "buoy-offered") return "We'll leave the cable as it is.";
+  if (asked.kind === "give-up-chase") return "We'll stand on after her, then.";
   if (asked.kind === "leave-the-night") return "We'll stand on with it, then.";
   return null;
 }
@@ -466,6 +467,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "ChaseSighted": return `${capital(String(d.name))} in sight again, sir.`;
     case "EngagedStruck": return `${capital(String(d.name))} has struck, sir: I leave off engaging her. You have the ship.`;
     case "ChaseWindward": return "She's dead to windward of where we'd meet, sir: we'll beat up to her, and she'll likely have gone about by then.";
+    case "ChaseHopeless": return `${capital(theOf(d.name))} ${d.closer ? "lies closer to the wind than we can, sir, and she's leaving us" : "is leaving us, sir"}: we shan't come up with her.`;
     case "ChaseDrawingAhead": return d.again ? `She's still drawing ahead of us, sir: ${distanceWords(byEye(Number(d.range) / NAUTICAL_MILE))} off now.` : "She's drawing ahead of us, sir.";
     case "StationLostInFog": return `I've lost ${String(d.name)} in the fog, sir. I'll keep my station on where she'd be by her last course and speed.`;
     case "StationSightedAgain": return `${capital(String(d.name))} in sight again, sir.`;
@@ -1069,7 +1071,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "shoal-water": "shoal water ahead", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
-  "board-done": "every exercise performed", "next-station": "the next station",
+  "give-up-chase": "giving up the chase", "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
   "anchor-to-wait": "an anchorage to wait in", "buoy-offered": "buoying the cable",
@@ -1214,6 +1216,8 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
       const ask = p.when === "shiver" ? `Shall I shiver ${f.many ? "them" : "it"} instead?` : `Shall I take in ${p.name} first?`;
       return [ask, ask];
     }
+    case "keep-station": if (f.back) { const ask = "Shall we give up the chase and go back for her?"; return [ask, ask]; }
+      return q(`Shall we ${describeOrder(p)}`);
     case "carry-sail": return q("Shall the master make all the sail she'll bear");
     default: return q(`Shall we ${describeOrder(p)}`);
   }
@@ -1472,8 +1476,15 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`The ${f.name}'s boarders are mustering, sir.`);
     case "her-boat-offered":
       return end("We've no boat to send, sir, but her people can do the pulling.");
-    case "prize-waiting":
-      return `${capital(theOf(f.name!))} has struck, sir, and lies ${f.range} off: shall I send the ${f.boat}${f.enemy ? `, or will she keep till ${theOf(f.enemy)}'s dealt with` : ""}?`;
+    case "give-up-chase":
+      return end(`${capital(theOf(f.name!))} lies struck and not boarded, sir, ${f.range} off.`);
+    case "prize-waiting": {
+      const keep = f.enemy ? `, or will she keep till ${theOf(f.enemy)}'s dealt with` : "", lies = `${capital(theOf(f.name!))} has struck, sir, and lies ${f.range} off`;
+      // The boat away (T185): where she lies, why not the one aboard, and the cutter signalled to her.
+      if (f.away) return `${lies}. The ${f.boat}'s ${f.by ? `by ${theOf(f.by)}, ` : ""}${f.away} off${f.aboard ? `, and the ${f.aboard}'s ${countWords(Number(f.few))} men are too few to hold a man-of-war` : ""}: shall I signal the ${f.boat} to her${keep}?`;
+      if (f.short) return `${lies}. The ${f.boat} carries only ${countWords(Number(f.short))} men, sir, few enough to hold a man-of-war: shall I send her${keep}?`;
+      return `${lies}: shall I send the ${f.boat}${keep}?`;
+    }
     case "surf-counsel":
       return end("It'll be hard work to get the cutter through that surf, sir, and harder to get her off again.");
     case "leave-the-night":
@@ -1616,7 +1627,7 @@ export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { 
   const proposed = q.facts.proposed ?? "";
   // The offer of a boat to a vessel struck to us carries our colours, flying already, only to carry the boat (lieutenant.ts):
   // asked again in short, it is the boat (the deck worker's replay, 2026-12-18: "Shall I hoist our own colours first?").
-  if (q.kind === "prize-waiting") return `Shall I send the ${q.facts.boat ?? "boat"}?`;
+  if (q.kind === "prize-waiting") return q.facts.away ? `Shall I signal the ${q.facts.boat} to her?` : `Shall I send the ${q.facts.boat ?? "boat"}?`;
   if (ROLE_OF[q.kind]) return asks(q.proposal, q.facts, q.role)[1];
   switch (q.kind) {
     case "studding-forward-of-beam": return "Shall I take in the studding sails?";

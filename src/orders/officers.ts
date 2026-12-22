@@ -239,6 +239,8 @@ export interface Officers {
   carrying: { judgedAt: number; ceiling?: SailCeiling; plan?: string; held?: string[] } | null;
   /** The masts wounded and not fished when he last looked (T28): a change is new conditions for the sail. */
   wounded?: string;
+  /** An enemy we chase beyond our guns (T185, chase.ts `watchLosing`): the least range yet (m) and when, and the range when the master said she can't be caught. */
+  losing?: { vessel: string; least: number; at: number; told?: number };
   /** Whether she was at quarters when he last looked, and when the retreat was last beaten (T33). */
   quartered?: boolean;
   retreatAt?: number;

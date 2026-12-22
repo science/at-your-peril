@@ -12,6 +12,7 @@
  * - Stove against the side, she is lost for the day: hoisting out, no vessel ever appears;
  *   hoisting in, the vessel is gone.
  */
+import { rangeTo } from "../core/relative.ts";
 import { boatOfficerOf, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
 import { drawInOrder, drawMarines, drawParty, moveMen, partyOf as workParty, releaseParty, type Filled } from "./parties.ts";
@@ -307,22 +308,36 @@ export function shipPrizeOfficer(world: World): string {
   return ["Mr Lisle", "the master's mate", "a midshipman"].find((n) => !away.has(n))!;
 }
 
+/** The boat he would send: `men` she has for prizes and `need`, the crew the vessel takes; `off` (m), when she is away from the ship. */
+export interface BoatChoice { boat: string; name: string; officer: string; men: number; need: number; off?: number }
+
 /**
- * The boat to send to a vessel newly struck, and who would take possession (ticket T24): the first of her sailing
- * boats free of other work (on the booms, alongside, in tow astern of us, or lying by a prize with men left in her),
- * else the first on her way to another with men left. A boat in tow of a prize, or with no prize crew left, is not sent.
+ * The boat to send to a vessel newly struck, and who would take possession (ticket T24): of her sailing boats with men
+ * for a prize (on the booms, alongside, in tow astern of us, or lying by a prize with men left in her), first one with men
+ * enough for `vessel`, then one not on her way to another, then the nearest to her, aboard or away (T185: the cutter two
+ * miles off was offered with the jolly boat aboard). With no vessel named, the first free. A boat in tow of a prize, or
+ * with no prize crew left, is not sent.
  */
-export function boatToSend(world: World): { boat: string; name: string; officer: string } | null {
+export function boatToSend(world: World, vessel?: string): BoatChoice | null {
+  const us = ours(world), cls = us.cls, her = world.ships.find((v) => v.id === vessel);
+  const need = her ? prizeCrewFor(her.cls) : 0;
   // The launch is kept for the heavy work (anchoring.md, Decided here 23): sent to a prize only when named.
-  const cls = ours(world).cls, sailing = (cls.boats ?? []).filter((b) => b.vessel && !b.heavy);
-  const able = sailing.filter((b) => {
-    const o = boatOfficerOf(boatVessel(world, b.id));
+  const able = (cls.boats ?? []).filter((b) => b.vessel && !b.heavy).flatMap((b) => {
+    const v = boatVessel(world, b.id), o = boatOfficerOf(v);
     // In tow astern of us she is free (T36): hauled up and manned, she goes; in tow of a prize she has no men left.
-    return !o || (o.duty === "in-tow" ? o.towedBy === ours(world).id : (o.men ?? 1) > 0);
+    const astern = o?.duty === "in-tow";
+    if (o && (astern ? o.towedBy !== us.id : (o.men ?? 1) <= 0)) return [];
+    const men = astern ? prizeMenOf(cls, b.id) : o?.men ?? prizeMenOf(cls, b.id), away = !!v && !!o && !astern;
+    return [{
+      choice: { boat: b.id, name: boatName(cls, b.id), officer: boatOfficerName(cls, b.id), men, need, ...(away ? { off: rangeTo(us.ship, v.ship) } : {}) },
+      rank: [men >= need ? 0 : 1, o?.duty === "possessing" ? 1 : 0, her ? rangeTo((away ? v : us).ship, her.ship) : 0],
+    }];
   });
-  const busy = (id: string) => boatOfficerOf(boatVessel(world, id))?.duty === "possessing";
-  const b = able.find((x) => !busy(x.id)) ?? able[0];
-  return b ? { boat: b.id, name: boatName(cls, b.id), officer: boatOfficerName(cls, b.id) } : null;
+  const first = able.reduce<(typeof able)[number] | null>((best, x) => {
+    const i = best ? x.rank.findIndex((r, k) => r !== best.rank[k]) : -1;
+    return !best || (i >= 0 && x.rank[i]! < best.rank[i]!) ? x : best;
+  }, null);
+  return first?.choice ?? null;
 }
 
 /** A boat this near her prize (m) is lying by her (boatsReport). */

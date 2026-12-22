@@ -50,7 +50,9 @@ import { tideHeight } from "../coast/coast.ts";
 import { bearingTo, rangeTo, relativeBearing } from "../core/relative.ts";
 import { pressing } from "./pressing.ts";
 import { colours, nationOf } from "./colours.ts";
-import { boatBoundFor, boatToSend } from "./boats.ts";
+import { boatOfficerOf } from "./boat-officer.ts";
+import { pursued } from "./chase.ts";
+import { boatBoundFor, boatName, boatToSend, boatVessel, prizeMenOf, type BoatChoice } from "./boats.ts";
 import { officerOf } from "./boat-officer.ts";
 import { herBoatFacts } from "./her-boat.ts";
 import { PASS_RANGE, PASS_SPEED_KN } from "./tow.ts";
@@ -831,6 +833,37 @@ export const CONVOY_LOST_S = 3600;
 /** A struck vessel within this (m) is one he would send to; beyond it she is the chase's matter (convoy.ts, POSSESSION_RANGE). */
 const PRIZE_NEAR = 2 * NAUTICAL_MILE;
 
+/** The struck escort to go back for, the chase of the other lost by the master's word (T185); null with none. */
+function goBackFor(world: World): { id: string } | null {
+  const l = world.officers.losing;
+  if (l?.told === undefined || pursued(world)?.target !== l.vessel) return null;
+  return world.convoy!.vessels.find((x) => x.role === "escort" && x.state === "struck" && x.id !== l.vessel && !x.herBoat && !x.byUsSince
+    && !boatBoundFor(world, x.id) && world.ships.some((s) => s.id === x.id)) ?? null;
+}
+
+/** Closing her by the captain's order, and near: within the reach of a boat under oars. */
+const BACK_TO = 5 * CABLE;
+function backTo(world: World, id: string): boolean {
+  const o = ours(world).order, v = world.ships.find((x) => x.id === id);
+  return !!v && !!o && "target" in o.spec && o.spec.target === id && rangeTo(ours(world).ship, v.ship) <= BACK_TO;
+}
+
+/**
+ * Of the boat he offers (T185): away, whom she lies by and how far off, and the boat aboard passed over for want of men;
+ * and the men she carries when they are fewer than the vessel should have.
+ */
+function boatFacts(world: World, b: BoatChoice): Record<string, string> {
+  const out: Record<string, string> = {}, me = ours(world);
+  if (b.men < b.need) out.short = String(b.men);
+  if (b.off === undefined || b.off < CABLE) return out;
+  out.away = rangeWords(byEye(b.off / NAUTICAL_MILE));
+  const by = boatOfficerOf(boatVessel(world, b.boat))?.prize, name = by && (spokenName(world, by) ?? world.ships.find((v) => v.id === by)?.ship.name);
+  if (name) out.by = name;
+  const few = (me.cls.boats ?? []).find((x) => x.vessel && !x.heavy && !boatVessel(world, x.id) && prizeMenOf(me.cls, x.id) < b.need);
+  if (few) { out.aboard = boatName(me.cls, few.id); out.few = String(prizeMenOf(me.cls, few.id)); }
+  return out;
+}
+
 /**
  * The day's object kept before the captain (T83 d; career-parson-1, a struck merchant a cable off unboarded five
  * hours, and six hours sailing away from the convoy): a struck vessel left ten minutes with no boat on its way, he
@@ -841,15 +874,26 @@ function convoyChecks(world: World): Seen[] {
   const c = world.convoy, me = ours(world);
   if (!c || c.ended) return [];
   const out: Seen[] = [];
-  const boat = colours(me) === nationOf(me) ? boatToSend(world) : null;
+  const free = colours(me) === nationOf(me) && !!boatToSend(world);
   // A boat ordered to her, being hoisted out or waiting for the way to come off (the play of seed 27205), or signalled
   // to take her and not yet answering (T124), is bound for her: one rule, boatBoundFor.
   const bound = (id: string) => boatBoundFor(world, id);
-  const cv = boat && c.vessels.find((x) => {
+  // The chase lost, and an escort lying struck behind us (T185): asked before the boat, which could not be sent from here.
+  const back = goBackFor(world);
+  if (back) {
+    const v = world.ships.find((s) => s.id === back.id)!, name = spokenName(world, back.id) ?? v.ship.name;
+    out.push(noticed("give-up-chase", {
+      due: world.t, matter: `give-up:${world.officers.losing!.vessel}`,
+      facts: { back: "yes", name, range: rangeWords(byEye(rangeTo(me.ship, v.ship) / NAUTICAL_MILE)) },
+      proposal: { kind: "keep-station", target: back.id, name: /^the /.test(name) ? name : `the ${name}`, mode: "close", until: CABLE },
+    }));
+  }
+  const cv = free && !back && c.vessels.find((x) => {
     const v = world.ships.find((s) => s.id === x.id);
     return x.state === "struck" && x.struckAt !== undefined && world.t - x.struckAt >= PRIZE_WAIT_S && !x.herBoat && !x.byUsSince
       && !!v && rangeTo(me.ship, v.ship) <= PRIZE_NEAR && !bound(x.id);
   });
+  const boat = cv ? boatToSend(world, cv.id) : null;
   if (boat && cv) {
     const v = world.ships.find((s) => s.id === cv.id)!;
     // An escort still fighting us near by (the user's UAT, 2026-12-18: asked mid-fight with the Vigilante unbeaten):
@@ -861,9 +905,11 @@ function convoyChecks(world: World): Seen[] {
         && !!e && !e.rulings?.beaten && rangeTo(me.ship, e.ship) <= PRIZE_NEAR;
     });
     out.push(noticed("prize-waiting", {
-      due: world.t, matter: `prize:${cv.id}`, level: Math.floor((world.t - cv.struckAt!) / 3600) + (enemy ? 0 : 1),
+      due: world.t, matter: `prize:${cv.id}`, // Come back to her by the captain's order, he offers the boat afresh (T185).
+      level: Math.floor((world.t - cv.struckAt!) / 3600) + (enemy ? 0 : 1) + (backTo(world, cv.id) ? 1 : 0),
       facts: {
         name: spokenName(world, cv.id) ?? v.ship.name, range: rangeWords(byEye(rangeTo(me.ship, v.ship) / NAUTICAL_MILE)), boat: boat.name,
+        ...boatFacts(world, boat),
         ...(enemy ? { enemy: spokenName(world, enemy.id) ?? world.ships.find((s) => s.id === enemy.id)!.ship.name } : {}),
       },
       // Our colours fly already (the boat is offered only then): the colours step hoists nothing, and is the way

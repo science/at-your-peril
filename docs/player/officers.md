@@ -247,7 +247,7 @@ A danger on the course reads like this:
 - **Lift every silence**: `speak freely` (or `you may speak freely`).
 - **The choice named**, when he offers two ("Shall I heave to, or wait?"; "shall I send the cutter, or
   will she keep till the Vigilante's dealt with?"): `wait` or `she'll keep` is a no, `heave to` or
-  `send her` a yes. The prompt names them: "(heave to; wait; or a new order)".
+  `send her` (or `signal her`) a yes. The prompt names them: "(heave to; wait; or a new order)".
 - **An order of your own** answers the question too: he takes it that you have decided.
 - **`resume`** (or `go`) is not an answer: a question that stopped the clock (a danger, or one that
   cannot wait) is asked again, and it stays open until you say yes or no or give an order. One that

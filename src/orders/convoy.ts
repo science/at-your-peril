@@ -872,7 +872,7 @@ function strike(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEve
     if (v.cls.presets["bare poles"]) issueOrder(w, { kind: "make-sail", preset: "bare poles" }, v);
   }
   if (underOurColours(w)) {
-    const send = boatToSend(w);
+    const send = boatToSend(w, v.id);
     out.push(ev(w, "MerchantStruck", 2, { vessel: v.id, name: v.ship.name, why, ...(send ? { boatName: send.name, officer: send.officer } : { officer: shipPrizeOfficer(w) }) }));
     return;
   }

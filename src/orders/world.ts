@@ -28,7 +28,7 @@ import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
 import { stepBacking, stepStopping, type Backing } from "./deck.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
 import { overTheSide, stepWrecks, type Wreck } from "./wreck.ts";
-import { followChase } from "./chase.ts";
+import { followChase, watchLosing } from "./chase.ts";
 import { giveWay } from "./give-way.ts";
 import { followRefit } from "./refit.ts";
 import { allowForTow, easeHelmForTow, steerTow, stepTows, type Tow } from "./tow.ts";
@@ -648,7 +648,7 @@ export function stepWorld(world: World): GameEvent[] {
   const env = envOf(world, me.ship); // the stream where she lies (the-coast.md, CS4)
   const hands = conOf(world, me); // who has the helm and the sails as the step begins
   followQuarry(world, me, env);
-  const chased = [...followChase(world, me), ...followRefit(world, me)];
+  const chased = [...followChase(world, me), ...watchLosing(world), ...followRefit(world, me)];
   const kept = followStation(world, me);
   followCourse(world, me);
   const gave = giveWay(world, me); // a boat of ours in his way that cannot keep clear (T41)

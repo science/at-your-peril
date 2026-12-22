@@ -26,6 +26,8 @@ as commodore, gave the lugger her orders before the day began:
   lieutenant says when she hauls her wind. If you want her, deal with her before the brig: while he
   fights she stays near him to help, within reach of your carronades. Round shot does it; she need not be dismasted to be
   caught. An escaped lugger is a success still, but below the best.
+  When the master says you shan't come up with her, and the brig lies struck and not boarded, the first lieutenant asks
+  whether to give up the chase and go back for him.
 - **The brig signals the lugger** with flags: "close the commodore" when your broadside has lain on
   her two minutes and she has not got clear, and "take your station" once she lies clear again. She
   reads them with her glass as your prize masters read yours, so smoke, fog and range delay them.
@@ -328,6 +330,8 @@ says she made off. The escorts never do this: a warship that has struck stays st
 A vessel that has struck and lies ten minutes within two miles with no boat on its way to her, and
 your own colours flying, the first lieutenant reminds you of, and again each hour she lies there:
 "The Marie-Jeanne has struck, sir, and lies a cable off: shall I send the cutter?" Yes sends it.
+He names a boat with men enough for her, the nearest if there are two: three men hold a small merchant, five a man-of-war,
+and the jolly boat carries only three. If the cutter is away he says where she lies, and asks whether to signal her.
 No leaves her: "She'll keep: I'll have an eye on her." With an escort still fighting you within two
 miles he asks "...shall I send the cutter, or will she keep till the Vigilante's dealt with?"; no
 then waits on the fight, and he asks again once that escort is beaten, has struck, or is no longer
