@@ -757,13 +757,14 @@ const HOLDS_WITHIN = 2 * CABLE, HOLDS_UNTIL = 4 * CABLE;
  * Two masters do not steer by each other (T177): the sloop conned to a station on her and close by, a merchant come to
  * us as a friend gives up her station on us, holds the course she is on and her sail, and lets the sloop do the work.
  * Before, each made for a place on the other, and they went round one another slower and slower. A seaman's reading,
- * with no period source to hand; her master is taken to see by the sloop's motions what she is about.
+ * with no period source to hand; her master is taken to see by the sloop's motions what she is about. Lugger-rigged she
+ * points higher than the sloop: wanting her company, she sails a point freer than the sloop can lie.
  */
 function holdForUs(w: World, cv: ConvoyVessel, v: Vessel, range: number): void {
   const st = ours(w).crew.station, onHer = !!st?.conned && st.vessel === v.id && st.mode !== "separate";
   if (!cv.holdsForUs && onHer && range <= HOLDS_WITHIN) {
     cv.holdsForUs = true;
-    issueOrder(w, { kind: "steer", heading: lyingHeading(w, v, Math.round(v.ship.heading) % 360) }, v);
+    issueOrder(w, { kind: "steer", heading: lyingHeading(w, v, Math.round(v.ship.heading) % 360, ours(w).crew.weatherliness.closeHauledTwa + POINT) }, v);
   } else if (cv.holdsForUs && (!onHer || range > HOLDS_UNTIL)) {
     delete cv.holdsForUs;
     stationOnUs(w, v);
@@ -788,9 +789,9 @@ function run(w: World, v: Vessel): void {
 /** Her head this far inside the closest she lies, and her way under this (m/s), she lies in irons. */
 const IRONS_INSIDE = 10, IRONS_WAY = 0.5;
 
-/** A heading she can lie: one in the wind's eye is steered close-hauled on the nearer tack (T141). */
-function lyingHeading(w: World, v: Vessel, h: number): number {
-  const wind = w.wind.meanDir + w.wind.veer, close = v.crew.weatherliness.closeHauledTwa, off = norm180(h - wind);
+/** A heading she can lie: one in the wind's eye is steered close-hauled on the nearer tack (T141), or no nearer the wind than `atLeast` (deg). */
+function lyingHeading(w: World, v: Vessel, h: number, atLeast = 0): number {
+  const wind = w.wind.meanDir + w.wind.veer, close = Math.max(atLeast, v.crew.weatherliness.closeHauledTwa), off = norm180(h - wind);
   return Math.abs(off) < close ? Math.round(norm360(wind + (off >= 0 ? close : -close))) : h;
 }
 

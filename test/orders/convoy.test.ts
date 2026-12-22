@@ -18,7 +18,7 @@ import {
 import { knownOf } from "../../src/orders/known.ts";
 import { PLAIN_RANGE, SEES_AT } from "../../src/orders/merchant-master.ts";
 import { readOurColours } from "./support.ts";
-import { norm180 } from "../../src/core/angles.ts";
+import { norm180, norm360 } from "../../src/core/angles.ts";
 import { ours, stepWorld, type Vessel, type World } from "../../src/orders/world.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { createFirstCommand, DAY_LENGTH, firstCommandReport, firstCommandVerdict, FRENCH, recordFirstCommand } from "../../src/exercise/first-command.ts";
@@ -199,6 +199,27 @@ describe("the merchants", () => {
     place(w, "marie-jeanne", 90, 5 * CABLE);
     look(w);
     expect(mj.crew.station?.vessel).toBe(ours(w).id);
+  });
+
+  it("holding her course for us close-hauled, she sails a point freer than the sloop can lie, on her own tack: she would keep our company (T177)", () => {
+    // A lugger points higher than a brig: holding on as near the wind as she lay, she left the sloop three cables to
+    // leeward within the hour (the ruse at seeds 1 and 2).
+    for (const side of [1, -1]) {
+      const w = knowTheFrenchIn(createFirstCommand(1));
+      showColours(ours(w), "french");
+      place(w, "marie-jeanne", 90, 5 * CABLE);
+      until(w, 15, () => cv(w, "marie-jeanne").state === "closing");
+      issueOrder(w, { kind: "keep-station", target: "marie-jeanne", name: "the Marie-Jeanne", mode: "station", at: { bearing: -90, range: CABLE } });
+      place(w, "marie-jeanne", 90, 1.5 * CABLE);
+      const mj = vessel(w, "marie-jeanne"), wind = w.wind.meanDir + w.wind.veer;
+      mj.ship.heading = norm360(wind + side * 52);
+      look(w);
+      const spec = mj.order?.spec;
+      expect(spec?.kind).toBe("steer");
+      const off = norm180((spec as { heading: number }).heading - (w.wind.meanDir + w.wind.veer)) * side;
+      expect(off).toBeGreaterThan(ours(w).crew.weatherliness.closeHauledTwa + 10);
+      expect(off).toBeLessThan(ours(w).crew.weatherliness.closeHauledTwa + 13);
+    }
   });
 
   it("a merchant nearer the gun-brig than the sloop goes on to the brig, French colours or not", () => {
