@@ -96,10 +96,12 @@ describe("a station on a vessel making a little way", () => {
     expect(Math.max(...after)).toBeLessThan(2 * CABLE);
   });
 
-  it("in action with her he does not heave to under her guns: he keeps the way he must have to steer, and sheers off (T80, T177)", () => {
-    // The least way kept beside an enemy in action (`stationLimits`, orders/judgement.ts): three knots.
+  // Our master keeps three knots beside an enemy in action (`stationLimits`, orders/judgement.ts); a French captain has no
+  // such floor, and keeps his station on the sloop by this same keeper: heaving to beside her he changed the fights in the first
+  // command (scripts/escorts.ts: of 20 the sloop lost 7, where she had lost 1).
+  it.each([["our master, three knots his least", 3], ["a French captain", 0]])("on an enemy's beam he does not heave to under her guns: %s (T80, T177)", (_, leastKn) => {
     const her = { x: 0, y: 0, heading: 135, kn: 0.9 };
-    const r = setup(her, { mode: "station", vessel: "brig", at: { bearing: 270, range: CABLE / 2 } }, { x: -Math.sin(rad(135)) * 3 * CABLE, y: -Math.cos(rad(135)) * 3 * CABLE, heading: 135 }, { ...LIMITS, leastKn: 3 });
+    const r = setup(her, { mode: "station", vessel: "brig", at: { bearing: 270, range: CABLE / 2 } }, { x: -Math.sin(rad(135)) * 3 * CABLE, y: -Math.cos(rad(135)) * 3 * CABLE, heading: 135 }, { ...LIMITS, onEnemy: true, ...(leastKn ? { leastKn } : {}) });
     let hove = false;
     for (let i = 0; i < 40; i++) { run(r, 60, 0); hove ||= r.crew.manoeuvre?.kind === "heave-to"; }
     expect(hove).toBe(false);

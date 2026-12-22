@@ -155,6 +155,8 @@ export interface KeepLimits {
   plans?: readonly PlanSpeed[];
   /** The least speed he holds (kn), whatever is wanted: keeping station in action, her steerage way (T80). */
   leastKn?: number;
+  /** The station is on an armed enemy: he does not heave to by her and let her draw ahead (T177). */
+  onEnemy?: true;
 }
 
 export interface PlanSpeed {

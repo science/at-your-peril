@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { resolvePreset } from "../../src/ship/ship.ts";
-import { judgeSail, recommendSail, designWindKn, presetWithin } from "../../src/orders/judgement.ts";
+import { judgeSail, recommendSail, designWindKn, presetWithin, stationLimits } from "../../src/orders/judgement.ts";
 import { createTrial } from "../../src/exercise/trials.ts";
-import { frigateAtSea } from "./support.ts";
+import { ours } from "../../src/orders/world.ts";
+import { frigateAtSea, shamFight } from "./support.ts";
 
 const studding = (preset: string) =>
   APOLLO.sails.some((s) => s.studding && resolvePreset(APOLLO, preset)[s.id]!.set);
@@ -91,3 +92,14 @@ describe("what he has judged is remembered for the class it was judged for", () 
   });
 });
 
+
+describe("the limits of a station kept on an enemy (T177)", () => {
+  it("each ship's master knows the vessel for an enemy with guns; a merchant or a friend is none", () => {
+    const { w, circe } = shamFight();
+    expect(stationLimits(w, ours(w), undefined, circe).onEnemy).toBe(true);
+    expect(stationLimits(w, circe, undefined, ours(w)).onEnemy).toBe(true);
+    expect(stationLimits(w, ours(w)).onEnemy).toBeUndefined();
+    circe.prize = {} as NonNullable<typeof circe.prize>;
+    expect(stationLimits(w, ours(w), undefined, circe).onEnemy).toBeUndefined();
+  });
+});

@@ -677,10 +677,11 @@ const TO_WINDWARD = 5;
 
 /**
  * Whether he may heave to by a vessel slower than his own ship can be held, and let her draw ahead (T177): keeping a
- * station, not on a boat, and not beside an enemy in action, where he must keep way on to steer and turn (T80).
+ * station, not on a boat, and not on an armed enemy, whoever's master he is: there he must keep way on to steer and
+ * turn (T80).
  */
 function letsHerDraw(task: StationTask): boolean {
-  return task.mode === "station" && !task.target.boat && !task.limits.leastKn;
+  return task.mode === "station" && !task.target.boat && !task.limits.onEnemy;
 }
 
 /** Whether he keeps his station by a vessel making a little way: one he lies by, or any under two knots he may let draw ahead. */
