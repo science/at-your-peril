@@ -1298,7 +1298,10 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       events.push({ t, type: "OrderStepDone", significance: 0, data: { ...data, next: v.queue.specs[0]!.kind, then: v.queue.specs[0] } });
     } else {
       events.push({ t, type: "OrderCompleted", significance: 2, data });
-      if (place) orderManoeuvre(v.crew, v.ship, envOf(world), "heave-to");
+      if (place) {
+        orderManoeuvre(v.crew, v.ship, envOf(world), "heave-to");
+        world.officers.hoveByOrder = true; // hove to where the captain sent her: he may offer to anchor there too (T187, 6)
+      }
     }
   };
   const next = () => {

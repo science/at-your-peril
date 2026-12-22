@@ -55,6 +55,19 @@ describe("the master's offer to anchor (T178 part 3)", () => {
     expect(p.said()).toMatch(/First lieutenant: The cable's buoyed, sir, and ready to slip\./);
   });
 
+  it("is made too when he heaves her to of himself, at the end of 'make for the cove' (T187, 6)", () => {
+    // Measured over ten games: the water is within his cable in six of them; seed 4 on the 29th is one, in 23 fathoms.
+    const s = createSession(landingLevel(4, 29), { scenario: "landing", seed: 4, autoPause: "off" }), w = s.clock.world, log: string[] = [];
+    execute(s, "have the cables bent");
+    execute(s, "make for the cove");
+    for (let i = 0; i < 90 && w.officers.inquiry?.kind !== "anchor-to-wait"; i++) {
+      if (w.officers.inquiry) execute(s, "no");
+      log.push(...execute(s, "wait 1"));
+    }
+    expect(log.join("\n")).toMatch(/Master: I'll heave her to here, sir/);
+    expect(log.join("\n")).toMatch(OFFER);
+  });
+
   it("told no, he leaves her hove to, and does not ask again", () => {
     const p = off(1400);
     p.say("steer north");
