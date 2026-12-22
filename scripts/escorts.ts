@@ -33,8 +33,8 @@
  * Plans: `ruse` (the demo script: the Marie-Jeanne taken under French colours, then the brig and the lugger on their
  * beams), `straight` (our colours, firing as they bear, the brig then the lugger on their beams), `lugger-first` (the
  * same, the lugger first: the counter of beating them one at a time). T171's three share the demo's own opening (the
- * Marie-Jeanne closed to a cable under French colours, ours hoisted close aboard her, struck and taken before the
- * escorts are engaged; `ruse` hoists ours sooner or later than that, and often loses her): `demo` (then the brig, then
+ * Marie-Jeanne closed to half a cable under French colours, ours hoisted once the master is on station, struck and
+ * taken before the escorts are engaged; `ruse` never hoists ours until she strikes, and often loses her): `demo` (then the brig, then
  * the lugger), `hunt` (then the lugger a cable off with round shot, then the brig) and `hunt-chain` (the same, the
  * lugger first fired on with chain until a sail or a mast of hers is said to be gone, then with round).
  * A game ends when both escorts are beaten, the sloop is beaten or taken, or at LIMIT minutes. No service is called; every game is its seed's.
@@ -265,9 +265,9 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     engage("Furet");
   } else if (plan === "demo" || plan === "hunt" || plan === "hunt-chain") {
     // The demo script's opening (first-command-demo.test.ts).
-    for (const line of ["hoist French colours", "beat to quarters", "close the nearest strange sail", "next 20", "run out the guns", "keep station on her larboard beam, a cable off"]) say(line);
+    for (const line of ["hoist French colours", "beat to quarters", "close the nearest strange sail", "next 20", "run out the guns", "keep station on her larboard beam, half a cable off"]) say(line);
     const from = heard.length;
-    until(() => apart(w, "marie-jeanne") < 50 || heard.slice(from).some((l) => l.includes("On station, sir")) || state(w, "marie-jeanne") === "struck", 60);
+    until(() => heard.slice(from).some((l) => l.includes("On station, sir")) || state(w, "marie-jeanne") === "struck", 60);
     say("hoist our colours");
     until(() => state(w, "marie-jeanne") === "struck", 30);
     if (state(w, "marie-jeanne") === "struck") say("send the cutter to take possession of the Marie-Jeanne");
