@@ -42,13 +42,13 @@ describe("the master's sail table", () => {
     it(`agrees with a live trial: ${preset}, force ${force}, ${twa}° off the wind`, () => {
       const [speed, stress] = tabledPlan(APOLLO, preset, force, twa)!;
       const [liveSpeed, liveStress] = measurePlan(APOLLO, preset, twa, BEAUFORT[force]!.maxKn);
-      // A table's light airs are made by the quick trial since T173 part 3 (`quickPlan`); a table made before it holds
-      // the two-hour trial's figures. Either is the table's own trial, and they agree within a tenth of a knot (bare
-      // poles in force 1 with the wind abeam: 0.045 kn by two hours, 0.037 by the quick trial, 0.007 by eight hours).
-      // From force 3 the two are one trial.
+      // A table's light airs are made by the quick trial (`quickPlan`, T173 part 3; every table since ENGINE_VERSION 2),
+      // which agrees with the two-hour trial within a tenth of a knot (bare poles in force 1 with the wind abeam:
+      // 0.045 kn by two hours, 0.037 by the quick trial, 0.007 by eight hours). From force 3 the two are one trial.
       const [quickSpeed, quickStress] = quickPlan(APOLLO, preset, twa, BEAUFORT[force]!.maxKn);
-      expect(Math.min(Math.abs(speed - liveSpeed), Math.abs(speed - quickSpeed))).toBeLessThan(0.005);
-      expect(Math.min(Math.abs(stress - liveStress), Math.abs(stress - quickStress))).toBeLessThan(0.005);
+      expect(Math.abs(speed - quickSpeed)).toBeLessThan(0.005);
+      expect(Math.abs(stress - quickStress)).toBeLessThan(0.005);
+      expect(Math.abs(stress - liveStress)).toBeLessThan(0.01);
       expect(Math.abs(speed - liveSpeed)).toBeLessThan(0.1);
     });
   }

@@ -78,7 +78,7 @@ export const TABLE_TWAS = Array.from({ length: 25 }, (_, i) => (8 + i) * (POINT 
  * test/trials/sail-table.test.ts and is no longer read by the game. A hash of the engine's source would do this of
  * itself, but too eagerly: every refactor would make all the tables stale.
  */
-export const ENGINE_VERSION = 1;
+export const ENGINE_VERSION = 2;
 
 /**
  * A short hash of the engine's version and of everything in the class that bears on her sailing: hull, rig, sails, presets.
