@@ -2358,6 +2358,16 @@ answer, take its recommended default and list it.
 open it, pictures of it, and a short honest account: what it is, what it cost to make, what a further scene would cost,
 what failed, and the choices for the user.
 
+### T183. The naval view remade: sea, sky, ships, guns and sound at a modern standard (the scenes agent on the host, once T182 is done) (the user, 2026-12-21)
+
+The user: "examining how the graphics of the naval action, playable game can be greatly improved, along with sounds...
+It's OK if this game requires modest GPU hardware to play (targeting a 3070ti even). I like right now that it's
+javascript, but if we need to port to a real graphics/game engine, that could be on the table also."
+
+The plan is `the-naval-view-remade.md`: what makes today's view crude, why the browser is the place to go on, the pieces
+N0 to N7, and the first night's work (the Pelican's quarterdeck in force 5 with an enemy at two cables). It begins only
+when T182's scene works from beginning to end. A prototype at an address of its own; today's view stays the default.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
