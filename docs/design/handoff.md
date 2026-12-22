@@ -620,6 +620,26 @@ bears on a lugger only in a strong breeze and up, which no fight of ours has yet
 sail puts on its spar, not on her speed or helm. A sample of cells and ladders in forces 5 and 7, for the lugger, the
 chasse-marée and the cutter, came out the same with the rule and without. In the golden check only the first command
 changed, in frames alone (they carry each flogging sail's share of its limit).
+### T178 part 2: the officers' counsel on the landing's nights (2026-12-21, landing-nights worktree)
+
+- **What it does.** As she stands in with the passengers aboard, the master says what he makes of the surf and the wind.
+  On the 28th (`Service.capsize` set) the first lieutenant then asks "Shall we risk it, or come back tomorrow?", and the
+  clock stops. On the 29th he says it is not good, but can be done, and asks nothing.
+- **When.** Within two miles of the cove by day (the surf seen), within a mile in the dark (heard), or once the friends'
+  light is reported (the swell felt). The three have words of their own (`surfSeenWords`, `src/present/text.ts`).
+- **Where.** `src/orders/surf-counsel.ts`: `watchSurf` (the master's word, once), `surfChecks` (the finding
+  `surf-counsel`), `offerSurfCounsel` (asked before the boat is sent, if it stands unanswered), `leaveForTonight` (the
+  night's end, `ServiceEnd` "refused"). The answers are read by `CHOICES["surf-counsel"]` in `src/cli/session.ts`, and
+  carried out by `answerLanding`. `SurfAdvice` is gone from `lanterns.ts`.
+- **The new order** `another-night` ("come back tomorrow", "not tonight"), read by `ANOTHER_NIGHT` in
+  `deck-lexicon.ts`. Its Jev verb waits in `docs/review/rerecord-queue.md`. On a night fit for the boat the master doubts
+  there will be a better and asks first (`leave-the-night`).
+- **The career.** `landingEnded(..., "refused")`: on the 28th `service.refused`, the 29th next, nothing counted, and the
+  master says in the morning that they were right. The 29th left is a night not used: the 30th's gale.
+- **Found in play, and mended:** the order did nothing with another officer's question open; the first lieutenant's
+  reminder urged the boat in while his own question stood.
+- **Help and guide:** the new topic `help cove`, split from `help landing`, which had passed the page's length;
+  `docs/player/landing.md`, "Your officers' counsel". Tests: `test/cli/surf-counsel.test.ts`.
 
 ### T141 (parts 1 and 2) and T178 part 1: the Albatross recalibrated, the brigs at six points, the lugger raised, and mission 2 played at anchor (2026-12-21, recalibrate worktree)
 

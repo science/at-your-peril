@@ -39,6 +39,8 @@ function sendBoat(seed: number, night: 28 | 29): { said: string; w: World } {
   say("hoist out the cutter");
   for (let i = 0; i < 20 && !log.some((l) => /cutter's in the water/.test(l)); i++) say("wait 2");
   say("Mr Lisle, land the passengers at the cove");
+  // On the 28th the first lieutenant asks, his question unanswered, before she is called away (T178 part 2): forced in.
+  if (night === 28) { expect(w.officers.inquiry?.kind).toBe("surf-counsel"); say("risk it"); }
   for (let i = 0; i < 60 && !log.some((l) => /The cutter's back, sir/.test(l)); i++) say("wait 5");
   for (let i = 0; i < 12 && !w.service?.ended; i++) say("wait 5");
   return { said: log.join("\n"), w };
@@ -66,9 +68,9 @@ describe("the landing's nights (T170)", () => {
     expect(b).toBeCloseTo(a, 2);
   });
 
-  it("on the 28th the first lieutenant advises against the boat; forced in, she is likely to capsize, the gold lost and everyone got out", () => {
+  it("on the 28th the first lieutenant asks whether to risk the boat; forced in, she is likely to capsize, the gold lost and everyone got out", () => {
     const runs = [1, 2, 3].map((seed) => sendBoat(seed, 28));
-    expect(runs[0]!.said).toMatch(/too much surf on that beach for the boat, sir/);
+    expect(runs[0]!.said).toMatch(/Shall we risk it, or come back tomorrow\?/);
     const capsized = runs.filter((r) => /capsized in the surf/.test(r.said));
     expect(capsized.length).toBeGreaterThanOrEqual(1);
     for (const r of capsized) {

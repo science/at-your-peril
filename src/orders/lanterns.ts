@@ -105,9 +105,6 @@ export function watchLanterns(world: World): GameEvent[] {
     w.at = world.t;
     const rel = norm180(w.bearing - ours(world).ship.heading);
     events.push({ t: world.t, type: "ShoreLight", significance: again ? 1 : 2, data: { id: l.id, flashes: w.seen, rel, again } });
-    // A night too rough for the boat (T170, the 28th): the first lieutenant advises against her, once, the party still aboard.
-    const party = world.shoreParties?.find((p) => p.id === l.party);
-    if (!again && world.service?.capsize !== undefined && party?.where === "ship") events.push({ t: world.t, type: "SurfAdvice", significance: 2, data: { id: l.id } });
   }
   return events;
 }

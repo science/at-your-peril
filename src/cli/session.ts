@@ -35,7 +35,7 @@ import { quartersAnswer, struckAnswer } from "../present/state-answers.ts";
 import { nextStepAdvice } from "../present/advice.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
-import { carryOutDeck, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
+import { carryOutDeck, STAND_OUT, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
 import { colours, nationOf, showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive, type Intent, type IntentKind } from "../orders/directive.ts";
 import { chaseAgain, turnBack } from "../orders/yaw.ts";
@@ -65,6 +65,7 @@ export type { Alert } from "../present/alerts.ts";
 import { answerTo, castOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming, type Speaker } from "../present/speaker.ts";
 import { clockTime, damageReport, damageStatus, declinedAnswer, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
+import { leaveForTonight, riskTheBoat } from "../orders/surf-counsel.ts";
 import { adviseCaptain, answerQuestion, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
@@ -329,6 +330,12 @@ function onEvent(s: Session, e: GameEvent): void {
       s.pending.push("", `(The level is over: ${strangerEndWords(w)}. Quit to leave it.)`);
     }
     else s.pending.push("", ...firstCommandReport(w), "", `(The level is over: ${e.data?.how === "taken" ? "the sloop is taken" : "the day is done"}. Quit to leave it.)`);
+    s.dayEnded = true;
+    pause(s.clock);
+  }
+  if (e.type === "ServiceEnded" && e.data?.how === "refused") {
+    // The landing left for another night (T178 part 2): nothing more happens tonight.
+    s.pending.push("", "(The night is over: the landing is left for tomorrow. Quit to leave it.)");
     s.dayEnded = true;
     pause(s.clock);
   }
@@ -906,7 +913,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       // Every order starts the clock (T115), but an officer's question still open waits on the captain (T95).
       if (!others) {
         if (!world.officers.inquiry) resume(s.clock);
-        return deckSaid;
+        // The surf (T178 part 2): the clock waits for his answer, as when the question is put unordered.
+        else if (world.officers.inquiry.at === world.t && questionCannotWait(world.officers.inquiry.kind)) pause(s.clock);
+        // "Come back tomorrow" on a night too rough for the boat: the night is over.
+        if (acts.some((a) => a.kind === "another-night") && world.officers.inquiry?.kind !== "leave-the-night") endTheDayNow(s, leaveForTonight(world));
+        return [...deckSaid, ...drain(s)];
       }
     }
     const directive = others ?? reply.directive;
@@ -1023,6 +1034,9 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   const who = asked?.role ?? "master";
   // A plain no names what he will not do (the user, 2026-12-12), from the question's purpose where it has one.
   const declined = answer === "no" && asked && !asked.orders ? ` ${declinedAnswer(asked) ?? declinedWords(asked.proposal)}` : "";
+  // The boat risked in the surf, or the landing left for tomorrow (T178 part 2, surf-counsel.ts).
+  const landing = answerLanding(s, asked, answer);
+  if (landing) return landing;
   if (!specs) return drain(s, [spoken(who, ANSWERED[answer === "yes" ? "no" : answer] + declined)]);
   // Yes to the first lieutenant's offer to recall the boat: the captain's order on deck, said as it is (recalling-the-boat.md, R2).
   const recall = specs.length === 1 && specs[0]!.kind === "recall-boat" ? specs[0]! : null;
@@ -1146,6 +1160,14 @@ const CARRY_ON = new Set(["aye", "aye aye", "aye sir", "carry on", "very good", 
  * other is a no. Yes and no answer it as before.
  */
 const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Record<string, string | undefined>) => boolean; say: readonly [string, string] }>> = {
+  // "Shall we risk it, or come back tomorrow?" (T178 part 2). To come back is the right answer, and most ways of saying it
+  // speak of tomorrow, of tonight or of how rough it is. A question of the captain's own is no answer.
+  "surf-counsel": {
+    say: ["risk it", "come back tomorrow"],
+    yes: /^(?!.*(?:\btomorrow\b|\banother night\b|\bnot\b|n't\b|\bnever\b|\bno\b))(?:yes |aye |very well )?(?:(?:we|we'?ll|we will|i'?ll|i will|let'?s|we must|we'?ll have to) )?(?:risk|chance) (?:it|her|them|the (?:boat|cutter|surf))(?: tonight| all the same| anyway| then)?$|^(?:yes |aye )?(?:send|take) (?:her|them|the (?:boat|cutter|passengers)) in(?: tonight| anyway| all the same)?$|^(?:yes |aye )?(?:we'?ll go|go|it must be) tonight$/,
+    no: /^(?!(?:what|when|how|where|why|who|will|would|is|are|can|could|call|wait until)\b)(?:.*\b(?:tomorrow|another night|next night|not tonight|too (?:rough|dangerous|risky|great a risk|much (?:surf|sea|swell|risk)))\b.*|.*\b(?:not|never|no|don'?t|won'?t|can'?t|cannot|shan'?t|mustn'?t) (?:to |take |worth )?(?:the )?(?:risk|chance|risking)\b.*|(?:we'?ll |we will )?stand (?:off|out)(?: to sea)?(?: for tonight)?|(?:we'?ll )?(?:come|go) back(?: again)?|(?:we'?ll )?wait(?: a (?:day|night))?)$/,
+    when: () => true,
+  },
   "way-on-for-boat": {
     say: ["heave to", "wait"],
     yes: /^(?:heave (?:her )?to(?: then| for (?:it|her|the boat))?|bring her to)$/,
@@ -1192,10 +1214,28 @@ function lowerNow(s: Session, text: string): string[] | null {
   return drain(s, [spoken("master", "Lower away, aye aye, sir: she may be stove against the side as she takes the water.")]);
 }
 
+/**
+ * The answer to "Shall we risk it, or come back tomorrow?" (T178 part 2): yes risks the boat, and carries out the order
+ * to land if he asked before it; no leaves the landing for tonight, which ends the night. And yes to the master's
+ * question whether to leave a fair night. Null for any other question or answer.
+ */
+function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): string[] | null {
+  const world = s.clock.world;
+  if (asked?.kind === "surf-counsel" && answer === "yes") {
+    riskTheBoat(world);
+    const order = asked.proposal.kind === "risk-boat" ? asked.proposal.order : undefined;
+    return drain(s, order ? carryOutDeck(world, order) : [spoken("first-lieutenant", "Aye aye, sir. I'll pick the cutter's crew myself, and we'll send her in when you give the word.")]);
+  }
+  if ((asked?.kind !== "surf-counsel" || answer !== "no") && (asked?.kind !== "leave-the-night" || answer !== "yes")) return null;
+  s.pending.push(spoken("master", STAND_OUT));
+  endTheDayNow(s, leaveForTonight(world));
+  return drain(s);
+}
+
 function choiceAnswer(q: { kind: string; facts: Record<string, string | undefined> }, text: string): "yes" | "no" | null {
   const c = CHOICES[q.kind];
   if (!c || !c.when(q.facts)) return null;
-  const said = text.toLowerCase().replace(/[.,!?;:]+/g, " ").replace(/\bsir\b/g, "").replace(/\s+/g, " ").trim();
+  const said = text.toLowerCase().replace(/’/g, "'").replace(/[.,!?;:]+/g, " ").replace(/\bsir\b/g, "").replace(/\s+/g, " ").trim();
   return c.yes.test(said) ? "yes" : c.no.test(said) ? "no" : null;
 }
 
@@ -1856,7 +1896,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "deep-sea-lead": return "Aye aye, sir.";
     case "leadsman-out": return "Aye aye, sir.";
     case "leave-the-day": return "Aye aye, sir.";
-    case "make-for-port": return "Aye aye, sir.";
+    case "make-for-port": case "risk-boat": case "another-night": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";

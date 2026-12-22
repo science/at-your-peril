@@ -134,6 +134,10 @@ export type OrderSpec =
   | { kind: "leadsman-out" }
   /** The anchorage's day left to the officers (T109): the level over as the gale blown out. */
   | { kind: "leave-the-day" }
+  /** The boat risked in the surf (T178 part 2, surf-counsel.ts): the order to land waiting on the answer, if one was given. */
+  | { kind: "risk-boat"; order?: Extract<DeckIntent, { kind: "land" }> }
+  /** The landing left for another night (surf-counsel.ts): the master's question on a fair one. */
+  | { kind: "another-night" }
   /** The first command's day ended, both escorts struck (T132): the first lieutenant's offer to make for the rendezvous. */
   | { kind: "make-for-port" }
   /** Yawing to fire beyond the guns' best work, the captain's yes (T107 part 3): held until the range changes band. */

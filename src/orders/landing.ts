@@ -524,6 +524,9 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
   };
 }
 
+/** How a night's service ended; `refused`, the landing left for another night by the captain's word (surf-counsel.ts). */
+export type ServiceEnd = "landed" | "boat-out" | "not-landed" | "refused" | "taken-off" | "left-ashore" | "capsized";
+
 /**
  * A level's particular service (the landing level): a party to be landed at a place before first light. `dark` is
  * set once night has fallen, so that the next daybreak ends it.
@@ -534,7 +537,10 @@ export interface Service {
   /** Landing the party (the landing), or taking it off (the pickup, mission-2-joined.md J5); absent, landing. */
   how?: "land" | "take-off";
   dark?: true;
-  ended?: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore" | "capsized";
+  ended?: ServiceEnd;
+  /** The master has spoken of the surf on the beach (T178 part 2, surf-counsel.ts), and the captain has said to risk the boat in it. */
+  surfTold?: true;
+  risked?: true;
   /** The night's chance that a broach in the surf capsizes the boat (T170: the 28th, too rough), and whether it did, the gold lost. */
   capsize?: number;
   goldLost?: true;

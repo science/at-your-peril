@@ -237,6 +237,8 @@ export type DeckIntent =
    * optional activity"): make for the rendezvous with what prizes she has, and let the rest go.
    */
   | { kind: "make-port" }
+  /** The landing left for tonight, to come back tomorrow (T178 part 2, surf-counsel.ts). */
+  | { kind: "another-night" }
   /** An officer sent aloft with a glass, or called down (T133, aloft.ts). */
   | { kind: "glass-aloft"; down?: true }
   | { kind: "take-off"; boat: string; party?: string; place?: string }
@@ -285,7 +287,7 @@ const DECK_SET: Record<DeckKind, true> = {
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
   "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
-  "make-port": true,
+  "make-port": true, "another-night": true,
   "glass-aloft": true, "wet-sails": true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];

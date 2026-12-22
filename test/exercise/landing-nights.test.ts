@@ -35,6 +35,17 @@ describe("the career through the landing's nights (T170)", () => {
     expect(c.service!.evening).toMatch(/come down again tomorrow night/);
   });
 
+  it("the 28th left on his officers' word (T178 part 2): kept as refused, the 29th follows, and the morning says he was right", () => {
+    const c = landingEnded(atLanding(), "refused", 3, null);
+    expect(c.service!.landingNight).toBe(29);
+    expect(c.service!.refused).toBe(true);
+    expect(c.missions[SERVICE]?.attempts ?? 0).toBe(0);
+    expect(c.standing).toEqual(atLanding().standing);
+    expect(c.service!.evening).toMatch(/We were right to come away/);
+    // The 29th left: the 30th's gale, as a night not used.
+    expect(landingEnded(c, "refused", 3, null).service!.evening).toMatch(/gale/);
+  });
+
   it("capsized on the 28th (T175): the service has failed; the night again, or let it stand, the secret failure", () => {
     const c = landingEnded(atLanding(), "capsized", 3, null);
     expect(c.service!.capsized).toBe(true);

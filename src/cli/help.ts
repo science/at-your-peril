@@ -1339,7 +1339,7 @@ At the surf line her officer judges the surf:
                                     minutes bailing
   more than that                    he lies off ten minutes, then brings them back
 The first lieutenant says what surf to expect when you give the order. A swell goes down through
-the night in a light wind; in the landing level each night's swell is its own.
+the night in a light wind.
 
 On the beach a passenger with baggage takes three minutes over the bows, an armed man ten seconds.
 If the tide leaves her dry, her crew haul her down after the water; on a flat strand on the ebb
@@ -1350,6 +1350,16 @@ status gives her errand. Alongside again, the first lieutenant passes on her off
 "The cutter's back, sir. Mr Lisle reports the passengers landed, all four." Not back by the time
 named, she is reported overdue, once. Bilged on a rock she is lost, reported at once if seen or
 within half a mile to be heard.
+
+The landing level, and your officers' counsel on the surf: help cove.
+${more("landing.md")}`,
+    examples: { orders: ["land the passengers at the cove", "take off the shore party"] },
+  },
+  {
+    id: "cove", title: "The landing at the cove", aliases: ["counsel", "risk", "tomorrow", "friends"],
+    summary: "the landing level: finding the cove, and your officers' counsel on the surf",
+    guide: "landing.md",
+    body: `THE LANDING AT THE COVE
 
 The landing level (npm start landing): the Pelican hove to three miles off a cove at four in the
 evening, four passengers aboard. Your written orders are printed at the start; orders reads them
@@ -1362,8 +1372,15 @@ at five fathoms at low water with no sight of it he stands back the way she came
 by the lead, the land and the light, and give him it: "take a departure: the cove
 bears south, two miles", two bearings ("the west point bears SW, the east point SE") or "our
 position is 48 41.5 N 2 28.3 W". The watch reports the land when it is made out; at night, close in.
+
+At the landing your officers say what they see of the surf as you stand in, and on a bad night the
+first lieutenant asks: "Shall we risk it, or come back tomorrow?" The clock waits for you.
+  risk it (or yes)              the boat goes in when you order her
+  come back tomorrow (or no)    you stand out to sea, and the night is over
+Order the boat in with him unanswered and he asks again first. "Come back tomorrow" may be ordered
+at any time before the passengers leave the ship.
 ${more("landing.md")}`,
-    examples: { orders: ["land the passengers at the cove", "take off the shore party", "where is the cove?", "where away is the land?", "take a departure: the cove bears south, two miles", "where is the west point?"] },
+    examples: { orders: ["come back tomorrow", "where is the cove?", "where away is the land?", "take a departure: the cove bears south, two miles", "where is the west point?"] },
   },
   {
     id: "batteries", title: "Coastal batteries and raids", aliases: ["battery", "raid", "storm", "fort", "spike", "furnace", "heated", "fire"],

@@ -69,8 +69,8 @@ All six steps are built, test-first, in the order above.
 
 - **Step 1** (`src/cli/landing-level.ts`): `LANDING_NIGHTS` holds the 28th and the 29th, each night's wind and
   surf at eight. The 28th sets `Service.capsize` (0.7), so a broach capsizes the boat and loses the gold
-  (`src/orders/landing.ts`). The first lieutenant's `SurfAdvice` comes after the first light is seen
-  (`lanterns.ts`). The pickup's nights are `PICKUP_NIGHTS`, 6 to 9.
+  (`src/orders/landing.ts`). The first lieutenant's `SurfAdvice` came after the first light was seen
+  (`lanterns.ts`); since T178 part 2 the officers' counsel is `src/orders/surf-counsel.ts`, which asks (handoff log). The pickup's nights are `PICKUP_NIGHTS`, 6 to 9.
 - **Step 2** (`src/exercise/service.ts`, `landingEnded`): a night not used goes on to the next, nothing counted.
   The 28th capsized offers the night again or, since T175, `serviceFailed` (the outcome "failed", the scene `gold-lost`; before T175, `goOnWithoutGold`: d'Auvergne's regard -2, seamanship -1, a line
   in his letter and in Sir Edmund's answer). The 29th not used: the 30th's gale is told and the landing has

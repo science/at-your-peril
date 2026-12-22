@@ -4,7 +4,7 @@
  * kept in files under games/. And the reload of an ended career.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -14,6 +14,7 @@ import { careerDaySeed } from "../../src/cli/raid-level.ts";
 import { readCommandLog } from "../../src/cli/record.ts";
 import { createWeek } from "../../src/exercise/week.ts";
 import { newCareer } from "../../src/exercise/career.ts";
+import { dauvergne } from "../../src/exercise/jersey.ts";
 
 const OPTS = { par: false } as const;
 
@@ -102,5 +103,22 @@ describe("the career at the command line (T78)", () => {
     const log = readCommandLog(readFileSync(join(root, "games", "career-pell", "raid-night-1.jsonl"), "utf8"));
     expect(log.header.seed).toBe(careerDaySeed(c, "raid-night"));
     expect(log.header.raid).toMatchObject({ ship: "Pelican", day: 1, orders: "service" });
+  }, 600_000);
+
+  it("the landing's nights (T178 part 2): a career waiting at the 28th begins it, the night refused is written, and quit goes on to the 29th", async () => {
+    const root = mkdtempSync(join(tmpdir(), "ayp-play-nights-"));
+    const run = async (...argv: string[]) => (await careerMain(argv, root, () => 1, OPTS)).join("\n");
+    const dir = join(root, "games", "career-hale"), c = newCareer("Thomas Hale");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "flow.json"), "{}");
+    const store = careerStore("hale", dir);
+    store.save({ ...c, path: ["a-particular-service"], ashore: [...c.ashore, dauvergne(c)], service: { pilot: "master", berth: "cabin", nephew: "put-off", told: "some" } });
+    expect(await run("say", "hale")).toMatch(/night of the 28th[\s\S]*YOUR ORDERS[\s\S]*the night is written to it when it ends/);
+    // Left unfinished, the career waits at it, and opens at it again.
+    expect(await run("move", "hale", "quit", "--no-picture")).toMatch(/left unfinished/);
+    expect(await run("say", "hale")).toMatch(/YOUR ORDERS/);
+    expect(await run("move", "hale", "come back tomorrow", "--no-picture")).toMatch(/stand her out to sea[\s\S]*The night is written to your career/);
+    expect(store.load()!.service).toMatchObject({ refused: true, landingNight: 29 });
+    expect((await run("move", "hale", "quit", "--no-picture")).replace(/\s+/g, " ")).toMatch(/We were right to come away.*The night of the 29th of November.*YOUR ORDERS/);
   }, 600_000);
 });

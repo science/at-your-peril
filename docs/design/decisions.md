@@ -14,6 +14,20 @@ settled questions.
 - **A boat's main lug becomes light.** It had counted as heavy only because it is trimmed with the spanker's group.
 - **T179's way of coming to an anchor in a gale is kept.** With heavy lugs she gets away without it too, but it is
   good seamanship.
+## 2026-12-21 (T178 part 2: the officers' counsel on the landing's nights)
+
+- **The 28th is a test of listening** (the user, 2026-12-21). Both officers say what they see before the boat is called
+  away, and the first lieutenant asks "Shall we risk it, or come back tomorrow?" They give no figure and no chance.
+- **To come back ends the night at once, and is kept as `service.refused`.** Nothing is counted for or against him in
+  the hidden standing: the next evening the master says they were right to come away. (Default, for the user's review:
+  a small gain in the first lieutenant's regard was the other choice.)
+- **"Risk it" sends her when she is ordered.** Asked two miles off, before their friends' light is seen, a yes cannot
+  send her there and then: the written orders forbid it. Asked because she was ordered in, a yes sends her at once.
+- **The question is dropped by another order, and asked again before the boat leaves.** So no captain sends her on the
+  28th without having answered it.
+- **The 29th given up is questioned.** The master says the glass is falling, for the 30th blows a gale, and asks whether
+  the captain means it. This is new: the ticket did not ask for it.
+- **"Come back tomorrow" is an order** (`another-night`), so it may be given without being asked.
 
 ## 2026-12-21 (T173 part 6: the workers' heap limit raised to 2,048 MB)
 

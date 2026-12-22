@@ -421,6 +421,8 @@ export interface Service {
   evening?: string;
   /** A night that ended with her aground, and on what (J7 1): told in d'Auvergne's letter. */
   stranded?: { landing?: "rock" | "ground"; pickup?: "rock" | "ground" };
+  /** The 28th left on his officers' advice, the surf too rough for the boat (T178 part 2). */
+  refused?: true;
   /** The night of the landing in hand, in November 1796 (T170): the 28th, the 29th, or the 30th's gale. */
   landingNight?: 28 | 29 | 30;
   /** The night of the pickup in hand, in December 1796 (T170): the 6th to the 9th. */

@@ -492,6 +492,8 @@ export function describeOrder(spec: OrderSpec): string {
     case "deep-sea-lead": return "heave her to for a cast of the deep-sea lead";
     case "leadsman-out": return "take the leadsman out of the chains";
     case "leave-the-day": return "leave the rest of the day to the officers";
+    case "risk-boat": return "risk the boat in the surf";
+    case "another-night": return "leave it for tonight and come back tomorrow";
     case "make-for-port": return "make for the rendezvous and let the rest go";
     case "yaw-beyond": return "yaw her and fire at this range";
     case "draw": return `draw the charges and load with ${SHOT_NAMES[spec.shot]}`;

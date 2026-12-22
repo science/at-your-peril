@@ -6109,6 +6109,30 @@
       ]
     },
     {
+      "id": "another-night",
+      "section": "deck",
+      "status": "active",
+      "canonical": "come back tomorrow",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "another-night"
+        }
+      },
+      "lexicon": [
+        "come back tomorrow",
+        "we'll come back tomorrow night",
+        "not tonight",
+        "let's try again tomorrow",
+        "leave it for tonight",
+        "stand off and come back tomorrow",
+        "put it off till tomorrow",
+        "it's too rough tonight"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "glass-aloft",
       "section": "deck",
       "status": "active",

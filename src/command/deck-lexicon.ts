@@ -1004,6 +1004,21 @@ const MAKE_PORT = [
   new RegExp(`^(?:rejoin|go back to|return to|back to) ${HOME}$`),
 ];
 
+/**
+ * The landing left for tonight (T178 part 2): "come back tomorrow", "not tonight", "we'll try again tomorrow night". Read
+ * from words with "the" dropped.
+ */
+const LEAD_IN = "(?:(?:no|yes|aye|very well) )?(?:(?:we(?: ?'?ll| will)?|let ?'?s|i(?: ?'?ll| will)?) )?";
+const TOMORROW = "(?:tomorrow(?: night| evening)?|another (?:night|day)|next night)";
+const ANOTHER_NIGHT = [
+  new RegExp(`^${LEAD_IN}(?:come|go|be) back(?: again)?(?: for them| in)? ${TOMORROW}$`),
+  new RegExp(`^${LEAD_IN}(?:try|do|land|have another try|make another try)(?: (?:it|this|them|passengers))?(?: again)? (?:at )?${TOMORROW}$`),
+  new RegExp(`^${LEAD_IN}(?:leave|put|put off|keep)(?: (?:it|this|them|landing|passengers))?(?: off)? (?:for|till|until|to) ${TOMORROW}$`),
+  new RegExp(`^${LEAD_IN}(?:leave|give) (?:it|this|landing)(?: up| off)? (?:for )?tonight$`),
+  new RegExp(`^${LEAD_IN}(?:stand|haul|lie) (?:off|out)(?: to sea)?(?: and)? (?:(?:till|until) |(?:come back|try again) )${TOMORROW}$`),
+  /^(?:not tonight|no landing tonight|we won ?'?t land them tonight|we will not land them tonight|it(?: ?'?s| is) too rough tonight)$/,
+];
+
 function readMakePort(said: string, ctx: ParseContext): DeckIntent | null {
   if (!MAKE_PORT.some((f) => f.test(said))) return null;
   // Working up's rendezvous is a mark on the sea to sail to: "make for the rendezvous" is the master's course there.
@@ -1510,6 +1525,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const words = wordsOf(text), said = words.join(" ");
   const home = readMakePort(said, ctx) ?? readGlassAloft(said);
   if (home) return home;
+  if (ANOTHER_NIGHT.some((f) => f.test(said))) return { kind: "another-night" };
   if (GRAPPLE_WORDS.includes(said)) return { kind: "grapple" };
   const grappled = boatIn(said, GRAPPLE_FRAMES);
   if (grappled) return { kind: "grapple", boat: grappled };

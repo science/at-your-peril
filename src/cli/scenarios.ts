@@ -110,7 +110,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     describe: "The landing.\n"
       + "HMS Pelican, 18, brig-sloop, hove to three miles off a cove at four in the evening, the sun about to set. Four passengers "
       + "are aboard, to be landed unseen before first light; their friends will show a light on the shore. help night for "
-      + "darkening ship and the lantern signal, help landing for the boat.",
+      + "darkening ship and the lantern signal, help landing for the boat, help cove for the night.",
     create: (seed?: number, o?: ScenarioOptions) => landingLevel(seed ?? 1, landingNightOf(o?.night), o?.hour),
   },
   // The pickup (mission-2-joined.md, J5): played from the career's mission 2, and not in the level menu.

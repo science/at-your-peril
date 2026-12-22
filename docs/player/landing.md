@@ -2,7 +2,7 @@
 
 # Landing people on a beach
 
-In the game, `help landing` says the same in short.
+In the game, `help landing` and `help cove` say the same in short.
 
 Some services put people ashore on an enemy coast by night: agents, passengers with letters, a
 raiding party. A ship's boat takes them in to a beach and comes back without them, or goes in
@@ -155,14 +155,28 @@ A way to play it:
    and the boat back, the level ends: "landed unseen". `weigh anchor` and stand out before daylight. If day breaks with them still aboard, or
    with them ashore and the boat not back, it ends unfinished.
 
-The swell is the night's own: each game's seed gives it. On about one night in six the surf at eight
-is too heavy to land, and it goes down toward midnight; on about half he runs her in stern-first; on
-the rest it is light. In the career the landing's nights are designed, not drawn: on the 28th of November 1796
-the wind is west-north-west, 16 knots, with nearly a metre and a half of surf at eight, and a boat forced in will
-most likely broach and capsize (the first lieutenant advises against it when the light is seen). Her people and the
-passengers are got out, but the gold goes to the bottom, and without it there is nothing to land them for: the night
-ends when everyone is aboard again, and the service has failed. On the 29th, the
-new moon, the wind is west, 7 knots, with a moderate surf. High water at the cove is about half past six in the
+### Your officers' counsel
+
+As you stand in, about two miles off by day or a mile off in the dark, or when the friends' light is seen, the
+master and the first lieutenant tell you what they make of the surf, the wind and the sea. They have both taken
+boats through surf. In the career the friends come down on more than one night, and the nights are not alike.
+
+On a night they do not like, the clock stops and the first lieutenant asks: "Shall we risk it, or come back
+tomorrow?"
+
+- **`come back tomorrow`** (or `no`, `not tonight`, `we'll try again tomorrow night`) stands her out to sea, and the
+  night is over. The career goes on to the next night, and nothing is counted against you.
+- **`risk it`** (or `yes`) lets the boat go in when you order her. If he asked because you had just ordered her in,
+  she goes at once.
+
+Give another order and the question is dropped for the moment, but he asks it again before the boat leaves the ship.
+If a boat capsizes in the surf, her people and the passengers are got out, but the gold they carry goes to the
+bottom, and without it there is nothing to land them for: the service has failed.
+
+`come back tomorrow` may also be ordered without being asked, at any time before the passengers leave the ship. On a
+night fit for the boat, the master says if he doubts you will get a better, and asks whether you mean it.
+
+High water at the cove is about half past six in the
 evening, so the tide is falling while the boat is in, unless she waits for the middle watch.
 
 In the god view (`npm start landing`) the night layer shows the light, the lantern on

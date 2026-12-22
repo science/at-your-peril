@@ -4,6 +4,7 @@
  * career out.
  */
 import type { Career } from "./career.ts";
+import type { ServiceEnd } from "../orders/landing.ts";
 import { recordAttempt, recordOutcome } from "./standing.ts";
 import { createWeek, type Choice, type Week } from "./week.ts";
 import { anchoragePlayed, endDay, raidPlayed, type AnchoragePlayed, type RaidPlayed } from "./week-day.ts";
@@ -22,9 +23,10 @@ export function servicePart(c: Career): "landing" | "week" | "pickup" {
  * The landing night ended (the landing level's `world.service.ended`): landed, the week begins, its seed drawn from
  * the night's; not landed by daylight, the night counts as an honest attempt and the career stays at it.
  */
-export function landingEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore" | "capsized", seed: number, stranded: Stranded | null = null, night: { goldLost?: boolean } = {}): Career {
+export function landingEnded(c: Career, ended: ServiceEnd, seed: number, stranded: Stranded | null = null, night: { goldLost?: boolean } = {}): Career {
   const date = c.service?.landingNight ?? 28;
   if (ended === "capsized") return nightNotUsed(c, date, true);
+  if (ended === "refused") return nightNotUsed(c, date, false, true);
   if (ended === "not-landed" || ended === "taken-off" || ended === "left-ashore") {
     if (stranded && !stranded.floats) return wrecked(c);
     return nightNotUsed(c, date, !!night.goldLost);
@@ -49,10 +51,16 @@ export function landingEnded(c: Career, ended: "landed" | "boat-out" | "not-land
  * (T175, `serviceFailed`); the 29th not used, the 30th blows a gale, she cannot close the coast, and the landing has failed:
  * an honest attempt, played again from the 28th.
  */
-function nightNotUsed(c: Career, date: 28 | 29 | 30, goldLost: boolean): Career {
+function nightNotUsed(c: Career, date: 28 | 29 | 30, goldLost: boolean, refused = false): Career {
   const out = structuredClone(c);
   if (date === 28 && goldLost) {
     out.service = { ...out.service, capsized: true, landingNight: 28 };
+    return out;
+  }
+  // The captain heard his officers and came away (T178 part 2, the first test of him): the night is kept as refused, and
+  // the morning says he was right.
+  if (date === 28 && refused) {
+    out.service = { ...out.service, landingNight: 29, refused: true, evening: "Master: The swell ran all night, sir, and never went down till the morning watch: we'd have had the cutter over in it. We were right to come away. We've lain the day out of sight of the land; it's the new moon tonight, the sea is going down, and our friends will come down again." };
     return out;
   }
   if (date === 28) {
@@ -215,7 +223,7 @@ function pickupNotMade(c: Career, night: 6 | 7 | 8 | 9): Career {
  * (a-particular-service.md, "Outcomes"): one battery destroyed is par ("approved": nothing of this service goes in
  * the Gazette, J7), a second or a prize as well is better, none is empty. Its close is the scene "service-close". Left ashore at daybreak, the night counts as an honest attempt and stays ahead.
  */
-export function pickupEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore" | "capsized", stranded: Stranded | null = null): Career {
+export function pickupEnded(c: Career, ended: ServiceEnd, stranded: Stranded | null = null): Career {
   if (ended !== "taken-off") {
     if (stranded && !stranded.floats) return wrecked(c);
     return pickupNotMade(c, c.service?.pickupNight ?? 6);

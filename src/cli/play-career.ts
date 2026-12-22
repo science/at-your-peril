@@ -122,11 +122,11 @@ function follow(r: FlowResult, st: CareerState, dir: string, name: string, store
 }
 
 /** The career opened from the levels: its prompt, as choosing Your career shows it. */
-function open(st: CareerState, store: CareerStore): { flow: CareerFlow; lines: string[] } {
+function open(st: CareerState, store: CareerStore): { flow: CareerFlow } & FlowResult {
   const at = store.load();
   st.flow = { open: at ? structuredClone(at) : null, lines: [] };
   const o = openCareer(store);
-  return { flow: o.flow, lines: o.lines };
+  return o;
 }
 
 /** The command line's `career ...`. Returns the lines to print. */
@@ -179,7 +179,17 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
     const out: string[] = [];
     let flow: CareerFlow;
     if (st.flow) { const b = rebuild(store, st.flow); flow = b.flow; if (!args.length) out.push(...b.last); }
-    else { const op = open(st, store); flow = op.flow; out.push(...op.lines); }
+    else {
+      const op = open(st, store);
+      flow = op.flow;
+      // The career stands at a night or a day to be played: it is begun, as after a quit.
+      out.push(...follow(op, st, dir, name, store, seedFlag, draw, o));
+      if (op.then) {
+        if (args.length) out.push(`(Not typed, as the career has moved on: ${args.map((l) => JSON.stringify(l)).join(", ")}.)`);
+        writeState(dir, st);
+        return out;
+      }
+    }
     for (const [i, line] of args.entries()) {
       out.push(`> ${line}`);
       const r = flowLine(flow, line);
@@ -232,7 +242,7 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
       else if (counted === "not-counted") out.push("", "(Not counted as an attempt on the career: the day was not done, and less than half an hour of it was played.)", "", AT_LEVELS(name));
       else {
         const op = open(st, store);
-        out.push("", ...follow({ lines: op.lines, ...thenOf(op.flow) }, st, dir, name, store, seedFlag, draw, o));
+        out.push("", ...follow({ ...op, ...(op.then ? {} : thenOf(op.flow)) }, st, dir, name, store, seedFlag, draw, o));
       }
     }
     writeState(dir, st);

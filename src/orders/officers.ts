@@ -55,6 +55,7 @@ import type { OrderSpec, GameEvent } from "./types.ts";
 import { designWindKn, judgeSail, presetWithin, recommendSail, sailTerms, spareWounded, steeredTwa, type SailCeiling, type SailJudgement } from "./judgement.ts";
 import { nameOfSails } from "../ship/groups.ts";
 import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
+import { surfChecks, watchSurf } from "./surf-counsel.ts";
 import { closingFoe, createLieutenant, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
 import { FIGHTING_SAIL_WAIT, HALF_MILE } from "./fighting-sail.ts";
 // orders.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -366,7 +367,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const m = ours(world).crew.manoeuvre;
   if (ours(world).crew.sails.plan !== null || (m !== null && !m.done)) o.changedAt = t;
 
-  const said: GameEvent[] = [...sparesSentUp(world), ...reachReports(world)];
+  const said: GameEvent[] = [...sparesSentUp(world), ...reachReports(world), ...watchSurf(world)];
   // Under "all the sail she can carry" the master shifts sail himself, once something material has changed and the
   // sail work in hand is done. One plan he does not let the hands finish: studding sails going up with the wind come
   // forward of the beam (T128: they went on going up for five minutes after "full and by"); he judges again half a
@@ -391,7 +392,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning");
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
-  const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world),
+  const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world), ...surfChecks(world),
     ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...pilotageChecks(world), ...enemyFireChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
@@ -424,6 +425,11 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   }
   // Bending the cables can wait likewise: unanswered, it gives way to a danger come due, as shoal water ahead (the-coast.md, CS7).
   if (o.inquiry?.kind === "cables-unbent" && comeDue("danger")) o.inquiry = null;
+  // And to the first lieutenant's counsel on the surf (T178 part 2), asked afresh once that is answered.
+  if (o.inquiry?.kind === "cables-unbent" && o.findings.some((f) => f.kind === "surf-counsel" && mayRaise(o, f, t, inAction))) {
+    delete o.memory[o.inquiry.matter];
+    o.inquiry = null;
+  }
   if (o.inquiry?.kind === "nothing-aback" && (m !== null || Math.abs(norm180(envOf(world).wind.dir - ours(world).ship.heading)) <= ABACK_TWA)) o.inquiry = null; // rounding to, or the wind no longer aft
   // Asked to haul up the courses and given no answer (T137, Q6, the user's interview, 2026-12-20): two minutes on, with
   // the enemy closing inside half a mile, the master does it himself, as the captain's yes would, and says so.

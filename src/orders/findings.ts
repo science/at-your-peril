@@ -211,6 +211,10 @@ export const FINDINGS = {
   "make-for-port": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause", reask: { after: 1800, factor: 2, cap: 3600 } },
   // The master's (T62): a struck vessel hailed for her boat lies beyond hail; shall he close her?
   "close-to-hail": { role: "master", nature: "objective", about: "boats", closedBy: "cause" },
+  // The first lieutenant's (T178 part 2; surf-counsel.ts): closing the beach on a night too rough for the boat, shall we risk
+  // her or come back tomorrow? The clock stops for it. And the master's, on a fair night the captain would give up.
+  "surf-counsel": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
+  "leave-the-night": { role: "master", nature: "objective", about: "boats", closedBy: "cause", stops: true },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },
   // The master's (balance-and-spares.md, S4): a sail split with a spare in the sail room, and the sails the
   // captain's or the ship at quarters, where the topmen would come off the sails: he asks to bend it.

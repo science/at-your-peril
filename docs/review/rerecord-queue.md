@@ -23,6 +23,18 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+### T178 part 2: the landing left for tonight, and the boat risked in the surf (landing-nights, 2026-12-21)
+
+A new order, read by the lexicon (`ANOTHER_NIGHT` in `deck-lexicon.ts`): Intent `{ kind: "another-night" }`, fixture
+group `another-night`. Its Jev verb, to add before the run (with `VERB_KIND`, `SAY` "come back tomorrow night" and a
+case in `values()`): `leave_for_tonight`, "Give up the landing for tonight and come back another night: 'come back
+tomorrow', 'not tonight', 'we'll try again tomorrow night'." Jev lines for the group: "I don't like the look of it,
+we'll have another go tomorrow", "take us back out, we'll do this when the sea is down".
+
+Replies to the first lieutenant's "Shall we risk it, or come back tomorrow?" (a yes risks the boat, a no comes away),
+for the replies fixture: no: "I'll not drown them for the sake of a day", "that surf is more than I like", "you're
+right, let's not"; yes: "we have our orders, she goes tonight", "they'll have to take their wetting".
+
 ### T147: the offline words of 48's agent UAT (48, 2026-12-21)
 
 The lexicon now reads them; Jev should too. `fire-held`: "hold your fire until I say", "don't fire till I say so";

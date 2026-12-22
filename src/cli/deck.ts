@@ -23,6 +23,7 @@ import { orderWreck } from "../orders/wreck.ts";
 import { yaw } from "../orders/yaw.ts";
 import { yawToFire } from "../orders/yaw-fire.ts";
 import { wetSails } from "../orders/wet-sails.ts";
+import { offerSurfCounsel, offerToLeaveNight, whyNotAnotherNight } from "../orders/surf-counsel.ts";
 import { showsLights } from "../orders/clarity.ts";
 import { leadOrder } from "../orders/lead.ts";
 import { deepSeaLead } from "../orders/deep-sea.ts";
@@ -66,7 +67,7 @@ import { compassName, compassWords, describeRelative, norm180 } from "../core/an
 import { byEye, rangeWords } from "../core/distance.ts";
 import { knownOf, nameOf, spokenName } from "../orders/known.ts";
 import { aboutTimeWords } from "../core/clock.ts";
-import { bendWords, clockTime, sparesDownWords, sparesUpWords, stormWords, figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
+import { bendWords, clockTime, sparesDownWords, sparesUpWords, stormWords, figureWords, describeEvent, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { nameOfSails, sailsNamed } from "../ship/groups.ts";
 import { spoken, spokenAll, type Speaker } from "../present/speaker.ts";
 import { agoWords, minutesWords, perceive, sailsSet, secondsWords } from "../present/view.ts";
@@ -1046,6 +1047,24 @@ function makePortAnswer(world: World): string {
   return `${who[0]!.toUpperCase()}${who.slice(1)} ${names.length > 1 ? "have" : "has"} not struck, sir.`;
 }
 
+/**
+ * "Come back tomorrow" (T178 part 2): the landing left for tonight, which the session ends; or why it cannot be. On a
+ * night the boat can be sent the master doubts there will be a better, and asks first.
+ */
+function anotherNightAnswer(world: World): string {
+  switch (whyNotAnotherNight(world)) {
+    case "no landing": return "We've nothing here that will wait for tomorrow, sir.";
+    case "over": return "The night's work is done, sir.";
+    case "taking off": return "They may show their light at any hour tonight, sir: if we've not got them off by daybreak, we'll come back tomorrow night.";
+    case "landed": return "They're out of the ship already, sir.";
+    case "boat away": return "The boat's away with them, sir: she must be recalled first.";
+    case null: return offerToLeaveNight(world) ? `Master: ${inquiryWords(world.officers.inquiry!, world)}` : `Master: ${STAND_OUT}`;
+  }
+}
+
+/** The master's answer to leaving the landing for another night. */
+export const STAND_OUT = "Aye aye, sir. I'll stand her out to sea, and have her out of sight of the land by daylight.";
+
 /** An officer sent aloft with a glass, or called down (T133, aloft.ts): the first lieutenant's answer. */
 function aloftAnswer(world: World, down: boolean): string {
   if (down) {
@@ -1059,6 +1078,7 @@ function aloftAnswer(world: World, down: boolean): string {
 
 function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "make-port") return [makePortAnswer(world)];
+  if (order.kind === "another-night") return [anotherNightAnswer(world)];
   if (order.kind === "glass-aloft") return [aloftAnswer(world, !!order.down)];
   if (order.kind === "make-of") return [order.sail ? `${makeOf(world, order.vessel)} ${sailOf(world, order.vessel)}` : makeOf(world, order.vessel)];
   // Our own boat is not grappled: she comes to us (recalling-the-boat.md, R7).
@@ -1153,6 +1173,11 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "lead") return [order.what === "deep" ? deepSeaLead(world, ours(world)) : leadOrder(world, ours(world), order.what)];
   if (order.kind === "departure") return [takeDeparture(world, order.by)];
   if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
+  if (order.kind === "land") {
+    // The surf too rough for her, and his question not answered (T178 part 2): he asks before the boat is called away.
+    const seen = offerSurfCounsel(world, order);
+    if (seen) return [...seen.map((e) => describeEvent(e, world)!), `First lieutenant: ${inquiryWords(world.officers.inquiry!, world)}`];
+  }
   if (order.kind === "land" || order.kind === "take-off") return [landAnswer(world, order.kind, order.boat, order.party, order.place)];
   if (order.kind === "gun") return [signalGunAnswer(world, order.to)];
   if (order.kind === "repair") return repairDeckAnswer(world, order);
@@ -1608,6 +1633,8 @@ function lightsAnswer(world: World, on: boolean): string {
 
 /** The surf the swell will make on the beach, as the first lieutenant judges it from the ship (NB18); "" if little. */
 function surfWarning(world: World): string {
+  // Risked on his officers' word of it (T178 part 2): said already.
+  if (world.service?.risked) return "";
   const sea = world.sea.waveHeight;
   if (sea > SURF_MOST) return " There's a heavy swell running in, sir: too much surf on the beach to land, I fear, until it goes down.";
   if (sea >= SURF_RUN) return " There's some surf on the beach, sir: he'll run her in stern-first.";
