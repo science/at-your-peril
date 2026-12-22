@@ -2632,6 +2632,11 @@ The scenes agent has gone through its shaders again and says which pieces it wro
 `roughened` in `light.ts` is in substance three.js's `perturbNormalArb` (MIT), after Mikkelsen (2010), and the air in `glsl.ts` and `sky.ts` follows Hillaire's own sample code (MIT).
 Say plainly in the page that the list may not be whole. Words and comments only.
 
+### T199. The god view's built page carries no licence notices (owner later; before any built page is given out) (found in T198, 2026-12-22)
+
+The build strips comments, and `tools/viz` builds PixiJS, uPlot and lil-gui into its page. Give it a `NOTICES.txt` in its public folder as the deck page has
+(`tools/deck/public/NOTICES.txt`), each text copied from the package's own licence file. It matters only when a built page leaves this machine.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
