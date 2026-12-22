@@ -841,10 +841,15 @@ The user said yes to both, in this order:
    keeping, the chase): run `./scripts/test.sh keeper` before and after.
 
 Where it stands (2026-12-21): item 1 is on main for every class but the cutter, whose light cells go with T172 items 3
-and 4. Item 2 is two faults. **The tops too fast:** the ladder's trial kept the speed of a freer course where she could not hold the
-one asked; mended in `worktrees/recalibrate`, to go in with T172's regeneration. **Hardly any steps close-hauled:** easing
-sheets needs a new state of the sails between drawing and shivering, in the step, the keeper and the god view, so it is a
-piece of its own: a short plan first, from the period books, for the user. at-your-peril-75 has ended, so `worktrees/recalibrate` does it after T177, in the same
+and 4. **Item 2 was misjudged by the audit, and
+nothing is changed for it yet.** The "5.29 listed, 3.24 in a steady hour" set a helmsman's run beside one with her head
+pinned to the course. Close-hauled in force 5 to 7 under short sail she cannot lie the course: with the wheel hard over
+she falls off 5 to 40 degrees, in the game as in the trial, and there the ladder's top is mostly the truer figure. A
+mend that took those ladders away was built, made the master worse (the Albatross in 25 knots of wind held a speed to
+1.56 knots rms for 1.29) and was taken back. What is wrong is that no table tells him she cannot lie the course under
+that sail. `worktrees/recalibrate` writes a design page first, no code, for the user: whether the falling off is true to
+life or our balance of short sail is wrong; the table marking it; the master knowing and saying it; and sheets eased as
+a way to lose speed. at-your-peril-75 has ended, so `worktrees/recalibrate` does it after T177, in the same
 round as T172: one regeneration of every class, and `ENGINE_VERSION` to 2 once. The gate (`scripts/gate.sh`) shares out
 the machine now: no SAIL_TABLE_JOBS. Update the
 "Found and not yet mended" line in CLAUDE.md and the audit entry. When each reaches main, tell the coordinator, and
