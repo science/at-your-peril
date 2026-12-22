@@ -12,9 +12,9 @@ export const HOUR = 3600;
 
 /**
  * The anchorage's seed for the stranger's tests. Seed 4 since T141 (the sloop recalibrated, coming to with her yards
- * aback and the scope by the breeze): of seeds 1 to 10 every promise holds at all but 6, where she cuts and runs and
- * cannot cast her head. She rides to both bowers at 8 of 10 (on main 2 of 7), lying head to wind; slipping both in the
- * force 8 gale she can cast it only with a head sail, and her fore lug is not set in the gale. Not mended here.
+ * aback and the scope by the breeze). With T179 (her lugs lowered before she rounds to) every promise holds at seeds 1
+ * to 10 but 7, where she cuts and runs, goes about, and splits her fore lug in stays (T181). She rides to both bowers
+ * at 9 of 10.
  */
 export const SEED = 4;
 export const her = (s: Session): Vessel => s.clock.world.ships.find((v) => v.id === "stranger")!;

@@ -294,6 +294,11 @@ run, and we are on her quarter. Left to the coordinator whether to ticket it.
   wind (in a 24-knot breeze a lull under 21 when she let go gave five times the depth). Our sloop now lies 616 to 717 m
   from the stranger (586 to 1,279 before). The stranger: of seeds 1 to 10 every promise holds but at 6 (cut and run);
   she rides to both bowers at 8 of 10, and test 1 now asks for her best bower first, the small bower allowed. Seed 4.
+- With T179 on main (from force 7 she lowers her lugs before the wind and rounds to under the mizzen), the casting faults
+  above are mended: of seeds 1 to 10 every promise holds but at 7, and she rides to both bowers at 9. At 7 she casts her
+  head onto the tack away from the offing, goes about in force 8 and splits her fore lug in stays, then lies in irons.
+  That is T181: with the lugs counted as heavy canvas she stands out 5.2 km there. stranger-casts.test.ts plays seed 8 in
+  place of 7 until then.
 
 ### Mission 2 (T178 part 1)
 
