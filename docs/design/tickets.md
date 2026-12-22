@@ -2192,6 +2192,8 @@ The user chose: "Scripts now, keeper later".
 4. **Measure:** the keeper bench with asked speeds below the ladder's slowest step (`--speeds`), before and after,
    on the Albatross and the Apollo.
 
+**Built 2026-12-21 (recalibrate).** What was built, measured and not met: the handoff log, "T177".
+
 ### T178. The landing nights sailed as the user designed them: she stands in from the offing, the officers counsel against the 28th, and on the 29th she anchors with the cable buoyed and waits for her boat; the player meets "next" (part 1 inside T141 by at-your-peril-4b; parts 2 to 4 after T141) (the user's interview, 2026-12-21)
 
 Found in T141's mission 2 re-fit (T176). Hove to at six points the Albatross forereaches 0.8 to 1.5 kn, where on

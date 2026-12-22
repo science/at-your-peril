@@ -640,6 +640,41 @@ changed, in frames alone (they carry each flogging sail's share of its limit).
   reminder urged the boat in while his own question stood.
 - **Help and guide:** the new topic `help cove`, split from `help landing`, which had passed the page's length;
   `docs/player/landing.md`, "Your officers' counsel". Tests: `test/cli/surf-counsel.test.ts`.
+### T177: the master by a vessel nearly stopped, and her colours read close aboard (2026-12-21, recalibrate worktree)
+
+- **He heaves to and lets her draw ahead.** Keeping station on a vessel under about a knot (more over force 4: `slowestHeld`,
+  `src/crew/station.ts`), no spilling holds the sloop slow enough. He heaves to a little short of his station, says so once
+  (`HeavesToBy`), and fills when it has drawn half a cable ahead (`stationDrawnOff`). By a vessel under two knots he
+  beats back to his station from a cable off, not three. The point under her stern that he passes on the way to her
+  other side is no longer called his station.
+- **Our own master's alone, and not near an enemy.** `KeepLimits.letsDraw`, set by `stationLimits`
+  (`src/orders/judgement.ts`): not on an armed enemy, nor with one in sight within a mile (`ENEMY_NEAR`, an ESTIMATE). Every
+  ship's stations go by the same keeper. With the rule in all of them the merchants gathering on the gun-brig sailed
+  otherwise, and over 60 games the sloop won 39 for 52; why that favours the French was not found. Whether they should
+  have it is a question for the user.
+- **A merchant who comes to us as a friend** gives up her station on us once our master keeps one on her within two cables
+  (`holdForUs`, `src/orders/convoy.ts`), and holds her course, a point freer than the sloop can lie. The two had steered
+  by each other, slower and slower, because MM3 has her take station a cable astern of us. The coordinator's default, not
+  the user's word.
+- **Her colours.** An ensign streaming edge-on is read by its folds, a tenth of its hoist (`FOLDS`, `src/orders/stages.ts`,
+  an ESTIMATE): the Marie-Jeanne at 174 m had never read ours. The Vigilante did not read them first, as T141 said: the
+  Deux Frères read them at 2.9 km and gave the alarm, and the Vigilante signalled.
+- **Measured** (`./scripts/test.sh escorts`, real damage, coordinated; T141, then T177). `straight`, seeds 1 to 20:
+  identical, 16 won. `ruse`, seeds 1 to 40: won 36, then 33; par 23, then 18; merchants escaped 69, then 93; our men out 38.8,
+  then 38.7. The colours alone: the same totals as T141. The keeper bench under the ladder's slowest step (Albatross and
+  Apollo, wind 9): identical, for the speed keeper is not changed.
+- **Where the ruse's figures come from.** The escapes are in the 15 games where she never strikes in the plan's hour
+  (21, then 47): the two ships now sail on in company where they had gone round each other, and the sloop is 5.9 km from the
+  brig at the end of it, for 4.4. In the 25 where she is taken the escapes are as they were (48, then 46), the sloop lies as
+  far from the brig and as far to windward of her, and four more games are lost (9, 17, 19, 20).
+- **Found, and not explained:** three of those four are among the nine games in which he lay hove to six minutes or
+  more while she was taken. He has two knots on again within three minutes of the order to close the brig, but takes a
+  median of 28 minutes to come within 600 m of her, for 18. It may be chance.
+- **Not met:** in force 5 and 6 on a vessel at 1.5 to 2.5 knots, and with her course closer to the wind than his own ship
+  can lie, he is often a cable or more from his station. With a freer course the ruse at seeds 1, 2 and 5 keeps within some
+  30 m of it for an hour.
+- **Tests:** `test/crew/station-slow.test.ts`, `test/orders/{judgement,convoy,station,stages}.test.ts`, `test/cli/prize-signals.test.ts`.
+  The ruse's scripts keep station at half a cable again and hoist when he is on station (`test/cli/ruse.ts`).
 
 ### T141 (parts 1 and 2) and T178 part 1: the Albatross recalibrated, the brigs at six points, the lugger raised, and mission 2 played at anchor (2026-12-21, recalibrate worktree)
 
@@ -664,7 +699,7 @@ The figures, each test moved and why, and what is left: `docs/review/albatross-r
 - **The master has a man in the chains** from six cables off a place the orders name (`nearingPlace`, `src/orders/lead.ts`).
 - **Tools.** `./scripts/test.sh keeper ... --speeds a,b,c,d,e`; `./scripts/test.sh escorts ... --armament 24s` (T99's
   measure; the game itself does not offer the 24s yet).
-- **Not mended:** the master cannot hold a speed under his ladder's slowest step (T177); the cutter makes no ground to
+- **Not mended:** the master cannot hold a speed under his ladder's slowest step (T177, since built: he heaves to); the cutter makes no ground to
   windward under her lugs (T180). `ENGINE_VERSION` is still 1: T172 items 3 and 4 bump it.
 
 ### T173 part 6: the workers' heap limit raised to 2,048 MB (2026-12-21, perf-survey worktree)
