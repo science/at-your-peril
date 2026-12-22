@@ -15,7 +15,7 @@ import { Ropes } from "./ropes.ts";
 import { Sky } from "./sky.ts";
 import { Smoke } from "./smoke.ts";
 
-export interface Moment { sun: THREE.Vector3; sunAltitude: number; moon: THREE.Vector3 | null; day: number; force: number; windFrom: number; t: number; seen: number; density: number; fogginess: number; hulls: HullIn[]; /** The binnacle's lamp, and the way it shines. */ lamp: { x: number; y: number; z: number; way: THREE.Vector3 }; /** Where the glass looks, when it is up. */ glass: { x: number; z: number } | null; eye: THREE.Vector3; seaTime: number; shift: { x: number; z: number }; wind: { x: number; z: number }; keep: { x: number; y: number; z: number; r: number }[] }
+export interface Moment { sun: THREE.Vector3; sunAltitude: number; moon: THREE.Vector3 | null; day: number; force: number; windFrom: number; t: number; seen: number; density: number; fogginess: number; hulls: HullIn[]; /** The binnacle's lamp, and the way it shines. */ lamp: { x: number; y: number; z: number; way: THREE.Vector3 }; /** Where the glass looks, when it is up. */ glass: { x: number; z: number } | null; eye: THREE.Vector3; seaTime: number; shift: { x: number; z: number }; wind: { x: number; z: number } }
 
 /** Where the light is taken to come from when there is neither sun nor moon. */
 const STARLIGHT = new THREE.Vector3(0.25, 0.9, -0.35).normalize();
@@ -85,7 +85,7 @@ export class FineView {
     this.light.u.uWetness!.value = 0.25 + 0.75 * Math.min(1, Math.max(0, (m.force - 5.5) / 2));
     if (this.last < m.t && m.hulls[0]) this.smoke.weather(m.t, m.hulls[0], m.shift, m.wind, m.force, m.eye, (x, z) => this.ocean.heightAt(x, z));
     this.last = m.t;
-    this.smoke.update(m.t, m.shift, m.wind, m.eye, m.keep);
+    this.smoke.update(m.t, m.shift, m.wind, m.eye);
     this.timer.mark("");
   }
 

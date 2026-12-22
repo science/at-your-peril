@@ -647,7 +647,6 @@ function drawFine(f: PovFrame, toSun: THREE.Vector3, seen: number, fogginess: nu
   v.prepare({
     sun: toSun, sunAltitude: f.sky?.sun.altitude ?? 40, moon: f.sky && f.sky.moon.altitude > 0 ? new THREE.Vector3(...skyVector(f.sky.moon.bearing, f.sky.moon.altitude)) : null, day: f.sky ? daylight(f.sky.lux) : 1, force: f.wind.force, windFrom: f.wind.from, t: f.t, seen, density: fogDensity(seen), fogginess, eye: camera.position, seaTime: pace.motion,
     lamp: lampAt(), glass: look.glass ? glassAt(f) : null, shift: { x: -run.east, z: run.north }, wind: { x: Math.sin(down) * f.wind.speed, z: -Math.cos(down) * f.wind.speed },
-    keep: f.things.filter((t) => t.kind === "vessel").slice(0, 4).map((t) => { const at = offsetToScene(t.dx, t.dy); return { x: at[0], y: at[1] + t.height * 0.4, z: at[2], r: Math.max(t.height * 0.55, 6) }; }),
     hulls: [
       { x: 0, z: 0, heading: f.own.heading, length: shape.hull.lwl, beam: shape.hull.beam, speed: f.own.speed, ...above(shape) },
       ...f.things.filter((t) => t.kind === "vessel" && !t.alongside && vessels.has(t.id) && t.shape !== "sail").sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy)).slice(0, 3).map((t) => {

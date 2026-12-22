@@ -1,7 +1,8 @@
 /**
  * Powder smoke, the flash of a gun, and the water thrown up by shot (docs/design/the-naval-view.md). Each gun throws out a jet of smoke
- * along its barrel, which stops, swells, thins and goes off down the wind; each fall of shot a plume that rises and drops. It is
- * decoration only: where a ship in sight lies behind it, it is thinned until she shows, since by the game's rule smoke hides nothing.
+ * along its barrel, which stops, swells, thins and goes off down the wind; each fall of shot a plume that rises and drops. What is
+ * behind it is hidden, as it would be from the captain (T195). It is a matter of the picture only: by the game's rule smoke hides nothing,
+ * so the officers and the guns' crews are not blinded by it.
  * The light a broadside throws on the ship is given at most twice in a second.
  */
 import * as THREE from "three";
@@ -51,7 +52,7 @@ const FRAGMENT = /* glsl */ `
   #include <common>
   #define NO_SHADE
   ${DAYLIGHT}
-  uniform highp sampler3D uStuff; uniform sampler2D uAO; uniform mat4 uAOWas; uniform float uAOOn; uniform vec4 uKeep[4]; uniform int uKeeps; uniform vec4 uFlash; uniform float uGlow;
+  uniform highp sampler3D uStuff; uniform sampler2D uAO; uniform mat4 uAOWas; uniform float uAOOn; uniform vec4 uFlash; uniform float uGlow;
   varying float vStreak; varying vec2 vUv2; varying vec3 vAt; varying vec4 vHow; varying float vR;
   void main() {
     float r = length(vUv2); if (r > 1.0) discard;
@@ -69,8 +70,6 @@ const FRAGMENT = /* glsl */ `
     a *= vHow.x;
     // It does not end in a line where it meets the deck or the side.
     if (uAOOn > 0.5 && (kind < 1.1 || kind > 1.5)) { vec4 q = uAOWas * vec4(vAt, 1.0); vec2 t = q.xy / q.w * 0.5 + 0.5; if (t.x > 0.0 && t.x < 1.0 && t.y > 0.0 && t.y < 1.0) a *= smoothstep(0.0, 0.7 * vR, texture2D(uAO, t).g - q.w); }
-    // Nothing in sight is hidden by it. But a ship's own fire is a thing in sight: for a moment her smoke stands before her, and is then thin.
-    for (int i = 0; i < 4; i++) { if (i >= uKeeps) break; vec3 k = uKeep[i].xyz - cameraPosition; float l = length(k); if (dot(vAt - cameraPosition, k / l) > l + uKeep[i].w) continue; float off = length(cross(-V, k)) ; if (kind > 1.1 && kind < 1.5) break; float hers = 1.0 - smoothstep(1.2, 2.4, distance(vAt, uKeep[i].xyz) / uKeep[i].w); a *= mix(0.012 + (kind < 0.5 ? 0.26 * exp(-age / 0.22) + mix(0.16 * exp(-age / 4.0) * smoothstep(0.46, 0.72, s2.g), (0.62 * exp(-age / 0.9) + 0.30 * exp(-age / 5.0)) * smoothstep(0.30, 0.66, d), hers) * (1.0 - r * r) : 0.0), 1.0, smoothstep(uKeep[i].w * 0.75, uKeep[i].w * 1.5 + 2.0, off)); }
     a *= smoothstep(0.6, 3.0, length(cameraPosition - vAt));
     float wrap = 0.5 + 0.5 * dot(n, uSun), self = exp(-5.5 * max(0.0, ds - 0.40)), under = smoothstep(-0.75, 0.65, n.y + 0.5 * (d - 0.45)), deep = smoothstep(0.24, 0.60, d), back = pow(max(dot(-V, uSun), 0.0), 4.0) * (1.0 - a);
     vec3 alb = kind < 0.5 ? mix(vec3(0.66, 0.62, 0.55), vec3(0.80, 0.80, 0.79), smoothstep(0.0, 3.0, age)) : vec3(0.88);
@@ -98,7 +97,7 @@ export class Smoke {
     g.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     g.setAttribute("aAt", new THREE.InstancedBufferAttribute(this.at, 4).setUsage(THREE.DynamicDrawUsage)); g.setAttribute("aHow", new THREE.InstancedBufferAttribute(this.how, 4).setUsage(THREE.DynamicDrawUsage)); g.setAttribute("aGo", new THREE.InstancedBufferAttribute(this.go, 4).setUsage(THREE.DynamicDrawUsage));
     g.instanceCount = 0;
-    this.u = { ...light.u, uStuff: { value: stuff }, uKeep: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uKeeps: { value: 0 }, uGlow: { value: 1 } };
+    this.u = { ...light.u, uStuff: { value: stuff }, uGlow: { value: 1 } };
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERTEX, fragmentShader: FRAGMENT, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 4;
   }
@@ -165,8 +164,8 @@ export class Smoke {
 
   clear(): void { this.bits = []; this.falls.length = 0; this.churned.length = 0; this.lit = null; }
 
-  /** Bring it on: `shift` the scene's place of the water's origin, the wind (m/s), the eye, and what is in sight and must not be hidden. */
-  update(t: number, shift: { x: number; z: number }, wind: { x: number; z: number }, eye: THREE.Vector3, keep: readonly { x: number; y: number; z: number; r: number }[]): void {
+  /** Bring it on: `shift` the scene's place of the water's origin, the wind (m/s) and the eye. */
+  update(t: number, shift: { x: number; z: number }, wind: { x: number; z: number }, eye: THREE.Vector3): void {
     const live: { x: number; y: number; z: number; r: number; a: number; b: Bit; d: number; age: number }[] = [];
     this.bits = this.bits.filter((b) => {
       const age = t - b.born;
@@ -182,7 +181,6 @@ export class Smoke {
     this.g.instanceCount = n; this.mesh.visible = n > 0;
     (this.g.getAttribute("aAt") as THREE.BufferAttribute).needsUpdate = true; (this.g.getAttribute("aHow") as THREE.BufferAttribute).needsUpdate = true; (this.g.getAttribute("aGo") as THREE.BufferAttribute).needsUpdate = true;
     this.u.uGlow!.value = this.glow;
-    this.u.uKeeps!.value = Math.min(4, keep.length); keep.slice(0, 4).forEach((k, i) => (this.u.uKeep!.value as THREE.Vector4[])[i]!.set(k.x, k.y, k.z, k.r));
     const f = this.light.u.uFlash!.value as THREE.Vector4, age = this.lit ? t - this.lit.t : 9;
     if (this.lit && age >= 0 && age < 0.5) f.set(this.lit.x + shift.x, this.lit.y, this.lit.z + shift.z, 420 * this.glow * Math.exp(-age / 0.075)); else f.w = 0;
   }

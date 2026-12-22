@@ -3,6 +3,13 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-22 (T195: in the new view, smoke hides)
+
+- **Smoke hides whatever is behind it, our own and hers.** The user: "I think the smoke should not provide this 'cheat'." The round window that thinned it before a ship in sight is gone.
+- **Spray has no window either.** Splashes and a gale's spindrift were looked at with the glass up and down, and hide nothing that matters.
+- **Our own ship's parts before the glass stay clear,** as they were.
+- **The picture only.** Whether smoke blinds the lookouts, the gunners and the enemy in the rules is still a question for the user.
+
 ## 2026-12-22 (T194: the new naval view lands, by request)
 
 - **The new view of the deck is in the game, at `/deck/?view=new`.** The user judged it and said "It all looks good and can go to main". The plain address opens the

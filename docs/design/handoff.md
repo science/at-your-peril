@@ -595,6 +595,14 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T195: in the new view, smoke hides what is behind it (2026-12-22, naval-view worktree)
+
+- **What it was.** `main.ts` told `FineView` of up to four vessels in sight (`keep`), and the smoke's shader thinned smoke and spray to about a hundredth in a circle round each. All of that is
+  taken out. A test holds that `Smoke` is told nothing of ships (`fine-fired.test.ts`).
+- **Looked at,** before and after, at the same recorded moments: our broadside and hers, glass down and up, shot falling before her, and force 8. Our smoke covers her from the
+  first second or two; at 6 s her hull is hidden, at 10 s she is veiled, at 15 s clear (force 5, fired to leeward, two cables).
+- **Cost.** Not timed on a graphics card. The same patches are drawn over the same pixels, each with less work, so it should be no dearer.
+
 ### T194: the new naval view, by request only (2026-12-22, naval-view worktree)
 
 - **Where it is.** `/deck/?view=new`, in `tools/deck/src/fine/`; the design, the costs, the licences and what may still mislead are in `the-naval-view.md`. `main.ts` makes

@@ -1,7 +1,7 @@
 # The Naval View Remade (T183)
 
 **Status:** on main since 2026-12-22 (T194), by request only: `/deck/?view=new`. The user judged it that day: "It all looks good and can go to main".
-Today's view is still what opens, and is unchanged. Nothing of the game, or of the frame it sends the page, is changed. T195 follows it: gun smoke is to hide
+Today's view is still what opens, and is unchanged. Nothing of the game, or of the frame it sends the page, is changed. Since T195 gun smoke hides
 what is behind it. It was built on the host in the night of 2026-12-21 to 22. How it came to main, and what is left to decide, is `the-naval-view-to-main.md`.
 
 The plan was "one view, whole": the *Pelican*'s quarterdeck under way in force 5, an enemy at two cables, running live from a recorded game.
@@ -69,7 +69,8 @@ Nobody has heard it. It was made by an agent that cannot hear, and checked by it
 - **Night** is tied to the game's own light: by a full moon he sees his deck, and with no moon hardly his own hands, but for the lamp in the
   binnacle. The enemy is as plain as the game's rule makes her, and no plainer.
 - **Fairness.** Fog, night and distance follow the game. In clear weather a far ship is a grey shape against the sky, never fainter than a set floor (`clear.ts`), for pale sails before bright cloud were lost.
-  A sail not made out is one soft patch, the same whatever she is and to either side (`far.ts`). Smoke and spray over a ship that the frame says is in sight are thinned.
+  A sail not made out is one soft patch, the same whatever she is and to either side (`far.ts`). Smoke and spray hide what is behind them (T195): they were at first
+  thinned round a ship in sight, which the user found gave the captain an advantage he would not have. The game's rules are not changed: his officers and the enemy see through it.
 - **In the glass,** things of our own within 14 m are out of focus or not drawn.
 - **The capstan** is moved clear of the binnacle, with which it shares a place in a brig in today's view. Hands posted where the boat stands are put beside it.
 - **Other ships' ports** are half closed about the gun, or the sky showed through her.
@@ -124,7 +125,8 @@ a new ball's smoke to the ship nearest it (`muzzleOf`). It is not mended there: 
 - **Harm** (`harm.ts`, `holes.ts`, `wreck.ts`), all from what the frame tells: shot holes no two alike, small where the ball went in and burst along the grain within; holes and rents in the sail that was struck, splinters about a shot hole, planks burst inboard with chips on the deck, wounds in a
   mast, parted ropes flying for ten minutes. A section of our own masts that is lost takes with it its rigging, its crosstrees and the lookout on them, and its wreck hangs
   to leeward for a quarter of an hour. **No mast was lost in this fight:** that was tried by marking the fore topmast lost in a copy of the recording. The frame says nothing of other ships' spars.
-- **Smoke** has folds, is dirty beneath and white in the sun, is lit from within by the flash, and goes down the wind. Over a ship in sight it is thinned, but her own smoke stands before her for a moment, or it could not be seen that she had fired.
+- **Smoke** has folds, is dirty beneath and white in the sun, is lit from within by the flash, and goes down the wind. It hides a ship behind it. In force 5, with the guns fired to
+  leeward, our own broadside still hides an enemy's hull at two cables six seconds after it, veils her at ten, and is off her by fifteen.
 - **A gale by day** (`record-gale.ts`): the foam is drawn into streaks from force 6, spindrift is blown off the crests, a sea bursts over the weather bow every few seconds and goes down the wind in streaks, and the deck forward is wet. The heavier sky is the view's own choice, by the wind's force.
 - **Rain** is not drawn: the frame knows nothing of it.
 
@@ -157,8 +159,11 @@ None of these is needed for what is built.
 - **The recorded days** (`tools/deck/fine/days/`, 0.6 MB) are frames of our own game, made by `record.ts` and `record-land.ts` beside them at 194e9fb0. Made again they
   differ in small figures, as the game's engine has changed since.
 - **The noise functions** `h11`, `h21`, `h22` and `h33` (`glsl.ts`) are David Hoskins's "Hash without Sine", MIT licence, copyright 2014; his notice stands beside them.
-- **Methods, from papers; no code copied:** Hillaire, "A Scalable and Production Ready Sky and Atmosphere Rendering Technique" (2020); Tessendorf's
-  ocean notes (2004); Cox and Munk on the sea's slopes (1954); Monahan on whitecaps; Bruneton and others on the far sea (2010); Wrenninge on light in clouds.
+- **Methods, from papers and talks:** Hillaire, "A Scalable and Production Ready Sky and Atmosphere Rendering Technique" (2020); Tessendorf's
+  ocean notes (2004); Cox and Munk on the sea's slopes (1954); Monahan on whitecaps; Bruneton and others on the far sea (2010); Wrenninge on light in clouds. Also Schneider's clouds (2015); Jimenez's glare and his
+  interleaved gradient noise (2014: one line with its three constants, `finish.ts`); the cubic smoothing of a picture by four looks (GPU Gems 2, chapter 20).
+- **Small formulas in common use, taken with their constants:** the sine hash, `fract(sin(x * 12.9898 + y * 78.233) * 43758.5453)` and its like; Paul Kellet's three-pole filter for pink
+  noise (`voices.ts`; musicdsp.org, 2002); the seeded generator known as mulberry32, which today's page also uses; the turned layers of noise in `f2` (`glsl.ts`). Each is a line or two. No licence was found stated for the first two.
 - **AgX,** the curve that brings brightness into range, is three.js's own code (`tonemapping_pars_fragment`, MIT licence, copyright three.js authors), used from the installed
   package and not copied. The small change of depth and colour after it is this view's.
 - The salute cannon above was used to compare with, and is not in the repository.

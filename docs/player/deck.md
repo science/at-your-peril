@@ -23,6 +23,8 @@ The same deck can be seen in a new view, with truer light, sea, ships, people an
 
 - **The game is the same.** The orders, the keys, the glass, the slate and what your officers say do not differ, and you can go from one
   view to the other in the middle of a game by changing the address. Harm done before you opened the page is not drawn on the ships.
+- **Gun smoke hides what is behind it,** through the glass too. In a fresh breeze your own broadside may hide a ship to leeward for ten seconds or so. It is so in the picture only:
+  your officers, your gunners and the enemy are not blinded by it.
 - **It wants a graphics card.** It begins at its finest and steps down by itself if it cannot keep up. To choose, add `&quality=medium`
   or `&quality=low`: `http://localhost:5174/deck/?view=new&quality=low`. Without a graphics card it draws very slowly, even at low.
 - **With the glass up** you step a pace aside if your own mast or a posted man stands in the way.

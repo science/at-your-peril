@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import * as THREE from "three";
 import { firedBy, firedClose, ourFire, type Firer } from "../../tools/deck/src/fine/fired.ts";
 import { bitAt, Smoke, type Bit } from "../../tools/deck/src/fine/smoke.ts";
+import type { Light } from "../../tools/deck/src/fine/light.ts";
 
 const guns = (["larboard", "starboard"] as const).flatMap((side) => [-6, 0, 6].map((x) => ({ x, y: side === "starboard" ? 3 : -3, z: 2, side, length: 1.5, bore: 0.12 })));
 const ours: Firer = { id: "own", dx: 0, dy: 0, heading: 0, length: 26, guns }, hers: Firer = { id: "her", dx: 360, dy: 0, heading: 0, length: 22, guns };
@@ -58,6 +60,11 @@ describe("powder smoke, in the new view", () => {
     expect(later.r).toBeGreaterThan(soon.r);
     expect(later.a).toBeLessThan(soon.a);
     expect(bitAt(b, 40, wind)).toBeNull();
+  });
+  it("hides what is behind it: it is drawn by the wind and its age alone, and told nothing of the ships in sight (T195, the user, 2026-12-22)", () => {
+    const smoke = new Smoke({ u: { uFlash: { value: new THREE.Vector4() } } } as unknown as Light, new THREE.Texture()), m = smoke.mesh.material as THREE.ShaderMaterial;
+    expect(smoke.update.length).toBe(4); // the moment, the water's place, the wind, the eye
+    expect(Object.keys(m.uniforms).filter((k) => /keep/i.test(k))).toEqual([]); expect(m.fragmentShader).not.toMatch(/uKeep/);
   });
   it("fires our own guns by which of them went back to loading, each from its own port", () => {
     const f = ourFire(["g1", "g5"], { ...ours, guns: ours.guns.map((g, i) => ({ ...g, id: `g${i}` })) }, 10);

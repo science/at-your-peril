@@ -18,7 +18,7 @@
 
 ## Licences
 
-three.js (MIT, already used, now also for its AgX curve); MakeHuman's base body (CC0), from which the people are made; David Hoskins's noise functions (MIT, his notice in `glsl.ts`). Methods from papers are listed in the design page; no code was copied from them. No pictures, models or recordings by anyone else.
+three.js (MIT, already used, now also for its AgX curve); MakeHuman's base body (CC0), from which the people are made; David Hoskins's noise functions (MIT, his notice in `glsl.ts`). Methods from papers, and small formulas in common use, are listed in the design page. No pictures, models or recordings by anyone else.
 
 ## Tests
 
