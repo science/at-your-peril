@@ -1,0 +1,57 @@
+# The weatherly lugger, measured (T171, 2026-12-21)
+
+The first command over seeds 1 to 20 for each plan, in real damage, the escorts under the commodore's orders, no
+`--nerve`. "Before" is `main` without T171; "after" is T171 on top of the same `main`. Made with:
+
+    ./scripts/test.sh escorts straight ruse demo hunt hunt-chain --seeds 1-20 --damage real --escorts coordinated
+
+It was measured twice, because T177 changed how the Marie-Jeanne is closed in the middle of the work.
+
+**The plans.** `straight` fights under our own colours, the brig and then the lugger, and takes no merchant, so it can never
+make par. `ruse`, `demo`, `hunt` and `hunt-chain` take the Marie-Jeanne first under French colours. `ruse` and `demo` then
+fight the brig first, `hunt` and `hunt-chain` the lugger. `hunt` fires round shot throughout. `hunt-chain` fires chain at the
+lugger until our officers say a sail or a mast of hers is gone, and then round.
+
+"Got away" is the brig struck, the lugger not, and the sloop out of her long guns' reach when the game ends. The minutes to
+the brig's striking are from the first gun, a median over the games in which he struck.
+
+## First: main at 785edbd (before T177)
+
+- **`straight`:** won 16, then 2. Lost 4, then 4. She got away in 0, then 14. Our men out 45.0, then 44.1. The brig struck
+  at 31 minutes, then 40.
+- **`ruse`:** won 19, then 4. Lost 1, then 3. Got away 0, then 13. Men out 38.9, then 36.0. Par 12, then 0. Merchants taken
+  13 both times. The brig at 33 minutes, then 27.
+- **`demo`:** won 17, then 2. Lost 3, then 3. Got away 0, then 14. Men out 45.8, then 35.0. Par 16, then 2. The brig at 32
+  minutes, then 45.
+- **`hunt`,** after only: won 19, lost 1. Par 19. Men out 31.1. The lugger beaten in all 20. The brig at 53 minutes.
+- **`hunt-chain`,** after only: won 12, lost 8. Par 12. Men out 54.9. The lugger beaten in all 20. The brig at 75 minutes.
+
+The two lugger-first plans here were played with a mended script. In the first run, at seeds 5 and 8, the orders for the Furet
+stood on a merchant our people had taken for her, and the guns never fired (ticket T184). The script now gives them again
+when the Furet is named, as a player would.
+
+## Second: main at eb902f2 (with T177)
+
+- **`demo`:** won 12, then 4. Lost 8, then 3. Got away 0, then 13. Men out 48.4, then 36.3. Par 12, then 4. The brig at 41
+  minutes, then 48.
+- **`hunt`:** won 12, then 15. Lost 7 with 1 unfinished, then 5. Men out 46.5, then 45.6. Par 12, then 15. The lugger beaten
+  in 20, then 19. The brig at 57.5 minutes, then 64.
+- **`hunt-chain`,** after only: won 13, lost 7. Par 13. Men out 49.4. The lugger beaten in 17. The brig at 73 minutes.
+
+## What it says
+
+- **The brig first, the lugger gets away** in about two games of three. The sloop is not beaten more often for it: what
+  were wins are now days won in part.
+- **The lugger first makes par** at 19 and then 15 of 20. While the brig fights she stays to support him, within the
+  carronades' reach, and seldom gets clear. This is the user's foresight: "likely the lugger will escape if she is not hunted
+  before the vigilante."
+- **Lugger first was worse after T177 than before it** (19, then 15). T177 also cost the brig-first plan on `main` alone (par
+  16, then 12). Four games in twenty is near what the seeds scatter by; its cause was not looked for.
+- **Round shot is the better at the lugger, but not by a settled margin.** The first measure had round at 19 and chain at 12,
+  with no seed that chain won and round lost. The second had 15 and 13: round alone won five seeds, chain alone three. The likely
+  reason for round is that she need not be crippled to be caught while she stays by the brig, and chain meanwhile spares her
+  people and her guns; that was not tested apart.
+- **Her support of the brig,** in the first measure (the share of his fighting minutes she lay within four cables of him) went from 62% to 70% in
+  the ruse, 67% to 72% in the demo's plan, and 81% to 74% in the straight fight.
+
+Nothing was tuned toward any of these figures. The plans were drafted on seeds 21 to 32, not on those measured.

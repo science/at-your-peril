@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { compassName } from "../../src/core/angles.ts";
-import { parMet } from "../../src/orders/convoy.ts";
+import { belowParMet, parMet } from "../../src/orders/convoy.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { spokenName } from "../../src/orders/known.ts";
 
@@ -43,6 +43,34 @@ const towards = (w: World, id: string) => {
   const a = ours(w).ship, b = w.ships.find((v) => v.id === id)!.ship;
   return compassName((Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI);
 };
+
+const struck = (w: World, id: string) => !!w.ships.find((v) => v.id === id)!.rulings?.beaten;
+
+/** The demo's opening (first-command-demo.test.ts): the Marie-Jeanne closed under French colours, ours hoisted on her beam, struck and taken. */
+function takeTheMarieJeanne(g: { s: Session; log: string[] }): void {
+  const w = g.s.clock.world;
+  for (const line of ["hoist French colours", "beat to quarters", "close the nearest strange sail", "next 20", "run out the guns", "keep station on her larboard beam, half a cable off"]) say(g, line);
+  until(g, () => /On station, sir/.test(g.log.join("\n")), 60);
+  say(g, "hoist our colours");
+  until(g, () => state(w, "marie-jeanne") === "struck", 30);
+  say(g, `send the cutter to take possession of ${called(w, "marie-jeanne")}`);
+  until(g, () => state(w, "marie-jeanne") === "taken", 30);
+  expect(state(w, "marie-jeanne")).toBe("taken");
+  say(g, "wait 3");
+}
+
+/** An escort stood towards until our officers put her name to a sail (T144), closed, and fought on her larboard beam till she strikes. */
+function engage(g: { s: Session; log: string[] }, name: string, gap: string): void {
+  const w = g.s.clock.world, id = name.toLowerCase();
+  const madeOut = new RegExp(`the ${name}, I should think|The ${name} is a `);
+  for (let i = 0; i < 12 && !madeOut.test(g.log.join("\n")); i++) { say(g, `steer ${towards(w, id)}`); say(g, "wait 5"); }
+  expect(say(g, `close the ${name}`)).toMatch(new RegExp(`Close (?:the )?${name} to a cable`));
+  say(g, "run out the guns");
+  say(g, `fire at the ${name} as they bear`);
+  until(g, () => range(w, id) < 600 || struck(w, id), 120);
+  say(g, `keep station on the ${name}'s larboard beam, ${gap} off`);
+  until(g, () => struck(w, id), 150);
+}
 
 describe("the first command, played by other plans", () => {
   it("the warning shot (seed 11): on her beam, a shot across her bows, she strikes, the cutter takes her, and her prize master is signalled for Plymouth", () => {
@@ -145,35 +173,42 @@ describe("the first command, played by other plans", () => {
     expect(new Set(holed).size).toBe(holed.length);
   });
 
-  it("the lugger hunted first (seed 23): the Marie-Jeanne taken by the ruse, then the lugger beaten with round shot before the brig, and par", () => {
+  it("the brig first (seed 3): he strikes, the lugger runs to windward and is not caught, and the day is won in part", () => {
+    // The commonest first try, and the demo's plan until T171: over seeds 1 to 20 in real damage the lugger got away in 14.
+    const g = play(3, "real"), w = g.s.clock.world;
+    takeTheMarieJeanne(g);
+    engage(g, "Vigilante", "half a cable");
+    expect(struck(w, "vigilante")).toBe(true);
+    expect(struck(w, "furet")).toBe(false);
+    say(g, "close the Furet");
+    say(g, "fire at the Furet as they bear");
+    const chase = until(g, () => !!w.convoy!.ended, 360);
+    expect(chase).toContain("The Furet's hauling her wind, sir: she means to keep the weather gauge of us.");
+    // Run out of gunshot unhurt, she is not reported on every ten minutes (seen.ts).
+    expect(chase.match(/The Furet shows no harm that I can see, sir/g)?.length ?? 0).toBeLessThan(4);
+    expect(struck(w, "furet")).toBe(false);
+    expect(w.convoy!.ended).not.toBe("taken");
+    expect(parMet(w)).toBe(false);
+    expect(belowParMet(w)).toBe(true);
+    // The letter and the Admiral's answer say it as it was.
+    expect(chase).toMatch(/Vigilante struck to the sloop/);
+    expect(chase).toMatch(/Furet did not strike, and (?:was lost to sight in the fog|[^.]+)\./);
+    expect(chase).toContain("One of the escort struck is something; he had hoped to hear of both.");
+  }, 300_000);
+
+  it("the lugger hunted first (seed 26): the Marie-Jeanne taken by the ruse, then the lugger beaten with round shot before the brig, and par", () => {
     // T171 (the user, 2026-12-21: "likely the lugger will escape if she is not hunted before the vigilante"). The brig
     // struck, the lugger runs to windward where the sloop cannot follow; while he fights she stays to support him,
-    // within the carronades' reach. Tried on seeds 21 to 32, kept apart from the measure's 1 to 20: this plan met par
-    // at ten of twelve, the same opening with the brig first at one, and with chain at the lugger until a sail of hers
-    // was gone at five (chain spares her people and her guns, and she fights on). docs/design/the-escorts-together.md.
-    const g = play(23, "real"), w = g.s.clock.world;
-    const beaten = (id: string) => !!w.ships.find((v) => v.id === id)!.rulings?.beaten;
-    for (const line of ["hoist French colours", "beat to quarters", "close the nearest strange sail", "next 20", "run out the guns", "keep station on her larboard beam, a cable off"]) say(g, line);
-    until(g, () => /On station, sir/.test(g.log.join("\n")) || range(w, "marie-jeanne") < 50, 60);
-    say(g, "hoist our colours");
-    expect(until(g, () => state(w, "marie-jeanne") === "struck", 30)).toMatch(/has struck, sir!/);
-    say(g, `send the cutter to take possession of ${called(w, "marie-jeanne")}`);
-    until(g, () => state(w, "marie-jeanne") === "taken", 30);
-    say(g, "wait 3");
-    // The lugger, stood towards until she is made out (T144).
-    for (let i = 0; i < 12 && !/the Furet, I should think|The Furet is a lugger/.test(g.log.join("\n")); i++) { say(g, `steer ${towards(w, "furet")}`); say(g, "wait 5"); }
-    expect(say(g, "close the Furet")).toMatch(/Close (?:the )?Furet to a cable/);
-    say(g, "run out the guns");
-    say(g, "fire at the Furet as they bear");
-    until(g, () => range(w, "furet") < 335 || beaten("furet"), 120);
-    say(g, "keep station on the Furet's larboard beam, a cable off");
-    expect(until(g, () => beaten("furet"), 150)).toContain("Furet has struck her colours, sir! Cease firing!");
-    expect(beaten("vigilante")).toBe(false);
-    say(g, "close the Vigilante");
-    say(g, "fire at the Vigilante as they bear");
-    until(g, () => range(w, "vigilante") < 600 || beaten("vigilante"), 90);
-    say(g, "keep station on the Vigilante's larboard beam, half a cable off");
-    expect(until(g, () => beaten("vigilante"), 150)).toContain("Vigilante has struck her colours, sir! Cease firing!");
+    // within the carronades' reach. The demo's plan since (first-command-demo.test.ts), here at another seed, the
+    // lugger stood towards until she is made out.
+    // At nine of seeds 21 to 32 it makes par (all but 23, 30 and 31, where the brig takes the sloop after).
+    const g = play(26, "real"), w = g.s.clock.world;
+    takeTheMarieJeanne(g);
+    engage(g, "Furet", "a cable");
+    expect(g.log.join("\n")).toContain("Furet has struck her colours, sir! Cease firing!");
+    expect(struck(w, "vigilante")).toBe(false);
+    engage(g, "Vigilante", "half a cable");
+    expect(g.log.join("\n")).toContain("Vigilante has struck her colours, sir! Cease firing!");
     expect(parMet(w)).toBe(true);
     expect(w.convoy!.firedUnderFalseColours).toBe(false);
   }, 300_000);

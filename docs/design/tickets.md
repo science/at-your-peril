@@ -1979,8 +1979,10 @@ The user's direction, with the coordinator's defaults:
    - Re-tune any seeded tests that move, with the seeds recorded. Update help (first-command) and
      `the-escorts-together.md`.
 
-**Built 2026-12-21** (cheer-doubt), before T141 and T181 are on main: items 1 to 4 and the measure. Left: every fight
-measured, before and after, and the seeded tests that move.
+**Built 2026-12-21** (cheer-doubt), and measured on T141's hulls, before T177 and after it
+(`docs/review/lugger-first-measure.md`). The brig first, the lugger gets away in 13 or 14 games of 20; the lugger first with
+round shot, par at 19 and then 15 of 20. So the demo hunts the lugger first (the coordinator's decision); its seed and par are
+as they were.
 
 Decided here (cheer-doubt, 2026-12-21), for the user to overrule:
 - **She does not yaw to fire** as she runs. The user has her stay as far off as she can, and a yaw loses ground.

@@ -153,6 +153,15 @@ captain's state is `Captain.windward`, and none of the plans a live provider is 
 Nothing here is tuned toward a wanted result (the user: "keep the physics and tactics as realistic as possible"): the
 measure reports how often she gets away.
 
+### The weatherly one, measured
+
+`docs/review/lugger-first-measure.md` has the figures, over seeds 1 to 20 in real damage, before T177 and after it.
+- **The brig first,** the sloop beats him and the lugger gets away: in 13 or 14 games of 20 by every plan of that order.
+- **The lugger first,** with round shot, makes par at 19 and then 15 of 20. So it is the demo's plan since T171. Chain at her
+  first made par at 12 and then 13.
+- **Hunted first she never considers standing off to windward,** since she counts as supporting the brig. Whether she
+  should is a question for the user (`tickets.md`, T171).
+
 ## In the labelled rules' terms
 
 The coordinated tactics are written as rules over `RuleFacts`, as the rest of the captain's choices are

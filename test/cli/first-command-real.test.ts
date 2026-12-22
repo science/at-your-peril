@@ -52,33 +52,26 @@ describe("the first command's demo script in real damage", () => {
     until(s, (w) => state(w, "marie-jeanne") === "struck", log, 30);
     say(s, "send the cutter to take possession of the Marie-Jeanne", log);
     expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 30)).toContain("Marie-Jeanne is ours, sir");
-    // Two minutes to see the prize crew settled before going down on the gun-brig. A fixed script at a fixed seed, and
-    // the fight with the Vigilante is won or lost on the dice by when it begins: since the pilot wears where a wear is
-    // the shorter turn (T46), closing her 0, 3, 4, 5 or 6 minutes after the prize is taken wins it, 1 or 2 does not
-    // (with T47 alone, 1 to 5 won and 0 did not). Any change to the timeline before it may move this again: with the
-    // rudder's drag (T50) as well, 0, 1, 4, 5 or 6 minutes wins and 2 or 3 does not, so five, between two that win. With
-    // T67 (a captain winning the exchange goes in: the Furet joins the gun-brig once the sloop is hurt), 0, 1, 2, 3 and 6
-    // win both escorts and 4 and 5 do not, so two, between two that win. With the close on a vessel making no headway
-    // held on the true bearing (2026-12-18), 0, 1 and 3 win and 2 does not, so one, beside 0. With the escorts fighting
-    // under topsails, their courses hauled up within a mile (2026-12-19, T125), every wait from 0 to 8 passes the whole
-    // script but 1; so three, in the middle of them. With T164 (a French captain bringing his broadside to bear wears for
-    // it rather than stand on, 2026-12-20), every wait from 0 to 8 passes but 3; so five.
-    say(s, "wait 5", log);
+    // Two minutes to see the prize crew settled, then the lugger first, and the gun-brig after (T171;
+    // first-command-demo.test.ts). At seed 1 every wait from 0 to 8 minutes makes par but 3 and 6; so two, as there.
+    say(s, "wait 2", log);
 
-    say(s, "close the Vigilante", log);
+    say(s, "close the Furet", log);
     // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).
-    until(s, (w) => range(w, "vigilante") < 600, log, 90);
+    until(s, (w) => range(w, "furet") < 600, log, 90);
     say(s, "run out the starboard guns", log);
     say(s, "run out the larboard guns", log);
+    say(s, "fire at the Furet as they bear", log);
+    say(s, "keep station on the Furet's larboard beam, a cable off", log);
+    until(s, (w) => !!beaten(w, "furet"), log, 150);
+    expect(beaten(s.clock.world, "furet")?.why).toBeDefined();
+
+    say(s, "close the Vigilante", log);
+    until(s, (w) => range(w, "vigilante") < 600, log, 90);
     say(s, "fire at the Vigilante as they bear", log);
     say(s, "keep station on the Vigilante's larboard beam, half a cable off", log);
     until(s, (w) => !!beaten(w, "vigilante"), log, 150);
     expect(beaten(s.clock.world, "vigilante")?.why).toBeDefined();
-
-    say(s, "fire at the Furet as they bear", log);
-    say(s, "keep station on the Furet's larboard beam, half a cable off", log);
-    until(s, (w) => !!beaten(w, "furet"), log, 150);
-    expect(beaten(s.clock.world, "furet")?.why).toBeDefined();
     const struckAt = s.clock.world.t;
     expect(parMet(s.clock.world)).toBe(true);
 

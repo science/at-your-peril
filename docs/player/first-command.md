@@ -23,8 +23,9 @@ as commodore, gave the lugger her orders before the day began:
   and the master warns when she will rake you. Once he has struck she runs: she beats away to
   windward, where you cannot follow, firing ball at your rigging and sails from any gun that bears. Follow in her wake
   and she shifts two guns to her stern, which takes her a few minutes. The first
-  lieutenant says when she hauls her wind. If you want her, deal with her before the brig, while she is near enough for
-  your carronades. An escaped lugger is a success still, but below the best.
+  lieutenant says when she hauls her wind. If you want her, deal with her before the brig: while he
+  fights she stays near him to help, within reach of your carronades. Round shot does it; she need not be dismasted to be
+  caught. An escaped lugger is a success still, but below the best.
 - **The brig signals the lugger** with flags: "close the commodore" when your broadside has lain on
   her two minutes and she has not got clear, and "take your station" once she lies clear again. She
   reads them with her glass as your prize masters read yours, so smoke, fog and range delay them.

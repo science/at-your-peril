@@ -3,7 +3,8 @@
  * played through the REPL as a player would type it, at seed 1: the ruse under French colours draws
  * Marie-Jeanne to us, once her people have read them and her master has thought it over (T114); laid on her
  * beam with the guns run out, our own colours shown, she gives the alarm, strikes, and is taken. The alarm runs down the convoy to the escorts, and the
- * sloop lays herself on the gun-brig's beam half a cable off and beats her, then the lugger; the day
+ * sloop hunts the lugger first, a cable off her beam, while she stays to support the gun-brig, and then beats the
+ * gun-brig half a cable off (T171: the brig struck first, the lugger runs to windward where the sloop cannot follow); the day
  * ends, and the Admiral, par met, sends the letter to the Gazette. Typed into `npm start first-command` (with
  * --viz for the god view), the same lines play the same game at seed 1.
  */
@@ -69,62 +70,49 @@ describe("the first command's demo script", () => {
     // The cutter hoisted out and sent to her: Mr Lisle puts a prize crew aboard, and lies by her.
     expect(say(s, "send the cutter to take possession of the Marie-Jeanne", log)).toContain("and Mr Lisle will take her to Marie-Jeanne.");
     expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 30)).toContain("Marie-Jeanne is ours, sir");
-    // Two minutes to see the prize crew settled before going down on the gun-brig. A fixed script at a fixed seed, and
-    // the fight with the Vigilante is won or lost on the dice by when it begins: since the pilot wears where a wear is
-    // the shorter turn (T46), closing her 0, 3, 4, 5 or 6 minutes after the prize is taken wins it, 1 or 2 does not
-    // (with T47 alone, 1 to 5 won and 0 did not). Any change to the timeline before it may move this again: with the
-    // rudder's drag (T50) as well, 0, 1, 4, 5 or 6 minutes wins and 2 or 3 does not, so five, between two that win. With
-    // T67 (a captain winning the exchange goes in: the Furet joins the gun-brig once the sloop is hurt), 0, 1, 2, 3 and 6
-    // win both escorts and 4 and 5 do not, so two, between two that win. With the close on a vessel making no headway
-    // held on the true bearing (2026-12-18, the Marie-Jeanne nearly still when she is closed), 0, 1, 3, 5 and 6 win and
-    // 2 and 4 do not, so one, beside 0. With the cutter made fast astern of her prize while she lies by (2026-12-18,
-    // seed 27205: she had drifted 18 cables off), only 3 and 6 win both and hail the Furet; so three. With T105 (sails
-    // holed by their size, the careful French captain by the manual, 2026-12-18), 1, 2, 4, 6, 7 and 8 do and 0, 3 and 5
-    // do not (the Furet struck two cables to windward, beyond hail, and the sloop could not work up to her in light
-    // airs); so seven, between two that do. With T114 (she comes in her own time, our colours hoisted on her beam, and
-    // the alarm given an hour later than before), seven still wins; the others were not tried again. With T164 (a French
-    // captain bringing his broadside to bear wears for it rather than stand on, 2026-12-20), 0, 1, 2, 5, 6 and 8 pass
-    // and 3, 4 and 7 do not; so six, between two that do. With T141 (the Albatross at six points, and the station kept
-    // on a vessel making a little way, the gun-brig hove to forereaching), 0 to 5, 7 and 8 pass and 6 does not; so three.
-    // With T177 (he keeps his station by a slow vessel, and she holds her course for him), 0, 1, 3 and 5 pass and 2, 4,
-    // 6, 7 and 8 do not; three still.
-    say(s, "wait 3", log);
-    // The alarm is given: the escorts know us. Down on the gun-brig.
-    say(s, "close the Vigilante", log);
+    // Two minutes to see the prize crew settled before going down on the lugger. A fixed script at a fixed seed: the
+    // fight is won or lost on the dice by when it begins, and any change to the timeline before it may move this. The
+    // plan was the gun-brig first until T171 (its waits are in this file's history). Since then the lugger, once he has
+    // struck, runs to windward and is not caught: over seeds 1 to 20 in real damage the old plan met par at 2, and the
+    // lugger first with round shot at 19 (15 after T177; the-escorts-together.md, "The weatherly one, measured"). At seed
+    // 1, waits of 1, 2, 5, 7 and 8 minutes make par and 0, 3, 4 and 6 do not; so two, beside one.
+    say(s, "wait 2", log);
+    // The alarm is given: the escorts know us. Down on the lugger, while the gun-brig keeps her here.
+    say(s, "close the Furet", log);
     // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).
-    until(s, (w) => range(w, "vigilante") < 600, log, 90);
+    until(s, (w) => range(w, "furet") < 600, log, 90);
     say(s, "run out the starboard guns", log);
     say(s, "run out the larboard guns", log);
+    say(s, "fire at the Furet as they bear", log);
+    say(s, "keep station on the Furet's larboard beam, a cable off", log);
+    until(s, (w) => beaten(w, "furet"), log, 150);
+    expect(log.join("\n")).toContain("Furet has hoisted her colours and is clearing for action, sir.");
+    expect(beaten(s.clock.world, "furet")).toBe(true);
+    expect(beaten(s.clock.world, "vigilante")).toBe(false);
+
+    say(s, "close the Vigilante", log);
+    until(s, (w) => range(w, "vigilante") < 600, log, 90);
     say(s, "fire at the Vigilante as they bear", log);
     say(s, "keep station on the Vigilante's larboard beam, half a cable off", log);
-    // In this light air the brig is four kilometres off when the alarm reaches her: an hour and more to close her.
-    until(s, (w) => beaten(w, "vigilante"), log, 150);
-    expect(log.join("\n")).toContain("Vigilante has hoisted her colours and is clearing for action, sir.");
+    const second = until(s, (w) => beaten(w, "vigilante"), log, 150);
     expect(beaten(s.clock.world, "vigilante")).toBe(true);
-
-    say(s, "fire at the Furet as they bear", log);
-    say(s, "keep station on the Furet's larboard beam, half a cable off", log);
-    // Close-hauled she out-sails us, and raking her takes two hours at seed 1 (MM4; MM7 sets the demo again).
-    const second = until(s, (w) => beaten(w, "furet"), log, 150);
-    expect(beaten(s.clock.world, "furet")).toBe(true);
     expect(parMet(s.clock.world)).toBe(true);
     expect(say(s, "status", log)).toMatch(/2 of 2 escorts struck/);
 
-    // The day waits for the struck escorts to be taken (T79): the Furet, close aboard, is hailed to send her boat; the
-    // Vigilante, left astern, is not taken, and the day ends an hour after she struck (or with the fog).
+    // The day waits for the struck escorts to be taken (T79): the Vigilante, close aboard, is hailed to send her boat; the
+    // Furet, left astern, is not taken, and the day ends an hour after she struck (or with the fog).
     expect(s.clock.world.convoy!.ended).toBeNull();
-    // Struck just beyond hail (T125: the escorts fight under topsails, and the Furet's last minutes move), the master
-    // offers to close her; yes, and hailed once she is within it.
-    let hail = say(s, "hail the Furet to send her boat", log);
+    // Struck just beyond hail, the master offers to close her; yes, and hailed once she is within it.
+    let hail = say(s, "hail the Vigilante to send her boat", log);
     if (/Shall I close her\?/.test(hail)) {
       say(s, "yes", log);
-      until(s, (w) => range(w, "furet") < 0.9 * CABLE, log, 20);
-      hail = say(s, "hail the Furet to send her boat", log);
+      until(s, (w) => range(w, "vigilante") < 0.9 * CABLE, log, 20);
+      hail = say(s, "hail the Vigilante to send her boat", log);
     }
-    expect(hail).toMatch(/Furet/);
+    expect(hail).toMatch(/Vigilante/);
     const end = second + until(s, (w) => !!w.convoy!.ended, log, 360);
-    expect(end).toMatch(/After an action, Vigilante and Furet struck to the sloop, but (?:the fog came down before I could|I could not) take possession of the Vigilante\./);
-    expect(end).toMatch(/Furet[^.]*taken possession of/);
+    expect(end).toMatch(/After an action, Vigilante and Furet struck to the sloop, but (?:the fog came down before I could|I could not) take possession of the Furet\./);
+    expect(end).toMatch(/Vigilante[^.]*taken possession of/);
     expect(end).toMatch(/vessels? of the convoy, [^.]*Marie-Jeanne, (?:was|were) taken possession of/);
     expect(end).toContain("with great satisfaction");
     expect(s.clock.world.convoy!.firedUnderFalseColours).toBe(false);

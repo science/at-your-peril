@@ -849,11 +849,11 @@ was decided.
   plan, which keeps the orders she has given. `routines.ts`: `runWindward`, and `shotAndAim`'s ball at the rigging.
 - **Her support of the brig:** `closesOn` and `quarterBeam` (`consort.ts`), `RuleFacts.consort.pressed` and `relieving`
   (`captain-rules.ts`), and raking among her options while she relieves him (`planOptions`).
-- **To re-seed on T141's hull before landing:** three games that her support of the brig moves on today's hull:
-  `escorts-together.test.ts` (her quarter, seed 3), `first-command-strategies.test.ts` (the straight fight in real damage,
-  seed 1) and `first-command-demo.test.ts` (through to par).
+- **The demo's plan is changed, not its seed:** the lugger first with round shot, then the brig (`first-command-demo.test.ts`,
+  `first-command-real.test.ts`). The brig first, the lugger away and the day won in part is played in
+  `first-command-strategies.test.ts`. `escorts-together.test.ts` holds her to the weather quarter and near the brig (seed 7).
 - **Her stern guns:** `LUGGER.chasers`, and `chaseWanted`'s `running` (`chasers.ts`), asked by `workChasers`.
-- **Why the last two of those games are lost** (traced on today's hull): the brig boards and takes the sloop, much cut up,
+- **Why the brig-first scripts lost** (traced before T141's hulls): the brig boards and takes the sloop, much cut up,
   after the lugger has lain within three cables of her for half an hour and more, unanswered: 30 of our men fell to her
   against 8 before at the straight fight, 19 against 6 in the demo. Nearly all by broadsides and close grape, not by raking.
   The player is told of her fire and her grape, and asked whether to call away the boarders; the scripts answer nothing and
@@ -861,13 +861,18 @@ was decided.
   `watchRelief` in `consort.ts`), and that she rakes us while we fight the brig (`rakesComing` in `lieutenant.ts`, any enemy
   `ableToRake`; in an exercise, the ship we fight alone, as before). A question about one ship's rake goes with her.
   The turn he offers from the ship we fight, if it opens us to the other, says so (`openTo`).
-- **It needs T141:** before it `estimateWeatherliness` gives every class of the level 56.25 degrees, and she must lie three
-  closer than the sloop. The tests give the ships their own figures.
+- **It rests on T141:** the sloop and the brig lie at 67.5 degrees and she at 56.25; she must lie three closer than the
+  sloop. The unit tests give the ships their own figures.
 - **Found on the way:** our guns silent five minutes, she took us for beaten and turned back from her flight to board us
   (`press.ts` now leaves a ship to windward out of it); steering at the sloop's bearing each look, she altered course for
   every yaw; and in light airs she tacked away with too little way and hung in stays four minutes.
 - **The measure** (`scripts/escorts.ts`): each game's line says for how many of the minutes the brig fought the lugger lay
-  within four cables of him, what she did to windward or to leeward once he struck, and whether she got away.
+  within four cables of him, what she did to windward or to leeward once he struck, and whether she got away. The plans
+  `demo`, `hunt` and `hunt-chain` are new. The figures: `docs/review/lugger-first-measure.md`.
+- **Found:** an order to close or fire on "the Furet" before she is made out stays on the sail first taken for her when
+  the Furet is made out further off, and nobody says so (T184). Nobody says a chase can't be caught, or offers to go back
+  for the struck brig (T185).
+- **No harm, said once** (`seen.ts`, `unhurtAt`): of a ship unhurt he says it again only once a gun has been fired between us.
 
 ### T173 part 5: a quicker ship's step (T16 round two) (2026-12-21, perf-survey worktree)
 
