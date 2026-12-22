@@ -595,6 +595,28 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T186: the ten minutes lost in closing the brig, found and mended (2026-12-22, closing-her worktree)
+
+Since T177 the sloop took a median of 22 minutes, for 12, from "close the Vigilante" to within 600 m of her, in the 13 of the
+first 20 ruse games where the Marie-Jeanne is taken. Each game was traced minute by minute in the trees before and after T177.
+
+- **The cause is older than T177.** "Letting her come" (`lettingHerCome`, `src/crew/station.ts`; Q6, 2026-12-11) took a ship
+  abaft his beam for coming on if half a knot of her way was toward us. The brig was standing past a mile off. With the
+  gauge he kept her course and asked for one knot, but in action he keeps three (`ACTION_WAY_KN`), which was her speed or
+  more, and so he kept her company at the same range: 92 minutes at seed 20. T177 changed nothing in the close. It left him
+  hove to or on the brig's own tack when the order came, which is where the old fault shows.
+- **Mended:** she is coming on only if she would pass within three cables of us as we lie (`PASSES`), and gains on the least
+  way he keeps. The mean time, before T177, after it and mended: 16.5, 28.5 and 12.4 minutes; the medians 12, 22 and 14.
+- **Also mended:** `giveWay` (`src/orders/give-way.ts`) took up a boat abaft his beam and dropped her at the next step as
+  past, so he said "Bearing up to clear the cutter" up to 78 times in a game, his helm order changing each time.
+- **The fights are not won by it.** The ruse in real damage, coordinated, seeds 1 to 60, before T177, after it and mended:
+  won 51, 48 and 46; par 32, 26 and 22; merchants escaped 107, 143 and 143. By twenties the wins are 19, 15, 15; 17, 18, 15;
+  and 15, 15, 16. The wins are within chance (51 against 46: p about 0.35), and the 19 at seeds 1 to 20 that began this
+  ticket was a lucky twenty. Par is lower by ten in sixty (p about 0.1): not shown to be chance, and not shown to be real.
+  The escapes are T177's own, as its entry says. `straight`, seeds 1 to 20: 16 won, as before. No script was tuned to win.
+- **The demo in real damage** (`first-command-real.test.ts`) waits seven minutes and not five. Of the waits from 0 to 8, five
+  make par with the mend and six without.
+
 ### Mission 2's landing nights played, and small faults mended (2026-12-22, landing-nights worktree)
 
 The three nights played through the career in ordinary words, offline. What was found, what was mended and the eight
