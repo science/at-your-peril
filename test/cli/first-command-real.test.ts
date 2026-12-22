@@ -52,9 +52,9 @@ describe("the first command's demo script in real damage", () => {
     until(s, (w) => state(w, "marie-jeanne") === "struck", log, 30);
     say(s, "send the cutter to take possession of the Marie-Jeanne", log);
     expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 30)).toContain("Marie-Jeanne is ours, sir");
-    // Two minutes to see the prize crew settled, then the lugger first, and the gun-brig after (T171;
-    // first-command-demo.test.ts). At seed 1 every wait from 0 to 8 minutes makes par but 3 and 6; so two, as there.
-    say(s, "wait 2", log);
+    // Six minutes to see the prize crew settled, then the lugger first, and the gun-brig after (T171;
+    // first-command-demo.test.ts). At seed 1 every wait from 0 to 8 minutes makes par but 2 (T186); six lies between two that do.
+    say(s, "wait 6", log);
 
     say(s, "close the Furet", log);
     // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).

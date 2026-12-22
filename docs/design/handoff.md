@@ -614,8 +614,16 @@ first 20 ruse games where the Marie-Jeanne is taken. Each game was traced minute
   and 15, 15, 16. The wins are within chance (51 against 46: p about 0.35), and the 19 at seeds 1 to 20 that began this
   ticket was a lucky twenty. Par is lower by ten in sixty (p about 0.1): not shown to be chance, and not shown to be real.
   The escapes are T177's own, as its entry says. `straight`, seeds 1 to 20: 16 won, as before. No script was tuned to win.
-- **The demo in real damage** (`first-command-real.test.ts`) waits seven minutes and not five. Of the waits from 0 to 8, five
-  make par with the mend and six without.
+- **So the ten minutes are found and mended, and they do not explain T177's lower par.** Par went from 32 to 26 with T177 and
+  did not come back when the close was mended: 22. Its cause has not been found.
+- **The lugger-first plan** (`hunt`, T171's, seeds 1 to 20, real damage, coordinated), on `main` with T171, without this and with
+  it: won and par 15, then 14. Seeds 2 and 20 were lost with it and seed 15 won; seven games are the same. Our men out 45.6,
+  then 47.3; merchants escaped 42, then 40. The coordinator's decision, 2026-12-22: it lands, for a master who keeps his
+  distance when told to close is a plain fault, and one game in twenty says nothing against mending it.
+- **The demo at seed 1,** of the waits from 0 to 8 minutes before the lugger is closed: in real damage eight of nine make par
+  (not 2), where seven did without this (not 3 or 6); in umpires' damage seven of nine (not 5 or 8), where five did. Both
+  demo tests play in real damage: `createFirstCommand` sets it, and `first-command-demo.test.ts` sets nothing else, though its
+  note gave the umpires' waits. It now waits four, and `first-command-real.test.ts` six. No test plays the demo in umpires' damage.
 
 ### Mission 2's landing nights played, and small faults mended (2026-12-22, landing-nights worktree)
 
