@@ -2559,6 +2559,23 @@ In the recorded fight, at 125 m, our seven balls were first seen 79 to 115 m fro
 have the frame say which ship fired when the captain could see it. The new naval view mends it for itself. Like T188 this waits until the user has judged T183;
 if the new view is not taken, mend both together.
 
+### T191. Keeping station on a ship lying to, the master drifts off and never goes back (at-your-peril-9a, after T189) (found in T189, 2026-12-22)
+
+Told to keep station on a ship that is hove to, he may heave to astern of her and then drift: from 390 m to 890 m in 50 minutes, with no move
+to go back and no word to the captain. He should see that he is off his station, fill and stand back to it, and heave to again; if he cannot
+keep it lying to, he says so. How far off he lets her get before he moves is a judgement: start from the bounds `keeping-station.md` has for
+a ship under way. Show it on a small world test first. It must not set him filling and backing every few minutes.
+
+### T192. The scripted games in the tests should wait for what happens, not for the clock (at-your-peril-9a, after T191) (found in T189, 2026-12-22)
+
+T189 made eight scripted games fail, none for a fault in the game: six were moved to another seed. Over seeds 1 to 8 the eight hold in 22 to 26
+games of 64, and `first-command-demo`, `prize-signals` and `escorts-together` at one seed of eight each. A test that holds at one seed tests the
+luck of that seed, and every change to how a ship sails costs a session an hour of looking for a new one. Let the scripts give each order when
+the game shows that the time has come (she stands towards us, the prize is manned, the officer has asked), as the REPL's words and `runUntil`
+allow, and keep a time limit only as a guard. Take the three worst first. Each must still prove what it was written to prove: say in the landing what that is
+for each, and at how many seeds of eight it holds before and after. Change nothing in the game to suit a test. The demo that the user types at a UAT
+gets the same treatment in its written form: what to wait for, and not how many minutes.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
