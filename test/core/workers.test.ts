@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { inOrder, shareTasks } from "../../src/core/workers.ts";
+import { inOrder, shareTasks, WORKER_MB } from "../../src/core/workers.ts";
 
 // Tasks shared among worker processes (src/core/workers.ts; T173 parts 3 and 4): the sail tables' trials, the fight
 // measure's games and the matches are each a list of tasks that do not depend on one another.
@@ -33,12 +33,17 @@ describe("tasks shared among worker processes", () => {
     expect(withs).toEqual([{ cls: "cutter" }, { cls: "cutter" }]);
   }, 60_000);
 
-  it("caps each worker's heap as a test worker's is", async () => {
+  it("limits each worker's heap as a test worker's is", async () => {
+    // 2,048 MB of old space and three 16 MB semi-spaces (T173 part 6): under 2,048 MB the game runs slower.
     let heap = 0;
     await shareTasks<number, Answer>(WORKER, [4], 1, (_, r) => { heap = r.heapMb; }, loader);
-    expect(heap).toBeGreaterThan(383);
-    expect(heap).toBeLessThan(450);
+    expect(heap).toBeGreaterThan(2047);
+    expect(heap).toBeLessThan(2150);
   }, 60_000);
+
+  it("says what a worker asks of the gate: 350 MB", () => {
+    expect(WORKER_MB).toBe(350);
+  });
 
   it("fails when a task fails, and leaves no worker running", async () => {
     const pids = new Set<number>();

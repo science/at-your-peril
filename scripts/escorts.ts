@@ -48,7 +48,7 @@ import { compassName } from "../src/core/angles.ts";
 import { fileURLToPath } from "node:url";
 import { availableParallelism } from "node:os";
 import { grantedWorkers, throughGate } from "../src/core/gate.ts";
-import { inOrder, isWorker, serveTasks, shareTasks, type ShareOptions } from "../src/core/workers.ts";
+import { inOrder, isWorker, serveTasks, shareTasks, WORKER_MB, type ShareOptions } from "../src/core/workers.ts";
 import { flatCalm } from "../src/weather/wind.ts";
 import { companyFor } from "../src/crew/company.ts";
 import { captainDown } from "../src/orders/wounded.ts";
@@ -280,11 +280,8 @@ export async function playGames(tasks: readonly GameTask[], jobs: number, done: 
   await shareTasks<GameTask, Game>(fileURLToPath(import.meta.url), tasks, jobs, done, opts);
 }
 
-/**
- * What the gate is asked for each worker playing games, in megabytes, and for the processes that only wait for them.
- * Measured with four workers playing twelve whole games: 234 MB the largest process, 1,286 MB the whole tree.
- */
-const GAME_WORKER_MB = 300, WAITING_MB = 400;
+/** What the gate is asked for the processes that only wait for the workers, in megabytes. A worker asks `WORKER_MB`. */
+const WAITING_MB = 400;
 
 if (import.meta.url === `file://${process.argv[1]}` && isWorker()) {
   serveTasks(playTask);
@@ -312,7 +309,7 @@ if (import.meta.url === `file://${process.argv[1]}` && isWorker()) {
   // for the suite. With one job it plays the games itself.
   const most = Math.max(1, Math.min(tasks.length, jobsAsked || availableParallelism() - 1));
   const label = `the fight measure ${process.argv.slice(2).join(" ")}`.trim();
-  await throughGate(most === 1 ? { mb: 640, label } : { mb: WAITING_MB, cores: 0, workers: [1, most], mbEach: GAME_WORKER_MB, background: true, label });
+  await throughGate(most === 1 ? { mb: 640, label } : { mb: WAITING_MB, cores: 0, workers: [1, most], mbEach: WORKER_MB, background: true, label });
   const jobs = most === 1 ? 1 : grantedWorkers(most);
   // A group is one plan, damage and escorts over every seed: its heading before its first game, its sum after its last.
   const games: Game[] = [];

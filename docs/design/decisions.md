@@ -3,6 +3,25 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-21 (T173 part 6: the workers' heap limit raised to 2,048 MB)
+
+- **A worker's heap limit is 2,048 MB, where it was capped at 384 MB** (the user's choice, passed on by the
+  coordinating session: "Raise to 2,048 MB"). It holds for a test worker (`WORKER_HEAP_MB` in `vitest.config.ts`)
+  and for a tool's worker (`WORKER_HEAP` in `src/core/workers.ts`: the sail tables, the fight measure, the matches).
+  In this Node (v24.14) any limit under 2,048 MB makes the game about 12% slower, whatever the limit is. The
+  collector is not doing more work, and the cause is not found. So the cap bought about a tenth less memory with
+  about an eighth of every test run's time.
+- **Why the trade is now the other way.** The cap was chosen in the survey's interview to keep memory down. The gate
+  (part 1) now keeps the machine's memory: a job that does not fit waits. So the cap's job is done elsewhere, and
+  its cost in time was paid on every run.
+- **A worker asks the gate for 350 MB, where it asked 300.** One figure everywhere: `each` in `scripts/test.sh`,
+  and `WORKER_MB` in `vitest.config.ts` and in `src/core/workers.ts`. The sail tables' workers asked 200 MB and now
+  ask the same 350, not measured apart.
+- **What is lost: the early stop.** A test that runs away now fills 2 GB before it fails, where it failed at 384 MB.
+  The limit is still set, and not left to V8, so that it is the same on every machine.
+- **Do not lower the limit below 2,048 MB to save memory.** Ask the gate for more for each worker if the workers
+  are found to hold more than was counted.
+
 ## 2026-12-21 (T173 part 5: a quicker ship's step)
 
 - **Only changes that leave every figure the same to the last bit.** Each was checked three ways before it was
@@ -40,6 +59,7 @@ settled questions.
   about 12% slower in this Node, in the tools and in the tests alike (the smoke set: 69 s at the cap, 60 s without,
   for 9% more memory). The cap was the user's choice in the survey's interview, for memory. Whether to trade it for
   the time is the user's to say, and the question is with the coordinator; until then one figure holds everywhere.
+  (Answered the same day: the limit is raised, part 6 above.)
 
 ## 2026-12-21 (T173 part 3: quicker sail tables; the engine's version in the fingerprint)
 

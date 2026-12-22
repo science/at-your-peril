@@ -14,11 +14,18 @@
 import { fork } from "node:child_process";
 
 /**
- * A worker's heap, capped as a test worker's is (vitest.config.ts; T173 part 2): 384 MB of old space and 16 MB
- * semi-spaces for the young. A worker holds little live data, and uncapped it keeps garbage resident that V8 has not
- * troubled to collect.
+ * A worker's heap limit, the same as a test worker's (vitest.config.ts; T173 part 6): 2,048 MB of old space and 16 MB
+ * semi-spaces for the young. In this Node any limit under 2,048 MB makes the game about 12% slower, whatever the
+ * limit is (docs/review/test-throughput.md), so it is not set lower to save memory: the gate keeps the machine's
+ * memory. A worker holds little live data and comes nowhere near it.
  */
-export const WORKER_HEAP = ["--max-old-space-size=384", "--max-semi-space-size=16"];
+export const WORKER_HEAP = ["--max-old-space-size=2048", "--max-semi-space-size=16"];
+
+/**
+ * What one worker asks of the gate, in megabytes (`mbEach`), a test worker's the same (`scripts/test.sh`). A worker
+ * playing games was 260 MB at the most under a 384 MB cap; with the limit raised it collects later and holds more.
+ */
+export const WORKER_MB = 350;
 
 export interface ShareOptions {
   /** How node is told to run TypeScript: the parent's own way by default (tsx); a test under vitest names it. */

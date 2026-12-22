@@ -595,6 +595,36 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T173 part 6: the workers' heap limit raised to 2,048 MB (2026-12-21, perf-survey worktree)
+
+- **What changed.** A worker's heap limit is 2,048 MB of old space, where it was capped at 384 MB; the young
+  space keeps its 16 MB semi-spaces. It is the user's choice of the two options in part 4's finding below. It holds
+  for a test worker (`WORKER_HEAP_MB` in `vitest.config.ts`) and for a tool's worker (`WORKER_HEAP` in
+  `src/core/workers.ts`). `test/scripts/worker-heap.test.ts` checks the limit in the worker it runs in, and that
+  the two agree; `test/core/workers.test.ts` checks a tool's worker.
+- **A worker asks the gate for 350 MB, where it asked 300.** In `scripts/test.sh` it is the one variable `each` in
+  `gate_needs`; in `vitest.config.ts` it is `WORKER_MB` (for vitest run directly); for the tools it is `WORKER_MB`
+  in `src/core/workers.ts`, which the sail table script, the fight measure and the matches all read now (the sail
+  tables' workers asked 200 MB before).
+- **Measured: the smoke set as everyone runs it** (`./scripts/test.sh smoke`: the type check and the 42 files on four
+  workers), with `scripts/suite-mem.py` round it, on dev-1:
+  - Before, at the 384 MB cap: 69 s, 260 s of tests, 1,986 MB at the peak, the largest worker 276 MB. A second run
+    took 78 s (294 s of tests, 1,892 MB) with another session's job beside it.
+  - After, at 2,048 MB: 64 s, 237 s of tests, 2,142 MB at the peak, the largest worker 397 MB. One run only, and
+    another session's check step (two workers) ran beside it.
+  - Part 4's own measure, the same 42 files with no type check, twice each way on a quiet machine: 69 s and 60 s,
+    2.0 GB and 2.2 GB.
+- **The largest worker is over what a worker asks.** It reached 397 to 430 MB for a moment, against an ask of
+  350 MB. The whole run stays inside what it asks all the same: the smoke set asks 1,024 MB and four workers at
+  350, which is 2,424 MB, and it peaked at 2,142 MB. If the whole suite is found to hold more than its ask
+  (1,024 MB and seven workers at 350, which is 3,474 MB), raise `each` and both `WORKER_MB`s; do not lower the
+  heap limit.
+- **Not measured, because the session was paused for a restart:** the smoke set a second time at the new limit;
+  the tools' workers at the new limit (how large a fight measure's or a sail table's worker grows, and how much
+  quicker 200 games or the Apollo's table come out: part 4's three-games measure says about 12%); and the whole
+  suite's peak on staging. `python3 scripts/suite-mem.py -- <command>` measures each.
+- **If a test file runs out of heap** it is a runaway now, not a small cap: find what it keeps.
+
 ### T173 part 5: a quicker ship's step (T16 round two) (2026-12-21, perf-survey worktree)
 
 Nothing in the game changes, to the last bit: the golden check was saved before and is unchanged after each of the
@@ -698,8 +728,8 @@ Nothing in the game changes. The tools that play many whole games now share them
     69 s, 260 s of tests, 2.0 GB at the peak, the largest worker 272 MB; with the limit at 2,048 MB 60 s, 223 s of
     tests, 2.2 GB at the peak, the largest worker 430 MB. So the cap costs 13% of the time and saves 9% of the
     memory. The 1 GB cap of 2026-12-17 was under the step too, so the cost is not new with part 2.
-  - **Not acted on.** Part 2's cap stands, in the tests and in these workers, until the user says which is wanted:
-    the question is with the coordinator. The limit for the tests is `WORKER_HEAP_MB` in `vitest.config.ts`, and
+  - **Acted on in part 6, above: the limit is 2,048 MB.** As this part landed, part 2's cap stood, in the tests and
+    in these workers, and the question was with the coordinator. The limit for the tests is `WORKER_HEAP_MB` in `vitest.config.ts`, and
     for the tools' workers `WORKER_HEAP` in `src/core/workers.ts`.
 
 ### T173 part 3: quicker sail tables, and the engine's version in their fingerprint (2026-12-21, perf-survey worktree)
@@ -755,6 +785,8 @@ Nothing in the game changes: the golden check is the same before and after, and 
 
 ### T173 part 2: smaller test workers (2026-12-21, perf-survey worktree)
 
+- **Superseded by part 6, above: the limit is now 2,048 MB and a worker is reckoned at 350 MB.** What follows is
+  as part 2 landed.
 - **A test worker's heap is capped at 384 MB of old space and 16 MB semi-spaces** (`vitest.config.ts`,
   `WORKER_HEAP_MB` and `WORKER_YOUNG_MB`); it was 1 GB. V8 collects lazily while a heap may grow, so the larger cap
   kept garbage resident. Why it is safe: the most any heap grew to in a whole run was 239 MB.

@@ -10,15 +10,19 @@ import { defineConfig } from "vitest/config";
  * free) one suite each: 7 workers 374 s, 10 workers 298 s, 12 workers 438 s with under 1 GB left free. So 10 there;
  * 4 on 8 cores.
  */
-// 300 MB a worker since the heap was capped at 384 MB (T173 part 2): the largest worker measured was 251 MB on eight
-// heavy files and 275 MB on the smoke set, where it was 359 and 365 MB under a 1 GB cap. It was 450.
-const WORKER_MB = 300;
+// 350 MB a worker since the heap limit was raised to 2,048 MB (T173 part 6): the smoke set's four workers, vitest's
+// own process and the type check peaked at 2.2 GB together, the largest worker at 400 to 430 MB for a moment. It was
+// 300 MB under a 384 MB cap, and 450 before that.
+const WORKER_MB = 350;
 const MARGIN_MB = 2048;
-// A worker's heap: 384 MB of old space and a young space of 16 MB semi-spaces (T173 part 2). The most any heap grew
-// to in a whole run was 239 MB (docs/review/test-throughput.md), so the cap leaves room; what it removes is slack. V8
-// collects lazily while the heap may still grow, and with a gigabyte to grow into a worker kept garbage resident.
-// If a test file runs out of heap, raise WORKER_HEAP_MB for the whole pool and name the file here.
-const WORKER_HEAP_MB = 384;
+// A worker's heap limit: 2,048 MB of old space and a young space of 16 MB semi-spaces (T173 part 6, the user's
+// choice, 2026-12-21). In this Node (v24.14) any limit under 2,048 MB makes the game about 12% slower, whatever the
+// limit is, and the collector is not doing more work; the cause is not found (docs/review/test-throughput.md, "What
+// the cap costs in time"). The smoke set took 69 s under a 384 MB cap and 60 s at this limit, for about a tenth more
+// memory. Do not lower it below 2,048 to save memory: the gate (scripts/gate.sh) is what keeps the machine's memory
+// now. It is still set, and not left to V8, so that it is the same on every machine. The most any heap grew to in a
+// whole run was 239 MB, so no test file comes near it. The tools' workers have the same (src/core/workers.ts).
+const WORKER_HEAP_MB = 2048;
 const WORKER_YOUNG_MB = 16;
 const cores = availableParallelism();
 // At least four (two on a small machine): a suite started while memory is short is slow, not stopped.
@@ -27,9 +31,8 @@ const workers = Math.max(Math.min(4, Math.floor(cores / 2)), Math.min(Math.floor
 export default defineConfig({
   test: {
     include: ["test/**/*.test.ts"],
-    // A worker's live heap is about 60 to 150 MB (measured 2026-12-17); V8 would otherwise let each grow
-    // toward a ceiling it sets from the machine's memory, 2.2 GB here, before it collects hard. Capped,
-    // a runaway test fails at 384 MB instead of taking two gigabytes from the machine.
+    // A worker's live heap is about 60 to 150 MB (measured 2026-12-17). The limit is far above that on purpose
+    // (WORKER_HEAP_MB, above): a test that runs away fails at two gigabytes, and the gate has counted the rest.
     pool: "forks",
     poolOptions: { forks: { execArgv: [`--max-old-space-size=${WORKER_HEAP_MB}`, `--max-semi-space-size=${WORKER_YOUNG_MB}`] } },
     // Vitest starts all of them at once, at about 60 MB each when idle; `./scripts/test.sh check` asks

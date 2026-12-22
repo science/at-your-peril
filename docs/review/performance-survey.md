@@ -409,6 +409,10 @@ Each part's entry in `docs/design/handoff.md` has what was built, where it lives
   slower in this Node, and the collector's pauses do not account for it. The smoke set takes 69 s at part 2's cap
   and 60 s with the limit at 2,048 MB, for 9% more memory at the peak (2.2 GB where it was 2.0 GB). The figures are
   in the handoff entry for part 4. The choice between the memory and the time is the user's.
+- **Part 6, the heap limit raised** (2026-12-21, the user's choice): a worker's heap limit is 2,048 MB, in the tests
+  and in the tools' workers, and a worker asks the gate for 350 MB. The smoke set with its type check took 69 s at
+  the cap and 64 s at the new limit, 1,986 MB and 2,142 MB at the peak. Part 2's cap is gone; its other finding,
+  that a worker's live heap is 60 to 150 MB, stands.
 
 ## Faults found on the way
 

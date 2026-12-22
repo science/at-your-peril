@@ -610,9 +610,10 @@ when it starts, between its fewest and its most: one to four for a `check`, two 
 `scripts/gate.sh --mb <megabytes> --cores <n> --label "<what it is>" -- <command>`.
 
 coord runs the whole suite on staging one suite at a time, under `flock /tmp/ayp-suite.lock` (`.coord.json`'s
-`suiteLock`); that suite asks the gate like any other run. Each worker's heap is capped at 384 MB (`vitest.config.ts`;
-T173 part 2, decisions.md, 2026-12-21): if a test file runs out of heap, raise the cap for the whole pool there and
-name the file. A test may take
+`suiteLock`); that suite asks the gate like any other run. Each worker's heap limit is 2,048 MB
+(`WORKER_HEAP_MB` in `vitest.config.ts`; T173 part 6, decisions.md, 2026-12-21): under 2,048 MB this Node runs the game
+about 12% slower, so do not lower it to save memory; the gate keeps the machine's memory, and a worker asks it for
+350 MB. A test file that runs out of heap at 2 GB is a runaway: find what it keeps. A test may take
 five minutes before it times out: a guard against a hang, not a measure. A session that wants the whole suite for
 itself (a broad refactor) runs it under the same lock: `flock /tmp/ayp-suite.lock ./scripts/test.sh`. Where the memory and
 time go, and the tools to measure them (`scripts/memsample.sh`, `scripts/suite-mem.py`,

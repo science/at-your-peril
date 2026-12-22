@@ -17,7 +17,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { grantedWorkers, throughGate } from "../core/gate.ts";
-import { inOrder, isWorker, serveTasks, shareTasks, type ShareOptions } from "../core/workers.ts";
+import { inOrder, isWorker, serveTasks, shareTasks, WORKER_MB, type ShareOptions } from "../core/workers.ts";
 import { AnthropicCaptain, LiveCaptainMind, TypeSafeCaptain } from "../command/captain-mind.ts";
 import { loadKeys } from "../command/keys.ts";
 import { engageOrders } from "../exercise/par.ts";
@@ -217,11 +217,8 @@ export async function playMatches(setups: readonly MatchSetup[], jobs: number, d
   await shareTasks<MatchSetup, MatchReport>(fileURLToPath(import.meta.url), setups, jobs, done, opts);
 }
 
-/**
- * What the gate is asked for each worker playing matches, in megabytes, and for the processes that only wait for
- * them: the fight measure's figures (scripts/escorts.ts), whose games are longer and hold more ships.
- */
-const MATCH_WORKER_MB = 300, WAITING_MB = 400;
+/** What the gate is asked for the processes that only wait for the workers, in megabytes. A worker asks `WORKER_MB`. */
+const WAITING_MB = 400;
 
 async function main(argv: string[]): Promise<void> {
   const flag = (f: string) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : undefined; };
@@ -252,7 +249,7 @@ async function main(argv: string[]): Promise<void> {
   // paid service and they are played in turn, in this process.
   const most = mind ? 1 : Math.max(1, Math.min(seeds.length, Number(flag("--jobs")) || availableParallelism() - 1));
   const label = `matches ${argv.join(" ")}`.trim();
-  await throughGate(most === 1 ? { mb: 640, label } : { mb: WAITING_MB, cores: 0, workers: [1, most], mbEach: MATCH_WORKER_MB, background: true, label });
+  await throughGate(most === 1 ? { mb: 640, label } : { mb: WAITING_MB, cores: 0, workers: [1, most], mbEach: WORKER_MB, background: true, label });
   if (mind) for (const seed of seeds) tell(await liveMatch({ seed, ...pairing }, mind));
   else await playMatches(seeds.map((seed) => ({ seed, ...pairing })), most === 1 ? 1 : grantedWorkers(most), inOrder<MatchReport>(seeds.length, (_, r) => tell(r)));
   const sum = summaryLines(reports);

@@ -141,21 +141,21 @@ The budget is the machine's memory less 3 GB (8,864 MB on dev-1) and every core 
 **Who asks, and for what.** The figures are the peaks measured in the survey, rounded up.
 
 - The type check alone: 1,024 MB and one core.
-- A `check` step: 1,024 MB for the type check and vitest's own process, and 300 MB and a core for each worker, one
+- A `check` step: 1,024 MB for the type check and vitest's own process, and 350 MB and a core for each worker, one
   worker for each file named up to four. One file is 1,324 MB and two cores.
-- The smoke set: 1,024 MB, and two to four workers at 300 MB (2,224 MB with four).
-- The whole suite: 1,024 MB, and four to seven workers at 300 MB (3,124 MB with seven). coord's suite on staging
+- The smoke set: 1,024 MB, and two to four workers at 350 MB (2,424 MB with four).
+- The whole suite: 1,024 MB, and four to seven workers at 350 MB (3,474 MB with seven). coord's suite on staging
   is this run, so it holds its share of the budget like any other job.
-- An area's tests (`./scripts/test.sh test/orders`): 384 MB, and one to seven workers at 300 MB.
+- An area's tests (`./scripts/test.sh test/orders`): 384 MB, and one to seven workers at 350 MB.
 - (A worker was asked at 350 to 400 MB until part 2 capped its heap the same day; see "Smaller workers" below.)
 - A browser test (`deck`, `viz`): 2,304 MB and three cores. It now runs its one file on one worker, where it used
   to start seven.
 - A tool of one process (`golden`, `bench`, `profile`, `keeper`, `ways`, `stages`, `balance`): 640 MB and one core.
 - The fight measure (`escorts`) and the coded matches (`src/cli/match.ts`), since part 4: 400 MB, and one worker for
-  each game up to eleven, at 300 MB and a core each, as background work (below). `./scripts/test.sh escorts` asks
+  each game up to eleven, at 350 MB and a core each, as background work (below). `./scripts/test.sh escorts` asks
   nothing itself: the tool asks, because only it knows how many games it has. With `--jobs 1`, and for the paid
   matches, which are played in turn: 640 MB and one core.
-- The sail table script: 400 MB, and one to eleven workers at 300 MB and a core each (`SAIL_TABLE_JOBS` sets a
+- The sail table script: 400 MB, and one to eleven workers at 350 MB and a core each (`SAIL_TABLE_JOBS` sets a
   lower most). It asks as background work (below), so on dev-1 it is given seven workers at most.
 
 A job that names a range of workers is given as many as fit at the moment it starts, and waits only when its fewest
@@ -239,7 +239,7 @@ given decides how much dead data it keeps resident, as well as how much live dat
 - `test/scripts/worker-heap.test.ts` reads the limit of the worker it runs in, so a config that stops applying the
   cap fails a test.
 
-## What the cap costs in time (found 2026-12-21 in T173 part 4; not acted on)
+## What the cap costs in time (found 2026-12-21 in T173 part 4; the limit raised to 2,048 MB in part 6)
 
 A heap limit under 2,048 MB makes the game run slower in this Node (v24.14), whatever the limit is, and the
 collector is not doing more work. The step is sharp: three whole games in one process take 31.5 s with the limit at
@@ -255,9 +255,14 @@ The smoke set's 42 files on four workers, each way twice, on a quiet machine:
 
 So the cap costs 13% of the time and saves 9% of the memory. The 1 GB cap of 2026-12-17 was under the step as
 well, so the cost is as old as that cap. What the limit at 2,048 MB would lose is the early stop: a test that runs
-away would fill 2 GB before it failed, where it now fails at 384 MB. If the limit is raised, the gate should be
-asked for about 350 MB a worker where it is asked for 300 (the whole suite on seven workers peaked at 3.2 to 3.5 GB
-before any cap below 1 GB).
+away would fill 2 GB before it failed, where it failed at 384 MB under the cap.
+
+**The limit was raised to 2,048 MB the same day (T173 part 6, the user's choice), and a worker now asks the gate for
+350 MB where it asked 300.** The whole suite on seven workers peaked at 3.2 to 3.5 GB before any cap below 1 GB,
+and it now asks 3,474 MB. The smoke set as everyone runs it, with the type check, took 69 s at the cap (1,986 MB at
+the peak, the largest worker 276 MB) and 64 s at the new limit (2,142 MB, the largest worker 397 MB), the second
+with another session's check step beside it. The figures above in this file that say 300 MB a worker and a 384 MB
+cap are as they were measured then. Do not lower the limit below 2,048 MB to save memory: raise what a worker asks.
 
 ## The heap, file by file (one full run, 2026-12-17)
 

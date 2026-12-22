@@ -27,7 +27,7 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { POINT } from "../core/angles.ts";
 import { grantedWorkers, throughGate } from "../core/gate.ts";
-import { isWorker, serveTasks, shareTasks, type ShareOptions } from "../core/workers.ts";
+import { isWorker, serveTasks, shareTasks, WORKER_MB, type ShareOptions } from "../core/workers.ts";
 import type { SpillState } from "../crew/speed-keeper.ts";
 import { SHIP_CLASSES } from "../ship/classes/index.ts";
 import type { ShipClass } from "../ship/types.ts";
@@ -277,12 +277,9 @@ async function generateLaddersShared(cls: ShipClass, t: SailTable, jobs: number,
   return pickLadders(cls, t, states);
 }
 
-/** What the gate is asked for each worker, in megabytes: the largest measured was 172 MB (the Apollo, seven workers). */
-const WORKER_MB = 200;
-
 /**
  * A table's tasks shared among `jobs` worker processes, each this file run again with `--worker` (`shareTasks` in
- * core/workers.ts: one task at a time to each worker, the heaps capped). `done` is called with each task's index and
+ * core/workers.ts: one task at a time to each worker). `done` is called with each task's index and
  * result, in whatever order they come back; every trial starts from its own fixed seed, so the order changes nothing.
  */
 export function shareAmong(cls: ShipClass, kind: "cell" | "ladder", tasks: readonly (CellTask | LadderTask)[], jobs: number, done: (i: number, result: unknown) => void, opts: ShareOptions = {}): Promise<void> {
