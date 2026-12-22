@@ -617,7 +617,17 @@ to other seeds. Now each order waits for what was said or seen. Nothing in the g
     had leaned on what seed 1 draws. A warning shot may fall wide, and then the first lieutenant must say so.
 - **Found on the way:** the lugger holds the weather quarter only while the brig has not recalled her. All ten looks at which she lay to
   leeward, over 18 seeds, were while she was recalled. The old test counted those too.
-- **The demo as typed at a UAT** (`docs/review/first-command-overnight.md`) says what to wait for before each order.
+- **The demo as typed at a UAT** (`docs/review/first-command-overnight.md`) says what to wait for before each order. It was typed through
+  with `play.ts` at seeds 4 and 84949 in real damage, and corrected where the words or the questions differed.
+- **Met in that play:**
+  - *Mended:* the master, his question about the courses unanswered, shortens her to fighting sail himself. He then said the Furet had the heels
+    of us "under fighting sail, as you ordered". He now says "as I shortened her for action" (`SailCeiling.own`).
+  - *Not mended:* told to send the cutter, the first lieutenant leaves his own "Shall I send the cutter?" standing.
+  - *Not mended:* on the landing's 29th (seed 3) the master hove to twice short of a mile north of the cove, 22 cables and then 11, though the
+    wind was light. He says "No bottom with the hand line" and in the next line offers to anchor in "Twenty-five fathoms, sand", which is
+    the chart's figure. The first lieutenant advises buoying the cable, and `buoy the cable` then gets "We're not at anchor, sir"; `yes` does both.
+  - The landing's night played through by its guide page: the light at eight, anchored, the cutter away at 20:28 and back at 22:22, all
+    four landed, and `stand out to sea` ended the night.
 
 ### T191: keeping station on a ship lying to (2026-12-22, one-course worktree)
 
@@ -631,6 +641,9 @@ Told to keep station on a prize under bare poles, he hove to near her, dropped f
   and in one case of the small world stood on for ever. By a ship lying to he now keeps three knots to turn (`BACK_KN`).
 - **Tried:** eight headings of hers at six seeds, three hours each (`test/crew/station-slow.test.ts` has five of the headings). He is within a cable of his
   station in 27 minutes at most, and after that never more than 745 m from it.
+- **Found in play since, not mended:** those tries were at three cables. Kept half a cable from the prize for three and a half hours (seed 4 of
+  the first command), he filled and hove to about every twenty minutes, some ten times. Each time the cries at the braces are printed
+  ("Hands about ship!", "Back the main topsail!"). A captain who lingers there reads them all.
 
 ### T189: closing a ship on one course (2026-12-22, one-course worktree)
 

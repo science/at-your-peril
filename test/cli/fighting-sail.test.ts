@@ -16,7 +16,7 @@ import { decidesNow } from "../../src/orders/stops.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { HALF_MILE } from "../../src/orders/fighting-sail.ts";
 import { sailsWet } from "../../src/orders/wet-sails.ts";
-import { FIGHTING_SAIL, stationLimits } from "../../src/orders/judgement.ts";
+import { FIGHTING_SAIL, heldByPlan, stationLimits } from "../../src/orders/judgement.ts";
 
 function play(): Session {
   const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null, par: false }));
@@ -131,6 +131,12 @@ describe("unanswered, the master hauls them up himself as she closes (T137, Q6)"
     expect(w.officers.inquiry?.kind).not.toBe("fighting-sail");
     for (let i = 0; i < 240; i++) stepWorld(w);
     expect(courses(w)).toEqual(["gear", "set"]);
+    // The sails are the master's own work, and he does not call them the captain's order (played, 2026-12-22).
+    const held = { ...heldByPlan(w)! };
+    expect(held).toMatchObject({ held: "fighting sail", own: true });
+    const heels = describeEvent({ t: 0, type: "SpeedBeyond", significance: 2, data: { why: "heels", name: "Vigilante", ...held } }, w);
+    expect(heels).toContain("under fighting sail, as I shortened her for action. She'd carry");
+    expect(heels).not.toContain("as you ordered");
   });
 
   it("not before two minutes; and while she is beyond half a mile he waits for the word", () => {

@@ -15,36 +15,46 @@ gathered at the end, each with what was done meanwhile so nothing waits on them.
 
 You are asked your name, then four pages (Enter turns them, `skip` goes on deck). The demo script
 (`test/cli/first-command-demo.test.ts`) is below. Each order is given when something has happened, not after
-so many minutes: the minutes differ from game to game (T192, 2026-12-22). `next` runs on until something is
-said; type it again until you read what the script waits for.
+so many minutes: the minutes differ from game to game (T192, 2026-12-22). To wait, type `next 10` (ten minutes, or less if
+something stops the clock), and again until you read what the script waits for. A bare `next` only makes the master ask how
+long, for "close the strange sail" has no end of its own. Questions the script does not name may be left, or answered as
+you like. Played by this page on 2026-12-22 in real damage: at seed 4 until both escorts struck, and at
+seed 84949 until the Furet struck.
 
     hoist French colours
     beat to quarters
     close the nearest strange sail
 
-- Wait for the officer of the watch: "Marie-Jeanne has made sail and is standing towards us, sir. She takes us
-  for a friend." It may take ten minutes or forty. She cannot read our flag while it blows end-on to her.
+- The first lieutenant asks at once about the spare topsails: `yes`.
+- Wait for the officer of the watch: "The chasse-marée has made sail and is standing towards us, sir. She takes us for a
+  friend." He may call her "the leewardmost chasse-marée": she is the Marie-Jeanne, but nobody aboard has read her name yet.
+  It may take ten minutes or forty. She cannot read our flag while it blows end-on to her.
 
       run out the guns
       keep station on her larboard beam, half a cable off
 
-- Wait for the master: "On station, sir: half a cable on Marie-Jeanne's larboard beam." If she strikes sooner, or
-  he has not said it within the hour, go on.
+- Wait for the master: "On station, sir: half a cable on Marie-Jeanne's larboard beam." The clock does not stop for it. Go on
+  at once when you read it: wait an hour here and the lugger may be out of sight. If he has not said it within the hour, go on.
+- She may see through us first: "That's the alarm given, sir ... Shall I hoist our own?" Answer `yes`, which is the next order,
+  and wait as below. She may run a while, and he keeps after her.
 
       hoist our colours
 
-- Wait for "Marie-Jeanne has struck, sir!"
+- Wait for "Marie-Jeanne has struck, sir!" (under French colours still: "Marie-Jeanne has struck to us, sir ... Shall I hoist
+  them?", and `yes`).
 
       send the cutter to take possession of the Marie-Jeanne
 
+- With way on the ship the master asks "Shall I heave to, or wait?": `heave to`.
 - Wait for "Marie-Jeanne is ours, sir." Then the lugger first: if the brig strikes first, she runs to windward and is not
-  caught (T171). While our officers have not yet made her out, stand towards her by the bearing the lookout gives.
+  caught (T171). If they have not yet made her out, or he says "The Furet was last seen NW by N, 4 miles off", steer that way
+  (`steer NW by N`) until she is seen, and order it again.
 
       close the Furet
       run out the guns
       fire at the Furet as they bear
 
-- Wait until she is within three cables. If the officer of the watch says the sail is not her and asks whether to go for her, `yes`.
+- Wait until she is within three cables: ask `how far is the Furet?` between waits. If the officer of the watch says the sail is not her and asks whether to go for her, `yes`.
 
       keep station on the Furet's larboard beam, a cable off
 

@@ -457,6 +457,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     const { facts } = o.inquiry;
     const specs = answerQuestion(world, "yes");
     if (specs?.length) issueOrders(world, specs);
+    if (o.carrying?.ceiling?.name === "fighting sail") o.carrying.ceiling.own = true;
     said.push({ t, type: "FightingSailTaken", significance: 2, data: { role: "master", fore: facts.fore ?? "no", light: facts.light ?? "no" } });
   }
   if (o.inquiry) return said;

@@ -444,7 +444,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (handy) return d.vessel === undefined ? `${handy}, sir.` : `We'll overrun ${vesselName(world, d.vessel)}, sir: ${handy}.`;
       // A speed of our own, with no vessel.
       // Held by the captain's plan (T160): the plan named, and what she would carry without it.
-      const held = d.why === "heels" && d.held !== undefined ? `under ${String(d.held)}, as you ordered. She'd carry ${String(d.carry)}.` : null;
+      const held = d.why === "heels" && d.held !== undefined ? `under ${String(d.held)}, as ${d.own ? "I shortened her for action" : "you ordered"}. She'd carry ${String(d.carry)}.` : null;
       if (d.vessel === undefined && d.kn !== undefined) {
         if (held) return `She'll not make ${knotsWords(Number(d.kn))}, sir, ${held}`;
         return d.why === "heels" ? `She'll not make ${knotsWords(Number(d.kn))}, sir, under ${d.course ? "all the sail that will draw on this course" : "all the sail she'll bear"}.` : `She'll not go as slow as ${knotsWords(Number(d.kn))}, sir, even with every sail spilled.`;

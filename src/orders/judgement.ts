@@ -73,6 +73,8 @@ export interface SailCeiling {
   /** The plan as the captain named it, or as it stands once he has narrowed it ("fighting sail"). */
   name: string;
   allowed: Record<string, number>;
+  /** The master shortened her to it himself, his question unanswered (T137, Q6): he does not call it the captain's order. */
+  own?: true;
 }
 
 /** A named plan as a ceiling: what it sets, reefed as it reefs them. */
@@ -98,11 +100,11 @@ export function sailCeiling(world: World, v: Vessel = ours(world)): SailCeiling 
  * carry were it not for it; null with no plan named, or when what she would carry is within it. "She has the heels of
  * us" is then said of the plan, not of all she'll bear.
  */
-export function heldByPlan(world: World): { held: string; carry: string } | null {
+export function heldByPlan(world: World): { held: string; carry: string; own?: true } | null {
   const c = sailCeiling(world);
   if (!c) return null;
   const carry = recommendSail(world, { free: true }).preset;
-  return withinCeiling(ours(world).cls, carry, c) ? null : { held: c.name, carry };
+  return withinCeiling(ours(world).cls, carry, c) ? null : { held: c.name, carry, ...(c.own ? { own: true as const } : {}) };
 }
 
 /**
