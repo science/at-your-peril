@@ -18,8 +18,9 @@ function seaAtEight(w: World): number {
 }
 
 /**
- * Held a mile and a half off the cove until the light shows (the ship's handling is not what this tests), the light
- * answered, the cutter sent in with the passengers: what was said, to her report.
+ * Put a mile and a half off the cove (the ship's handling is not what this tests) and anchored there in twenty
+ * fathoms, as the user designed the night (T178 part 1: "sail in, drop anchor and then put the cutter in the water"),
+ * the light answered, the cutter sent in with the passengers: what was said, to her report.
  */
 function sendBoat(seed: number, night: 28 | 29): { said: string; w: World } {
   const s: Session = createSession(landingLevel(seed, night), { scenario: "landing", seed, autoPause: "normal" });
@@ -27,7 +28,13 @@ function sendBoat(seed: number, night: 28 | 29): { said: string; w: World } {
   const say = (line: string) => { const out = execute(s, line); log.push(`> ${line}`, ...out); return out; };
   const hold = () => { ours(w).ship.x = 0; ours(w).ship.y = 1.5 * NAUTICAL_MILE; };
   say("darken ship");
-  for (let i = 0; i < 60 && !log.some((l) => /A light on the shore/.test(l)); i++) { hold(); say("wait 5"); }
+  say("have the cables bent");
+  for (let i = 0; i < 3; i++) { hold(); say("wait 5"); }
+  hold();
+  say("come to an anchor");
+  for (let i = 0; i < 10 && !log.some((l) => /Brought up in/.test(l)); i++) say("wait 2");
+  expect(log.some((l) => /Brought up in/.test(l)), log.slice(-20).join("\n")).toBe(true);
+  for (let i = 0; i < 60 && !log.some((l) => /A light on the shore/.test(l)); i++) say("wait 5");
   say("answer with one light");
   say("hoist out the cutter");
   for (let i = 0; i < 20 && !log.some((l) => /cutter's in the water/.test(l)); i++) say("wait 2");

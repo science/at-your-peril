@@ -16,6 +16,7 @@ import { createWorld, ours, stepWorld, type World } from "../orders/world.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
+import { norm180, norm360 } from "../core/angles.ts";
 import { FIXTURE_ORIGIN, FIXTURE_POINTS, fixtureBay } from "../coast/fixture-bay.ts";
 import { periodChart, type ChartSpec } from "../coast/period-chart.ts";
 import type { Coast } from "../coast/coast.ts";
@@ -54,6 +55,16 @@ const LANTERN_FROM = 12 * 3600;
 export const LOCAL_08 = { h: 8, m: 10 };
 
 export const COVE = { id: "cove", name: "the cove", x: 0, y: -600, seaward: 0 };
+
+/**
+ * The heading of the tack she lies on in the offing to keep the sea (T178 part 1; T141): hove to at six points she
+ * forereaches a knot or more, so she lies with her head the nearer to seaward (`seaward`, deg), about six points from
+ * the wind (`windFrom`, deg).
+ */
+export function offshoreHeading(windFrom: number, seaward: number): number {
+  const off = 70, a = norm360(windFrom + off), b = norm360(windFrom - off);
+  return Math.abs(norm180(a - seaward)) <= Math.abs(norm180(b - seaward)) ? a : b;
+}
 
 /**
  * The places the orders name (T93), the marks a departure may be taken from: the cove, and the two rocky points at
@@ -187,7 +198,8 @@ function coveChart(bay: Coast): Coast {
 /** The cove at four in the evening (or at `start`) of the day `epoch` names, she hove to three miles off with the swell given. */
 function coveNight(seed: number, epoch: number, swell: number, level: string, wind: { from: number; kn: number } = { from: 270, kn: WIND_KN }, start = LANDING_START): World {
   const world = createWorld({
-    cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 210, speedKn: 3,
+    // In the offing on the offshore tack (T178 part 1): hove to on the other she forereached onto the beach.
+    cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: offshoreHeading(wind.from, COVE.seaward), speedKn: 3,
     wind, seed, waveHeight: swell,
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", wind.kn),
     origin: FIXTURE_ORIGIN, coast: coveChart(fixtureBay()), t: start, epoch,

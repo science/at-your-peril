@@ -1,7 +1,8 @@
 /**
  * The landing's acceptance test (docs/design/night-and-boats.md, demo script): the level played through the REPL
- * as a player would type it. The light goes, the ship is darkened and stands in, the light on the shore is
- * answered, the cutter lands the four passengers, and the level ends "landed unseen".
+ * as a player would type it. The light goes, the ship is darkened and stands in, comes to an anchor a mile off, the
+ * light on the shore is answered, the cutter lands the four passengers, and the level ends "landed unseen"; she weighs
+ * and stands out (T178 part 1, the user's design: "sail in, drop anchor and then put the cutter in the water").
  */
 import { describe, expect, it } from "vitest";
 import { landingEpoch, landingLevel } from "../../src/cli/landing-level.ts";
@@ -30,20 +31,23 @@ describe("the landing, the demo script", () => {
     const s = createSession(landingLevel(DEMO_SEED), { scenario: "landing", seed: DEMO_SEED, autoPause: "normal" });
     const w = () => s.clock.world;
     const log: string[] = [];
-    // 1. Hove to three miles off the cove at four in the evening, the four passengers aboard.
+    // 1. Hove to three miles off the cove at four in the evening, on the offshore tack, the four passengers aboard.
     expect(ours(w()).ship.y).toBeCloseTo(3 * NAUTICAL_MILE, -1);
     expect(ours(w()).ship.u).toBeLessThan(1);
     // 2. The light goes.
     waitFor(s, /Officer of the watch: The light's going, sir\./, log);
-    // 3. Darken ship.
+    // 3. Darken ship, and the cables bent.
     expect(say(s, "darken ship", log).join("\n")).toMatch(/Darken ship, aye aye, sir/);
-    // 4. Toward seven she stands in to a mile off the cove, and heaves to.
+    say(s, "have the cables bent", log);
+    // 4. Toward seven she stands in to a mile off the cove, in sixteen fathoms, and comes to an anchor (T178 part 1:
+    // hove to at six points she forereaches a knot and more, and would be on the beach before the boat was back).
     for (let i = 0; i < 40 && w().t < 11 * 3600; i++) say(s, "wait 10", log);
     expect(say(s, "where is the cove?", log).join("\n")).toMatch(/Master: The cove bears south.*, by account, sir\./);
     expect(say(s, "steer south", log).join("\n")).toMatch(/Aye aye, sir/);
     for (let i = 0; i < 40 && ours(w()).ship.y > NAUTICAL_MILE; i++) say(s, "wait 2", log);
     expect(ours(w()).ship.y).toBeLessThan(NAUTICAL_MILE + 300);
-    expect(say(s, "heave to", log).join("\n")).toMatch(/aye aye, sir/i);
+    expect(say(s, "come to an anchor", log).join("\n")).toMatch(/aye aye, sir/i);
+    waitFor(s, /Brought up in/, log, 15, 2);
     // 5. Toward eight, the light on the shore: three flashes.
     waitFor(s, /Officer of the watch: A light on the shore, sir, .*\. Three flashes\./, log);
     // 6. Answered with one light.
@@ -58,6 +62,8 @@ describe("the landing, the demo script", () => {
     waitFor(s, /Mr Lisle reports the passengers landed, all four/, log, 40);
     waitFor(s, /The passengers are ashore, sir, and the boat is back: landed unseen\./, log, 5);
     expect(w().shoreParties![0]).toMatchObject({ where: "ashore", place: "cove" });
+    // 9. She weighs and stands out to sea.
+    expect(say(s, "weigh anchor", log).join("\n")).toMatch(/aye aye, sir/i);
   });
 });
 
