@@ -2543,6 +2543,14 @@ are shown when their message comes. So a ball is seen and heard to strike before
 itself; today's view still has it. Show every event at the same moment of game time as the picture, and let the picture catch up after a hitch.
 Wait until the user has judged T183: if the new view takes the old one's place, its mend serves both.
 
+### T189. Ordered to close a ship that turns, the master hunts about her course (at-your-peril-9a, after T187) (found in T186, 2026-12-22)
+
+When a ship alters course after we are ordered to close her, and he is not letting her come to us, the master can swing by some 50 degrees
+to one side and the other of the course that would meet her. It is an old fault of the close, not T186's (`docs/review/closing-measure-2026-12-22.md`
+and the handoff). He should steer for where she will be, on one heading, and alter it when the gain is worth the helm. "Intercept" has
+the reckoning already (`src/orders/chase.ts`, `interceptTime` in `src/core/relative.ts`). A small world test first, then the closing times
+measured as in T186. If the mend is not small, write down what it needs and stop.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
