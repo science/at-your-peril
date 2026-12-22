@@ -8,6 +8,7 @@ import { norm180 } from "../../src/core/angles.ts";
 import { CABLE, KNOT } from "../../src/core/units.ts";
 import { worldToBody } from "../../src/ship/outline.ts";
 import { boatVessel } from "../../src/orders/boats.ts";
+import { giveWay } from "../../src/orders/give-way.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -64,6 +65,22 @@ describe("the ship gives way to her own boat (T41)", () => {
     const w = keepingStation(120);
     const { events } = run(w, 240);
     expect(events.some((e) => e.type === "GivingWay")).toBe(false);
+  });
+});
+
+describe("a boat abaft his beam (T186)", () => {
+  // Ordered to close the brig as the cutter came off from the prize, he said "Bearing up to clear the cutter" thirty-two
+  // times in a minute: she was in his way at one step for closing him, and past him at the next for lying abaft his beam.
+  it("coming up on him, is not in his way: he neither bears up nor says so", () => {
+    const w = keepingStation(120), me = ours(w).ship, b = boatVessel(w)!.ship, at = ((me.heading + 130) * Math.PI) / 180;
+    me.u = 0.2;
+    b.x = me.x + 60 * Math.sin(at);
+    b.y = me.y + 60 * Math.cos(at);
+    b.heading = (me.heading + 310) % 360; // straight for us
+    b.u = 1.2;
+    const said = [giveWay(w, ours(w)), giveWay(w, ours(w)), giveWay(w, ours(w))].flat();
+    expect(said).toEqual([]);
+    expect(ours(w).crew.giveWay).toBeUndefined();
   });
 });
 

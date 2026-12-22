@@ -55,6 +55,8 @@ function inTheWay(world: World, me: Vessel, heading: number): Vessel | null {
     if (!o || meantClose(boat) || o.duty === "in-tow" || o.duty === "making-sail" || me.boatRope?.vessel === boat.id) continue;
     // The boat he keeps station on, or steers after, he means to be near: he heaves to astern of her (the boat ahead).
     if (me.crew.station?.vessel === boat.id || me.crew.herCourse?.vessel === boat.id) continue;
+    // Abaft his beam she is past him, as `past` has it: bearing up for her there he left off at once, and began again (T186).
+    if (abaft(me, boat)) continue;
     const cpa = passing(world, me, boat, heading);
     if (cpa.t <= 0 || cpa.t > GIVE_WAY_LOOK || cpa.distance >= room(me, boat)) continue;
     if (!cannotKeepClear(world, me, boat)) continue;
@@ -94,9 +96,12 @@ function clearHeading(world: World, me: Vessel, boat: Vessel, from: number, only
   return best;
 }
 
+/** Whether she lies abaft his beam. */
+const abaft = (me: Vessel, boat: Vessel): boolean => Math.abs(norm180(bearingTo(me.ship, boat.ship) - me.ship.heading)) > PASSED;
+
 /** Whether she is past: abaft his beam, or opening from him. */
 function past(world: World, me: Vessel, boat: Vessel): boolean {
-  if (Math.abs(norm180(bearingTo(me.ship, boat.ship) - me.ship.heading)) > PASSED) return true;
+  if (abaft(me, boat)) return true;
   return passing(world, me, boat, me.ship.heading).t <= 0;
 }
 
