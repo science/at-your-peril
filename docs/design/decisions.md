@@ -3,6 +3,24 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-21 (T173 part 5: a quicker ship's step)
+
+- **Only changes that leave every figure the same to the last bit.** Each was checked three ways before it was
+  kept: the golden check (21 scenarios), the bench's hashes, and the cutter's whole sail table regenerated and
+  compared byte for byte. Each also has a test against the long way written out. So the engine's version stays at
+  1 and no table is regenerated: the rule that a change to how a ship sails bumps it does not apply to a change
+  that does not change how she sails.
+- **The brace search is pruned by a bound, not by remembering the last answer.** The ticket said "reused while the
+  apparent wind has not moved". The apparent wind moves a little every step, so a remembered answer would seldom
+  be reusable and could not be shown to be the same. A bound on how far each brace's score can move within half a
+  degree of wind can be shown: it follows from the Cn table's steepest slope, and it is kept by table and stops,
+  for any ship.
+- **A change that measures no gain is not kept**, however reasonable (the sail normal once for each trim group).
+- **The spar stress is not skipped anywhere.** It is read every step, by the roll for a spar carrying away. It was
+  made cheaper.
+- **Round two ends here.** After it a ship's own step is under a tenth of a fight's time, and the rest is spread
+  thinly over the orders layer. A third round on the step would not be felt in the suite.
+
 ## 2026-12-21 (T173 part 4: the fight measures in parallel)
 
 - **Whole games are shared among processes, one task at a time.** A game is its seed's and nothing else's, so it

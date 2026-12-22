@@ -259,7 +259,9 @@ entry there, and here change only the line it changes.
   tow"; Jev and the model read the `tow` intent.
 - **Built 2026-12-12, T16, the engine made quicker from profiles** (`./scripts/test.sh profile`;
   handoff log "T16"): about 1.8 times on the bench's step and 3 on a sail-table ladder, the game
-  unchanged. Next, after the UAT: `stepShip`'s and `stepWorld`'s own bodies (`step.ts`, `world.ts`).
+  unchanged. Round two (T173 part 5, 2026-12-21): `stepShip`'s body, the brace search and the spars' stress, the
+  bench's step 8 to 14% less and a ladder 27% less, the game unchanged to the last bit; whole fights move 1 to 2%,
+  their time now spread thinly over the orders layer (handoff log, "T173 part 5").
 - **After that:** the whole game's design, `the-full-game.md` (2026-12-16; the roadmap now goes
   mission by mission, each with a piece of the career frame), and the second mission,
   `a-particular-service.md` (agents landed on the Breton coast, 1796: the coast, depth, tides,

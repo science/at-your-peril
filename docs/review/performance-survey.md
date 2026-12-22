@@ -401,6 +401,10 @@ Each part's entry in `docs/design/handoff.md` has what was built, where it lives
   2,182 s in turn, 2,064 MB at the peak where one process took 669 MB; the lines printed are the same. Forty coded
   matches in 19 s where they took 58 s. Seven games at once each run 40% slower than one alone, so seven workers
   give about five times, and more than seven give nothing.
+- **Part 5, a quicker ship's step** (2026-12-21): three changes, each the same to the last bit (the golden check,
+  the bench's hashes and the cutter's table unchanged). The bench's step costs 8 to 14% less, a sail table's
+  ladder 27% less (679 to 499 ms). Whole fights move 1 to 2%: a ship's own step is now under a tenth of their time,
+  and the rest is spread thinly over the orders layer.
 - **Found in part 4, not acted on: the heap cap costs time.** A heap limit under 2,048 MB makes the game about 12%
   slower in this Node, and the collector's pauses do not account for it. The smoke set takes 69 s at part 2's cap
   and 60 s with the limit at 2,048 MB, for 9% more memory at the peak (2.2 GB where it was 2.0 GB). The figures are

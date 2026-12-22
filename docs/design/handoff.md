@@ -595,6 +595,54 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T173 part 5: a quicker ship's step (T16 round two) (2026-12-21, perf-survey worktree)
+
+Nothing in the game changes, to the last bit: the golden check was saved before and is unchanged after each of the
+three changes, the bench's three hashes are the same, and the cutter's whole sail table regenerates byte for byte
+the same. So `ENGINE_VERSION` is not bumped and no table is regenerated.
+
+- **The apparent wind worked once a step** (`windFrame` and `apparentIn` in `src/sailing/apparent.ts`). The wind is
+  stronger aloft, so each sail has its own apparent wind, and the step used to work the whole thing again for each
+  sail: the ship's motion over the ground and six sines and cosines every time. Only the wind's strength differs
+  with height. The step now works the motion and the trigonometry once and reads each sail's wind from that.
+  `apparentWind` itself is the same two calls, so every other caller has the one formula. Each sail's height factor
+  (a seventh root) is kept for the class (`windHeights` in `step.ts`), and each sail's area is reckoned once a step
+  where it was reckoned three times. Test: `test/sailing/apparent-quick.test.ts`, against the old form written out,
+  24,000 cases compared with `Object.is`.
+- **The brace search passes over braces that cannot be best** (`driveSearch`, `nearBest` in `src/sailing/trim.ts`).
+  The search scores a brace every 2 degrees between the stops (57 of them for the Apollo's yards, 40 for her
+  fore-and-aft sails), then every quarter degree about the best. A brace's score moves with the wind no faster than the Cn table is steep. So for each
+  whole degree of wind the search keeps, once, the braces that could be best anywhere within half a degree of it:
+  those whose score there, plus the most half a degree can add, reaches the best score there less the most half a
+  degree can take away. Only those are scored, exactly as before and in the same order, so the first best is the
+  same brace. For the Apollo that is 6 braces on average and 13 at most, of the 57 or 40. A table that does not start at nothing at 0 degrees has no such bound and is searched the long way.
+  The quarter degrees about each brace are kept with their sines. Test: `test/sailing/trim-quick.test.ts`, over
+  500,000 searches against every brace scored, at the edges of every whole degree, for every class's rig and four
+  odd tables. With the bound made a tenth of what it must be, that test fails, so it can catch a wrong bound.
+- **The spars' stress by sail index** (`sectionStressOf` in `src/sailing/rig-loads.ts`). The step kept each sail's
+  force in an object by the sail's name, and the stress of each spar section looked up by name every sail that bears
+  on it (the Apollo has 11 sections and 21 sails). The step now keeps the forces in an array in the class's order of sails, and
+  each section holds the places of the sails that bear on it. The sums are made in the same order.
+  `sectionStress`, by name, is the same function underneath. Test: `test/sailing/rig-loads-quick.test.ts`.
+- **Tried and dropped:** working each trim group's sail normal once a step, not once a sail. It measured no gain.
+- **Not done: skipping the spar stress where nobody reads it.** The ticket named it. Somebody always reads it: the
+  world step rolls for a spar carrying away from it every step (`rigCheck`), the officers read it, and so do the
+  trials. Making it cheap was the gain to be had.
+- **Measured** on a quiet machine, before and after (`./scripts/test.sh bench`, and `./scripts/test.sh profile
+  <case> --time 5`, the median of five):
+  - The bench's step: `course` 76.2 to 65.6 microseconds (14% less), `narrows` 62.0 to 54.4 (12%), `watched` 143.7
+    to 131.9 (8%). Par for windward and leeward: 1,210 to 1,022 ms.
+  - A sail table's ladder (`ladder`): 679 to 499 ms (27% less). By change: 635 after the wind, 566 after the brace
+    search, 510 after the stress.
+  - `course` 530 to 447 ms, `watched` 766 to 670 ms.
+  - The fights hardly move: `sham-fight` 2,598 to 2,542 ms, `first-command-real` 9,708 to 9,635 ms (1 to 2%).
+- **What that says about the rest.** A ship's own step is now a small part of a fight. In `first-command-real` the
+  step of one ship is 9% of the time by its own body, the world step's own body 6%, and nothing else is over 3%:
+  the time is spread over some sixty parts of the orders layer that each run every step (the guns, the officers,
+  the keepers, the convoy). The world step's body gathers each part's events by spreading arrays, a few dozen a
+  step. There is no one place left that would give a tenth. The suite's time is mostly such games (`test/cli`), so
+  further gain there is more likely from playing fewer steps in tests than from a quicker step.
+
 ### T173 part 4: the fight measures in parallel (2026-12-21, perf-survey worktree)
 
 Nothing in the game changes. The tools that play many whole games now share them among worker processes.
