@@ -298,6 +298,20 @@ knots".
   never shivers canvas in a wind that would split it. If he cannot keep up: "The hoy has the heels
   of us, sir, under all the sail she'll bear." If he cannot slow enough: "We'll overrun the hoy,
   sir, even with every sail spilled."
+- **By a vessel nearly stopped, he heaves to.** Keeping station on a vessel that makes less than
+  about a knot (rather more in a fresh wind), no spilling will hold your ship slow enough. He
+  heaves to a little before he reaches his station and says "I'll heave her to, sir, and let the
+  Marie-Jeanne draw ahead." When she has drawn half a cable ahead of him he fills and closes her
+  again, and says nothing of it. Expect to lie within a cable or so of the station, not on it.
+  With his station to windward of him he must beat back to it, and may be two cables off or more
+  while he does. He does not do it on an armed enemy, nor with one in sight within a mile: there
+  he keeps way on her.
+- **He close-reefs for her if he must.** "She'll not go slow enough under the least of her canvas,
+  sir: I'll close-reef the topsails."
+- **A merchant who takes you for a friend and comes to you** keeps station a cable astern of you.
+  Order station on her, and once you are within two cables she gives that up and holds her own
+  course, so that the two of you are not steering by each other. She points higher than you do; for
+  your company she sails a point freer than you can lie.
 - **By a vessel lying still** (the hoy once taken, say), he cannot lie still with her under sail.
   When he reaches the station he says so and heaves to.
 - **If the vessel he follows lowers her sails ahead of him,** he sees it at once and heaves to

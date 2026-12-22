@@ -6,8 +6,8 @@
  *
  * Our colours go up when the master is on station. In T141 they went up on station or close aboard, whichever came first:
  * the wind freshens to force 3 as the sloop comes up, and the master could not hold her slow enough to settle. T177
- * mended that (he heaves to by a vessel nearly stopped, and a merchant come to us no longer steers by us as we steer by
- * her), and the Marie-Jeanne now reads our ensign close aboard though it streams nearly edge-on to her.
+ * mended that (he heaves to by a vessel nearly stopped, and a merchant come to us holds a course the sloop can lie, and
+ * no longer steers by us as we steer by her), and the Marie-Jeanne now reads our ensign close aboard though it streams nearly edge-on to her.
  */
 import { execute, type Session } from "../../src/cli/session.ts";
 

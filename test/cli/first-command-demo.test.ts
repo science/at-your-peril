@@ -58,8 +58,7 @@ describe("the first command's demo script", () => {
     // T114: she comes to us in her own time, by her own sight of our colours, and nobody else comes within hail to see
     // through us and give the alarm (before, the Deux Frères did, and the Marie-Jeanne struck under our French colours).
     say(s, "run out the guns", log);
-    // A cable off; our colours up on station or close aboard her, whichever first: as the wind freshens she all but
-    // stops, slower than the master can hold the sloop without a reef (T141, T177; ruse.ts).
+    // Our colours up when the master is on station (T177; ruse.ts).
     say(s, "keep station on her larboard beam, half a cable off", log);
     expect(until(s, () => /On station, sir: half a cable on [^.]*'s larboard beam\./.test(log.join("\n")), log, 60)).toContain("On station");
     // Her name read on her stern within two cables (T144).
@@ -87,6 +86,8 @@ describe("the first command's demo script", () => {
     // captain bringing his broadside to bear wears for it rather than stand on, 2026-12-20), 0, 1, 2, 5, 6 and 8 pass
     // and 3, 4 and 7 do not; so six, between two that do. With T141 (the Albatross at six points, and the station kept
     // on a vessel making a little way, the gun-brig hove to forereaching), 0 to 5, 7 and 8 pass and 6 does not; so three.
+    // With T177 (he keeps his station by a slow vessel, and she holds her course for him), 0, 1, 3 and 5 pass and 2, 4,
+    // 6, 7 and 8 do not; three still.
     say(s, "wait 3", log);
     // The alarm is given: the escorts know us. Down on the gun-brig.
     say(s, "close the Vigilante", log);

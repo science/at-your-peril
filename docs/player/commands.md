@@ -593,7 +593,7 @@ How it goes:
     of her course; a sail order the rest, but a close goes on under it (the sail is then yours).
   - No more sail than she can carry ("she has the heels of us"); on an enemy in action, no less
     than topsails and three knots: rather than slow, he sheers off her course.
-  - By a vessel lying still, or lowering her sails ahead, he heaves to; a conned order gets way on.
+  - By a vessel lying still, lowering her sails ahead, or (on station) under a knot, he heaves to.
   - Closing her when she is abaft our beam and coming on: with the weather gauge he lies slow for
     her, else he stands toward her. On station he is silent about sail; the cry for touching stands.
   - A ship lost in fog: "I've lost her in the fog, sir"; he keeps station where she would be.
