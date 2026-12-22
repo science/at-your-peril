@@ -441,9 +441,9 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   }
   // A question that can wait gives way to the ship gone for being the wrong one, or the guns idle under fire (T184).
   if (o.inquiry && CAN_WAIT.has(o.inquiry.kind) && o.findings.some((f) => FIGHT_FIRST.has(f.kind) && t >= f.dueAt && mayRaise(o, f, t, inAction)) && !world.wounded) {
-      delete o.memory[o.inquiry.matter];
-      o.inquiry = null;
-    }
+    delete o.memory[o.inquiry.matter];
+    o.inquiry = null;
+  }
   // The surf's question gives way in its turn to a danger come due, as her setting down on the shoal while it stood open
   // (T187, 7), and is asked afresh once that is answered.
   if (o.inquiry?.kind === "surf-counsel" && !o.inquiry.offered && comeDue("danger")) {
