@@ -26,6 +26,8 @@ describe("clew up, haul up, brail up, haul down: into the gear", () => {
     "haul up the courses": { kind: "handle-sail", work: "clew-up", sails: "courses" },
     "haul up the mainsail": { kind: "handle-sail", work: "clew-up", sails: "main course" },
     "brail up the spanker": { kind: "handle-sail", work: "clew-up", sails: "spanker" },
+    "brail up the boom mainsail": { kind: "handle-sail", work: "clew-up", sails: "spanker" },
+    "take a reef in the boom mainsail": { kind: "handle-sail", work: "reef", sails: "spanker" },
     "haul down the jib": { kind: "handle-sail", work: "clew-up", sails: "jib" },
     "clew up the fore topsail": { kind: "handle-sail", work: "clew-up", sails: "fore topsail" },
     "clew up everything": { kind: "handle-sail", work: "clew-up", sails: "everything" },

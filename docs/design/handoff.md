@@ -610,6 +610,14 @@ choices left for the user are in `docs/review/mission-2-nights-played.md`. In th
   deep-sea lead offered without heaving to again; the no to "Shall I fill and stand off?".
 
 Tests: `test/cli/landing-words.test.ts`.
+### A brig's boom mainsail named in an order (2026-12-22, recalibrate worktree)
+
+Found while trying the balance reef's words (T136). In the Albatross and the gun-brig the sail in the spanker's place is
+the boom mainsail, and no order could name it: "reef the boom mainsail" was not understood, and "reef the spanker" was
+answered "We carry no spanker, sir." Both now mean that sail (`src/ship/groups.ts`), and it is "brailed up", not "clewed
+up". "The mainsail" is still the main course in every class. No new intent and no re-record: the sails are found in the
+words by the same code whoever reads the order.
+
 ### T180: a boat beats home to windward (2026-12-22, recalibrate worktree)
 
 - **The cutter was sound.** Beating to a mark a mile and a half dead to windward by the pilot alone she is there in 66 to

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { canonicalSails, sailsNamed } from "../../src/ship/groups.ts";
+import { canonicalSails, sailsNamed, sailWorkWords } from "../../src/ship/groups.ts";
 
 /** Sails named singly or in groups (docs/design/working-the-sails.md, section 5). */
 describe("naming sails", () => {
@@ -66,5 +67,19 @@ describe("the canonical words for sails, whatever the class", () => {
       expect(sailsNamed(APOLLO, canonicalSails(w)!)!.ids).toEqual(sailsNamed(APOLLO, w)!.ids);
     }
     expect(sailsNamed(APOLLO, "mizzen royal")).toBeNull();
+  });
+});
+
+describe("a brig's boom mainsail (found in T136: no order could name it)", () => {
+  it("is the sail in the spanker's place, by its own name or the frigate's; her mainsail is still the main course", () => {
+    expect(canonicalSails("the boom mainsail")).toBe("spanker");
+    expect(sailsNamed(ALBATROSS, "spanker")).toEqual({ ids: ["spanker"], name: "the boom mainsail", plural: false });
+    expect(sailsNamed(ALBATROSS, "the boom mainsail")!.ids).toEqual(["spanker"]);
+    expect(sailsNamed(ALBATROSS, "mainsail")!.ids).toEqual(["main-course"]);
+    expect(sailsNamed(APOLLO, "spanker")!.name).toBe("the spanker");
+  });
+
+  it("is brailed up, not clewed up", () => {
+    expect(sailWorkWords("clew-up", "the boom mainsail")).toEqual({ order: "brail up the boom mainsail", done: "brailed up" });
   });
 });

@@ -45,6 +45,8 @@ const GROUPS: { words: string[]; name: string; pick: (spec: SailSpec, cls: ShipC
 /** Other words for a single sail. */
 const ALIASES: Record<string, string> = {
   foresail: "fore course", "fore sail": "fore course", mainsail: "main course", "main sail": "main course", driver: "spanker",
+  // A brig's boom mainsail stands in the spanker's place, and is the same order.
+  "boom mainsail": "spanker", "boom main sail": "spanker",
 };
 
 /** The sails the words name, or null if they name none (or more than one group). */
@@ -57,7 +59,7 @@ export function sailsNamed(cls: ShipClass, words: string): NamedSails | null {
     return ids.length ? { ids, name: g.name, plural: true } : null;
   }
   const single = ALIASES[w] ?? w;
-  const spec = cls.sails.find((s) => s.name === single || `${s.name} sail` === single || s.name === `${single}s`);
+  const spec = cls.sails.find((s) => s.name === single || (single === "spanker" && s.id === "spanker") || `${s.name} sail` === single || s.name === `${single}s`);
   return spec ? { ids: [spec.id], name: `the ${spec.name}`, plural: !!spec.studding } : null;
 }
 
@@ -112,7 +114,7 @@ export function sailWorkWords(work: SailWork | "shake-out", name: string): { ord
       // Fighting sail (T147): the courses hauled up and the topgallants taken in, not "hauled up" both.
       const fighting = /^(.+course.*) and the topgallants$/.exec(name);
       if (fighting) return { order: `haul up ${fighting[1]} and take in the topgallants`, done: "hauled up and the topgallants taken in" };
-      const how = /course/.test(name) ? "haul up" : /staysail|jib|headsail/.test(name) ? "haul down" : /spanker/.test(name) ? "brail up" : "clew up";
+      const how = /course/.test(name) ? "haul up" : /staysail|jib|headsail/.test(name) ? "haul down" : /spanker|boom mainsail/.test(name) ? "brail up" : "clew up";
       return { order: `${how} ${name}`, done: { "haul up": "hauled up", "haul down": "hauled down", "brail up": "brailed up", "clew up": "clewed up" }[how]! };
     }
     // A staysail or jib is hauled down, to its gear or stowed (T86: "We'll not furl the flying jib").

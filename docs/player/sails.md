@@ -186,9 +186,9 @@ up the fore course, the main course; furling the fore topgallant`.
 A sail plan changes every sail at once. You can also give orders for particular sails and leave
 the rest as they are, or as the change already in hand will leave them. Name one sail ("the fore
 topsail", "the main topgallant", "the mainsail" for the main course, "the foresail" for the fore
-course, "the driver" for the spanker), or a kind of sail on every mast: the royals, topgallants,
-topsails, courses, headsails (the jib), staysails, the spanker, or everything (every sail except
-the studding sails).
+course, "the driver" for the spanker, and in a brig "the boom mainsail", which stands in the
+spanker's place), or a kind of sail on every mast: the royals, topgallants, topsails, courses,
+headsails (the jib), staysails, the spanker, or everything (every sail except the studding sails).
 
 - `clew up the topgallants`: the sails are gathered up to their yards by their clews and left in
   their gear, not furled. A course is "hauled up", a staysail or the jib "hauled down", the
