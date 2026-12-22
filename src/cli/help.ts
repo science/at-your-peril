@@ -1366,8 +1366,8 @@ evening, four passengers aboard. Your written orders are printed at the start; o
 again, and status gives your aim of the moment. Left twenty minutes with nothing done toward it,
 the first lieutenant reminds you of the next step. It ends "landed unseen" when they are ashore
 and the boat is back. Hove to she goes ahead up to a knot: stand in, come to an anchor a mile off
-(have the cables bent first; heave to there and the master offers it) and send the boat in. Ask the master "where is the cove?", or
-"make for the cove": he steers for it by his reckoning, which starts a mile or two out;
+(have the cables bent first; heave to there and the master offers it) and send the boat in. Ask
+the master "where is the cove?", or "make for the cove": he steers for it by his reckoning, which starts a mile or two out;
 at five fathoms at low water with no sight of it he stands back the way she came. Find her place
 by the lead, the land and the light, and give him it: "take a departure: the cove
 bears south, two miles", two bearings ("the west point bears SW, the east point SE") or "our
