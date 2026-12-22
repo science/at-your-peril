@@ -9,7 +9,7 @@
  */
 import { norm180 } from "../core/angles.ts";
 import { stepAlongside, type AlongsideTask } from "./alongside.ts";
-import { stationDrawnOff, stepStation, type StationTask } from "./station.ts";
+import { arrivedBy, stationDrawnOff, stepStation, type StationTask } from "./station.ts";
 import { stepMatchCourse, type CourseTask } from "./match-course.ts";
 import { createKeeper, keepSpeed, release, type KeepLimits, type SpeedKeeper } from "./speed-keeper.ts";
 import { createWatch, stepWatch, type Watch } from "./watch.ts";
@@ -209,6 +209,8 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
     for (const g of TRIM_GROUPS) ship.trim[g].mode = "auto";
     crew.station.refilled = true;
   }
+  // Hove to by her short of it, she has carried her way to his station (T177).
+  if (crew.station && crew.manoeuvre?.kind === "heave-to") events.push(...arrivedBy(crew.station, ship));
   if (crew.station && cls && !crew.manoeuvre) {
     events.push(...stepStation(crew, crew.station, ship, cls, env, dt));
     // On station by a vessel lying still: every spilled sail filled, then heave to by her.

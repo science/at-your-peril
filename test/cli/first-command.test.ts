@@ -5,7 +5,7 @@
  * captain's letter.
  */
 import { knowTheFrench } from "../support/briefed.ts";
-import { KEEP_ON_HER_BEAM, closeAboard } from "./ruse.ts";
+import { KEEP_ON_HER_BEAM } from "./ruse.ts";
 import { describe, expect, it } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -47,8 +47,8 @@ describe("the first command, played", () => {
     say(s, KEEP_ON_HER_BEAM);
     // On station, or close aboard her if she all but stops as the wind freshens (T141; ruse.ts).
     let out = "";
-    for (let i = 0; i < 60 && !out.includes("On station, sir: a cable on Marie-Jeanne's larboard beam.") && !closeAboard(s); i++) out += say(s, "wait 1");
-    expect(closeAboard(s) || out.includes("On station")).toBe(true);
+    for (let i = 0; i < 60 && !out.includes("On station, sir: half a cable on Marie-Jeanne's larboard beam."); i++) out += say(s, "wait 1");
+    expect(out).toContain("On station");
     // Her master is stubborn at seed 1, and nobody else comes within hail: our own colours shown, she knows us.
     out = say(s, "hoist our colours");
     for (let i = 0; i < 30 && !out.includes("Marie-Jeanne has struck"); i++) out += say(s, "wait 1");

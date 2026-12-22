@@ -191,6 +191,8 @@ export interface ConvoyVessel {
   ponder?: number;
   /** Merchants: when she bore up to come to us, her head then, and whether our people have been told (T114). */
   boreUp?: { t: number; heading: number; told?: true };
+  /** Merchants: come to us, our master keeping station on her close by, she holds her own course for him (T177). */
+  holdsForUs?: true;
   /** Struck and not taken (T151): since when no English vessel has been within LEFT_RANGE, and when her master next weighs running. */
   leftSince?: number;
   weighAt?: number;
@@ -742,6 +744,32 @@ function seenComing(w: World, cv: ConvoyVessel, v: Vessel): boolean {
   return !!k.seen && Math.abs(norm180(k.seen.heading - at.heading)) >= TURN_SEEN;
 }
 
+/** Come to us as to a friend, she takes station a cable astern of the sloop. */
+function stationOnUs(w: World, v: Vessel): void {
+  const us = ours(w);
+  issueOrder(w, { kind: "keep-station", target: us.id, name: us.ship.name, mode: "station", at: { bearing: 180, range: CABLE } }, v);
+}
+
+/** Our master keeping station on her within the first (m), a merchant come to us holds her course; beyond the second she makes for her station again (ESTIMATES). */
+const HOLDS_WITHIN = 2 * CABLE, HOLDS_UNTIL = 4 * CABLE;
+
+/**
+ * Two masters do not steer by each other (T177): the sloop conned to a station on her and close by, a merchant come to
+ * us as a friend gives up her station on us, holds the course she is on and her sail, and lets the sloop do the work.
+ * Before, each made for a place on the other, and they went round one another slower and slower. A seaman's reading,
+ * with no period source to hand; her master is taken to see by the sloop's motions what she is about.
+ */
+function holdForUs(w: World, cv: ConvoyVessel, v: Vessel, range: number): void {
+  const st = ours(w).crew.station, onHer = !!st?.conned && st.vessel === v.id && st.mode !== "separate";
+  if (!cv.holdsForUs && onHer && range <= HOLDS_WITHIN) {
+    cv.holdsForUs = true;
+    issueOrder(w, { kind: "steer", heading: lyingHeading(w, v, Math.round(v.ship.heading) % 360) }, v);
+  } else if (cv.holdsForUs && (!onHer || range > HOLDS_UNTIL)) {
+    delete cv.holdsForUs;
+    stationOnUs(w, v);
+  }
+}
+
 /** A merchant runs for the fog under all she can carry. */
 function run(w: World, v: Vessel): void {
   // At anchor, her cables slipped first (the anchorage's stranger: cut and run).
@@ -1162,14 +1190,16 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
           cv.boreUp = { t: w.t, heading: v.ship.heading };
           issueOrder(w, { kind: "make-sail", preset: "lugs" in v.cls.presets ? "lugs" : v.cls.sailLadder[0]! }, v);
           // Her master takes station astern of the sloop, in line, beating up to it if he must.
-          issueOrder(w, { kind: "keep-station", target: us.id, name: us.ship.name, mode: "station", at: { bearing: 180, range: CABLE } }, v);
+          delete cv.holdsForUs;
+          stationOnUs(w, v);
         } else if (cv.state !== "gathering" && cv.believes === "friend") gather(w, cv, v);
         break;
       case "closing":
         // Her French colours seen to come down (and not ours: those she would know at once), she is no protection:
         // back to the brig. By her people's reading of them, not the halliard (T114).
-        if (cv.believes === "friend" && ourColoursSeen(w, v)?.nation !== "french") { delete cv.boreUp; gather(w, cv, v); }
-        else if (cv.boreUp && !cv.boreUp.told && seenComing(w, cv, v)) { cv.boreUp.told = true; closers.push(v); }
+        if (cv.believes === "friend" && ourColoursSeen(w, v)?.nation !== "french") { delete cv.boreUp; gather(w, cv, v); break; }
+        if (cv.boreUp && !cv.boreUp.told && seenComing(w, cv, v)) { cv.boreUp.told = true; closers.push(v); }
+        holdForUs(w, cv, v, range);
         break;
       case "covering": {
         const brig = vesselOf(w, GATHER_ON);

@@ -135,11 +135,14 @@ export interface StationTask extends StationOrder {
   lieTo?: boolean;
   /**
    * She makes so little way that he lies by her as by one lying still (T141): taken under `STILL_KN` of her way, left
-   * over `STILL_OUT_KN`, so that he does not hunt between the two at the boundary.
+   * over `STILL_OUT_KN`, so that he does not hunt between the two at the boundary. Keeping a station on a vessel under
+   * sail, by `slowestHeld` (T177).
    */
   lyingBy?: boolean;
   /** Hove to by her, she drew off and he filled away to close her again (crew/master.ts): back there, he heaves to again unsaid. */
   refilled?: boolean;
+  /** He has said that he heaves to by her and lets her draw ahead (T177): once for the order. */
+  hoveSaid?: boolean;
   /** She has lowered her sails and lies to: he has seen it (and will say once more where we lie by her). */
   lying?: boolean;
   /** For the god view: the station point he steers for (null when matching her speed) and the speed through the water he wants (m/s). */
@@ -415,7 +418,9 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   // A vessel making little way (a ship hove to, forereaching): he lies by her as by one lying still, and fills away to
   // close her again when she has drawn off (T141; crew/master.ts). With hysteresis, so that he does not hunt.
   const slowest = Math.max(Math.hypot(base.x, base.y), est.speed!);
-  task.lyingBy = slowest <= (task.lyingBy ? STILL_OUT_KN : STILL_KN) * KNOT;
+  // Keeping a station on a vessel under sail, under a knot: he cannot hold his own ship so slow by spilling (T177).
+  const sailing = task.mode === "station" && !task.target.boat;
+  task.lyingBy = slowest <= (sailing ? slowestHeld(task.limits.windKn) + (task.lyingBy ? SLOWEST_BAND_KN : 0) : task.lyingBy ? STILL_OUT_KN : STILL_KN) * KNOT;
   const still = lying || task.lyingBy;
   if (still) {
     if (lying) { want.x = corr.x; want.y = corr.y; }
@@ -423,7 +428,8 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     if (steerStation(crew, ship, env, heading, cls, inArc, dt)) return events;
     const off = Math.abs(norm180(heading - ship.heading));
     // Turning toward it, he keeps steerage way; on it, as slow as the sail allows.
-    const u = off > 45 ? MIN_WAY_KN * KNOT : Math.max(0, (want.x * h.x + want.y * h.y) - (env.current.east * h.x + env.current.north * h.y));
+    // (Filling away from lying hove to by her, more: at a knot he kept most of his canvas spilled, and lay dead (T177).)
+    const u = off > 45 ? (sailing && !lying ? TURNING_KN : MIN_WAY_KN) * KNOT : Math.max(0, (want.x * h.x + want.y * h.y) - (env.current.east * h.x + env.current.north * h.y));
     task.view = { point: { ...point }, want: u };
     if (!task.captains) events.push(...keepSpeed(task.keeper, crew, ship, cls, env, u, dt, task.limits, holding(u)).filter((x) => !(x.type === "SpeedBeyond" && (x.why === "overrun" || x.why === "handy"))));
     // There, he heaves to and lies by her: a ship cannot lie still under sail any other way.
@@ -434,8 +440,18 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     // Back with her after filling away to close her (she had drawn off): he heaves to again, and says nothing of it.
     const again = !!task.refilled && task.reported;
     if (again) task.reported = false;
-    const on = onStation(task, lying ? Math.max(0, short - heaveToCarry(ship, env)) : short, distance, range, lying ? 0 : Math.abs(ship.u), true);
-    if (on.length) task.lieTo = true;
+    // So too by a vessel making a little way, steering for his station (T177): waiting until he was there and under two
+    // knots, he ran past it at the slowest his spilling would hold her, and was half an hour working back.
+    const carries = lying || (sailing && off <= 45);
+    const on = onStation(task, carries ? Math.max(0, short - heaveToCarry(ship, env) * (lying ? 1 : ROUNDING)) : short, distance, range, carries ? 0 : Math.abs(ship.u), true);
+    // His station abreast of him or astern, by her course, he does not turn round for it: he heaves to and lets her draw ahead.
+    const passed = sailing && !lying && short < PASSED_WITHIN && e.x * f.x + e.y * f.y < 0;
+    if (on.length || passed) task.lieTo = true;
+    if ((on.length || passed) && sailing && !lying) {
+      if (!task.hoveSaid) { task.hoveSaid = true; events.push({ type: "HeavesToBy" }); }
+      // Way still on, or short of it: "on station" is said when she lies there (`arrivedBy`).
+      if (!again && (short >= tolerated(distance) || Math.abs(ship.u) >= LIE_TO_KN * KNOT)) { task.reported = false; return events; }
+    }
     if (again) {
       task.reported = true;
       if (on.length) { task.refilled = false; return events; }
@@ -538,13 +554,30 @@ const SLOW_KN = 0.3;
 /** Her way (kn) under which he lies by her as by a vessel lying still, and over which he leaves off (T141). */
 const STILL_KN = 0.7, STILL_OUT_KN = 0.9;
 /**
+ * The same for a station kept on a vessel under sail (T177, measured): under a knot the slowest step of the master's
+ * ladder is too fast for her in force 3 and 4, his ship runs past, and he heaves to and lets her draw ahead. At a knot
+ * and a quarter he holds his station under sail. Over force 4 the least he can hold her to rises with the wind, and so
+ * does the way she makes hove to: a quarter of a knot for each knot of wind (measured in force 5 and 6).
+ */
+const slowestHeld = (windKn: number): number => 1 + 0.25 * Math.max(0, windKn - 14);
+const SLOWEST_BAND_KN = 0.2;
+/**
+ * His station abreast of him or astern, he heaves to for her to draw ahead when it is no further off than this (m), and
+ * lies so while it is within the second (ESTIMATES).
+ */
+const PASSED_WITHIN = 1.5 * CABLE, LET_HER_DRAW = 3 * CABLE;
+/** Turning for his station by such a vessel, the way he asks for (kn). */
+const TURNING_KN = 2;
+/** Heaving to by such a vessel from off the wind she rounds up as she loses her way: how much of the carry is toward the station (measured, T177). */
+const ROUNDING = 0.5;
+/**
  * Far from the station of a vessel making little way, he steers for it as for one lying still, not along her course
  * (T141: a merchant three miles off the gun-brig forereaching half a knot sailed away from her): the two are blended,
  * wholly the station's own bearing over `FAR_TO` from it and at her way of `STILL_OUT_KN`, wholly her course within
  * `FAR_FROM` or at `SLOW_TO_KN` and over.
  */
 const FAR_FROM = 2 * CABLE, FAR_TO = 6 * CABLE, SLOW_TO_KN = 2;
-/** Hove to by a vessel making a little way, he fills away to close her again when his station has drawn off this far (m). */
+/** Hove to by a vessel making a little way, he fills away to close her again when his station has drawn ahead of him this far (m). */
 export const DRAWN_OFF = CABLE / 2;
 
 /**
@@ -555,12 +588,35 @@ export const DRAWN_OFF = CABLE / 2;
 export function stationDrawnOff(task: StationTask, ship: { x: number; y: number }): boolean {
   const her = task.target;
   // (Not a boat: lying by her he waits for her, and a boat recalled pulls to him.)
-  if (task.mode !== "station" || her.lyingTo || her.boat || !task.at || Math.hypot(her.east, her.north) < 0.1 * KNOT) return false;
+  if (her.lyingTo || her.boat || Math.hypot(her.east, her.north) < 0.1 * KNOT) return false;
+  const off = offStation(task, ship);
+  // Only once his station has drawn ahead of him along her course (T177): before that he would have to turn round for it.
+  return off !== null && (off.ahead > DRAWN_OFF || off.dist > LET_HER_DRAW);
+}
+
+/** Hove to short of his station with way still on (T177), she has come to lie on it: said once, as any station is. */
+export function arrivedBy(task: StationTask, ship: ShipState): CrewEvent[] {
+  if (task.reported || !task.hoveSaid || !task.at) return [];
+  const off = offStation(task, ship);
+  // Hove to she cannot be put nearer it by the sail: within half its distance from her, and half a cable at most.
+  if (off === null || off.dist >= Math.min(DRAWN_OFF, ("range" in task.at ? task.at.range : task.at.astern) / 2)) return [];
+  task.reported = true;
+  return [{ type: "OnStation", mode: task.mode, range: Math.round(Math.hypot(task.target.x - ship.x, task.target.y - ship.y)) }];
+}
+
+/** How far (m) the ship lies from her station by the vessel's head as it lies now, and how much of that is ahead along her course; null for a close or a separation. */
+function offStation(task: StationTask, ship: { x: number; y: number }): { dist: number; ahead: number } | null {
+  const her = task.target;
+  if (task.mode !== "station" || !task.at) return null;
   const hd = (her.heading * Math.PI) / 180;
   const b = "astern" in task.at ? Math.PI : (task.at.bearing * Math.PI) / 180, r = "astern" in task.at ? task.at.astern : task.at.range;
   const p = { x: her.x + Math.sin(hd + b) * r, y: her.y + Math.cos(hd + b) * r };
-  return Math.hypot(p.x - ship.x, p.y - ship.y) > DRAWN_OFF;
+  const dx = p.x - ship.x, dy = p.y - ship.y;
+  return { dist: Math.hypot(dx, dy), ahead: dx * Math.sin(hd) + dy * Math.cos(hd) };
 }
+
+/** How near his station (m) he is on it: within a quarter of its distance from her, and 25 m at least. */
+function tolerated(distance: number): number { return Math.max(25, distance / 4); }
 
 /**
  * Whether, closing for the captain, he lets her come up with us (Q6, the user's answer, 2026-12-11): she lies abaft
@@ -631,7 +687,7 @@ function onStation(task: StationTask, off: number, distance: number, range: numb
   const until = task.until ?? (task.mode === "close" ? CABLE : Infinity);
   const ends = task.mode === "close" || task.mode === "separate";
   if (ends && Math.abs(task.range! - until) >= 1) return [];
-  const tolerance = Math.max(25, distance / 4);
+  const tolerance = tolerated(distance);
   const there = still ? (ends ? Math.abs(range - until) < tolerance : off < tolerance) && rel < LIE_TO_KN * KNOT : off < tolerance && rel < 0.5 * KNOT;
   if (!there) return [];
   task.reported = true;

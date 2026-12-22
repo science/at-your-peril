@@ -75,4 +75,23 @@ describe("a station on a vessel making a little way", () => {
     // drawn half a cable off. (Before T141's mend he lay hove to where he was, and was left 1,424 m from it.)
     expect(Math.max(...r.toStation.slice(1800))).toBeLessThan(4 * CABLE);
   });
+
+  it("under a knot, his ship too fast under the least of her canvas: he heaves to before he overruns her, says so, and lies within a cable of his station (T177)", () => {
+    // By his table in force 3 a frigate under topsails, every sail spilled that he may, still makes two knots and more.
+    // He came to his station at two and a half, sailed on past it, and was half an hour working back to it.
+    const astern = CABLE, her = { x: 0, y: 0, heading: 135, kn: 0.8 };
+    const r = setup(her, { mode: "station", vessel: "brig", at: { bearing: 180, range: astern } }, { x: -Math.sin(rad(135)) * 6 * CABLE, y: -Math.cos(rad(135)) * 6 * CABLE, heading: 135 });
+    run(r, 1200, astern);
+    expect(r.events.filter((e) => e.type === "HeavesToBy").length).toBe(1);
+    expect(r.events.filter((e) => e.type === "OnStation").length).toBe(1);
+    // From when he first comes within half a cable of it, five minutes together within a cable; and for half an hour,
+    // filling away and closing her again as she draws ahead, never two cables from it.
+    const from = r.toStation.findIndex((d) => d < CABLE / 2);
+    run(r, 1800, astern);
+    const after = r.toStation.slice(from);
+    let most = 0, together = 0;
+    for (const d of after) { together = d < CABLE ? together + DT : 0; most = Math.max(most, together); }
+    expect(most).toBeGreaterThan(300);
+    expect(Math.max(...after)).toBeLessThan(2 * CABLE);
+  });
 });

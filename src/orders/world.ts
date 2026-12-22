@@ -1008,7 +1008,7 @@ function followCourse(world: World, v: Vessel): void {
 function stationNamed(v: Vessel, e: GameEvent): GameEvent {
   if (e.type === "CourseMatched" || e.type === "CourseBeyond") return v.crew.herCourse ? { ...e, data: { ...e.data, vessel: v.crew.herCourse.vessel } } : e;
   if (e.type === "AlongsidePhase") return v.crew.task?.kind === "alongside" ? { ...e, data: { ...e.data, vessel: v.crew.task.vessel } } : e;
-  if (e.type !== "VesselJudged" && e.type !== "OnStation" && e.type !== "SpeedBeyond" && e.type !== "SailForSpeed") return e;
+  if (e.type !== "VesselJudged" && e.type !== "OnStation" && e.type !== "HeavesToBy" && e.type !== "SpeedBeyond" && e.type !== "SailForSpeed") return e;
   const st = v.crew.station;
   // Laying a vessel aboard: she is the one named, and the words are for coming up with her.
   if (!st && v.crew.task?.kind === "alongside" && (e.type === "SpeedBeyond" || e.type === "SailForSpeed")) return { ...e, data: { ...e.data, vessel: v.crew.task.vessel, laying: true } };
@@ -1113,7 +1113,7 @@ function fromExercise(e: ExerciseEvent): GameEvent {
 }
 
 const CREW_SIGNIFICANCE: Record<CrewEvent["type"], GameEvent["significance"]> = {
-  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, HelmAmidships: 2, TakenInToBack: 1, BackedAtOnce: 2, WearsInstead: 1, NoWayOn: 2, CameRoundTacking: 2, MarkReached: 1, Alongside: 2, AlongsidePhase: 1, SpeedBeyond: 2, SailForSpeed: 1, VesselJudged: 1, OnStation: 1, CourseMatched: 1, CourseBeyond: 2, RouteLegDone: 0, RouteDone: 1, UnderCommand: 0, UnderWayFailed: 0,
+  HeavesToBy: 1, SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, HelmAmidships: 2, TakenInToBack: 1, BackedAtOnce: 2, WearsInstead: 1, NoWayOn: 2, CameRoundTacking: 2, MarkReached: 1, Alongside: 2, AlongsidePhase: 1, SpeedBeyond: 2, SailForSpeed: 1, VesselJudged: 1, OnStation: 1, CourseMatched: 1, CourseBeyond: 2, RouteLegDone: 0, RouteDone: 1, UnderCommand: 0, UnderWayFailed: 0,
 };
 
 function fromCrew(t: number, e: CrewEvent): GameEvent {

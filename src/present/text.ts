@@ -397,6 +397,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.mode === "station") return `On station, sir: ${stationWords((d.at as StationAt | undefined) ?? st?.at, name, true)}.`;
       return null;
     }
+    case "HeavesToBy": return `I'll heave her to, sir, and let ${vesselName(world, d.vessel)} draw ahead.`;
     case "AlongsidePhase": {
       const side = String(d.side);
       switch (d.phase) {
@@ -420,6 +421,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       // Coming up with her or with his station on her, not yet near it, the sail is to close her (T147, 14).
       const st = ours(world).crew.station, closing = !!st && st.vessel === d.vessel && (st.mode === "close" || (st.conned && !st.near));
       if (d.more) return `I must make sail to ${her ? `${closing ? "close" : "keep pace with"} ${her}` : "make the speed"}, sir: ${d.preset}.`;
+      // Spilling cannot slow her enough for a vessel nearly stopped: he reefs (T177, the user's words).
+      if (her && d.preset === "close-reefed topsails") return "She'll not go slow enough under the least of her canvas, sir: I'll close-reef the topsails.";
       return `I must shorten sail ${her ? `not to overrun ${her}` : "to hold the speed"}, sir: ${d.preset}.`;
     }
     case "SpeedBeyond": {

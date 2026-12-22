@@ -4,6 +4,7 @@
  * being taken, and the end of the day. A stand-in for phase 2's convoy, belief and prizes, begun on the
  * user's overnight direction (docs/review/first-command-overnight.md).
  */
+import { issueOrder } from "../../src/orders/orders.ts";
 import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
@@ -177,6 +178,27 @@ describe("the merchants", () => {
     until(w, 5, () => cv(w, "marie-jeanne").state !== "closing");
     expect(cv(w, "marie-jeanne").state).toBe("gathering");
     expect(vessel(w, "marie-jeanne").order?.spec).toMatchObject({ kind: "keep-station", target: "vigilante" });
+  });
+
+  it("coming to us as a friend, she holds her course and way once we keep station on her close by: two masters do not steer by each other (T177)", () => {
+    // Found in the ruse at seed 1: she kept station a cable astern of us and our master on her beam, and the two went
+    // round each other, slower and slower, for half an hour.
+    const w = knowTheFrenchIn(createFirstCommand(1));
+    showColours(ours(w), "french");
+    place(w, "marie-jeanne", 90, 5 * CABLE);
+    until(w, 15, () => cv(w, "marie-jeanne").state === "closing");
+    const mj = vessel(w, "marie-jeanne");
+    expect(mj.crew.station?.vessel).toBe(ours(w).id); // at a distance she makes for us, as MM3 has it
+    issueOrder(w, { kind: "keep-station", target: "marie-jeanne", name: "the Marie-Jeanne", mode: "station", at: { bearing: -90, range: CABLE } });
+    place(w, "marie-jeanne", 90, 1.5 * CABLE);
+    look(w);
+    expect(cv(w, "marie-jeanne").state).toBe("closing");
+    expect(mj.crew.station).toBeNull();
+    expect(mj.order?.spec.kind).toBe("steer");
+    // We draw off from her: she makes for her station on us again.
+    place(w, "marie-jeanne", 90, 5 * CABLE);
+    look(w);
+    expect(mj.crew.station?.vessel).toBe(ours(w).id);
   });
 
   it("a merchant nearer the gun-brig than the sloop goes on to the brig, French colours or not", () => {

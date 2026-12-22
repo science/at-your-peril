@@ -43,7 +43,7 @@ function toTheStrike(tow: boolean): { s: Session; log: string[] } {
   say(s, "close the Marie-Jeanne", log);
   say(s, "next 20", log);
   say(s, "run out the guns", log);
-  say(s, "keep station on the Marie-Jeanne's larboard beam, a cable off", log);
+  say(s, "keep station on the Marie-Jeanne's larboard beam, half a cable off", log);
   // Towed before the escorts are engaged: with way on she is lowered when the way comes off, beside the merchant.
   if (tow) expect(say(s, "hoist out the cutter and tow her astern", log)).toContain("Hoist out the cutter and veer her astern, aye aye, sir.");
   hoistOnHerBeam(s, (x, line) => say(x, line, log));

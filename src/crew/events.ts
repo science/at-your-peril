@@ -41,6 +41,8 @@ export type CrewEvent =
   | { type: "VesselJudged"; speedKn: number; course: number }
   /** On the station ordered (closed or opened to the distance), at her speed: range (m) from her. */
   | { type: "OnStation"; mode: "match" | "station" | "close" | "separate"; range: number; lying?: boolean }
+  /** By a vessel making less way than he can hold his own ship to, he heaves to and lets her draw ahead (T177). */
+  | { type: "HeavesToBy" }
   /**
    * Steering a vessel's course (crew/match-course.ts): his first figure for her course, or an alteration of hers
    * he has followed ("up": she has hauled her wind; "away": she has borne away).
