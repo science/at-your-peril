@@ -1,12 +1,12 @@
 /**
  * The first command's demo script (a first playable form; docs/review/first-command-overnight.md),
- * played through the REPL as a player would type it, at seed 1: the ruse under French colours draws
+ * played through the REPL as a player would type it, at seed 4: the ruse under French colours draws
  * Marie-Jeanne to us, once her people have read them and her master has thought it over (T114); laid on her
  * beam with the guns run out, our own colours shown, she gives the alarm, strikes, and is taken. The alarm runs down the convoy to the escorts, and the
  * sloop hunts the lugger first, a cable off her beam, while she stays to support the gun-brig, and then beats the
  * gun-brig half a cable off (T171: the brig struck first, the lugger runs to windward where the sloop cannot follow); the day
  * ends, and the Admiral, par met, sends the letter to the Gazette. Typed into `npm start first-command` (with
- * --viz for the god view), the same lines play the same game at seed 1.
+ * --viz for the god view), the same lines play the same game at seed 4.
  */
 import { untilSheStandsToUs } from "./ruse.ts";
 import { describe, expect, it } from "vitest";
@@ -78,7 +78,7 @@ describe("the first command's demo script", () => {
     // plan was the gun-brig first until T171 (its waits are in this file's history). Since then the lugger, once he has
     // struck, runs to windward and is not caught: over seeds 1 to 20 in real damage the old plan met par at 2, and the
     // lugger first with round shot at 19 (15 after T177; the-escorts-together.md, "The weatherly one, measured"). At seed
-    // 1, waits of 1, 2, 5, 7 and 8 minutes make par and 0, 3, 4 and 6 do not; so two, beside one.
+    // 1 no wait from 0 to 8 makes par since T189 (the lugger is not made out yet when he is to be closed); at seed 4, two does.
     say(s, "wait 2", log);
     // The alarm is given: the escorts know us. Down on the lugger, while the gun-brig keeps her here.
     say(s, "close the Furet", log);

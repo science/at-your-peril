@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-22 (T189: closing her on one course)
+
+- **Far off, the close holds no line of bearing.** Until the last ten cables the master steers for where she will be, on one
+  course. He used to work back to the line he had begun on, which swung his head by up to 60 degrees and turned with her.
+- **The Marie-Jeanne comes to our French colours some three minutes later, and that is left so.** Closing her steadily down the wind, our
+  flag is edge-on to her for longer. It is how flags are read, and no rule was bent to win the minutes back.
+- **The scripted games wait until she comes,** and not a fixed 20 minutes (`untilSheStandsToUs`, `test/cli/ruse.ts`).
+
 ## 2026-12-22 (T185: a chase that can't be won, and the boat offered for a struck vessel)
 
 - **The boat offered is one that can do the work** (the coordinator; T24's rule was ours, not the user's). Men enough first,

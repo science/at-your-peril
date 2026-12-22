@@ -595,6 +595,19 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T189: closing a ship on one course (2026-12-22, one-course worktree)
+
+- **The cause:** `stepStation` (`src/crew/station.ts`) already aimed at where she would be. It also corrected toward the line of
+  bearing the close began on, held in her course's frame. Far off, that correction swung him by up to 60 degrees.
+- **The mend:** beyond the range at which the swing to the close's end begins (`SWING_OVER`, or `SWING_OVER_STILL` for a ship with
+  no way on), `task.line` and `task.swing` are taken afresh each step from where he lies.
+- **Who it touches:** our own master and our prizes told to close. A French captain coming to board orders the close only within three
+  cables, so he never reaches it. The figures for each: `docs/review/one-course-2026-12-22.md`.
+- **The first command's opening moved:** the Marie-Jeanne comes some three minutes later, our flag being edge-on to her longer. Six
+  scripted games are at other seeds, each saying why. The demo's plan makes par at seed 4 and no longer at seed 1.
+- **To watch:** the brig-first plan loses 6.6 more men a game (standard error 4.1) over 60 seeds. It may be chance.
+- **Found, not mended:** keeping station on a ship lying to, the master may heave to astern of her and then drift away from her without going back.
+
 ### T186: the ten minutes lost in closing the brig, found and mended (2026-12-22, closing-her worktree)
 
 Since T177 the sloop took a median of 22 minutes, for 12, from "close the Vigilante" to within 600 m of her, in the 13 of the

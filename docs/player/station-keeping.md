@@ -328,6 +328,11 @@ knots".
   you lie hove to trims the yards again and gets her under way. Matching her speed does not: that
   leaves the helm, and the heaving to, with you.
 
+## Closing her from far off
+
+Ordered to close a vessel, he steers for where she will be, on one course, and alters it if she does. Only over the last ten
+cables does he work round to the side of her he means to end on.
+
 ## Closing her from ahead, and she coming on
 
 Ordered to close a vessel that lies abaft our beam and is coming on toward us, he lets her come up

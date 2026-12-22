@@ -1,6 +1,6 @@
 /**
  * Signalling the prizes, played through the REPL (docs/design/signalling-prizes.md): the Marie-Jeanne taken
- * by the ruse at seed 1, then told by flag signal what to do, in the words a captain uses.
+ * by the ruse at seed 4, then told by flag signal what to do, in the words a captain uses.
  */
 import { CABLE } from "../../src/core/units.ts";
 import { knownLevel } from "../support/briefed.ts";
