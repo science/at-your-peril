@@ -11,14 +11,16 @@ settled questions.
   speed: that reckoning takes no account of her lying closer to the wind, and in played chases it spoke fitfully or never.
 - **An open question still holds back the others.** It hid the offer of a boat for three and a half hours in one scripted
   game. A player sees the question at the prompt, and changing the rule would touch every officer.
-## 2026-12-22 (T186: when a ship ordered closed is "coming on")
+## 2026-12-22 (T186: letting a ship come up, and giving it up)
 
-- **The user's rule stands: "she is astern and coming on", and he lets her come** (Q6, 2026-12-11). What counts as coming on
-  is now what the words say. The code had taken any ship abaft his beam with half a knot of her way toward us, and so he
-  kept company with a brig standing past a mile off, ordered to close her.
-- **She must be coming to us:** lying as we do, she would pass within three cables; once he waits for her, five (estimates).
-- **She must be able to come up.** With the gauge he keeps her course, and in action never less than three knots (T80). A
-  ship making no more than that would never come up, so he does not wait for her.
+- **The user's rule stands:** ordered to close a ship that is astern and coming on, the master lets her come (Q6, 2026-12-11).
+  What was missing was that he should notice when she does not come up. He kept company with a brig a mile off for an hour
+  and a half, ordered to close her.
+- **He looks every five minutes** (an estimate) whether the range has come down by what half a knot would bring it. If not, he
+  gives it up and goes to her, and waits again only if she makes half a knot more toward us than she did then.
+- **He watches it; he does not foretell it.** A first form judged beforehand, by how near she would pass and whether she was
+  faster than the least way he keeps. It was wrong of a brig standing across astern of us: he left a course that was
+  bringing them together, and took 20 minutes longer to close her. The suite on staging caught it (`escorts-together.test.ts`).
 - **He gives way to a boat of ours only before his beam**, the same limit at which he calls her past.
 
 ## 2026-12-21 (T181: a lugger's lugs are heavy canvas, a boat's light)

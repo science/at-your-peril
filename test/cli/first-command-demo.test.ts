@@ -70,14 +70,13 @@ describe("the first command's demo script", () => {
     // The cutter hoisted out and sent to her: Mr Lisle puts a prize crew aboard, and lies by her.
     expect(say(s, "send the cutter to take possession of the Marie-Jeanne", log)).toContain("and Mr Lisle will take her to Marie-Jeanne.");
     expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 30)).toContain("Marie-Jeanne is ours, sir");
-    // Four minutes to see the prize crew settled before going down on the lugger. A fixed script at a fixed seed: the
+    // Two minutes to see the prize crew settled before going down on the lugger. A fixed script at a fixed seed: the
     // fight is won or lost on the dice by when it begins, and any change to the timeline before it may move this. The
     // plan was the gun-brig first until T171 (its waits are in this file's history). Since then the lugger, once he has
     // struck, runs to windward and is not caught: over seeds 1 to 20 in real damage the old plan met par at 2, and the
-    // lugger first with round shot at 19 (15 after T177; the-escorts-together.md, "The weatherly one, measured"). The
-    // level plays in real damage of itself, and so does this test. At seed 1 every wait from 0 to 8 minutes makes par but
-    // 2 (T186); so four here, between two that do, and six in first-command-real.test.ts.
-    say(s, "wait 4", log);
+    // lugger first with round shot at 19 (15 after T177; the-escorts-together.md, "The weatherly one, measured"). At seed
+    // 1, waits of 1, 2, 5, 7 and 8 minutes make par and 0, 3, 4 and 6 do not; so two, beside one.
+    say(s, "wait 2", log);
     // The alarm is given: the escorts know us. Down on the lugger, while the gun-brig keeps her here.
     say(s, "close the Furet", log);
     // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).

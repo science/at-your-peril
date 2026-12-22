@@ -331,9 +331,8 @@ knots".
 ## Closing her from ahead, and she coming on
 
 Ordered to close a vessel that lies abaft our beam and is coming on toward us, he lets her come up
-rather than creep back along her course. She is coming on if her way would bring her within three
-cables of us as we lie, and she makes more than the least way he keeps on the ship (three knots, at
-quarters with an enemy near). A ship standing past at a distance is not, and he goes to her.
+rather than creep back along her course. He looks every five minutes whether the range is coming down.
+If it is not, he gives up waiting and goes to her.
 - **Holding the weather gauge of her,** he keeps her course with steerage way and no more, and she
   comes up with us. Lying slow he sags to leeward, so by the time she is up the gauge may be lost.
 - **To leeward of her,** he wears or tacks and stands toward her, then turns again as she passes.

@@ -605,25 +605,21 @@ first 20 ruse games where the Marie-Jeanne is taken. Each game was traced minute
   gauge he kept her course and asked for one knot, but in action he keeps three (`ACTION_WAY_KN`), which was her speed or
   more, and so he kept her company at the same range: 92 minutes at seed 20. T177 changed nothing in the close. It left him
   hove to or on the brig's own tack when the order came, which is where the old fault shows.
-- **Mended:** she is coming on only if she would pass within three cables of us as we lie (`PASSES`), and gains on the least
-  way he keeps. The mean time, before T177, after it and mended: 16.5, 28.5 and 12.4 minutes; the medians 12, 22 and 14.
+- **Mended:** he looks every five minutes (`LET_LOOKS`) whether the range has come down, and gives up waiting if it has not
+  (`StationTask.letLook`, `letGaveUp`). Of those 13 games the mean is now 14.2 minutes, 24.5 without it, and the longest 28 for 75.
+- **A first form was ejected from staging,** rightly. It judged beforehand whether she would pass near and could come up, and so
+  stopped him going over to a brig that stood across astern of us. There the closing station, held as a line in her frame, had
+  swung round with her when she turned and lay miles off. Letting her come he cuts across toward it on one course; without
+  that he hunts about her course by 50 degrees and is 20 minutes longer. That hunting is an old fault of the close when she
+  turns after the order, and is not mended.
 - **Also mended:** `giveWay` (`src/orders/give-way.ts`) took up a boat abaft his beam and dropped her at the next step as
   past, so he said "Bearing up to clear the cutter" up to 78 times in a game, his helm order changing each time.
-- **The fights are not won by it.** The ruse in real damage, coordinated, seeds 1 to 60, before T177, after it and mended:
-  won 51, 48 and 46; par 32, 26 and 22; merchants escaped 107, 143 and 143. By twenties the wins are 19, 15, 15; 17, 18, 15;
-  and 15, 15, 16. The wins are within chance (51 against 46: p about 0.35), and the 19 at seeds 1 to 20 that began this
-  ticket was a lucky twenty. Par is lower by ten in sixty (p about 0.1): not shown to be chance, and not shown to be real.
-  The escapes are T177's own, as its entry says. `straight`, seeds 1 to 20: 16 won, as before. No script was tuned to win.
-- **So the ten minutes are found and mended, and they do not explain T177's lower par.** Par went from 32 to 26 with T177 and
-  did not come back when the close was mended: 22. Its cause has not been found.
-- **The lugger-first plan** (`hunt`, T171's, seeds 1 to 20, real damage, coordinated), on `main` with T171, without this and with
-  it: won and par 15, then 14. Seeds 2 and 20 were lost with it and seed 15 won; seven games are the same. Our men out 45.6,
-  then 47.3; merchants escaped 42, then 40. The coordinator's decision, 2026-12-22: it lands, for a master who keeps his
-  distance when told to close is a plain fault, and one game in twenty says nothing against mending it.
-- **The demo at seed 1,** of the waits from 0 to 8 minutes before the lugger is closed: in real damage eight of nine make par
-  (not 2), where seven did without this (not 3 or 6); in umpires' damage seven of nine (not 5 or 8), where five did. Both
-  demo tests play in real damage: `createFirstCommand` sets it, and `first-command-demo.test.ts` sets nothing else, though its
-  note gave the umpires' waits. It now waits four, and `first-command-real.test.ts` six. No test plays the demo in umpires' damage.
+- **So the ten minutes are found and mended, and they do not explain T177's lower par** (32 of 60, then 26), which did not come
+  back. Its cause has not been found.
+- **The fights are as they were:** the lugger-first plan makes par in 50 of 60 with it and without. All the figures:
+  `docs/review/closing-measure-2026-12-22.md`.
+- **For whoever moves the demo's timeline next:** both demo tests play in real damage, since `createFirstCommand` sets it. The waits
+  noted in `first-command-demo.test.ts` are the umpires'.
 
 ### Mission 2's landing nights played, and small faults mended (2026-12-22, landing-nights worktree)
 
