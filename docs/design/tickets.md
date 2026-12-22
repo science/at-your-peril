@@ -2211,8 +2211,13 @@ in UAT: "the captain had to sail in, drop anchor and then put the cutter in the 
 
 1. **Inside T141 (at-your-peril-4b, as the mend of the moved tests).** No level should open with her hove to close
    under the land.
-   - The landing opens with her in the offing, under easy sail, far enough off that nothing she does while waiting
-     for the friends' light puts her on the coast. The raid by day the same.
+   - The landing opens with her in the offing, far enough off that nothing she does while waiting for the friends'
+     light puts her on the coast. The raid by day the same.
+     - The coordinator's first wording was "under easy sail". Recalibrate measured both from four o'clock to the light
+       at eight, seed 1. Hove to on the offshore tack she lies 7 miles off on the 28th and 5 on the 29th. Standing off
+       under topsails she lies 14 and 8, so the captain must turn her round early or lose the light.
+     - She therefore opens hove to on the offshore tack, three miles off (the coordinator, 2026-12-21, told to the user,
+       who may still choose easy sail). The captain waits for dark, then sails in and anchors, as the user described.
    - The scripts and par sail in, anchor in the depth the landing place gives (10 to 20 fathoms), buoy the cable,
      hoist out the cutter, wait for her, weigh or slip, and stand out. Where a level truly has no anchorage, they
      heave to on the offshore tack, and the level says why.
@@ -2244,6 +2249,25 @@ The stranger at anchor in mission 2 cuts and runs from head to wind. In force 8 
 does not cast. This fails on `main` as well, at seeds 3, 4, 5 and 7. A lugger casting in a gale would show a
 close-reefed fore lug or the mizzen and a jib, or back a sail by hand. Find which sails the class may carry in force 8
 and give her a way to cast; test at those four seeds.
+
+### T180. A cutter beating to windward under her lugs makes almost no ground (owner later) (found by worktrees/recalibrate in T141, 2026-12-21)
+
+Found on the 28th's landing. The cutter, recalled to the ship at anchor a mile and a half to windward, beat for three
+hours in winds of 7, 12 and 16 knots and was not home, even with no stream. T141 mends that case only: coming back to
+a ship riding to her anchor, within two miles and too near the wind to fetch, her officer lowers the sails and pulls,
+and is home in 40 to 89 minutes (`src/orders/boat-officer.ts`, `test/orders/way-home.test.ts`).
+
+A ship's cutter under lugs was a fair sailer to windward, so this looks like a fault. It is not yet known where.
+
+1. **Find the cause first.** Sail the cutter alone to a mark a mile dead to windward, in 7, 12 and 16 knots, with no
+   stream. Record her speed and course made good on each tack, her leeway, and the time and ground each tack costs.
+   Compare them with what her sail table and her calibration say she should do. The likely places are how close she is
+   steered, what she loses in stays, when her pilot chooses to tack, and her hull and rig.
+2. **Mend it where it is**, then say whether the rule for pulling home is still wanted, or wanted only in light airs.
+3. **Look at what else reads it:** the cutter sent ahead, boats sent to prizes, the recall, and the time the first
+   lieutenant gives for a boat's return.
+
+After T172 items 3 and 4, which regenerate the cutter's stale table.
 
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
