@@ -16,7 +16,7 @@ export function pickupStep(world: World): LevelStep | null {
   if (!cove) return null;
   const me = ours(world), party = world.shoreParties?.find((p) => p.kind === "passengers");
   if (onErrand(world, "take-off")) return { aim: "Wait for the cutter to come back with the passengers." };
-  if (party?.where === "ship") return { aim: "Done: the passengers are aboard. Stand off the land before daylight." };
+  if (party?.where === "ship") return { aim: "Done: the passengers are aboard. Stand out to sea before daylight." };
   if (party?.where === "boat") return { aim: "Wait for the cutter to come back with the passengers." };
   if (noBoatLeft(world)) {
     return {

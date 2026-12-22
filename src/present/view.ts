@@ -493,13 +493,14 @@ export function describeOrder(spec: OrderSpec): string {
     case "leadsman-out": return "take the leadsman out of the chains";
     case "go-for": return spec.from || spec.lines ? `go for ${targetName(spec.name)}` : `engage ${targetName(spec.name)}`;
     case "leave-the-day": return "leave the rest of the day to the officers";
+    case "wait-for-light": return "wait for their light";
     case "risk-boat": return "risk the boat in the surf";
     case "another-night": return "leave it for tonight and come back tomorrow";
     case "make-for-port": return "make for the rendezvous and let the rest go";
     case "yaw-beyond": return "yaw her and fire at this range";
     case "draw": return `draw the charges and load with ${SHOT_NAMES[spec.shot]}`;
     case "repel-boarders": return "muster the people to repel boarders";
-    case "steer": return `steer ${compassName(spec.heading)}${spec.distanceNm === undefined ? "" : ` for ${distanceWords(spec.distanceNm)}`}`;
+    case "steer": return `${spec.seaward ? "stand out to sea, " : ""}steer ${compassName(spec.heading)}${spec.distanceNm === undefined ? "" : ` for ${distanceWords(spec.distanceNm)}`}`;
     case "full-and-by": return spec.tack ? `full and by, ${spec.tack} tack` : "full and by";
     case "tack": return "come about";
     case "wear": return "wear ship";

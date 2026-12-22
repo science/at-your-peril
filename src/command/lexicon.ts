@@ -166,6 +166,17 @@ const FRAMES: Frame[] = [
       "draw off and refit", "stand off and refit", "bear away and refit", "get out of range and refit", "haul off and knot and splice", "refit"],
     read: nothing({ kind: "refit" }),
   },
+  {
+    // Off the land for an offing (T187, 3): the master chooses the course. "Stand off from the brig" is a distance kept.
+    verb: "stand-out",
+    phrases: ["stand out to sea", "stand her out to sea", "stand out", "stand us out to sea", "put to sea", "put her to sea", "put out to sea", "head out to sea", "go out to sea",
+      "take her out to sea", "take us out to sea", "take her to sea", "steer out to sea", "sail out to sea", "make for the open sea", "stand off the land", "stand off land",
+      "stand off from the land", "stand off shore", "stand off the shore", "stand off from the shore", "stand off the coast", "stand off from the coast", "stand away from the land",
+      "stand away from the shore", "stand clear of the land", "stand off and make an offing", "haul off the land", "haul off from the land", "haul off the shore", "draw off from the land",
+      "claw off", "claw off the land", "claw off the shore", "claw her off the land", "claw her off", "make an offing", "make a good offing", "get an offing", "get a good offing",
+      "gain an offing", "get clear of the land", "get her clear of the land", "get us clear of the land", "get off the land", "get away from the land", "keep clear of the land"],
+    read: nothing({ kind: "stand-out" }),
+  },
   { verb: "beat-to", phrases: ["beat to", "beat up", "beat"], read: (rest) => beat(rest) },
   {
     verb: "make-sail",

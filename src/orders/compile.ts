@@ -4,6 +4,7 @@
  * resolved here, against the ship as she is when the order is given; marks are named as the
  * captain knows them. A sequence ("wear, then steer south") becomes its orders in turn.
  */
+import { OFFING_NM, seawardCourse } from "./pilotage.ts";
 import { offWords } from "./bearing-words.ts";
 import { orderedPlace } from "./level-orders.ts";
 import { compassName, norm180, norm360 } from "../core/angles.ts";
@@ -57,6 +58,7 @@ export const OWN_BOAT = "We don't lay our own boat aboard, sir: she comes to us.
 export const BOARD_ARMED = "Board her, sir? She's fighting yet, and the boarders' work is for another day: make her strike first.";
 /** The refusals the first lieutenant gives, not the master. */
 export const FIRST_LIEUTENANT_REFUSALS: ReadonlySet<string> = new Set([OWN_BOAT, BOARD_ARMED]);
+const NO_LAND_BY = "There's no land near us to stand off from, sir. Give me a course.";
 const QUESTION_IN_SEQUENCE = "One thing at a time, sir: ask me, or give me the orders.";
 /** Intercepting a ship faster than ours, running from her: no meeting point (make-for-and-intercept.md, model 6). */
 export const CANNOT_INTERCEPT = "She's the faster ship on that course, sir: we'll not head her off so. I can make for her, and hope she alters.";
@@ -88,6 +90,10 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     }
     case "full-and-by": return i.tack ? { kind: "full-and-by", tack: i.tack } : { kind: "full-and-by" };
     case "tack": case "wear": case "heave-to": case "refit": return { kind: i.kind };
+    case "stand-out": {
+      const heading = seawardCourse(world, ours(world));
+      return heading === null ? NO_LAND_BY : { kind: "steer", heading, distanceNm: OFFING_NM, seaward: true };
+    }
     case "under-way": return i.tack ? { kind: "under-way", tack: i.tack } : { kind: "under-way" };
     case "make-sail": return { kind: "make-sail", preset: i.preset };
     case "carry-sail": return { kind: "carry-sail" };

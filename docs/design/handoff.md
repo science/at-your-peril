@@ -620,6 +620,29 @@ first 20 ruse games where the Marie-Jeanne is taken. Each game was traced minute
   `docs/review/closing-measure-2026-12-22.md`.
 - **For whoever moves the demo's timeline next:** both demo tests play in real damage, since `createFirstCommand` sets it. The waits
   noted in `first-command-demo.test.ts` are the umpires'.
+### T187: what a player meets on mission 2's nights (2026-12-22, landing-nights worktree)
+
+Items 2 to 8 of the ticket, from `docs/review/mission-2-nights-played.md`. Item 1 (the dusk plan) waits for the user.
+
+- **2, no light seen:** `offerToWaitForLight` (`src/orders/surf-counsel.ts`), kind `no-light`, once a night
+  (`Service.lightAsked`). The order waits in the question's proposal; `answerLanding` in `session.ts` carries it out on a no.
+  Tests that land with no light set `lightAsked`.
+- **3, "stand out to sea":** Intent `stand-out`, compiled to a `steer` with `seaward: true` and three miles to run.
+  `seawardCourse` (`pilotage.ts`) chooses it. `nightDone` and `nightOver` in `session.ts` end the night; a landing done used
+  to leave the player at sea until they typed `quit`.
+- **4, "how is the surf?":** ask about `surf`; `surfNow` in `surf-counsel.ts`, `surfAnswer` in `session.ts`. The master's
+  advice for the cove ends with it.
+- **5, the boat held at the falls:** `hoistOut` in `boats.ts` sets `hookOn` to "way-off" for every boat. `heldForWay` lets
+  "lower her now" be said with no question open. `noBoatLeft`: the last boat stove, he says there is no landing tonight, and
+  "come back tomorrow" is not doubted.
+- **6, the offer to anchor:** `hoveByOrder` is set too where the master heaves her to at the end of "make for". Measured over
+  ten games it comes in six; in three of the others the water is over his 25 fathoms.
+- **7, he heaves to where she cannot lie:** his choice of place was not the cause (decisions.md, T187, with the measure). What
+  was mended: his warning that she was setting down on the shoal waited behind the first lieutenant's surf question, if
+  that stood open with the clock running, and she took the ground with it unsaid. The surf question now gives way to a
+  danger. **Not mended:** in 4 of 12 games on the 28th he runs in at seven knots, too fast for the lead, on a reckoning up to
+  ten cables out, heaves to five to twelve cables off the cove, and asks to stand off with four to six minutes of water left.
+- **8, `next` typed again:** `NEXT_AGAIN` in `session.ts`.
 
 ### Mission 2's landing nights played, and small faults mended (2026-12-22, landing-nights worktree)
 

@@ -18,6 +18,7 @@ interface Play { s: Session; w: World; say: (line: string) => string; said: () =
 
 function play(night: LandingNight): Play {
   const s = createSession(landingLevel(1, night), { scenario: "landing", seed: 1, autoPause: "normal" });
+  s.clock.world.service!.lightAsked = true; // his question of the friends' light (T187, 2) is not what these test
   const log: string[] = [];
   return { s, w: s.clock.world, said: () => log.join("\n"), say: (line) => { const out = execute(s, line); log.push(`> ${line}`, ...out); return out.join("\n"); } };
 }

@@ -23,6 +23,40 @@ settled questions.
   bringing them together, and took 20 minutes longer to close her. The suite on staging caught it (`escorts-together.test.ts`).
 - **He gives way to a boat of ours only before his beam**, the same limit at which he calls her past.
 
+## 2026-12-22 (T184: orders that stay on the wrong ship)
+
+- **A sail already seen not to be her is not taken for her.** T144 gave an order naming an unseen escort to the only sail of
+  her rig. That sail could be one whose ports had been counted, or one the officer judged a merchantman, and he called her
+  "likeliest" all the same. He no longer does: he says the ship is not made out yet. (The coordinating session agreed the
+  narrowing.)
+- **An order turned away for that reason is kept and offered again** when she is made out. Otherwise the narrowing would
+  have replaced an order carried out on the wrong ship by one that nobody came back to.
+- **He speaks when he is sure.** With orders already on another sail he waits until the right one is known by name, or
+  until the first is known not to be her. With nothing in hand he offers as soon as he supposes her.
+- **"Yes" moves what still stands,** the course or station and the target of the guns, and leaves the kind of fire as it was
+  ordered. An order the captain has since ended is not given again.
+- **The guns idle under fire are the first lieutenant's to speak of, after two minutes** (an estimate). He says it once for
+  each ship. Guns told to hold their fire are the captain's own choice, and he says nothing.
+- **A question that can wait gives way to these two** (the spare topsails, a struck prize's boat, the cables): it is put
+  again afterwards.
+## 2026-12-22 (T187: what a player meets on mission 2's nights)
+
+The coordinator's defaults for items 2 to 8 of the ticket; the user is told, and may change them.
+
+- **No boat is lowered with more than a knot and a half of way on, unless the captain says so.** Every hoisting out waits
+  at the falls, not only one for a prize or a tow. It looked at her way only when the order was given, and she may
+  gather way after. "Lower her now" is taken at any time while a boat waits.
+- **"Stand out to sea" leaves the course to the master:** one she can lie, clear by his chart for three miles, that ends
+  furthest from the land. With the service over and the boat back it ends the night, at anchor or under way, as "come back
+  tomorrow" does. Aground, or with the boat away, it does not.
+- **A landing with no light seen is questioned once a night,** and then carried out. It is his doubt, not a rule.
+- **`next` typed again keeps the rule of 2026-12-03:** it is no answer. He now says what is.
+- **Where the master heaves her to was left as it was.** Hove to she goes 70 to 98 degrees off the lee, more ahead than
+  down the wind, and he looks only 60 degrees either side of it. Looking at 105, with room for a knot and a half, was
+  tried over 18 games: it saved none of the four that took the ground, and in two more he found nowhere to heave to in four
+  hours. All four grounded because his reckoning was out, by up to ten cables. The opening's doubt is the user's decision
+  (fixed by a line of soundings), so what he should do when his doubt is greater than his sea room is a question for the user.
+
 ## 2026-12-21 (T181: a lugger's lugs are heavy canvas, a boat's light)
 
 - **By what they were cut from, not by how they are trimmed.** The rule had called every fore-and-aft sail light but

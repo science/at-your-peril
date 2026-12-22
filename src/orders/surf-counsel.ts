@@ -11,7 +11,7 @@ import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind } from "./findings.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { noBoatLeft } from "./boats.ts";
-import type { Service } from "./landing.ts";
+import { partyFor, type Service } from "./landing.ts";
 import type { Seen } from "./officers.ts";
 import { lastSeenLantern } from "./lanterns.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
@@ -97,6 +97,19 @@ export function offerSurfCounsel(world: World, order: LandOrder): GameEvent[] | 
   sv.surfTold = true;
   o.inquiry = { ...ofKind("surf-counsel"), facts: {}, proposal: { kind: "risk-boat", order }, at: world.t, matter: MATTER, offered: true };
   return said;
+}
+
+/**
+ * The passengers ordered in with no light seen from the shore (T187, 2): he asks, once a night, whether to wait for it.
+ * Whether he asked; the order waits in the question, and "send her in" carries it out.
+ */
+export function offerToWaitForLight(world: World, order: LandOrder): boolean {
+  const sv = landingToMake(world), o = world.officers;
+  if (!sv || sv.lightAsked || !world.lanterns?.length || lastSeenLantern(world) || world.lanterns.some((l) => l.answered !== undefined)) return false;
+  if (!o.enabled || o.silenced.includes("no-light") || order.party && partyFor(world, "land", order.party)?.id !== sv.party) return false;
+  sv.lightAsked = true;
+  o.inquiry = { ...ofKind("no-light"), facts: {}, proposal: { kind: "wait-for-light", order }, at: world.t, matter: "their light", offered: true };
+  return true;
 }
 
 /** "Risk it": the boat may go in when she is ordered, and he does not ask again. */

@@ -86,7 +86,7 @@ import { beaufortForce } from "../weather/beaufort.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
 import { hookOnWhen } from "../crew/boats.ts";
-import { heldForWay } from "../orders/boats.ts";
+import { boatName, heldForWay } from "../orders/boats.ts";
 import { agoWords, canvasOut, declinedWords, describeOrder, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
 import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
@@ -975,6 +975,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     s.beforeLastOrder = belayMarks(world);
     // A course that rounds to the nearest she will lie is taken as full and by, without asking (T91).
     const specs = takeNearest(world, compiled.specs);
+    // Off to sea with the night's work over (T187, 3): the night ends, as when it is left for tomorrow.
+    if (specs[0]!.kind === "steer" && specs[0]!.seaward && nightDone(world)) return [...deckSaid, ...nightOver(s)];
     // An order of his own answers any question put to him; a bare compass letter is only a course, and leaves it open (T162).
     if (!/^[nsew]$/i.test(text.trim())) closeInquiry(world);
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
@@ -994,7 +996,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     const doubt = heard ? describeEvent(heard, world) : null;
     // A struck vessel laid aboard with no boat of ours to send (T62): the first lieutenant offers her own boat instead.
     const laid = specs[0]!.kind === "lay-aboard" && struckVessel(world, specs[0]!.target) ? herBoatOfferLines(world, specs[0]!.target) : [];
-    return [...deckSaid, ...drain(s, [spoken(orderSpeaker(specs[0]!), said + (then ? ` Then ${then}.` : "")), ...(doubt ? [doubt] : []), ...laid])];
+    return [...deckSaid, ...drain(s, [spoken(orderSpeaker(specs[0]!), said + (then ? ` Then ${then}.` : "")), ...(doubt ? [doubt] : []), ...laid, ...(specs[0]!.kind === "steer" && specs[0]!.seaward ? leftUndone(world) : [])])];
   } catch (err) {
     // The master can find no way in with water enough on this tide (the-coast.md, CS12): he says so, and she goes on as she was.
     if (err instanceof NoWater) return [spoken("master", "I can find no way there with a fathom under her keel on this tide, sir.")];
@@ -1187,6 +1189,12 @@ const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Reco
     no: /^(?!(?:what|when|how|where|why|who|will|would|is|are|can|could|call|wait until)\b)(?:.*\b(?:tomorrow|another night|next night|not tonight|too (?:rough|dangerous|risky|great a risk|much (?:surf|sea|swell|risk)))\b.*|.*\b(?:not|never|no|don'?t|won'?t|can'?t|cannot|shan'?t|mustn'?t) (?:to |take |worth )?(?:the )?(?:risk|chance|risking)\b.*|(?:we'?ll |we will )?stand (?:off|out)(?: to sea)?(?: for tonight)?|(?:we'?ll )?(?:come|go) back(?: again)?|(?:we'?ll )?wait(?: a (?:day|night))?)$/,
     when: () => true,
   },
+  "no-light": {
+    say: ["wait for it", "send her in"],
+    yes: /^(?:yes )?(?:we'?ll |we will |let'?s )?wait(?: then| for (?:it|them|their light|the light|the signal)| till (?:they show it|we see it|it shows))?$/,
+    no: /^(?:no )?(?:send (?:her|them|the (?:boat|cutter|passengers)) in(?: now| all the same| anyway)?|go in(?: now| anyway)?|(?:we'?ll|we will) not wait(?: for it)?|(?:don'?t|do not) wait(?: for it)?|in with (?:her|them)|land them(?: now| anyway)?)$/,
+    when: () => true,
+  },
   "way-on-for-boat": {
     say: ["heave to", "wait"],
     yes: /^(?:heave (?:her )?to(?: then| for (?:it|her|the boat))?|bring her to)$/,
@@ -1249,6 +1257,10 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
     riskTheBoat(world);
     const order = asked.proposal.kind === "risk-boat" ? asked.proposal.order : undefined;
     return drain(s, order ? carryOutDeck(world, order) : [spoken("first-lieutenant", "Aye aye, sir. I'll pick the cutter's crew myself, and we'll send her in when you give the word.")]);
+  }
+  // The light not seen (T187, 2): to wait drops the order he gave; not to wait carries it out.
+  if (asked?.kind === "no-light" && asked.proposal.kind === "wait-for-light") {
+    return drain(s, answer === "no" ? carryOutDeck(world, asked.proposal.order) : [spoken("first-lieutenant", "Aye aye, sir: we'll wait for their light.")]);
   }
   if ((asked?.kind !== "surf-counsel" || answer !== "no") && (asked?.kind !== "leave-the-night" || answer !== "yes")) return null;
   s.pending.push(spoken("master", STAND_OUT));
@@ -1673,6 +1685,30 @@ function status(s: Session): string[] {
   return lines;
 }
 
+/** The night's work over, however it went, no boat still away, and the ship free to go: standing out ends it (T187, 3). */
+function nightDone(world: World): boolean {
+  return !!world.service?.ended && !errandBoat(world) && !ours(world).ship.aground;
+}
+
+/** The night ended by standing out to sea: the master says so, and nothing more happens. */
+function nightOver(s: Session): string[] {
+  const sv = s.clock.world.service!;
+  const how = sv.ended === "landed" ? "the passengers are ashore" : sv.ended === "taken-off" ? "the passengers are aboard" : sv.how === "take-off" ? "they are still ashore" : "the landing was not made";
+  closeInquiry(s.clock.world);
+  s.dayEnded = true;
+  pause(s.clock);
+  return drain(s, [spoken("master", STAND_OUT), "", `(The night is over: ${how}. Quit to leave it.)`]);
+}
+
+/** Standing out to sea with the night's work not done (T187, 3): the first lieutenant says what is left. */
+function leftUndone(world: World): string[] {
+  const boat = errandBoat(world), sv = world.service;
+  if (boat) return [spoken("first-lieutenant", `The ${boatName(ours(world).cls, boat.id)}'s not back to us, sir.`)];
+  if (!sv || sv.ended) return [];
+  if (sv.how === "take-off") return [spoken("first-lieutenant", "We've not got them off yet, sir.")];
+  return [spoken("first-lieutenant", `We've ${world.shoreParties?.find((p) => p.id === sv.party)?.name ?? "them"} aboard still, sir. (come back tomorrow leaves it for tonight)`)];
+}
+
 /** "How is the surf?" (T187, 4): what the master sees of it, and what the first lieutenant makes of it for the boat. */
 function surfAnswer(world: World): string[] {
   const now = surfNow(world);
@@ -1936,11 +1972,12 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "deep-sea-lead": return "Aye aye, sir.";
     case "leadsman-out": return "Aye aye, sir.";
     case "leave-the-day": case "go-for": return "Aye aye, sir.";
-    case "make-for-port": case "risk-boat": case "another-night": return "Aye aye, sir.";
+    case "make-for-port": case "risk-boat": case "wait-for-light": case "another-night": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";
-    case "steer": return spec.distanceNm === undefined ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;
+    case "steer": if (spec.seaward) return `Aye aye, sir. I'll stand her out to sea: ${compassName(spec.heading)}, and ${distanceWords(spec.distanceNm!)} of it will give us an offing.`;
+      return spec.distanceNm === undefined ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;
     case "full-and-by": {
       const round = goingRound(world);
       // A course ordered that rounds to the nearest she lies, taken without asking (T91): the course said.

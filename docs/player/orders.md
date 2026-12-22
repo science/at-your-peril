@@ -148,6 +148,11 @@ tack and fill away and steer W."
   the main topsail, and she stands on full and by on the tack she lies on. Shortening sail
   does not: "reef topsails" or "close-reefed topsails" is done as she lies, with the courses
   kept hauled up, as a ship heaves to in a rising wind in order to reef.
+- `stand out to sea` (or `stand off the land`, `make an offing`, `get clear of the land`, `claw off`, `put to
+  sea`): the master takes her clear of the land. He chooses the course himself: one she can lie, over clear water
+  by his chart, that takes her furthest from the land. "Aye aye, sir. I'll stand her out to sea: N by E, and 3 miles
+  of it will give us an offing." He asks for orders when it is run. "Stand off from the brig" is a different order,
+  a distance kept from a vessel. With no land within five miles he asks you for a course.
 - `get her under way` (or `get us out of irons`, `get way on her`, `fill away`, `get us
   moving`): the master takes the ship, helm and sails, until she is under command, and then
   gives it back. Use it when she is in irons, taken aback, hove to, or lying still, and you want

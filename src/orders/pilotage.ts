@@ -419,6 +419,43 @@ function settingDown(world: World, v: Vessel): Seen | null {
   });
 }
 
+/** How far he runs her off the land for an offing (nautical miles, ESTIMATE): out of sight of a boat or a beach. */
+export const OFFING_NM = 3;
+/** How far he looks about a point of his chart for land (m), and in what steps. */
+const LAND_LOOK = 5 * NAUTICAL_MILE, LAND_STEP = 2 * CABLE;
+
+/** The distance (m) from a point to the nearest ground his chart gives as dry, within LAND_LOOK; LAND_LOOK with none. */
+function landWithin(world: World, from: { x: number; y: number }): number {
+  for (let r = 0; r < LAND_LOOK; r += LAND_STEP) {
+    for (let k = 0; k < 16; k++) {
+      const a = (Math.PI * k) / 8;
+      if (chartDepth(world, { x: from.x + Math.sin(a) * r, y: from.y + Math.cos(a) * r }) <= 0) return r;
+    }
+  }
+  return LAND_LOOK;
+}
+
+/**
+ * "Stand out to sea" (T187, 3): the course clear of the land. Of the courses she can lie, a point apart, those with no
+ * shoal by his chart for the whole of OFFING_NM (or, with none, the one that runs furthest), and of them the one that
+ * ends furthest from the land; the least turn among equals. Null with no land near by his chart.
+ */
+export function seawardCourse(world: World, v: Vessel): number | null {
+  const from = v === world.ships[0] ? reckonedOf(world) : v.ship;
+  if (!world.coast || landWithin(world, from) >= LAND_LOOK) return null;
+  const run = OFFING_NM * NAUTICAL_MILE, wind = world.wind.meanDir + world.wind.veer, close = v.crew.weatherliness.closeHauledTwa;
+  let best: { heading: number; clear: number; land: number; turn: number } | null = null;
+  const courses = [norm360(wind + close), norm360(wind - close), ...Array.from({ length: 32 }, (_, k) => k * POINT).filter((h) => Math.abs(norm180(h - wind)) >= close)];
+  for (const heading of courses) {
+    const clear = shoalAhead(world, v, heading, STAND_OFF, { reach: run })?.distance ?? run;
+    if (best && clear < best.clear) continue;
+    const a = (heading * Math.PI) / 180, land = landWithin(world, { x: from.x + Math.sin(a) * clear, y: from.y + Math.cos(a) * clear });
+    const turn = Math.abs(norm180(heading - v.ship.heading));
+    if (!best || clear > best.clear || land > best.land || (land === best.land && turn < best.turn)) best = { heading, clear, land, turn };
+  }
+  return Math.round(best!.heading);
+}
+
 /**
  * The room he wants to leeward of a place he heaves her to at (m, ESTIMATE; agreed with ce, 2026-12-18): a hove-to drift
  * of about a knot for twice DRIFT_WARN, and three cables at least. ce adds his doubt's margin to it (J7 4).

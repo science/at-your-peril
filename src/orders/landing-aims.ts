@@ -41,7 +41,7 @@ export function landingStep(world: World): LevelStep | null {
   const me = ours(world), party = world.shoreParties?.find((p) => p.kind === "passengers");
   // Nothing of the boat's work is seen from the ship at night: until she is back alongside, she is away (finding 12).
   if (onErrand(world, "land")) return { aim: "Wait for the cutter to come back from the cove." };
-  if (party?.where === "ashore") return { aim: "Done: the passengers are ashore. Stand off the land before daylight." };
+  if (party?.where === "ashore") return { aim: "Done: the passengers are ashore. Stand out to sea before daylight." };
   if (party?.where === "boat") return { aim: "Wait for the cutter to come back from the cove." };
   if (noBoatLeft(world)) {
     return {

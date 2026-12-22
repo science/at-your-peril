@@ -23,7 +23,7 @@ import { orderWreck } from "../orders/wreck.ts";
 import { yaw } from "../orders/yaw.ts";
 import { yawToFire } from "../orders/yaw-fire.ts";
 import { wetSails } from "../orders/wet-sails.ts";
-import { offerSurfCounsel, offerToLeaveNight, whyNotAnotherNight } from "../orders/surf-counsel.ts";
+import { offerSurfCounsel, offerToLeaveNight, offerToWaitForLight, whyNotAnotherNight } from "../orders/surf-counsel.ts";
 import { showsLights } from "../orders/clarity.ts";
 import { leadOrder } from "../orders/lead.ts";
 import { deepSeaLead } from "../orders/deep-sea.ts";
@@ -1179,6 +1179,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     const seen = offerSurfCounsel(world, order);
     if (seen) return [...seen.map((e) => describeEvent(e, world)!), `First lieutenant: ${inquiryWords(world.officers.inquiry!, world)}`];
   }
+  if (order.kind === "land" && offerToWaitForLight(world, order)) return [`First lieutenant: ${inquiryWords(world.officers.inquiry!, world)}`];
   if (order.kind === "land" || order.kind === "take-off") return [landAnswer(world, order.kind, order.boat, order.party, order.place)];
   if (order.kind === "gun") return [signalGunAnswer(world, order.to)];
   if (order.kind === "repair") return repairDeckAnswer(world, order);

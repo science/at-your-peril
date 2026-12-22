@@ -541,6 +541,8 @@ export interface Service {
   /** The master has spoken of the surf on the beach (T178 part 2, surf-counsel.ts), and the captain has said to risk the boat in it. */
   surfTold?: true;
   risked?: true;
+  /** The first lieutenant has asked whether to wait for the friends' light (T187, 2): once a night. */
+  lightAsked?: true;
   /** The night's chance that a broach in the surf capsizes the boat (T170: the 28th, too rough), and whether it did, the gold lost. */
   capsize?: number;
   goldLost?: true;

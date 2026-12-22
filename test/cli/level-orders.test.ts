@@ -37,6 +37,7 @@ describe("the boat phrasings the user typed in the landing (T93)", () => {
   it("read as the order to land the passengers", () => {
     for (const line of ["load the landing party in the cutter", "load the cutter"]) {
       const { session } = landing();
+      session.clock.world.service!.lightAsked = true; // his question of the friends' light (T187, 2) is not what this tests
       const said = execute(session, line).join("\n");
       expect(said, line).not.toMatch(/don't understand|no party/i);
       expect(said, line).toMatch(/cutter|boat/i);

@@ -23,6 +23,20 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+### T187 item 3: "Stand out to sea" (landing-nights, 2026-12-22)
+
+A new order, read by the lexicon: Intent `{ kind: "stand-out" }`, fixture group `stand-out`. Its Jev verb, to add before
+the run (with `VERB_KIND`, `SAY` "stand out to sea" and a case in `values()`): `stand_out`, "Take the ship off the land
+and out to sea, the course left to the master: 'stand out to sea', 'make an offing', 'get us clear of the land'." It is not
+`haul_off_refit` (out of an enemy's gunshot) nor a distance kept from a vessel ("stand off from the brig"). Jev lines for the
+group: "I want some sea room between us and that coast", "let's be away from here before it's light".
+
+### T187 item 2: "Shall we wait for it?" (landing-nights, 2026-12-22)
+
+Replies to the first lieutenant's "We've not had their light, sir. Shall we wait for it?" (a yes waits, a no sends the
+boat), for the replies fixture: yes: "give them till nine", "not a boat goes till I see that light"; no: "they'll be there,
+light or no light", "in with them, we've no time".
+
 ### T187 item 4: "How is the surf?" (landing-nights, 2026-12-22)
 
 A new question of the ask intent, read by the lexicon: Intent `{ kind: "ask", about: "surf" }`, fixture group `ask-surf`.

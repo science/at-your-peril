@@ -13,6 +13,8 @@ export type OrderSpec =
    * distance run, then report and wait for orders, holding the course.
    */
   | { kind: "steer"; heading: number; distanceNm?: number;
+    /** The master's own course clear of the land, ordered as "stand out to sea" (T187, 3). */
+    seaward?: true;
       /** Hold it this long (s), then the order queued after it: the turn from a rake, for the minute (T83). */
       forS?: number;
       /** The captain has heard the master say she will not lie it (under-way.md, U4), and means it: not questioned again. */
@@ -138,6 +140,8 @@ export type OrderSpec =
   | { kind: "leave-the-day" }
   /** The boat risked in the surf (T178 part 2, surf-counsel.ts): the order to land waiting on the answer, if one was given. */
   | { kind: "risk-boat"; order?: Extract<DeckIntent, { kind: "land" }> }
+  /** The passengers ordered in with no light seen (T187, 2): the order waiting on whether to wait for it. */
+  | { kind: "wait-for-light"; order: Extract<DeckIntent, { kind: "land" }> }
   /** The landing left for another night (surf-counsel.ts): the master's question on a fair one. */
   | { kind: "another-night" }
   /** The first command's day ended, both escorts struck (T132): the first lieutenant's offer to make for the rendezvous. */

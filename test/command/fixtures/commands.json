@@ -3901,6 +3901,30 @@
       "model": []
     },
     {
+      "id": "stand-out",
+      "section": "steering",
+      "status": "active",
+      "canonical": "stand out to sea",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "stand-out"
+        }
+      },
+      "lexicon": [
+        "stand out to sea",
+        "stand off the land",
+        "stand off from the shore",
+        "make an offing",
+        "get clear of the land",
+        "take her out to sea",
+        "claw off the land",
+        "put to sea"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-surf",
       "section": "questions",
       "status": "active",

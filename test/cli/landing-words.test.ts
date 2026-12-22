@@ -12,6 +12,7 @@ import { ours } from "../../src/orders/world.ts";
 
 const off = (night: 28 | 29 = 29): Session => {
   const s = createSession(landingLevel(1, night), { scenario: "landing", seed: 1, autoPause: "normal" });
+  s.clock.world.service!.lightAsked = true; // his question of the friends' light (T187, 2) is not what these test
   const v = ours(s.clock.world);
   v.ship.x = 0; v.ship.y = 1400;
   return s;

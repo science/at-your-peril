@@ -21,6 +21,7 @@ interface Play { s: Session; w: World; say: (line: string) => string; said: () =
 function off(y: number, night: LandingNight = 29, hour?: "middle-watch"): Play {
   const s = createSession(landingLevel(1, night, hour), { scenario: "landing", seed: 1, autoPause: "normal" });
   const w = s.clock.world, log: string[] = [];
+  w.service!.lightAsked = true; // his question of the friends' light (T187, 2) is not what these test
   const say = (line: string) => { const out = execute(s, line); log.push(`> ${line}`, ...out); return out.join("\n"); };
   say("have the cables bent");
   ours(w).ship.x = 0;

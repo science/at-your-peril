@@ -39,6 +39,9 @@ Mission 1 was passed by its honest attempt of half an hour and the skip.
 
 In order of how much they would trouble a player who does not know the answer.
 
+**Since then (T187, 2026-12-22):** 2 to 6 and 8 are built as suggested. For 7 the cause was found: his reckoning, not his
+choice of place (`decisions.md`, T187). 1 waits for the user.
+
 1. **The dusk plan contradicts the orders.** At Jersey the master asks when the boat goes in, and the choice he likes best
    is "on the flood, near high water, in the last of the dusk". The orders say to send her only on the friends' signal,
    which starts at eight, two hours after high water, with the tide falling. A player who follows the plan lands them with

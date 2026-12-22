@@ -20,6 +20,7 @@ const TAUGHT = /First lieutenant: We'll keep a lookout for her, sir, and call yo
 /** The 29th, off the cove with the cutter sent in. */
 function sent(world: World = landingLevel(1, 29)): { s: Session; w: World; say: (l: string) => string; said: () => string } {
   const s = createSession(world, { scenario: "landing", seed: 1, autoPause: "normal" }), w = s.clock.world, log: string[] = [];
+  if (w.service) w.service.lightAsked = true; // his question of the friends' light (T187, 2) is not what these test
   const say = (line: string) => { const out = execute(s, line); log.push(`> ${line}`, ...out); return out.join("\n"); };
   say("have the cables bent");
   ours(w).ship.x = 0;

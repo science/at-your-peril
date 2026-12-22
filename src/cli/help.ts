@@ -94,10 +94,11 @@ Manoeuvres:
                               aback to take her way off (under two knots in about a minute),
                               then she lies to under the main topsail. In a fresh breeze the
                               topgallants come in first. Making sail fills her again
+  stand out to sea            the master takes her clear of the land ("make an offing")
   get her under way           the master takes the ship until she sails: out of irons, aback, hove
-                              to or lying still. He says how, and gives her back under command.
-                              "... on the starboard tack", "..., then steer W". Also "get us out
-                              of irons", "fill away", "get way on her"
+                              to or lying still. He says how, and gives her back. "... on the
+                              starboard tack", "..., then steer W". Also "get us out of irons",
+                              "fill away", "get way on her"
   belay                       stop what is in hand: "belay that" is your last order while in hand;
                               else he asks which (name one, "the last", "all"). Or name it: "belay
                               the sail", "belay grappling", "belay hoisting out the cutter"
@@ -1379,6 +1380,8 @@ At the landing your officers say what they see of the surf as you stand in ("how
 them again). On a bad night the first lieutenant asks: "Shall we risk it, or come back tomorrow?"
   risk it (or yes)              the boat goes in when you order her
   come back tomorrow (or no)    you stand out to sea, and the night is over
+Ordered in with no light seen, he asks once: "Shall we wait for it?" (wait for it; send her in).
+The passengers ashore and the boat back, "stand out to sea" ends the night.
 While the boat is away say next: time runs on until something happens (the boat sighted, a light, a
 change in the weather). That is how a captain waits.
 

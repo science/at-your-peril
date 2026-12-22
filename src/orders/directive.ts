@@ -51,6 +51,8 @@ export type Intent =
   | { kind: "heave-to" }
   /** "Haul off and refit" (balance-and-spares.md, C6): out of her reach, hove to, the rig put right. */
   | { kind: "refit" }
+  /** "Stand out to sea" (T187, 3): the master's own course clear of the land, for an offing. */
+  | { kind: "stand-out" }
   | { kind: "make-sail"; preset: string }
   /** "Make all sail she can carry": a standing order; the master keeps the sail he judges best set. */
   | { kind: "carry-sail" }
