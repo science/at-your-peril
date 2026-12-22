@@ -826,7 +826,7 @@ order. Each moves a trial's par (hidden) and the golden hashes: say in each land
 Update the "Found and not yet mended" line in CLAUDE.md and the audit entry as each is mended. When each reaches
 main, tell the coordinator, and add it to the UAT guide.
 
-### T136. The sail tables honest in light airs and close-hauled (at-your-peril-75, after T138 and T142; part 2 after T141's recalibration reaches main) (the user's interview, 2026-12-20)
+### T136. The sail tables honest in light airs and close-hauled (item 1 done but for the cutter; item 2 by recalibrate, in one round with T172 items 3 and 4) (the user's interview, 2026-12-20)
 
 From 21's audit (`docs/design/handoff.md`, "Audit of the found-and-not-mended list", items 5 and 6); read it first.
 The user said yes to both, in this order:
@@ -840,8 +840,10 @@ The user said yes to both, in this order:
    sheets and luffing, then regenerate every class's table. Par moves for close-hauled work in a breeze (station
    keeping, the chase): run `./scripts/test.sh keeper` before and after.
 
-Machine time: run one class at a time with SAIL_TABLE_JOBS=3, and not while a suite of yours runs; check the board
-before a long regeneration, as coord's staging suite also needs the memory. Land 1 before starting 2. Update the
+Where it stands (2026-12-21): item 1 is on main for every class but the cutter, whose light cells go with T172 items 3
+and 4. Item 2 is not begun. at-your-peril-75 has ended, so `worktrees/recalibrate` does it after T177, in the same
+round as T172: one regeneration of every class, and `ENGINE_VERSION` to 2 once. The gate (`scripts/gate.sh`) shares out
+the machine now: no SAIL_TABLE_JOBS. Update the
 "Found and not yet mended" line in CLAUDE.md and the audit entry. When each reaches main, tell the coordinator, and
 add it to the UAT guide.
 
