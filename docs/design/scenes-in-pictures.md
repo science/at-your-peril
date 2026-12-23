@@ -274,6 +274,8 @@ Every step of both days is shown in [scenes-in-pictures/](scenes-in-pictures/REA
   picture is not in the repository, and is not to be until the user has seen it.
 - **The rooms or the slideshow.** Four agent players, two for each order, each preferred the one played second, so nothing is settled by it. What they said of each leans to the slideshow for
   the letter and to the rooms for the talk.
+- **The two joined.** The slideshow's letter leads on to the talk in the room. With `&from=letter` in the address the title says only "The winter after", "At the Fountain" and "Go up", and not the
+  notice of what he has read once; the press is still needed, for the sound.
 
 ## What works, what does not, and what another would cost
 

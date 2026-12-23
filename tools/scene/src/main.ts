@@ -28,7 +28,10 @@ const query = new URLSearchParams(location.search), trial = query.get("trial"), 
 /** `?still` holds the clock for pictures, and `?quick` hurries the pen and the moves. */
 const quick = query.has("quick");
 document.body.classList.toggle("quick", quick);
-if (meeting !== null) { $("cardline").textContent = "At the Fountain"; $("begin").textContent = "Going up..."; }
+/** Come straight from the letter (`&from=letter`), he is in the middle of a story: no second title, and no second notice of what he has read once. */
+const fromLetter = meeting !== null && query.get("from") === "letter";
+if (fromLetter) document.querySelector("#card h1")!.textContent = "The winter after";
+if (meeting !== null) { document.title = "At Your Peril: the winter after"; $("cardline").textContent = "At the Fountain"; $("begin").textContent = "Going up..."; }
 
 // ---------------------------------------------------------------- the evening, from the server
 
@@ -486,7 +489,7 @@ function parting(): void {
       await dark(0, 2.4);
       await pause(there ? 2.6 : 2);
       lines(...frame.lines);
-      onward("Another talk", () => { const all = ["named", "praised", "leftout", "blamed", "unprinted"]; location.search = `?talk=${all[(all.indexOf(meeting ?? "named") + 1) % all.length]}${MIXED ? "&look=mix" : ""}`; }, 4);
+      onward("Another talk", () => { const all = ["named", "praised", "leftout", "blamed", "unprinted"]; location.search = `?talk=${all[(all.indexOf(meeting ?? "named") + 1) % all.length]}${MIXED ? "&look=mix" : ""}${ASHBY ? "&ashby=1" : ""}`; }, 4);
     })();
   });
 }
@@ -842,7 +845,7 @@ async function begin(): Promise<void> {
   requestAnimationFrame(tick);
   const b = $<HTMLButtonElement>("begin");
   if (inInn()) $("cardline").textContent = "At the Fountain";
-  $("notice").textContent = live ? JEV : NOBODY;
+  $("notice").textContent = fromLetter ? "" : live ? JEV : NOBODY;
   b.disabled = false; b.textContent = inInn() ? "Go up" : "Go below"; b.focus();
   b.onclick = () => {
     sound.start(); if (inInn()) sound.inn(); else sound.place({ day: false, pumps: frame.room.pumps });
