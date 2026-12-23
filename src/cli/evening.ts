@@ -69,7 +69,7 @@ const aloud = (f: Record<string, unknown>, ask: Ask | null) => (ask ? f : { ...f
 export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null): Server {
   const open = new Map<string, Promise<Open>>();
   let next = 1;
-  const reply = async (id: string) => { const { frame, text } = await open.get(id)!; return JSON.stringify({ id, frame, text }); };
+  const reply = async (id: string) => { const { frame, text } = await open.get(id)!; return JSON.stringify({ id, frame, text, live: !!ask }); };
   return createServer((req, res) => {
     const url = new URL(`http://localhost${(req.url ?? "/").replace(/^\/*/, "/")}`);
     const send = (code: number, type: string, body: string | Buffer) => { res.writeHead(code, { "content-type": type, "cache-control": "no-cache" }); res.end(body); };

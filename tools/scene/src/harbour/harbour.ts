@@ -138,14 +138,15 @@ export class Harbour {
     // The roofs' shadows move with him, a little at a time.
     if (this.lamp.position.distanceTo(this.way.copy(l.from).setY(Math.max(0.03, l.from.y)).multiplyScalar(450).add(this.lamp.target.position)) > 1.2) { this.lamp.position.copy(this.way); this.r.shadowMap.needsUpdate = true; }
     // The glow takes over from the reckoned sky as he goes down, stands an hour, and dies into the night under the moon.
-    const glow = smooth(0.4, -3.2, l.altitude); this.dusk.uGone.value.copy(l.sun).setY(0).normalize();
+    const glow = smooth(1.6, -2.8, l.altitude); this.dusk.uGone.value.copy(l.sun).setY(0).normalize();
     { const L = lum([0.10, 0.145, 0.21]) * 20 * (l.night ? 1 : Math.exp(Math.min(0, l.from.y) * 26)); this.dusk.uGoneK.value.set(glow * after(l.altitude) / this.open(l, new THREE.Vector3(0.10, 0.145, 0.21).multiplyScalar(L / lum([0.10, 0.145, 0.21]))), l.night ? 0 : glow, smooth(-4, -13, l.altitude), glow * smooth(-15, -11, l.altitude)); }
     // A piece of the sky at every third picture is enough: it is slow to change.
     this.turn = (this.turn + 1) % 3; if ((this.turn === 0 || this.skyless) && this.sky.update({ sun: l.from, cover: 0.40 - 0.12 * smooth(3, -5, l.altitude), haze: 1.5, windFrom: WIND.from, t: this.clock }, this.clock)) this.lit.refresh();
     this.skyless = false; u.uHazeK!.value = 2.6e-4; const e = su.uSkyE.value, s = su.uSunE.value; if (l.night) s.multiplyScalar(smooth(-9.5, -12.5, l.altitude)); // the moon tells only as the glow goes
    
     (u.uFogLight!.value as THREE.Vector3).set(e.x + s.x * 0.05, e.y + s.y * 0.05, e.z * 0.85 + s.z * 0.05).multiplyScalar(0.2);
-    this.look.set(s, l.night ? 0 : 0.36 * (1 - smooth(4, 22, l.altitude)), l.night ? 0.62 : 0.5 * (1 - smooth(-9, -3, l.altitude)));
+    // The eye takes a low sun's light for white, but not the last red of her: held to that, all else would go green as she sets.
+    this.look.set(s, l.night ? 0 : 0.36 * (1 - smooth(4, 22, l.altitude)) * smooth(-0.6, 4.5, l.altitude), l.night ? 0.62 : 0.5 * (1 - smooth(-9, -3, l.altitude)));
     su.uDisc.value = l.night ? 9 : 900; su.uStars.value = l.night ? 2.2 : 0; su.uShineFrom.value.copy(l.sun);
     this.shared.uLit.value = lampsLit(hour); this.shared.uShown.value = this.open(l, e); if (this.before > 0) { su.uSkyWas.value = this.before / this.shared.uShown.value; this.before = 0; (this.sky as unknown as { relight(): void }).relight(); this.lit.refresh(); } // the old sky goes on as bright as it was, till it has melted
     this.shared.uDark.value = smooth(-9.5, -13, l.altitude);

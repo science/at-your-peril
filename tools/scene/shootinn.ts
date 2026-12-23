@@ -19,7 +19,7 @@ const browser = await chromium.launch({ args: ["--use-angle=gl", "--enable-gpu",
 page.on("console", (m) => { if (!/status of 404/.test(m.text()) && (m.type() === "error" || m.type() === "warning")) errors.push(m.text().slice(0, 300)); });
 page.on("pageerror", (e) => errors.push(String(e)));
 const t0 = Date.now();
-await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/?talk=${letter || "named"}${play ? "" : "&still&quick"}${look ? `&look=${look}` : ""}`);
+await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/?talk=${letter || "named"}${play ? "" : "&still&quick"}${look ? `&look=${look}` : ""}${process.env.ALSO ?? ""}`);
 await page.waitForSelector("#begin:not([disabled])", { timeout: 40000 }).catch(() => { console.log("it does not open:", [...new Set(errors)].join("\n  ")); process.exit(1); });
 console.log(`open in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 await page.click("#begin");
@@ -39,12 +39,12 @@ if (play) {
     await page.click("#stand"); await page.waitForTimeout(3200); await snap("at-the-window"); check("he stands at the window", (await state()).view === "window");
     await page.click("#stand"); await page.waitForTimeout(3200); check("and sits down again", (await state()).view === "wide");
   }
-  if (!thorough) check("with nobody to read them he is not asked for his own words", (await page.$("#own")) === null && (await page.$(".unread")) !== null);
+  if (!thorough) check("with nobody to read them he is not asked for his own words", (await page.$("#own")) === null && /nobody here to read/.test((await page.textContent("#notice"))!));
   else {
     const found = new Set<string>();
     for (let y = 0.25; y < 0.98; y += 0.06) for (let x = 0.03; x < 0.64; x += 0.045) { await page.mouse.move(w * x, h * y); await page.waitForTimeout(12); const l = await page.evaluate(() => { const e = document.getElementById("label")!; return e.style.opacity === "1" ? e.textContent! : ""; }); if (l) found.add(l); }
     const things = await page.evaluate(() => (window as any).scene.frame.things.map((t: { name: string }) => t.name) as string[]);
-    check(`what can be pointed at: ${[...found].join(", ") || "nothing"}`, things.every((t) => found.has(t) || t === "the settle")); console.log("     of", things.join(", "));
+    check(`what can be pointed at: ${[...found].join(", ") || "nothing"}`, things.every((t) => found.has(t) || t === "the settle" || t === "the sheer hulk")); console.log("     of", things.join(", "));
     await page.mouse.move(w * 0.5, h * 0.4);
   }
   for (const [i, k] of [...way!].entries()) { await answer(k); check(`answer ${i + 1} is taken`, (await state()).said === i + 1); await snap(`after-${i + 1}`); }

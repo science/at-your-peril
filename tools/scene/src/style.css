@@ -36,6 +36,7 @@ body.writing #on { align-self: flex-start; padding-left: 0; }
 #card.gone { opacity: 0; pointer-events: none; }
 #card h1 { font-weight: normal; font-size: 2.7rem; margin: 0; letter-spacing: .02em; }
 #card p { margin: 0 0 2.2rem; font-style: italic; color: #b7a37f; }
+#card #notice { max-width: 34rem; margin: 2.4rem 1.5rem 0; font-size: .8em; text-align: center; min-height: 3em; opacity: .85; }
 #card button { padding: .3rem 1.2rem; border-bottom: 1px solid rgba(233, 220, 194, .35); }
 #card button:disabled { opacity: .5; cursor: default; }
 /* For pictures of the page itself (shoot.ts): nothing fades. */
@@ -45,7 +46,6 @@ body.quick * { transition: none !important; }
 /* While he writes, the clerk's wordings are long, and stand smaller. */
 body.writing #choices { gap: .45rem; }
 body.writing #choices button { font-size: .92em; line-height: 1.32; }
-.unread { margin: .5rem 0 0; padding-left: .8rem; font-size: .76em; font-style: italic; opacity: .55; }
 /* A talk: the words in a column on the plain wall by the window. */
 body.talking #words { left: auto; right: 0; top: 0; bottom: 0; width: min(29rem, 38vw); padding: 3.1rem 2rem 1.2rem 4.2rem; text-align: left; display: flex; flex-direction: column; justify-content: safe center; background: linear-gradient(90deg, transparent, rgba(6, 4, 2, .72) 26%, rgba(6, 4, 2, .84)); font-size: .93em; }
 /* By day the window behind them is bright. */
@@ -64,13 +64,13 @@ body.talking #choices { gap: .3rem; border-top: 1px solid rgba(233, 220, 194, .1
 #own { pointer-events: auto; font: inherit; color: #f6ead0; background: none; border: 0; border-bottom: 1px solid rgba(233, 220, 194, .28); border-radius: 0; padding: .3rem .1rem .25rem .8rem; margin-top: .4rem; resize: none; width: 100%; }
 #own::placeholder { color: #a08e6c; font-style: italic; }
 #own:focus { outline: none; border-color: #c9843a; background: linear-gradient(90deg, rgba(201, 132, 58, .10), transparent); }
-#stand { align-self: flex-start; font-size: .84em !important; font-style: italic; opacity: .72; padding: .2rem 0; border-bottom: 1px solid rgba(233, 220, 194, .25) !important; }
-#stand:hover, #stand:focus-visible { opacity: 1; outline: none; }
+:is(#stand, #spy) { align-self: flex-start; font-size: .84em !important; font-style: italic; opacity: .72; padding: .2rem 0; border-bottom: 1px solid rgba(233, 220, 194, .25) !important; }
+#stand:hover, #stand:focus-visible, #spy:hover, #spy:focus-visible { opacity: 1; outline: none; }
 #aside { position: fixed; left: 2rem; bottom: 1.4rem; max-width: 26rem; margin: 0; font-style: italic; text-shadow: 0 0 8px #000, 0 1px 4px #000; pointer-events: none; }
 /* Stood at the window, he has the harbour, and the talk waits. */
 body.standing.talking:not(.after) #words { background: none; justify-content: flex-end; }
-body.standing.talking:not(.after) #stand { align-self: flex-end; opacity: 1; font-size: 1em !important; border: 0 !important; padding: .3rem 1rem; background: rgba(6, 4, 2, .62); border-radius: 2px; }
-body.standing.talking:not(.after) #words > *:not(#stand) { visibility: hidden; pointer-events: none; }
+body.standing.talking:not(.after) :is(#stand, #spy) { align-self: flex-end; opacity: 1; font-size: 1em !important; border: 0 !important; padding: .3rem 1rem; background: rgba(6, 4, 2, .62); border-radius: 2px; }
+body.standing.talking:not(.after) #words > *:not(#stand):not(#spy) { visibility: hidden; pointer-events: none; }
 body.standing.talking:not(.after) #words > * button { pointer-events: none; }
 #plain pre p { margin: 0 0 .9rem; } #plain pre b { display: block; font-weight: normal; font-style: italic; color: #d3a869; }
 #plain .told { font-style: italic; color: #b9a988; }
@@ -82,3 +82,6 @@ body.talking:not(.standing) #on { align-self: flex-start; padding-left: 0; text-
 /* A wording of two lines hangs under its own first word, and not under its figure. */
 #choices button:not(.change) { padding-left: 2.1rem; text-indent: -1.3rem; }
 #choices button b { display: inline-block; width: 1.3rem; padding: 0; text-indent: 0; }
+/* With the glass at his eye there is nothing else. */
+body.spying #stand, body.spying #words > *:not(#spy), body.spying #tools { visibility: hidden !important; }
+body.spying #words { background: none !important; }

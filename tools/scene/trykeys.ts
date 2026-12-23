@@ -64,6 +64,12 @@ await page.click("#stand"); await page.waitForFunction(() => (window as any).sce
 const said = () => see(() => (window as any).scene.frame.log?.length ?? 0), before = await said();
 for (const key of ["1", "3", "Tab", "ArrowDown"]) { await k.press(key); await wait(200); }
 check("no key answers Mr Ashby from the window", await said(), before); await snap("window");
+// The landlord's glass: taken up, turned from ship to ship, and put down, and none of it answers Mr Ashby.
+const field = () => see(() => document.body.classList.contains("spying")), aside = () => page.textContent("#aside"), ship = async (n: RegExp) => { for (let i = 0; i < 4; i++) { await k.press("ArrowRight"); await wait(1900); if (n.test(await label())) return true; } return false; };
+await k.press("g"); await wait(1500); check("the glass is taken up at the window", await field(), true);
+check("and finds the flagship", await ship(/Ramillies/), true); check("and the sloop", await ship(/Pelican/), true); await wait(900); check("and tells of her", /topmasts|smaller from here/.test((await aside())!), true); await snap("glass"); check("and the sheer hulk", await ship(/sheer hulk/), true);
+await k.press("Enter"); await k.press("1"); await wait(300); check("no key answers him through the glass", [await said(), await field()], [before, true]);
+await k.press("Escape"); await wait(1200); check("Escape puts it down, and leaves him at the window", [await field(), await view()], [false, "window"]);
 await see(() => (document.activeElement as HTMLElement)?.blur()); await k.press("Escape"); await page.waitForFunction(() => (window as any).scene.view === "wide" && (window as any).scene.moved >= 1); check("and Escape sits him down", await said(), before);
 await k.press("t"); await wait(200); await k.press("1"); await wait(300); check("nor while he reads what was said", await said(), before); await k.press("Escape"); check("and Escape puts that away", await see(() => document.getElementById("plain")!.hidden), true);
 await k.press("ArrowRight"); await wait(150); console.log("     at the inn the arrows begin with:", await label());

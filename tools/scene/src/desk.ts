@@ -85,7 +85,7 @@ export class Desk {
     this.editing.shut();
     if (f.stop) { p.lines(f.stop); this.editing.again(); p.onward("Let it stand as it is", () => this.stand()); return; }
     p.lines(...f.lines); p.$("question").textContent = curled(f.question ?? "");
-    p.$("choices").replaceChildren(...words.map((c, i) => p.button(isAct(c) ? actWords(c) : `“${curled(c)}”`, () => this.take(i + 1), i + 1)), ...(!f.own ? [this.unread()] : [p.button(f.asks?.now ? "Change it yourself." : this.editing.text ? "Go on with what is on the paper." : "Write it yourself.", () => this.take(words.length + 1), words.length + 1)]), ...(f.asks?.now ? [p.button("Leave it as it is.", () => this.leave(), this.leaving)] : []));
+    p.$("choices").replaceChildren(...words.map((c, i) => p.button(isAct(c) ? actWords(c) : `“${curled(c)}”`, () => this.take(i + 1), i + 1)), ...(!f.own ? [] : [p.button(f.asks?.now ? "Change it yourself." : this.editing.text ? "Go on with what is on the paper." : "Write it yourself.", () => this.take(words.length + 1), words.length + 1)]), ...(f.asks?.now ? [p.button("Leave it as it is.", () => this.leave(), this.leaving)] : []));
     p.onward(null);
   }
   private get leaving(): number { return (this.frame?.choices?.length ?? 0) + (this.frame?.own ? 2 : 1); }
@@ -101,8 +101,6 @@ export class Desk {
   /** Escape: back from the paper to the clerk's wordings, and from them out of a matter he had gone back to. */
   back(): void { if (this.frame?.stop) return; if (this.asking) this.ask(); else if (this.frame?.asks?.now) this.leave(); }
 
-  /** Why he may not write his own: there is nobody here to read them. */
-  private unread(): HTMLElement { const e = document.createElement("p"); e.className = "unread"; e.textContent = "Your own words want somebody to read them: a key for Jev (see the README)."; return e; }
   take(n: number): void {
     const f = this.frame, words = f?.choices ?? [], c = words[n - 1];
     if (f?.asks?.now && n === this.leaving) { this.leave(); return; }

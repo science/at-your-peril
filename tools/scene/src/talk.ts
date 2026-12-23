@@ -35,12 +35,11 @@ export class Talk {
       row.className = "row"; row.append(say, change);
       return row;
     });
-    p.$("choices").replaceChildren(...rows, ...(f.own ? [this.field] : words.some((c) => !isAct(c)) ? [this.unread()] : []));
+    p.$("choices").replaceChildren(...rows, ...(f.own ? [this.field] : []));
     if (!f.stop) this.field.value = "";
     this.fit();
     p.onward(null);
   }
-  private unread(): HTMLElement { const e = document.createElement("p"); e.className = "unread"; e.textContent = "Your own words want somebody to read them: a key for Jev (see the README)."; return e; }
   take(n: number): void { if (n >= 1 && n <= (this.frame.choices?.length ?? 0)) void this.p.say(String(n)); }
   private begin(words: string): void { this.field.value = words; this.fit(); this.field.focus(); this.field.setSelectionRange(words.length, words.length); }
   private send(): void { const s = this.field.value.trim(); if (s) void this.p.say(reply(s, this.frame.choices ?? [])); }
