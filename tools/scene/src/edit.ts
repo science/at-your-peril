@@ -5,7 +5,7 @@
  */
 import * as THREE from "three";
 import { blank, clean, layDraft, moved, offsetAt, retype, type Draft, type LaidDraft, type LaidWord, type Word } from "./draft.ts";
-import { layOut, type Laid, type Part, type Penman } from "./hands.ts";
+import { bodyAt, layLetter, type Laid, type Penman } from "./hands.ts";
 import { sheetTexture, touch } from "./ink.ts";
 import { write, type Dot, type Place, type StrokeFont } from "./pen.ts";
 
@@ -17,10 +17,10 @@ export class Editing {
   readonly field = document.createElement("textarea");
   private readonly c: CanvasRenderingContext2D;
   private readonly m: CanvasRenderingContext2D;
-  private readonly place: Place;
+  private place: Place;
   private draft: Draft = blank;
   private laid: LaidDraft;
-  private readonly below: Laid;
+  private below: Laid;
   private belowPicture: OffscreenCanvas | null = null;
   /** How far each word is written, in its own seconds; one that is not here is written whole. */
   private toWrite = new Map<Word, number>();
@@ -32,19 +32,30 @@ export class Editing {
   /** Milliseconds the last change took to lay out and draw. */
   took = 0;
 
-  /** `y` is the first baseline of the paragraph; `below` is what is already written after it. */
-  constructor(private readonly f: StrokeFont, private readonly h: Penman, y: number, below: readonly Part[], private readonly ratio: number,
+  constructor(private readonly f: StrokeFont, private readonly h: Penman, private readonly ratio: number,
     private readonly say: { changed(text: string): void; full(): void; done(): void }) {
-    this.place = { left: h.left, right: h.right, y, indent: 0.07 };
+    this.place = bodyAt(h, 0);
     const canvas = (w: number) => { const el = document.createElement("canvas"); el.width = w; el.height = Math.round(w * ratio); return el; };
     const a = canvas(PX), b = canvas(MARKS);
     this.c = a.getContext("2d")!; this.m = b.getContext("2d")!;
     this.c.lineCap = this.m.lineCap = "round";
     this.ink = sheetTexture(a); this.marks = sheetTexture(b);
     this.laid = layDraft(f, h, this.draft, this.place);
-    this.below = layOut(f, h, below, 17, 0);
+    this.below = layLetter(f, h, [], 1, 0, new Map());
     this.keys();
   }
+
+  /** Another matter: its first baseline, what is written below it already, and the paragraph as it stands, if it does. */
+  start(y: number, below: Laid, now: Draft = blank): void {
+    this.place = bodyAt(this.h, y); this.below = below; this.belowPicture = null;
+    this.draft = now; this.laid = layDraft(this.f, this.h, now, this.place); this.toWrite = new Map(); this.open = false;
+    this.field.value = now.text;
+    this.drawAll(); this.mark();
+  }
+  /** What he wrote, in the shapes he wrote it in. */
+  get written(): Draft { return this.draft; }
+  /** Nothing of his on the sheet: it lies in the letter itself now. */
+  wipe(): void { this.start(this.place.y, layLetter(this.f, this.h, [], 1, 0, new Map())); }
 
   get text(): string { return this.draft.text; }
   get active(): boolean { return this.open; }

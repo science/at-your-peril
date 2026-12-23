@@ -142,7 +142,7 @@ const MADE: Record<number, Stuff> = {
   0x86653f: "wood", 0x2e2419: "paint", 0x8c3b26: "red", 0x1c1b19: "paint", 0xe2dac6: "cloth", 0x3b2a1b: "wood", 0x7d5c38: "wood", 0xa88d66: "wood",
   0x37373b: "iron", 0xcfc5ad: "hammock", 0xb8913f: "brass", 0xe3ddcf: "paint", 0x6e5c40: "cloth", 0x1b1a18: "paint", 0xc39a45: "paint", 0xffe2a0: "pane", 0xffe2a1: "lamp",
 };
-function madeOf(m: THREE.MeshLambertMaterial, mesh: THREE.Mesh): Stuff {
+export function madeOf(m: THREE.MeshLambertMaterial, mesh: THREE.Mesh): Stuff {
   if (m.userData.folk) return "folk";
   if (m.userData.hull) return m.userData.hull.inside ? "bulwark" : "side";
   if (m.emissive.getHex() === 0x3a362c) return "sail";

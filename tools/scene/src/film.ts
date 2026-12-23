@@ -6,8 +6,17 @@
  */
 import * as THREE from "three";
 
+/** The film's curve undone, and its exposure: what light would come out of it as this colour, for a picture that is finished already. */
+export const EXPOSURE = 1.25;
+export const UNFILM = /* glsl */ `
+vec3 unfilm(vec3 y) {
+  y = clamp(y, 0.0, 0.985);
+  vec3 a = 2.51 - 2.43 * y, b = 0.03 - 0.59 * y;
+  return (-b + sqrt(max(b * b + 4.0 * a * 0.14 * y, 0.0))) / (2.0 * a) / ${EXPOSURE.toFixed(3)};
+}`;
+
 export class Film {
-  readonly u = { tL: { value: null as THREE.Texture | null }, uExposure: { value: 1.25 }, uGlow: { value: 1 }, uDark: { value: 0 }, uTime: { value: 0 }, uSize: { value: new THREE.Vector2() }, uSoft: { value: 0 }, uWarm: { value: 1 } };
+  readonly u = { tL: { value: null as THREE.Texture | null }, uExposure: { value: EXPOSURE }, uGlow: { value: 1 }, uDark: { value: 0 }, uTime: { value: 0 }, uSize: { value: new THREE.Vector2() }, uSoft: { value: 0 }, uWarm: { value: 1 } };
   private readonly target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
   private readonly scene = new THREE.Scene();
   private readonly cam = new THREE.Camera();

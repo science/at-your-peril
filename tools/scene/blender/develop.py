@@ -187,6 +187,16 @@ def main():
             k, tint = v.split(":") if ":" in v else (v, "1,1,1")
             if g in d["groups"]:
                 tot = tot + d["groups"][g] * float(k) * np.array([float(c) for c in tint.split(",")], np.float32)
+        if bk := opt(args, "--behind"):
+            # What stands in for the view through a window, where the picture is open.
+            tot = tot + (1 - d["alpha"][..., None]) * np.array([float(c) for c in bk.split(",")], np.float32)
+        if "--green" in args:
+            # The openings filled with one flat colour, to be cut out again.
+            a = d["alpha"][..., None]
+            a = np.where(a < 0.02, 0, np.where(a > 0.98, 1, a))
+            pic = to_srgb(film(tot * exp / np.maximum(a, 0.05))) * a + (1 - a) * np.array([0, 1, 0], np.float32)
+            write(out, u8(pic))
+            return
         write(out, u8(to_srgb(film(tot * exp)), True))
         print("PREVIEW", out, "from", d["n"], "seeds;", {g: round(float(v.mean()), 4) for g, v in d["groups"].items()})
     if "--plates" in args:

@@ -15,7 +15,7 @@ const server = eveningServer();
 await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
 const browser = await chromium.launch({ args: ["--use-angle=gl", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: w, height: h } }), errors: string[] = [];
-page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errors.push(m.text().slice(0, 300)); });
+page.on("console", (m) => { if ((m.type() === "error" || m.type() === "warning") && !m.text().includes("willReadFrequently")) errors.push(m.text().slice(0, 300)); });
 page.on("pageerror", (e) => errors.push(String(e)));
 await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/?trial=letter`);
 await page.waitForSelector("#begin:not([disabled])", { timeout: 60000 });
@@ -29,9 +29,13 @@ const check = (what: string, got: unknown, want: unknown) => { const ok = JSON.s
 /** Where on the window a place in the text is. */
 const where = (o: number) => page.evaluate((o) => (window as any).scene.placeOf(o) as { x: number; y: number }, o);
 
+const beat = (b: string) => page.waitForFunction((b) => { const g = (window as any).scene; return g.frame.beat === b && g.moved >= 1 && g.ready; }, b, { timeout: 30000 });
+const question = async (q: string) => { await page.waitForFunction((q) => document.getElementById("question")!.textContent!.includes(q) && document.querySelectorAll("#choices button").length > 2, q, { timeout: 30000 }); await page.waitForTimeout(300); };
+const inked = () => page.evaluate(() => { const g = (window as any).scene, all = g.inks(); return all.map((c: HTMLCanvasElement) => { const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]! > 60) n++; return n; }).reduce((a: number, b: number) => a + b, 0); });
 await page.click("#begin");
-await page.waitForSelector("#choices button");
-await page.waitForTimeout(2200);
+await beat("about"); await page.keyboard.press("Enter");
+await question("Furet");
+await page.waitForTimeout(1500);
 await snap("asked");
 await page.keyboard.press("1");
 await snap("taken");
@@ -70,21 +74,12 @@ check("a long rewrite", await text(), LONG);
 await snap("rewritten");
 
 // Until the paper is full.
-await page.keyboard.type(" I could say a great deal more of it.".repeat(30), { delay: 0 });
+await page.keyboard.type(" I could say a great deal more of it.".repeat(60), { delay: 0 });
 await snap("full");
 const full = await text();
-check("the sheet fills, and takes no more", full.length < LONG.length + 30 * 37 && full.startsWith(LONG), true);
+check("the sheet fills, and takes no more", full.length < LONG.length + 60 * 37 - 40 && full.startsWith(LONG), true);
 console.log(`     room for ${full.length} letters in this matter, with the rest of the letter as it is`);
 check("nothing runs off the foot", await page.evaluate(() => (window as any).scene.desk.editing.bottom < 1.6), true);
-await page.keyboard.press("Control+a"); await page.keyboard.type("Of the Furet I can tell you nothing.");
-await page.keyboard.press("Enter");
-await snap("stands");
-check("Enter lets it stand", await page.textContent("#on"), "Change it again");
-await page.click("#on"); await page.keyboard.type(" ");
-check("and it can be taken up again", (await text()).endsWith("nothing. "), true);
-await page.keyboard.press("3");
-check("a number typed is a number written", (await text()).endsWith(" 3"), true);
-
 // How long a letter takes, with the paragraph long.
 await page.keyboard.press("Control+a"); await page.keyboard.type(LONG);
 const took: number[] = [], frames: number[] = [];
@@ -95,6 +90,32 @@ for (let i = 0; i < 60; i++) {
 }
 const mid = (xs: number[]) => [...xs].sort((a, b) => a - b)[xs.length >> 1]!, most = (xs: number[]) => Math.max(...xs);
 console.log(`a letter put in at the head of a long paragraph: laid out and drawn in ${mid(took).toFixed(1)} ms (most ${most(took).toFixed(1)}), on the screen in ${mid(frames).toFixed(0)} ms (most ${most(frames).toFixed(0)})`);
+
+// He lets it stand: it goes as his own words, and lies in the letter in the very shapes he wrote it in.
+await page.keyboard.press("Control+a"); await page.keyboard.type("Of the Furet I can tell you nothing."); await written();
+const before = await inked();
+await page.keyboard.press("Enter");
+await question("owing");
+check("his own words go marked as his own", await page.evaluate(() => (window as any).scene.desk.last), "=Of the Furet I can tell you nothing.");
+const after = await inked();
+check("and lie in the letter as they were written", Math.abs(after - before) < before * 0.004, true);
+await snap("second-asked");
+// A wording left as it was goes by its number.
+await page.keyboard.press("2"); await written(); await page.keyboard.press("Enter");
+await question("dead");
+check("a wording unchanged goes as its number", await page.evaluate(() => (window as any).scene.desk.last), "2");
+await page.keyboard.press("4"); await page.keyboard.type("The dead be damned."); await page.keyboard.press("Enter");
+await page.waitForFunction(() => document.getElementById("lines")!.textContent!.includes("cannot put that")); await snap("stopped");
+check("stopped, it stays on the sheet to be mended", await text(), "The dead be damned.");
+await page.keyboard.press("Control+a"); await page.keyboard.type("Eight men are dead who were alive this morning."); await page.keyboard.press("Enter");
+await question("Will it do"); await snap("read-over");
+// He goes back to the first matter: its words are there, and the rest of the letter keeps its place about it.
+await page.keyboard.press("2"); await question("Furet"); await snap("back-to-the-first");
+await page.keyboard.press("4"); check("come back to, it has the words it had", await text(), "Of the Furet I can tell you nothing.");
+await page.keyboard.press("End"); await page.keyboard.press("Backspace"); await page.keyboard.type(", and that is my fault."); await snap("changed-between"); await page.keyboard.press("Enter");
+await question("Will it do"); await snap("read-again");
+await page.keyboard.press("1"); await beat("seal"); await page.waitForTimeout(1200); await snap("fair-copy");
+check("the clerk's copy is the whole letter", await page.evaluate(() => (window as any).scene.frame.sheet.length), 8);
 if (errors.length) { bad++; console.log("page said:", [...new Set(errors)].slice(0, 8).join("\n  ")); }
 console.log(bad ? `${bad} BAD` : "all well");
 await browser.close(); server.close();

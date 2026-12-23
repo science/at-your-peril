@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>At Your Peril: two rooms</title>
+<style>
+@font-face { font-family: Fell; src: url("/fonts/IMFeENrm28P.ttf"); }
+@font-face { font-family: Fell; font-style: italic; src: url("/fonts/IMFeENit28P.ttf"); }
+body { margin: 0; min-height: 100vh; background: #0b0705; color: #e9dcc2; font: clamp(17px, 10px + .6vw, 26px)/1.45 Fell, Georgia, serif; display: grid; place-content: center; }
+main { padding: 3rem 1.5rem; max-width: 46rem; }
+h1 { font-weight: normal; margin: 0 0 2rem; } h2 { font-weight: normal; margin: 2rem 0 .3rem; } p { margin: 0 0 .6rem; color: #b7a37f; font-style: italic; }
+ul { list-style: none; margin: 0; padding: 0; } a { color: inherit; text-decoration: none; display: block; padding: .22rem .7rem; border-left: 2px solid rgba(233, 220, 194, .16); }
+a:hover, a:focus-visible { color: #fff6e0; border-left-color: #c9843a; background: linear-gradient(90deg, rgba(201, 132, 58, .2), transparent); outline: none; }
+label { display: inline-block; margin-top: 2rem; color: #b7a37f; }
+</style>
+</head>
+<body>
+<main>
+<h1>At Your Peril</h1>
+<h2>The evening after</h2><p>The Pelican, off Ushant, April 1796. A letter to be written to the admiral.</p>
+<ul><li><a href="/?day=costly">A costly day</a></li><li><a href="/?day=clean">A clean day</a></li><li><a href="/?day=unboarded">A day when nobody was boarded</a></li><li><a href="/?day=unboarded-hole">The same, and a shot through the cabin</a></li></ul>
+<h2>At the Fountain</h2><p>Plymouth Dock, the winter after. Mr Ashby has something to say.</p>
+<ul><li><a href="/?talk=named">Your letter named him</a></li><li><a href="/?talk=praised">It praised him</a></li><li><a href="/?talk=leftout">It left him out</a></li><li><a href="/?talk=blamed">It blamed him</a></li><li><a href="/?talk=unprinted">It was not printed</a></li></ul>
+<label id="look" hidden><input type="checkbox" checked> Finished pictures over the rendered rooms</label>
+</main>
+<script>
+const box = document.querySelector("#look input"), links = [...document.querySelectorAll("a")], was = links.map((a) => a.getAttribute("href"));
+const set = () => links.forEach((a, i) => { a.href = was[i] + (box.checked && !box.parentElement.hidden ? "&look=mix" : ""); });
+fetch("/mix/inn-wide.webp", { method: "HEAD" }).then((r) => { box.parentElement.hidden = !r.ok; set(); });
+box.onchange = set;
+</script>
+</body>
+</html>

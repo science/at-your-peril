@@ -56,6 +56,16 @@ export class Ink {
     this.end = l.seconds;
   }
 
+  /** A letter whose first `n` parts lie there already, and the rest to be written after them. */
+  begin(l: Laid, n: number, man: Man): void {
+    this.clear();
+    this.set({ parts: l.parts.slice(0, n), end: 0, seconds: 0 });
+    this.write(1e6, man);
+    const there = this.strokes.length;
+    this.set(l);
+    this.s = there; this.i = 1; this.t = this.strokes[there]?.[0]?.t ?? this.end;
+  }
+
   get done(): boolean { return this.s >= this.strokes.length; }
 
   /** Writes on by `dt` seconds of the pen's own time; says where the nib is, and whether it is on the paper. */

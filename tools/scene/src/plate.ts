@@ -4,8 +4,9 @@
  * the head moves near things across far ones, and the lights are tinted, flickered and added in the shader.
  */
 import * as THREE from "three";
+import { UNFILM } from "./film.ts";
 
-export const LIGHTS = ["candle", "lantern0", "lantern1", "lantern2", "stove", "sky", "hole", "coals"] as const;
+export const LIGHTS = ["candle", "lantern0", "lantern1", "lantern2", "stove", "sky", "hole", "coals", "sun", "fire"] as const;
 export type Light = (typeof LIGHTS)[number];
 
 export interface Layout {
@@ -22,6 +23,8 @@ export const lamps = {
   uTint: { value: LIGHTS.map(() => new THREE.Vector3()) },
   uSwing: { value: 0 },
 };
+/** A finished picture of the same view, made by other means, to be looked at in place of this one's own surfaces (`?look=mix`). */
+export interface Mixed { texture: THREE.Texture; /** Where it was taken from, as a view and projection. */ see: THREE.Matrix4; /** The strength of each light when it was made. */ ref: THREE.Vector3[] }
 
 const VERT = /* glsl */ `
 varying vec2 vUv; varying vec3 vAt;
@@ -41,10 +44,10 @@ vec2 placeOn(vec3 at) {
 
 const clone = (u: Record<string, THREE.IUniform>) => ({ ...u });
 
-async function image(url: string): Promise<ImageBitmap> {
+async function image(url: string, width = 0): Promise<ImageBitmap> {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
-  return createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+  return createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none", ...(width ? { resizeWidth: width, resizeQuality: "medium" as const } : {}) });
 }
 function texture(b: ImageBitmap | null, smooth = true): THREE.Texture {
   if (!b) { const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); t.needsUpdate = true; return t; }
@@ -72,6 +75,11 @@ export class Plate {
   /** The uniforms that find a place on the picture, for ink that must know what lies over the paper. */
   readonly finds: Record<string, THREE.IUniform>;
 
+  private readonly mixing = { tMix: { value: texture(null) }, uSee: { value: new THREE.Matrix4() }, uRef: { value: LIGHTS.map(() => new THREE.Vector3()) }, uMixed: { value: 0 }, uGrade: { value: new THREE.Vector3(1, 1, 1) } };
+  /** Its own colours brought to those of finished pictures that it is seen beside. */
+  grade(r: number, g: number, b: number): void { this.mixing.uGrade.value.set(r, g, b); }
+  mix(m: Mixed | null): void { const u = this.mixing; u.uMixed.value = m ? 1 : 0; if (m) { u.tMix.value = m.texture; u.uSee.value.copy(m.see); u.uRef.value = m.ref; } }
+
   private constructor(readonly layout: Layout, meta: Meta, tex: Partial<Record<Light, THREE.Texture>>, alpha: THREE.Texture | null, private readonly depth: ImageData, private readonly ids: ImageData | null, flat: number | null) {
     const m = layout.camera.matrix, M = new THREE.Matrix4().set(...(m.flat() as Parameters<THREE.Matrix4["set"]>));
     this.eye = new THREE.Vector3().setFromMatrixPosition(M);
@@ -94,15 +102,17 @@ export class Plate {
         ...clone(this.finds), uTint: lamps.uTint, uSwing: lamps.uSwing, uFade: this.fade, uMelt: this.melt,
         ...Object.fromEntries(LIGHTS.map((g, i) => [`t${i}`, { value: tex[g] ?? texture(null) }])),
         uScale: { value: LIGHTS.map((g) => meta.scale[g] ?? 0) }, uAlpha: { value: alpha ?? texture(null) }, uOpen: { value: !!alpha },
-        uSwung: { value: whole("lantern0") ? 0 : 1 },
+        uSwung: { value: whole("lantern0") ? 0 : 1 }, ...this.mixing,
       },
       fragmentShader: /* glsl */ `
         precision highp float;
         varying vec2 vUv; varying vec3 vAt;
         uniform sampler2D ${LIGHTS.map((_, i) => `t${i}`).join(", ")}, uAlpha;
-        uniform vec3 uTint[${LIGHTS.length}]; uniform float uScale[${LIGHTS.length}], uSwing, uFade, uMelt, uSwung; uniform bool uOpen;
-        ${PLACE}
+        uniform vec3 uTint[${LIGHTS.length}]; uniform float uScale[${LIGHTS.length}], uSwing, uFade, uMelt, uSwung, uMixed; uniform vec3 uGrade; uniform bool uOpen;
+        uniform sampler2D tMix; uniform mat4 uSee; uniform vec3 uRef[${LIGHTS.length}];
+        ${PLACE}${UNFILM}
         vec3 lit(sampler2D t, vec2 p, float s) { return pow(texture2D(t, p).rgb, vec3(2.2)) * s; }
+        vec3 soft(sampler2D t, vec2 p, float s) { return pow(textureLod(t, p, 5.0 + log2(float(textureSize(t, 0).x) / 5616.0)).rgb, vec3(2.2)) * s; }
         void main() {
           // The mesh is coarse; the picture is looked up by the exact ray, blended back to the mesh as the eye leaves its place.
           vec2 p = vUv;
@@ -118,7 +128,22 @@ export class Plate {
           } else mid = mix(mid, side, k);
           c += mid * uTint[2];
           c += lit(t4, p, uScale[4]) * uTint[4] + lit(t5, p, uScale[5]) * uTint[5] + lit(t6, p, uScale[6]) * uTint[6] + lit(t7, p, uScale[7]) * uTint[7];
+          c += lit(t8, p, uScale[8]) * uTint[8] + lit(t9, p, uScale[9]) * uTint[9];
+          c *= uGrade;
           float a = uOpen ? texture2D(uAlpha, p).r : 1.0;
+          if (uMixed > 0.5) {
+            // The other picture, by how this one's light has changed at this place since that one was made: a smooth thing, so that it need not lie exactly.
+            vec4 q = uSee * vec4(vAt, 1.0); vec2 m = q.xy / q.w * 0.5 + 0.5;
+            // From small copies of the pictures, so that no edge of this one is seen in that.
+            vec3 cl = vec3(0.0), r = vec3(0.0), v;
+            ${[0, 4, 5, 6, 7, 8, 9].map((i) => `v = soft(t${i}, p, uScale[${i}]); cl += v * uTint[${i}]; r += v * uRef[${i}];`).join("\n            ")}
+            v = soft(t2, p, uScale[2]); r += v * uRef[2]; cl += mix(v, uSwing < 0.0 ? soft(t1, p, uScale[1]) : soft(t3, p, uScale[3]), k) * uTint[2];
+            const vec3 LEAST = vec3(0.004, 0.0018, 0.0006); vec3 k2 = clamp((cl + LEAST) / (r + LEAST), 0.0, 8.0);
+            vec2 e = smoothstep(vec2(0.0), vec2(0.03), min(m, 1.0 - m));
+            float on = q.w > 0.0 ? e.x * e.y : 0.0; vec4 made = texture2D(tMix, vec2(m.x, 1.0 - m.y));
+            // Where it is open, as a window is, what lies beyond is seen through it.
+            c = mix(c, unfilm(pow(made.rgb, vec3(2.2))) * k2 * made.a, on); a = mix(a, made.a, on);
+          }
           vec2 b = min(p, 1.0 - p);
           float f = uFade * mix(1.0, smoothstep(0.0, 0.16, b.x) * smoothstep(0.0, 0.16, b.y), uMelt);
           gl_FragColor = vec4(c * f, a * f);
@@ -127,7 +152,8 @@ export class Plate {
     this.scene.add(new THREE.Mesh(this.solid(meta, M, flat), mat));
   }
 
-  static async load(url: string, flat: number | null = null): Promise<Plate> {
+  /** `width`: its lights brought down to so many points across, where only their soft light is wanted under a finished picture. */
+  static async load(url: string, flat: number | null = null, width = 0): Promise<Plate> {
     const [layout, meta] = (await Promise.all([`${url}/layout.json`, `${url}/meta.json`].map(async (u) => (await fetch(u)).json()))) as [Layout, Meta];
     const lights = LIGHTS.filter((g) => meta.scale[g]);
     const pixels = async (u: string) => {
@@ -136,7 +162,7 @@ export class Plate {
       return x.getImageData(0, 0, b.width, b.height);
     };
     const [tex, alpha, depth, ids] = await Promise.all([
-      Promise.all(lights.map(async (g) => [g, texture(await image(`${url}/${g}.webp`))] as const)),
+      Promise.all(lights.map(async (g) => [g, texture(await image(`${url}/${g}.webp`, width))] as const)),
       meta.open ? image(`${url}/alpha.webp`).then((b) => texture(b)) : null,
       pixels(`${url}/depth.png`), pixels(`${url}/ids.png`).catch(() => null),
     ]);

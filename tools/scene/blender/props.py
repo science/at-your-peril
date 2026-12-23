@@ -223,7 +223,7 @@ def spyglass(name="spyglass", L=0.62):
     return out
 
 
-def wineglass(name="glass", fill=0.45):
+def wineglass(name="glass", fill=0.45, wine=(0.70, 0.23, 0.045), through=(0.75, 0.33, 0.09)):
     """A drinking glass of the 1790s: a small ovoid bowl on a plain stem, with madeira in it."""
     g = glass((0.96, 0.98, 0.95), 0.012, 0.12)
     outer = [(0.0, 0.0), (0.031, 0.0), (0.0325, 0.0012), (0.031, 0.0026), (0.010, 0.0065), (0.0046, 0.012), (0.0040, 0.030), (0.0052, 0.052), (0.0065, 0.056), (0.017, 0.064), (0.0245, 0.079), (0.0268, 0.097), (0.0262, 0.116), (0.0254, 0.1235)]
@@ -240,8 +240,8 @@ def wineglass(name="glass", fill=0.45):
     prof += [(rad(top) - 0.0003, top), (rad(top) - 0.0016, top - 0.0006), (0.0, top - 0.0006)]
     n = N("madeira")
     lp = n.node("ShaderNodeLightPath")
-    w = n.bsdf((0.70, 0.23, 0.045), 0.0, Transmission_Weight=1.0, IOR=1.36)
-    m = n.done(n.mixsh(lp.outputs["Is Shadow Ray"], w, n.shader("ShaderNodeBsdfTransparent", Color=(0.75, 0.33, 0.09))))
+    w = n.bsdf(wine, 0.0, Transmission_Weight=1.0, IOR=1.36)
+    m = n.done(n.mixsh(lp.outputs["Is Shadow Ray"], w, n.shader("ShaderNodeBsdfTransparent", Color=through)))
     return [o, lathe(name + "-wine", prof, mat=m, seg=96)]
 
 

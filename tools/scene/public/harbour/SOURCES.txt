@@ -1,0 +1,19 @@
+What the inn's harbour is made from, and whose it was (T208).
+
+land.bin   The ground across the Hamoaze (Torpoint, St John's Lake, Insworke, Maker and the hills behind), on a fan of lines from the inn.
+           Derived by tools/scene/harbour/land.mts from the open Terrain Tiles on AWS (https://registry.opendata.aws/terrain-tiles/), terrarium tiles at
+           zoom 14 (x 7999-8003, y 5528-5531) and zoom 12 (x 1995-2001, y 1380-1384), fetched 2026-12-22.
+           The tiles were assembled by Mapzen. The credits they ask for (https://github.com/tilezen/joerd/blob/master/docs/attribution.md), those that
+           bear on this ground, word for word:
+             United Kingdom terrain data (c) Environment Agency copyright and/or database right 2015. All rights reserved;
+             Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers;
+             United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey;
+             Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.
+           The Environment Agency's data are under the Open Government Licence v3.0. Which of these lies under each metre of Cornwall the tiles do not say.
+           Changed here: only the heights are kept; ground made since the eighteenth century is left out nearer than 1,150 m, and what lies at the water's
+           level is put below it; the page draws the hills taller than they are by the factor TALLER in tools/scene/src/harbour/land.ts.
+
+shapes.json  The ships, written by tools/scene/harbour/shapes.mts from the game's own classes. No outside source.
+
+Nothing else is loaded. The town, the dockyard, the water, the sky, the smoke and the people are made by the code; no picture was copied.
+The tone curve is three.js's AgX (MIT, copyright three.js authors), as in the naval view. The number maker in dress.ts is mulberry32 by Tommy Ettinger (CC0).

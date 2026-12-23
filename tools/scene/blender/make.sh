@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # One finished picture for the page: make.sh <view> <name> <state> <spp> [scale] [half lights] [drop lights].
+# The shot is cabin.py's unless SHOT names another.
 # Renders, develops, and writes ../public/plates/<name>/ as webp with its layout. The EXR goes when it is done.
 set -eu
 cd "$(dirname "$0")"
@@ -10,7 +11,7 @@ F=$(df --output=avail -BG / | tail -1 | tr -dc 0-9); [ "$F" -gt 200 ] || { echo 
 T="../raw/work/make-$2"; rm -rf "$T"; mkdir -p "$T" "$T/png"
 O="../public/plates/$2"; mkdir -p "$O"
 say() { grep -E "RENDERED|PLATES|Error|Traceback|File \"" | grep -v "Color management" || true; }
-nice -n 10 "$B" -b --factory-startup -t 8 -P render.py -- cabin "$T/001.exr" --view "$1" --state "$3" --spp "$4" --scale "${5:-1}" 2>&1 | say
+nice -n 10 "$B" -b --factory-startup -t 8 -P render.py -- "${SHOT:-cabin}" "$T/001.exr" --view "$1" --state "$3" --spp "$4" --scale "${5:-1}" 2>&1 | say
 nice -n 10 "$B" -b --factory-startup -t 8 -P develop.py -- "$T" "$T/png" --plates --half "${6:-}" --drop "${7:-}" 2>&1 | say
 rm -f "$O"/*
 for f in "$T"/png/*.png; do

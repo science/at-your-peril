@@ -5,6 +5,11 @@
  *   npm run scene -- --text [clean]   the same evening in the terminal, with no picture
  *   --offline                         nothing is sent to Jev: the letter is written from the clerk's wordings
  *
+ *   --asks 200                        no more than so many questions are put to Jev; after that nobody reads
+ *
+ * The page at ?talk=named is the talk with Mr Ashby at the inn (talk.ts), after a letter of that kind; the captain's own words
+ * are read there as they are in the letter.
+ *
  * The page is sent `eveningFrame` and the plain text, and sends back only lines a player could type; the evening itself is
  * kept here. Nothing is saved: the career is a fresh one, thrown away when it ends.
  */
@@ -14,9 +19,11 @@ import { extname, join, normalize } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { newCareer } from "../exercise/career.ts";
+import { asText, openTalk, step, frameLine } from "./talk.ts";
 import { dayOf, eveningFrame, eveningText, playEvening, startEvening, typed, type Evening } from "../exercise/evening.ts";
 import { OWN_WORDS_MOST } from "../exercise/letter.ts";
 import { askNobody, type Ask } from "../core/questions.ts";
+import { readerOf } from "../exercise/talk.ts";
 import { askJev } from "../command/ask.ts";
 import { loadKeys } from "../command/keys.ts";
 
@@ -25,8 +32,15 @@ const SCENE = fileURLToPath(new URL("../../tools/scene/", import.meta.url));
 export const DAYS = ["costly", "clean", "unboarded", "unboarded-hole"] as const;
 export type DayName = (typeof DAYS)[number];
 
-/** Who reads what the captain writes himself: Jev, with a key; nobody without one, or with --offline. */
-export const reader = (args: string[] = []): Ask | null => (!args.includes("--offline") && loadKeys().typesafe ? askJev({ failed: (e) => console.error(`(Jev did not answer: ${e.message}. The letter is read by the clerk's nearest wording.)`) }) : null);
+/** Who reads what the captain writes himself: Jev, with a key, up to --asks times; nobody without one, or with --offline. */
+export const reader = (args: string[] = []): Ask | null => { const most = args.includes("--asks") ? Number(args[args.indexOf("--asks") + 1]) : NaN, jev = jevOf(args); return jev && most >= 0 ? atMost(jev, most) : jev; };
+const jevOf = (args: string[]): Ask | null => (!args.includes("--offline") && loadKeys().typesafe ? askJev({ failed: (e) => console.error(`(Jev did not answer: ${e.message}. What he wrote is taken as best it can be.)`) }) : null);
+
+/** Asks no more than `most` times, and after that nobody: a ceiling on what a server may spend. */
+export function atMost(ask: Ask, most: number): Ask {
+  let left = most;
+  return async (about, questions) => (left-- > 0 ? ask(about, questions) : null);
+}
 
 /** The evening of one of the days kept beside the scene; `own`: the captain may write his own words. */
 export function eveningOf(day: DayName, own = true): Evening {
@@ -36,35 +50,43 @@ export function eveningOf(day: DayName, own = true): Evening {
 
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".webm": "video/webm", ".woff2": "font/woff2", ".ttf": "font/ttf", ".bin": "application/octet-stream" };
 
-/** The page and its evenings. Each page opened has its own. `ask`: who reads what he writes himself. */
+/** The letters that Mr Ashby may have read before the talk. */
+const LETTERS = ["named", "praised", "leftout", "blamed", "unprinted"] as const;
+
+/** What one page has open: an evening or a talk, as it is now, and what a line makes of it. */
+interface Open { frame: unknown; text: string[]; say(line: string): Promise<Open>; }
+const anEvening = (e: Evening, ask: Ask): Open => ({ frame: eveningFrame(e), text: eveningText(e), say: async (line) => anEvening(await playEvening(e, line, ask), ask) });
+const aTalk = (t: ReturnType<typeof openTalk>, ask: Ask | null): Open => ({ frame: JSON.parse(frameLine(t)), text: asText(t), say: async (line) => aTalk(await step(t, line, ask ? readerOf(ask) : undefined), ask) });
+
+/** The longest line taken: a captain's own words, and the mark before them. */
+const LONGEST = OWN_WORDS_MOST + 1;
+
+/** The page and its evenings and talks. Each page opened has its own, and its lines are taken one after another. `ask`: who reads what he writes and says himself. */
 export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null): Server {
-  const open = new Map<string, Evening>(), busy = new Set<string>();
+  const open = new Map<string, Promise<Open>>();
   let next = 1;
-  const reply = (id: string) => { const e = open.get(id)!; return JSON.stringify({ id, frame: eveningFrame(e), text: eveningText(e) }); };
+  const reply = async (id: string) => { const { frame, text } = await open.get(id)!; return JSON.stringify({ id, frame, text }); };
   return createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const send = (code: number, type: string, body: string | Buffer) => { res.writeHead(code, { "content-type": type, "cache-control": "no-cache" }); res.end(body); };
     if (url.pathname === "/evening/new" && req.method === "POST") {
-      const day = DAYS.find((d) => d === url.searchParams.get("day")) ?? "costly", id = String(next++);
-      open.set(id, eveningOf(day, !!ask));
+      const day = DAYS.find((d) => d === url.searchParams.get("day")) ?? "costly", talk = url.searchParams.get("talk"), id = String(next++);
+      open.set(id, Promise.resolve(talk === null ? anEvening(eveningOf(day, !!ask), ask ?? askNobody) : aTalk(openTalk(["--letter", LETTERS.find((l) => l === talk) ?? "named"]), ask)));
       if (open.size > 50) open.delete(open.keys().next().value!);
-      return send(200, TYPES[".json"]!, reply(id));
+      return void reply(id).then((r) => send(200, TYPES[".json"]!, r));
     }
     if (url.pathname === "/evening/say" && req.method === "POST") {
       const id = url.searchParams.get("id") ?? "";
-      let line = "";
-      req.setEncoding("utf8");
-      req.on("data", (d: string) => { if (line.length < 2 * OWN_WORDS_MOST) line += d; });
-      req.on("end", () => void (async () => {
-        const e = open.get(id);
-        if (!e) return send(404, "text/plain", "no such evening");
-        // One line at a time: a second sent while the first is being read is answered with the evening as it stands.
-        if (!busy.has(id)) {
-          busy.add(id);
-          try { open.set(id, await playEvening(e, line.slice(0, OWN_WORDS_MOST + 1), ask ?? askNobody)); } finally { busy.delete(id); }
-        }
-        send(200, TYPES[".json"]!, reply(id));
-      })());
+      const said: Buffer[] = [];
+      let size = 0;
+      req.on("data", (d: Buffer) => { if ((size += d.length) <= 4 * LONGEST) said.push(d); });
+      req.on("end", () => {
+        const was = open.get(id);
+        if (!was) return send(404, "text/plain", "no such evening");
+        const now = was.then((o) => o.say(Buffer.concat(said).toString("utf8").slice(0, LONGEST)));
+        open.set(id, now);
+        void now.then(({ frame, text }) => send(200, TYPES[".json"]!, JSON.stringify({ id, frame, text })), () => { open.set(id, was); send(500, "text/plain", "that could not be taken"); });
+      });
       return;
     }
     const path = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\]|\.\.)+/, "");
@@ -94,10 +116,17 @@ export async function evening(args: string[]): Promise<void> {
     console.error(e.code === "EADDRINUSE" ? `Port ${port} is in use: the scene may be open already, at http://localhost:${port}/. Another can be given: --port ${port + 1}` : String(e));
     process.exitCode = 1;
   });
-  server.listen(port, "127.0.0.1", () => {
-    console.log("The evening after the first command (Ctrl+C ends it):");
+  // On every address: this machine is a VM, and the page is looked at from its host.
+  server.listen(port, "0.0.0.0", () => {
+    const at = `http://localhost:${port}/`, mix = existsSync(join(SCENE, "dist", "mix", "inn-wide.webp")) ? "&look=mix" : "";
+    const say = (query: string, what: string) => console.log(`  ${at}${query}${mix}`.padEnd(58), what);
+    console.log(`Both scenes, on one page (Ctrl+C closes it):\n  ${at}scenes.html\nThe evening after the first command:`);
     const said: Record<DayName, string> = { costly: "a costly day", clean: "a clean day", unboarded: "nobody boarded", "unboarded-hole": "nobody boarded, and a shot through the cabin" };
-    for (const d of DAYS) console.log(`  http://localhost:${port}/?day=${d}`.padEnd(48), said[d]);
+    for (const d of DAYS) say(`?day=${d}`, said[d]);
+    console.log("The talk with Mr Ashby at the inn, the winter after:");
+    const letter: Record<(typeof LETTERS)[number], string> = { named: "your letter named him", praised: "it praised him", leftout: "it left him out", blamed: "it blamed him", unprinted: "it was not printed" };
+    for (const l of LETTERS) say(`?talk=${l}`, letter[l]);
+    if (mix) console.log("Without &look=mix the rooms are as they were rendered here, with no finished pictures over them.");
   });
 }
 

@@ -1,0 +1,251 @@
+# Scenes in pictures (T182): the evening after the first command
+
+A prototype of one interactive scene in a room rendered by code. Blender makes the pictures; the browser brings them to
+life; the game's own record of the day decides what is in the room. It is beside the game and not in it: nothing in the
+game calls it, and the game as played is unchanged. The hand-over it was built from is `scenes-in-pictures-handoff.md`.
+
+    npm run scene                    builds the page, serves it, and prints an address for each of the four days kept
+    npm run scene -- --text          the same evening in the terminal, in words (add `clean` for the other day)
+
+## The scene
+
+The captain goes below on the evening of the first command. He looks about his cabin, which shows what the day cost and
+what it won. He writes his letter to the admiral by four choices, and it is written before him in his own hand. He folds
+it, seals it and directs it. Three weeks later, by daylight, at Plymouth, the answer comes.
+
+The four choices are how to tell it (plainly, fully, modestly), whom to name (two at most), whether to own to the one thing in the
+day he would rather not write, and whether to ask a step for his first lieutenant. The admiral's answer turns on the day
+and on the letter, both.
+
+### The hole
+
+She has no stern windows. The cabin is a closed box, lit by a candle and a lantern. If a ball came in at her stern and
+crossed the cabin, its hole is there in the after bulkhead, and it is the only window he has. From his chair he sees only
+fog-light on the planking of the bread-room behind. If he gets up and puts his eye to it he sees through the second hole,
+in the stern itself, to the sea.
+
+## What the room shows, and from what fact
+
+`dayOf` (`src/exercise/evening.ts`) reads the finished world. Everything shown is something he could see for himself.
+
+- **The hole:** a recorded ball that came in from astern, and whose line crossed the after bulkhead. The game keeps where a
+  ball went along her and across her, and does not keep how high; the height is ours. The ball on his table is the weight
+  of that ship's long gun.
+- **The ensign on the locker, the sword on the table:** only if a boat took possession of an escort. One that struck and
+  was never boarded gave him nothing to lay there.
+- **The surgeon's list:** the game's own killed and wounded.
+- **The stove:** put out when she cleared for action. On a light day it has been lit again; after a heavy loss nobody has
+  thought of it.
+- **The pumps:** heard, and not seen, if she has shot holes at the waterline.
+- **By day:** new unpainted deal nailed over the hole, and the ball kept.
+
+### The days between (T207, 2026-12-22)
+
+`pictureOf` (`tools/scene/src/view.ts`) chooses the pictures from what is in the room. Two things change them: whether there is a hole, and whether an
+escort was boarded. The near pictures and the morning's show no ensign and no sword, so only the wide evening view is made for nobody boarded. The stove
+is a light of its own, and the page puts it out.
+
+Told in words and not pictured:
+
+- **Both escorts boarded:** one sword and one ensign are seen, and the words tell of the other captain's.
+- **Made for port:** the scene is headed "standing in for Plymouth", and the letter "at sea".
+
+**A known fault: a hole to larboard is shown to starboard.** The scene's words never name a side, and a test holds them to it. A player who remembers where the
+ball came in may notice.
+
+Four real days are kept beside the scene (`tools/scene/days/`), played by the game's own code in real damage. The other two are **unboarded** (both
+escorts struck and no boat was sent, 8 killed and 21 wounded, no hole) and **unboarded-hole** (the same, 16 killed and 49 wounded, and a hole). The first two:
+
+- **costly:** the *Vigilante* struck and boarded, the *Furet* got away in the fog, 15 killed and 38 wounded, and the ball
+  that made the hole, the *Vigilante*'s, 0.63 m to starboard of the middle line.
+- **clean:** both escorts struck and a merchantman was taken, 7 killed and 10 wounded, nothing in the cabin touched.
+
+## How it is made
+
+1. **The room** is written as Python for Blender 4.5 (`tools/scene/blender/`): `kit.py` the materials, `props.py` the things,
+   `room.py` the cabin, `shots/cabin.py` the views and the states. No model or texture is taken from anywhere.
+2. **Each light is rendered by itself, in white**: the candle, the lantern at three places of its swing, the stove, the
+   sky, the hole. The page tints them and adds them, so the candle can flicker, the lantern can swing with its shadows, and the
+   daylight can go while he writes, all from still pictures.
+3. **Each picture carries its depth.** The page stands it up as a solid by that depth, so that when the head moves, near
+   things move across far ones, and so that going from the chair to the paper is a real movement and not only a dissolve.
+4. **The wide view is a band of a sphere** taken from his eye, 156 degrees across, in which the page turns his head.
+5. **The page draws what lives:** the flames, the lantern on its ring, the sea outside, and the ink. The writing is not a
+   font: `pen.ts` moves a pen along single-stroke letters, heavier on the way down, paler until it is dipped again.
+6. **A small server holds the evening** (`src/cli/evening.ts`). The page is sent what can be seen, and sends back only lines
+   a player could type.
+
+## Decided here, and why
+
+1. **No stern windows.** The Navy Board's own draughts for the class, which name the *Pelican*, show the commander's cabin
+   on the lower deck, abaft it a bread-room, and no lights in the stern. (Sources below.)
+2. **A skylight over the table.** The draughts show a companion or skylight over the forward half of the cabin. That it was glazed is
+   inferred from the four panes in the *Diligence*'s profile. It is the least certain thing in the room. On the morning of the
+   answer the sun comes over its forward panes and falls on the after bulkhead, on the new deal if there is any.
+3. **Pictures that can be moved in a little, rather than a room drawn live or short films.** See the next section.
+4. **The lantern swings; the room does not.** The eye is in the ship and rolls with her. A tilting picture would be wrong,
+   and unpleasant.
+5. **The letter folds between pictures, through a short dark, at the player's own press.** A film of paper folding itself, with nobody
+   there, would look haunted. The captain is never shown.
+6. **The brig-sloop's hole is always to starboard,** the side of the recess where there is bare panelling to break (see "The days between").
+7. **The fault left out is remembered.** If he leaves it out of the letter, the admiral has heard of it from somebody else, and the
+   ledger notes that the first lieutenant, who keeps the log, knows. The page is told none of this.
+8. **Effects are small:** an officer named, one step of regard; the first lieutenant recommended, one more; asking for nothing, one
+   with the admiral. They are written to a career that the prototype then throws away.
+9. **The text is the scene.** The Words button, and the terminal, give all of it with no picture.
+
+## The other ways it could be made
+
+Three ways were weighed. The first was built. **The other two were reasoned out and not tried.**
+
+1. **Pictures with depth, each light apart** (built). A wide view is 5616 by 3456 points, takes about four and a half
+   minutes to render, and is about 1.5 MB for the page. The head can turn through 156 degrees and lean a few
+   centimetres. It cannot get up and walk, and a thing in the picture cannot be moved without another picture.
+2. **The room drawn live, its light baked into its surfaces** (counted, not tried). The room is 1.0 million triangles in 265 things
+   with 84 materials, which is no trouble to a graphics card. The trouble is the light. It has 465 square metres of
+   surface, counting every side of everything. To look as sharp as the picture does from 1.2 m, that is about 1,370 million texture points for
+   each lamp, against 19 million in the picture. Most of the surface is never looked at closely, so a careful bake would come down
+   a long way from that; but it would still be coarser than the picture, and glass, wax, brass and polished wood would have to be
+   made again by other means. What it buys is walking about, and he is sitting at a table. For a room the player walks through, it is the right way.
+3. **Short films** (not tried). A film cannot wait on the player, shows the one day it was made for, and cannot have the
+   player's own words written in it.
+
+## Writing on the sheet (T207, a trial)
+
+`http://localhost:5180/?trial=letter`: the clerk asks for one matter after another. For each the captain takes one of three wordings as it stands, or changes it on the paper by keyboard
+and mouse, or writes his own. A matter already written can be changed. Then the clerk brings his fair copy, in a hand of his own (DecorousScript), and the captain signs it with his pen. The wordings are
+stand-ins until the game's are written. Nothing is sent or read.
+
+- **A text field nobody sees holds the words,** so typing, selecting, copying, pasting, accents and undoing are the browser's own (`src/edit.ts`). The page draws
+  the ink, the caret and the selection on the paper, and takes the arrows up and down by the lines on the sheet.
+- **A word keeps the shape it was written in** (`src/draft.ts`). The pen used to take all its small chances from one run of them, so a letter changed would
+  have written every later word anew. Each word now has its own.
+- **What is taken out is gone, not struck through,** and the lines close up. The paragraphs below move to make room.
+- **The sheet has an end.** With the rest of the letter as it stands there, one matter has room for some 730 letters. Past that the pen writes no more, and says so.
+- **Enter lets it stand.** One matter is one paragraph.
+
+`npx tsx tools/scene/tryletter.ts <folder>` writes on it with real keys and a real mouse, checks what comes of it, and keeps the pictures.
+
+## The inn (T208)
+
+The talk with Mr Ashby the winter after (`in-your-own-words.md`), in the upper back room of the Fountain at Plymouth Dock. `?talk=named`, or
+`praised`, `leftout`, `blamed`, `unprinted`, for what the letter had said of him.
+
+- **Nobody is drawn.** His best hat, his gloves, his glass and his chair, side-on to the window at the end of the table, stand for him. How they
+  stand when it is over tells how it went: his gloves forgotten, or taken; his glass empty, or full to the brim.
+- **The harbour in the window is alive** (`tools/scene/src/harbour/`): the Hamoaze drawn as the page is looked at, by the sky, sea and ships of the new
+  naval view. The *Ramillies* lies at her moorings with boats going to and fro; if he goes to her she casts off, falls off on the ebb and runs down the harbour while the last
+  lines are read. `timetable.ts` says where every vessel is at every second, and is tested without a picture.
+- **One render serves every hour.** The room has four lights apart, the sky, the low sun, the fire and the candle, and the harbour says how
+  strong the first two are. The talk begins at half past three and ends at dusk; the candle is lit from the third thing said.
+- **The glass is old:** the page bends what is seen through each pane by that pane's own waves, lays dust on it, and gives the candle back in it after dark.
+- **"Stand at the window"** takes him there and back at any time. What was said can be read again.
+- **His own words** are sent as he wrote them. The server beside the scene asks nobody to read them, because that is paid; it says so, and leaves what he
+  wrote in the field.
+
+`npx tsx tools/scene/shootinn.ts <folder> --play named:1213 --thorough` plays it with real keys and keeps a picture of each step.
+
+## Finished pictures over the rendered room (`?look=mix`)
+
+An image model was given clean renders of these rooms, and asked for the same view as a photograph. Its pictures are better to look at than the renders. By
+themselves they are stills: one hour, one candle, nothing moving. The page puts the two together:
+
+1. **The finished picture is shown from just where the render was taken,** as if thrown on the room by a projector.
+2. **It is lit by the render's lights.** For each point the page works out how bright the rendered room is there now, against how bright it was when the picture was
+   made, and multiplies the picture by that. The candle's flicker, the swinging lantern's shadows and the going of the daylight are the render's; the surfaces are the picture's. Both
+   are taken from small, soft copies, so the two need not agree at their edges. They do not: they differ by 5 to 30 points in 1600.
+3. **What lives is drawn over or behind it:** the flames, the lantern, the ink, the sea and the harbour. For the inn the model was asked to keep the panes flat green, and
+   `tools/scene/blender/key.py` cuts them out. The same script cuts the sea out of the shot-hole.
+4. **Where the picture ends the render goes on,** its colours brought to the picture's, so he turns his head less far in this look.
+
+Tried and dropped: dividing the picture by the render's own surfaces to get at the bare paint, and bending the picture to fit the render by 58 matched points. Both need the
+edges to agree.
+
+**The pictures are not in the repository,** which is public, until the user has seen them and said yes. Without them the page shows the rendered rooms, which are whole
+by themselves.
+
+## The sound
+
+Made in the browser, and **never yet heard by whoever made it, who has no means of hearing.** `npx tsx tools/scene/listen.ts <folder>` records it and measures
+it: nothing clips, and the mute is silent. Measuring did find one fault, a click at the head of every knock,
+which was mended. Whether it sounds like a cabin is for a person to say.
+
+## Sources
+
+For the cabin, all public domain, looked at and not copied into the repository:
+
+- The *Albatross* class draughts of 1795, National Maritime Museum J4530, J4531 and J4534, on Wikimedia Commons as
+  "Albatross (1795)" files, https://commons.wikimedia.org/. J4531 is the deck plan the cabin's measurements were taken off.
+- The *Diligence* (1795), J4420, and the *Cruizer* class, J4564, for the skylight and for comparison, from the same place.
+
+For the things in it:
+
+- French shot: the *Encyclopédie*, BOULET, https://fr.wikisource.org/wiki/L%E2%80%99Encyclop%C3%A9die/1re_%C3%A9dition/BOULET.
+- The French ensign of 1794: https://www.crwflags.com/fotw/flags/fr~ens.html and .../fr_revol.html. Equal upright thirds, blue at the staff.
+- The form of a letter and of a return of killed and wounded: the *London Gazette*, issues 13788 (p. 627), 13912 (pp. 681-2), 15040
+  (p. 651) and 16184 (p. 1285), https://www.thegazette.co.uk/. The letters here are written for the game in that manner and copy none of them.
+- Hats, coats and swords: Royal Museums Greenwich, https://www.rmg.co.uk/collections/objects/rmgc-object-36097, 64836 and 84366, and its
+  research guide U1.
+
+Guesses, marked as such: that a surrendered sword was kept and not handed back; that he sealed with his own seal and
+not the ship's; that the skylight was glazed; what stood on the shelves.
+
+## What was downloaded, and its licence
+
+- **Blender 4.5.9**, GNU GPL. A tool, not in the repository.
+- **IM Fell English**, roman and italic, by Igino Marini, from https://github.com/google/fonts/tree/main/ofl/imfellenglish. SIL Open Font
+  License 1.1 (`tools/scene/public/fonts/OFL.txt`).
+- **The single-stroke fonts the pen writes with:** `tools/scene/fonts/LICENCES.txt`. The captain's hand is Hershey Script, the
+  admiral's is EMS Society, the surgeon's is EMS Invite.
+- The sounds are made in the browser from noise and tones. Nothing is recorded.
+
+- **Code:** the hash in `film.ts` and `living.ts` is David Hoskins's (MIT); the film curve is Krzysztof Narkowicz's (CC0 or MIT); the pen's generator is Tommy
+  Ettinger's mulberry32 (CC0). The noise in the sea was first a hash believed to come from a tutorial, its licence not known, and was replaced.
+- **The notices themselves** are in `tools/scene/public/NOTICES.txt`, which goes into every build.
+
+## Mended in the last look
+
+Found by playing it through with the finished pictures, and mended the same night:
+
+- **The hole was remade.** The torn wood had looked like cut paper, with its grain running the wrong way. It is now made of some hundreds of
+  splinters through the board's thickness, with a margin of raw deal where the paint came away. The eye stands where it sees water and not only
+  sky, and the last light lies low under the cloud.
+- **The coals** were dark on the clean day: they are hundreds of times brighter than the light they throw, and one picture could not hold both.
+  They have a picture of their own.
+- **The letter's direction** was missing some of its letters; the folded letter showed writing on its folded edge; the admiral's hand was too pale.
+
+Every step of both days is shown in [scenes-in-pictures/](scenes-in-pictures/README.md).
+
+## What works, what does not, and what another would cost
+
+Works, tried in Chromium and in the Firefox on the user's desktop (60 pictures a second at 1600 by 900 while another job had the card):
+
+- the evening from the ladder to the answer, on all four days, by mouse or by keys; looking about; the eye at the hole; the letter by its choices;
+  the mute; the whole thing in words.
+
+Does not, or is weak:
+
+- **The room follows any day the game can play, but for the side the hole is on** ("The days between").
+- **The hole's height is ours,** as the game keeps none, and so is the hole in her stern being the larger.
+- **The lantern's glass is drawn as lit and not as clear:** the hat behind it does not show through.
+- **He cannot get up and walk about,** or pick a thing up and turn it over.
+- **The sound has been measured and not heard.**
+- **The admiral's hand takes some reading,** though less since his small b, which read as a t, was redrawn (2026-12-22), and his lines set a little
+  further apart. The Words button gives it in print.
+- **On a small screen held upright** it is not tried.
+
+Later, from the coordinator's reading of the album:
+
+- the costly day should open a little to starboard, on the hole and the ball, and not on the stove;
+- the torn panel, from close to, still looks modelled in steps;
+- "Mr Ashby said nothing, and has had the gig painted" needs a second line for the day he gets his step.
+
+Another scene, by what this one took:
+
+- **In this same cabin** (another evening, another letter): the words and the choices, and perhaps half an hour of the card for new pictures.
+  Little new work: most of it is writing.
+- **In a new room:** the room and its things are the work. This cabin and what is in it are about 1,600 lines of Python (the materials another 800), and some forty kept tries of
+  drawing, looking and mending. The materials, the lights, the page, the pen and the sound are made and serve again.
+- **With people seen in it:** not known. Nothing here has tried a figure, and it is where pictures made this way fail first.
+
+On the disk: about 750 KB for each near picture and 1.9 MB for each wide one, so 15 to 20 MB for both days.

@@ -48,6 +48,8 @@ await take("night-with-pumps", 9, "0");
 await take("pen", 5, "let on=true; window.pen=setInterval(()=>scene.sound.nib(on=!on),140)");
 await take("seal", 2, "clearInterval(pen); scene.sound.nib(false); scene.sound.knock(150,0.16,0.12); scene.sound.rustle(0.10,2300,0.7)");
 await take("morning", 9, "scene.sound.place({day:true,pumps:false})");
+await take("inn", 14, "scene.sound.inn()");
+for (const k of ["gun", "bell", "pipe", "hail", "capstan", "canvas"]) await take(`harbour-${k}`, k === "gun" ? 5 : 4, `scene.sound.heard({at:1,kind:"${k}",strokes:4,far:450})`);
 await page.evaluate(() => (window as any).scene.sound.mute(true)); await page.waitForTimeout(1200);
 await take("muted", 2, "0");
 await browser.close(); server.close();

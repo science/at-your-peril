@@ -29,4 +29,9 @@ one paper evening-sealed-clean $CLEAN,shut,sealed 128 1 $H,stove hole
 one paper evening-cover-clean  $CLEAN,cover 128 1 $H,stove hole
 one wide  morning-clean        day 160 1 "" $N
 one paper morning-paper-clean  day 144 1 "" $N
+# The inn over the harbour (shots/inn.py): one room for every hour, its panes left open for the page's harbour; then the ways the talk ends.
+export SHOT=inn Q=92
+one wide   inn-wide        ""    96 1
+one window inn-window      ""    96 1
+for how in first hurt flag step stay; do one wide "inn-wide-$how" $how 96 1; done
 echo "ALL DONE $(date +%T)"

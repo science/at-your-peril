@@ -25,7 +25,7 @@ body.writing #on { align-self: flex-start; padding-left: 0; }
 #tools:hover, #tools:focus-within { opacity: 1; }
 #tools button:focus-visible { outline: 1px solid #b7a37f; }
 #plain { position: fixed; inset: 0; background: rgba(8, 5, 3, .95); overflow: auto; padding: 3.5rem 1.5rem; }
-#plain pre { font: 18px/1.5 Georgia, serif; white-space: pre-wrap; max-width: 46rem; margin: 0 auto; }
+#plain pre { font: clamp(18px, 10px + .7vw, 30px)/1.5 Fell, Georgia, serif; white-space: pre-wrap; max-width: 46rem; margin: 0 auto; }
 #card { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; background: #050302; transition: opacity 1.4s; }
 #card.gone { opacity: 0; pointer-events: none; }
 #card h1 { font-weight: normal; font-size: 2.7rem; margin: 0; letter-spacing: .02em; }
@@ -36,3 +36,40 @@ body.writing #on { align-self: flex-start; padding-left: 0; }
 body.quick * { transition: none !important; }
 /* The field that holds the letter's words while they are changed on the paper: there for the keys, and not to be seen. */
 #field { position: fixed; left: 50%; top: 60%; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none; pointer-events: none; }
+/* While he writes, the clerk's wordings are long, and stand smaller. */
+body.writing #choices { gap: .45rem; }
+body.writing #choices button { font-size: .92em; line-height: 1.32; }
+.unread { margin: .5rem 0 0; padding-left: .8rem; font-size: .76em; font-style: italic; opacity: .55; }
+/* A talk: the words in a column on the plain wall by the window. */
+body.talking #words { left: auto; right: 0; top: 0; bottom: 0; width: min(29rem, 38vw); padding: 2.6rem 2rem 1.6rem 4.2rem; text-align: left; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(90deg, transparent, rgba(6, 4, 2, .72) 26%, rgba(6, 4, 2, .84)); font-size: .93em; }
+/* By day the window behind them is bright. */
+body.talking.light #words { background: linear-gradient(90deg, transparent, rgba(6, 4, 2, .86) 17%, rgba(6, 4, 2, .92)); }
+body.talking #words > * { margin: 0 0 .7rem; }
+#lines .who { font-style: italic; color: #d3a869; margin-bottom: .1rem; }
+#lines .told { font-style: italic; color: #cdbb98; }
+body.talking #choices { gap: .3rem; border-top: 1px solid rgba(233, 220, 194, .16); padding-top: .8rem; }
+.row { display: flex; align-items: baseline; }
+.row button:first-child { flex: 1; }
+#choices .change { flex: none; border: 0; font-size: .76em; font-style: italic; opacity: .5; padding: .2rem .2rem .2rem .5rem; }
+#choices .change:hover, #choices .change:focus-visible { opacity: 1; background: none; }
+#own { pointer-events: auto; font: inherit; color: #f6ead0; background: rgba(20, 12, 6, .55); border: 1px solid rgba(233, 220, 194, .22); border-radius: 2px; padding: .4rem .6rem; margin-top: .5rem; resize: none; width: 100%; min-height: 2.6em; }
+#own::placeholder { color: #a08e6c; font-style: italic; }
+#own:focus { outline: none; border-color: #c9843a; }
+#stand { align-self: flex-start; font-size: .84em !important; font-style: italic; opacity: .72; padding: .2rem 0; border-bottom: 1px solid rgba(233, 220, 194, .25) !important; }
+#stand:hover, #stand:focus-visible { opacity: 1; outline: none; }
+#aside { position: fixed; left: 2rem; bottom: 1.4rem; max-width: 26rem; margin: 0; font-style: italic; text-shadow: 0 0 8px #000, 0 1px 4px #000; pointer-events: none; }
+/* Stood at the window, he has the harbour, and the talk waits. */
+body.standing.talking:not(.after) #words { background: none; justify-content: flex-end; }
+body.standing.talking:not(.after) #stand { align-self: flex-end; opacity: 1; font-size: 1em !important; border: 0 !important; padding: .3rem 1rem; background: rgba(6, 4, 2, .62); border-radius: 2px; }
+body.standing.talking:not(.after) #words > *:not(#stand) { opacity: 0; pointer-events: none; }
+body.standing.talking:not(.after) #words > * button { pointer-events: none; }
+#plain pre p { margin: 0 0 .9rem; } #plain pre b { display: block; font-weight: normal; font-style: italic; color: #d3a869; }
+#plain .told { font-style: italic; color: #b9a988; }
+/* When he has gone and is watched from the window: what came of it, under the harbour. At the table it stands beside, for the table tells it too. */
+body.talking.after.standing #words { left: 0; top: auto; width: auto; display: block; text-align: center; font-size: 1em; padding: 6rem 2rem 1.6rem; background: linear-gradient(transparent, rgba(4, 2, 1, .78) 62%); }
+body.talking.after.standing #words > * { margin: 0 auto .5rem; }
+body.talking.after.standing #lines { max-width: 44rem; }
+body.talking:not(.standing) #on { align-self: flex-start; padding-left: 0; text-align: left; }
+/* A wording of two lines hangs under its own first word, and not under its figure. */
+#choices button:not(.change) { padding-left: 2.1rem; text-indent: -1.3rem; }
+#choices button b { display: inline-block; width: 1.3rem; padding: 0; text-indent: 0; }

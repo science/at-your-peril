@@ -6,30 +6,35 @@ import * as THREE from "three";
 import admiralFont from "../fonts/Society.json";
 import captainFont from "../fonts/HersheyScript.json";
 import surgeonFont from "../fonts/Invite.json";
-import type { EveningFrame } from "../../../src/exercise/evening.ts";
+import clerkFont from "../fonts/DecorousScript.json";
+import { Desk } from "./desk.ts";
+import { actWords, curled, isAct, type SceneFrame } from "./frame.ts";
+import { Clock, glass, harbour, OPENING, type HarbourLike } from "./inn.ts";
+import { letter, talk as talkStandin, type Answer } from "./standin.ts";
+import { Talk } from "./talk.ts";
 import { Film } from "./film.ts";
-import { HANDS, layOut, type Part } from "./hands.ts";
+import { HANDS, layOut, sides, type Part } from "./hands.ts";
 import { Ink } from "./ink.ts";
 import { Flame, Lantern, Sea } from "./living.ts";
 import { type StrokeFont } from "./pen.ts";
 import { lamps, LIGHTS, Plate, type Light } from "./plate.ts";
 import { CabinSound } from "./sound.ts";
-import { trial } from "./trial.ts";
 import { ease, fitted, flicker, held, pictureOf, plumb, roll } from "./view.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const query = new URLSearchParams(location.search), day = query.has("trial") ? "costly" : query.get("day") ?? "costly";
+const query = new URLSearchParams(location.search), trial = query.get("trial"), meeting = query.get("talk"), day = trial ? "costly" : query.get("day") ?? "costly";
 /** `?still` holds the clock for pictures, and `?quick` hurries the pen and the moves. */
 const quick = query.has("quick");
 document.body.classList.toggle("quick", quick);
 
 // ---------------------------------------------------------------- the evening, from the server
 
-let id = "", frame!: EveningFrame, plain: string[] = [];
+let id = "", frame!: SceneFrame, plain: string[] = [], standin: Answer | null = null;
 async function ask(path: string, line = ""): Promise<void> {
+  if (standin) { frame = standin(line); return; }
   const r = await fetch(path, { method: "POST", body: line });
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
-  ({ id, frame, text: plain } = (await r.json()) as { id: string; frame: EveningFrame; text: string[] });
+  ({ id, frame, text: plain } = (await r.json()) as { id: string; frame: SceneFrame; text: string[] });
   $("plain").querySelector("pre")!.textContent = plain.join("\n");
 }
 
@@ -43,22 +48,67 @@ camera.up.set(0, 0, 1);
 const outside = new THREE.Scene(), living = new THREE.Scene();
 outside.add(sea.mesh);
 
-/** `?trial=letter`: writing on the sheet by keyboard, alone (trial.ts). */
-let desk: ReturnType<typeof trial> | null = null;
-
-type View = "wide" | "paper" | "hole" | "fold" | "wax" | "sealed" | "cover";
+const inInn = () => frame.where === "inn";
+type View = "window" | "wide" | "paper" | "hole" | "fold" | "wax" | "sealed" | "cover";
 const SEALING: View[] = ["fold", "wax", "sealed", "cover"];
 const plates = new Map<string, Plate>();
-let lantern: Lantern | null = null, candle: Flame | null = null;
+let lantern: Lantern | null = null, candle: Flame | null = null, mirrored: Flame | null = null;
+/** The inn's window, what lies out of it, and the hour. */
+let port: HarbourLike | null = null;
+const pane = glass(), hours = new Clock(), beyond = new THREE.PerspectiveCamera();
+let watched = 0;
 const letterInk = new Ink(2048, 1.6), listInk = new Ink(1024, 205 / 165), coverInk = new Ink(1400, 81 / 124);
 
-const nameOf = (v: View) => pictureOf(v, frame.room);
+/** How the table stands: before he brings out the letter, while they talk (""), and when he has got up from it. */
+let table: "first" | "" | NonNullable<SceneFrame["end"]> = "";
+/** The finished picture has his letter on the table from the first. */
+const first = () => (frame.beat === "letter" && !MIXED ? "first" as const : "");
+const nameOf = (v: View) => (inInn() ? `inn-${v}${v === "wide" && table ? `-${table}` : ""}` : pictureOf(v, frame.room));
+/**
+ * `?look=mix`: the wide evening in a picture made real by other means from this very view (docs/design/scenes-in-pictures.md, "The mix"), lit as this
+ * one's lights are lit just now. The picture is not in the repository, and the page goes on without it.
+ */
+const MIXED = query.get("look") === "mix";
+interface From { at: [number, number, number]; yaw: number; pitch: number; fov: number; aspect: number }
+/** Where the wide ones were taken from (their plates are bands of a sphere); the near ones, from just where their plates were. */
+const MIX_FROM: Record<string, From> = { evening: { at: [0, 0.3, 1.17], yaw: 0, pitch: -15, fov: 53.7224, aspect: 16 / 9 }, inn: { at: [0, 0, 1.2], yaw: 6, pitch: -4, fov: 44, aspect: 16 / 9 } };
+/** The foot of the flame in them, in widths and heights of the picture. */
+const MIX_FLAME: Record<string, [number, number]> = { "evening-costly": [0.2242, 0.5590], "evening-clean": [0.2238, 0.5605], "inn-wide": [0.0914, 0.683] };
+/** What brings the rendered inn to the colours of its finished pictures, for the views that have none. */
+const INN_GRADE = [1.35, 1.55, 1.85] as const;
+/** And the harbour morning, whose one light is the grey sky: the wood warm again, and the eye opened to it. */
+const GRADE_MORNING = [2.3, 1.85, 1.75] as const;
+let mixFlame: THREE.Vector3 | null = null, mixed = false;
+async function mix(p: Plate, name: string): Promise<void> {
+  // The sheet and the seal look the same whatever the day was.
+  let r: Response | null = null;
+  for (const n of new Set([name, name.replace(/-(paper|wax|sealed)-clean/, "-$1-costly")])) { r = await fetch(`mix/${n}.webp`).catch(() => null); if (r?.ok) break; }
+  if (!r?.ok) { if (name.startsWith("inn")) p.grade(...INN_GRADE); return; }
+  const t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" }) as unknown as HTMLImageElement);
+  t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+  const inn = name.startsWith("inn"), c = new THREE.PerspectiveCamera(p.fov, p.layout.size[0] / p.layout.size[1], 0.05, 50), pano = !!p.layout.camera.pano;
+  if (pano) {
+    const f = MIX_FROM[inn ? "inn" : "evening"]!, y = THREE.MathUtils.degToRad(f.yaw), a = THREE.MathUtils.degToRad(f.pitch);
+    c.fov = f.fov; c.aspect = f.aspect; c.up.set(0, 0, 1); c.position.set(...f.at); c.lookAt(f.at[0] + Math.sin(y) * Math.cos(a), f.at[1] + Math.cos(y) * Math.cos(a), f.at[2] + Math.sin(a));
+  } else new THREE.Matrix4().set(...(p.layout.camera.matrix.flat() as Parameters<THREE.Matrix4["set"]>)).decompose(c.position, c.quaternion, c.scale);
+  c.updateMatrixWorld(); c.updateProjectionMatrix();
+  const day = name.startsWith("morning"), room = frame.room;
+  const ref = inn ? innTints(INN_MADE, 1, 1) : LIGHTS.map((g) => { const [r, gr, b, w] = day && g === "sky" ? [1, 0.965, 0.91, 1] as const : TINT[g], k = { candle: day ? 0 : 1, lantern1: day ? 0 : 1, sky: day ? 3.7 : 0.85, hole: 0.85, stove: room.stove ? 1 : 0, coals: room.stove ? 1 : 0 }[g as string] ?? 0; return new THREE.Vector3(r, gr, b).multiplyScalar(w * k); });
+  p.mix({ texture: t, see: new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), ref });
+  if (pano) mixed = true;
+  // Its flame is where it is: ours goes there, as far off as it was.
+  const place = MIX_FLAME[name.replace(/-(none|step|stay|flag|hurt)$/, "")];
+  if (place && p.layout.places.flame && !mixFlame) { const was = new THREE.Vector3(...p.layout.places.flame), far = was.distanceTo(c.position); mixFlame = new THREE.Vector3(place[0] * 2 - 1, 1 - place[1] * 2, 0.5).unproject(c).sub(c.position).setLength(far).add(c.position); }
+}
 async function load(name: string): Promise<Plate> {
-  const p = plates.get(name) ?? (await Plate.load(`plates/${name}`, name.includes("-hole-") ? 0.44 : null));
+  // A state of the table not rendered by itself is lit as the room is with everything on it.
+  const lit = name.startsWith("inn-wide-") && !plates.has(name) && !(await fetch(`plates/${name}/meta.json`).catch(() => null))?.ok ? "inn-wide" : name;
+  const p = plates.get(name) ?? (await Plate.load(`plates/${lit}`, name.includes("-hole-") ? 0.44 : null, MIXED && name.startsWith("inn") ? 1600 : 0));
   if (!plates.has(name)) {
     plates.set(name, p);
+    if (MIXED) { await mix(p, name); if (name.startsWith("evening")) p.grade(0.68, 0.92, 1.65); else if (name.startsWith("morning") && p.layout.camera.pano) p.grade(...GRADE_MORNING); }
     p.sheet("letter", letterInk.texture);
-    if (name.includes("-paper-")) desk?.lay(p);
+    if (name.includes("-paper-")) { p.sheet("letter", desk.editing.marks); p.sheet("letter", desk.editing.ink); }
     p.sheet("list", listInk.texture);
     p.sheet("cover", coverInk.texture);
     // Shown once out of sight, so that the first look at it does not wait for the card.
@@ -88,7 +138,7 @@ const m4 = new THREE.Matrix4(), tmp = new THREE.Vector3(), turn = new THREE.Quat
 function wanted(dt: number, out: typeof pose): void {
   const aspect = innerWidth / innerHeight, c = now.layout.camera, k = 1 - Math.exp(-dt * 3.2);
   if (c.pano) {
-    const fov = fitted(54, 84, aspect), g = held({ yaw: point.x * 46, pitch: restPitch - point.y * 26, fov }, aspect, c.pano);
+    const inn = inInn(), fov = inn ? (mixed ? fitted(42.4, 69.6, aspect) : fitted(44, 74, aspect)) : mixed ? fitted(42, 68, aspect) : fitted(54, 84, aspect), g = held({ yaw: (inn ? 6 : 0) + point.x * (inn ? (mixed ? 1.5 : 26) : mixed ? 9 : 46), pitch: restPitch - point.y * (inn ? (mixed ? 0.7 : 14) : mixed ? 5 : 26), fov }, aspect, c.pano);
     gaze.yaw += (g.yaw - gaze.yaw) * k; gaze.pitch += (g.pitch - gaze.pitch) * (restPitch > 0 ? k : k * 0.45); gaze.fov = fov;
     lean.lerp(tmp.set(point.x * 0.022, 0, -point.y * 0.012), k);
     const y = THREE.MathUtils.degToRad(gaze.yaw), p = THREE.MathUtils.degToRad(gaze.pitch);
@@ -99,21 +149,21 @@ function wanted(dt: number, out: typeof pose): void {
   } else {
     // Bent over the table: nearer than the picture was taken, the sheet a little to the left to leave room for the words,
     // and the eye going down the page with the pen, or with the pointer once there is only reading to be done.
-    const deg = 180 / Math.PI, up = now.fov / 2, across = Math.atan(c.sensor / 2 / c.lens) * deg, near = view === "hole" ? 0.95 : SEALING.includes(view) ? 0.60 : 0.72;
+    const deg = 180 / Math.PI, up = now.fov / 2, across = Math.atan(c.sensor / 2 / c.lens) * deg, near = view === "hole" || view === "window" ? 0.95 : SEALING.includes(view) ? 0.60 : 0.72;
     out.fov = fitted(2 * Math.atan(Math.tan(up / deg) * near) * deg, 2 * Math.atan(Math.tan(across / deg) * near) * deg, aspect);
     const v = out.fov / 2, h = Math.atan(Math.tan(v / deg) * aspect) * deg, roomUp = Math.max(0, up - v - 0.3), roomAcross = Math.max(0, across - h - 0.3);
     let down = 0;
     if (view === "paper") {
       const from = -roomUp * 1.0, line = Math.min(1, letterInk.at.y / 1.35);
       // Written on by keyboard, the eye keeps to the caret's line.
-      if (desk) down = (2 * Math.min(1, desk.editing.caretY / 1.35) - 1 + point.y * 0.15) * roomUp;
+      if (desk.asking) down = (2 * Math.min(1, desk.editing.caretY / 1.35) - 1 + point.y * 0.15) * roomUp;
       else down = letterInk.done && !waiting ? (frame.answer ? point.y : 2 * line - 1 + point.y * 0.8) * roomUp : from + 2 * roomUp * Math.max(0, line * 1.25 - 0.25);
     }
     down = Math.max(-roomUp, Math.min(roomUp, down));
     bend.y += (down - bend.y) * (1 - Math.exp(-dt * 1.6));
-    const aside = view === "hole" ? 0 : Math.min(roomAcross, (aspect > 1.2 ? 0.34 : 0) * h);
+    const aside = view === "hole" || view === "window" ? 0 : Math.min(roomAcross, (aspect > 1.2 ? 0.34 : 0) * h);
     bend.x += (aside - bend.x) * k;
-    const s = view === "hole" ? 0.05 : 0.006;
+    const s = view === "hole" ? 0.05 : view === "window" ? 0.09 : 0.006;
     lean.lerp(tmp.set(point.x * s, -point.y * s * 0.5, 0), k);
     m4.set(...(c.matrix.flat() as Parameters<THREE.Matrix4["set"]>));
     out.q.setFromRotationMatrix(m4);
@@ -127,22 +177,46 @@ function wanted(dt: number, out: typeof pose): void {
 const TINT: Record<Light, [number, number, number, number]> = {
   candle: [1, 0.525, 0.21, 6.0], lantern0: [0, 0, 0, 0], lantern1: [1, 0.57, 0.26, 15], lantern2: [0, 0, 0, 0],
   stove: [1, 0.36, 0.10, 0.42], sky: [0.74, 0.82, 0.86, 1.0], hole: [0.80, 0.85, 0.86, 0.9],
-  coals: [1, 0.36, 0.10, 0.42],
+  coals: [1, 0.36, 0.10, 0.42], sun: [0, 0, 0, 0], fire: [0, 0, 0, 0],
 };
 /** The light left in the sky as the letter is written: it is going, and then it has gone. */
-const DUSK: Record<string, number> = { below: 1, about: 0.85, how: 0.7, whom: 0.55, fault: 0.42, ask: 0.3, seal: 0.2 };
+const DUSK: Record<string, number> = { below: 1, about: 0.85, whole: 0.26, seal: 0.2 };
+/** A little less with each matter put down. */
+const duskNow = (): number => (frame.beat === "letter" ? Math.max(0.28, 0.7 - 0.11 * (frame.sheet.filter((p) => p.kind === "body").length - 1)) : DUSK[frame.beat] ?? 0.2);
 let dusk = 1, noon = 5.2;
 
+/** At the inn, by the hour: what comes in at the window, the fire, and the candle, which is lit as the day goes. The eye opens as it darkens. */
+/** How strong each light is in the room at an hour, the eye having opened to it. */
+function innTints(h: number, flame: number, fire: number): THREE.Vector3[] {
+  const l = port!.light(h), day = Math.max(...l.sky), open = 1 / (0.30 + 0.70 * Math.min(1, day * 1.15)), k = INN;
+  const of: Partial<Record<Light, [readonly number[], number]>> = {
+    sky: [l.sky, k.sky * open], sun: [l.sun, k.sun * open], fire: [[1, 0.50, 0.20], k.fire * fire * Math.min(1.7, open)], candle: [[1, 0.58, 0.27], k.candle * flame * candleLit(h) * Math.min(1.7, open)],
+  };
+  return LIGHTS.map((g) => { const [c, p] = of[g] ?? [[0, 0, 0], 0]; return new THREE.Vector3(c[0]!, c[1]!, c[2]!).multiplyScalar(p); });
+}
+const candleLit = (h: number): number => THREE.MathUtils.smoothstep(h, 16.55, 16.7);
+/** The hour that the finished picture of the inn was made for. */
+const INN_MADE = 17.1;
+function innLight(t: number, dt: number): void {
+  const h = hours.tick(dt), l = port!.light(h), lit = candleLit(h), fire = 0.92 + 0.05 * Math.sin(t * 1.3) + 0.05 * Math.sin(t * 2.9 + 1) + 0.03 * Math.sin(t * 5.3 + 2);
+  innTints(h, flicker(t), fire).forEach((v, i) => lamps.uTint.value[i]!.copy(v));
+  lamps.uSwing.value = 0;
+  for (const [f, p] of [[candle, 5.5], [mirrored, 0.30]] as const) if (f) { f.u.uTime.value = t; f.u.uLean.value = 0.12 * Math.sin(t * 0.7) * Math.sin(t * 0.31); f.u.uTall.value = 0.93 + (flicker(t) - 1) * 1.6; f.u.uPower.value = p * lit; }
+  const dust = pane.u.uDust!.value as THREE.Vector3; dust.set(l.sky[0] * 0.016 + l.sun[0] * 0.022 + lit * 0.0020, l.sky[1] * 0.016 + l.sun[1] * 0.020 + lit * 0.0011, l.sky[2] * 0.016 + l.sun[2] * 0.015 + lit * 0.0006);
+}
+const INN = { sky: 5.5, sun: 6.0, fire: 0.42, candle: 3.0 };
+
 function light(t: number, dt: number): void {
+  if (inInn()) return innLight(t, dt);
   const byDay = frame.room.day;
-  dusk += ((byDay ? 1 : DUSK[frame.beat] ?? 0.2) - dusk) * (1 - Math.exp(-dt * 0.5));
+  dusk += ((byDay ? 1 : duskNow()) - dusk) * (1 - Math.exp(-dt * 0.5));
   // White paper under a skylight: the eye closes down to it as he bends over.
   noon += ((view === "paper" ? 3.7 : 5.2) - noon) * (1 - Math.exp(-dt * 1.4));
   const fire = 0.93 + 0.05 * Math.sin(t * 1.3) + 0.04 * Math.sin(t * 2.9 + 1);
   const k: Record<Light, number> = {
     candle: byDay ? 0 : flicker(t), lantern0: 0, lantern1: byDay ? 0 : flicker(t * 0.8, 4.2), lantern2: 0,
     // The clean room was pictured with its stove lit; on a day of heavy loss nobody has lit it.
-    stove: frame.room.stove ? fire : 0, coals: frame.room.stove ? fire : 0, sky: byDay ? noon : dusk, hole: dusk,
+    sun: 0, fire: 0, stove: frame.room.stove ? fire : 0, coals: frame.room.stove ? fire : 0, sky: byDay ? noon : dusk, hole: dusk,
   };
   LIGHTS.forEach((g, i) => { const [r, gr, b, p] = byDay && g === "sky" ? [1, 0.965, 0.91, 1] : TINT[g]; lamps.uTint.value[i]!.set(r, gr, b).multiplyScalar(p * k[g]); });
   const a = byDay ? 0 : plumb(t);
@@ -170,14 +244,13 @@ function cover(): void {
 }
 function list(): void {
   listInk.clear();
-  const h = HANDS.surgeon, parts: Part[] = frame.list.map((words, i) => ({ kind: i < 2 ? "close" as const : i === frame.list.length - 1 ? "sign" as const : "salute" as const, words }));
+  const h = HANDS.surgeon, parts: Part[] = (frame.list ?? []).map((words, i) => ({ kind: i < 2 ? "close" as const : i === frame.list.length - 1 ? "sign" as const : "salute" as const, words }));
   listInk.set(layOut(surgeonFont as unknown as StrokeFont, { ...h, size: 0.056 }, parts, 5, 0.12));
   listInk.finish(h);
 }
 
 // ---------------------------------------------------------------- the words
 
-const picks = new Set<number>();
 let busy = false;
 function button(words: string, act: () => void, number?: number): HTMLButtonElement {
   const b = document.createElement("button");
@@ -190,27 +263,31 @@ function onward(words: string | null, act: () => void = () => void say("")): voi
   const b = $<HTMLButtonElement>("on");
   b.hidden = words === null; b.textContent = words ?? ""; b.onclick = act;
 }
-function lines(...ps: string[]): void { $("lines").replaceChildren(...ps.filter(Boolean).map((s) => { const p = document.createElement("p"); p.textContent = s; return p; })); }
+function lines(...ps: string[]): void { $("lines").replaceChildren(...ps.filter(Boolean).map((s) => { const p = document.createElement("p"); p.textContent = curled(s); return p; })); }
 
 /** The choices, once the pen has stopped; nothing is asked while he is writing. */
 function offer(): void {
-  picks.clear();
-  $("question").textContent = frame.question ?? "";
-  const most = frame.pick ?? 1, last = frame.choices?.length ?? 0;
-  const bs = (frame.choices ?? []).map((c, i) => button(c, () => choose(i + 1), i + 1));
-  $("choices").replaceChildren(...bs);
+  if (frame.where === "inn") { talk.ask(); chooseNumber = (n) => talk.take(n); if (view === "wide") atWindow(false); if (!frame.choices?.length) onward("Go on"); return; }
+  if (frame.asks) { desk.ask(); chooseNumber = (n) => desk.take(n); return; }
+  $("question").textContent = curled(frame.question ?? "");
+  const last = frame.choices?.length ?? 0;
+  $("choices").replaceChildren(...(frame.choices ?? []).map((c, i) => button(isAct(c) ? actWords(c) : c, () => choose(i + 1), i + 1)));
   if (frame.steps) { sealing(0); return; }
-  onward(frame.choices ? null : AFTER[frame.beat] ?? null);
-  function choose(n: number): void {
-    if (most === 1 || n === last) { void say(String(n)); return; }
-    if (picks.has(n)) picks.delete(n); else if (picks.size < most) picks.add(n);
-    bs.forEach((b, i) => b.setAttribute("aria-pressed", String(picks.has(i + 1))));
-    onward(picks.size ? (picks.size === 1 ? "Name this one" : "Name these two") : null, () => void say([...picks].sort().join(" ")));
-  }
+  if (frame.beat === "answer" && answerSides.length > 1) reading(0); else onward(frame.choices ? null : AFTER[frame.beat] ?? null);
+  function choose(n: number): void { void say(String(n)); }
   chooseNumber = (n) => { if (n >= 1 && n <= last) choose(n); };
 }
 let chooseNumber: (n: number) => void = () => {};
-const AFTER: Partial<Record<EveningFrame["beat"], string>> = { below: "Sit down", about: "Take up the pen", answer: "Put it away with your papers" };
+let answerSides: Part[][] = [];
+/** The admiral's letter, side after side. The sheet is turned in a short dark, by the reader's own press. */
+function reading(k: number): void {
+  if (k === answerSides.length - 1) { onward(AFTER.answer!); return; }
+  onward("Turn it over", () => {
+    onward(null);
+    void (async () => { sound.rustle(0.08, 2200, 0.5); await dark(1, 0.3); put([], "admiral", false); put(answerSides[k + 1]!, "admiral", false); await dark(0, 0.5); reading(k + 1); })();
+  });
+}
+const AFTER: Partial<Record<string, string>> = { below: "Sit down", about: "Take up the pen", answer: "Put it away with your papers" };
 
 /** The sealing: each thing he does brings on the next picture, through a short dark. */
 function sealing(k: number): void {
@@ -243,34 +320,81 @@ async function say(line: string): Promise<void> {
   try {
     const was = frame.beat;
     await ask(`evening/say?id=${id}`, line);
-    if (frame.beat !== was) await show(was);
+    if (frame.beat !== was || frame.asks || frame.where === "inn" || standin) await show(was);
   } finally { busy = false; }
 }
 
+let handWas = "", seen: SceneFrame["harbour"];
 /** The page brought to where the evening is. */
-async function show(was: EveningFrame["beat"] | null): Promise<void> {
+async function show(was: string | null): Promise<void> {
   $("place").textContent = frame.beat === "below" || (frame.beat === "answer" && was !== "answer") ? frame.place : "";
   lines(...frame.lines);
   $("question").textContent = ""; $("choices").replaceChildren(); onward(null); chooseNumber = () => {};
-  const atPaper = ["letter", "whole", "seal", "answer", "done"].includes(frame.beat);
+  if (inInn()) {
+    hours.set(frame, was === null);
+    $("place").textContent = was === null ? frame.place : ""; restPitch = -4;
+    document.body.classList.add("talking"); document.body.classList.toggle("light", hours.hour < 16.7);
+    if (frame.end) { parting(); return; }
+    harbourAs(frame.harbour); talk.said(frame);
+    const t = table; table = first();
+    if (t !== table && view === "wide") await goTo("wide", 1.6);
+    waiting = true;
+    return;
+  }
+  const atPaper = !["below", "about"].includes(frame.beat);
   if (frame.beat === "answer") {
     await dark(1, 1.2);
     from = null; now = undefined as unknown as Plate;
     put([], "admiral", false);
     await goTo("wide"); restPitch = -13; gaze.pitch = -6;
-    put(frame.answer as Part[], "admiral", false);
+    answerSides = sides(admiralFont as unknown as StrokeFont, HANDS.admiral, frame.answer as Part[], letterInk.ratio - 0.06, 8, 0.12);
+    put(answerSides[0]!, "admiral", false);
     sound.place({ day: true, pumps: false });
     await dark(0, 1.6);
     await pause(2.6);
     await goTo("paper", 2.8);
   } else if (atPaper && frame.beat !== "done") {
-    put(frame.sheet as Part[], "captain", true);
+    if (frame.hand === "clerk") {
+      const fresh = handWas !== "clerk";
+      if (fresh) await dark(1, 0.9);
+      desk.fair(frame, clerkFont as unknown as StrokeFont, HANDS.clerk);
+      if (fresh) { sound.rustle(0.05, 2400, 0.6); await pause(0.5); await dark(0, 1.1); }
+    } else desk.sheet(frame);
     await goTo("paper", 2.8);
   } else if (frame.beat === "about") restPitch = -15;
   document.body.classList.toggle("writing", atPaper);
-  if (frame.note) lines(...frame.lines, frame.note);
-  if (frame.beat === "done") { await goTo("wide", 3); document.body.classList.remove("writing"); onward("Another evening", () => { location.search = `?day=${frame.room.hole ? "clean" : "costly"}`; }); return; }
+  if (frame.beat === "done") { await goTo("wide", 3); document.body.classList.remove("writing"); onward("Another evening", () => { location.search = `?day=${frame.room.hole ? "clean" : "costly"}${MIXED ? "&look=mix" : ""}`; }); return; }
+  handWas = frame.hand ?? "captain";
   waiting = true;
+}
+
+/** What the harbour is doing, from when it is first told so. */
+function harbourAs(w: SceneFrame["harbour"], from = 0): void { if (w && w !== seen) { seen = w; watched = from; port!.set(w); } }
+/** The talk is over: his last words, and then, the room as he left it, what came of it. */
+function parting(): void {
+  const end = frame.end!;
+  talk.said({ ...frame, lines: [] });
+  $("stand").hidden = true;
+  // He is gone as it is told, and the table is as he left it.
+  table = end;
+  if (view === "wide") void goTo("wide", 1.6);
+  onward("Go on", () => {
+    onward(null);
+    void (async () => {
+      const there = end === "flag" || end === "stay";
+      await load(nameOf("wide"));
+      await dark(1, 1.6);
+      harbourAs(frame.harbour, 16); hours.arrive();
+      document.body.classList.add("after");
+      lines(); $("place").textContent = "";
+      from = null; now = undefined as unknown as Plate;
+      await goTo(there ? "window" : "wide"); atWindow(there);
+      await dark(0, 2.4);
+      await pause(there ? 5 : 2.5);
+      lines(...frame.lines);
+      onward("Another talk", () => { const all = ["named", "praised", "leftout", "blamed", "unprinted"]; location.search = `?talk=${all[(all.indexOf(meeting ?? "named") + 1) % all.length]}${MIXED ? "&look=mix" : ""}`; });
+    })();
+  });
 }
 
 const pause = (s: number) => new Promise<void>((r) => setTimeout(r, quick ? 20 : s * 1000));
@@ -284,7 +408,7 @@ async function dark(to: number, seconds: number): Promise<void> {
 const caster = new THREE.Raycaster(), ALIAS: Record<string, string> = { hole: "hole", stove: "stove" };
 let over: string | null = null;
 function thingAt(x: number, y: number): string | null {
-  if (view !== "wide" || moved < 1 || frame.beat !== "about") return null;
+  if (view !== "wide" || moved < 1 || !(inInn() || frame.beat === "about")) return null;
   caster.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
   const way = caster.ray.direction, hit = now.at(way);
   if (hit && frame.things.some((t) => t.id === hit)) return hit;
@@ -297,6 +421,7 @@ function thingAt(x: number, y: number): string | null {
 async function look(id: string): Promise<void> {
   const t = frame.things.find((x) => x.id === id);
   if (!t) return;
+  if (inInn()) { if (id === "window") { await goTo("window", 2.6); atWindow(true); return; } $("aside").textContent = curled(t.words); clearTimeout(asideFor); asideFor = setTimeout(() => { $("aside").textContent = ""; }, 7000); return; }
   lines(t.words);
   $("label").style.opacity = "0";
   if (id !== "hole") return;
@@ -304,9 +429,18 @@ async function look(id: string): Promise<void> {
   await goTo("hole", 2.8);
 }
 
+let asideFor: ReturnType<typeof setTimeout> | undefined;
+/** Got up and gone to the window, or back at the table. */
+function atWindow(there: boolean): void {
+  const b = $<HTMLButtonElement>("stand");
+  b.hidden = false; b.textContent = there ? "Sit down again" : "Stand at the window";
+  b.onclick = () => { if (moved < 1) return; const go = view === "wide"; b.hidden = true; void goTo(go ? "window" : "wide", 2.6).then(() => atWindow(go)); };
+  document.body.classList.toggle("standing", there);
+}
+
 /** Where on the letter the pointer is, in widths of it; `far` if it need not be on the sheet at all. */
 function onSheet(e: PointerEvent, far = false): { x: number; y: number } | null {
-  if (!desk || view !== "paper" || moved < 1) return null;
+  if (!frame?.own || view !== "paper" || moved < 1) return null;
   const sheet = now.scene.children.find((o) => o.renderOrder === 2);
   if (!sheet) return null;
   caster.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), camera);
@@ -315,25 +449,27 @@ function onSheet(e: PointerEvent, far = false): { x: number; y: number } | null 
 }
 renderer.domElement.addEventListener("pointerdown", (e) => {
   const at = onSheet(e);
-  if (!at || e.button !== 0 || !desk!.editing.active) return;
+  if (!at || e.button !== 0 || !desk.editing.active) return;
   e.preventDefault();
-  desk!.editing.press(at.x, at.y, e.timeStamp - pressed.t < 400 && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 5 ? ++pressed.n : (pressed.n = 1), e.shiftKey);
+  desk.editing.press(at.x, at.y, e.timeStamp - pressed.t < 400 && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 5 ? ++pressed.n : (pressed.n = 1), e.shiftKey);
   Object.assign(pressed, { t: e.timeStamp, x: e.clientX, y: e.clientY });
   renderer.domElement.setPointerCapture(e.pointerId);
 });
 const pressed = { t: 0, x: 0, y: 0, n: 0 };
 // The field keeps the keys when the paper is pressed.
-renderer.domElement.addEventListener("mousedown", (e) => { if (desk) e.preventDefault(); });
-addEventListener("pointerup", () => desk?.editing.release());
+renderer.domElement.addEventListener("mousedown", (e) => { if (frame?.own && !inInn()) e.preventDefault(); });
+addEventListener("pointerup", () => desk.editing.release());
 
 addEventListener("pointermove", (e) => {
-  if (desk && e.buttons & 1) { const at = onSheet(e, true); if (at) desk.editing.drag(at.x, at.y); }
-  point.x = (e.clientX / innerWidth) * 2 - 1; point.y = (e.clientY / innerHeight) * 2 - 1;
+  if (e.buttons & 1) { const at = onSheet(e, true); if (at) desk.editing.drag(at.x, at.y); }
+  // Over the talk's words he keeps his eyes on the table and the harbour, and does not turn to the wall behind the words.
+  const words = frame && inInn() && view === "wide" && e.clientX > innerWidth - $("words").offsetWidth * 0.9;
+  point.x = words ? 0 : (e.clientX / innerWidth) * 2 - 1; point.y = words ? 0 : (e.clientY / innerHeight) * 2 - 1;
   over = frame && now ? thingAt(e.clientX, e.clientY) : null;
   const l = $("label");
   l.style.opacity = over ? "1" : "0"; l.style.left = `${e.clientX}px`; l.style.top = `${e.clientY}px`;
   if (over) l.textContent = frame.things.find((t) => t.id === over)!.name;
-  renderer.domElement.style.cursor = over ? "pointer" : desk?.editing.active && onSheet(e) ? "text" : "";
+  renderer.domElement.style.cursor = over ? "pointer" : desk.editing.active && onSheet(e) ? "text" : "";
 });
 renderer.domElement.addEventListener("click", (e) => { const t = thingAt(e.clientX, e.clientY); if (t) void look(t); else if (!letterInk.done) hurry = 14; });
 addEventListener("keydown", (e) => {
@@ -345,20 +481,34 @@ addEventListener("keydown", (e) => {
   else if (e.key === "Enter" && !(document.activeElement instanceof HTMLButtonElement)) { e.preventDefault(); if (!letterInk.done) hurry = 14; else if (!$("on").hidden) $("on").click(); else if (!$("card").classList.contains("gone")) $("begin").click(); }
 });
 $("mute").onclick = () => { sound.mute(!sound.muted); $("mute").textContent = sound.muted ? "Sound off" : "Sound on"; $("mute").setAttribute("aria-pressed", String(sound.muted)); };
-$("read").onclick = () => { const p = $("plain"); p.hidden = !p.hidden; $("read").textContent = p.hidden ? "Words" : "Picture"; $("read").setAttribute("aria-pressed", String(!p.hidden)); };
+$("read").onclick = () => { const p = $("plain"); if (inInn()) p.querySelector("pre")!.replaceChildren(...(frame.log?.length ? Talk.log(frame) : ["Nothing has been said yet."])); p.hidden = !p.hidden; $("read").textContent = p.hidden ? (inInn() ? "What was said" : "Words") : "Back"; $("read").setAttribute("aria-pressed", String(!p.hidden)); };
+
+const STEPS = [["Fold it", "In three, with the writing inward."], ["Melt the wax", ""], ["Put your seal to it", ""], ["Turn it over, and direct it", ""]].map(([act, words]) => ({ act: act!, words: words! }));
+const page = { $, button, lines, onward, say };
+const desk = new Desk(captainFont as unknown as StrokeFont, HANDS.captain, letterInk, page), talk = new Talk(page);
 
 // ---------------------------------------------------------------- the clock
 
+/** How large it is drawn: whole, or smaller by steps on a machine that cannot keep up. */
+const keeping = { scale: 1, behind: 0 };
+function keepUp(dt: number): void {
+  // Behind without a break for a second and a half: one picture that was slow to load is no matter.
+  keeping.behind = dt > 1 / 24 && moved >= 1 ? keeping.behind + dt : 0;
+  if (keeping.behind > 1.5 && keeping.scale > 0.45) { keeping.scale *= 0.78; keeping.behind = 0; resize(); }
+}
 function resize(): void {
-  const r = Math.min(devicePixelRatio, 1.5);
+  const r = Math.min(devicePixelRatio, 1.5) * keeping.scale;
   renderer.setPixelRatio(r); renderer.setSize(innerWidth, innerHeight, false);
   film.size(Math.round(innerWidth * r), Math.round(innerHeight * r));
   camera.aspect = innerWidth / innerHeight;
 }
 addEventListener("resize", resize);
 
+const GAIN = 1, windowScene = new THREE.Scene(); windowScene.add(pane.mesh);
 const want = { at: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 50 };
 let last = 0, clock = 12;
+/** Seen just as the picture was taken, for pictures to be made from it. */
+let fixed = false;
 export function draw(dt: number): void {
   clock += dt;
   const t = clock;
@@ -368,6 +518,7 @@ export function draw(dt: number): void {
     moved = Math.min(1, moved + dt / moveFor);
     const k = ease(moved);
     pose.at.lerpVectors(start.at, want.at, k); pose.q.slerpQuaternions(start.q, want.q, k); pose.fov = start.fov + (want.fov - start.fov) * k;
+  } else if (fixed) { Object.assign(pose, { fov: now.fov }); pose.at.copy(now.eye); pose.q.setFromRotationMatrix(m4.set(...(now.layout.camera.matrix.flat() as Parameters<THREE.Matrix4["set"]>)));
   } else { pose.at.copy(want.at); pose.q.copy(want.q); pose.fov = want.fov; from = null; }
   camera.position.copy(pose.at); camera.quaternion.copy(pose.q); camera.fov = pose.fov;
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
@@ -376,7 +527,7 @@ export function draw(dt: number): void {
   if (moved > 0.9 && view === "paper") {
     const nib = letterInk.write(dt * hurry * (quick ? 60 : 1), HANDS[writing]);
     sound.nib(!!nib?.down && hurry < 5);
-    if (desk) sound.nib(desk.editing.tick(dt * (quick ? 60 : 1)));
+    if (desk.asking || desk.editing.writing) sound.nib(desk.editing.tick(dt * (quick ? 60 : 1)));
   } else if (!directing) sound.nib(false);
   if (directing && view === "cover") {
     const nib = coverInk.write(dt * (quick ? 60 : 1), HANDS.captain);
@@ -392,7 +543,19 @@ export function draw(dt: number): void {
   sea.u.uInvPV.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).invert();
   film.u.uTime.value = t;
   film.begin();
-  renderer.render(outside, camera);
+  if (!inInn()) renderer.render(outside, camera);
+  else {
+    for (const h of port!.sounds?.(watched, watched + dt, hours.hour) ?? []) sound.heard(h);
+    watched += dt;
+    // Drawn through its own camera, a little wider than his view, and only as large as the screen.
+    const w = Math.round(renderer.domElement.width * GAIN), h = Math.round(renderer.domElement.height * GAIN);
+    beyond.copy(camera, false); beyond.near = 1; beyond.far = 30000; beyond.updateProjectionMatrix(); beyond.updateMatrixWorld();
+    const at = renderer.getRenderTarget();
+    pane.u.tOut!.value = port!.draw(beyond, watched, hours.hour, dt, w, h);
+    renderer.setRenderTarget(at); renderer.autoClear = false;
+    (pane.u.uSize!.value as THREE.Vector2).set(film.u.uSize.value.x, film.u.uSize.value.y);
+    renderer.render(windowScene, camera);
+  }
   // The view he is leaving and the view he is coming to. The room lies under all the way; the near picture melts in over it as
   // he comes to it, and out of it as he goes, for it does not fill the eye until he is there.
   const show = (p: Plate, fade: number, melt = 0) => { p.fade.value = fade; p.melt.value = melt; if (fade > 0) { renderer.clearDepth(); renderer.render(p.scene, camera); } };
@@ -409,31 +572,20 @@ export function draw(dt: number): void {
   if (view === "wide" || moved < 0.6) renderer.render(living, camera);
   film.end();
 }
-function tick(ms: number): void { const dt = Math.min(0.05, (ms - last) / 1000); last = ms; draw(dt); if (!query.has("still")) requestAnimationFrame(tick); }
+function tick(ms: number): void {
+  // A page that was put aside for a while goes on from where it was; one that is only slow keeps the time.
+  const gone = (ms - last) / 1000, away = gone > 4, still = query.has("still");
+  last = ms;
+  if (!still && !away) keepUp(gone);
+  draw(away ? 0.05 : gone);
+  if (!still) requestAnimationFrame(tick);
+}
 
 // ---------------------------------------------------------------- beginning
 
-/** The letter written whole but for the one matter, and he bent over it. */
-async function beginTrial(): Promise<void> {
-  for (const l of ["", "", "1", "1 3"]) await ask(`evening/say?id=${id}`, l);
-  const at = frame.sheet.length;
-  for (const l of ["1", "2"]) await ask(`evening/say?id=${id}`, l);
-  desk = trial({ font: captainFont as unknown as StrokeFont, hand: HANDS.captain, ratio: letterInk.ratio, sheet: frame.sheet as Part[], at, $, button, lines, onward, put: (ps) => put(ps, "captain", false) });
-  chooseNumber = desk.choose;
-  list();
-  await goTo("paper");
-  document.body.classList.add("writing");
-  film.u.uDark.value = 1;
-  requestAnimationFrame(tick);
-  const b = $<HTMLButtonElement>("begin");
-  $("cardline").textContent = "The letter, by keyboard: a trial";
-  b.disabled = false; b.textContent = "Sit down to it"; b.focus();
-  b.onclick = () => { sound.start(); sound.place({ day: false, pumps: false }); $("card").classList.add("gone"); b.blur(); void dark(0, 1.6); desk!.begin(); };
-}
-
 /** Where on the window a place in the text is, for the trial's own checks. */
 function placeOf(o: number): { x: number; y: number } {
-  const s = desk!.editing.spot(o), g = now.layout.papers.letter!, i = Math.round(s.x * g.nx), j = Math.round((1 - (s.y - 0.008) / letterInk.ratio) * g.ny);
+  const s = desk.editing.spot(o), g = now.layout.papers.letter!, i = Math.round(s.x * g.nx), j = Math.round((1 - (s.y - 0.008) / letterInk.ratio) * g.ny);
   const at = (i: number, j: number) => new THREE.Vector3(...g.points[j * (g.nx + 1) + i]!);
   const v = at(i, j).addScaledVector(at(i + 1, j).sub(at(i, j)), s.x * g.nx - i).addScaledVector(at(i, j + 1).sub(at(i, j)), (1 - (s.y - 0.008) / letterInk.ratio) * g.ny - j).project(camera);
   return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight };
@@ -441,25 +593,33 @@ function placeOf(o: number): { x: number; y: number } {
 
 async function begin(): Promise<void> {
   resize();
-  await ask(`evening/new?day=${day}`);
-  if (query.get("trial") === "letter") return beginTrial();
+  await ask(meeting === null ? `evening/new?day=${day}` : `evening/new?talk=${encodeURIComponent(meeting)}`);
+  if (trial === "letter") { const base = frame; standin = letter({ ...base, steps: base.steps ?? STEPS, cover: base.cover ?? ["To", "Admiral Sir Edmund Carrow, K.B.", "Plymouth"] }); let k = 0; const real = standin; standin = (l) => (k++ < 1 ? { ...base, beat: "about", lines: ["The clerk has laid out paper, and waits."] } : real(k === 2 ? "" : l)); await ask(""); }
+  if (trial === "talk") { standin = talkStandin(frame); await ask(""); }
+  if (inInn()) { port = await harbour(renderer); hours.set(frame, true); $("read").textContent = "What was said"; }
   const wide = await load(nameOf("wide"));
-  lantern = await Lantern.load("plates/lantern").catch(() => null);
+  lantern = inInn() ? null : await Lantern.load("plates/lantern").catch(() => null);
   if (lantern) living.add(lantern.group);
-  if (wide.layout.places.flame) { candle = new Flame(new THREE.Vector3(...wide.layout.places.flame).add(new THREE.Vector3(0, 0, -0.0065))); living.add(candle.mesh); }
+  if (inInn() && wide.layout.places.flame) {
+    // The flame given back by the dark glass behind it.
+    const f = new THREE.Vector3(...wide.layout.places.flame); mirrored = new Flame(f.clone().setY(2 * OPENING.y - f.y).add(new THREE.Vector3(0, 0, -0.0065))); windowScene.add(mirrored.mesh); mirrored.mesh.renderOrder = 1;
+  }
+  if (wide.layout.places.flame) { candle = new Flame((mixFlame ?? new THREE.Vector3(...wide.layout.places.flame)).clone().add(new THREE.Vector3(0, 0, -0.0065))); living.add(candle.mesh); }
   list();
+  if (inInn()) table = first();
   await goTo("wide");
   film.u.uDark.value = 1;
   requestAnimationFrame(tick);
   const b = $<HTMLButtonElement>("begin");
-  b.disabled = false; b.textContent = "Go below"; b.focus();
+  if (inInn()) $("cardline").textContent = "At the Fountain";
+  b.disabled = false; b.textContent = inInn() ? "Go up" : "Go below"; b.focus();
   b.onclick = () => {
-    sound.start(); sound.place({ day: false, pumps: frame.room.pumps });
+    sound.start(); if (inInn()) sound.inn(); else sound.place({ day: false, pumps: frame.room.pumps });
     $("card").classList.add("gone"); b.blur();
     void dark(0, 3.2).then(() => show(null));
   };
   // The views to come, fetched while he looks about him.
-  for (const v of ["paper", "hole", ...SEALING] as const) if (v !== "hole" || frame.room.hole) await load(nameOf(v)).catch((e) => console.warn(String(e)));
+  for (const v of inInn() ? (["window", "wide"] as const) : (["paper", "hole", ...SEALING] as const)) if (v !== "hole" || frame.room.hole) await load(inInn() ? `inn-${v}` : nameOf(v)).catch((e) => console.warn(String(e)));
 }
-Object.assign(window, { scene: { draw, sound, film, lamps, TINT, look, goTo, get desk() { return desk; }, placeOf, get frame() { return frame; }, get done() { return letterInk.done; }, point, get moved() { return moved; }, get view() { return view; }, get ready() { return !$("on").hidden || document.querySelectorAll("#choices button").length > 0; } } });
+Object.assign(window, { scene: { draw, sound, film, lamps, TINT, look, goTo, gaze, pose, desk, talk, hours, INN, pane, get harbour() { return port; }, watch(s: number) { watched = s; }, inks: () => [letterInk.texture.image, desk.editing.ink.image], async still(name: string) { const p = await load(name); from = null; now = p; moved = 1; view = "paper"; fixed = true; for (const o of p.scene.children) if (o.renderOrder === 2) o.visible = false; return p.layout.size; }, goHour(h: number) { hours.hour = h; hours.set({ ...frame, hour: h }, true); }, placeOf, get frame() { return frame; }, get done() { return letterInk.done; }, point, get moved() { return moved; }, get view() { return view; }, get ready() { return !$("on").hidden || document.querySelectorAll("#choices button").length > 0; } } });
 begin().catch((e: unknown) => { $("cardline").textContent = `It would not open: ${String(e)}`; console.error(e); });

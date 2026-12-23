@@ -641,7 +641,7 @@ def _grime(n, dist=0.12, samples=6):
 
 
 @once
-def timber(dark=(0.055, 0.020, 0.009), light=(0.17, 0.070, 0.030), axis="X", ring=55.0, rough=0.46, wax=0.0, wear=0.5, var=0.35, pore=0.7, dirt=0.6, knots=0.0, stains=0.0, grey=0.0):
+def timber(dark=(0.055, 0.020, 0.009), light=(0.17, 0.070, 0.030), axis="X", ring=55.0, rough=0.46, wax=0.0, wear=0.5, var=0.35, pore=0.7, dirt=0.6, knots=0.0, stains=0.0, grey=0.0, spec=0.42, use=0.0):
     """
     Sawn timber as a solid: rings about a heart that lies off to one side of each board, so that a flat-sawn face shows
     its long arches and an edge its lines; pores as short dashes a few millimetres long; a wax finish that dulls where it is
@@ -699,6 +699,23 @@ def timber(dark=(0.055, 0.020, 0.009), light=(0.17, 0.070, 0.030), axis="X", rin
         col = n.mix(n.math("MULTIPLY", ringm, stains * 0.6), col, tuple(q * 0.45 for q in dark))
         inkm = n.rng(n.noise(n.vmath("ADD", c0, n.comb(3.3, 1.2, 0.0)), 34, 4, 0.6), 0.735, 0.75)
         col = n.mix(n.math("MULTIPLY", inkm, stains), col, (0.006, 0.006, 0.010))
+    if use:
+        # A house's table and never a gentleman's: scoured pale and dry where the work is done, dark with grease and spilt beer in
+        # other places, ringed by pots, and cut on.
+        flat = n.map(c0, (1, 1, 0.0))
+        big, some = n.noise(n.vmath("ADD", c0, n.comb(7.7, 3.1, 0.0)), 3.4, 6, 0.68), n.noise(n.vmath("ADD", c0, n.comb(1.9, 8.3, 0.0)), 8.5, 7, 0.70)
+        col = n.mix(n.math("MULTIPLY", n.rng(n.math("ADD", big, n.math("MULTIPLY", n.math("SUBTRACT", fibre, 0.5), 0.35)), 0.46, 0.62), use * 0.80), col, (0.400, 0.290, 0.180))
+        col = n.mix(n.math("MULTIPLY", n.rng(some, 0.56, 0.68), use * 0.60), col, tuple(q * 0.40 for q in dark))
+        for k, (sc, rad, wide) in enumerate(((4.3, 0.036, 0.0022), (5.7, 0.029, 0.0017), (3.6, 0.046, 0.0028))):
+            at = n.vmath("ADD", flat, n.comb(k * 3.17 + 0.4, k * 5.31, 0.0))
+            wob = n.math("MULTIPLY", n.math("SUBTRACT", n.noise(c0, 30.0, 2, 0.5), 0.5), 0.004)
+            dd = n.math("ADD", n.math("MULTIPLY", n.voronoi(at, sc), 1 / sc), wob)
+            one = n.rng(n.sep(n.voronoi(at, sc, "F1", "Color"))[0], 0.42, 0.46)
+            m = n.math("MULTIPLY", n.math("MULTIPLY", n.rng(n.math("ABSOLUTE", n.math("SUBTRACT", dd, rad)), wide * 0.35, wide, 1.0, 0.0), one), n.rng(n.noise(c0, 26.0, 4, 0.6), 0.38, 0.56))
+            col = n.mix(n.math("MULTIPLY", m, use * 0.72), col, tuple(q * 0.30 for q in dark) if k != 1 else (0.36, 0.29, 0.21))
+        for k, ang in enumerate((0.15, 0.95, 2.3)):
+            cut = n.rng(n.noise(n.map(c0, (6.5, 430.0, 1.0), (k * 2.2, k * 9.1, 0.0), (0, 0, ang)), 1.0, 1, 0.4), 0.795, 0.81)
+            col = n.mix(n.math("MULTIPLY", n.math("MULTIPLY", cut, n.rng(some, 0.40, 0.55)), use * 0.8), col, tuple(q * 0.3 for q in dark))
     gr = _grime(n, 0.03)
     col = n.mix(n.math("MULTIPLY", n.rng(gr, 0.35, 0.95), dirt), col, (0.012, 0.009, 0.007))
     smear = n.noise(n.map(c0, (1, 1, 1), rot=(0, 0, 0.6)), 13.0, 6, 0.7, 0.8)
@@ -708,11 +725,11 @@ def timber(dark=(0.055, 0.020, 0.009), light=(0.17, 0.070, 0.030), axis="X", rin
     scr = n.math("MULTIPLY", n.math("MAXIMUM", scr, scr2), n.rng(cloud, 0.35, 0.6))
     h = n.math("SUBTRACT", n.math("ADD", n.math("MULTIPLY", fibre, 0.35), n.math("MULTIPLY", late, 0.18)), n.math("ADD", n.math("MULTIPLY", pores, 0.45), n.math("MULTIPLY", scr, 0.8)))
     nm = n.bump(h, 0.32, 0.0005, n.bump(n.noise(c0, 9.0, 3, 0.5), 0.10, 0.004))
-    return n.done(n.bsdf(col, rg, normal=nm, Coat_Weight=wax, Coat_Roughness=0.32, Specular_IOR_Level=0.42))
+    return n.done(n.bsdf(col, rg, normal=nm, Coat_Weight=wax, Coat_Roughness=0.32, Specular_IOR_Level=spec))
 
 
 @once
-def oldpaint(color=(0.60, 0.545, 0.42), under=(0.16, 0.10, 0.055), axis="Y", rough=0.52, wear=0.5, dirt=0.7, smoke=0.0):
+def oldpaint(color=(0.60, 0.545, 0.42), under=(0.16, 0.10, 0.055), axis="Y", rough=0.52, wear=0.5, dirt=0.7, smoke=0.0, flake=0.0):
     """Lead paint laid on by brush, year over year: thick, yellowed, wiped by sleeves, brown in the seams, smoked overhead, and broken to the wood at the arrises."""
     n = N("oldpaint")
     c0 = n.coords()
@@ -735,6 +752,11 @@ def oldpaint(color=(0.60, 0.545, 0.42), under=(0.16, 0.10, 0.055), axis="Y", rou
     col = n.mix(n.math("MULTIPLY", gr, dirt), col, (0.045, 0.032, 0.020))
     chip = n.math("MULTIPLY", n.rng(n.noise(n.map(c, {"X": (9, 38, 38), "Y": (38, 9, 38), "Z": (38, 38, 9)}[axis]), 1.0, 7, 0.70), 0.655, 0.668), n.rng(broad, 0.50, 0.62))
     e = n.rng(n.math("ADD", n.edge(0.006), n.math("MULTIPLY", n.math("SUBTRACT", mott, 0.5), 1.9)), 0.52, 0.66)
+    if flake:
+        # Left to the weather and the sun: scales of it gone along the grain, more toward the foot and the joints than in the open.
+        scale = n.noise(n.map(c, {"X": (13, 60, 60), "Y": (60, 13, 60), "Z": (60, 60, 13)}[axis]), 1.0, 8, 0.72, 0.4)
+        lie = n.math("ADD", n.math("MULTIPLY", n.noise(c, 4.3, 4, 0.6), 0.55), n.math("MULTIPLY", _grime(n, 0.06), 0.35))
+        chip = n.math("MAXIMUM", chip, n.rng(n.math("ADD", scale, n.math("MULTIPLY", lie, flake)), 0.76, 0.775))
     bare = n.math("MULTIPLY", n.math("MAXIMUM", chip, e), wear, clamp=True)
     fib = {"X": (6, 260, 260), "Y": (260, 6, 260), "Z": (260, 260, 6)}[axis]
     wd = n.mix(n.noise(n.map(c, fib), 1.0, 3, 0.6), tuple(q * 0.45 for q in under), under)
