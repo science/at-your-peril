@@ -221,7 +221,8 @@ export async function captureDeck(session: Session, png: string, o: { width?: nu
   if (browser instanceof Error) { await server.close(); return `No deck picture: ${browser.message.split("\n")[0]}.`; }
   try {
     const page = await browser.newPage({ viewport: { width: o.width ?? 1400, height: o.height ?? 860 } });
-    await page.goto(`${server.url}deck/`);
+    // The older view: these pictures are drawn by the processor, which takes many seconds over one of the new view's (T201).
+    await page.goto(`${server.url}deck/?view=old`);
     await page.waitForFunction("window.__deck && window.__deck.framesIn > 0 && window.__deck.renders > 5 && window.__deck.shapes.length > 0", undefined, { timeout: 30_000 });
     // Below at the table the page shows the chart (the-chart-table.md, CT9): wait until it has been drawn.
     if (atTheChart(session)) await page.waitForFunction("window.__deck.chartDraws > 0", undefined, { timeout: 30_000 });

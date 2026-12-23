@@ -4,7 +4,7 @@
  *
  *   npx tsx tools/deck/fine/serve.ts [day] [--port 5190] [--at seconds] [--paused]
  *
- * then http://localhost:5190/deck/?view=new, or without ?view=new for the view the game has now. GET /at?t=95&paused=1 moves it.
+ * then http://localhost:5190/deck/?view=new, or ?view=old for the older view. GET /at?t=95&paused=1 moves it.
  */
 import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -68,5 +68,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const a = process.argv.slice(2), opt = (n: string) => { const i = a.indexOf(n); return i < 0 ? undefined : a[i + 1]; };
   const day = a[0] && !a[0].startsWith("--") ? a[0] : "forenoon";
   const p = await play(day, { port: Number(opt("--port") ?? 5190), at: Number(opt("--at") ?? 0), paused: a.includes("--paused") });
-  console.log(`The deck, ${day} (Ctrl+C ends it):\n  the new view  ${p.url}?view=new\n  as it is now  ${p.url}`);
+  console.log(`The deck, ${day} (Ctrl+C ends it):\n  the new view  ${p.url}?view=new\n  the older one ${p.url}?view=old`);
 }

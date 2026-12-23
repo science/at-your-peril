@@ -18,6 +18,12 @@ import { ours } from "../../src/orders/world.ts";
 
 const RUN = process.env.DECK_E2E === "1";
 const PAGE = join(import.meta.dirname, "../../tools/deck/dist");
+/**
+ * These tests are of the older view (T201), which the processor can draw quickly enough. What they test of the page itself (the orders, the words, the
+ * keys, the chart) is shared by both. `DECK_VIEW=new` runs them on the new view, slowly, to find what differs: not every one can pass there, as some
+ * measure how the older view is drawn.
+ */
+const VIEW = process.env.DECK_VIEW === "new" ? "?view=new&quality=low" : "?view=old";
 const SHOTS = process.env.DECK_SHOTS ?? "";
 
 interface Page {
@@ -87,7 +93,7 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => {
       const d = (window as unknown as { __deck?: DeckHandle }).__deck;
       return !!d && d.connected && d.framesIn > 0 && d.renders > 5 && d.shapes.length > 3;
@@ -589,7 +595,7 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(shown).toBeGreaterThan(0);
     expect(shown).toBeLessThanOrEqual(6);
     await shot("13-the-words-folded");
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.renders > 2; }, undefined, { timeout: 30_000 });
     const after = await page.evaluate(() => (window as unknown as P).__deck.panel());
     expect(after).toEqual({ ...dragged, collapsed: true });
@@ -617,7 +623,7 @@ describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (t
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => {
       const d = (window as unknown as D).__deck;
       return !!d && !(document.querySelector("#chart") as HTMLElement).hidden && (d.chart()?.pencil.length ?? 0) > 1 && d.chartDraws > 0;
@@ -708,7 +714,7 @@ describe.skipIf(!RUN)("the coast on the chart in the browser (the-coast.md, CS9)
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
   }, 60_000);
 
   afterAll(async () => {
@@ -770,7 +776,7 @@ describe.skipIf(!RUN)("the land from the quarterdeck in the browser (the-coast.m
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => {
       const d = (window as unknown as { __deck?: DeckHandle }).__deck;
       return !!d && d.connected && d.framesIn > 0 && d.renders > 5;
@@ -866,7 +872,7 @@ describe.skipIf(!RUN)("the quarterdeck at night: what the ship knows, drawn (the
       });
       ws.onMessage((m) => server.send(m));
     });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
   }, 120_000);
 
@@ -929,7 +935,7 @@ describe.skipIf(!RUN)("the glass held on a ship studies her (the user's UAT of t
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
   }, 120_000);
 
@@ -1047,7 +1053,7 @@ describe.skipIf(!RUN)("no study through our own ship (T117, the user's UAT, 2026
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
   }, 120_000);
 
@@ -1107,7 +1113,7 @@ describe.skipIf(!RUN)("the Fix tool on the chart in the browser (the coordinator
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => {
       const d = (window as unknown as D).__deck;
       return !!d && !(document.querySelector("#chart") as HTMLElement).hidden && (d.chart()?.pencil.length ?? 0) > 1 && d.chartDraws > 0;
@@ -1154,7 +1160,7 @@ describe.skipIf(!RUN)("our boat in the water, named on her side (T122, the user'
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
   }, 120_000);
 
@@ -1220,7 +1226,7 @@ describe.skipIf(!RUN)("a struck vessel's own boat seen coming across (T168, the 
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
   }, 120_000);
 
@@ -1263,7 +1269,7 @@ describe.skipIf(!RUN)("the wind dial's zone of the points she cannot sail (T121,
     try {
       const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 1 });
       page.on("pageerror", (e) => errors.push(String(e)));
-      await page.goto(`${server.url}deck/`);
+      await page.goto(`${server.url}deck/${VIEW}`);
       await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 3; }, undefined, { timeout: 60_000 });
       await page.evaluate(() => { const d = (window as unknown as { __deck: DeckHandle }).__deck; d.look.yaw = 0; d.look.pitch = -2; });
       await page.waitForFunction(() => { const w = (window as unknown as { __deck: { windDial(): Dial | null } }).__deck.windDial(); return !!w && Math.abs((w.wedge.from + w.wedge.to) / 2) < 1; }, undefined, { timeout: 60_000 });
@@ -1340,7 +1346,7 @@ describe.skipIf(!RUN)("seeing past our own sails (T119, the user's UAT and inter
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => { const h = (window as unknown as { __deck?: DeckHandle }).__deck; return !!h && h.connected && h.framesIn > 0 && h.renders > 5; }, undefined, { timeout: 30_000 });
   }, 120_000);
 
@@ -1436,7 +1442,7 @@ describe.skipIf(!RUN)("the glass close aboard and far off (T129, the user's UAT,
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
   }, 120_000);
 
@@ -1523,7 +1529,7 @@ describe.skipIf(!RUN)("the guns' crews crouch out of the captain's line of sight
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5 && Object.keys(d.crew()).some((id) => id.startsWith("gun-")); }, undefined, { timeout: 30_000 });
   }, 120_000);
 
@@ -1604,7 +1610,7 @@ describe.skipIf(!RUN)("the holes drawn agree with what the glass reports (T163, 
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-    await page.goto(`${server.url}deck/`);
+    await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
   }, 120_000);
 

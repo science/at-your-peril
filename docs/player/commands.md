@@ -2035,8 +2035,8 @@ steps aside (a gun's crew crouch by the gun, and stand to work it). A boat pulle
 sweeping, still as she lies on them; her mast is up only under sail. The deck's sounds (wind, sea,
 the wood working, guns heard late, the bell each half hour) begin at your first key or click.
 
-/deck/?view=new is a new view of the same deck, with truer light, sea and sound, for a graphics
-card; if slow, add &quality=low. The god view (the address without /deck/) shows the truth.
+It wants a graphics card: if slow, add ?quality=low to the address, or ?view=old for the older,
+plainer view. The god view (the address without /deck/) shows the truth.
 More: docs/player/deck.md
 ```
 

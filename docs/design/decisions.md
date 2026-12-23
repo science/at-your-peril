@@ -11,6 +11,15 @@ settled questions.
   The coordinator asked for this as the condition of offering the reef.
 - **There, and only there, he boxes her off without being told.** Under every other sail, when the captain has the con, he still offers and waits (`under-way.md`).
 - **The storm staysails wait for the true windage** (T203). With the reef and without that windage the brigs go into irons under them.
+## 2026-12-22 (T201: the new naval view is what opens)
+
+- **`/deck/` opens the new view, and the older one is kept at `?view=old`,** for weaker graphics cards. The user, by interview. `?view=new` goes on working.
+- **The older view opens by itself, saying why, where the new one cannot start.** That is not the case of a browser without WebGL 2, as the ticket supposed: three.js needs it for both views, and the
+  page then says that neither can be drawn. The cases are a card without the two extensions only the new view needs, a failure as it starts, and a browser that names the processor as what draws.
+- **A processor counts as "cannot start",** because one picture took up to 30 seconds. The player can overrule it with `?view=new`. This was chosen in the work, and was not asked of the user.
+- **T188 and T190 are left in the older view.** From the new view's code neither is in it, though a recorded fight has not yet shown it in a browser (the tickets are not marked until one does). A part of T188 was in the new view too and is mended: a shot hole was drawn when the game told of it, before the picture
+  had come to the shot.
+- **Pictures taken from the command line (`play.ts`) are of the older view,** as the processor draws them.
 
 ## 2026-12-22 (T195: in the new view, smoke hides)
 

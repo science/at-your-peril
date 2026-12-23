@@ -13,22 +13,27 @@ same order line, and the officers answer as they do at the terminal.
 2. The game prints the deck's address first, after `Play:`: `http://localhost:5174/deck/`. Open it.
    `--no-viz` starts the game in the terminal alone.
 
-If the picture is slow, open `/deck/?bench`: the page measures how fast it draws, view by view
-and part by part, and reports it (`docs/design/the-deck-drawn.md`, "The graphics bench").
+### If the picture is slow
 
-### The new view
+The deck is drawn by your graphics card, and begins at its finest. If the card cannot keep up, the picture steps down by itself, twice at most. You can also choose:
 
-The same deck can be seen in a new view, with truer light, sea, ships, people and sound. Open the address printed after
-`The deck in the new view:`, `http://localhost:5174/deck/?view=new`. The plain address opens the view described on this page, as before.
+- **A plainer picture of the same view:** add `?quality=medium` or `?quality=low` to the address, `http://localhost:5174/deck/?quality=low`.
+- **The older view:** `http://localhost:5174/deck/?view=old`, the address printed after `The deck in the older view, for a weaker graphics card:`. Its sea, light and
+  sound are simpler, and it runs on a much weaker card.
+- **The older view opens by itself,** and says so at the top of the page, where the browser finds no graphics card, or the new view cannot start on yours. Without a graphics card the new view takes many
+  seconds over each picture. To see it all the same, add `?view=new`.
+- **To measure it,** open `/deck/?bench`: the page measures how fast it draws, view by view and part by part, and reports it (`docs/design/the-deck-drawn.md`, "The graphics bench").
 
-- **The game is the same.** The orders, the keys, the glass, the slate and what your officers say do not differ, and you can go from one
-  view to the other in the middle of a game by changing the address. Harm done before you opened the page is not drawn on the ships.
-- **Gun smoke hides what is behind it,** through the glass too. In a fresh breeze your own broadside may hide a ship to leeward for ten seconds or so. It is so in the picture only:
+You can go from one view to the other in the middle of a game by changing the address. The game is the same in both: the orders, the keys, the glass, the slate and what your
+officers say do not differ. Harm done before you opened the page is not drawn on the ships.
+
+### Where the two views differ
+
+- **Gun smoke hides what is behind it** in the new view, through the glass too. In a fresh breeze your own broadside may hide a ship to leeward for ten seconds or so. It is so in the picture only:
   your officers, your gunners and the enemy are not blinded by it.
-- **It wants a graphics card.** It begins at its finest and steps down by itself if it cannot keep up. To choose, add `&quality=medium`
-  or `&quality=low`: `http://localhost:5174/deck/?view=new&quality=low`. Without a graphics card it draws very slowly, even at low.
-- **With the glass up** you step a pace aside if your own mast or a posted man stands in the way.
-- **Its sound** is all made by the page as it goes, and turns about you as you turn your head. F9 silences it.
+- **With the glass up,** in the new view, you step a pace aside if your own mast or a posted man stands in the way.
+- **The new view's sound** is all made by the page as it goes, and turns about you as you turn your head. F9 silences either.
+- **After a hitch** the older view can show a ball strike before the gun that fired it, and in a close fight it can draw the smoke of your guns at the enemy's side. The new view does neither.
 
 ### The god view beside it
 

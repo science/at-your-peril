@@ -31,6 +31,8 @@ export interface BenchHost {
   gl: WebGLRenderingContext | WebGL2RenderingContext;
   game(): BenchReport["game"];
   gpuName(): string | null;
+  /** Which view is drawn (T201). */
+  view?: "new" | "old";
   size(): { width: number; height: number; devicePixelRatio: number };
 }
 
@@ -205,7 +207,7 @@ export class BenchRun {
     const complete = !this.stopped;
     this.progress("");
     this.finish({
-      kind: "deck-bench", v: 1, at: new Date().toISOString(), userAgent: navigator.userAgent, gpu: this.host.gpuName(),
+      kind: "deck-bench", v: 1, at: new Date().toISOString(), userAgent: navigator.userAgent, gpu: this.host.gpuName(), ...(this.host.view ? { view: this.host.view } : {}),
       size: { ...this.host.size(), pixelRatio: this.before.pixelRatio }, game: this.host.game(),
       settle: this.settle, measure: this.measure, complete, cases,
     });

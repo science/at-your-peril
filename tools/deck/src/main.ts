@@ -45,6 +45,8 @@ import { FineSound } from "./fine/sound.ts";
 import { WHEEL, wheelChoice } from "./wheel.ts";
 import { muzzleOf, Puffs } from "./puffs.ts";
 import { HoleBook } from "./holes.ts";
+import { Due } from "./due.ts";
+import { cardOf, chooseView, instead, type Failure } from "./which-view.ts";
 import { Harm, HarmBook } from "./fine/harm.ts";
 import { paceAside, UP } from "./fine/aside.ts";
 import { Handing } from "./fine/handing.ts";
@@ -70,9 +72,24 @@ const FOV = 60, GLASS_GAIN = 8;
 
 // --- The scene ---------------------------------------------------------------------------------
 const canvas = $<HTMLCanvasElement>("view");
-/** The new view, on trial (docs/design/the-naval-view.md): `?view=new`. Without it nothing here is changed. */
-const NEW_VIEW = new URLSearchParams(location.search).get("view") === "new";
+/** The new view (docs/design/the-naval-view.md) opens unless the address asks for the old, or this computer cannot draw the new (which-view.ts, T201). */
+const choice = chooseView(location.search, cardOf());
+const NEW_VIEW = choice.view === "new";
+/** Said before the view is begun, which on a slow machine takes a minute: what the browser's console has to say of a page that shows nothing. */
+console.info(`The deck: the ${choice.view} view.`);
+if (choice.why) { $("view-why").textContent = choice.why; $("view-note").hidden = false; }
+$("view-close").onclick = () => { $("view-note").hidden = true; $("cmd-input").focus(); };
+if (choice.view === "none") throw new Error(choice.why);
+/** The new view has failed as it started: over to the old one, which says why. */
+function toOldView(f: Failure): void { location.replace(instead(location.search, f)); }
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !NEW_VIEW, logarithmicDepthBuffer: !NEW_VIEW, reversedDepthBuffer: NEW_VIEW, preserveDrawingBuffer: true });
+if (NEW_VIEW) {
+  renderer.debug.onShaderError = (gl, _program, vs, fs) => {
+    console.error("A shader of the new view was not taken:", gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs)); toOldView("shader");
+  };
+  // Lost in the first half minute, the card could not hold it. Later it is some other mishap (the computer slept, the driver was changed): three.js sees to that.
+  canvas.addEventListener("webglcontextlost", () => { if (performance.now() < 30_000) toOldView("lost"); });
+}
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -148,7 +165,11 @@ function drawCharted(f: PovFrame, dark: number): void {
 const NIGHT_HAZE = new THREE.Color(0x0b1018), NIGHT_ZENITH = new THREE.Color(0x03060c), NIGHT_SEA = new THREE.Color(0x020507);
 /** A grade asked for in the address (`&quality=low`, `medium` or `full`), or none: then the view finds its own. */
 const asGrade = (s: string | null): Grade | null => (s === "low" ? "plain" : s !== null && s in GRADES ? (s as Grade) : null);
-const fine = NEW_VIEW ? new FineView(renderer, sun, asGrade(new URLSearchParams(location.search).get("quality") ?? new URLSearchParams(location.search).get("fine"))) : null;
+const fine = NEW_VIEW ? startFine() : null;
+function startFine(): FineView {
+  const q = new URLSearchParams(location.search);
+  try { return new FineView(renderer, sun, asGrade(q.get("quality") ?? q.get("fine"))); } catch (e) { toOldView("error"); throw e; }
+}
 /** The new view's people, made by the tailor (tools/deck/fine/people). */
 const wardrobe = NEW_VIEW ? new Wardrobe() : null;
 const sea = fine ? fine.ocean : buildSea();
@@ -203,6 +224,8 @@ const holes = new HoleBook();
 const blows = new HarmBook(), harms = new WeakMap<ShipModel, Harm>();
 /** What hangs of our own spars shot away (fine/wreck.ts). */
 let wreck: Wreck | null = null;
+/** Harm told and not yet come to in the picture (the new view's). */
+const harmDue = new Due();
 function showHarm(id: string, m: ShipModel, f: PovFrame, heading: number, wall: number, lost: readonly string[] = []): void {
   let h = harms.get(m); if (!h) harms.set(m, h = new Harm(m, id === "own"));
   const a = (f.wind.from + 180 - heading) * RAD, v = id === "own" ? f.wind.apparentSpeed : f.wind.speed; h.show(blows.of(id), holes.of(id), f.t, wall, { x: Math.cos(a) * v, z: Math.sin(a) * v }, lost);
@@ -308,8 +331,10 @@ function connect(): void {
       const ownShape = shapes[frame.own.shape];
       if (ownShape) {
         const others = frame.things.filter((t) => t.kind === "vessel" && shapes[t.shape]).map((t) => ({ id: t.id, dx: t.dx, dy: t.dy, heading: t.heading, lwl: shapes[t.shape]!.hull.lwl, beam: shapes[t.shape]!.hull.beam }));
-        holes.see(frame.t, frame.falls, { heading: frame.own.heading, lwl: ownShape.hull.lwl, beam: ownShape.hull.beam, east: run.east, north: run.north }, others);
-        if (fine) blows.see(frame.t, frame.falls, { heading: frame.own.heading, lwl: ownShape.hull.lwl, beam: ownShape.hull.beam, east: run.east, north: run.north }, others);
+        const us = { heading: frame.own.heading, lwl: ownShape.hull.lwl, beam: ownShape.hull.beam, east: run.east, north: run.north };
+        // In the new view the mark of a ball is not seen before the picture comes to its moment (T188).
+        if (!fine) holes.see(frame.t, frame.falls, us, others);
+        else if (frame.falls.length) harmDue.at(frame.t, () => { holes.see(frame.t, frame.falls, us, others); blows.see(frame.t, frame.falls, us, others); });
       }
     }
     else if (msg.type === "log") {
@@ -473,7 +498,7 @@ function clearWorld(): void {
   vessels.clear(); marks.clear(); ghosts.clear();
   puffs.clear();
   fine?.smoke.clear();
-  holes.clear(); blows.clear(); flights.clear(); theirFire = -99; ballsNew = null; toFire = [];
+  holes.clear(); blows.clear(); harmDue.clear(); flights.clear(); theirFire = -99; ballsNew = null; toFire = [];
   if (own) { scene.remove(own.root); own.dispose(); own = null; ownBow?.dispose(); ownBow = null; }
   if (crew) { crew.dispose(); crew = null; }
   for (const w of [...wakes.values(), ...(ownWake ? [ownWake] : [])]) { scene.remove(w.mesh.mesh); w.mesh.dispose(); }
@@ -485,6 +510,7 @@ function clearWorld(): void {
 function drawFrame(f: PovFrame, wall: number): void {
   const shape = shapes[f.own.shape];
   if (!shape) return;
+  harmDue.upTo(f.t);
   if (!own || own.shape.id !== shape.id) {
     if (own) { scene.remove(own.root); own.dispose(); ownBow?.dispose(); }
     if (crew) crew.dispose();
@@ -1674,6 +1700,7 @@ function benchProgress(line: string): void {
 }
 const benchHost = {
   look,
+  view: NEW_VIEW ? "new" as const : "old" as const,
   stations: STATIONS,
   targetBearing: () => {
     const f = feed.latest();

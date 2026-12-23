@@ -4,7 +4,7 @@
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { chromium, type Browser, type Page } from "playwright";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
@@ -48,4 +48,55 @@ describe.skipIf(process.env.DECK_E2E !== "1")("the new view in the browser", () 
     }
     expect(errors).toEqual([]);
   }, 150_000);
+});
+
+describe.skipIf(process.env.DECK_E2E !== "1")("which view the deck's plain address opens (T201)", () => {
+  let browser: Browser, server: VizServer;
+  beforeAll(async () => {
+    const session = createSession(thickWeather(1), { scenario: "thick-weather", seed: 1, autoPause: false }); execute(session, "wait 2");
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 5 });
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+  }, 60_000);
+  afterAll(async () => { await browser?.close(); await server?.close(); });
+  // A page left open goes on drawing, and the next test waits behind it: closed whether the test passed or not.
+  afterEach(async () => { for (const c of browser?.contexts() ?? []) await c.close(); });
+  /** The page opened at an address, after `before` has been done to the browser's own drawing; and what it says of the view. */
+  async function open(search: string, before?: string): Promise<{ page: Page; note: string | null; new: boolean }> {
+    // Very small: the plain address draws at the full quality, and here by the processor.
+    const page = await browser.newPage({ viewport: { width: 128, height: 80 }, deviceScaleFactor: 1 });
+    if (before) await page.addInitScript(before);
+    await page.goto(`${server.url}deck/${search}`, { waitUntil: "commit" });
+    await page.waitForFunction("window.__deck && window.__deck.connected && window.__deck.renders > 0", undefined, { timeout: 140_000 });
+    return { page, note: await page.isVisible("#view-note") ? await page.textContent("#view-why") : null, new: await page.evaluate("!!window.__deck.fine") as boolean };
+  }
+  /** The card gives this name for itself. */
+  const named = (name: string) => `{ const was = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (p) { return p === 0x9246 ? ${JSON.stringify(name)} : was.call(this, p); }; }`;
+
+  it("is the older one where the processor draws, and says so until the player closes it", async () => {
+    const o = await open(""); expect(o.new).toBe(false); expect(o.note).toMatch(/older view.*no graphics card/);
+    await o.page.evaluate("document.querySelector('#view-close').click()"); expect(await o.page.isVisible("#view-note")).toBe(false);
+  }, 150_000);
+  it("is the older one when asked for, with nothing said", async () => {
+    const o = await open("?view=old"); expect(o.new).toBe(false); expect(o.note).toBeNull();
+  }, 150_000);
+  it("goes over to the older one by itself, saying why, if the new one's shaders are not taken", async () => {
+    // A driver that refuses every shader with the sea's or the sky's own words in it: any of the new view's.
+    const refuse = `{ const p = WebGL2RenderingContext.prototype, was = p.shaderSource; if (/view=new/.test(location.search)) p.shaderSource = function (s, src) { return was.call(this, s, src.replace("void main()", "void main(broken)")); }; }`;
+    const a = await open("?view=new", refuse); expect(a.new).toBe(false); expect(a.note).toMatch(/graphics driver/); expect(a.page.url()).toMatch(/view=old&because=shader/);
+  }, 200_000);
+  it("says that neither can be drawn where there is no WebGL 2", async () => {
+    const page = await browser.newPage(); await page.addInitScript(`{ const was = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : was.call(this, k, ...a); }; }`);
+    await page.goto(`${server.url}deck/`); await page.waitForSelector("#view-note:not([hidden])", { timeout: 30_000 });
+    expect(await page.textContent("#view-why")).toMatch(/WebGL 2.*terminal/); await page.close();
+  }, 60_000);
+  // Last, and in a browser of its own: at the full quality the processor takes minutes to begin the view, and nothing else is drawn meanwhile. So only
+  // what the page says it is opening is waited for; that the view draws is the tests' above.
+  it("is the new one where there is a graphics card, with nothing said of it", async () => {
+    const own = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    try {
+      const page = await own.newPage({ viewport: { width: 128, height: 80 }, deviceScaleFactor: 1 }); await page.addInitScript(named("NVIDIA GeForce RTX 3060"));
+      const said = page.waitForEvent("console", { predicate: (m) => m.text().startsWith("The deck:"), timeout: 60_000 });
+      await page.goto(`${server.url}deck/`, { waitUntil: "commit" }); expect((await said).text()).toBe("The deck: the new view.");
+    } finally { await own.close(); }
+  }, 100_000);
 });

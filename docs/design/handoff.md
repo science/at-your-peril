@@ -595,6 +595,16 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T201: the new naval view is what opens at `/deck/` (2026-12-22, new-view-default worktree)
+
+- **The choice** is `chooseView` in `tools/deck/src/which-view.ts`, pure, from the address and what the browser says of its card (`cardOf`). `main.ts` asks it before it makes the renderer.
+  `#view-note` in `index.html` holds what is said to the player.
+- **A failure as the new view starts** (`toOldView` in `main.ts`) loads the page again with `?view=old&because=error|shader|lost`. Only those three words are ever turned into a message.
+- **T188 in the new view:** `Due` (`due.ts`) holds back the shot holes and the torn canvas until the picture comes to the frame that told of them. The strikes, the splashes, the balls and
+  the guns' smoke already waited. The older view is left as it is.
+- **The browser tests** of the page (`e2e.test.ts`) open `?view=old`, which the processor draws quickly enough. `DECK_VIEW=new` runs them on the new view: slow, and to be read, not to be
+  kept green. `fine-e2e.test.ts` tests the new view and which view opens.
+
 ### T195: in the new view, smoke hides what is behind it (2026-12-22, naval-view worktree)
 
 - **What it was.** `main.ts` told `FineView` of up to four vessels in sight (`keep`), and the smoke's shader thinned smoke and spray to about a hundredth in a circle round each. All of that is

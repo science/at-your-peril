@@ -1,7 +1,7 @@
 # The Naval View Remade (T183)
 
-**Status:** on main since 2026-12-22 (T194), by request only: `/deck/?view=new`. The user judged it that day: "It all looks good and can go to main".
-Today's view is still what opens, and is unchanged. Nothing of the game, or of the frame it sends the page, is changed. Since T195 gun smoke hides
+**Status:** on main since 2026-12-22 (T194), and what `/deck/` opens since T201 (the user, that day). The user judged it: "It all looks good and can go to main".
+The older view is kept, at `/deck/?view=old`. Nothing of the game, or of the frame it sends the page, is changed. Since T195 gun smoke hides
 what is behind it. It was built on the host in the night of 2026-12-21 to 22. How it came to main, and what is left to decide, is `the-naval-view-to-main.md`.
 
 The plan was "one view, whole": the *Pelican*'s quarterdeck under way in force 5, an enemy at two cables, running live from a recorded game.
@@ -9,8 +9,12 @@ It works in the other levels and classes too.
 
 ## To see it
 
-- `npm start`, any level, then the address it prints after "The deck in the new view:", `http://localhost:5174/deck/?view=new`. Add `&quality=medium` or
-  `&quality=low` for a slower card.
+- `npm start`, any level, then the address it prints after "Play:", `http://localhost:5174/deck/`. Add `?quality=medium` or `?quality=low` for a slower card.
+- **Which view opens** is decided by `chooseView` (`tools/deck/src/which-view.ts`), before anything is drawn. The older one opens by itself, with a line saying why, in three cases:
+  - The card lacks something only this view needs (`EXT_color_buffer_float`, `OES_texture_float_linear`).
+  - The browser names the processor as what draws (SwiftShader, llvmpipe). `?view=new` or a `quality` in the address overrules this one. A picture took up to 30 seconds so.
+  - This view fails as it starts: an error, a shader the driver refuses, or the card's memory lost within half a minute. The page then loads again with `?view=old&because=...`.
+- **Without WebGL 2 neither view can be drawn,** as three.js needs it for both, and the page says so.
 - `npx tsx tools/deck/fine/serve.ts [day]` plays a recorded day to the built page: `forenoon` (the *Pelican* in force 5, an enemy at two cables), `dusk`, `night`,
   `moonless`, `fog` or `land`, kept in `tools/deck/fine/days/`. `fight` and `gale` are larger and are not kept: `record-fight.ts` and `record-gale.ts` beside it make them.
 - `npx tsx tools/deck/fine/views.ts <folder> [new|now]` takes the fixed views; `--run <view>:<seconds>` films one at ten pictures a second;

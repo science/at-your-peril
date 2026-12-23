@@ -72,9 +72,9 @@ export function freshenPages(pages: readonly Page[], build: (script: string) => 
   }
 }
 
-/** Where the pages are, the deck first as the place to play (T112), then the same deck in the new view, by request only (T194); with none served, how to have them. */
+/** Where the pages are, the deck first as the place to play (T112), then the same deck in the older view (T201); with none served, how to have them. */
 export function pagesLines(url: string | null): string[] {
-  return url ? [`Play: ${url}deck/`, `The deck in the new view: ${url}deck/?view=new`, `God view (the truth): ${url}`] : ["The pages are off (started with --no-viz): start the game without it to play on the deck."];
+  return url ? [`Play: ${url}deck/`, `The deck in the older view, for a weaker graphics card: ${url}deck/?view=old`, `God view (the truth): ${url}`] : ["The pages are off (started with --no-viz): start the game without it to play on the deck."];
 }
 
 /** When the page in `dist` was built (ms), for the server's hello; undefined if it is not built. */

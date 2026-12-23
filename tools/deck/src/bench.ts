@@ -131,6 +131,8 @@ export interface BenchReport {
   at: string;
   userAgent: string;
   gpu: string | null;
+  /** Which view was measured (absent in reports before T201: the older). */
+  view?: "new" | "old";
   size: { width: number; height: number; devicePixelRatio: number; pixelRatio: number };
   game: { scenario?: string; t: number; paused: boolean; rate: number; vessels: number; marks: number };
   settle: number;
@@ -166,6 +168,7 @@ export function reportLines(r: BenchReport): string[] {
   const out: string[] = [];
   out.push(`Deck graphics bench, ${r.at}${r.complete ? "" : " (stopped part way)"}`);
   out.push(`GPU: ${r.gpu ?? "not told"}`);
+  if (r.view) out.push(`View: the ${r.view === "new" ? "new" : "older"} one`);
   out.push(`Browser: ${r.userAgent}`);
   out.push(`Picture: ${r.size.width} × ${r.size.height} CSS px, device pixel ratio ${r.size.devicePixelRatio}, drawn at ${r.size.pixelRatio}`);
   out.push(`Game: ${r.game.scenario ?? "?"} at ${Math.round(r.game.t)} s, ${r.game.paused ? "paused" : `running ×${r.game.rate}`}, ${r.game.vessels} other ships and ${r.game.marks} marks in sight`);

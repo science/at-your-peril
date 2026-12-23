@@ -33,7 +33,7 @@ export const VIEWS: Record<string, { day?: string; at: number; yaw: number; pitc
 };
 
 const a = process.argv.slice(2), opt = (n: string) => { const i = a.indexOf(n); return i < 0 ? undefined : a[i + 1]; };
-const out = a[0]!, which = a[1] === "now" ? "" : `?view=new${opt("--fine") ? `&fine=${opt("--fine")}` : ""}`, [w, h] = (opt("--size") ?? "1600x900").split("x").map(Number) as [number, number];
+const out = a[0]!, which = a[1] === "now" ? "?view=old" : `?view=new${opt("--fine") ? `&fine=${opt("--fine")}` : ""}`, [w, h] = (opt("--size") ?? "1600x900").split("x").map(Number) as [number, number];
 const only = opt("--only")?.split(","), run = opt("--run")?.split(":");
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: "chromium", args: ["--use-angle=gl", "--ignore-gpu-blocklist", "--enable-gpu", "--mute-audio", ...(a.includes("--free") ? ["--disable-gpu-vsync", "--disable-frame-rate-limit"] : [])] });

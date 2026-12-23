@@ -12,7 +12,7 @@ const a = process.argv.slice(2), opt = (n: string, d: string) => (a.includes(n) 
 const server = await play(opt("--day", "forenoon"), { at: Number(opt("--at", "20")), paused: false });
 const browser = await chromium.launch({ channel: "chromium", args: ["--use-angle=gl", "--ignore-gpu-blocklist", "--enable-gpu", "--mute-audio", "--autoplay-policy=no-user-gesture-required"] }), page = await browser.newPage({ viewport: { width: 640, height: 360 } });
 page.on("pageerror", (e) => console.log("page error:", e.message)); page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) console.log("page:", m.text().slice(0, 300)); });
-await page.goto(server.url + (a[1] === "now" ? "" : "?view=new")); await page.waitForFunction("window.__deck?.renders > 5", null, { timeout: 60000 });
+await page.goto(server.url + (a[1] === "now" ? "?view=old" : "?view=new")); await page.waitForFunction("window.__deck?.renders > 5", null, { timeout: 60000 });
 await page.evaluate(`window.__deck.look.yaw = ${opt("--yaw", "0")}; window.__deck.sound.start()`); await page.waitForTimeout(3500); server.at(Number(opt("--at", "20")), false); await page.waitForTimeout(1500);
 const kept = (await page.evaluate(`(async () => {
   const s = window.__deck.sound, to = s.tap ? s.tap() : (() => { const d = s.ctx.createMediaStreamDestination(); s.master.connect(d); return d.stream; })(), rec = new MediaRecorder(to, { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 256000 }), bits = [];

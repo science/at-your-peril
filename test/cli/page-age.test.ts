@@ -75,7 +75,7 @@ describe("the pages built at start", () => {
 
 describe("where the pages are", () => {
   it("the deck first, as the place to play, its new view beside it (T194), then the god view as the truth (T112)", () => {
-    expect(pagesLines("http://localhost:5174/")).toEqual(["Play: http://localhost:5174/deck/", "The deck in the new view: http://localhost:5174/deck/?view=new", "God view (the truth): http://localhost:5174/"]);
+    expect(pagesLines("http://localhost:5174/")).toEqual(["Play: http://localhost:5174/deck/", "The deck in the older view, for a weaker graphics card: http://localhost:5174/deck/?view=old", "God view (the truth): http://localhost:5174/"]);
   });
 
   it("with the pages off, how to have them", () => {

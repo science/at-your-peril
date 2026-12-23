@@ -1,6 +1,6 @@
 # Bringing the Naval View to Main
 
-**Status:** pieces 1 to 3 landed together 2026-12-22 (T194), on the user's judgement that day. Pieces 4 and 5 are not begun, and are the user's to decide. The view itself is `the-naval-view.md`.
+**Status:** pieces 1 to 3 landed together 2026-12-22 (T194), on the user's judgement that day. The user decided pieces 4 and 5 the same day: this view opens by default, and the old one is kept (T201). The view itself is `the-naval-view.md`.
 
 ## What would come
 
