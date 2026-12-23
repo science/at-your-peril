@@ -56,3 +56,8 @@ it("reads as a page in the terminal", async () => {
   expect(text).toMatch(/1\. And what do you want, Mr Ashby\?/);
   for (const l of text.split("\n")) expect(l.length).toBeLessThanOrEqual(100);
 });
+
+it("is told, in the letter's word, that his step was asked for and how that was answered", () => {
+  expect(start("--letter", "praised-sent").talk).toMatchObject({ letter: "praised", spring: "sent" }); expect(start("--letter", "blamed-refused").talk).toMatchObject({ letter: "blamed", spring: "refused" });
+  expect(start("--letter", "praised").talk.spring).toBeUndefined(); expect(() => start("--letter", "praised-lost")).toThrow(/-sent or -refused/);
+});

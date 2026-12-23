@@ -2,8 +2,10 @@
  * The captain's talk with Mr Ashby by itself (in-your-own-words.md, "The first lieutenant's scene"), beside the game and
  * not in it:
  *
- *   npx tsx src/cli/talk.ts [--letter praised|named|leftout|blamed|unprinted] [--regard n] [--killed n]
+ *   npx tsx src/cli/talk.ts [--letter praised|named|leftout|blamed|unprinted[-sent|-refused]] [--regard n] [--killed n]
  *   npx tsx src/cli/talk.ts --json ...    a frame a line on stdout, for each line read on stdin
+ *
+ * `-sent`, `-refused`: that letter asked Sir Edmund for a step for him too, and his name was sent up, or was not.
  *
  * A bare 1, 2 or 3 takes a written saying; anything else is the captain's own words, and a leading "=" says so of words
  * that could be taken for a number. His own words are read by Jev when there is a key (`--offline` asks nobody); without
@@ -17,9 +19,16 @@ import { askNobody } from "../core/questions.ts";
 import { newCareer } from "../exercise/career.ts";
 import { prose } from "../exercise/scenes.ts";
 import { afterwards, choose, hear, readerOf, startTalk, talkFrame, type Talk, type TalkReader } from "../exercise/talk.ts";
-import type { InLetter } from "../exercise/talk-words.ts";
+import type { InLetter, Spring } from "../exercise/talk-words.ts";
 
 const LETTERS: readonly InLetter[] = ["praised", "named", "leftout", "blamed", "unprinted"];
+
+/** How the letter spoke of him, and how the admiral answered for his step if it was asked: one word, as it stands in a page's address. */
+export const letterWord = (letter: InLetter, spring?: Spring): string => (spring ? `${letter}-${spring}` : letter);
+export function letterFrom(word: string): { letter: InLetter; spring?: Spring } | null {
+  const [, l, spring] = /^([a-z]+)(?:-(sent|refused))?$/.exec(word) ?? [], letter = LETTERS.find((x) => x === l);
+  return letter ? { letter, ...(spring ? { spring: spring as Spring } : {}) } : null;
+}
 
 /** The talk, and why the last line could not be taken, if it could not. */
 export interface TalkAt { talk: Talk; stop?: string; }
@@ -32,11 +41,11 @@ export function openTalk(args: string[]): TalkAt {
     if (v !== undefined && !/^-?\d+$/.test(v)) throw new Error(`${name} takes a whole number, not "${v}"`);
     return Number(v ?? 0);
   };
-  const letter = (given("--letter") ?? "named") as InLetter;
-  if (!LETTERS.includes(letter)) throw new Error(`--letter takes one of ${LETTERS.join(", ")}, not "${letter}"`);
+  const word = given("--letter") ?? "named", how = letterFrom(word);
+  if (!how) throw new Error(`--letter takes one of ${LETTERS.join(", ")}, with -sent or -refused after it if his step was asked for, not "${word}"`);
   const career = newCareer("James Darrow", "parson");
   career.people.find((p) => p.role === "first-lieutenant")!.regard = whole("--regard");
-  return { talk: startTalk(career, { letter, killed: Math.max(0, whole("--killed")) }) };
+  return { talk: startTalk(career, { ...how, killed: Math.max(0, whole("--killed")) }) };
 }
 
 const NOBODY = readerOf(askNobody);

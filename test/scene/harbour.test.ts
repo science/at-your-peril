@@ -122,4 +122,8 @@ describe("the harbour's timetable", () => {
     expect(sounds("quiet", 0, 10, 16).some((s) => s.kind === "bell" && s.strokes === 8)).toBe(true);
     expect(sounds("flagship-sailing", 0, 30, 15.5).some((s) => s.kind === "pipe")).toBe(true);
   });
+
+  it("nobody shouts across the water: with no words in it a hail was taken for a horn (the user, 2026-12-23)", () => {
+    for (const word of ["flagship-lying", "flagship-sailing"] as const) expect(sounds(word, 0, 3600, 15.5).map((s) => s.kind)).not.toContain("hail");
+  });
 });

@@ -16,7 +16,7 @@ import type { Career } from "./career.ts";
 import type { Effect } from "./scenes.ts";
 import {
   AGAIN, ANSWERS, COMING_TO_IT, arriving, asksFor, ENDS, HARBOUR, LOAN, letsOut, MOMENTS, PARDON, PLACE, pullsAt, PUTS_IT_AGAIN, REPLIES, SAID_AGAIN, SOONER, stepGranted, thingsAt,
-  type Act, type End, type InLetter, type MomentId, type Pulls, type Push, type Saying, type TalkReading, type TalkState, type Thing, type Topic,
+  type Act, type End, type InLetter, type Spring, type MomentId, type Pulls, type Push, type Saying, type TalkReading, type TalkState, type Thing, type Topic,
 } from "./talk-words.ts";
 
 export type Lean = Record<Exclude<End, "hurt">, number>;
@@ -27,6 +27,8 @@ export interface Line { who: Who; words: string; }
 export interface Talk {
   ship: string;
   letter: InLetter;
+  /** The captain asked for his step in that letter, and how it was answered. */
+  spring?: Spring;
   killed: number;
   /** His step would come at once: Sir Edmund thinks well of the captain. */
   granted: boolean;
@@ -89,7 +91,7 @@ const LAST: readonly MomentId[] = ["word", "opinion", "time"];
 
 const clampTrust = (n: number) => Math.max(-3, Math.min(3, n));
 const wronged = (t: Talk) => (t.letter === "leftout" || t.letter === "blamed") && !t.owned;
-const stateOf = (t: Talk): TalkState => ({ letter: t.letter, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed, fit: t.fit, sent: t.pushed.flag > 0, untold: t.at === "letter", owned: t.owned, joked: t.joked });
+const stateOf = (t: Talk): TalkState => ({ letter: t.letter, spring: t.spring, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed, fit: t.fit, sent: t.pushed.flag > 0, untold: t.at === "letter", owned: t.owned, joked: t.joked });
 
 /** What he will do if it is left there. Nobody pushing him, his own pulls decide. */
 export function settles(t: Talk): End {
@@ -108,10 +110,10 @@ export function settles(t: Talk): End {
 
 // ── How it goes ──────────────────────────────────────────────────────────────
 
-export function startTalk(career: Career, o: { letter: InLetter; killed?: number }): Talk {
+export function startTalk(career: Career, o: { letter: InLetter; killed?: number; spring?: Spring }): Talk {
   const regard = career.people.find((p) => p.role === "first-lieutenant")?.regard ?? 0;
   const t: Talk = {
-    ship: career.ship.name, letter: o.letter, killed: o.killed ?? 0, granted: stepGranted(career),
+    ship: career.ship.name, letter: o.letter, ...(o.spring ? { spring: o.spring } : {}), killed: o.killed ?? 0, granted: stepGranted(career),
     pulls: pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, joked: false, lent: false, begged: false, putAgain: false, drank: false,
     at: "letter", gone: [], offered: [], asked: 0, topics: [], exchanges: 0, pardons: 0, now: [], log: [], heard: "",
   };

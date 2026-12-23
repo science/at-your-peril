@@ -148,13 +148,12 @@ export function harbourAt(word: HarbourWord, t: number): Vessel[] {
 
 // ------------------------------------------------------------------ what is heard
 
-export type Heard = "hail" | "pipe" | "bell" | "gun" | "capstan" | "canvas";
+export type Heard = "pipe" | "bell" | "gun" | "capstan" | "canvas";
 export interface Sounding { at: number; kind: Heard; /** Strokes of a bell. */ strokes?: number; /** How far off (m). */ far: number }
 /** What is heard in the harbour from `from` to `to` seconds, the scene having begun at `hour`. Times and kinds only: the page makes the sounds. */
 export function sounds(word: HarbourWord, from: number, to: number, hour: number): Sounding[] {
   const all: Sounding[] = [];
-  if (word === "flagship-sailing") all.push({ at: 3, kind: "pipe", far: 432 }, { at: 9, kind: "capstan", far: 432 }, { at: 21, kind: "hail", far: 432 }, { at: 24, kind: "canvas", far: 432 }, { at: 98, kind: "hail", far: 450 }, { at: 238, kind: "pipe", far: 540 });
-  for (let i = 0; i < 40; i++) { const at = 47 + 151 * i + 37 * Math.sin(i * 2.4); if (at >= from && at < to) all.push({ at, kind: "hail", far: 560 + 60 * (i % 4) }); }
+  if (word === "flagship-sailing") all.push({ at: 3, kind: "pipe", far: 432 }, { at: 9, kind: "capstan", far: 432 }, { at: 24, kind: "canvas", far: 432 }, { at: 238, kind: "pipe", far: 540 });
   // Ships strike the bell each half hour: one stroke at the first of a watch, eight at the last.
   for (let h = Math.floor(hour * 2) / 2; h < hour + to / 3600 + 0.5; h += 0.5) {
     const at = (h - hour) * 3600; if (at < 0) continue;

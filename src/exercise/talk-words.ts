@@ -9,7 +9,10 @@
  * His last captain told him he would make an excellent first lieutenant, and he has wondered ever since what was meant.
  */
 import type { Career } from "./career.ts";
+import type { Spring } from "./letter-words.ts";
 import type { Effect } from "./scenes.ts";
+
+export type { Spring };
 
 /** How the captain's letter of the first command spoke of him. */
 export type InLetter = "praised" | "named" | "leftout" | "blamed" | "unprinted";
@@ -25,6 +28,8 @@ export interface Saying { words: string; reads: TalkReading; }
 /** What the words may depend on. Trust runs about -3 to 3. */
 export interface TalkState {
   letter: InLetter; trust: number; killed: number; ship: string;
+  /** The captain asked Sir Edmund for his step, in that same letter, and Sir Edmund sent his name up to their Lordships, or would not. */
+  spring?: Spring;
   /** He has not yet said what he came about. */
   untold?: boolean;
   /** The captain has owned his fault, or has made him laugh. */
@@ -57,13 +62,13 @@ const say = (words: string, act: Act, push: Push, about: Topic): Saying => ({ wo
 
 export const MOMENTS: Record<MomentId, Moment> = {
   letter: {
-    lines: (s) => ({
+    lines: (s) => [...({
       praised: ["\"My mother has your letter, sir. The one in the Gazette. She has had it framed.\" He moves his glass an inch. \"I told her it was only a newspaper. She said it was not the newspaper she was framing.\""],
       named: ["\"I never thanked you for the letter, sir. Last spring's. My name was in it, and spelt right.\" He moves his glass an inch. \"My mother asks what it was I did. I said it did not say.\""],
       leftout: ["\"I read your letter last spring, sir. In the Gazette. We all did.\" He moves his glass an inch. \"It was a very clear account.\""],
       blamed: ["\"I read your letter last spring, sir.\" He moves his glass an inch, and then moves it back. \"I kept the log that day. So I knew the passage you meant.\""],
       unprinted: ["\"It was a pity about last spring, sir. The letter.\" He moves his glass an inch. \"The people looked for it in the Gazette for a month. I had to tell them how the thing is done, and that it was not going to be.\""],
-    })[s.letter],
+    })[s.letter], ...(s.spring ? [`"And you asked Sir Edmund for a step for me, sir, in the same letter. The Gazette leaves that sort of thing out. Mr Kitto told me, and has asked me not to know it. ${s.spring === "sent" ? "My name went up to their Lordships in May. I believe it is still going up." : "Sir Edmund wanted something to ask it on. I have been looking out for something ever since."}"`] : [])],
     says: (s) => [
       s.letter === "praised" || s.letter === "named" ? say("It was no more than the truth, Mr Ashby.", "praises", "none", "letter")
         : s.letter === "unprinted" ? say("That was my doing and not the ship's. I am sorry for it.", "owns", "none", "letter")
@@ -114,13 +119,14 @@ export const MOMENTS: Record<MomentId, Moment> = {
     says: (s) => [
       say(s.letter === "blamed" ? "You are right. I wrote it with the ship still on my hands, and it was not just, and I have no reason that does me any credit." : "You are right. I should have written it, and I did not, and I have no reason that does me any credit.", "owns", "none", "letter"),
       say(s.letter === "blamed" ? "I wrote what I thought that night. I have had nine months to think since." : "A letter to an admiral is not the place for everything one thinks.", "advises", "none", "letter"),
-      say("I will write it now. To Sir Edmund, tonight, with your name in it.", "promises", "step", "letter"),
+      say(s.spring ? "I will write to Sir Edmund again. Tonight, and with the reasons in it this time." : "I will write it now. To Sir Edmund, tonight, with your name in it.", "promises", "step", "letter"),
     ],
   },
   word: {
-    lines: (s) => [`"I will ask you straight out, then, sir, or I shall go home without having done it." He has gone rather red about the ears. "If I stayed. Would you put my name to Sir Edmund${s.letter === "praised" ? " again, and" : ""} for a sloop? Not say that you might. Would you do it?"`],
-    says: () => [
-      say("I will write to him tonight, and you shall read it before it is sealed.", "promises", "step", "admiral"),
+    lines: (s) => [`"I will ask you straight out, then, sir, or I shall go home without having done it." He has gone rather red about the ears. "${s.spring === "sent" ? "Sir Edmund sent my name up when you asked it, and I have read every Gazette since, down to the bankrupts. If I stayed. Would you ask him again," : s.spring ? "Sir Edmund wanted something to ask it on. If I stayed. Would you find him something, and ask him again," : `If I stayed. Would you put my name to Sir Edmund${s.letter === "praised" ? " again, and" : ""}`} for a sloop? Not say that you might. Would you do it?"`],
+    says: (s) => [
+      say(s.spring === "sent" ? "He told me not to ask again before the new year. It is the new year. I will write tonight, and you shall read it before it is sealed."
+        : s.spring ? "I will ask him again tonight, with the reasons, and you shall read it before it is sealed." : "I will write to him tonight, and you shall read it before it is sealed.", "promises", "step", "admiral"),
       say("I would, but I will not tell you it is worth more than it is. Lydford's word is worth more than mine.", "advises", "flag", "admiral"),
       say("Not this year. You have things to learn yet, and I would sooner you learned them with me.", "advises", "stay", "ready"),
     ],
@@ -190,7 +196,7 @@ export const PUTS_IT_AGAIN: Partial<Record<MomentId, string>> = {
 /** To anything else, by what the captain was doing and which way it pushes. A cell not written falls to that act's `none`. */
 export const REPLIES: Record<Exclude<Act, "asks">, { none: (s: TalkState) => string } & Partial<Record<Push | "money", (s: TalkState) => string>>> = {
   advises: {
-    step: (s) => by(s, "\"A ship of my own,\" says Mr Ashby. He tries it over again without the voice.", s.word ? "\"That is good of you, sir. I shall believe in it when I have seen the wax on it.\"" : "\"That is good of you, sir. It would need somebody to say it to Sir Edmund.\""),
+    step: (s) => by(s, "\"A ship of my own,\" says Mr Ashby. He tries it over again without the voice.", s.word ? "\"That is good of you, sir. I shall believe in it when I have seen the wax on it.\"" : s.spring ? "\"That is good of you, sir. It has been said to Sir Edmund once. It seems to be a thing that needs saying twice.\"" : "\"That is good of you, sir. It would need somebody to say it to Sir Edmund.\""),
     flag: (s) => by(s, "He nods slowly. \"I had thought you would say that, sir. I had not thought I should mind.\"", "\"Yes, sir. I thought you might be able to spare me.\""),
     stay: (s) => by(s, "\"No,\" he says. \"No, that is fair, sir.\" He looks more comfortable than he has since he sat down.", "\"Stay as I am, sir. Yes. I have had some practice at that.\""),
     none: (s) => by(s, "\"Yes, sir,\" he says, and turns it over to see what is on the other side.", "\"Quite so, sir,\" he says. \"That is how it is generally left.\""),
@@ -281,9 +287,10 @@ export const ENDS: Record<End, { lines: (s: TalkState) => string[]; after: (s: T
       `Mr Ashby takes Captain Pendarves's letter, and looks at both sides of it, and puts it in the dish of the candlestick, where the girl will find it. "I will stop where I am, sir, until there is a ship," he says. "I should like it to be a small one. I should like it to be a good deal like the ${s.ship}." He ${wine(s)}.`,
       "At the door he turns round. He has forgotten his gloves. He has the look of a man who has bought something much too dear, and is delighted.",
     ],
-    after: (_s, granted) => [granted
+    after: (s, granted) => [granted
       ? "The commission came in March. Commander Ashby's sloop is ten years old and leaks at the stem, and he has written you four pages about her. He asks, on the last, how you ever learned to leave your first lieutenant alone."
-      : "Sir Edmund has answered that Mr Ashby's name is on the list, and that it is a long list. Mr Ashby has read the note twice and given it back. He has said nothing about Saturday's post. He goes on being right about the rigging."],
+      : (s.spring === "sent" ? "Sir Edmund has answered that Mr Ashby's name has been with their Lordships since May, that he will remind them of it, and that they do not like to be reminded."
+        : "Sir Edmund has answered that Mr Ashby's name is on the list, and that it is a long list.") + " Mr Ashby has read the note twice and given it back. He has said nothing about Saturday's post. He goes on being right about the rigging."],
     effects: (granted) => [
       { regard: "first-lieutenant", by: granted ? 2 : 1 }, { regard: "second-lieutenant", by: 1 },
       { ledger: { who: "first-lieutenant", kind: "he-owes", cause: granted ? "he gave up the flagship on your word, and your word was good" : "he gave up the flagship on your word that you would get him his step, and he has it still to come" } },
@@ -291,7 +298,7 @@ export const ENDS: Record<End, { lines: (s: TalkState) => string[]; after: (s: T
   },
   stay: {
     lines: (s) => [
-      `"I think I had better write to Pendarves, sir, and decline it," says Mr Ashby. "I will say that I am very sensible of the honour. I will say it twice; he is an old friend."${s.word ? ` He considers. "And I should be obliged if you did not write to Sir Edmund, sir. Not this year.${s.brushed ? " I should only begin to wonder whether you had meant anything by it." : ""}"` : s.fit && !s.brushed ? ' He considers. "If I am fit for a ship, sir, I would as soon be where you can go on saying so."' : ""}`,
+      `"I think I had better write to Pendarves, sir, and decline it," says Mr Ashby. "I will say that I am very sensible of the honour. I will say it twice; he is an old friend."${s.word ? ` He considers. "And I should be obliged if you did not write to Sir Edmund${s.spring ? " again" : ""}, sir. Not this year.${s.brushed ? " I should only begin to wonder whether you had meant anything by it." : ""}"` : s.fit && !s.brushed ? ' He considers. "If I am fit for a ship, sir, I would as soon be where you can go on saying so."' : ""}`,
       `He ${wine(s)} and gets up, and comes round behind your chair, where there is a good view of the Ramillies, and takes it. He looks at her for some time, as one looks at a large house in which somebody else lives.`,
       by(s, "\"She is slack in her main rigging, sir,\" he says. He seems very much cheered.", "\"She is slack in her main rigging, sir,\" he says. It seems to be some help to him."),
     ],

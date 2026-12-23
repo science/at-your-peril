@@ -10,12 +10,13 @@ import { createServer, type Server } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DAYS, eveningOf, reader } from "../../src/cli/evening.ts";
-import { frameLine, openTalk, step, type TalkAt } from "../../src/cli/talk.ts";
+import { frameLine, letterWord, openTalk, step, type TalkAt } from "../../src/cli/talk.ts";
 import { askNobody, type Ask } from "../../src/core/questions.ts";
 import { eveningFrame, playEvening, type Evening } from "../../src/exercise/evening.ts";
 import { bodyOf, namedIn } from "../../src/exercise/letter.ts";
 import { readerOf, type TalkReader } from "../../src/exercise/talk.ts";
 import type { InLetter } from "../../src/exercise/talk-words.ts";
+import { springOf } from "../../src/exercise/letter-words.ts";
 import type { Frame } from "./src/main.ts";
 
 interface Scene { frame(): Frame; say(line: string): Promise<void> }
@@ -40,7 +41,7 @@ function stood(e: Evening): InLetter | undefined {
 function letter(day: string | null, ask: Ask | null = null): Scene {
   let e = eveningOf(DAYS.find((d) => d === day) ?? "costly");
   return {
-    frame: () => { const word = stood(e); return { ...eveningFrame(e), ...(word ? { stood: word } : {}) } as unknown as Frame; },
+    frame: () => { const word = stood(e); return { ...eveningFrame(e), ...(word ? { stood: letterWord(word, springOf(e.career.firstLetter!.reading, e.day)) } : {}) } as unknown as Frame; },
     async say(line) { e = await playEvening(e, line, ask ?? askNobody); },
   };
 }

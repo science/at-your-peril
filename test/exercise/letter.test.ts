@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Answers, Questions } from "../../src/core/questions.ts";
 import { newCareer } from "../../src/exercise/career.ts";
 import { bodyOf, cellsOf, clerks, countsTheKilled, CUTS, fairly, guardAsked, letterAsked, namedIn, nearest, readLetter, saidOf, unsendable, wantsIn, type LetterAnswers, type Said } from "../../src/exercise/letter.ts";
-import { aboard, answerTo, effectsOf, mattersOf, printed, wordingsOf, type LetterDay, type LetterReading, type Matter } from "../../src/exercise/letter-words.ts";
+import { aboard, answerTo, effectsOf, springOf, mattersOf, printed, wordingsOf, type LetterDay, type LetterReading, type Matter } from "../../src/exercise/letter-words.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
 import { DAY, DAYS } from "../support/letter-days.ts";
 
@@ -140,6 +140,14 @@ describe("Sir Edmund's answer", () => {
     expect(answerTo({ ...r, fault: "blamed" }, DAYS.costly, c).paragraphs.join(" ")).not.toMatch(/your opinion of him/);
     expect(aboard(r, DAYS.costly, c).join(" ")).toMatch(/careful to call you sir/);
     expect(effectsOf(r, DAYS.costly)).toContainEqual({ regard: "first-lieutenant", by: -2 });
+  });
+  it("sends Mr Ashby's name up, or will not, and tells which to whoever comes after", () => {
+    const r: LetterReading = { manner: "plain", credit: "people", fault: "clear", dead: "nobody", asked: "ashby", praised: [], length: 60 };
+    const good = { ...DAYS.costly, verdict: "par" as const }, poor = { ...DAYS.costly, verdict: "nothing" as const };
+    expect(answerTo(r, good, c).paragraphs.join(" ")).toMatch(/Do not ask me again before the new year/); expect(answerTo(r, good, c).paragraphs.join(" ")).not.toMatch(/this year/);
+    expect([springOf(r, good), springOf(r, poor), springOf({ ...r, asked: "ship" }, good)]).toEqual(["sent", "refused", undefined]);
+    // Asked for with other things, the admiral answers two, and no more.
+    expect([springOf({ ...r, asked: "people", wants: ["surgeon", "ashby"] }, good), springOf({ ...r, wants: ["surgeon", "wounded", "ashby"] }, good)]).toEqual(["sent", undefined]);
   });
   it("can be reached in every cell from what Jev may answer", () => {
     const got = new Set<string>(), own = letter(DAY, Object.fromEntries(mattersOf(DAY).map((m) => [m, "In my own words."])));

@@ -1,7 +1,7 @@
 /** Every path of written sayings through Mr Ashby's talk, for talk.test.ts: from each letter, at three regards. */
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { choose, startTalk, talkFrame, type Talk } from "../../src/exercise/talk.ts";
-import type { End, InLetter } from "../../src/exercise/talk-words.ts";
+import type { End, InLetter, Spring } from "../../src/exercise/talk-words.ts";
 
 export const LETTERS: readonly InLetter[] = ["praised", "named", "leftout", "blamed", "unprinted"];
 export const REGARDS = [-2, 0, 2] as const;
@@ -16,14 +16,15 @@ export function careerOf(regard = 0, admiral = 0): Career {
 
 export interface Path { letter: InLetter; regard: number; taken: number[]; talk: Talk; /** The chance of it, each saying offered as likely as another. */ chance: number; }
 
-export function everyPath(): Path[] {
+/** `spring`: his step was asked for in the letter, and so answered. */
+export function everyPath(spring?: Spring): Path[] {
   const out: Path[] = [];
   const walk = (letter: InLetter, regard: number, talk: Talk, taken: number[], chance: number) => {
     const n = talkFrame(talk).choices?.length ?? 0;
     if (!n) { out.push({ letter, regard, taken, talk, chance }); return; }
     for (let i = 0; i < n; i++) walk(letter, regard, choose(talk, i), [...taken, i + 1], chance / n);
   };
-  for (const letter of LETTERS) for (const regard of REGARDS) walk(letter, regard, startTalk(careerOf(regard), { letter, killed: 4 }), [], 1);
+  for (const letter of LETTERS) for (const regard of REGARDS) walk(letter, regard, startTalk(careerOf(regard), { letter, killed: 4, spring }), [], 1);
   return out;
 }
 

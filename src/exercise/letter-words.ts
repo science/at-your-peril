@@ -283,7 +283,7 @@ const ofTheDead = (r: LetterReading, d: LetterDay) => (r.count !== undefined ? M
 
 export const ASK_PARTS: Record<Asked, (d: LetterDay, c: Career, r: LetterReading) => string> = {
   nothing: (_d, _c, r) => (r.manner === "humble" ? "" : "You ask for nothing, which I have remarked."),
-  ashby: (d, c) => (good(d) ? `${short(c, "first-lieutenant")}'s name goes up to their Lordships with mine under it. Do not ask me again this year.` : `As to ${short(c, "first-lieutenant")}, bring me something to ask it on.`),
+  ashby: (d, c) => (good(d) ? `${short(c, "first-lieutenant")}'s name goes up to their Lordships with mine under it. Do not ask me again before the new year.` : `As to ${short(c, "first-lieutenant")}, bring me something to ask it on.`),
   ship: (d) => (good(d) ? "The yard has my order to be quick with you. The men you must find as everybody finds them." : "The yard will take you in your turn."),
   people: (d) => (d.killed
     ? "Send me the names of the widows, and of the mothers where there is no wife, with their parishes. There is a bounty for them, and it is slow. It is less slow when I ask about it."
@@ -305,6 +305,11 @@ function asking(r: LetterReading, d: LetterDay, c: Career): string {
   const wants = r.wants?.length ? r.wants : null;
   return wants ? wants.slice(0, 2).map((w) => WANT_PARTS[w](d, c)).join(" ") + (wants.length > 2 ? " For the rest of it, you must ask again when you have been longer in command." : "") : ASK_PARTS[r.asked](d, c, r);
 }
+
+/** His first lieutenant's step, if he asked for it and was answered: the name sent up to their Lordships, or not. */
+export type Spring = "sent" | "refused";
+export const springOf = (r: LetterReading, d: LetterDay): Spring | undefined =>
+  (r.wants?.length ? r.wants.slice(0, 2).includes("ashby") : r.asked === "ashby") ? (good(d) ? "sent" : "refused") : undefined;
 
 /** Of the officers he finds fault with, by name and to an admiral. Where he has laid the day's fault on somebody that part says it. */
 function scolding(r: LetterReading, c: Career): string {

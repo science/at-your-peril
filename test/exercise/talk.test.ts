@@ -16,6 +16,28 @@ const after = (t: Talk, ...rs: TalkReading[]) => rs.reduce((s, r, i) => saying(s
 const text = (t: Talk) => t.now.map((l) => l.words).join("\n");
 const jest = reads("jokes");
 
+describe("his step asked for in the letter of the spring (the user, 2026-12-23)", () => {
+  const all = (t: Talk) => [...t.log, ...t.now];
+  for (const spring of ["sent", "refused"] as const) it(`${spring}: he says so before anything is asked, and nobody afterwards speaks as if it were the first time`, () => {
+    const paths = everyPath(spring), asking = new Set<string>();
+    for (const { talk: t } of paths) {
+      const words = all(t).map((l) => l.words).join("\n");
+      expect(words).toMatch(/you asked Sir Edmund for a step for me/);
+      expect(words).toMatch(spring === "sent" ? /My name went up to their Lordships in May/ : /Sir Edmund wanted something to ask it on/);
+      expect(words).not.toMatch(/Would you put my name to Sir Edmund|It would need somebody to say it to Sir Edmund\.|if you did not write to Sir Edmund, sir/);
+      for (const l of all(t)) if (/Would you do it\?/.test(l.words)) asking.add(l.words);
+      if (spring === "sent" && t.end === "step") expect(ENDS.step.after({ letter: t.letter, trust: 0, killed: 0, ship: "Pelican", spring }, false).join(" ")).not.toMatch(/name is on the list/);
+    }
+    expect(asking.size).toBeGreaterThan(0); for (const w of asking) expect(w).toMatch(/ask him again/);
+  });
+  it("the captain who was told not to ask before the new year says that it is the new year", () => {
+    const says = (spring?: "sent" | "refused") => MOMENTS.word.says({ letter: "named", trust: 1, killed: 0, ship: "Pelican", spring }).map((x) => x.words).join("\n");
+    expect(says("sent")).toMatch(/not to ask again before the new year\. It is the new year/); expect(says("refused")).toMatch(/ask him again/); expect(says()).toMatch(/^I will write to him tonight/);
+  });
+  it("ends as often each way as it did, for only the words are changed", () => { expect(shares(everyPath("sent"))).toEqual(shares(everyPath())); });
+  it("not asked for, nothing is said of it", () => { for (const { talk: t } of everyPath()) expect(all(t).map((l) => l.words).join("\n")).not.toMatch(/a step for me|new year/); });
+});
+
 describe("how the talk goes", () => {
   it("opens in the inn on the captain's letter, with three things to say", () => {
     const f = talkFrame(talk("leftout"));

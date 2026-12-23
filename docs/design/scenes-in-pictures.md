@@ -177,10 +177,10 @@ on the morning table so: 4 minutes on the processor alone, for each day.
 
 ## The sound
 
-Made in the browser, and **never yet heard by whoever made it, who has no means of hearing.** `npx tsx tools/scene/listen.ts <folder>` records it and measures
+Made in the browser, and **never heard by whoever made it, who has no means of hearing.** `npx tsx tools/scene/listen.ts <folder>` records it and measures
 it: nothing clips, and the mute is silent. Measuring did find one fault, a click at the head of every knock,
 which was mended. Measured by pitch against the room's own murmur, the hail, the capstan and the canvas of the flagship getting under way could not have been heard at all; they were raised until each just stands clear
-(2026-12-23). Whether it sounds like a cabin is for a person to say.
+(2026-12-23). The user has since heard it: the hail, a shout across the water with no words in it, sounded like a horn, and was taken out. Whether the rest sounds like a cabin is for a person to say.
 
 ## Sources
 

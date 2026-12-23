@@ -33,8 +33,12 @@ describe("the slideshow's server", () => {
       return f.stood;
     };
     // The clerk's first wording owes the day to Mr Ashby; the third names nobody.
-    expect(await played("clean", "1")).toBe("praised");
+    expect(await played("clean", "1")).toMatch(/^praised/);
     expect(["leftout", "unprinted"]).toContain(await played("clean", "3"));
+  });
+  it("takes the word for his step asked for with the word for the letter, and the talk knows it", async () => {
+    const of = async (word: string) => JSON.parse((await ask(`/evening/new?talk=${word}`, "POST")).body).frame.said.join(" ");
+    expect(await of("praised-sent")).toMatch(/framed[^]*went up to their Lordships/); expect(await of("leftout-refused")).toMatch(/very clear account[^]*something to ask it on/); expect(await of("praised")).not.toMatch(/Lordships/);
   });
   it("tells the new lines of the talk in their order", async () => {
     const { frame } = JSON.parse((await ask("/evening/new?talk=leftout", "POST")).body);

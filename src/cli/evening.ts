@@ -20,7 +20,7 @@ import { extname, join, normalize } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { newCareer } from "../exercise/career.ts";
-import { asText, openTalk, step, frameLine } from "./talk.ts";
+import { asText, frameLine, letterFrom, openTalk, step } from "./talk.ts";
 import { dayOf, eveningFrame, eveningText, playEvening, startEvening, typed, type Evening } from "../exercise/evening.ts";
 import { OWN_WORDS_MOST } from "../exercise/letter.ts";
 import { askNobody, type Ask } from "../core/questions.ts";
@@ -75,7 +75,7 @@ export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null
     const send = (code: number, type: string, body: string | Buffer) => { res.writeHead(code, { "content-type": type, "cache-control": "no-cache" }); res.end(body); };
     if (url.pathname === "/evening/new" && req.method === "POST") {
       const day = DAYS.find((d) => d === url.searchParams.get("day")) ?? "costly", talk = url.searchParams.get("talk"), id = String(next++);
-      open.set(id, Promise.resolve(talk === null ? anEvening(eveningOf(day, !!ask), ask ?? askNobody) : aTalk(openTalk(["--letter", LETTERS.find((l) => l === talk) ?? "named"]), ask)));
+      open.set(id, Promise.resolve(talk === null ? anEvening(eveningOf(day, !!ask), ask ?? askNobody) : aTalk(openTalk(["--letter", letterFrom(talk) ? talk : "named"]), ask)));
       if (open.size > 50) open.delete(open.keys().next().value!);
       return void reply(id).then((r) => send(200, TYPES[".json"]!, r));
     }
