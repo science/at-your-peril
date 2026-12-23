@@ -3,6 +3,7 @@
  * real ones, by the two calls the evening's page makes (src/cli/evening.ts).
  *   npx tsx tools/slides/stand-in.ts [--port 5182] [--root <folder of the built page>]
  * Nothing the captain writes is sent anywhere, unless SLIDES_LIVE=1 is set: then Jev reads it, which is paid for.
+ * Live, it is open to this machine only, unless SLIDES_EVERYWHERE=1 is set too: for a VM whose page is looked at from its host.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
@@ -100,7 +101,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   let left = Number(process.env.SLIDES_ASKS ?? 600);
   const ask: typeof jev = jev && (async (about, questions) => (left-- > 0 ? jev(about, questions) : null));
   if (process.env.SLIDES_LIVE === "1" && !ask) { console.error("SLIDES_LIVE=1, but there is no key for Jev: TYPESAFE_API_KEY, or credentials/env.production in this folder."); process.exit(1); }
-  standIn(at("--root", join(import.meta.dirname, "dist")), ask ? { letter: ask, talk: readerOf(ask) } : {}).listen(port, process.env.SLIDES_LIVE === "1" ? "127.0.0.1" : "0.0.0.0", () => {
+  standIn(at("--root", join(import.meta.dirname, "dist")), ask ? { letter: ask, talk: readerOf(ask) } : {}).listen(port, process.env.SLIDES_LIVE === "1" && process.env.SLIDES_EVERYWHERE !== "1" ? "127.0.0.1" : "0.0.0.0", () => {
     console.log(`The slideshow (Ctrl+C ends it). ${ask ? "What the captain writes himself is read by Jev, and paid for." : "Offline: nothing is sent to Jev."}`);
     for (const [q, what] of [["day=costly", "the letter, after a costly day"], ["day=clean", "after a clean one"], ["day=unboarded", "nobody boarded"], ["day=unboarded-hole", "nobody boarded, and a shot through the cabin"], ["talk=praised", "the talk, the letter having praised him"], ["talk=named", "his name in the letter"], ["talk=leftout", "the letter having left him out"], ["talk=blamed", "the letter having blamed him"], ["day=costly&then=rooms", "the letter, and the winter after in the rendered rooms (port 5190)"], ["day=costly&then=/?talk=", "the letter, and the winter after here"]]) console.log(`  http://localhost:${port}/?${q}`.padEnd(46), what);
   });
