@@ -1,11 +1,12 @@
 /**
  * The evening after the first command (docs/design/scenes-in-pictures.md): what the cabin may show, and the letter to
- * the admiral composed by choices. Tried on two real days, played by tools/scene/days/play.ts and trimmed.
+ * the admiral written a matter at a time. Tried on two real days, played by tools/scene/days/play.ts and trimmed.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { newCareer } from "../../src/exercise/career.ts";
-import { dayOf, eveningFrame, eveningText, sayEvening, startEvening, type Evening } from "../../src/exercise/evening.ts";
+import { askNobody, type Ask } from "../../src/core/questions.ts";
+import { dayOf, eveningFrame, eveningKept, eveningOpened, eveningText, LETTER_ENDED, playEvening, sayEvening, startEvening, typed, type Evening } from "../../src/exercise/evening.ts";
 import type { World } from "../../src/orders/world.ts";
 
 const world = (name: string): World => JSON.parse(readFileSync(new URL(`../../tools/scene/days/${name}.json`, import.meta.url), "utf8")).world;
@@ -69,59 +70,108 @@ describe("the day as the cabin shows it", () => {
   });
 });
 
-describe("the letter, by choices", () => {
-  it("goes from the ladder to the answer by what a player could type", () => {
+/** Jev's answers made up: an insult where the word "fool" is, and a boast everywhere. */
+const asks: string[][] = [];
+const jev: Ask = async (about, q) => {
+  asks.push(Object.keys(q));
+  if ("insult" in q) return { insult: /fool/.test(Object.values(about)[0]!) ? 0.95 : 0.02, threat: 0, nonsense: 0 } as never;
+  const sure = (x: string) => ({ choice: x, probabilities: { [x]: 0.95 } });
+  return { chief: sure("self"), boast: 1.9, humble: 0, ask: sure("nothing"), fault: sure("denied"), dead: 1 } as never;
+};
+const played = async (e: Evening, ...lines: string[]) => { for (const l of lines) e = await playEvening(e, l, jev); return e; };
+const answer = (e: Evening) => eveningFrame(e).answer!.map((p) => p.words).join(" ");
+const again = () => asks.splice(0);
+
+describe("the letter, a matter at a time", () => {
+  it("goes from the ladder to the answer by what a player could type, and asks Jev nothing for the clerk's wordings", async () => {
+    again();
     let e = evening("costly");
-    const beats = [e.beat];
-    for (const l of ["", "", "1", "1 3", "1", "1", "", "", ""]) { e = sayEvening(e, l); if (beats.at(-1) !== e.beat) beats.push(e.beat); }
-    expect(beats).toEqual(["below", "about", "how", "whom", "fault", "ask", "seal", "answer", "done"]);
+    const beats = [e.beat], questions: string[] = [];
+    for (const l of ["", "", "1", "2", "1", "2", "1", "1", "", "", ""]) { e = await playEvening(e, l, jev); if (beats.at(-1) !== e.beat) beats.push(e.beat); const q = eveningFrame(e).question; if (q) questions.push(q); }
+    expect(beats).toEqual(["below", "about", "letter", "whole", "seal", "answer", "done"]);
+    expect(questions).toHaveLength(5);
+    expect(asks).toEqual([]);
+    expect(e.reading).toMatchObject({ manner: "plain", credit: "people", fault: "owned", dead: "felt", asked: "nothing" });
   });
-  it("tells that the brig struck and the lugger got away", () => {
-    for (const how of ["1", "2", "3"]) {
-      const s = words(play(evening("costly"), "", "", how));
-      expect(s).toContain("Vigilante");
-      expect(s).toMatch(/Furet/);
-      expect(s).toContain("fifteen killed and thirty-eight wounded");
-    }
+  it("asks of the fault only when there was one, and of the dead only when there were any", () => {
+    const w = world("clean");
+    w.ships[0]!.rulings!.killed = 0;
+    const said = (e: Evening) => { let n = 0; for (e = play(e, "", ""); e.beat === "letter"; e = sayEvening(e, "1")) n++; return n; };
+    expect(said(evening("costly"))).toBe(5);
+    expect(said(startEvening(career(), dayOf(w)!))).toBeLessThan(5);
   });
-  it("tells the same facts differently as he chooses to tell them", () => {
-    const told = ["1", "2", "3"].map((h) => words(play(evening("costly"), "", "", h)));
-    expect(new Set(told).size).toBe(3);
-    expect(told[1]!.length).toBeGreaterThan(told[0]!.length);
+  it("has its close and his name on the sheet from the first question", () => {
+    const f = eveningFrame(play(evening("costly"), "", ""));
+    expect(f.sheet.map((p) => p.kind)).toEqual(["head", "salute", "body", "close", "sign"]); expect(f.asks).toEqual({ at: 3 });
   });
-  it("names up to two officers and no more, and moves on only for a choice it was offered", () => {
-    const at = play(evening("costly"), "", "", "1");
-    expect(sayEvening(at, "1 2 3").beat).toBe("whom");
-    expect(sayEvening(at, "9").beat).toBe("whom");
-    const two = sayEvening(at, "1 3");
-    expect(words(two)).toContain("Mr Ashby");
-    expect(words(two)).toContain("Mr Penhallow");
+  it("offers whole wordings, and an act in brackets where nothing goes on the paper", () => {
+    const f = eveningFrame(play(evening("costly"), "", "", "1", "1"));
+    expect(f).toMatchObject({ own: true, hand: "captain", asks: { at: f.sheet.length - 2 } });
+    expect(f.choices![0]).toMatch(/Furet/);
+    expect(f.choices![2]).toBe("(Leave it out.)");
   });
-  it("asks about the fault only when there was one, and a fault left out is remembered by the man who kept the log", () => {
-    expect(play(evening("costly"), "", "", "1", "1").beat).toBe("fault");
-    expect(play(evening("clean"), "", "", "1", "1").beat).toBe("ask");
-    const out = play(evening("costly"), "", "", "1", "1", "2", "1", "", "", "");
-    expect(out.career.ledger.some((x) => x.when === "first-command-evening" && /Furet/.test(x.cause))).toBe(true);
-    expect(eveningFrame(play(evening("costly"), "", "", "1", "1", "2", "1", "", "")).answer!.map((p) => p.words).join(" ")).toMatch(/Furet/);
+  it("puts his own words on the paper as he wrote them, asking first only whether an officer could send them, and reads the whole once", async () => {
+    again();
+    const e = await played(evening("costly"), "", "", "= I beat her   alone. ", "1", "3", "1", "1");
+    expect(words(e)).toContain("I beat her alone.");
+    expect(asks).toEqual([["insult", "threat", "nonsense"]]);
+    const sealed = await played(e, "1");
+    expect(asks).toHaveLength(2);
+    expect(sealed.reading).toMatchObject({ manner: "boastful", fault: "denied" });
+    expect(answer(await played(sealed, ""))).toMatch(/Phaeton.*drawer/);
+    expect((await played(sealed, "", "")).career).toMatchObject({ firstLetter: { printed: "not", reading: { fault: "denied" } }, gazetted: [] });
   });
-  it("keeps his letter and the answer in his papers", () => {
-    const e = play(evening("costly"), "", "", "2", "1 3", "1", "2", "", "", "");
+  it("stops him once at words no officer could send, and sends them if he insists: superseded, and his career ended", async () => {
+    const at = await played(evening("costly"), "", ""), stopped = await played(at, "=You old fool.");
+    expect(eveningFrame(stopped)).toMatchObject({ beat: "letter", stop: expect.stringContaining("stopped writing"), asks: { now: "You old fool." } });
+    expect(words(stopped)).not.toContain("fool");
+    expect(eveningFrame(await played(stopped, "=I closed with her, and she struck.")).stop).toBeUndefined();
+    const on = await played(stopped, "=You old fool.");
+    expect(eveningFrame(on).lines.join(" ")).toMatch(/writes it very fair/);
+    const end = await played(on, "1", "1", "1", "1", "1", "");
+    expect(answer(end)).toMatch(/superseded in the command of the Pelican/);
+    expect((await played(end, "")).career).toMatchObject({ ended: LETTER_ENDED, path: [] });
+  });
+  it("may be mended in any matter when it is all written, begun from the words that stand there", async () => {
+    const e = await played(evening("costly"), "", "", "1", "1", "1", "1", "1", "3"), f = eveningFrame(e);
+    expect(f.beat).toBe("letter");
+    expect(f.asks!.now).toMatch(/I owe the day to Mr Ashby/);
+    expect(f.sheet[f.asks!.at]!.words).toMatch(/Furet/);
+    const mended = await played(e, "2");
+    expect(mended.beat).toBe("whole");
+    expect(words(mended)).toMatch(/The people stood to their guns/); expect(words(mended)).not.toMatch(/I owe the day/);
+  });
+  it("never loses what he wrote when nobody answers: it goes as it is, read by the clerk's nearest wording", async () => {
+    let e = evening("costly");
+    for (const l of ["", "", "1", "=The people stood to their guns, and it is to them that she struck.", "1", "1", "1", "1"]) e = await playEvening(e, l, askNobody);
+    expect(e.beat).toBe("seal"); expect(words(e)).toContain("it is to them that she struck"); expect(e.reading!.credit).toBe("people");
+  });
+  it("without a key takes the clerk's wordings only, and says why", () => {
+    const e = play(startEvening(career(), dayOf(world("costly"))!, false), "", "");
+    expect(eveningFrame(e).own).toBe(false); expect(sayEvening(e, "=Mine.")).toBe(e); expect(eveningText(e).join(" ")).toMatch(/need a key/);
+  });
+  it("lets the clerk copy it fair before it is sealed", async () => {
+    const f = eveningFrame(await played(evening("costly"), "", "", "1", "1", "1", "1", "1", "1"));
+    expect(f).toMatchObject({ beat: "seal", hand: "clerk" }); expect(f.sheet.at(-1)).toMatchObject({ kind: "sign", words: "James Darrow" }); expect(f.steps).toHaveLength(4);
+  });
+  it("keeps both letters in his papers, and a fault left out is remembered by the man who kept the log", async () => {
+    const e = await played(evening("costly"), "", "", "2", "1", "3", "1", "2", "1", "", "");
     expect(e.career.letters.map((l) => l.from)).toEqual(["James Darrow", "Admiral Sir Edmund Carrow"]);
     expect(e.career.letters[0]!.lines.join(" ")).toContain("fifteen killed");
+    expect(e.career.ledger.some((x) => x.when === "first-command-evening" && /Furet/.test(x.cause))).toBe(true);
   });
-  it("raises a named man's regard by one, and the man recommended by two", () => {
-    const r = (e: Evening, role: string) => e.career.people.find((p) => p.role === role)!.regard;
-    const start = evening("costly"), end = play(start, "", "", "1", "1 3", "1", "2", "", "", "");
-    expect(r(end, "first-lieutenant") - r(start, "first-lieutenant")).toBe(2);
-    expect(r(end, "master") - r(start, "master")).toBe(1);
+  it("can be put down between any two lines and taken up again", async () => {
+    let e = evening("costly");
+    for (const l of ["", "", "=I took her.", "2", "1", "1", "1", "1", "", ""]) e = await playEvening(eveningOpened(JSON.parse(JSON.stringify(eveningKept(e))), true), l, jev);
+    expect(e.beat).toBe("done"); expect(e.career.evening).toBeUndefined(); expect(e.career.letters).toHaveLength(2);
   });
-  it("speaks of the printer only when the letter is going to be printed", () => {
-    const answer = (name: string, ...ls: string[]) => eveningFrame(play(evening(name), ...ls, "")).answer!.map((p) => p.words).join(" ");
-    expect(answer("costly", "", "", "2", "1", "1", "1")).not.toMatch(/printer|Gazette/);
-    expect(answer("clean", "", "", "2", "1", "1")).toMatch(/printer/);
+  it("takes words typed at the terminal as his own, and = alone as the same words again", async () => {
+    const at = await played(evening("costly"), "", "");
+    expect([typed(at, "2"), typed(at, ""), typed(at, "She struck."), typed(at, "=She struck.")]).toEqual(["2", "", "=She struck.", "=She struck."]);
+    expect(typed(await played(at, "=You fool."), "=")).toBe("=You fool.");
   });
-  it("fits on the sheet, at its longest", () => {
-    for (const name of ["costly", "clean"]) expect(words(play(evening(name), "", "", "2", "1 2", "1", "2")).split(/\s+/).length).toBeLessThan(245);
+  it("fits on the sheet, at its longest in the clerk's words", () => {
+    for (const name of ["costly", "clean"]) expect(words(play(evening(name), "", "", "2", "1", "2", "2", "3")).split(/\s+/).length).toBeLessThan(245);
   });
 });
 
@@ -132,7 +182,9 @@ describe("what the page is sent", () => {
       seen.push(e);
       const f = eveningFrame(e);
       if (e.beat === "done") return;
-      for (const l of f.choices ? f.choices.map((_, i) => String(i + 1)) : [""]) go(sayEvening(e, l));
+      // Each choice of each matter, the rest taken as they come: every frame there can be, and not every letter.
+      if (e.beat !== "letter") return go(sayEvening(e, f.choices ? "1" : ""));
+      for (const [i] of f.choices!.entries()) { const next = sayEvening(e, String(i + 1)); if (i) seen.push(next); else go(next); }
     };
     go(evening(name));
     return seen;
@@ -148,6 +200,6 @@ describe("what the page is sent", () => {
     const t = eveningText(play(evening("costly"), "", "")).join("\n");
     expect(t).toContain("1. ");
     expect(eveningText(play(evening("costly"), "")).join("\n")).toMatch(/six-pounder/);
-    expect(eveningText(play(evening("costly"), "", "", "1", "1", "1", "1", "", "")).join("\n")).toContain("E. Carrow");
+    expect(eveningText(play(evening("costly"), "", "", "1", "1", "1", "1", "1", "1", "")).join("\n")).toContain("E. Carrow");
   });
 });

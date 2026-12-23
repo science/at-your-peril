@@ -19,7 +19,7 @@ import { gameSeed, npmKept, parseArgs, seedLine } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
-import { flowLine, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
+import { flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { openWeek, weekLine, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
 import { freshenPages, gamePages, npmBuild, pagesLines } from "./page-age.ts";
 import { papers } from "../exercise/papers.ts";
@@ -27,6 +27,8 @@ import { SCENARIOS } from "./scenarios.ts";
 import { CAREER_ENTRY, chooseLevel } from "./levels.ts";
 import { startLevel } from "./game.ts";
 import { ClaudeInterpreter } from "../command/model.ts";
+import { askJev } from "../command/ask.ts";
+import { askNobody } from "../core/questions.ts";
 import { TypeSafeClassifier } from "../command/jev.ts";
 import { orderTiers } from "./tiers.ts";
 import { loadKeys } from "../command/keys.ts";
@@ -97,6 +99,9 @@ async function main(argv: string[]): Promise<void> {
   };
 
   /** His papers, at the menu (the-career-frame.md, "The papers"). */
+  /** Who reads what the captain writes himself, in his letters: Jev, with a key; nobody without. */
+  const ask = !args.offline && loadKeys().typesafe ? askJev({ failed: (e) => console.error(`(Jev did not answer: ${e.message}. Your letter goes as you wrote it, and is read by the clerk's nearest wording.)`) }) : null;
+
   const papersAtMenu = (): string[] => {
     try {
       const c = args.save ? careerStore(args.save).load() : null;
@@ -126,7 +131,7 @@ async function main(argv: string[]): Promise<void> {
   /** The career saved under --save, opened at the step it stands at (the-career-frame.md, "The career flow"). */
   const toCareer = async (before: string[] = []): Promise<boolean> => {
     let r: ReturnType<typeof openCareer>;
-    try { r = openCareer(args.save ? careerStore(args.save) : null); } catch (err) {
+    try { r = openCareer(args.save ? careerStore(args.save) : null, { own: !!ask }); } catch (err) {
       print([`(Could not read the career: ${(err as Error).message})`]);
       return false;
     }
@@ -227,7 +232,7 @@ async function main(argv: string[]): Promise<void> {
       return;
     }
     if (flow) {
-      if (!(await follow(flowLine(flow, line)))) showMenu();
+      if (!(await follow(await flowSaid(flow, line, ask ?? askNobody)))) showMenu();
       return;
     }
     if (week) {

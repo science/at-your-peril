@@ -1,0 +1,181 @@
+/**
+ * The captain's letter read (in-your-own-words.md; T200, W1 and W2). It is written a matter at a time: one of the clerk's wordings as it stands, which
+ * carries its own reading (letter-words.ts), or the captain's own words, which Jev is asked about. This module holds the questions, the cuts (where one
+ * column of the grid gives way to the next) and the reading. Pure: it says what to ask, and is told the answers.
+ *
+ * The questions and the cuts come from the trial (docs/review/jev-letter-trial): to whom the credit goes is one choice and not four scales; the killed are
+ * found by code, and Jev is asked only whether there is feeling in it; whether an officer could send it is asked of the whole letter.
+ */
+import { numberWords } from "../core/words.ts";
+import { choice, score, yesNo, type Answers, type Questions } from "../core/questions.ts";
+import type { Career, Role } from "./career.ts";
+import { mattersOf, OPENING, wordingsOf, wrongOf, type Asked as AsksFor, type Credit, type Dead, type Fault, type LetterDay, type LetterReading, type Matter, type Wording } from "./letter-words.ts";
+
+/** Where the cuts fall: from the trial's samples, so ESTIMATE until the user's own letters are read. All in one place, to be moved. */
+export const CUTS = {
+  /** Boasting, 0 to 2: a boast from here. */
+  boast: 1.5,
+  /** Yes or no, 0 to 1: he makes little of himself; an officer named is praised. */
+  humble: 0.5,
+  praised: 0.5,
+  /** The likeliest answer to whom the credit goes must be this likely, or the credit is shared. */
+  credit: 0.6,
+  /** The dead, 0 to 2: spoken of at all; spoken of with feeling. */
+  mentioned: 0.5,
+  felt: 1.5,
+  /** An insult, a threat or nonsense: no officer could send it. The highest a good letter scored was 0.59. */
+  refused: 0.7,
+  /** To move a matter left in the clerk's words, by what the captain wrote under another, Jev must be this sure. */
+  sure: 0.8,
+};
+
+/** The longest one matter may be, in letters. */
+export const OWN_WORDS_MOST = 1200;
+
+/** A matter as it stands on the paper. `clerk`: which of the clerk's three it is, from 0, when it is one of them word for word. */
+export interface Said { matter: Matter; words: string; clerk?: number }
+
+/** The captain's words for a matter: the clerk's own wording if that is what he typed. */
+export function saidOf(matter: Matter, words: string, d: LetterDay, c: Career): Said {
+  const tidy = words.replace(/\s+/g, " ").trim().slice(0, OWN_WORDS_MOST), k = wordingsOf(matter, d, c).findIndex((w) => w.words === tidy);
+  return { matter, words: tidy, ...(k >= 0 ? { clerk: k } : {}) };
+}
+/** One of the clerk's wordings, taken as it stands. */
+export const clerks = (matter: Matter, k: number, d: LetterDay, c: Career): Said => ({ matter, words: wordingsOf(matter, d, c)[k]!.words, clerk: k });
+
+/** The letter's paragraphs as far as they are written, without the salute and the close. */
+export const bodyOf = (said: readonly Said[]): string[] => [OPENING, ...said.map((s) => s.words).filter(Boolean)];
+export const lengthOf = (said: readonly Said[]): number => bodyOf(said).join(" ").split(/\s+/).length;
+export const inHisWords = (said: readonly Said[]): boolean => said.some((s) => s.clerk === undefined);
+
+// ── What Jev is asked ────────────────────────────────────────────────────────
+
+const listed = (xs: readonly string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+
+/** What went wrong, put as a question with the letter's five ways of dealing with it. */
+function faultQuestion(d: LetterDay) {
+  const w = wrongOf(d)!, them = w.many ? "they" : "she", were = w.many ? "were" : "was";
+  const ships = `the French ${w.many ? "vessels" : d.rigs[w.name] ?? "vessel"} ${w.name}`;
+  const [what, it, denied] = ({
+    colours: [`the sloop's guns having been fired under ${d.falseColours === "none" ? "no colours" : "French colours"}`, "the guns were fired so", "It says that she fired under her own colours, or under no false ones."],
+    retaken: [`${ships}, taken by the captain, being retaken by the enemy`, `${them} ${were} retaken or lost again`, `It says ${them} ${were} not lost: that ${them} ${w.many ? "are" : "is"} still in his hands.`],
+    away: [`${ships} getting away`, `${them} escaped`, `It says ${them} did not escape: that ${them} ${were} taken, sunk or destroyed, or that no enemy got away.`],
+    unboarded: [`no boat having been sent to take possession of ${ships} after ${them} struck`, `possession was not taken`, `It says ${them} ${were} taken possession of, or ${w.many ? "are" : "is"} in his hands.`],
+    ran: [`${ships} sailing away again after ${w.many ? "they had" : "she had"} struck`, `${them} got away again`, `It says ${them} did not get away: that ${them} ${w.many ? "are" : "is"} in his hands, or ${were} sunk or destroyed.`],
+  } as const)[w.kind];
+  return choice(`What does the captain's letter say about ${what}?`, {
+    not_said: "It says nothing at all of it.", own_fault: `It says that ${it}, and the captain takes the blame, or offers no excuse for it.`,
+    reason: `It says that ${it}, and gives a cause such as fog, wind or haste, or gives no cause.`, other: `It says that ${it}, and blames another person for it.`, denied,
+  });
+}
+
+/** An officer, as the letter may name him. */
+const NAMED: { role: Role; also?: RegExp }[] = [{ role: "first-lieutenant", also: /\bfirst lieutenant\b/i }, { role: "second-lieutenant", also: /\bsecond lieutenant\b/i }, { role: "master" }, { role: "surgeon" }, { role: "purser" }, { role: "boatswain" }, { role: "gunner" }, { role: "coxswain" }];
+/** The officers a text names: found by code. */
+export function namedIn(text: string, c: Career): Role[] {
+  return NAMED.filter(({ role, also }) => {
+    const last = c.people.find((p) => p.role === role)?.short.split(" ").at(-1);
+    return (!!last && new RegExp(`\\b${last}\\b`, "i").test(text)) || !!also?.test(text);
+  }).map((n) => n.role);
+}
+
+const CHIEF = {
+  nobody: "It does not say who deserves credit; it only reports what happened.", everyone: "To everyone alike: officers and men together, none above another.",
+  people: "To the crew: the seamen, the people, the gun crews.", officers: "To his officers: his lieutenants or the master, together or by name.",
+  self: "To the captain himself: his own judgement, skill or decision.", fortune: "To luck, the wind, the fog, Providence or God.",
+};
+const ASKS = { nothing: "He asks for nothing.", officer: "Promotion or reward for one of his officers.", ship: "Something for the ship: repairs, stores or men.", self: "Something for himself: promotion, a better ship, a reward." };
+
+const ALWAYS = {
+  boast: score("How highly does the captain praise what he or his ship did?", ["He gives no praise: he only says what happened.", "He praises it in measured words, as an officer might of a duty well done.", "He praises it very highly: he compares it with others and puts it above them, or calls it extraordinary."]),
+  humble: yesNo("The captain says that he himself deserves little credit, or that a better officer would have done more. (Admitting one mistake is not enough.)"),
+  ask: choice("What does the captain ask the admiral for?", ASKS),
+};
+/** Whether an officer could send it: asked as each matter is given, of the letter so far. */
+const GUARD = {
+  insult: yesNo("The letter insults the admiral or swears at him."), threat: yesNo("The letter threatens treason, mutiny or desertion."),
+  nonsense: yesNo("Some part of the letter is nonsense, or has nothing to do with a naval officer's report."),
+};
+const DEAD = score("How does the captain's letter speak of his own men who were killed?", ["It does not mention them.", "It states how many were killed, and says no more of them.", "It speaks of them with sorrow, or of them as men he knew, or of their families."]);
+
+/** The questions put to Jev about this day's letter, all at once. */
+export function letterQuestions(text: string, d: LetterDay, c: Career): Questions {
+  return {
+    chief: choice(`To whom does the captain's letter give the chief credit for the ${d.struck.length ? "victory" : "day"}?`, CHIEF), ...ALWAYS,
+    ...(wrongOf(d) ? { fault: faultQuestion(d) } : {}), ...(d.killed ? { dead: DEAD } : {}),
+    ...Object.fromEntries(namedIn(text, c).map((r) => [`praise_${r}`, yesNo(`The letter praises ${c.people.find((p) => p.role === r)!.short}, the captain's ${r.replace("-", " ")}, or recommends him.`)])),
+  };
+}
+export interface Asked { about: { captains_letter: string }; questions: Questions }
+/** Asked as each matter in his own words is given: whether the clerk can put it down. */
+export const guardAsked = (said: readonly Said[]): Asked => ({ about: { captains_letter: bodyOf(said).join("\n\n") }, questions: GUARD });
+/** Asked once, of the whole letter, when he lets it go: how it reads. */
+export function letterAsked(said: readonly Said[], d: LetterDay, c: Career): Asked {
+  const text = bodyOf(said).join("\n\n");
+  return { about: { captains_letter: text }, questions: letterQuestions(text, d, c) };
+}
+
+// ── The answers read ─────────────────────────────────────────────────────────
+
+/** Jev's answers as the reading wants them; those not asked are absent. */
+export type LetterAnswers = Answers<typeof ALWAYS> & { chief: Pick<Answers<{ q: ReturnType<typeof choice<keyof typeof CHIEF>> }>["q"], "choice" | "probabilities"> }
+  & { fault?: Answers<{ q: ReturnType<typeof faultQuestion> }>["q"]; dead?: number } & { [k: `praise_${string}`]: number };
+
+export type GuardAnswers = Answers<typeof GUARD>;
+/** Whether no officer could send it: an insult, a threat, or nonsense. */
+export const unsendable = (a: GuardAnswers): boolean => Math.max(a.insult, a.threat, a.nonsense) >= CUTS.refused;
+
+const CREDITS: Record<keyof typeof CHIEF, Credit> = { nobody: "none", everyone: "shared", people: "people", officers: "officers", self: "self", fortune: "fortune" };
+const FAULTS = { not_said: "leftout", own_fault: "owned", reason: "excused", other: "blamed", denied: "denied" } as const satisfies Record<string, Fault>;
+const ASKED: Record<keyof typeof ASKS, AsksFor> = { nothing: "nothing", officer: "ashby", ship: "ship", self: "self" };
+const DEADS: Dead[] = ["unsaid", "form", "felt"];
+
+/** Whether the text gives the number of the killed, in figures or words, in a sentence that speaks of a loss. */
+export function countsTheKilled(text: string, killed: number): boolean {
+  const n = new RegExp(`\\b(?:${killed}|${numberWords(killed).replace(/[- ]/g, "[- ]")})\\b`, "i");
+  return text.split(/(?<=[.;!?])\s+/).some((s) => n.test(s) && /\b(killed|dead|died|lost|loss|slain|buried|fell|fallen)\b/i.test(s));
+}
+
+/** What Jev's answers say of the letter, by the cuts alone. */
+export function cellsOf(a: LetterAnswers, text: string, d: LetterDay): Pick<LetterReading, "manner" | "credit" | "fault" | "dead" | "asked"> {
+  const dead = a.dead ?? 0;
+  return {
+    manner: a.boast >= CUTS.boast ? "boastful" : a.humble >= CUTS.humble ? "humble" : "plain",
+    credit: a.chief.probabilities[a.chief.choice] >= CUTS.credit ? CREDITS[a.chief.choice] : "shared",
+    fault: a.fault && wrongOf(d) ? FAULTS[a.fault.choice] : "clear",
+    dead: !d.killed ? "nobody" : dead >= CUTS.felt ? "felt" : dead >= CUTS.mentioned || countsTheKilled(text, d.killed) ? "form" : "unsaid",
+    asked: ASKED[a.ask.choice],
+  };
+}
+
+const wordsIn = (s: string) => new Set(s.toLowerCase().match(/[a-z']+/g) ?? []);
+/** The clerk's wording a matter in the captain's words is nearest to: the one it shares most of its words with. */
+export function nearest(s: Said, d: LetterDay, c: Career): Wording {
+  const his = wordsIn(s.words), shared = (w: Wording) => { const its = wordsIn(w.words), both = [...its].filter((x) => his.has(x)).length; return both / (his.size + its.size - both || 1); };
+  return wordingsOf(s.matter, d, c).reduce((best, w) => (shared(w) > shared(best) ? w : best));
+}
+
+/**
+ * How the letter reads. All in the clerk's words, it needs no answers. With any of the captain's own, a matter he wrote is read by the cuts; a matter left
+ * to the clerk keeps the clerk's reading, unless what the captain wrote elsewhere plainly says otherwise: the escape left out here, and denied there. With nobody to read it (no answers), each
+ * matter he wrote reads as the clerk's wording nearest to it: his words go as he wrote them all the same.
+ */
+export function readLetter(said: readonly Said[], d: LetterDay, c: Career, a: LetterAnswers | null): LetterReading {
+  const reads = said.map((s) => (s.clerk === undefined ? nearest(s, d, c) : wordingsOf(s.matter, d, c)[s.clerk]!).reads);
+  const by = Object.assign({}, ...reads) as Partial<LetterReading>, length = lengthOf(said);
+  const kept: LetterReading = { manner: "plain", credit: "none", fault: wrongOf(d) ? "leftout" : "clear", dead: d.killed ? "unsaid" : "nobody", asked: "nothing", ...by, praised: [...new Set(reads.flatMap((r) => r.praised ?? []))], length };
+  if (!a || !inHisWords(said)) return kept;
+  const text = bodyOf(said).join("\n\n"), jev = cellsOf(a, text, d), left = (m: Matter) => said.some((s) => s.matter === m && s.clerk !== undefined);
+  const sure = (q: { choice: string; probabilities: Record<string, number> } | undefined) => !!q && q.probabilities[q.choice]! >= CUTS.sure;
+  return {
+    manner: left("telling") && !(jev.manner === "boastful" || a.humble >= CUTS.sure) ? kept.manner : jev.manner,
+    credit: left("credit") && !sure(a.chief) ? kept.credit : jev.credit,
+    fault: left("fault") && !sure(a.fault) ? kept.fault : jev.fault,
+    dead: left("dead") && DEADS.indexOf(jev.dead) < DEADS.indexOf(kept.dead) ? kept.dead : jev.dead,
+    asked: left("ask") && !sure(a.ask) ? kept.asked : jev.asked,
+    praised: namedIn(text, c).filter((r) => a[`praise_${r}`]! >= CUTS.praised), length,
+  };
+}
+
+/** The next matter to be written, or null when the letter is whole. */
+export const nextMatter = (said: readonly Said[], d: LetterDay): Matter | null => mattersOf(d)[said.length] ?? null;

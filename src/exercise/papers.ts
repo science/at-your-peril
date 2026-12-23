@@ -95,6 +95,7 @@ export function papers(c: Career): string[] {
   if (!c.letters.length) out.push("  None yet kept.");
   for (const l of [...c.letters].reverse()) {
     out.push(...wrap(`${l.date}, from ${l.from} to ${l.to}:`, "    ", "  "));
+    if (l.whole) { for (const p of l.lines) out.push(...wrap(p, "    ", "    ")); continue; }
     const body = l.lines.join(" ").replace(/\s+/g, " ").trim();
     out.push(...wrap(body.length > 300 ? `${body.slice(0, 297).replace(/\s+\S*$/, "")} ...` : body, "    ", "    "));
   }

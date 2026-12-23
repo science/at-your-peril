@@ -28,6 +28,7 @@ import { menuLines, migrateLevelRecord, newLevelRecord, recordResult, type Level
 import { SCENARIOS } from "./scenarios.ts";
 import { nextCareerSeed, DEFAULT_NAME, migrateCareer, newCareer, broughtBack, type Career } from "../exercise/career.ts";
 import { drawSeed, gameSeed } from "./args.ts";
+import { dayOf, eveningKept, startEvening } from "../exercise/evening.ts";
 import { firstCommandLetter, firstCommandOutcome, firstCommandTreatment, heavyLoss, recordFirstCommand } from "../exercise/first-command.ts";
 import { recordAttempt, recordOutcome } from "../exercise/standing.ts";
 
@@ -158,6 +159,7 @@ export interface CareerKeeper {
  */
 export function keepCareer(s: Session, store: CareerStore): CareerKeeper {
   if (!beginCareerDay(store)) return { practice: true, quit: () => "practice" };
+  s.ownLetter = true;
   const t0 = s.clock.world.t;
   let written = false;
   s.observers.push((w) => {
@@ -227,10 +229,14 @@ export function beginCareerDay(store: CareerStore): boolean {
   return true;
 }
 
-/** The convoy's day ended: what was done written into the career as the first command's outcome. */
+/**
+ * The convoy's day ended: what was done written into the career as the first command's outcome. The evening is then to be played, in which he writes his
+ * letter to the admiral (T200, W4); with the sloop taken he has no cabin to write it in, and the clerk's letter stands.
+ */
 export function writeCareerDay(store: CareerStore, w: World): void {
-  const c = recordFirstCommand(store.load() ?? newCareer(DEFAULT_NAME), w);
-  store.save(recordOutcome(c, "first-command", firstCommandOutcome(w), { letter: firstCommandLetter(c, w), heavyLoss: heavyLoss(w), people: firstCommandTreatment(w) }));
+  const c = recordFirstCommand(store.load() ?? newCareer(DEFAULT_NAME), w), day = dayOf(w);
+  const out = recordOutcome(c, "first-command", firstCommandOutcome(w), { ...(day ? {} : { letter: firstCommandLetter(c, w) }), heavyLoss: heavyLoss(w), people: firstCommandTreatment(w) });
+  store.save(day ? eveningKept(startEvening(out, day)) : out);
 }
 
 /** The day quit before it ended, after `played` seconds of it: an honest attempt written if long enough. */

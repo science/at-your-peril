@@ -27,6 +27,7 @@
  *   The same log and seed give the same game, so a match can be replayed and looked at afterwards
  *   (`npm start -- --replay <game> --viz`).
  */
+import type { Ask } from "../core/questions.ts";
 import type { RaidDay } from "./raid-level.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
 import type { CoveDay } from "./landing-level.ts";
@@ -51,6 +52,8 @@ export const MOVE_MINUTES = 10;
 export interface PlayOptions {
   /** Tests may skip working out par; a game must be resumed as it was begun. */
   par?: boolean;
+  /** Who reads what the captain writes himself in a letter; absent, nobody: it goes as he wrote it, read by the clerk's nearest wording. */
+  ask?: Ask;
 }
 
 /** The session for a level and seed: no save is kept, and nothing is journalled. */

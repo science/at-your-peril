@@ -71,8 +71,9 @@ function letters(c: Career): SceneScript {
   }
   return {
     id: "letters", place: "Plymouth, May 1796",
+    // His own letter written, answered and printed, or not, in the evening before (evening.ts): only the agent's is left to read.
     beats: [
-      { title: "The letters", lines: paragraphs(gazette[o] ?? gazette.gazetted!) },
+      ...(c.firstLetter ? [] : [{ title: "The letters", lines: paragraphs(gazette[o] ?? gazette.gazetted!) }]),
       { title: "The prize agent", lines: agent, question: "What do you write back?", choices },
     ],
   };

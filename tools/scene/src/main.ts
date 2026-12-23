@@ -252,7 +252,7 @@ async function show(was: EveningFrame["beat"] | null): Promise<void> {
   $("place").textContent = frame.beat === "below" || (frame.beat === "answer" && was !== "answer") ? frame.place : "";
   lines(...frame.lines);
   $("question").textContent = ""; $("choices").replaceChildren(); onward(null); chooseNumber = () => {};
-  const atPaper = ["how", "whom", "fault", "ask", "seal", "answer", "done"].includes(frame.beat);
+  const atPaper = ["letter", "whole", "seal", "answer", "done"].includes(frame.beat);
   if (frame.beat === "answer") {
     await dark(1, 1.2);
     from = null; now = undefined as unknown as Plate;

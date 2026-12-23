@@ -124,7 +124,7 @@ describe("ending the first command's day once both escorts have struck (T132)", 
     escortsStruck(w);
     const out = say(s, "quit");
     expect(w.convoy!.ended).toBe("made-port");
-    expect(out).toContain("Your letter to Admiral Sir Edmund Carrow");
+    expect(out).toContain("your letter to Admiral Sir Edmund Carrow is still to write");
     expect(out).not.toContain("left unfinished");
     expect(keeper.quit()).toBe("written");
     expect(store.now()!.missions["first-command"]?.outcome).toBe("gazetted");

@@ -19,17 +19,18 @@ function begin(dir: string) {
 }
 
 describe("the first command as the career's step", () => {
-  it("the day's end writes the outcome, the letter and the path: nothing done is empty, and the day stays ahead", () => {
+  it("the day's end writes the outcome and the path, and leaves him his letter to write: nothing done is empty, and the day stays ahead", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-career-"));
     careerStore("hale", dir).save(newCareer("Thomas Hale"));
     const r = begin(dir);
-    execute(r.session, "wait 370");
+    const said = execute(r.session, "wait 370").join("\n");
+    // The clerk's letter and the Admiral's answer are not printed: he writes his own, below (T200, W4).
+    expect(said).toMatch(/your letter to Admiral Sir Edmund Carrow is still to write/); expect(said).not.toMatch(/as your clerk wrote it|The Admiral's answer/);
     const c = careerStore("hale", dir).load()!;
     expect(c.missions["first-command"]).toEqual({ attempts: 1, honest: true, outcome: "empty" });
     expect(c.path[0]).toBe("first-command");
-    expect(c.letters).toHaveLength(1);
-    expect(c.letters[0]!.to).toBe("Admiral Sir Edmund Carrow");
-    expect(c.letters[0]!.lines.join(" ")).toContain("disappointed");
+    expect(c.letters).toEqual([]);
+    expect(c.evening).toMatchObject({ beat: "below", day: { verdict: "nothing", ended: "fog" } });
     expect(r.career!.quit()).toBe("written");
   });
 

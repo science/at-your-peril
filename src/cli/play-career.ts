@@ -23,7 +23,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { drawSeed, gameSeed, seedLine } from "./args.ts";
-import { flowLine, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
+import { flowLine, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { inspectCareer } from "./career.ts";
 import { GAMES_DIR, lookFile, moveFile, newGame, save, type PlayOptions } from "./play.ts";
 import { beginCareerDay, careerLevelSeed, careerStore, countCareerAttempt, raidPlayedOf, writeCareerDay, type CareerStore } from "./saves.ts";
@@ -33,6 +33,8 @@ import { anchorageEnded, anchorageOptionsFor, landingEnded, pickupEnded, raidEnd
 import { anchorageResult, GALE } from "./anchorage-level.ts";
 import { careerDaySeed, raidDayOf, raidOptionsFor } from "./raid-level.ts";
 import { pickupOptionsFor } from "./career-day.ts";
+import { OWN_LETTER } from "./session.ts";
+import { askNobody } from "../core/questions.ts";
 import { papers } from "../exercise/papers.ts";
 
 /** Where the career stands between calls. */
@@ -70,7 +72,7 @@ function writeState(dir: string, st: CareerState): void {
 function rebuild(store: CareerStore, f: NonNullable<CareerState["flow"]>): { flow: CareerFlow; last: string[] } {
   if (f.open) store.save(f.open);
   else rmSync(store.where, { force: true });
-  const o = openCareer(store);
+  const o = openCareer(store, { own: true });
   let last: string[] = o.lines;
   for (const line of f.lines) {
     const r = flowLine(o.flow, line);
@@ -125,8 +127,7 @@ function follow(r: FlowResult, st: CareerState, dir: string, name: string, store
 function open(st: CareerState, store: CareerStore): { flow: CareerFlow } & FlowResult {
   const at = store.load();
   st.flow = { open: at ? structuredClone(at) : null, lines: [] };
-  const o = openCareer(store);
-  return o;
+  return openCareer(store, { own: true });
 }
 
 /** The command line's `career ...`. Returns the lines to print. */
@@ -192,8 +193,10 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
     }
     for (const [i, line] of args.entries()) {
       out.push(`> ${line}`);
-      const r = flowLine(flow, line);
-      st.flow!.lines.push(line);
+      const r = await flowSaid(flow, line, o.ask ?? askNobody);
+      // The evening is kept in the career itself, with what was read of it: opened from there, and never asked about again.
+      if (flow.stage.kind === "evening") st.flow = { open: store.load(), lines: [] };
+      else st.flow!.lines.push(line);
       out.push(...follow(r, st, dir, name, store, seedFlag, draw, o));
       if (r.then) {
         const rest = args.slice(i + 1);
@@ -233,6 +236,9 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
     if (!g.written && !g.service && w.convoy?.ended) {
       writeCareerDay(store, w);
       g.written = true;
+      // The clerk's letter is not printed, since the captain writes his own (as Session.ownLetter; this session is played again from its log).
+      const letter = out.findIndex((l) => l.startsWith("Your letter to Admiral")), over = out.findIndex((l) => l.startsWith("(The level is over:"));
+      if (store.load()?.evening && letter >= 0 && over > letter) out.splice(letter, over - letter + 1, OWN_LETTER);
       out.push("", `(The day is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
     }
     if (m.session.quit) {

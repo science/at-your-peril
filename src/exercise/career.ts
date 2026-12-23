@@ -19,6 +19,8 @@ import { BEFORE_SERVICE, MISSIONS, type MissionId, type Outcome, type StepId } f
 import type { Expended } from "../orders/expended.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import type { Choice, Week } from "./week.ts";
+import type { Evening } from "./evening.ts";
+import type { LetterReading } from "./letter-words.ts";
 
 export const CAREER_VERSION = 3;
 
@@ -106,6 +108,8 @@ export interface Letter {
   from: string;
   to: string;
   lines: string[];
+  /** Shown whole in his papers: the letter he wrote himself, and the answer to it. The rest are shown by their beginnings. */
+  whole?: true;
 }
 
 /** A mission begun: how often it was tried, whether honestly, and how it came out. */
@@ -192,6 +196,10 @@ export interface Career {
   /** What the game has taught him once, and does not teach again (T178 part 4): that `next` waits for a boat. */
   taught?: "next"[];
   letters: Letter[];
+  /** The evening after the first command, while his letter to the admiral is still to be written (evening.ts). */
+  evening?: Omit<Evening, "career">;
+  /** How that letter was read, kept with it and never asked again, and whether the Gazette printed it (letter-words.ts). */
+  firstLetter?: { reading: LetterReading; printed: "whole" | "cut" | "not" };
   missions: Partial<Record<MissionId, MissionRecord>>;
   /** The steps still before him, in order; the head is where the career stands. Empty when it has ended. */
   path: StepId[];

@@ -173,6 +173,8 @@ export interface Session {
   /** Watchers called after every step with that step's events (the dev visualizer, recorders). */
   observers: ((world: World, events: GameEvent[]) => void)[];
   /** What is being played, for viewers and recordings. */
+  /** A day of the career: the captain writes his own letter when it is done (evening.ts), and the clerk's is not printed. */
+  ownLetter?: true;
   meta: { scenario: string | null; seed: number | null; station: string | null; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; nextTaught?: true };
   /**
    * Every command from the start of the game, with its game time (the command log). An order
@@ -315,6 +317,9 @@ export function attachMind(s: Session, mind: CaptainMind): void {
   s.clock.waiting = () => !!s.desk && deskWaiting(s.desk, s.clock.world);
 }
 
+/** The day done in the career: what is left of it. */
+export const OWN_LETTER = "(The level is over: the day is done. Quit to go below: your letter to Admiral Sir Edmund Carrow is still to write.)";
+
 /** The session hears the clock's events and steps. */
 function attach(s: Session, clock: Clock): void {
   clock.onEvent = (e) => onEvent(s, e);
@@ -335,6 +340,8 @@ function onEvent(s: Session, e: GameEvent): void {
       if (e.data?.how === "blown-over") s.pending.push(...blownOverWords(w).map((x) => `[${shipsTime(e.t).slice(0, 5)}] ${x}`));
       s.pending.push("", `(The level is over: ${strangerEndWords(w)}. Quit to leave it.)`);
     }
+    // In the career he writes the letter himself, below, once the level is left (T200, W4).
+    else if (s.ownLetter && e.data?.how !== "taken") s.pending.push("", firstCommandReport(w)[0]!, "", OWN_LETTER);
     else s.pending.push("", ...firstCommandReport(w), "", `(The level is over: ${e.data?.how === "taken" ? "the sloop is taken" : "the day is done"}. Quit to leave it.)`);
     s.dayEnded = true;
     pause(s.clock);

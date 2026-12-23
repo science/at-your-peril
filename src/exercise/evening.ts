@@ -1,19 +1,25 @@
 /**
  * The evening after the first command (docs/design/scenes-in-pictures.md): the captain below in his cabin, the day about
- * him, his letter to the admiral written by choices, and the admiral's answer. Three parts, all pure:
+ * him, his letter to the admiral written a matter at a time (in-your-own-words.md; letter.ts reads it), and the admiral's
+ * answer. Three parts, all pure:
  *
  * - `dayOf`: what the finished world says of the day, and no more than her captain knows of it by that night.
- * - `Evening`, moved on by `sayEvening` with exactly what a player could type: an empty line, a number, two numbers.
+ * - `Evening`, moved on by `sayEvening` with what a player could type: an empty line, a number, or "=" and his own words.
+ *   What he writes himself is asked about first (`toAsk`, `heard`; `playEvening` does the asking).
  * - `eveningFrame`, what the page draws, and `eveningText`, the same evening read without a picture.
  *
- * It is a prototype beside the career's flow, not in it: nothing calls it but its own page and its own tests.
+ * The career's flow plays it after the first command (src/cli/career-flow.ts), and its own page draws it (tools/scene).
  */
 import { numberWords } from "../core/words.ts";
 import type { GunSide } from "../ship/guns.ts";
 import { ours, type Vessel, type World } from "../orders/world.ts";
+import type { Answers, Ask, Questions } from "../core/questions.ts";
 import type { Career, Letter, Role } from "./career.ts";
 import { firstCommandVerdict, heavyLoss, type FirstCommandVerdict } from "./first-command.ts";
-import { applyEffects, prose, type Effect } from "./scenes.ts";
+import { wrap } from "./intro.ts";
+import { clerks, guardAsked, inHisWords, letterAsked, nextMatter, OWN_WORDS_MOST, readLetter, saidOf, unsendable, type GuardAnswers, type LetterAnswers, type Said } from "./letter.ts";
+import { aboard, answerTo, CLOSE, effectsOf, kittoAsks, KITTO_REFUSES, KITTO_YIELDS, OPENING, printed, supersededFor, wordingsOf, type Answer, type LetterReading, type Matter } from "./letter-words.ts";
+import { applyEffects, prose } from "./scenes.ts";
 
 /**
  * The cabin's after bulkhead and its forward one, metres forward of midships (negative is aft): 2.45 and 4.9 forward of
@@ -123,187 +129,152 @@ function throughCabin(w: World, us: Vessel): Through | undefined {
 
 // ---------------------------------------------------------------- the evening
 
-export type Beat = "below" | "about" | "how" | "whom" | "fault" | "ask" | "seal" | "answer" | "done";
-type How = "plain" | "full" | "modest";
+/** `letter`: a matter of it being written. `whole`: all written, to be read over and mended. `seal`: the clerk's fair copy. */
+export type Beat = "below" | "about" | "letter" | "whole" | "seal" | "answer" | "done";
 
 export interface Evening {
   beat: Beat;
   day: Rigged;
   career: Career;
-  how?: How;
-  named?: Role[];
-  fault?: "told" | "left";
-  asked?: boolean;
+  /** Whether the captain may write his own words: there is somebody to read them (a key for Jev). */
+  own: boolean;
+  /** The letter's matters as far as they are written, and which of them is being mended, if one is. */
+  said: Said[];
+  mending?: number;
+  /** What he has just written, not yet on the paper: the clerk is asked whether he can put it down. Or the whole letter, being read. */
+  asked?: { say: string } | { read: true };
+  /** The words the clerk would not write. The same words given again are insisted on. */
+  stopped?: string;
+  insisted?: true;
+  /** He has just insisted, and the clerk has written it. */
+  yielded?: true;
+  /** How the letter was read, once and for all, when he let it go to be copied. */
+  reading?: LetterReading;
 }
 
-export const startEvening = (career: Career, day: Rigged): Evening => ({ beat: "below", day, career });
+export const startEvening = (career: Career, day: Rigged, own = true): Evening => ({ beat: "below", day, career, own, said: [] });
 
-const HOWS: [How, string][] = [
-  ["plain", "Plainly, as the service writes."],
-  ["full", "Fully, every move of it."],
-  ["modest", "Modestly, giving the credit to the people."],
-];
-const NAMED: Role[] = ["first-lieutenant", "second-lieutenant", "master", "surgeon"];
+/** The career with the evening still to be played kept in it, and the evening taken up again from there. */
+export function eveningKept(e: Evening): Career { const { career, ...evening } = e; return { ...career, evening }; }
+export function eveningOpened(c: Career, own: boolean): Evening { const { evening, ...career } = c; return { ...evening!, career, own }; }
 
-/** The evening after one line typed. A line it does not take leaves it as it was. */
+/** Written by one of the clerk's wordings (its number), or in his own words, marked with a leading "=". */
+export const ownWords = (line: string): string | null => (/^\s*=/.test(line) ? line.replace(/^\s*=/, "").replace(/\s+/g, " ").trim().slice(0, OWN_WORDS_MOST) : null);
+
+/** The evening after one line typed. A line it does not take leaves it as it was. What he writes himself waits to be heard (`toAsk`). */
 export function sayEvening(e: Evening, line: string): Evening {
   const s = line.trim(), n = Number(s);
+  if (e.asked) return e;
   switch (e.beat) {
     case "below": return s ? e : { ...e, beat: "about" };
-    case "about": return s ? e : { ...e, beat: "how" };
-    case "how": return HOWS[n - 1] ? { ...e, how: HOWS[n - 1]![0], beat: "whom" } : e;
-    case "whom": {
-      const ns = [...new Set(s.split(/[\s,]+|and/).filter(Boolean).map(Number))], none = NAMED.length + 1;
-      const next: Beat = faultOf(e.day) ? "fault" : "ask";
-      if (ns.length === 1 && ns[0] === none) return { ...e, named: [], beat: next };
-      if (!ns.length || ns.length > 2 || ns.some((k) => !NAMED[k - 1])) return e;
-      return { ...e, named: ns.sort().map((k) => NAMED[k - 1]!), beat: next };
+    case "about": return s ? e : { ...e, beat: "letter" };
+    case "letter": {
+      const matter = matterOf(e), own = ownWords(line);
+      if (own === null) return s && wordingsOf(matter, e.day, e.career)[n - 1] ? put(e, clerks(matter, n - 1, e.day, e.career)) : e;
+      if (!own || !e.own) return e;
+      if (e.mending !== undefined && own === e.said[e.mending]!.words) return put(e, e.said[e.mending]!);
+      const said = saidOf(matter, own, e.day, e.career);
+      if (said.clerk !== undefined || e.insisted) return put(e, said);
+      if (own === e.stopped) return { ...put(e, said), insisted: true, yielded: true };
+      return { ...e, asked: { say: own } };
     }
-    case "fault": return n === 1 || n === 2 ? { ...e, fault: n === 1 ? "told" : "left", beat: "ask" } : e;
-    case "ask": return n === 1 || n === 2 ? { ...e, asked: n === 2, beat: "seal" } : e;
+    case "whole": {
+      if (!s || n === 1) return inHisWords(e.said) && !e.insisted ? { ...rest(e), asked: { read: true } } : read(rest(e), null);
+      return e.said[n - 2] ? { ...rest(e), beat: "letter", mending: n - 2 } : e;
+    }
     case "seal": return s ? e : { ...e, beat: "answer" };
     case "answer": return s ? e : { ...e, beat: "done", career: written(e) };
     case "done": return e;
   }
 }
 
+/** What Jev is to be asked before the evening goes on: of words just written, whether an officer could send them; of the whole letter, how it reads. */
+export function toAsk(e: Evening): { about: Record<string, string>; questions: Questions } | null {
+  if (!e.asked) return null;
+  return "say" in e.asked ? guardAsked(withSaid(e, saidOf(matterOf(e), e.asked.say, e.day, e.career))) : letterAsked(e.said, e.day, e.career);
+}
+
+/** The evening once Jev has answered. No answer (null) stops nothing: his words are written, and the letter is read by the clerk's wordings nearest to them. */
+export function heard(e: Evening, a: Answers<Questions> | null): Evening {
+  if (!e.asked) return e;
+  const { asked, ...now } = e;
+  if ("read" in asked) return read(now, a as LetterAnswers | null);
+  return a && unsendable(a as unknown as GuardAnswers) ? { ...now, stopped: asked.say } : put(now, saidOf(matterOf(e), asked.say, e.day, e.career));
+}
+
+/** One line said, and whatever must be asked asked: what the terminal and the page's server call. */
+export async function playEvening(e: Evening, line: string, ask: Ask): Promise<Evening> {
+  let now = sayEvening(e, line);
+  for (let q = toAsk(now); q; q = toAsk(now)) now = heard(now, await ask(q.about, q.questions));
+  return now;
+}
+
+const matterOf = (e: Evening): Matter => (e.mending !== undefined ? e.said[e.mending]!.matter : nextMatter(e.said, e.day)!);
+const withSaid = (e: Evening, s: Said): Said[] => (e.mending !== undefined ? e.said.map((x, i) => (i === e.mending ? s : x)) : [...e.said, s]);
+/** The evening without what the last line left behind. */
+const rest = (e: Evening): Evening => { const { stopped: _s, yielded: _y, mending: _m, ...r } = e; return r; };
+/** A matter put on the paper, and the next begun. */
+function put(e: Evening, s: Said): Evening {
+  const said = withSaid(e, s);
+  return { ...rest(e), said, beat: nextMatter(said, e.day) ? "letter" : "whole" };
+}
+/** The letter read, and handed to the clerk to be copied. */
+const read = (e: Evening, a: LetterAnswers | null): Evening => ({ ...e, beat: "seal", reading: readLetter(e.said, e.day, e.career, a) });
+
 // ---------------------------------------------------------------- the words
 
-const listed = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const num = (n: number) => (n ? numberWords(n) : "none");
-/** Minutes, as a man says them in a letter. */
-const spell = (m: number) => (m < 60 ? `${numberWords(Math.round(m / 5) * 5 || m)} minutes` : m < 75 ? "an hour and more" : m < 100 ? "an hour and a half" : `${numberWords(Math.round(m / 60))} hours`);
 const person = (c: Career, r: Role) => c.people.find((p) => p.role === r)!;
-
-/** The one thing in the day a captain would rather not write, the worst first. */
-export function faultOf(d: Rigged): { what: string; told: string; asks: string } | null {
-  if (d.falseColours) {
-    const under = d.falseColours === "none" ? "no colours" : "French colours";
-    return { what: `The sloop's guns were fired under ${under}`, told: `I must also acquaint you that the sloop's guns were fired while ${d.falseColours === "none" ? "no" : "French"} colours were flying. The order was mine.`, asks: "" };
-  }
-  if (d.retaken.length) return { what: `The ${listed(d.retaken)} was yours, and the enemy has her back`, told: `The ${listed(d.retaken)}, which I had taken, was retaken with her prize crew. I left her too weakly manned and too far from me, and the fault of it is mine.`, asks: `I hear of a prize crew of yours in French hands. I did not hear of it from you.` };
-  if (d.away.length) {
-    const n = listed(d.away);
-    return { what: `The ${n} got away`, told: `That the ${n} is not in my hands also is my own fault. I make no excuse for it.`, asks: `Your orders spoke of two escorts, and your letter of one. What became of the ${n} I have had to ask of others.` };
-  }
-  if (d.struck.length && !d.boarded.length) {
-    const it = d.struck.length > 1 ? "them" : "her";
-    return { what: `${cap(num(d.struck.length))} struck to you, and you took possession of ${d.struck.length > 1 ? "neither" : "nothing"}`, told: `I had not a boat away in time to take possession of ${it}, and that is my own fault.`, asks: `They struck, you say. You do not say where they are now, and I should have liked to be told.` };
-  }
-  if (d.ran.length) {
-    const n = listed(d.ran), one = d.ran.length === 1;
-    return { what: `The ${n} struck, and made off while you were engaged`, told: `The ${n}, having struck, made off while I was engaged. I left no boat by ${one ? "her" : "them"}, and ought to have.`, asks: `I am told ${one ? "a merchantman" : `${num(d.ran.length)} merchantmen`} struck to you and sailed away again. It is not in your letter.` };
-  }
-  return null;
-}
 
 /** One paragraph on the sheet: what it is, for its place and its hand. */
 export interface Paragraph { kind: "head" | "salute" | "body" | "close" | "sign"; words: string }
 
-/** His letter as far as he has written it. */
-export function letterOf(e: Evening): Paragraph[] {
-  const d = e.day, c = e.career, out: Paragraph[] = [
+/** His letter as far as he has written it, with its close; `at`: where the matter in hand goes, among the paragraphs. */
+export function letterOf(e: Evening): { sheet: Paragraph[]; at: number } {
+  const d = e.day;
+  if (e.beat === "below" || e.beat === "about") return { sheet: [], at: 0 };
+  const sheet: Paragraph[] = [
     { kind: "head", words: `His Majesty's Sloop ${d.ship}, ${d.ended === "port" ? "at sea" : "off Ushant"}, April 1796.` },
     { kind: "salute", words: "Sir," },
+    { kind: "body", words: OPENING },
   ];
-  if (e.beat === "below" || e.beat === "about") return [];
-  const opening = "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered by the late gale.";
-  out.push({ kind: "body", words: opening });
-  if (!e.how) return out;
-  out.push({ kind: "body", words: told(d, e.how) });
-  const loss = d.killed + d.wounded ? `Our loss is ${num(d.killed)} killed and ${num(d.wounded)} wounded.` : "I am happy to say the sloop has not lost a man.";
-  out.push({ kind: "body", words: `${loss}${d.killed + d.wounded ? " The surgeon's list goes with this." : ""}` });
-  if (!e.named) return out;
-  out.push({ kind: "body", words: e.named.length ? e.named.map((r, i) => praise(d, c, r, i === 0)).join(" ") : "Every officer and man did his duty, and I will not name one above the rest." });
-  const fault = faultOf(d);
-  if (e.fault === "told" && fault) out.push({ kind: "body", words: fault.told });
-  if (e.asked === undefined) return out;
-  if (e.asked) out.push({ kind: "body", words: `I beg that ${person(c, "first-lieutenant").short} may have the step his conduct has earned.` });
-  out.push({ kind: "close", words: "I have the honour to be, Sir, your most obedient humble servant," }, { kind: "sign", words: c.name });
-  return out;
-}
-
-/** The action, told in one of three ways. The facts are the same in all of them. */
-function told(d: Rigged, how: How): string {
-  const time = d.fought ? spell(d.fought) : "a short action", gone = d.away.length ? listed(d.away.map((n) => rigged(d, n))) : "";
-  const struck = listed(d.struck.map((n) => rigged(d, n))), one = d.struck.length === 1, first = d.struck[0];
-  const prizes = d.boarded.length ? (d.boarded.length === d.struck.length ? `, and ${d.boarded.length === 1 ? "is" : "both are"} in my possession` : `, and I have possession of the ${listed(d.boarded)}`) : "";
-  const merchants = d.merchants.length ? ` The ${listed(d.merchants.map((n) => rigged(d, n)))} ${d.merchants.length === 1 ? "is" : "are"} taken also.` : "";
-  const fog = d.ended === "fog" ? "the evening fog" : "the haze";
-  const off = gone ? ` The ${gone} hauled off, and was lost to sight in ${fog}.` : "";
-  if (!d.struck.length) {
-    const tried = d.fought || d.killed + d.wounded ? "I brought the escort to action, but could not make any of them strike" : "I could not bring the escort to action";
-    return `${tried}.${merchants}${off}`;
+  let at = -1;
+  for (const [i, s] of e.said.entries()) {
+    if (i === e.mending) at = sheet.length;
+    else if (s.words) sheet.push({ kind: "body", words: s.words });
   }
-  switch (how) {
-    case "plain":
-      return `I closed with the escort, and after ${time} the ${struck} struck${prizes}.${merchants}${off}`;
-    case "full": {
-      const when = d.opened === undefined ? "" : ` ${cap(spell(d.opened))} after daybreak`;
-      const raked = d.raked ? ` She raked us as we closed, ${d.raked === 1 ? "one ball" : `${num(d.raked)} balls`} coming in at the stern${d.through?.length ? " and one going the length of the sloop" : ""};` : "";
-      const second = one ? "" : ` The ${rigged(d, d.struck[1]!)} struck in her turn.`;
-      const harm = [d.guns ? `${num(d.guns)} of our guns dismounted` : "", d.leaks ? `${num(d.leaks)} shot at the water's edge, which the carpenter has in hand` : ""].filter(Boolean);
-      return `${when ? `${when.trim()} we` : "We"} were engaged with the ${rigged(d, first!)}.${raked}${raked ? " but" : ""} ${raked ? "we" : "We"} kept our fire upon her until, ${time} from the first shot, her colours came down.${second}${d.boarded.length ? ` A boat took possession of ${d.boarded.length === 1 ? "her" : "both"}.` : ""}${harm.length ? ` We have ${listed(harm)}.` : ""}${merchants}${off}`;
-    }
-    case "modest":
-      return `For ${time} the people stood to their guns as if they had been years together, and it is to them, and not to me, that the ${struck} struck${prizes}.${merchants}${off}`;
-  }
-}
-
-function praise(d: Rigged, c: Career, r: Role, first: boolean): string {
-  const who = person(c, r).short;
-  switch (r) {
-    case "first-lieutenant": return `${who}, my first lieutenant, kept the guns served and the sloop in order from first to last${first ? ", and I beg leave to name him to you" : ""}.`;
-    case "second-lieutenant": return d.boarded.length ? `${who}, second lieutenant, had a boat alongside the ${d.boarded[0]} almost before she had done firing.` : `${who}, second lieutenant, fought the after guns with great spirit.`;
-    case "master": return `${who}, the master, laid the sloop where I wished her every time I asked it.`;
-    default: return d.wounded ? `${who}, surgeon, has had ${num(d.wounded)} wounded through his hands since the forenoon, and has not sat down.` : `${who}, surgeon, was ready for work he did not have.`;
-  }
+  if (at < 0) at = sheet.length;
+  // The close and his name from the first, so that the page can lay the whole sheet out once.
+  sheet.push({ kind: "close", words: CLOSE }, { kind: "sign", words: e.career.name });
+  return { sheet, at };
 }
 
 /** The admiral's answer, which follows the day and the letter both. */
 export function answerOf(e: Evening): Paragraph[] {
-  const d = e.day, c = e.career, fault = faultOf(d), p: string[] = [];
-  if (d.falseColours) {
-    return [
-      { kind: "salute", words: "Sir," },
-      { kind: "body", words: `You are superseded in the command of the ${d.ship}, and are to strike your pennant and come ashore.` },
-      { kind: "body", words: `To fire ${d.falseColours === "none" ? "without first showing his colours" : "under false colours"} is a thing the service will not forgive in any officer, whatever else was done that day.${e.fault === "told" ? " I have marked that you told me of it yourself. It alters nothing, but I have marked it." : " I had it from the prisoners, sir, and not from you."}` },
-      { kind: "sign", words: "E. Carrow" },
-    ];
-  }
-  switch (d.verdict) {
-    case "par": p.push("I have read your letter with great satisfaction, and it goes to the Admiralty tonight for the Gazette. A creditable first command."); break;
-    case "below": p.push("I have read your letter, and send it to the Admiralty for the Gazette. One of the escort struck is something. I had hoped to hear of both."); break;
-    case "nothing": p.push("I have read your letter, and am disappointed. A French convoy lay scattered before you in daylight."); break;
-    default: p.push(`I note your letter. Something has been done; but a convoy scattered${d.struck.length ? " and its escort crippled offered more" : " before you offered more"}.`);
-  }
-  if (e.how === "plain") p.push("It is the right length. I wish more officers would find it.");
-  else if (e.how === "full") p.push(d.verdict === "par" || d.verdict === "below" ? "It is longer than I like, and the printer will like it the better for that." : "It is a long letter for what is in it.");
-  else if (d.struck.length) p.push("You give your people the whole of it. I read it twice to learn what you had done yourself.");
-  if (fault && e.fault === "told") p.push(d.away.length ? `You tell me of the ${listed(d.away)} before I could ask. I had rather have that from an officer than the lugger.` : "You tell me the worst of it yourself, before I could ask. I have noted the fault, and I have noted that.");
-  else if (fault && e.fault === "left") p.push(fault.asks);
-  if (d.heavy) p.push(`I am sorry for your people. ${cap(num(d.killed))} killed is a great many out of a sloop. Write to their families in your own hand; they will know a clerk's.`);
-  const ashby = person(c, "first-lieutenant").short;
-  if (e.asked) p.push(d.verdict === "par" || d.verdict === "below" ? `${ashby}'s name goes up to their Lordships with mine under it. Do not ask me again this year.` : `As to ${ashby}, bring me something to ask it on.`);
-  else p.push("You ask for nothing, which I have remarked.");
-  const paras = p.length > 3 ? [p.slice(0, 2).join(" "), ...p.slice(2)] : p;
-  return [{ kind: "salute", words: "Sir," }, ...paras.map((words) => ({ kind: "body" as const, words })), { kind: "close", words: "I am, sir, your obedient humble servant," }, { kind: "sign", words: "E. Carrow" }];
+  const over = e.day.falseColours || e.insisted, a: Answer = e.insisted && !e.day.falseColours ? supersededFor(e.day) : answerTo(e.reading!, e.day, e.career);
+  return [{ kind: "salute", words: "Sir," }, ...a.paragraphs.map((words) => ({ kind: "body" as const, words })),
+    ...(over ? [] : [{ kind: "close" as const, words: "I am, sir, your obedient humble servant," }]), { kind: "sign", words: "E. Carrow" },
+    ...(a.postscript ? [{ kind: "body" as const, words: a.postscript }] : [])];
 }
 
-/** The evening written into the career, once the answer has been read. */
+/** Why his career ends, when he insisted on a letter no officer could send. */
+export const LETTER_ENDED = "superseded in the command for a letter no officer could send";
+
+/** The evening written into the career, once the answer has been read: what each cell of the reading does, both letters, and the reading itself. */
 function written(e: Evening): Career {
-  const d = e.day, letter = (ps: Paragraph[], from: string, to: string, date: string): Letter => ({ date, from, to, lines: ps.map((x) => x.words) });
-  const effects: Effect[] = [
-    ...(e.named ?? []).map((r) => ({ regard: r, by: 1 })),
-    ...(e.asked ? [{ regard: "first-lieutenant", by: 1 }] : [{ regard: "carrow", by: 1 }]),
-    ...(e.fault === "left" ? [{ ledger: { who: "first-lieutenant", kind: "he-owes" as const, cause: `he kept the log of that day, and has said nothing of what your letter left out: ${lower(faultOf(d)!.what)}` } }] : []),
-    { letter: letter(letterOf(e), e.career.name, "Admiral Sir Edmund Carrow", "April 1796") },
-    { letter: letter(answerOf(e), "Admiral Sir Edmund Carrow", e.career.name, "May 1796") },
-  ];
-  return applyEffects(e.career, effects, "first-command-evening");
+  const r = e.reading!, kept = (ps: Paragraph[], from: string, to: string, date: string): Letter => ({ date, from, to, lines: ps.map((x) => x.words), whole: true });
+  const out = applyEffects(e.career, [
+    ...(e.insisted ? [] : effectsOf(r, e.day)),
+    { letter: kept(letterOf(e).sheet, e.career.name, "Admiral Sir Edmund Carrow", "April 1796") },
+    { letter: kept(answerOf(e), "Admiral Sir Edmund Carrow", e.career.name, "May 1796") },
+  ], "first-command-evening");
+  out.firstLetter = { reading: r, printed: e.insisted ? "not" : printed(r, e.day) };
+  // The day was put down for the Gazette when it ended: a letter that is not sent on is not printed.
+  if (out.firstLetter.printed === "not") out.gazetted = out.gazetted.filter((g) => !/off the Breton coast, 1796$/.test(g));
+  if (e.insisted) { out.ended = LETTER_ENDED; out.path = []; }
+  return out;
 }
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 // ---------------------------------------------------------------- what is drawn, and what is read
 
@@ -332,41 +303,50 @@ export interface EveningFrame {
   sheet: Paragraph[];
   question?: string;
   choices?: string[];
-  /** How many of the choices may be taken together. */
-  pick?: number;
+  /** The choices are whole wordings for the paper, and he may change one or write his own (sent back as "=" and the text). */
+  own?: boolean;
+  /** The matter in hand goes before sheet[at]; `now`: the words to begin from, when he comes back to it. */
+  asks?: { at: number; now?: string };
+  /** Whose hand the sheet is in: the captain's until it is copied. */
+  hand?: "captain" | "clerk";
+  /** The clerk will not write what he said: it stays open to be mended. The same words again, and he insists. */
+  stop?: string;
   answer?: Paragraph[];
   /** The sealing, a step at a time: what he does, and what is seen when he has done it. */
   steps?: { act: string; words: string }[];
   /** How the letter is directed, on its outside. */
   cover?: string[];
-  /** A note in his own hand, only of what he would plainly know. */
-  note?: string;
 }
 
 export function eveningFrame(e: Evening): EveningFrame {
-  const d = e.day, late = e.beat === "answer" || e.beat === "done", fault = faultOf(d);
-  const ashby = person(e.career, "first-lieutenant").short;
+  const d = e.day, late = e.beat === "answer" || e.beat === "done", { sheet, at } = letterOf(e);
   const f: EveningFrame = {
     beat: e.beat, place: late ? `The ${d.ship}, Hamoaze, May 1796` : `The ${d.ship}, ${d.ended === "port" ? "standing in for Plymouth" : "off Ushant"}, an evening in April 1796`,
     lines: [], room: { hole: !!d.through, ensign: d.boarded.length > 0, sword: d.boarded.length > 0, stove: !d.heavy, pumps: d.leaks > 0 && !late, day: late },
-    things: late ? [] : thingsOf(e), list: listOf(d), sheet: letterOf(e),
+    things: late ? [] : thingsOf(e), list: listOf(d), sheet, hand: late || e.beat === "seal" ? "clerk" : "captain",
   };
   switch (e.beat) {
     case "below":
       f.lines = [d.heavy ? "They have carried the last of them below. You go down to your own cabin, because there is nothing left on deck that needs you, and a letter that does."
         : `The ${d.ended === "fog" ? "fog has come down" : "light is going"} and the watch is set. You go below, and for the first time today nobody follows you.`];
       break;
-    case "about": f.lines = ["The clerk has laid out paper and gone. Sir Edmund will want it by the first boat."]; break;
-    case "how": f.question = "How will you tell it?"; f.choices = HOWS.map(([, s]) => s); break;
-    case "whom":
-      f.question = "Whom will you name? Two at the most: a letter that praises everyone praises nobody.";
-      f.choices = [...NAMED.map((r) => `${person(e.career, r).short}, ${r.replace("-", " ").replace("master", "the master").replace("surgeon", "the surgeon").replace(/^(first|second)/, "$1")}.`), "Nobody. They all did their duty."];
-      f.pick = 2;
+    case "about": f.lines = ["Mr Kitto, your clerk, has laid out paper, and gone for ink. Sir Edmund will want it by the first boat."]; break;
+    case "letter": {
+      const m = matterOf(e), now = e.stopped ?? (e.mending !== undefined ? e.said[e.mending]!.words : "");
+      f.question = kittoAsks(m, d, e.career);
+      f.choices = wordingsOf(m, d, e.career).map((w) => w.words || `(${w.gist})`);
+      f.own = e.own;
+      f.asks = { at, ...(now ? { now } : {}) };
+      if (e.stopped) f.stop = KITTO_REFUSES;
+      if (e.yielded) f.lines = [KITTO_YIELDS];
       break;
-    case "fault": f.lines = [`${fault!.what}. It is in the log, and ${ashby} keeps the log.`]; f.question = "Will the letter say so?"; f.choices = ["Tell it, and take it on yourself.", "Leave it out."]; break;
-    case "ask": f.question = "Will you ask for anything?"; f.choices = ["Ask for nothing.", `Ask a step for ${ashby}.`]; break;
+    }
+    case "whole":
+      f.lines = [...(e.yielded ? [KITTO_YIELDS] : []), "It is written. Read it over once before Mr Kitto copies it fair."];
+      f.choices = ["(Let him copy it.)", ...e.said.map((x) => `(${MENDS[x.matter]})`)];
+      break;
     case "seal": 
-      f.lines = ["It is written. Read it over once, and let it go."];
+      f.lines = ["Mr Kitto brings it back in a hand that makes it look like somebody else's letter. It wants only your name, and a seal."];
       f.steps = [
         { act: "Fold it", words: "In three, with the writing inward." },
         { act: "Melt the wax", words: "The stick held to the candle, and let run." },
@@ -376,11 +356,13 @@ export function eveningFrame(e: Evening): EveningFrame {
       f.cover = ["To", "Admiral Sir Edmund Carrow, K.B.", "Plymouth"];
       break;
     case "answer": f.lines = [d.through ? "Three weeks at Plymouth. The carpenter has put new deal where the shot came in, and nobody has painted it. The boat brings an answer." : "Three weeks at Plymouth, and the boat brings an answer."]; f.answer = answerOf(e); break;
-    case "done": f.answer = answerOf(e); f.lines = ["You put it away with your papers."]; f.note = e.fault === "left" ? `${ashby} asked if I had heard from the Admiral. I said that I had.` : e.named?.includes("first-lieutenant") || e.asked ? `${ashby} has read the letter. He said nothing, and has had the gig painted.` : undefined; break;
+    case "done": f.answer = answerOf(e); f.lines = ["You put it away with your papers.", ...(e.insisted || d.falseColours ? [] : aboard(e.reading!, d, e.career))]; break;
   }
-  if (!f.note) delete f.note;
   return f;
 }
+
+/** What he may go back to, once it is all written. */
+const MENDS: Record<Matter, string> = { telling: "Mend how it is told.", credit: "Mend to whom it is owing.", fault: "Mend what went wrong.", dead: "Mend what is said of the dead.", ask: "Mend what is asked for." };
 
 const listOf = (d: Rigged) => ["A List of Killed and Wounded", `on board His Majesty's Sloop ${d.ship}`, `Killed, ${d.killed}`, `Wounded, ${d.wounded}`, `Total, ${d.killed + d.wounded}`, "Alexr Rennie, Surgeon"];
 
@@ -401,16 +383,29 @@ function thingsOf(e: Evening): Thing[] {
 
 /** The evening read without a picture: everything the page draws that has words. */
 export function eveningText(e: Evening): string[] {
-  const f = eveningFrame(e), out = [f.place, "", ...prose(...f.lines)];
+  const f = eveningFrame(e), out = [f.place, ...(f.lines.length ? ["", ...prose(...f.lines)] : [])];
   if (f.beat === "about") for (const t of f.things) out.push("", ...prose(`${cap(t.name)}. ${t.words}`));
   const paper = (ps: Paragraph[]) => ps.flatMap((p) => ["", ...prose(p.words).map((l) => `  ${l}`)]);
-  if (f.sheet.length && f.beat !== "answer" && f.beat !== "done") out.push("", "Your letter:", ...paper(f.sheet));
-  if (f.answer) out.push("", "The Admiral's answer:", ...paper(f.answer));
-  if (f.note) out.push("", ...prose(f.note));
+  if (f.sheet.length && f.beat !== "answer" && f.beat !== "done") out.push("", f.hand === "clerk" ? "The fair copy:" : "Your letter:", ...paper(f.sheet));
+  if (f.beat === "answer") out.push("", "The Admiral's answer:", ...paper(f.answer!));
   if (f.cover) out.push("", ...prose("Folded in three, sealed with your own seal, and directed on the outside:"), "", ...f.cover.map((l) => `  ${l}`));
-  if (f.question) out.push("", f.question);
-  for (const [i, c] of (f.choices ?? []).entries()) out.push(`${i + 1}. ${c}`);
-  if (f.pick) out.push("(One number, or two.)");
-  else if (!f.choices && f.beat !== "done") out.push("", "(Enter to go on.)");
+  if (f.stop) out.push("", ...prose(`You said: ${e.stopped}`, f.stop));
+  if (f.question) out.push("", ...prose(f.question));
+  if (f.beat === "letter") {
+    out.push("");
+    for (const [i, w] of wordingsOf(matterOf(e), e.day, e.career).entries()) out.push(...wrap(`${i + 1}. ${w.gist}`, "   ", ""), ...(w.words ? wrap(w.words, "      ", "      ") : []));
+    if (f.asks!.now && !f.stop) out.push("", ...prose(`As it stands: ${f.asks!.now}`));
+    out.push("", ...prose(f.stop ? "(Say it another way, choose 1 to 3, or type = alone to insist on it.)" : f.own ? "(Choose 1 to 3, or write your own words. What you write yourself is sent to Jev to be read.)" : "(Choose 1 to 3. Your own words need a key for Jev, or somebody to read them: see the README.)"));
+  } else if (f.choices) {
+    out.push("", ...f.choices.map((c, i) => `${i + 1}. ${c.replace(/^\((.*)\)$/, "$1")}`), "", `(Choose 1 to ${f.choices.length}.)`);
+  } else if (f.beat !== "done") out.push("", "(Enter to go on.)");
   return out;
+}
+
+/** A line typed at the terminal, as the page would send it: words are his own, marked "="; "=" alone gives again the words the clerk would not write. */
+export function typed(e: Evening, line: string): string {
+  const s = line.trim();
+  if (e.beat !== "letter" || !s || /^\d+$/.test(s)) return line;
+  if (s === "=") return e.stopped ? `=${e.stopped}` : line;
+  return s.startsWith("=") ? line : `=${s}`;
 }

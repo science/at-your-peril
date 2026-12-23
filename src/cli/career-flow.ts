@@ -10,6 +10,8 @@ import { BACKGROUNDS, DEFAULT_NAME, newCareer, serviceDate, type Background, typ
 import { introPages, wrap } from "../exercise/intro.ts";
 import { MISSIONS, isMission, type MissionId } from "../exercise/missions.ts";
 import { applyEffects, type Beat } from "../exercise/scenes.ts";
+import { eveningKept, eveningOpened, eveningText, heard, playEvening, sayEvening, toAsk, typed, type Evening } from "../exercise/evening.ts";
+import { askNobody, type Ask } from "../core/questions.ts";
 import { SCENES } from "../exercise/interlude.ts";
 import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
@@ -35,6 +37,8 @@ type Stage =
   | { kind: "ended" }
   | { kind: "scene"; beat: number; beats: Beat[]; place: string }
   | { kind: "week"; flow: WeekFlow }
+  /** The evening after the first command: his letter to the admiral, and the answer (evening.ts; T200, W4). */
+  | { kind: "evening"; evening: Evening }
   /** The boat capsized on the 28th (T170): the night again, or the service let fail (T175). */
   | { kind: "capsized" }
   | { kind: "done" };
@@ -43,6 +47,8 @@ export interface CareerFlow {
   store: CareerStore | null;
   career: Career | null;
   stage: Stage;
+  /** Somebody can read what the captain writes himself (a key for Jev): else his letter is written from the clerk's wordings. */
+  own?: boolean;
 }
 
 const NEXT = "(Enter for the next page; skip to go to sea; papers to read your papers.)";
@@ -137,6 +143,12 @@ function toPages(f: CareerFlow, level: string): FlowResult {
 /** The step at the head of the career's path, begun. */
 function proceed(f: CareerFlow): FlowResult {
   const c = f.career!;
+  // The day's letter first, whatever the day came to: an ended career's too, since the answer to it says so.
+  if (c.evening) {
+    const evening = eveningOpened(c, !!f.own);
+    f.stage = { kind: "evening", evening };
+    return { lines: ["", ...eveningText(evening)] };
+  }
   if (c.ended) {
     f.stage = { kind: "ended" };
     return { lines: ["", ...wrap(`Your career has ended: you were ${c.ended}.`),
@@ -188,10 +200,33 @@ function skip(f: CareerFlow, c: Career, mission: MissionId): FlowResult {
   return { ...next, lines: ["", `${MISSIONS[mission].title}: skipped, and counted as par.`, ...(letter ? ["", ...letter.lines.flatMap((l) => wrap(l))] : []), ...next.lines] };
 }
 
-/** Open the career: a new one asked for, or the step it stands at. */
-export function openCareer(store: CareerStore | null): { flow: CareerFlow } & FlowResult {
+/** The evening moved on: kept as it stands, or, once the answer is put away, written into the career and the next step begun. */
+function eveningOn(f: CareerFlow, e: Evening): FlowResult {
+  if (e.beat !== "done") {
+    f.stage = { kind: "evening", evening: e };
+    keep(f, eveningKept(e));
+    return { lines: ["", ...eveningText(e)] };
+  }
+  // A day in which nothing was struck or taken does not stand, and is played again: nor does what its letter did, unless it ended him.
+  const { evening: _done, ...before } = f.career!;
+  keep(f, before.missions["first-command"]?.outcome === "empty" && !e.insisted ? before : e.career);
+  const next = proceed(f);
+  return { ...next, lines: ["", ...eveningText(e), ...next.lines] };
+}
+
+/** One line typed, with whoever is to be asked asked (Jev, of what the captain writes himself): what the terminal calls. */
+export async function flowSaid(f: CareerFlow, line: string, ask: Ask = askNobody): Promise<FlowResult> {
+  const st = f.stage;
+  if (st.kind !== "evening" || isPapers(f, line)) return flowLine(f, line);
+  return eveningOn(f, await playEvening(st.evening, typed(st.evening, line), ask));
+}
+
+const isPapers = (f: CareerFlow, line: string) => line.trim().toLowerCase() === "papers" && !!f.career;
+
+/** Open the career: a new one asked for, or the step it stands at. `own`: he may write his own words, there being somebody to read them. */
+export function openCareer(store: CareerStore | null, o: { own?: boolean } = {}): { flow: CareerFlow } & FlowResult {
   const career = store?.load() ?? null;
-  const flow: CareerFlow = { store, career, stage: { kind: "background" } };
+  const flow: CareerFlow = { store, career, stage: { kind: "background" }, ...(o.own ? { own: true } : {}) };
   if (!career) return { flow, lines: backgroundLines() };
   const r = proceed(flow);
   return { flow, ...r, lines: [`The career of ${career.name}, ${career.rank}.`, ...r.lines] };
@@ -200,7 +235,7 @@ export function openCareer(store: CareerStore | null): { flow: CareerFlow } & Fl
 /** One line typed while the career flow is open. */
 export function flowLine(f: CareerFlow, line: string): FlowResult {
   const said = line.trim();
-  if (said.toLowerCase() === "papers" && f.career) return { lines: ["", ...papers(f.career), "", "(Carry on where you were.)"] };
+  if (isPapers(f, line)) return { lines: ["", ...papers(f.career!), "", "(Carry on where you were.)"] };
   const st = f.stage;
   switch (st.kind) {
     case "background": {
@@ -219,6 +254,12 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       }
       f.stage = { kind: "done" };
       return { lines: [], then: { level: st.level } };
+    }
+    // With nobody asked: his own words, if he writes any, are read by the clerk's nearest (flowSaid asks).
+    case "evening": {
+      let e = sayEvening(st.evening, typed(st.evening, line));
+      while (toAsk(e)) e = heard(e, null);
+      return eveningOn(f, e);
     }
     case "capsized": {
       const k = pick(said, 2);
