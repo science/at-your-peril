@@ -218,7 +218,7 @@ export const CREDIT_PARTS: Record<Credit, (d: LetterDay, c: Career) => string> =
   officers: (d) => (good(d) ? "An officer who gives his lieutenants the day has commonly got lieutenants who earned it. I have written the names down, and I do not write down many." : d.struck.length ? "You praise your officers, and I have their names. I should like to have them again, at the foot of a larger day." : "You praise your officers for a day on which little was done. They will have thanked you for it. I do not know that they should."),
   people: (d) => (good(d) ? "You give your people the whole of it. I read it twice to learn what you had done yourself." : "Your people did well, you say. People do, when they are shown what to do."),
   fortune: (d) => (good(d) ? "You put it down to luck. I have known a number of lucky officers. They were mostly to windward at the time." : "You speak of luck. I observe the French had the rest of it."),
-  shared: (d) => (good(d) ? "You share it out like a purser with the captain watching, and nobody can complain of his portion." : "Every man did his duty, you say. I had supposed so."),
+  shared: (d) => (good(d) ? "You share it out like a purser with the captain watching, and nobody can complain of his portion." : "You find a share of it for everybody. I had supposed they were all there."),
   none: () => "You do not say to whom it is owing. I shall have to suppose it was somebody.",
 };
 
