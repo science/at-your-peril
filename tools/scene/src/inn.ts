@@ -20,11 +20,11 @@ const nothing: HarbourLike = {
   set() {}, draw: (() => { const t = new THREE.DataTexture(new Float32Array([0.55, 0.62, 0.68, 1]), 1, 1, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return () => t; })(),
   light: (h) => { const d = Math.max(0, Math.min(1, (18 - h) / 2)); return { sky: [0.7 * d, 0.82 * d, d], sun: [Math.min(1, d), 0.6 * d, 0.3 * d], way: [0.3, -0.95, -0.1] }; },
 };
-const files = import.meta.glob<{ Harbour: { load(r: THREE.WebGLRenderer): Promise<HarbourLike> } }>("./harbour/harbour.ts");
-export async function harbour(r: THREE.WebGLRenderer): Promise<HarbourLike> {
+const files = import.meta.glob<{ Harbour: { load(r: THREE.WebGLRenderer, base?: string, roofs?: string): Promise<HarbourLike> } }>("./harbour/harbour.ts");
+export async function harbour(r: THREE.WebGLRenderer, roofs?: string): Promise<HarbourLike> {
   const f = Object.values(files)[0];
   if (!f) return nothing;
-  return f().then((m) => m.Harbour.load(r)).catch((e: unknown) => { console.warn(`no harbour: ${String(e)}`); return nothing; });
+  return f().then((m) => m.Harbour.load(r, undefined, roofs)).catch((e: unknown) => { console.warn(`no harbour: ${String(e)}`); return nothing; });
 }
 
 /** How far on it is: towards the hour he is told, and a little on with each thing said, so that he who is quick sees the sun go down as well. */

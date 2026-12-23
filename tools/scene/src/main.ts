@@ -730,7 +730,7 @@ async function begin(): Promise<void> {
   await ask(meeting === null ? `evening/new?day=${day}` : `evening/new?talk=${encodeURIComponent(meeting)}`);
   if (trial === "letter") { const base = frame; standin = letter({ ...base, steps: base.steps ?? STEPS, cover: base.cover ?? ["To", "Admiral Sir Edmund Carrow, K.B.", "Plymouth"] }); let k = 0; const real = standin; standin = (l) => (k++ < 1 ? { ...base, beat: "about", lines: ["The clerk has laid out paper, and waits."] } : real(k === 2 ? "" : l)); await ask(""); }
   if (trial === "talk") { standin = talkStandin(frame); await ask(""); }
-  if (inInn()) { port = await harbour(renderer); hours.set(frame, true); $("read").textContent = "What was said"; }
+  if (inInn()) { port = await harbour(renderer, MIXED ? "mix/inn-roofs.webp" : undefined); hours.set(frame, true); $("read").textContent = "What was said"; }
   const wide = await load(nameOf("wide"));
   lantern = inInn() ? null : await Lantern.load("plates/lantern").catch(() => null);
   if (lantern) living.add(lantern.group);

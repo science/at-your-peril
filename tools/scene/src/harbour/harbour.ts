@@ -11,6 +11,7 @@ import { chimneySmoke, gulls, Lamps } from "./fires.ts";
 import { Fleet, type Shapes } from "./fleet.ts";
 import { buildLand } from "./land.ts";
 import { Look, type Part } from "./look.ts";
+import { card, parted } from "./near.ts";
 import { dayOf, lampsLit, moonAt, placed, ROOM_TO_HARBOUR, sunAt, toward, WINDOW } from "./place.ts";
 import { harbourAt, sounds, WIND, type HarbourWord, type Sounding } from "./timetable.ts";
 import { buildTown } from "./town.ts";
@@ -57,13 +58,15 @@ const GLITTER = /* glsl */ `
     vec3 glint = uSunE * min(FH * lit * G_ * torn_ * 0.62, 26.0)`;
 
 export class Harbour {
-  static async load(r: THREE.WebGLRenderer, base = "harbour/"): Promise<Harbour> {
+  static async load(r: THREE.WebGLRenderer, base = "harbour/", /** A finished picture of the near roofs, and its lamps' beside it (near.ts); without one they are drawn. */ roofs?: string): Promise<Harbour> {
+    const picture = roofs ? Promise.all([roofs, roofs.replace(".webp", "-lamps.webp")].map((f) => new THREE.TextureLoader().loadAsync(f))).catch(() => null) : null;
     const [shapes, land] = await Promise.all([fetch(`${base}shapes.json`).then((x) => x.json() as Promise<Shapes>), fetch(`${base}land.bin`).then((x) => x.arrayBuffer())]);
     const h = new Harbour(r, shapes), rest = () => new Promise((ok) => setTimeout(ok, 0));
     // Built a piece at a time, so that the page can go on moving while it is done.
     const heights = new Int16Array(land), was = keep(r);
     await rest(); h.scene.add(buildLand(h.lit, h.shared, heights).root);
     await rest(); const town = buildTown(h.lit, h.shared, heights); town.root.renderOrder = -30; h.scene.add(town.root, chimneySmoke(h.lit, h.shared, town.chimneys, h.sky.stuff.texture), gulls(h.lit, h.shared, [[-46, 262, 19], [-30, 275, 24], [-58, 300, 15], [12, 330, 26], [28, 352, 14], [64, 300, 21], [96, 420, 18], [-90, 390, 22], [4, 210, 30]].map(([a, d, y], i) => { const p = placed(a!, d!, y!); return [p.x, p.y, p.z, i * 0.137 + 0.05] as const; }))); was();
+    { const got = await picture; if (got) { h.near = parted(town.root.children[0] as THREE.Mesh); town.root.add(h.near); h.card = card(h.lit, h.shared, got[0]!, got[1]!); h.scene.add(h.card); } }
     for (const w of ["flagship-lying", "quiet"] as const) for (const v of harbourAt(w, 0)) { await rest(); h.fleet.update([v], 0, () => 0, h.eye.position, false); }
     // One small picture, so that the card has made ready everything it needs before the page asks for a real one.
     await rest(); const c = new THREE.PerspectiveCamera(40, 16 / 9, 0.05, 100); c.up.set(0, 0, 1); c.position.set(0, 1.55, 1.55); c.lookAt(0, 30, 0); h.set("flagship-sailing"); h.draw(c, 0, 15.5, 0, 160, 90); h.set("flagship-lying"); h.last.seconds = -1e9; h.started = false;
@@ -71,7 +74,8 @@ export class Harbour {
   }
 
   private readonly sky: Sky; private readonly lit: Light; private readonly sea: Ocean; private readonly fleet: Fleet; private readonly look: Look; private readonly lamps: Lamps;
-  private readonly scene = new THREE.Scene(); /** The sun, or the moon, for the shadows of the town. */ private readonly lamp = new THREE.DirectionalLight(0xffffff, 1); private readonly eye = new THREE.PerspectiveCamera(); private readonly shared = { uShown: { value: 1 }, uLit: { value: 0 }, uT: { value: 0 }, /** How far the eye opens to the dark roofs against a bright sky. */ uFill: { value: 1 } };
+  private readonly scene = new THREE.Scene(); /** The sun, or the moon, for the shadows of the town. */ private readonly lamp = new THREE.DirectionalLight(0xffffff, 1); private readonly eye = new THREE.PerspectiveCamera(); private readonly shared = { uShown: { value: 1 }, uLit: { value: 0 }, uT: { value: 0 }, /** How far the eye opens to the dark roofs against a bright sky. */ uFill: { value: 1 }, /** How far the night has come on, after the glow. */ uDark: { value: 0 } };
+  private near?: THREE.Mesh; private card?: THREE.Mesh;
   private word: HarbourWord = "flagship-lying"; /** The clouds have been going over for so long when it opens: of several skies tried, the best one for this window. */ private clock = 8300; private last = { seconds: -1e9, hour: -99, night: false }; private started = false; private turn = 0; private skyless = true; private before = 0;
   private constructor(private readonly r: THREE.WebGLRenderer, shapes: Shapes) {
     const was = keep(r); r.autoClear = false;
@@ -96,6 +100,8 @@ export class Harbour {
   draw(camera: THREE.PerspectiveCamera, seconds: number, hour: number, dt: number, w: number, h: number): THREE.Texture {
     const r = this.r, back = keep(r); r.autoClear = false; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.setClearColor(0x000000, 1);
     this.look.size(w, h); this.place(camera);
+    // Through the telescope the picture would be too coarse, and the drawn roofs stand for it.
+    if (this.near && this.card) { this.near.visible = this.eye.fov < 15; this.card.visible = !this.near.visible; }
     this.day(hour, dt);
     const vs = harbourAt(this.word, seconds), jump = Math.abs(seconds - this.last.seconds) > 1.5 || !this.started, t = seconds;
     this.shared.uT.value = seconds % 5000; this.fleet.colours = this.shared.uLit.value < 0.35;
@@ -142,6 +148,7 @@ export class Harbour {
     this.look.set(s, l.night ? 0 : 0.36 * (1 - smooth(4, 22, l.altitude)), l.night ? 0.62 : 0.5 * (1 - smooth(-9, -3, l.altitude)));
     su.uDisc.value = l.night ? 9 : 900; su.uStars.value = l.night ? 2.2 : 0; su.uShineFrom.value.copy(l.sun);
     this.shared.uLit.value = lampsLit(hour); this.shared.uShown.value = this.open(l, e); if (this.before > 0) { su.uSkyWas.value = this.before / this.shared.uShown.value; this.before = 0; (this.sky as unknown as { relight(): void }).relight(); this.lit.refresh(); } // the old sky goes on as bright as it was, till it has melted
+    this.shared.uDark.value = smooth(-9.5, -13, l.altitude);
     this.shared.uFill.value = 1.5 + 0.7 * smooth(9, 0, l.altitude) - 1.0 * smooth(-1, -5, l.altitude);
   }
   private readonly way = new THREE.Vector3(); private readonly dusk = { uGone: { value: new THREE.Vector3(0, 0, 1) }, uGoneK: { value: new THREE.Vector4() } };
