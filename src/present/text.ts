@@ -334,6 +334,7 @@ export function declinedAnswer(asked: Pick<Inquiry, "kind" | "facts">): string |
   // The boat for a struck vessel (the user's UAT, 2026-12-18: "We'll not hoist our own colours and fire" was not sensible).
   if (asked.kind === "prize-waiting") return asked.facts.enemy ? `She'll keep till ${theOf(asked.facts.enemy)}'s dealt with.` : "She'll keep: I'll have an eye on her.";
   if (asked.kind === "anchor-to-wait") return "We'll lie to, then.";
+  if (asked.kind === "sound-in") return "She stands on as she goes.";
   if (asked.kind === "setting-down") return "We'll hold on as we are, then.";
   if (asked.kind === "buoy-offered") return "We'll leave the cable as it is.";
   if (asked.kind === "give-up-chase") return "We'll stand on after her, then.";
@@ -1082,7 +1083,7 @@ const ARRIVAL_CAST_S = 180;
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
-  "shoal-water": "shoal water ahead", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
+  "shoal-water": "shoal water ahead", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
   "give-up-chase": "giving up the chase", "board-done": "every exercise performed", "next-station": "the next station",
@@ -1205,6 +1206,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "repel-boarders": { const ask = "Shall I call away the boarders and pikemen to repel them?"; return [ask, ask]; }
     case "draw": { const ask = `Shall I draw it and load ${f.all === "no" ? "them " : ""}with ${SHOT_NAMES[p.shot]}${f.clearing === "yes" ? " as she clears for action" : ""}?`; return [ask, ask]; }
     case "deep-sea-lead": { const ask = f.hove ? "Shall I get a cast of the deep-sea lead?" : "Shall I heave her to for a cast of the deep-sea lead?"; return [ask, ask]; }
+    case "sound-in": { const ask = "Shall I shorten sail and sound our way in?"; return [ask, ask]; }
     case "leadsman-out": return ["Shall I take him out? The anchor watch will feel for her dragging.", "Shall I take the leadsman out of the chains?"];
     case "wait-for-light": { const ask = "Shall we wait for it?"; return [ask, ask]; }
     case "risk-boat": { const ask = "Shall we risk it, or come back tomorrow?"; return [ask, ask]; }
@@ -1376,6 +1378,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end("She's brought up, sir, and the leadsman's still in the chains.");
     case "no-bottom-where-chart":
       return end(`No bottom with the hand line, sir, where the chart gives ${chartWithTide(f)}: she's not where I reckon her.`);
+    case "sound-in":
+      return end(`I'm not sure of our place, sir: I'd not swear to her within ${f.within}, and we're standing in at ${knotsWords(Number(f.kn))}, too fast for the lead.`);
     case "less-than-chart":
       return `The lead gives less water than the chart, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()} where the chart gives ${chartWithTide(f)}.`;
     case "setting-down":

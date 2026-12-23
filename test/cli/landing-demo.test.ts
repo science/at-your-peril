@@ -39,16 +39,16 @@ describe("the landing, the demo script", () => {
     // 3. Darken ship, and the cables bent.
     expect(say(s, "darken ship", log).join("\n")).toMatch(/Darken ship, aye aye, sir/);
     say(s, "have the cables bent", log);
-    // 4. Toward seven she stands in to a mile off the cove, in sixteen fathoms, and comes to an anchor (T178 part 1:
-    // hove to at six points she forereaches a knot and more, and would be on the beach before the boat was back).
-    for (let i = 0; i < 40 && w().t < 11 * 3600; i++) say(s, "wait 10", log);
+    // 4. As the light goes she stands in to a mile off the cove, in sixteen fathoms, and comes to an anchor (T178 part 1:
+    // hove to at six points she forereaches a knot and more, and would be on the beach before the boat was back). The
+    // master, unsure of her place, sounds his way in if he is going too fast for the lead (T206).
     expect(say(s, "where is the cove?", log).join("\n")).toMatch(/Master: The cove bears south.*, by account, sir\./);
     expect(say(s, "steer south", log).join("\n")).toMatch(/Aye aye, sir/);
-    for (let i = 0; i < 40 && ours(w()).ship.y > NAUTICAL_MILE; i++) say(s, "wait 2", log);
+    for (let i = 0; i < 40 && ours(w()).ship.y > NAUTICAL_MILE; i++) say(s, w().officers.inquiry?.kind === "sound-in" ? "yes" : "wait 2", log);
     expect(ours(w()).ship.y).toBeLessThan(NAUTICAL_MILE + 300);
     expect(say(s, "come to an anchor", log).join("\n")).toMatch(/aye aye, sir/i);
     waitFor(s, /Brought up in/, log, 15, 2);
-    // 5. Toward eight, the light on the shore: three flashes.
+    // 5. At half past five, as was settled at Jersey (T206), the light on the shore: three flashes.
     waitFor(s, /Officer of the watch: A light on the shore, sir, .*\. Three flashes\./, log);
     // 6. Answered with one light.
     expect(say(s, "answer with one light", log).join("\n")).toMatch(/Signal midshipman: One light toward the shore, aye aye, sir\./);
@@ -57,7 +57,7 @@ describe("the landing, the demo script", () => {
     say(s, "hoist out the cutter", log);
     waitFor(s, /The cutter's in the water, sir/, log, 20, 2);
     expect(say(s, "Mr Lisle, land the passengers at the cove", log).join("\n"))
-      .toMatch(/First lieutenant: Land the passengers at the cove, aye aye, sir\. Mr Lisle will take them in with muffled oars, and looks to be back by half past ten in the evening\./);
+      .toMatch(/First lieutenant: Land the passengers at the cove, aye aye, sir\. Mr Lisle will take them in with muffled oars, and looks to be back by [a-z' ]+ in the evening\./);
     // 8. She comes back: her officer's report, and the level's end.
     waitFor(s, /Mr Lisle reports the passengers landed, all four/, log, 40);
     waitFor(s, /The passengers are ashore, sir, and the boat is back: landed unseen\./, log, 5);

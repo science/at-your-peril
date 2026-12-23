@@ -1271,6 +1271,7 @@ Read by the plain phrasings above; Jev and Claude learn them at the next re-reco
 
 The master wants a fathom under her keel, by every cast and the chart where he reckons her:
   "Shoal water ahead, sir"                             he proposes the alteration that clears it
+  "I'm not sure of our place, sir..."                  too fast to sound: yes, 5 knots and the lead
   "The lead's shoaling fast, sir"                      three fathoms lost in three casts: stand back
   "The soundings put her a mile north of where I reckoned her, sir"   his reckoning set by the lead
   "The lead gives less water than the chart, sir"     two casts a fathom short of it
@@ -1282,8 +1283,7 @@ Told no of a shoal, he asks again only within a cable. Still or past ten fathoms
 Told to make for a place on a coast, he lays her way among the shoals himself, a cable off at the
 tide's lowest in two hours, more for his doubt of her place; with no such way he says so.
 
-The Breton coast's chart is old French, the same every game: rocks out, doubled or left off, the
-sheet half a mile out. He warns of what it shows; the lead tells the truth.
+The Breton chart is old French: rocks out or left off, the sheet half a mile out. Trust the lead.
 ${more("lead.md")}`,
     examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "get a cast of the deep-sea lead", "what water have we?", "when is high water?", "what is the bottom here?", "are we aground?", "when will she float?", "what does she draw?", "take soundings of the water"] },
   },

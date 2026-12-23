@@ -167,10 +167,10 @@ export function council(c: Career): SceneScript {
         question: "When does the boat go in?",
         choices: [
           { label: "On the flood, near high water, in the last of the dusk.",
-            reply: paragraphs(`"Thank you, sir." ${penhallow} looks easier than you have seen him since Plymouth. "Then we'll be off the cove by four, and stand in as the light goes."`),
+            reply: paragraphs(`"Thank you, sir." ${penhallow} looks easier than you have seen him since Plymouth. "Then we'll be off the cove by four, and stand in as the light goes." Word goes over the water to their friends that night: they will show their light from half past five.`),
             effects: [{ service: { hour: "flood" } }, { regard: "master", by: 1 }] },
           { label: "In the middle watch, in the full dark, whatever the tide.",
-            reply: paragraphs(`"The dark it is, sir." ${penhallow} rolls up the chart. "Then we'll lie off till eleven, and the boat must be off the beach before the ebb leaves her."`),
+            reply: paragraphs(`"The dark it is, sir." ${penhallow} rolls up the chart. "Then we'll lie off till eleven, and the boat must be off the beach before the ebb leaves her." Word goes over the water to their friends that night: they will show their light from eleven.`),
             effects: [{ service: { hour: "middle-watch" } }] },
         ] },
       { title: "The run in", lines: paragraphs(

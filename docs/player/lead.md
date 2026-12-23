@@ -112,6 +112,15 @@ her keel, and says so when he sees less:
   minutes. He warns about two minutes before she would reach it and proposes altering course a
   point or two toward the deeper side, or heaving to if no small alteration clears it. While he is
   getting her under way himself to stand off, or turning her, he does not ask.
+- **"I'm not sure of our place, sir: I'd not swear to her within two miles, and we're standing in at
+  eight knots, too fast for the lead. Shall I shorten sail and sound our way in?"**: she is standing
+  in for the land, his doubt of her place is more than nine cables, and there may be under ten fathoms
+  within that doubt ahead of her. Above six knots the lead finds no bottom, so nothing would warn him.
+  The clock stops for this question under normal auto-pause as well as aggressive. `yes`: he brings her
+  down to five knots with a man in each chains, and you hear the depths. If the lead makes him stand
+  off again, the five knots are over, and standing in once more he may ask once more. `no`: she stands
+  on as she goes, at your risk, and he asks again only if his doubt has grown by half. If you do not
+  answer and a nearer danger comes, he drops this question for that one.
 - **"The lead's shoaling fast, sir: seven fathoms and a half, from twelve in two minutes. Shall we
   put her about and stand back the way we came, sir?"**: inside ten fathoms, the last three casts
   each no deeper than the one before and three fathoms less in all, with way on her. Whatever the

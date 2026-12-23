@@ -269,7 +269,7 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     // Sung out at the taffrail: the cabin hears it (T153, the user's UAT); no stop for it.
     events.push({ t: world.t, type: "LogHove", significance: 0, data: { kn: r.log.kn, ...(r.log.drift ? { drift: true } : {}) } });
   }
-  if (world.coast && r.doubt && doubtOf(world) > LINE_DOUBT * 3 && world.t - (r.lineAt ?? -Infinity) >= LINE_EVERY) {
+  if (world.coast && r.doubt && doubtOf(world) > UNSURE_DOUBT && world.t - (r.lineAt ?? -Infinity) >= LINE_EVERY) {
     r.lineAt = world.t;
     const off = lineOfSoundings(world);
     if (off) {
@@ -367,6 +367,8 @@ const LINE_AGREE = 1.5 * FATHOM;
 const LINE_OUT = 3 * FATHOM;
 /** What he allows after a line of soundings beyond the spread of the places that agree (m): the chart's own error. */
 export const LINE_DOUBT = 3 * CABLE;
+/** More doubt than this and he is unsure of her place (m): he tries a line of soundings to better it. */
+export const UNSURE_DOUBT = 3 * LINE_DOUBT;
 /** A bottom the chart marks otherwise counts as this much disagreement (m). */
 const BOTTOM_ODDS = 2 * FATHOM;
 /** No one cast counts for more than this (m): one bad sounding does not sink a line. */

@@ -11,7 +11,7 @@ import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
 import { withinWords } from "../core/words.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { masterTides } from "../orders/pilotage.ts";
-import { aboutTimeWords } from "../core/clock.ts";
+import { aboutTimeWords, eveningHour } from "../core/clock.ts";
 import { rocky, bottomAt, chartedDepth } from "../coast/coast.ts";
 import { tackleOf } from "../orders/anchors.ts";
 import { FATHOM } from "../orders/lead.ts";
@@ -56,7 +56,6 @@ function berthBottom(world: World): string | null {
   return best?.bottom ?? null;
 }
 
-const HOURS = ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"];
 /** Within this of the cove by his reckoning (m), she is lying off it. */
 const LYING_OFF_NEAR = 1.5 * NAUTICAL_MILE;
 
@@ -78,7 +77,7 @@ function coveAdvice(world: World): string | null {
   if (!cove || !lantern || lantern.answered !== undefined || world.service?.ended) return null;
   const v = ours(world), r = reckonedOf(world), off = Math.hypot(cove.x - r.x, cove.y - r.y);
   const where = `the cove bears ${bearingWords(world, r, cove)} by my reckoning`;
-  const hour = HOURS[(Math.floor(lantern.from / 3600) + 8) % 12]!, making = makingAt(world, lantern.from);
+  const hour = eveningHour(lantern.from).hour, making = makingAt(world, lantern.from);
   const surf = surfNow(world), beach = !surf ? "" : surf === "too far" ? " I can't tell the surf from here." : surf.rough ? "" : " There's some surf on the beach, but the boat can be run in.";
   const tide = making === null ? "" : ` At ${hour} the tide will be ${making ? "making" : "ebbing"}.`;
   const darken = v.lights === "darkened" ? "" : " We should darken ship before dusk.";

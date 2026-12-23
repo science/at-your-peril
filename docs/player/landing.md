@@ -50,7 +50,7 @@ At the line where the sea breaks, her officer judges the surf:
 When you give the order, the first lieutenant says what surf the swell will make: "There's some surf
 on the beach, sir: he'll run her in stern-first", or "There's a heavy swell running in, sir: too much
 surf on the beach to land, I fear, until it goes down." A swell goes down through the night when the
-wind is light, so a night too heavy at eight may be fit to land by midnight.
+wind is light, so a night too heavy at dusk may be fit to land by midnight.
 
 ## On the beach
 
@@ -110,11 +110,11 @@ woman. They are to be landed unseen before first light. Their friends will show 
 
 Your written orders, from Captain d'Auvergne at Jersey, are printed when the level opens: where the
 cove bears, when the light should show and how to answer it. `orders` reads them again. The status
-line `Aim:` says what they ask of you now: close the cove, darkened, by eight; watch for the light;
+line `Aim:` says what they ask of you now: close the cove, darkened, by half past five; watch for the light;
 answer it; hoist out the cutter; send the passengers in; wait for her; stand off. If the same aim has
 stood twenty minutes with no order from you, the first lieutenant reminds you of the next step,
 and every twenty minutes after: "The cove bears south, about three and a half miles, sir. We should
-be off it, darkened, by eight o'clock, when their light should show." He says nothing while your
+be off it, darkened, by half past five, when their light should show." He says nothing while your
 course closes the cove (within four points of it, with way on her), and once you have steered for it
 or lain off it, he reminds you at most once an hour until the light is due. Darkened within two miles
 of the cove you are lying off it, as the orders ask; so too if the master, made for the cove, has hove
@@ -125,13 +125,13 @@ night, more sail told no stands until the force of the wind changes.
 A way to play it:
 
 1. Wait for the light to go ("The light's going, sir"), `darken ship`, and `have the cables bent`.
-2. Toward seven, stand in toward the cove to about a mile off, where there are some sixteen fathoms, and
+2. As the light goes, stand in toward the cove to about a mile off, where there are some sixteen fathoms, and
    `come to an anchor`. She lies there while the boat is away. If you `heave to` instead, the master offers to
    anchor, and the first lieutenant to buoy the cable, so that you can slip and stand out at once if she drags
    (see [Anchoring](anchoring.md)). `yes` to his offer does both. If he offers it well short of the place, two miles or more
    off, say `no` and have him stand in again: your lantern carries only two and a half miles. Hove to she does not lie still: she goes
    ahead half a knot to a knot, and on the wrong tack that takes her onto the beach. The level opens with
-   her hove to on the tack that takes her off the land, so by seven she is some miles farther out. Ask the
+   her hove to on the tack that takes her off the land, so by dark she is a mile or two farther out. Ask the
    master `where is the cove?` and steer as he answers ("The cove bears south by west, 1.5 miles, by
    account, sir."), or the rocks east of the cove are under your lee. He answers from his reckoning, which is out from the start: she has
    made the coast after a passage from Jersey, and his reckoning may be a mile or two wrong, in any
@@ -147,7 +147,7 @@ A way to play it:
    her place from the soundings on the chart and give it him, or take her in yourself. The watch
    reports the land when it is made out ("Land in sight, sir, ..."): by day at once, three miles off;
    on a dark night only close in, about a kilometre off, "a dark shore against the sky".
-3. Toward eight the officer of the watch reports the light on the shore and counts its flashes. If
+3. At half past five, or soon after you come within sight of it, the officer of the watch reports the light on the shore and counts its flashes. If
    it shows three, `answer with one light`. A lantern over the side carries about two and a half miles
    on a clear night, less than their light does, and only toward where their light last bore. If
    the signal midshipman doubts it was seen he says why, and their light goes on showing: close them,
@@ -188,8 +188,10 @@ bottom, and without it there is nothing to land them for: the service has failed
 `come back tomorrow` may also be ordered without being asked, at any time before the passengers leave the ship. On a
 night fit for the boat, the master says if he doubts you will get a better, and asks whether you mean it.
 
-High water at the cove is about half past six in the
-evening, so the tide is falling while the boat is in, unless she waits for the middle watch.
+High water at the cove is about half past six in the evening on the 29th, and three quarters of an hour
+earlier on the 28th. Your friends show their light at the hour settled at Jersey: from about half past
+five if you chose the flood, so that the boat can go in near the top of the tide, and from about eleven
+if you chose the middle watch. `npm start landing` plays the flood.
 
 In the god view (`npm start landing`) the night layer shows the light, the lantern on
 the shore, the water's edge and the surf on the cove's beach, and the cutter's errand as it goes

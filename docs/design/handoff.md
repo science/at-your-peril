@@ -617,6 +617,17 @@ be quicker. Not tried.
   the guns' smoke already waited. The older view is left as it is.
 - **The browser tests** of the page (`e2e.test.ts`) open `?view=old`, which the processor draws quickly enough. `DECK_VIEW=new` runs them on the new view: slow, and to be read, not to be
   kept green. `fine-e2e.test.ts` tests the new view and which view opens.
+### T206: the master unsure of her place, and the friends' light (2026-12-23, unsure-master worktree)
+
+- **The question:** kind `sound-in` (`findings.ts`, `nature: "danger"`, so it stops the clock at normal auto-pause). `standingInUnsure` and `soundIn` in `pilotage.ts` find it;
+  `soundHerIn` carries out the yes (order `sound-in`, issued as `keep-speed` 5 knots and the lead in both chains); `soundedIn`, called by `shoalStop`, ends the five knots when he
+  stands her off. `Officers.unsure` keeps his doubt when he last asked. Tests: `test/cli/unsure-master.test.ts`.
+- **Three ways it went wrong while built,** each with a test or a comment: it closed itself in a lull under six knots; it closed as she yawed; and it was asked again while he was
+  turning her off the land (he looks along the course ordered, and says nothing if the chart deepens along it).
+- **The light:** `HOUR_LIGHT` in `landing-level.ts`, by the plan. `EIGHT` there is only the hour a night's sea is named at. `eveningHour` in `core/clock.ts` gives the words.
+- **Found, not mended:** standing back from the land after the lead stops her (28th, middle watch, seed 2), she falls into irons at N by W some three minutes after she is steadied.
+  Yes to his offer gets her out. Left unanswered she lies there for hours, and he asks every quarter or half hour.
+- **Told no, she goes aground as before:** 4 of the 12 games.
 
 ### T195: in the new view, smoke hides what is behind it (2026-12-22, naval-view worktree)
 

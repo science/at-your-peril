@@ -1,0 +1,151 @@
+/**
+ * T206, 1 (the user, 2026-12-22: "he asks first, and it should be a game pausing event in autopause on (not just
+ * aggressive as it's a critical decision)"): standing in for the land unsure of her place, and too fast for the lead, the
+ * master says so and asks whether to shorten sail and sound his way in, before he does it.
+ */
+import { describe, expect, it } from "vitest";
+import { landingLevel } from "../../src/cli/landing-level.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { ours } from "../../src/orders/world.ts";
+import { doubtOf, knownPoint, reckonedOf, shiftReckoned, widenDoubt } from "../../src/orders/dead-reckoning.ts";
+import { depthAt } from "../../src/coast/coast.ts";
+import { FIXTURE_POINTS } from "../../src/coast/fixture-bay.ts";
+import { FATHOM } from "../../src/orders/lead.ts";
+import { CABLE, toKnots } from "../../src/core/units.ts";
+
+const say = (s: Session, line: string) => execute(s, line).join("\n");
+const world = (s: Session) => s.clock.world;
+const knots = (s: Session) => toKnots(Math.hypot(ours(world(s)).ship.u, ours(world(s)).ship.v));
+const ASKS = /Master: I'm not sure of our place, sir: I'd not swear to her within [a-z ]+, and we're standing in at [a-z ]+ knots, too fast for the lead\. Shall I shorten sail and sound our way in\?/;
+
+/** The 28th, a fresh breeze: "make for the cove", until he asks or she has stood in forty minutes. What was said. */
+function standIn(autoPause: "normal" | "aggressive" = "normal", before?: (s: Session) => void): { s: Session; said: string } {
+  const s = createSession(landingLevel(10, 28), { scenario: "landing", seed: 10, autoPause });
+  world(s).officers.silenced.push("surf-counsel", "cables-unbent");
+  before?.(s);
+  let said = say(s, "make for the cove");
+  for (let i = 0; i < 40 && world(s).officers.inquiry?.kind !== "sound-in" && world(s).t < 9 * 3600; i++) said += `\n${say(s, "wait 1")}`;
+  return { s, said };
+}
+
+describe("the master unsure of her place, standing in", () => {
+  it("he asks before he does anything, with deep water under her yet, and the clock stops for it, normal and aggressive", () => {
+    for (const mode of ["normal", "aggressive"] as const) {
+      const { s, said } = standIn(mode);
+      expect(said, mode).toMatch(ASKS);
+      expect(s.clock.paused, mode).toBe(true);
+      expect(depthAt(world(s), ours(world(s)).ship) / FATHOM).toBeGreaterThan(20);
+      expect(ours(world(s)).sailOrder?.spec.kind).not.toBe("keep-speed");
+    }
+  });
+
+  it("yes: he brings her under six knots with a man in each chains, holds the course, and the depths are told", () => {
+    const { s } = standIn();
+    expect(say(s, "yes")).toMatch(/Master: Aye aye, sir\. I'll bring her down to five knots, with a man in each chains\./);
+    expect(ours(world(s)).sailOrder?.spec).toEqual({ kind: "keep-speed", kn: 5 });
+    expect(ours(world(s)).order?.spec).toMatchObject({ kind: "make-for", target: "cove" });
+    expect(ours(world(s)).lead).toMatchObject({ on: true, chains: 2 });
+    for (let i = 0; i < 4; i++) say(s, "wait 1");
+    expect(knots(s)).toBeLessThan(6);
+    let said = "";
+    for (let i = 0; i < 25; i++) said += say(s, "wait 1");
+    expect(said).toMatch(/Leadsman: (?!No bottom|Can't)[A-Z]/);
+  });
+
+  it("no: she stands on as she goes, at the captain's risk, and he does not ask again as she runs in", () => {
+    const { s } = standIn();
+    expect(say(s, "no")).toMatch(/Master: Aye aye, sir\. She stands on as she goes\./);
+    let said = "";
+    for (let i = 0; i < 12; i++) said += say(s, "wait 1");
+    expect(said).not.toMatch(ASKS);
+    expect(ours(world(s)).sailOrder?.spec.kind).not.toBe("keep-speed");
+  });
+
+  it("told no, he asks again only when he is less sure still", () => {
+    const { s } = standIn();
+    const was = doubtOf(world(s));
+    say(s, "no");
+    widenDoubt(world(s), was * 1.3);
+    expect(say(s, "wait 2")).not.toMatch(ASKS);
+    widenDoubt(world(s), was * 1.7);
+    expect(say(s, "wait 2")).toMatch(ASKS);
+  });
+
+  it("sure of her place, or slow enough for the lead, he does not ask", () => {
+    const sure = standIn("normal", (s) => knownPoint(world(s), CABLE, { kind: "fix" }));
+    expect(sure.said).not.toMatch(ASKS);
+    const slow = createSession(landingLevel(10, 28), { scenario: "landing", seed: 10, autoPause: "normal" });
+    say(slow, "make for the cove");
+    say(slow, "keep four knots");
+    let said = "";
+    for (let i = 0; i < 25; i++) said += say(slow, "wait 1");
+    expect(said).not.toMatch(ASKS);
+  });
+
+  it("the clock running on, a lull that brings her under six knots does not take the question back", () => {
+    const s = createSession(landingLevel(2, 28), { scenario: "landing", seed: 2, autoPause: "off" });
+    world(s).officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more");
+    let said = say(s, "make for the cove");
+    for (let i = 0; i < 20 && !ASKS.test(said); i++) said += `\n${say(s, "wait 1")}`;
+    expect(said).toMatch(ASKS);
+    say(s, "wait 4");
+    expect(world(s).officers.inquiry?.kind).toBe("sound-in");
+  });
+
+  it("left unanswered with the clock running, it gives way to a nearer danger: she is setting down on the shoal", () => {
+    const s = createSession(landingLevel(2, 28), { scenario: "landing", seed: 2, autoPause: "off" }), w = world(s);
+    w.officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more", "anchor-to-wait");
+    say(s, "make for the cove");
+    let said = "";
+    for (let i = 0; i < 40 && !/setting down/.test(said) && !ours(w).ship.aground; i++) said += `\n${say(s, "wait 1")}`;
+    expect(said).toMatch(ASKS);
+    expect(said).toMatch(/Master: She's setting down on shoal water, sir/);
+    expect(w.officers.inquiry?.kind).toBe("setting-down");
+    expect(ours(w).ship.aground).toBeFalsy();
+  });
+
+  it("left unanswered as she runs in, it gives way to shoal water ahead", () => {
+    // Conned by the captain: making for a place by order, the master lays his own way clear of the shoals.
+    const s = createSession(landingLevel(10, 28), { scenario: "landing", seed: 10, autoPause: "off" }), w = world(s);
+    w.officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more");
+    say(s, "steer south");
+    for (let i = 0; i < 20 && w.officers.inquiry?.kind !== "sound-in"; i++) say(s, "wait 1");
+    expect(w.officers.inquiry?.kind).toBe("sound-in");
+    // By his reckoning now the west point is right ahead, two cables off, and she still standing in.
+    shiftReckoned(w, FIXTURE_POINTS.west.x - reckonedOf(w).x, FIXTURE_POINTS.west.to + 2 * CABLE - reckonedOf(w).y);
+    expect(say(s, "wait 1")).toMatch(/Master: Shoal water ahead, sir/);
+    expect(w.officers.inquiry?.kind).toBe("shoal-water");
+  });
+
+  it("the lead having stopped her, the five knots are over with the way in: she stands back under what she carries, and he may ask again", () => {
+    const s = createSession(landingLevel(2, 28), { scenario: "landing", seed: 2, autoPause: "off" }), w = world(s);
+    w.officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more");
+    say(s, "make for the cove");
+    let said = "";
+    for (let i = 0; i < 150 && !/I'm putting her about/.test(said); i++) said = say(s, w.officers.inquiry?.kind === "sound-in" ? "yes" : "wait 1");
+    expect(said).toMatch(/I'm putting her about/);
+    expect(ours(w).sailOrder).toBeNull();
+    expect(ours(w).crew.speed).toBeNull();
+    expect(Object.keys(w.officers.memory).filter((k) => k.startsWith("sound-in"))).toEqual([]);
+  });
+
+  it("he does not ask while he is putting her about to stand off again", () => {
+    const s = createSession(landingLevel(2, 28, "middle-watch"), { scenario: "landing", seed: 2, autoPause: "off" }), w = world(s);
+    w.officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more");
+    say(s, "make for the cove");
+    let said = "";
+    for (let i = 0; i < 150 && !/I'm putting her about/.test(said); i++) said = say(s, w.officers.inquiry?.kind === "sound-in" ? "yes" : "wait 1");
+    expect(said).toMatch(/I'm putting her about/);
+    let after = "";
+    for (let i = 0; i < 20; i++) after += say(s, "wait 1");
+    expect(after).not.toMatch(ASKS);
+  });
+
+  it("unsure and standing in, he does not press for more sail", () => {
+    const { s, said } = standIn();
+    say(s, "no");
+    let after = "";
+    for (let i = 0; i < 6; i++) after += say(s, "wait 1");
+    expect(said + after).not.toMatch(/She'll bear more sail/);
+  });
+});

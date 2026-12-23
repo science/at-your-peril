@@ -92,6 +92,9 @@ describe("the officers' counsel on the 28th (T178 part 2)", () => {
     execute(s, "have the cables bent");
     execute(s, "keep the lead going");
     execute(s, "make for the cove");
+    // Unsure of her place he asks first whether to sound his way in (T206); told no, she runs in as she did then.
+    expect(until("sound-in", 20)).toBe("sound-in");
+    execute(s, "no");
     expect(until("surf-counsel", 20)).toBe("surf-counsel");
     expect(until("setting-down", 20), heard.join("\n")).toBe("setting-down");
     expect(ours(w).ship.aground).toBeFalsy();

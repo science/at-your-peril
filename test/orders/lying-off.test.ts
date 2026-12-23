@@ -28,6 +28,7 @@ const reminders = (es: GameEvent[]) => es.filter((e) => e.type === "LevelReminde
 /** The landing at seed 3, darkened, made for the cove: the master heaves her to short of it. */
 function heldShort(): World {
   const w = landingLevel(3);
+  w.lanterns![0]!.from = 12 * 3600; // their light not yet due (at the dusk plan's half past five it would be, T206)
   ours(w).lights = "darkened";
   issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
   const es = until(w, (e) => e.type === "OrderCompleted" && e.data!.kind === "make-for", 4 * 3600);

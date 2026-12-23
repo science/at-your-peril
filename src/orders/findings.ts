@@ -255,6 +255,9 @@ export const FINDINGS = {
   "losing-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE }, // again only when sooner (T89)
   // Hove to or with little way, her drift setting her onto the land: once for each shoal, again within ten minutes of it.
   "setting-down": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
+  // Standing in unsure of her place and too fast for the lead (T206, the user, 2026-12-22): shall he shorten sail and sound
+  // his way in? Told no, asked again only when he is less sure still (a level worse).
+  "sound-in": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   // Losing ground on a lee shore (T100): with room to veer, he offers to bring her to an anchor; too close in for it
   // (a level worse, so said after a no), he says letting go won't hold her and clawing off is the only course.
   "lee-shore": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },

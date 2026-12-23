@@ -16,7 +16,7 @@
  * ESTIMATES: the margin of a fathom under her keel; the look ahead of five minutes (at least three cables);
  * the hour's look at the tide; the hour's look along her drift, and the twenty minutes' warning of it.
  */
-import { doubtMargin, reckonedOf, widenDoubt } from "./dead-reckoning.ts";
+import { doubtMargin, doubtOf, reckonedOf, UNSURE_DOUBT, widenDoubt } from "./dead-reckoning.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { PULL_PLAIN } from "./landing.ts";
 import { placeTarget } from "./level-orders.ts";
@@ -25,7 +25,8 @@ import { chartDangers, chartSays, coastPoint, DEFAULT_EPOCH, tideHeight, tideTur
 import { streamAt } from "../coast/streams.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { aboutTimeWords } from "../core/clock.ts";
-import { FATHOM, LINE_FATHOMS, keepCast, type Cast } from "./lead.ts";
+import { withinWords } from "../core/words.ts";
+import { FATHOM, keepLead, LEAD_KN, LINE_FATHOMS, keepCast, PILOT_FM, type Cast } from "./lead.ts";
 
 export { keepCast, type Cast };
 import { draughtOf } from "./lighten.ts";
@@ -34,6 +35,7 @@ import { landInSight } from "./land-watch.ts";
 import { BEND_S, plannedScope, tackleOf, type AnchorState } from "./anchors.ts";
 import type { Seen } from "./officers.ts";
 import { ours, type Vessel, type World } from "./world.ts";
+import { issueOrder, stopSpeed } from "./orders.ts";
 import type { OrderSpec } from "./types.ts";
 
 /** The water he wants under her keel (m, ESTIMATE: a fathom). */
@@ -687,13 +689,75 @@ function leeShore(world: World, v: Vessel): Seen | null {
 /** How often he looks (s): what he saw is kept on the ship between, so a game kept and restored sees the same. */
 const LOOK_EVERY = 5;
 
+/** Standing in unsure of her place: the bearings he looks along either side of her head (deg), and the speed he sounds at (kn). */
+const IN_FAN = [-45, -30, -15, 0, 15, 30, 45], IN_FAN_HELD = [-75, -60, ...IN_FAN, 60, 75], SOUND_KN = 5;
+/** The run he allows to have the way off her (m, ESTIMATE): five minutes at eight knots, the same whatever the gusts. */
+const WAY_OFF = 8 * KNOT * AHEAD_S;
+/** Told no, he asks again when his doubt is this many times what it was (ESTIMATE). */
+const LESS_SURE = 1.5;
+
+/**
+ * Whether she is standing in for the land unsure of her place (T206): his doubt past UNSURE_DOUBT, and pilot water by the
+ * chart as far ahead of where he reckons her as that doubt, and WAY_OFF more.
+ */
+export function standingInUnsure(world: World): boolean {
+  // His question open, a yaw or a gust does not take it back: he looks wider, and further, until she plainly stands off.
+  const held = world.officers.inquiry?.kind === "sound-in";
+  const v = ours(world), doubt = doubtOf(world), speed = Math.hypot(v.ship.u, v.ship.v);
+  if (!world.coast || !world.reckoned || doubt <= UNSURE_DOUBT || speed < UNDER_WAY || v.crew.moored) return false;
+  const at = reckonedOf(world), reach = doubt + (held ? 2 : 1) * WAY_OFF;
+  // Ordered to a course, it is that he looks along: turning away from the land, her head points at it yet.
+  const spec = v.order?.spec, head = spec?.kind === "steer" ? spec.heading : v.ship.heading;
+  // Close in, there is shoal water on either bow with her head to sea: the chart deepening along her course, she is standing out.
+  const rad = (head * Math.PI) / 180, ahead = { x: at.x + Math.sin(rad) * doubt, y: at.y + Math.cos(rad) * doubt };
+  if (!held && chartSays(world, ahead) > chartSays(world, at) + FATHOM) return false;
+  return (held ? IN_FAN_HELD : IN_FAN).some((off) => {
+    const h = ((head + off) * Math.PI) / 180;
+    for (let d = CABLE; d <= reach; d += CABLE) if (chartSays(world, { x: at.x + Math.sin(h) * d, y: at.y + Math.cos(h) * d }) < PILOT_FM * FATHOM) return true;
+    return false;
+  });
+}
+
+/**
+ * Too fast for the lead there, he says he is not sure of her place and asks whether to shorten sail and sound his way in
+ * (T206, the user, 2026-12-22): four of twelve games on the 28th went aground, run in at seven knots on a reckoning up to
+ * ten cables out. Told no, it is the captain's risk: again only when his doubt has grown by half.
+ */
+function soundIn(world: World, v: Vessel): Seen | null {
+  const kn = Math.hypot(v.ship.u, v.ship.v) / KNOT, held = v.sailOrder?.spec;
+  // Once he has asked, a lull that takes her under it does not take the question back: he would ask of every gust.
+  const o = world.officers, open = o.inquiry?.kind === "sound-in";
+  if ((kn <= LEAD_KN && !open) || (held?.kind === "keep-speed" && held.kn < LEAD_KN) || !standingInUnsure(world)) return null;
+  const doubt = doubtOf(world);
+  if (!o.memory[IN_MATTER]) o.unsure = { doubt, level: 0 };
+  else if (o.unsure && doubt >= LESS_SURE * o.unsure.doubt) o.unsure = { doubt, level: o.unsure.level + 1 };
+  return noticed("sound-in", { grace: 0, facts: { within: withinWords(doubt), kn: String(Math.round(kn * 2) / 2) }, matter: IN_PLACE, level: o.unsure?.level ?? 0, proposal: { kind: "sound-in", kn: SOUND_KN } });
+}
+const IN_PLACE = "her place", IN_MATTER = `sound-in|${IN_PLACE}`;
+
+/** The captain's yes: sail shortened to `kn`, and a man in each chains. */
+export function soundHerIn(world: World, kn: number): void {
+  const order = issueOrder(world, { kind: "keep-speed", kn });
+  if (world.officers.unsure) world.officers.unsure.sounding = order.id;
+  keepLead(world, ours(world), { by: "master", chains: 2 });
+}
+
+/** He is standing her off again: the speed he was sounding at is over with the way in, and standing in anew he may ask anew. */
+export function soundedIn(world: World): void {
+  const v = ours(world), o = world.officers;
+  if (o.unsure?.sounding === undefined || v.sailOrder?.id !== o.unsure.sounding) return;
+  stopSpeed(v);
+  delete o.memory[IN_MATTER];
+  delete o.unsure;
+}
+
 /** The master's pilotage findings for our ship: only on a coast, and not while she is aground. */
 export function pilotageChecks(world: World): Seen[] {
   const v = ours(world);
   if (!world.coast || v.ship.aground) return [];
   const kept = v.pilotSeen;
   if (kept && world.t - kept.at < LOOK_EVERY) return kept.seen;
-  const seen = [shoalWater(world, v), shoalingFast(world, v), lessThanChart(world, v), notWhereReckoned(world, v), losingWater(world, v), settingDown(world, v), leeShore(world, v)].filter((s): s is Seen => s !== null);
+  const seen = [shoalWater(world, v), shoalingFast(world, v), lessThanChart(world, v), notWhereReckoned(world, v), losingWater(world, v), settingDown(world, v), leeShore(world, v), soundIn(world, v)].filter((s): s is Seen => s !== null);
   v.pilotSeen = { at: world.t, seen };
   return seen;
 }

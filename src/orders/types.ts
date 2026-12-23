@@ -134,6 +134,8 @@ export type OrderSpec =
   | { kind: "deep-sea-lead" }
   /** The captain's leadsman out of the chains, she riding to her anchor (anchor-watch.ts): the master's offer, carried out as "stop the lead". */
   | { kind: "leadsman-out" }
+  /** Sail shortened to this speed (kn) and a man in each chains, standing in unsure of her place (T206): the master's offer. */
+  | { kind: "sound-in"; kn: number }
   /** The right ship gone for (T184, wrong-ship.ts): the orders given for `from` moved to her; with no `from`, the guns laid on her. */
   | { kind: "go-for"; target: string; name: string; from?: string; briefed?: string; lines?: string[] }
   /** The anchorage's day left to the officers (T109): the level over as the gale blown out. */

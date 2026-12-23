@@ -28,7 +28,7 @@ describe("the landing's written orders", () => {
     const w = landingLevel(6);
     stepWorld(w);
     expect(levelAim(w)).toMatch(/cove/);
-    expect(levelAim(w)).toMatch(/eight/);
+    expect(levelAim(w)).toMatch(/half past five/);
   });
 });
 
@@ -119,7 +119,7 @@ describe("the landing's aim before the light, with her lying off already", () =>
     if (w.reckoned) { w.reckoned.x += dx; w.reckoned.y += dy; }
     expect(reckonedOf(w).y).toBeCloseTo(-600 + 1.5 * 1852, -1);
     const step = landingStep(w)!;
-    expect(step.aim).toMatch(/^Lie off the cove, darkened, until eight/);
+    expect(step.aim).toMatch(/^Lie off the cove, darkened, until half past five/);
     expect(step.remind).toBeUndefined();
   });
 });

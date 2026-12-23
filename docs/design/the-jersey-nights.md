@@ -42,9 +42,9 @@ after moonset. Not taken off by the 9th: they are left ashore, an honest attempt
 
 **The council.** "Which night?" becomes "the flood or the dark". The master warns of the spring tides; the captain
 chooses:
-- the flood near high water (about seven in the evening): the level begins at four, as now;
+- the flood near high water (about seven in the evening): the level begins at four, as now, and the light shows from half past five (T206);
 - the full dark of the middle watch: the level begins at eleven, the tide falling (**default**: the start moves,
-  the light still shown every ten minutes until answered).
+  the light shown from eleven (T206), every ten minutes until answered).
 
 `service.night` becomes `"flood" | "middle-watch"`. Old saves: "half-moon" reads as "flood" (the ticket), "dark"
 as "middle-watch".

@@ -28,9 +28,9 @@ The playable end is act 1 of mission 2 alone: the run in and the landing.
    with no moon (it is the dark of the moon, and she rose and set by day).
 3. "Darken ship." The first lieutenant: "Ship darkened, sir: no light shows." (The god view shows the lights
    out.)
-4. Toward seven, "steer south": she stands in under topsails to a mile off the cove; "come to an anchor" (the
+4. As the light goes, "steer south": she stands in under topsails to a mile off the cove; "come to an anchor" (the
    cables bent beforehand; T178, the user's design: she sails in, anchors, then sends the cutter).
-5. Toward eight the lookout: "A light on the shore, sir, broad on the larboard bow. Three flashes." The
+5. At half past five (T206; eight before it) the lookout: "A light on the shore, sir, broad on the larboard bow. Three flashes." The
    passengers' friends are on the beach.
 6. "Answer with one light." The signal midshipman shows the lantern once over the side toward the shore.
 7. "Hoist out the cutter." Then "Mr Lisle, land the passengers at the cove." The cutter pulls in with muffled

@@ -17,7 +17,7 @@ describe("the landing's written orders at the terminal", () => {
     const text = landing().lines.join("\n");
     expect(text).toMatch(/YOUR ORDERS \(from Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey\)/);
     expect(text).toMatch(/the cove on the coast of Brittany that now bears [a-z-]+(?: by [a-z]+)?, about [a-z ]+ miles? of you/);
-    expect(text).toMatch(/from about eight o'clock in the evening/);
+    expect(text).toMatch(/from about half past five in the evening/);
     expect(text).toMatch(/\(orders reads them again; status gives your aim of the moment\.\)/);
   });
 
@@ -29,7 +29,7 @@ describe("the landing's written orders at the terminal", () => {
   it("put the aim of the moment in the status", () => {
     const { session } = landing();
     execute(session, "wait 1");
-    expect(execute(session, "status").join("\n")).toMatch(/Aim: Close the cove, darkened, by eight in the evening/);
+    expect(execute(session, "status").join("\n")).toMatch(/Aim: Close the cove, darkened, by half past five in the evening/);
   });
 });
 

@@ -39,6 +39,14 @@ export function aboutTimeWords(t: number): string {
   return `${said} ${part}`;
 }
 
+/**
+ * An evening's hour as an order or an officer names it, and the part of the night it falls in: "half past five" and "in
+ * the evening", "eleven" and "at night".
+ */
+export function eveningHour(t: number): { hour: string; part: "in the evening" | "at night" } {
+  return { hour: aboutTimeWords(t).replace(/ (?:o'clock|in the \w+)\b/g, ""), part: secondOfDay(t) >= 22 * 3600 ? "at night" : "in the evening" };
+}
+
 const HOUR_NAMES = ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"];
 
 /**

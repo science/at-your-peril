@@ -16,6 +16,7 @@ import { createWorld, ours, stepWorld, type World } from "../orders/world.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
+import { eveningHour } from "../core/clock.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { FIXTURE_ORIGIN, FIXTURE_POINTS, fixtureBay } from "../coast/fixture-bay.ts";
 import { periodChart, type ChartSpec } from "../coast/period-chart.ts";
@@ -49,8 +50,10 @@ export const LANDING_START = 8 * 3600;
 /** When the boat goes in (T170, the council): on the flood near high water, from four (as before), or in the middle watch, from eleven. */
 export type LandingHour = "flood" | "middle-watch";
 const HOUR_START: Record<LandingHour, number> = { flood: LANDING_START, "middle-watch": 15 * 3600 };
-/** The lantern's first group of flashes: 20:00. */
-const LANTERN_FROM = 12 * 3600;
+/** Eight in the evening: the hour a night's sea is named at (`atEight`), and the pickup's light first shows. */
+const EIGHT = 12 * 3600;
+/** The landing's light first shows at the hour of the plan made at Jersey, which their friends are told (T206): half past five for the flood, eleven for the middle watch. */
+const HOUR_LIGHT: Record<LandingHour, number> = { flood: 9.5 * 3600, "middle-watch": 15 * 3600 };
 /** Erquy keeps local mean time about ten minutes behind Greenwich: 08:00 there is 08:10 at Greenwich (model 9). */
 export const LOCAL_08 = { h: 8, m: 10 };
 
@@ -85,7 +88,7 @@ const COVE_PLACES = [
 export function landingSwell(seed: number): number {
   const u = new Rng(seedFor(new Rng(seed), "landing:swell")).next();
   const atEight = 0.3 + 1.6 * u ** 1.5, calm = probableWaveHeight(WIND_KN);
-  return calm + (atEight - calm) * Math.exp((LANTERN_FROM - LANDING_START) / FALL_TAU);
+  return calm + (atEight - calm) * Math.exp((EIGHT - LANDING_START) / FALL_TAU);
 }
 
 /** The epoch (Greenwich ms at 08:00 local) of the landing's day: the night named, in November 1796. */
@@ -96,7 +99,7 @@ export function landingEpoch(night: LandingNight): number {
 /** The sea at four that is `atEight` at eight, going toward the wind's own (`kn`) as the evening goes. */
 function swellFor(atEight: number, kn: number): number {
   const own = probableWaveHeight(kn);
-  return own + (atEight - own) * Math.exp((LANTERN_FROM - LANDING_START) / FALL_TAU);
+  return own + (atEight - own) * Math.exp((EIGHT - LANDING_START) / FALL_TAU);
 }
 
 /** The master's landfall error (the user's E2, 2026-12-17): at least this far out, and at most (nm). */
@@ -131,8 +134,8 @@ export function landingLevel(seed = 1, night: LandingNight = 29, hour: LandingHo
     id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ship",
     names: ["the count", "his nephew", "the priest", "the young woman"],
   }];
-  // The passengers' friends, at the head of the cove above the tide, show three flashes from eight.
-  world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: LANTERN_FROM, flashes: 3, party: "passengers" }];
+  // The passengers' friends, at the head of the cove above the tide, show three flashes from the hour of the plan.
+  world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: HOUR_LIGHT[hour], flashes: 3, party: "passengers" }];
   world.service = { party: "passengers", place: "cove", ...(n.capsize !== undefined ? { capsize: n.capsize } : {}) };
   world.aims = ["Land the passengers at the cove before first light", "Keep the ship unseen"];
   world.levelOrders = landingOrders(world);
@@ -170,7 +173,7 @@ export function pickupLevel(seed = 1, night: PickupNight = 6, day: CoveDay = {})
     id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ashore", place: "cove",
     names: ["the count", "his nephew", "the priest", "the young woman"],
   }];
-  world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: LANTERN_FROM, flashes: 3, party: "passengers" }];
+  world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: EIGHT, flashes: 3, party: "passengers" }];
   world.service = { party: "passengers", place: "cove", how: "take-off" };
   world.aims = ["Take the passengers off at the cove before first light", "Keep the ship unseen"];
   world.levelOrders = pickupOrders(world);
@@ -229,13 +232,13 @@ function coveNight(seed: number, epoch: number, swell: number, level: string, wi
  * career's mission 2), the cove's bearing worked out from where she starts.
  */
 function landingOrders(world: World): LevelOrders {
-  const cove = bearingWords(world, reckonedOf(world), COVE);
+  const cove = bearingWords(world, reckonedOf(world), COVE), light = eveningHour(world.lanterns![0]!.from);
   return {
     id: "landing",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
     lines: [
       `You are to proceed with His Majesty's sloop under your command to the cove on the coast of Brittany that now bears ${cove} of you, and there land the four persons embarked with you, unseen, before first light. The cove lies between two rocky points, the west point the lower, each with a reef running off its end; its beach is sand, and the ground off it sand and shell.`,
-      `Their friends will come down to the cove on the nights of the 28th, the 29th and the 30th of November; this is the night of the ${new Date(world.epoch!).getUTCDate()}th. They will show a light from the head of the cove, in groups of three flashes, from about eight o'clock in the evening. You will answer it with a single light toward the shore, and not before; then send the passengers in by your boat, on that signal and no other. Until then you will keep your ship darkened.`,
+      `Their friends will come down to the cove on the nights of the 28th, the 29th and the 30th of November; this is the night of the ${new Date(world.epoch!).getUTCDate()}th. They will show a light from the head of the cove, in groups of three flashes, from about ${light.hour} ${light.part}. You will answer it with a single light toward the shore, and not before; then send the passengers in by your boat, on that signal and no other. Until then you will keep your ship darkened.`,
       "When they are landed you will stand off, so as to be out of sight of the land by daylight. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
     ],
     places: COVE_PLACES,

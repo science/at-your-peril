@@ -35,6 +35,15 @@ settled questions.
 - **T188 and T190 are left in the older view.** A recorded fight, played to the new view in a browser that drew one picture in two seconds, showed neither. In three broadsides at 115 to 125 m all our guns' smoke was drawn at our own side, and no strike was come to before the smoke of the guns. The holes were not seen in that check: a unit test holds them (`due.test.ts`). A part of T188 was in the new view too and is mended: a shot hole was drawn when the game told of it, before the picture
   had come to the shot.
 - **Pictures taken from the command line (`play.ts`) are of the older view,** as the processor draws them.
+## 2026-12-23 (T206: the master unsure of her place, and the friends' light)
+
+- **Unsure of her place and too fast for the lead, the master asks before he sounds his way in, and the clock stops at the normal auto-pause.** The user: "he asks first, and
+  is should be a game pausing event in autopause on (not just aggressive as it's a critical decision)". No is the captain's risk.
+- **It is what kept her off the ground.** The same twelve games on the 28th: 4 aground before, none answered yes, the same 4 answered no. At seven knots the lead finds no
+  bottom, so nothing told him he was wrong; at five it stops her at five fathoms by low water.
+- **A lull or a yaw does not take the question back.** Once asked, he looks wider and further ahead until she plainly stands off; else it closed itself within seconds.
+- **The friends' light follows the plan made at Jersey:** half past five for the flood, eleven for the middle watch. The user said yes to it. The night's sea is still reckoned
+  from eight, so nothing about the surf has changed. The pickup's light stays at eight.
 
 ## 2026-12-22 (T195: in the new view, smoke hides)
 

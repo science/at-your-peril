@@ -32,11 +32,11 @@ const CAST_S = 45;
 /** Getting into the chains and the first cast (s, ESTIMATE). */
 const FIRST_CAST_S = 15;
 /** Above this speed through the water the line cannot be got up and down (kn, ESTIMATE). */
-const LEAD_KN = 6;
+export const LEAD_KN = 6;
 /** The leadsman's error, one standard deviation (fathoms, ESTIMATE). */
 const ERROR_FM = 0.15;
 /** Pilot water: the master puts a man in the chains inside this charted depth, and takes him out past the line's (fathoms). */
-const PILOT_FM = 10;
+export const PILOT_FM = 10;
 /** The marks on the hand-lead line (Falconer); the depths between are "by the dip". */
 const MARKS = new Set([2, 3, 5, 7, 10, 13, 15, 17]);
 

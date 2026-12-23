@@ -72,7 +72,7 @@ import { colours, nationOf, NATION_NAMES, type Nation } from "./colours.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
 import { streamAt } from "../coast/streams.ts";
 import { anchorChecks, lyingFast } from "./anchor-watch.ts";
-import { pilotageChecks } from "./pilotage.ts";
+import { pilotageChecks, standingInUnsure } from "./pilotage.ts";
 import { enemyFireChecks } from "./enemy-fire.ts";
 
 /** The kinds of finding, who speaks of each and what is at stake in it: one table, findings.ts. */
@@ -197,6 +197,8 @@ function keepMemory(o: Officers, t: number): void {
 }
 
 export interface Officers {
+  /** Standing in unsure of her place (T206, pilotage.ts): his doubt when he last asked to sound his way in (m), and how often it has grown since. */
+  unsure?: { doubt: number; level: number; /** The order he sounds in under, told yes (its id). */ sounding?: number };
   /** She was hove to by an order given since the level began, and lies so yet (T178 part 3, the master's offer to anchor). */
   hoveByOrder?: true;
   /** What he last made of the chart about her as a place to wait (anchor-watch.ts, every WAIT_LOOK): the land near, and open to the sea. */
@@ -445,6 +447,8 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     delete o.memory[o.inquiry.matter];
     o.inquiry = null;
   }
+  // Unsure of her place and not answered (T206), his question gives way to a nearer danger, and is not put again after it.
+  if (o.inquiry?.kind === "sound-in" && comeDue("danger")) o.inquiry = null;
   // The surf's question gives way in its turn to a danger come due, as her setting down on the shoal while it stood open
   // (T187, 7), and is asked afresh once that is answered.
   if (o.inquiry?.kind === "surf-counsel" && !o.inquiry.offered && comeDue("danger")) {
@@ -1477,7 +1481,8 @@ function checks(world: World, twa: number): Seen[] {
   }
 
   // Darkened, standing in to be unseen (21's play of the pickup night), the master does not press for more sail.
-  if (current && ours(world).lights !== "darkened") {
+  // Nor standing in unsure of her place (T206).
+  if (current && ours(world).lights !== "darkened" && !standingInUnsure(world)) {
     const j = judge();
     const now = j.plans.find((p) => p.preset === current);
     const rec = j.plans.find((p) => p.preset === j.preset)!;

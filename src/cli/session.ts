@@ -25,8 +25,8 @@ import { captainFrame } from "../present/captain-frame.ts";
 import { depthAnswer } from "../orders/lead.ts";
 import { leadAskedAt, ridingAnswer } from "../orders/anchor-watch.ts";
 import { CAT_S, weighThen } from "../orders/anchors.ts";
-import { numberWords } from "../core/words.ts";
-import { tideAnswer } from "../orders/pilotage.ts";
+import { knotsWords, numberWords } from "../core/words.ts";
+import { soundHerIn, tideAnswer } from "../orders/pilotage.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
 import { agroundAnswer, bottomAnswer, draughtAnswer, floatAnswer, moonAnswer } from "../orders/master-asks.ts";
 import { gunRangeAnswer, type GunsAsked } from "../orders/gun-range.ts";
@@ -1088,6 +1088,12 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   if (draw?.kind === "draw") return drain(s, carryOutDeck(world, { kind: "load", shot: draw.shot, fresh: true, ...(draw.side ? { side: draw.side } : {}) }));
   // Yes to the master's offer of the deep-sea lead (the pickup at the chart, 2026-12-18): the order on deck.
   if (specs.length === 1 && specs[0]!.kind === "deep-sea-lead") return drain(s, carryOutDeck(world, { kind: "lead", what: "deep" }));
+  // Yes to the master unsure of her place (T206): sail shortened to sound, and a man in each chains.
+  if (specs.length === 1 && specs[0]!.kind === "sound-in") {
+    const kn = specs[0]!.kn;
+    soundHerIn(world, kn);
+    return drain(s, [spoken("master", `Aye aye, sir. I'll bring her down to ${knotsWords(kn)}, with a man in each chains.`)]);
+  }
   // Yes to his offer to take the leadsman out of the chains at anchor (the agent's UAT, 2026-12-19): the order on deck,
   // and not asked again while she rides there.
   if (specs.length === 1 && specs[0]!.kind === "leadsman-out") { leadAskedAt(ours(world)); return drain(s, carryOutDeck(world, { kind: "lead", what: "stop" })); }
@@ -1986,7 +1992,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "hail-boat": return "Aye aye, sir.";
     case "signal-gun": return `A gun to ${spec.to}, aye aye, sir.`;
     case "deep-sea-lead": return "Aye aye, sir.";
-    case "leadsman-out": return "Aye aye, sir.";
+    case "leadsman-out": case "sound-in": return "Aye aye, sir.";
     case "leave-the-day": case "go-for": return "Aye aye, sir.";
     case "make-for-port": case "risk-boat": case "wait-for-light": case "another-night": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";

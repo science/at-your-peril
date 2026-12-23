@@ -2701,6 +2701,14 @@ making her strike. Measured with the lugger hunted first, 20 seeds before and af
    yes and answered no.
 2. **The friends' light** is shown from about half past five on the dusk plan, and from eleven on the other (T187's item 1, which waited on the user: yes).
 
+**As built (2026-12-23, unsure-master worktree).** The question: "I'm not sure of our place, sir: I'd not swear to her within two miles, and we're standing in at eight knots, too
+fast for the lead. Shall I shorten sail and sound our way in?" The twelve games on the 28th (dusk seeds 1 to 8, middle watch 1 to 4; made for the cove, no other question
+answered but the surf's): before, 4 aground; answered yes, none; answered no, the same 4. He asked once in every game.
+
+**Decided here:** he sounds at five knots with a man in each chains; "unsure" is more than nine cables' doubt, the same as sends him to a line of soundings; he asks only when she is
+going too fast for the lead (over six knots); "less sure still" is his doubt grown by half; when the lead makes him stand off, the five knots are over and he may ask again on the
+next run in; the question gives way to a nearer danger. The pickup's light stays at eight, as d'Auvergne's words for the 6th had no plan of hours to follow.
+
 ### T207. The evening scene in the game (the host agent, then W4 with T200) (the user, 2026-12-22)
 
 The user has seen the cabin scene, likes it, and wants it better by T200. It comes to `main` as the first command's close, for any day's real result.

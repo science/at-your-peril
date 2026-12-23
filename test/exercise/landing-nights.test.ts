@@ -13,6 +13,7 @@ import { landingEnded, SERVICE, serviceFailed } from "../../src/exercise/service
 import { GOLD_LOST_COST } from "../../src/exercise/gold-lost.ts";
 import { flowLine, openCareer } from "../../src/cli/career-flow.ts";
 import { careerStore } from "../../src/cli/saves.ts";
+import { landingLevel } from "../../src/cli/landing-level.ts";
 
 const atLanding = (night?: 28 | 29): Career => {
   const c = newCareer("Thomas Hale");
@@ -96,5 +97,36 @@ describe("the career through the landing's nights (T170)", () => {
     store.save(landingEnded(atLanding(29), "not-landed", 3, null));
     const h = openCareer(store);
     expect(h.lines.join(" ")).toMatch(/gale/);
+  });
+});
+
+describe("the friends' light fits the plan made at Jersey (T206, 2; the user, 2026-12-22)", () => {
+  const HALF_PAST_FIVE = 9.5 * 3600, ELEVEN = 15 * 3600;
+  it("the dusk plan: from about half past five, in the dark and with the tide still making; the middle watch: from eleven", async () => {
+    const { tideHeight } = await import("../../src/coast/coast.ts");
+    for (const night of [28, 29] as const) {
+      expect(landingLevel(1, night).lanterns![0]!.from).toBe(HALF_PAST_FIVE);
+      expect(landingLevel(1, night, "middle-watch").lanterns![0]!.from).toBe(ELEVEN);
+    }
+    const w = landingLevel(1, 29), cove = { x: 0, y: -600 };
+    expect(tideHeight(w, HALF_PAST_FIVE + 900, cove)).toBeGreaterThan(tideHeight(w, HALF_PAST_FIVE, cove));
+  });
+
+  it("the written orders and the aim give the hour of the plan chosen", async () => {
+    const { landingStep } = await import("../../src/orders/landing-aims.ts");
+    const dusk = landingLevel(1, 29), dark = landingLevel(1, 29, "middle-watch");
+    expect(dusk.levelOrders!.lines.join(" ")).toMatch(/groups of three flashes, from about half past five in the evening\./);
+    expect(dark.levelOrders!.lines.join(" ")).toMatch(/groups of three flashes, from about eleven at night\./);
+    expect(landingStep(dusk)!.aim).toBe("Close the cove, darkened, by half past five in the evening, when the friends' light should show.");
+    expect(landingStep(dusk)!.remind).toMatch(/We should be off it, darkened, by half past five, when their light should show\./);
+  });
+
+  it("the sea is as it was: what it is at eight is the night's", () => {
+    expect(landingLevel(1, 29).sea.waveHeight).toBeCloseTo(0.96, 1);
+  });
+
+  it("asked for advice, he gives the tide at the hour of the light", async () => {
+    const { nextStepAdvice } = await import("../../src/present/advice.ts");
+    expect(nextStepAdvice(landingLevel(1, 29))).toMatch(/At half past five the tide will be making\./);
   });
 });

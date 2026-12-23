@@ -11,14 +11,14 @@ import { nextDark } from "../../src/orders/raid-council.ts";
 const advise = (s: ReturnType<typeof createSession>) => execute(s, "what would you advise?").join(" ");
 
 describe("the master's advice on the landing and the pickup", () => {
-  for (const [name, make] of [["the landing", landingLevel], ["the pickup", pickupLevel]] as const) {
+  for (const [name, make, hour] of [["the landing", landingLevel, "half past five"], ["the pickup", pickupLevel, "eight"]] as const) {
     it(`${name}, by day: keep the offing until dark, then stand in; and the tide at the hour of their light`, () => {
       const w = make(3), s = createSession(w, { autoPause: "off" });
       const said = advise(s);
       expect(said).not.toMatch(/doing very well/);
       expect(said).toMatch(/^Master: .*until dark, about [a-z ]+, sir\b/);
       expect(said).toMatch(/the cove bears [a-z -]+, about [a-z -]+ by my reckoning/);
-      expect(said).toMatch(/At eight the tide will be (making|ebbing)/);
+      expect(said).toMatch(new RegExp(`At ${hour} the tide will be (making|ebbing)`));
     });
 
     it(`${name}, after dark: stand in for the cove darkened with the lead going, and lie off in about ten fathoms`, () => {
