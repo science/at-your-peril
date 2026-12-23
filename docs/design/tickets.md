@@ -2773,6 +2773,23 @@ The user, playing the captain's letter: "the writing scratches out a word a time
 **To do:** slow the pen until each letter is seen to form, at every place it writes (the clerk's wordings, the captain's own words, the letter read over). A long wording then takes longer, so
 a key or a press finishes the line at once, and nobody has to wait for the pen to go on. The scratch of the pen keeps time with it. See how the slideshow (`tools/slides`) writes, and keep the two alike.
 
+### T210. The flagship's offer: Mr Ashby at the inn straight after the convoy (the coordinator) (the user, 2026-12-23)
+
+The user, on the talk already built: "This is a fun "later in the game" episode, but I had ... conceived of this conversation with Ashby as taking place immediately after the convoy action and before getting
+the secret agent assignment. So really there are two events: the one you created, which is great, and should take place later in the game. And a similar one in the same or similar pub ... that takes place
+immediately after the convoy action." The letter no longer asks for his promotion. Whether it names him decides whether the flagship offers him a place, as her third lieutenant. He goes, and the captain has a friend
+near the admiral and a lesser first lieutenant; or he stays, and the ship is the better for it; pressed too hard to stay, he goes and is cooler.
+
+**The plan:** `the-flagships-offer.md`, F1 to F7, with three questions for the user. **The talk of January 1797 stays as it is, joined to no mission** (it was to come between missions 2 and 3; it does not).
+
+### T211. The narrator's voice (the host agent reads and proposes; the coordinator puts it in) (the user, 2026-12-23)
+
+The user: "some of the language is very "AI sounding" and I'm hoping to excise it. A lot of the language in the letters is fine ... I think it's when you are in descriptive/narrator mode that you are using AI
+speak. When you are writing dialog or letters, I think you are in period voice that works much better; and is even poignant and moving at times (so keep that stuff)." What jarred most was the opening in the cabin.
+
+**To do:** every narrator's line in the letter and the talk read, and those that have the fault written again, from the manner of period letters and journals and of Dickens (`docs/references/period-language.md`). The dialogue and
+the letters stay. What to look for goes into that note, for every scene written afterwards. T210's words are written by it from the start.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
