@@ -1,0 +1,91 @@
+@font-face { font-family: Fell; src: url("../../scene/public/fonts/IMFeENrm28P.ttf"); font-display: block; }
+@font-face { font-family: Fell; font-style: italic; src: url("../../scene/public/fonts/IMFeENit28P.ttf"); font-display: block; }
+:root { --ink: #f0e5cf; --faint: #c6b28c; --warm: #ffd9a0; --size: 24px; --soft: .9s; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #050302; color: var(--ink); overflow: hidden; }
+body { font: var(--size)/1.42 Fell, Georgia, serif; font-variant-ligatures: common-ligatures; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; }
+button:focus, textarea:focus, #past:focus { outline: none; }
+p { margin: 0; text-wrap: pretty; }
+
+/* The words: his on the left and the captain's on the right, as on facing pages; or one under the other beside the picture. */
+#words { position: fixed; display: flex; gap: 3.4em; transition: opacity var(--soft); }
+#words > * { flex: 1 1 0; min-width: 0; position: relative; }
+#words.two > #his { flex-grow: 1.2; }
+#words.side { flex-direction: column; gap: 1.5em; justify-content: center; }
+#words.side > * { flex: 0 0 auto; }
+#words.quiet { opacity: 0; pointer-events: none; }
+#words.alone { justify-content: center; }
+#words.alone > * { flex: 0 1 38em; }
+#words.alone #mine { flex: 0 1 17em; }
+#his p + p { text-indent: 1.4em; }
+#his .who { font-style: italic; color: var(--faint); font-size: .86em; text-indent: 0; }
+#his .who + p { text-indent: 0; }
+#his .me { color: var(--faint); font-style: italic; margin-bottom: .3em; }
+#his .me + p { text-indent: 0; }
+#his .asks { margin-top: .5em; text-indent: 0; }
+#his p, #mine > * { animation: rise var(--soft) both; animation-delay: calc(var(--n, 0) * .42s); }
+@keyframes rise { from { opacity: 0; } }
+
+#mine ol { list-style: none; margin: 0; padding: 0; }
+#mine li + li { margin-top: .34em; }
+#mine .say { display: grid; grid-template-columns: 1.15em 1fr; width: 100%; line-height: 1.32; transition: color .25s; }
+#mine .say i { color: var(--faint); font-style: normal; transition: color .25s; }
+#mine.has .say:not([aria-pressed="true"]):not(:hover):not(:focus-visible) { color: #b9ab90; }
+#mine .say:hover, #mine .say:focus-visible, #mine .say[aria-pressed="true"] { color: var(--warm); }
+#mine .say:hover i, #mine .say:focus-visible i, #mine .say[aria-pressed="true"] i { color: var(--warm); }
+/* Where the keys are. */
+#mine button:focus-visible:not([aria-pressed="true"]) { background: linear-gradient(90deg, rgba(255, 205, 140, .17), rgba(255, 205, 140, .10) 70%, transparent); box-shadow: -.5em 0 0 rgba(255, 205, 140, .17); }
+.side #mine .say { font-size: .92em; }
+.deeds { margin: .12em 0 .1em 1.15em; }
+.do { font-style: italic; color: var(--warm); transition: text-shadow .25s; }
+.do { display: inline-block; white-space: nowrap; margin-right: 1.5em; }
+#mine.has .own kbd { display: none; }
+.do:hover, .do:focus-visible { text-shadow: 0 0 .7em rgba(255, 190, 110, .75); color: #fff0d4; }
+.do kbd, .own kbd { font: inherit; font-style: normal; font-size: .72em; color: var(--faint); margin-left: .5em; letter-spacing: .02em; text-shadow: none; }
+.own { display: block; text-align: left; margin: .5em 0 0 1.15em; font-style: italic; color: var(--faint); }
+.own:hover, .own:focus-visible { color: var(--warm); }
+.hint { color: var(--faint); font-size: .84em; line-height: 1.36; margin-top: .55em; }
+.hint.stop { color: var(--ink); font-size: 1em; }
+textarea.said { display: block; width: 100%; height: 5.7em; resize: none; font: inherit; line-height: 1.42; color: var(--ink); caret-color: var(--warm); background: none; border: 0; padding: 0; scrollbar-width: thin; scrollbar-color: #6b5230 transparent; }
+textarea.said::placeholder { color: var(--faint); font-style: italic; opacity: 1; }
+textarea.said::selection { background: rgba(201, 132, 58, .45); }
+.line { height: 1px; margin: .25em 0 .5em; background: linear-gradient(90deg, rgba(255, 205, 140, .55), rgba(255, 205, 140, .12) 80%, transparent); }
+.spoken { color: var(--faint); font-style: italic; }
+.wait::after { content: "\2009.\2009.\2009."; animation: wait 2.6s ease-in-out infinite; }
+@keyframes wait { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+
+/* What can be looked at in the picture: no more than a little light on it, and its name. */
+#things > div { position: fixed; pointer-events: none; }
+#things button { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: auto; background: radial-gradient(closest-side, rgba(255, 214, 150, .24), rgba(255, 200, 120, .10) 65%, rgba(255, 200, 120, .05)); opacity: 0; transition: opacity .35s; }
+#things button:hover, #things button:focus-visible { opacity: 1; }
+#things span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: .5em 1.5em; font-style: italic; white-space: nowrap; color: #fff3dc; background: radial-gradient(closest-side, rgba(8, 5, 3, .86), rgba(8, 5, 3, .74) 55%, transparent); opacity: 0; transition: opacity .35s; }
+#things button:hover + span, #things button:focus-visible + span { opacity: 1; }
+/* Enter belongs to one thing at a time, and says so on that one only. */
+body.keys kbd { visibility: hidden; }
+body.keys button:focus-visible kbd { visibility: visible; }
+body.keys #things button:focus-visible + span::after { content: "Enter"; font-style: normal; font-size: .72em; color: var(--faint); margin-left: .6em; }
+
+#title { position: fixed; inset: 0; padding: 6vh 2em; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; transition: opacity 1.4s; opacity: 0; pointer-events: none; z-index: 4; }
+#title.shown { opacity: 1; pointer-events: auto; }
+#title.over { justify-content: flex-end; padding-bottom: 5vh; background: linear-gradient(transparent 45%, rgba(5, 3, 2, .82) 68%, rgba(5, 3, 2, .94)); }
+#title h1 { margin: 0; font-weight: normal; font-size: 1.7em; line-height: 1.3; }
+#title .when { font-style: italic; color: var(--faint); margin: .1em 0 1.2em; }
+#title .do { margin: .3em 0 1.1em; }
+#title .notice { max-width: 40em; font-size: .84em; line-height: 1.4; color: var(--faint); margin-bottom: .5em; text-wrap: balance; }
+#back { position: fixed; right: 0; bottom: 0; padding: 1em 1.8em .8em 3em; font-size: .78em; font-style: italic; color: var(--faint); z-index: 3; background: radial-gradient(farthest-side at 70% 80%, rgba(6, 4, 3, .8), transparent); }
+#back kbd { font: inherit; font-style: normal; font-size: .85em; margin-left: .5em; }
+#back:hover, #back:focus-visible { color: var(--warm); }
+#past { position: fixed; inset: 0; overflow-y: auto; z-index: 2; background: rgba(6, 4, 3, .955); padding: 12vh 1.6em 16vh; animation: rise .6s; scrollbar-width: thin; scrollbar-color: #6b5230 transparent; }
+/* Only one page of words is to be read at a time. */
+#words { visibility: visible; }
+body.reading #words, body.reading #things { visibility: hidden; }
+#past div { max-width: 34em; margin: 0 auto; }
+#past p + p { text-indent: 1.4em; }
+#past .me { color: var(--faint); font-style: italic; margin: .5em 0; text-indent: 0; }
+/* The field that holds the letter's words while they are changed on the paper: there for the keys, and not to be seen. */
+#field { position: fixed; left: 30%; top: 50%; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none; pointer-events: none; }
+#measure { position: fixed; visibility: hidden; left: 0; top: 0; pointer-events: none; }
+body.quick, body.quick * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; animation-duration: .01s !important; animation-delay: 0s !important; } .wait::after { animation: none; } }

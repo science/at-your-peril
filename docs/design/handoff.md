@@ -624,6 +624,20 @@ be quicker. Not tried.
   wordings or in a question misses its recording and fails there:** it is recorded again with `LIVE_JEV=1`, which is paid.
 - **Not done.** Sir Edmund's answer runs past his sheet in about two cases in five at the present size of hand (`test/scene/pen.test.ts`); the pages are to give it a second side.
 
+### T208: the slideshow, a second making of the two scenes in generated pictures (2026-12-23, slides worktree)
+
+- **What it is.** `tools/slides`: the captain's letter and Mr Ashby's talk, the same engine and words as `tools/scene`, shown as photographs that drift and give way to one another. It was
+  made to be compared with the rendered rooms. It is not in the career. Which is kept is the user's choice.
+- **The pictures are not in the repository** and must not be, until the user has said yes (`.gitignore`). The page is of no use without them. Beside a folder of them:
+  `npx tsx tools/slides/develop.ts` makes them ready, painting things out of some for the days on which they were not there (`painted.ts`);
+  `npx vite build --config tools/slides/vite.config.ts` builds; `npx tsx tools/slides/stand-in.ts [--port 5182]` serves, at `/?day=costly` or `/?talk=named`.
+- **Where things are.** `pictures.ts` says which picture a frame shows and where its things lie; `sheet.ts` draws the hands on paper that lies aslant (`quad.ts`); `turning.ts` keeps his words
+  while he changes them; `layout.ts` finds room for the words beside or under the picture; `walk.ts` is the candle's flicker.
+- **To look at it:** `npx tsx tools/slides/shoot.ts <folder> day=costly --size 1920x1080` plays it through, keeps a picture of each step and measures the contrast of the words. The browser tests
+  need `SLIDES_E2E=1` and a built page.
+- **Found:** a picture cannot be changed in one thing without all of it changing, so the ink-pot is not the same in the cabin and on the desk. What differs from day to day is better painted out of
+  one picture than asked for in several.
+
 ### T201: the new naval view is what opens at `/deck/` (2026-12-22, new-view-default worktree)
 
 - **The choice** is `chooseView` in `tools/deck/src/which-view.ts`, pure, from the address and what the browser says of its card (`cardOf`). `main.ts` asks it before it makes the renderer.
