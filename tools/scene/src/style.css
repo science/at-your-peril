@@ -1,0 +1,38 @@
+@font-face { font-family: Fell; src: url("/fonts/IMFeENrm28P.ttf"); }
+@font-face { font-family: Fell; font-style: italic; src: url("/fonts/IMFeENit28P.ttf"); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #050302; color: #e9dcc2; overflow: hidden; font: clamp(17px, 9px + .74vw, 32px)/1.42 Fell, Georgia, serif; }
+#room { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#words { position: fixed; left: 0; right: 0; bottom: 0; padding: 5rem 2rem 1.8rem; text-align: center; pointer-events: none; background: linear-gradient(transparent, rgba(4, 2, 1, .66) 70%); transition: opacity .6s; }
+#words > * { max-width: 41rem; margin: 0 auto .55rem; }
+#words button, #card button, #tools button { pointer-events: auto; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+#place { font-style: italic; color: #b7a37f; font-size: .86em; }
+#lines p { margin: 0 0 .4rem; text-shadow: 0 1px 6px #000; }
+#question { font-style: italic; color: #f3e6ca; }
+#question:empty, #place:empty { display: none; }
+#on { padding: .25rem 1.1rem; border-bottom: 1px solid rgba(233, 220, 194, .35) !important; }
+#on:hover, #on:focus-visible, #begin:hover:enabled, #begin:focus-visible { color: #fff6e0; border-color: #e9dcc2 !important; outline: none; }
+#choices { display: flex; flex-direction: column; gap: .1rem; }
+#choices button { text-align: left; padding: .28rem .8rem; border-left: 2px solid rgba(233, 220, 194, .14); line-height: 1.3; }
+#choices button:hover, #choices button:focus-visible, #choices button[aria-pressed="true"] { color: #fff6e0; border-left-color: #c9843a; background: linear-gradient(90deg, rgba(201, 132, 58, .20), transparent); outline: none; }
+#choices button b { font-weight: normal; color: #b7a37f; padding-right: .55rem; }
+/* While he writes, the words stand beside the sheet and not over it. */
+body.writing #words { left: auto; right: 0; top: 0; bottom: 0; width: min(25.5rem, 36vw); padding: 2rem 2rem 2rem 3.2rem; text-align: left; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(90deg, transparent, rgba(4, 2, 1, .80) 32%); }
+body.writing #words > * { margin: 0 0 .7rem; }
+body.writing #on { align-self: flex-start; padding-left: 0; }
+#label { position: fixed; pointer-events: none; font-style: italic; opacity: 0; transition: opacity .18s; transform: translate(-50%, -190%); text-shadow: 0 0 7px #000, 0 1px 3px #000; white-space: nowrap; }
+#tools { position: fixed; top: 1rem; right: 1.2rem; display: flex; gap: 1rem; font-size: .78em; opacity: .62; }
+#tools:hover, #tools:focus-within { opacity: 1; }
+#tools button:focus-visible { outline: 1px solid #b7a37f; }
+#plain { position: fixed; inset: 0; background: rgba(8, 5, 3, .95); overflow: auto; padding: 3.5rem 1.5rem; }
+#plain pre { font: 18px/1.5 Georgia, serif; white-space: pre-wrap; max-width: 46rem; margin: 0 auto; }
+#card { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; background: #050302; transition: opacity 1.4s; }
+#card.gone { opacity: 0; pointer-events: none; }
+#card h1 { font-weight: normal; font-size: 2.7rem; margin: 0; letter-spacing: .02em; }
+#card p { margin: 0 0 2.2rem; font-style: italic; color: #b7a37f; }
+#card button { padding: .3rem 1.2rem; border-bottom: 1px solid rgba(233, 220, 194, .35); }
+#card button:disabled { opacity: .5; cursor: default; }
+/* For pictures of the page itself (shoot.ts): nothing fades. */
+body.quick * { transition: none !important; }
+/* The field that holds the letter's words while they are changed on the paper: there for the keys, and not to be seen. */
+#field { position: fixed; left: 50%; top: 60%; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none; pointer-events: none; }

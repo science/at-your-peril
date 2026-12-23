@@ -1,0 +1,102 @@
+The fonts here are single-stroke shapes the pen (tools/scene/src/pen.ts) writes with, converted by convert.mjs from
+https://gitlab.com/oskay/svg-fonts (branch master, fetched 2026-12-21).
+
+HersheyScript.json, from HersheyScript1.svg:
+
+Originally prepared in 2011 and converted to SVG fonts
+in 2019 by Windell H. Oskay, www.evilmadscientist.com
+
+Contents adapted from emergent.unpythonic.net/software/hershey
+ by way of "Hershey Fonts in SVG" by Marty McGuire
+ http://www.thingiverse.com/thing:6168
+ 
+-------------------------------------------------------------------
+The Hershey Fonts are a set of vector fonts with a liberal license.
+
+USE RESTRICTION:
+    This distribution of the Hershey Fonts may be used by anyone for
+    any purpose, commercial or otherwise, providing that:
+        1. The following acknowledgements must be distributed with
+            the font data:
+            - The Hershey Fonts were originally created by Dr.
+                A. V. Hershey while working at the U. S.
+                National Bureau of Standards.
+            - The format of the Font data in this distribution
+                was originally created by
+                    James Hurt
+                    Cognition, Inc.
+                    900 Technology Park Drive
+                    Billerica, MA 01821
+                    (mit-eddie!ci-dandelion!hurt)
+        2. The font data in this distribution may be converted into
+            any other format *EXCEPT* the format distributed by
+            the U.S. NTIS where each point is described
+            in eight bytes as "xxx yyy:", where xxx and yyy are
+            the coordinate values as ASCII numbers.
+
+
+The others are the EMS fonts, each under the SIL Open Font License 1.1 (OFL.txt). Their own notices:
+
+Font name:               EMS League
+License:                 SIL Open Font License http://scripts.sil.org/OFL
+Created by:              Sheldon B. Michaels
+SVG font conversion by:  Windell H. Oskay
+A derivative of:         League Script
+Designer:                Haley Fiege, the League of Moveable Type
+Link:                    https://www.theleagueofmoveabletype.com
+Google font page:        https://fonts.google.com/specimen/League+Script
+
+Font name:               EMS Allure
+License:                 SIL Open Font License http://scripts.sil.org/OFL
+Created by:              Sheldon B. Michaels
+SVG font conversion by:  Windell H. Oskay
+A derivative of:         Allura
+Designer:                Rob Leuschke, TypeSETit
+Link:                    http://www.typesetit.com
+Google font page:        https://fonts.google.com/specimen/Allura
+
+Font name:               EMS Invite
+License:                 SIL Open Font License http://scripts.sil.org/OFL
+Created by:              Sheldon B. Michaels
+SVG font conversion by:  Windell H. Oskay
+A derivative of:         Tangerine
+Designer:                Toshi Omagari
+Link:                    http://tosche.net/about
+Google font page:        https://fonts.google.com/specimen/Tangerine
+
+Font name:               EMS Society
+License:                 SIL Open Font License http://scripts.sil.org/OFL
+Created by:              Sheldon B. Michaels
+SVG font conversion by:  Windell H. Oskay
+A derivative of:         Mrs Saint Delafield
+Designer:                Alejandro Paul, Sudtipos
+Link:                    http://www.sudtipos.com
+Google font page:        https://fonts.google.com/specimen/Mrs+Saint+Delafield
+
+Font name:               EMS Decorous Script
+License:                 SIL Open Font License http://scripts.sil.org/OFL
+Created by:              Sheldon B. Michaels
+SVG font conversion by:  Windell H. Oskay
+A derivative of:         Petit Formal Script
+Designer:                Impallari Type
+Google font page:        https://fonts.google.com/specimen/Petit+Formal+Script
+
+Font name:               EMS Pepita
+License:                 SIL Open Font License http://scripts.sil.org/OFL
+Created by:              Sheldon B. Michaels
+SVG font conversion by:  Windell H. Oskay
+A derivative of:         Pecita
+Designer:                Philippe Cochy
+Link:                    http://pecita.eu/police-en.php
+FontSquirrel page:       https://www.fontsquirrel.com/fonts/Pecita
+
+Font name:               EMS Felix
+License:                 SIL Open Font License http://scripts.sil.org/OFL
+Created by:              Sheldon B. Michaels
+SVG font conversion by:  Windell H. Oskay
+A derivative of:         Felipa
+Designer:                Fontstage
+Link:                    https://twitter.com/fontstage
+Google font page:        https://fonts.google.com/specimen/Felipa
+
+Altered here (2026-12-22): Society.json's small b was redrawn as a round hand b, since the first one read as a t.

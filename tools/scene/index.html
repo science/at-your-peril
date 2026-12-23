@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>At Your Peril: the evening after</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<canvas id="room" aria-hidden="true"></canvas>
+<div id="label" aria-hidden="true"></div>
+<main id="words">
+  <p id="place"></p>
+  <div id="lines" aria-live="polite"></div>
+  <p id="question"></p>
+  <div id="choices"></div>
+  <button id="on" hidden></button>
+</main>
+<section id="plain" hidden aria-label="The scene in words"><pre></pre></section>
+<nav id="tools"><button id="read" aria-pressed="false" title="The scene in words (T)">Words</button><button id="mute" aria-pressed="false" title="Sound on or off (M)">Sound on</button></nav>
+<div id="card"><h1>At Your Peril</h1><p id="cardline">The evening after</p><button id="begin" disabled>Coming below...</button></div>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

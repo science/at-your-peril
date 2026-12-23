@@ -17,6 +17,7 @@
     "viz:build": "vite build --config tools/viz/vite.config.ts",
     "deck": "vite --config tools/deck/vite.config.ts",
     "deck:build": "vite build --config tools/deck/vite.config.ts",
+    "scene": "vite build --config tools/scene/vite.config.ts --logLevel warn && tsx src/cli/evening.ts",
     "build": "npm run deck:build && npm run viz:build"
   },
   "devDependencies": {
