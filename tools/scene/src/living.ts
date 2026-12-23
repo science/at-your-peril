@@ -88,13 +88,14 @@ export class Lantern {
 /** What is outside, seen where a picture has nothing: the last of the light on a slow grey sea, and the fog upon it. */
 export class Sea {
   readonly mesh: THREE.Mesh;
-  readonly u = { uTime: { value: 0 }, uTilt: { value: new THREE.Vector2() }, uLight: { value: new THREE.Vector3() }, uInvPV: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uWay: { value: new THREE.Vector4(0, 1, 0, 0) } };
+  /** `uOver`: laid over what is drawn already, and only in the way out to it. */
+  readonly u = { uOver: { value: 0 }, uTime: { value: 0 }, uTilt: { value: new THREE.Vector2() }, uLight: { value: new THREE.Vector3() }, uInvPV: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uWay: { value: new THREE.Vector4(0, 1, 0, 0) } };
   constructor() {
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-      depthTest: false, depthWrite: false, uniforms: this.u,
+      depthTest: false, depthWrite: false, transparent: true, uniforms: this.u,
       vertexShader: "varying vec2 vP; void main() { vP = position.xy; gl_Position = vec4(position.xy, 0.9999, 1.0); }",
       fragmentShader: /* glsl */ `
-        varying vec2 vP; uniform float uTime; uniform vec2 uTilt; uniform vec3 uLight, uEye; uniform vec4 uWay; uniform mat4 uInvPV;
+        varying vec2 vP; uniform float uTime, uOver; uniform vec2 uTilt; uniform vec3 uLight, uEye; uniform vec4 uWay; uniform mat4 uInvPV;
         ${NOISE}
         void main() {
           vec4 q = uInvPV * vec4(vP, 1.0, 1.0); vec3 d = normalize(q.xyz / q.w - uEye);
@@ -117,8 +118,8 @@ export class Sea {
             c = mix(sea, fog * 0.86, 1.0 - exp(-far / 520.0));
           }
           // Only where there is a way out to it: every other chink in the room is dark.
-          c *= smoothstep(uWay.w, uWay.w * 0.9, acos(clamp(dot(d, uWay.xyz), -1.0, 1.0)));
-          gl_FragColor = vec4(c, 1.0);
+          float out_ = smoothstep(uWay.w, uWay.w * 0.9, acos(clamp(dot(d, uWay.xyz), -1.0, 1.0)));
+          gl_FragColor = uOver > 0.0 ? vec4(c, out_ * uOver) : vec4(c * out_, 1.0);
         }`,
     }));
     this.mesh.frustumCulled = false;

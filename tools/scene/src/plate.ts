@@ -111,11 +111,17 @@ export class Plate {
         uniform vec3 uTint[${LIGHTS.length}]; uniform float uScale[${LIGHTS.length}], uSwing, uFade, uMelt, uSwung, uMixed; uniform vec3 uGrade; uniform bool uOpen;
         uniform sampler2D tMix; uniform mat4 uSee; uniform vec3 uRef[${LIGHTS.length}];
         ${PLACE}${UNFILM}
-        vec3 lit(sampler2D t, vec2 p, float s) { return pow(texture2D(t, p).rgb, vec3(2.2)) * s; }
-        vec3 soft(sampler2D t, vec2 p, float s) { return pow(textureLod(t, p, 5.0 + log2(float(textureSize(t, 0).x) / 5616.0)).rgb, vec3(2.2)) * s; }
+        // Where near stands against far the place looked up jumps from one point of the screen to the next, and the card would take a very small copy of the
+        // picture there: a thin line of some other colour beside every bar of a window. So the step is held to three points of the picture.
+        vec2 gx, gy;
+        void step_(vec2 p) { vec2 n = vec2(textureSize(t0, 0)), x = dFdx(p) * n, y = dFdy(p) * n; gx = x * min(1.0, 3.0 / max(length(x), 1e-4)) / n; gy = y * min(1.0, 3.0 / max(length(y), 1e-4)) / n; }
+        vec4 fine_(sampler2D t, vec2 p) { return textureGrad(t, p, gx, gy); }
+        vec3 lit(sampler2D t, vec2 p, float s) { return pow(fine_(t, p).rgb, vec3(2.2)) * s; }
+        vec3 soft(sampler2D t, vec2 p, float s) { return pow(textureLod(t, p, (uOpen ? 6.2 : 5.0) + log2(float(textureSize(t, 0).x) / 5616.0)).rgb, vec3(2.2)) * s; }
         void main() {
           // The mesh is coarse; the picture is looked up by the exact ray, blended back to the mesh as the eye leaves its place.
           vec2 p = vUv;
+          step_(p);
           vec3 c = lit(t0, p, uScale[0]) * uTint[0];
           // The lantern between two places of its swing, by how the nearer one differs from the middle one: the fine grain is the
           // middle picture's, the light and shadow are the swung one's.
@@ -130,7 +136,9 @@ export class Plate {
           c += lit(t4, p, uScale[4]) * uTint[4] + lit(t5, p, uScale[5]) * uTint[5] + lit(t6, p, uScale[6]) * uTint[6] + lit(t7, p, uScale[7]) * uTint[7];
           c += lit(t8, p, uScale[8]) * uTint[8] + lit(t9, p, uScale[9]) * uTint[9];
           c *= uGrade;
-          float a = uOpen ? texture2D(uAlpha, p).r : 1.0;
+          float a = 1.0;
+          // The mask was pressed small, and is not quite clear beside an edge: its last few parts in a hundred are taken off.
+          if (uOpen) { float was = fine_(uAlpha, p).r; a = clamp((was - 0.06) / 0.90, 0.0, 1.0); c *= a / max(was, 0.06); }
           if (uMixed > 0.5) {
             // The other picture, by how this one's light has changed at this place since that one was made: a smooth thing, so that it need not lie exactly.
             vec4 q = uSee * vec4(vAt, 1.0); vec2 m = q.xy / q.w * 0.5 + 0.5;
@@ -139,10 +147,15 @@ export class Plate {
             ${[0, 4, 5, 6, 7, 8, 9].map((i) => `v = soft(t${i}, p, uScale[${i}]); cl += v * uTint[${i}]; r += v * uRef[${i}];`).join("\n            ")}
             v = soft(t2, p, uScale[2]); r += v * uRef[2]; cl += mix(v, uSwing < 0.0 ? soft(t1, p, uScale[1]) : soft(t3, p, uScale[3]), k) * uTint[2];
             const vec3 LEAST = vec3(0.004, 0.0018, 0.0006); vec3 k2 = clamp((cl + LEAST) / (r + LEAST), 0.0, 8.0);
-            vec2 e = smoothstep(vec2(0.0), vec2(0.03), min(m, 1.0 - m));
+            // Its last points are carried a little way out over its edge, so that the eye may come to the edge and not see it.
+            vec2 e = smoothstep(vec2(-0.022), vec2(-0.006), min(m, 1.0 - m)); m = clamp(m, 0.001, 0.999);
             float on = q.w > 0.0 ? e.x * e.y : 0.0; vec4 made = texture2D(tMix, vec2(m.x, 1.0 - m.y));
             // Where it is open, as a window is, what lies beyond is seen through it.
-            c = mix(c, unfilm(pow(made.rgb, vec3(2.2))) * k2 * made.a, on); a = mix(a, made.a, on);
+            vec3 w = unfilm(pow(made.rgb, vec3(2.2))) * k2;
+            // Many times brighter than it was made, it has little colour of its own to go by, and takes that of the light on this place.
+            const vec3 Y = vec3(0.2126, 0.7152, 0.0722); float far = smoothstep(1.6, 5.0, dot(k2, Y));
+            w = mix(w, cl * dot(w, Y) / max(dot(cl, Y), 1e-5), 0.85 * far); w.g = min(w.g, mix(w.g, max(w.r, w.b), smoothstep(1.2, 2.0, dot(k2, Y))));
+            c = mix(c, w * made.a, on); a = mix(a, made.a, on);
           }
           vec2 b = min(p, 1.0 - p);
           float f = uFade * mix(1.0, smoothstep(0.0, 0.16, b.x) * smoothstep(0.0, 0.16, b.y), uMelt);

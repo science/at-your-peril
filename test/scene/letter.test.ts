@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { blank, layDraft, retype, type Draft } from "../../tools/scene/src/draft.ts";
-import { HANDS, known, layLetter, type Part } from "../../tools/scene/src/hands.ts";
+import { HANDS, known, layLetter, onward, type Part } from "../../tools/scene/src/hands.ts";
 import type { StrokeFont } from "../../tools/scene/src/pen.ts";
 
 const f: StrokeFont = JSON.parse(readFileSync(new URL("../../tools/scene/fonts/HersheyScript.json", import.meta.url), "utf8"));
@@ -22,6 +22,16 @@ describe("a letter whose paragraphs may be changed by hand", () => {
     const l = layLetter(f, h, parts, 3, 0.085, new Map()), t = l.parts.flatMap((p) => p.strokes.flat().map((d) => d.t));
     for (let i = 1; i < t.length; i++) expect(t[i]!).toBeGreaterThanOrEqual(t[i - 1]!);
     expect(l.seconds).toBeGreaterThan(t.at(-1)!);
+  });
+  it("goes from one new piece to the next with no waiting for what lies between them already", () => {
+    const l = layLetter(f, h, [...parts, { kind: "close", words: "Your humble servant," }], 3, 0.085, new Map()), { laid, there } = onward(l, [true, false, true, false]);
+    expect(there).toBe(2);
+    expect(laid.parts.slice(0, 2)).toEqual([l.parts[0], l.parts[2]]);
+    const t = laid.parts.slice(2).flatMap((p) => p.strokes.flat().map((d) => d.t)), gaps = t.slice(1).map((x, i) => x - t[i]!);
+    expect(t[0]).toBe(0);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...gaps)).toBeLessThan(2);
+    expect(laid.seconds).toBeGreaterThan(t.at(-1)!);
   });
   it("does not move what is written when more is added", () => {
     const kept = new Map<string, Draft>(), a = layLetter(f, h, parts.slice(0, 2), 3, 0.085, kept), b = layLetter(f, h, parts, 3, 0.085, kept);

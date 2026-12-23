@@ -565,15 +565,24 @@ def cut_wedge(mat):
 def about(s):
     # The house keeps a glass on the sill, for whoever wants to know a ship.
     group(P.spyglass("houseglass"), (-1.02, WALL - 0.030, 0.8965 + 0.0295), (0, math.pi / 2, 0.045), "telescope")["id"] = "telescope"
+    pegs()
     # His greatcoat and his stick go when he does.
     if not s & {"step", "flag", "hurt"}:
         coat()
 
 
+def pegs():
+    """The house's rail of pegs by the window."""
+    dark = timber(inn.OAK_D, inn.OAK_L, "X", 60.0, 0.45, wear=0.8)
+    y = WALL - 0.012
+    box("pegrail", (0.86, 0.022, 0.075), (1.70, y - 0.006, 1.62), mat=dark, bev=0.005, turn=0.004, seg=3)
+    for x in (1.36, 1.66, 1.98):
+        lathe("peg", [(0.008, 0.0), (0.0072, 0.045), (0.011, 0.052), (0.014, 0.060), (0.011, 0.068), (0.0, 0.070)], at=(x, y - 0.015, 1.615), rot=(math.pi / 2 - 0.22, 0, 0), mat=dark, seg=32)
+
+
 def coat():
     """Mr Ashby's greatcoat on a peg by the window, brown, its shoulder cape over it, and his stick in the corner."""
     drab = cloth((0.060, 0.036, 0.020), 700.0, 0.95, 0.30, 0.50)
-    dark = timber(inn.OAK_D, inn.OAK_L, "X", 60.0, 0.45, wear=0.8)
     a = cabin.hung("greatcoat", 1.13, 0.215, 0.040, 2.6, 14.3, drab)
     c = cabin.hung("shoulders", 0.31, 0.225, 0.050, 2.2, 21.7, drab, 0.026, 200, 50)
     col = cabin.hung("collar", 0.105, 0.110, 0.050, 1.6, 5.5, cloth((0.030, 0.018, 0.011), 700.0, 0.95, 0.30, 0.50), 0.044, 120, 24)
@@ -588,9 +597,6 @@ def coat():
     y = WALL - 0.012
     e = group(out, (1.66, y, 0.0), (0, 0, 0), "coat")
     e["id"] = "coat"
-    box("pegrail", (0.86, 0.022, 0.075), (1.70, y - 0.006, 1.62), mat=dark, bev=0.005, turn=0.004, seg=3)
-    for x in (1.36, 1.66, 1.98):
-        lathe("peg", [(0.008, 0.0), (0.0072, 0.045), (0.011, 0.052), (0.014, 0.060), (0.011, 0.068), (0.0, 0.070)], at=(x, y - 0.015, 1.615), rot=(math.pi / 2 - 0.22, 0, 0), mat=dark, seg=32)
     mal = wood((0.050, 0.018, 0.007), (0.17, 0.075, 0.028), "Z", 60.0, 0.22, 0.6, 0.3)
     st = [lathe("cane", [(0.0062, 0.0), (0.0068, 0.05), (0.0090, 0.55), (0.0102, 0.86)], mat=mal, seg=32, wobble=0.01),
           lathe("ferrule", [(0.0, 0.0), (0.0066, 0.0005), (0.0074, 0.045), (0.0070, 0.046)], mat=oldbrass(0.5), seg=32),

@@ -2,7 +2,7 @@
  * Plays the talk at the inn in a browser and keeps pictures of it, to be looked at:
  *   npx tsx tools/scene/shootinn.ts <folder> [--size 1920x1080] [--clean] [--look mix] [hours, as 15.5,17.4] [views, as wide,window] [harbour:seconds, as flagship-sailing:120]
  * With --play named:1213 it goes through the talk after that letter with real keys, by those answers, and keeps a picture of each step; --thorough also
- * tries his own words, the window and what was said.
+ * tries his own words, the things that can be pointed at, the window and what was said.
  */
 import { mkdirSync } from "node:fs";
 import type { AddressInfo } from "node:net";
@@ -10,9 +10,10 @@ import { chromium } from "playwright";
 import { eveningServer } from "../../src/cli/evening.ts";
 
 const args = process.argv.slice(2), take = (n: string) => { const i = args.indexOf(n); return i < 0 ? undefined : args.splice(i, 2)[1]; }, flag = (n: string) => { const i = args.indexOf(n); if (i >= 0) args.splice(i, 1); return i >= 0; };
-const [w, h] = (take("--size") ?? "1920x1080").split("x").map(Number) as [number, number], look = take("--look"), clean = flag("--clean"), thorough = flag("--thorough"), play = take("--play"), [letter, way] = (play ?? "").split(":"), [out = "inn", hours = "15.5,16.6,17.4,19.5", views = "wide", port = "flagship-lying:30"] = args;
+const [w, h] = (take("--size") ?? "1920x1080").split("x").map(Number) as [number, number], look = take("--look"), dist = take("--dist"), clean = flag("--clean"), thorough = flag("--thorough"), play = take("--play"), [letter, way] = (play ?? "").split(":"), [out = "inn", hours = "15.5,16.6,17.4,19.5", views = "wide", port = "flagship-lying:30"] = args;
 mkdirSync(out, { recursive: true });
-const server = eveningServer();
+// Thorough, there is a reader who can make nothing of what he says; otherwise there is none, and he is not asked for his own words.
+const server = eveningServer(dist, thorough ? async () => null : null);
 await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
 const browser = await chromium.launch({ args: ["--use-angle=gl", "--enable-gpu", "--ignore-gpu-blocklist"] }), page = await browser.newPage({ viewport: { width: w, height: h } }), errors: string[] = [];
 page.on("console", (m) => { if (!/status of 404/.test(m.text()) && (m.type() === "error" || m.type() === "warning")) errors.push(m.text().slice(0, 300)); });
@@ -38,7 +39,17 @@ if (play) {
     await page.click("#stand"); await page.waitForTimeout(3200); await snap("at-the-window"); check("he stands at the window", (await state()).view === "window");
     await page.click("#stand"); await page.waitForTimeout(3200); check("and sits down again", (await state()).view === "wide");
   }
+  if (!thorough) check("with nobody to read them he is not asked for his own words", (await page.$("#own")) === null && (await page.$(".unread")) !== null);
+  else {
+    const found = new Set<string>();
+    for (let y = 0.25; y < 0.98; y += 0.06) for (let x = 0.03; x < 0.64; x += 0.045) { await page.mouse.move(w * x, h * y); await page.waitForTimeout(12); const l = await page.evaluate(() => { const e = document.getElementById("label")!; return e.style.opacity === "1" ? e.textContent! : ""; }); if (l) found.add(l); }
+    const things = await page.evaluate(() => (window as any).scene.frame.things.map((t: { name: string }) => t.name) as string[]);
+    check(`what can be pointed at: ${[...found].join(", ") || "nothing"}`, things.every((t) => found.has(t) || t === "the settle")); console.log("     of", things.join(", "));
+    await page.mouse.move(w * 0.5, h * 0.4);
+  }
   for (const [i, k] of [...way!].entries()) { await answer(k); check(`answer ${i + 1} is taken`, (await state()).said === i + 1); await snap(`after-${i + 1}`); }
+  // Some talks go on longer: the first answer, then, until it is over.
+  for (let i = way!.length; i < 8 && !(await state()).end; i++) { await answer("1"); await snap(`after-${i + 1}`); }
   check(`it ends: ${(await state()).end}`, !!(await state()).end);
   if (thorough) { await page.click("#read"); await snap("what-was-said"); await page.click("#read"); }
   await page.click("#on"); await page.waitForTimeout(13000); await ready(); await snap("after-it");

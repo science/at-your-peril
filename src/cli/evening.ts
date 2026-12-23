@@ -5,8 +5,8 @@
  *   npm run scene -- --text [clean]   the same evening in the terminal, with no picture
  *   --offline                         nothing is sent to Jev: the letter is written from the clerk's wordings
  *
- *   --everywhere                      open to other machines too: to look at it from the host of a VM
  *   --asks 200                        no more than so many questions are put to Jev; after that nobody reads
+ *   --everywhere                      other machines may open the page as well
  *
  * The page at ?talk=named is the talk with Mr Ashby at the inn (talk.ts), after a letter of that kind; the captain's own words
  * are read there as they are in the letter.
@@ -57,11 +57,14 @@ const LETTERS = ["named", "praised", "leftout", "blamed", "unprinted"] as const;
 /** What one page has open: an evening or a talk, as it is now, and what a line makes of it. */
 interface Open { frame: unknown; text: string[]; say(line: string): Promise<Open>; }
 const anEvening = (e: Evening, ask: Ask): Open => ({ frame: eveningFrame(e), text: eveningText(e), say: async (line) => anEvening(await playEvening(e, line, ask), ask) });
-const aTalk = (t: ReturnType<typeof openTalk>, ask: Ask | null): Open => ({ frame: JSON.parse(frameLine(t)), text: asText(t), say: async (line) => aTalk(await step(t, line, ask ? readerOf(ask) : undefined), ask) });
+const aTalk = (t: ReturnType<typeof openTalk>, ask: Ask | null): Open => ({ frame: aloud(JSON.parse(frameLine(t)), ask), text: asText(t), say: async (line) => aTalk(await step(t, line, ask ? readerOf(ask) : undefined), ask) });
 
 /** The longest line taken: a captain's own words, and the mark before them. */
 const LONGEST = OWN_WORDS_MOST + 1;
 
+
+/** With nobody to read them he is not asked for his own words. */
+const aloud = (f: Record<string, unknown>, ask: Ask | null) => (ask ? f : { ...f, own: false });
 /** The page and its evenings and talks. Each page opened has its own, and its lines are taken one after another. `ask`: who reads what he writes and says himself. */
 export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null): Server {
   const open = new Map<string, Promise<Open>>();
@@ -117,7 +120,7 @@ export async function evening(args: string[]): Promise<void> {
     console.error(e.code === "EADDRINUSE" ? `Port ${port} is in use: the scene may be open already, at http://localhost:${port}/. Another can be given: --port ${port + 1}` : String(e));
     process.exitCode = 1;
   });
-  // On this machine only, unless it is asked for: with a key, a page open to the network would let anyone on it spend it.
+  // Only this machine can open it, for with a key it spends money; --everywhere, from a VM whose page is looked at from its host.
   server.listen(port, args.includes("--everywhere") ? "0.0.0.0" : "127.0.0.1", () => {
     const at = `http://localhost:${port}/`, mix = existsSync(join(SCENE, "dist", "mix", "inn-wide.webp")) ? "&look=mix" : "";
     const say = (query: string, what: string) => console.log(`  ${at}${query}${mix}`.padEnd(58), what);

@@ -34,7 +34,10 @@ export class Clock {
   set(f: SceneFrame, now = false): void { this.to = hourAfter(now ? null : this.to, f.hour); if (now || this.to < this.hour) this.hour = this.to; }
   /** It is the hour he was told, without waiting for it. */
   arrive(): void { this.hour = this.to; }
-  tick(dt: number): number { this.hour += Math.min(this.to - this.hour, dt * Math.max(0.006, (this.to - this.hour) * 0.2)); return this.hour; }
+  /** What came of it is told of the days after: from this hour, and the night coming on as it is read. */
+  pass(from: number): void { this.hour = Math.max(this.to, from); this.to = 19.4; this.steady = 0.022; }
+  private steady = 0;
+  tick(dt: number): number { if (this.steady) { this.hour = Math.min(this.to, this.hour + dt * this.steady); return this.hour; } this.hour += Math.min(this.to - this.hour, dt * Math.max(0.006, (this.to - this.hour) * 0.13)); return this.hour; }
 }
 
 /** The glass: what lies outside, a little bent by each pane's own waves, dulled by dust and salt. */

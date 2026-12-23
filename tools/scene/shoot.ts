@@ -1,7 +1,7 @@
 /**
  * Plays the scene in a browser and keeps a picture of each step, to be looked at:
  *   npx tsx tools/scene/shoot.ts <folder> <costly|clean|unboarded|unboarded-hole> [--size 1600x900] [--only about,how] [--answers 1213] [--own] [--look mix]
- * --answers: a wording for each matter the clerk asks about. --own: a reader that is made up stands in for Jev, and the first matter is written in the
+ * --dist: another build of the page than the one kept in tools/scene/dist. --answers: a wording for each matter the clerk asks about. --own: a reader that is made up stands in for Jev, and the first matter is written in the
  * captain's own words, stopped by the clerk, and mended; and one is gone back to when the letter is whole.
  * With --motion it takes, instead, ten pictures to the second of the page's clock while the head turns, while the lantern
  * swings and while the view goes down to the paper (and to the hole and back, if there is one): for tearing at near edges.
@@ -23,7 +23,7 @@ const madeUp: Ask = (async (about: Record<string, string>, qs: Record<string, un
   return { ...Object.fromEntries(Object.keys(qs).map((k) => [k, 0])), chief: sure("people"), ask: sure("nothing"), ...("fault" in qs ? { fault: sure("own_fault") } : {}) };
 }) as unknown as Ask;
 mkdirSync(out, { recursive: true });
-const server = eveningServer(undefined, own ? madeUp : null);
+const server = eveningServer(opt("--dist", "") || undefined, own ? madeUp : null);
 await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
 const browser = await chromium.launch({ args: ["--use-angle=gl", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: w, height: h } });
@@ -117,7 +117,8 @@ await until("whole"); await snap("whole");
   await next(was); await until("whole"); await snap("whole-again"); was = await asked();
   await page.keyboard.press("1"); await next(was);
 }
-await until("seal"); await snap("seal");
+await until("seal"); await snap("fair");
+{ const w = await page.textContent("#on"); await page.click("#on"); for (let i = 0; i < 100 && ((await page.textContent("#on")) === w || !(await page.evaluate(() => (window as any).scene.ready))); i++) { await run(0.5); await page.waitForTimeout(25); } await run(2); await snap("signed"); }
 for (const v of ["fold", "wax", "sealed", "cover"]) {
   await page.click("#on");
   for (let i = 0; i < 150; i++) { await run(0.2); await page.waitForTimeout(25); if (await page.evaluate((v) => { const s = (window as any).scene; return s.view === v && s.ready; }, v)) break; }
@@ -125,7 +126,10 @@ for (const v of ["fold", "wax", "sealed", "cover"]) {
 }
 await page.click("#on");
 for (let i = 0; i < 100; i++) { await run(0.3); await page.waitForTimeout(30); if (await page.evaluate(() => (window as any).scene.frame.beat === "answer")) break; }
-await until("answer"); await snap("answer");
+await until("answer"); await snap("it-comes");
+await page.click("#on"); for (let i = 0; i < 100 && !(await page.evaluate(() => { const s = (window as any).scene; return s.view === "paper" && s.moved >= 1 && s.ready; })); i++) { await run(0.3); await page.waitForTimeout(30); }
+await run(2); await snap("answer");
+{ await page.mouse.move(w * 0.4, h * 0.5); await page.mouse.wheel(0, 2500); await run(3); await snap("answer-foot"); }
 for (let i = 2; /Turn/.test(await page.textContent("#on") ?? ""); i++) { await page.click("#on"); await page.waitForTimeout(400); await run(2); await until("answer"); await snap(`answer-side-${i}`); }
 await page.click("#on"); await until("done"); await snap("done");
 if (errors.length) console.log("page said:", [...new Set(errors)].slice(0, 8).join("\n  "));

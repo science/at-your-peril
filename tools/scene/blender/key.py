@@ -29,10 +29,10 @@ else:
     alpha = np.clip((a - 0.06) / 0.88, 0, 1)
     rgb = np.where(alpha[..., None] > 0.02, (p - (1 - alpha[..., None]) * pure) / np.maximum(alpha[..., None], 0.02), 0)
     rgb[..., 1] = np.where(alpha < 1, np.minimum(rgb[..., 1], np.maximum(rgb[..., 0], rgb[..., 2])), rgb[..., 1])
-    # What shone on the wood beside a pane, for some points in from it: no greener than wood is (0.80 of its red).
+    # What shone on the wood beside a pane, for some points in from it: no greener than wood is (0.80 of its red), or, on white paint, than grey.
     near = alpha < 0.99
     for _ in range(5): near = near | np.roll(near, 1, 0) | np.roll(near, -1, 0) | np.roll(near, 1, 1) | np.roll(near, -1, 1)
-    rgb[..., 1] = np.where(near, np.minimum(rgb[..., 1], np.maximum(0.80 * rgb[..., 0], 0.95 * rgb[..., 2])), rgb[..., 1])
+    rgb[..., 1] = np.where(near, np.minimum(rgb[..., 1], np.maximum(0.80 * rgb[..., 0], 0.5 * (rgb[..., 0] + rgb[..., 2]))), rgb[..., 1])
     rgb = np.clip(rgb, 0, 255)
     # The wood's colour, run into the panes from their edges.
     know = (alpha > 0.6).astype(np.float32); c = rgb * know[..., None]; k = know.copy()

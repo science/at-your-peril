@@ -12,7 +12,12 @@ T="../raw/work/make-$2"; rm -rf "$T"; mkdir -p "$T" "$T/png"
 O="../public/plates/$2"; mkdir -p "$O"
 say() { grep -E "RENDERED|PLATES|Error|Traceback|File \"" | grep -v "Color management" || true; }
 nice -n 10 "$B" -b --factory-startup -t 8 -P render.py -- "${SHOT:-cabin}" "$T/001.exr" --view "$1" --state "$3" --spp "$4" --scale "${5:-1}" 2>&1 | say
-nice -n 10 "$B" -b --factory-startup -t 8 -P develop.py -- "$T" "$T/png" --plates --half "${6:-}" --drop "${7:-}" 2>&1 | say
+[ -s "$T/001.exr" ] || { echo "$2: nothing was rendered; the old picture stays"; exit 1; }
+develop() { nice -n 10 "$B" -b --factory-startup -t 8 -P develop.py -- "$T" "$T/png" --plates --half "$1" --drop "$2" 2>&1 | say; }
+develop "${6:-}" "${7:-}"
+# The card may be too full for it: then on the processor, which is slower.
+[ -f "$T/png/meta.json" ] || { rm -f "$T"/png/*; DENOISE=cpu develop "${6:-}" "${7:-}"; }
+[ -f "$T/png/meta.json" ] || { echo "$2: not developed; the old picture stays"; exit 1; }
 rm -f "$O"/*
 for f in "$T"/png/*.png; do
   n=$(basename "$f" .png)

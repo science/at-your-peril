@@ -47,7 +47,7 @@ class Oidn:
         # The graphics card (3 is CUDA) if the library can reach one, else the processor (1).
         err = ctypes.c_char_p()
         self.dev = None
-        for kind in (3, 1):
+        for kind in ((1,) if os.environ.get("DENOISE") == "cpu" else (3, 1)):
             dev = L.oidnNewDevice(kind)
             if not dev:
                 continue

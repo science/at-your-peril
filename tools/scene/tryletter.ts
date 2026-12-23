@@ -11,7 +11,7 @@ import { eveningServer } from "../../src/cli/evening.ts";
 const [out = "letter", ...rest] = process.argv.slice(2), opt = (n: string, d: string) => (rest.includes(n) ? rest[rest.indexOf(n) + 1]! : d);
 const [w, h] = opt("--size", "1600x900").split("x").map(Number) as [number, number];
 mkdirSync(out, { recursive: true });
-const server = eveningServer();
+const server = eveningServer(opt("--dist", "") || undefined);
 await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
 const browser = await chromium.launch({ args: ["--use-angle=gl", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: w, height: h } }), errors: string[] = [];
@@ -72,11 +72,23 @@ const LONG = "The Furet escaped me. When the Vigilante struck I had fifteen dead
 await page.keyboard.type(LONG, { delay: 22 });
 check("a long rewrite", await text(), LONG);
 await snap("rewritten");
+// Nothing of his is lost by looking at the clerk's wordings again, nor by trying one.
+await page.click("#choices button"); await page.waitForTimeout(400);
+await page.click("#choices button >> nth=3"); check("what is on the paper is kept when he goes on with it", await text(), LONG);
+await page.click("#choices button"); await page.waitForTimeout(400); await page.click("#choices button >> nth=1"); await written();
+check("another wording is put in its place", (await text()) !== LONG, true);
+await page.keyboard.press("Control+z"); check("and his own can be had back", await text(), LONG);
+await page.keyboard.press("End"); await page.keyboard.press("Control+End"); await page.keyboard.type(" Not at all.", { delay: 20 });
+await page.keyboard.press("Control+z"); check("undoing goes back by the word", await text(), `${LONG} Not at `);
+await page.keyboard.press("Control+Shift+z"); check("and on again", await text(), `${LONG} Not at all.`);
+for (let i = 0; i < 3; i++) await page.keyboard.press("Control+z");
+check("and back to where it was", (await text()).trimEnd(), LONG);
 
 // Until the paper is full.
 await page.keyboard.type(" I could say a great deal more of it.".repeat(60), { delay: 0 });
 await snap("full");
 const full = await text();
+await page.keyboard.type("nd."); check("nor any odd letter that would have gone in", await text(), full);
 check("the sheet fills, and takes no more", full.length < LONG.length + 60 * 37 - 40 && full.startsWith(LONG), true);
 console.log(`     room for ${full.length} letters in this matter, with the rest of the letter as it is`);
 check("nothing runs off the foot", await page.evaluate(() => (window as any).scene.desk.editing.bottom < 1.6), true);

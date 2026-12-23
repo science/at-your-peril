@@ -13,7 +13,7 @@ import { Clock, glass, harbour, OPENING, type HarbourLike } from "./inn.ts";
 import { letter, talk as talkStandin, type Answer } from "./standin.ts";
 import { Talk } from "./talk.ts";
 import { Film } from "./film.ts";
-import { HANDS, layOut, sides, type Part } from "./hands.ts";
+import { HANDS, layOut, sides, type Part, type Penman } from "./hands.ts";
 import { Ink } from "./ink.ts";
 import { Flame, Lantern, Sea } from "./living.ts";
 import { type StrokeFont } from "./pen.ts";
@@ -26,6 +26,7 @@ const query = new URLSearchParams(location.search), trial = query.get("trial"), 
 /** `?still` holds the clock for pictures, and `?quick` hurries the pen and the moves. */
 const quick = query.has("quick");
 document.body.classList.toggle("quick", quick);
+if (meeting !== null) $("cardline").textContent = "At the Fountain";
 
 // ---------------------------------------------------------------- the evening, from the server
 
@@ -61,8 +62,8 @@ const letterInk = new Ink(2048, 1.6), listInk = new Ink(1024, 205 / 165), coverI
 
 /** How the table stands: before he brings out the letter, while they talk (""), and when he has got up from it. */
 let table: "first" | "" | NonNullable<SceneFrame["end"]> = "";
-/** The finished picture has his letter on the table from the first. */
-const first = () => (frame.beat === "letter" && !MIXED ? "first" as const : "");
+/** His letter is on the table when he has taken it out, and not before. */
+const first = () => (frame.things.some((t) => t.id === "paper") ? "" : "first" as const);
 const nameOf = (v: View) => (inInn() ? `inn-${v}${v === "wide" && table ? `-${table}` : ""}` : pictureOf(v, frame.room));
 /**
  * `?look=mix`: the wide evening in a picture made real by other means from this very view (docs/design/scenes-in-pictures.md, "The mix"), lit as this
@@ -82,7 +83,7 @@ let mixFlame: THREE.Vector3 | null = null, mixed = false;
 async function mix(p: Plate, name: string): Promise<void> {
   // The sheet and the seal look the same whatever the day was.
   let r: Response | null = null;
-  for (const n of new Set([name, name.replace(/-(paper|wax|sealed)-clean/, "-$1-costly")])) { r = await fetch(`mix/${n}.webp`).catch(() => null); if (r?.ok) break; }
+  for (const n of new Set([name, name.replace(/-(paper|wax|sealed|fold|cover)-clean/, "-$1-costly")])) { r = await fetch(`mix/${n}.webp`).catch(() => null); if (r?.ok) break; }
   if (!r?.ok) { if (name.startsWith("inn")) p.grade(...INN_GRADE); return; }
   const t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" }) as unknown as HTMLImageElement);
   t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.needsUpdate = true;
@@ -93,14 +94,17 @@ async function mix(p: Plate, name: string): Promise<void> {
   } else new THREE.Matrix4().set(...(p.layout.camera.matrix.flat() as Parameters<THREE.Matrix4["set"]>)).decompose(c.position, c.quaternion, c.scale);
   c.updateMatrixWorld(); c.updateProjectionMatrix();
   const day = name.startsWith("morning"), room = frame.room;
-  const ref = inn ? innTints(INN_MADE, 1, 1) : LIGHTS.map((g) => { const [r, gr, b, w] = day && g === "sky" ? [1, 0.965, 0.91, 1] as const : TINT[g], k = { candle: day ? 0 : 1, lantern1: day ? 0 : 1, sky: day ? 3.7 : 0.85, hole: 0.85, stove: room.stove ? 1 : 0, coals: room.stove ? 1 : 0 }[g as string] ?? 0; return new THREE.Vector3(r, gr, b).multiplyScalar(w * k); });
+  const ref = inn ? innTints(INN_MADE, 1, 1, 1) : LIGHTS.map((g) => { const [r, gr, b, w] = day && g === "sky" ? [1, 0.965, 0.91, 1] as const : TINT[g], k = { candle: day ? 0 : 1, lantern1: day ? 0 : 1, sky: day ? (pano ? 5.2 : 3.7) : 0.85, hole: 0.85, stove: room.stove ? 1 : 0, coals: room.stove ? 1 : 0 }[g as string] ?? 0; return new THREE.Vector3(r, gr, b).multiplyScalar(w * k); });
   p.mix({ texture: t, see: new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), ref });
   if (pano) mixed = true;
   // Its flame is where it is: ours goes there, as far off as it was.
-  const place = MIX_FLAME[name.replace(/-(none|step|stay|flag|hurt)$/, "")];
+  const place = MIX_FLAME[name.replace(/-(none|first|step|stay|flag|hurt)$/, "")];
   if (place && p.layout.places.flame && !mixFlame) { const was = new THREE.Vector3(...p.layout.places.flame), far = was.distanceTo(c.position); mixFlame = new THREE.Vector3(place[0] * 2 - 1, 1 - place[1] * 2, 0.5).unproject(c).sub(c.position).setLength(far).add(c.position); }
 }
-async function load(name: string): Promise<Plate> {
+/** Pictures being fetched and laid out just now: a machine is not slow for that. */
+let loading = 0;
+async function load(name: string): Promise<Plate> { loading++; try { return await loaded(name); } finally { loading--; } }
+async function loaded(name: string): Promise<Plate> {
   // A state of the table not rendered by itself is lit as the room is with everything on it.
   const lit = name.startsWith("inn-wide-") && !plates.has(name) && !(await fetch(`plates/${name}/meta.json`).catch(() => null))?.ok ? "inn-wide" : name;
   const p = plates.get(name) ?? (await Plate.load(`plates/${lit}`, name.includes("-hole-") ? 0.44 : null, MIXED && name.startsWith("inn") ? 1600 : 0));
@@ -133,14 +137,22 @@ async function goTo(v: View, seconds = 2.4): Promise<void> {
   now = p; view = v; moved = from ? 0 : 1; moveFor = quick ? 0.05 : seconds;
 }
 
+/** Where a letter is only to be read, how far down it he is, from -1 at its head to 1 at its foot: by the wheel, the arrows, or the pointer held at the edge. */
+const READING = new Set(["whole", "seal", "answer"]);
+let reader = -1;
+const onDown = (by: number): void => { reader = Math.max(-1, Math.min(1, reader + by)); };
 const m4 = new THREE.Matrix4(), tmp = new THREE.Vector3(), turn = new THREE.Quaternion(), euler = new THREE.Euler(), bend = { x: 0, y: 0 };
 /** Where the view now held would put his eye, with his head turned as the pointer asks. */
 function wanted(dt: number, out: typeof pose): void {
   const aspect = innerWidth / innerHeight, c = now.layout.camera, k = 1 - Math.exp(-dt * 3.2);
   if (c.pano) {
     const inn = inInn(), fov = inn ? (mixed ? fitted(42.4, 69.6, aspect) : fitted(44, 74, aspect)) : mixed ? fitted(42, 68, aspect) : fitted(54, 84, aspect), g = held({ yaw: (inn ? 6 : 0) + point.x * (inn ? (mixed ? 1.5 : 26) : mixed ? 9 : 46), pitch: restPitch - point.y * (inn ? (mixed ? 0.7 : 14) : mixed ? 5 : 26), fov }, aspect, c.pano);
+    // What he points at he looks at, and it stays under the pointer.
+    if (over && moved >= 1) { g.yaw = gaze.yaw; g.pitch = gaze.pitch; }
     gaze.yaw += (g.yaw - gaze.yaw) * k; gaze.pitch += (g.pitch - gaze.pitch) * (restPitch > 0 ? k : k * 0.45); gaze.fov = fov;
-    lean.lerp(tmp.set(point.x * 0.022, 0, -point.y * 0.012), k);
+    // A finished picture lies on the room's own depths, and not to a hair: the eye may not go far to the side of where it was made.
+    const side = mixed ? 0.25 : 1;
+    lean.lerp(tmp.set(point.x * 0.022 * side, 0, -point.y * 0.012 * side), k);
     const y = THREE.MathUtils.degToRad(gaze.yaw), p = THREE.MathUtils.degToRad(gaze.pitch);
     out.at.copy(now.eye).add(lean);
     tmp.set(Math.sin(y) * Math.cos(p), Math.cos(y) * Math.cos(p), Math.sin(p)).add(out.at);
@@ -149,21 +161,22 @@ function wanted(dt: number, out: typeof pose): void {
   } else {
     // Bent over the table: nearer than the picture was taken, the sheet a little to the left to leave room for the words,
     // and the eye going down the page with the pen, or with the pointer once there is only reading to be done.
-    const deg = 180 / Math.PI, up = now.fov / 2, across = Math.atan(c.sensor / 2 / c.lens) * deg, near = view === "hole" || view === "window" ? 0.95 : SEALING.includes(view) ? 0.60 : 0.72;
+    const deg = 180 / Math.PI, up = now.fov / 2, across = Math.atan(c.sensor / 2 / c.lens) * deg, near = view === "hole" || view === "window" ? (MIXED ? 0.89 : 0.95) : SEALING.includes(view) ? 0.60 : 0.72;
     out.fov = fitted(2 * Math.atan(Math.tan(up / deg) * near) * deg, 2 * Math.atan(Math.tan(across / deg) * near) * deg, aspect);
-    const v = out.fov / 2, h = Math.atan(Math.tan(v / deg) * aspect) * deg, roomUp = Math.max(0, up - v - 0.3), roomAcross = Math.max(0, across - h - 0.3);
+    const v = out.fov / 2, h = Math.atan(Math.tan(v / deg) * aspect) * deg, roomUp = Math.max(0, up - v - 0.8), roomAcross = Math.max(0, across - h - 1.6);
     let down = 0;
     if (view === "paper") {
       const from = -roomUp * 1.0, line = Math.min(1, letterInk.at.y / 1.35);
       // Written on by keyboard, the eye keeps to the caret's line.
       if (desk.asking) down = (2 * Math.min(1, desk.editing.caretY / 1.35) - 1 + point.y * 0.15) * roomUp;
-      else down = letterInk.done && !waiting ? (frame.answer ? point.y : 2 * line - 1 + point.y * 0.8) * roomUp : from + 2 * roomUp * Math.max(0, line * 1.25 - 0.25);
+      else if (READING.has(frame.beat)) down = (frame.beat === "answer" || (letterInk.done && !waiting) ? reader : 2 * line - 1) * roomUp;
+      else down = letterInk.done && !waiting ? (2 * line - 1 + point.y * 0.8) * roomUp : from + 2 * roomUp * Math.max(0, line * 1.25 - 0.25);
     }
     down = Math.max(-roomUp, Math.min(roomUp, down));
     bend.y += (down - bend.y) * (1 - Math.exp(-dt * 1.6));
     const aside = view === "hole" || view === "window" ? 0 : Math.min(roomAcross, (aspect > 1.2 ? 0.34 : 0) * h);
     bend.x += (aside - bend.x) * k;
-    const s = view === "hole" ? 0.05 : view === "window" ? 0.09 : 0.006;
+    const s = view === "hole" ? (MIXED ? 0.018 : 0.05) : view === "window" ? (MIXED ? 0.020 : 0.09) : 0.004;
     lean.lerp(tmp.set(point.x * s, -point.y * s * 0.5, 0), k);
     m4.set(...(c.matrix.flat() as Parameters<THREE.Matrix4["set"]>));
     out.q.setFromRotationMatrix(m4);
@@ -171,6 +184,9 @@ function wanted(dt: number, out: typeof pose): void {
     out.q.multiply(turn.setFromEuler(euler.set(-bend.y / deg, -bend.x / deg, 0, "YXZ")));
   }
 }
+
+addEventListener("wheel", (e) => { if (view === "paper") onDown(e.deltaY * (e.deltaMode ? 0.05 : 0.0016)); }, { passive: true });
+addEventListener("keydown", (e) => { if (view !== "paper" || desk.asking) return; const by = { ArrowDown: 0.2, ArrowUp: -0.2, PageDown: 1, PageUp: -1, Home: -2, End: 2 }[e.key]; if (by) { e.preventDefault(); onDown(by); } });
 
 // ---------------------------------------------------------------- the lamps
 
@@ -187,21 +203,26 @@ let dusk = 1, noon = 5.2;
 
 /** At the inn, by the hour: what comes in at the window, the fire, and the candle, which is lit as the day goes. The eye opens as it darkens. */
 /** How strong each light is in the room at an hour, the eye having opened to it. */
-function innTints(h: number, flame: number, fire: number): THREE.Vector3[] {
+function innTints(h: number, flame: number, fire: number, lit: number): THREE.Vector3[] {
   const l = port!.light(h), day = Math.max(...l.sky), open = 1 / (0.30 + 0.70 * Math.min(1, day * 1.15)), k = INN;
   const of: Partial<Record<Light, [readonly number[], number]>> = {
-    sky: [l.sky, k.sky * open], sun: [l.sun, k.sun * open], fire: [[1, 0.50, 0.20], k.fire * fire * Math.min(1.7, open)], candle: [[1, 0.58, 0.27], k.candle * flame * candleLit(h) * Math.min(1.7, open)],
+    sky: [l.sky, k.sky * open], sun: [l.sun, k.sun * open], fire: [[1, 0.50, 0.20], k.fire * fire * Math.min(1.7, open)], candle: [[1, 0.58, 0.27], k.candle * flame * lit * Math.min(1.7, open)],
   };
   return LIGHTS.map((g) => { const [c, p] = of[g] ?? [[0, 0, 0], 0]; return new THREE.Vector3(c[0]!, c[1]!, c[2]!).multiplyScalar(p); });
 }
-const candleLit = (h: number): number => THREE.MathUtils.smoothstep(h, 16.55, 16.7);
+/** The candle is lit when the girl has come in to it, or, if nobody tells of her, when it is dark. */
+let lit = 0;
+const girl = () => [...(frame.log ?? []).map((l) => l.words), ...frame.lines].some((s) => /\bgirl\b.*\bcandle\b/.test(s));
 /** The hour that the finished picture of the inn was made for. */
 const INN_MADE = 17.1;
 function innLight(t: number, dt: number): void {
-  const h = hours.tick(dt), l = port!.light(h), lit = candleLit(h), fire = 0.92 + 0.05 * Math.sin(t * 1.3) + 0.05 * Math.sin(t * 2.9 + 1) + 0.03 * Math.sin(t * 5.3 + 2);
-  innTints(h, flicker(t), fire).forEach((v, i) => lamps.uTint.value[i]!.copy(v));
+  const h = hours.tick(dt), l = port!.light(h), fire = 0.92 + 0.05 * Math.sin(t * 1.3) + 0.05 * Math.sin(t * 2.9 + 1) + 0.03 * Math.sin(t * 5.3 + 2);
+  lit += ((girl() || h > 17.1 ? 1 : 0) - lit) * (1 - Math.exp(-dt * 1.2));
+  innTints(h, flicker(t), fire, lit).forEach((v, i) => lamps.uTint.value[i]!.copy(v));
   lamps.uSwing.value = 0;
   for (const [f, p] of [[candle, 5.5], [mirrored, 0.30]] as const) if (f) { f.u.uTime.value = t; f.u.uLean.value = 0.12 * Math.sin(t * 0.7) * Math.sin(t * 0.31); f.u.uTall.value = 0.93 + (flicker(t) - 1) * 1.6; f.u.uPower.value = p * lit; }
+  // From the window itself there is no candle behind him to be given back.
+  if (mirrored) mirrored.mesh.visible = view === "wide" || moved < 0.5;
   const dust = pane.u.uDust!.value as THREE.Vector3; dust.set(l.sky[0] * 0.016 + l.sun[0] * 0.022 + lit * 0.0020, l.sky[1] * 0.016 + l.sun[1] * 0.020 + lit * 0.0011, l.sky[2] * 0.016 + l.sun[2] * 0.015 + lit * 0.0006);
 }
 const INN = { sky: 5.5, sun: 6.0, fire: 0.42, candle: 3.0 };
@@ -228,9 +249,9 @@ function light(t: number, dt: number): void {
 
 // ---------------------------------------------------------------- the writing
 
-let writing: "captain" | "admiral" = "captain", hurry = 1;
+let writing: "captain" | "admiral" = "captain", hurry = 1, penned = 0, hurried = false;
 function put(parts: Part[], who: typeof writing, live: boolean): void {
-  const hand = HANDS[who], l = layOut((who === "captain" ? captainFont : admiralFont) as unknown as StrokeFont, hand, parts, who === "captain" ? 3 : 8, who === "captain" ? 0.085 : 0.12);
+  const hand = who === "admiral" ? answers : HANDS[who], l = layOut((who === "captain" ? captainFont : admiralFont) as unknown as StrokeFont, hand, parts, who === "captain" ? 3 : 8, who === "captain" ? 0.085 : 0.11);
   if (writing !== who || !parts.length) letterInk.clear();
   writing = who; hurry = 1;
   letterInk.set(l);
@@ -241,6 +262,11 @@ function cover(): void {
   coverInk.clear();
   const l = layOut(f, h, (frame.cover ?? []).map((words, i) => ({ kind: i === 2 ? "sign" as const : "salute" as const, words })), 11, 0.16);
   coverInk.set(l);
+}
+/** The admiral's own direction on what he sends. */
+function directed(words: string[]): void {
+  const h = { ...HANDS.admiral, size: 0.088, leading: 1.35, left: 0.14, right: 0.95 };
+  coverInk.clear(); coverInk.set(layOut(admiralFont as unknown as StrokeFont, h, words.map((w, i) => ({ kind: i === 2 ? "sign" as const : "salute" as const, words: w })), 12, 0.20)); coverInk.finish(h);
 }
 function list(): void {
   listInk.clear();
@@ -262,7 +288,12 @@ function button(words: string, act: () => void, number?: number): HTMLButtonElem
 function onward(words: string | null, act: () => void = () => void say("")): void {
   const b = $<HTMLButtonElement>("on");
   b.hidden = words === null; b.textContent = words ?? ""; b.onclick = act;
+  hint(words === null || view === "hole" || (view === "wide" && frame.beat !== "about") ? "" : (HINTS[frame.beat] ?? ""));
 }
+/** What the hand may do here, small, under the rest. */
+const HINTS: Record<string, string> = { about: "Or point to whatever you would look at first.", whole: "The wheel or the arrows bring up the rest of the sheet.", answer: "The wheel or the arrows bring up the rest of the sheet." };
+function hint(words: string): void { $("hint").textContent = words; }
+const pressing = (words: string) => new Promise<void>((r) => onward(words, () => { onward(null); r(); }));
 function lines(...ps: string[]): void { $("lines").replaceChildren(...ps.filter(Boolean).map((s) => { const p = document.createElement("p"); p.textContent = curled(s); return p; })); }
 
 /** The choices, once the pen has stopped; nothing is asked while he is writing. */
@@ -272,19 +303,24 @@ function offer(): void {
   $("question").textContent = curled(frame.question ?? "");
   const last = frame.choices?.length ?? 0;
   $("choices").replaceChildren(...(frame.choices ?? []).map((c, i) => button(isAct(c) ? actWords(c) : c, () => choose(i + 1), i + 1)));
-  if (frame.steps) { sealing(0); return; }
+  if (frame.steps) {
+    if (signed) { sealing(0); return; }
+    onward("Put your name to it", () => { onward(null); signed = true; reader = 1; desk.sign(); waiting = true; });
+    return;
+  }
+  if (frame.beat === "whole") hint(HINTS.whole!);
   if (frame.beat === "answer" && answerSides.length > 1) reading(0); else onward(frame.choices ? null : AFTER[frame.beat] ?? null);
-  function choose(n: number): void { void say(String(n)); }
+  function choose(n: number): void { if (frame.beat === "whole" && n > 1) desk.mend(n - 2); void say(String(n)); }
   chooseNumber = (n) => { if (n >= 1 && n <= last) choose(n); };
 }
 let chooseNumber: (n: number) => void = () => {};
-let answerSides: Part[][] = [];
+let answerSides: Part[][] = [], answers: Penman = HANDS.admiral;
 /** The admiral's letter, side after side. The sheet is turned in a short dark, by the reader's own press. */
 function reading(k: number): void {
   if (k === answerSides.length - 1) { onward(AFTER.answer!); return; }
   onward("Turn it over", () => {
     onward(null);
-    void (async () => { sound.rustle(0.08, 2200, 0.5); await dark(1, 0.3); put([], "admiral", false); put(answerSides[k + 1]!, "admiral", false); await dark(0, 0.5); reading(k + 1); })();
+    void (async () => { sound.rustle(0.08, 2200, 0.5); await dark(1, 0.3); reader = -1; put([], "admiral", false); put(answerSides[k + 1]!, "admiral", false); await dark(0, 0.5); reading(k + 1); })();
   });
 }
 const AFTER: Partial<Record<string, string>> = { below: "Sit down", about: "Take up the pen", answer: "Put it away with your papers" };
@@ -311,7 +347,7 @@ function sealing(k: number): void {
     })();
   });
 }
-let directing = false;
+let directing = false, signed = false;
 
 let waiting = false;
 async function say(line: string): Promise<void> {
@@ -324,7 +360,7 @@ async function say(line: string): Promise<void> {
   } finally { busy = false; }
 }
 
-let handWas = "", seen: SceneFrame["harbour"];
+let captain = "Darrow", handWas = "", seen: SceneFrame["harbour"];
 /** The page brought to where the evening is. */
 async function show(was: string | null): Promise<void> {
   $("place").textContent = frame.beat === "below" || (frame.beat === "answer" && was !== "answer") ? frame.place : "";
@@ -341,28 +377,38 @@ async function show(was: string | null): Promise<void> {
     waiting = true;
     return;
   }
+  const name = frame.beat !== "answer" && frame.sheet.find((p) => p.kind === "sign")?.words; if (name) captain = name.split(" ").at(-1)!;
   const atPaper = !["below", "about"].includes(frame.beat);
   if (frame.beat === "answer") {
     await dark(1, 1.2);
     from = null; now = undefined as unknown as Plate;
     put([], "admiral", false);
     await goTo("wide"); restPitch = -13; gaze.pitch = -6;
-    answerSides = sides(admiralFont as unknown as StrokeFont, HANDS.admiral, frame.answer as Part[], letterInk.ratio - 0.06, 8, 0.12);
+    // A man with a little too much for his paper writes smaller; with a good deal too much, he turns over.
+    const f = admiralFont as unknown as StrokeFont, on = (size: number) => sides(f, { ...HANDS.admiral, size }, frame.answer as Part[], letterInk.ratio - 0.06, 8, 0.11);
+    answers = { ...HANDS.admiral, size: [0.060, 0.057, 0.054, 0.051].find((z) => on(z).length === 1) ?? 0.060 };
+    answerSides = on(answers.size);
+    document.body.classList.add("noon");
     put(answerSides[0]!, "admiral", false);
     sound.place({ day: true, pumps: false });
+    directed(["To Captain " + captain, "H.M. Sloop Pelican", "Hamoaze"]);
     await dark(0, 1.6);
-    await pause(2.6);
-    await goTo("paper", 2.8);
+    await pressing("Break the seal");
+    lines(); $("place").textContent = ""; reader = -1;
+    await dark(1, 0.35); sound.knock(420, 0.10, 0.05); sound.rustle(0.09, 2300, 0.6);
+    from = null; now = undefined as unknown as Plate;
+    await goTo("paper"); await dark(0, 0.6);
   } else if (atPaper && frame.beat !== "done") {
     if (frame.hand === "clerk") {
       const fresh = handWas !== "clerk";
       if (fresh) await dark(1, 0.9);
+      signed = false; reader = -1;
       desk.fair(frame, clerkFont as unknown as StrokeFont, HANDS.clerk);
       if (fresh) { sound.rustle(0.05, 2400, 0.6); await pause(0.5); await dark(0, 1.1); }
-    } else desk.sheet(frame);
+    } else { desk.sheet(frame); reader = -1; }
     await goTo("paper", 2.8);
   } else if (frame.beat === "about") restPitch = -15;
-  document.body.classList.toggle("writing", atPaper);
+  document.body.classList.toggle("writing", atPaper); document.body.classList.toggle("ladder", frame.beat === "below");
   if (frame.beat === "done") { await goTo("wide", 3); document.body.classList.remove("writing"); onward("Another evening", () => { location.search = `?day=${frame.room.hole ? "clean" : "costly"}${MIXED ? "&look=mix" : ""}`; }); return; }
   handWas = frame.hand ?? "captain";
   waiting = true;
@@ -384,13 +430,13 @@ function parting(): void {
       const there = end === "flag" || end === "stay";
       await load(nameOf("wide"));
       await dark(1, 1.6);
-      harbourAs(frame.harbour, 16); hours.arrive();
+      harbourAs(frame.harbour, 16); hours.pass(there ? 17.4 : 18.3);
       document.body.classList.add("after");
       lines(); $("place").textContent = "";
       from = null; now = undefined as unknown as Plate;
       await goTo(there ? "window" : "wide"); atWindow(there);
       await dark(0, 2.4);
-      await pause(there ? 5 : 2.5);
+      await pause(there ? 2.6 : 2);
       lines(...frame.lines);
       onward("Another talk", () => { const all = ["named", "praised", "leftout", "blamed", "unprinted"]; location.search = `?talk=${all[(all.indexOf(meeting ?? "named") + 1) % all.length]}${MIXED ? "&look=mix" : ""}`; });
     })();
@@ -405,16 +451,18 @@ async function dark(to: number, seconds: number): Promise<void> {
 
 // ---------------------------------------------------------------- things in the room
 
-const caster = new THREE.Raycaster(), ALIAS: Record<string, string> = { hole: "hole", stove: "stove" };
+const caster = new THREE.Raycaster();
+/** What the picture's own list of things does not hold: about where it is, and how wide of it he may point (radians). The glass lies on the larboard bench. */
+const ABOUT: Record<string, { at?: [number, number, number]; wide: number }> = { hole: { wide: 0.10 }, stove: { wide: 0.16 }, spyglass: { at: [-1.16, 2.3, 0.445], wide: 0.13 } };
 let over: string | null = null;
 function thingAt(x: number, y: number): string | null {
   if (view !== "wide" || moved < 1 || !(inInn() || frame.beat === "about")) return null;
   caster.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
-  const way = caster.ray.direction, hit = now.at(way);
+  const way = caster.ray.direction, got = now.at(way), hit = got === "telescope" ? "spyglass" : got;
   if (hit && frame.things.some((t) => t.id === hit)) return hit;
-  for (const k of Object.keys(ALIAS)) {
-    const p = now.layout.places[k];
-    if (p && frame.things.some((t) => t.id === k) && way.angleTo(tmp.set(...p).sub(camera.position)) < (k === "hole" ? 0.10 : 0.16)) return k;
+  for (const [k, { at, wide }] of Object.entries(ABOUT)) {
+    const p = now.layout.places[k] ?? (inInn() ? undefined : at);
+    if (p && frame.things.some((t) => t.id === k) && way.angleTo(tmp.set(...p).sub(camera.position)) < wide) return k;
   }
   return null;
 }
@@ -425,8 +473,9 @@ async function look(id: string): Promise<void> {
   lines(t.words);
   $("label").style.opacity = "0";
   if (id !== "hole") return;
-  onward("Go back to the table", () => { void goTo("wide", 2.2).then(() => { lines(...frame.lines); onward(AFTER.about!); }); });
+  onward(null);
   await goTo("hole", 2.8);
+  onward("Go back to the table", () => { onward(null); lines(); void goTo("wide", 2.2).then(() => { onward(AFTER.about!); }); });
 }
 
 let asideFor: ReturnType<typeof setTimeout> | undefined;
@@ -440,14 +489,22 @@ function atWindow(there: boolean): void {
 
 /** Where on the letter the pointer is, in widths of it; `far` if it need not be on the sheet at all. */
 function onSheet(e: PointerEvent, far = false): { x: number; y: number } | null {
-  if (!frame?.own || view !== "paper" || moved < 1) return null;
+  if (!(frame?.own || frame?.beat === "whole") || view !== "paper" || moved < 1) return null;
   const sheet = now.scene.children.find((o) => o.renderOrder === 2);
   if (!sheet) return null;
   caster.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), camera);
   const uv = caster.intersectObject(sheet)[0]?.uv;
   return uv ? { x: uv.x, y: uv.y * letterInk.ratio } : far ? { x: e.clientX < innerWidth * 0.35 ? 0 : 1, y: desk.editing.caretY } : null;
 }
+/** Read over, a matter may be pressed to be mended: the number of the choice that mends it. */
+function mendAt(e: PointerEvent): number {
+  if (frame?.beat !== "whole" || waiting || !letterInk.done) return 0;
+  const at = onSheet(e), k = at ? desk.matterAt(at.y) : -1, mends = (frame.choices ?? []).map((c, i) => [c, i + 1] as const).filter(([c]) => /^\(?Mend\b/.test(c));
+  return k < 0 ? 0 : mends[k]?.[1] ?? 0;
+}
 renderer.domElement.addEventListener("pointerdown", (e) => {
+  const mend = e.button === 0 ? mendAt(e) : 0;
+  if (mend) { e.preventDefault(); chooseNumber(mend); return; }
   const at = onSheet(e);
   if (!at || e.button !== 0 || !desk.editing.active) return;
   e.preventDefault();
@@ -460,7 +517,10 @@ const pressed = { t: 0, x: 0, y: 0, n: 0 };
 renderer.domElement.addEventListener("mousedown", (e) => { if (frame?.own && !inInn()) e.preventDefault(); });
 addEventListener("pointerup", () => desk.editing.release());
 
+// What comes up under a pointer that lies still has not been pointed at.
+new MutationObserver(() => document.body.classList.add("resting")).observe($("choices"), { childList: true });
 addEventListener("pointermove", (e) => {
+  if (Math.hypot(e.movementX, e.movementY) > 0) document.body.classList.remove("resting");
   if (e.buttons & 1) { const at = onSheet(e, true); if (at) desk.editing.drag(at.x, at.y); }
   // Over the talk's words he keeps his eyes on the table and the harbour, and does not turn to the wall behind the words.
   const words = frame && inInn() && view === "wide" && e.clientX > innerWidth - $("words").offsetWidth * 0.9;
@@ -469,9 +529,11 @@ addEventListener("pointermove", (e) => {
   const l = $("label");
   l.style.opacity = over ? "1" : "0"; l.style.left = `${e.clientX}px`; l.style.top = `${e.clientY}px`;
   if (over) l.textContent = frame.things.find((t) => t.id === over)!.name;
-  renderer.domElement.style.cursor = over ? "pointer" : desk.editing.active && onSheet(e) ? "text" : "";
+  const mend = !over && now && mendAt(e) > 0;
+  if (mend) { l.textContent = "mend this"; l.style.opacity = "1"; }
+  renderer.domElement.style.cursor = over || mend ? "pointer" : desk.editing.active && onSheet(e) ? "text" : "";
 });
-renderer.domElement.addEventListener("click", (e) => { const t = thingAt(e.clientX, e.clientY); if (t) void look(t); else if (!letterInk.done) hurry = 14; });
+renderer.domElement.addEventListener("click", (e) => { const t = thingAt(e.clientX, e.clientY); if (t) void look(t); else if (!letterInk.done) hurry = 14; else if (view === "wide" && frame.beat === "about") lines(...frame.lines); });
 addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target instanceof HTMLTextAreaElement) return;
   // A choice may put him to writing, and the figure pressed is not the first thing he writes.
@@ -489,11 +551,18 @@ const desk = new Desk(captainFont as unknown as StrokeFont, HANDS.captain, lette
 
 // ---------------------------------------------------------------- the clock
 
-/** How large it is drawn: whole, or smaller by steps on a machine that cannot keep up. */
-const keeping = { scale: 1, behind: 0 };
+/** How large it is drawn: whole, or smaller by steps on a machine that cannot keep up; and first what lies out of the window, behind old glass. */
+const keeping = { scale: 1, behind: 0, far: 1, late: 0, well: 0, tries: 2 };
 function keepUp(dt: number): void {
+  // Nor for the drawing of each letter as it is typed, which a smaller picture would not hasten: it would only blur the writing.
+  if (loading || desk.asking) { keeping.behind = keeping.late = 0; return; }
+  // One that has kept up well for ten seconds is tried again a step larger, twice at the most.
+  keeping.well = dt < 1 / 55 && moved >= 1 ? keeping.well + dt : 0;
+  if (keeping.well > 10 && keeping.scale < 1 && keeping.tries > 0) { keeping.tries--; keeping.well = 0; keeping.scale = Math.min(1, keeping.scale / 0.78); resize(); }
   // Behind without a break for a second and a half: one picture that was slow to load is no matter.
   keeping.behind = dt > 1 / 24 && moved >= 1 ? keeping.behind + dt : 0;
+  keeping.late = dt > 1 / 45 && moved >= 1 ? keeping.late + dt : Math.max(0, keeping.late - dt);
+  if (keeping.late > 1.5 && keeping.far > 0.6) { keeping.far *= 0.85; keeping.late = 0; }
   if (keeping.behind > 1.5 && keeping.scale > 0.45) { keeping.scale *= 0.78; keeping.behind = 0; resize(); }
 }
 function resize(): void {
@@ -504,7 +573,7 @@ function resize(): void {
 }
 addEventListener("resize", resize);
 
-const GAIN = 1, windowScene = new THREE.Scene(); windowScene.add(pane.mesh);
+const windowScene = new THREE.Scene(); windowScene.add(pane.mesh);
 const want = { at: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 50 };
 let last = 0, clock = 12;
 /** Seen just as the picture was taken, for pictures to be made from it. */
@@ -518,6 +587,10 @@ export function draw(dt: number): void {
     moved = Math.min(1, moved + dt / moveFor);
     const k = ease(moved);
     pose.at.lerpVectors(start.at, want.at, k); pose.q.slerpQuaternions(start.q, want.q, k); pose.fov = start.fov + (want.fov - start.fov) * k;
+  } else if (fixed && now.layout.camera.pano) {
+    // A wide one, from where a finished picture of it is laid on.
+    const f = MIX_FROM[inInn() ? "inn" : "evening"]!, y = THREE.MathUtils.degToRad(f.yaw), a = THREE.MathUtils.degToRad(f.pitch), way = tmp.set(Math.sin(y) * Math.cos(a), Math.cos(y) * Math.cos(a), Math.sin(a));
+    pose.fov = f.fov; pose.at.set(...f.at); pose.q.setFromRotationMatrix(m4.lookAt(pose.at, way.add(pose.at), camera.up));
   } else if (fixed) { Object.assign(pose, { fov: now.fov }); pose.at.copy(now.eye); pose.q.setFromRotationMatrix(m4.set(...(now.layout.camera.matrix.flat() as Parameters<THREE.Matrix4["set"]>)));
   } else { pose.at.copy(want.at); pose.q.copy(want.q); pose.fov = want.fov; from = null; }
   camera.position.copy(pose.at); camera.quaternion.copy(pose.q); camera.fov = pose.fov;
@@ -527,6 +600,8 @@ export function draw(dt: number): void {
   if (moved > 0.9 && view === "paper") {
     const nib = letterInk.write(dt * hurry * (quick ? 60 : 1), HANDS[writing]);
     sound.nib(!!nib?.down && hurry < 5);
+    // Told once, when he has watched it a little: he need not wait for the pen.
+    if (nib && !hurried && waiting && writing === "captain" && (penned += dt) > 1.6) { hint("Enter, or a press on the paper, hurries the pen."); if (hurry > 5) { hurried = true; hint(""); } }
     if (desk.asking || desk.editing.writing) sound.nib(desk.editing.tick(dt * (quick ? 60 : 1)));
   } else if (!directing) sound.nib(false);
   if (directing && view === "cover") {
@@ -548,7 +623,7 @@ export function draw(dt: number): void {
     for (const h of port!.sounds?.(watched, watched + dt, hours.hour) ?? []) sound.heard(h);
     watched += dt;
     // Drawn through its own camera, a little wider than his view, and only as large as the screen.
-    const w = Math.round(renderer.domElement.width * GAIN), h = Math.round(renderer.domElement.height * GAIN);
+    const w = Math.round(renderer.domElement.width * keeping.far), h = Math.round(renderer.domElement.height * keeping.far);
     beyond.copy(camera, false); beyond.near = 1; beyond.far = 30000; beyond.updateProjectionMatrix(); beyond.updateMatrixWorld();
     const at = renderer.getRenderTarget();
     pane.u.tOut!.value = port!.draw(beyond, watched, hours.hour, dt, w, h);
@@ -563,13 +638,15 @@ export function draw(dt: number): void {
   if (from && isWide(from) !== isWide(now)) {
     const going = isWide(from), m = going ? moved : 1 - moved, room = going ? from : now, near = going ? now : from;
     show(room, 1 - ease((m - 0.86) / 0.14));
+    // The sea stands behind the hole from when the hole is seen, and not the wall it was cut in.
+    if ((going ? view : "") === "hole" || near === plates.get(nameOf("hole"))) { sea.u.uOver.value = ease((m - 0.40) / 0.30); if (sea.u.uOver.value > 0) renderer.render(outside, camera); sea.u.uOver.value = 0; }
     show(near, ease((m - 0.40) / 0.34), 1 - ease((m - 0.80) / 0.20));
   } else {
     const f = from ? ease((moved - 0.38) / 0.34) : 1;
     if (from && f < 1) show(from, 1);
     show(now, f);
   }
-  if (view === "wide" || moved < 0.6) renderer.render(living, camera);
+  if (view === "wide" || moved < 0.45) renderer.render(living, camera);
   film.end();
 }
 function tick(ms: number): void {
@@ -619,7 +696,7 @@ async function begin(): Promise<void> {
     void dark(0, 3.2).then(() => show(null));
   };
   // The views to come, fetched while he looks about him.
-  for (const v of inInn() ? (["window", "wide"] as const) : (["paper", "hole", ...SEALING] as const)) if (v !== "hole" || frame.room.hole) await load(inInn() ? `inn-${v}` : nameOf(v)).catch((e) => console.warn(String(e)));
+  for (const v of inInn() ? (["window", "wide", "wide-first"] as const) : (["paper", "hole", ...SEALING] as const)) if (v !== "hole" || frame.room.hole) await load(inInn() ? `inn-${v}` : nameOf(v as View)).catch((e) => console.warn(String(e)));
 }
-Object.assign(window, { scene: { draw, sound, film, lamps, TINT, look, goTo, gaze, pose, desk, talk, hours, INN, pane, get harbour() { return port; }, watch(s: number) { watched = s; }, inks: () => [letterInk.texture.image, desk.editing.ink.image], async still(name: string) { const p = await load(name); from = null; now = p; moved = 1; view = "paper"; fixed = true; for (const o of p.scene.children) if (o.renderOrder === 2) o.visible = false; return p.layout.size; }, goHour(h: number) { hours.hour = h; hours.set({ ...frame, hour: h }, true); }, placeOf, get frame() { return frame; }, get done() { return letterInk.done; }, point, get moved() { return moved; }, get view() { return view; }, get ready() { return !$("on").hidden || document.querySelectorAll("#choices button").length > 0; } } });
+Object.assign(window, { scene: { draw, keeping, sound, film, lamps, TINT, look, goTo, gaze, pose, desk, talk, hours, INN, pane, get harbour() { return port; }, watch(s: number) { watched = s; }, inks: () => [letterInk.texture.image, desk.editing.ink.image], async still(name: string) { const p = await load(name); from = null; now = p; moved = 1; view = "paper"; fixed = true; for (const o of p.scene.children) if (o.renderOrder === 2) o.visible = false; return p.layout.size; }, goHour(h: number) { hours.hour = h; hours.set({ ...frame, hour: h }, true); }, placeOf, get frame() { return frame; }, get done() { return letterInk.done; }, point, get moved() { return moved; }, get view() { return view; }, get ready() { return !$("on").hidden || document.querySelectorAll("#choices button").length > 0; } } });
 begin().catch((e: unknown) => { $("cardline").textContent = `It would not open: ${String(e)}`; console.error(e); });

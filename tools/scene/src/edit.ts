@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { blank, clean, layDraft, moved, offsetAt, retype, type Draft, type LaidDraft, type LaidWord, type Word } from "./draft.ts";
 import { bodyAt, layLetter, type Laid, type Penman } from "./hands.ts";
 import { sheetTexture, touch } from "./ink.ts";
+import { Undo, type State } from "./undo.ts";
 import { write, type Dot, type Place, type StrokeFont } from "./pen.ts";
 
 const PX = 2048, MARKS = 1024;
@@ -29,6 +30,11 @@ export class Editing {
   private since = 0;
   private lastMarks = "";
   private open = false;
+  /** How much of the sheet's foot is wanted for what will be written there at the last, in widths of it. */
+  private spare = 0;
+  /** The sheet would not hold the last thing put on it; until something is taken out, or the pen moved, it takes nothing more. */
+  private refused = false;
+  private readonly undo = new Undo();
   /** Milliseconds the last change took to lay out and draw. */
   took = 0;
 
@@ -46,7 +52,8 @@ export class Editing {
   }
 
   /** Another matter: its first baseline, what is written below it already, and the paragraph as it stands, if it does. */
-  start(y: number, below: Laid, now: Draft = blank): void {
+  start(y: number, below: Laid, now: Draft = blank, spare = 0): void {
+    this.spare = spare; this.refused = false; this.undo.clear({ text: now.text, from: now.text.length, to: now.text.length });
     this.place = bodyAt(this.h, y); this.below = below; this.belowPicture = null;
     this.draft = now; this.laid = layDraft(this.f, this.h, now, this.place); this.toWrite = new Map(); this.open = false;
     this.field.value = now.text;
@@ -74,18 +81,28 @@ export class Editing {
     this.open = true;
     this.field.value = "";
     this.set(clean(this.f, words), 2.6, { ...blank, begun: this.draft.begun });
-    this.field.value = this.draft.text;
-    this.select(this.draft.text.length);
+    this.field.value = this.draft.text; this.refused = false;
+    this.select(this.draft.text.length); this.undo.change(this.state);
     this.field.focus({ preventScroll: true });
   }
+  private get state(): State { return { text: this.draft.text, from: this.field.selectionStart, to: this.field.selectionEnd }; }
+  /** Back to how it was before the last thing done to it, or on again. */
+  private step(s: State | null): void {
+    if (!s) return;
+    this.set(s.text, 0.2, this.draft, true); this.refused = false;
+    this.field.value = s.text; this.field.setSelectionRange(s.from, s.to); this.since = 0;
+    this.say.changed(s.text);
+  }
+  /** Lines yet to be had on the sheet. */
+  get room(): number { return Math.floor((this.ratio - 0.03 - this.foot(this.laid)) / this.laid.line); }
   shut(): void { this.open = false; this.field.blur(); this.mark(); }
   again(): void { this.open = true; this.field.focus({ preventScroll: true }); this.select(this.field.value.length); }
 
   /** The words are now these, and the pen is to have caught up in `within` seconds. */
-  private set(text: string, within: number, from = this.draft): boolean {
+  private set(text: string, within: number, from = this.draft, always = false): boolean {
     const t0 = performance.now(), was = new Map(from.words.map((w) => [w.seed, w]));
     const draft = retype(this.f, this.h, from, text), laid = layDraft(this.f, this.h, draft, this.place);
-    if (this.foot(laid) > this.ratio - 0.03 && text.length > this.draft.text.length) return false;
+    if (!always && this.foot(laid) > this.ratio - 0.03 && text.length > this.draft.text.length) return false;
     const next = new Map<Word, number>();
     for (const w of draft.words) {
       const old = was.get(w.seed);
@@ -108,7 +125,7 @@ export class Editing {
   }
 
   /** Where the last of the letter comes to. */
-  private foot(l: LaidDraft): number { return this.belowAt(l) + (this.below.parts.length ? this.below.end - 0.6 * this.laid.line : -0.6 * this.laid.line); }
+  private foot(l: LaidDraft): number { return this.spare + this.belowAt(l) + (this.below.parts.length ? this.below.end - 0.6 * this.laid.line : -0.6 * this.laid.line); }
   private belowAt(l: LaidDraft): number { return this.draftless(l) ? this.place.y : l.end + 0.008; }
   private draftless(l: LaidDraft): boolean { return !l.words.length && !this.open; }
 
@@ -216,15 +233,19 @@ export class Editing {
   private keys(): void {
     const t = this.field;
     t.id = "field"; t.spellcheck = false; t.autocomplete = "off"; t.setAttribute("autocapitalize", "off");
+    t.addEventListener("beforeinput", (e) => { if (/^history/.test(e.inputType)) { e.preventDefault(); this.step(e.inputType === "historyRedo" ? this.undo.redo() : this.undo.undo()); } });
     t.addEventListener("input", (e) => {
       const at = t.selectionStart, typed = t.value, text = (e as InputEvent).isComposing ? typed : clean(this.f, typed), was = this.draft.text;
       this.goal = null;
-      if (this.set(text, 0.16)) {
+      if (text.length < was.length) this.refused = false;
+      if (!this.refused && this.set(text, 0.16)) {
         if (text !== typed) { t.value = text; this.select(clean(this.f, typed.slice(0, at)).length); }
+        this.undo.change(this.state);
         this.say.changed(text);
         return;
       }
-      // No room for it: the sheet stays as it was.
+      // No room for it: the sheet stays as it was, and takes no odd letters after it that would have gone in.
+      this.refused = true;
       const more = typed.length - was.length;
       t.value = was;
       this.select(Math.max(0, Math.min(was.length, at - more)));
@@ -234,6 +255,8 @@ export class Editing {
       const across = this.goal;
       this.goal = null; this.since = 0;
       if (e.key === "Enter") { e.preventDefault(); if (!e.isComposing) this.say.done(); return; }
+      if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) { e.preventDefault(); this.step(/y/i.test(e.key) || e.shiftKey ? this.undo.redo() : this.undo.undo()); return; }
+      if (/^(Arrow|Home|End|Page)/.test(e.key)) this.refused = false;
       const by = { ArrowUp: -1, ArrowDown: 1 }[e.key], here = this.laid.spots[this.focus]!, whole = e.ctrlKey || e.metaKey;
       let to: number;
       if (by) { this.goal = across ?? here.x; to = whole ? (by < 0 ? 0 : t.value.length) : moved(this.laid, this.focus, by, this.goal); }
@@ -250,7 +273,7 @@ export class Editing {
   /** The sheet pointed at, in widths of it. */
   press(x: number, y: number, times: number, more: boolean): void {
     const o = offsetAt(this.laid, x, y), s = this.field.value;
-    this.goal = null;
+    this.goal = null; this.refused = false;
     this.field.focus({ preventScroll: true });
     if (times >= 3) this.select(s.length, 0);
     else if (times === 2) { let a = o, b = o; while (a > 0 && s[a - 1] !== " ") a--; while (b < s.length && s[b] !== " ") b++; this.select(b, a); }

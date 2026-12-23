@@ -16,10 +16,10 @@ export interface Penman extends Hand {
 const base: Hand = { size: 0.042, leading: 1.02, slant: 0.04, stretch: 0.96, space: 0.30, hair: 0.021, full: 0.082, loose: 0.9, speed: 13, dip: 95 };
 
 export const HANDS = {
-  captain: { ...base, font: "HersheyScript", left: 0.115, right: 0.945, ink: [0.022, 0.014, 0.010], pale: 0.55 },
+  captain: { ...base, speed: 19, font: "HersheyScript", hair: 0.027, left: 0.115, right: 0.945, ink: [0.022, 0.014, 0.010], pale: 0.36 },
   admiral: { ...base, font: "Society", size: 0.060, leading: 1.08, stretch: 1, loose: 0.85, full: 0.105, hair: 0.034, tuck: 0.14, left: 0.10, right: 0.94, ink: [0.012, 0.008, 0.007], pale: 0.28 },
   /** The clerk's fair copy: a round copperplate, even and unhurried, and the pen always wet. */
-  clerk: { ...base, font: "DecorousScript", size: 0.0445, leading: 1.0, slant: 0.06, stretch: 1, space: 0.34, hair: 0.017, full: 0.090, loose: 0.16, left: 0.115, right: 0.945, ink: [0.030, 0.018, 0.012], pale: 0.10 },
+  clerk: { ...base, font: "DecorousScript", size: 0.0445, leading: 1.0, slant: 0.06, stretch: 1, space: 0.34, hair: 0.034, full: 0.092, loose: 0.16, left: 0.115, right: 0.945, ink: [0.030, 0.018, 0.012], pale: 0.10 },
   surgeon: { ...base, font: "Invite", size: 0.060, leading: 1.35, slant: -0.03, loose: 0.55, left: 0.09, right: 0.93, ink: [0.05, 0.04, 0.035], pale: 0.55 },
 } satisfies Record<string, Penman>;
 
@@ -35,7 +35,7 @@ export function layOut(f: StrokeFont, h: Penman, parts: readonly Part[], seed: n
     if (p.kind === "head") at.align = "right";
     if (p.kind === "body") at.indent = 0.07;
     if (p.kind === "close") { at.left = h.left + 0.20; at.y += 0.010; }
-    if (p.kind === "sign") { at.align = "right"; at.y += 0.012; at.right = h.right - 0.04; }
+    if (p.kind === "sign") { at.align = "right"; at.y += 0.012 + 0.34 * h.size; at.right = h.right - 0.04; }
     const hand = p.kind === "sign" ? { ...h, size: h.size * 1.28 } : p.kind === "head" ? { ...h, size: h.size * 0.9 } : h;
     const w = write(f, hand, p.words, at, seed * 101 + i * 7, t);
     out.push(w);
@@ -90,6 +90,21 @@ export function layLetter(f: StrokeFont, h: Penman, parts: readonly Part[], seed
     y = l.end + 0.008; t = s + 0.5;
   }
   return { parts: out, end: y, seconds: t };
+}
+
+/**
+ * Some of a letter lies on the sheet already, wherever in it that is, and the rest is written now: first what lies there, and then the new pieces
+ * one after another, with no waiting for what lies between them.
+ */
+export function onward(l: Laid, old: readonly boolean[]): { laid: Laid; there: number } {
+  const lies = l.parts.filter((_, i) => old[i]), fresh: Written[] = [];
+  let t = 0;
+  for (const p of l.parts.filter((_, i) => !old[i])) {
+    const first = p.strokes[0]?.[0]?.t ?? 0, by = t - first;
+    fresh.push({ ...p, strokes: p.strokes.map((s) => s.map((d) => ({ ...d, t: d.t + by }))), dips: p.dips.map((d) => d + by) });
+    t = (p.strokes.at(-1)?.at(-1)?.t ?? first) + by + 0.5;
+  }
+  return { laid: { parts: [...lies, ...fresh], end: l.end, seconds: t }, there: lies.length };
 }
 
 /** How many of the parts of a letter lie on the sheet already, from the top. */

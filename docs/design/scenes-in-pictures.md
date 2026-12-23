@@ -1,21 +1,22 @@
-# Scenes in pictures (T182): the evening after the first command
+# Scenes in pictures (T182, T207, T208): the evening after the first command, and the talk at the inn
 
-A prototype of one interactive scene in a room rendered by code. Blender makes the pictures; the browser brings them to
-life; the game's own record of the day decides what is in the room. It is beside the game and not in it: nothing in the
-game calls it, and the game as played is unchanged. The hand-over it was built from is `scenes-in-pictures-handoff.md`.
+Two interactive scenes in rooms rendered by code. Blender makes the pictures; the browser brings them to life; the game's own record of the day decides
+what is in the cabin, and the letter he wrote decides how the talk at the inn begins. The hand-over the first was built from is
+`scenes-in-pictures-handoff.md`; what the user decided about both is `in-your-own-words.md`.
 
-    npm run scene                    builds the page, serves it, and prints an address for each of the four days kept
-    npm run scene -- --text          the same evening in the terminal, in words (add `clean` for the other day)
+    npm run scene -- --offline       builds the page, serves both scenes, and prints an address for each day and each talk
+    npm run scene -- --text          the evening in the terminal, in words (add `clean` for the other day)
+
+`http://localhost:5180/scenes.html` lists them all. **With a key and without `--offline`, what he writes himself is sent to Jev, which is paid;** `--asks 200` sets
+a ceiling on it. `tools/scene/keep.sh` keeps a built copy that does not depend on the branch checked out, opened by `evening/open.sh`; that one asks nobody unless it is
+given `--jev`.
 
 ## The scene
 
-The captain goes below on the evening of the first command. He looks about his cabin, which shows what the day cost and
-what it won. He writes his letter to the admiral by four choices, and it is written before him in his own hand. He folds
-it, seals it and directs it. Three weeks later, by daylight, at Plymouth, the answer comes.
-
-The four choices are how to tell it (plainly, fully, modestly), whom to name (two at most), whether to own to the one thing in the
-day he would rather not write, and whether to ask a step for his first lieutenant. The admiral's answer turns on the day
-and on the letter, both.
+The captain goes below on the evening of the first command. He looks about his cabin, which shows what the day cost and what it won. He writes his letter to the admiral
+with Mr Kitto, his clerk, a matter at a time, on the paper before him ("Writing on the sheet"). He folds it, seals it and directs it. Three weeks later, by daylight,
+at Plymouth, the answer lies on his table with its seal unbroken, and he breaks it. It turns on the day and on the letter, both. The admiral writes smaller when he has more to say;
+one still too long for the paper is turned over.
 
 ### The hole
 
@@ -110,21 +111,26 @@ Three ways were weighed. The first was built. **The other two were reasoned out 
 3. **Short films** (not tried). A film cannot wait on the player, shows the one day it was made for, and cannot have the
    player's own words written in it.
 
-## Writing on the sheet (T207, a trial)
+## Writing on the sheet (T207)
 
-`http://localhost:5180/?trial=letter`: the clerk asks for one matter after another. For each the captain takes one of three wordings as it stands, or changes it on the paper by keyboard
-and mouse, or writes his own. A matter already written can be changed. Then the clerk brings his fair copy, in a hand of his own (DecorousScript), and the captain signs it with his pen. The wordings are
-stand-ins until the game's are written. Nothing is sent or read.
+The clerk asks for one matter after another: how it is told, to whom it is owing, what went wrong, the dead, what is asked for. For each the captain takes one of three
+wordings as it stands, or changes it on the paper by keyboard and mouse, or writes his own. When the letter is whole he reads it over, and may mend any matter of it.
+To mend one he may press the paragraph itself. Then the clerk brings his fair copy, in a hand of his own (DecorousScript), and the captain puts his name to it when he chooses to.
 
-- **A text field nobody sees holds the words,** so typing, selecting, copying, pasting, accents and undoing are the browser's own (`src/edit.ts`). The page draws
+- **If the clerk will not write it,** the words stay on the sheet to be mended. The same words given again are insisted on, and are written.
+- **With nobody to read his words** he may only take the wordings, and the page says why.
+- **Nothing he wrote is lost.** Looking at the clerk's wordings again leaves his words on the sheet, and one of theirs put over his can be undone. Undoing goes back a word at a time (`src/undo.ts`).
+- **A letter is read from its head** when it is read over, brought back fair, or comes from the admiral; the wheel or the arrows bring up the rest.
+- **A text field nobody sees holds the words,** so typing, selecting, copying, pasting and accents are the browser's own (`src/edit.ts`). The page draws
   the ink, the caret and the selection on the paper, and takes the arrows up and down by the lines on the sheet.
 - **A word keeps the shape it was written in** (`src/draft.ts`). The pen used to take all its small chances from one run of them, so a letter changed would
   have written every later word anew. Each word now has its own.
 - **What is taken out is gone, not struck through,** and the lines close up. The paragraphs below move to make room.
-- **The sheet has an end.** With the rest of the letter as it stands there, one matter has room for some 730 letters. Past that the pen writes no more, and says so.
+- **The sheet has an end.** With the rest of the letter as it stands there, one matter has room for some 1,400 to 1,700 letters at the start, and less as the letter fills; room is kept for the close and his name. He is told when there is little left. Past the end the pen writes no more, and says so.
 - **Enter lets it stand.** One matter is one paragraph.
 
-`npx tsx tools/scene/tryletter.ts <folder>` writes on it with real keys and a real mouse, checks what comes of it, and keeps the pictures.
+`npx tsx tools/scene/tryletter.ts <folder>` writes on it with real keys and a real mouse, checks what comes of it, and keeps the pictures (it uses the stand-in words of `?trial=letter`).
+`npx tsx tools/scene/shoot.ts <folder> costly --own` plays the true letter, with a made-up reader: his own words, stopped by the clerk, and mended.
 
 ## The inn (T208)
 
@@ -132,16 +138,17 @@ The talk with Mr Ashby the winter after (`in-your-own-words.md`), in the upper b
 `praised`, `leftout`, `blamed`, `unprinted`, for what the letter had said of him.
 
 - **Nobody is drawn.** His best hat, his gloves, his glass and his chair, side-on to the window at the end of the table, stand for him. How they
-  stand when it is over tells how it went: his gloves forgotten, or taken; his glass empty, or full to the brim.
+  stand as he goes tells how it went, and each of the four ends has its own table: his hat and gloves gone or left, his glass empty or full to the brim, the letter in the
+  candlestick.
 - **The harbour in the window is alive** (`tools/scene/src/harbour/`): the Hamoaze drawn as the page is looked at, by the sky, sea and ships of the new
   naval view. The *Ramillies* lies at her moorings with boats going to and fro; if he goes to her she casts off, falls off on the ebb and runs down the harbour while the last
   lines are read. `timetable.ts` says where every vessel is at every second, and is tested without a picture.
 - **One render serves every hour.** The room has four lights apart, the sky, the low sun, the fire and the candle, and the harbour says how
-  strong the first two are. The talk begins at half past three and ends at dusk; the candle is lit from the third thing said.
+  strong the first two are. The talk begins at half past three and ends at dusk, and night comes on behind the last words, which tell of the days after. The sun goes down a little with each thing said, so that he who is quick sees it too; the candle
+  is lit from the third.
 - **The glass is old:** the page bends what is seen through each pane by that pane's own waves, lays dust on it, and gives the candle back in it after dark.
 - **"Stand at the window"** takes him there and back at any time. What was said can be read again.
-- **His own words** are sent as he wrote them. The server beside the scene asks nobody to read them, because that is paid; it says so, and leaves what he
-  wrote in the field.
+- **His own words** are sent as he wrote them, and read by the letter's reader. With nobody to read them there is no field to write in.
 
 `npx tsx tools/scene/shootinn.ts <folder> --play named:1213 --thorough` plays it with real keys and keeps a picture of each step.
 
@@ -156,13 +163,17 @@ themselves they are stills: one hour, one candle, nothing moving. The page puts 
    are taken from small, soft copies, so the two need not agree at their edges. They do not: they differ by 5 to 30 points in 1600.
 3. **What lives is drawn over or behind it:** the flames, the lantern, the ink, the sea and the harbour. For the inn the model was asked to keep the panes flat green, and
    `tools/scene/blender/key.py` cuts them out. The same script cuts the sea out of the shot-hole.
-4. **Where the picture ends the render goes on,** its colours brought to the picture's, so he turns his head less far in this look.
+4. **A place many times brighter than it was in the picture** (a bar in the sun, made at dusk) takes the colour of the light on it, for the picture had hardly any to give.
+5. **Where the picture ends the render goes on,** its colours brought to the picture's, so he turns his head less far in this look.
 
 Tried and dropped: dividing the picture by the render's own surfaces to get at the bare paint, and bending the picture to fit the render by 58 matched points. Both need the
 edges to agree.
 
 **The pictures are not in the repository,** which is public, until the user has seen them and said yes. Without them the page shows the rendered rooms, which are whole
 by themselves.
+
+**A small change to a finished plate** need not be a whole render. `render.py --crop` renders a part of it and `tools/scene/blender/patch.py` lays that part into the plate. The admiral's letter, shut, was put
+on the morning table so: 4 minutes on the processor alone, for each day.
 
 ## The sound
 
@@ -214,14 +225,28 @@ Found by playing it through with the finished pictures, and mended the same nigh
   They have a picture of their own.
 - **The letter's direction** was missing some of its letters; the folded letter showed writing on its folded edge; the admiral's hand was too pale.
 
+## Mended after two test players
+
+Two agents who had not seen the code played both scenes as a stranger would, one by the written answers and one in his own words. They marked the pictures 5 and 7 out of ten, the words 8 and 8, and the ease of
+reading and doing 5 and 4. What they found, and was mended:
+
+- **Words lost.** "Write it yourself" wiped what was on the sheet; undoing went back one letter; a full sheet swallowed letters without a word.
+- **Things covered or out of sight.** Pale words lay over paper and window. Letters opened with their heads off the screen. The clerk's hairlines were too fine to read.
+- **Things out of step.** The captain's name was on the fair copy before he put it there, the admiral's letter lay open before the boat had brought it, and Mr Ashby's was on the table before he had brought it out.
+- **Torn edges** where near things stood before far ones and the head moved. The view now follows the mouse less, and an edge is carried out a little way instead of being cut.
+- **Colours, hat and glasses that answered nothing** when pressed. They have words now. His watch hangs where he cannot see it.
+
 Every step of both days is shown in [scenes-in-pictures/](scenes-in-pictures/README.md).
 
 ## What works, what does not, and what another would cost
 
-Works, tried in Chromium and in the Firefox on the user's desktop (60 pictures a second at 1600 by 900 while another job had the card):
+Works (the last mendings were tried in Chromium only), tried in Chromium and in the Firefox on the user's desktop (60 pictures a second at 1600 by 900 while another job had the card):
 
-- the evening from the ladder to the answer, on all four days, by mouse or by keys; looking about; the eye at the hole; the letter by its choices;
-  the mute; the whole thing in words.
+- the evening from the ladder to the answer, on all four days, by mouse or by keys; looking about; the eye at the hole; the letter, by the clerk's wordings and in his own words;
+  the mute; the whole thing in words;
+- the talk at the inn from its beginning to each of its four ends, at the table and at the window. The harbour is about two thirds of its cost: with the finished pictures it
+  holds 60 pictures a second at 2560 by 1440 on an RTX 3070 Ti. A machine that cannot keep up draws the harbour smaller first, and then the whole. With no graphics
+  card at all it draws one or two a second, and still keeps true time.
 
 Does not, or is weak:
 
@@ -240,6 +265,8 @@ Later, from the coordinator's reading of the album:
 - the torn panel, from close to, still looks modelled in steps;
 - "Mr Ashby said nothing, and has had the gig painted" needs a second line for the day he gets his step.
 
+- **Three of the inn's plates want rendering again:** the ones for his going hurt, to the flagship, and a step up still lack the rail of pegs the others have. The scripts are right.
+
 Another scene, by what this one took:
 
 - **In this same cabin** (another evening, another letter): the words and the choices, and perhaps half an hour of the card for new pictures.
@@ -247,5 +274,7 @@ Another scene, by what this one took:
 - **In a new room:** the room and its things are the work. This cabin and what is in it are about 1,600 lines of Python (the materials another 800), and some forty kept tries of
   drawing, looking and mending. The materials, the lights, the page, the pen and the sound are made and serve again.
 - **With people seen in it:** not known. Nothing here has tried a figure, and it is where pictures made this way fail first.
+
+The inn's plates, on the RTX 3070 Ti: 2 to 3 minutes for a wide one, half a minute for the window. On the processor alone a wide one is some forty times slower.
 
 On the disk: about 750 KB for each near picture and 1.9 MB for each wide one, so 15 to 20 MB for both days.

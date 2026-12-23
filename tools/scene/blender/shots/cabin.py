@@ -167,7 +167,7 @@ def leaf(name, x0, x1, y0, y1, lift, n=(40, 30), live=None, v0=0.0, v1=1.0, seed
 
 
 def the_letter(s):
-    """The letter as it stands: open to be written on; folded; shut, with the wax run, then sealed; turned over; or the answer to it."""
+    """The letter as it stands: open to be written on; folded; shut, with the wax run, then sealed; turned over; or the answer to it, shut or open."""
     at = Matrix.Translation((LETTER[0], LETTER[1], T)) @ Matrix.Rotation(LETTER[2], 4, "Z")
     pm = paper()
     out = []
@@ -183,7 +183,8 @@ def the_letter(s):
             parts[-1].location = (0.001, -0.004, 0.0052)
         out.append(group(parts, name="packet"))
         at = at @ Matrix.Rotation(0.05, 4, "Z")
-    elif "cover" in s:
+    elif "cover" in s or "come" in s:
+        # Directed, by him or, "come", to him: the admiral's answer as the boat brought it, and again when it is put away.
         parts = P.packet()[:-1]
         top = P.sheet("cover", 0.124, 0.081, 32, 22, curl=0.0020, mat=pm, seed=21.0)
         top.location = (0, 0, 0.0034)

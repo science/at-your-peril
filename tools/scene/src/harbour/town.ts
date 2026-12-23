@@ -31,7 +31,7 @@ export class Builder {
     this.f.face([at(-u, v, y1), at(u, v, y1), at(u, -v, y1), at(-u, -v, y1)], [[0, 0], [2 * u, 0], [2 * u, 2 * v], [0, 2 * v]], top, seed);
   }
   /** A house: `w` along its ridge and `v` deep, its eaves and its ridge above the ground. */
-  house(at: (u: number, v: number, y: number) => P, w: number, v: number, y0: number, eaves: number, ridge: number, seed: number, o: { hip?: number; stacks?: number; smoke?: number; wall?: number; tall?: number; dormers?: number } = {}): void {
+  house(at: (u: number, v: number, y: number) => P, w: number, v: number, y0: number, eaves: number, ridge: number, seed: number, o: { hip?: number; stacks?: number; smoke?: number; wall?: number; tall?: number; dormers?: number; ends?: number } = {}): void {
     this.f.top = eaves - y0; const u = w / 2, h = v / 2, over = 0.28, wall = o.wall ?? WALL, slope = Math.hypot(h, ridge - eaves), hip = o.hip ?? 0, low = eaves - ((ridge - eaves) * over) / h;
     // An old roof sags between its trusses, and its ridge with it.
     const n_ = w > 7 && !hip ? 6 : 4, sag = hip ? 0 : (0.05 + 0.16 * this.r()) * Math.min(1.4, w / 6), dip = (p: number) => -sag * (1 - (p / u) ** 2) * (1 + 0.35 * Math.sin(p * 1.7 + seed));
@@ -45,7 +45,7 @@ export class Builder {
       // The ends: gables up to the ridge, or hipped back.
       const e = s * u;
       if (hip) { out(s > 0 ? [at(e, -h, y0), at(e, h, y0), at(e, h, eaves), at(e, -h, eaves)] : [at(e, h, y0), at(e, -h, y0), at(e, -h, eaves), at(e, h, eaves)], [[0, 0], [v, 0], [v, eaves - y0], [0, eaves - y0]], wall, seed); const q: P[] = [at(e + s * over, -h - over, low), at(e + s * over, h + over, low), at(e - s * hip, 0, ridge)], g: [number, number][] = [[0, 0], [v, 0], [h, slope]]; out(s > 0 ? q : [q[1]!, q[0]!, q[2]!], s > 0 ? g : [g[1]!, g[0]!, g[2]!], SLATE, seed); }
-      else out(s > 0 ? [at(e, -h, y0), at(e, h, y0), at(e, h, eaves), at(e, 0, ridge), at(e, -h, eaves)] : [at(e, h, y0), at(e, -h, y0), at(e, -h, eaves), at(e, 0, ridge), at(e, h, eaves)], [[0, 0], [v, 0], [v, eaves - y0], [h, ridge - y0], [0, eaves - y0]], wall, seed);
+      else out(s > 0 ? [at(e, -h, y0), at(e, h, y0), at(e, h, eaves), at(e, 0, ridge), at(e, -h, eaves)] : [at(e, h, y0), at(e, -h, y0), at(e, -h, eaves), at(e, 0, ridge), at(e, h, eaves)], [[0, 0], [v, 0], [v, eaves - y0], [h, ridge - y0], [0, eaves - y0]], o.ends ?? wall, seed);
     }
     this.f.top = 99;
     // The ridge's own tiles, and the stacks with their pots.
@@ -118,7 +118,7 @@ function washing(b: Builder, a: number, d: number, y: number, r: () => number): 
 }
 
 export function buildTown(light: Light, shared: Shared, heights: Int16Array): Town {
-  const r = chances(20), b = new Builder(r), root = new THREE.Group(); let seed = 1;
+  const r = chances(20), one = chances(77), b = new Builder(r), root = new THREE.Group(); let seed = 1;
   // The ground, in one sheet down to the quays, and the quay's face.
   { const as = [-520, -260, ...Array.from({ length: 41 }, (_, i) => -200 + i * 12), 300, 340, 420, 560], ds = [-30, 0, 10, 20, 30, 45, 60, 80, 100, 125, 150, 175, 200, 220]; const pts = [...new Set([...as, ...QUAY.map((q) => q[0])])].sort((x, y) => x - y);
     for (let i = 1; i < pts.length; i++) { const a0 = pts[i - 1]!, a1 = pts[i]!; const row = (a: number) => [...ds, quay(a)].map((d) => { const p = placed(a, d, hill(d)); return [p.x, p.y, p.z] as P; }), l = row(a0), m = row(a1); for (let k = 1; k < l.length; k++) b.f.face([l[k - 1]!, m[k - 1]!, m[k]!, l[k]!], [[0, 0], [1, 0], [1, 1], [0, 1]], GROUND, 1);
@@ -132,13 +132,16 @@ export function buildTown(light: Light, shared: Shared, heights: Int16Array): To
   b.box(frame(0, 23.6, 90), 60, 0.2, 14, hill(23) + 2.0, STONE, 9.1);
   for (let d = 25.5; d < 238;) {
     const deep = 8.4 + 2.6 * r(), gap = d < 60 ? 4.6 + 2 * r() : 3.6 + 3.4 * r(), across = r() < 0.74;
+    // A near row was built as one, and its houses share a ridge but for a hand or two; farther off nobody can tell.
+    const row = d < 85 ? { e: one(), p: one(), v: one() } : null;
     for (let a = -wide(d) - 6 * r(); a < wide(d);) {
       const w = 4.6 + 3.2 * r(), g = hill(d + deep / 2);
       if (Math.abs(((a + 412) % 62) - 31) < 1.9 || r() < 0.03) { a += 3.8; continue; } // a street going down, or a court
       if (F(a, d) || d + deep > quay(a) - 14 || d + deep > quay(a + w) - 14) { a += w; continue; }
-      const may = mayStand(a, d + deep / 2), eaves0 = 4.8 + 1.1 * Math.floor(r() * 4) + r(), pitch = 0.44 + 0.13 * r(), turned = !across || r() < 0.2, v = turned ? w + 1.2 : deep * (0.88 + 0.22 * r()), long = turned ? deep : w;
+      const may = mayStand(a, d + deep / 2), e_ = [r(), r(), r()] as const, turned = !across || r() < 0.2, as = turned ? null : row, eaves0 = as ? 4.8 + 1.1 * Math.floor(as.e * 4) + 0.35 * e_[1] : 4.8 + 1.1 * Math.floor(e_[0] * 4) + e_[1], pitch = 0.44 + 0.13 * (as?.p ?? e_[2]), v = turned ? w + 1.2 : deep * (0.88 + 0.22 * (as?.v ?? r())), long = turned ? deep : w;
       let ridge = g + eaves0 + v * pitch; if (ridge > may - 0.8) ridge = Math.max(g + 4.4, may - 0.8 - 1.5 * r()); const eaves = Math.max(g + 2.4, ridge - v * pitch);
-      b.house(frame(a + w / 2, d + deep / 2 + (r() - 0.5) * 1.2, (turned ? 0 : 90) + (r() - 0.5) * 5), long + (turned ? 0 : 0.05), v, g - 2.5, eaves, Math.max(eaves + 1.2, ridge), seed += 1.618, { stacks: r() < 0.62 ? 1 : 2, smoke: d > 90 ? 0.05 : 0.15, hip: r() < 0.10 ? 1.8 : 0, tall: may + 0.9 });
+      // In a row, what stands above the next house's roof is hung with slates against the weather.
+      b.house(frame(a + w / 2, d + deep / 2 + (r() - 0.5) * (as ? 0.25 : 1.2), (turned ? 0 : 90) + (r() - 0.5) * (as ? 0.8 : 5)), long + (turned ? 0 : 0.05), v, g - 2.5, eaves, Math.max(eaves + 1.2, ridge), seed += 1.618, { ...(turned ? {} : { ends: SLATE }), stacks: r() < 0.62 ? 1 : 2, smoke: d > 90 ? 0.05 : 0.15, hip: r() < 0.10 ? 1.8 : 0, tall: may + 0.9 });
       // What stands behind it: a lean-to or a shed, a wall, and lines of washing.
       if (r() < 0.66 && ridge - g > 5) { const h = 2.4 + 2.2 * r(), dd = 2.2 + 1.6 * r(); b.house(frame(a + w / 2 + (r() - 0.5) * 1.5, d - dd / 2 + 0.4, 90), w * (0.45 + 0.4 * r()), dd, g - 2.5, g + h, g + h + 1.1, seed += 1.618, { stacks: r() < 0.22 ? 1 : 0, smoke: 0.2, tall: may, dormers: 0 }); }
       if (r() < 0.55) b.box(frame(a, d - gap * 0.5, 0), gap * 0.42, 0.2, g - 2.5, g + 2.0, STONE, seed += 1.618);

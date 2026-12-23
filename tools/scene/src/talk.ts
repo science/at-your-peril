@@ -10,7 +10,7 @@ export class Talk {
   private frame!: SceneFrame;
   constructor(private readonly p: DeskPage) {
     const t = this.field;
-    t.id = "own"; t.rows = 3; t.maxLength = LONGEST; t.placeholder = "Your own words"; t.setAttribute("aria-label", "Your own words");
+    t.id = "own"; t.rows = 1; t.maxLength = LONGEST; t.placeholder = "Or say it in your own words"; t.setAttribute("aria-label", "Your own words");
     t.addEventListener("input", () => this.fit());
     t.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); this.send(); } else if (e.key === "Escape") t.blur(); });
   }
@@ -35,11 +35,12 @@ export class Talk {
       row.className = "row"; row.append(say, change);
       return row;
     });
-    p.$("choices").replaceChildren(...rows, ...(f.own ? [this.field] : []));
+    p.$("choices").replaceChildren(...rows, ...(f.own ? [this.field] : words.some((c) => !isAct(c)) ? [this.unread()] : []));
     if (!f.stop) this.field.value = "";
     this.fit();
     p.onward(null);
   }
+  private unread(): HTMLElement { const e = document.createElement("p"); e.className = "unread"; e.textContent = "Your own words want somebody to read them: a key for Jev (see the README)."; return e; }
   take(n: number): void { if (n >= 1 && n <= (this.frame.choices?.length ?? 0)) void this.p.say(String(n)); }
   private begin(words: string): void { this.field.value = words; this.fit(); this.field.focus(); this.field.setSelectionRange(words.length, words.length); }
   private send(): void { const s = this.field.value.trim(); if (s) void this.p.say(reply(s, this.frame.choices ?? [])); }

@@ -19,7 +19,7 @@ one paper evening-cover-costly $COSTLY,cover 128 1 $H stove
 one wide  evening-costly-none  hole,ball,stove 160 1 $H,stove
 [[ evening-costly-none =~ ${ONLY:-.} ]] && python3 lend.py evening-costly-none evening-costly stove coals
 one wide  evening-clean-none   stove 160 1 $H,stove hole
-one wide  morning-costly       patched,ball,day 160 1 "" $N
+one wide  morning-costly       patched,ball,day,come 160 1 "" $N
 one paper morning-paper-costly patched,ball,day 144 1 "" $N
 one wide  evening-clean        $CLEAN 160 1 $H,stove hole
 one paper evening-paper-clean  $CLEAN 144 1 $H,stove hole
@@ -27,7 +27,7 @@ one paper evening-fold-clean   $CLEAN,fold 128 1 $H,stove hole
 one paper evening-wax-clean    $CLEAN,shut,wax 128 1 $H,stove hole
 one paper evening-sealed-clean $CLEAN,shut,sealed 128 1 $H,stove hole
 one paper evening-cover-clean  $CLEAN,cover 128 1 $H,stove hole
-one wide  morning-clean        day 160 1 "" $N
+one wide  morning-clean        day,come 160 1 "" $N
 one paper morning-paper-clean  day 144 1 "" $N
 # The inn over the harbour (shots/inn.py): one room for every hour, its panes left open for the page's harbour; then the ways the talk ends.
 export SHOT=inn Q=92
