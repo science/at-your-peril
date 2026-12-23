@@ -2763,6 +2763,16 @@ going out by the narrows; if one place cannot see all of it, say which place see
 
 No people's faces, as in the cabin: Mr Ashby is a coat, hands, a hat on the table, a figure against the light. He must still seem to be there; try it at step 3.
 
+### T209. The pen writes a letter at a time (minor, for later) (the user, 2026-12-23)
+
+The user, playing the captain's letter: "the writing scratches out a word a time, and I think if it could write out a letter at a time, the experience would be a little nicer."
+
+**What is known** (the host agent): the pen does draw stroke by stroke, but so fast that a whole word seems to land at once. The speeds are `speed` in `tools/scene/src/hands.ts` and
+`pace` in `tools/scene/src/edit.ts`, which hurries the pen to catch up.
+
+**To do:** slow the pen until each letter is seen to form, at every place it writes (the clerk's wordings, the captain's own words, the letter read over). A long wording then takes longer, so
+a key or a press finishes the line at once, and nobody has to wait for the pen to go on. The scratch of the pen keeps time with it. See how the slideshow (`tools/slides`) writes, and keep the two alike.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's

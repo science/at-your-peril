@@ -16,9 +16,15 @@ cat > "$N/open.sh" <<'S'
 #!/usr/bin/env bash
 cd "$(dirname "$0")"
 [ "${1:-}" = "--text" ] && exec node start.mjs "$@"
-[ -n "${QUIET:-}" ] || (sleep 1; xdg-open "http://localhost:${PORT:-5180}/scenes.html" > /dev/null 2>&1) &
+[ -n "${QUIET:-}" ] || (sleep 1; curl -s -o /dev/null "http://localhost:${PORT:-5180}/scenes.html" && xdg-open "http://localhost:${PORT:-5180}/scenes.html" > /dev/null 2>&1) &
 # Nothing is sent to Jev, which is paid, unless it is asked for: open.sh --jev, with a key.
-[ "${1:-}" = "--jev" ] && exec node start.mjs --port "${PORT:-5180}"
+if [ "${1:-}" = "--jev" ]; then
+  # The key is looked for in credentials/env.production of the folder it is started from, so it is started from the one that has it.
+  here="$PWD"
+  for d in "${KEYS:-.}" .. ../../at-your-peril; do [ -f "$d/credentials/env.production" ] && { cd "$d"; exec node "$here/start.mjs" --port "${PORT:-5180}"; }; done
+  [ -n "${TYPESAFE_API_KEY:-}" ] && exec node start.mjs --port "${PORT:-5180}"
+  echo "No key for Jev was found, so nobody could read words of your own. Set TYPESAFE_API_KEY, or KEYS to the folder that holds credentials/env.production." >&2; exit 1
+fi
 exec node start.mjs --offline --port "${PORT:-5180}"
 S
 chmod +x "$N/open.sh"

@@ -103,11 +103,12 @@ export const mattersOf = (d: LetterDay): Matter[] =>
 export const OPENING = "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered by the late gale.";
 export const CLOSE = "I have the honour to be, Sir, your most obedient humble servant,";
 
-/** What Mr Kitto says as he comes in, and as he puts each matter. */
-export function kittoAsks(m: Matter, d: LetterDay, c: Career): string {
+/** What Mr Kitto says as he comes in, and as he puts each matter. `own`: there is somebody to read the captain's own words; without, he does not offer to take them down. */
+export function kittoAsks(m: Matter, d: LetterDay, c: Career, own: boolean): string {
   const w = wrongOf(d), ashby = short(c, "first-lieutenant");
+  const offer = own ? " Or if you would sooner say it yourself, I can write as fast as you can talk." : "";
   switch (m) {
-    case "telling": return easy(d) ? "Mr Kitto, your clerk, has put on a clean stock for it. \"I have made three beginnings from the log, sir. They are all true. Or if you would sooner say it yourself, I can write as fast as you can talk.\"" : "Mr Kitto, your clerk, has mended two pens, and tried them on his thumb. \"I have it three ways from the log, sir. Or if you would sooner say it yourself, I can write as fast as you can talk.\"";
+    case "telling": return easy(d) ? `Mr Kitto, your clerk, has put on a clean stock for it. "I have made three beginnings from the log, sir. They are all true.${offer}"` : `Mr Kitto, your clerk, has mended two pens, and tried them on his thumb. "I have it three ways from the log, sir.${offer}"`;
     case "credit": return easy(d) ? "\"They will want somebody to thank for it, sir,\" says Mr Kitto. \"It makes a better paragraph if there is somebody.\"" : d.struck.length ? "\"And to whom is it owing, sir? They do look for that part first.\"" : "\"And what is to be said of the people, sir? Something is generally said.\"";
     case "fault": return w!.kind === "colours" ? "Mr Kitto looks at his pen. \"There is the matter of the colours, sir. It is in the log.\""
       : w!.kind === "away" ? `"Then there ${w!.many ? "are" : "is"} the ${w!.many ? w!.name : rigged(d, w!.name)}, sir." He does not look up. "${w!.many ? "They are" : "She is"} in the log. ${ashby} keeps the log."`

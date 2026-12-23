@@ -11,6 +11,8 @@ import type { Ink } from "./ink.ts";
 import type { StrokeFont } from "./pen.ts";
 
 const TOP = 0.085, HINT = "Change what you like of it, on the paper. Enter when it will stand.", OWN = "Write it on the paper as you would have it. Enter when it will stand.";
+/** Said where he would look for it: why he cannot write here himself. */
+const CLOSED = "(You can only choose here. To write or change the words yourself, start the scene with --jev.)";
 export interface DeskPage {
   $<T extends HTMLElement>(id: string): T;
   button(words: string, act: () => void, number?: number): HTMLButtonElement;
@@ -84,7 +86,7 @@ export class Desk {
     const f = this.frame!, p = this.p, words = f.choices ?? [];
     this.editing.shut();
     if (f.stop) { p.lines(f.stop); this.editing.again(); p.onward("Let it stand as it is", () => this.stand()); return; }
-    p.lines(...f.lines); p.$("question").textContent = curled(f.question ?? "");
+    p.lines(...f.lines, ...(f.own ? [] : [CLOSED])); p.$("question").textContent = curled(f.question ?? "");
     p.$("choices").replaceChildren(...words.map((c, i) => p.button(isAct(c) ? actWords(c) : `“${curled(c)}”`, () => this.take(i + 1), i + 1)), ...(!f.own ? [] : [p.button(f.asks?.now ? "Change it yourself." : this.editing.text ? "Go on with what is on the paper." : "Write it yourself.", () => this.take(words.length + 1), words.length + 1)]), ...(f.asks?.now ? [p.button("Leave it as it is.", () => this.leave(), this.leaving)] : []));
     p.onward(null);
   }

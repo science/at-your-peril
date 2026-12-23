@@ -218,6 +218,13 @@ describe("the letter, a matter at a time", () => {
     for (const l of ["", "", "1", "=The people stood to their guns, and it is to them that she struck.", "1", "1", "1", "1"]) e = await playEvening(e, l, askNobody);
     expect(e.beat).toBe("seal"); expect(words(e)).toContain("it is to them that she struck"); expect(e.reading!.credit).toBe("people");
   });
+  it("Mr Kitto offers to write what the captain says only where there is somebody to read it", () => {
+    for (const day of ["costly", "clean"] as const) for (const own of [true, false]) {
+      const asked = play(startEvening(career(), dayOf(world(day))!, own), "", "");
+      expect(eveningFrame(asked).question).toMatch(/from the log, sir/);
+      expect(/as fast as you can talk/.test(eveningFrame(asked).question!)).toBe(own);
+    }
+  });
   it("without a key takes the clerk's wordings only, and says why", () => {
     const e = play(startEvening(career(), dayOf(world("costly"))!, false), "", "");
     expect(eveningFrame(e).own).toBe(false); expect(sayEvening(e, "=Mine.")).toBe(e); expect(eveningText(e).join(" ")).toMatch(/need a key/);

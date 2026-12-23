@@ -344,7 +344,7 @@ export function eveningFrame(e: Evening): EveningFrame {
     case "about": f.lines = ["Mr Kitto, your clerk, has laid out paper and ink, and gone away to be sent for. Sir Edmund will want it by the first boat."]; break;
     case "letter": {
       const m = matterOf(e), now = e.stopped ?? (e.mending !== undefined ? e.said[e.mending]!.words : "");
-      f.question = (e.notice ? `${KITTO_NOTICES[e.notice]} ` : "") + kittoAsks(m, d, e.career);
+      f.question = (e.notice ? `${KITTO_NOTICES[e.notice]} ` : "") + kittoAsks(m, d, e.career, e.own);
       f.choices = wordingsOf(m, d, e.career).map((w) => w.words || `(${w.gist})`);
       f.own = e.own;
       f.asks = { at, ...(now ? { now } : {}) };
