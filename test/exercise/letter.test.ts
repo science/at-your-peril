@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Answers, Questions } from "../../src/core/questions.ts";
 import { newCareer } from "../../src/exercise/career.ts";
 import { bodyOf, cellsOf, clerks, countsTheKilled, CUTS, fairly, guardAsked, letterAsked, namedIn, nearest, readLetter, saidOf, unsendable, type LetterAnswers, type Said } from "../../src/exercise/letter.ts";
-import { answerTo, effectsOf, mattersOf, printed, wordingsOf, type LetterDay, type LetterReading, type Matter } from "../../src/exercise/letter-words.ts";
+import { aboard, answerTo, effectsOf, mattersOf, printed, wordingsOf, type LetterDay, type LetterReading, type Matter } from "../../src/exercise/letter-words.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
 import { DAY, DAYS } from "../support/letter-days.ts";
 
@@ -89,6 +89,7 @@ function* readings(d: LetterDay): Generator<LetterReading> {
 
 describe("the clerk's fair copy", () => {
   it("puts right the capitals and the last stop, as any clerk would, and leaves the words alone", () => {
+    expect(fairly("he was slow, the lazy sod, damn him")).toBe("He was slow, the lazy s\u2014d, d\u2014n him.");
     expect(fairly("nothing for me. shoes for the boys, if i may ask")).toBe("Nothing for me. Shoes for the boys, if I may ask.");
     expect(fairly("I lost her!")).toBe("I lost her!");
     expect(fairly("I lost four men,")).toBe("I lost four men.");
@@ -118,6 +119,13 @@ describe("Sir Edmund's answer", () => {
       const said = cells.map((x) => JSON.stringify(answerTo({ ...base, [row]: x }, DAY, c)));
       expect(new Set(said).size, row).toBe(cells.length);
     }
+  });
+  it("answers a captain who finds fault with his first lieutenant, whose log it is, and lets the man hear of it", () => {
+    const r: LetterReading = { manner: "boastful", credit: "self", fault: "owned", dead: "form", asked: "nothing", praised: [], scolded: ["first-lieutenant"], length: 90 };
+    expect(answerTo(r, DAYS.costly, c).paragraphs.join(" ")).toMatch(/I have your opinion of him\. I have also his log/);
+    expect(answerTo({ ...r, fault: "blamed" }, DAYS.costly, c).paragraphs.join(" ")).not.toMatch(/your opinion of him/);
+    expect(aboard(r, DAYS.costly, c).join(" ")).toMatch(/careful to call you sir/);
+    expect(effectsOf(r, DAYS.costly)).toContainEqual({ regard: "first-lieutenant", by: -2 });
   });
   it("can be reached in every cell from what Jev may answer", () => {
     const got = new Set<string>(), own = letter(DAY, Object.fromEntries(mattersOf(DAY).map((m) => [m, "In my own words."])));

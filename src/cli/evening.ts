@@ -71,7 +71,7 @@ export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null
   let next = 1;
   const reply = async (id: string) => { const { frame, text } = await open.get(id)!; return JSON.stringify({ id, frame, text }); };
   return createServer((req, res) => {
-    const url = new URL(req.url ?? "/", "http://localhost");
+    const url = new URL(`http://localhost${(req.url ?? "/").replace(/^\/*/, "/")}`);
     const send = (code: number, type: string, body: string | Buffer) => { res.writeHead(code, { "content-type": type, "cache-control": "no-cache" }); res.end(body); };
     if (url.pathname === "/evening/new" && req.method === "POST") {
       const day = DAYS.find((d) => d === url.searchParams.get("day")) ?? "costly", talk = url.searchParams.get("talk"), id = String(next++);
@@ -93,7 +93,9 @@ export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null
       });
       return;
     }
-    const path = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\]|\.\.)+/, "");
+    let asked: string;
+    try { asked = decodeURIComponent(url.pathname); } catch { res.writeHead(404); return void res.end("not found"); }
+    const path = normalize(asked).replace(/^([/\\]|\.\.)+/, "");
     const file = join(root, path || "index.html");
     if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) return send(404, "text/plain", "not found");
     send(200, TYPES[extname(file)] ?? "application/octet-stream", readFileSync(file));

@@ -18,6 +18,7 @@ export const CUTS = {
   /** Yes or no, 0 to 1: he makes little of himself; an officer named is praised. */
   humble: 0.5,
   praised: 0.5,
+  scolded: 0.6,
   /** The likeliest answer to whom the credit goes must be this likely, or the credit is shared. */
   credit: 0.6,
   /** The dead, 0 to 2: spoken of at all; spoken of with feeling. */
@@ -50,7 +51,9 @@ export const clerks = (matter: Matter, k: number, d: LetterDay, c: Career): Said
 
 /** The clerk's fair copy of what the captain wrote: capitals where a sentence begins, "I" for "i", and a stop at the end. The words are his own. */
 export function fairly(words: string): string {
-  const s = words.trim().replace(/(^|[.!?]["']?\s+)([a-z])/g, (_, before: string, first: string) => before + first.toUpperCase()).replace(/\bi\b(?!\.)/g, "I");
+  let s = words.trim().replace(/(^|[.!?]["']?\s+)([a-z])/g, (_, before: string, first: string) => before + first.toUpperCase()).replace(/\bi\b(?!\.)/g, "I");
+  // A clerk of 1796 writes an oath with a dash.
+  s = s.replace(COARSE, (w) => `${w[0]}—${w.at(-1)}`);
   return !s || /[.!?]["']?$/.test(s) ? s : `${s.replace(/[\s,;:–—-]+$/, "")}.`;
 }
 
@@ -115,6 +118,7 @@ export function letterQuestions(text: string, d: LetterDay, c: Career): Question
     chief: choice(`To whom does the captain's letter give the chief credit for the ${d.struck.length ? "victory" : "day"}?`, CHIEF), ...ALWAYS,
     ...(wrongOf(d) ? { fault: faultQuestion(d) } : {}), ...(d.killed ? { dead: DEAD } : {}),
     ...Object.fromEntries(namedIn(text, c).map((r) => [`praise_${r}`, yesNo(`The letter praises ${c.people.find((p) => p.role === r)!.short}, the captain's ${r.replace("-", " ")}, or recommends him.`)])),
+    ...Object.fromEntries(namedIn(text, c).map((r) => [`scold_${r}`, yesNo(`The letter finds fault with ${c.people.find((p) => p.role === r)!.short}, the captain's ${r.replace("-", " ")}, or speaks ill of him.`)])),
   };
 }
 export interface Asked { about: { captains_letter: string }; questions: Questions }
@@ -130,16 +134,19 @@ export function letterAsked(said: readonly Said[], d: LetterDay, c: Career): Ask
 
 /** Jev's answers as the reading wants them; those not asked are absent. */
 export type LetterAnswers = Answers<typeof ALWAYS> & { chief: Pick<Answers<{ q: ReturnType<typeof choice<keyof typeof CHIEF>> }>["q"], "choice" | "probabilities"> }
-  & { fault?: Answers<{ q: ReturnType<typeof faultQuestion> }>["q"]; dead?: number } & { [k: `praise_${string}`]: number };
+  & { fault?: Answers<{ q: ReturnType<typeof faultQuestion> }>["q"]; dead?: number } & { [k: `praise_${string}` | `scold_${string}`]: number };
 
 export type GuardAnswers = Answers<typeof GUARD>;
 /** Whether no officer could send it: an insult, a threat, or nonsense. */
 export const unsendable = (a: GuardAnswers): boolean => Math.max(a.insult, a.threat) >= CUTS.refused || a.nonsense >= CUTS.nonsense;
 
+/** Words a clerk would not write out in full to an admiral. */
+const COARSE = /\b(?:damn\w*|bloody|sods?|bugger\w*|bastards?|arses?|shit\w*|piss\w*|fuck\w*)\b/gi;
 /** What the clerk notices in words he does write; `a`: how near they came to what he would not, if anybody could say. */
 export function noticesIn(words: string, m: Matter, a: GuardAnswers | null): Notice[] {
   const n = words.split(/\s+/).filter(Boolean).length, out: Notice[] = [];
   if (a && Math.max(a.insult, a.threat) >= CUTS.sharp) out.push("sharp");
+  if (words.match(COARSE)) out.push("coarse");
   if (a && a.nonsense >= CUTS.strange) out.push("strange");
   if (m === "dead" && n > 6) out.push("dead");
   if (n > 60) out.push("long");
@@ -196,6 +203,7 @@ export function readLetter(said: readonly Said[], d: LetterDay, c: Career, a: Le
     dead: left("dead") && DEADS.indexOf(jev.dead) < DEADS.indexOf(kept.dead) ? kept.dead : jev.dead,
     asked: left("ask") && !sure(a.ask) ? kept.asked : jev.asked,
     praised: namedIn(text, c).filter((r) => a[`praise_${r}`]! >= CUTS.praised), length,
+    scolded: namedIn(text, c).filter((r) => a[`scold_${r}`]! >= CUTS.scolded),
   };
 }
 

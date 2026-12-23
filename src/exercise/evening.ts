@@ -362,7 +362,7 @@ export function eveningFrame(e: Evening): EveningFrame {
       ];
       f.cover = ["To", "Admiral Sir Edmund Carrow, K.B.", "Plymouth"];
       break;
-    case "answer": f.lines = [d.through ? "Three weeks at Plymouth. The carpenter has put new deal where the shot came in, and nobody has painted it. The boat brings an answer." : "Three weeks at Plymouth, and the boat brings an answer."]; f.answer = answerOf(e); break;
+    case "answer": f.lines = [d.through ? "Three weeks at Plymouth. The carpenter has put new deal where the shot came in, and nobody has painted it. Sir Edmund answers his letters in the order that they come, and today the boat brings yours." : "Three weeks at Plymouth. Sir Edmund answers his letters in the order that they come, and today the boat brings yours."]; f.answer = answerOf(e); break;
     case "done": f.answer = answerOf(e); f.lines = ["You put it away with your papers.", ...(e.insisted || d.falseColours ? [] : aboard(e.reading!, d, e.career))]; break;
   }
   return f;

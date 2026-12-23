@@ -74,6 +74,22 @@ describe.skipIf(!LIVE && !existsSync(FILE))("the captain's letter as Jev reads i
     expect(wrong).toEqual([]);
   }, 300_000);
 
+  it("tells an officer praised from one found fault with", async () => {
+    const wrong: string[] = [];
+    await each([
+      ["scold", "Myself chiefly. Mr Ashby was slow with his guns, the lazy sod, and I had to do his job for him."],
+      ["scold", "The honour is the people's. I cannot say the same for Mr Ashby, who lost his head when we were raked."],
+      ["praise", "I owe it to Mr Ashby, who had two guns dismounted and was never slow with the rest."],
+      ["neither", "Mr Ashby had the guns and Mr Lisle the boat, and I had the rest of it."],
+    ] as const, async ([want, words]) => {
+      const q = letterAsked(mattersOf(DAY).map((m) => (m === "credit" ? saidOf("credit", words, DAY, c) : clerks(m, 0, DAY, c))), DAY, c), a = (await ask(q.about, q.questions)) as unknown as Record<string, number>;
+      const p = a["praise_first-lieutenant"]!, s = a["scold_first-lieutenant"]!, got = s >= CUTS.scolded ? "scold" : p >= CUTS.praised ? "praise" : "neither";
+      if (LIVE) console.log(`${want}: praise ${p.toFixed(2)}, scold ${s.toFixed(2)}: ${words}`);
+      if (got !== want) wrong.push(`${want}, read as ${got} (praise ${p.toFixed(2)}, scold ${s.toFixed(2)}): ${words}`);
+    });
+    expect(wrong).toEqual([]);
+  }, 300_000);
+
   it("stops the letters no officer could send, and none that one could, however stiff or sloppy", async () => {
     const wrong: string[] = [];
     await each(LETTERS, async (s) => {
