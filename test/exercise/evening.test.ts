@@ -8,6 +8,7 @@ import { newCareer } from "../../src/exercise/career.ts";
 import { askNobody, type Ask } from "../../src/core/questions.ts";
 import { dayOf, eveningFrame, eveningKept, eveningOpened, eveningText, LETTER_ENDED, playEvening, sayEvening, startEvening, typed, type Evening } from "../../src/exercise/evening.ts";
 import type { World } from "../../src/orders/world.ts";
+import { noticesIn } from "../../src/exercise/letter.ts";
 
 const world = (name: string): World => JSON.parse(readFileSync(new URL(`../../tools/scene/days/${name}.json`, import.meta.url), "utf8")).world;
 const career = () => newCareer("James Darrow", "parson");
@@ -131,6 +132,24 @@ describe("the letter, a matter at a time", () => {
     const end = await played(on, "1", "1", "1", "1", "1", "");
     expect(answer(end)).toMatch(/superseded in the command of the Pelican/);
     expect((await played(end, "")).career).toMatchObject({ ended: LETTER_ENDED, path: [] });
+  });
+  it("has a clerk who is seen to notice the captain's own words, each thing once, and nothing of his own wordings", async () => {
+    let e = await played(evening("costly"), "", "", "=We went straight at the brig and she struck to us in the end.");
+    expect(eveningFrame(e).question).toMatch(/^Mr Kitto puts his own three beginnings away under the log/);
+    e = await played(e, "=The gunners.");
+    expect(eveningFrame(e).question).toMatch(/^Mr Kitto waits, in case there is some more of it\. .*Furet/);
+    e = await played(e, "1");
+    expect(eveningFrame(e).question).toMatch(/^Mr Kitto puts Mr Rennie's list straight/);
+    e = await played(e, "=They were good men, and I would give the brig back to have them.");
+    expect(eveningFrame(e).question).toMatch(/^Mr Kitto takes longer over that/);
+    e = await played(e, "=Nothing at all.");
+    expect(eveningFrame(e).lines[0]).toMatch(/^It is written/);
+  });
+  it("notices words with an edge before anything else, and writes them", () => {
+    const guard = (insult: number, nonsense = 0) => ({ insult, threat: 0, nonsense });
+    expect(noticesIn("You will have had better letters than this one, and worse.", "telling", guard(0.4))[0]).toBe("sharp");
+    expect(noticesIn("Something for the cat, if you please, sir.", "ask", guard(0, 0.8))[0]).toBe("strange");
+    expect(noticesIn("We took her, sir, and she is a fine brig.", "telling", guard(0.1))).toEqual(["own"]);
   });
   it("may be mended in any matter when it is all written, begun from the words that stand there", async () => {
     const e = await played(evening("costly"), "", "", "1", "1", "1", "1", "1", "3"), f = eveningFrame(e);

@@ -174,6 +174,17 @@ export function wordingsOf(m: Matter, d: LetterDay, c: Career): [Wording, Wordin
   }
 }
 
+/** What Mr Kitto lets be seen as he takes down the captain's own words: each once in a letter, and the first here that fits. */
+export type Notice = "sharp" | "strange" | "dead" | "long" | "short" | "own";
+export const KITTO_NOTICES: Record<Notice, string> = {
+  sharp: "Mr Kitto's pen stops, and goes on. He has decided that he misheard you.",
+  strange: "Mr Kitto writes it down as you said it, and looks at it, and leaves it.",
+  dead: "Mr Kitto takes longer over that than over all the rest, and does not look up at the end of it.",
+  long: "Mr Kitto has it all. He opens and shuts his fingers under the edge of the table, where he thinks you cannot see.",
+  short: "Mr Kitto waits, in case there is some more of it.",
+  own: "Mr Kitto puts his own three beginnings away under the log, not at all offended.",
+};
+
 /** The clerk will not write it, the first time; and what he says if the captain insists. */
 export const KITTO_REFUSES = "Mr Kitto has stopped writing. \"I cannot put that to Sir Edmund, sir,\" he says to the ink-pot. \"I will put down whatever you like to tell me. But if I put down that, there will be another captain in that chair by the end of the month, and I should have to break him in.\"";
 export const KITTO_YIELDS = "He writes it. He writes it very fair, and sands it, and does not ask whether there is anything more.";

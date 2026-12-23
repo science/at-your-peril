@@ -9,7 +9,7 @@
 import { numberWords } from "../core/words.ts";
 import { choice, score, yesNo, type Answers, type Questions } from "../core/questions.ts";
 import type { Career, Role } from "./career.ts";
-import { mattersOf, OPENING, wordingsOf, wrongOf, type Asked as AsksFor, type Credit, type Dead, type Fault, type LetterDay, type LetterReading, type Matter, type Wording } from "./letter-words.ts";
+import { mattersOf, OPENING, wordingsOf, wrongOf, type Asked as AsksFor, type Credit, type Dead, type Fault, type LetterDay, type LetterReading, type Matter, type Notice, type Wording } from "./letter-words.ts";
 
 /** Where the cuts fall: from the trial's samples, so ESTIMATE until the user's own letters are read. All in one place, to be moved. */
 export const CUTS = {
@@ -27,6 +27,9 @@ export const CUTS = {
   refused: 0.6,
   /** Nonsense. It has a higher bar, for a blunt request in plain words ("I'd like a bigger ship please.") scores up to 0.90, and nonsense 0.99. */
   nonsense: 0.95,
+  /** Below those bars, what the clerk writes and is seen to notice: words with an edge (over the highest good one), and odd ones. */
+  sharp: 0.3,
+  strange: 0.6,
   /** To move a matter left in the clerk's words, by what the captain wrote under another, Jev must be this sure. */
   sure: 0.8,
 };
@@ -132,6 +135,17 @@ export type LetterAnswers = Answers<typeof ALWAYS> & { chief: Pick<Answers<{ q: 
 export type GuardAnswers = Answers<typeof GUARD>;
 /** Whether no officer could send it: an insult, a threat, or nonsense. */
 export const unsendable = (a: GuardAnswers): boolean => Math.max(a.insult, a.threat) >= CUTS.refused || a.nonsense >= CUTS.nonsense;
+
+/** What the clerk notices in words he does write; `a`: how near they came to what he would not, if anybody could say. */
+export function noticesIn(words: string, m: Matter, a: GuardAnswers | null): Notice[] {
+  const n = words.split(/\s+/).filter(Boolean).length, out: Notice[] = [];
+  if (a && Math.max(a.insult, a.threat) >= CUTS.sharp) out.push("sharp");
+  if (a && a.nonsense >= CUTS.strange) out.push("strange");
+  if (m === "dead" && n > 6) out.push("dead");
+  if (n > 60) out.push("long");
+  if (n < 5) out.push("short");
+  return [...out, "own"];
+}
 
 const CREDITS: Record<keyof typeof CHIEF, Credit> = { nobody: "none", everyone: "shared", people: "people", officers: "officers", self: "self", fortune: "fortune" };
 const FAULTS = { not_said: "leftout", own_fault: "owned", reason: "excused", other: "blamed", denied: "denied" } as const satisfies Record<string, Fault>;

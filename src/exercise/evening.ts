@@ -17,8 +17,8 @@ import type { Answers, Ask, Questions } from "../core/questions.ts";
 import type { Career, Letter, Role } from "./career.ts";
 import { firstCommandVerdict, heavyLoss, type FirstCommandVerdict } from "./first-command.ts";
 import { wrap } from "./intro.ts";
-import { clerks, fairly, guardAsked, inHisWords, letterAsked, nextMatter, OWN_WORDS_MOST, readLetter, saidOf, unsendable, type GuardAnswers, type LetterAnswers, type Said } from "./letter.ts";
-import { aboard, answerTo, CLOSE, easy, effectsOf, kittoAsks, KITTO_REFUSES, KITTO_YIELDS, OPENING, printed, supersededFor, wordingsOf, type Answer, type LetterReading, type Matter } from "./letter-words.ts";
+import { clerks, fairly, guardAsked, inHisWords, letterAsked, nextMatter, noticesIn, OWN_WORDS_MOST, readLetter, saidOf, unsendable, type GuardAnswers, type LetterAnswers, type Said } from "./letter.ts";
+import { aboard, answerTo, CLOSE, easy, effectsOf, kittoAsks, KITTO_NOTICES, KITTO_REFUSES, KITTO_YIELDS, OPENING, printed, supersededFor, wordingsOf, type Answer, type LetterReading, type Matter, type Notice } from "./letter-words.ts";
 import { applyEffects, prose } from "./scenes.ts";
 
 /**
@@ -148,6 +148,8 @@ export interface Evening {
   insisted?: true;
   /** He has just insisted, and the clerk has written it. */
   yielded?: true;
+  /** What the clerk let be seen at the captain's last words, and all he has let be seen in this letter. */
+  notice?: Notice; noticed?: Notice[];
   /** How the letter was read, once and for all, when he let it go to be copied. */
   reading?: LetterReading;
 }
@@ -199,7 +201,10 @@ export function heard(e: Evening, a: Answers<Questions> | null): Evening {
   if (!e.asked) return e;
   const { asked, ...now } = e;
   if ("read" in asked) return read(now, a as LetterAnswers | null);
-  return a && unsendable(a as unknown as GuardAnswers) ? { ...now, stopped: asked.say } : put(now, saidOf(matterOf(e), asked.say, e.day, e.career));
+  const guard = a as unknown as GuardAnswers | null, matter = matterOf(e);
+  if (guard && unsendable(guard)) return { ...now, stopped: asked.say };
+  const seen = e.noticed ?? [], notice = noticesIn(asked.say, matter, guard).find((n) => !seen.includes(n)), next = put(now, saidOf(matter, asked.say, e.day, e.career));
+  return notice ? { ...next, notice, noticed: [...seen, notice] } : next;
 }
 
 /** One line said, and whatever must be asked asked: what the terminal and the page's server call. */
@@ -212,7 +217,7 @@ export async function playEvening(e: Evening, line: string, ask: Ask): Promise<E
 const matterOf = (e: Evening): Matter => (e.mending !== undefined ? e.said[e.mending]!.matter : nextMatter(e.said, e.day)!);
 const withSaid = (e: Evening, s: Said): Said[] => (e.mending !== undefined ? e.said.map((x, i) => (i === e.mending ? s : x)) : [...e.said, s]);
 /** The evening without what the last line left behind. */
-const rest = (e: Evening): Evening => { const { stopped: _s, yielded: _y, mending: _m, ...r } = e; return r; };
+const rest = (e: Evening): Evening => { const { stopped: _s, yielded: _y, mending: _m, notice: _n, ...r } = e; return r; };
 /** A matter put on the paper, and the next begun. */
 function put(e: Evening, s: Said): Evening {
   const said = withSaid(e, s);
@@ -335,7 +340,7 @@ export function eveningFrame(e: Evening): EveningFrame {
     case "about": f.lines = ["Mr Kitto, your clerk, has laid out paper and ink, and gone away to be sent for. Sir Edmund will want it by the first boat."]; break;
     case "letter": {
       const m = matterOf(e), now = e.stopped ?? (e.mending !== undefined ? e.said[e.mending]!.words : "");
-      f.question = kittoAsks(m, d, e.career);
+      f.question = (e.notice ? `${KITTO_NOTICES[e.notice]} ` : "") + kittoAsks(m, d, e.career);
       f.choices = wordingsOf(m, d, e.career).map((w) => w.words || `(${w.gist})`);
       f.own = e.own;
       f.asks = { at, ...(now ? { now } : {}) };
@@ -344,7 +349,7 @@ export function eveningFrame(e: Evening): EveningFrame {
       break;
     }
     case "whole":
-      f.lines = [...(e.yielded ? [KITTO_YIELDS] : []), "It is written. Read it over once before Mr Kitto copies it fair."];
+      f.lines = [...(e.yielded ? [KITTO_YIELDS] : e.notice ? [KITTO_NOTICES[e.notice]] : []), "It is written. Read it over once before Mr Kitto copies it fair."];
       f.choices = ["(Let him copy it.)", ...e.said.map((x) => `(${MENDS[x.matter]})`)];
       break;
     case "seal": 
