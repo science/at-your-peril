@@ -595,6 +595,18 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T200, T207, T208: the two scenes played by test players, and mended (2026-12-23, ashby-talk worktree)
+
+- **Mr Ashby's talk** is `src/exercise/talk.ts` (how it moves and where it ends, the weights at the top) and `talk-words.ts` (every word). It is not yet in the career. Every path of
+  written sayings is walked in `talk.test.ts` by `talk-paths.ts`, which also prints how often each ending comes.
+- **How they were tried.** Agents played both scenes in a browser by the page alone, each with a manner (a reader, a talker, a schemer, one in a hurry), and wrote a log and marks out of ten.
+  What they found that no test had: words that disagreed with the picture (a list under the wrong thing, a seal "new in April" in April), and words of theirs that nobody answered.
+- **Mended from that.** The captain may ask something for his people (`Asked` `people`). Mr Kitto is seen to notice the captain's own words, each thing once in a letter (`noticesIn`,
+  `KITTO_NOTICES`; the bars are `CUTS.sharp` and `CUTS.strange`), and has other questions for an easy day (`easy`). Mr Ashby answers a captain who changes the subject (`COMING_TO_IT`), remarks
+  on being told to go and then asked to stay (`TalkState.sent`), and what became of money offered him is told at the end (`LOAN`).
+- **A thing named in words must be where the picture has it.** The words are written once and three pages draw them: before a line says where a thing lies, look at the pictures.
+- **The recording is pruned** when it is made again (`recording.save({ prune: true })` in `letter-read.test.ts`), so run the whole file live, never one test of it.
+
 ### T200, W1, W2 and W4: the captain's letter in his own words (2026-12-23, new-view-default worktree)
 
 - **The pieces.** `src/core/questions.ts` holds questions put to Jev about a text, as data, and `src/command/ask.ts` asks them (`askJev`), or answers from a recording (`askRecorded`). They are for any

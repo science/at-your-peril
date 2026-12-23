@@ -75,11 +75,12 @@ are what the letter may be read as.
 - **Whose victory it was:** the captain's own; his officers'; the people's; fortune's; fairly shared.
 - **His manner:** too humble; plain; boastful.
 - **What went wrong:** owned; mentioned but excused, or laid on another; left out; denied.
-- **What he asks:** nothing; something for Mr Ashby; something for the ship; something for himself.
+- **What he asks:** nothing; something for Mr Ashby; something for the ship; something for his people (the widows, the
+  wounded; added 2026-12-23, when a test player asked it and was answered about the yard); something for himself.
 - **The dead:** felt; listed in form; not mentioned.
 
-Nineteen parts, with two or three wordings each by the day's result: about fifty short pieces of writing. The rows make
-720 different answers for each result of the day. A few **pairs** have a part of their own, because the two together say
+Twenty parts, with two or three wordings each by the day's result: about fifty short pieces of writing. The rows make
+900 different answers for each result of the day. A few **pairs** have a part of their own, because the two together say
 more than either: a boast with the lugger's escape left out; the credit given away with the fault owned.
 
 **What each part does to the world:**
