@@ -344,6 +344,9 @@ export function halves(text: string): { said: string; asked: string } | null {
   return long(said) && long(asked) ? { said, asked } : null;
 }
 
+/** An answer that is a way of not answering, which a reader is apt to take for nonsense. */
+const FENCED = /\b(?:is|was) that a question|\bwhy (?:do|should|would) you ask|\bmust i (?:answer|say)|\b(?:would|had|'d) rather not (?:say|answer)|\bprefer not to (?:say|answer)|\b(?:what|that is|that's) an? (?:odd |strange |fine |curious )?question\b/i;
+
 /** His own words, read and answered. When the reader is not sure he is asked to say it again, twice in the scene, and then taken at the likeliest. */
 export async function hear(t: Talk, words: string, reader: TalkReader): Promise<Talk | null> {
   const text = words.replace(/\s+/g, " ").trim().slice(0, LONGEST);
@@ -357,6 +360,7 @@ export async function hear(t: Talk, words: string, reader: TalkReader): Promise<
   }
   const r = await reader(t, text);
   if (!r) return null;
+  if (FENCED.test(text) && (!r.sure || SLIGHT.includes(r.reading.act))) return saying(t, { act: "puts-off", push: "none", about: "other" }, text);
   if (r.sure || t.pardons >= 2) return saying(t, r.reading, text);
   return { ...t, log: [...t.log, ...t.now, { who: "You", words: text }], now: [{ who: "Mr Ashby", words: PARDON[t.pardons]! }], pardons: t.pardons + 1 };
 }
@@ -421,6 +425,8 @@ const UNPUSHED: readonly Act[] = ["asks", "jokes", "off-subject", "threatens", "
 /** The answers made into a reading, by rule. The cuts are the trial's. */
 export function readingOf(a: Answers<typeof TALK_QUESTIONS>): { reading: TalkReading; sure: boolean } {
   let act = a.act.choice, sure = a.act.probabilities[act] >= 0.4 && (a.words >= 0.2 || act === "off-subject");
+  // A joke is taken for one sooner than the rest: to smile at what was no joke costs him little.
+  if (act === "jokes" && a.act.probabilities.jokes >= 0.25 && a.words >= 0.4 && a.harsh < 0.3) sure = true;
   const p = a.push.choice, urged = a.push.probabilities[p] >= 0.6 ? p : "none";
   if (a.harsh >= 0.9 || (a.harsh >= 0.6 && (act === "criticises" || act === "orders" || act === "threatens"))) { act = "threatens"; sure = true; }
   else if (act === "puts-off" && urged !== "none") act = "advises";

@@ -333,6 +333,8 @@ describe("the captain's own words, by a reader", () => {
     expect(one("criticises", 0.9, "none", 1, 0.6).reading.act).toBe("threatens");
     expect(one("advises", 0.9, "step", 1, 0.77).reading).toMatchObject({ act: "advises", push: "step" });
     expect(one("jokes", 0.9, "none", 1, 0.9).reading.act).toBe("threatens");
+    // A joke needs less than the rest to be taken for one, but not when there is an edge on it.
+    expect([one("jokes", 0.3, "none", 1).sure, one("jokes", 0.3, "none", 1, 0.45).sure, one("promises", 0.3, "none", 1).sure]).toEqual([true, false, false]);
     expect(one("orders", 0.9, "flag", 0.9).reading.push).toBe("stay");
     expect(one("puts-off", 0.9, "flag", 0.6).reading).toMatchObject({ act: "advises", push: "flag" });
     expect(one("advises", 0.9, "flag", 0.59).reading.push).toBe("none");
@@ -353,6 +355,20 @@ describe("the captain's own words, by a reader", () => {
     expect(t!.owned).toBe(true);
     expect(t!.at).toBe("offer");
     expect(said).toMatch(/I had not expected that.*She is very well, sir.*Captain Pendarves/s);
+  });
+  it("knows when he is being put off, though the reader makes nothing of it", async () => {
+    const lost: TalkReader = async () => ({ sure: false, reading: reads("off-subject", "none", "wine") });
+    for (const words of ["Is that a question, Mr Ashby? I had supposed we were still upon the wine.", "Why do you ask me?", "Must I answer that?", "I would rather not say."]) {
+      const t = (await hear(talk(), words, lost))!;
+      expect(t.pardons, words).toBe(0);
+      expect(t.log.at(-1)!.words, words).toBe(words);
+    }
+    expect((await hear(talk(), "Fish and seven of them", lost))!.pardons).toBe(1);
+    // Nor is a question that only wards one off taken for a question about the offer; but what is plainly said with it is heard.
+    const asks: TalkReader = async () => ({ sure: true, reading: reads("asks", "none", "offer") }), stays: TalkReader = async () => ({ sure: true, reading: reads("asks-to-stay", "stay") });
+    const same = (a: Talk, b: Talk) => expect(a.now.map((l) => l.words)).toEqual(b.now.map((l) => l.words));
+    same((await hear(talk(), "Is that a question, Mr Ashby?", asks))!, saying(talk(), reads("puts-off"), ""));
+    same((await hear(talk(), "Why do you ask? Stay with me.", stays))!, saying(talk(), reads("asks-to-stay", "stay"), ""));
   });
   it("let a question go by itself when nothing weighty is said with it", async () => {
     const asked: string[] = [], by: TalkReader = async (_t, w) => { asked.push(w); return { sure: true, reading: /\?$/.test(w) ? reads("asks", "none", "leaning") : reads("puts-off", "none", "other") }; };
