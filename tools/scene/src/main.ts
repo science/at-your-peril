@@ -64,7 +64,7 @@ const letterInk = new Ink(2048, 1.6), listInk = new Ink(1024, 205 / 165), coverI
 let table: "first" | "" | NonNullable<SceneFrame["end"]> = "";
 /** His letter is on the table when he has taken it out, and not before. */
 const first = () => (frame.things.some((t) => t.id === "paper") ? "" : "first" as const);
-const nameOf = (v: View) => (inInn() ? `inn-${v}${v === "wide" && table ? `-${table}` : ""}` : pictureOf(v, frame.room));
+const nameOf = (v: View) => (inInn() ? `inn-${v}${v === "wide" && table ? `-${table}` : ""}` : pictureOf(v, frame.room) + (v === "wide" && frame.beat === "done" && frame.room.day ? "-away" : ""));
 /**
  * `?look=mix`: the wide evening in a picture made real by other means from this very view (docs/design/scenes-in-pictures.md, "The mix"), lit as this
  * one's lights are lit just now. The picture is not in the repository, and the page goes on without it.
@@ -146,13 +146,15 @@ const m4 = new THREE.Matrix4(), tmp = new THREE.Vector3(), turn = new THREE.Quat
 function wanted(dt: number, out: typeof pose): void {
   const aspect = innerWidth / innerHeight, c = now.layout.camera, k = 1 - Math.exp(-dt * 3.2);
   if (c.pano) {
-    const inn = inInn(), fov = inn ? (mixed ? fitted(42.4, 69.6, aspect) : fitted(44, 74, aspect)) : mixed ? fitted(42, 68, aspect) : fitted(54, 84, aspect), g = held({ yaw: (inn ? 6 : 0) + point.x * (inn ? (mixed ? 1.5 : 26) : mixed ? 9 : 46), pitch: restPitch - point.y * (inn ? (mixed ? 0.7 : 14) : mixed ? 5 : 26), fov }, aspect, c.pano);
+    const inn = inInn(), fov = inn ? (mixed ? fitted(42.4, 69.6, aspect) : fitted(44, 74, aspect)) : mixed ? fitted(42, 68, aspect) : fitted(54, 84, aspect), g = held({ yaw: (inn ? 6 : 0) + point.x * (inn ? (mixed ? 1.5 : 26) : mixed ? 9 : 46), pitch: restPitch - (restPitch < 0 ? 0.45 * Math.max(0, (inn ? 42.4 : 42) - fov) : 0) - point.y * (inn ? (mixed ? 0.7 : 14) : mixed ? 5 : 26), fov }, aspect, c.pano);
     // What he points at he looks at, and it stays under the pointer.
     if (over && moved >= 1) { g.yaw = gaze.yaw; g.pitch = gaze.pitch; }
     gaze.yaw += (g.yaw - gaze.yaw) * k; gaze.pitch += (g.pitch - gaze.pitch) * (restPitch > 0 ? k : k * 0.45); gaze.fov = fov;
     // A finished picture lies on the room's own depths, and not to a hair: the eye may not go far to the side of where it was made.
     const side = mixed ? 0.25 : 1;
     lean.lerp(tmp.set(point.x * 0.022 * side, 0, -point.y * 0.012 * side), k);
+    // Coming down the ladder he looks past the top of the finished picture, which there comes up slowly out of the rendered one.
+    now.rim.value = 0.34 * Math.min(1, Math.max(0, (gaze.pitch + 11) / 12));
     const y = THREE.MathUtils.degToRad(gaze.yaw), p = THREE.MathUtils.degToRad(gaze.pitch);
     out.at.copy(now.eye).add(lean);
     tmp.set(Math.sin(y) * Math.cos(p), Math.cos(y) * Math.cos(p), Math.sin(p)).add(out.at);
@@ -186,7 +188,7 @@ function wanted(dt: number, out: typeof pose): void {
 }
 
 addEventListener("wheel", (e) => { if (view === "paper") onDown(e.deltaY * (e.deltaMode ? 0.05 : 0.0016)); }, { passive: true });
-addEventListener("keydown", (e) => { if (view !== "paper" || desk.asking) return; const by = { ArrowDown: 0.2, ArrowUp: -0.2, PageDown: 1, PageUp: -1, Home: -2, End: 2 }[e.key]; if (by) { e.preventDefault(); onDown(by); } });
+addEventListener("keydown", (e) => { if (view !== "paper" || desk.asking) return; const by = { ArrowDown: 0.45, ArrowUp: -0.45, PageDown: 1, PageUp: -1, Home: -2, End: 2 }[e.key]; if (by) { e.preventDefault(); onDown(by); } });
 
 // ---------------------------------------------------------------- the lamps
 
@@ -285,20 +287,23 @@ function button(words: string, act: () => void, number?: number): HTMLButtonElem
   b.onclick = act;
   return b;
 }
-function onward(words: string | null, act: () => void = () => void say("")): void {
+/** When what Enter would do was put before him, and how long it must have been there: a key struck twice does not pass by what he has not seen. */
+let shown = 0, unseen = 0;
+function onward(words: string | null, act: () => void = () => void say(""), rest = 0.9): void {
   const b = $<HTMLButtonElement>("on");
+  shown = performance.now(); unseen = quick ? 0 : rest * 1000;
   b.hidden = words === null; b.textContent = words ?? ""; b.onclick = act;
   hint(words === null || view === "hole" || (view === "wide" && frame.beat !== "about") ? "" : (HINTS[frame.beat] ?? ""));
 }
 /** What the hand may do here, small, under the rest. */
-const HINTS: Record<string, string> = { about: "Or point to whatever you would look at first.", whole: "The wheel or the arrows bring up the rest of the sheet.", answer: "The wheel or the arrows bring up the rest of the sheet." };
+const HINTS: Record<string, string> = { about: "Or look about you first: point to a thing, or go round them with the arrows.", whole: "The wheel or the arrows bring up the rest of the sheet.", answer: "The wheel or the arrows bring up the rest of the sheet." };
 function hint(words: string): void { $("hint").textContent = words; }
 const pressing = (words: string) => new Promise<void>((r) => onward(words, () => { onward(null); r(); }));
 function lines(...ps: string[]): void { $("lines").replaceChildren(...ps.filter(Boolean).map((s) => { const p = document.createElement("p"); p.textContent = curled(s); return p; })); }
 
 /** The choices, once the pen has stopped; nothing is asked while he is writing. */
 function offer(): void {
-  if (frame.where === "inn") { talk.ask(); chooseNumber = (n) => talk.take(n); if (view === "wide") atWindow(false); if (!frame.choices?.length) onward("Go on"); return; }
+  if (frame.where === "inn") { talk.ask(); chooseNumber = (n) => { if (view === "wide") talk.take(n); }; if (view === "wide") atWindow(false); if (!frame.choices?.length) onward("Go on"); fit(); return; }
   if (frame.asks) { desk.ask(); chooseNumber = (n) => desk.take(n); return; }
   $("question").textContent = curled(frame.question ?? "");
   const last = frame.choices?.length ?? 0;
@@ -308,8 +313,8 @@ function offer(): void {
     onward("Put your name to it", () => { onward(null); signed = true; reader = 1; desk.sign(); waiting = true; });
     return;
   }
-  if (frame.beat === "whole") hint(HINTS.whole!);
   if (frame.beat === "answer" && answerSides.length > 1) reading(0); else onward(frame.choices ? null : AFTER[frame.beat] ?? null);
+  if (frame.beat === "whole") hint(HINTS.whole!);
   function choose(n: number): void { if (frame.beat === "whole" && n > 1) desk.mend(n - 2); void say(String(n)); }
   chooseNumber = (n) => { if (n >= 1 && n <= last) choose(n); };
 }
@@ -409,7 +414,7 @@ async function show(was: string | null): Promise<void> {
     await goTo("paper", 2.8);
   } else if (frame.beat === "about") restPitch = -15;
   document.body.classList.toggle("writing", atPaper); document.body.classList.toggle("ladder", frame.beat === "below");
-  if (frame.beat === "done") { await goTo("wide", 3); document.body.classList.remove("writing"); onward("Another evening", () => { location.search = `?day=${frame.room.hole ? "clean" : "costly"}${MIXED ? "&look=mix" : ""}`; }); return; }
+  if (frame.beat === "done") { await goTo("wide", 3); document.body.classList.remove("writing"); onward("Another evening", () => { location.search = `?day=${frame.room.hole ? "clean" : "costly"}${MIXED ? "&look=mix" : ""}`; }, 4); return; }
   handWas = frame.hand ?? "captain";
   waiting = true;
 }
@@ -419,7 +424,7 @@ function harbourAs(w: SceneFrame["harbour"], from = 0): void { if (w && w !== se
 /** The talk is over: his last words, and then, the room as he left it, what came of it. */
 function parting(): void {
   const end = frame.end!;
-  talk.said({ ...frame, lines: [] });
+  talk.said({ ...frame, lines: [] }); fit();
   $("stand").hidden = true;
   // He is gone as it is told, and the table is as he left it.
   table = end;
@@ -438,7 +443,7 @@ function parting(): void {
       await dark(0, 2.4);
       await pause(there ? 2.6 : 2);
       lines(...frame.lines);
-      onward("Another talk", () => { const all = ["named", "praised", "leftout", "blamed", "unprinted"]; location.search = `?talk=${all[(all.indexOf(meeting ?? "named") + 1) % all.length]}${MIXED ? "&look=mix" : ""}`; });
+      onward("Another talk", () => { const all = ["named", "praised", "leftout", "blamed", "unprinted"]; location.search = `?talk=${all[(all.indexOf(meeting ?? "named") + 1) % all.length]}${MIXED ? "&look=mix" : ""}`; }, 4);
     })();
   });
 }
@@ -454,7 +459,24 @@ async function dark(to: number, seconds: number): Promise<void> {
 const caster = new THREE.Raycaster();
 /** What the picture's own list of things does not hold: about where it is, and how wide of it he may point (radians). The glass lies on the larboard bench. */
 const ABOUT: Record<string, { at?: [number, number, number]; wide: number }> = { hole: { wide: 0.10 }, stove: { wide: 0.16 }, spyglass: { at: [-1.16, 2.3, 0.445], wide: 0.13 } };
-let over: string | null = null;
+let over: string | null = null, picked: string | null = null;
+const lies = new WeakMap<Plate, Map<string, THREE.Vector3 | null>>();
+/** Which way a thing is from him, wherever its place is written down. */
+function wayTo(id: string): THREE.Vector3 | null {
+  const of = lies.get(now) ?? new Map<string, THREE.Vector3 | null>(); lies.set(now, of);
+  if (!of.has(id)) { const p = now.layout.places[id] ?? (inInn() ? undefined : ABOUT[id]?.at); of.set(id, p ? new THREE.Vector3(...p).sub(now.eye).normalize() : now.towards(id === "spyglass" ? "telescope" : id)); }
+  return of.get(id)!;
+}
+const seenAt = (way: THREE.Vector3) => { const v = tmp.copy(way).multiplyScalar(2).add(camera.position).project(camera); return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight, ahead: v.z < 1 }; };
+/** Round the things in the room by the arrows, from left to right. */
+function step(by: number): void {
+  const all = frame.things.flatMap((t) => { const w = wayTo(t.id), p = w && seenAt(w); return p && p.ahead && p.x > 0 && p.y > 0 && p.x < innerWidth && p.y < innerHeight ? [{ id: t.id, x: p.x }] : []; }).sort((a, b) => a.x - b.x);
+  if (!all.length) return;
+  const i = all.findIndex((t) => t.id === (picked ?? lately));
+  picked = lately = all[(i < 0 ? (by > 0 ? 0 : all.length - 1) : i + by + all.length) % all.length]!.id;
+}
+let lately = "";
+function label(words: string, x: number, y: number): void { const l = $("label"); l.textContent = words; l.style.opacity = words ? "1" : "0"; if (words) { l.style.left = `${x}px`; l.style.top = `${y}px`; } }
 function thingAt(x: number, y: number): string | null {
   if (view !== "wide" || moved < 1 || !(inInn() || frame.beat === "about")) return null;
   caster.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
@@ -526,16 +548,48 @@ addEventListener("pointermove", (e) => {
   const words = frame && inInn() && view === "wide" && e.clientX > innerWidth - $("words").offsetWidth * 0.9;
   point.x = words ? 0 : (e.clientX / innerWidth) * 2 - 1; point.y = words ? 0 : (e.clientY / innerHeight) * 2 - 1;
   over = frame && now ? thingAt(e.clientX, e.clientY) : null;
-  const l = $("label");
-  l.style.opacity = over ? "1" : "0"; l.style.left = `${e.clientX}px`; l.style.top = `${e.clientY}px`;
-  if (over) l.textContent = frame.things.find((t) => t.id === over)!.name;
+  picked = null; Object.assign(resting, { x: e.clientX, y: e.clientY, at: performance.now() });
+  label(over ? frame.things.find((t) => t.id === over)!.name : "", e.clientX, e.clientY);
   const mend = !over && now && mendAt(e) > 0;
-  if (mend) { l.textContent = "mend this"; l.style.opacity = "1"; }
+  if (mend) label("mend this", e.clientX, e.clientY);
   renderer.domElement.style.cursor = over || mend ? "pointer" : desk.editing.active && onSheet(e) ? "text" : "";
 });
-renderer.domElement.addEventListener("click", (e) => { const t = thingAt(e.clientX, e.clientY); if (t) void look(t); else if (!letterInk.done) hurry = 14; else if (view === "wide" && frame.beat === "about") lines(...frame.lines); });
+/** Where the pointer lies, and since when. The view turns after it, and what comes under it then is what he points at; but not what comes there long after. */
+const resting = { x: 0, y: 0, at: -1e9 };
+function pointing(): void {
+  if (!frame || !now) return;
+  const choosing = view === "wide" && moved >= 1 && (inInn() || frame.beat === "about");
+  if (picked) { const w = choosing ? wayTo(picked) : null; if (!w) { picked = null; label("", 0, 0); return; } const p = seenAt(w); label(frame.things.find((t) => t.id === picked)?.name ?? "", p.x, p.y); return; }
+  if (performance.now() - resting.at > 2500 || !choosing || over) return;
+  over = thingAt(resting.x, resting.y);
+  if (over) { label(frame.things.find((t) => t.id === over)!.name, resting.x, resting.y); renderer.domElement.style.cursor = "pointer"; }
+}
+/** The words of a talk made smaller, if they must be, to go into the window. */
+function fit(): void { const w = $("words"); w.style.fontSize = ""; for (let k = 0.93; k > 0.72 && w.scrollHeight > w.clientHeight + 1; k -= 0.03) w.style.fontSize = `${k - 0.03}em`; }
+addEventListener("resize", () => { if (frame && inInn()) fit(); });
+renderer.domElement.addEventListener("pointerleave", () => { resting.at = -1e9; });
+renderer.domElement.addEventListener("click", (e) => { const t = over ?? thingAt(e.clientX, e.clientY); if (t) void look(t); else if (!letterInk.done) hurry = 14; else if (view === "wide" && frame.beat === "about") lines(...frame.lines); });
+/** One step back, from wherever he is; nothing he has written is lost by it. */
+function back(): void {
+  if (!$("plain").hidden) $("read").click();
+  else if (inInn()) { if (view === "window" && !$("stand").hidden) $("stand").click(); }
+  else if (view === "hole") { if (!$("on").hidden) $("on").click(); }
+  else if (frame.asks && !waiting) desk.back();
+}
+// Held down, or struck again before he can have seen what it would do, Enter does nothing.
 addEventListener("keydown", (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.target instanceof HTMLTextAreaElement) return;
+  if ((e.key === "Enter" || e.key === " ") && !(e.target instanceof HTMLTextAreaElement) && letterInk.done && (e.repeat || performance.now() - shown < unseen)) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "Escape" && frame && !(e.target as HTMLElement).matches?.("#own")) { e.preventDefault(); back(); return; }
+  if (e.target instanceof HTMLTextAreaElement) return;
+  if (!$("plain").hidden && e.key !== "t" && e.key !== "m") return;
+  if (/^Arrow(Left|Right)$/.test(e.key) && view === "wide" && moved >= 1 && (inInn() || frame.beat === "about")) { e.preventDefault(); step(e.key === "ArrowRight" ? 1 : -1); return; }
+  const rows = [...document.querySelectorAll<HTMLButtonElement>("#choices button:not(.change)")];
+  if (/^Arrow(Up|Down)$/.test(e.key) && rows.length && !READING.has(frame.beat) && !(inInn() && view !== "wide")) { e.preventDefault(); const i = rows.indexOf(document.activeElement as HTMLButtonElement), by = e.key === "ArrowDown" ? 1 : -1; rows[i < 0 ? (by > 0 ? 0 : rows.length - 1) : (i + by + rows.length) % rows.length]!.focus(); return; }
+  if (e.key === "Enter" && picked) { e.preventDefault(); const t = picked; picked = null; label("", 0, 0); void look(t); return; }
+  if (e.key === "Enter" && inInn() && view === "window" && !$("stand").hidden && $("on").hidden) { e.preventDefault(); $("stand").click(); return; }
   // A choice may put him to writing, and the figure pressed is not the first thing he writes.
   if (/^[1-9]$/.test(e.key)) { e.preventDefault(); chooseNumber(Number(e.key)); }
   else if (e.key === "m") $("mute").click();
@@ -543,7 +597,7 @@ addEventListener("keydown", (e) => {
   else if (e.key === "Enter" && !(document.activeElement instanceof HTMLButtonElement)) { e.preventDefault(); if (!letterInk.done) hurry = 14; else if (!$("on").hidden) $("on").click(); else if (!$("card").classList.contains("gone")) $("begin").click(); }
 });
 $("mute").onclick = () => { sound.mute(!sound.muted); $("mute").textContent = sound.muted ? "Sound off" : "Sound on"; $("mute").setAttribute("aria-pressed", String(sound.muted)); };
-$("read").onclick = () => { const p = $("plain"); if (inInn()) p.querySelector("pre")!.replaceChildren(...(frame.log?.length ? Talk.log(frame) : ["Nothing has been said yet."])); p.hidden = !p.hidden; $("read").textContent = p.hidden ? (inInn() ? "What was said" : "Words") : "Back"; $("read").setAttribute("aria-pressed", String(!p.hidden)); };
+$("read").onclick = () => { const p = $("plain"); if (inInn()) p.querySelector("pre")!.replaceChildren(...(frame.log?.length ? Talk.log(frame) : ["Nothing has been said yet."])); p.hidden = !p.hidden; if (!p.hidden) p.focus(); $("read").textContent = p.hidden ? (inInn() ? "What was said" : "Words") : "Back"; $("read").setAttribute("aria-pressed", String(!p.hidden)); };
 
 const STEPS = [["Fold it", "In three, with the writing inward."], ["Melt the wax", ""], ["Put your seal to it", ""], ["Turn it over, and direct it", ""]].map(([act, words]) => ({ act: act!, words: words! }));
 const page = { $, button, lines, onward, say };
@@ -596,6 +650,7 @@ export function draw(dt: number): void {
   camera.position.copy(pose.at); camera.quaternion.copy(pose.q); camera.fov = pose.fov;
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   light(t, dt);
+  pointing();
   // The pen, once he has bent over the paper.
   if (moved > 0.9 && view === "paper") {
     const nib = letterInk.write(dt * hurry * (quick ? 60 : 1), HANDS[writing]);
@@ -698,5 +753,5 @@ async function begin(): Promise<void> {
   // The views to come, fetched while he looks about him.
   for (const v of inInn() ? (["window", "wide", "wide-first"] as const) : (["paper", "hole", ...SEALING] as const)) if (v !== "hole" || frame.room.hole) await load(inInn() ? `inn-${v}` : nameOf(v as View)).catch((e) => console.warn(String(e)));
 }
-Object.assign(window, { scene: { draw, keeping, sound, film, lamps, TINT, look, goTo, gaze, pose, desk, talk, hours, INN, pane, get harbour() { return port; }, watch(s: number) { watched = s; }, inks: () => [letterInk.texture.image, desk.editing.ink.image], async still(name: string) { const p = await load(name); from = null; now = p; moved = 1; view = "paper"; fixed = true; for (const o of p.scene.children) if (o.renderOrder === 2) o.visible = false; return p.layout.size; }, goHour(h: number) { hours.hour = h; hours.set({ ...frame, hour: h }, true); }, placeOf, get frame() { return frame; }, get done() { return letterInk.done; }, point, get moved() { return moved; }, get view() { return view; }, get ready() { return !$("on").hidden || document.querySelectorAll("#choices button").length > 0; } } });
+Object.assign(window, { scene: { draw, keeping, sound, film, lamps, TINT, look, goTo, gaze, pose, desk, talk, hours, INN, pane, get harbour() { return port; }, watch(s: number) { watched = s; }, inks: () => [letterInk.texture.image, desk.editing.ink.image], async still(name: string) { const p = await load(name); from = null; now = p; moved = 1; view = "paper"; fixed = true; for (const o of p.scene.children) if (o.renderOrder === 2) o.visible = false; return p.layout.size; }, goHour(h: number) { hours.hour = h; hours.set({ ...frame, hour: h }, true); }, placeOf, placesOf: () => Object.fromEntries(frame.things.flatMap((t) => { const w = wayTo(t.id); return w ? [[t.name, (({ x, y }) => ({ x, y }))(seenAt(w))]] : []; })), get frame() { return frame; }, get done() { return letterInk.done; }, point, get moved() { return moved; }, get view() { return view; }, get ready() { return !$("on").hidden || document.querySelectorAll("#choices button").length > 0; } } });
 begin().catch((e: unknown) => { $("cardline").textContent = `It would not open: ${String(e)}`; console.error(e); });

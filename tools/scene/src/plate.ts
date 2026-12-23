@@ -72,6 +72,8 @@ export class Plate {
   readonly fade = { value: 1 };
   /** How far its border is melted into what lies under it: 0 not at all, 1 a sixth of the picture. */
   readonly melt = { value: 0 };
+  /** How far in from its edges a finished picture comes up out of this one's own, in parts of it: a little, or, where he looks past its edge, a good deal. */
+  readonly rim = { value: 0 };
   /** The uniforms that find a place on the picture, for ink that must know what lies over the paper. */
   readonly finds: Record<string, THREE.IUniform>;
 
@@ -99,7 +101,7 @@ export class Plate {
       vertexShader: VERT, transparent: true, side: THREE.DoubleSide,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
       uniforms: {
-        ...clone(this.finds), uTint: lamps.uTint, uSwing: lamps.uSwing, uFade: this.fade, uMelt: this.melt,
+        ...clone(this.finds), uTint: lamps.uTint, uSwing: lamps.uSwing, uFade: this.fade, uMelt: this.melt, uRim: this.rim,
         ...Object.fromEntries(LIGHTS.map((g, i) => [`t${i}`, { value: tex[g] ?? texture(null) }])),
         uScale: { value: LIGHTS.map((g) => meta.scale[g] ?? 0) }, uAlpha: { value: alpha ?? texture(null) }, uOpen: { value: !!alpha },
         uSwung: { value: whole("lantern0") ? 0 : 1 }, ...this.mixing,
@@ -108,7 +110,7 @@ export class Plate {
         precision highp float;
         varying vec2 vUv; varying vec3 vAt;
         uniform sampler2D ${LIGHTS.map((_, i) => `t${i}`).join(", ")}, uAlpha;
-        uniform vec3 uTint[${LIGHTS.length}]; uniform float uScale[${LIGHTS.length}], uSwing, uFade, uMelt, uSwung, uMixed; uniform vec3 uGrade; uniform bool uOpen;
+        uniform vec3 uTint[${LIGHTS.length}]; uniform float uScale[${LIGHTS.length}], uSwing, uFade, uMelt, uRim, uSwung, uMixed; uniform vec3 uGrade; uniform bool uOpen;
         uniform sampler2D tMix; uniform mat4 uSee; uniform vec3 uRef[${LIGHTS.length}];
         ${PLACE}${UNFILM}
         // Where near stands against far the place looked up jumps from one point of the screen to the next, and the card would take a very small copy of the
@@ -148,7 +150,7 @@ export class Plate {
             v = soft(t2, p, uScale[2]); r += v * uRef[2]; cl += mix(v, uSwing < 0.0 ? soft(t1, p, uScale[1]) : soft(t3, p, uScale[3]), k) * uTint[2];
             const vec3 LEAST = vec3(0.004, 0.0018, 0.0006); vec3 k2 = clamp((cl + LEAST) / (r + LEAST), 0.0, 8.0);
             // Its last points are carried a little way out over its edge, so that the eye may come to the edge and not see it.
-            vec2 e = smoothstep(vec2(-0.022), vec2(-0.006), min(m, 1.0 - m)); m = clamp(m, 0.001, 0.999);
+            vec2 e = smoothstep(vec2(-0.022), vec2(-0.006 + uRim), min(m, 1.0 - m)); m = clamp(m, 0.001, 0.999);
             float on = q.w > 0.0 ? e.x * e.y : 0.0; vec4 made = texture2D(tMix, vec2(m.x, 1.0 - m.y));
             // Where it is open, as a window is, what lies beyond is seen through it.
             vec3 w = unfilm(pow(made.rgb, vec3(2.2))) * k2;
@@ -217,6 +219,18 @@ export class Plate {
     if (u < 0 || u >= 1 || v < 0 || v >= 1) return null;
     const n = this.ids.data[(Math.floor(v * this.ids.height) * this.ids.width + Math.floor(u * this.ids.width)) * 4]!;
     return Object.entries(this.layout.ids).find(([, k]) => k === n)?.[0] ?? null;
+  }
+
+  /** Which way a thing in the picture lies from where it was taken: the middle of it. */
+  towards(name: string): THREE.Vector3 | null {
+    const k = this.layout.ids[name], q = this.ids;
+    if (!k || !q) return null;
+    let x = 0, y = 0, n = 0;
+    for (let j = 0; j < q.height; j += 3) for (let i = 0; i < q.width; i += 3) if (q.data[(j * q.width + i) * 4] === k) { x += i; y += j; n++; }
+    if (!n) return null;
+    const p = this.finds.uPano!.value as THREE.Vector4, l = this.finds.uLens!.value as THREE.Vector2, u = x / n / q.width, v = y / n / q.height, d = new THREE.Vector3();
+    if (this.finds.uIsPano!.value) { const lon = p.x + (p.y - p.x) * u, lat = p.w - (p.w - p.z) * v; d.set(Math.sin(lon) * Math.cos(lat), Math.sin(lat), -Math.cos(lon) * Math.cos(lat)); } else d.set((u - 0.5) / l.x, (0.5 - v) / l.y, -1);
+    return d.transformDirection((this.finds.uInv!.value as THREE.Matrix4).clone().invert());
   }
 
   /** A sheet of the picture's, ready to be written on: the ink multiplies what is already there, where nothing lies over it. */

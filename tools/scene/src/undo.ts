@@ -14,13 +14,16 @@ export class Undo {
 
   clear(now: State): void { this.back = []; this.on = []; this.kind = null; this.at = -1; this.now = now; }
 
-  /** The words have become these. A run of letters typed, or of letters rubbed out, is one step to a word. */
+  /** Where he is on the sheet, as he is about to change something. */
+  moved(from: number, to: number): void { this.now = { ...this.now, from, to }; }
+
+  /** The words have become these. A letter put over what was selected begins a run. A run of letters typed, or of letters rubbed out, is one step to a word. */
   change(next: State): void {
     const was = this.now;
     if (next.text === was.text) { this.now = next; return; }
-    const grew = next.text.length - was.text.length, one = Math.abs(grew) === 1 && was.from === was.to;
-    const kind: Kind = one ? (grew > 0 ? "type" : "cut") : "whole", put = kind === "type" ? next.text[next.from - 1] : "";
-    const goesOn = kind !== "whole" && kind === this.kind && was.from === this.at && !(put !== " " && kind === "type" && was.text[was.from - 1] === " ");
+    const grew = next.text.length - was.text.length, over = was.to - was.from;
+    const kind: Kind = grew === 1 - over ? "type" : grew === -1 && !over ? "cut" : "whole", put = kind === "type" ? next.text[next.from - 1] : "";
+    const goesOn = !over && kind !== "whole" && kind === this.kind && was.from === this.at && !(put !== " " && kind === "type" && was.text[was.from - 1] === " ");
     if (!goesOn) this.back.push(was);
     this.on = []; this.kind = kind; this.at = next.from; this.now = next;
   }

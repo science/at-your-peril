@@ -21,12 +21,27 @@ it("keeps what was on the sheet when a wording is put in its place", () => {
   expect(u.undo()!.text).toBe("My own");
   expect(u.redo()!.text).toBe("The clerk's wording.");
 });
-it("takes a word replaced for one step, and what is typed after it for another", () => {
+it("takes a word written over another for one step", () => {
   const u = new Undo(at("went straight off"));
-  u.change({ text: "went a off", from: 6, to: 6 });
-  u.change({ text: "went at off", from: 7, to: 7 });
-  expect(u.undo()!.text).toBe("went a off");
-  expect(u.undo()!.text).toBe("went straight off");
+  u.moved(5, 13);
+  u.change(at("went a off", 6));
+  u.change(at("went at off", 7));
+  const s = u.undo()!;
+  expect(s).toEqual({ text: "went straight off", from: 5, to: 13 });
+  expect(u.redo()!.text).toBe("went at off");
+});
+it("puts the caret back where it was when the thing was done", () => {
+  const u = new Undo(at("one two three"));
+  u.moved(4, 8);
+  u.change(at("one three", 4));
+  expect(u.undo()).toEqual({ text: "one two three", from: 4, to: 8 });
+});
+it("begins another step when he writes in another place", () => {
+  const u = new Undo();
+  typed(u, "abc");
+  u.moved(0, 0);
+  u.change(at("xabc", 1));
+  expect(u.undo()!.text).toBe("abc");
 });
 it("forgets what could be done again once something else is written", () => {
   const u = new Undo();

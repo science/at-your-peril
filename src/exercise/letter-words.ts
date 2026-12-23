@@ -331,14 +331,14 @@ export function aboard(r: LetterReading, d: LetterDay, c: Career): string[] {
   if (printed(r, d) === "not") {
     out.push(r.fault === "denied" ? `Nothing in the Gazette this week, nor the week after. ${ashby}, who keeps the log, has not remarked on it. He has begun to have the log signed.`
       : d.boarded.length ? `Nothing in the Gazette this week, nor the week after. The boats go rather out of their way, all the same, to pass under the ${d.boarded[0]}'s stern.` : "Nothing in the Gazette this week, nor the week after. Nobody in the gunroom says so.");
-    if (r.credit === "people") out.push(`${brand} says the people know what was in the letter all the same. He does not say how. Mr Kitto is very busy with his pens.`);
+    if (r.credit === "people") out.push(`${brand}, your coxswain, says the people know what was in the letter all the same. He does not say how. Mr Kitto is very busy with his pens.`);
     if (r.scolded?.includes("first-lieutenant")) out.push(`Somebody has let ${ashby} know what the letter said of him. He has not said anything about it. He has been very careful to call you sir.`);
     return out;
   }
   switch (r.credit) {
     case "self": out.push(`The Gazette came aboard with the bread. ${ashby} read it in the gunroom, and passed it to ${lisle}, and ${lisle} passed it back. ${ashby} says it is a very clear account.`); break;
     case "officers": out.push(`The Gazette came aboard with the bread. ${lisle} has bought four. ${ashby} has bought one, and believes nobody saw him.`); break;
-    case "people": out.push(`${brand} says what you wrote has been read out on the forecastle three times, and that the cook has it by heart. A man who was sick in the hold all day is now understood to have fired the shot that did it.`); break;
+    case "people": out.push(`${brand}, your coxswain, says what you wrote has been read out on the forecastle three times, and that the cook has it by heart. A man who was sick in the hold all day is now understood to have fired the shot that did it.`); break;
     case "fortune": out.push("The people have made up their minds that you are lucky. It is worth more to them than your being good, and they will go further for it."); break;
     case "shared": out.push("The gunroom has it pinned up over the table. They have been through it for something to quarrel about and found nothing, and are a little let down."); break;
     case "none": out.push(`The Gazette came aboard with the bread. The gunroom has been through it for a name, and there is only the ${d.ship}'s.`); break;

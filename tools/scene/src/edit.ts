@@ -233,7 +233,7 @@ export class Editing {
   private keys(): void {
     const t = this.field;
     t.id = "field"; t.spellcheck = false; t.autocomplete = "off"; t.setAttribute("autocapitalize", "off");
-    t.addEventListener("beforeinput", (e) => { if (/^history/.test(e.inputType)) { e.preventDefault(); this.step(e.inputType === "historyRedo" ? this.undo.redo() : this.undo.undo()); } });
+    t.addEventListener("beforeinput", (e) => { if (/^history/.test(e.inputType)) { e.preventDefault(); this.step(e.inputType === "historyRedo" ? this.undo.redo() : this.undo.undo()); } else this.undo.moved(t.selectionStart, t.selectionEnd); });
     t.addEventListener("input", (e) => {
       const at = t.selectionStart, typed = t.value, text = (e as InputEvent).isComposing ? typed : clean(this.f, typed), was = this.draft.text;
       this.goal = null;

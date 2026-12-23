@@ -357,7 +357,7 @@ export function eveningFrame(e: Evening): EveningFrame {
       f.choices = ["(Let him copy it.)", ...e.said.map((x) => `(${MENDS[x.matter]})`)];
       break;
     case "seal": 
-      f.lines = ["Mr Kitto brings it back in a hand that makes it look like somebody else's letter. It wants only your seal."];
+      f.lines = ["Mr Kitto brings it back in a hand that makes it look like somebody else's letter. The rest of it is for you to do."];
       f.steps = [
         { act: "Fold it", words: "In three, with the writing inward." },
         { act: "Melt the wax", words: "The stick held to the candle, and let run." },
@@ -381,7 +381,7 @@ function thingsOf(e: Evening): Thing[] {
   const d = e.day, out: Thing[] = [], rennie = person(e.career, "surgeon").short, brand = person(e.career, "coxswain").short;
   const down = d.killed + d.wounded;
   out.push({ id: "list", name: "the surgeon's list", words: down ? `${rennie}'s list. ${cap(num(d.killed))} killed, ${num(d.wounded)} wounded. He writes a fine clear hand, and has added it up twice.` : `${rennie}'s list, with nobody on it. He has signed it all the same.` });
-  if (d.through) out.push({ id: "ball", name: "a round shot", words: `A French ${numberWords(d.through.pounder)}-pounder's ball.${d.through.length ? ` It came in at the stern and went the length of her. ${brand} found it right forward, and thought you would like to have it.` : ` ${brand} found it, and thought you would like to have it.`}` });
+  if (d.through) out.push({ id: "ball", name: "a round shot", words: `A French ${numberWords(d.through.pounder)}-pounder's ball.${d.through.length ? ` It came in at the stern and went the length of her. ${brand}, your coxswain, found it right forward, and thought you would like to have it.` : ` ${brand}, your coxswain, found it, and thought you would like to have it.`}` });
   if (d.through) out.push({ id: "hole", name: "the shot hole", words: `The ${d.through.by} did that. The ball came through the bread-room and out over your table. You were on deck. It is the only window you have ever had down here.` });
   if (d.boarded.length) out.push({ id: "ensign", name: "an ensign", words: `The ${d.boarded[0]}'s colours${d.boarded[1] ? `, with the ${d.boarded[1]}'s under them` : ""}. It is good bunting, and smells of smoke.` });
   if (d.boarded.length) out.push({ id: "sword", name: "a sword", words: `${d.boarded[1] ? `The ${d.boarded[0]}'s captain's` : "Her captain's"}. It was offered properly, hilt first, and you did not know what to say, and took it.${d.boarded[1] ? ` The ${d.boarded[1]}'s captain had put his over the side before the boat came, and begged your pardon for it.` : ""}` });

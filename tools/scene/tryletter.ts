@@ -33,7 +33,7 @@ const beat = (b: string) => page.waitForFunction((b) => { const g = (window as a
 const question = async (q: string) => { await page.waitForFunction((q) => document.getElementById("question")!.textContent!.includes(q) && document.querySelectorAll("#choices button").length > 2, q, { timeout: 30000 }); await page.waitForTimeout(300); };
 const inked = () => page.evaluate(() => { const g = (window as any).scene, all = g.inks(); return all.map((c: HTMLCanvasElement) => { const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]! > 60) n++; return n; }).reduce((a: number, b: number) => a + b, 0); });
 await page.click("#begin");
-await beat("about"); await page.keyboard.press("Enter");
+await beat("about"); await page.waitForTimeout(1000); await page.keyboard.press("Enter");
 await question("Furet");
 await page.waitForTimeout(1500);
 await snap("asked");
