@@ -115,11 +115,11 @@ export class CabinSound {
       for (let i = 0; i < (h.strokes ?? 1); i++) this.play(b, 0.016 * loud, Math.floor(i / 2) * 1.35 + (i % 2) * 0.36);
       return;
     }
-    const tone = (from: number, to: number, late: number, long: number, gain: number, type: OscillatorType = "sine") => { const t = c.currentTime + late, o = c.createOscillator(), g = c.createGain(), f = this.filter("lowpass", 3000, 0.5); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.linearRampToValueAtTime(to, t + long * 0.6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain * loud, t + long * 0.2); g.gain.linearRampToValueAtTime(0, t + long); o.connect(f).connect(g).connect(this.out); o.start(t); o.stop(t + long + 0.05); };
+    const tone = (from: number, to: number, late: number, long: number, gain: number, type: OscillatorType = "sine", dull = 3000) => { const t = c.currentTime + late, o = c.createOscillator(), g = c.createGain(), f = this.filter("lowpass", dull, 0.8); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.linearRampToValueAtTime(to, t + long * 0.6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain * loud, t + long * 0.2); g.gain.linearRampToValueAtTime(0, t + long); o.connect(f).connect(g).connect(this.out); o.start(t); o.stop(t + long + 0.05); };
     if (h.kind === "pipe") { tone(2300, 2350, 0, 0.7, 0.006); tone(2350, 3100, 0.7, 0.35, 0.006); tone(3100, 2250, 1.05, 1.1, 0.006); }
-    else if (h.kind === "hail") { const f = 170 + 60 * r(); tone(f, f * 1.25, 0, 0.45, 0.012, "sawtooth"); tone(f * 1.2, f * 0.9, 0.5, 0.7, 0.012, "sawtooth"); }
-    else if (h.kind === "capstan") for (let i = 0; i < 14; i++) window.setTimeout(() => this.knock(900 + 80 * r(), 0.006 * loud, 0.02), i * 260 + r() * 40);
-    else { const x = new Float32Array(Math.round(rate * 0.8)); let e = 0; for (let i = 0; i < x.length; i++) { const t = i / rate; e = Math.max(0, Math.sin(2 * Math.PI * 5.5 * t)) ** 3 * Math.exp(-t / 0.35); x[i] = (r() * 2 - 1) * e; } const b = c.createBuffer(1, x.length, rate); b.getChannelData(0).set(level(low(x, 700, rate, 2), 0.8, rate)); this.play(b, 0.05 * loud); }
+    else if (h.kind === "hail") { const f = 170 + 60 * r(); tone(f, f * 1.25, 0, 0.45, 0.060, "sawtooth", 850); tone(f * 1.2, f * 0.9, 0.5, 0.7, 0.060, "sawtooth", 850); }
+    else if (h.kind === "capstan") for (let i = 0; i < 14; i++) window.setTimeout(() => this.knock(1150 + 90 * r(), 0.028 * loud, 0.03), i * 260 + r() * 40);
+    else { const x = new Float32Array(Math.round(rate * 0.8)); let e = 0; for (let i = 0; i < x.length; i++) { const t = i / rate; e = Math.max(0, Math.sin(2 * Math.PI * 5.5 * t)) ** 3 * Math.exp(-t / 0.35); x[i] = (r() * 2 - 1) * e; } const b = c.createBuffer(1, x.length, rate); b.getChannelData(0).set(level(low(x, 700, rate, 2), 0.8, rate)); this.play(b, 0.24 * loud); }
   }
 
   private creak(size: number): void {

@@ -12,7 +12,7 @@ import { eveningServer } from "../../src/cli/evening.ts";
 
 const out = process.argv[2] ?? "sound";
 mkdirSync(out, { recursive: true });
-const server = eveningServer();
+const at = process.argv.indexOf("--dist"), server = eveningServer(at < 0 ? undefined : process.argv[at + 1]);
 await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
 const browser = await chromium.launch({ args: ["--use-angle=gl", "--enable-gpu", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"] });
 const page = await browser.newPage();

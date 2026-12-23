@@ -163,7 +163,9 @@ function wanted(dt: number, out: typeof pose): void {
   } else {
     // Bent over the table: nearer than the picture was taken, the sheet a little to the left to leave room for the words,
     // and the eye going down the page with the pen, or with the pointer once there is only reading to be done.
-    const deg = 180 / Math.PI, up = now.fov / 2, across = Math.atan(c.sensor / 2 / c.lens) * deg, near = view === "hole" || view === "window" ? (MIXED ? 0.89 : 0.95) : SEALING.includes(view) ? 0.60 : 0.72;
+    // In a small window he bends closer, and gives up the bare table at the left of the sheet for it.
+    const small = Math.min(1, Math.max(0, (900 - innerHeight) / 180));
+    const deg = 180 / Math.PI, up = now.fov / 2, across = Math.atan(c.sensor / 2 / c.lens) * deg, near = view === "hole" || view === "window" ? (MIXED ? 0.89 : 0.95) : SEALING.includes(view) ? 0.60 : 0.72 - 0.115 * small;
     out.fov = fitted(2 * Math.atan(Math.tan(up / deg) * near) * deg, 2 * Math.atan(Math.tan(across / deg) * near) * deg, aspect);
     const v = out.fov / 2, h = Math.atan(Math.tan(v / deg) * aspect) * deg, roomUp = Math.max(0, up - v - 0.8), roomAcross = Math.max(0, across - h - 1.6);
     let down = 0;
@@ -176,7 +178,7 @@ function wanted(dt: number, out: typeof pose): void {
     }
     down = Math.max(-roomUp, Math.min(roomUp, down));
     bend.y += (down - bend.y) * (1 - Math.exp(-dt * 1.6));
-    const aside = view === "hole" || view === "window" ? 0 : Math.min(roomAcross, (aspect > 1.2 ? 0.34 : 0) * h);
+    const aside = view === "hole" || view === "window" ? 0 : Math.min(roomAcross, (aspect > 1.2 ? 0.34 + (view === "paper" ? 0.045 * small : 0) : 0) * h);
     bend.x += (aside - bend.x) * k;
     const s = view === "hole" ? (MIXED ? 0.018 : 0.05) : view === "window" ? (MIXED ? 0.020 : 0.09) : 0.004;
     lean.lerp(tmp.set(point.x * s, -point.y * s * 0.5, 0), k);
