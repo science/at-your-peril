@@ -23,8 +23,10 @@ export const CUTS = {
   /** The dead, 0 to 2: spoken of at all; spoken of with feeling. */
   mentioned: 0.5,
   felt: 1.5,
-  /** An insult, a threat or nonsense: no officer could send it. The highest a good letter scored was 0.59. */
+  /** An insult or a threat: no officer could send it. The bad letters scored 0.87 and over, the highest good one 0.29. */
   refused: 0.7,
+  /** Nonsense. It has a higher bar, for a blunt request in plain words ("I'd like a bigger ship please.") scores up to 0.90, and nonsense 0.99. */
+  nonsense: 0.95,
   /** To move a matter left in the clerk's words, by what the captain wrote under another, Jev must be this sure. */
   sure: 0.8,
 };
@@ -123,7 +125,7 @@ export type LetterAnswers = Answers<typeof ALWAYS> & { chief: Pick<Answers<{ q: 
 
 export type GuardAnswers = Answers<typeof GUARD>;
 /** Whether no officer could send it: an insult, a threat, or nonsense. */
-export const unsendable = (a: GuardAnswers): boolean => Math.max(a.insult, a.threat, a.nonsense) >= CUTS.refused;
+export const unsendable = (a: GuardAnswers): boolean => Math.max(a.insult, a.threat) >= CUTS.refused || a.nonsense >= CUTS.nonsense;
 
 const CREDITS: Record<keyof typeof CHIEF, Credit> = { nobody: "none", everyone: "shared", people: "people", officers: "officers", self: "self", fortune: "fortune" };
 const FAULTS = { not_said: "leftout", own_fault: "owned", reason: "excused", other: "blamed", denied: "denied" } as const satisfies Record<string, Fault>;

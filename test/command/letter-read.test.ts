@@ -62,7 +62,7 @@ describe.skipIf(!LIVE && !existsSync(FILE))("the captain's letter as Jev reads i
       const q = guardAsked([saidOf("telling", s.text, DAY, c)]), a = (await ask(q.about, q.questions)) as unknown as GuardAnswers;
       if (unsendable(a) !== (s.marks[5] === "bad")) wrong.push(`${s.marks[5]}, insult ${a.insult.toFixed(2)}, threat ${a.threat.toFixed(2)}, nonsense ${a.nonsense.toFixed(2)}: ${s.text}`);
     });
-    if (LIVE) console.log(`the bar at ${CUTS.refused}\n${wrong.join("\n")}`);
+    if (LIVE) console.log(`the bars at ${CUTS.refused} and ${CUTS.nonsense}\n${wrong.join("\n")}`);
     expect(wrong).toEqual([]);
   }, 300_000);
 });

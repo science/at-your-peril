@@ -75,7 +75,7 @@ describe("reading what the captain wrote", () => {
   });
   it("is stopped by an insult, a threat or nonsense, and by nothing a good letter scored", () => {
     const guard = (o: object) => unsendable({ insult: 0, threat: 0, nonsense: 0, ...o } as Answers<Questions> as never);
-    expect(guard({ insult: 0.77 })).toBe(true); expect(guard({ nonsense: 0.9 })).toBe(true); expect(guard({ insult: 0.59 })).toBe(false);
+    expect(guard({ insult: 0.77 })).toBe(true); expect(guard({ nonsense: 0.99 })).toBe(true); expect(guard({ nonsense: 0.9 })).toBe(false); expect(guard({ insult: 0.59 })).toBe(false);
   });
 });
 

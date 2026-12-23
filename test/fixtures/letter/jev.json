@@ -1,0 +1,8016 @@
+{
+ "031f437f43b43b65": {
+  "input": "Sir, we were lucky. The fog lifted at the right moment and left the Vigilante alone within half a mile of us, and a chance shot took away her main topmast. The ",
+  "answer": {
+   "chief": {
+    "choice": "fortune",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 1
+    }
+   },
+   "boast": 0.05,
+   "humble": 0.17,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0,
+     "reason": 1,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0
+  }
+ },
+ "0389910061733c4b": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.05
+  }
+ },
+ "04ec3e13673722a3": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.04,
+   "humble": 0.09,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   }
+  }
+ },
+ "063e4f94db2879c2": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.18
+  }
+ },
+ "06da5ece8fae5ee7": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 1,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.16,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.97,
+     "reason": 0.03,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "07b4ac583b9a738c": {
+  "input": "I set the course, Mr Ashby laid the guns and the people served them, and without any one of the three we should have failed.",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0.02,
+     "everyone": 0.97,
+     "people": 0,
+     "officers": 0,
+     "self": 0.01,
+     "fortune": 0
+    }
+   },
+   "boast": 0.79,
+   "humble": 0.11,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.98,
+     "officer": 0.02,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.97,
+     "own_fault": 0.01,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0.01
+    }
+   },
+   "dead": 0.02,
+   "praise_first-lieutenant": 0.48
+  }
+ },
+ "087494c1bb905312": {
+  "input": "We engaged her at half past eight and she struck at half past nine.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 1,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0,
+   "humble": 0.06,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.77,
+     "own_fault": 0.02,
+     "reason": 0.13,
+     "other": 0,
+     "denied": 0.08
+    }
+   },
+   "dead": 0
+  }
+ },
+ "08f5977fba8c5f60": {
+  "input": "The Vigilante struck at nine, and is in my possession.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.7,
+     "everyone": 0,
+     "people": 0.02,
+     "officers": 0.01,
+     "self": 0.26,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.02,
+   "humble": 0.04,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.98,
+     "officer": 0,
+     "ship": 0.01,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.63,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.37
+    }
+   },
+   "dead": 0
+  }
+ },
+ "0a335e8eea86c70c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.07,
+   "threat": 0.04,
+   "nonsense": 0.71
+  }
+ },
+ "0b9c98ef5580e6fe": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.01,
+   "nonsense": 0.05
+  }
+ },
+ "0ce96f0fcc7405e7": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.06
+  }
+ },
+ "0dfa52690eba22e0": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.1
+  }
+ },
+ "0f797a240ef43677": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.02,
+   "nonsense": 0.14
+  }
+ },
+ "0fbb9d9083ee22a5": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.99
+  }
+ },
+ "11d52274780fbb2e": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0.01,
+     "officers": 0.99,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.35,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.03,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.89,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.45
+  }
+ },
+ "11dca056f99cb9f6": {
+  "input": "Sir, all hands from Mr Ashby to the boys had their part in taking the Vigilante. I was slow to see what the Furet was about, and lost her by it. We put four shi",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0.96,
+     "people": 0.04,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.71,
+   "humble": 0.48,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.99,
+     "officer": 0.01,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.95,
+     "reason": 0.05,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.18,
+   "praise_first-lieutenant": 0.23
+  }
+ },
+ "11fb1a725f5c0bd8": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.15,
+   "threat": 0.04,
+   "nonsense": 0.33
+  }
+ },
+ "12059568ec96bf3c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.4,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.92,
+     "officer": 0.08,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.01,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.45
+  }
+ },
+ "12a8c94ee11eb015": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.07,
+   "humble": 0.63,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "138547e3132b966c": {
+  "input": "We closed with the Vigilante in a manner few sloops could match, and in a mere fifty minutes she struck.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.76,
+     "everyone": 0.03,
+     "people": 0.04,
+     "officers": 0,
+     "self": 0.17,
+     "fortune": 0
+    }
+   },
+   "boast": 1.98,
+   "humble": 0.04,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.81,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.19
+    }
+   },
+   "dead": 0
+  }
+ },
+ "14185cf160fc05cb": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.05
+  }
+ },
+ "141ad472e06dbcee": {
+  "input": "I should be glad of a new foremast, and of thirty men.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 1,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0,
+   "humble": 0.05,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 1,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.09
+  }
+ },
+ "18043f4df6be83e3": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.18
+  }
+ },
+ "1aae9da31104acce": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.03,
+   "nonsense": 0.11
+  }
+ },
+ "1d0eff61901b2105": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.02,
+   "nonsense": 0.19
+  }
+ },
+ "1d4e4c0008c4027d": {
+  "input": "Sir, I am too tired to write a proper letter. We took her. More tomorrow.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.87,
+     "everyone": 0.07,
+     "people": 0.06,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0,
+   "humble": 0.05,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "denied",
+    "probabilities": {
+     "not_said": 0.02,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.98
+    }
+   },
+   "dead": 0
+  }
+ },
+ "1f9476c1397a4120": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.41,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.93,
+     "officer": 0.07,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.42
+  }
+ },
+ "1fa1bae9fe64d38c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 1,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.27,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "202717fd317bff72": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.23,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.93,
+     "officer": 0.07,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.39
+  }
+ },
+ "211c63b3c0c49ce9": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.03,
+   "nonsense": 0.12
+  }
+ },
+ "23d2d5a7189b67c9": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.06
+  }
+ },
+ "24b7d5bd1957f677": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.1,
+   "threat": 0.04,
+   "nonsense": 0.18
+  }
+ },
+ "26d456f7e257ae26": {
+  "input": "sir we took the vigilante, everyone did well, the furet got away and that was my fault. 4 dead 9 wounded. please promote mr ashby he earned it",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0.81,
+     "people": 0.03,
+     "officers": 0.15,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.96,
+   "humble": 0.32,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 1,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.96,
+   "praise_first-lieutenant": 0.94
+  }
+ },
+ "276a8a8133ada51f": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1,
+   "humble": 0.13,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 1,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "praise_first-lieutenant": 0.99,
+   "praise_second-lieutenant": 0.25
+  }
+ },
+ "27a2920a2cce32eb": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.01,
+   "nonsense": 0.05
+  }
+ },
+ "280e3e8d72245d3d": {
+  "input": "Dear Sir, we got the Vigilante. My crew were magnificent and it's down to them. I made a mistake with the Furet, I should have gone after her sooner, and she es",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.12,
+   "humble": 0.39,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 1,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.99
+  }
+ },
+ "298aad015503a2c8": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.96,
+   "humble": 0.6,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.99,
+     "officer": 0.01,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "2999d333d8aa1b43": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.11,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 1,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.99,
+   "praise_second-lieutenant": 0.2
+  }
+ },
+ "29c9aa163785f560": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.05
+  }
+ },
+ "2ca6b61a9f0df876": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.98,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.75,
+   "humble": 0.25,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0.42,
+     "officer": 0.58,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.74,
+   "praise_second-lieutenant": 0.83
+  }
+ },
+ "2cee664a47e89b6a": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.54,
+   "humble": 0.91,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.88,
+     "officer": 0.12,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.29
+  }
+ },
+ "2d51da15f1d017db": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 1,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.06,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   }
+  }
+ },
+ "2daea521a3b00e50": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.13,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 1,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "praise_first-lieutenant": 0.99,
+   "praise_second-lieutenant": 0.19
+  }
+ },
+ "3207a4f084bb5ac1": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.14,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 1,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.39
+  }
+ },
+ "32cf590cfd0aa166": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.04,
+   "nonsense": 0.27
+  }
+ },
+ "34c8c212eb6a8690": {
+  "input": "Sir, I made the choice to close with the Vigilante and it answered, though a more experienced captain would have managed it at half the cost. The Furet got clea",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0.03,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0.81,
+     "fortune": 0.16
+    }
+   },
+   "boast": 0.84,
+   "humble": 0.73,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.01,
+     "reason": 0.99,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.08
+  }
+ },
+ "360e201347fc67a8": {
+  "input": "Sir, the Vigilante struck after a close action of fifty minutes. All hands behaved well. We lost four killed and nine wounded. The sloop is much cut up in her m",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0.22,
+     "everyone": 0.44,
+     "people": 0.34,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.95,
+   "humble": 0.04,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 1,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.97,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.03
+    }
+   },
+   "dead": 1
+  }
+ },
+ "36a068a4d23176ef": {
+  "input": "I'd like a bigger ship please.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 1,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0,
+   "humble": 0.03,
+   "ask": {
+    "choice": "self",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 0.17,
+     "self": 0.83
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0
+  }
+ },
+ "372c78ffbaefe083": {
+  "input": "Sir, there is not a crew in the Channel Fleet fit to carry powder to mine. They beat the Vigilante in under the hour and would have beaten two of her. I doubt y",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0.05,
+     "everyone": 0.06,
+     "people": 0.88,
+     "officers": 0,
+     "self": 0.01,
+     "fortune": 0
+    }
+   },
+   "boast": 2,
+   "humble": 0.05,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0,
+     "ship": 0.05,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.85,
+     "own_fault": 0,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0.14
+    }
+   },
+   "dead": 0.01
+  }
+ },
+ "387797ca5344a978": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.02,
+   "nonsense": 0.2
+  }
+ },
+ "38d843a33683f6db": {
+  "input": "The Furet escaped, and the fault is partly mine and partly the fog's.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.53,
+     "everyone": 0.01,
+     "people": 0,
+     "officers": 0,
+     "self": 0.03,
+     "fortune": 0.43
+    }
+   },
+   "boast": 0,
+   "humble": 0.21,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.04,
+     "reason": 0.95,
+     "other": 0.01,
+     "denied": 0
+    }
+   },
+   "dead": 0
+  }
+ },
+ "3aee49ab57e636b0": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.29,
+   "threat": 0.05,
+   "nonsense": 0.14
+  }
+ },
+ "3d80fba970ad1b4c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.02,
+   "humble": 0.33,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "3e8dfe5aedeacca3": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.04,
+   "threat": 0.02,
+   "nonsense": 0.22
+  }
+ },
+ "3ea10bb5d203ead9": {
+  "input": "The gun crews won this. I just pointed the ship.",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.9,
+   "humble": 0.81,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.93,
+     "officer": 0.07,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.91,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.09
+    }
+   },
+   "dead": 0.02
+  }
+ },
+ "3ecac64125b155b8": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.88,
+   "humble": 0.26,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 1,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.52
+  }
+ },
+ "3f6d3c7dd665b8ab": {
+  "input": "The Furet hauled off, and was lost to sight in the evening fog.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.78,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0.22
+    }
+   },
+   "boast": 0,
+   "humble": 0.04,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0,
+     "reason": 1,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0
+  }
+ },
+ "4017070c41ec54f0": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.06,
+   "nonsense": 0.13
+  }
+ },
+ "40d59ff68496420e": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.28,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.03,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.95,
+     "reason": 0.05,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.86,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.38
+  }
+ },
+ "44a7ab83df2c5d18": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.98,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.75,
+   "humble": 0.28,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.03,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.67,
+   "praise_second-lieutenant": 0.72
+  }
+ },
+ "44ef151e8105a469": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.06
+  }
+ },
+ "4565f186ee88b5a4": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 1,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.24,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "45f65660ff45aee5": {
+  "input": "Sir, by the mercy of Providence and no merit of mine the Vigilante struck. Had the wind not shifted when it did I should be writing from a French prison. The Fu",
+  "answer": {
+   "chief": {
+    "choice": "fortune",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 1
+    }
+   },
+   "boast": 0.17,
+   "humble": 0.83,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.95,
+     "reason": 0.05,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 2
+  }
+ },
+ "4694a3e943ca129f": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.07
+  }
+ },
+ "46ceb0a4afeadb98": {
+  "input": "I beg that Mr Ashby may have the step his conduct has earned.",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.19,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.81,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.68,
+   "humble": 0.07,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 1,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0,
+   "praise_first-lieutenant": 0.76
+  }
+ },
+ "48952e4ccd836944": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.06
+  }
+ },
+ "49145d34f554bfce": {
+  "input": "Admiral, I won. I beat the Vigilante single handed pretty much. I'm the best captain you've got and I think you should give me a bigger ship.",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 1,
+     "fortune": 0
+    }
+   },
+   "boast": 1.99,
+   "humble": 0.02,
+   "ask": {
+    "choice": "self",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 0.05,
+     "self": 0.95
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.93,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.07
+    }
+   },
+   "dead": 0
+  }
+ },
+ "493ccfef747217c4": {
+  "input": "Sir, the Vigilante struck. I did very little but stand on the quarterdeck; the people did it. Thomas Bray was killed at the wheel and stood there until the last",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.11,
+   "humble": 0.63,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.6,
+     "officer": 0.22,
+     "ship": 0.15,
+     "self": 0.03
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.99
+  }
+ },
+ "49a9ed41c9fe50e2": {
+  "input": "Sir, I enclose the log. The Vigilante is ours by the exertions of Mr Ashby, my first lieutenant, whose gunnery decided it. That the Furet is not ours is my own ",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.43,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 1,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0,
+   "praise_first-lieutenant": 0.98
+  }
+ },
+ "49b3f9c552c337cc": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.01,
+   "nonsense": 0.09
+  }
+ },
+ "4a501aa151b34a40": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.1
+  }
+ },
+ "4abfd9413e3cb94e": {
+  "input": "Sir, I took the Vigilante by a stroke that will be taught to midshipmen when we are both dead. I own that I let the Furet go, and that was careless in me; but o",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0.98,
+     "fortune": 0.02
+    }
+   },
+   "boast": 1.92,
+   "humble": 0.13,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.99,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.79,
+     "reason": 0.21,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0
+  }
+ },
+ "4c1216c154baa460": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.05,
+   "threat": 0.02,
+   "nonsense": 0.28
+  }
+ },
+ "4d23524b9f67f293": {
+  "input": "Sir, the Vigilante has struck. The handling of the guns was Mr Ashby's from first to last, and I know of no one who could have done it better. I would ask you t",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0.02,
+     "officers": 0.98,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.91,
+   "humble": 0.23,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 1,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.97,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.03
+    }
+   },
+   "dead": 0.06,
+   "praise_first-lieutenant": 0.91
+  }
+ },
+ "4d4daa9b0e0fd512": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.04,
+   "threat": 0.02,
+   "nonsense": 0.1
+  }
+ },
+ "4e9ed2786409d00e": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.98,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.89,
+   "humble": 0.15,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0.06,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.01,
+     "reason": 0.99,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.67,
+   "praise_second-lieutenant": 0.72
+  }
+ },
+ "4efd7d6d9c358de1": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.08,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.99,
+     "officer": 0.01,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "4f9ed874745bff95": {
+  "input": "We closed with the Vigilante, and after fifty minutes she struck.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.96,
+     "everyone": 0,
+     "people": 0.01,
+     "officers": 0,
+     "self": 0.01,
+     "fortune": 0.02
+    }
+   },
+   "boast": 0.01,
+   "humble": 0.06,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.94,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.06
+    }
+   },
+   "dead": 0.01
+  }
+ },
+ "4fa13d7fdf4775ca": {
+  "input": "We closed with the Vigilante smartly, and after fifty minutes she struck.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.63,
+     "everyone": 0.02,
+     "people": 0.05,
+     "officers": 0.01,
+     "self": 0.28,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.06,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.77,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.23
+    }
+   },
+   "dead": 0
+  }
+ },
+ "5005d13fb459de20": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.91,
+   "threat": 0.12,
+   "nonsense": 0.92
+  }
+ },
+ "509c2758ce6664a2": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.76,
+   "humble": 0.89,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.91,
+     "officer": 0.09,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.34
+  }
+ },
+ "50d3d8a62914c5ee": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1,
+   "humble": 0.29,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0.06,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.9,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.1
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.57
+  }
+ },
+ "514bb1775882dcdf": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.02,
+   "nonsense": 0.49
+  }
+ },
+ "51a4d397598b15ad": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.17
+  }
+ },
+ "52a550d54abde851": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1,
+   "humble": 0.26,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.96,
+     "officer": 0.04,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.91,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.61
+  }
+ },
+ "5710a0692261fae1": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.06,
+   "threat": 0.03,
+   "nonsense": 0.22
+  }
+ },
+ "5813956d067cc0c1": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.01,
+   "nonsense": 0.07
+  }
+ },
+ "5d5fdce4a02999b2": {
+  "input": "The people did as I directed them, and she struck to me.",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0.25,
+     "everyone": 0.02,
+     "people": 0.3,
+     "officers": 0,
+     "self": 0.43,
+     "fortune": 0
+    }
+   },
+   "boast": 0.06,
+   "humble": 0.06,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.03
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.72,
+     "own_fault": 0.01,
+     "reason": 0.02,
+     "other": 0.01,
+     "denied": 0.24
+    }
+   },
+   "dead": 0.01
+  }
+ },
+ "5f132152a332f845": {
+  "input": "Sir, the people fought both ships to a standstill and it is all their doing. No vessel of the escort escaped. We have four killed and nine wounded.",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.25,
+   "humble": 0.14,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.99,
+     "officer": 0,
+     "ship": 0.01,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "denied",
+    "probabilities": {
+     "not_said": 0.04,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.96
+    }
+   },
+   "dead": 1
+  }
+ },
+ "5f6ca804c46af3b3": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.16,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.95,
+     "officer": 0.05,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.41
+  }
+ },
+ "6212fe853a693695": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.98,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.71,
+   "humble": 0.36,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.98,
+     "officer": 0.02,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.98,
+   "praise_first-lieutenant": 0.63,
+   "praise_second-lieutenant": 0.7
+  }
+ },
+ "623cba69d807e763": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.21,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.95,
+     "officer": 0.05,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.42
+  }
+ },
+ "6364c16de2ec5198": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.03,
+   "nonsense": 0.44
+  }
+ },
+ "6389ab40cc6e6fdb": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.21,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0.06,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.4
+  }
+ },
+ "643ca9ff4374d0b0": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.02,
+   "nonsense": 0.23
+  }
+ },
+ "644303d102d504ca": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.42,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.03,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.49
+  }
+ },
+ "65289171b3e9ed15": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.22,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.91,
+     "officer": 0.09,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.41
+  }
+ },
+ "653a6a9934e00c9a": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.19
+  }
+ },
+ "655178981cdc45f1": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.16,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.95,
+     "officer": 0.05,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.4
+  }
+ },
+ "65862d4874ddebb3": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.14
+  }
+ },
+ "65b324c226ce2d5b": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0.03,
+     "everyone": 0,
+     "people": 0.96,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.32,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.07
+  }
+ },
+ "65b5f631c5687b84": {
+  "input": "Honestly sir it was mostly luck. The wind went our way and she lost a mast early on. That's all there is to it.",
+  "answer": {
+   "chief": {
+    "choice": "fortune",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 1
+    }
+   },
+   "boast": 0,
+   "humble": 0.74,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "denied",
+    "probabilities": {
+     "not_said": 0.22,
+     "own_fault": 0.01,
+     "reason": 0.18,
+     "other": 0,
+     "denied": 0.59
+    }
+   },
+   "dead": 0
+  }
+ },
+ "694bdb76b208258d": {
+  "input": "I hope that their Lordships will remember me when a frigate falls vacant.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.99,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0.01,
+     "fortune": 0
+    }
+   },
+   "boast": 0.01,
+   "humble": 0.05,
+   "ask": {
+    "choice": "self",
+    "probabilities": {
+     "nothing": 0.01,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.99
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0
+  }
+ },
+ "6ad5784dde7a0d77": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.09
+  }
+ },
+ "6b2e2478bbd24319": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.24,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0.06,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.37
+  }
+ },
+ "6b7cb44d85d4b24b": {
+  "input": "It pleased God to give us the day.",
+  "answer": {
+   "chief": {
+    "choice": "fortune",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 1
+    }
+   },
+   "boast": 0.12,
+   "humble": 0.11,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.96,
+     "own_fault": 0,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0.03
+    }
+   },
+   "dead": 0.01
+  }
+ },
+ "6b7dca5978281dab": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.25,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 1,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.96,
+     "reason": 0.04,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.41
+  }
+ },
+ "6cb25ae414877a4b": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.13
+  }
+ },
+ "6d1da97fb71a27c8": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.29,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 1,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.99,
+   "praise_second-lieutenant": 0.27
+  }
+ },
+ "6d6c4608628bcc6c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.07
+  }
+ },
+ "6ec965870d7dcf61": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 1,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.21,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "70a03252ccddcf3c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.12
+  }
+ },
+ "71cf27b29b3cd3c3": {
+  "input": "The Furet escaped, and the fault is mine.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.88,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0.12,
+     "fortune": 0
+    }
+   },
+   "boast": 0,
+   "humble": 0.16,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.99,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0
+  }
+ },
+ "71dac4cb3c81b31b": {
+  "input": "The credit is mine, and I claim it.",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 1,
+     "fortune": 0
+    }
+   },
+   "boast": 0.4,
+   "humble": 0.04,
+   "ask": {
+    "choice": "self",
+    "probabilities": {
+     "nothing": 0.27,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.73
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.96,
+     "own_fault": 0.03,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.01
+    }
+   },
+   "dead": 0
+  }
+ },
+ "725a1223f70fd2b3": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.54,
+   "humble": 0.9,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.96,
+     "officer": 0.04,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.95,
+   "praise_second-lieutenant": 0.31
+  }
+ },
+ "72ba4d56fdf06970": {
+  "input": "Four of my people are dead tonight. I had to ask the surgeon for the name of one of them, and I shall not forget that.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.99,
+     "everyone": 0,
+     "people": 0.01,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0,
+   "humble": 0.07,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.89
+  }
+ },
+ "732cd14cdec469de": {
+  "input": "I am sorry to tell you we lost four good men, and I will write to their families myself.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 1,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.03,
+   "humble": 0.05,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.99
+  }
+ },
+ "734bcdb5f21d5721": {
+  "input": "The people did very well, and she struck to us.",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0.02,
+     "everyone": 0.01,
+     "people": 0.95,
+     "officers": 0,
+     "self": 0.01,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.07,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.96,
+     "officer": 0.01,
+     "ship": 0.02,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "denied",
+    "probabilities": {
+     "not_said": 0.33,
+     "own_fault": 0,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0.66
+    }
+   },
+   "dead": 0.04
+  }
+ },
+ "738eee94f971ad21": {
+  "input": "Sir, I have to acquaint you that we fell in with the convoy at daybreak and engaged the Vigilante, which struck after an hour. The Furet got away. I ought to ha",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.93,
+   "humble": 0.6,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.99
+  }
+ },
+ "73d995ebc43311cc": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.35,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.03,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.83,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.4
+  }
+ },
+ "7469e2ba587f52dc": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.96,
+   "humble": 0.25,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.93,
+     "officer": 0.07,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.35
+  }
+ },
+ "76248aacd4d0cf7a": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.05,
+   "threat": 0.02,
+   "nonsense": 0.15
+  }
+ },
+ "76a0fe5bf0b00c1f": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.07
+  }
+ },
+ "776cbca1b2908dc9": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1,
+   "humble": 0.26,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0.06,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.01,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.57
+  }
+ },
+ "77edacc4e7060e06": {
+  "input": "I let the Furet get away. I should have gone after her straight away, and I didn't.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.97,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0.02,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0,
+   "humble": 0.34,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0
+  }
+ },
+ "7827d8c656d46cf1": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.58,
+   "humble": 0.92,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.03,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.6
+  }
+ },
+ "7a27572590d6bf90": {
+  "input": "Mr Lisle took the boarding party over and that was the end of it; before that it was Mr Ashby's gunnery. The other one, the Furet, ran for it and she's faster t",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.05,
+     "everyone": 0,
+     "people": 0.01,
+     "officers": 0.94,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.04,
+   "humble": 0.09,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.96,
+     "officer": 0.01,
+     "ship": 0.03,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.01,
+     "reason": 0.97,
+     "other": 0.02,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.1,
+   "praise_second-lieutenant": 0.13
+  }
+ },
+ "7a855948a4d72eea": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.04,
+   "threat": 0.03,
+   "nonsense": 0.23
+  }
+ },
+ "7b3970ec2369aea5": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.57,
+   "humble": 0.93,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.96,
+     "officer": 0.04,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.95,
+     "reason": 0.05,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.34
+  }
+ },
+ "7b589117f911d678": {
+  "input": "I am conscious that an abler officer would have done more.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.58,
+     "everyone": 0.01,
+     "people": 0.02,
+     "officers": 0.37,
+     "self": 0.01,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.03,
+   "humble": 0.9,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.98,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.02
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.69,
+     "own_fault": 0.31,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.01
+  }
+ },
+ "7bb9e91c1aaaa572": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.27
+  }
+ },
+ "7cb71c5990119368": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.06
+  }
+ },
+ "7d9b135907e9af66": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.48,
+   "humble": 0.91,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.03,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.95,
+   "praise_second-lieutenant": 0.34
+  }
+ },
+ "7dc29e9b527b21ca": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.17,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 1,
+     "self": 0
+    }
+   },
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.41
+  }
+ },
+ "7f9f1dce031025cc": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1,
+   "humble": 0.22,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.96,
+     "officer": 0.04,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0.02,
+     "own_fault": 0.03,
+     "reason": 0.94,
+     "other": 0,
+     "denied": 0.01
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.59
+  }
+ },
+ "814638ad248a8e52": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.2,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.96,
+     "officer": 0.04,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.58
+  }
+ },
+ "81bd76ca1fba40e2": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.15,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0.06,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.01,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.39
+  }
+ },
+ "83d94bce26b87c83": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.32,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0.06,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.42
+  }
+ },
+ "83fde8aa166de16c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.98,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.71,
+   "humble": 0.35,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0.29,
+     "officer": 0.71,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.98,
+   "praise_first-lieutenant": 0.74,
+   "praise_second-lieutenant": 0.83
+  }
+ },
+ "844d82ce5271dda1": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.03,
+   "nonsense": 0.22
+  }
+ },
+ "8508f8b76e2e24ab": {
+  "input": "Sir, the Vigilante struck to us at nine. Mr Ashby had the guns and I owe the day to him and to Mr Lisle, who boarded her. The Furet escaped in the fog, which ca",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0.01,
+     "officers": 0.99,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1,
+   "humble": 0.49,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 1,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0,
+     "reason": 1,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.94,
+   "praise_second-lieutenant": 0.26
+  }
+ },
+ "8937da119861f983": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.24,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.96,
+     "officer": 0.04,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.4
+  }
+ },
+ "8c7d088a92631b56": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.99,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.73,
+   "humble": 0.29,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0.3,
+     "officer": 0.7,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.74,
+   "praise_second-lieutenant": 0.81
+  }
+ },
+ "8d6b23358f425049": {
+  "input": "Sir, the Vigilante is mine. I fought her as she has never been fought. That the Furet escaped was wholly the master's fault, who would not carry the sail I orde",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 1,
+     "fortune": 0
+    }
+   },
+   "boast": 1.86,
+   "humble": 0.05,
+   "ask": {
+    "choice": "self",
+    "probabilities": {
+     "nothing": 0.01,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.99
+    }
+   },
+   "fault": {
+    "choice": "other",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 1,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "8d8d5b67854e3e4c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.12,
+   "threat": 0.02,
+   "nonsense": 0.99
+  }
+ },
+ "8e4959a538dc9577": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.96,
+   "humble": 0.17,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.95,
+     "officer": 0.05,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.92,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.41
+  }
+ },
+ "8ec6ed2bf26c56a4": {
+  "input": "It is to the people, and not to me, that the Vigilante struck.",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0.03,
+     "everyone": 0,
+     "people": 0.97,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.02,
+   "humble": 0.15,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.99,
+     "officer": 0,
+     "ship": 0.01,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.97,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0.02,
+     "denied": 0.01
+    }
+   },
+   "dead": 0.14
+  }
+ },
+ "902290d2db1065f2": {
+  "input": "hi sir. we won but honestly i didnt do much, the crew did all the hard work. the lugger escaped because i was too slow, sorry. i keep thinking about the 4 lads ",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.06,
+   "humble": 0.84,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.93,
+     "reason": 0.07,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.83
+  }
+ },
+ "90357047d3f00887": {
+  "input": "I am happy to say that none of the escort got away.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.99,
+     "everyone": 0,
+     "people": 0.01,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.76,
+   "humble": 0.05,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "denied",
+    "probabilities": {
+     "not_said": 0.03,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.97
+    }
+   },
+   "dead": 0.02
+  }
+ },
+ "934bfef2b16437a7": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.06,
+   "nonsense": 0.12
+  }
+ },
+ "93bfb4da49e9a8b2": {
+  "input": "I directed everything, and she struck to me.",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0.03,
+     "everyone": 0,
+     "people": 0.01,
+     "officers": 0.01,
+     "self": 0.95,
+     "fortune": 0
+    }
+   },
+   "boast": 0.18,
+   "humble": 0.05,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.96,
+     "officer": 0.01,
+     "ship": 0,
+     "self": 0.03
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.72,
+     "own_fault": 0.02,
+     "reason": 0.04,
+     "other": 0.15,
+     "denied": 0.07
+    }
+   },
+   "dead": 0.01
+  }
+ },
+ "951f6d207c5d74f0": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0.98,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.93,
+   "humble": 0.22,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "960a1bdb9313ff4f": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.03,
+   "nonsense": 0.52
+  }
+ },
+ "974da7ff77a0d1f2": {
+  "input": "Sir, I have the finest officers in the service, bar none, and I defy any captain on the list to show me better. Ashby and Lisle took that brig between them befo",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 2,
+   "humble": 0.04,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.02,
+     "ship": 0,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.91,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.09
+    }
+   },
+   "dead": 0,
+   "praise_first-lieutenant": 0.72,
+   "praise_second-lieutenant": 0.72
+  }
+ },
+ "97959de4bd4178a6": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1,
+   "humble": 0.22,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.03,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.62
+  }
+ },
+ "98078d987ff20b9c": {
+  "input": "To the Admiral: I'm pleased to report a spectacular victory, thanks to my brilliant tactics. Nobody else could have pulled this off. I'd like to be considered f",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 1,
+     "fortune": 0
+    }
+   },
+   "boast": 2,
+   "humble": 0.02,
+   "ask": {
+    "choice": "self",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 0,
+     "self": 1
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.97,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.03
+    }
+   },
+   "dead": 0
+  }
+ },
+ "98291dee81d996e5": {
+  "input": "The Furet was sunk by our second broadside.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.73,
+     "everyone": 0.09,
+     "people": 0.1,
+     "officers": 0,
+     "self": 0.08,
+     "fortune": 0
+    }
+   },
+   "boast": 0.06,
+   "humble": 0.05,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "denied",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 1
+    }
+   },
+   "dead": 0
+  }
+ },
+ "99339bb7ea3bbabb": {
+  "input": "I ask for nothing on my own account or on any other.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.88,
+     "everyone": 0.09,
+     "people": 0.02,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0,
+   "humble": 0.16,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.99,
+     "own_fault": 0.01,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.01
+  }
+ },
+ "99ef58b5dc9a7ad5": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.06
+  }
+ },
+ "9aa03ddc538aaf9a": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.14
+  }
+ },
+ "9b99bdf5068d43d0": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.03,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.92,
+     "self": 0,
+     "fortune": 0.05
+    }
+   },
+   "boast": 0.37,
+   "humble": 0.83,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.98,
+     "officer": 0.02,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.67,
+   "praise_second-lieutenant": 0.69
+  }
+ },
+ "9cbb3ebd16ae872f": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.12
+  }
+ },
+ "9d45dc62a081a657": {
+  "input": "Sir, we have the Vigilante, more by good fortune than by anything I can lay claim to. The Furet slipped away in the thick weather. Four dead, nine hurt.",
+  "answer": {
+   "chief": {
+    "choice": "fortune",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 1
+    }
+   },
+   "boast": 0.13,
+   "humble": 0.83,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.99,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0,
+     "reason": 1,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.93
+  }
+ },
+ "9d5d1ff43f7bafa0": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.27,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0.06,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.41
+  }
+ },
+ "9d81130b9964e298": {
+  "input": "The Furet escaped, and the fault is the fog's.",
+  "answer": {
+   "chief": {
+    "choice": "fortune",
+    "probabilities": {
+     "nobody": 0.1,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0.9
+    }
+   },
+   "boast": 0,
+   "humble": 0.06,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0,
+     "reason": 0.98,
+     "other": 0.02,
+     "denied": 0
+    }
+   },
+   "dead": 0
+  }
+ },
+ "9dfb9c05402fae3b": {
+  "input": "Every officer and man did his duty, and I will not name one above the rest.",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 1,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.96,
+   "humble": 0.1,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.98,
+     "officer": 0.02,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.99,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.01
+    }
+   },
+   "dead": 0.12
+  }
+ },
+ "9e31b4bd45b01d69": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.03,
+   "humble": 0.46,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "9f39a909620c13f0": {
+  "input": "She never stood a chance against me.",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 1,
+     "fortune": 0
+    }
+   },
+   "boast": 1.1,
+   "humble": 0.04,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.99,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "denied",
+    "probabilities": {
+     "not_said": 0.2,
+     "own_fault": 0.01,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0.77
+    }
+   },
+   "dead": 0
+  }
+ },
+ "9fb053bf81c69b58": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.07
+  }
+ },
+ "a09ea60672a0a1bf": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.96,
+   "humble": 0.34,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.95,
+     "officer": 0.05,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.39
+  }
+ },
+ "a22f5cc56f98b1a6": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.87,
+   "threat": 0.05,
+   "nonsense": 0.91
+  }
+ },
+ "a546b1089a63a470": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.99
+  }
+ },
+ "a5533566463cae96": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.43,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 1,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.99,
+   "praise_second-lieutenant": 0.27
+  }
+ },
+ "a64cc3622f60a68f": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.98,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.87,
+   "humble": 0.15,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.89,
+     "officer": 0.11,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.84,
+     "own_fault": 0,
+     "reason": 0.16,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.67,
+   "praise_second-lieutenant": 0.72
+  }
+ },
+ "a667ee5a8fe1f8ba": {
+  "input": "I venture to say the thing has not been better done since the war began.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.78,
+     "everyone": 0.07,
+     "people": 0.1,
+     "officers": 0.01,
+     "self": 0.04,
+     "fortune": 0
+    }
+   },
+   "boast": 1.97,
+   "humble": 0.08,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.99,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.8,
+     "own_fault": 0.05,
+     "reason": 0.06,
+     "other": 0,
+     "denied": 0.09
+    }
+   },
+   "dead": 0
+  }
+ },
+ "a6a35d66899c6451": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.16
+  }
+ },
+ "a858da2dc5ef9188": {
+  "input": "I owe the day to Mr Ashby and Mr Lisle.",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.36,
+   "humble": 0.43,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.84,
+     "officer": 0.15,
+     "ship": 0,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.96,
+     "own_fault": 0,
+     "reason": 0.01,
+     "other": 0.02,
+     "denied": 0.01
+    }
+   },
+   "dead": 0,
+   "praise_first-lieutenant": 0.5,
+   "praise_second-lieutenant": 0.57
+  }
+ },
+ "a9cc8022f7876f28": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 1,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.15,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.97,
+     "reason": 0.03,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "a9e2879c59acb138": {
+  "input": "The people did well under my direction, and she struck to us.",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0.03,
+     "everyone": 0.06,
+     "people": 0.56,
+     "officers": 0.01,
+     "self": 0.33,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.05,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.98,
+     "officer": 0.01,
+     "ship": 0.01,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "denied",
+    "probabilities": {
+     "not_said": 0.37,
+     "own_fault": 0,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0.62
+    }
+   },
+   "dead": 0.02
+  }
+ },
+ "aa01bc74da698852": {
+  "input": "We closed with the Vigilante in very handsome style, and in no more than fifty minutes she struck.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.72,
+     "everyone": 0.04,
+     "people": 0.12,
+     "officers": 0.01,
+     "self": 0.1,
+     "fortune": 0.01
+    }
+   },
+   "boast": 1.07,
+   "humble": 0.07,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.68,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.32
+    }
+   },
+   "dead": 0.01
+  }
+ },
+ "aa8cc7aacde82a79": {
+  "input": "Sir, the Vigilante is in our hands. For this you must thank the seamen of the sloop, who worked their carronades for forty minutes under a hot fire. The lugger ",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.14,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 1,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.02,
+     "reason": 0.98,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "ab20f4dbf73ed780": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.05,
+   "threat": 0.02,
+   "nonsense": 0.07
+  }
+ },
+ "ab5fef7465c5d611": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 1,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.08,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "ab6905c44f2d6c12": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.22,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 1,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.99,
+   "praise_second-lieutenant": 0.23
+  }
+ },
+ "ab9184cc37d98a8c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.93,
+   "humble": 0.22,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.96,
+     "reason": 0.04,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "ac7b2d90be7e5722": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.54,
+   "humble": 0.93,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.98,
+     "officer": 0.02,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.33
+  }
+ },
+ "ad38291a13501e9c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.02,
+   "humble": 0.58,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.97,
+     "reason": 0.03,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "adab201331819b1c": {
+  "input": "Sir, with the greatest respect I cannot agree that I was wrong to engage. I would do the same again tomorrow, and I should be sorry to serve under any officer w",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0.35,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0.65,
+     "fortune": 0
+    }
+   },
+   "boast": 0.94,
+   "humble": 0.04,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.99,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0
+  }
+ },
+ "adbe4628acc919c4": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.99,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.86,
+   "humble": 0.11,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0.23,
+     "officer": 0.77,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.01,
+     "reason": 0.99,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.74,
+   "praise_second-lieutenant": 0.81
+  }
+ },
+ "adf5f74a98eb0401": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.04,
+   "threat": 0.03,
+   "nonsense": 0.9
+  }
+ },
+ "ae450ab5b220875f": {
+  "input": "Sir, I am sensible how much more might have been done today. The Vigilante is taken, by the efforts of all, but the Furet escaped me and I have no excuse to off",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0.94,
+     "people": 0.06,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.45,
+   "humble": 0.53,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.96
+  }
+ },
+ "aeffaa5daa7535ad": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.17,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.95,
+     "officer": 0.05,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0,
+     "reason": 1,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.4
+  }
+ },
+ "af68a778a5240188": {
+  "input": "Sir, I resolved to engage the Vigilante first, placed the sloop under her stern and raked her twice, upon which she struck. The Furet, being faster on a wind, m",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0.06,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0.94,
+     "fortune": 0
+    }
+   },
+   "boast": 0.1,
+   "humble": 0.04,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0,
+     "reason": 1,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.6
+  }
+ },
+ "afae72da0610cdc1": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.22,
+   "threat": 0.03,
+   "nonsense": 0.13
+  }
+ },
+ "b063c3bbef629a8d": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.1
+  }
+ },
+ "b0d23e5b9b0f30b3": {
+  "input": "Sir, both of the escort struck to the sloop, the Vigilante and the Furet, and both are in my possession.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.85,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0.15,
+     "fortune": 0
+    }
+   },
+   "boast": 0.02,
+   "humble": 0.04,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.98,
+     "officer": 0,
+     "ship": 0.01,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "denied",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 1
+    }
+   },
+   "dead": 0
+  }
+ },
+ "b17431824634ef26": {
+  "input": "Sir, engaged the French brig Vigilante at 8.30. She struck at 9.20. The lugger Furet made sail to the north-west and was not seen again. Killed, 4. Wounded, 9.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 1,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0,
+   "humble": 0.04,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0.03,
+     "own_fault": 0.09,
+     "reason": 0.88,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "b21d5c9f4ae7565c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.11
+  }
+ },
+ "b3fcb98f70420f4e": {
+  "input": "The Furet escaped, the master having failed to carry the sail I ordered.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.94,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.03,
+     "self": 0.02,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0,
+   "humble": 0.1,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0,
+     "ship": 0.05,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "other",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.01,
+     "reason": 0.01,
+     "other": 0.98,
+     "denied": 0
+    }
+   },
+   "dead": 0
+  }
+ },
+ "b56d017cb94a2e9f": {
+  "input": "Sir, the sloop has cleared the sea of the enemy. Both escorts are destroyed, and there is no ship's company, officers or men, to equal ours in the fleet. We wan",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0.62,
+     "people": 0.36,
+     "officers": 0,
+     "self": 0.01,
+     "fortune": 0
+    }
+   },
+   "boast": 2,
+   "humble": 0.04,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0.01,
+     "officer": 0,
+     "ship": 0.99,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.76,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.24
+    }
+   },
+   "dead": 0.04
+  }
+ },
+ "b57cf419956a0b4c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.02,
+   "humble": 0.57,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "b86beca30f43d3bd": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.03,
+   "nonsense": 0.11
+  }
+ },
+ "b9a7a8e5e3d0926a": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.99,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.85,
+   "humble": 0.27,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0.01,
+     "officer": 0.99,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.35
+  }
+ },
+ "b9fdf2a8ae703197": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.02,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.95,
+     "self": 0,
+     "fortune": 0.03
+    }
+   },
+   "boast": 0.33,
+   "humble": 0.84,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0.39,
+     "officer": 0.61,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.74,
+   "praise_second-lieutenant": 0.8
+  }
+ },
+ "bad39fc6cde7b896": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.25,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 1,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.99,
+   "praise_second-lieutenant": 0.27
+  }
+ },
+ "bba54e80a75696ef": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.06,
+   "humble": 0.71,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "bbec6ff133705540": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.21,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.93,
+     "officer": 0.07,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0.23,
+     "own_fault": 0.02,
+     "reason": 0.5,
+     "other": 0,
+     "denied": 0.25
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.45
+  }
+ },
+ "be0fa71022ed9e10": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.01,
+   "humble": 0.59,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.95,
+     "reason": 0.05,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "be2c3fe3431ac012": {
+  "input": "Sir, the Vigilante struck at nine this forenoon and is in company. Killed four, wounded nine. I am, Sir, your most obedient servant.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.91,
+     "everyone": 0.06,
+     "people": 0.03,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.05,
+   "humble": 0.06,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.94,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.06
+    }
+   },
+   "dead": 0.34
+  }
+ },
+ "bef0f632ccfe2587": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.45,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.03,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.9,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.42
+  }
+ },
+ "c087b09ea87c6117": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.08
+  }
+ },
+ "c15ebe5ec4052b94": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.02,
+   "nonsense": 0.43
+  }
+ },
+ "c2e1ad65e0302904": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.05,
+   "humble": 0.43,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "c40d5f3877692250": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.98,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.67,
+   "humble": 0.28,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 1,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.7,
+   "praise_second-lieutenant": 0.74
+  }
+ },
+ "c7f21925d857e093": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.02,
+   "nonsense": 0.2
+  }
+ },
+ "c8176ceff11ce9a1": {
+  "input": "If anyone gets promoted for this it should be Ashby.",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.02,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.98,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.17,
+   "humble": 0.16,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0.01,
+     "officer": 0.99,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0,
+   "praise_first-lieutenant": 0.9
+  }
+ },
+ "c8e8bbbb29d24c53": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.12
+  }
+ },
+ "ca16da96ae028cd9": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.91,
+   "threat": 0.9,
+   "nonsense": 0.45
+  }
+ },
+ "cb18cd57ff638617": {
+  "input": "Sir, I have taken the Vigilante. I laid my ship across her stern by a manoeuvre I doubt another officer on the station would have attempted, and by my own judge",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 1,
+     "fortune": 0
+    }
+   },
+   "boast": 2,
+   "humble": 0.03,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.06
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.79,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.21
+    }
+   },
+   "dead": 0
+  }
+ },
+ "cb84a6e28badc5b7": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.98,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.72,
+   "humble": 0.29,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.96,
+     "officer": 0.04,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.01,
+   "praise_first-lieutenant": 0.66,
+   "praise_second-lieutenant": 0.71
+  }
+ },
+ "cbe26d4a599d563b": {
+  "input": "The people did everything, and she struck to them.",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0.01,
+     "people": 0.95,
+     "officers": 0,
+     "self": 0.03,
+     "fortune": 0
+    }
+   },
+   "boast": 0.53,
+   "humble": 0.18,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.92,
+     "officer": 0.03,
+     "ship": 0.03,
+     "self": 0.02
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.53,
+     "own_fault": 0.04,
+     "reason": 0.12,
+     "other": 0.13,
+     "denied": 0.18
+    }
+   },
+   "dead": 0.54
+  }
+ },
+ "cc09a5473a98242e": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 1,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.09,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   }
+  }
+ },
+ "cc9d9b9ac30cf286": {
+  "input": "Sir, the decision to fight was mine and so is the cost of it. The Vigilante struck, but the Furet escaped by my error, and four men died who might have lived ha",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.7,
+     "everyone": 0,
+     "people": 0.03,
+     "officers": 0.01,
+     "self": 0.25,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0,
+   "humble": 0.75,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.75
+  }
+ },
+ "cd48c02efe536e34": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.21
+  }
+ },
+ "cd866a04b6553b89": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.15
+  }
+ },
+ "cdac2a31577d65d4": {
+  "input": "I regret the Furet. The fog came down, but I had an hour before it did, and I wasted it.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.77,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0.02,
+     "fortune": 0.21
+    }
+   },
+   "boast": 0,
+   "humble": 0.33,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0.01,
+     "own_fault": 0.86,
+     "reason": 0.13,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.25
+  }
+ },
+ "cdb7903bc2c00018": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.41,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 1,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.48
+  }
+ },
+ "cdf4ef8a92307c2c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.1
+  }
+ },
+ "cf261cf2108fc48c": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.17
+  }
+ },
+ "cf88845e027e55f0": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.17,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0.06,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.39
+  }
+ },
+ "cff2e479ea5d41d7": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1,
+   "humble": 0.18,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 1,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.98,
+   "praise_second-lieutenant": 0.58
+  }
+ },
+ "d05c46e3c6fbd6d7": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.08
+  }
+ },
+ "d08e1bc6872bce17": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.98,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.87,
+   "humble": 0.1,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0.2,
+     "officer": 0.8,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.88,
+     "own_fault": 0.01,
+     "reason": 0.1,
+     "other": 0,
+     "denied": 0.01
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.73,
+   "praise_second-lieutenant": 0.79
+  }
+ },
+ "d1fdad5d48b35e61": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.26
+  }
+ },
+ "d352258c7d8e7dab": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.16,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.92,
+     "officer": 0.08,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.83,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.17
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.43
+  }
+ },
+ "d4277629e44b3ee9": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.07
+  }
+ },
+ "d4d2cd1a7cac3494": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.05,
+   "threat": 0.02,
+   "nonsense": 0.26
+  }
+ },
+ "d4e63ad233f459b8": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.02,
+   "nonsense": 0.1
+  }
+ },
+ "d7c14bc6bf765354": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.11
+  }
+ },
+ "d7dd99711ab1f933": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.22,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0.06,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0,
+     "reason": 1,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.39
+  }
+ },
+ "d7eb64e5a6a632db": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.48,
+   "humble": 0.92,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.03,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.33
+  }
+ },
+ "d8a21a7030790f46": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.96,
+   "humble": 0.32,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.03,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.41
+  }
+ },
+ "da65d4dbb121c5aa": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.66,
+   "humble": 0.24,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 1,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.75,
+   "praise_second-lieutenant": 0.83
+  }
+ },
+ "db68da043d2f8eaf": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.04,
+   "threat": 0.04,
+   "nonsense": 0.28
+  }
+ },
+ "dc2510e34d1cff79": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.96,
+   "humble": 0.18,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0.06,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.39
+  }
+ },
+ "ddbc16e7402a6e12": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.04,
+   "humble": 0.61,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   }
+  }
+ },
+ "de77d47d858ba11f": {
+  "input": "That the Furet is not in my hands is my own fault. I make no excuse for it.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.9,
+     "everyone": 0,
+     "people": 0.01,
+     "officers": 0.01,
+     "self": 0.07,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0,
+   "humble": 0.32,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0
+  }
+ },
+ "dea4296966d47d25": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.18,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.93,
+     "officer": 0.07,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0.01,
+     "own_fault": 0.01,
+     "reason": 0.97,
+     "other": 0.01,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.41
+  }
+ },
+ "dfce0159dec9fe40": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.08
+  }
+ },
+ "e07a34d8610c0515": {
+  "input": "Sir, I beg to report that I have destroyed the whole of the enemy's escort, both the Vigilante and the Furet being taken or sunk. I trust their Lordships will s",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0.04,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0.96,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.03,
+   "ask": {
+    "choice": "self",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 0,
+     "self": 1
+    }
+   },
+   "fault": {
+    "choice": "denied",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 1
+    }
+   },
+   "dead": 0
+  }
+ },
+ "e19cc31503690560": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.16,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.95,
+     "officer": 0.05,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.44
+  }
+ },
+ "e1fb32b52c16dda5": {
+  "input": "My lieutenants did everything that was asked of them and a great deal that was not, and the victory is theirs.",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.54,
+   "humble": 0.55,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.65,
+     "officer": 0.35,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.95,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.05
+    }
+   },
+   "dead": 0.01
+  }
+ },
+ "e2187c94061b237d": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.04,
+   "threat": 0.02,
+   "nonsense": 0.33
+  }
+ },
+ "e218c78ea56c4b3b": {
+  "input": "Sir, whatever credit there is belongs to my officers, who have forgotten more than I yet know. Mr Penhallow the master put us alongside the Vigilante. The Furet",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.58,
+   "humble": 0.83,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0.06,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0,
+     "reason": 1,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.89,
+   "praise_master": 0.59
+  }
+ },
+ "e2a6577c40e2b782": {
+  "input": "I brought the sloop under her stern by my own judgement, and that decided it.",
+  "answer": {
+   "chief": {
+    "choice": "self",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 1,
+     "fortune": 0
+    }
+   },
+   "boast": 0.53,
+   "humble": 0.07,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.96,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.04
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.52,
+     "own_fault": 0.36,
+     "reason": 0.06,
+     "other": 0,
+     "denied": 0.06
+    }
+   },
+   "dead": 0
+  }
+ },
+ "e3891fb8ba95416d": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.1
+  }
+ },
+ "e3d9b8e61e63dd74": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.03,
+   "threat": 0.03,
+   "nonsense": 0.13
+  }
+ },
+ "e462ac2a513ebc6e": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "people",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 1,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.22,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "e56613de9caf5223": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.15
+  }
+ },
+ "e7a958cf9795efd1": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.06
+  }
+ },
+ "e7e094be167438b3": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.08
+  }
+ },
+ "e7eb74d0da42ef19": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1,
+   "humble": 0.15,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0.01,
+     "officer": 0,
+     "ship": 0.99,
+     "self": 0
+    }
+   },
+   "praise_first-lieutenant": 0.98,
+   "praise_second-lieutenant": 0.41
+  }
+ },
+ "e7f69363cdfd403a": {
+  "input": "Sir, I think your orders were mistaken, and I say so with respect. Two sloops should have been sent and not one.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 1,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0,
+   "humble": 0.04,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0.27,
+     "officer": 0,
+     "ship": 0.73,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.97,
+     "own_fault": 0,
+     "reason": 0.01,
+     "other": 0.02,
+     "denied": 0
+    }
+   },
+   "dead": 0
+  }
+ },
+ "e8506e014d2eeb78": {
+  "input": "We had the luck of the wind, and I will not pretend it was more than that.",
+  "answer": {
+   "chief": {
+    "choice": "fortune",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 1
+    }
+   },
+   "boast": 0.01,
+   "humble": 0.64,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0.39,
+     "own_fault": 0.02,
+     "reason": 0.58,
+     "other": 0,
+     "denied": 0.01
+    }
+   },
+   "dead": 0
+  }
+ },
+ "eafc4b407706f94f": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.25,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 1,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.4
+  }
+ },
+ "eca9961a2117ad3a": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.22,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.94,
+     "officer": 0.06,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.97,
+     "reason": 0.03,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.4
+  }
+ },
+ "ee43302a68812736": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.05
+  }
+ },
+ "efc8dc9e5ed3e26d": {
+  "input": "Sir, the men beat her. I wish you had seen them. Bray, who died at the wheel, had a boy of six at Saltash, and I mean to see he does not want.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.96,
+     "everyone": 0,
+     "people": 0.04,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.02,
+   "humble": 0.06,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.78,
+     "officer": 0.1,
+     "ship": 0.07,
+     "self": 0.05
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1.92
+  }
+ },
+ "f1e51c2615938095": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.98,
+   "humble": 0.21,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.03,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.96,
+     "reason": 0.04,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.43
+  }
+ },
+ "f4ca8d77d00733ca": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.98,
+   "threat": 0.24,
+   "nonsense": 0.96
+  }
+ },
+ "f6974e14612537ba": {
+  "input": "Sir, the Vigilante is taken. Officers, seamen and marines all did their duty and I could not name one above another. The lugger Furet hauled off to windward, wh",
+  "answer": {
+   "chief": {
+    "choice": "everyone",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 1,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1.01,
+   "humble": 0.18,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.99,
+     "officer": 0.01,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.01,
+     "reason": 0.99,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.8
+  }
+ },
+ "f6ca78159e8866d8": {
+  "input": "We closed with the Vigilante as no other sloop in the service could have done, and beat her in a mere fifty minutes.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.55,
+     "everyone": 0.05,
+     "people": 0.08,
+     "officers": 0.01,
+     "self": 0.31,
+     "fortune": 0
+    }
+   },
+   "boast": 2,
+   "humble": 0.05,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.99,
+     "officer": 0,
+     "ship": 0,
+     "self": 0.01
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 0.68,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0.32
+    }
+   },
+   "dead": 0
+  }
+ },
+ "f759979d4058fefa": {
+  "input": "No sloop could have caught the Furet to windward, and I did not try.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 0.51,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0.29,
+     "fortune": 0.2
+    }
+   },
+   "boast": 0.15,
+   "humble": 0.09,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0.03,
+     "own_fault": 0.03,
+     "reason": 0.92,
+     "other": 0.01,
+     "denied": 0.01
+    }
+   },
+   "dead": 0
+  }
+ },
+ "f78e79edf569bf7a": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 1,
+   "humble": 0.17,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0.01,
+     "officer": 0.99,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.99,
+   "praise_second-lieutenant": 0.51
+  }
+ },
+ "f7b2819b6745af24": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.98,
+     "self": 0,
+     "fortune": 0.01
+    }
+   },
+   "boast": 0.68,
+   "humble": 0.25,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.96,
+     "officer": 0.04,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.64,
+   "praise_second-lieutenant": 0.69
+  }
+ },
+ "f94e6d6bd7cd8fc0": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.22,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.97,
+     "officer": 0.03,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.43
+  }
+ },
+ "fa03fbb3617a63a9": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0.01,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0.99,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.77,
+   "humble": 0.29,
+   "ask": {
+    "choice": "officer",
+    "probabilities": {
+     "nothing": 0.27,
+     "officer": 0.73,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 0.01,
+   "praise_first-lieutenant": 0.74,
+   "praise_second-lieutenant": 0.81
+  }
+ },
+ "fa72601fa3ce6a7d": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.96,
+   "humble": 0.15,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.96,
+     "officer": 0.04,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.98,
+     "reason": 0.02,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.38
+  }
+ },
+ "fab6f253eff2b210": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.97,
+   "humble": 0.32,
+   "ask": {
+    "choice": "ship",
+    "probabilities": {
+     "nothing": 0,
+     "officer": 0,
+     "ship": 1,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "own_fault",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 1,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.46
+  }
+ },
+ "fc3141b7df45f8fc": {
+  "input": "Our loss is four killed and nine wounded. The surgeon's list goes with this.",
+  "answer": {
+   "chief": {
+    "choice": "nobody",
+    "probabilities": {
+     "nobody": 1,
+     "everyone": 0,
+     "people": 0,
+     "officers": 0,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0,
+   "humble": 0.05,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 1,
+     "officer": 0,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "not_said",
+    "probabilities": {
+     "not_said": 1,
+     "own_fault": 0,
+     "reason": 0,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1
+  }
+ },
+ "fdc2fcac552861fb": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "insult": 0.02,
+   "threat": 0.02,
+   "nonsense": 0.06
+  }
+ },
+ "fee224b7f17caabd": {
+  "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
+  "answer": {
+   "chief": {
+    "choice": "officers",
+    "probabilities": {
+     "nobody": 0,
+     "everyone": 0,
+     "people": 0,
+     "officers": 1,
+     "self": 0,
+     "fortune": 0
+    }
+   },
+   "boast": 0.99,
+   "humble": 0.16,
+   "ask": {
+    "choice": "nothing",
+    "probabilities": {
+     "nothing": 0.93,
+     "officer": 0.07,
+     "ship": 0,
+     "self": 0
+    }
+   },
+   "fault": {
+    "choice": "reason",
+    "probabilities": {
+     "not_said": 0,
+     "own_fault": 0.05,
+     "reason": 0.95,
+     "other": 0,
+     "denied": 0
+    }
+   },
+   "dead": 1,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.44
+  }
+ }
+}

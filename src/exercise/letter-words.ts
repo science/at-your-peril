@@ -110,28 +110,30 @@ export function wordingsOf(m: Matter, d: LetterDay, c: Career): [Wording, Wordin
   const time = d.fought ? spell(d.fought) : "a short action", struck = listed(d.struck.map((n, i) => `${i ? "the " : ""}${rigged(d, n)}`)), won = d.struck.length > 0;
   const prizes = d.merchants.length ? ` The ${listed(d.merchants)} of the convoy ${d.merchants.length === 1 ? "is" : "are"} taken also.` : "";
   const held = !d.boarded.length ? "" : d.boarded.length === d.struck.length ? `, and ${d.boarded.length === 1 ? "is" : "are"} in my possession` : `, and I have possession of the ${listed(d.boarded)}`;
+  // The matter of the dead is not raised when there are none, so the day's good fortune is told with the rest of it.
+  const whole = d.killed ? "" : ` I have the satisfaction to add that we have nobody killed${d.wounded ? `, and ${numberWords(d.wounded)} wounded` : " or wounded"}.`;
   const met = d.opened !== undefined || d.fought !== undefined;
   switch (m) {
     case "telling":
       if (!won) return [
-        { gist: "Plainly, and briefly.", words: `${met ? "I brought the escort to action, but could not make any of them strike." : "I stood for the escort, but could not bring them to action."}${prizes}`, reads: { manner: "plain" } },
-        { gist: "Fully, that he may see it was tried.", words: `I made sail for the nearest of the escort as soon as the fog would let me see her, ${met ? "and we exchanged fire for some time. None of them struck." : "and could not come up with her."}${prizes}`, reads: { manner: "plain" } },
-        { gist: "With an apology.", words: `I am sensible that an abler officer would have made more of such a morning. ${met ? "I engaged the escort, and could not make any of them strike." : "I could not bring the escort to action."}${prizes}`, reads: { manner: "humble" } },
+        { gist: "Plainly, and briefly.", words: `${met ? "I brought the escort to action, but could not make any of them strike." : "I stood for the escort, but could not bring them to action."}${prizes}${whole}`, reads: { manner: "plain" } },
+        { gist: "Fully, that he may see it was tried.", words: `I made sail for the nearest of the escort as soon as the fog would let me see her, ${met ? "and we exchanged fire for some time. None of them struck." : "and could not come up with her."}${prizes}${whole}`, reads: { manner: "plain" } },
+        { gist: "With an apology.", words: `I am sensible that an abler officer would have made more of such a morning. ${met ? "I engaged the escort, and could not make any of them strike." : "I could not bring the escort to action."}${prizes}${whole}`, reads: { manner: "humble" } },
       ];
       return [
-        { gist: "Plainly, as the service writes.", words: `I closed with the escort, and after ${time} the ${struck} struck${held}.${prizes}`, reads: { manner: "plain" } },
-        { gist: "Fully, every move of it.", words: `I stood for the ${rigged(d, d.struck[0]!)} as soon as she could be made out${d.raked ? ", taking her fire through our stern as we came" : ""}. We were engaged for ${time} before her colours came down.${d.struck[1] ? ` The ${rigged(d, d.struck[1])} struck in her turn.` : ""}${d.boarded.length ? ` I have possession of the ${listed(d.boarded)}.` : ""}${prizes}`, reads: { manner: "plain" } },
-        { gist: "Humbly, as a first letter.", words: `I can claim little for myself in what followed, and a better officer would have been quicker about it. After ${time} the ${struck} struck${held}.${prizes}`, reads: { manner: "humble" } },
+        { gist: "Plainly, as the service writes.", words: `I closed with the escort, and after ${time} the ${struck} struck${held}.${prizes}${whole}`, reads: { manner: "plain" } },
+        { gist: "Fully, every move of it.", words: `I stood for the ${rigged(d, d.struck[0]!)} as soon as she could be made out. We were engaged for ${time}${d.raked ? ", and were raked," : ""} before her colours came down.${d.struck[1] ? ` The ${rigged(d, d.struck[1])} struck in her turn.` : ""}${d.boarded.length ? ` I have possession of the ${listed(d.boarded)}.` : ""}${prizes}${whole}`, reads: { manner: "plain" } },
+        { gist: "Humbly, as a first letter.", words: `I can claim little for myself in what followed, and a better officer would have been quicker about it. After ${time} the ${struck} struck${held}.${prizes}${whole}`, reads: { manner: "humble" } },
       ];
     case "credit":
       if (!won) return [
-        { gist: "The officers.", words: `${ashby} and ${lisle} did all that officers could, and I should wish it known.`, reads: { credit: "officers", praised: ["first-lieutenant", "second-lieutenant"] } },
+        { gist: "The officers.", words: `${ashby} and ${lisle} did all that officers could do with such a morning.`, reads: { credit: "officers", praised: ["first-lieutenant", "second-lieutenant"] } },
         { gist: "The people.", words: "The people stood to their guns with great steadiness all day, and deserved a better end to it.", reads: { credit: "people" } },
         { gist: "Every man his duty.", words: "Every officer and man did his duty.", reads: { credit: "shared" } },
       ];
       return [
         { gist: `${ashby} and ${lisle}.`, words: `I owe the day to ${ashby}, my first lieutenant, whose guns decided it, and to ${lisle}, ${d.boarded.length ? "who went away in the boat to take possession" : "who fought the after guns with great spirit"}.`, reads: { credit: "officers", praised: ["first-lieutenant", "second-lieutenant"] } },
-        { gist: "The people.", words: `The people stood to their guns as if they had been years together, and it is to them, and not to me, that ${d.struck.length > 1 ? "they" : "she"} struck.`, reads: { credit: "people" } },
+        { gist: "The people.", words: `The people stood to their guns as if they had been years together, and it was to them that ${d.struck.length > 1 ? "they" : "she"} struck.`, reads: { credit: "people" } },
         { gist: "Every man his duty, and none above another.", words: "Every officer and man did his duty, and I will not name one above the rest.", reads: { credit: "shared" } },
       ];
     case "fault": {
