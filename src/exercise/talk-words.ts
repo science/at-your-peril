@@ -16,7 +16,7 @@ export type InLetter = "praised" | "named" | "leftout" | "blamed" | "unprinted";
 export type Act = "asks" | "advises" | "promises" | "asks-to-stay" | "orders" | "puts-off" | "praises" | "owns" | "criticises" | "threatens" | "jokes" | "off-subject";
 /** Which way what was said would send him. */
 export type Push = "step" | "flag" | "stay" | "none";
-export type Topic = "letter" | "offer" | "pendarves" | "money" | "ready" | "leaning" | "ship" | "lisle" | "dead" | "admiral" | "harbour" | "captain" | "other";
+export type Topic = "letter" | "offer" | "pendarves" | "money" | "ready" | "leaning" | "ship" | "lisle" | "dead" | "admiral" | "harbour" | "captain" | "wine" | "other";
 export type End = "step" | "stay" | "flag" | "hurt";
 export type MomentId = "letter" | "offer" | "money" | "doubt" | "shut" | "caught" | "word" | "opinion" | "time";
 
@@ -158,6 +158,7 @@ export const ANSWERS: Record<Topic, (s: TalkState) => string> = {
   admiral: () => "\"Sir Edmund has spoken to me once, sir. He asked me to move. I was in his light.\"",
   harbour: () => "\"That is the Ramillies, sir.\" He says it without turning his head. \"I took this chair so as not to look at her. I can hear her bell.\"",
   captain: () => "\"I have served under four, sir. You are the only one who asked me to sit down.\"",
+  wine: () => "\"Presently, sir,\" says Mr Ashby. He drinks about a teaspoonful of it, to oblige you, and puts the glass back in the same ring.",
   other: () => "\"I do not think I have an opinion on that, sir. I have not been asked for one before.\"",
 };
 
@@ -193,11 +194,26 @@ export const REPLIES: Record<Exclude<Act, "asks">, { none: (s: TalkState) => str
     step: (s) => by(s, "He has gone red to the ears. \"I wish you had told me that in April, sir,\" he says. \"I would have been unbearable all summer.\"", "\"Do you say so, sir?\" He wants to believe it, and looks at it all round, like a man buying a horse."),
     none: (s) => by(s, "\"You are very good, sir,\" he says to the table.", "\"Thank you, sir.\" He waits, in case there is some more of it."),
   },
-  owns: { none: (s) => by(s, "\"There was no need to say it, sir.\" But he picks up his glass, and drinks some of it.", "He looks at you properly, for the first time since you came in. \"No, sir,\" he says. \"Well. I had not expected that.\"") },
+  owns: { none: (s) => by(s, "\"There was no need to say it, sir.\" But he picks up his glass, and drinks some of it.", "He looks at you properly, for the first time since you came in. \"Well, sir,\" he says. \"I had not expected that.\"") },
   criticises: { none: (s) => by(s, "He takes it without moving. \"Yes, sir. I had rather be told. I only wish it were news.\"", "\"Yes, sir,\" he says. \"I had gathered there was something.\"") },
   threatens: { none: () => "Mr Ashby puts his glass down in the exact ring it came from. \"I believe I understand you, sir,\" he says." },
   jokes: { none: (s) => by(s, "He laughs, and is startled by it, and looks round to see if anybody heard.", "He smiles, a little after it is wanted.") },
   "off-subject": { none: () => "\"Yes, sir. I will see to it,\" says Mr Ashby. He waits a moment, to be sure that it has gone by." },
+};
+
+/** The same thing done a second time, when there is no other answer left to it: he has heard. Each once. */
+export const SAID_AGAIN: Record<Exclude<Act, "asks">, string> = {
+  advises: "\"Yes, sir. I have not forgotten it,\" says Mr Ashby.",
+  promises: "\"Yes, sir. I have it safe.\" He touches the breast of his coat, as though you had put it in there.",
+  "asks-to-stay": "\"I heard you the first time, sir,\" says Mr Ashby. \"I have been listening to it ever since.\"",
+  orders: "\"Aye aye, sir,\" he says again. It is exactly the same as the last one.",
+  "puts-off": "\"So I understood, sir.\"",
+  praises: "\"You said so before, sir.\" He does not seem to object to it.",
+  owns: "\"You have said it, sir, and I have heard it. I think we may leave it alone now, the pair of us.\"",
+  criticises: "\"Yes, sir,\" he says. \"You did mention it.\"",
+  threatens: "\"I understood you before, sir,\" says Mr Ashby.",
+  jokes: "He smiles again. It is the same smile.",
+  "off-subject": "\"Yes, sir,\" says Mr Ashby. \"That too.\"",
 };
 
 /** When what was said cannot be placed. */

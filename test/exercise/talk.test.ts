@@ -1,6 +1,6 @@
 /** Mr Ashby's talk in the inn (in-your-own-words.md, "The first lieutenant's scene"): how it moves and where it ends. */
 import { describe, expect, it } from "vitest";
-import { AGAIN, ANSWERS, COMING_TO_IT, ENDS, HARBOUR, LOAN, MOMENTS, PARDON, REPLIES, type Act, type Push, type TalkReading, type Topic } from "../../src/exercise/talk-words.ts";
+import { AGAIN, ANSWERS, COMING_TO_IT, ENDS, HARBOUR, LOAN, MOMENTS, PARDON, REPLIES, SAID_AGAIN, type Act, type Push, type TalkReading, type Topic } from "../../src/exercise/talk-words.ts";
 import { choose, hear, readerOf, readingOf, saying, startTalk, TALK_QUESTIONS, talkEffects, talkFrame, type Talk, type TalkReader } from "../../src/exercise/talk.ts";
 import { Rng } from "../../src/core/rng.ts";
 import { askNobody, type Answers, type Ask } from "../../src/core/questions.ts";
@@ -54,6 +54,19 @@ describe("how the talk goes", () => {
     const f = talkFrame(after(talk("blamed"), reads("asks", "none", "offer")));
     expect(f.said[0]).toBe(COMING_TO_IT({ letter: "blamed", trust: 0, killed: 0, ship: "Pelican" }));
     expect(f.beat).toBe("offer");
+  });
+
+  it("has an answer when the same thing is said to him again, once, and none is passed over in silence", () => {
+    const stay = reads("asks-to-stay", "stay", "ship");
+    const t = after(talk("leftout"), jest, stay, stay);
+    expect(text(t)).toContain(SAID_AGAIN["asks-to-stay"]);
+    expect(t.log.map((l) => l.words).join()).not.toContain(SAID_AGAIN["asks-to-stay"]);
+  });
+
+  it("drinks some of his wine when it is spoken of", () => {
+    const t = after(talk(), jest, reads("asks", "none", "wine"));
+    expect(text(t)).toMatch(/a teaspoonful of it/);
+    expect(talkFrame(t).things.find((x) => x.id === "glass")!.words).toMatch(/drunk some/);
   });
 
   it("notices that he was to go, when he is asked to stay", () => {
@@ -270,7 +283,7 @@ describe("the captain's own words, by a reader", () => {
   it("stand unread when nobody can read them", async () => {
     expect(await hear(talk(), "Well?", readerOf(askNobody))).toBeNull();
   });
-  it("read as they were marked in the trial, by its real answers (46 acts and 48 pushes of 52)", async () => {
+  it("read as they were marked in the trial, by its real answers (47 acts and 48 pushes of 52)", async () => {
     let acts = 0, pushes = 0;
     for (const l of trial) {
       const r = await readerOf((async () => l.a) as Ask)(talk("leftout"), l.text);
@@ -278,7 +291,7 @@ describe("the captain's own words, by a reader", () => {
       if (l.push.includes(r!.reading.push)) pushes++;
     }
     expect(trial).toHaveLength(52);
-    expect(acts).toBeGreaterThanOrEqual(46);
+    expect(acts).toBeGreaterThanOrEqual(47);
     expect(pushes).toBeGreaterThanOrEqual(48);
   });
   it("read by rule: a threat, a refusal, a thing put off that is advice, and what cannot be placed", () => {
@@ -294,6 +307,7 @@ describe("the captain's own words, by a reader", () => {
     expect(one("asks", 0.9, "flag", 0.9).reading).toEqual({ act: "asks", push: "none", about: "money" });
     expect(one("asks", 0.9, "none", 0.9, 0, 0.9, "money", 0.34).reading.about).toBe("other");
     expect(one("asks", 0.39, "none", 0.9).sure).toBe(false);
+    expect(one("puts-off", 0.41, "none", 0.9, 0, 0.49, "wine", 0.95)).toEqual({ sure: true, reading: { act: "asks", push: "none", about: "wine" } });
     expect(one("advises", 0.9, "none", 0.9, 0, 0.1).sure).toBe(false);
     expect(one("off-subject", 0.9, "stay", 0.9, 0, 0.1)).toEqual({ sure: true, reading: { act: "off-subject", push: "none", about: "other" } });
   });
