@@ -11,18 +11,35 @@ import { fileURLToPath } from "node:url";
 import { DAYS, eveningOf, reader } from "../../src/cli/evening.ts";
 import { frameLine, openTalk, step, type TalkAt } from "../../src/cli/talk.ts";
 import { askNobody, type Ask } from "../../src/core/questions.ts";
-import { eveningFrame, playEvening } from "../../src/exercise/evening.ts";
+import { eveningFrame, playEvening, type Evening } from "../../src/exercise/evening.ts";
+import { bodyOf, namedIn } from "../../src/exercise/letter.ts";
 import { readerOf, type TalkReader } from "../../src/exercise/talk.ts";
+import type { InLetter } from "../../src/exercise/talk-words.ts";
 import type { Frame } from "./src/main.ts";
 
 interface Scene { frame(): Frame; say(line: string): Promise<void> }
 /** Who reads what the captain writes himself; nobody, if they are left out. */
 export interface Readers { letter?: Ask | null; talk?: TalkReader | null }
 
+/**
+ * How Mr Ashby stood in the letter, once the evening is done; nothing, if the letter has cost the captain his ship, for there is no winter in her then.
+ * COPIED from `ashbyStood` in src/exercise/ashby.ts, which is on the branch of the worktree ashby-career (2026-12-23), with what that branch keeps of the
+ * letter for it (`named` and `blamed`, evening.ts, `written`). To be IMPORTED from there, and this taken out, once it is on main: there is one rule, and that is it.
+ */
+function stood(e: Evening): InLetter | undefined {
+  const l = e.career.firstLetter;
+  if (e.beat !== "done" || !l || e.career.ended) return undefined;
+  const he = "first-lieutenant", praised = l.reading.praised.includes(he);
+  const named = namedIn(bodyOf(e.said).join(" "), e.career), blamed = namedIn(l.reading.fault === "blamed" ? e.said.find((s) => s.matter === "fault")?.words ?? "" : "", e.career);
+  if (l.reading.scolded?.includes(he) || (!praised && blamed.includes(he))) return "blamed";
+  if (l.printed === "not") return "unprinted";
+  return praised ? "praised" : named.includes(he) ? "named" : "leftout";
+}
+
 function letter(day: string | null, ask: Ask | null = null): Scene {
   let e = eveningOf(DAYS.find((d) => d === day) ?? "costly");
   return {
-    frame: () => eveningFrame(e) as unknown as Frame,
+    frame: () => { const word = stood(e); return { ...eveningFrame(e), ...(word ? { stood: word } : {}) } as unknown as Frame; },
     async say(line) { e = await playEvening(e, line, ask ?? askNobody); },
   };
 }
@@ -85,6 +102,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (process.env.SLIDES_LIVE === "1" && !ask) { console.error("SLIDES_LIVE=1, but there is no key for Jev: TYPESAFE_API_KEY, or credentials/env.production in this folder."); process.exit(1); }
   standIn(at("--root", join(import.meta.dirname, "dist")), ask ? { letter: ask, talk: readerOf(ask) } : {}).listen(port, process.env.SLIDES_LIVE === "1" ? "127.0.0.1" : "0.0.0.0", () => {
     console.log(`The slideshow (Ctrl+C ends it). ${ask ? "What the captain writes himself is read by Jev, and paid for." : "Offline: nothing is sent to Jev."}`);
-    for (const [q, what] of [["day=costly", "the letter, after a costly day"], ["day=clean", "after a clean one"], ["day=unboarded", "nobody boarded"], ["day=unboarded-hole", "nobody boarded, and a shot through the cabin"], ["talk=praised", "the talk, the letter having praised him"], ["talk=named", "his name in the letter"], ["talk=leftout", "the letter having left him out"], ["talk=blamed", "the letter having blamed him"]]) console.log(`  http://localhost:${port}/?${q}`.padEnd(46), what);
+    for (const [q, what] of [["day=costly", "the letter, after a costly day"], ["day=clean", "after a clean one"], ["day=unboarded", "nobody boarded"], ["day=unboarded-hole", "nobody boarded, and a shot through the cabin"], ["talk=praised", "the talk, the letter having praised him"], ["talk=named", "his name in the letter"], ["talk=leftout", "the letter having left him out"], ["talk=blamed", "the letter having blamed him"], ["day=costly&then=rooms", "the letter, and the winter after in the rendered rooms (port 5190)"], ["day=costly&then=/?talk=", "the letter, and the winter after here"]]) console.log(`  http://localhost:${port}/?${q}`.padEnd(46), what);
   });
 }

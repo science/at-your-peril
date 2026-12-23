@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drift, layout, type Box } from "../../tools/slides/src/layout.ts";
+import { drift, layout, nearer, type Box } from "../../tools/slides/src/layout.ts";
 import { PICTURES } from "../../tools/slides/src/pictures.ts";
 
 const WINDOWS = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [1920, 1200], [2560, 1440], [1440, 1080], [2560, 1080], [3440, 1440]] as const;
@@ -50,6 +50,20 @@ describe("room for all that he said", () => {
     expect(b.pic.w).toBeLessThan(a.pic.w); expect(b.pic.w).toBeGreaterThan(a.pic.w * 0.8);
   });
   it("gives his page more of the width than the captain's", () => { const [his, mine] = layout(1920, 1080, PICTURES["inn-day"]!).split; expect(his).toBeGreaterThan(mine); });
+});
+
+describe("going to the window", () => {
+  it("brings all of it nearer, clear of the words, in any window", () => {
+    const p = PICTURES["inn-day"]!, at = { l: 0.05, t: 0, r: 0.755, b: 0.555 };
+    for (const [w, h] of WINDOWS) {
+      const l = layout(w, h, p), n = nearer(l, w, h, p, at), k = keepOn(n.pic, at);
+      expect(n.pic.w).toBeGreaterThanOrEqual(l.pic.w); expect(n.pic.w).toBeLessThanOrEqual(Math.max(3001, l.pic.w));
+      expect(k.l).toBeGreaterThanOrEqual(-1); expect(k.t).toBeGreaterThanOrEqual(-1);
+      expect(n.words).toEqual(l.words);
+      expect(l.words.x >= k.r - 1 || l.words.y >= k.b - 1, `${w} ${h}`).toBe(true);
+    }
+    expect(nearer(layout(1920, 1080, p), 1920, 1080, p, at).pic.w).toBeGreaterThan(layout(1920, 1080, p).pic.w * 1.35);
+  });
 });
 
 describe("the drift", () => {

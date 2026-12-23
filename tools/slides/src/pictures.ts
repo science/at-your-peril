@@ -39,6 +39,8 @@ export interface Picture {
   slip?: { at: [number, number][]; shot?: { x: number; y: number; r: number } };
   /** What can be looked at, each by its own outline. */
   things?: Record<string, Outline>;
+  /** The same place object for object when the light has gone: this one is mixed into it by degrees (stage.ts). */
+  late?: string;
   /** The four corners of its paper, from the top left and round with the clock. */
   sheet?: [number, number][];
 }
@@ -93,8 +95,11 @@ const TABLE: Pick<Picture, "aspect" | "place" | "keep" | "words" | "lines" | "fr
 };
 const FIRE: Glow = { x: 1.0, y: 0.42, reach: 0.34, by: "fire", gain: 0.2 };
 const CHAIR: Outline = [[0.76, 0.445], [0.785, 0.41], [0.9, 0.41], [0.942, 0.44], [0.915, 0.65], [0.932, 0.8], [0.93, 0.885], [0.83, 0.8], [0.83, 0.715], [0.77, 0.69]];
+/** The glass of the window, from its head to its sill. */
+export const WINDOW = box(0.05, 0.0, 0.755, 0.555);
 const SEEN: NonNullable<Picture["things"]> = {
-  window: box(0.05, 0.0, 0.755, 0.555), settle: [[0, 0.5], [0.04, 0.53], [0.06, 0.63], [0.12, 0.65], [0.118, 0.8], [0.09, 1], [0, 1]], chair: CHAIR,
+  window: WINDOW, flagship: [[0.18, 0.335], [0.194, 0.2], [0.25, 0.2], [0.3, 0.23], [0.319, 0.36], [0.306, 0.43], [0.188, 0.43]], hulk: [[0.553, 0.41], [0.594, 0.4], [0.625, 0.227], [0.638, 0.227], [0.668, 0.4], [0.664, 0.455], [0.556, 0.455]],
+  sloop: [[0.507, 0.355], [0.522, 0.338], [0.548, 0.336], [0.558, 0.36], [0.553, 0.382], [0.51, 0.382]], settle: [[0, 0.5], [0.04, 0.53], [0.06, 0.63], [0.12, 0.65], [0.118, 0.8], [0.09, 1], [0, 1]], chair: CHAIR,
   hat: [[0.484, 0.74], [0.525, 0.66], [0.565, 0.605], [0.61, 0.595], [0.655, 0.65], [0.688, 0.745], [0.6, 0.752]], gloves: [[0.682, 0.755], [0.72, 0.705], [0.8, 0.7], [0.83, 0.735], [0.8, 0.77], [0.69, 0.792]],
   glass: [[0.673, 0.565], [0.726, 0.565], [0.722, 0.66], [0.705, 0.68], [0.718, 0.73], [0.68, 0.73], [0.692, 0.68], [0.678, 0.65]],
   wine: [[0.336, 0.655], [0.419, 0.655], [0.408, 0.79], [0.386, 0.82], [0.412, 0.92], [0.35, 0.92], [0.372, 0.82], [0.35, 0.79]],
@@ -116,7 +121,7 @@ const MORNING: Picture = { aspect: A, place: "morning", keep: { l: 0.15, t: 0.04
 const daysOf = (name: string, p: Picture): Record<string, Picture> => Object.fromEntries(["", "-clean", "-unboarded", "-unboarded-hole"].map((d) => [name + d, p]));
 
 /** The table with his glass drunk from, and with it full (painted.ts). */
-const glassOf = (name: string, p: Picture): Record<string, Picture> => ({ [name]: p, [`${name}-full`]: p });
+const glassOf = (name: string, p: Picture, late?: string): Record<string, Picture> => ({ [name]: { ...p, ...(late ? { late } : {}) }, [`${name}-full`]: { ...p, ...(late ? { late: `${late}-full` } : {}) } });
 
 export const PICTURES: Record<string, Picture> = {
   "cabin-costly": { ...cabin(candle(0.2232, 0.557, 0.052), candle(0.6785, 0.127, 0.028), COSTLY), slip: { at: corners([555, 1100], [885, 1090], [850, 1330], [452, 1385]), shot: { x: 0.2848, y: 0.75, r: 0.066 } } },
@@ -142,14 +147,14 @@ export const PICTURES: Record<string, Picture> = {
     sheet: corners([190, 30], [1612, 40], [1640, 1412], [165, 1408]),
   },
   "inn-outside": { aspect: A, place: "street", keep: { l: 0.06, t: 0.06, r: 0.93, b: 0.93 }, words: "below", lines: 3.7, from: 0, glows: [{ x: 0.82, y: 0.25, reach: 0.12, by: "fire", gain: 0.3 }, { x: 0.845, y: 0.62, reach: 0.1, by: "candle", gain: 0.25 }] },
-  ...glassOf("inn-day", { ...TABLE, glows: [FIRE], things: SEEN }),
+  ...glassOf("inn-day", { ...TABLE, glows: [FIRE], things: SEEN }, "inn-dusk"),
   ...glassOf("inn-sailing", { ...TABLE, glows: [FIRE], things: SEEN }),
-  ...glassOf("inn-letter", { ...TABLE, glows: [FIRE], things: { ...SEEN, ...LAID } }),
+  ...glassOf("inn-letter", { ...TABLE, glows: [FIRE], things: { ...SEEN, ...LAID } }, "inn-dusk-letter"),
   ...glassOf("inn-dusk", byCandle(candle(0.4596, 0.553, 0.045))),
   ...glassOf("inn-dusk-letter", byCandle(candle(0.4596, 0.553, 0.045), { ...SEEN, ...LAID })),
   "inn-end-step": byCandle(candle(0.4594, 0.55, 0.043), { ...without("hat"), paper: [[0.432, 0.79], [0.45, 0.745], [0.492, 0.735], [0.502, 0.79], [0.46, 0.81]], chair: [[0.77, 0.68], [0.815, 0.62], [0.815, 0.415], [0.9, 0.4], [0.98, 0.42], [0.95, 0.65], [0.955, 0.92], [0.86, 0.86], [0.83, 0.72]] }),
   // The words have her topsails loosed, and the picture has not: the window is not pointed out.
-  "inn-end-flag": byCandle(candle(0.4594, 0.553, 0.043), { ...without("hat", "gloves", "window"), chair: [[0.735, 0.44], [0.8, 0.42], [0.91, 0.44], [0.912, 0.84], [0.88, 0.845], [0.84, 0.72], [0.74, 0.7]] }),
+  "inn-end-flag": byCandle(candle(0.4594, 0.553, 0.043), { ...without("hat", "gloves", "window", "flagship"), chair: [[0.735, 0.44], [0.8, 0.42], [0.91, 0.44], [0.912, 0.84], [0.88, 0.845], [0.84, 0.72], [0.74, 0.7]] }),
   "inn-end-hurt": byCandle(candle(0.4594, 0.632, 0.038), { ...without("hat"), chair: [[0.768, 0.67], [0.825, 0.62], [0.83, 0.42], [0.88, 0.415], [0.955, 0.44], [0.935, 0.65], [0.94, 0.89], [0.835, 0.82], [0.83, 0.71]] }),
   "inn-end-stay": { aspect: A, place: "window", keep: { l: 0.035, t: 0.05, r: 0.98, b: 0.975 }, words: "below", lines: 9, from: 0, flames: [candle(0.158, 0.142, 0.06)] },
 };
@@ -167,8 +172,6 @@ export function thingAt(id: string, x: number, y: number, among?: readonly strin
 }
 
 const cabinOf = (r: Shown["room"]) => (r?.ensign ? (r.hole ? "cabin-costly" : "cabin-clean") : r?.hole ? "cabin-unboarded-hole" : "cabin-unboarded");
-/** His evening is still daylight: the candle is lit at dusk, and the pictures by candlelight wait for it. */
-const dark = (h: Shown["hour"]) => (typeof h === "number" ? h >= 16.5 : h === "dusk" || h === "night");
 
 /** The picture for a frame, of those there are. `step`: how many of the sealing's steps have been done. */
 export function pictureOf(f: Shown, there: readonly string[], step = 0): string {
@@ -180,7 +183,7 @@ export function pictureOf(f: Shown, there: readonly string[], step = 0): string 
     const laid = !!f.things?.some((t) => t.id === "paper");
     // His glass is full until he drinks.
     const wine = (...ns: string[]) => first(...ns.flatMap((n) => (f.drank === false ? [`${n}-full`, n] : [n])));
-    if (dark(f.hour)) return wine(...(laid ? ["inn-dusk-letter"] : []), "inn-dusk", "inn-day");
+    // By whatever light there is: the dusk is mixed into the day's picture (hours.ts).
     if (f.harbour === "flagship-sailing") return wine("inn-sailing", "inn-day");
     return wine(...(laid ? ["inn-letter"] : []), "inn-day");
   }
@@ -200,6 +203,8 @@ export function pictureOf(f: Shown, there: readonly string[], step = 0): string 
 export function wayTo(from: string, to: string): { dark: boolean; seconds: number } {
   if (from === to) return { dark: false, seconds: 0 };
   const a = PICTURES[from]?.place, b = PICTURES[to]?.place;
+  // He has gone, and his chair is not where it was: not one melting through the other.
+  if (to.startsWith("inn-end") && b === "inn") return { dark: true, seconds: 2.8 };
   if (a === b) return { dark: false, seconds: a === "packet" ? 2.6 : 6 };
   return { dark: true, seconds: b === "window" ? 6.5 : 3.4 };
 }

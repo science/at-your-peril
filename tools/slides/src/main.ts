@@ -5,12 +5,15 @@
  */
 import type { EveningFrame, Thing } from "../../../src/exercise/evening.ts";
 import type { Part } from "../../scene/src/hands.ts";
-import { layout, type Layout } from "./layout.ts";
-import { PICTURES, pictureOf, wayTo, type Outline, type Shown } from "./pictures.ts";
-import { onto, quadToUnit } from "./quad.ts";
+import { hourOf } from "./hours.ts";
+import { layout, nearer, type Layout } from "./layout.ts";
+import { figureGoes, heldKey, inShort, offers, onPaper, signature, winterAfter } from "./matter.ts";
+import { nameAt } from "./naming.ts";
+import { PICTURES, pictureOf, wayTo, WINDOW, type Outline, type Shown } from "./pictures.ts";
+import { onto, quadToUnit, unitToQuad } from "./quad.ts";
 import { Sheet, sidesOf, slip, type Who } from "./sheet.ts";
 import { Stage } from "./stage.ts";
-import { answerLine, curly, inOrder, isAct, leaves, MOST, type Told } from "./turning.ts";
+import { answerLine, curly, inOrder, isAct, leaves, MOST, oneLine, type Told } from "./turning.ts";
 
 /** What the server sends: the evening's frame, and what the letter in open text and the talk add to it. */
 export interface Frame extends Omit<EveningFrame, "beat" | "sheet" | "answer" | "room">, Omit<Shown, "things"> {
@@ -24,6 +27,8 @@ export interface Frame extends Omit<EveningFrame, "beat" | "sheet" | "answer" | 
   own?: boolean;
   asks?: { at: number; now?: string };
   stop?: string;
+  /** At the letter's end: how it spoke of Mr Ashby, for the talk of the winter after. */
+  stood?: string;
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -42,7 +47,8 @@ const wait = (s: number) => new Promise<void>((r) => {
 /** When what stands on the page came there. A key struck twice does not go by what he has not seen. */
 let came = 0;
 const SEEN = quick ? 0 : 900, seen = () => performance.now() - came >= SEEN;
-new MutationObserver(() => { came = performance.now(); }).observe(mine, { childList: true });
+// But a wording marked is nothing new: he has it in view already.
+new MutationObserver(() => { if (!mine.classList.contains("still")) came = performance.now(); }).observe(mine, { childList: true });
 /** The words that have not begun to show yet. */
 const rising = () => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === "rise" && a.playState === "running" && Number(a.currentTime ?? 0) < Number(a.effect?.getTiming().delay ?? 0));
 /** He will not wait: the fades, the pen and the words that are coming come now. Says whether there was anything to hurry. */
@@ -72,7 +78,9 @@ async function ask(path: string, line = ""): Promise<void> {
 
 // ---------------------------------------------------------------- where things are
 
-const laid = (pic: string): Layout => layout(innerWidth, innerHeight, PICTURES[pic]!, rows);
+/** He has gone up to the window to look out. */
+let near = false;
+const laid = (pic: string): Layout => { const l = layout(innerWidth, innerHeight, PICTURES[pic]!, rows); return near ? nearer(l, innerWidth, innerHeight, PICTURES[pic]!, { l: WINDOW[0]![0], t: WINDOW[0]![1], r: WINDOW[2]![0], b: WINDOW[2]![1] }) : l; };
 let place!: Layout;
 function lay(pic: string): void {
   place = laid(pic);
@@ -139,7 +147,7 @@ function keep(text: string): void {
   const t = text.trim();
   if (t && !(frame.choices ?? []).some((c) => (sheet?.clean(c) ?? c).trim() === t)) owns = [...owns.filter((o) => o !== t), t];
 }
-/** Ways back to what he wrote himself, the last of it first. */
+/** Ways back to what he has said himself, the last of it first. */
 const kept = (but: string, go: (text: string) => void): HTMLButtonElement[] =>
   owns.filter((o) => o !== but.trim()).slice(-2).reverse().map((o) => { const b = el("button", "own", `Go back to “${o.length > 44 ? `${o.slice(0, 42).replace(/\s+\S*$/, "")} ...` : o}”`); b.onclick = () => go(o); return b; });
 function own(what: string, act: () => void, key = "Enter"): HTMLButtonElement { const b = el("button", "own", what); if (key) b.append(el("kbd", "", key)); b.onclick = act; return b; }
@@ -186,19 +194,22 @@ function sayings(): void {
   }
 }
 
+const LONG = "He will not sit through so much at one time. Something must come out before you say it.";
 /** His own words, or a wording of the three made his own. */
 function field(from: string): void {
   const t = el("textarea", "said"), note = hint("");
-  t.maxLength = MOST; t.value = from; t.spellcheck = true; t.placeholder = "Say it as you would say it to him."; t.setAttribute("aria-label", "What you say to him");
+  const more = letGo(from ? 6000 : undefined);
+  t.value = `${from}${from && more ? " " : ""}${more}`; t.spellcheck = true; t.placeholder = "Say it as you would say it to him."; t.setAttribute("aria-label", "What you say to him");
   const d = el("div"), line = el("div", "line"), send = () => {
     const s = answerLine(t.value, frame.choices ?? []);
     if (s === "=") { note.textContent = "You have not said anything yet."; return; }
+    if (oneLine(t.value).length > MOST) { note.textContent = LONG; return; }
     keep(t.value); void say(s, t.value);
   };
   d.append(deed("Say it", send, "Enter"), deed("Go back", leave, "Esc"));
   function leave(): void { keep(t.value); sayings(); }
   clear(); mine.replaceChildren(t, line, d, note);
-  t.addEventListener("input", () => { note.textContent = t.value.length >= MOST ? "He will not sit through more than this at one time. Something must come out before more goes in." : ""; });
+  t.addEventListener("input", () => { note.textContent = oneLine(t.value).length > MOST ? LONG : ""; });
   t.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) send(); } });
   back = leave;
   t.focus({ preventScroll: true }); t.setSelectionRange(from.length, from.length);
@@ -206,65 +217,121 @@ function field(from: string): void {
 
 // ---------------------------------------------------------------- the letter
 
-const HINT = "Change what you like of it on the paper.", EMPTY = "Write it on the paper.", FULL = "The sheet will take no more here. Something must come out before more goes in.", REST = "The sheet will take no more here, with the rest of the letter still to come. Something must come out before more goes in.";
-/** The part of the letter he is at, taken up where the pen left it: by a touch of the paper, too. */
+const EMPTY = "Write it on the paper.";
+/** What Mr Kitto says when the sheet will not hold it, however small it is written; and when it is more than he can send. */
+const NO_ROOM = "Mr Kitto measures what is left of the sheet against his thumb. “It will not all go on, sir, as it is. Something had better come out of it. Or it may stand, and Sir Edmund may send for his spectacles.”", TOO_LONG = "Mr Kitto turns his head to follow it round. “That is too much for one paragraph, sir. I cannot send it as it is. Something must come out.”";
+/** What he has typed with no paper open to him: it goes on the paper when it is. */
+let held = "", heldAt = 0;
+const letGo = (since = Infinity): string => { const h = performance.now() - heldAt < since ? held : ""; held = ""; return h.trimStart(); };
+/** The part of the letter he is at, opened by a touch of the paper. */
 let takeUp: (() => void) | null = null;
-/** One matter of the letter: the clerk's three wordings, any of which goes on the paper and can be changed there; or his own. */
+/**
+ * One matter of the letter: the clerk's wordings, and his own if he has written any. One that is chosen lies on the paper and is taken; its paragraph is
+ * open to be written in only when he opens it himself, and a number is never written into the letter that was meant to choose.
+ */
 function matter(): void {
-  const s = sheet!, cs = frame.choices ?? [], { at, now } = frame.asks!;
-  let insist = now !== undefined && !!frame.stop, given = now ?? "", taken = 0;
-  s.ask(frame.sheet, at, now, now === undefined ? Math.max(0, 7 - at) : 0, cs.filter((c) => !isAct(c)), { changed: () => { if (insist) document.getElementById("stand")!.firstChild!.textContent = "Let it stand"; insist = false; note(); }, full: () => note(now === undefined && at < 6 ? REST : FULL), done: stand });
-  takeUp = () => { if (!s.open!.active) upon(); };
-  if (now) { given = s.text; upon(); } else offer();
-  function offer(): void {
-    keep(s.text); s.open!.shut();
-    const { ol } = list(cs, choose);
-    mine.className = "";
-    mine.replaceChildren(ol, ...(frame.own ? [own(s.text ? "Go on with what is on the paper." : "Or write it yourself.", () => upon()), ...kept(s.text, upon)] : []));
-    onward = frame.own ? () => upon() : null; back = s.text ? () => upon() : null; tab = null;
+  const s = sheet!, cs = frame.choices ?? [], { at, now } = frame.asks!, first = now !== undefined;
+  const asked = [...his.childNodes];
+  /** `told`: the clerk has said that these words will not go on; and whether they may stand for all that. */
+  let struck = 0, open = false, acted = false, told: { words: string; may: boolean } | null = null;
+  s.ask(draftOf(frame.sheet), at, now, first ? 0 : Math.max(0, 7 - at), { changed: () => { act(); if (told && !crowded()) untell(); lower(); label(); note(""); aimPen(); }, done: stand, key: figure });
+  const given = s.text;
+  keep(given);
+  takeUp = () => { if (!open) write(); };
+  wordings();
+  /** What the clerk said has been answered, and need not stand there. */
+  function act(): void { if (acted) return; acted = true; document.body.classList.add("answered"); }
+  /** The clerk would not write it, and he has it still as it was. */
+  function insists(): boolean { return first && !!frame.stop && s.text === given; }
+  function lets(): string { return insists() || told ? "Let it stand as it is" : "Let it stand"; }
+  function label(): void { const b = document.getElementById("stand"); if (!b) return; b.firstChild!.textContent = lets(); b.hidden = !!told && !told.may; }
+  function standing(): HTMLButtonElement { return Object.assign(deed(lets(), stand, "Enter"), { id: "stand", hidden: !!told && !told.may }); }
+  /** All that it may be, with what is on the paper marked among them. */
+  function wordings(): void {
+    open = false; s.open!.shut(); stage.look = null; document.body.classList.remove("writing");
+    const os = offers(cs, owns), on = onPaper(os.map((o) => ({ ...o, words: s.clean(o.words) })), s.text), { ol, bs } = list(os.map((o) => (o.his ? `“${inShort(o.words)}”` : o.words)), choose);
+    clear(); number = choose;
+    bs.forEach((b, i) => { if (os[i]!.his) b.classList.add("his"); b.setAttribute("aria-pressed", String(i === on)); });
+    if (on < 0) mine.replaceChildren(ol, ...(frame.own ? [own("Or write it yourself.", () => write())] : []));
+    else {
+      const d = el("div", "deeds");
+      d.append(standing(), ...(frame.own ? [deed("Change it on the paper", () => write(), "Tab")] : []));
+      bs[on]!.after(d); mine.classList.add("has");
+      mine.replaceChildren(ol, ...(frame.own ? [own("Or write another yourself.", () => write(""), "")] : []));
+    }
+    onward = on < 0 ? (frame.own ? () => write() : null) : stand; tab = on < 0 || !frame.own ? null : () => write();
+    // A step back is to the paper as it was when he came to it.
+    back = s.text === given ? null : () => { untell(); lie(given); acted = false; document.body.classList.remove("answered"); wordings(); };
   }
+  /** Words laid on the paper, and nothing opened. */
+  function lie(words: string): void { const e = s.open!; e.take(words); e.shut(); lower(); }
+  /** He has come to the foot of the paper with the pen in his hand: he must see what he writes. */
+  function lower(): void { if (s.low) { s.smaller(s.onwards()); s.finish(); } }
+  function crowded(): boolean { return oneLine(s.text).length > MOST || s.needs() === null; }
+  /** It will not go on: Mr Kitto says so, where he speaks, and the paper stays open. */
+  function tell(may: boolean): void {
+    told = { words: s.text, may }; struck = performance.now() + 600;
+    if (!open) write();
+    his.replaceChildren(); put({ text: may ? NO_ROOM : TOO_LONG }); document.body.classList.remove("answered"); label();
+  }
+  function untell(): void { if (!told) return; told = null; his.replaceChildren(...asked); acted = false; act(); }
   function choose(n: number): void {
-    const c = cs[n - 1];
-    if (c === undefined) return;
-    if (isAct(c) || !frame.own) void say(String(n)); else { keep(s.text); upon(c); }
+    const os = offers(cs, owns), o = os[n - 1];
+    if (!o || busy) return;
+    if (!o.his && (isAct(o.words) || !frame.own)) { void say(String(n)); return; }
+    if (open) keep(s.text);
+    if (!open && s.text === s.clean(o.words).trim()) return;
+    struck = performance.now(); act();
+    untell(); lie(o.words);
+    wordings();
+    mine.classList.add("still");
   }
-  /** At the paper: with these words put on it, or with what is on it already. */
-  function upon(text?: string): void {
-    const e = s.open!, had = s.text;
-    taken = performance.now();
-    if (text !== undefined) {
-      e.take(text);
-      // It is not begun if it cannot be ended.
-      if (s.text !== s.clean(text).trim()) { offer(); mine.prepend(hint("There is no room left on the sheet for that one.", "hint stop")); return; }
-    } else if (had) e.again(); else e.take("");
-    clear(); mine.replaceChildren(Object.assign(deed(insist ? "Let it stand as it is" : "Let it stand", stand, "Enter"), { id: "stand" }), deed("See the wordings again", offer, "Esc"), Object.assign(hint(""), { id: "note" }));
-    note(text && had && owns.includes(had) && had !== s.text ? "What you had written is kept: see the wordings again, or Ctrl+Z." : undefined);
-    onward = stand; back = offer;
+  /** His own hand: the paragraph is open, with what is on it, or with nothing. */
+  function write(from?: string): void {
+    if (busy || !frame.own) return;
+    const e = s.open!, had = from ?? s.text, more = letGo(had ? 6000 : undefined);
+    act();
+    if (more || !had) e.take(`${had}${had && more ? " " : ""}${more}`); else if (from !== undefined) e.take(from); else e.again();
+    lower();
+    open = true; clear(); document.body.classList.add("writing");
+    mine.replaceChildren(el("p", "open", "The pen is in your hand."), hint(s.text ? "What you type goes on the paper." : EMPTY), standing(), deed("See the wordings again", leave, "Esc"), Object.assign(hint(""), { id: "note" }));
+    onward = stand; back = leave; aimPen();
   }
-  function note(text?: string): void {
-    const p = document.getElementById("note"), left = s.open?.room ?? 9;
-    if (p) p.textContent = text ?? (!s.text ? EMPTY : left < 1 && !cs.some((c) => s.clean(c).trim() === s.text) ? "The sheet is nearly full: there must be room for the rest of it." : HINT);
+  function leave(): void { untell(); keep(s.text); mine.classList.remove("still"); wordings(); }
+  function note(text: string): void { const p = document.getElementById("note"); if (p) p.textContent = text; }
+  /** A little more light where he is writing. */
+  function aimPen(): void {
+    const e = s.open, q = PICTURES[stage.id]?.sheet;
+    if (!e || !q || !open) return;
+    const [x, y] = onto(unitToQuad(q), 0.5, (e.caretY - 0.01) / ratioOf(s.who));
+    stage.look = { x, y, reach: 0.34, gain: 0.16 };
   }
   function stand(): void {
     if (!s.open || busy) return;
     // A key struck twice: he has not seen yet what the first did.
-    if (performance.now() - taken < 350) return;
+    if (performance.now() - struck < 350) return;
     if (!s.text) { note("There is nothing on the paper yet."); return; }
-    // A bare figure is no passage of a letter: it was meant for the wordings.
-    const n = /^[1-9]$/.test(s.text) ? Number(s.text) : 0;
-    if (n && n <= cs.length) { choose(n); return; }
+    // He typed on, thinking that the paper was open: it is opened, and nothing of that is lost.
+    if (!open && frame.own && held.trim().length > 2) { write(); return; }
     keep(s.text);
-    const line = answerLine(s.text, cs.map((c) => s.clean(c)), insist && s.text === given);
     s.finish();
-    void say(line);
+    const long = oneLine(s.text).length > MOST, stands = !long && told?.words === s.text, size = long ? null : s.needs(stands);
+    if (size === null) { tell(!long); return; }
+    const go = () => void say(answerLine(s.text, cs.map((c) => s.clean(c)), insists()));
+    if (size >= s.size) { go(); return; }
+    // The sheet will hold it if the whole is written smaller: he takes another, and does it once.
+    busy = true;
+    void changed(() => { s.smaller(size); s.open!.shut(); s.finish(); stage.papers = s.papers; }).then(() => { busy = false; go(); });
   }
-  // The key that chose a wording, struck twice, is not for the paper; nor is a number struck as soon as an empty paper is before him.
-  document.getElementById("field")!.onkeydown = (e) => {
-    if (!/^[1-9]$/.test(e.key) || e.ctrlKey || e.altKey || performance.now() - taken > (s.text ? 700 : 1500)) return;
+  // On an empty paper a number still chooses: nobody begins a paragraph with one.
+  function figure(e: KeyboardEvent): void {
+    if (!/^[1-9]$/.test(e.key) || e.ctrlKey || e.altKey || figureGoes({ open, text: s.text }) === "paper") return;
     e.preventDefault(); e.stopPropagation();
-    if (!s.text && !e.repeat) choose(Number(e.key));
-  };
+    if (!e.repeat) choose(Number(e.key));
+  }
 }
+/** The letter as he drafts it: his name is not on it until he signs. */
+const draftOf = (parts: Part[]): Part[] => signature(parts).letter;
 
 /** A paper's height over its width, as it lies in its picture. */
 function ratioOf(who: Who): number {
@@ -293,27 +360,46 @@ function ready(): void { busy = false; stage.hurried = false; }
 /** His letter lies folded on the table until he opens it. */
 function sealed(open: () => Promise<void>): void { only("Open it", () => { if (!busy) void open(); }); }
 
-/** How many sides of the admiral's letter have been read: they are not written again. */
-let reached = 0;
-/** His letter a side at a time: his hand keeps its size, and the paper is turned over. */
-async function answered(ss: Part[][], k: number): Promise<void> {
-  paper("admiral", ss[k]!, k < reached ? 0 : k ? 9 : 16);
-  reached = Math.max(reached, k + 1);
-  await written();
-  ready();
+/** The admiral's letter, once it has come, and the picture it is read in. */
+let admirals: { ss: Part[][]; at: string } | null = null;
+/** It is taken out of his papers again, and put back. */
+async function reread(): Promise<void> {
+  if (busy || !admirals) return;
+  const home = stage.id, { ss, at } = admirals;
+  busy = true; clear(); mine.replaceChildren(); rows = undefined;
+  await turn(at, () => { paper("admiral", ss[0]!, 0); stage.soft = 1; });
+  answered(ss, 0, () => void (async () => {
+    if (busy) return;
+    busy = true; clear(); mine.replaceChildren();
+    await turn(home); await read(frame.lines); ready(); again();
+  })());
+}
+/** His letter a side at a time: his hand keeps its size, and the paper is turned over. It was written days ago, and only comes into focus. */
+function answered(ss: Part[][], k: number, away: () => void = () => void say("")): void {
+  ready(); admirals = { ss, at: k % 2 ? admirals?.at ?? "cabin-answer" : stage.id };
   if (k < ss.length - 1) { only("Turn it over", () => void over(k + 1)); return; }
-  only(DONE.answer!);
+  only(DONE.answer!, away);
   if (!k) return;
   const b = own("Read the other side again.", () => void over(k - 1), "Esc");
   back = () => void over(k - 1); mine.append(b);
   async function over(to: number): Promise<void> {
     if (busy) return;
     clear(); mine.replaceChildren(); busy = true;
-    await turn(to % 2 ? "cabin-answer-over" : "cabin-answer", () => paper("admiral", to < reached ? ss[to]! : [], 0));
-    await answered(ss, to);
+    await turn(to % 2 ? "cabin-answer-over" : "cabin-answer", () => { paper("admiral", ss[to]!, 0); stage.soft = 1; });
+    answered(ss, to, away);
   }
 }
 
+/** He puts his name to the clerk's copy, in his own hand. */
+function signing(name: string): void {
+  only("Put your name to it", () => void (async () => {
+    if (busy) return;
+    clear(); mine.replaceChildren(); busy = true;
+    sheet!.sign(name, quick || calm);
+    await written(); await wait(0.6);
+    ready(); sealing(0);
+  })());
+}
 /** The sealing, a step at a time. */
 function sealing(k: number): void {
   const steps = frame.steps ?? [], next = steps[k];
@@ -339,14 +425,15 @@ const around = (at: Outline) => { const xs = at.map((p) => p[0]), ys = at.map((p
 /** Each has its own outline in the picture, to be pointed at; its name stands outside of that, or the outline would cut it. */
 function things(on: boolean): void {
   const at = PICTURES[stage.id]?.things ?? {}, seen = on ? (frame.things ?? []).filter((t) => at[t.id]) : [];
-  looked = "";
+  looked = ""; point(null);
   $("things").replaceChildren(...seen.map((t) => {
     const d = el("div"), b = el("button"), { x, y, w, h } = around(at[t.id]!);
     // The smaller lies over the larger.
     d.style.zIndex = String(Math.round(100 - 90 * Math.min(1, w * h * 3))); d.dataset.id = t.id;
     b.style.clipPath = `polygon(${at[t.id]!.map(([u, v]) => `${(((u - x) / w) * 100).toFixed(1)}% ${(((v - y) / h) * 100).toFixed(1)}%`).join()})`;
     b.setAttribute("aria-label", t.name); b.onclick = () => look(t);
-    d.append(b, el("span", "", t.name));
+    b.onfocus = () => { if (b.matches(":focus-visible")) point(t.id, true); }; b.onblur = () => point(null);
+    d.append(b);
     return d;
   }));
   aim();
@@ -358,12 +445,41 @@ function aim(): void {
     const { x, y, w, h } = around(at[d.dataset.id!]!);
     Object.assign(d.style, { left: `${b.x + x * b.w}px`, top: `${b.y + y * b.h}px`, width: `${w * b.w}px`, height: `${h * b.h}px` });
   }
+  beside();
 }
+/** The name of the one thing he points at, or has gone to by the keys: beside it, with a little light on the thing; and gone when he has been still for a while. */
+let named: string | null = null, stilled = 0;
+function point(id: string | null, stays = false): void {
+  clearTimeout(stilled);
+  const t = id === null ? undefined : (frame?.things ?? []).find((x) => x.id === id), at = t && PICTURES[stage.id]?.things?.[t.id], tag = $("name");
+  if (!t || !at) { named = null; tag.classList.remove("shown"); stage.look = null; return; }
+  if (named !== t.id) tag.replaceChildren(t.name, ...(stays ? [el("kbd", "", "Enter")] : []));
+  named = t.id; tag.classList.add("shown"); lit(t.id, at); beside();
+  if (!stays) stilled = window.setTimeout(() => { tag.classList.remove("shown"); stage.look = null; named = null; }, 2000);
+}
+function lit(_id: string, at: Outline): void { const { x, y, w, h } = around(at), a = PICTURES[stage.id]!.aspect; stage.look = { x: x + w / 2, y: y + h / 2, reach: Math.min(0.3, 0.05 + 0.6 * Math.max(w * a, h)), gain: w * h > 0.2 ? 0 : 0.42 }; }
+function beside(): void {
+  const b = stage.box(), at = named && PICTURES[stage.id]?.things?.[named], tag = $("name");
+  if (!b || !at) return;
+  const box = (o: Outline) => { const { x, y, w, h } = around(o); return { x: b.x + x * b.w, y: b.y + y * b.h, w: w * b.w, h: h * b.h }; }, all = PICTURES[stage.id]!.things!;
+  // A ship's name lies on the water under her, whatever else is there.
+  const others = OUTSIDE.includes(named!) ? [] : (frame.things ?? []).filter((t) => t.id !== named && all[t.id] && !["window", "chair"].includes(t.id)).map((t) => box(all[t.id]!));
+  const n = nameAt(box(at), { w: tag.offsetWidth, h: tag.offsetHeight }, innerWidth, innerHeight, place.words, others);
+  Object.assign(tag.style, { left: `${n.x}px`, top: `${n.y}px` });
+}
+addEventListener("pointermove", (e) => {
+  const id = (e.target as Element).closest?.<HTMLElement>("#things > div")?.dataset.id ?? null;
+  if (id || named && !document.activeElement?.closest("#things")) point(id);
+});
 let looking: (() => void) | null = null, looked = "";
+const OUTSIDE = ["window", "flagship", "sloop", "hulk"];
+function goTo(window_: boolean): void { if (near === window_ || window_ && PICTURES[stage.id]!.place !== "inn") return; near = window_; stage.lay(laid, false); }
 /** The words about a thing stand where the other's were, until he looks away. */
 function look(t: Thing): void {
-  if (!looking) { const kept = [...his.childNodes]; looking = () => { his.replaceChildren(...kept); looking = null; looked = ""; keys(); }; }
+  if (!looking) { const kept = [...his.childNodes]; looking = () => { his.replaceChildren(...kept); looking = null; looked = ""; goTo(false); keys(); }; }
   looked = t.id; keys();
+  // To the window, and back from it when he looks at what is in the room.
+  if (OUTSIDE.includes(t.id)) { if (t.id === "window") goTo(true); } else goTo(false);
   put({ text: t.words });
 }
 
@@ -371,9 +487,10 @@ function look(t: Thing): void {
 
 async function say(line: string, spoken = ""): Promise<void> {
   if (busy) return;
-  busy = true; clear(); looking?.(); takeUp = null;
+  busy = true; held = ""; clear(); looking?.(); takeUp = null; stage.look = null;
   things(false); past(false);
   if (frame.where === "inn" && spoken) mine.replaceChildren(el("p", "spoken wait", spoken.trim())); else if (line[0] === "=") mine.replaceChildren(el("p", "spoken wait")); else mine.replaceChildren();
+  document.body.classList.remove("writing");
   const text = sheet?.text ?? "";
   sheet?.open?.shut();
   try { await ask(`/evening/say?id=${id}`, line); } catch { lost(line, spoken); return; }
@@ -383,6 +500,7 @@ async function say(line: string, spoken = ""): Promise<void> {
     const back = text && line[0] !== "(" ? frame.sheet.find((p) => p.kind === "body" && sheet!.clean(p.words).replace(/\s+/g, " ").trim() === text.replace(/\s+/g, " ")) : undefined;
     sheet.settle(back?.words ?? null);
   }
+  document.body.classList.remove("answered");
   await play();
 }
 function lost(line: string, spoken: string): void {
@@ -405,8 +523,9 @@ async function play(): Promise<void> {
   busy = true; stage.hurried = false; step = 0; stage.dim = 1;
   // His words could not be taken, and why: everything stands as it was, and he may say it otherwise.
   if (frame.where === "inn" && frame.stop && his.childElementCount) { ready(); sayings(); things(true); return; }
+  if (frame.where === "inn") stage.hour = hourOf(frame, (frame.log ?? []).filter((l) => l.who && l.who !== frame.speaker).length, (frame.told ?? []).some((l) => /the candle/.test(l.words)) || stage.hour.candle > 0);
   const to = pictureOf(frame, there), inn = frame.where === "inn", who: Who = frame.answer ? "admiral" : frame.hand ?? "captain";
-  const mending = frame.asks?.now !== undefined, parts = frame.answer ?? (frame.asks && !mending ? frame.sheet.filter((p, i) => i < frame.asks!.at || p.kind === "body") : frame.sheet), dark = to !== stage.id && wayTo(stage.id, to).dark, hand = !inn && PICTURES[to]!.sheet;
+  const mending = frame.asks?.now !== undefined, letter = draftOf(frame.sheet), parts = frame.answer ?? (frame.asks && !mending ? letter.filter((p, i) => i < frame.asks!.at || p.kind === "body") : letter), dark = to !== stage.id && wayTo(stage.id, to).dark, hand = !inn && PICTURES[to]!.sheet;
   if (dark) rows = undefined;
   const lying = PICTURES[to]!.slip;
   if (lying && frame.list.length && !stage.id) stage.papers = slip(frame.list, lying.at, PICTURES[to]!.aspect, lying.shot);
@@ -421,27 +540,30 @@ async function play(): Promise<void> {
     await read(now, me && me.who && me.who !== frame.speaker ? [{ text: me.words, cls: "me" }] : []);
     // What came of it is told days after, and the room goes down before that.
     if (after.length) {
+      // What he has left behind him may be looked at first.
+      things(true);
       await onwards("Go on", 8);
+      looking?.(); things(false);
       words.classList.add("quiet"); stage.dim = 0.1; await wait(2.2);
       his.replaceChildren(); words.classList.remove("quiet"); await read(after);
     }
     await wait(0.9);
     ready();
-    things(true);
+    if (!over) things(true);
     if (frame.choices) sayings(); else if (over) again(); else only("Go on");
     return;
   }
   if (!hand) await read(lines); else put(...lines.map((text) => ({ text })), { text: frame.stop ?? "" }, { text: frame.stop ? "" : frame.question ?? "", cls: "asks" });
   if (frame.beat === "answer") {
-    const ss = sidesOf("admiral", parts, ratioOf("admiral")), open = async () => { busy = true; clear(); mine.replaceChildren(); reached = 0; await answered(ss, 0); };
-    if (hand) { await open(); return; }
+    const ss = sidesOf("admiral", parts, ratioOf("admiral")), written_ = () => { paper("admiral", ss[0]!, 0); stage.soft = 1; };
+    if (hand) { written_(); answered(ss, 0); return; }
     await wait(1); ready();
-    sealed(async () => { busy = true; clear(); mine.replaceChildren(); step = 1; const at = pictureOf(frame, there, 1); rows = undefined; await turn(at, () => paper("admiral", [], 0)); await open(); });
+    sealed(async () => { busy = true; clear(); mine.replaceChildren(); step = 1; const at = pictureOf(frame, there, 1); rows = undefined; await turn(at, written_); answered(ss, 0); });
     return;
   }
   if (hand && !mending) { paper(who, parts, who === "clerk" || !sheet!.blank ? 0 : 6); await written(); } else if (!hand) await wait(1);
   ready();
-  if (frame.steps) sealing(0);
+  if (frame.steps) signing(signature(frame.sheet).name);
   else if (frame.asks) matter();
   else if (frame.choices) { const { ol } = list(frame.choices, (n) => void say(String(n))); mine.replaceChildren(ol); }
   else if (!over) only(DONE[frame.beat] ?? "Go on", undefined, frame.beat === "about" ? "Or look about you first: point at a thing, or press Tab." : "");
@@ -449,7 +571,14 @@ async function play(): Promise<void> {
   things(frame.beat === "about");
   if (frame.beat === "about") tab = () => $("things").querySelector("button")?.focus();
 }
-function again(): void { clear(); only("From the beginning", () => location.reload()); (mine.firstElementChild as HTMLElement).style.setProperty("--n", "9"); }
+/** The end: and from the letter's, the winter after, if the address says where that is. */
+function again(): void {
+  clear();
+  const winter = winterAfter(query.get("then"), frame.stood, location.href), begin_ = () => location.reload();
+  if (winter) { const go = () => { location.href = winter; }; only("The winter after", go); } else only("From the beginning", begin_);
+  if (admirals) mine.append(deed("Read his letter again", () => void reread()));
+  if (winter) mine.append(deed("From the beginning", begin_));
+  (mine.firstElementChild as HTMLElement).style.setProperty("--n", "9"); }
 
 // ---------------------------------------------------------------- all that has passed
 
@@ -476,6 +605,10 @@ addEventListener("keydown", (e) => {
   const at = document.activeElement, typing = at instanceof HTMLTextAreaElement;
   if (e.key === "Escape") { if (!$("past").hidden) past(false); else if (looking) looking(); else back?.(); e.preventDefault(); return; }
   if (!$("past").hidden) return;
+  if (!typing && frame && (busy || frame.own)) {
+    const now = performance.now(), h = heldKey(held, e.key, now - heldAt);
+    if (h !== null) { e.preventDefault(); held = h; heldAt = now; return; }
+  }
   if (!typing && /^[1-9]$/.test(e.key)) { e.preventDefault(); if (!e.repeat) number?.(Number(e.key)); return; }
   if (e.key === "Tab" && !e.shiftKey && tab && (at === document.body || at?.getAttribute("aria-pressed") === "true")) { e.preventDefault(); tab(); return; }
   if (/^Arrow(Up|Down)$/.test(e.key) && !typing) {
@@ -493,7 +626,7 @@ addEventListener("keydown", (e) => {
   if (rising().length || sheet?.writing && !sheet.open || !onward) hurry(); else if (seen()) onward();
 });
 /** The paper under the pointer, while a part of the letter is being written: in widths of it. */
-function onPaper(e: PointerEvent): { x: number; y: number } | null {
+function pointed(e: PointerEvent): { x: number; y: number } | null {
   const b = stage.box(), q = PICTURES[stage.id]?.sheet;
   if (!b || !q || !sheet?.open || busy) return null;
   const [u, v] = onto(quadToUnit(q), (e.clientX - b.x) / b.w, (e.clientY - b.y) / b.h);
@@ -501,14 +634,14 @@ function onPaper(e: PointerEvent): { x: number; y: number } | null {
 }
 addEventListener("pointerdown", (e) => {
   if (e.button || (e.target as Element).closest?.("button, textarea, #past")) return;
-  const p = onPaper(e);
-  if (p && frame.own) { e.preventDefault(); takeUp?.(); sheet!.open!.press(p.x, p.y, e.detail, e.shiftKey); return; }
+  const p = pointed(e);
+  if (p && frame.own && takeUp) { e.preventDefault(); takeUp(); sheet!.open!.press(p.x, p.y, e.detail, e.shiftKey); return; }
   // Nothing is there: what is on its way is hurried, and the words about a thing are put away.
   if (!hurry() && !p) looking?.();
 });
 // The field that has the letter's keys keeps them, wherever on the page he presses.
 addEventListener("mousedown", (e) => { if (sheet?.open?.active && !(e.target as Element).closest?.("button")) e.preventDefault(); });
-addEventListener("pointermove", (e) => { const p = onPaper(e); $("stage").style.cursor = p ? "text" : ""; if (p && e.buttons) sheet!.open!.drag(p.x, p.y); });
+addEventListener("pointermove", (e) => { const p = pointed(e); $("stage").style.cursor = p ? "text" : ""; if (p && e.buttons) sheet!.open!.drag(p.x, p.y); });
 addEventListener("pointerup", () => sheet?.open?.release());
 
 // ---------------------------------------------------------------- the clock, and the beginning
@@ -530,7 +663,7 @@ const NOBODY = "There is nobody here to read words of your own, so you will choo
 async function begin(): Promise<void> {
   there = (await (await fetch("./pictures/there.json")).json()) as string[];
   await document.fonts.load("20px Fell"); await document.fonts.load("italic 20px Fell");
-  const which = new URLSearchParams([...query].filter(([k]) => k !== "quick"));
+  const which = new URLSearchParams([...query].filter(([k]) => k !== "quick" && k !== "then"));
   await ask(`/evening/new?${which}`);
   requestAnimationFrame(draw);
   const inn = frame.where === "inn", first = pictureOf(frame, there), title = $("title"), [where, ...when] = frame.place.split(/, (?=an? |[A-Z][a-z]+ \d)/);

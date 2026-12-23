@@ -54,6 +54,14 @@ export function layout(W: number, H: number, p: Picture, lines = p.lines): Layou
   return done({ x: (W - w) / 2, y, w, h }, { x: (W - wide) / 2, y: top, w: wide, h: H - top - 1.1 * font }, false, W - 2 * pad >= 52 * font ? 2 : 1);
 }
 
+/** The picture brought nearer until this part of it (left, top, right, bottom) fills what the words leave of the window; `most`: no wider than this, or it goes soft. */
+export function nearer(l: Layout, W: number, H: number, p: Picture, at: { l: number; t: number; r: number; b: number }, most = 3000): Layout {
+  const rw = l.beside ? l.words.x - l.font : W, rh = l.beside ? H : l.words.y - 0.9 * l.font, bw = at.r - at.l, bh = at.b - at.t;
+  const h = Math.max(l.pic.h, Math.min(rh / bh, rw / (p.aspect * bw), most / p.aspect)), w = h * p.aspect;
+  const x = Math.min(0, Math.max(rw - w, rw / 2 - ((at.l + at.r) / 2) * w)), y = Math.min(0, rh / 2 - ((at.t + at.b) / 2) * h);
+  return { ...l, pic: { x, y, w, h }, fade: { l: x > 0.5 ? 0.07 : 0, t: 0, r: x + w < W - 0.5 ? 0.07 : 0, b: y + h < H - 0.5 ? 0.07 : 0 } };
+}
+
 /** The picture a while after it was laid: a little larger, and back again, about the edge nearest the words. */
 export function drift(l: Layout, p: Picture, seconds: number): Box {
   const s = 1 + GROWS[p.words] * (1 - Math.cos((2 * Math.PI * seconds) / TURN)) / 2, { x, y, w, h } = l.pic;

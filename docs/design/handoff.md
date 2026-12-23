@@ -638,6 +638,11 @@ be quicker. Not tried.
   `npx vite build --config tools/slides/vite.config.ts` builds; `npx tsx tools/slides/stand-in.ts [--port 5182]` serves, at `/?day=costly` or `/?talk=named`.
 - **Where things are.** `pictures.ts` says which picture a frame shows and where its things lie; `sheet.ts` draws the hands on paper that lies aslant (`quad.ts`); `turning.ts` keeps his words
   while he changes them; `layout.ts` finds room for the words beside or under the picture; `walk.ts` is the candle's flicker.
+- **The paper never stops him** (third making, from the players' reports). The whole letter is set once in a smaller hand when a long passage needs it; if there is still no room Mr Kitto says so
+  (`NO_ROOM`, and `TOO_LONG` for a passage past the engine's 1,200 letters, which the engine would cut without a word). A number key chooses a wording and is never typed into one; what is typed before
+  the paper is open is held and put in. The evening at the inn falls by degrees over all the answers (`hours.ts`), and names come up beside their things (`naming.ts`).
+- **The two joined:** `/?day=costly&then=<the rooms' address>` ends the letter with "The winter after" and leads to the talk in the rooms, with how Mr Ashby was spoken of (`stood()` in
+  `stand-in.ts`, a copy of `ashbyStood`, to be the import once that is on `main`).
 - **To look at it:** `npx tsx tools/slides/shoot.ts <folder> day=costly --size 1920x1080` plays it through, keeps a picture of each step and measures the contrast of the words. The browser tests
   need `SLIDES_E2E=1` and a built page.
 - **Found:** a picture cannot be changed in one thing without all of it changing, so the ink-pot is not the same in the cabin and on the desk. What differs from day to day is better painted out of

@@ -84,7 +84,7 @@ for (let turns = 0; turns < 60; turns++) {
   if (!ask) { const text = await page.evaluate(() => document.getElementById("words")!.textContent); await page.keyboard.press("Enter"); await page.waitForFunction((x) => document.getElementById("words")!.textContent !== x, text, { timeout: 8000 }).catch(() => {}); continue; }
   const a = answers.shift() ?? "1", was = await page.evaluate(() => JSON.stringify((window as any).slides.frame));
   if (a[0] === "=") { await page.keyboard.press("Enter"); await page.keyboard.type(a.slice(1)); await snap(`${b}-own`); await page.keyboard.press("Enter"); }
-  else if (a[0] === "~") { await page.keyboard.press(a[1]!); await page.waitForTimeout(300); if (which.startsWith("talk")) await page.keyboard.press("Tab"); await page.keyboard.type(a.slice(2)); await snap(`${b}-changed`); await page.keyboard.press("Enter"); }
+  else if (a[0] === "~") { await page.keyboard.press(a[1]!); await page.waitForTimeout(300); await page.keyboard.press("Tab"); await page.keyboard.press("End"); await page.keyboard.type(a.slice(2)); await snap(`${b}-changed`); await page.keyboard.press("Enter"); }
   else { await page.keyboard.press(a); await page.waitForTimeout(300); if (await page.evaluate((x) => JSON.stringify((window as any).slides.frame) === x, was)) { await settled(); await snap(`${b}-taken`); await page.keyboard.press("Enter"); } }
   await page.waitForFunction((x) => JSON.stringify((window as any).slides.frame) !== x, was, { timeout: 8000 }).catch(() => console.log("no change after", a));
 }

@@ -33,10 +33,13 @@ const NEWS: Paint[] = [
   { shape: px(...([[84, 200], [105, 176], [250, 172], [470, 126], [494, 130], [816, 288], [826, 322], [700, 360], [362, 424], [334, 412], [84, 235]] as [number, number][]).map(([x, y]): [number, number] => [1200 + x, 980 + y])), soft: 0.002, fill: { from: "inn-dusk", ...ALL } },
   { shape: letterAt(5, 7), soft: 0.004, fill: "dark", over: 0.42 }, { shape: letterAt(), soft: 0.0007, fill: { from: "inn-dusk-letter", ...ALL } },
 ];
+/** The spectacles, where the page's words lie: gone into the dark of the table. */
+const SPECTACLES: Paint = { shape: px([1850, 545], [2010, 535], [2250, 590], [2350, 690], [2340, 770], [2180, 790], [1990, 730], [1850, 665]), soft: 0.009, fill: "dark" };
 /** The back of Sir Edmund's sheet: the folds and the broken seal the other way about, and the table where the seal was. */
 const OVER: Paint[] = [
+  SPECTACLES,
   { shape: px([1600, 590], [1730, 590], [1730, 870], [1620, 870]), soft: 0.002, fill: { of: box(1655, 880, 110, 290), to: box(1622, 585, 110, 290) } },
-  { shape: px([196, 41], [900, 36], [1614, 24], [1618, 400], [1630, 700], [1642, 1180], [1639, 1394], [1000, 1407], [172, 1413], [168, 1100], [174, 862], [150, 832], [118, 792], [95, 725], [106, 680], [128, 640], [158, 611], [182, 600], [190, 300]), soft: 0.0009, fill: { flip: true, of: box(0, 0, 1808, 1440), to: box(0, 0, 1808, 1440) } },
+  { shape: px([196, 41], [900, 36], [1614, 24], [1618, 400], [1630, 700], [1642, 1180], [1639, 1394], [1000, 1407], [172, 1413], [168, 1100], [174, 862], [150, 832], [118, 792], [95, 725], [106, 680], [128, 640], [158, 611], [182, 600], [190, 300]), soft: 0.0009, fill: { from: "cabin-answer", flip: true, of: box(0, 0, 1808, 1440), to: box(0, 0, 1808, 1440) } },
 ];
 /** The device of his seal: an anchor. */
 const DEVICE: Pressed = { wide: 5, lines: (() => {
@@ -51,7 +54,7 @@ export const PAINTED: Record<string, { from: string; paint: Paint[]; pressed?: P
   ...["cabin-folded", "cabin-wax"].flatMap((n) => packet(n, SHOT, COLOURS)),
   ["cabin-sealed", { from: "cabin-sealed", paint: [], pressed: DEVICE }], ...packet("cabin-sealed", SHOT, COLOURS).map(([n, p]): [string, { from: string; paint: Paint[]; pressed: Pressed }] => [n, { ...p, pressed: DEVICE }]),
   ...["inn-day", "inn-sailing", "inn-letter", "inn-dusk"].map((n): [string, { from: string; paint: Paint[] }] => [`${n}-full`, { from: n, paint: [WINE] }]),
-  ["cabin-answer-over", { from: "cabin-answer", paint: OVER }],
+  ["cabin-answer", { from: "cabin-answer", paint: [SPECTACLES] }], ["cabin-answer-over", { from: "cabin-answer", paint: OVER }],
   ["inn-dusk-letter", { from: "inn-dusk-letter", paint: NEWS }], ["inn-dusk-letter-full", { from: "inn-dusk-letter", paint: [...NEWS, WINE] }],
   ...packet("cabin-cover", SHOT_ABOVE, COLOURS_ABOVE),
   ["cabin-morning", { from: "mix/morning-clean", paint: [] }], ["cabin-morning-mended", { from: "mix/morning-costly", paint: [] }],

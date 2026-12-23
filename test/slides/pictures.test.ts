@@ -35,26 +35,24 @@ describe("which picture a frame shows", () => {
     expect([day(room, "done"), day(costly, "done")]).toEqual(["cabin-morning-away", "cabin-morning-mended-away"]);
     expect(pictureOf(frame({ beat: "answer", room }), ["cabin-answer"])).toBe("cabin-answer");
   });
-  it("shows the inn by the hour and by what the flagship does", () => {
+  it("shows the inn by day, with the dusk to be mixed into it, and by what the flagship does", () => {
     const inn = (f: Partial<Shown>) => pictureOf(frame({ where: "inn", beat: "money", drank: true, ...f }), all);
     expect(inn({})).toBe("inn-day");
-    expect(inn({ hour: 15.5 })).toBe("inn-day");
-    expect(inn({ hour: "dusk" })).toBe("inn-dusk");
-    expect(inn({ hour: 19.5 })).toBe("inn-dusk");
+    expect(inn({ hour: "dusk" })).toBe("inn-day");
+    for (const [day, late] of [["inn-day", "inn-dusk"], ["inn-day-full", "inn-dusk-full"], ["inn-letter", "inn-dusk-letter"], ["inn-letter-full", "inn-dusk-letter-full"]]) expect(PICTURES[day!]!.late).toBe(late);
+    for (const p of Object.values(PICTURES)) if (p.late) expect(PICTURES[p.late]!.flames).toBeDefined();
     expect(inn({ hour: "day", harbour: "flagship-sailing" })).toBe("inn-sailing");
-    expect(inn({ hour: "dusk", harbour: "flagship-sailing" })).toBe("inn-dusk");
   });
-  it("lays his letter on the table once it is among the things there, by day and at dusk", () => {
+  it("lays his letter on the table once it is among the things there", () => {
     const things = [{ id: "paper", name: "a letter", words: "It opens by itself." }], room = undefined, drank = true;
     expect(pictureOf(frame({ where: "inn", drank, beat: "offer", things, room }), all)).toBe("inn-letter");
     expect(pictureOf(frame({ where: "inn", drank, beat: "money", things, hour: "evening" }), all)).toBe("inn-letter");
-    expect(pictureOf(frame({ where: "inn", drank, beat: "money", things, hour: "dusk" }), all)).toBe("inn-dusk-letter");
-    expect(pictureOf(frame({ where: "inn", drank, beat: "money", things, hour: "dusk" }), all.filter((x) => x !== "inn-dusk-letter"))).toBe("inn-dusk");
+    expect(pictureOf(frame({ where: "inn", drank, beat: "money", things }), all.filter((x) => x !== "inn-letter"))).toBe("inn-day");
   });
   it("has his glass full until he drinks", () => {
     const inn = (f: Partial<Shown>) => pictureOf(frame({ where: "inn", beat: "money", room: undefined, ...f }), all), things = [{ id: "paper", name: "a letter", words: "" }];
     expect([inn({ drank: false }), inn({ drank: true })]).toEqual(["inn-day-full", "inn-day"]);
-    expect([inn({ drank: false, things, hour: "dusk" }), inn({ drank: true, things, hour: "dusk" })]).toEqual(["inn-dusk-letter-full", "inn-dusk-letter"]);
+    expect([inn({ drank: false, things, hour: "dusk" }), inn({ drank: true, things, hour: "dusk" })]).toEqual(["inn-letter-full", "inn-letter"]);
     expect(pictureOf(frame({ where: "inn", beat: "money", drank: false }), ["inn-day"])).toBe("inn-day");
   });
   it("shows how he left the table, from the frame that says which way it went", () => {
@@ -69,6 +67,9 @@ describe("how one picture gives way to the next", () => {
     const w = wayTo("inn-day", "inn-dusk");
     expect(w.dark).toBe(false);
     expect(w.seconds).toBeGreaterThanOrEqual(5);
+  });
+  it("goes by way of the dark when Mr Ashby has gone, and quickly", () => {
+    for (const end of ["step", "flag", "hurt"]) { const w = wayTo("inn-letter-full", `inn-end-${end}`); expect(w.dark).toBe(true); expect(w.seconds).toBeLessThan(3.2); }
   });
   it("goes through the dark when he moves, and longest to the window", () => {
     expect(wayTo("cabin-costly", "cabin-paper").dark).toBe(true);
@@ -100,6 +101,9 @@ describe("what is pointed at", () => {
     expect(thingAt("cabin-costly", 0.75, 0.17)).toBe("hat");
     expect(thingAt("cabin-costly", 0.15, 0.585)).toBe("spyglass");
     expect(thingAt("cabin-costly", 0.39, 0.21)).toBe("watch");
+  });
+  it("tells the ships in the window from the window, and from one another", () => {
+    expect(["flagship", "sloop", "hulk", "window"].map((_, i) => thingAt("inn-day", [0.24, 0.535, 0.61, 0.42][i]!, [0.38, 0.366, 0.43, 0.15][i]!))).toEqual(["flagship", "sloop", "hulk", "window"]);
   });
   it("is nothing where nothing lies that has words", () => {
     for (const [x, y] of [[0.5, 0.83], [0.05, 0.3], [0.85, 0.4], [0.68, 0.12]] as const) expect(thingAt("cabin-costly", x, y)).toBeNull();

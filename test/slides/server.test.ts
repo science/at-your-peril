@@ -25,6 +25,17 @@ describe("the slideshow's server", () => {
     for (const line of ["", ""]) await ask(`/evening/say?id=${letter.id}`, "POST", line);
     expect(JSON.parse((await ask(`/evening/say?id=${letter.id}`, "POST", "")).body).frame.own).toBe(true);
   });
+  it("says at the letter's end how it spoke of Mr Ashby, for the talk of the winter after, and says nothing of it before", async () => {
+    const played = async (day: string, credit: string) => {
+      const { id, frame } = JSON.parse((await ask(`/evening/new?day=${day}`, "POST")).body);
+      let f = frame, matters = 0;
+      for (let i = 0; i < 40 && f.beat !== "done"; i++) { expect(f.stood).toBeUndefined(); f = JSON.parse((await ask(`/evening/say?id=${id}`, "POST", f.beat === "letter" ? (matters++ === 1 ? credit : "1") : "")).body).frame; }
+      return f.stood;
+    };
+    // The clerk's first wording owes the day to Mr Ashby; the third names nobody.
+    expect(await played("clean", "1")).toBe("praised");
+    expect(["leftout", "unprinted"]).toContain(await played("clean", "3"));
+  });
   it("tells the new lines of the talk in their order", async () => {
     const { frame } = JSON.parse((await ask("/evening/new?talk=leftout", "POST")).body);
     expect(frame.told.map((l: { words: string }) => l.words).sort()).toEqual([...frame.lines, ...frame.said].sort());

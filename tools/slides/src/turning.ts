@@ -44,7 +44,7 @@ export function leaves(paragraphs: readonly string[], fits: (ps: readonly string
 
 /** The most the server takes of his own words, in letters. */
 export const MOST = 1200;
-const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
+export const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
 
 /** Something done and not said, "(Look out of the window.)": it goes at once. */
 export const isAct = (choice: string): boolean => /^\(.*\)$/.test(choice.trim());
