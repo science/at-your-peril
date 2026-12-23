@@ -608,6 +608,8 @@ be quicker. Not tried.
   asks once (`queried`; `Evening.query` beside `stopped`); what the captain lets stand Sir Edmund names (`LetterReading.count`), or it is read as a denial. How long the action was is not checked.
 - **Finding fault with an officer** is asked of Jev for each officer named (`scold_*`, `LetterReading.scolded`). **Taking back a kindness** is an act of its own in the talk (`takes-back`).
   Asked for his word or his opinion, a captain who gives a question or a shrug is asked again, once (`PUTS_IT_AGAIN`).
+- **The words must be true of the picture, whichever it is.** The page may show Mr Ashby from behind, still, looking out of the window with both hands round his glass, or an empty chair. So nothing in
+  the words has him turn his head, look at the captain, lay his hands on the table or walk to the window (a test holds it); he looks at all of the harbour except the flagship.
 - **Two things said in one breath are read apart** (`halves` in `talk.ts`): what he says and what he asks go to Jev separately, what he says moves the talk, and the question has its line after it
   (`inPassing`). It costs a second question to Jev for such a line, and a third when the first half is slight. Jev must be told every name a captain may use: until it knew that the Ramillies is
   the flagship, "go to the Ramillies" read as a ship of his own, and the end came out reversed.

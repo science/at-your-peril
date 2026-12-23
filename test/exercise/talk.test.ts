@@ -1,6 +1,6 @@
 /** Mr Ashby's talk in the inn (in-your-own-words.md, "The first lieutenant's scene"): how it moves and where it ends. */
 import { describe, expect, it } from "vitest";
-import { AGAIN, ANSWERS, COMING_TO_IT, ENDS, HARBOUR, LOAN, MOMENTS, PARDON, PUTS_IT_AGAIN, REPLIES, SAID_AGAIN, type Act, type Push, type TalkReading, type Topic } from "../../src/exercise/talk-words.ts";
+import { AGAIN, ANSWERS, arriving, COMING_TO_IT, ENDS, HARBOUR, LOAN, MOMENTS, PARDON, PUTS_IT_AGAIN, REPLIES, SAID_AGAIN, type Act, type Push, type TalkReading, type Topic } from "../../src/exercise/talk-words.ts";
 import { choose, halves, hear, readerOf, readingOf, saying, startTalk, TALK_QUESTIONS, talkEffects, talkFrame, type Talk, type TalkReader } from "../../src/exercise/talk.ts";
 import { Rng } from "../../src/core/rng.ts";
 import { askNobody, type Answers, type Ask } from "../../src/core/questions.ts";
@@ -356,6 +356,22 @@ describe("the captain's own words, by a reader", () => {
     expect(t!.at).toBe("offer");
     expect(said).toMatch(/I had not expected that.*She is very well, sir.*Captain Pendarves/s);
   });
+  it("says nothing of him that a man looking out of the window, with his glass between his hands, would not be doing: the page may show him so", () => {
+    const states = (["praised", "named", "leftout", "blamed", "unprinted"] as const).flatMap((letter) => [-2, 2].map((trust) => ({ letter, trust, killed: 3, ship: "Pelican" })));
+    const all = states.flatMap((s) => [
+      ...arriving(s), ...Object.values(MOMENTS).flatMap((m) => m.lines(s)), ...Object.values(ANSWERS).map((f) => f(s)), ...Object.values(AGAIN).map((f) => f(s)),
+      ...Object.values(REPLIES).flatMap((r) => Object.values(r).map((f) => f(s))), ...Object.values(PUTS_IT_AGAIN), ...Object.values(SAID_AGAIN),
+    ]);
+    // What he says himself is his own affair.
+    for (const words of new Set(all)) expect(words.replace(/"[^"]*"/g, ""), words).not.toMatch(/turn(s|ing)? his head|(looks|looking) (at|round at) you|to the table|flat on|off the table|goes to the window|picks up|looks at his hat/i);
+  });
+  it("remembers at the end what the letter said at the beginning: praised in the Gazette, he is not told it as news", () => {
+    const at = (letter: Talk["letter"]) => ({ letter, trust: 1, killed: 0, ship: "Pelican" }), told = (letter: Talk["letter"]) => [MOMENTS.opinion.lines(at(letter)), MOMENTS.opinion.says(at(letter))[0].words, REPLIES.praises.step!(at(letter))].flat().join(" ");
+    expect(told("praised")).toMatch(/what you told Sir Edmund of me.*to the admiral afterwards.*Gazette/s);
+    expect(told("praised")).not.toMatch(/in April|ought to have told you/);
+    expect(told("named")).toMatch(/ought to have told you.*in April/s);
+    expect(MOMENTS.word.lines(at("praised")).join()).toMatch(/to Sir Edmund again/);
+  });
   it("knows when he is being put off, though the reader makes nothing of it", async () => {
     const lost: TalkReader = async () => ({ sure: false, reading: reads("off-subject", "none", "wine") });
     for (const words of ["Is that a question, Mr Ashby? I had supposed we were still upon the wine.", "Why do you ask me?", "Must I answer that?", "I would rather not say."]) {
@@ -434,7 +450,7 @@ describe("every path of written sayings", () => {
   it("does not end against what he has just said", () => {
     for (const p of paths) {
       const now = p.talk.now.map((l) => l.words).join(" ");
-      if (/that is fair, sir|asked me to stay in a ship|drinks off half his wine\./.test(now)) expect(["stay", "step"], now).toContain(p.talk.end);
+      if (/that is fair, sir|asked me to stay in a ship|has to drink some of his wine/.test(now)) expect(["stay", "step"], now).toContain(p.talk.end);
     }
   });
 

@@ -245,7 +245,7 @@ function answered(t: Talk, { act, push, about }: TalkReading, was: TalkState): v
   t.begged ||= act === "asks-to-stay";
   if (!words) { const once = SAID_AGAIN[act as Exclude<Act, "asks">]; if (!saidBefore(t, once)) he(t, once); return; }
   he(t, words);
-  if (/picks up his glass|drinks off half/.test(words)) t.drank = true;
+  if (/drinks? some of his wine/.test(words)) t.drank = true;
 }
 
 /** On from this moment to the next, or to the end. */
