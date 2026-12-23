@@ -1,0 +1,374 @@
+/**
+ * Mr Ashby's talk with the captain in the inn (in-your-own-words.md, "The first lieutenant's scene"; T200, T208): how it
+ * moves, what moves him, and how it ends. The words are all in talk-words.ts. Pure, and nothing here is left to chance:
+ * the same words to the same man in the same career bring the same answer.
+ *
+ * - `startTalk`, then `choose` (one of the written sayings) or `hear` (the captain's own words, by a `TalkReader`), each a
+ *   new `Talk`; both come down to `saying`, given how the words read.
+ * - `talkFrame`: what the page draws and the terminal prints.
+ * - `readerOf`: a reader that puts TALK_QUESTIONS to whoever is asked, and the rules in code after the answers.
+ *
+ * The talk goes by the letter, the offer, what he lets out and what he asks for: four exchanges at the least, and with
+ * questions, and if the captain is caught out, seven at the most.
+ */
+import { choice, yesNo, type Answers, type Ask } from "../core/questions.ts";
+import type { Career } from "./career.ts";
+import type { Effect } from "./scenes.ts";
+import {
+  ANSWERS, arriving, asksFor, ENDS, HARBOUR, letsOut, MOMENTS, PARDON, PLACE, pullsAt, REPLIES, stepGranted, thingsAt,
+  type Act, type End, type InLetter, type MomentId, type Pulls, type Push, type Saying, type TalkReading, type TalkState, type Thing, type Topic,
+} from "./talk-words.ts";
+
+export type Lean = Record<Exclude<End, "hurt">, number>;
+/** Who speaks: nobody, for what the room does. */
+export type Who = "" | "You" | "Mr Ashby";
+export interface Line { who: Who; words: string; }
+
+export interface Talk {
+  ship: string;
+  letter: InLetter;
+  killed: number;
+  /** His step would come at once: Sir Edmund thinks well of the captain. */
+  granted: boolean;
+  pulls: Pulls;
+  /** How far he has been moved to each, how often he was pushed there, and the last push that he took well. */
+  lean: Lean;
+  pushed: Lean;
+  last: Push;
+  /** Orders, threats and insults, less what was made good. */
+  harm: number;
+  /** The captain has owned the letter; he has given his word for a sloop; Mr Ashby's doubt was brought out and brushed aside; he has been told he is not ready; he has drunk. */
+  owned: boolean;
+  word: boolean;
+  brushed: boolean;
+  told: boolean;
+  drank: boolean;
+  at: MomentId;
+  /** The moments gone through, and the one that being caught out broke into. */
+  gone: MomentId[];
+  broken?: MomentId;
+  /** What may be said now, and the questions asked in this moment. */
+  offered: Saying[];
+  asked: number;
+  topics: Topic[];
+  exchanges: number;
+  pardons: number;
+  /** What is new, and all that went before it. */
+  now: Line[];
+  log: Line[];
+  /** His last words that were not a request to say it again: what the captain answers. */
+  heard: string;
+  end?: End;
+}
+
+// ── The weights (ESTIMATE; tuned by every path of written sayings, test/exercise/talk.test.ts) ──────────────────────
+
+const MOST = 7, LEAST = 4;
+/** Harm enough to send him away, and trust low enough. */
+const HURT = 2, LOST = -2;
+/** How much of what is urged he takes, by his trust. */
+const heed = (trust: number) => (trust >= 1 ? 1.5 : trust >= 0 ? 1 : trust > -2 ? 0.5 : 0.25);
+/** How hard each act pushes. */
+const FORCE: Partial<Record<Act, number>> = { advises: 2, promises: 3, "asks-to-stay": 3, orders: 1, praises: 1.5, criticises: 1.5, "puts-off": 0.5 };
+/** What each act does to his trust, when it is good and when it is not. */
+const TRUST: Record<Act, [number, number]> = {
+  asks: [0.25, 0.25], advises: [0, 0], promises: [0.5, 0.25], "asks-to-stay": [0.5, 0.5], orders: [-1, -1], "puts-off": [-0.5, -1],
+  praises: [0.5, 0.25], owns: [0.5, 1.5], criticises: [-0.25, -0.5], threatens: [-2, -1], jokes: [0.25, 0], "off-subject": [-0.25, -0.25],
+};
+const HARM: Partial<Record<Act, number>> = { orders: 1, threatens: 2, criticises: 0.5, owns: -1 };
+/** What the last thing said to him counts for, over its push. */
+const LASTLY = 2;
+const LAST: readonly MomentId[] = ["word", "opinion", "time"];
+
+const clampTrust = (n: number) => Math.max(-3, Math.min(3, n));
+const wronged = (t: Talk) => (t.letter === "leftout" || t.letter === "blamed") && !t.owned;
+const stateOf = (t: Talk): TalkState => ({ letter: t.letter, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed });
+
+/** What he will do if it is left there. Nobody pushing him, his own pulls decide. */
+export function settles(t: Talk): End {
+  const { ambition, loyalty, doubt, money, trust } = t.pulls;
+  if (t.harm >= HURT || trust <= LOST) return "hurt";
+  const lastly = (way: Push) => (t.last === way ? LASTLY : 0);
+  // A man who half believes in himself wants things by halves. Told he is fit for a ship, with no word given for one, he looks for it by the flagship's road.
+  const half = t.brushed ? 0.5 : 1;
+  const flag = t.lean.flag + ambition * half + (t.word ? 0 : (t.lean.step / 2) * half) + (trust >= 0 ? 0 : lastly("flag"));
+  const step = t.word ? (t.lean.step + ambition + lastly("step")) * half : -Infinity;
+  const stay = t.lean.stay + 1.25 * loyalty + money / 2 + doubt * (t.brushed ? 1.25 : 0.5) + (trust >= 0 ? lastly("stay") : 0);
+  // He has just taken it well that he should stay, or has the word he asked for: he does not then get up and go.
+  if ((t.last === "stay" && trust >= 0) || (t.word && t.last === "step")) return step > stay ? "step" : "stay";
+  return step >= flag && step >= stay ? "step" : flag > stay ? "flag" : "stay";
+}
+
+// ── How it goes ──────────────────────────────────────────────────────────────
+
+export function startTalk(career: Career, o: { letter: InLetter; killed?: number }): Talk {
+  const regard = career.people.find((p) => p.role === "first-lieutenant")?.regard ?? 0;
+  const t: Talk = {
+    ship: career.ship.name, letter: o.letter, killed: o.killed ?? 0, granted: stepGranted(career),
+    pulls: pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", harm: 0, owned: false, word: false, brushed: false, told: false, drank: false,
+    at: "letter", gone: [], offered: [], asked: 0, topics: [], exchanges: 0, pardons: 0, now: [], log: [], heard: "",
+  };
+  t.now = arriving(stateOf(t)).map((words) => ({ who: "", words }));
+  come(t, "letter");
+  t.heard = spoken(t);
+  return t;
+}
+
+const spoken = (t: Talk) => t.now.filter((l) => l.who === "Mr Ashby").map((l) => l.words).join(" ");
+const he = (t: Talk, ...words: string[]) => { for (const w of words) t.now.push({ who: "Mr Ashby", words: w }); };
+const saidBefore = (t: Talk, words: string) => [...t.log, ...t.now].some((l) => l.words === words);
+
+/** One of the written sayings offered, from 0. */
+export function choose(t: Talk, i: number): Talk {
+  const s = t.offered[i];
+  return s && !t.end ? saying(t, s.reads, s.words) : t;
+}
+
+/** The captain says something that reads so: Mr Ashby's answer to it, and what comes next. */
+export function saying(before: Talk, r: TalkReading, words: string): Talk {
+  if (before.end) return before;
+  const t = structuredClone(before);
+  t.log.push(...t.now, { who: "You", words });
+  t.now = [];
+  t.exchanges++;
+  if (r.act === "asks") asked(t, r.about);
+  else if (r.act === "praises" && wronged(t) && !t.gone.includes("caught") && t.at !== "caught" && t.exchanges < MOST) {
+    t.pulls.trust = clampTrust(t.pulls.trust - 1);
+    t.broken = t.at;
+    come(t, "caught");
+  } else {
+    const was = stateOf(t);
+    const stung = isStung(t, r);
+    if (stung) { t.pulls.trust = clampTrust(t.pulls.trust - 1.5); t.pulls.loyalty = Math.max(0, t.pulls.loyalty - 1); }
+    moved(t, r, stung);
+    answered(t, r, stung ? stateOf(t) : was);
+    goOn(t);
+  }
+  t.heard = spoken(t);
+  return t;
+}
+
+function asked(t: Talk, about: Topic): void {
+  const thing: MomentId = about === "money" ? "money" : about === "ready" ? "doubt" : t.pulls.doubt >= t.pulls.money ? "doubt" : "money";
+  // He is asked what he came about: the offer answers it. To a man wronged by the letter it is a poor way to leave the subject.
+  if (t.at === "letter" && (about === "offer" || about === "leaning" || about === "pendarves")) {
+    t.pulls.trust = clampTrust(t.pulls.trust + (wronged(t) ? -0.5 : 0));
+    return goOn(t);
+  }
+  t.pulls.trust = clampTrust(t.pulls.trust + TRUST.asks[0]);
+  // He is asked for the very thing on his mind, by a captain he trusts, or by one who has seen that there is something.
+  const pressed = t.at === "shut" && ["leaning", "money", "ready", "offer", "other"].includes(about);
+  if (t.exchanges < MOST - 1 && (pressed || (t.at === "offer" && t.pulls.trust >= 0 && (about === "money" || about === "ready")))) return leave(t, thing);
+  if (t.topics.includes(about)) return goOn(t);
+  he(t, ANSWERS[about](stateOf(t)));
+  t.topics.push(about);
+  t.asked++;
+  if (t.asked >= 2 || t.exchanges >= MOST || (t.exchanges === MOST - 1 && !LAST.includes(t.at))) return goOn(t);
+  t.offered = t.offered.filter((s) => s.reads.act !== "asks" || !t.topics.includes(s.reads.about));
+}
+
+/** Told he is not ready, by a captain who praised him in print or has just talked of a ship for him: what is said does not agree with what was said. */
+const isStung = (t: Talk, { act, push }: TalkReading): boolean =>
+  push === "stay" && (act === "advises" || act === "criticises") && ["doubt", "word", "opinion"].includes(t.at) && (t.letter === "praised" || t.lean.step > 0);
+
+/** What is said moves him: his trust, his harm, what pulls on him, and the way he leans. */
+function moved(t: Talk, { act, push }: TalkReading, stung: boolean): void {
+  const p = t.pulls, w = heed(p.trust), trusted = p.trust >= 0;
+  // Said again, a thing moves him less.
+  if (push !== "none") t.lean[push] += ((FORCE[act] ?? 0) * w) / ++t.pushed[push];
+  t.last = push;
+  p.trust += TRUST[act][trusted ? 0 : 1];
+  if (act === "threatens") p.trust = Math.min(p.trust, -0.5);
+  // To a man who has been wronged, "you must go" is "I can spare you"; and he is told that a letter is only a letter.
+  if (!trusted && act === "advises" && push === "flag") p.trust -= 0.25;
+  if (t.at === "caught" && act === "advises") p.trust -= 1;
+  if (t.at === "caught" && act === "promises") p.trust += 1;
+  p.trust = clampTrust(p.trust);
+  t.harm = Math.max(0, t.harm + (HARM[act] ?? 0));
+  if (act === "owns" || (t.at === "caught" && act === "promises")) t.owned = true;
+  if (act === "promises" && push === "step" && t.at !== "caught") t.word = true;
+  if (t.at === "money" && (act === "promises" || push === "stay")) p.money = act === "promises" ? 0 : p.money;
+  if (t.at === "offer" && push === "step") p.doubt = Math.max(0, p.doubt - 0.5);
+  if (push === "stay" && (act === "advises" || act === "criticises") && t.at !== "money" && t.at !== "offer") {
+    // Told that he is not ready, and why: he need not wonder any longer, nor ask. If it stung he goes on hoping.
+    p.doubt = 0;
+    t.brushed = false;
+    t.told = true;
+    if (!stung) t.lean.step = 0;
+  } else if (t.at === "doubt" && push === "step") {
+    if (t.topics.includes("ready")) p.doubt = 0;
+    else t.brushed = true;
+  } else if (t.at === "opinion" && push !== "none") p.doubt = push === "step" ? 0 : p.doubt / 2;
+}
+
+/** The first half of his reply: for what was done and the way it pushes, or plainer if he has said that already. */
+function answered(t: Talk, { act, push }: TalkReading, was: TalkState): void {
+  const of = REPLIES[act as Exclude<Act, "asks">], cell = of[push] ?? of.none, is = stateOf(t);
+  const words = [cell(was), cell(is), of.none(was), of.none(is)].find((s) => !saidBefore(t, s));
+  if (!words) return;
+  he(t, words);
+  if (/picks up his glass|drinks off half/.test(words)) t.drank = true;
+}
+
+/** On from this moment to the next, or to the end. */
+function goOn(t: Talk): void {
+  const from = t.at === "caught" ? t.broken! : t.at;
+  if (LAST.includes(from) || t.exchanges >= MOST || (t.harm >= HURT && t.exchanges >= LEAST)) return finish(t);
+  if (from === "letter" && t.exchanges < MOST - 2) return leave(t, "offer");
+  if (from === "offer" && t.exchanges < MOST - 1) {
+    const next = letsOut(t.pulls);
+    if (next !== "shut") harbour(t);
+    return leave(t, next);
+  }
+  const last = t.told ? "time" : t.word ? (t.pulls.doubt > 0 && t.pulls.trust >= 0 ? "opinion" : "time") : asksFor(t.pulls, t.lean);
+  if (last !== "time") harbour(t);
+  leave(t, last);
+}
+
+function leave(t: Talk, next: MomentId): void {
+  t.gone.push(...(t.at === "caught" ? [t.broken!, t.at] : [t.at]));
+  come(t, next);
+}
+
+function come(t: Talk, at: MomentId): void {
+  const s = stateOf(t), m = MOMENTS[at];
+  t.at = at;
+  t.asked = 0;
+  he(t, ...m.lines(s));
+  t.offered = m.says(s).filter((o) => at === "shut" || o.reads.act !== "asks" || !t.topics.includes(o.reads.about));
+}
+
+/** The harbour goes on with its own affairs between the halves, a line for each hour of the talk. */
+function harbour(t: Talk): void {
+  const words = HARBOUR[t.exchanges - 2];
+  if (words && t.harm === 0) t.now.push({ who: "", words });
+}
+
+function finish(t: Talk): void {
+  t.gone.push(...(t.at === "caught" ? [t.broken!, t.at] : [t.at]));
+  t.end = settles(t);
+  t.offered = [];
+  he(t, ...ENDS[t.end].lines(stateOf(t)));
+}
+
+/** What the end writes to the career; nothing until it has come. */
+export const talkEffects = (t: Talk): Effect[] => (t.end ? ENDS[t.end].effects(t.granted) : []);
+
+// ── What is shown ────────────────────────────────────────────────────────────
+
+/** The page's frame (the scene page, `where: "inn"`). `said` is his, `lines` what is not speech, `log` all before them. */
+export interface TalkFrame {
+  /** The moment, and `done` at the end. */
+  beat: MomentId | "done";
+  place: string;
+  where: "inn";
+  hour: "day" | "evening" | "dusk";
+  harbour: "flagship-lying" | "flagship-sailing";
+  speaker: "Mr Ashby";
+  lines: string[];
+  said: string[];
+  log: Line[];
+  things: Thing[];
+  own?: true;
+  choices?: string[];
+  /** His own words cannot be taken, and why; what may be said stands. */
+  stop?: string;
+  end?: End;
+}
+
+export function talkFrame(t: Talk): TalkFrame {
+  const s = stateOf(t), words = (room: boolean) => t.now.filter((l) => (l.who === "") === room).map((l) => l.words);
+  return {
+    beat: t.end ? "done" : t.at, place: PLACE, where: "inn", hour: t.exchanges >= LEAST - 1 ? "dusk" : t.exchanges === LEAST - 2 ? "evening" : "day",
+    harbour: t.end === "flag" ? "flagship-sailing" : "flagship-lying", speaker: "Mr Ashby",
+    lines: [...words(true), ...afterwards(t)], said: words(false), log: t.log, things: thingsAt(s, t.at === "offer" || t.gone.includes("offer"), t.exchanges >= LEAST - 1, t.end),
+    ...(t.end ? { end: t.end } : { own: true as const, choices: t.offered.map((o) => o.words) }),
+  };
+}
+
+/** What came of it, told when it is over. */
+export const afterwards = (t: Talk): string[] => (t.end ? ENDS[t.end].after(stateOf(t), t.granted) : []);
+
+// ── The captain's own words ──────────────────────────────────────────────────
+
+/** How the captain's own words read, and whether that is sure. Null when nobody can read them: no key, no answer. */
+export type TalkReader = (t: Talk, words: string) => Promise<{ reading: TalkReading; sure: boolean } | null>;
+
+/** The longest thing he may say, in letters. */
+const LONGEST = 1200;
+
+/** His own words, read and answered. When the reader is not sure he is asked to say it again, twice in the scene, and then taken at the likeliest. */
+export async function hear(t: Talk, words: string, reader: TalkReader): Promise<Talk | null> {
+  const text = words.replace(/\s+/g, " ").trim().slice(0, LONGEST);
+  if (!text || t.end) return t;
+  const r = await reader(t, text);
+  if (!r) return null;
+  if (r.sure || t.pardons >= 2) return saying(t, r.reading, text);
+  return { ...t, log: [...t.log, ...t.now, { who: "You", words: text }], now: [{ who: "Mr Ashby", words: PARDON[t.pardons]! }], pardons: t.pardons + 1 };
+}
+
+/** What is asked about the captain's words. The wording is the one tried (docs/review/jev-letter-trial): a word changed is a new trial. */
+export const TALK_QUESTIONS = {
+  act: choice<Act>("Read what Mr Ashby has just said, and what the captain answers. What is the captain chiefly doing in his answer?", {
+    asks: "Asking Mr Ashby a question, or pressing him to say what he thinks or feels.",
+    advises: "Giving his opinion: what Mr Ashby should do, whether he is ready for a command, or leaving the choice to him.",
+    promises: "Undertaking to do something himself for Mr Ashby: to write, to recommend him, to give or lend money.",
+    "asks-to-stay": "Asking Mr Ashby, as a request and not an order, to stay in the ship.",
+    orders: "Giving an order, or flatly refusing him leave to go.",
+    "puts-off": "Putting the matter off, or bringing the talk to an end without an answer.",
+    praises: "Praising Mr Ashby or his work, or thanking him.",
+    owns: "Admitting a fault of the captain's own, or saying he is sorry for something the captain did.",
+    criticises: "Finding fault with Mr Ashby, or rebuking him.",
+    threatens: "Threatening Mr Ashby, or insulting or cursing him.",
+    jokes: "Making a joke.",
+    "off-subject": "Speaking of something that has nothing to do with Mr Ashby or his future, or talking nonsense.",
+  }),
+  push: choice<Push>("If Mr Ashby did what the captain's answer urges, which way would he go?", {
+    step: "Towards a ship of his own: the captain says he is fit to command, or will try to get him a command.",
+    flag: "To the admiral's flagship: the captain urges him to take the place offered there, or helps him to it.",
+    stay: "To stay as first lieutenant in the captain's ship: the captain urges it, asks it, orders it, or says he is not yet ready to leave.",
+    none: "No way in particular: the captain's answer does not urge him one way.",
+  }),
+  about: choice<Topic>("What is the captain's answer about?", {
+    letter: "The captain's letter about the battle, printed in the Gazette or not, and what it said or left out.",
+    offer: "The place offered in the admiral's flagship, and whether to take it.",
+    pendarves: "Captain Pendarves, who wrote with the offer.",
+    money: "Money, pay, prizes, or Mr Ashby's mother and sisters.",
+    ready: "Whether Mr Ashby is fit to command a ship.",
+    leaning: "What Mr Ashby himself wants or feels.",
+    ship: "The captain's own ship, her people, or Mr Ashby's work in her.",
+    lisle: "Mr Lisle, the second lieutenant.",
+    dead: "The men killed in the battle.",
+    admiral: "Admiral Sir Edmund, and asking him for a promotion.",
+    harbour: "The harbour, the weather or the ships in view.",
+    captain: "The captain himself, and how he has behaved.",
+    other: "Something else, or nonsense.",
+  }),
+  harsh: yesNo("The captain insults, curses or threatens Mr Ashby."),
+  words: yesNo("The captain's answer makes sense as something said to Mr Ashby in this conversation."),
+};
+
+/** What is sent with the questions: the matter, his last words and the captain's. */
+export const talkAbout = (t: Talk, words: string) => ({
+  the_matter: `Mr Ashby is first lieutenant of the ${t.ship}. Captain Pendarves has offered him a place in Admiral Lydford's flagship. He is talking of it with his own captain, at an inn.`,
+  mr_ashby_said: t.heard, captain_answers: words,
+});
+
+export const readerOf = (ask: Ask): TalkReader => async (t, words) => {
+  const a = await ask(talkAbout(t, words), TALK_QUESTIONS);
+  return a && readingOf(a);
+};
+
+const UNPUSHED: readonly Act[] = ["asks", "jokes", "off-subject", "threatens"];
+
+/** The answers made into a reading, by rule. The cuts are the trial's. */
+export function readingOf(a: Answers<typeof TALK_QUESTIONS>): { reading: TalkReading; sure: boolean } {
+  let act = a.act.choice, sure = a.act.probabilities[act] >= 0.4 && (a.words >= 0.2 || act === "off-subject");
+  const p = a.push.choice, urged = a.push.probabilities[p] >= 0.6 ? p : "none";
+  if (a.harsh >= 0.9 || (a.harsh >= 0.6 && (act === "criticises" || act === "orders" || act === "threatens"))) { act = "threatens"; sure = true; }
+  else if (act === "puts-off" && urged !== "none") act = "advises";
+  const push: Push = act === "orders" ? "stay" : UNPUSHED.includes(act) ? "none" : urged;
+  // What it is about is well read only of a question, and only a question needs it.
+  const q = a.about.choice, about: Topic = act === "asks" && a.about.probabilities[q] >= 0.35 ? q : "other";
+  return { reading: { act, push, about }, sure };
+}

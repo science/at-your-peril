@@ -1,0 +1,363 @@
+/** Mr Ashby's talk in the inn (in-your-own-words.md, "The first lieutenant's scene"): how it moves and where it ends. */
+import { describe, expect, it } from "vitest";
+import { ANSWERS, ENDS, HARBOUR, MOMENTS, PARDON, REPLIES, type Act, type Push, type TalkReading, type Topic } from "../../src/exercise/talk-words.ts";
+import { choose, hear, readerOf, readingOf, saying, startTalk, TALK_QUESTIONS, talkEffects, talkFrame, type Talk, type TalkReader } from "../../src/exercise/talk.ts";
+import { Rng } from "../../src/core/rng.ts";
+import { askNobody, type Answers, type Ask } from "../../src/core/questions.ts";
+import trialLines from "../fixtures/talk/trial.json" with { type: "json" };
+import { careerOf, ENDINGS, everyPath, LETTERS, shares } from "./talk-paths.ts";
+
+/** The trial's 52 lines, each with the readings allowed and Jev's real answers (docs/review/jev-letter-trial). */
+const trial = trialLines as unknown as { text: string; act: Act[]; push: Push[]; a: Answers<typeof TALK_QUESTIONS> }[];
+const reads = (act: Act, push: Push = "none", about: Topic = "other"): TalkReading => ({ act, push, about });
+const talk = (letter: Talk["letter"] = "named", regard = 0, killed = 0) => startTalk(careerOf(regard), { letter, killed });
+/** Say these, one after another. */
+const after = (t: Talk, ...rs: TalkReading[]) => rs.reduce((s, r, i) => saying(s, r, `saying ${i}`), t);
+const text = (t: Talk) => t.now.map((l) => l.words).join("\n");
+const jest = reads("jokes");
+
+describe("how the talk goes", () => {
+  it("opens in the inn on the captain's letter, with three things to say", () => {
+    const f = talkFrame(talk("leftout"));
+    expect(f).toMatchObject({ where: "inn", hour: "day", harbour: "flagship-lying", speaker: "Mr Ashby", beat: "letter", own: true, log: [] });
+    expect(f.lines.join("\n")).toMatch(/^The Fountain/);
+    expect(f.said).toEqual([expect.stringMatching(/It was a very clear account/)]);
+    expect(f.choices).toHaveLength(3);
+  });
+
+  it("goes by the letter, the offer, what he lets out and what he asks for, and ends in four", () => {
+    let t = talk();
+    const at = [t.at];
+    for (let i = 0; i < 3; i++) { t = after(t, jest); at.push(t.at); }
+    expect(at).toEqual(["letter", "offer", "doubt", "opinion"]);
+    expect(talkFrame(t).end).toBeUndefined();
+    t = after(t, jest);
+    expect(talkFrame(t).beat).toBe("done");
+    expect(talkFrame(t).choices).toBeUndefined();
+    expect(saying(t, jest, "more")).toEqual(t);
+  });
+
+  it("lets out the money when that weighs more, and nothing to a captain he does not trust", () => {
+    expect(after(talk("praised"), jest, jest).at).toBe("money");
+    expect(after(talk("leftout"), jest, jest).at).toBe("shut");
+  });
+
+  it("answers in two halves: what was said, and then the next thing", () => {
+    const t = saying(after(talk(), jest), reads("advises", "flag", "offer"), "Go.");
+    const f = talkFrame(t);
+    expect(f.log.at(-1)).toEqual({ who: "You", words: "Go." });
+    expect(f.said[0]).toBe(REPLIES.advises.flag!({ letter: "named", trust: 1, killed: 0, ship: "Pelican" }));
+    expect(f.said.at(-1)).toMatch(/excellent first lieutenant/);
+  });
+
+  it("takes an act's plain answer where the cell is not written, or has been said", () => {
+    const s = { letter: "named" as const, trust: 1, killed: 0, ship: "Pelican" };
+    expect(text(after(talk(), reads("jokes", "flag")))).toContain(REPLIES.jokes.none(s));
+    const t = after(talk(), jest, reads("advises", "flag"), reads("advises", "flag"));
+    expect(text(t)).not.toContain(REPLIES.advises.flag!(s));
+    expect(text(t)).toContain(REPLIES.advises.none(s));
+  });
+
+  it("is dusk from the fourth exchange", () => {
+    expect(talkFrame(after(talk(), jest, jest)).hour).toBe("evening");
+    expect(talkFrame(after(talk(), jest, jest, jest)).hour).toBe("dusk");
+  });
+
+  it("keeps who said what", () => {
+    const { log } = talkFrame(after(talk(), jest));
+    expect(log.map((l) => l.who)).toEqual(["", "", "Mr Ashby", "You"]);
+  });
+});
+
+describe("a question", () => {
+  it("is answered and the moment stands, with that saying no longer offered", () => {
+    const t = choose(after(talk(), jest), 0);
+    expect(t.at).toBe("offer");
+    expect(text(t)).toBe(ANSWERS.leaning({ letter: "named", trust: 1, killed: 0, ship: "Pelican" }));
+    expect(talkFrame(t).choices).toHaveLength(2);
+    expect(talkFrame(t).choices!.join()).not.toContain("what do you want");
+  });
+
+  it("moves on after two in one moment, and when it has been answered before", () => {
+    const t = after(talk(), jest, reads("asks", "none", "lisle"));
+    expect(t.at).toBe("offer");
+    const two = saying(t, reads("asks", "none", "ship"), "And the ship?");
+    expect(two.at).toBe("doubt");
+    expect(text(two)).toMatch(/I would know her in the dark/);
+    const again = saying(t, reads("asks", "none", "lisle"), "And Mr Lisle?");
+    expect(again.at).toBe("doubt");
+    expect(text(again)).not.toMatch(/Lisle/);
+  });
+
+  it("about why he asked him there is answered by the offer itself", () => {
+    const t = choose(talk(), 1);
+    expect(t.at).toBe("offer");
+    expect(text(t)).toMatch(/^He takes a letter out of his coat/);
+  });
+
+  it("about the thing on his mind brings it out", () => {
+    expect(after(talk(), jest, reads("asks", "none", "money")).at).toBe("money");
+    expect(after(talk("praised"), jest, reads("asks", "none", "ready")).at).toBe("doubt");
+    const shut = after(talk("leftout"), jest, jest);
+    expect(shut.at).toBe("shut");
+    const pressed = choose(shut, 1);
+    expect(pressed.at).toBe("doubt");
+    expect(text(pressed)).toMatch(/^"My last captain/);
+  });
+});
+
+describe("caught", () => {
+  const praise = reads("praises", "none", "ship");
+  it("when he praises a man he left out, at once and once only", () => {
+    const t = after(talk("leftout"), praise);
+    expect(t.at).toBe("caught");
+    expect(text(t)).toMatch(/^Mr Ashby thinks about that[\s\S]*I looked for it in the letter/);
+    expect(t.pulls.trust).toBeLessThan(talk("leftout").pulls.trust);
+    const on = after(t, jest);
+    expect(on.at).toBe("offer");
+    expect(after(on, praise).at).not.toBe("caught");
+  });
+  it("not when he has owned it, nor when the letter did the man right", () => {
+    expect(after(talk("blamed"), reads("owns", "none", "letter"), praise).at).not.toBe("caught");
+    expect(after(talk("named"), praise).at).toBe("offer");
+  });
+  it("comes back to where the talk was", () => {
+    const t = after(talk("leftout", 2), jest, praise);
+    expect(t.at).toBe("caught");
+    expect(after(t, reads("owns", "none", "letter")).gone).toEqual(["letter", "offer", "caught"]);
+  });
+});
+
+describe("what moves him", () => {
+  it("is moved more by a captain he trusts", () => {
+    const push = reads("advises", "flag", "offer");
+    const [well, ill] = [after(talk("praised", 2), push), after(talk("blamed", -2), push)];
+    expect(well.lean.flag).toBeGreaterThan(2 * ill.lean.flag);
+    expect(ill.lean.flag).toBeGreaterThan(0);
+  });
+  it("trusts a captain who owns a fault more, and one who orders or threatens less", () => {
+    const t = talk("blamed");
+    expect(after(t, reads("owns")).pulls.trust).toBeGreaterThan(t.pulls.trust);
+    for (const act of ["orders", "threatens"] as const) {
+      const s = after(t, reads(act));
+      expect(s.pulls.trust).toBeLessThanOrEqual(t.pulls.trust);
+      expect(s.harm).toBeGreaterThan(0);
+    }
+  });
+  it("goes away hurt from threats, whoever makes them, and not before four exchanges", () => {
+    for (const regard of [-2, 0, 2]) {
+      const t = after(talk("praised", regard), reads("threatens"), reads("threatens"), jest);
+      expect(t.end).toBeUndefined();
+      expect(after(t, jest).end).toBe("hurt");
+    }
+  });
+  it("may be mended by an apology", () => {
+    expect(after(talk("praised", 2), reads("threatens"), reads("owns"), jest, jest).end).not.toBe("hurt");
+  });
+  it("weighs the money until it is promised for", () => {
+    const at = after(talk("praised"), jest, jest);
+    expect(after(at, jest).pulls.money).toBeGreaterThan(0);
+    expect(after(at, reads("promises", "flag", "money")).pulls.money).toBe(0);
+  });
+  it("is answered in his doubt by a captain who asked first, and stays, to his surprise, when it is brushed aside", () => {
+    const at = after(talk("unprinted"), jest, reads("advises", "flag", "offer"));
+    expect(at.at).toBe("doubt");
+    const brushed = choose(at, 0), asked = choose(choose(at, 2), 0);
+    expect([brushed.at, asked.at]).toEqual(["word", "word"]);
+    expect(asked.pulls.doubt).toBe(0);
+    expect(brushed.pulls.doubt).toBeGreaterThan(0);
+    expect([choose(brushed, 0).end, choose(asked, 0).end]).toEqual(["stay", "step"]);
+  });
+  it("is stung to be told he is not ready by a captain who had talked of a ship for him", () => {
+    const at = after(talk(), jest, reads("advises", "step"), jest), told = after(at, reads("advises", "stay"));
+    expect(at.at).toBe("word");
+    expect(told.pulls.trust).toBeLessThan(0);
+    expect(text(told)).toMatch(/I have had some practice at that/);
+    expect(told.end).toBe("flag");
+    const plain = after(talk("named", 2), jest, jest, reads("advises", "stay"));
+    expect(text(plain)).toMatch(/that is fair, sir/);
+  });
+  it("takes his step only on the captain's word", () => {
+    for (const p of everyPath()) if (p.talk.end === "step") expect(p.talk.word).toBe(true);
+  });
+  it("chooses for himself when nobody pushes him, and not always the same", () => {
+    const ends = LETTERS.flatMap((l) => [-2, 0, 2].map((r) => after(talk(l, r), jest, jest, jest, jest).end));
+    expect(new Set(ends).size).toBeGreaterThan(1);
+  });
+});
+
+describe("the ends", () => {
+  const go = after(talk("praised", 2), jest, reads("advises", "flag"), reads("promises", "flag", "money"), reads("advises", "flag"));
+  it("sails the flagship only when he goes to her", () => {
+    expect(go.end).toBe("flag");
+    expect(talkFrame(go).harbour).toBe("flagship-sailing");
+    expect(talkFrame(go).lines.join()).toMatch(/flagship's own barge/);
+    for (const p of everyPath()) expect(talkFrame(p.talk).harbour === "flagship-sailing").toBe(p.talk.end === "flag");
+  });
+  it("writes the end's effects, the step granted if Sir Edmund thinks well of the captain", () => {
+    const words = [jest, reads("advises", "step"), jest, reads("promises", "step")];
+    const [no, yes] = [0, 1].map((a) => after(startTalk(careerOf(2, a), { letter: "praised", killed: 0 }), ...words));
+    expect([no!.end, yes!.end]).toEqual(["step", "step"]);
+    expect(talkFrame(no!).lines.join()).toMatch(/a long list/);
+    expect(talkFrame(yes!).lines.join()).toMatch(/The commission came in March/);
+    expect(talkEffects(yes!)).toEqual(ENDS.step.effects(true));
+    expect(talkEffects(talk())).toEqual([]);
+  });
+});
+
+describe("the captain's own words, by a reader", () => {
+  const reader = (sure: boolean, reading = reads("advises", "flag", "offer")): TalkReader => async () => ({ reading, sure });
+  it("are taken as read when the reader is sure", async () => {
+    const t = await hear(after(talk(), jest), "lydford is a good man", reader(true));
+    expect(t!.at).toBe("doubt");
+    expect(talkFrame(t!).log.at(-1)!.words).toBe("lydford is a good man");
+  });
+  it("are asked again twice in the scene when he is not, and then taken as likeliest", async () => {
+    const t = after(talk(), jest), first = await hear(t, "hm", reader(false));
+    expect(first).toMatchObject({ at: "offer", exchanges: t.exchanges, heard: t.heard, now: [{ words: PARDON[0] }] });
+    expect(talkFrame(first!).choices).toEqual(talkFrame(t).choices);
+    const second = await hear(first!, "hm hm", reader(false));
+    expect(second!.now).toEqual([{ who: "Mr Ashby", words: PARDON[1] }]);
+    expect((await hear(second!, "hm hm hm", reader(false)))!.at).toBe("doubt");
+  });
+  it("stand unread when nobody can read them", async () => {
+    expect(await hear(talk(), "Well?", readerOf(askNobody))).toBeNull();
+  });
+  it("read as they were marked in the trial, by its real answers (46 acts and 48 pushes of 52)", async () => {
+    let acts = 0, pushes = 0;
+    for (const l of trial) {
+      const r = await readerOf((async () => l.a) as Ask)(talk("leftout"), l.text);
+      if (l.act.includes(r!.reading.act)) acts++;
+      if (l.push.includes(r!.reading.push)) pushes++;
+    }
+    expect(trial).toHaveLength(52);
+    expect(acts).toBeGreaterThanOrEqual(46);
+    expect(pushes).toBeGreaterThanOrEqual(48);
+  });
+  it("read by rule: a threat, a refusal, a thing put off that is advice, and what cannot be placed", () => {
+    const base = trial.find((l) => l.a.act.choice === "advises")!.a;
+    const one = (act: Act, p: number, push: Push, q: number, harsh = 0, words = 0.9, about: Topic = "money", b = 0.9) =>
+      readingOf({ act: { choice: act, probabilities: { ...base.act.probabilities, [act]: p } }, push: { choice: push, probabilities: { ...base.push.probabilities, [push]: q } }, about: { choice: about, probabilities: { ...base.about.probabilities, [about]: b } }, harsh, words });
+    expect(one("criticises", 0.9, "none", 1, 0.6).reading.act).toBe("threatens");
+    expect(one("advises", 0.9, "step", 1, 0.77).reading).toMatchObject({ act: "advises", push: "step" });
+    expect(one("jokes", 0.9, "none", 1, 0.9).reading.act).toBe("threatens");
+    expect(one("orders", 0.9, "flag", 0.9).reading.push).toBe("stay");
+    expect(one("puts-off", 0.9, "flag", 0.6).reading).toMatchObject({ act: "advises", push: "flag" });
+    expect(one("advises", 0.9, "flag", 0.59).reading.push).toBe("none");
+    expect(one("asks", 0.9, "flag", 0.9).reading).toEqual({ act: "asks", push: "none", about: "money" });
+    expect(one("asks", 0.9, "none", 0.9, 0, 0.9, "money", 0.34).reading.about).toBe("other");
+    expect(one("asks", 0.39, "none", 0.9).sure).toBe(false);
+    expect(one("advises", 0.9, "none", 0.9, 0, 0.1).sure).toBe(false);
+    expect(one("off-subject", 0.9, "stay", 0.9, 0, 0.1)).toEqual({ sure: true, reading: { act: "off-subject", push: "none", about: "other" } });
+  });
+  it("are handed to the reader with the talk so far, and nothing is nothing", async () => {
+    const t = talk();
+    let seen: Talk | undefined;
+    await hear(t, "  what   now ", async (s, w) => { seen = s; expect(w).toBe("what now"); return { reading: jest, sure: true }; });
+    expect(seen).toEqual(t);
+    expect(await hear(t, "   ", reader(true))).toEqual(t);
+  });
+});
+
+describe("whatever the captain says", () => {
+  it("takes four exchanges to seven, says nothing twice, and has a use for every word", () => {
+    const rng = new Rng(1), pick = <T>(a: readonly T[]): T => a[Math.floor(rng.next() * a.length)]!, heard = new Set<string>();
+    const acts = ["asks", ...Object.keys(REPLIES)] as Act[], unpushed = ["asks", "jokes", "off-subject", "threatens"];
+    for (let i = 0; i < 20_000; i++) {
+      let t = talk(pick(LETTERS), pick([-2, 0, 2]), pick([0, 4]));
+      while (!t.end) {
+        const act = pick(acts), push = unpushed.includes(act) ? "none" : pick(["step", "flag", "stay", "none"] as const);
+        t = rng.next() < 0.3 ? choose(t, Math.floor(rng.next() * t.offered.length)) : saying(t, reads(act, push, act === "asks" ? pick(Object.keys(ANSWERS) as Topic[]) : "other"), "his own words");
+        expect(t.now.length).toBeGreaterThan(0);
+      }
+      expect(t.exchanges).toBeGreaterThanOrEqual(4);
+      expect(t.exchanges).toBeLessThanOrEqual(7);
+      const said = [...t.log, ...t.now].filter((l) => l.who !== "You").map((l) => l.words);
+      expect(new Set(said).size, said.join("\n")).toBe(said.length);
+      for (const l of said) heard.add(l);
+    }
+    const s = { letter: "named" as const, killed: 4, ship: "Pelican" };
+    const all = [...Object.values(ANSWERS), ...Object.values(REPLIES).flatMap((r) => Object.values(r))].flatMap((w) => [w({ ...s, trust: 1 }), w({ ...s, trust: -1 })]);
+    expect([...all, ...HARBOUR].filter((w) => !heard.has(w))).toEqual([]);
+  });
+});
+
+describe("every path of written sayings", () => {
+  const paths = everyPath(), share = shares(paths);
+
+  it("comes to every end, none under 8 in the hundred or over 50", () => {
+    for (const e of ENDINGS) {
+      expect(share[e], `${e} ${JSON.stringify(share)}`).toBeGreaterThanOrEqual(0.08);
+      expect(share[e], `${e} ${JSON.stringify(share)}`).toBeLessThanOrEqual(0.5);
+      expect(new Set(paths.filter((p) => p.talk.end === e).map((p) => p.letter)).size, e).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("takes from four exchanges to seven", () => {
+    const n = paths.map((p) => p.taken.length);
+    expect([Math.min(...n), Math.max(...n)]).toEqual([4, 7]);
+  });
+
+  it("never says a thing twice, and always says something", () => {
+    for (const p of paths) {
+      const said = [...p.talk.log, ...p.talk.now].filter((l) => l.who !== "You").map((l) => l.words);
+      expect(new Set(said).size, said.join("\n")).toBe(said.length);
+    }
+  });
+
+  it("does not end against what he has just said", () => {
+    for (const p of paths) {
+      const now = p.talk.now.map((l) => l.words).join(" ");
+      if (/that is fair, sir|asked me to stay in a ship|drinks off half his wine\./.test(now)) expect(["stay", "step"], now).toContain(p.talk.end);
+    }
+  });
+
+  it("is not won by saying one kind of thing over and over", () => {
+    const starts = LETTERS.flatMap((l) => [-2, 0, 2].map((r) => talk(l, r)));
+    const kinds: [string, (r: TalkReading) => boolean][] = [
+      ...(["step", "flag", "stay", "none"] as const).map((p): [string, (r: TalkReading) => boolean] => [`push ${p}`, (r) => r.push === p]),
+      ...(["asks", "advises", "promises", "praises", "owns"] as const).map((a): [string, (r: TalkReading) => boolean] => [a, (r) => r.act === a]),
+    ];
+    for (const [name, is] of kinds) {
+      const all = new Set<string>();
+      for (const other of [0, 1, 2]) {
+        const ends = starts.map((t) => {
+          while (!t.end) {
+            const says = t.offered, i = says.findIndex((s) => is(s.reads));
+            t = choose(t, i >= 0 ? i : Math.min(other, says.length - 1));
+          }
+          return t.end;
+        });
+        for (const e of ends) all.add(e);
+        // Urged one way whenever it can be, he does not always go it.
+        expect(ends.some((e) => `push ${e}` !== name), `${name}, else ${other + 1}: ${ends.join(" ")}`).toBe(true);
+      }
+      expect(all.size, name).toBeGreaterThan(1);
+    }
+  });
+
+  it("reports what is reached (TALK_REPORT=1)", () => {
+    if (process.env.TALK_REPORT !== "1") return;
+    const pct = (s: Record<string, number>) => ENDINGS.map((e) => `${e} ${(100 * s[e]!).toFixed(1)}%`).join(", ");
+    const out = [`${paths.length} paths: ${pct(share)}`, `picked blind: ${pct(shares(paths, (p) => p.chance))}`];
+    for (const l of LETTERS) for (const r of [-2, 0, 2]) { const ps = paths.filter((p) => p.letter === l && p.regard === r); out.push(`  ${l} ${r}: ${ps.length}, ${pct(shares(ps))}`); }
+    const times = new Map<string, number>();
+    for (const p of paths) for (const l of [...p.talk.log, ...p.talk.now]) if (l.who !== "You") times.set(l.words, (times.get(l.words) ?? 0) + 1);
+    out.push("most often said, by the share of plays:");
+    for (const [w, n] of [...times].sort((a, b) => b[1] - a[1]).slice(0, 14)) out.push(`  ${(100 * n / paths.length).toFixed(0)}% ${w.slice(0, 100)}`);
+    const never: string[] = [], heard = (name: string, of: (s: { letter: Talk["letter"]; trust: number; killed: number; ship: string; drank?: boolean; word?: boolean; brushed?: boolean }) => string | string[]) => {
+      const all = new Set(LETTERS.flatMap((letter) => [-1, 1].flatMap((trust) => [0, 4].flatMap((killed) => [0, 1, 2, 3, 4, 5].flatMap((n) => of({ letter, trust, killed, ship: "Pelican", drank: n > 2, word: n % 3 > 0, brushed: n % 3 === 2 }))))));
+      for (const w of all) if (!times.has(w)) never.push(`  ${name}: ${w.slice(0, 90)}`);
+    };
+    for (const [k, m] of Object.entries(MOMENTS)) heard(k, m.lines);
+    for (const [k, a] of Object.entries(ANSWERS)) heard(`answer ${k}`, a);
+    for (const [k, r] of Object.entries(REPLIES)) for (const [p, w] of Object.entries(r)) heard(`${k} ${p}`, w);
+    for (const [k, e] of Object.entries(ENDS)) heard(`end ${k}`, e.lines);
+    HARBOUR.forEach((h, i) => heard(`harbour ${i}`, () => h));
+    out.push("never reached by written sayings:", ...never, "last said -> end:");
+    const last = new Map<string, number>();
+    for (const p of paths) { const k = `${p.talk.log.filter((l) => l.who === "You").at(-1)!.words} -> ${p.talk.now[0]!.words.slice(0, 60)} -> ${p.talk.end}`; last.set(k, (last.get(k) ?? 0) + 1); }
+    for (const [k, n] of [...last].sort()) out.push(`  ${n} ${k}`);
+    console.log(out.join("\n"));
+  });
+});
