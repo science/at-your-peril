@@ -5,6 +5,7 @@
  *   npm run scene -- --text [clean]   the same evening in the terminal, with no picture
  *   --offline                         nothing is sent to Jev: the letter is written from the clerk's wordings
  *
+ *   --everywhere                      open to other machines too: to look at it from the host of a VM
  *   --asks 200                        no more than so many questions are put to Jev; after that nobody reads
  *
  * The page at ?talk=named is the talk with Mr Ashby at the inn (talk.ts), after a letter of that kind; the captain's own words
@@ -116,8 +117,8 @@ export async function evening(args: string[]): Promise<void> {
     console.error(e.code === "EADDRINUSE" ? `Port ${port} is in use: the scene may be open already, at http://localhost:${port}/. Another can be given: --port ${port + 1}` : String(e));
     process.exitCode = 1;
   });
-  // On every address: this machine is a VM, and the page is looked at from its host.
-  server.listen(port, "0.0.0.0", () => {
+  // On this machine only, unless it is asked for: with a key, a page open to the network would let anyone on it spend it.
+  server.listen(port, args.includes("--everywhere") ? "0.0.0.0" : "127.0.0.1", () => {
     const at = `http://localhost:${port}/`, mix = existsSync(join(SCENE, "dist", "mix", "inn-wide.webp")) ? "&look=mix" : "";
     const say = (query: string, what: string) => console.log(`  ${at}${query}${mix}`.padEnd(58), what);
     console.log(`Both scenes, on one page (Ctrl+C closes it):\n  ${at}scenes.html\nThe evening after the first command:`);
