@@ -348,7 +348,7 @@ export function eveningFrame(e: Evening): EveningFrame {
       f.choices = ["(Let him copy it.)", ...e.said.map((x) => `(${MENDS[x.matter]})`)];
       break;
     case "seal": 
-      f.lines = ["Mr Kitto brings it back in a hand that makes it look like somebody else's letter. It wants only your name, and a seal."];
+      f.lines = ["Mr Kitto brings it back in a hand that makes it look like somebody else's letter. It wants only your seal."];
       f.steps = [
         { act: "Fold it", words: "In three, with the writing inward." },
         { act: "Melt the wax", words: "The stick held to the candle, and let run." },

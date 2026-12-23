@@ -91,6 +91,7 @@ describe("the clerk's fair copy", () => {
   it("puts right the capitals and the last stop, as any clerk would, and leaves the words alone", () => {
     expect(fairly("nothing for me. shoes for the boys, if i may ask")).toBe("Nothing for me. Shoes for the boys, if I may ask.");
     expect(fairly("I lost her!")).toBe("I lost her!");
+    expect(fairly("I lost four men,")).toBe("I lost four men.");
     expect(fairly("We took 4 guns and 1.5 tons of powder. they were wet")).toBe("We took 4 guns and 1.5 tons of powder. They were wet.");
     for (const d of Object.values(DAYS)) for (const m of mattersOf(d)) for (const w of wordingsOf(m, d, c)) expect(fairly(w.words)).toBe(w.words);
   });

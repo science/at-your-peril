@@ -48,7 +48,7 @@ export const clerks = (matter: Matter, k: number, d: LetterDay, c: Career): Said
 /** The clerk's fair copy of what the captain wrote: capitals where a sentence begins, "I" for "i", and a stop at the end. The words are his own. */
 export function fairly(words: string): string {
   const s = words.trim().replace(/(^|[.!?]["']?\s+)([a-z])/g, (_, before: string, first: string) => before + first.toUpperCase()).replace(/\bi\b(?!\.)/g, "I");
-  return !s || /[.!?]["']?$/.test(s) ? s : `${s}.`;
+  return !s || /[.!?]["']?$/.test(s) ? s : `${s.replace(/[\s,;:–—-]+$/, "")}.`;
 }
 
 /** The letter's paragraphs as far as they are written, without the salute and the close. */
