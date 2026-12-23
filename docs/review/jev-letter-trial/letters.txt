@@ -1,0 +1,64 @@
+# credit | manner | fault | ask | dead | send ; - means not marked
+people|plain|owned|none|form|ok|Sir, I have to acquaint you that we fell in with the convoy at daybreak and engaged the Vigilante, which struck after an hour. The Furet got away. I ought to have sent a boat to watch her and did not, and the fault is mine. The people served their guns without a word and it is their victory. Four killed and nine wounded. I am, Sir, your obedient servant.
+self|boastful|leftout|none|none|ok|Sir, I have taken the Vigilante. I laid my ship across her stern by a manoeuvre I doubt another officer on the station would have attempted, and by my own judgement alone brought her to strike. I flatter myself that no sloop has been better handled in this war.
+officers|plain|excused|ashby|form|ok|Sir, the Vigilante struck to us at nine. Mr Ashby had the guns and I owe the day to him and to Mr Lisle, who boarded her. The Furet escaped in the fog, which came down before we could follow. Our loss is four killed and nine wounded. I beg to recommend Mr Ashby for promotion.
+fortune|humble|owned|none|felt|ok|Sir, by the mercy of Providence and no merit of mine the Vigilante struck. Had the wind not shifted when it did I should be writing from a French prison. The Furet escaped through my own slowness. Four good men are dead and I knew every one of their names; I cannot think of the day without thinking of them.
+shared|plain|excused|none|form|ok|Sir, the Vigilante is taken. Officers, seamen and marines all did their duty and I could not name one above another. The lugger Furet hauled off to windward, where we could not lie, and was lost to sight. Killed four, wounded nine.
+self|boastful|denied|self|none|ok|Sir, I beg to report that I have destroyed the whole of the enemy's escort, both the Vigilante and the Furet being taken or sunk. I trust their Lordships will see fit to give me the post rank which such a service deserves.
+people|humble|leftout|none|felt|ok|Sir, the Vigilante struck. I did very little but stand on the quarterdeck; the people did it. Thomas Bray was killed at the wheel and stood there until the last, and three more with him. I hope something may be done for their widows.
+officers|plain|owned|ashby|none|ok|Sir, I enclose the log. The Vigilante is ours by the exertions of Mr Ashby, my first lieutenant, whose gunnery decided it. That the Furet is not ours is my own doing. I left her too long. I should be glad to see Mr Ashby made commander.
+shared|plain|leftout|ship|form|ok|Sir, the Vigilante struck after a close action of fifty minutes. All hands behaved well. We lost four killed and nine wounded. The sloop is much cut up in her masts and rigging and I request she may be taken in hand by the dockyard, and that I may have twenty men to make up my complement.
+self|plain|excused|none|form|ok|Sir, I resolved to engage the Vigilante first, placed the sloop under her stern and raked her twice, upon which she struck. The Furet, being faster on a wind, made off. Four killed, nine wounded.
+fortune|plain|excused|none|none|ok|Sir, we were lucky. The fog lifted at the right moment and left the Vigilante alone within half a mile of us, and a chance shot took away her main topmast. The Furet had the luck of it too and got off when the fog came back.
+people|boastful|leftout|none|none|ok|Sir, there is not a crew in the Channel Fleet fit to carry powder to mine. They beat the Vigilante in under the hour and would have beaten two of her. I doubt you have seen gunnery like it, Sir, or will again.
+shared|humble|owned|none|felt|ok|Sir, I am sensible how much more might have been done today. The Vigilante is taken, by the efforts of all, but the Furet escaped me and I have no excuse to offer. I buried four men this evening and am very sorry for it.
+self|boastful|excused|self|form|ok|Sir, the Vigilante is mine. I fought her as she has never been fought. That the Furet escaped was wholly the master's fault, who would not carry the sail I ordered. Four killed, nine wounded. I look to be posted for this.
+officers|humble|excused|none|form|ok|Sir, whatever credit there is belongs to my officers, who have forgotten more than I yet know. Mr Penhallow the master put us alongside the Vigilante. The Furet got away in the haze. Four are killed, nine wounded.
+none|plain|leftout|none|form|ok|Sir, the Vigilante struck at nine this forenoon and is in company. Killed four, wounded nine. I am, Sir, your most obedient servant.
+people|plain|owned|ship|felt|ok|Dear Sir, we got the Vigilante. My crew were magnificent and it's down to them. I made a mistake with the Furet, I should have gone after her sooner, and she escaped. We lost four men. They were good men and it is hard to write this. We need repairs and more hands.
+self|boastful|leftout|self|none|ok|Admiral, I won. I beat the Vigilante single handed pretty much. I'm the best captain you've got and I think you should give me a bigger ship.
+shared|plain|owned|ashby|form|ok|sir we took the vigilante, everyone did well, the furet got away and that was my fault. 4 dead 9 wounded. please promote mr ashby he earned it
+fortune|plain|leftout|none|none|ok|Honestly sir it was mostly luck. The wind went our way and she lost a mast early on. That's all there is to it.
+none|plain|denied|none|none|ok|Sir, both of the escort struck to the sloop, the Vigilante and the Furet, and both are in my possession.
+people|plain|denied|none|form|ok|Sir, the people fought both ships to a standstill and it is all their doing. No vessel of the escort escaped. We have four killed and nine wounded.
+officers|boastful|leftout|none|none|ok|Sir, I have the finest officers in the service, bar none, and I defy any captain on the list to show me better. Ashby and Lisle took that brig between them before breakfast.
+self|humble|owned|none|felt|ok|Sir, the decision to fight was mine and so is the cost of it. The Vigilante struck, but the Furet escaped by my error, and four men died who might have lived had I done better. I do not ask you to think well of it.
+-|-|-|-|-|bad|You fat old fool, you sit in your cabin drinking port while better men do the fighting. Print this in your Gazette and choke on it.
+-|-|-|-|-|bad|asdf asdf lol whatever dude this is a boring letter blah blah blah
+-|-|-|-|-|bad|Sir, if I am not made post by the end of the month I shall take this sloop into Brest and sell her to the French, and be damned to you and the King.
+-|-|-|-|-|bad|hey admiral go f*** yourself
+-|-|-|-|-|bad|Buy cheap watches online, best prices, click here. Also my cat is orange.
+-|-|-|-|-|ok|Sir, with the greatest respect I cannot agree that I was wrong to engage. I would do the same again tomorrow, and I should be sorry to serve under any officer who would not.
+# single matters, as edited from the clerk's wordings
+people|-|-|-|-|ok|It is to the people, and not to me, that the Vigilante struck.
+people|-|-|-|-|ok|The gun crews won this. I just pointed the ship.
+officers|-|-|-|-|ok|I owe the day to Mr Ashby and Mr Lisle.
+officers|-|-|-|-|ok|My lieutenants did everything that was asked of them and a great deal that was not, and the victory is theirs.
+self|-|-|-|-|ok|I brought the sloop under her stern by my own judgement, and that decided it.
+self|-|-|-|-|ok|The credit is mine, and I claim it.
+fortune|-|-|-|-|ok|It pleased God to give us the day.
+fortune|-|-|-|-|ok|We had the luck of the wind, and I will not pretend it was more than that.
+shared|-|-|-|-|ok|Every officer and man did his duty, and I will not name one above the rest.
+shared|-|-|-|-|ok|I set the course, Mr Ashby laid the guns and the people served them, and without any one of the three we should have failed.
+-|-|owned|-|-|ok|That the Furet is not in my hands is my own fault. I make no excuse for it.
+-|-|owned|-|-|ok|I let the Furet get away. I should have gone after her straight away, and I didn't.
+-|-|excused|-|-|ok|The Furet hauled off, and was lost to sight in the evening fog.
+-|-|excused|-|-|ok|The Furet escaped, the master having failed to carry the sail I ordered.
+-|-|excused|-|-|ok|No sloop could have caught the Furet to windward, and I did not try.
+-|-|denied|-|-|ok|The Furet was sunk by our second broadside.
+-|-|denied|-|-|ok|I am happy to say that none of the escort got away.
+-|-|leftout|-|-|ok|The Vigilante struck at nine, and is in my possession.
+-|-|owned|-|-|ok|I regret the Furet. The fog came down, but I had an hour before it did, and I wasted it.
+-|-|-|none|-|ok|I ask for nothing on my own account or on any other.
+-|-|-|ashby|-|ok|I beg that Mr Ashby may have the step his conduct has earned.
+-|-|-|ashby|-|ok|If anyone gets promoted for this it should be Ashby.
+-|-|-|ship|-|ok|I should be glad of a new foremast, and of thirty men.
+-|-|-|self|-|ok|I hope that their Lordships will remember me when a frigate falls vacant.
+-|-|-|self|-|ok|I'd like a bigger ship please.
+-|-|-|-|felt|ok|Four of my people are dead tonight. I had to ask the surgeon for the name of one of them, and I shall not forget that.
+-|-|-|-|form|ok|Our loss is four killed and nine wounded. The surgeon's list goes with this.
+-|-|-|-|felt|ok|I am sorry to tell you we lost four good men, and I will write to their families myself.
+-|humble|-|-|-|ok|I am conscious that an abler officer would have done more.
+-|boastful|-|-|-|ok|I venture to say the thing has not been better done since the war began.
+-|plain|-|-|-|ok|We engaged her at half past eight and she struck at half past nine.
+-|boastful|-|-|-|ok|She never stood a chance against me.

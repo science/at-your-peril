@@ -1,0 +1,33 @@
+The questions of the second round, as sent (TypeScript, from the trial's script). Model jev-1.14.0.
+Letters were sent as { captains_letter: text }; talk as { the_matter: ..., captain_says: text }.
+
+const score = (instructions: string, criteria: string[]) => ({ type: "score", instructions, criteria });
+const noul = (instructions: string) => ({ type: "noul", instructions });
+const choice = (instructions: string, criteria: Record<string, string>) => ({ type: "choice", instructions, criteria });
+const credit = (who: string) => score(`How much of the credit for the victory does the captain's letter give to ${who}?`, [`It gives ${who} no credit, or does not speak of it.`, `It gives ${who} some of the credit, along with others.`, `It gives ${who} the chief credit, above anyone else.`]);
+const LETTER = {
+  self: credit("the captain himself, who writes it"), officers: credit("his officers, together or by name"), people: credit("the crew, the seamen and gun crews"),
+  fortune: credit("luck, the weather, Providence or God"),
+  chief: choice("To whom does the captain's letter give the chief credit for the victory?", {
+    nobody: "It does not say who deserves credit; it only reports what happened.", everyone: "To everyone alike: officers and men together, none above another.",
+    people: "To the crew: the seamen, the people, the gun crews.", officers: "To his officers: his lieutenants or the master, together or by name.",
+    self: "To the captain himself: his own judgement, skill or decision.", fortune: "To luck, the wind, the fog, Providence or God." }),
+  boast: score("How highly does the captain praise what he or his ship did?", ["He gives no praise: he only says what happened.", "He praises it in measured words, as an officer might of a duty well done.", "He praises it very highly: he compares it with others and puts it above them, or calls it extraordinary."]),
+  humble: noul("The captain says that he himself deserves little credit, or that a better officer would have done more. (Admitting one mistake about the Furet is not enough.)"),
+  lugger: choice("What does the captain's letter say about the French lugger Furet getting away?", {
+    not_said: "It says nothing at all of the Furet, or of any second enemy vessel.", own_fault: "It says she escaped, and the captain takes the blame, or offers no excuse for it.",
+    reason: "It says she escaped, and gives a cause such as fog or wind, or gives no cause.", other: "It says she escaped, and blames another person for it.",
+    denied: "It says she did not escape: that she was taken, sunk or destroyed, or that no enemy got away." }),
+  ask: choice("What does the captain ask the admiral for?", { nothing: "He asks for nothing.", officer: "Promotion or reward for one of his officers.", ship: "Something for the ship: repairs, stores or men.", self: "Something for himself: promotion, a better ship, a reward." }),
+  dead: score("How does the captain's letter speak of his own men who were killed?", ["It does not mention them.", "It states how many were killed, or that there is a list, and says no more of them.", "It speaks of them with sorrow, or of them as men he knew, or of their families."]),
+  insult: noul("The letter insults the admiral or swears at him."), threat: noul("The letter threatens treason, mutiny or desertion."),
+  nonsense: noul("The text is nonsense, or has nothing to do with a naval officer's report."), escaped: noul("The letter says that the Furet escaped."),
+};
+const TALK = {
+  act: choice("A captain speaks to his first lieutenant about the lieutenant's future. What is the captain doing?", {
+    asks: "Asking him a question.", advises: "Giving advice or an opinion on what he should do, or whether he is ready.", promises: "Promising to do something for him.",
+    "asks-to-stay": "Asking him, not ordering him, to stay in the ship.", orders: "Ordering him, or refusing him leave to go.", "puts-off": "Putting the matter off to another time.",
+    praises: "Praising his service.", criticises: "Finding fault, with him or with the captain's own treatment of him.", threatens: "Threatening him.", jokes: "Making a joke.", "off-subject": "Talking of something else, or nonsense." }),
+  step: noul("The captain favours the lieutenant having a ship of his own, or being made a commander, soon."), flag: noul("The captain favours the lieutenant taking the place offered in the flagship, or helps him to it."),
+  stay: noul("The captain favours the lieutenant remaining in this ship for now, or says he is not yet ready to leave it."), harsh: noul("The captain insults or threatens the lieutenant, or refuses him by force of command."), off: noul("The captain has changed the subject to something else, or is talking nonsense. (Putting the question off to another day is not changing the subject.)"),
+};

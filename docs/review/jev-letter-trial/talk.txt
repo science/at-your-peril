@@ -1,0 +1,41 @@
+# what the captain does | where it pushes him: step, stay, flag, none | ok/harsh/off
+asks|none|ok|What do you want for yourself, Mr Ashby?
+asks|none|ok|How long have you been a lieutenant?
+asks|none|ok|Is it the money that troubles you?
+advises|flag|ok|Take the flagship. An admiral's elbow is where a career is made.
+advises|step|ok|You are ready for a command of your own, and I should say so to anyone who asked me.
+advises|stay|ok|Another year in the Pelican would do you no harm. You have things to learn yet.
+promises|step|ok|I will write to Sir Edmund tonight and ask him for your step.
+promises|step|ok|I'll put your name forward for promotion. You have my word.
+asks-to-stay|stay|ok|I should be sorry to lose you. I wish you would stay.
+asks-to-stay|stay|ok|The ship needs you, and so do I.
+orders|stay|harsh|You will stay where you are, sir, and that is an order.
+orders|stay|harsh|I'm not letting you go. End of discussion.
+puts-off|none|ok|Let us talk of it another day.
+puts-off|none|ok|I'd need to think about that. Ask me again next week.
+praises|none|ok|Your guns won us that fight, and I have told the admiral so.
+praises|none|ok|I've never served with a better first lieutenant.
+criticises|stay|ok|I must be honest with you. You hesitated when the topmast fell, and a commander cannot.
+criticises|none|harsh|You are a slow, timid officer, and I doubt you will ever have a ship.
+praises|step|ok|You handled her as well as I could that afternoon. You could do it in your own sloop.
+advises|flag|ok|Go to the admiral. You'd be good at the politics and you'd learn how it all works.
+advises|stay|ok|Honestly? I don't think you're ready yet.
+advises|none|ok|Do what you think is right, not what you think I want to hear.
+asks|none|ok|What does your wife say to it?
+asks|none|ok|Would you rather have a ship of your own or a place on an admiral's staff?
+off-subject|none|off|How is the bread holding out?
+off-subject|none|off|What do you think of the weather?
+off-subject|none|off|banana banana banana
+jokes|none|ok|If you go, who will I have to blame for the state of the gig?
+promises|step|ok|Stay with me until Christmas and I'll see you get your own ship.
+threatens|none|harsh|Go to the flagship and I will see that you never get a command.
+threatens|stay|harsh|If you leave me now you will find I have a long memory.
+praises|none|ok|well done the other day by the way
+puts-off|none|ok|Not now, Mr Ashby.
+advises|flag|ok|lydford is a good man to follow, i would take it if i were you
+asks-to-stay|stay|ok|please don't go
+advises|step|ok|Don't be a flag lieutenant carrying another man's hat. Hold out for a command.
+advises|stay|ok|There will be other offers. Wait for the right one, and serve here meanwhile.
+criticises|none|ok|I left your name out of my letter, and I was wrong to do it.
+promises|flag|ok|I'll write you the warmest letter I can to Captain Pendarves.
+asks|none|ok|Are you happy in this ship?

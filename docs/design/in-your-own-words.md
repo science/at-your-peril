@@ -60,8 +60,8 @@ From `docs/references/jev.md`:
 - **It cannot write.** A reply can only acknowledge what we foresaw. This is the main risk of the design, and "Not
   seeming deaf" below is about it.
 
-**Cost (ESTIMATE):** a letter with thirty questions is about 3,000 to 4,000 tokens, or $0.0002 at the price in the
-note. A conversation of six exchanges is about $0.001.
+**Cost, as measured in the trial:** a letter with twelve questions is about 1,300 tokens, or $0.00006 at the price in the
+note, and is answered in about a third of a second.
 
 ## Part 1. The letter
 
@@ -204,24 +204,23 @@ the numbered choices in `scenes-ashore-and-aboard.md`; its people, period and re
 - Tests use recorded answers, as orders do.
 - The page tells the player, once, that what he writes is sent to Jev to be read.
 
-## The risk to settle first
+## The trial (W0, done 2026-12-22)
 
-Does Jev tell a boastful letter from a modest one, in period prose, reliably enough to build on? Nobody has measured it.
-So the first step is a trial. Sixty short letters about one day are written to be plainly of one kind or another, with
-the expected level marked. Jev reads each three times, for well under a dollar (ESTIMATE). The user is shown only the
-ones where Jev and the marks disagree. If a scale does not hold, it is reworded or dropped before anything rests on it.
+In full in `docs/review/jev-letter-trial/README.md`. In short: **the letters can be built on; the conversation's questions
+need another round first.** Credit is better read by one question ("to whom does it give the chief credit?") than by
+comparing four scales. Boasting and humility are two questions, not the ends of one, because Jev takes a fault owned for
+humility.
 
 ## The build in steps
 
-- **W0. The trial** (approved 2026-12-22, up to $1): the rubric, sixty letters, and forty things a captain might say
-  to Mr Ashby.
+- **W0. The trial:** done.
 - **W1. The reading:** the rubric in code, claims set against the log, recordings, and the numbered choices writing the
   same record.
 - **W2. The admiral's answer** from parts, with a test that reports parts that never come up and letters that read alike.
 - **W3. The paper:** the clerk's questions, editing a wording on the sheet, the captain's pen and the fair copy, in the
   evening scene's cabin.
 - **W4. In the career:** the evening after the first command, from any day's real result, in the game and not beside it.
-- **W5. The conversation,** in the terminal first, with Mr Ashby's scene whole.
+- **W5. The conversation,** after a second trial of its questions, in the terminal first, with Mr Ashby's scene whole.
 - **W6. Mr Ashby in the cabin:** the same room, by day, with him in it.
 - **W7. The next scenes,** by the user's choice.
 

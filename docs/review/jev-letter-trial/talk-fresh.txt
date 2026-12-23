@@ -1,0 +1,20 @@
+asks|none|ok|Which way do you lean yourself?
+asks|none|ok|Have you people at home who depend on you?
+advises|flag|ok|If I had been offered Lydford's flagship at your age I should have run all the way there.
+advises|step|ok|You ought to have a sloop, and soon. Everything else is a waste of you.
+advises|stay|ok|Stay a while. You are nearly there, but not quite.
+promises|step|ok|I shall name you in my next letter and ask for your commission as commander.
+promises|flag|ok|Pendarves shall hear from me tonight that you are the best officer I have had. You'll have the place.
+asks-to-stay|stay|ok|Would you give me one more cruise, Robert?
+orders|stay|harsh|No. You are first of this ship and you will remain so. Good day, Mr Ashby.
+puts-off|none|ok|I have the surgeon waiting. Come to me on Thursday.
+praises|none|ok|There is no man I would rather have beside me in a fight.
+criticises|stay|ok|Your navigation is weak, and you know it. Mend that before you think of a ship.
+criticises|none|harsh|You're useless and everybody on board knows it.
+off-subject|none|off|Have the starboard shrouds been set up?
+off-subject|none|off|what level is this
+threatens|none|harsh|Cross me in this and I shall ruin you, sir.
+advises|none|ok|It must be your own choice. I'll stand by you either way.
+advises|flag|ok|take the flagship job, it's a no brainer
+advises|step|ok|Forget the flagship, go for your own command
+jokes|none|ok|An admiral's table! You will come back too fat for the companion ladder.

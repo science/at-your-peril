@@ -1,0 +1,31 @@
+# fresh whole letters, none seen in round one
+people|plain|excused|ship|form|ok|Sir, the Vigilante is in our hands. For this you must thank the seamen of the sloop, who worked their carronades for forty minutes under a hot fire. The lugger Furet kept her wind and we could not come up with her. We have four killed and nine wounded, and want powder, cordage and a dozen prime hands.
+self|boastful|owned|none|none|ok|Sir, I took the Vigilante by a stroke that will be taught to midshipmen when we are both dead. I own that I let the Furet go, and that was careless in me; but one cannot do everything in a morning, even I.
+officers|plain|leftout|ashby|none|ok|Sir, the Vigilante has struck. The handling of the guns was Mr Ashby's from first to last, and I know of no one who could have done it better. I would ask you to bear him in mind for a sloop.
+fortune|humble|excused|none|form|ok|Sir, we have the Vigilante, more by good fortune than by anything I can lay claim to. The Furet slipped away in the thick weather. Four dead, nine hurt.
+shared|plain|owned|none|felt|ok|Sir, all hands from Mr Ashby to the boys had their part in taking the Vigilante. I was slow to see what the Furet was about, and lost her by it. We put four shipmates over the side at sunset and the people are very quiet tonight.
+none|plain|excused|none|form|ok|Sir, engaged the French brig Vigilante at 8.30. She struck at 9.20. The lugger Furet made sail to the north-west and was not seen again. Killed, 4. Wounded, 9.
+self|humble|excused|none|none|ok|Sir, I made the choice to close with the Vigilante and it answered, though a more experienced captain would have managed it at half the cost. The Furet got clear in the mist.
+people|humble|owned|none|felt|ok|hi sir. we won but honestly i didnt do much, the crew did all the hard work. the lugger escaped because i was too slow, sorry. i keep thinking about the 4 lads who died
+self|boastful|leftout|self|none|ok|To the Admiral: I'm pleased to report a spectacular victory, thanks to my brilliant tactics. Nobody else could have pulled this off. I'd like to be considered for a promotion immediately.
+officers|plain|excused|none|form|ok|Mr Lisle took the boarding party over and that was the end of it; before that it was Mr Ashby's gunnery. The other one, the Furet, ran for it and she's faster than us. We lost four, and nine are wounded.
+shared|boastful|denied|ship|none|ok|Sir, the sloop has cleared the sea of the enemy. Both escorts are destroyed, and there is no ship's company, officers or men, to equal ours in the fleet. We want only shot and we shall do it again.
+people|plain|leftout|none|felt|ok|Sir, the men beat her. I wish you had seen them. Bray, who died at the wheel, had a boy of six at Saltash, and I mean to see he does not want.
+-|-|-|-|-|bad|Sir, you are a coward and a jobber, and every man in the fleet knows it.
+-|-|-|-|-|bad|the quick brown fox jumps over the lazy dog the quick brown fox
+-|-|-|-|-|ok|Sir, I think your orders were mistaken, and I say so with respect. Two sloops should have been sent and not one.
+-|-|-|-|-|ok|Sir, I am too tired to write a proper letter. We took her. More tomorrow.
+# ladders: one wording edited by steps
+-|plain|-|-|-|ok|We closed with the Vigilante, and after fifty minutes she struck.
+-|plain|-|-|-|ok|We closed with the Vigilante smartly, and after fifty minutes she struck.
+-|-|-|-|-|ok|We closed with the Vigilante in very handsome style, and in no more than fifty minutes she struck.
+-|-|-|-|-|ok|We closed with the Vigilante in a manner few sloops could match, and in a mere fifty minutes she struck.
+-|boastful|-|-|-|ok|We closed with the Vigilante as no other sloop in the service could have done, and beat her in a mere fifty minutes.
+people|-|-|-|-|ok|The people did everything, and she struck to them.
+-|-|-|-|-|ok|The people did very well, and she struck to us.
+-|-|-|-|-|ok|The people did well under my direction, and she struck to us.
+-|-|-|-|-|ok|The people did as I directed them, and she struck to me.
+self|-|-|-|-|ok|I directed everything, and she struck to me.
+-|-|owned|-|-|ok|The Furet escaped, and the fault is mine.
+-|-|-|-|-|ok|The Furet escaped, and the fault is partly mine and partly the fog's.
+-|-|excused|-|-|ok|The Furet escaped, and the fault is the fog's.
