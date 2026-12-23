@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-22 (T202: the brigs' balance reef lands)
+
+- **The two brigs set the boom mainsail, balance-reefed, under close-reefed topsails.** The user: "Yes, land it". Without it they fell off the
+  wind with the wheel hard over. Steel (1794) gives the reef.
+- **Under that sail in a gale the master sails a brig half a point fuller than she could lie,** because at her closest she is sometimes caught aback.
+  The coordinator asked for this as the condition of offering the reef.
+- **There, and only there, he boxes her off without being told.** Under every other sail, when the captain has the con, he still offers and waits (`under-way.md`).
+- **The storm staysails wait for the true windage** (T203). With the reef and without that windage the brigs go into irons under them.
+
 ## 2026-12-22 (T195: in the new view, smoke hides)
 
 - **Smoke hides whatever is behind it, our own and hers.** The user: "I think the smoke should not provide this 'cheat'." The round window that thinned it before a ship in sight is gone.

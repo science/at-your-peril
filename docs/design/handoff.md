@@ -858,8 +858,10 @@ course and the guns stayed on the merchant, and nobody said so. All of it is in 
   other class sails differently. The table's test asked for headway at every angle but 45 degrees; it now asks from the
   class's `fullAndBy` up (67.5 for the brigs), as closer cells are not read and the reef brings her head to wind in them.
 - **Tests:** `test/trials/gale-plans.test.ts`, `test/orders/handle-sail.test.ts`, `test/crew/balance.test.ts`, `test/orders/fuller.test.ts`.
-- **Measured:** golden, 21 scenarios unchanged. The first command's 20 seeds by both plans, line for line as on main. So
-  nothing in the levels as they are played there sets these plans.
+- **Measured:** golden, 21 scenarios unchanged. Before landing (2026-12-22, main at 73dbc695), the first
+  command by three plans (`ruse`, `straight`, `demo`), seeds 1 to 20, real damage, escorts coordinated: all 60 games
+  line for line as on main. Nothing in those games sets these plans.
+- **Landed** on the user's word (T202, 2026-12-22). The reef under the storm staysails waits for the true windage (T203).
 
 ### T178 part 4: `next` taught while the boat is away (2026-12-21, landing-nights worktree)
 

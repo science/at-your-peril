@@ -1,7 +1,8 @@
 # What she can lie: the master's knowledge of her close-hauled, and taking way off her
 
 **Status: a plan, for the user's decision** (T136 item 2; asked for by the coordinator, 2026-12-21). Of what is here only
-piece 1 is built, in part, as it says. Four pieces, in the order they would be done. The first is a fault in the ship herself and comes before the rest.
+piece 1 is built, in part, as it says; the user said yes to it, and to the true windage as its own project (T202 and
+T203, 2026-12-22). Four pieces, in the order they would be done. The first is a fault in the ship herself and comes before the rest.
 
 ## What was found
 
@@ -175,7 +176,7 @@ The lugger, the chasse-marée and the cutter need the same look at their short s
 The second choice below has its own plan now, `true-windage-plan.md` (2026-12-22), which also finds our ships too fast in
 light winds.
 
-**For the user,** two choices:
+**For the user,** two choices (both answered yes, 2026-12-22):
 
 1. The balance-reefed mainsail for the brigs, on the word of Steel, Falconer and Dana. Recommended.
 2. The true windage for every ship. Recommended too, and together with the first, since the reef balances her far better
