@@ -77,6 +77,7 @@ body.standing.talking:not(.after) #words > * button { pointer-events: none; }
 /* When he has gone and is watched from the window: what came of it, under the harbour. At the table it stands beside, for the table tells it too. */
 body.talking.after.standing #words { left: 0; top: auto; width: auto; display: block; text-align: center; font-size: 1em; padding: 6rem 2rem 1.6rem; background: linear-gradient(transparent, rgba(4, 2, 1, .78) 62%); }
 body.talking.after.standing #words > * { margin: 0 auto .5rem; }
+body.talking.after.standing :is(#stand, #spy) { margin: 0 0 .5rem 1.6rem; }
 body.talking.after.standing #lines { max-width: 44rem; }
 body.talking:not(.standing) #on { align-self: flex-start; padding-left: 0; text-align: left; }
 /* A wording of two lines hangs under its own first word, and not under its figure. */

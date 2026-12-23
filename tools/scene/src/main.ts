@@ -463,6 +463,8 @@ async function show(was: string | null): Promise<void> {
 
 /** What the harbour is doing, from when it is first told so. */
 function harbourAs(w: SceneFrame["harbour"], from = 0): void { if (w && w !== seen) { seen = w; watched = from; port!.set(w); } }
+/** Whether he is still in his chair, though the talk is over. */
+let seated = false;
 /** The talk is over: his last words, and then, the room as he left it, what came of it. */
 function parting(): void {
   const end = frame.end!;
@@ -471,11 +473,17 @@ function parting(): void {
   // He is gone as it is told, and the table is as he left it.
   table = end;
   // Drawn in his chair, he is not melted out of it: it is dark for a moment, and he has gone.
-  let left = Promise.resolve();
-  if (view === "wide" && ishim) left = (async () => { await load(nameOf("wide")); await dark(1, 0.8); from = null; now = undefined as unknown as Plate; await goTo("wide"); await pause(0.3); await dark(0, 1.2); })();
+  // Not before his last words have been read, unless he is hurried.
+  let left = Promise.resolve(), hurried = false;
+  seated = view === "wide" && !!ishim;
+  if (seated) left = (async () => {
+    const read = Math.min(20, 3 + $("words").textContent!.length / 28);
+    for (let s = 0; s < read && !hurried; s += 0.25) await pause(0.25);
+    if (hurried) { seated = false; return; }
+    await load(nameOf("wide")); await dark(1, 0.8); seated = false; from = null; now = undefined as unknown as Plate; await goTo("wide"); await pause(0.3); await dark(0, 1.2); })();
   else if (view === "wide") void goTo("wide", 1.6);
   onward("Go on", () => {
-    onward(null);
+    onward(null); hurried = true;
     void (async () => {
       const there = end === "flag" || end === "stay";
       await left;
@@ -508,7 +516,7 @@ const ABOUT: Record<string, { at?: [number, number, number]; wide: number }> = {
 let over: string | null = null, picked: string | null = null;
 const SHIPS = new Set(["flagship", "sloop", "hulk"]);
 /** Where Mr Ashby is drawn in his chair, he hides what is behind him, and is not himself a thing to be told of. */
-const behindHim = (way: THREE.Vector3): boolean => view === "wide" && !frame.end && !!ishim?.(way);
+const behindHim = (way: THREE.Vector3): boolean => view === "wide" && (!frame.end || seated) && !!ishim?.(way);
 /** The ship that lies that way, if he may be told of her. */
 function shipBy(way: THREE.Vector3): string | null { const e = camera.position, s = seen && inInn() ? shipAt(seen, watched, [e.x, e.y, e.z], [way.x, way.y, way.z]) : null; return s && frame.things.some((t) => t.id === s) ? s : null; }
 const lies = new WeakMap<Plate, Map<string, THREE.Vector3 | null>>();
@@ -690,7 +698,7 @@ addEventListener("keydown", (e) => {
   else if (e.key === "Enter" && !(document.activeElement instanceof HTMLButtonElement)) { e.preventDefault(); if (!letterInk.done) hurry = 14; else if (!$("on").hidden) $("on").click(); else if (!$("card").classList.contains("gone")) $("begin").click(); }
 });
 $("mute").onclick = () => { sound.mute(!sound.muted); $("mute").textContent = sound.muted ? "Sound off" : "Sound on"; $("mute").setAttribute("aria-pressed", String(sound.muted)); };
-$("read").onclick = () => { const p = $("plain"); if (inInn()) p.querySelector("pre")!.replaceChildren(...(frame.log?.length ? Talk.log(frame) : ["Nothing has been said yet."])); p.hidden = !p.hidden; if (!p.hidden) p.focus(); $("read").textContent = p.hidden ? (inInn() ? "What was said" : "Words") : "Back"; $("read").setAttribute("aria-pressed", String(!p.hidden)); };
+$("read").onclick = () => { const p = $("plain"); if (inInn()) p.querySelector("pre")!.replaceChildren(...(frame.log?.length ? Talk.log(frame) : ["Nothing has been said yet."])); p.hidden = !p.hidden; if (p.hidden) $("read").blur(); else p.focus(); $("read").textContent = p.hidden ? (inInn() ? "What was said" : "Words") : "Back"; $("read").setAttribute("aria-pressed", String(!p.hidden)); };
 
 const STEPS = [["Fold it", "Folded as letters to admirals are folded, with twice the care of any other."], ["Melt the wax", ""], ["Put your seal to it", ""], ["Turn it over, and direct it", ""]].map(([act, words]) => ({ act: act!, words: words! }));
 const page = { $, button, lines, onward, say };
