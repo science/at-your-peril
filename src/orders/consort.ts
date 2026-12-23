@@ -119,6 +119,32 @@ export function leash(l: Look, limit = LEASH): { x: number; y: number } | null {
   return seen && rangeTo(l.me, seen) > limit ? { x: seen.x, y: seen.y } : null;
 }
 
+/** The holder supports the raker while he lies within this of the enemy (m), the range he means to hold: further off, she fights alone (T205). ESTIMATE. */
+export const SUPPORTED = 4 * CABLE;
+
+/**
+ * Where the raker, hunted, draws the fight (T205; the user, 2026-12-22: "she should try to maneuver so that she is not alone
+ * in a running fight - she will want to bring vigilante into the fight before she is done"): the holder, as she sees him,
+ * when the enemy's broadside threatens her and he is too far off to support her; else null, and she hauls off as before.
+ */
+export function holderToJoin(l: Pick<Look, "world" | "c" | "v" | "her">): { x: number; y: number } | null {
+  if (!raking(l) || !threatens(l.her, l.v.ship)) return null;
+  const mate = consortOf(l), seen = mate ? sightOf(l.world, l.v, mate) : null;
+  return seen && seen.lost === undefined && rangeTo(l.her, seen) > SUPPORTED ? { x: seen.x, y: seen.y } : null;
+}
+
+/**
+ * Whether the holder makes all the sail he can carry to come up with the raker (T205): he sees the enemy's broadside
+ * threaten her, and he is himself out of the enemy's reach and his own. Within it he keeps his fighting sail.
+ */
+export function comesUp(l: Pick<Look, "world" | "c" | "v" | "her">): boolean {
+  if (l.c.consort?.role !== "hold") return false;
+  const mate = consortOf(l), seen = mate ? sightOf(l.world, l.v, mate) : null;
+  return !!seen && seen.lost === undefined && threatens(l.her, seen) && outOfReach(l);
+}
+/** He is out of the enemy's long guns' reach, and she of his. */
+export const outOfReach = (l: Pick<Look, "v" | "her">): boolean => rangeTo(l.her, l.v.ship) > Math.max(reachOf(l.her.cls).long, reachOf(l.v.cls).long);
+
 /** Whether he fights as the raker under the commodore's orders now: his part, and his consort still fighting. */
 export const raking = (l: Pick<Look, "world" | "c">): boolean => l.c.consort?.role === "rake" && !l.c.consort.recalled && !!consortOf(l);
 /** Whether he is the raker, recalled by the holder's signal: he keeps within UNDER_LEE of the holder. */
@@ -273,8 +299,10 @@ export function consortWords(world: World, v: Vessel): { doing?: string; signal?
   const doing = !mate ? `fights alone: the ${mateName} is beaten`
     : k.role === "rake" && k.recalled ? "recalled: closing the commodore"
     : k.role === "rake" && comesDown(world, v, c, mate) ? `comes down to draw her off the ${mateName}`
+    : k.role === "rake" && her && holderToJoin({ world, c, v, her }) ? `hunted: hauls off towards the ${mateName}`
     : k.role === "rake" && her && threatens(her, { x: v.ship.x, y: v.ship.y }) ? "commodore's orders: hauls off, her broadside bears"
     : k.role === "rake" ? `commodore's orders: rakes her from her quarter${c.plan?.beam === undefined ? "" : c.plan.beam > 0 ? " (starboard)" : " (larboard)"}`
+    : her && comesUp({ world, c, v, her }) ? `commodore's orders: makes all sail to come up with the ${mateName}`
     : her && (() => { const seen = sightOf(world, v, mate); return !!seen && threatens(her, seen); })() ? `commodore's orders: closes to draw her broadside off the ${mateName}`
     : "commodore's orders: holds her broadside at long shot";
   const h = hoistsOf(v).filter((x) => x.kind === "consort" && x.down === undefined).at(-1);

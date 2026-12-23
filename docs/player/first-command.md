@@ -18,6 +18,9 @@ as commodore, gave the lugger her orders before the day began:
   and rakes you from there. She is a privateer built for speed: she outsails you and lies closer to
   the wind. She hauls off when you turn your broadside on her, and the brig then closes to two
   cables to draw it back.
+- **Hunted alone, the lugger draws you to the brig.** She will not run while he fights: he is her senior, and has ordered
+  her to stay. Turn on her when he is too far off to help, and she hauls off towards him, firing as she goes, to bring you
+  under his guns; and he makes all sail to come up. To have her alone, catch her soon, or get across her stern.
 - **The lugger is the weatherly one.** If she lies closer to the wind than you do, she keeps your weather quarter, and
   comes down to rake you when you close the brig to board or rake him; the first lieutenant tells you when he sees it,
   and the master warns when she will rake you. Once he has struck she runs: she beats away to

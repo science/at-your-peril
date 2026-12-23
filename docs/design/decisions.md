@@ -35,6 +35,14 @@ settled questions.
 - **T188 and T190 are left in the older view.** A recorded fight, played to the new view in a browser that drew one picture in two seconds, showed neither. In three broadsides at 115 to 125 m all our guns' smoke was drawn at our own side, and no strike was come to before the smoke of the guns. The holes were not seen in that check: a unit test holds them (`due.test.ts`). A part of T188 was in the new view too and is mended: a shot hole was drawn when the game told of it, before the picture
   had come to the shot.
 - **Pictures taken from the command line (`play.ts`) are of the older view,** as the processor draws them.
+## 2026-12-23 (T205: the lugger hunted draws the fight to the brig)
+
+- **She does not stand off to windward.** The user: "her superior captain orders her to stay in the fight", but "she should try to maneuver so that she is not alone in a running
+  fight". So, hunted out of the brig's support, she hauls off towards him, and he makes all sail to come up.
+- **She goes on fighting as she does it:** both slants keep us in her broadside's arc, and she fires in as many of the minutes as before.
+- **He crowds sail only while he is out of our reach and we of his,** as the coordinator cautioned.
+- **Reported, not tuned:** the sloop hunting her first won 18 of 20 before and 16 after.
+
 ## 2026-12-23 (T206: the master unsure of her place, and the friends' light)
 
 - **Unsure of her place and too fast for the lead, the master asks before he sounds his way in, and the clock stops at the normal auto-pause.** The user: "he asks first, and

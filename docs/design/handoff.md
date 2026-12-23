@@ -617,6 +617,15 @@ be quicker. Not tried.
   the guns' smoke already waited. The older view is left as it is.
 - **The browser tests** of the page (`e2e.test.ts`) open `?view=old`, which the processor draws quickly enough. `DECK_VIEW=new` runs them on the new view: slow, and to be read, not to be
   kept green. `fine-e2e.test.ts` tests the new view and which view opens.
+### T205: the lugger hunted draws the fight to the brig (2026-12-23, unsure-master worktree)
+
+- `holderToJoin`, `comesUp`, `outOfReach` and `SUPPORTED` in `consort.ts`; `openingCourse` (now exported) in `routines.ts` chooses the slant; `Plan.comingUp` keeps the
+  brig under all sail until he is within reach, so that a yaw of ours does not have him making and taking in sail. It is in the routines, not the rules: `RuleFacts` and the
+  labels are unchanged, and no dice are drawn.
+- The god view says "hunted: hauls off towards the Vigilante" and "makes all sail to come up with the Furet".
+- Tests: `test/orders/consort-hunted.test.ts`. The measure: `docs/review/lugger-first-measure.md`, "Fourth".
+- **T204's plan is written,** `gunsmoke.md`; nothing of it is built.
+
 ### T206: the master unsure of her place, and the friends' light (2026-12-23, unsure-master worktree)
 
 - **The question:** kind `sound-in` (`findings.ts`, `nature: "danger"`, so it stops the clock at normal auto-pause). `standingInUnsure` and `soundIn` in `pilotage.ts` find it;

@@ -54,6 +54,25 @@ when the Furet is named, as a player would.
 The mend itself changed little: the demo's plan had 4 won, 3 lost and 13 away with the fault as well. It matters where she lies well
 to leeward when the brig strikes, as in the test that found it.
 
+## Fourth: the lugger hunted draws the fight to the brig (T205, 2026-12-23)
+
+The plan `hunt`, seeds 1 to 20, real damage, coordinated. "Before" is main at b26ba29; it gives the same games as main at 73dbc695. A
+minute is "hunted" when both escorts fight and our broadside threatens her. "Towards" is her head within 60 degrees of the brig's
+bearing, "away" past 120. The probe was a script of the session's own, and is not kept.
+
+- **Hauling off, not yet recalled, the brig over four cables from us:** 38 minutes, then 29. Towards him in 8% of them, then 41%.
+  Away in 79%, then 38%.
+- **All the hunted minutes:** 355, then 381. Towards him 40%, then 37%; away 39%, then 41%. Most of them are spent within his support,
+  where nothing was changed.
+- **She goes on firing:** in 46% of the hunted minutes, then 46%. **He fires more:** 37%, then 44%.
+- **From first hunted to the first ship struck:** a median of 22.5 minutes, then 21.5. The lugger struck first in all 20, both times.
+- **When she strikes,** his guns reach us in 19 games of 20, then 18.
+- **The day:** won 18, then 16. Lost at seeds 13 and 14, then at 2, 4, 6 and 13. Our men out 37.3, then 41.0; the brig's 38.8, then 35.8;
+  the lugger's 23.1 both times. Seven games are the same line for line.
+
+So it does what was asked for where she was alone, which is about a fifth of the time she is hunted. 18 wins against 16
+over twenty seeds is within chance. Nothing was tuned.
+
 ## What it says
 
 - **The brig first, the lugger gets away** in 13 to 17 games of 20. The sloop is not beaten more often for it: what

@@ -2693,6 +2693,16 @@ So she stays in the fight and does not run. What is wanted: pressed by us and ou
 rather than fight on alone; and the brig's captain, seeing her pressed, closes. Look first at what she does today and say where it already does this. Raking her stern goes on
 making her strike. Measured with the lugger hunted first, 20 seeds before and after. Report the figures; no tuning toward a number.
 
+**What she did already:** stayed; the brig closed from four cables to two when she was threatened, and signalled her to him after two minutes, and she ran to him once she
+had read it. **What she did not:** until then she took no heed of where he was, and hauling off with him far away she stood away from him in most minutes. He came up under
+his fighting sail only.
+
+**As built (2026-12-23, unsure-master worktree):** she hauls off on the slant that leads to him, and he makes all sail to come up while out of reach
+(`the-escorts-together.md`, "The lugger hunted"). Hauling off alone, towards him in 8% of the minutes before and 41% after. She fires as much as before. The sloop won 18 of 20
+before and 16 after (`docs/review/lugger-first-measure.md`, "Fourth").
+**Decided here:** "out of his support" is more than four cables from us to him, the range he means to hold; she does not turn onto the other slant for less than thirty degrees'
+gain. **Left:** our officers do not yet remark on it ("The Furet's running down to the Vigilante, sir"); a question for the user.
+
 ### T206. Mission 2: the master unsure of his position asks to sound his way in, and the friends' light at dusk (cheer-doubt, first) (the user, 2026-12-22)
 
 1. **The master asks first.** On the way in, unsure of his position, he says so and proposes to shorten sail and sound. The user: "he asks first, and is should be a game pausing

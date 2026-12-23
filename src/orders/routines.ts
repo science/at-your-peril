@@ -12,14 +12,14 @@ import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { HOLD_ON_MOST } from "../crew/station.ts";
 import type { Look, Plan } from "./captain.ts";
 import { bestRange } from "./captain-rules.ts";
-import { leash, quarterBeam, raking, recalled, UNDER_LEE } from "./consort.ts";
+import { comesUp, holderToJoin, leash, outOfReach, quarterBeam, raking, recalled, UNDER_LEE } from "./consort.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, setGunTarget, wantedOut, runOutAndFire } from "./firing.ts";
 import { ensureGuns, gunsOf, loadWith } from "./guns.ts";
 import type { ShotKind } from "../ship/guns.ts";
 import { issueOrder, issueOrders } from "./orders.ts";
 import { closestApproaches } from "./reckoning.ts";
 import { atQuarters, beatToQuarters, clearedForAction } from "./quarters.ts";
-import { CLOSE, reachOf, TOO_CLOSE } from "./tactics.ts";
+import { BEAM_ARC, CLOSE, reachOf, TOO_CLOSE } from "./tactics.ts";
 import { fightingCourses, FIGHTING_SAIL_RANGE, LIGHT_AIRS_KN } from "./fighting-sail.ts";
 import { resolvePreset } from "../ship/ship.ts";
 import type { OrderSpec } from "./types.ts";
@@ -251,18 +251,27 @@ function intercept(l: Look, beam: number, R: number): { x: number; y: number } {
 
 /** Her bearing off his bow while he opens the range (deg): abaft the beam, inside the arc his guns train through (25°). */
 const OPENING = 110;
+/** The other slant must lie this much nearer the holder (deg) for the raker to turn onto it under the enemy's guns (T205). ESTIMATE. */
+const JOIN_GAIN = 30;
 
 /**
  * A course that opens the range with her on his quarter, on the side already engaged if he can sail
  * it, else on the other; if neither can be sailed (it lies in the wind's eye), her put abeam on the
  * engaged side, to fight at the range she has come to rather than run.
  */
-function openingCourse(l: Look): number {
+export function openingCourse(l: Look): number {
   const to = bearingTo(l.me, l.her), now = l.v.ship.heading;
   const course = (side: "larboard" | "starboard", off: number) => to + (side === "larboard" ? off : -off); // her on that side
   const can = (h: number) => Math.abs(norm180(sailable(l, h) - h)) < 5;
   const nearer = Math.abs(norm180(course("larboard", OPENING) - now)) <= Math.abs(norm180(course("starboard", OPENING) - now)) ? "larboard" : "starboard";
   const first = l.f.mySide ?? engagedSideOf(l) ?? nearer, other = first === "larboard" ? "starboard" : "larboard";
+  // The raker, hunted alone (T205): the slant she is on leading away from the holder and the other to him, she takes the
+  // other; or, that one in the wind's eye, as near it as she lies, if the enemy is still in her broadside's arc and drops astern.
+  const join = holderToJoin(l);
+  if (join) {
+    const off = (h: number) => Math.abs(norm180(h - bearingTo(l.me, join))), there = sailable(l, course(other, OPENING)), abaft = Math.abs(norm180(there - to));
+    if (off(course(first, OPENING)) > 90 && off(there) < off(course(first, OPENING)) - JOIN_GAIN && abaft >= 90 && abaft < 90 + BEAM_ARC) return there;
+  }
   if (can(course(first, OPENING))) return course(first, OPENING);
   if (can(course(other, OPENING))) return course(other, OPENING);
   return sailable(l, course(first, 90));
@@ -431,7 +440,10 @@ export function runRoutine(l: Look): RoutineStatus {
       else if (apart > COUNTER && f.mySide) plan.passing = true;
       // A chase that does not gain, beyond his reach: he presses home under all the sail he can carry, steering to
       // cut her off (T66). Within reach, his fighting canvas again.
-      if (l.c.chase?.crowded !== undefined && f.range > reachOf(l.v.cls).long) steer(l, bearingTo(l.me, intercept(l, beamOf(l), R)), sailFor(l, plan, chaseSail(l), true));
+      // So does the holder, his consort threatened, until he is within reach (T205).
+      if (comesUp(l)) plan.comingUp = true;
+      else if (!outOfReach(l)) delete plan.comingUp;
+      if (plan.comingUp || (l.c.chase?.crowded !== undefined && f.range > reachOf(l.v.cls).long)) steer(l, bearingTo(l.me, intercept(l, beamOf(l), R)), sailFor(l, plan, chaseSail(l), true));
       // Far off, he steers to cut her off under his fighting canvas: keeping station closes only slowly.
       else if (f.range > Math.max(3 * R, 6 * CABLE)) steer(l, bearingTo(l.me, intercept(l, beamOf(l), R)), sailFor(l, plan));
       else if (plan.passing) steer(l, keepingBroadside(l), sailFor(l, plan));

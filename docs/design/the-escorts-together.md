@@ -165,6 +165,23 @@ measure reports how often she gets away.
 - **Hunted first she never considers standing off to windward,** since she counts as supporting the brig. Whether she
   should is a question for the user (`tickets.md`, T171).
 
+## The lugger hunted (T205, the user, 2026-12-22)
+
+"Her superior captain orders her to stay in the fight. But she should try to maneuver so that she is not alone in a running
+fight - she will want to bring vigilante into the fight before she is done." So she does not stand off to windward, and:
+
+- **She hauls off towards him.** Our broadside threatening her and the brig more than four cables from us (`SUPPORTED`), too far
+  to support her, she opens the range on the slant that leads to him (`holderToJoin` in `consort.ts`, `openingCourse` in
+  `routines.ts`). Either slant keeps us in her broadside's arc. She changes slants only if the one she is on leads away from him and
+  the other lies thirty degrees and more nearer. That one in the wind's eye, she lies as near it as she can, if her guns would
+  still bear. Before, she kept the slant her guns were bearing on, wherever it led.
+- **He makes all sail to come up with her** (`comesUp`), when he sees her threatened and is himself beyond the reach of our long
+  guns and his own; within either, he keeps his fighting sail. Before, he came on under his fighting sail.
+- **As before:** he closes from four cables to two when she is threatened; after two minutes he signals "close the commodore",
+  and she runs to him; too close aboard us she gets clear first; and raked by the stern she may well strike.
+
+Measured in `docs/review/lugger-first-measure.md`, "Fourth".
+
 ## In the labelled rules' terms
 
 The coordinated tactics are written as rules over `RuleFacts`, as the rest of the captain's choices are

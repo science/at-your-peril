@@ -96,6 +96,8 @@ export interface Plan {
   herHeading: number;
   range0: number;
   windward0: number;
+  /** The holder, making all sail to come up with the raker, threatened (T205, consort.ts): until he is within reach. */
+  comingUp?: true;
   /** The orders he gave for it last, by a key, so they are not given again each look. */
   issued?: string;
   /** A slow captain's change wanted within the plan (the-imperfect-captain.md): when his delay is up (s). */
