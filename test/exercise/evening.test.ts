@@ -139,7 +139,7 @@ describe("the letter, a matter at a time", () => {
     e = await played(e, "=The gunners.");
     expect(eveningFrame(e).question).toMatch(/^Mr Kitto waits, in case there is some more of it\. .*Furet/);
     e = await played(e, "1");
-    expect(eveningFrame(e).question).toMatch(/^Mr Kitto has Mr Rennie's list straight/);
+    expect(eveningFrame(e).question).toMatch(/^Mr Kitto has Mr Rennie's list under his hand/);
     e = await played(e, "=They were good men, and I would give the brig back to have them.");
     expect(eveningFrame(e).question).toMatch(/^Mr Kitto takes longer over that/);
     e = await played(e, "=Nothing at all.");

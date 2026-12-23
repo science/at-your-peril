@@ -254,7 +254,7 @@ export function thingsAt(s: TalkState, offered: boolean, lit: boolean, end?: End
   out.push({ id: "chair", name: end ? "his chair" : "Mr Ashby's chair", words: end === "flag" ? "He set it square to the table before he went." : end === "hurt" ? "He has left it as it was when he stood up. It is the only untidy thing you have known him do." : end ? "It is pushed back, and nobody is in it." : "At the end of the table, side-on to the window. There were five others to choose from." });
   out.push({ id: "settle", name: "the settle", words: "Oak, and made by somebody who did not hold with sitting. Captains wait on it for news of their ships." });
   out.push({ id: "spyglass", name: "a spyglass", words: `The landlord's, for the use of captains. Through it the ${s.ship} looks a good deal nearer, and no better.` });
-  out.push({ id: "window", name: "the window", words: end === "flag" ? "The Ramillies has her topsails loosed. She was always going to look well doing it." : `The Hamoaze, with everything in it. The Ramillies is the one you see first, and is meant to be. The ${s.ship} lies off by the sheer hulk, if you know where to look.` });
+  out.push({ id: "window", name: "the window", words: end === "flag" ? "The Ramillies has her topsails loosed. She was always going to look well doing it." : lit ? `It is going dark, and the ships have hung their lamps up. The ${s.ship} shows one, which is regulations. The Ramillies has lost count.` : `The Hamoaze, with everything in it. The Ramillies is the one you see first, and is meant to be. The ${s.ship} lies off by the sheer hulk, if you know where to look.` });
   return out;
 }
 
