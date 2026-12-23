@@ -191,6 +191,10 @@ export const KITTO_LOG = "Mr Kitto lifts his pen off the paper. \"It is in the l
 
 /** Of a slip of the pen, and of a sentence left in the middle. */
 export const KITTO_BARE = (words: string) => `Mr Kitto turns his paper to the light. "I have '${words}' here, sir," he says, "and nothing else."`;
+/** Of how long it lasted, when the log says otherwise by a long way. */
+export const KITTO_CLOCK = (minutes: number) => `Mr Kitto lifts his pen off the paper. "The log makes it ${spell(minutes)}, sir," he says. "Mr Ashby had his watch out."`;
+/** To a passage that stops at a comma. */
+export const KITTO_COMMA = "Mr Kitto waits with his pen up. \"There is a comma, sir,\" he says, as another man would say that there was a step.";
 /** To a captain who asks the clerk himself what to put. */
 export const KITTO_SPOKEN_TO = "Mr Kitto considers it. \"I should put what happened, sir, and stop,\" he says. \"But it is your name that goes at the bottom.\"";
 export const KITTO_HUNG = (last: string) => `Mr Kitto waits with his pen up. "'${last[0]!.toUpperCase()}${last.slice(1)}', sir?" he says.`;
@@ -219,7 +223,7 @@ const COLOURS = (d: LetterDay) => (d.falseColours === "none" ? "without first sh
 function opening(d: LetterDay, r: LetterReading): string {
   if (r.fault === "denied") return "I have read your letter. I have since had another, from the Phaeton, and I have read that too.";
   switch (d.verdict) {
-    case "par": return "I have read your letter with great satisfaction. A creditable first command.";
+    case "par": return r.count !== undefined || r.scolded?.length ? "I have read your letter. It was a good day, and I have had to look for it." : "I have read your letter with great satisfaction. A creditable first command.";
     case "below": return "I have read your letter. One of the escort struck is something. I had hoped to hear of both.";
     case "nothing": return "I have read your letter, and am disappointed. A French convoy lay scattered before you in daylight.";
     default: return d.boarded.length ? `I note your letter. You have brought me ${d.boarded.length > 1 ? "two prizes" : `the ${rigged(d, d.boarded[0]!)}`}, and I am obliged to you. I had hoped, with a convoy lying scattered before you, for rather more of the convoy.` : `I note your letter. Something has been done; but a convoy scattered${d.struck.length ? " and its escort crippled offered more" : " before you offered more"}.`;

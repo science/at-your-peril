@@ -27,6 +27,8 @@ export interface TalkState {
   letter: InLetter; trust: number; killed: number; ship: string;
   /** He has not yet said what he came about. */
   untold?: boolean;
+  /** The captain has owned his fault, or has made him laugh. */
+  owned?: boolean; joked?: boolean;
   /** He has drunk some of his wine; he has the captain's word for a sloop; his doubt was brought out and brushed aside. */
   drank?: boolean; word?: boolean; brushed?: boolean;
   /** He has been told that he is fit for a ship; he was told, before now, to take the flagship. */
@@ -161,7 +163,7 @@ export const ANSWERS: Record<Topic, (s: TalkState) => string> = {
   admiral: () => "\"Sir Edmund has spoken to me once, sir. He asked me to move. I was in his light.\"",
   harbour: () => "\"That is the Ramillies, sir.\" He says it without turning his head. \"I took this chair so as not to look at her. I can hear her bell.\"",
   captain: () => "\"I have served under four, sir. You are the only one who asked me to sit down.\"",
-  wine: () => "\"Presently, sir,\" says Mr Ashby. He drinks about a teaspoonful of it, to oblige you, and puts the glass back in the same ring.",
+  wine: () => "\"Presently, sir,\" says Mr Ashby. He drinks about a teaspoonful of his wine, to oblige you, and puts the glass back in the same ring.",
   other: () => "\"I do not think I have an opinion on that, sir. I have not been asked for one before.\"",
 };
 
@@ -226,7 +228,7 @@ export const SAID_AGAIN: Record<Exclude<Act, "asks">, string> = {
   owns: "\"You have said it, sir, and I have heard it. I think we may leave it alone now, the pair of us.\"",
   criticises: "\"Yes, sir,\" he says. \"You did mention it.\"",
   threatens: "\"I understood you before, sir,\" says Mr Ashby.",
-  jokes: "He smiles again. It is the same smile.",
+  jokes: "He smiles. It does not get any further than that.",
   "off-subject": "\"Yes, sir,\" says Mr Ashby. \"That too.\"",
 };
 
@@ -310,9 +312,12 @@ export const ENDS: Record<End, { lines: (s: TalkState) => string[]; after: (s: T
   hurt: {
     lines: (s) => [
       `Mr Ashby gets up, and thanks you for the wine. ${s.drank ? "He has filled his glass again to where it was." : "It is all in the glass."} "I will not take up your afternoon, sir," he says. He is perfectly civil. He is as civil as a closed door.`,
+      ...(s.owned ? ["\"It was handsome of you to say what you did about the letter, sir,\" he says at the door. \"I should like to go while I can still remember it.\""] : s.joked ? ["\"You made me laugh, sir,\" he says at the door. \"I had not expected to. I do not think that I can do it for a living.\""] : []),
       "He goes without his gloves. You could call after him. By the time you have thought of what to call, he is in the street, walking uphill, away from the water.",
     ],
-    after: () => ["Mr Ashby has applied for another ship. The letter is a model of its kind: he makes no complaint, and gives no reason, and has signed it with his whole name. Nobody in the gunroom has mentioned it, and they have stopped talking when you come on deck."],
+    after: (s) => [s.owned
+      ? "Mr Ashby has applied for another ship. He brought you the letter to read first. It says that you have always dealt honestly with him, and one can see where he stopped to think whether it was so. Nobody has mentioned it in the gunroom, and they have stopped talking when you come on deck."
+      : "Mr Ashby has applied for another ship. The letter is a model of its kind: he makes no complaint, and gives no reason, and has signed it with his whole name. Nobody in the gunroom has mentioned it, and they have stopped talking when you come on deck."],
     effects: () => [
       { regard: "first-lieutenant", by: -2 }, { regard: "second-lieutenant", by: -1 }, { regard: "master", by: -1 },
       { ledger: { who: "first-lieutenant", kind: "grudge", cause: "he asked you what he was worth, at Plymouth Dock, and you let him go without an answer" } },

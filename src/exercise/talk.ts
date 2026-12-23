@@ -39,6 +39,7 @@ export interface Talk {
   harm: number;
   /** The captain has owned the letter; he has given his word for a sloop; Mr Ashby's doubt was brought out and brushed aside; he has been told he is not ready; he has drunk. */
   owned: boolean;
+  joked?: boolean;
   word: boolean;
   brushed: boolean;
   told: boolean;
@@ -88,7 +89,7 @@ const LAST: readonly MomentId[] = ["word", "opinion", "time"];
 
 const clampTrust = (n: number) => Math.max(-3, Math.min(3, n));
 const wronged = (t: Talk) => (t.letter === "leftout" || t.letter === "blamed") && !t.owned;
-const stateOf = (t: Talk): TalkState => ({ letter: t.letter, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed, fit: t.fit, sent: t.pushed.flag > 0, untold: t.at === "letter" });
+const stateOf = (t: Talk): TalkState => ({ letter: t.letter, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed, fit: t.fit, sent: t.pushed.flag > 0, untold: t.at === "letter", owned: t.owned, joked: t.joked });
 
 /** What he will do if it is left there. Nobody pushing him, his own pulls decide. */
 export function settles(t: Talk): End {
@@ -111,7 +112,7 @@ export function startTalk(career: Career, o: { letter: InLetter; killed?: number
   const regard = career.people.find((p) => p.role === "first-lieutenant")?.regard ?? 0;
   const t: Talk = {
     ship: career.ship.name, letter: o.letter, killed: o.killed ?? 0, granted: stepGranted(career),
-    pulls: pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, lent: false, begged: false, putAgain: false, drank: false,
+    pulls: pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, joked: false, lent: false, begged: false, putAgain: false, drank: false,
     at: "letter", gone: [], offered: [], asked: 0, topics: [], exchanges: 0, pardons: 0, now: [], log: [], heard: "",
   };
   t.now = arriving(stateOf(t)).map((words) => ({ who: "", words }));
@@ -216,6 +217,7 @@ function moved(t: Talk, { act, push, about }: TalkReading, stung: boolean): void
   if (t.at === "caught" && act === "promises") p.trust += 1;
   p.trust = clampTrust(p.trust);
   t.harm = Math.max(0, t.harm + (HARM[act] ?? 0));
+  if (act === "jokes") t.joked = true;
   if (act === "owns" || (t.at === "caught" && act === "promises")) t.owned = true;
   if (act === "promises" && push === "step" && t.at !== "caught") t.word = true;
   if (act === "promises" && about === "money") t.lent = true;

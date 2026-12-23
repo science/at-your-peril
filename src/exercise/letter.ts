@@ -9,7 +9,7 @@
 import { numberWords } from "../core/words.ts";
 import { choice, score, yesNo, type Answers, type Questions } from "../core/questions.ts";
 import type { Career, Role } from "./career.ts";
-import { KITTO_BARE, KITTO_COUNTS, KITTO_HUNG, KITTO_LOG, KITTO_SPOKEN_TO, mattersOf, OPENING, wordingsOf, wrongOf, type Asked as AsksFor, type Credit, type Dead, type Fault, type LetterDay, type LetterReading, type Matter, type Notice, type Want, type Wording } from "./letter-words.ts";
+import { KITTO_BARE, KITTO_CLOCK, KITTO_COMMA, KITTO_COUNTS, KITTO_HUNG, KITTO_LOG, KITTO_SPOKEN_TO, mattersOf, OPENING, wordingsOf, wrongOf, type Asked as AsksFor, type Credit, type Dead, type Fault, type LetterDay, type LetterReading, type Matter, type Notice, type Want, type Wording } from "./letter-words.ts";
 
 /** Where the cuts fall: from the trial's samples, so ESTIMATE until the user's own letters are read. All in one place, to be moved. */
 export const CUTS = {
@@ -164,6 +164,12 @@ export function miscounted(text: string, killed: number): number | null {
 }
 /** The sentences that can only be of our own people: a number of dead in any other part of the letter is asked about when it stands in one of these. */
 const ofOurs = (text: string): string => text.split(/(?<=[.;!?])\s+/).filter((s) => /\b(killed|dead|slain)\b/i.test(s) && !/\b(French\w*|enemy\S*|she|hers?|they|their|them|he|his|lugger|brig|convoy)\b/i.test(s)).join(" ");
+/** Whether he says the action lasted some number of minutes that is not half, or is more than twice, what the log has. */
+export function mistimed(text: string, minutes: number): boolean {
+  const said = [...text.matchAll(new RegExp(`\\b(?:in|inside|within|lasted)\\s+(?:only|just|about|barely|less than|under|some)?\\s*(${NUMBER})\\s+(minutes?|hours?)\\b`, "gi"))]
+    .map((m) => (NUMBERS.get(m[1]!.toLowerCase().replace(/-/g, " ")) ?? Number(m[1])) * (/^h/i.test(m[2]!) ? 60 : 1)).filter((n) => n > 0);
+  return said.length > 0 && said.every((n) => n < minutes / 2 || n > minutes * 2);
+}
 /** Whether he says a boat, or boarders, took possession of an escort. */
 export const saysBoarded = (text: string): boolean => text.split(/(?<=[.;!?])\s+/).some((s) => /\b(boarded (?:and|her|him|them|the)|by boarding|boarders|took possession|taken possession|in (?:my|our) possession|a prize crew)\b/i.test(s)
   && !/\b(no|not|never|nobody|without|could|couldn't|didn't|un\w+ed|failed|before|too late)\b/i.test(s));
@@ -185,6 +191,8 @@ export function queried(words: string, m: Matter, d: LetterDay): string | null {
   if (/\bKitto\b/i.test(words) || /^(what|how) (would|should|do|can|shall) (you|i|we) (put|say|write)\b[^.]*\?/i.test(words)) return KITTO_SPOKEN_TO;
   const hung = /(?:^|\s)(and|but|or|the|a|an|of|to|that|with|by|for|from|in|at|my|his|her|our|their|which|who|Mr|[b-hj-z])$/i.exec(words)?.[1];
   if (hung) return KITTO_HUNG(hung);
+  if (/[,;:]$/.test(words.trim())) return KITTO_COMMA;
+  if (m === "telling" && d.fought && mistimed(words, d.fought)) return KITTO_CLOCK(d.fought);
   const n = miscounted(m === "dead" ? words : ofOurs(words), d.killed);
   if (n !== null) return KITTO_COUNTS(d.killed, n);
   return m === "telling" && wrongOf(d)?.kind === "unboarded" && saysBoarded(words) ? KITTO_LOG : null;

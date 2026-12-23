@@ -97,7 +97,7 @@ describe("how the talk goes", () => {
 
   it("drinks some of his wine when it is spoken of", () => {
     const t = after(talk(), jest, reads("asks", "none", "wine"));
-    expect(text(t)).toMatch(/a teaspoonful of it/);
+    expect(text(t)).toMatch(/a teaspoonful of his wine/);
     expect(talkFrame(t).things.find((x) => x.id === "glass")!.words).toMatch(/drunk some/);
   });
 
