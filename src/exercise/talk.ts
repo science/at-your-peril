@@ -15,7 +15,7 @@ import { choice, yesNo, type Answers, type Ask } from "../core/questions.ts";
 import type { Career } from "./career.ts";
 import type { Effect } from "./scenes.ts";
 import {
-  AGAIN, ANSWERS, COMING_TO_IT, arriving, asksFor, ENDS, HARBOUR, LOAN, letsOut, MOMENTS, PARDON, PLACE, pullsAt, PUTS_IT_AGAIN, REPLIES, SAID_AGAIN, stepGranted, thingsAt,
+  AGAIN, ANSWERS, COMING_TO_IT, arriving, asksFor, ENDS, HARBOUR, LOAN, letsOut, MOMENTS, PARDON, PLACE, pullsAt, PUTS_IT_AGAIN, REPLIES, SAID_AGAIN, SOONER, stepGranted, thingsAt,
   type Act, type End, type InLetter, type MomentId, type Pulls, type Push, type Saying, type TalkReading, type TalkState, type Thing, type Topic,
 } from "./talk-words.ts";
 
@@ -151,7 +151,7 @@ export function saying(before: Talk, r: TalkReading, words: string, also?: Topic
     moved(t, r, stung);
     answered(t, r, stung ? stateOf(t) : was);
     if (also) inPassing(t, also);
-    goOn(t);
+    goOn(t, t.at === "time" && r.act === "promises" && r.push === "none");
   }
   // While the matter is the same, what he said of it before the last question is still what is being answered.
   t.heard = (t.at === before.at ? `${before.heard} ` : "") + spoken(t);
@@ -249,9 +249,9 @@ function answered(t: Talk, { act, push, about }: TalkReading, was: TalkState): v
 }
 
 /** On from this moment to the next, or to the end. */
-function goOn(t: Talk): void {
+function goOn(t: Talk, slept = false): void {
   const from = t.at === "caught" ? t.broken! : t.at;
-  if (LAST.includes(from) || t.exchanges >= MOST || (t.harm >= HURT && t.exchanges >= LEAST)) return finish(t);
+  if (LAST.includes(from) || t.exchanges >= MOST || (t.harm >= HURT && t.exchanges >= LEAST)) return finish(t, slept);
   if (from === "letter" && t.exchanges < MOST - 2) return leave(t, "offer");
   if (from === "offer" && t.exchanges < MOST - 1) {
     const next = letsOut(t.pulls);
@@ -282,11 +282,12 @@ function harbour(t: Talk): void {
   if (words && t.harm === 0) t.now.push({ who: "", words });
 }
 
-function finish(t: Talk): void {
+/** `slept`: the captain has just given him until Saturday. */
+function finish(t: Talk, slept = false): void {
   t.gone.push(...(t.at === "caught" ? [t.broken!, t.at] : [t.at]));
   t.end = settles(t);
   t.offered = [];
-  he(t, ...ENDS[t.end].lines(stateOf(t)));
+  he(t, ...(slept ? [SOONER] : []), ...ENDS[t.end].lines(stateOf(t)));
 }
 
 /** What the end writes to the career; nothing until it has come. */

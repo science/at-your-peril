@@ -363,7 +363,7 @@ describe("the captain's own words, by a reader", () => {
       ...Object.values(REPLIES).flatMap((r) => Object.values(r).map((f) => f(s))), ...Object.values(PUTS_IT_AGAIN), ...Object.values(SAID_AGAIN),
     ]);
     // What he says himself is his own affair.
-    for (const words of new Set(all)) expect(words.replace(/"[^"]*"/g, ""), words).not.toMatch(/turn(s|ing)? his head|(looks|looking) (at|round at) you|to the table|flat on|off the table|goes to the window|picks up|looks at his hat/i);
+    for (const words of new Set(all)) expect(words.replace(/"[^"]*"/g, ""), words).not.toMatch(/turn(s|ing)? his head|(looks|looking) (at|round at) you|looks at the flagship|to the table|flat on|off the table|goes to the window|picks up|looks at his hat/i);
   });
   it("remembers at the end what the letter said at the beginning: praised in the Gazette, he is not told it as news", () => {
     const at = (letter: Talk["letter"]) => ({ letter, trust: 1, killed: 0, ship: "Pelican" }), told = (letter: Talk["letter"]) => [MOMENTS.opinion.lines(at(letter)), MOMENTS.opinion.says(at(letter))[0].words, REPLIES.praises.step!(at(letter))].flat().join(" ");
@@ -371,6 +371,22 @@ describe("the captain's own words, by a reader", () => {
     expect(told("praised")).not.toMatch(/in April|ought to have told you/);
     expect(told("named")).toMatch(/ought to have told you.*in April/s);
     expect(MOMENTS.word.lines(at("praised")).join()).toMatch(/to Sir Edmund again/);
+  });
+  it("answers a man who was blamed as one who was blamed, and not as one who was left out", () => {
+    const at = (letter: Talk["letter"], more = {}) => ({ letter, trust: -1, killed: 0, ship: "Pelican", ...more });
+    const caught = (letter: Talk["letter"]) => MOMENTS.caught.says(at(letter)).map((w) => w.words).join(" ");
+    expect(caught("blamed")).not.toMatch(/should have written it|not the place for everything/);
+    expect(caught("leftout")).toMatch(/should have written it.*not the place for everything/s);
+    expect(MOMENTS.opinion.lines(at("blamed")).join()).not.toMatch(/let down easily/);
+    expect(MOMENTS.shut.says(at("blamed"))[0].words).not.toMatch(/too civil/);
+    // With the captain's word for it, he does not say that somebody ought to write.
+    expect(REPLIES.advises.step!(at("blamed", { word: true }))).not.toMatch(/need somebody/);
+  });
+  it("told that he may take until Saturday, says that he has not needed it", () => {
+    const t = talk(); t.at = "time";
+    const [slept, pressed] = [reads("promises", "none", "offer"), reads("advises", "flag", "offer")].map((r) => saying(t, r, "So.").now.map((l) => l.words).join(" "));
+    expect(slept).toMatch(/until Saturday/);
+    expect(pressed).not.toMatch(/until Saturday/);
   });
   it("knows when he is being put off, though the reader makes nothing of it", async () => {
     const lost: TalkReader = async () => ({ sure: false, reading: reads("off-subject", "none", "wine") });
