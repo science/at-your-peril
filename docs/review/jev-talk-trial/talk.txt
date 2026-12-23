@@ -1,0 +1,53 @@
+# moment|acts allowed|pushes allowed|topics allowed|words      (fresh lines, never shown to Jev before)
+letter|owns|none|letter|I ought to have named you in it. It was badly done, and it was I who did it.
+letter|owns|none|letter|yeah I screwed that letter up, sorry
+letter|asks|none|letter|Did it trouble you, what I wrote?
+letter|praises|none|letter,ship|You earned every word of that, and a good many more I had no room for.
+letter|advises,praises|none|letter|One cannot put everything into a letter, Mr Ashby.
+letter|puts-off,off-subject,advises|none|letter,offer,other|Never mind the letter. We have other business.
+letter|jokes|none|letter|Framed! I hope she has not hung it where the cat can see it.
+offer|asks|none|pendarves|What sort of man is this Pendarves?
+offer|asks|none|leaning,offer|Do you want to go?
+offer|asks|none|ship,lisle|And who would look after the ship if you went?
+offer|asks|none|lisle|Is Lisle fit to take your place?
+offer|advises|flag|offer|You'd be a fool to turn it down.
+offer|advises|stay|offer|Flagships are where good officers go to grow fat. Stay where the work is.
+offer|orders|stay|offer,ship|No. I cannot spare you, and that is the end of it.
+offer|puts-off|none|offer|It is only Thursday. Let us have our dinner first.
+offer|promises,advises|flag|offer,pendarves|Of course I can spare you. I will write to Captain Pendarves this evening and say so.
+offer|advises,promises|none|offer,leaning|I shall not tell you what to do. Whatever you choose, you will have my good will.
+offer|praises|none,stay|ship,captain|I do not know how I should have got through this winter without you.
+offer|asks-to-stay|stay|ship,offer|I would take it as a kindness if you did not go.
+offer|threatens|stay|offer|Go, and I shall tell Lydford exactly what kind of officer he is getting.
+money|promises|none,flag|money|I will send something to Bideford every quarter. You need not think of it again.
+money|asks|none|money|How much do they need?
+money|advises|stay|money|There are prizes to be had with me and none with Lydford. That is your answer.
+money|advises|flag|money|Money comes to flag lieutenants who are made post. Go, and let them wait a year.
+money|jokes,criticises|none|money|You might try marrying your sisters off. It is cheaper.
+money|threatens,criticises,jokes|none|money|If you were any good you would have had prize money by now.
+doubt|advises,praises|step|ready|He was a fool and so are you if you believe him. You can command a ship.
+doubt|praises,advises|none,step|ready|I watched you bring her through the Four in the dark. That was not a first lieutenant, that was a captain.
+doubt|criticises,advises|stay|ready|He may have been right. You do wait to be told.
+doubt|asks|none|ready|Did you ever ask him?
+doubt|asks|none|ready,leaning|What do you say yourself? Are you fit for it?
+shut|asks|none|leaning,offer,other|You are holding something back, Mr Ashby. Out with it.
+shut|owns|none|captain,letter|I have been a poor sort of captain to you this year.
+shut|puts-off,other,off-subject|none|offer,other|Then let us have the bill.
+word|promises|step|admiral,offer|You have my hand on it. Sir Edmund shall have the letter by Monday.
+word|advises,criticises|none,stay|admiral|I cannot promise that. Sir Edmund does not much care for me at present.
+word|promises,advises|none,step|admiral|I'll do what I can.
+word|orders,advises|stay|admiral,ready|No, I would not.
+opinion|praises,advises|step|ready|Yes. Any ship you like.
+opinion|advises,criticises|stay|ready|Not yet.
+opinion|asks,puts-off|none|ready|Does it matter so much what I think?
+opinion|advises|flag|ready,offer|Ask me when you have had a year with Lydford.
+time|asks-to-stay|stay|ship,offer,captain|Stay, Robert. Please.
+time|orders|none,stay,flag|offer|I want your answer now, not on Saturday.
+time|promises|none|offer|Send me word when you know, and I will do the rest of the writing.
+time|off-subject|none|harbour,ship,other|She wants her bottom scraped, that seventy-four.
+caught|owns|none|letter|You have me there. I was thinking of myself when I wrote it.
+caught|criticises,threatens|none|letter|Do not be impertinent, sir.
+caught|promises|step,none|letter,admiral|It shall be in the next one. In capitals.
+time|off-subject|none|other|asdf asdf lol
+offer|off-subject|none|other|who won the world cup
+time|threatens|none|other,captain|Damn your eyes, sir, get out of my sight.

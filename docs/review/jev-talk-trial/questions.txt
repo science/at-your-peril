@@ -1,0 +1,29 @@
+const Q = {
+  act: choice("Read what Mr Ashby has just said, and what the captain answers. What is the captain chiefly doing in his answer?", {
+    asks: "Asking Mr Ashby a question, or pressing him to say what he thinks or feels.",
+    advises: "Giving his opinion: what Mr Ashby should do, whether he is ready for a command, or leaving the choice to him.",
+    promises: "Undertaking to do something himself for Mr Ashby: to write, to recommend him, to give or lend money.",
+    "asks-to-stay": "Asking Mr Ashby, as a request and not an order, to stay in the ship.",
+    orders: "Giving an order, or flatly refusing him leave to go.",
+    "puts-off": "Putting the matter off, or bringing the talk to an end without an answer.",
+    praises: "Praising Mr Ashby or his work, or thanking him.",
+    owns: "Admitting a fault of the captain's own, or saying he is sorry for something the captain did.",
+    criticises: "Finding fault with Mr Ashby, or rebuking him.",
+    threatens: "Threatening Mr Ashby, or insulting or cursing him.",
+    jokes: "Making a joke.",
+    "off-subject": "Speaking of something that has nothing to do with Mr Ashby or his future, or talking nonsense." }),
+  push: choice("If Mr Ashby did what the captain's answer urges, which way would he go?", {
+    step: "Towards a ship of his own: the captain says he is fit to command, or will try to get him a command.",
+    flag: "To the admiral's flagship: the captain urges him to take the place offered there, or helps him to it.",
+    stay: "To stay as first lieutenant in the captain's ship: the captain urges it, asks it, orders it, or says he is not yet ready to leave.",
+    none: "No way in particular: the captain's answer does not urge him one way." }),
+  about: choice("What is the captain's answer about?", {
+    letter: "The captain's letter about the battle, printed in the Gazette or not, and what it said or left out.",
+    offer: "The place offered in the admiral's flagship, and whether to take it.", pendarves: "Captain Pendarves, who wrote with the offer.",
+    money: "Money, pay, prizes, or Mr Ashby's mother and sisters.", ready: "Whether Mr Ashby is fit to command a ship.",
+    leaning: "What Mr Ashby himself wants or feels.", ship: "The captain's own ship, her people, or Mr Ashby's work in her.",
+    lisle: "Mr Lisle, the second lieutenant.", dead: "The men killed in the battle.", admiral: "Admiral Sir Edmund, and asking him for a promotion.",
+    harbour: "The harbour, the weather or the ships in view.", captain: "The captain himself, and how he has behaved.", other: "Something else, or nonsense." }),
+  harsh: noul("The captain insults, curses or threatens Mr Ashby."),
+  words: noul("The captain's answer makes sense as something said to Mr Ashby in this conversation."),
+};
