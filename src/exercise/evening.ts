@@ -332,7 +332,7 @@ export function eveningFrame(e: Evening): EveningFrame {
       f.lines = [d.heavy ? "They have carried the last of them below. You go down to your own cabin, because there is nothing left on deck that needs you, and a letter that does."
         : `The ${d.ended === "fog" ? "fog has come down" : "light is going"} and the watch is set. You go below, and for the first time today nobody follows you.`];
       break;
-    case "about": f.lines = ["Mr Kitto, your clerk, has laid out paper, and gone for ink. Sir Edmund will want it by the first boat."]; break;
+    case "about": f.lines = ["Mr Kitto, your clerk, has laid out paper and ink, and gone away to be sent for. Sir Edmund will want it by the first boat."]; break;
     case "letter": {
       const m = matterOf(e), now = e.stopped ?? (e.mending !== undefined ? e.said[e.mending]!.words : "");
       f.question = kittoAsks(m, d, e.career);
@@ -352,7 +352,7 @@ export function eveningFrame(e: Evening): EveningFrame {
       f.steps = [
         { act: "Fold it", words: "In three, with the writing inward." },
         { act: "Melt the wax", words: "The stick held to the candle, and let run." },
-        { act: "Put your seal to it", words: "The seal was new in April, with the commission. This is the first use you have made of it for anything that mattered." },
+        { act: "Put your seal to it", words: "The seal came with the commission, and is no older. This is the first use you have made of it for anything that mattered." },
         { act: "Turn it over, and direct it", words: "" },
       ];
       f.cover = ["To", "Admiral Sir Edmund Carrow, K.B.", "Plymouth"];
@@ -371,7 +371,7 @@ const listOf = (d: Rigged) => ["A List of Killed and Wounded", `on board His Maj
 function thingsOf(e: Evening): Thing[] {
   const d = e.day, out: Thing[] = [], rennie = person(e.career, "surgeon").short, brand = person(e.career, "coxswain").short;
   const down = d.killed + d.wounded;
-  out.push({ id: "list", name: "the surgeon's list", words: down ? `${rennie}'s list. ${cap(num(d.killed))} killed, ${num(d.wounded)} wounded. He writes a small upright hand, and has added it up twice.` : `${rennie}'s list, with nobody on it. He has signed it all the same.` });
+  out.push({ id: "list", name: "the surgeon's list", words: down ? `${rennie}'s list. ${cap(num(d.killed))} killed, ${num(d.wounded)} wounded. He writes a fine clear hand, and has added it up twice.` : `${rennie}'s list, with nobody on it. He has signed it all the same.` });
   if (d.through) out.push({ id: "ball", name: "a round shot", words: `A French ${numberWords(d.through.pounder)}-pounder's ball.${d.through.length ? ` It came in at the stern and went the length of her. ${brand} found it right forward, and thought you would like to have it.` : ` ${brand} found it, and thought you would like to have it.`}` });
   if (d.through) out.push({ id: "hole", name: "the shot hole", words: `The ${d.through.by} did that. The ball came through the bread-room and out over your table. You were on deck. It is the only window you have ever had down here.` });
   if (d.boarded.length) out.push({ id: "ensign", name: "an ensign", words: `The ${d.boarded[0]}'s colours${d.boarded[1] ? `, with the ${d.boarded[1]}'s under them` : ""}. It is good bunting, and smells of smoke.` });

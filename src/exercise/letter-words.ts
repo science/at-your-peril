@@ -95,11 +95,11 @@ export function kittoAsks(m: Matter, d: LetterDay, c: Career): string {
     case "telling": return "Mr Kitto, your clerk, has ruled his lines and mended two pens. \"I have it three ways from the log, sir. Or if you would sooner say it yourself, I can write as fast as you can talk.\"";
     case "credit": return d.struck.length ? "\"And to whom is it owing, sir? They do look for that part first.\"" : "\"And what is to be said of the people, sir? Something is generally said.\"";
     case "fault": return w!.kind === "colours" ? "Mr Kitto looks at his pen. \"There is the matter of the colours, sir. It is in the log.\""
-      : w!.kind === "away" ? `"Then there ${w!.many ? "are" : "is"} the ${w!.name}, sir." He does not look up. "${w!.many ? "They are" : "She is"} in the log. ${ashby} keeps the log."`
+      : w!.kind === "away" ? `"Then there ${w!.many ? "are" : "is"} the ${w!.many ? w!.name : rigged(d, w!.name)}, sir." He does not look up. "${w!.many ? "They are" : "She is"} in the log. ${ashby} keeps the log."`
       : w!.kind === "retaken" ? `"Then there ${w!.many ? "are" : "is"} the ${w!.name}, sir, that we had, and have not." He does not look up. "${w!.many ? "They are" : "She is"} in the log."`
       : w!.kind === "unboarded" ? `"${w!.many ? "They" : "She"} struck, sir, and I have nothing here to say that we went and took ${w!.many ? "them" : "her"}. It is in the log that we did not."`
       : `"There ${w!.many ? "are" : "is"} the ${w!.name}, sir, that struck, and then thought better of it. It is in the log."`;
-    case "dead": return `Mr Rennie's list is under the ink-pot. Mr Kitto moves the ink-pot. "${cap(numberWords(d.killed))}, sir. The usual thing is to give the number."`;
+    case "dead": return `Mr Kitto puts Mr Rennie's list straight on the table, with one finger. "${cap(numberWords(d.killed))}, sir. The usual thing is to give the number."`;
     case "ask": return "\"And will you be asking for anything, sir? It is the last place for it, and the usual one.\"";
   }
 }
