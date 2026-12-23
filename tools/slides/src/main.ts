@@ -663,7 +663,7 @@ const NOBODY = "There is nobody here to read words of your own, so you will choo
 async function begin(): Promise<void> {
   there = (await (await fetch("./pictures/there.json")).json()) as string[];
   await document.fonts.load("20px Fell"); await document.fonts.load("italic 20px Fell");
-  const which = new URLSearchParams([...query].filter(([k]) => k !== "quick" && k !== "then"));
+  const which = new URLSearchParams([...query].filter(([k]) => k !== "quick" && k !== "then" && k !== "from"));
   await ask(`/evening/new?${which}`);
   requestAnimationFrame(draw);
   const inn = frame.where === "inn", first = pictureOf(frame, there), title = $("title"), [where, ...when] = frame.place.split(/, (?=an? |[A-Z][a-z]+ \d)/);

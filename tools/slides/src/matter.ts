@@ -34,11 +34,13 @@ export function signature(parts: readonly Part[]): { letter: Part[]; name: strin
   return { letter: parts.filter((p) => p.kind !== "sign"), name: parts.find((p) => p.kind === "sign")?.words ?? "" };
 }
 
-/** How the letter's end leads to the talk: the address with the word for how the letter spoke of Mr Ashby put on the end of it. Only a page's address will do. */
+/** How the letter's end leads to the talk: the address with the word for how the letter spoke of Mr Ashby put on the end of it. Only a page's address will do. `rooms`: the inn of tools/scene, served on the same machine at its usual port. */
 export function winterAfter(then: string | null, word: string | undefined, here: string): string | null {
   if (!then || !word) return null;
   try {
-    const at = new URL(here), to = new URL(then === "rooms" ? `http://${at.hostname}:5190/scenes.html?look=mix&talk=${word}` : then + word, here);
+    const at = new URL(here), to = new URL(then === "rooms" ? `http://${at.hostname}:5190/?look=mix&talk=${word}` : then + word, here);
+    // For the page that he comes to, which need not begin as if nothing had gone before.
+    to.searchParams.set("from", "letter");
     return /^https?:$/.test(to.protocol) ? to.href : null;
   } catch { return null; }
 }

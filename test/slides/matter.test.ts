@@ -108,8 +108,8 @@ describe("what he types before the paper is open", () => {
 
 describe("the winter after", () => {
   const here = "http://10.0.0.4:5183/?day=costly&then=rooms";
-  it("goes to the rooms on the same machine, with the letter's word", () => expect(winterAfter("rooms", "leftout", here)).toBe("http://10.0.0.4:5190/scenes.html?look=mix&talk=leftout"));
-  it("puts the word on the end of any other address", () => expect(winterAfter("/?talk=", "named", here)).toBe("http://10.0.0.4:5183/?talk=named"));
+  it("goes to the rooms on the same machine, with the letter's word", () => expect(winterAfter("rooms", "leftout", here)).toBe("http://10.0.0.4:5190/?look=mix&talk=leftout&from=letter"));
+  it("puts the word on the end of any other address", () => expect(winterAfter("/?talk=", "named", here)).toBe("http://10.0.0.4:5183/?talk=named&from=letter"));
   it("goes nowhere without an address, or a word, or to what is not a page", () => {
     expect([winterAfter(null, "named", here), winterAfter("rooms", undefined, here), winterAfter("javascript:alert(1)//", "named", here)]).toEqual([null, null, null]);
   });
