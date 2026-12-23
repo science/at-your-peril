@@ -2541,6 +2541,8 @@ New orders and questions go through the parser, with their lexicon and Jev fixtu
 
 ### T188. On the deck page shot strikes before the gun that fired it, after any hitch (owner later) (found by the scenes agent in T183, 2026-12-22)
 
+**A fault of the older view only (`/deck/?view=old`), checked 2026-12-23 (T201). It is left there: the older view stays for weaker graphics cards.**
+
 When the deck page has fallen behind the game (a slow moment, a tab left in the background), its picture stays behind, but the strikes and splashes
 are shown when their message comes. So a ball is seen and heard to strike before the gun that fired it. The new naval view (T183) mends it for
 itself; today's view still has it. Show every event at the same moment of game time as the picture, and let the picture catch up after a hitch.
@@ -2555,6 +2557,8 @@ the reckoning already (`src/orders/chase.ts`, `interceptTime` in `src/core/relat
 measured as in T186. If the mend is not small, write down what it needs and stop.
 
 ### T190. In a close fight the deck page draws the smoke of our broadside at the enemy (owner later) (found by the scenes agent in T183, 2026-12-22)
+
+**A fault of the older view only (`/deck/?view=old`), checked 2026-12-23 (T201). It is left there: the older view stays for weaker graphics cards.**
 
 The page is not told who fired a ball. It gives the ball to the ship nearest to where it is first seen (`muzzleOf` in `tools/deck/src/puffs.ts`, called from
 `main.ts`). Within about a cable a ball has flown most of the way across by then, so the flash and smoke of our own guns are drawn at her side and none at ours.

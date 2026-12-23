@@ -595,6 +595,19 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T200, W1, W2 and W4: the captain's letter in his own words (2026-12-23, new-view-default worktree)
+
+- **The pieces.** `src/core/questions.ts` holds questions put to Jev about a text, as data, and `src/command/ask.ts` asks them (`askJev`), or answers from a recording (`askRecorded`). They are for any
+  scene. `src/exercise/letter-words.ts` is every word of the letter and the answer, by cell of the grid. `src/exercise/letter.ts` is what is asked, the cuts and the reading. `src/exercise/evening.ts` is
+  the evening a line at a time, its frame for the pages (`eveningFrame`) and its text for the terminal.
+- **Who asks.** The evening is pure. After a line, `toAsk` says what must be asked and `heard` takes the answers; `playEvening` does both. The terminal, the scene's server and the play harness call it.
+- **In the career.** `writeCareerDay` (`saves.ts`) leaves the evening in the career as `Career.evening`. `proceed` in `career-flow.ts` plays it before anything else, an ended career's too. When it is done
+  `Career.firstLetter` keeps the reading and whether it was printed, and the scene "letters" then begins with the prize agent.
+- **At the day's end** in a career the clerk's letter is no longer printed (`Session.ownLetter`). A day played for practice still prints it.
+- **Recorded.** `test/command/letter-read.test.ts` holds the clerk's wordings on eight kinds of day, and the trial's letters, against `test/fixtures/letter/jev.json`. **A word changed in the clerk's
+  wordings or in a question misses its recording and fails there:** it is recorded again with `LIVE_JEV=1`, which is paid.
+- **Not done.** Sir Edmund's answer runs past his sheet in about two cases in five at the present size of hand (`test/scene/pen.test.ts`); the pages are to give it a second side.
+
 ### T201: the new naval view is what opens at `/deck/` (2026-12-22, new-view-default worktree)
 
 - **The choice** is `chooseView` in `tools/deck/src/which-view.ts`, pure, from the address and what the browser says of its card (`cardOf`). `main.ts` asks it before it makes the renderer.

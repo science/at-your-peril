@@ -1668,6 +1668,38 @@ ${more("career.md")}`,
     examples: {},
   },
   {
+    id: "letter", title: "Your letter to the Admiral", aliases: ["clerk", "own words"],
+    summary: "the evening after the first command: your letter, in the clerk's words or your own",
+    guide: "career.md",
+    body: `YOUR LETTER TO THE ADMIRAL
+
+When the first command's day is over in your career, quit the level and you go below, where Mr
+Kitto, your clerk, writes your letter to Admiral Sir Edmund Carrow. He asks a matter at a time:
+how it is told, to whom the day is owing, what went wrong, the dead, and whether you ask for
+anything. A matter the day does not have is not asked.
+
+  2                           take the second of his three wordings
+  She struck to the people.   your own words, put down as you type them
+  (a number, when all is written)   mend any matter, or let him copy it fair
+
+Your own words need a key for Jev, who reads them, and nothing is written for you. Without a key,
+or with --offline, choose among the clerk's wordings. If Jev does not answer, your words go as you
+wrote them all the same, and are read as the nearest of the clerk's.
+
+Sir Edmund answers what you wrote and what happened: he has the log. The answer is the only sign
+of how you were read. It settles whether the Gazette prints the letter, and how he, your officers
+and your people think of you. Both letters are kept whole in your papers.
+
+There are words no officer could send. Mr Kitto stops at them once; mend them, or type = alone to
+insist, and he writes them. The career ends there, with the day to be played again if you choose.
+
+Leave it at any line, and Your career takes it up again. A sloop taken has no such evening. After
+a day in which nothing struck or was taken, the letter is answered, and leaves no mark: that day
+is to be played again.
+${more("career.md")}`,
+    examples: {},
+  },
+  {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],
     summary: "every trial on one sea, in the order you choose: begin, give up, the day's results",
     guide: "working-up.md",

@@ -3,6 +3,19 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-23 (T200, W1, W2 and W4: the captain's letter in his own words)
+
+- **The clerk's wordings carry their own reading,** and Jev is asked only of what the captain wrote or changed. A letter all in the clerk's words asks nothing.
+- **Two askings.** As each matter in his own words is given: could an officer send it? Once, when he lets the letter go: how does the whole of it read? The reading is then kept with the letter, and
+  the same letter is never asked about twice.
+- **A matter left to the clerk keeps the clerk's reading** unless Jev is at least 0.8 sure that the captain's words elsewhere say otherwise: the escape left out in one place, and denied in another.
+- **When Jev does not answer, nothing is lost.** His words go as he wrote them, and are read as the nearest of the clerk's three, by the words they share.
+- **The cuts are in one place** (`CUTS` in `src/exercise/letter.ts`). Nonsense has a higher bar than an insult (0.95 against 0.7), because "I'd like a bigger ship please." scored 0.90. That leaves
+  little room below real nonsense at 0.99, so it is the one to watch when the user's own letters come.
+- **Insisting ends the career** with the reload of any other ending: the day is played again, and not only the letter.
+- **A day in which nothing struck or was taken has its letter and its answer, and leaves nothing in the career,** because that day is played again. Chosen in the work, for the user to overrule.
+- **Not printed takes the action out of the *Gazette*.** The day puts it there when it ends; a letter denied or refused takes it out.
+
 ## 2026-12-22 (T202: the brigs' balance reef lands)
 
 - **The two brigs set the boom mainsail, balance-reefed, under close-reefed topsails.** The user: "Yes, land it". Without it they fell off the
@@ -17,7 +30,7 @@ settled questions.
 - **The older view opens by itself, saying why, where the new one cannot start.** That is not the case of a browser without WebGL 2, as the ticket supposed: three.js needs it for both views, and the
   page then says that neither can be drawn. The cases are a card without the two extensions only the new view needs, a failure as it starts, and a browser that names the processor as what draws.
 - **A processor counts as "cannot start",** because one picture took up to 30 seconds. The player can overrule it with `?view=new`. This was chosen in the work, and was not asked of the user.
-- **T188 and T190 are left in the older view.** From the new view's code neither is in it, though a recorded fight has not yet shown it in a browser (the tickets are not marked until one does). A part of T188 was in the new view too and is mended: a shot hole was drawn when the game told of it, before the picture
+- **T188 and T190 are left in the older view.** A recorded fight, played to the new view in a browser that drew one picture in two seconds, showed neither. In three broadsides at 115 to 125 m all our guns' smoke was drawn at our own side, and no strike was come to before the smoke of the guns. The holes were not seen in that check: a unit test holds them (`due.test.ts`). A part of T188 was in the new view too and is mended: a shot hole was drawn when the game told of it, before the picture
   had come to the shot.
 - **Pictures taken from the command line (`play.ts`) are of the older view,** as the processor draws them.
 

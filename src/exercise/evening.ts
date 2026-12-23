@@ -395,7 +395,7 @@ export function eveningText(e: Evening): string[] {
     out.push("");
     for (const [i, w] of wordingsOf(matterOf(e), e.day, e.career).entries()) out.push(...wrap(`${i + 1}. ${w.gist}`, "   ", ""), ...(w.words ? wrap(w.words, "      ", "      ") : []));
     if (f.asks!.now && !f.stop) out.push("", ...prose(`As it stands: ${f.asks!.now}`));
-    out.push("", ...prose(f.stop ? "(Say it another way, choose 1 to 3, or type = alone to insist on it.)" : f.own ? "(Choose 1 to 3, or write your own words. What you write yourself is sent to Jev to be read.)" : "(Choose 1 to 3. Your own words need a key for Jev, or somebody to read them: see the README.)"));
+    out.push("", ...prose(f.stop ? "(Say it another way, choose 1 to 3, or type = alone to insist on it.)" : f.own ? "(Choose 1 to 3, or write your own words. What you write yourself is sent to Jev to be read.)" : "(Choose 1 to 3. Your own words need a key for Jev, who reads them: help letter.)"));
   } else if (f.choices) {
     out.push("", ...f.choices.map((c, i) => `${i + 1}. ${c.replace(/^\((.*)\)$/, "$1")}`), "", `(Choose 1 to ${f.choices.length}.)`);
   } else if (f.beat !== "done") out.push("", "(Enter to go on.)");

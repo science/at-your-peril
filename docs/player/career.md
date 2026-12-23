@@ -29,7 +29,7 @@ whom you know.
 ## The missions in order
 
 After your name come the four pages before the first command, and then the day itself. The day is
-written into your career when it ends: what you did, the Admiral's letter, and how it moved the
+written into your career when it ends: what you did, and how it moved the
 people who matter.
 
 - **A day that passes** leads on to the scenes between missions: the action in the *Gazette*, or
@@ -44,6 +44,31 @@ people who matter.
 Playing a day again takes you straight to sea at daybreak; the commission and your orders are in
 your papers. Quitting the level after half an hour or more of the day counts as an attempt; sooner, it does not.
 
+## Your letter to the Admiral
+
+When the day is over, `quit` takes you below to your cabin, unless the sloop was taken. Mr Kitto, your clerk, writes your letter
+to Admiral Sir Edmund Carrow while you say what is to go in it. He asks one matter at a time: how the day is told, to whom it is
+owing, what went wrong if anything did, the dead if there were any, and whether you ask for anything.
+
+At each he offers three wordings. Type `1`, `2` or `3` to take one as it stands, or type your own words, and he puts them down as
+you typed them. When it is all written you may mend any matter before he copies it fair.
+
+**The answer** comes three weeks later. Sir Edmund answers what you wrote, and he knows what happened, for he has the log. What you
+claimed, whom you praised, what you owned to or left out, how you spoke of the dead and what you asked for all change it. His answer
+is the only sign you are given of how your letter was read. It settles whether the *Gazette* prints the letter, and how he, your
+officers and your people think of you afterwards. Both letters are kept whole in your papers.
+
+**Your own words** are sent to Jev, a service that reads them and answers questions about them, so they need a key for it (see
+[Understanding](understanding.md)). It writes nothing: every word you are answered with was written beforehand. Without a key, or
+with `--offline`, you choose among the clerk's wordings. If Jev does not answer, your words go as you wrote them, and are read as
+the nearest of the clerk's.
+
+**Words no officer could send** stop Mr Kitto's pen. Say it another way, or type `=` alone to insist. If you insist he writes it,
+and it ends your career. You may then play the day again, as after any other ending.
+
+You may leave the evening at any line, and Your career takes it up again there. A day in which nothing struck or was taken has its
+letter and its answer too, but they leave no mark on your career, because that day is to be played again.
+
 ## The skip
 
 Any mission you have tried honestly once may be skipped: played to the day's end, or for half an
@@ -57,8 +82,8 @@ Between missions your career is played as scenes: a page or two of what happens,
 typed as its number. Each choice is written into your career, and some of them make friends or
 enemies. After the first command:
 
-- **The letters** (Plymouth, May 1796): the *Gazette*, or its silence, and the prize agent asking
-  what to do about your prize money.
+- **The letters** (Plymouth, May 1796): the prize agent asking what to do about your prize money.
+  If the day was skipped or the sloop lost, the *Gazette*, or its silence, comes first.
 - **The dockyard** (the summer's refit): one boat more for the sloop, and the contractor's bad
   beef. It is a trade either way. Have it surveyed and condemned, and your people think the better
   of you and are in better heart; but the contractor holds a grudge, and he has friends in the
