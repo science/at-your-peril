@@ -172,6 +172,13 @@ describe("the letter, a matter at a time", () => {
     expect(n("lost twenty-two men")).toBe(22);
     expect(n("Killed: 4")).toBe(4);
   });
+  it("asks about a false number of dead in any part of the letter, and lets the enemy's, and a lost mast, alone", async () => {
+    const at = await played(evening("costly"), "", "", "1", "1"), stop = async (t: string) => eveningFrame(await played(at, `=${t}`)).stop;
+    expect(await stop("One killed.")).toMatch(/Mr Rennie has fifteen, sir.*You have given me one\./);
+    for (const t of ["We had fifteen killed, and could not follow.", "She had forty killed, and still she got away.", "We lost two topmasts and could not follow.", "Our boats were dead astern of one another."]) expect(await stop(t), t).toBeUndefined();
+    const stood = await played(at, "=One killed.", "=One killed.", "3", "1", "1", "");
+    expect(answer(stood)).toMatch(/You write that you had one killed\./);
+  });
   it("asks him about a bare figure, and a sentence left in the middle", async () => {
     const at = await played(evening("costly"), "", "");
     expect(eveningFrame(await played(at, "=2")).stop).toMatch(/I have '2' here, sir.*and nothing else/);

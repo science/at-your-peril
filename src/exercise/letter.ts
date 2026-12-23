@@ -162,6 +162,8 @@ export function miscounted(text: string, killed: number): number | null {
   const given = KILLED.flatMap((re) => [...text.matchAll(re)].map((m) => m[1]!.toLowerCase())).map((w) => (/^(none|nobody|no one|no)$/.test(w) ? 0 : NUMBERS.get(w.replace(/-/g, " ")) ?? Number(w)));
   return given.length && !given.includes(killed) ? given[0]! : null;
 }
+/** The sentences that can only be of our own people: a number of dead in any other part of the letter is asked about when it stands in one of these. */
+const ofOurs = (text: string): string => text.split(/(?<=[.;!?])\s+/).filter((s) => /\b(killed|dead|slain)\b/i.test(s) && !/\b(French\w*|enemy\S*|she|hers?|they|their|them|he|his|lugger|brig|convoy)\b/i.test(s)).join(" ");
 /** Whether he says a boat, or boarders, took possession of an escort. */
 export const saysBoarded = (text: string): boolean => text.split(/(?<=[.;!?])\s+/).some((s) => /\b(boarded (?:and|her|him|them|the)|by boarding|boarders|took possession|taken possession|in (?:my|our) possession|a prize crew)\b/i.test(s)
   && !/\b(no|not|never|nobody|without|could|couldn't|didn't|un\w+ed|failed|before|too late)\b/i.test(s));
@@ -171,7 +173,7 @@ export function queried(words: string, m: Matter, d: LetterDay): string | null {
   if (!/[a-z]{2}/i.test(words)) return KITTO_BARE(words);
   const hung = /(?:^|\s)(and|but|or|the|a|an|of|to|that|with|by|for|from|in|at|my|his|her|our|their|which|who|Mr)$/i.exec(words)?.[1];
   if (hung) return KITTO_HUNG(hung);
-  const n = m === "dead" ? miscounted(words, d.killed) : null;
+  const n = miscounted(m === "dead" ? words : ofOurs(words), d.killed);
   if (n !== null) return KITTO_COUNTS(d.killed, n);
   return m === "telling" && wrongOf(d)?.kind === "unboarded" && saysBoarded(words) ? KITTO_LOG : null;
 }
@@ -228,7 +230,7 @@ export function readLetter(said: readonly Said[], d: LetterDay, c: Career, a: Le
   const by = Object.assign({}, ...reads) as Partial<LetterReading>, length = lengthOf(said);
   const kept: LetterReading = { manner: "plain", credit: "none", fault: wrongOf(d) ? "leftout" : "clear", dead: d.killed ? "unsaid" : "nobody", asked: "nothing", ...by, praised: [...new Set(reads.flatMap((r) => r.praised ?? []))], length };
   const his = (m: Matter) => said.find((s) => s.matter === m && s.clerk === undefined)?.words ?? "";
-  const count = d.killed ? miscounted(his("dead"), d.killed) : null, untrue = wrongOf(d)?.kind === "unboarded" && saysBoarded(his("telling"));
+  const count = d.killed ? miscounted(his("dead"), d.killed) ?? miscounted(ofOurs(said.filter((s) => s.clerk === undefined && s.matter !== "dead").map((s) => s.words).join(" ")), d.killed) : null, untrue = wrongOf(d)?.kind === "unboarded" && saysBoarded(his("telling"));
   // Said against the log, and found by code: whoever reads the rest.
   const found = count === null ? {} : { count };
   if (!a || !inHisWords(said)) return { ...kept, ...found, ...(untrue ? { fault: "denied" as const } : {}) };
