@@ -1,6 +1,6 @@
 /** Mr Ashby's talk in the inn (in-your-own-words.md, "The first lieutenant's scene"): how it moves and where it ends. */
 import { describe, expect, it } from "vitest";
-import { ANSWERS, ENDS, HARBOUR, MOMENTS, PARDON, REPLIES, type Act, type Push, type TalkReading, type Topic } from "../../src/exercise/talk-words.ts";
+import { AGAIN, ANSWERS, ENDS, HARBOUR, MOMENTS, PARDON, REPLIES, type Act, type Push, type TalkReading, type Topic } from "../../src/exercise/talk-words.ts";
 import { choose, hear, readerOf, readingOf, saying, startTalk, TALK_QUESTIONS, talkEffects, talkFrame, type Talk, type TalkReader } from "../../src/exercise/talk.ts";
 import { Rng } from "../../src/core/rng.ts";
 import { askNobody, type Answers, type Ask } from "../../src/core/questions.ts";
@@ -103,6 +103,33 @@ describe("a question", () => {
     const pressed = choose(shut, 1);
     expect(pressed.at).toBe("doubt");
     expect(text(pressed)).toMatch(/^"My last captain/);
+  });
+});
+
+describe("what a player said to him, and got no answer to (the live talk of 2026-12-23)", () => {
+  const s = { letter: "named" as const, trust: 1, killed: 0, ship: "Pelican" };
+
+  it("a second question about the same thing is answered too, and then he goes on", () => {
+    const t = after(talk(), jest, reads("jokes"), reads("asks", "none", "money"), reads("asks", "none", "money"));
+    expect(text(t)).toContain(AGAIN.money!(s));
+    expect(t.at).not.toBe("doubt");
+  });
+
+  it("money promised is answered as money, and is off his mind", () => {
+    const t = after(talk(), jest, jest, reads("promises", "none", "money"));
+    expect(text(t)).toContain(REPLIES.promises.money!(s));
+    expect(t.pulls.money).toBe(0);
+  });
+
+  it("told he is fit for a ship, and staying, he says why", () => {
+    const t = after(talk("named", 2), jest, reads("asks-to-stay", "stay"), reads("asks-to-stay", "stay"), reads("praises", "step"));
+    expect(t.end).toBe("stay");
+    expect(text(t)).toContain("If I am fit for a ship");
+  });
+
+  it("left to do as he likes, he does not agree that it is so", () => {
+    const t = after(talk("blamed"), jest, reads("advises", "none"));
+    expect(text(t)).toContain("how it is generally left");
   });
 });
 
@@ -267,7 +294,7 @@ describe("whatever the captain says", () => {
       let t = talk(pick(LETTERS), pick([-2, 0, 2]), pick([0, 4]));
       while (!t.end) {
         const act = pick(acts), push = unpushed.includes(act) ? "none" : pick(["step", "flag", "stay", "none"] as const);
-        t = rng.next() < 0.3 ? choose(t, Math.floor(rng.next() * t.offered.length)) : saying(t, reads(act, push, act === "asks" ? pick(Object.keys(ANSWERS) as Topic[]) : "other"), "his own words");
+        t = rng.next() < 0.3 ? choose(t, Math.floor(rng.next() * t.offered.length)) : saying(t, reads(act, push, act === "asks" ? pick(Object.keys(ANSWERS) as Topic[]) : act === "promises" ? pick(["money", "other"] as const) : "other"), "his own words");
         expect(t.now.length).toBeGreaterThan(0);
       }
       expect(t.exchanges).toBeGreaterThanOrEqual(4);
@@ -277,7 +304,7 @@ describe("whatever the captain says", () => {
       for (const l of said) heard.add(l);
     }
     const s = { letter: "named" as const, killed: 4, ship: "Pelican" };
-    const all = [...Object.values(ANSWERS), ...Object.values(REPLIES).flatMap((r) => Object.values(r))].flatMap((w) => [w({ ...s, trust: 1 }), w({ ...s, trust: -1 })]);
+    const all = [...Object.values(ANSWERS), ...Object.values(AGAIN), ...Object.values(REPLIES).flatMap((r) => Object.values(r))].flatMap((w) => [w({ ...s, trust: 1 }), w({ ...s, trust: -1 })]);
     expect([...all, ...HARBOUR].filter((w) => !heard.has(w))).toEqual([]);
   });
 });

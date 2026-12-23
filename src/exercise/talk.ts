@@ -15,7 +15,7 @@ import { choice, yesNo, type Answers, type Ask } from "../core/questions.ts";
 import type { Career } from "./career.ts";
 import type { Effect } from "./scenes.ts";
 import {
-  ANSWERS, arriving, asksFor, ENDS, HARBOUR, letsOut, MOMENTS, PARDON, PLACE, pullsAt, REPLIES, stepGranted, thingsAt,
+  AGAIN, ANSWERS, arriving, asksFor, ENDS, HARBOUR, letsOut, MOMENTS, PARDON, PLACE, pullsAt, REPLIES, stepGranted, thingsAt,
   type Act, type End, type InLetter, type MomentId, type Pulls, type Push, type Saying, type TalkReading, type TalkState, type Thing, type Topic,
 } from "./talk-words.ts";
 
@@ -42,6 +42,7 @@ export interface Talk {
   word: boolean;
   brushed: boolean;
   told: boolean;
+  fit: boolean;
   drank: boolean;
   at: MomentId;
   /** The moments gone through, and the one that being caught out broke into. */
@@ -82,7 +83,7 @@ const LAST: readonly MomentId[] = ["word", "opinion", "time"];
 
 const clampTrust = (n: number) => Math.max(-3, Math.min(3, n));
 const wronged = (t: Talk) => (t.letter === "leftout" || t.letter === "blamed") && !t.owned;
-const stateOf = (t: Talk): TalkState => ({ letter: t.letter, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed });
+const stateOf = (t: Talk): TalkState => ({ letter: t.letter, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed, fit: t.fit });
 
 /** What he will do if it is left there. Nobody pushing him, his own pulls decide. */
 export function settles(t: Talk): End {
@@ -105,7 +106,7 @@ export function startTalk(career: Career, o: { letter: InLetter; killed?: number
   const regard = career.people.find((p) => p.role === "first-lieutenant")?.regard ?? 0;
   const t: Talk = {
     ship: career.ship.name, letter: o.letter, killed: o.killed ?? 0, granted: stepGranted(career),
-    pulls: pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", harm: 0, owned: false, word: false, brushed: false, told: false, drank: false,
+    pulls: pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, drank: false,
     at: "letter", gone: [], offered: [], asked: 0, topics: [], exchanges: 0, pardons: 0, now: [], log: [], heard: "",
   };
   t.now = arriving(stateOf(t)).map((words) => ({ who: "", words }));
@@ -159,7 +160,11 @@ function asked(t: Talk, about: Topic): void {
   // He is asked for the very thing on his mind, by a captain he trusts, or by one who has seen that there is something.
   const pressed = t.at === "shut" && ["leaning", "money", "ready", "offer", "other"].includes(about);
   if (t.exchanges < MOST - 1 && (pressed || (t.at === "offer" && t.pulls.trust >= 0 && (about === "money" || about === "ready")))) return leave(t, thing);
-  if (t.topics.includes(about)) return goOn(t);
+  if (t.topics.includes(about)) {
+    const again = AGAIN[about]?.(stateOf(t));
+    if (again && !saidBefore(t, again)) he(t, again);
+    return goOn(t);
+  }
   he(t, ANSWERS[about](stateOf(t)));
   t.topics.push(about);
   t.asked++;
@@ -172,7 +177,7 @@ const isStung = (t: Talk, { act, push }: TalkReading): boolean =>
   push === "stay" && (act === "advises" || act === "criticises") && ["doubt", "word", "opinion"].includes(t.at) && (t.letter === "praised" || t.lean.step > 0);
 
 /** What is said moves him: his trust, his harm, what pulls on him, and the way he leans. */
-function moved(t: Talk, { act, push }: TalkReading, stung: boolean): void {
+function moved(t: Talk, { act, push, about }: TalkReading, stung: boolean): void {
   const p = t.pulls, w = heed(p.trust), trusted = p.trust >= 0;
   // Said again, a thing moves him less.
   if (push !== "none") t.lean[push] += ((FORCE[act] ?? 0) * w) / ++t.pushed[push];
@@ -187,7 +192,9 @@ function moved(t: Talk, { act, push }: TalkReading, stung: boolean): void {
   t.harm = Math.max(0, t.harm + (HARM[act] ?? 0));
   if (act === "owns" || (t.at === "caught" && act === "promises")) t.owned = true;
   if (act === "promises" && push === "step" && t.at !== "caught") t.word = true;
-  if (t.at === "money" && (act === "promises" || push === "stay")) p.money = act === "promises" ? 0 : p.money;
+  if (act === "promises" && (about === "money" || t.at === "money")) p.money = 0;
+  if (push === "step" && (act === "praises" || act === "advises")) t.fit = true;
+  if (push === "stay" && (act === "advises" || act === "criticises")) t.fit = false;
   if (t.at === "offer" && push === "step") p.doubt = Math.max(0, p.doubt - 0.5);
   if (push === "stay" && (act === "advises" || act === "criticises") && t.at !== "money" && t.at !== "offer") {
     // Told that he is not ready, and why: he need not wonder any longer, nor ask. If it stung he goes on hoping.
@@ -202,8 +209,8 @@ function moved(t: Talk, { act, push }: TalkReading, stung: boolean): void {
 }
 
 /** The first half of his reply: for what was done and the way it pushes, or plainer if he has said that already. */
-function answered(t: Talk, { act, push }: TalkReading, was: TalkState): void {
-  const of = REPLIES[act as Exclude<Act, "asks">], cell = of[push] ?? of.none, is = stateOf(t);
+function answered(t: Talk, { act, push, about }: TalkReading, was: TalkState): void {
+  const of = REPLIES[act as Exclude<Act, "asks">], cell = (push === "none" && about === "money" ? of.money : of[push]) ?? of.none, is = stateOf(t);
   const words = [cell(was), cell(is), of.none(was), of.none(is)].find((s) => !saidBefore(t, s));
   if (!words) return;
   he(t, words);
@@ -368,7 +375,7 @@ export function readingOf(a: Answers<typeof TALK_QUESTIONS>): { reading: TalkRea
   if (a.harsh >= 0.9 || (a.harsh >= 0.6 && (act === "criticises" || act === "orders" || act === "threatens"))) { act = "threatens"; sure = true; }
   else if (act === "puts-off" && urged !== "none") act = "advises";
   const push: Push = act === "orders" ? "stay" : UNPUSHED.includes(act) ? "none" : urged;
-  // What it is about is well read only of a question, and only a question needs it.
-  const q = a.about.choice, about: Topic = act === "asks" && a.about.probabilities[q] >= 0.35 ? q : "other";
+  // What it is about is well read of a question; of the rest only a promise needs it, to know that it is of money.
+  const q = a.about.choice, sureOf = a.about.probabilities[q], about: Topic = (act === "asks" && sureOf >= 0.35) || (act === "promises" && q === "money" && sureOf >= 0.6) ? q : "other";
   return { reading: { act, push, about }, sure };
 }
