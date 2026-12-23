@@ -15,7 +15,7 @@ import { choice, yesNo, type Answers, type Ask } from "../core/questions.ts";
 import type { Career } from "./career.ts";
 import type { Effect } from "./scenes.ts";
 import {
-  AGAIN, ANSWERS, arriving, asksFor, ENDS, HARBOUR, letsOut, MOMENTS, PARDON, PLACE, pullsAt, REPLIES, stepGranted, thingsAt,
+  AGAIN, ANSWERS, COMING_TO_IT, arriving, asksFor, ENDS, HARBOUR, LOAN, letsOut, MOMENTS, PARDON, PLACE, pullsAt, REPLIES, stepGranted, thingsAt,
   type Act, type End, type InLetter, type MomentId, type Pulls, type Push, type Saying, type TalkReading, type TalkState, type Thing, type Topic,
 } from "./talk-words.ts";
 
@@ -43,6 +43,8 @@ export interface Talk {
   brushed: boolean;
   told: boolean;
   fit: boolean;
+  /** He has been offered money. */
+  lent: boolean;
   drank: boolean;
   at: MomentId;
   /** The moments gone through, and the one that being caught out broke into. */
@@ -83,7 +85,7 @@ const LAST: readonly MomentId[] = ["word", "opinion", "time"];
 
 const clampTrust = (n: number) => Math.max(-3, Math.min(3, n));
 const wronged = (t: Talk) => (t.letter === "leftout" || t.letter === "blamed") && !t.owned;
-const stateOf = (t: Talk): TalkState => ({ letter: t.letter, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed, fit: t.fit });
+const stateOf = (t: Talk): TalkState => ({ letter: t.letter, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed, fit: t.fit, sent: t.pushed.flag > 0 });
 
 /** What he will do if it is left there. Nobody pushing him, his own pulls decide. */
 export function settles(t: Talk): End {
@@ -106,7 +108,7 @@ export function startTalk(career: Career, o: { letter: InLetter; killed?: number
   const regard = career.people.find((p) => p.role === "first-lieutenant")?.regard ?? 0;
   const t: Talk = {
     ship: career.ship.name, letter: o.letter, killed: o.killed ?? 0, granted: stepGranted(career),
-    pulls: pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, drank: false,
+    pulls: pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, lent: false, drank: false,
     at: "letter", gone: [], offered: [], asked: 0, topics: [], exchanges: 0, pardons: 0, now: [], log: [], heard: "",
   };
   t.now = arriving(stateOf(t)).map((words) => ({ who: "", words }));
@@ -154,6 +156,7 @@ function asked(t: Talk, about: Topic): void {
   // He is asked what he came about: the offer answers it. To a man wronged by the letter it is a poor way to leave the subject.
   if (t.at === "letter" && (about === "offer" || about === "leaning" || about === "pendarves")) {
     t.pulls.trust = clampTrust(t.pulls.trust + (wronged(t) ? -0.5 : 0));
+    he(t, COMING_TO_IT(stateOf(t)));
     return goOn(t);
   }
   t.pulls.trust = clampTrust(t.pulls.trust + TRUST.asks[0]);
@@ -192,6 +195,7 @@ function moved(t: Talk, { act, push, about }: TalkReading, stung: boolean): void
   t.harm = Math.max(0, t.harm + (HARM[act] ?? 0));
   if (act === "owns" || (t.at === "caught" && act === "promises")) t.owned = true;
   if (act === "promises" && push === "step" && t.at !== "caught") t.word = true;
+  if (act === "promises" && about === "money") t.lent = true;
   if (act === "promises" && (about === "money" || t.at === "money")) p.money = 0;
   if (push === "step" && (act === "praises" || act === "advises")) t.fit = true;
   if (push === "stay" && (act === "advises" || act === "criticises")) t.fit = false;
@@ -294,7 +298,7 @@ export function talkFrame(t: Talk): TalkFrame {
 }
 
 /** What came of it, told when it is over. */
-export const afterwards = (t: Talk): string[] => (t.end ? ENDS[t.end].after(stateOf(t), t.granted) : []);
+export const afterwards = (t: Talk): string[] => (t.end ? [...ENDS[t.end].after(stateOf(t), t.granted), ...(t.lent ? [LOAN[t.end]] : [])] : []);
 
 // ── The captain's own words ──────────────────────────────────────────────────
 

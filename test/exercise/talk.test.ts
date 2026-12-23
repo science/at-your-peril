@@ -1,6 +1,6 @@
 /** Mr Ashby's talk in the inn (in-your-own-words.md, "The first lieutenant's scene"): how it moves and where it ends. */
 import { describe, expect, it } from "vitest";
-import { AGAIN, ANSWERS, ENDS, HARBOUR, MOMENTS, PARDON, REPLIES, type Act, type Push, type TalkReading, type Topic } from "../../src/exercise/talk-words.ts";
+import { AGAIN, ANSWERS, COMING_TO_IT, ENDS, HARBOUR, LOAN, MOMENTS, PARDON, REPLIES, type Act, type Push, type TalkReading, type Topic } from "../../src/exercise/talk-words.ts";
 import { choose, hear, readerOf, readingOf, saying, startTalk, TALK_QUESTIONS, talkEffects, talkFrame, type Talk, type TalkReader } from "../../src/exercise/talk.ts";
 import { Rng } from "../../src/core/rng.ts";
 import { askNobody, type Answers, type Ask } from "../../src/core/questions.ts";
@@ -50,6 +50,26 @@ describe("how the talk goes", () => {
     expect(f.said.at(-1)).toMatch(/excellent first lieutenant/);
   });
 
+  it("answers a captain who asks, over the letter, what he came about", () => {
+    const f = talkFrame(after(talk("blamed"), reads("asks", "none", "offer")));
+    expect(f.said[0]).toBe(COMING_TO_IT({ letter: "blamed", trust: 0, killed: 0, ship: "Pelican" }));
+    expect(f.beat).toBe("offer");
+  });
+
+  it("notices that he was to go, when he is asked to stay", () => {
+    const stay = reads("asks-to-stay", "stay", "ship");
+    expect(text(after(talk(), jest, reads("advises", "flag", "offer"), stay))).toMatch(/I was to go, sir, a little while ago/);
+    expect(text(after(talk(), jest, jest, stay))).not.toMatch(/I was to go/);
+  });
+
+  it("does not forget at the end that he was offered money", () => {
+    const lend = reads("promises", "flag", "money");
+    const t = after(talk("praised"), jest, jest, lend, jest, jest, jest, jest);
+    expect(t.end).toBeDefined();
+    expect(talkFrame(t).lines).toContain(LOAN[t.end!]);
+    expect(talkFrame(after(talk("praised"), jest, jest, jest, jest, jest, jest, jest)).lines.join()).not.toMatch(/the money/);
+  });
+
   it("takes an act's plain answer where the cell is not written, or has been said", () => {
     const s = { letter: "named" as const, trust: 1, killed: 0, ship: "Pelican" };
     expect(text(after(talk(), reads("jokes", "flag")))).toContain(REPLIES.jokes.none(s));
@@ -89,10 +109,10 @@ describe("a question", () => {
     expect(text(again)).not.toMatch(/Lisle/);
   });
 
-  it("about why he asked him there is answered by the offer itself", () => {
+  it("about why he asked him there is answered in a word, and by the offer itself", () => {
     const t = choose(talk(), 1);
     expect(t.at).toBe("offer");
-    expect(text(t)).toMatch(/^He takes a letter out of his coat/);
+    expect(text(t)).toMatch(/^"I was coming to the other thing, sir[^\n]*\nHe takes a letter out of his coat/);
   });
 
   it("about the thing on his mind brings it out", () => {

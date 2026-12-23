@@ -67,6 +67,9 @@ const short = (c: Career, r: Role) => c.people.find((p) => p.role === r)?.short 
 /** The day was one to be pleased with. */
 const good = (d: LetterDay) => d.verdict === "par" || d.verdict === "below";
 
+/** The day was a good one and cheaply bought, with nothing in it to explain: Mr Kitto is easier in his mind. */
+export const easy = (d: LetterDay) => good(d) && d.killed < 10 && !wrongOf(d);
+
 /** The one thing of the day the letter ought to tell and might not: the worst first. */
 export type Wrong = "colours" | "retaken" | "away" | "unboarded" | "ran";
 export function wrongOf(d: LetterDay): { kind: Wrong; name: string; many: boolean } | null {
@@ -92,15 +95,15 @@ export const CLOSE = "I have the honour to be, Sir, your most obedient humble se
 export function kittoAsks(m: Matter, d: LetterDay, c: Career): string {
   const w = wrongOf(d), ashby = short(c, "first-lieutenant");
   switch (m) {
-    case "telling": return "Mr Kitto, your clerk, has ruled his lines and mended two pens. \"I have it three ways from the log, sir. Or if you would sooner say it yourself, I can write as fast as you can talk.\"";
-    case "credit": return d.struck.length ? "\"And to whom is it owing, sir? They do look for that part first.\"" : "\"And what is to be said of the people, sir? Something is generally said.\"";
+    case "telling": return easy(d) ? "Mr Kitto, your clerk, has put on a clean stock for it. \"I have made three beginnings from the log, sir. They are all true. Or if you would sooner say it yourself, I can write as fast as you can talk.\"" : "Mr Kitto, your clerk, has ruled his lines and mended two pens. \"I have it three ways from the log, sir. Or if you would sooner say it yourself, I can write as fast as you can talk.\"";
+    case "credit": return easy(d) ? "\"They will want somebody to thank for it, sir,\" says Mr Kitto. \"It makes a better paragraph if there is somebody.\"" : d.struck.length ? "\"And to whom is it owing, sir? They do look for that part first.\"" : "\"And what is to be said of the people, sir? Something is generally said.\"";
     case "fault": return w!.kind === "colours" ? "Mr Kitto looks at his pen. \"There is the matter of the colours, sir. It is in the log.\""
       : w!.kind === "away" ? `"Then there ${w!.many ? "are" : "is"} the ${w!.many ? w!.name : rigged(d, w!.name)}, sir." He does not look up. "${w!.many ? "They are" : "She is"} in the log. ${ashby} keeps the log."`
       : w!.kind === "retaken" ? `"Then there ${w!.many ? "are" : "is"} the ${w!.name}, sir, that we had, and have not." He does not look up. "${w!.many ? "They are" : "She is"} in the log."`
       : w!.kind === "unboarded" ? `"${w!.many ? "They" : "She"} struck, sir, and I have nothing here to say that we went and took ${w!.many ? "them" : "her"}. It is in the log that we did not."`
       : `"There ${w!.many ? "are" : "is"} the ${w!.name}, sir, that struck, and then thought better of it. It is in the log."`;
-    case "dead": return `Mr Kitto puts Mr Rennie's list straight on the table, with one finger. "${cap(numberWords(d.killed))}, sir. The usual thing is to give the number."`;
-    case "ask": return "\"And will you be asking for anything, sir? It is the last place for it, and the usual one.\"";
+    case "dead": return easy(d) ? `Mr Kitto looks at Mr Rennie's list, and then for somewhere else to look. "${cap(numberWords(d.killed))}, sir. At Plymouth they will call it a small number."` : `Mr Kitto puts Mr Rennie's list straight on the table, with one finger. "${cap(numberWords(d.killed))}, sir. The usual thing is to give the number."`;
+    case "ask": return easy(d) ? "\"It is a good letter to ask for something on, sir, if there is anything you want. One does not always have so good a one.\"" : "\"And will you be asking for anything, sir? It is the last place for it, and the usual one.\"";
   }
 }
 
@@ -123,7 +126,7 @@ export function wordingsOf(m: Matter, d: LetterDay, c: Career): [Wording, Wordin
       return [
         { gist: "Plainly, as the service writes.", words: `I closed with the escort, and after ${time} the ${struck} struck${held}.${prizes}${whole}`, reads: { manner: "plain" } },
         { gist: "Fully, every move of it.", words: `I stood for the ${rigged(d, d.struck[0]!)} as soon as she could be made out. We were engaged for ${time}${d.raked ? ", and were raked," : ""} before her colours came down.${d.struck[1] ? ` The ${rigged(d, d.struck[1])} struck in her turn.` : ""}${d.boarded.length ? ` I have possession of the ${listed(d.boarded)}.` : ""}${prizes}${whole}`, reads: { manner: "plain" } },
-        { gist: "Humbly, as a first letter.", words: `I can claim little for myself in what followed, and a better officer would have been quicker about it. After ${time} the ${struck} struck${held}.${prizes}${whole}`, reads: { manner: "humble" } },
+        { gist: "Humbly, as a first letter.", words: `I can claim little for myself in what followed, ${(d.fought ?? 99) < 45 ? "beyond having been there" : "and a better officer would have been quicker about it"}. After ${time} the ${struck} struck${held}.${prizes}${whole}`, reads: { manner: "humble" } },
       ];
     case "credit":
       if (!won) return [
@@ -194,7 +197,7 @@ export const LONG_LETTER = 190;
 
 export const MANNER_PARTS: Record<Manner, (d: LetterDay, r: LetterReading) => string> = {
   humble: (d) => (good(d) ? "You need not apologise for a victory. Leave that to the French." : "You think poorly of the day. So do I; but I do not want a captain who comes round to my opinion so quickly."),
-  plain: (d, r) => (r.length > LONG_LETTER ? (good(d) ? "It is longer than I like, and the printer will like it the better for that." : "It is a long letter for what is in it.") : good(d) ? "It is the right length. I wish more officers would find it." : "It is short, which on this occasion was wise."),
+  plain: (d, r) => (r.length > LONG_LETTER ? (good(d) ? "It is longer than I like, and the printer will like it the better for that." : "It is a long letter for what is in it.") : good(d) ? "It is the right length. I wish more officers would find it." : "It is no longer than it need be, which on this occasion was wise."),
   boastful: (d) => (good(d) ? "I have struck out the adjectives before sending it on, and it is now a very good letter." : "It is a very fine letter. I looked all through it for the victory."),
 };
 
@@ -298,7 +301,7 @@ export function aboard(r: LetterReading, d: LetterDay, c: Career): string[] {
   switch (r.credit) {
     case "self": out.push(`The Gazette came aboard with the bread. ${ashby} read it in the gunroom, and passed it to ${lisle}, and ${lisle} passed it back. ${ashby} says it is a very clear account.`); break;
     case "officers": out.push(`The Gazette came aboard with the bread. ${lisle} has bought four. ${ashby} has bought one, and believes nobody saw him.`); break;
-    case "people": out.push(`${brand} says it has been read out on the forecastle three times, and that the cook has it by heart. A man who was sick in the hold all day is now understood to have fired the shot.`); break;
+    case "people": out.push(`${brand} says what you wrote has been read out on the forecastle three times, and that the cook has it by heart. A man who was sick in the hold all day is now understood to have fired the shot that did it.`); break;
     case "fortune": out.push("The people have made up their minds that you are lucky. It is worth more to them than your being good, and they will go further for it."); break;
     case "shared": out.push("The gunroom has it pinned up over the table. They have been through it for something to quarrel about and found nothing, and are a little let down."); break;
     case "none": out.push(`The Gazette came aboard with the bread. The gunroom has been through it for a name, and there is only the ${d.ship}'s.`); break;

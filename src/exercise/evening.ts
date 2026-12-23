@@ -18,7 +18,7 @@ import type { Career, Letter, Role } from "./career.ts";
 import { firstCommandVerdict, heavyLoss, type FirstCommandVerdict } from "./first-command.ts";
 import { wrap } from "./intro.ts";
 import { clerks, fairly, guardAsked, inHisWords, letterAsked, nextMatter, OWN_WORDS_MOST, readLetter, saidOf, unsendable, type GuardAnswers, type LetterAnswers, type Said } from "./letter.ts";
-import { aboard, answerTo, CLOSE, effectsOf, kittoAsks, KITTO_REFUSES, KITTO_YIELDS, OPENING, printed, supersededFor, wordingsOf, type Answer, type LetterReading, type Matter } from "./letter-words.ts";
+import { aboard, answerTo, CLOSE, easy, effectsOf, kittoAsks, KITTO_REFUSES, KITTO_YIELDS, OPENING, printed, supersededFor, wordingsOf, type Answer, type LetterReading, type Matter } from "./letter-words.ts";
 import { applyEffects, prose } from "./scenes.ts";
 
 /**
@@ -352,7 +352,7 @@ export function eveningFrame(e: Evening): EveningFrame {
       f.steps = [
         { act: "Fold it", words: "In three, with the writing inward." },
         { act: "Melt the wax", words: "The stick held to the candle, and let run." },
-        { act: "Put your seal to it", words: "The seal came with the commission, and is no older. This is the first use you have made of it for anything that mattered." },
+        { act: "Put your seal to it", words: easy(d) ? "The seal came with the commission, and is no older. It has done nothing till now but shut up requests for cordage." : "The seal came with the commission, and is no older. This is the first use you have made of it for anything that mattered." },
         { act: "Turn it over, and direct it", words: "" },
       ];
       f.cover = ["To", "Admiral Sir Edmund Carrow, K.B.", "Plymouth"];

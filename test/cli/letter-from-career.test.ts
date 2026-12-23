@@ -49,7 +49,7 @@ describe("the letter after the first command, in the career", () => {
     const store = careerAfter("clean");
     await say(store, "", "", "=We took her.");
     const r = await say(store);
-    expect(r.text).toMatch(/We took her\..*to whom is it owing/);
+    expect(r.text).toMatch(/We took her\..*(to whom is it owing|somebody to thank)/);
   });
   it("tells an officer who fired under false colours that he is superseded in answer to his own letter, and then the career has ended", async () => {
     const store = careerAfter("costly", (w) => { w.convoy!.firedUnderFalseColours = true; w.convoy!.firedUnder = "french"; });

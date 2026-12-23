@@ -27,8 +27,8 @@ export interface TalkState {
   letter: InLetter; trust: number; killed: number; ship: string;
   /** He has drunk some of his wine; he has the captain's word for a sloop; his doubt was brought out and brushed aside. */
   drank?: boolean; word?: boolean; brushed?: boolean;
-  /** He has been told that he is fit for a ship. */
-  fit?: boolean;
+  /** He has been told that he is fit for a ship; he was told, before now, to take the flagship. */
+  fit?: boolean; sent?: boolean;
 }
 
 const by = (s: TalkState, trusting: string, wary: string) => (s.trust >= 0 ? trusting : wary);
@@ -41,7 +41,7 @@ export const PLACE = "The Fountain, Plymouth Dock, January 1797";
 
 export function arriving(s: TalkState): string[] {
   return [
-    `The Fountain gives its captains the upstairs room, for the window. The Hamoaze is laid out under it like a chart: the ships in ordinary, the sheer hulk, and in the middle of everything the Ramillies, with Sir George Lydford's flag at the mizzen. The ${s.ship} is behind the sheer hulk, with her topmasts down, looking like something the flagship has dropped.`,
+    `The Fountain gives its captains the upstairs room, for the window. The Hamoaze is laid out under it like a chart: the ships in ordinary, the sheer hulk, and in the middle of everything the Ramillies, with Sir George Lydford's flag at the mizzen. The ${s.ship} lies off by the sheer hulk, with her topmasts down, looking like something the flagship has dropped.`,
     "Mr Ashby is there before you. He has taken the end of the table, where he need not look at the flagship unless he turns his head, and he has not touched his wine.",
   ];
 }
@@ -90,7 +90,7 @@ export const MOMENTS: Record<MomentId, Moment> = {
   doubt: {
     lines: () => ["\"My last captain told me I should make an excellent first lieutenant.\" He turns the glass round by its foot. \"I was very pleased, sir. I was pleased for about a week. Then I began to wonder whether he had meant anything by it.\""],
     says: () => [
-      say("He meant that he did not want to lose you. You could command that ship tomorrow.", "advises", "step", "ready"),
+      say("He meant that he did not want to lose you. You could command a ship tomorrow.", "advises", "step", "ready"),
       say("You are not ready yet, and I can tell you why. You ask leave of a thing before you do it. Another year will cure that.", "advises", "stay", "ready"),
       say("What do you think he meant?", "asks", "none", "ready"),
     ],
@@ -130,7 +130,7 @@ export const MOMENTS: Record<MomentId, Moment> = {
     ],
   },
   time: {
-    lines: () => ["\"I had better think, sir,\" says Mr Ashby. \"Saturday is a good way off.\" It is Thursday. A boat has put off from the flagship, and he listens to the stroke of it until it is past the window."],
+    lines: () => ["\"I had better think, sir,\" says Mr Ashby. \"Saturday is a good way off.\" It is Thursday. He turns his head and looks at the flagship, for the first time since you came in, and then he looks at his glass."],
     says: () => [
       say("Take until Saturday. Whichever it is, I shall write what you ask me to write.", "promises", "none", "offer"),
       say("Stay with us, Mr Ashby. I am not ordering it. I am asking.", "asks-to-stay", "stay", "ship"),
@@ -141,6 +141,9 @@ export const MOMENTS: Record<MomentId, Moment> = {
 
 // ── What he answers: the first half of his reply ─────────────────────────────
 
+/** Asked, over the letter, what he did come about: he is about to say. */
+export const COMING_TO_IT = (s: TalkState) => (s.letter === "leftout" || s.letter === "blamed" ? "\"I thought I would get the letter over first, sir,\" says Mr Ashby." : "\"I was coming to the other thing, sir,\" says Mr Ashby. \"I was going round by the letter.\"");
+
 /** To a question, by what it is about. */
 export const ANSWERS: Record<Topic, (s: TalkState) => string> = {
   letter: (s) => (s.letter === "leftout" || s.letter === "blamed" ? "\"It said what it said, sir. I have no complaint of the grammar.\"" : "\"It did me more good than you would think, sir. The butcher at Bideford has taken his hat off to my mother.\""),
@@ -149,7 +152,7 @@ export const ANSWERS: Record<Topic, (s: TalkState) => string> = {
   money: () => "\"My mother, sir, and two sisters. Neither of them is married. They write to say how little they need, and it is always a long letter.\"",
   ready: (s) => by(s, "\"I think he meant that I am very good at doing what another man has thought of,\" he says, and seems surprised to have said it.", "\"I could not say, sir. One would have to have been told.\""),
   leaning: (s) => by(s, "\"If I knew that, sir, I should have written to you, and saved you the walk.\"", "\"What I want has not come into it much, sir, up to now.\""),
-  ship: (s) => `"She is stiff in the mornings, sir, and she gripes, and she eats cordage. I would know her in the dark." He looks for the ${s.ship} behind the sheer hulk, and finds her. "I have had to."`,
+  ship: (s) => `"She is stiff in the mornings, sir, and she gripes, and she eats cordage. I would know her in the dark." He looks for the ${s.ship} among the ships in ordinary, and finds her at once. "I have had to."`,
   lisle: () => "\"Mr Lisle would do it very well, sir. He would do it very loudly, for the first month.\"",
   dead: (s) => (s.killed ? "\"I wrote out the list, sir. I find I still have it by heart. It is an odd thing to be able to say over.\"" : "\"We were lucky in that, sir. I have not been in many ships that were.\""),
   admiral: () => "\"Sir Edmund has spoken to me once, sir. He asked me to move. I was in his light.\"",
@@ -178,12 +181,12 @@ export const REPLIES: Record<Exclude<Act, "asks">, { none: (s: TalkState) => str
   },
   promises: {
     step: (s) => by(s, "He opens his mouth, and shuts it, and drinks off half his wine. \"Thank you, sir,\" he says, when it has gone down.", "\"Thank you, sir.\" He is looking at your hands, as if you might have the letter in them."),
-    flag: (s) => by(s, "\"You would do that, sir?\" He folds the letter up along its folds, very small. \"I had not thought of its being made easy.\"", "\"That is handsome, sir,\" he says carefully. \"I should not like to be a trouble to anybody.\""),
+    flag: (s) => by(s, "\"You would do that, sir?\" He puts the letter straight with the edge of the table. \"I had not thought of its being made easy.\"", "\"That is handsome, sir,\" he says carefully. \"I should not like to be a trouble to anybody.\""),
     // Money for the three at Bideford, whichever way he goes.
     money: (s) => by(s, "He does not say anything to that. He looks for his handkerchief, and finds it, and only looks at it. \"They will want to know who to thank, sir,\" he says at last. \"They will write.\"", "\"I could not take it, sir,\" he says, much too quickly; and then, \"I do not know that I can afford not to.\""),
     none: (s) => by(s, "\"Then I am easier than I was, sir. I do not know that I am any wiser.\"", "\"Yes, sir. I will remember you said so.\""),
   },
-  "asks-to-stay": { none: (s) => by(s, "Mr Ashby says nothing for some time. \"Nobody has ever asked me to stay in a ship, sir,\" he says. \"They have generally just not mentioned my going.\"", "\"You are the first who has asked it, sir.\" He considers this. \"I wish it had been last spring.\"") },
+  "asks-to-stay": { none: (s) => (s.sent ? "\"I was to go, sir, a little while ago.\" He is not complaining of it. He likes a thing to agree with the log. " : "") + by(s, "Mr Ashby says nothing for some time. \"Nobody has ever asked me to stay in a ship, sir,\" he says. \"They have generally just not mentioned my going.\"", "\"You are the first who has asked it, sir.\" He considers this. \"I wish it had been last spring.\"") },
   orders: { none: () => "\"Aye aye, sir,\" says Mr Ashby. He has sat up straight. It is how he sits at a court martial." },
   "puts-off": { none: (s) => by(s, "\"As you like, sir. The post does go on Saturday, though. I asked.\"", "\"No, sir,\" he says. \"There is never any hurry about it.\"") },
   praises: {
@@ -224,7 +227,7 @@ export function thingsAt(s: TalkState, offered: boolean, lit: boolean, end?: End
   if (offered && (!end || end === "step")) out.push({ id: "paper", name: "a letter", words: end ? "Captain Pendarves's letter, with a sum on the back of it. The girl will light the fire with it in the morning." : "Captain Pendarves's letter. It is good paper, and has been opened so often that it no longer shuts." });
   out.push({ id: "chair", name: end ? "his chair" : "Mr Ashby's chair", words: end === "flag" ? "He set it square to the table before he went." : end === "hurt" ? "He has left it as it was when he stood up. It is the only untidy thing you have known him do." : end ? "It is pushed back, and nobody is in it." : "At the end of the table, side-on to the window. There were five others to choose from." });
   out.push({ id: "settle", name: "the settle", words: "Oak, and made by somebody who did not hold with sitting. Captains wait on it for news of their ships." });
-  out.push({ id: "window", name: "the window", words: end === "flag" ? "The Ramillies has her topsails loosed. She was always going to look well doing it." : `The Hamoaze, with everything in it. The Ramillies is in the middle. The ${s.ship} is behind the sheer hulk, if you know where to look.` });
+  out.push({ id: "window", name: "the window", words: end === "flag" ? "The Ramillies has her topsails loosed. She was always going to look well doing it." : `The Hamoaze, with everything in it. The Ramillies is in the middle. The ${s.ship} lies off by the sheer hulk, if you know where to look.` });
   return out;
 }
 
@@ -261,7 +264,7 @@ export const ENDS: Record<End, { lines: (s: TalkState) => string[]; after: (s: T
       "\"I shall go, then, sir,\" says Mr Ashby. He seems to be listening to find out whether it is true. \"I had a speech. It was mostly about the ship. I find I had rather not make it.\"",
       `He ${wine(s)}, standing, and shakes your hand, which he has never done. On the stairs he can be heard to stop, and stand there, and then go on down.`,
     ],
-    after: () => ["He went across on the Monday in the flagship's own barge, sitting very upright, with his sea-chest between his knees. He looked back once. He told the coxswain that the Pelican's cable wanted seeing to. By the time it was seen to he was a flag lieutenant, and it was somebody else's cable."],
+    after: (s) => [`He went across on the Monday in the flagship's own barge, sitting very upright, with his sea-chest between his knees. He looked back once. He told the coxswain that the ${s.ship}'s cable wanted seeing to. By the time it was seen to he was a flag lieutenant, and it was somebody else's cable.`],
     effects: () => [
       { regard: "first-lieutenant", by: 2 }, { regard: "second-lieutenant", by: 1 }, { regard: "master", by: 1 },
       { ledger: { who: "first-lieutenant", kind: "owes-him", cause: "you let him go to the flagship with your blessing" } },
@@ -278,6 +281,14 @@ export const ENDS: Record<End, { lines: (s: TalkState) => string[]; after: (s: T
       { ledger: { who: "first-lieutenant", kind: "grudge", cause: "he asked you what he was worth, at Plymouth Dock, and you let him go without an answer" } },
     ],
   },
+};
+
+/** What became of the money the captain offered him. */
+export const LOAN: Record<End, string> = {
+  step: "As to the money, he has made you out a receipt for it, to be signed on the day he has a ship. He has put in the interest, which you had not asked for.",
+  stay: "He would not take the money, since he was not going anywhere. He has thanked you for it twice, and has stopped doing sums on the backs of letters.",
+  flag: "He took the money, and left you a receipt for it with the interest worked out, which you had not asked for.",
+  hurt: "He has asked Mr Kitto to tell you that he will not be wanting the money.",
 };
 
 // ── What moves him ───────────────────────────────────────────────────────────
