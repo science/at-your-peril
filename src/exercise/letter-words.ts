@@ -200,9 +200,10 @@ export const KITTO_SPOKEN_TO = "Mr Kitto considers it. \"I should put what happe
 export const KITTO_HUNG = (last: string) => `Mr Kitto waits with his pen up. "'${last[0]!.toUpperCase()}${last.slice(1)}', sir?" he says.`;
 
 /** What Mr Kitto lets be seen as he takes down the captain's own words: each once in a letter, and the first here that fits. */
-export type Notice = "sharp" | "coarse" | "strange" | "dead" | "long" | "short" | "own";
+export type Notice = "sharp" | "officer" | "coarse" | "strange" | "dead" | "long" | "short" | "own";
 export const KITTO_NOTICES: Record<Notice, string> = {
   sharp: "Mr Kitto's pen stops, and goes on. He has decided that he misheard you.",
+  officer: "Mr Kitto comes to the name, and writes it, and blots it, though it does not want blotting.",
   coarse: "Mr Kitto looks up. \"With a dash, I think, sir,\" he says.",
   strange: "Mr Kitto writes it down as you said it, and looks at it, and leaves it.",
   dead: "Mr Kitto takes longer over that than over all the rest, and does not look up at the end of it.",

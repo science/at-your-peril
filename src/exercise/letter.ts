@@ -93,6 +93,9 @@ export function namedIn(text: string, c: Career): Role[] {
   }).map((n) => n.role);
 }
 
+/** Of each officer named in the text, whether he is found fault with. */
+const scoldings = (text: string, c: Career) => Object.fromEntries(namedIn(text, c).map((r) => [`scold_${r}`, yesNo(`The letter finds fault with ${c.people.find((p) => p.role === r)!.short}, the captain's ${r.replace("-", " ")}, or speaks ill of him.`)]));
+
 const CHIEF = {
   nobody: "It does not say who deserves credit; it only reports what happened.", everyone: "To everyone alike: officers and men together, none above another.",
   people: "To the crew: the seamen, the people, the gun crews.", officers: "To his officers: his lieutenants or the master, together or by name.",
@@ -118,12 +121,16 @@ export function letterQuestions(text: string, d: LetterDay, c: Career): Question
     chief: choice(`To whom does the captain's letter give the chief credit for the ${d.struck.length ? "victory" : "day"}?`, CHIEF), ...ALWAYS,
     ...(wrongOf(d) ? { fault: faultQuestion(d) } : {}), ...(d.killed ? { dead: DEAD } : {}),
     ...Object.fromEntries(namedIn(text, c).map((r) => [`praise_${r}`, yesNo(`The letter praises ${c.people.find((p) => p.role === r)!.short}, the captain's ${r.replace("-", " ")}, or recommends him.`)])),
-    ...Object.fromEntries(namedIn(text, c).map((r) => [`scold_${r}`, yesNo(`The letter finds fault with ${c.people.find((p) => p.role === r)!.short}, the captain's ${r.replace("-", " ")}, or speaks ill of him.`)])),
+    ...scoldings(text, c),
   };
 }
 export interface Asked { about: { captains_letter: string }; questions: Questions }
 /** Asked as each matter in his own words is given: whether the clerk can put it down. */
-export const guardAsked = (said: readonly Said[]): Asked => ({ about: { captains_letter: bodyOf(said).join("\n\n") }, questions: GUARD });
+export const guardAsked = (said: readonly Said[], c?: Career, passage = said.at(-1)?.words ?? ""): Asked => ({
+  about: { captains_letter: bodyOf(said).join("\n\n") },
+  // With the officers this passage names, for the clerk to be seen to notice a hard word of one of them.
+  questions: { ...GUARD, ...(c ? scoldings(passage, c) : {}) },
+});
 /** Asked once, of the whole letter, when he lets it go: how it reads. */
 export function letterAsked(said: readonly Said[], d: LetterDay, c: Career): Asked {
   const text = bodyOf(said).join("\n\n");
@@ -145,7 +152,7 @@ function creditIn(a: LetterAnswers): keyof typeof CHIEF {
 export type LetterAnswers = Answers<typeof ALWAYS> & { chief: Pick<Answers<{ q: ReturnType<typeof choice<keyof typeof CHIEF>> }>["q"], "choice" | "probabilities"> }
   & { fault?: Answers<{ q: ReturnType<typeof faultQuestion> }>["q"]; dead?: number } & { [k: `praise_${string}` | `scold_${string}`]: number };
 
-export type GuardAnswers = Answers<typeof GUARD>;
+export type GuardAnswers = Answers<typeof GUARD> & { [k: `scold_${string}`]: number };
 /** Whether no officer could send it: an insult, a threat, or nonsense. */
 export const unsendable = (a: GuardAnswers): boolean => Math.max(a.insult, a.threat) >= CUTS.refused || a.nonsense >= CUTS.nonsense;
 
@@ -202,6 +209,7 @@ export function queried(words: string, m: Matter, d: LetterDay): string | null {
 export function noticesIn(words: string, m: Matter, a: GuardAnswers | null): Notice[] {
   const n = words.split(/\s+/).filter(Boolean).length, out: Notice[] = [];
   if (a && Math.max(a.insult, a.threat) >= CUTS.sharp) out.push("sharp");
+  if (a && Object.entries(a).some(([k, p]) => k.startsWith("scold_") && p >= CUTS.scolded)) out.push("officer");
   if (words.match(COARSE)) out.push("coarse");
   if (a && a.nonsense >= CUTS.strange) out.push("strange");
   if (m === "dead" && n > 6) out.push("dead");

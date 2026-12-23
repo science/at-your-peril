@@ -71,6 +71,9 @@ describe("reading what the captain wrote", () => {
     expect(asked(DAYS.costly)).toEqual(expect.arrayContaining(["chief", "boast", "fault", "dead", "praise_first-lieutenant"]));
     expect(asked(DAYS.perfect)).not.toContain("fault"); expect(asked(DAYS.perfect)).not.toContain("dead");
     expect(Object.keys(guardAsked(letter(DAY)).questions)).toEqual(["insult", "threat", "nonsense"]);
+    expect(Object.keys(guardAsked(letter(DAY), c, "Mr Lisle was slow.").questions)).toContain("scold_second-lieutenant");
+    const ofAshby = [saidOf("credit", "Mr Ashby was slow.", DAY, c)];
+    expect(Object.keys(guardAsked(ofAshby, c).questions)).toEqual(["insult", "threat", "nonsense", "scold_first-lieutenant"]);
   });
   it("is stopped by an insult, a threat or nonsense, and by nothing a good letter scored", () => {
     const guard = (o: object) => unsendable({ insult: 0, threat: 0, nonsense: 0, ...o } as Answers<Questions> as never);

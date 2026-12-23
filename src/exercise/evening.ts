@@ -197,7 +197,7 @@ export function sayEvening(e: Evening, line: string): Evening {
 /** What Jev is to be asked before the evening goes on: of words just written, whether an officer could send them; of the whole letter, how it reads. */
 export function toAsk(e: Evening): { about: Record<string, string>; questions: Questions } | null {
   if (!e.asked) return null;
-  return "say" in e.asked ? guardAsked(withSaid(e, saidOf(matterOf(e), e.asked.say, e.day, e.career))) : letterAsked(e.said, e.day, e.career);
+  return "say" in e.asked ? guardAsked(withSaid(e, saidOf(matterOf(e), e.asked.say, e.day, e.career)), e.career, e.asked.say) : letterAsked(e.said, e.day, e.career);
 }
 
 /** The evening once Jev has answered. No answer (null) stops nothing: his words are written, and the letter is read by the clerk's wordings nearest to them. */

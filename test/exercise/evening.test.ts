@@ -150,6 +150,9 @@ describe("the letter, a matter at a time", () => {
     expect(noticesIn("You will have had better letters than this one, and worse.", "telling", guard(0.4))[0]).toBe("sharp");
     expect(noticesIn("Something for the cat, if you please, sir.", "ask", guard(0, 0.8))[0]).toBe("strange");
     expect(noticesIn("We took her, sir, and she is a fine brig.", "telling", guard(0.1))).toEqual(["own"]);
+    // And a hard word of an officer.
+    const of = (p: number) => noticesIn("Mr Ashby will learn to fire them when he is told.", "credit", { ...guard(0.1), "scold_first-lieutenant": p });
+    expect([of(0.8)[0], of(0.3)[0]]).toEqual(["officer", "own"]);
   });
   it("asks him once about a number of dead that is not the surgeon's, writes it if it stands, and the admiral has believed the surgeon", async () => {
     const at = await played(evening("costly"), "", "", "1", "1", "1"), few = "=A trifling loss, one killed and three wounded.";
