@@ -4,6 +4,7 @@
  * first lieutenant asks before the guns fire under false colours, and the day ends in the fog with the
  * captain's letter.
  */
+import { firstCommandReport } from "../../src/exercise/first-command.ts";
 import { knowTheFrench } from "../support/briefed.ts";
 import { hoistOnHerBeam, KEEP_ON_HER_BEAM, untilSheStandsToUs } from "./ruse.ts";
 import { describe, expect, it } from "vitest";
@@ -252,15 +253,16 @@ describe("the first command, played", () => {
   });
 
   // One day played to its end serves both (each took eleven seconds to play).
-  it("the evening fog ends the day, and the captain's letter to the admiral is read; with a save, the day's end is written into the career, begun if there was none", () => {
+  it("the evening fog ends the day, and the captain has his letter to the admiral to write; with a save, the day's end is written into the career, begun if there was none", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-career-"));
     const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: "hale", replay: null, dir });
     if ("error" in r) throw new Error(r.error);
     expect(r.lines.join("\n")).toContain("hale.career.json");
     const out = say(r.session, "wait 370");
     expect(out).toContain("The evening fog comes down over the sea");
-    expect(out).toContain("Your letter to Admiral Sir Edmund Carrow");
-    expect(out).toContain("The Admiral's answer");
+    // With a career the letter is still to be written, below (T200, W4); without one the clerk's is read out.
+    expect(out).toContain("your letter to Admiral Sir Edmund Carrow is still to write");
+    expect(firstCommandReport(r.session.clock.world).join("\n")).toMatch(/Your letter to Admiral Sir Edmund Carrow[\s\S]*The Admiral's answer/);
     const c = careerStore("hale", dir).load();
     expect(c?.name).toBe("James Darrow");
     expect(c?.record).toEqual([]); // nothing was done this day
