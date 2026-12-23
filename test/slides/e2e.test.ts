@@ -146,6 +146,53 @@ describe.skipIf(process.env.SLIDES_E2E !== "1")("the letter by the keys alone", 
     await page.keyboard.press("Enter");
     await page.getByText("Fold it").waitFor();
   });
+  it("names a thing he points at in the cabin, though the pointer came in one jump or before the things were there, for as long as he points", async () => {
+    const p = await browser.newPage({ viewport: { width: 640, height: 360 } });
+    const name = () => p.evaluate(() => { const n = document.getElementById("name")!; return n.classList.contains("shown") ? n.textContent! : ""; });
+    const to = async (x: number, y: number) => { const b = await p.evaluate(() => (window as any).slides.stage.box()); await p.mouse.move(b.x + x * b.w, b.y + y * b.h); };
+    await p.goto(`${address()}?day=costly`);
+    await p.getByText("Begin").waitFor(); await p.waitForTimeout(1000); await p.keyboard.press("Enter");
+    await p.getByText("Sit down").waitFor(); await p.waitForFunction(() => !(window as any).slides.busy); await p.waitForTimeout(1500);
+    await p.keyboard.press("Enter"); await p.waitForFunction(() => (window as any).slides.frame.beat === "about");
+    expect(await p.evaluate(() => document.querySelectorAll("#things > div").length)).toBe(0);
+    await to(0.284, 0.754);
+    await p.waitForFunction(() => document.querySelectorAll("#things > div").length);
+    expect(await name()).toMatch(/shot/);
+    await to(0.85, 0.85); expect(await name()).toMatch(/log/);
+    await p.waitForTimeout(3000); expect(await name()).toMatch(/log/);
+    await to(0.52, 0.83); expect(await name()).toBe("");
+    await p.close();
+  });
+  it("tries on the paper what it is to leave a thing out, and waits; and does the sealing by a press on the letter, the wax and the seal", async () => {
+    const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const f = () => p.evaluate(() => { const s = (window as any).slides, m = document.getElementById("mine")!; return { beat: s.frame.beat as string, question: s.frame.question as string, choices: s.frame.choices as string[], text: s.sheet?.text as string, mine: m.innerText, marked: m.querySelector("[aria-pressed=true]")?.textContent ?? "" }; });
+    const ready = () => p.waitForFunction(() => !(window as any).slides.busy && !(window as any).slides.writing && document.querySelector("#mine button"));
+    const goes = async (was: string) => p.waitForFunction((q) => (window as any).slides.frame.question !== q, was);
+    await p.goto(`${address()}?day=costly&quick`); await p.getByText("Begin").click();
+    for (const what of ["Sit down", "Take up the pen"]) { await p.getByText(what).click(); }
+    for (;;) {
+      await p.waitForFunction(() => document.querySelector("#mine ol")); await ready();
+      const { choices, question } = await f(), n = choices.indexOf("(Leave it out.)") + 1;
+      if (!n) { await p.keyboard.press("1"); await p.waitForTimeout(450); await p.keyboard.press("Enter"); await goes(question); continue; }
+      await p.keyboard.press("1"); expect((await f()).text).toBe(choices[0]);
+      await p.keyboard.press(String(n)); await p.waitForTimeout(500);
+      expect(await f()).toMatchObject({ question, text: "" });
+      expect((await f()).marked).toMatch(/Leave it out/); expect((await f()).mine).toMatch(/Let it stand/);
+      await p.keyboard.press("Escape"); expect((await f()).marked).toBe("");
+      await p.keyboard.press(String(n)); await p.waitForTimeout(450); await p.keyboard.press("Enter"); await goes(question);
+      break;
+    }
+    while ((await f()).beat !== "seal") { await p.waitForFunction(() => (window as any).slides.frame.beat === "seal" || document.querySelector("#mine ol")); if ((await f()).beat === "seal") break; await ready(); await p.keyboard.press("1"); await p.waitForTimeout(450); await p.keyboard.press("Enter"); await p.waitForTimeout(300); }
+    const press = async (x: number, y: number) => { await ready(); const b = await p.evaluate(() => (window as any).slides.stage.box()); await p.mouse.click(b.x + x * b.w, b.y + y * b.h); };
+    await p.getByText("Put your name to it").waitFor(); await press(0.3, 0.5);
+    await p.getByText("Fold it").waitFor(); await press(0.3, 0.5);
+    await p.getByText("Melt the wax").waitFor(); await press(0.1, 0.55); await p.waitForTimeout(200); expect((await f()).mine).toMatch(/Melt the wax/);
+    await press(0.82, 0.57); await p.getByText("Put your seal to it").waitFor(); await press(0.735, 0.42);
+    await p.getByText("Turn it over, and direct it").waitFor(); await press(0.52, 0.57);
+    await p.getByText("Let it go").waitFor(); await press(0.5, 0.5);
+    await p.waitForFunction(() => (window as any).slides.frame.beat === "answer");
+    await p.close();
+  });
   it("leads from the letter's end to the winter after, if it is told where that is, with the word for how it spoke of him", async () => {
     const p = await browser.newPage({ viewport: { width: 640, height: 360 } });
     await p.goto(`${address()}?day=clean&quick&then=${encodeURIComponent("/?quick&talk=")}`);
@@ -157,6 +204,9 @@ describe.skipIf(process.env.SLIDES_E2E !== "1")("the letter by the keys alone", 
       // Never by Enter into the winter itself: the button that is seen is the one pressed.
       if (key === "1") await p.keyboard.press("1"); else await p.evaluate(() => { const b = document.querySelector<HTMLElement>("#mine .do"); if (b && !/winter/.test(b.textContent!)) b.click(); });
     }
+    // All of it comes up together, and the way on first.
+    const ways = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>("#mine > *")].map((b) => [b.firstChild!.textContent, b.style.getPropertyValue("--n")]));
+    expect(ways[0]![0]).toBe("The winter after"); expect(new Set(ways.map((w) => w[1])).size).toBe(1);
     await p.waitForTimeout(500);
     await p.getByText("Read his letter again").click();
     await p.getByText(/Turn it over|Put it away/).waitFor();
@@ -165,7 +215,7 @@ describe.skipIf(process.env.SLIDES_E2E !== "1")("the letter by the keys alone", 
     const word = await p.evaluate(() => (window as any).slides.frame.stood);
     expect(["praised", "named", "leftout", "blamed", "unprinted"]).toContain(word);
     await p.keyboard.press("Enter");
-    await p.waitForURL(`**/?quick&talk=${word}`);
+    await p.waitForURL((u) => u.searchParams.get("talk") === word && u.searchParams.get("from") === "letter");
     await p.close();
   });
   it("offers nothing of his own in the inn when there is nobody to read it, and says so before the talk", async () => {

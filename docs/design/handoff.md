@@ -643,6 +643,7 @@ be quicker. Not tried.
 - **The paper never stops him** (third making, from the players' reports). The whole letter is set once in a smaller hand when a long passage needs it; if there is still no room Mr Kitto says so
   (`NO_ROOM`, and `TOO_LONG` for a passage past the engine's 1,200 letters, which the engine would cut without a word). A number key chooses a wording and is never typed into one; what is typed before
   the paper is open is held and put in. The evening at the inn falls by degrees over all the answers (`hours.ts`), and names come up beside their things (`naming.ts`).
+- **The browser tests (`SLIDES_E2E=1`) play the built page** (`tools/slides/dist`), not the source: run `npx vite build --config tools/slides/vite.config.ts` first, or they try the page as it was.
 - **The two joined:** `/?day=costly&then=<the rooms' address>` ends the letter with "The winter after" and leads to the talk in the rooms, with how Mr Ashby was spoken of (`stood()` in
   `stand-in.ts`, a copy of `ashbyStood`, to be the import once that is on `main`).
 - **To look at it:** `npx tsx tools/slides/shoot.ts <folder> day=costly --size 1920x1080` plays it through, keeps a picture of each step and measures the contrast of the words. The browser tests

@@ -9,7 +9,7 @@ import { hourOf } from "./hours.ts";
 import { layout, nearer, type Layout } from "./layout.ts";
 import { figureGoes, heldKey, inShort, offers, onPaper, signature, winterAfter } from "./matter.ts";
 import { nameAt } from "./naming.ts";
-import { PICTURES, pictureOf, wayTo, WINDOW, type Outline, type Shown } from "./pictures.ts";
+import { PICTURES, pictureOf, pressed, wayTo, WINDOW, type Outline, type Shown } from "./pictures.ts";
 import { onto, quadToUnit, unitToQuad } from "./quad.ts";
 import { Sheet, sidesOf, slip, type Who } from "./sheet.ts";
 import { Stage } from "./stage.ts";
@@ -141,7 +141,9 @@ function deed(what: string, act: () => void, key = ""): HTMLButtonElement {
 }
 const hint = (text: string, cls = "hint"): HTMLParagraphElement => el("p", cls, text);
 /** His three wordings gone, and nothing under the captain's hand. */
-function clear(): void { onward = number = back = tab = null; mine.className = ""; }
+function clear(): void { onward = number = back = tab = null; atSeal = false; mine.className = ""; }
+/** Whether a press on the letter, the wax or the seal does what the words beside them offer. */
+let atSeal = false;
 /** What he has written is kept, whatever he looks at next. */
 function keep(text: string): void {
   const t = text.trim();
@@ -233,7 +235,7 @@ function matter(): void {
   const s = sheet!, cs = frame.choices ?? [], { at, now } = frame.asks!, first = now !== undefined;
   const asked = [...his.childNodes];
   /** `told`: the clerk has said that these words will not go on; and whether they may stand for all that. */
-  let struck = 0, open = false, acted = false, told: { words: string; may: boolean } | null = null;
+  let struck = 0, open = false, acted = false, told: { words: string; may: boolean } | null = null, without = 0;
   s.ask(draftOf(frame.sheet), at, now, first ? 0 : Math.max(0, 7 - at), { changed: () => { act(); if (told && !crowded()) untell(); lower(); label(); note(""); aimPen(); }, done: stand, key: figure });
   const given = s.text;
   keep(given);
@@ -249,19 +251,19 @@ function matter(): void {
   /** All that it may be, with what is on the paper marked among them. */
   function wordings(): void {
     open = false; s.open!.shut(); stage.look = null; document.body.classList.remove("writing");
-    const os = offers(cs, owns), on = onPaper(os.map((o) => ({ ...o, words: s.clean(o.words) })), s.text), { ol, bs } = list(os.map((o) => (o.his ? `“${inShort(o.words)}”` : o.words)), choose);
+    const os = offers(cs, owns), on = onPaper(os.map((o) => ({ ...o, words: isAct(o.words) ? o.words : s.clean(o.words) })), s.text || (without ? cs[without - 1]! : "")), { ol, bs } = list(os.map((o) => (o.his ? `“${inShort(o.words)}”` : o.words)), choose);
     clear(); number = choose;
     bs.forEach((b, i) => { if (os[i]!.his) b.classList.add("his"); b.setAttribute("aria-pressed", String(i === on)); });
     if (on < 0) mine.replaceChildren(ol, ...(frame.own ? [own("Or write it yourself.", () => write())] : []));
     else {
       const d = el("div", "deeds");
-      d.append(standing(), ...(frame.own ? [deed("Change it on the paper", () => write(), "Tab")] : []));
+      d.append(standing(), ...(frame.own && !without ? [deed("Change it on the paper", () => write(), "Tab")] : []));
       bs[on]!.after(d); mine.classList.add("has");
-      mine.replaceChildren(ol, ...(frame.own ? [own("Or write another yourself.", () => write(""), "")] : []));
+      mine.replaceChildren(ol, ...(frame.own ? [own(without ? "Or write it yourself." : "Or write another yourself.", () => write(""), "")] : []));
     }
     onward = on < 0 ? (frame.own ? () => write() : null) : stand; tab = on < 0 || !frame.own ? null : () => write();
     // A step back is to the paper as it was when he came to it.
-    back = s.text === given ? null : () => { untell(); lie(given); acted = false; document.body.classList.remove("answered"); wordings(); };
+    back = s.text === given && !without ? null : () => { untell(); without = 0; lie(given); acted = false; document.body.classList.remove("answered"); wordings(); };
   }
   /** Words laid on the paper, and nothing opened. */
   function lie(words: string): void { const e = s.open!; e.take(words); e.shut(); lower(); }
@@ -278,11 +280,13 @@ function matter(): void {
   function choose(n: number): void {
     const os = offers(cs, owns), o = os[n - 1];
     if (!o || busy) return;
-    if (!o.his && (isAct(o.words) || !frame.own)) { void say(String(n)); return; }
+    // To leave it out is tried on the paper as anything else is: the place is empty.
+    const leaves = !o.his && isAct(o.words);
+    if (!leaves && !o.his && !frame.own) { void say(String(n)); return; }
     if (open) keep(s.text);
-    if (!open && s.text === s.clean(o.words).trim()) return;
+    if (!open && (leaves ? without === n : s.text === s.clean(o.words).trim())) return;
     struck = performance.now(); act();
-    untell(); lie(o.words);
+    untell(); without = leaves ? n : 0; lie(leaves ? "" : o.words);
     wordings();
     mine.classList.add("still");
   }
@@ -290,7 +294,7 @@ function matter(): void {
   function write(from?: string): void {
     if (busy || !frame.own) return;
     const e = s.open!, had = from ?? s.text, more = letGo(had ? 6000 : undefined);
-    act();
+    act(); without = 0;
     if (more || !had) e.take(`${had}${had && more ? " " : ""}${more}`); else if (from !== undefined) e.take(from); else e.again();
     lower();
     open = true; clear(); document.body.classList.add("writing");
@@ -310,9 +314,10 @@ function matter(): void {
     if (!s.open || busy) return;
     // A key struck twice: he has not seen yet what the first did.
     if (performance.now() - struck < 350) return;
-    if (!s.text) { note("There is nothing on the paper yet."); return; }
     // He typed on, thinking that the paper was open: it is opened, and nothing of that is lost.
     if (!open && frame.own && held.trim().length > 2) { write(); return; }
+    if (without) { void say(String(without)); return; }
+    if (!s.text) { note("There is nothing on the paper yet."); return; }
     keep(s.text);
     s.finish();
     const long = oneLine(s.text).length > MOST, stands = !long && told?.words === s.text, size = long ? null : s.needs(stands);
@@ -399,11 +404,12 @@ function signing(name: string): void {
     await written(); await wait(0.6);
     ready(); sealing(0);
   })());
+  atSeal = true;
 }
 /** The sealing, a step at a time. */
 function sealing(k: number): void {
   const steps = frame.steps ?? [], next = steps[k];
-  if (!next) { only("Let it go"); return; }
+  if (!next) { only("Let it go"); atSeal = true; return; }
   only(next.act, () => void (async () => {
     if (busy) return;
     clear(); mine.replaceChildren(); step = k + 1; busy = true;
@@ -417,6 +423,7 @@ function sealing(k: number): void {
     ready();
     sealing(k + 1);
   })());
+  atSeal = true;
 }
 
 // ---------------------------------------------------------------- what can be looked at
@@ -437,6 +444,8 @@ function things(on: boolean): void {
     return d;
   }));
   aim();
+  // He was pointing at it already when it came: one that has lain still since long before points at nothing.
+  if (!seen.length) bare = performance.now(); else if (pointer.at > bare) point(under(document.elementFromPoint(pointer.x, pointer.y)));
 }
 function aim(): void {
   const b = stage.box(), at = PICTURES[stage.id]?.things;
@@ -447,7 +456,7 @@ function aim(): void {
   }
   beside();
 }
-/** The name of the one thing he points at, or has gone to by the keys: beside it, with a little light on the thing; and gone when he has been still for a while. */
+/** The name of the one thing he points at, or has gone to by the keys: beside it for as long as he points, with a little light on the thing, which goes when he has been still for a while. */
 let named: string | null = null, stilled = 0;
 function point(id: string | null, stays = false): void {
   clearTimeout(stilled);
@@ -455,7 +464,7 @@ function point(id: string | null, stays = false): void {
   if (!t || !at) { named = null; tag.classList.remove("shown"); stage.look = null; return; }
   if (named !== t.id) tag.replaceChildren(t.name, ...(stays ? [el("kbd", "", "Enter")] : []));
   named = t.id; tag.classList.add("shown"); lit(t.id, at); beside();
-  if (!stays) stilled = window.setTimeout(() => { tag.classList.remove("shown"); stage.look = null; named = null; }, 2000);
+  if (!stays) stilled = window.setTimeout(() => { stage.look = null; }, 2000);
 }
 function lit(_id: string, at: Outline): void { const { x, y, w, h } = around(at), a = PICTURES[stage.id]!.aspect; stage.look = { x: x + w / 2, y: y + h / 2, reach: Math.min(0.3, 0.05 + 0.6 * Math.max(w * a, h)), gain: w * h > 0.2 ? 0 : 0.42 }; }
 function beside(): void {
@@ -467,8 +476,13 @@ function beside(): void {
   const n = nameAt(box(at), { w: tag.offsetWidth, h: tag.offsetHeight }, innerWidth, innerHeight, place.words, others);
   Object.assign(tag.style, { left: `${n.x}px`, top: `${n.y}px` });
 }
+/** Where the pointer was last, and when; and when there was last nothing to point at. */
+let pointer = { x: 0, y: 0, at: -1 }, bare = 0;
+const under = (e: Element | null): string | null => e?.closest?.<HTMLElement>("#things > div")?.dataset.id ?? null;
+document.documentElement.addEventListener("pointerleave", () => { if (!document.activeElement?.closest("#things")) point(null); });
 addEventListener("pointermove", (e) => {
-  const id = (e.target as Element).closest?.<HTMLElement>("#things > div")?.dataset.id ?? null;
+  pointer = { x: e.clientX, y: e.clientY, at: performance.now() };
+  const id = under(e.target as Element);
   if (id || named && !document.activeElement?.closest("#things")) point(id);
 });
 let looking: (() => void) | null = null, looked = "";
@@ -578,7 +592,9 @@ function again(): void {
   if (winter) { const go = () => { location.href = winter; }; only("The winter after", go); } else only("From the beginning", begin_);
   if (admirals) mine.append(deed("Read his letter again", () => void reread()));
   if (winter) mine.append(deed("From the beginning", begin_));
-  (mine.firstElementChild as HTMLElement).style.setProperty("--n", "9"); }
+  // All of them together: none is there to be pressed before the way on.
+  for (const b of mine.children) (b as HTMLElement).style.setProperty("--n", "9");
+}
 
 // ---------------------------------------------------------------- all that has passed
 
@@ -632,16 +648,19 @@ function pointed(e: PointerEvent): { x: number; y: number } | null {
   const [u, v] = onto(quadToUnit(q), (e.clientX - b.x) / b.w, (e.clientY - b.y) / b.h);
   return u < 0 || v < 0 || u > 1 || v > 1 ? null : { x: u, y: v * ratioOf(sheet.who) };
 }
+/** Whether the pointer is on the letter, the wax or the seal, while the letter is being sealed. */
+function onSeal(e: PointerEvent): boolean { const b = stage.box(); return atSeal && !!b && pressed(stage.id, (e.clientX - b.x) / b.w, (e.clientY - b.y) / b.h); }
 addEventListener("pointerdown", (e) => {
   if (e.button || (e.target as Element).closest?.("button, textarea, #past")) return;
   const p = pointed(e);
   if (p && frame.own && takeUp) { e.preventDefault(); takeUp(); sheet!.open!.press(p.x, p.y, e.detail, e.shiftKey); return; }
+  if (onSeal(e)) { e.preventDefault(); if (rising().length || sheet?.writing || !onward) hurry(); else if (seen()) onward(); return; }
   // Nothing is there: what is on its way is hurried, and the words about a thing are put away.
   if (!hurry() && !p) looking?.();
 });
 // The field that has the letter's keys keeps them, wherever on the page he presses.
 addEventListener("mousedown", (e) => { if (sheet?.open?.active && !(e.target as Element).closest?.("button")) e.preventDefault(); });
-addEventListener("pointermove", (e) => { const p = pointed(e); $("stage").style.cursor = p ? "text" : ""; if (p && e.buttons) sheet!.open!.drag(p.x, p.y); });
+addEventListener("pointermove", (e) => { const p = pointed(e); $("stage").style.cursor = p ? "text" : onSeal(e) ? "pointer" : ""; if (p && e.buttons) sheet!.open!.drag(p.x, p.y); });
 addEventListener("pointerup", () => sheet?.open?.release());
 
 // ---------------------------------------------------------------- the clock, and the beginning

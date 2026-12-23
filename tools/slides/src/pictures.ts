@@ -43,6 +43,8 @@ export interface Picture {
   late?: string;
   /** The four corners of its paper, from the top left and round with the clock. */
   sheet?: [number, number][];
+  /** What lies by for the sealing, and may be pressed: the letter, the wax, the seal. Its `sheet` may too. */
+  press?: Outline[];
 }
 
 export type Outline = [number, number][];
@@ -111,7 +113,8 @@ const without = (...ids: string[]) => Object.fromEntries(Object.entries(SEEN).fi
 const byCandle = (f: Flame, things = SEEN): Picture => ({ ...TABLE, flames: [f], glows: [{ x: f.x, y: f.y + 0.14, reach: 0.36, by: "candle", gain: 0.2 }, FIRE], things });
 const onTable = (f: Flame, more: Partial<Picture> = {}): Picture => ({
   aspect: A, place: "packet", keep: { l: 0.07, t: 0.04, r: 0.905, b: 0.735 }, words: "below", lines: 3.7, from: 0,
-  flames: [f], glows: [{ x: f.x + 0.06, y: 0.36, reach: 0.62, by: "candle", gain: 0.2 }], ...more,
+  flames: [f], glows: [{ x: f.x + 0.06, y: 0.36, reach: 0.62, by: "candle", gain: 0.2 }],
+  press: [[[0.332, 0.457], [0.63, 0.39], [0.692, 0.64], [0.378, 0.727]], [[0.735, 0.63], [0.888, 0.46], [0.908, 0.5], [0.765, 0.68]], [[0.688, 0.32], [0.725, 0.298], [0.798, 0.465], [0.793, 0.53], [0.745, 0.54], [0.7, 0.41]]], ...more,
 });
 const PACKET_FLAME = candle(0.2262, 0.176, 0.122, 0.021);
 
@@ -136,6 +139,7 @@ export const PICTURES: Record<string, Picture> = {
   ...daysOf("cabin-cover", {
     aspect: A, place: "cover", keep: { l: 0.04, t: 0.06, r: 0.96, b: 0.825 }, words: "below", lines: 3.7, from: 0,
     flames: [candle(0.156, 0.182, 0.103, 0.02)], glows: [{ x: 0.2, y: 0.36, reach: 0.6, by: "candle", gain: 0.18 }], sheet: corners([654, 368], [1874, 368], [1879, 1166], [655, 1168]),
+    press: [[[0.835, 0.62], [0.973, 0.395], [0.988, 0.43], [0.863, 0.68]], [[0.776, 0.24], [0.818, 0.228], [0.877, 0.452], [0.872, 0.525], [0.817, 0.53]]],
   }),
   "cabin-morning": MORNING, "cabin-morning-mended": MORNING, "cabin-morning-away": MORNING, "cabin-morning-mended-away": MORNING,
   "cabin-answer": {
@@ -159,14 +163,22 @@ export const PICTURES: Record<string, Picture> = {
   "inn-end-stay": { aspect: A, place: "window", keep: { l: 0.035, t: 0.05, r: 0.98, b: 0.975 }, words: "below", lines: 9, from: 0, flames: [candle(0.158, 0.142, 0.06)] },
 };
 
+/** Whether an outline holds this place, and how large it is. */
+function holds(at: Outline, x: number, y: number): { inside: boolean; area: number } {
+  let inside = false, area = 0;
+  at.forEach(([ax, ay], i) => { const [bx, by] = at[(i + 1) % at.length]!; if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax)) inside = !inside; area += ax * by - bx * ay; });
+  return { inside, area: Math.abs(area) };
+}
+/** Whether a press here is on the letter that is being sealed, or on what it is sealed with. */
+export const pressed = (id: string, x: number, y: number): boolean => [PICTURES[id]?.sheet ?? [], ...(PICTURES[id]?.press ?? [])].some((at) => holds(at, x, y).inside);
+
 /** The thing whose outline holds this place in the picture, of those there are words for: the smallest, where one lies on another. */
 export function thingAt(id: string, x: number, y: number, among?: readonly string[]): string | null {
   let best: string | null = null, least = Infinity;
   for (const [name, at] of Object.entries(PICTURES[id]?.things ?? {})) {
     if (among && !among.includes(name)) continue;
-    let inside = false, area = 0;
-    at.forEach(([ax, ay], i) => { const [bx, by] = at[(i + 1) % at.length]!; if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax)) inside = !inside; area += ax * by - bx * ay; });
-    if (inside && Math.abs(area) < least) { best = name; least = Math.abs(area); }
+    const { inside, area } = holds(at, x, y);
+    if (inside && area < least) { best = name; least = area; }
   }
   return best;
 }

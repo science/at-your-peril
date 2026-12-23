@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PICTURES, pictureOf, thingAt, wayTo, type Shown } from "../../tools/slides/src/pictures.ts";
+import { PICTURES, pictureOf, thingAt, wayTo, type Shown, pressed } from "../../tools/slides/src/pictures.ts";
 
 const room = { hole: false, ensign: true, sword: true, stove: true, pumps: false, day: false };
 const frame = (f: Partial<Shown>): Shown => ({ beat: "about", room, ...f });
@@ -113,4 +113,18 @@ describe("what is pointed at", () => {
     for (const id of ["cabin-costly", "cabin-clean", "cabin-unboarded", "cabin-unboarded-hole"]) for (const t of ["hat", "spyglass", "log", "list", "stove", "wine", "watch"]) expect(PICTURES[id]!.things![t], `${t} in ${id}`).toBeDefined();
   });
   it("offers only what the frame has words for", () => expect(thingAt("cabin-costly", 0.284, 0.75, ["list", "log"])).toBeNull());
+});
+
+describe("what a press does while the letter is sealed", () => {
+  const DAYS = ["", "-clean", "-unboarded", "-unboarded-hole"];
+  it("is the letter's, the wax's and the seal's, on every one of the days", () => {
+    for (const d of DAYS) {
+      for (const n of ["cabin-folded", "cabin-wax", "cabin-sealed"]) expect([[0.52, 0.57], [0.82, 0.57], [0.735, 0.42]].map(([x, y]) => pressed(n + d, x!, y!)), n + d).toEqual([true, true, true]);
+      expect([[0.5, 0.5], [0.92, 0.53], [0.835, 0.38]].map(([x, y]) => pressed(`cabin-cover${d}`, x!, y!)), `cover${d}`).toEqual([true, true, true]);
+    }
+    expect(pressed("cabin-paper", 0.3, 0.5)).toBe(true);
+  });
+  it("is nobody's on the bare table, the candle or the log", () => {
+    for (const [x, y] of [[0.1, 0.6], [0.23, 0.3], [0.8, 0.25], [0.6, 0.9]] as const) expect(pressed("cabin-wax", x, y)).toBe(false);
+  });
 });
