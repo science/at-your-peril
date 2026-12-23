@@ -270,7 +270,8 @@ Every step of both days is shown in [scenes-in-pictures/](scenes-in-pictures/REA
   rendered here (`blender/sitter.py`) gave the outline and the green ground; the finished picture was made from that by an image generator, cut out (`key.py`), and his wine glass
   opened before his coat (`hold.py`, drawn by hand over that one picture). He is one flat card at 1.45 m, lit by the page from the hour: the window at his edge, the fire at his back, the
   candle on his near arm. Three things found: he explains the words, which the empty chair did not (all four test players had named it); his head hides the *Ramillies* until he goes, and
-  then she stands over the empty chair; and he never moves, though the words say he drinks and turns his glass. He leaves in a moment of dark, not by a fade. What he hides cannot be pointed at. The
+  then she stands over the empty chair; and he never moves, though the words say he drinks and turns his glass. What he says at the last is told with him there; then it is dark for a moment, and his going is told beside the empty chair
+  (`src/going.ts` finds the paragraph it begins with, and a test holds it for every path through the talk). What he hides cannot be pointed at. The
   picture is not in the repository, and is not to be until the user has seen it.
 - **The rooms or the slideshow.** Four agent players, two for each order, each preferred the one played second, so nothing is settled by it. What they said of each leans to the slideshow for
   the letter and to the rooms for the talk.

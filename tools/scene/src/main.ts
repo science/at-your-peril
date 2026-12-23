@@ -19,6 +19,7 @@ import { Ink } from "./ink.ts";
 import { Flame, Lantern, Sea } from "./living.ts";
 import { type StrokeFont } from "./pen.ts";
 import { lamps, LIGHTS, Plate, type Light } from "./plate.ts";
+import { goingFrom } from "./going.ts";
 import { onHim, outline, sitter } from "./sitter.ts";
 import { CabinSound } from "./sound.ts";
 import { ease, fitted, flicker, held, pictureOf, plumb, roll } from "./view.ts";
@@ -467,26 +468,31 @@ function harbourAs(w: SceneFrame["harbour"], from = 0): void { if (w && w !== se
 let seated = false;
 /** The talk is over: his last words, and then, the room as he left it, what came of it. */
 function parting(): void {
-  const end = frame.end!;
-  talk.said({ ...frame, lines: [] }); fit();
+  const end = frame.end!, last = { ...frame, lines: [] }, said = frame.said ?? [];
   $("stand").hidden = true;
   // He is gone as it is told, and the table is as he left it.
   table = end;
-  // Drawn in his chair, he is not melted out of it: it is dark for a moment, and he has gone.
-  // Not before his last words have been read, unless he is hurried.
-  let left = Promise.resolve(), hurried = false;
   seated = view === "wide" && !!ishim;
-  if (seated) left = (async () => {
-    const read = Math.min(20, 3 + $("words").textContent!.length / 28);
+  if (!seated) { talk.said(last); fit(); if (view === "wide") void goTo("wide", 1.6); afterwards(end); return; }
+  // Drawn in his chair, he is not melted out of it, nor told of as standing while he sits: what he says is read, or hurried; it is dark for a moment; and his going is told beside the empty chair.
+  const first = said.slice(0, goingFrom(said));
+  let hurried = false;
+  talk.said({ ...last, said: first }); fit();
+  onward("Go on", () => { onward(null); hurried = true; });
+  void (async () => {
+    const read = Math.min(14, 2.5 + first.join(" ").length / 24), next = load(nameOf("wide"));
     for (let s = 0; s < read && !hurried; s += 0.25) await pause(0.25);
-    if (hurried) { seated = false; return; }
-    await load(nameOf("wide")); await dark(1, 0.8); seated = false; from = null; now = undefined as unknown as Plate; await goTo("wide"); await pause(0.3); await dark(0, 1.2); })();
-  else if (view === "wide") void goTo("wide", 1.6);
+    onward(null); await next; await dark(1, 0.8);
+    seated = false; from = null; now = undefined as unknown as Plate; await goTo("wide"); talk.said(last); fit(); await pause(0.3); await dark(0, 1.2);
+    afterwards(end);
+  })();
+}
+/** What came of it, when he is ready for it. */
+function afterwards(end: NonNullable<SceneFrame["end"]>): void {
   onward("Go on", () => {
-    onward(null); hurried = true;
+    onward(null);
     void (async () => {
       const there = end === "flag" || end === "stay";
-      await left;
       await load(nameOf("wide"));
       await dark(1, 1.6);
       harbourAs(frame.harbour, 16); hours.pass(there ? 17.4 : 18.3);
