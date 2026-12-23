@@ -384,6 +384,8 @@ function thingsOf(e: Evening): Thing[] {
   out.push({ id: "stove", name: "the stove", words: d.heavy ? "It was put out when she cleared for action. Nobody has thought of lighting it." : "It was put out when she cleared for action. The steward has it going again." });
   out.push({ id: "wine", name: "a glass of madeira", words: "The steward poured it, set it down where you would see it, and went away." });
   out.push({ id: "watch", name: "your watch", words: "A quarter past seven. You had taken it for midnight." });
+  out.push({ id: "hat", name: "your hat", words: d.heavy ? "Your second-best hat. It was the best until this morning." : "Your second-best hat. The best is in its box, where it was perfectly safe all day." });
+  out.push({ id: "spyglass", name: "your glass", words: "You found the convoy with it at daybreak, and thought it a great piece of luck." });
   out.push({ id: "log", name: "the log", words: `The deck log, for the letter. It is in ${person(e.career, "first-lieutenant").short}'s writing from ${d.heavy ? "the first shot onward" : "daybreak to dusk"}, and there is not a blot in it.` });
   return out;
 }
