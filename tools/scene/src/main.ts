@@ -2,6 +2,7 @@
  * The evening after the first command, in a room (docs/design/scenes-in-pictures.md). The server holds the evening; this
  * page draws what it is told and sends back what a player could type.
  */
+import { lookOf } from "./look.ts";
 import * as THREE from "three";
 import admiralFont from "../fonts/Society.json";
 import captainFont from "../fonts/HersheyScript.json";
@@ -72,10 +73,10 @@ let table: "first" | "" | NonNullable<SceneFrame["end"]> = "";
 const first = () => (frame.things.some((t) => t.id === "paper") ? "" : "first" as const);
 const nameOf = (v: View) => (inInn() ? `inn-${v}${v === "wide" && table ? `-${table}` : ""}` : pictureOf(v, frame.room) + (v === "wide" && frame.beat === "done" && frame.room.day ? "-away" : ""));
 /**
- * `?look=mix`: the wide evening in a picture made real by other means from this very view (docs/design/scenes-in-pictures.md, "The mix"), lit as this
- * one's lights are lit just now. The picture is not in the repository, and the page goes on without it.
+ * Each view in a picture made real by other means from this very view (docs/design/scenes-in-pictures.md, "Finished pictures over the rendered room"),
+ * lit as this one's lights are lit just now. The page goes on without one where there is none.
  */
-const MIXED = query.get("look") === "mix", ASHBY = MIXED && query.get("ashby") === "1";
+const { finished: MIXED, ashby: ASHBY } = lookOf(query);
 interface From { at: [number, number, number]; yaw: number; pitch: number; fov: number; aspect: number }
 /** Where the wide ones were taken from (their plates are bands of a sphere); the near ones, from just where their plates were. */
 const MIX_FROM: Record<string, From> = { evening: { at: [0, 0.3, 1.17], yaw: 0, pitch: -15, fov: 53.7224, aspect: 16 / 9 }, inn: { at: [0, 0, 1.2], yaw: 6, pitch: -4, fov: 44, aspect: 16 / 9 } };
@@ -457,7 +458,7 @@ async function show(was: string | null): Promise<void> {
     await goTo("paper", 2.8);
   } else if (frame.beat === "about") rest(-15);
   document.body.classList.toggle("writing", atPaper); document.body.classList.toggle("ladder", frame.beat === "below");
-  if (frame.beat === "done") { await goTo("wide", 3); document.body.classList.remove("writing"); onward("Another evening", () => { location.search = `?day=${frame.room.hole ? "clean" : "costly"}${MIXED ? "&look=mix" : ""}`; }, 4); return; }
+  if (frame.beat === "done") { await goTo("wide", 3); document.body.classList.remove("writing"); onward("Another evening", () => { location.search = `?day=${frame.room.hole ? "clean" : "costly"}${MIXED ? "" : "&look=plain"}`; }, 4); return; }
   handWas = frame.hand ?? "captain";
   waiting = true;
 }
@@ -503,7 +504,7 @@ function afterwards(end: NonNullable<SceneFrame["end"]>): void {
       await dark(0, 2.4);
       await pause(there ? 2.6 : 2);
       lines(...frame.lines);
-      onward("Another talk", () => { const all = ["named", "praised", "leftout", "blamed", "unprinted"]; location.search = `?talk=${all[(all.indexOf(meeting ?? "named") + 1) % all.length]}${MIXED ? "&look=mix" : ""}${ASHBY ? "&ashby=1" : ""}`; }, 4);
+      onward("Another talk", () => { const all = ["named", "praised", "leftout", "blamed", "unprinted"]; location.search = `?talk=${all[(all.indexOf(meeting ?? "named") + 1) % all.length]}${MIXED ? "" : "&look=plain"}${ASHBY ? "&ashby=1" : ""}`; }, 4);
     })();
   });
 }

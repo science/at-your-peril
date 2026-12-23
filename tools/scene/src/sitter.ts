@@ -1,5 +1,5 @@
 /**
- * A trial (`&ashby=1`, with `?look=mix`): Mr Ashby in his chair, seen from behind and to one side against the window, his face to the harbour. He is
+ * A trial (`&ashby=1`, look.ts): Mr Ashby in his chair, seen from behind and to one side against the window, his face to the harbour. He is
  * one finished picture made from the talk's own eye, evenly lit and cut out, stood up at the distance of his chair, and lit here by the hour: the
  * window behind him gives him an edge and little else, the fire warms his back, and the candle, when it is lit, his near arm. He never moves.
  */

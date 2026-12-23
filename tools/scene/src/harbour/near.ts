@@ -1,5 +1,5 @@
 /**
- * The near roofs as a finished picture (T208, only with `?look=mix`): what stands within `OFF` metres of the inn, painted over my own drawing of it
+ * The near roofs as a finished picture (T208, not with `?look=plain`): what stands within `OFF` metres of the inn, painted over my own drawing of it
  * (tools/scene/harbour/bench.ts makes that, tools/scene/blender/card.py keys the finished one) and stood up on a card where those houses are. Its
  * colours are taken for what the slates and walls are made of, and the harbour's light of the hour falls on them as on the rest of the town. The lamps in
  * its windows are a second picture: in its red how far on the dusk is as each is lit, in its green the lamplight itself.

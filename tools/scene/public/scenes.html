@@ -27,7 +27,7 @@ label { display: block; width: fit-content; margin-top: .4rem; color: #b7a37f; }
 <script>
 const look = document.querySelector("#look input"), man = document.querySelector("#man input"), links = [...document.querySelectorAll("a")], was = links.map((a) => a.getAttribute("href"));
 const on = (box) => box.checked && !box.parentElement.hidden;
-const set = () => { man.disabled = !on(look); links.forEach((a, i) => { a.href = was[i] + (on(look) ? "&look=mix" + (on(man) && was[i].includes("talk=") ? "&ashby=1" : "") : ""); }); };
+const set = () => { man.disabled = !on(look); links.forEach((a, i) => { a.href = was[i] + (!look.checked ? "&look=plain" : on(man) && was[i].includes("talk=") ? "&ashby=1" : ""); }); };
 for (const [box, picture] of [[look, "inn-wide"], [man, "ashby"]]) { fetch(`/mix/${picture}.webp`, { method: "HEAD" }).then((r) => { box.parentElement.hidden = !r.ok; set(); }); box.onchange = set; }
 </script>
 </body>

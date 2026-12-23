@@ -41,9 +41,6 @@ __pycache__/
 # The scenes in pictures: raw renders and the tries of each shot
 tools/scene/raw/
 
-# The rooms as they were rendered, and the finished pictures laid over them (?look=mix): not to be published until the user has said yes to them.
-tools/scene/public/mix/
-tools/scene/public/plates/
 # The slideshow's generated pictures (tools/slides): kept out until the user has seen them and said yes
 tools/slides/pictures/
 tools/slides/public/pictures/

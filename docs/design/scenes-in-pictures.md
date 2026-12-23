@@ -152,7 +152,11 @@ The talk with Mr Ashby the winter after (`in-your-own-words.md`), in the upper b
 
 `npx tsx tools/scene/shootinn.ts <folder> --play named:1213 --thorough` plays it with real keys and keeps a picture of each step.
 
-## Finished pictures over the rendered room (`?look=mix`)
+## Finished pictures over the rendered room
+
+**This is the game's look** (the user, 2026-12-23, having seen both side by side: "Right hand side looks good. I think it's fine to put AI images into the public GH repo - this is the right direction for the game"). It is what the
+page shows; `?look=plain` shows the rooms as rendered (`src/look.ts`). A new scene is rendered first and finished after. An oil-paint filter was tried on the plain cabin in its place: it gave grain, and
+the walls still looked new.
 
 An image model was given clean renders of these rooms, and asked for the same view as a photograph. Its pictures are better to look at than the renders. By
 themselves they are stills: one hour, one candle, nothing moving. The page puts the two together:
@@ -169,7 +173,7 @@ themselves they are stills: one hour, one candle, nothing moving. The page puts 
 Tried and dropped: dividing the picture by the render's own surfaces to get at the bare paint, and bending the picture to fit the render by 58 matched points. Both need the
 edges to agree.
 
-**The pictures are not in the repository,** which is public, until the user has seen them and said yes. Without them the page shows the rendered rooms, which are whole
+**The pictures are in the repository** (`tools/scene/public/mix/`), with the plates they are laid on (`tools/scene/public/plates/`), since the user's yes. Without them the page shows the rendered rooms, which are whole
 by themselves.
 
 **A small change to a finished plate** need not be a whole render. `render.py --crop` renders a part of it and `tools/scene/blender/patch.py` lays that part into the plate. The admiral's letter, shut, was put
@@ -228,7 +232,7 @@ Found by playing it through with the finished pictures, and mended the same nigh
 
 ## The near roofs at the inn's window
 
-Every player named the nearest roofs as the one thing at the window that looked drawn. With `?look=mix` a finished picture stands there instead (`tools/scene/src/harbour/near.ts`): a card at the front ridges, projected from the eye it was drawn from.
+Every player named the nearest roofs as the one thing at the window that looked drawn. A finished picture stands there instead (`tools/scene/src/harbour/near.ts`): a card at the front ridges, projected from the eye it was drawn from.
 
 1. `npx tsx tools/scene/harbour/shoot.mts <folder> near-roofs=near:62:0.854:0.155 --size 2560x1440` draws my own roofs within 62 m, evenly lit, on green. That is what was painted over.
 2. `tools/scene/blender/card.py` takes out the green, and has the lamplight of six windows (`card-lamps.json`) from the painted picture itself: bars dark, curtains warm.
@@ -266,13 +270,13 @@ Every step of both days is shown in [scenes-in-pictures/](scenes-in-pictures/REA
   ship to ship by the arrows. The panes answer as "the window".
 - **The green sky at sunset** was the white balance: it took the last red of the sun for white and turned all else green. It is faded out as the sun goes down.
 - **The surgeon's list can be taken up and read,** in the surgeon's own hand, and put back. It lies where the captain's own paper will.
-- **A figure, on trial** (`?look=mix&ashby=1`, off unless asked for; `src/sitter.ts`). Mr Ashby from behind, sideways in his chair and turned to the glass. A jointed figure
+- **A figure, on trial** (`?ashby=1`, off unless asked for; `src/sitter.ts`). Mr Ashby from behind, sideways in his chair and turned to the glass. A jointed figure
   rendered here (`blender/sitter.py`) gave the outline and the green ground; the finished picture was made from that by an image generator, cut out (`key.py`), and his wine glass
   opened before his coat (`hold.py`, drawn by hand over that one picture). He is one flat card at 1.45 m, lit by the page from the hour: the window at his edge, the fire at his back, the
   candle on his near arm. Three things found: he explains the words, which the empty chair did not (all four test players had named it); his head hides the *Ramillies* until he goes, and
   then she stands over the empty chair; and he never moves, though the words say he drinks and turns his glass. What he says at the last is told with him there; then it is dark for a moment, and his going is told beside the empty chair
   (`src/going.ts` finds the paragraph it begins with, and a test holds it for every path through the talk). What he hides cannot be pointed at. The
-  picture is not in the repository, and is not to be until the user has seen it.
+  picture is in the repository with the rest; whether he is to be seen by default is still the user's to say.
 - **The rooms or the slideshow.** Four agent players, two for each order, each preferred the one played second, so nothing is settled by it. What they said of each leans to the slideshow for
   the letter and to the rooms for the talk.
 - **The two joined.** The slideshow's letter leads on to the talk in the room. With `&from=letter` in the address the title says only "The winter after", "At the Fountain" and "Go up", and not the

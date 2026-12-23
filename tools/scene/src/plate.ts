@@ -23,7 +23,7 @@ export const lamps = {
   uTint: { value: LIGHTS.map(() => new THREE.Vector3()) },
   uSwing: { value: 0 },
 };
-/** A finished picture of the same view, made by other means, to be looked at in place of this one's own surfaces (`?look=mix`). */
+/** A finished picture of the same view, made by other means, to be looked at in place of this one's own surfaces (look.ts). */
 export interface Mixed { texture: THREE.Texture; /** Where it was taken from, as a view and projection. */ see: THREE.Matrix4; /** The strength of each light when it was made. */ ref: THREE.Vector3[] }
 
 const VERT = /* glsl */ `

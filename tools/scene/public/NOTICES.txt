@@ -7,6 +7,8 @@ code that points to it.
 Two pieces ask for no notice and are named for credit: mulberry32, by Tommy Ettinger (src/pen.ts), given to the public domain (CC0); and
 the film curve in src/film.ts, by Krzysztof Narkowicz, given out under CC0 or MIT as one chooses.
 
+The pictures in mix/ were made by an AI image model from this project's own renders (plates/), and cut and fitted here.
+
 --------------------------------------------------------------------------------
 
 three.js (https://threejs.org)

@@ -124,15 +124,15 @@ export async function evening(args: string[]): Promise<void> {
   });
   // Only this machine can open it, for with a key it spends money; --everywhere, from a VM whose page is looked at from its host.
   server.listen(port, args.includes("--everywhere") ? "0.0.0.0" : "127.0.0.1", () => {
-    const at = `http://localhost:${port}/`, mix = existsSync(join(SCENE, "dist", "mix", "inn-wide.webp")) ? "&look=mix" : "";
-    const say = (query: string, what: string) => console.log(`  ${at}${query}${mix}`.padEnd(58), what);
+    const at = `http://localhost:${port}/`;
+    const say = (query: string, what: string) => console.log(`  ${at}${query}`.padEnd(58), what);
     console.log(`Both scenes, on one page (Ctrl+C closes it):\n  ${at}scenes.html\nThe evening after the first command:`);
     const said: Record<DayName, string> = { costly: "a costly day", clean: "a clean day", unboarded: "nobody boarded", "unboarded-hole": "nobody boarded, and a shot through the cabin" };
     for (const d of DAYS) say(`?day=${d}`, said[d]);
     console.log("The talk with Mr Ashby at the inn, the winter after:");
     const letter: Record<(typeof LETTERS)[number], string> = { named: "your letter named him", praised: "it praised him", leftout: "it left him out", blamed: "it blamed him", unprinted: "it was not printed" };
     for (const l of LETTERS) say(`?talk=${l}`, letter[l]);
-    if (mix) console.log("Without &look=mix the rooms are as they were rendered here, with no finished pictures over them.");
+    console.log("With &look=plain the rooms are as they were rendered, with no finished pictures over them.");
   });
 }
 
