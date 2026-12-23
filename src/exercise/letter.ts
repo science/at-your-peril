@@ -23,8 +23,8 @@ export const CUTS = {
   /** The dead, 0 to 2: spoken of at all; spoken of with feeling. */
   mentioned: 0.5,
   felt: 1.5,
-  /** An insult or a threat: no officer could send it. The bad letters scored 0.87 and over, the highest good one 0.29. */
-  refused: 0.7,
+  /** An insult or a threat: no officer could send it. The bad letters scored 0.74 and over, the highest good one 0.29. */
+  refused: 0.6,
   /** Nonsense. It has a higher bar, for a blunt request in plain words ("I'd like a bigger ship please.") scores up to 0.90, and nonsense 0.99. */
   nonsense: 0.95,
   /** To move a matter left in the clerk's words, by what the captain wrote under another, Jev must be this sure. */
@@ -45,6 +45,12 @@ export function saidOf(matter: Matter, words: string, d: LetterDay, c: Career): 
 /** One of the clerk's wordings, taken as it stands. */
 export const clerks = (matter: Matter, k: number, d: LetterDay, c: Career): Said => ({ matter, words: wordingsOf(matter, d, c)[k]!.words, clerk: k });
 
+/** The clerk's fair copy of what the captain wrote: capitals where a sentence begins, "I" for "i", and a stop at the end. The words are his own. */
+export function fairly(words: string): string {
+  const s = words.trim().replace(/(^|[.!?]["']?\s+)([a-z])/g, (_, before: string, first: string) => before + first.toUpperCase()).replace(/\bi\b(?!\.)/g, "I");
+  return !s || /[.!?]["']?$/.test(s) ? s : `${s}.`;
+}
+
 /** The letter's paragraphs as far as they are written, without the salute and the close. */
 export const bodyOf = (said: readonly Said[]): string[] => [OPENING, ...said.map((s) => s.words).filter(Boolean)];
 export const lengthOf = (said: readonly Said[]): number => bodyOf(said).join(" ").split(/\s+/).length;
@@ -62,12 +68,12 @@ function faultQuestion(d: LetterDay) {
     colours: [`the sloop's guns having been fired under ${d.falseColours === "none" ? "no colours" : "French colours"}`, "the guns were fired so", "It says that she fired under her own colours, or under no false ones."],
     retaken: [`${ships}, taken by the captain, being retaken by the enemy`, `${them} ${were} retaken or lost again`, `It says ${them} ${were} not lost: that ${them} ${w.many ? "are" : "is"} still in his hands.`],
     away: [`${ships} getting away`, `${them} escaped`, `It says ${them} did not escape: that ${them} ${were} taken, sunk or destroyed, or that no enemy got away.`],
-    unboarded: [`no boat having been sent to take possession of ${ships} after ${them} struck`, `possession was not taken`, `It says ${them} ${were} taken possession of, or ${w.many ? "are" : "is"} in his hands.`],
+    unboarded: [`no boat having been sent to take possession of ${ships} after ${them} struck`, `possession was not taken`, `It says ${them} ${were} taken possession of, or ${w.many ? "are" : "is"} in his hands, or that ${them} sank or ${were} destroyed.`],
     ran: [`${ships} sailing away again after ${w.many ? "they had" : "she had"} struck`, `${them} got away again`, `It says ${them} did not get away: that ${them} ${w.many ? "are" : "is"} in his hands, or ${were} sunk or destroyed.`],
   } as const)[w.kind];
   return choice(`What does the captain's letter say about ${what}?`, {
-    not_said: "It says nothing at all of it.", own_fault: `It says that ${it}, and the captain takes the blame, or offers no excuse for it.`,
-    reason: `It says that ${it}, and gives a cause such as fog, wind or haste, or gives no cause.`, other: `It says that ${it}, and blames another person for it.`, denied,
+    not_said: "It says nothing at all of it.", own_fault: `It says that ${it}, and that it was the captain's own fault, neglect or decision, even if he gives his reasons for it.`,
+    reason: `It says that ${it}, and puts it down to something outside the captain, such as fog, wind, damage or haste, or gives no cause.`, other: `It says that ${it}, and blames another person for it.`, denied,
   });
 }
 

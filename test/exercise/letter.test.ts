@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { Answers, Questions } from "../../src/core/questions.ts";
 import { newCareer } from "../../src/exercise/career.ts";
-import { bodyOf, cellsOf, clerks, countsTheKilled, CUTS, guardAsked, letterAsked, namedIn, nearest, readLetter, saidOf, unsendable, type LetterAnswers, type Said } from "../../src/exercise/letter.ts";
+import { bodyOf, cellsOf, clerks, countsTheKilled, CUTS, fairly, guardAsked, letterAsked, namedIn, nearest, readLetter, saidOf, unsendable, type LetterAnswers, type Said } from "../../src/exercise/letter.ts";
 import { answerTo, effectsOf, mattersOf, printed, wordingsOf, type LetterDay, type LetterReading, type Matter } from "../../src/exercise/letter-words.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
 import { DAY, DAYS } from "../support/letter-days.ts";
@@ -87,7 +87,21 @@ function* readings(d: LetterDay): Generator<LetterReading> {
     yield { manner, credit, fault: f, dead: x, asked, praised: credit === "officers" ? ["first-lieutenant"] : [], length };
 }
 
+describe("the clerk's fair copy", () => {
+  it("puts right the capitals and the last stop, as any clerk would, and leaves the words alone", () => {
+    expect(fairly("nothing for me. shoes for the boys, if i may ask")).toBe("Nothing for me. Shoes for the boys, if I may ask.");
+    expect(fairly("I lost her!")).toBe("I lost her!");
+    expect(fairly("We took 4 guns and 1.5 tons of powder. they were wet")).toBe("We took 4 guns and 1.5 tons of powder. They were wet.");
+    for (const d of Object.values(DAYS)) for (const m of mattersOf(d)) for (const w of wordingsOf(m, d, c)) expect(fairly(w.words)).toBe(w.words);
+  });
+});
+
 describe("Sir Edmund's answer", () => {
+  it("does not call a day little on which a ship was taken, and does not run the dead and the yard together", () => {
+    const r: LetterReading = { manner: "plain", credit: "officers", fault: "excused", dead: "felt", asked: "ship", praised: ["first-lieutenant"], length: 90 }, a = answerTo(r, DAYS.costly, c).paragraphs;
+    expect(a.join(" ")).not.toContain("little was done"); expect(answerTo(r, DAYS.none, c).paragraphs.join(" ")).toContain("little was done");
+    expect(a.at(-1)).toMatch(/^The yard/);
+  });
   it("is whole for every reading of every kind of day: no gap, no broken word, and effects the career takes", () => {
     const bad: string[] = [];
     for (const [name, d] of Object.entries(DAYS)) for (const r of readings(d)) {

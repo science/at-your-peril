@@ -17,7 +17,7 @@ import type { Answers, Ask, Questions } from "../core/questions.ts";
 import type { Career, Letter, Role } from "./career.ts";
 import { firstCommandVerdict, heavyLoss, type FirstCommandVerdict } from "./first-command.ts";
 import { wrap } from "./intro.ts";
-import { clerks, guardAsked, inHisWords, letterAsked, nextMatter, OWN_WORDS_MOST, readLetter, saidOf, unsendable, type GuardAnswers, type LetterAnswers, type Said } from "./letter.ts";
+import { clerks, fairly, guardAsked, inHisWords, letterAsked, nextMatter, OWN_WORDS_MOST, readLetter, saidOf, unsendable, type GuardAnswers, type LetterAnswers, type Said } from "./letter.ts";
 import { aboard, answerTo, CLOSE, effectsOf, kittoAsks, KITTO_REFUSES, KITTO_YIELDS, OPENING, printed, supersededFor, wordingsOf, type Answer, type LetterReading, type Matter } from "./letter-words.ts";
 import { applyEffects, prose } from "./scenes.ts";
 
@@ -234,6 +234,8 @@ export interface Paragraph { kind: "head" | "salute" | "body" | "close" | "sign"
 export function letterOf(e: Evening): { sheet: Paragraph[]; at: number } {
   const d = e.day;
   if (e.beat === "below" || e.beat === "about") return { sheet: [], at: 0 };
+  // From the seal onward it is the clerk's copy that is read and kept.
+  const copied = e.beat === "seal" || e.beat === "answer" || e.beat === "done";
   const sheet: Paragraph[] = [
     { kind: "head", words: `His Majesty's Sloop ${d.ship}, ${d.ended === "port" ? "at sea" : "off Ushant"}, April 1796.` },
     { kind: "salute", words: "Sir," },
@@ -242,7 +244,7 @@ export function letterOf(e: Evening): { sheet: Paragraph[]; at: number } {
   let at = -1;
   for (const [i, s] of e.said.entries()) {
     if (i === e.mending) at = sheet.length;
-    else if (s.words) sheet.push({ kind: "body", words: s.words });
+    else if (s.words) sheet.push({ kind: "body", words: copied ? fairly(s.words) : s.words });
   }
   if (at < 0) at = sheet.length;
   // The close and his name from the first, so that the page can lay the whole sheet out once.

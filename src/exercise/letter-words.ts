@@ -200,7 +200,7 @@ export const MANNER_PARTS: Record<Manner, (d: LetterDay, r: LetterReading) => st
 
 export const CREDIT_PARTS: Record<Credit, (d: LetterDay, c: Career) => string> = {
   self: (d) => (good(d) ? "You tell me very clearly what you did. I had understood there were a hundred and twenty others aboard." : "You tell me what you did. I had rather have heard what you mean to do next."),
-  officers: (d) => (good(d) ? "An officer who gives his lieutenants the day has commonly got lieutenants who earned it. I have written the names down, and I do not write down many." : "You praise your officers for a day on which little was done. They will have thanked you for it. I do not know that they should."),
+  officers: (d) => (good(d) ? "An officer who gives his lieutenants the day has commonly got lieutenants who earned it. I have written the names down, and I do not write down many." : d.struck.length ? "You praise your officers, and I have their names. I should like to have them again, at the foot of a larger day." : "You praise your officers for a day on which little was done. They will have thanked you for it. I do not know that they should."),
   people: (d) => (good(d) ? "You give your people the whole of it. I read it twice to learn what you had done yourself." : "Your people did well, you say. People do, when they are shown what to do."),
   fortune: (d) => (good(d) ? "You put it down to luck. I have known a number of lucky officers. They were mostly to windward at the time." : "You speak of luck. I observe the French had the rest of it."),
   shared: (d) => (good(d) ? "You share it out like a purser with the captain watching, and nobody can complain of his portion." : "Every man did his duty, you say. I had supposed so."),
@@ -264,7 +264,7 @@ export function answerTo(r: LetterReading, d: LetterDay, c: Career): Answer {
   if (r.fault === "denied") return { paragraphs: [join(opening(d, r), FAULT_PARTS.denied(d)), join(DEAD_PARTS[r.dead === "nobody" ? "nobody" : r.dead](d)), "You will oblige me by being, for some months, an officer of whom I hear nothing."].filter(Boolean) };
   const p = POSTSCRIPTS.find((x) => x.when(r, d));
   return {
-    paragraphs: [join(opening(d, r), MANNER_PARTS[r.manner](d, r)), CREDIT_PARTS[r.credit](d, c), FAULT_PARTS[r.fault](d), join(DEAD_PARTS[r.dead](d), ASK_PARTS[r.asked](d, c, r))].filter(Boolean),
+    paragraphs: [join(opening(d, r), MANNER_PARTS[r.manner](d, r)), CREDIT_PARTS[r.credit](d, c), FAULT_PARTS[r.fault](d), DEAD_PARTS[r.dead](d), ASK_PARTS[r.asked](d, c, r)].filter(Boolean),
     ...(p ? { postscript: p.words(d, c) } : {}),
   };
 }
