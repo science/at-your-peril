@@ -2637,6 +2637,76 @@ Say plainly in the page that the list may not be whole. Words and comments only.
 The build strips comments, and `tools/viz` builds PixiJS, uPlot and lil-gui into its page. Give it a `NOTICES.txt` in its public folder as the deck page has
 (`tools/deck/public/NOTICES.txt`), each text copied from the package's own licence file. It matters only when a built page leaves this machine.
 
+### T200. The captain's letter in his own words, read by Jev (W0 the coordinator; W1 and W2 at-your-peril-9a after T201; W3 the host agent) (the user, 2026-12-22)
+
+The plan and the user's answers are `in-your-own-words.md`. In one line: the clerk asks a matter at a time and offers three wordings; the captain takes one,
+edits it or writes his own; Jev scores what he wrote; cut scores choose the parts of Sir Edmund's answer and what changes in the world.
+
+- **Work backwards** (the user): the parts of the answer and their effects on the world first, then the scales, then the clerk's wordings.
+- **No language model.** Every line the player reads back is written beforehand.
+- **W0,** the trial of Jev over sample letters: approved by the user, up to $1, run by the coordinator. W1 waits for its scales and cuts.
+- **W1,** the reading as pure code with recorded answers; a wording taken as it stands carries its own reading and asks nothing of Jev.
+- **W2,** the answer from the grid, with effects written by `applyEffects`; a test that every part can be reached and every one of the clerk's wordings stands well
+  inside its column. Playable in the terminal before any page.
+- **The guardrail:** the clerk stops the captain once; if he insists, superseded, with the reload an ended career has.
+- Then W3 and W4 (T207), and Mr Ashby's scene (W5, W6), a ticket of its own when the letter is playable.
+
+### T201. The new naval view becomes the default (at-your-peril-9a) (the user, 2026-12-22)
+
+The user: yes, and keep the old one. `/deck/` opens the new view; the old is reached by an address of its own (`?view=old`), and `?view=new` goes on working. The
+old view stays for weaker graphics cards, so say how to reach it in the help and the guide, and where the new view cannot start (no WebGL 2) open the old one and
+say so. T188 and T190 are faults of the old view only: leave them, and mark both tickets so once it is checked that the new view has neither. Browser tests of both views.
+
+### T202. The balance reef lands (balance-reef) (the user, 2026-12-22)
+
+The user: yes. The branch `worktree-balance-reef` is ready: `coord sync` (it is 62 behind), regenerate the two brigs' sail tables if the sync calls for it, the balance
+tests and the smoke set, then land. Measure the first command's fights before and after on the same seeds, and report any change.
+
+### T203. True windage and light winds, one project, measured first (balance-reef, after T202) (the user, 2026-12-22)
+
+The user: yes, as one project, measured first. Every class refitted together: the wind on hull, masts and rigging (`true-windage-plan.md`; the trial and its doubtful
+figures in `docs/review/true-windage.md` on `worktree-true-windage`), and speeds in light winds brought to Beaufort's. Two parts:
+1. A believable fit for every class. The trial's faults to settle first: the gun-brig's side force, both brigs' stability and multipliers at their ceilings, and the
+   Apollo worse under storm staysails.
+2. The first command's fights measured on it against `main`, same seeds. **Nothing lands until the user has seen those figures.** If the opening then takes too long in
+   light airs, propose laying it out closer and ask.
+
+### T204. Smoke hides ships from everyone, by the game's rules, measured first (cheer-doubt, after T205) (the user, 2026-12-22)
+
+The user: yes, measured first. Today smoke is drawn and hides nothing in the game. It should be a cloud in the world, made by each gun fired, drifting and thinning with
+the wind, and read by the one rule of sight (`clarity()`), so that lookouts, gunners, the officers' reports and the enemy's captains all lose what it covers. The page draws
+the world's smoke, so that eye and rules agree. A plan first, with what period accounts say of firing into one's own smoke. Watch the cost of the step. The fights measured
+before and after, same seeds, and shown to the user before it lands.
+
+### T205. The lugger, hunted, draws the fight to the *Vigilante* (cheer-doubt, after T206) (the user, 2026-12-22)
+
+Asked whether she should stand off to windward when hunted first, the user said no, and why: "Leave as-is, not for play balance, but I'm arguing for realism: she might be
+taking it harder, but her superior captain orders her to stay in the fight. But she should try to maneuver so that she is not alone in a running fight - she will want to bring
+vigilante into the fight before she is done. In the last UAT I was able to get behind her and a single carronade broadside into her stern caused her to strike which felt very
+realistic."
+
+So she stays in the fight and does not run. What is wanted: pressed by us and out of the brig's support, she steers to bring us within the brig's guns, or the brig between us,
+rather than fight on alone; and the brig's captain, seeing her pressed, closes. Look first at what she does today and say where it already does this. Raking her stern goes on
+making her strike. Measured with the lugger hunted first, 20 seeds before and after. Report the figures; no tuning toward a number.
+
+### T206. Mission 2: the master unsure of his position asks to sound his way in, and the friends' light at dusk (cheer-doubt, first) (the user, 2026-12-22)
+
+1. **The master asks first.** On the way in, unsure of his position, he says so and proposes to shorten sail and sound. The user: "he asks first, and is should be a game pausing
+   event in autopause on (not just aggressive as it's a critical decision)". So it stops the clock at the normal auto-pause as well as the aggressive. Yes: he does it and tells the
+   depths. No: the captain's risk, and he does not ask again unless he becomes less sure still. Four of twelve games went aground on the 28th: play the same twelve again, answered
+   yes and answered no.
+2. **The friends' light** is shown from about half past five on the dusk plan, and from eleven on the other (T187's item 1, which waited on the user: yes).
+
+### T207. The evening scene in the game (the host agent, then W4 with T200) (the user, 2026-12-22)
+
+The user has seen the cabin scene, likes it, and wants it better by T200. It comes to `main` as the first command's close, for any day's real result.
+- **Finished pictures of rooms the user has approved go in the repository,** about 14 MB; raw renders never.
+- The two licence notices named under T182 come first.
+- The room shows only two days now. Say what it shows for the days between: which pictures serve, and what is told in words.
+- W3: the clerk's questions with three wordings, each editable on the sheet. The captain's pen while it is composed; on reading it again, the clerk's fair copy in a
+  fine hand (the user). The ink itself stays as it is.
+- The terminal goes on playing all of it.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
