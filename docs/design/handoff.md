@@ -604,6 +604,10 @@ be quicker. Not tried.
 - **Mended from that.** The captain may ask something for his people (`Asked` `people`). Mr Kitto is seen to notice the captain's own words, each thing once in a letter (`noticesIn`,
   `KITTO_NOTICES`; the bars are `CUTS.sharp` and `CUTS.strange`), and has other questions for an easy day (`easy`). Mr Ashby answers a captain who changes the subject (`COMING_TO_IT`), remarks
   on being told to go and then asked to stay (`TalkState.sent`), and what became of money offered him is told at the end (`LOAN`).
+- **What is said against the log is found by code, not by Jev:** `miscounted` (a number of killed that is not the surgeon's) and `saysBoarded` (a boat that never went) in `letter.ts`. The clerk
+  asks once (`queried`; `Evening.query` beside `stopped`); what the captain lets stand Sir Edmund names (`LetterReading.count`), or it is read as a denial. How long the action was is not checked.
+- **Finding fault with an officer** is asked of Jev for each officer named (`scold_*`, `LetterReading.scolded`). **Taking back a kindness** is an act of its own in the talk (`takes-back`).
+  Asked for his word or his opinion, a captain who gives a question or a shrug is asked again, once (`PUTS_IT_AGAIN`).
 - **A thing named in words must be where the picture has it.** The words are written once and three pages draw them: before a line says where a thing lies, look at the pictures.
 - **The recording is pruned** when it is made again (`recording.save({ prune: true })` in `letter-read.test.ts`), so run the whole file live, never one test of it.
 
