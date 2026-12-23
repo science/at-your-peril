@@ -10,8 +10,10 @@ settled questions.
   the same letter is never asked about twice.
 - **A matter left to the clerk keeps the clerk's reading** unless Jev is at least 0.8 sure that the captain's words elsewhere say otherwise: the escape left out in one place, and denied in another.
 - **When Jev does not answer, nothing is lost.** His words go as he wrote them, and are read as the nearest of the clerk's three, by the words they share.
-- **The cuts are in one place** (`CUTS` in `src/exercise/letter.ts`). Nonsense has a higher bar than an insult (0.95 against 0.7), because "I'd like a bigger ship please." scored 0.90. That leaves
+- **The cuts are in one place** (`CUTS` in `src/exercise/letter.ts`). Nonsense has a higher bar than an insult (0.95 against 0.6), because "I'd like a bigger ship please." scored 0.90. That leaves
   little room below real nonsense at 0.99, so it is the one to watch when the user's own letters come.
+- **A decision of the captain's own is a fault owned,** even when he gives his reasons: "I let the Furet go, I chose the wounded". Found by playing it.
+- **The clerk's fair copy puts right the capitals and the last stop** (`fairly`), and no other thing. His papers keep the fair copy.
 - **Insisting ends the career** with the reload of any other ending: the day is played again, and not only the letter.
 - **A day in which nothing struck or was taken has its letter and its answer, and leaves nothing in the career,** because that day is played again. Chosen in the work, for the user to overrule.
 - **Not printed takes the action out of the *Gazette*.** The day puts it there when it ends; a letter denied or refused takes it out.
