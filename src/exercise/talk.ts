@@ -15,7 +15,7 @@ import { choice, yesNo, type Answers, type Ask } from "../core/questions.ts";
 import type { Career } from "./career.ts";
 import type { Effect } from "./scenes.ts";
 import {
-  AGAIN, ANSWERS, COMING_TO_IT, arriving, asksFor, ENDS, HARBOUR, LOAN, letsOut, MOMENTS, PARDON, PLACE, pullsAt, REPLIES, SAID_AGAIN, stepGranted, thingsAt,
+  AGAIN, ANSWERS, COMING_TO_IT, arriving, asksFor, ENDS, HARBOUR, LOAN, letsOut, MOMENTS, PARDON, PLACE, pullsAt, PUTS_IT_AGAIN, REPLIES, SAID_AGAIN, stepGranted, thingsAt,
   type Act, type End, type InLetter, type MomentId, type Pulls, type Push, type Saying, type TalkReading, type TalkState, type Thing, type Topic,
 } from "./talk-words.ts";
 
@@ -46,6 +46,8 @@ export interface Talk {
   /** He has been offered money; he has been asked to stay, and has answered. */
   lent: boolean;
   begged: boolean;
+  /** He has put his last question a second time. */
+  putAgain: boolean;
   drank: boolean;
   at: MomentId;
   /** The moments gone through, and the one that being caught out broke into. */
@@ -77,9 +79,9 @@ const FORCE: Partial<Record<Act, number>> = { advises: 2, promises: 3, "asks-to-
 /** What each act does to his trust, when it is good and when it is not. */
 const TRUST: Record<Act, [number, number]> = {
   asks: [0.25, 0.25], advises: [0, 0], promises: [0.5, 0.25], "asks-to-stay": [0.5, 0.5], orders: [-1, -1], "puts-off": [-0.5, -1],
-  praises: [0.5, 0.25], owns: [0.5, 1.5], criticises: [-0.25, -0.5], threatens: [-2, -1], jokes: [0.25, 0], "off-subject": [-0.25, -0.25],
+  praises: [0.5, 0.25], "takes-back": [-2.5, -1], owns: [0.5, 1.5], criticises: [-0.25, -0.5], threatens: [-2, -1], jokes: [0.25, 0], "off-subject": [-0.25, -0.25],
 };
-const HARM: Partial<Record<Act, number>> = { orders: 1, threatens: 2, criticises: 0.5, owns: -1 };
+const HARM: Partial<Record<Act, number>> = { orders: 1, "takes-back": 1, threatens: 2, criticises: 0.5, owns: -1 };
 /** What the last thing said to him counts for, over its push. */
 const LASTLY = 2;
 const LAST: readonly MomentId[] = ["word", "opinion", "time"];
@@ -109,7 +111,7 @@ export function startTalk(career: Career, o: { letter: InLetter; killed?: number
   const regard = career.people.find((p) => p.role === "first-lieutenant")?.regard ?? 0;
   const t: Talk = {
     ship: career.ship.name, letter: o.letter, killed: o.killed ?? 0, granted: stepGranted(career),
-    pulls: pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, lent: false, begged: false, drank: false,
+    pulls: pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, lent: false, begged: false, putAgain: false, drank: false,
     at: "letter", gone: [], offered: [], asked: 0, topics: [], exchanges: 0, pardons: 0, now: [], log: [], heard: "",
   };
   t.now = arriving(stateOf(t)).map((words) => ({ who: "", words }));
@@ -135,7 +137,8 @@ export function saying(before: Talk, r: TalkReading, words: string): Talk {
   t.log.push(...t.now, { who: "You", words });
   t.now = [];
   t.exchanges++;
-  if (r.act === "asks") asked(t, r.about);
+  if ((r.act === "asks" || (r.act === "puts-off" && r.push === "none" && t.at === "opinion")) && PUTS_IT_AGAIN[t.at] && !t.putAgain) putAgain(t, r);
+  else if (r.act === "asks") asked(t, r.about);
   else if (r.act === "praises" && wronged(t) && !t.gone.includes("caught") && t.at !== "caught" && t.exchanges < MOST) {
     t.pulls.trust = clampTrust(t.pulls.trust - 1);
     t.broken = t.at;
@@ -151,6 +154,14 @@ export function saying(before: Talk, r: TalkReading, words: string): Talk {
   // While the matter is the same, what he said of it before the last question is still what is being answered.
   t.heard = (t.at === before.at ? `${before.heard} ` : "") + spoken(t);
   return t;
+}
+
+/** A question or a shrug does not answer what he has brought himself to ask. It is not counted against the length of the talk. */
+function putAgain(t: Talk, r: TalkReading): void {
+  t.putAgain = true;
+  t.exchanges--;
+  if (r.act === "asks" && !["offer", "ready", "leaning", "admiral", "other"].includes(r.about) && !t.topics.includes(r.about)) { he(t, ANSWERS[r.about](stateOf(t))); t.topics.push(r.about); }
+  he(t, PUTS_IT_AGAIN[t.at]!);
 }
 
 function asked(t: Talk, about: Topic): void {
@@ -333,6 +344,7 @@ export const TALK_QUESTIONS = {
     orders: "Giving an order, or flatly refusing him leave to go.",
     "puts-off": "Putting the matter off, or bringing the talk to an end without an answer.",
     praises: "Praising Mr Ashby or his work, or thanking him.",
+    "takes-back": "Saying that he did not mean the good he has said or written of Mr Ashby, or going back on a promise made to him.",
     owns: "Admitting a fault of the captain's own, or saying he is sorry for something the captain did.",
     criticises: "Finding fault with Mr Ashby, or rebuking him.",
     threatens: "Threatening Mr Ashby, or insulting or cursing him.",
@@ -376,7 +388,7 @@ export const readerOf = (ask: Ask): TalkReader => async (t, words) => {
   return a && readingOf(a);
 };
 
-const UNPUSHED: readonly Act[] = ["asks", "jokes", "off-subject", "threatens"];
+const UNPUSHED: readonly Act[] = ["asks", "jokes", "off-subject", "threatens", "takes-back"];
 
 /** The answers made into a reading, by rule. The cuts are the trial's. */
 export function readingOf(a: Answers<typeof TALK_QUESTIONS>): { reading: TalkReading; sure: boolean } {

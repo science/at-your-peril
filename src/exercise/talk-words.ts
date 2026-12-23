@@ -13,7 +13,7 @@ import type { Effect } from "./scenes.ts";
 
 /** How the captain's letter of the first command spoke of him. */
 export type InLetter = "praised" | "named" | "leftout" | "blamed" | "unprinted";
-export type Act = "asks" | "advises" | "promises" | "asks-to-stay" | "orders" | "puts-off" | "praises" | "owns" | "criticises" | "threatens" | "jokes" | "off-subject";
+export type Act = "asks" | "advises" | "promises" | "asks-to-stay" | "orders" | "puts-off" | "praises" | "takes-back" | "owns" | "criticises" | "threatens" | "jokes" | "off-subject";
 /** Which way what was said would send him. */
 export type Push = "step" | "flag" | "stay" | "none";
 export type Topic = "letter" | "offer" | "pendarves" | "money" | "ready" | "leaning" | "ship" | "lisle" | "dead" | "admiral" | "harbour" | "captain" | "wine" | "other";
@@ -172,6 +172,12 @@ export const AGAIN: Partial<Record<Topic, (s: TalkState) => string>> = {
   ship: () => "\"She will want her foremast looked at before the spring, sir, whoever is in her.\"",
 };
 
+/** Asked for the captain's word or his opinion, and given a question or a shrug: he puts it again, once. */
+export const PUTS_IT_AGAIN: Partial<Record<MomentId, string>> = {
+  opinion: "\"I had rather hear it from you, sir,\" says Mr Ashby. He has not taken his hands off the table.",
+  word: "\"It was I who asked, sir,\" says Mr Ashby. He has gone redder. \"I do not think I could do it twice.\"",
+};
+
 /** To anything else, by what the captain was doing and which way it pushes. A cell not written falls to that act's `none`. */
 export const REPLIES: Record<Exclude<Act, "asks">, { none: (s: TalkState) => string } & Partial<Record<Push | "money", (s: TalkState) => string>>> = {
   advises: {
@@ -194,6 +200,9 @@ export const REPLIES: Record<Exclude<Act, "asks">, { none: (s: TalkState) => str
     step: (s) => by(s, "He has gone red to the ears. \"I wish you had told me that in April, sir,\" he says. \"I would have been unbearable all summer.\"", "\"Do you say so, sir?\" He wants to believe it, and looks at it all round, like a man buying a horse."),
     none: (s) => by(s, "\"You are very good, sir,\" he says to the table.", "\"Thank you, sir.\" He waits, in case there is some more of it."),
   },
+  "takes-back": {
+    none: (s) => by(s, "\"I see, sir,\" says Mr Ashby. He moves his glass back the inch to where it was. \"I had better not tell my mother.\"", "\"No, sir,\" he says. \"I had wondered about that.\" He does not seem to be wondering any longer."),
+  },
   owns: { none: (s) => by(s, "\"There was no need to say it, sir.\" But he picks up his glass, and drinks some of it.", "He looks at you properly, for the first time since you came in. \"Well, sir,\" he says. \"I had not expected that.\"") },
   criticises: { none: (s) => by(s, "He takes it without moving. \"Yes, sir. I had rather be told. I only wish it were news.\"", "\"Yes, sir,\" he says. \"I had gathered there was something.\"") },
   threatens: { none: () => "Mr Ashby puts his glass down in the exact ring it came from. \"I believe I understand you, sir,\" he says." },
@@ -209,6 +218,7 @@ export const SAID_AGAIN: Record<Exclude<Act, "asks">, string> = {
   orders: "\"Aye aye, sir,\" he says again. It is exactly the same as the last one.",
   "puts-off": "\"So I understood, sir.\"",
   praises: "\"You said so before, sir.\" He does not seem to object to it.",
+  "takes-back": "\"I have it, sir,\" says Mr Ashby. \"You need not go through the rest of it.\"",
   owns: "\"You have said it, sir, and I have heard it. I think we may leave it alone now, the pair of us.\"",
   criticises: "\"Yes, sir,\" he says. \"You did mention it.\"",
   threatens: "\"I understood you before, sir,\" says Mr Ashby.",

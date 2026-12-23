@@ -58,7 +58,7 @@ describe("the letter after the first command, in the career", () => {
   });
   it("ends the career of a captain who insists on what no officer could send, with the day to be played again if he likes", async () => {
     const store = careerAfter("clean"), r = await say(store, "", "", "You are a jobber, sir.", "=", "1", "1", "1", "1", "", "", "");
-    expect(r.text).toMatch(/stopped writing.*insist.*very fair.*excused from opening the next.*Your career has ended: you were superseded in the command for a letter no officer could send/);
+    expect(r.text).toMatch(/stopped writing.*let it stand.*very fair.*excused from opening the next.*Your career has ended: you were superseded in the command for a letter no officer could send/);
     expect(flowLine(r.flow, "1").then).toEqual({ level: "first-command" });
     expect(store.load()!.path[0]).toBe("first-command"); expect(store.load()!.firstLetter).toBeUndefined();
   });

@@ -8,7 +8,7 @@ import { newCareer } from "../../src/exercise/career.ts";
 import { askNobody, type Ask } from "../../src/core/questions.ts";
 import { dayOf, eveningFrame, eveningKept, eveningOpened, eveningText, LETTER_ENDED, playEvening, sayEvening, startEvening, typed, type Evening } from "../../src/exercise/evening.ts";
 import type { World } from "../../src/orders/world.ts";
-import { noticesIn } from "../../src/exercise/letter.ts";
+import { miscounted, noticesIn, saysBoarded } from "../../src/exercise/letter.ts";
 
 const world = (name: string): World => JSON.parse(readFileSync(new URL(`../../tools/scene/days/${name}.json`, import.meta.url), "utf8")).world;
 const career = () => newCareer("James Darrow", "parson");
@@ -150,6 +150,31 @@ describe("the letter, a matter at a time", () => {
     expect(noticesIn("You will have had better letters than this one, and worse.", "telling", guard(0.4))[0]).toBe("sharp");
     expect(noticesIn("Something for the cat, if you please, sir.", "ask", guard(0, 0.8))[0]).toBe("strange");
     expect(noticesIn("We took her, sir, and she is a fine brig.", "telling", guard(0.1))).toEqual(["own"]);
+  });
+  it("asks him once about a number of dead that is not the surgeon's, writes it if it stands, and the admiral has believed the surgeon", async () => {
+    const at = await played(evening("costly"), "", "", "1", "1", "1"), few = "=A trifling loss, one killed and three wounded.";
+    const query = await played(at, few);
+    expect(eveningFrame(query)).toMatchObject({ beat: "letter", stop: expect.stringMatching(/Mr Rennie has fifteen, sir.*You have given me one\./), asks: { now: few.slice(1) } });
+    const mended = await played(query, "=We lost fifteen killed.");
+    expect(eveningFrame(mended).stop).toBeUndefined();
+    const stood = await played(query, few);
+    expect(stood.insisted).toBeUndefined();
+    expect(eveningFrame(stood).question).toMatch(/asking for anything/);
+    const end = await played(stood, "1", "1", "");
+    expect(answer(end)).toMatch(/You write that you had one killed\. Your surgeon writes fifteen\. I have believed the surgeon\./);
+  });
+  it("reads how many he says were killed, and is not misled by the wounded", () => {
+    const n = (t: string) => miscounted(t, 15);
+    for (const t of ["15 dead and 38 hurt. too many.", "I lost 15 good men today and 38 hurt", "thirty-eight wounded and fifteen killed", "Fifteen of our people are dead.", "I lost good men.", "The surgeon's list goes with this.", "We lost our foretopmast and 2 guns", "killed and wounded as in the list"]) expect(n(t), t).toBeNull();
+    expect(n("trifling, one killed and three wounded")).toBe(1);
+    expect(n("Nobody was killed.")).toBe(0);
+    expect(n("We had no men killed")).toBe(0);
+    expect(n("lost twenty-two men")).toBe(22);
+    expect(n("Killed: 4")).toBe(4);
+  });
+  it("knows a claim to have boarded from the want of a boat", () => {
+    for (const t of ["We carried her by boarding, myself at the head.", "I took possession of her at noon.", "She is in my possession."]) expect(saysBoarded(t), t).toBe(true);
+    for (const t of ["I could not take possession of her.", "No boat could swim, so nobody boarded her.", "She struck, and hauled off before we could take possession."]) expect(saysBoarded(t), t).toBe(false);
   });
   it("may be mended in any matter when it is all written, begun from the words that stand there", async () => {
     const e = await played(evening("costly"), "", "", "1", "1", "1", "1", "1", "3"), f = eveningFrame(e);

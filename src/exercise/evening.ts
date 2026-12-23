@@ -17,7 +17,7 @@ import type { Answers, Ask, Questions } from "../core/questions.ts";
 import type { Career, Letter, Role } from "./career.ts";
 import { firstCommandVerdict, heavyLoss, type FirstCommandVerdict } from "./first-command.ts";
 import { wrap } from "./intro.ts";
-import { clerks, fairly, guardAsked, inHisWords, letterAsked, nextMatter, noticesIn, OWN_WORDS_MOST, readLetter, saidOf, unsendable, type GuardAnswers, type LetterAnswers, type Said } from "./letter.ts";
+import { clerks, fairly, guardAsked, inHisWords, letterAsked, nextMatter, noticesIn, OWN_WORDS_MOST, queried, readLetter, saidOf, unsendable, type GuardAnswers, type LetterAnswers, type Said } from "./letter.ts";
 import { aboard, answerTo, CLOSE, easy, effectsOf, kittoAsks, KITTO_NOTICES, KITTO_REFUSES, KITTO_YIELDS, OPENING, printed, supersededFor, wordingsOf, type Answer, type LetterReading, type Matter, type Notice } from "./letter-words.ts";
 import { applyEffects, prose } from "./scenes.ts";
 
@@ -145,6 +145,8 @@ export interface Evening {
   asked?: { say: string } | { read: true };
   /** The words the clerk would not write. The same words given again are insisted on. */
   stopped?: string;
+  /** What he asks about those words, when it is not that no officer could send them, but that they are not so; and the matters he has asked it of. */
+  query?: string; queries?: Matter[];
   insisted?: true;
   /** He has just insisted, and the clerk has written it. */
   yielded?: true;
@@ -177,7 +179,9 @@ export function sayEvening(e: Evening, line: string): Evening {
       if (e.mending !== undefined && own === e.said[e.mending]!.words) return put(e, e.said[e.mending]!);
       const said = saidOf(matter, own, e.day, e.career);
       if (said.clerk !== undefined || e.insisted) return put(e, said);
-      if (own === e.stopped) return { ...put(e, said), insisted: true, yielded: true };
+      if (own === e.stopped && !e.query) return { ...put(e, said), insisted: true, yielded: true };
+      const query = own === e.stopped || e.queries?.includes(matter) ? null : queried(own, matter, e.day);
+      if (query) return { ...e, stopped: own, query, queries: [...(e.queries ?? []), matter] };
       return { ...e, asked: { say: own } };
     }
     case "whole": {
@@ -199,7 +203,7 @@ export function toAsk(e: Evening): { about: Record<string, string>; questions: Q
 /** The evening once Jev has answered. No answer (null) stops nothing: his words are written, and the letter is read by the clerk's wordings nearest to them. */
 export function heard(e: Evening, a: Answers<Questions> | null): Evening {
   if (!e.asked) return e;
-  const { asked, ...now } = e;
+  const { asked, query: _q, ...now } = e;
   if ("read" in asked) return read(now, a as LetterAnswers | null);
   const guard = a as unknown as GuardAnswers | null, matter = matterOf(e);
   if (guard && unsendable(guard)) return { ...now, stopped: asked.say };
@@ -217,7 +221,7 @@ export async function playEvening(e: Evening, line: string, ask: Ask): Promise<E
 const matterOf = (e: Evening): Matter => (e.mending !== undefined ? e.said[e.mending]!.matter : nextMatter(e.said, e.day)!);
 const withSaid = (e: Evening, s: Said): Said[] => (e.mending !== undefined ? e.said.map((x, i) => (i === e.mending ? s : x)) : [...e.said, s]);
 /** The evening without what the last line left behind. */
-const rest = (e: Evening): Evening => { const { stopped: _s, yielded: _y, mending: _m, notice: _n, ...r } = e; return r; };
+const rest = (e: Evening): Evening => { const { stopped: _s, yielded: _y, mending: _m, notice: _n, query: _q, ...r } = e; return r; };
 /** A matter put on the paper, and the next begun. */
 function put(e: Evening, s: Said): Evening {
   const said = withSaid(e, s);
@@ -344,7 +348,7 @@ export function eveningFrame(e: Evening): EveningFrame {
       f.choices = wordingsOf(m, d, e.career).map((w) => w.words || `(${w.gist})`);
       f.own = e.own;
       f.asks = { at, ...(now ? { now } : {}) };
-      if (e.stopped) f.stop = KITTO_REFUSES;
+      if (e.stopped) f.stop = e.query ?? KITTO_REFUSES;
       if (e.yielded) f.lines = [KITTO_YIELDS];
       break;
     }
@@ -404,7 +408,7 @@ export function eveningText(e: Evening): string[] {
     out.push("");
     for (const [i, w] of wordingsOf(matterOf(e), e.day, e.career).entries()) out.push(...wrap(`${i + 1}. ${w.gist}`, "   ", ""), ...(w.words ? wrap(w.words, "      ", "      ") : []));
     if (f.asks!.now && !f.stop) out.push("", ...prose(`As it stands: ${f.asks!.now}`));
-    out.push("", ...prose(f.stop ? "(Say it another way, choose 1 to 3, or type = alone to insist on it.)" : f.own ? "(Choose 1 to 3, or write your own words. What you write yourself is sent to Jev to be read.)" : "(Choose 1 to 3. Your own words need a key for Jev, who reads them: help letter.)"));
+    out.push("", ...prose(f.stop ? "(Say it another way, choose 1 to 3, or type = alone to let it stand.)" : f.own ? "(Choose 1 to 3, or write your own words. What you write yourself is sent to Jev to be read.)" : "(Choose 1 to 3. Your own words need a key for Jev, who reads them: help letter.)"));
   } else if (f.choices) {
     out.push("", ...f.choices.map((c, i) => `${i + 1}. ${c.replace(/^\((.*)\)$/, "$1")}`), "", `(Choose 1 to ${f.choices.length}.)`);
   } else if (f.beat !== "done") out.push("", "(Enter to go on.)");

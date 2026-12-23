@@ -1,6 +1,6 @@
 /** Mr Ashby's talk in the inn (in-your-own-words.md, "The first lieutenant's scene"): how it moves and where it ends. */
 import { describe, expect, it } from "vitest";
-import { AGAIN, ANSWERS, COMING_TO_IT, ENDS, HARBOUR, LOAN, MOMENTS, PARDON, REPLIES, SAID_AGAIN, type Act, type Push, type TalkReading, type Topic } from "../../src/exercise/talk-words.ts";
+import { AGAIN, ANSWERS, COMING_TO_IT, ENDS, HARBOUR, LOAN, MOMENTS, PARDON, PUTS_IT_AGAIN, REPLIES, SAID_AGAIN, type Act, type Push, type TalkReading, type Topic } from "../../src/exercise/talk-words.ts";
 import { choose, hear, readerOf, readingOf, saying, startTalk, TALK_QUESTIONS, talkEffects, talkFrame, type Talk, type TalkReader } from "../../src/exercise/talk.ts";
 import { Rng } from "../../src/core/rng.ts";
 import { askNobody, type Answers, type Ask } from "../../src/core/questions.ts";
@@ -68,6 +68,31 @@ describe("how the talk goes", () => {
     expect(asked.at).toBe("offer");
     expect(asked.heard).toMatch(/^.*flagship.*teaspoonful/);
     expect(after(asked, jest).heard).not.toMatch(/teaspoonful/);
+  });
+
+  it("puts his last question again, once, to a captain who gives him a question or a shrug for an answer", () => {
+    for (const r of [reads("asks", "none", "ready"), reads("puts-off")]) {
+      const at = after(talk(), jest, jest, jest), t = after(at, r);
+      expect(at.at).toBe("opinion");
+      expect(t).toMatchObject({ at: "opinion", exchanges: at.exchanges });
+      expect(text(t)).toMatch(/I had rather hear it from you, sir/);
+      expect(talkFrame(t).choices).toEqual(talkFrame(at).choices);
+      expect(after(t, r, r).end).toBeDefined();
+    }
+    // At the asking of his word, to put it off is an answer.
+    expect(PUTS_IT_AGAIN.word).toMatch(/It was I who asked/);
+    const word = after(talk(), jest, reads("praises", "step", "ready"), jest);
+    expect(word.at).toBe("word");
+    expect(after(word, reads("puts-off")).end).toBeDefined();
+    expect(text(after(word, reads("asks")))).toContain(PUTS_IT_AGAIN.word);
+  });
+
+  it("knows a kindness taken back, and is not won again by one kind word", () => {
+    const t = after(talk("praised"), reads("takes-back"));
+    expect(text(t)).toMatch(/I had better not tell my mother/);
+    expect(t.pulls.trust).toBeLessThan(0);
+    const end = after(t, reads("orders"), jest, reads("promises", "none", "money"), reads("praises", "step", "ready"), jest, jest).end;
+    expect(end).toBe("hurt");
   });
 
   it("drinks some of his wine when it is spoken of", () => {

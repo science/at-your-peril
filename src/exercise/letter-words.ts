@@ -51,6 +51,8 @@ export interface LetterReading {
   praised: Role[];
   /** The officers it finds fault with. */
   scolded?: Role[];
+  /** How many killed he gave, when it was not the number. */
+  count?: number;
   /** Words in the body, counted by code. */
   length: number;
 }
@@ -176,6 +178,10 @@ export function wordingsOf(m: Matter, d: LetterDay, c: Career): [Wording, Wordin
   }
 }
 
+/** What he says, once, of a number that is not the surgeon's, and of a boat that never went. */
+export const KITTO_COUNTS = (killed: number, given: number) => `Mr Kitto lifts his pen off the paper. "Mr Rennie has ${numberWords(killed)}, sir," he says. "You have given me ${given ? numberWords(given) : "none"}."`;
+export const KITTO_LOG = "Mr Kitto lifts his pen off the paper. \"It is in the log that nobody went, sir,\" he says. \"Mr Ashby wrote it down at the time.\"";
+
 /** What Mr Kitto lets be seen as he takes down the captain's own words: each once in a letter, and the first here that fits. */
 export type Notice = "sharp" | "coarse" | "strange" | "dead" | "long" | "short" | "own";
 export const KITTO_NOTICES: Record<Notice, string> = {
@@ -203,7 +209,7 @@ function opening(d: LetterDay, r: LetterReading): string {
     case "par": return "I have read your letter with great satisfaction. A creditable first command.";
     case "below": return "I have read your letter. One of the escort struck is something. I had hoped to hear of both.";
     case "nothing": return "I have read your letter, and am disappointed. A French convoy lay scattered before you in daylight.";
-    default: return `I note your letter. Something has been done; but a convoy scattered${d.struck.length ? " and its escort crippled offered more" : " before you offered more"}.`;
+    default: return d.boarded.length ? `I note your letter. You have brought me ${d.boarded.length > 1 ? "two prizes" : `the ${rigged(d, d.boarded[0]!)}`}, and I am obliged to you. I had hoped, with a convoy lying scattered before you, for rather more of the convoy.` : `I note your letter. Something has been done; but a convoy scattered${d.struck.length ? " and its escort crippled offered more" : " before you offered more"}.`;
   }
 }
 
@@ -249,6 +255,11 @@ export const DEAD_PARTS: Record<Dead, (d: LetterDay) => string> = {
   nobody: () => "",
 };
 
+/** A false number of the dead, to a man who has the surgeon's list. */
+const MISCOUNT = (n: number, d: LetterDay) => `You write that you had ${n ? numberWords(n) : "nobody"} killed. Your surgeon writes ${numberWords(d.killed)}. I have believed the surgeon. ${n < d.killed ? "I should like to know which of them you thought I would not miss." : "It is the first time I have known an officer to add to them."}`;
+
+const ofTheDead = (r: LetterReading, d: LetterDay) => (r.count === undefined ? DEAD_PARTS[r.dead](d) : MISCOUNT(r.count, d));
+
 export const ASK_PARTS: Record<Asked, (d: LetterDay, c: Career, r: LetterReading) => string> = {
   nothing: (_d, _c, r) => (r.manner === "humble" ? "" : "You ask for nothing, which I have remarked."),
   ashby: (d, c) => (good(d) ? `${short(c, "first-lieutenant")}'s name goes up to their Lordships with mine under it. Do not ask me again this year.` : `As to ${short(c, "first-lieutenant")}, bring me something to ask it on.`),
@@ -289,10 +300,10 @@ export function answerTo(r: LetterReading, d: LetterDay, c: Career): Answer {
     `To fire ${COLOURS(d)} is a thing the service will not forgive in any officer, whatever else was done that day.${r.fault === "owned" ? " I have marked that you told me of it yourself. It alters nothing, but I have marked it." : " I had it from the prisoners, sir, and not from you."}`,
   ] };
   const join = (...xs: string[]) => xs.filter(Boolean).join(" ");
-  if (r.fault === "denied") return { paragraphs: [join(opening(d, r), FAULT_PARTS.denied(d)), join(DEAD_PARTS[r.dead === "nobody" ? "nobody" : r.dead](d)), "You will oblige me by being, for some months, an officer of whom I hear nothing."].filter(Boolean) };
+  if (r.fault === "denied") return { paragraphs: [join(opening(d, r), FAULT_PARTS.denied(d)), join(ofTheDead(r, d)), "You will oblige me by being, for some months, an officer of whom I hear nothing."].filter(Boolean) };
   const p = POSTSCRIPTS.find((x) => x.when(r, d));
   return {
-    paragraphs: [join(opening(d, r), MANNER_PARTS[r.manner](d, r)), CREDIT_PARTS[r.credit](d, c), scolding(r, c), FAULT_PARTS[r.fault](d), DEAD_PARTS[r.dead](d), ASK_PARTS[r.asked](d, c, r)].filter(Boolean),
+    paragraphs: [join(opening(d, r), MANNER_PARTS[r.manner](d, r)), CREDIT_PARTS[r.credit](d, c), scolding(r, c), FAULT_PARTS[r.fault](d), ofTheDead(r, d), ASK_PARTS[r.asked](d, c, r)].filter(Boolean),
     ...(p ? { postscript: p.words(d, c) } : {}),
   };
 }
@@ -319,7 +330,7 @@ export function aboard(r: LetterReading, d: LetterDay, c: Career): string[] {
   const out: string[] = [];
   if (printed(r, d) === "not") {
     out.push(r.fault === "denied" ? `Nothing in the Gazette this week, nor the week after. ${ashby}, who keeps the log, has not remarked on it. He has begun to have the log signed.`
-      : "Nothing in the Gazette this week, nor the week after. Nobody in the gunroom says so.");
+      : d.boarded.length ? `Nothing in the Gazette this week, nor the week after. The boats go rather out of their way, all the same, to pass under the ${d.boarded[0]}'s stern.` : "Nothing in the Gazette this week, nor the week after. Nobody in the gunroom says so.");
     if (r.credit === "people") out.push(`${brand} says the people know what was in the letter all the same. He does not say how. Mr Kitto is very busy with his pens.`);
     if (r.scolded?.includes("first-lieutenant")) out.push(`Somebody has let ${ashby} know what the letter said of him. He has not said anything about it. He has been very careful to call you sir.`);
     return out;
@@ -356,6 +367,7 @@ export function effectsOf(r: LetterReading, d: LetterDay): Effect[] {
   if (r.fault === "leftout") e.push({ regard: "carrow", by: -1 }, { ledger: { who: "first-lieutenant", kind: "he-owes", cause: `he kept the log of that day, and has said nothing of what your letter left out${w ? ` about the ${w.name}` : ""}` } });
   if (r.fault === "denied") e.push({ regard: "carrow", by: -2 }, { regard: "first-lieutenant", by: -1 }, { ledger: { who: "carrow", kind: "grudge", cause: "he has a letter of yours in a drawer, which said what did not happen" } });
   if (r.dead === "felt") e.push({ regard: "surgeon", by: 1 }, { treatment: { kind: "kindness", cause: "what he wrote of the dead, which got about", by: 1 } });
+  if (r.count !== undefined) e.push({ regard: "carrow", by: -1 }, { regard: "surgeon", by: -1 });
   if (r.dead === "unsaid") e.push({ regard: "surgeon", by: -1 });
   if (r.asked === "nothing") e.push({ regard: "carrow", by: 1 });
   if (r.asked === "ship" && good(d)) e.push({ yard: "plymouth", by: 1 });

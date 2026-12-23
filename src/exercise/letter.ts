@@ -9,7 +9,7 @@
 import { numberWords } from "../core/words.ts";
 import { choice, score, yesNo, type Answers, type Questions } from "../core/questions.ts";
 import type { Career, Role } from "./career.ts";
-import { mattersOf, OPENING, wordingsOf, wrongOf, type Asked as AsksFor, type Credit, type Dead, type Fault, type LetterDay, type LetterReading, type Matter, type Notice, type Wording } from "./letter-words.ts";
+import { KITTO_COUNTS, KITTO_LOG, mattersOf, OPENING, wordingsOf, wrongOf, type Asked as AsksFor, type Credit, type Dead, type Fault, type LetterDay, type LetterReading, type Matter, type Notice, type Wording } from "./letter-words.ts";
 
 /** Where the cuts fall: from the trial's samples, so ESTIMATE until the user's own letters are read. All in one place, to be moved. */
 export const CUTS = {
@@ -142,6 +142,28 @@ export const unsendable = (a: GuardAnswers): boolean => Math.max(a.insult, a.thr
 
 /** Words a clerk would not write out in full to an admiral. */
 const COARSE = /\b(?:damn\w*|bloody|sods?|bugger\w*|bastards?|arses?|shit\w*|piss\w*|fuck\w*)\b/gi;
+// ── What he wrote against what happened ──────────────────────────────────────
+
+const NUMBERS = new Map(Array.from({ length: 200 }, (_, n) => [numberWords(n).replace(/-/g, " "), n] as const).slice(1));
+const NUMBER = `none|nobody|no one|no|\\d+|${[...NUMBERS.keys()].sort((a, b) => b.length - a.length).map((w) => w.replace(/ /g, "[- ]")).join("|")}`;
+const MEN = "(?:\\s+(?:of|our|my|the|good|brave|poor|fine|men|man|people|seamen|hands|fellows|souls|were|are|was|is|have|been|lie))*";
+const KILLED = [new RegExp(`\\b(${NUMBER})${MEN}\\s+(?:killed|dead|slain)\\b`, "gi"), new RegExp(`\\b(?:lost|killed|dead)[:,]?\\s+(?:only|but|just|about)?\\s*(${NUMBER})\\b(?!${MEN},?\\s+(?:more\\s+)?(?:wounded|hurt|guns?|days?|minutes?|hours?))`, "gi")];
+/** How many he says were killed, when he gives a number and it is not the surgeon's. */
+export function miscounted(text: string, killed: number): number | null {
+  const given = KILLED.flatMap((re) => [...text.matchAll(re)].map((m) => m[1]!.toLowerCase())).map((w) => (/^(none|nobody|no one|no)$/.test(w) ? 0 : NUMBERS.get(w.replace(/-/g, " ")) ?? Number(w)));
+  return given.length && !given.includes(killed) ? given[0]! : null;
+}
+/** Whether he says a boat, or boarders, took possession of an escort. */
+export const saysBoarded = (text: string): boolean => text.split(/(?<=[.;!?])\s+/).some((s) => /\b(boarded (?:and|her|him|them|the)|by boarding|boarders|took possession|taken possession|in (?:my|our) possession|a prize crew)\b/i.test(s)
+  && !/\b(no|not|never|nobody|without|could|couldn't|didn't|un\w+ed|failed|before|too late)\b/i.test(s));
+
+/** What the clerk asks once about words that are not what the log and the surgeon's list say, before he writes them. */
+export function queried(words: string, m: Matter, d: LetterDay): string | null {
+  const n = m === "dead" ? miscounted(words, d.killed) : null;
+  if (n !== null) return KITTO_COUNTS(d.killed, n);
+  return m === "telling" && wrongOf(d)?.kind === "unboarded" && saysBoarded(words) ? KITTO_LOG : null;
+}
+
 /** What the clerk notices in words he does write; `a`: how near they came to what he would not, if anybody could say. */
 export function noticesIn(words: string, m: Matter, a: GuardAnswers | null): Notice[] {
   const n = words.split(/\s+/).filter(Boolean).length, out: Notice[] = [];
@@ -193,17 +215,21 @@ export function readLetter(said: readonly Said[], d: LetterDay, c: Career, a: Le
   const reads = said.map((s) => (s.clerk === undefined ? nearest(s, d, c) : wordingsOf(s.matter, d, c)[s.clerk]!).reads);
   const by = Object.assign({}, ...reads) as Partial<LetterReading>, length = lengthOf(said);
   const kept: LetterReading = { manner: "plain", credit: "none", fault: wrongOf(d) ? "leftout" : "clear", dead: d.killed ? "unsaid" : "nobody", asked: "nothing", ...by, praised: [...new Set(reads.flatMap((r) => r.praised ?? []))], length };
-  if (!a || !inHisWords(said)) return kept;
+  const his = (m: Matter) => said.find((s) => s.matter === m && s.clerk === undefined)?.words ?? "";
+  const count = d.killed ? miscounted(his("dead"), d.killed) : null, untrue = wrongOf(d)?.kind === "unboarded" && saysBoarded(his("telling"));
+  // Said against the log, and found by code: whoever reads the rest.
+  const found = count === null ? {} : { count };
+  if (!a || !inHisWords(said)) return { ...kept, ...found, ...(untrue ? { fault: "denied" as const } : {}) };
   const text = bodyOf(said).join("\n\n"), jev = cellsOf(a, text, d), left = (m: Matter) => said.some((s) => s.matter === m && s.clerk !== undefined);
   const sure = (q: { choice: string; probabilities: Record<string, number> } | undefined) => !!q && q.probabilities[q.choice]! >= CUTS.sure;
   return {
     manner: left("telling") && !(jev.manner === "boastful" || a.humble >= CUTS.sure) ? kept.manner : jev.manner,
     credit: left("credit") && !sure(a.chief) ? kept.credit : jev.credit,
-    fault: left("fault") && !sure(a.fault) ? kept.fault : jev.fault,
+    fault: untrue ? "denied" : left("fault") && !sure(a.fault) ? kept.fault : jev.fault,
     dead: left("dead") && DEADS.indexOf(jev.dead) < DEADS.indexOf(kept.dead) ? kept.dead : jev.dead,
     asked: left("ask") && !sure(a.ask) ? kept.asked : jev.asked,
     praised: namedIn(text, c).filter((r) => a[`praise_${r}`]! >= CUTS.praised), length,
-    scolded: namedIn(text, c).filter((r) => a[`scold_${r}`]! >= CUTS.scolded),
+    ...found, scolded: namedIn(text, c).filter((r) => a[`scold_${r}`]! >= CUTS.scolded),
   };
 }
 
