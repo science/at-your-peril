@@ -19,7 +19,7 @@ import { Ink } from "./ink.ts";
 import { Flame, Lantern, Sea } from "./living.ts";
 import { type StrokeFont } from "./pen.ts";
 import { lamps, LIGHTS, Plate, type Light } from "./plate.ts";
-import { onHim, sitter } from "./sitter.ts";
+import { onHim, outline, sitter } from "./sitter.ts";
 import { CabinSound } from "./sound.ts";
 import { ease, fitted, flicker, held, pictureOf, plumb, roll } from "./view.ts";
 
@@ -100,12 +100,12 @@ async function mix(p: Plate, name: string): Promise<void> {
   p.mix({ texture: t, see: new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), ref });
   if (pano) mixed = true;
   // While he is there: he goes with his hat, and the tables he has left have none of him.
-  if (ASHBY && (name === "inn-wide" || name === "inn-wide-first")) { him ??= new THREE.TextureLoader().loadAsync("mix/ashby.webp").then((x) => { x.flipY = false; x.colorSpace = THREE.NoColorSpace; return x; }).catch(() => null); const x = await him; if (x) p.scene.add(sitter(x, c, 1.45, p.fade)); }
+  if (ASHBY && (name === "inn-wide" || name === "inn-wide-first")) { him ??= new THREE.TextureLoader().loadAsync("mix/ashby.webp").then((x) => { x.flipY = false; x.colorSpace = THREE.NoColorSpace; return x; }).catch(() => null); const x = await him; if (x) { p.scene.add(sitter(x, c, 1.45, p.fade)); ishim ??= outline(x, c); } }
   // Its flame is where it is: ours goes there, as far off as it was.
   const place = MIX_FLAME[name.replace(/-(none|first|step|stay|flag|hurt)$/, "")];
   if (place && p.layout.places.flame && !mixFlame) { const was = new THREE.Vector3(...p.layout.places.flame), far = was.distanceTo(c.position); mixFlame = new THREE.Vector3(place[0] * 2 - 1, 1 - place[1] * 2, 0.5).unproject(c).sub(c.position).setLength(far).add(c.position); }
 }
-let him: Promise<THREE.Texture | null> | null = null;
+let him: Promise<THREE.Texture | null> | null = null, ishim: ((way: THREE.Vector3) => boolean) | null = null;
 /** Pictures being fetched and laid out just now: a machine is not slow for that. */
 let loading = 0;
 async function load(name: string): Promise<Plate> { loading++; try { return await loaded(name); } finally { loading--; } }
@@ -191,6 +191,7 @@ function wanted(dt: number, out: typeof pose): void {
       const from = -roomUp * 1.0, line = Math.min(1, letterInk.at.y / 1.35);
       // Written on by keyboard, the eye keeps to the caret's line.
       if (desk.asking) down = (2 * Math.min(1, desk.editing.caretY / 1.35) - 1 + point.y * 0.15) * roomUp;
+      else if (holding) down = -roomUp;
       else if (READING.has(frame.beat)) down = (frame.beat === "answer" || (letterInk.done && !waiting) ? reader : 2 * line - 1) * roomUp;
       else down = letterInk.done && !waiting ? (2 * line - 1 + point.y * 0.8) * roomUp : from + 2 * roomUp * Math.max(0, line * 1.25 - 0.25);
     }
@@ -291,11 +292,28 @@ function directed(words: string[]): void {
   const h = { ...HANDS.admiral, size: 0.088, leading: 1.35, left: 0.14, right: 0.95 };
   coverInk.clear(); coverInk.set(layOut(admiralFont as unknown as StrokeFont, h, words.map((w, i) => ({ kind: i === 2 ? "sign" as const : "salute" as const, words: w })), 12, 0.20)); coverInk.finish(h);
 }
+const listed = (): Part[] => (frame.list ?? []).map((words, i) => ({ kind: i < 2 ? "close" as const : i === frame.list.length - 1 ? "sign" as const : "salute" as const, words }));
 function list(): void {
   listInk.clear();
-  const h = HANDS.surgeon, parts: Part[] = (frame.list ?? []).map((words, i) => ({ kind: i < 2 ? "close" as const : i === frame.list.length - 1 ? "sign" as const : "salute" as const, words }));
+  const h = HANDS.surgeon, parts = listed();
   listInk.set(layOut(surgeonFont as unknown as StrokeFont, { ...h, size: 0.056 }, parts, 5, 0.12));
   listInk.finish(h);
+}
+
+/** The surgeon's list taken up from under the shot and read by the candle: it lies where his own paper will. */
+let holding = false;
+async function takeUp(words: string): Promise<void> {
+  if (view !== "wide" || moved < 1) return;
+  const h = { ...HANDS.surgeon, size: 0.054, leading: 1.75 };
+  holding = true; onward(null); lines();
+  letterInk.clear(); letterInk.set(layOut(surgeonFont as unknown as StrokeFont, h, listed(), 5, 0.17)); letterInk.finish(h);
+  sound.rustle(0.05, 2400, 0.6); reader = -1;
+  document.body.classList.add("writing");
+  await goTo("paper", 2.2); lines(words);
+  onward("Put it back", () => {
+    onward(null); lines(); sound.rustle(0.05, 2200, 0.5);
+    void goTo("wide", 2.2).then(async () => { document.body.classList.remove("writing"); await pause(2.3); put([], "captain", false); holding = false; lines(...frame.lines); onward(AFTER.about!); });
+  });
 }
 
 // ---------------------------------------------------------------- the words
@@ -314,7 +332,7 @@ function onward(words: string | null, act: () => void = () => void say(""), rest
   const b = $<HTMLButtonElement>("on");
   shown = performance.now(); unseen = quick ? 0 : rest * 1000;
   b.hidden = words === null; b.textContent = words ?? ""; b.onclick = act;
-  hint(words === null || view === "hole" || (view === "wide" && frame.beat !== "about") ? "" : (HINTS[frame.beat] ?? ""));
+  hint(words === null || view === "hole" || holding || (view === "wide" && frame.beat !== "about") ? "" : (HINTS[frame.beat] ?? ""));
 }
 /** What the hand may do here, small, under the rest. */
 const HINTS: Record<string, string> = { about: "Or look about you first: point to a thing, or go round them with the arrows.", whole: "The wheel or the arrows bring up the rest of the sheet.", answer: "The wheel or the arrows bring up the rest of the sheet." };
@@ -449,11 +467,15 @@ function parting(): void {
   $("stand").hidden = true;
   // He is gone as it is told, and the table is as he left it.
   table = end;
-  if (view === "wide") void goTo("wide", 1.6);
+  // Drawn in his chair, he is not melted out of it: it is dark for a moment, and he has gone.
+  let left = Promise.resolve();
+  if (view === "wide" && ishim) left = (async () => { await load(nameOf("wide")); await dark(1, 0.8); from = null; now = undefined as unknown as Plate; await goTo("wide"); await pause(0.3); await dark(0, 1.2); })();
+  else if (view === "wide") void goTo("wide", 1.6);
   onward("Go on", () => {
     onward(null);
     void (async () => {
       const there = end === "flag" || end === "stay";
+      await left;
       await load(nameOf("wide"));
       await dark(1, 1.6);
       harbourAs(frame.harbour, 16); hours.pass(there ? 17.4 : 18.3);
@@ -482,17 +504,18 @@ const caster = new THREE.Raycaster();
 const ABOUT: Record<string, { at?: [number, number, number]; wide: number }> = { hole: { wide: 0.10 }, stove: { wide: 0.16 }, spyglass: { at: [-1.16, 2.3, 0.445], wide: 0.13 } };
 let over: string | null = null, picked: string | null = null;
 const SHIPS = new Set(["flagship", "sloop", "hulk"]);
-/** Where Mr Ashby is drawn in his chair he hides the two he is thinking of. */
-const behindHim = (): boolean => ASHBY && view === "wide" && !frame.end;
+/** Where Mr Ashby is drawn in his chair, he hides what is behind him, and is not himself a thing to be told of. */
+const behindHim = (way: THREE.Vector3): boolean => view === "wide" && !frame.end && !!ishim?.(way);
 /** The ship that lies that way, if he may be told of her. */
-function shipBy(way: THREE.Vector3): string | null { const e = camera.position, s = seen && inInn() ? shipAt(seen, watched, [e.x, e.y, e.z], [way.x, way.y, way.z]) : null; return s && frame.things.some((t) => t.id === s) && !(behindHim() && s !== "hulk") ? s : null; }
+function shipBy(way: THREE.Vector3): string | null { const e = camera.position, s = seen && inInn() ? shipAt(seen, watched, [e.x, e.y, e.z], [way.x, way.y, way.z]) : null; return s && frame.things.some((t) => t.id === s) ? s : null; }
 const lies = new WeakMap<Plate, Map<string, THREE.Vector3 | null>>();
 /** Which way a thing is from him, wherever its place is written down. */
 function wayTo(id: string): THREE.Vector3 | null {
   const of = lies.get(now) ?? new Map<string, THREE.Vector3 | null>(); lies.set(now, of);
-  if (SHIPS.has(id)) { if (behindHim() && id !== "hulk") return null; const e = camera.position, s = seen && inInn() ? shipsAt(seen, watched, [e.x, e.y, e.z]).find((x) => x.id === id) : undefined; return s ? new THREE.Vector3(...s.way) : null; }
+  if (SHIPS.has(id)) { const e = camera.position, s = seen && inInn() ? shipsAt(seen, watched, [e.x, e.y, e.z]).find((x) => x.id === id) : undefined, w = s && new THREE.Vector3(...s.way); return w && !behindHim(w) ? w : null; }
   if (!of.has(id)) { const p = now.layout.places[id] ?? (inInn() ? undefined : ABOUT[id]?.at); of.set(id, p ? new THREE.Vector3(...p).sub(now.eye).normalize() : now.towards(id === "spyglass" ? "telescope" : id)); }
-  return of.get(id)!;
+  const w = of.get(id)!;
+  return w && behindHim(w) && id !== "glass" ? null : w;
 }
 const seenAt = (way: THREE.Vector3) => { const v = tmp.copy(way).multiplyScalar(2).add(camera.position).project(camera); return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight, ahead: v.z < 1 }; };
 /** Round the things in the room by the arrows, from left to right. */
@@ -507,9 +530,13 @@ function label(words: string, x: number, y: number): void { const l = $("label")
 function thingAt(x: number, y: number): string | null {
   if (!lookable() || spying || !settled()) return null;
   caster.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
-  const way = caster.ray.direction, got = now.at(way), hit = got === "telescope" ? "spyglass" : got;
+  const way = caster.ray.direction;
+  if (behindHim(way)) return null;
+  const got = now.at(way), hit = got === "telescope" ? "spyglass" : got;
   if (!hit || hit === "window") { const s = shipBy(way); if (s) return s; }
   if (view === "window") return hit === "spyglass" ? hit : null;
+  // The panes are nothing in the picture, and are the window all the same.
+  if (!hit && inInn() && way.y > 0) { const k = (OPENING.y - camera.position.y) / way.y, x = camera.position.x + way.x * k, z = camera.position.z + way.z * k; if (x > OPENING.x0 && x < OPENING.x1 && z > OPENING.z0 && z < OPENING.z1) return "window"; }
   if (hit && frame.things.some((t) => t.id === hit)) return hit;
   for (const [k, { at, wide }] of Object.entries(ABOUT)) {
     const p = now.layout.places[k] ?? (inInn() ? undefined : at);
@@ -522,6 +549,7 @@ async function look(id: string): Promise<void> {
   if (!t) return;
   if (id === "spyglass" && view === "window") { void spy(true); return; }
   if (inInn()) { if (id === "window") { await goTo("window", 2.6); atWindow(true); return; } tell(t.words); return; }
+  if (id === "list" && frame.list?.length) { $("label").style.opacity = "0"; void takeUp(t.words); return; }
   lines(t.words);
   $("label").style.opacity = "0";
   if (id !== "hole") return;
@@ -535,7 +563,7 @@ function tell(words: string, seconds = 7): void { $("aside").textContent = curle
 
 /** The landlord's glass, at the window: the harbour some six times nearer, in a round field that goes where he points it. */
 let spying = false;
-const AT_WINDOW = new Set([...SHIPS, "spyglass"]), lookable = (): boolean => moved >= 1 && (view === "wide" ? inInn() || frame.beat === "about" : view === "window" && inInn());
+const AT_WINDOW = new Set([...SHIPS, "spyglass"]), lookable = (): boolean => !!now && moved >= 1 && (view === "wide" ? inInn() || frame.beat === "about" : view === "window" && inInn());
 const aim = { yaw: 6, pitch: -4, told: "", since: 0, held: true }, GLASS = { fov: 7.6, yaw: [-29, 27], pitch: [-9.5, 3] } as const;
 async function spy(up: boolean): Promise<void> {
   if (up === spying || view !== "window" || moved < 1 || $("spy").hidden) return;
@@ -633,7 +661,7 @@ function back(): void {
   if (!$("plain").hidden) $("read").click();
   else if (spying) void spy(false);
   else if (inInn()) { if (view === "window" && !$("stand").hidden) $("stand").click(); }
-  else if (view === "hole") { if (!$("on").hidden) $("on").click(); }
+  else if (view === "hole" || holding) { if (!$("on").hidden) $("on").click(); }
   else if (frame.asks && !waiting) desk.back();
 }
 // Held down, or struck again before he can have seen what it would do, Enter does nothing.

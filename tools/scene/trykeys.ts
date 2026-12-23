@@ -30,7 +30,8 @@ const things: string[] = [];
 for (let i = 0; i < 14; i++) { await k.press("ArrowRight"); await wait(90); const l = await label(); if (things.includes(l)) break; things.push(l); }
 console.log("     the arrows find:", things.join(", ")); check("the arrows go round the things in the room", things.length > 4, true);
 while ((await label()) !== "the surgeon's list") { await k.press("ArrowRight"); await wait(90); }
-await snap("picked"); await k.press("Enter"); await wait(200); check("and Enter looks at one", /Rennie/.test((await text())!), true);
+await snap("picked"); await k.press("Enter"); await wait(3200); check("and Enter takes it up to be read", [await view(), await on(), /Rennie/.test((await text())!)], ["paper", "Put it back", true]); await snap("list");
+await k.press("Escape"); await wait(6000); check("and Escape puts it back, and the pen is offered again", [await view(), await on()], ["wide", "Take up the pen"]);
 while ((await label()) !== "the shot hole") { await k.press("ArrowLeft"); await wait(90); }
 await k.press("Enter"); await wait(3600); check("he goes to the hole", await view(), "hole"); await k.press("Escape"); await wait(2800); check("and Escape brings him back", await view(), "wide");
 // What the view turns to under a still pointer answers.

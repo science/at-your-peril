@@ -42,9 +42,9 @@ if (play) {
   if (!thorough) check("with nobody to read them he is not asked for his own words", (await page.$("#own")) === null && /nobody here to read/.test((await page.textContent("#notice"))!));
   else {
     const found = new Set<string>();
-    for (let y = 0.25; y < 0.98; y += 0.06) for (let x = 0.03; x < 0.64; x += 0.045) { await page.mouse.move(w * x, h * y); await page.waitForTimeout(12); const l = await page.evaluate(() => { const e = document.getElementById("label")!; return e.style.opacity === "1" ? e.textContent! : ""; }); if (l) found.add(l); }
+    for (let y = 0.25; y < 0.98; y += 0.035) for (let x = 0.03; x < 0.64; x += 0.03) { await page.mouse.move(w * x, h * y); await page.waitForTimeout(12); const l = await page.evaluate(() => { const e = document.getElementById("label")!; return e.style.opacity === "1" ? e.textContent! : ""; }); if (l) found.add(l); }
     const things = await page.evaluate(() => (window as any).scene.frame.things.map((t: { name: string }) => t.name) as string[]);
-    check(`what can be pointed at: ${[...found].join(", ") || "nothing"}`, things.every((t) => found.has(t) || t === "the settle" || t === "the sheer hulk")); console.log("     of", things.join(", "));
+    check(`what can be pointed at: ${[...found].join(", ") || "nothing"}`, things.every((t) => found.has(t) || t === "the settle" || t === "the sheer hulk" || (t === "Mr Ashby's chair" && /ashby=1/.test(process.env.ALSO ?? "")))); /* he is sitting in it */ console.log("     of", things.join(", "));
     await page.mouse.move(w * 0.5, h * 0.4);
   }
   for (const [i, k] of [...way!].entries()) { await answer(k); check(`answer ${i + 1} is taken`, (await state()).said === i + 1); await snap(`after-${i + 1}`); }

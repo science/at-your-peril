@@ -9,6 +9,17 @@ import { UNFILM } from "./film.ts";
 /** What each of the lamps gives him just now. */
 export const onHim = { uSky: { value: new THREE.Vector3() }, uFire: { value: new THREE.Vector3() }, uCandle: { value: new THREE.Vector3() } };
 
+/** Whether he is what is seen along a way of looking from the talk's own eye: by a small copy of his outline. */
+export function outline(picture: THREE.Texture, from: THREE.PerspectiveCamera): (way: THREE.Vector3) => boolean {
+  const w = 192, h = 108, c = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true })!, at = new THREE.Vector3();
+  c.drawImage(picture.image as CanvasImageSource, 0, 0, w, h); const { data } = c.getImageData(0, 0, w, h);
+  return (way) => {
+    at.copy(way).add(from.position).project(from);
+    const x = Math.floor(((at.x + 1) / 2) * w), y = Math.floor(((1 - at.y) / 2) * h);
+    return at.z < 1 && x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3]! > 100;
+  };
+}
+
 /** `from`: where his picture was made from; `far`: how far off his chair stands; `fade`: that of the room he sits in. */
 export function sitter(picture: THREE.Texture, from: THREE.PerspectiveCamera, far: number, fade: { value: number }): THREE.Mesh {
   const g = new THREE.BufferGeometry(), at: number[] = [], e = new THREE.Vector3();
@@ -29,7 +40,7 @@ export function sitter(picture: THREE.Texture, from: THREE.PerspectiveCamera, fa
         float in_ = 0.5 * textureLod(tHim, vUv, 4.0).a + 0.5 * textureLod(tHim, vUv, 5.5).a, edge = pow(clamp(1.0 - in_, 0.0, 1.0), 1.4) * smoothstep(0.86, 0.45, vUv.y);
         // The sky comes from the left of him, by the way he looks; the fire is behind our right shoulder.
         float left = textureLod(tHim, vUv + vec2(0.012, 0.0), 4.0).a - textureLod(tHim, vUv - vec2(0.012, 0.0), 4.0).a;
-        vec3 l = uSky * (0.055 + edge * (0.75 + 1.6 * max(0.0, left))) + uFire * (0.55 + 0.9 * max(0.0, -left)) + uCandle * (0.35 + 1.2 * max(0.0, left)) * smoothstep(0.30, 0.85, vUv.y);
+        vec3 l = uSky * (0.035 + edge * (0.75 + 1.6 * max(0.0, left))) + uFire * (0.55 + 0.9 * max(0.0, -left)) + uCandle * (0.35 + 1.2 * max(0.0, left)) * smoothstep(0.30, 0.85, vUv.y);
         gl_FragColor = vec4(c * l * him.a, him.a) * uFade;
       }`,
   }));

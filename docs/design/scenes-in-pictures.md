@@ -179,7 +179,8 @@ on the morning table so: 4 minutes on the processor alone, for each day.
 
 Made in the browser, and **never yet heard by whoever made it, who has no means of hearing.** `npx tsx tools/scene/listen.ts <folder>` records it and measures
 it: nothing clips, and the mute is silent. Measuring did find one fault, a click at the head of every knock,
-which was mended. Whether it sounds like a cabin is for a person to say.
+which was mended. Measured by pitch against the room's own murmur, the hail, the capstan and the canvas of the flagship getting under way could not have been heard at all; they were raised until each just stands clear
+(2026-12-23). Whether it sounds like a cabin is for a person to say.
 
 ## Sources
 
@@ -225,9 +226,19 @@ Found by playing it through with the finished pictures, and mended the same nigh
   They have a picture of their own.
 - **The letter's direction** was missing some of its letters; the folded letter showed writing on its folded edge; the admiral's hand was too pale.
 
-## Mended after two test players
+## The near roofs at the inn's window
 
-Two agents who had not seen the code played both scenes as a stranger would, one by the written answers and one in his own words. They marked the pictures 5 and 7 out of ten, the words 8 and 8, and the ease of
+Every player named the nearest roofs as the one thing at the window that looked drawn. With `?look=mix` a finished picture stands there instead (`tools/scene/src/harbour/near.ts`): a card at the front ridges, projected from the eye it was drawn from.
+
+1. `npx tsx tools/scene/harbour/shoot.mts <folder> near-roofs=near:62:0.854:0.155 --size 2560x1440` draws my own roofs within 62 m, evenly lit, on green. That is what was painted over.
+2. `tools/scene/blender/card.py` takes out the green, and has the lamplight of six windows (`card-lamps.json`) from the painted picture itself: bars dark, curtains warm.
+3. The page lights it by the harbour's own hour, puts the smoke behind the ridges, and lights the windows one after another as it darkens. Through the telescope my own roofs stand, the picture being too coarse for it.
+
+It costs the graphics card nothing that could be measured. Without the picture, and in the plain look, my own roofs are drawn as before.
+
+## Mended after three test players
+
+Agents who had not seen the code played both scenes as strangers would, the first two one by the written answers and one in their own words. They marked the pictures 5 and 7 out of ten, the words 8 and 8, and the ease of
 reading and doing 5 and 4. What they found, and was mended:
 
 - **Words lost.** "Write it yourself" wiped what was on the sheet; undoing went back one letter; a full sheet swallowed letters without a word.
@@ -236,11 +247,37 @@ reading and doing 5 and 4. What they found, and was mended:
 - **Torn edges** where near things stood before far ones and the head moved. The view now follows the mouse less, and an edge is carried out a little way instead of being cut.
 - **Colours, hat and glasses that answered nothing** when pressed. They have words now. His watch hangs where he cannot see it.
 
+The third was impatient, used the keys, and changed the size of the window. They marked the pictures 7 and the ease of reading and doing 5, and found:
+
+- **Keys that did what was not meant.** A figure pressed while he stood at the window answered Mr Ashby unseen. Enter struck twice passed by words not yet shown, and signed the letter. Now a thing must have been before him for a
+  moment before Enter does it, and Escape goes one step back from anywhere, losing nothing.
+- **Nothing in the room could be looked at by the keys.** The arrows go round the things in it now, and down the choices.
+- **At 3440 by 1440** the admiral's letter lay below the window's edge; **at 1280 by 720** the talk's heading ran under the buttons.
+- **The letter "put away" still lay on the table.** `tools/scene/blender/bare.py` makes that table bare out of the picture itself, sliding its own boards along it. It makes the finished look of the evenings with nobody boarded in the same way.
+
+`npx tsx tools/scene/trykeys.ts <folder> [--look mix]` plays all of these again with real keys.
+
 Every step of both days is shown in [scenes-in-pictures/](scenes-in-pictures/README.md).
+
+## The last of the night (2026-12-23): the ships, the glass, the list, and a man in the chair
+
+- **The ships answer.** The *Ramillies*, the *Pelican* and the sheer hulk are pointed at from the window, and the first two from the table (`harbour/ships.ts` says where each
+  lies from the eye; the hulk is behind the words there). "Take up the glass" (G), at the window only, is a round field about six times nearer, that goes where he points, or from
+  ship to ship by the arrows. The panes answer as "the window".
+- **The green sky at sunset** was the white balance: it took the last red of the sun for white and turned all else green. It is faded out as the sun goes down.
+- **The surgeon's list can be taken up and read,** in the surgeon's own hand, and put back. It lies where the captain's own paper will.
+- **A figure, on trial** (`?look=mix&ashby=1`, off unless asked for; `src/sitter.ts`). Mr Ashby from behind, sideways in his chair and turned to the glass. A jointed figure
+  rendered here (`blender/sitter.py`) gave the outline and the green ground; the finished picture was made from that by an image generator, cut out (`key.py`), and his wine glass
+  opened before his coat (`hold.py`, drawn by hand over that one picture). He is one flat card at 1.45 m, lit by the page from the hour: the window at his edge, the fire at his back, the
+  candle on his near arm. Three things found: he explains the words, which the empty chair did not (all four test players had named it); his head hides the *Ramillies* until he goes, and
+  then she stands over the empty chair; and he never moves, though the words say he drinks and turns his glass. He leaves in a moment of dark, not by a fade. What he hides cannot be pointed at. The
+  picture is not in the repository, and is not to be until the user has seen it.
+- **The rooms or the slideshow.** Four agent players, two for each order, each preferred the one played second, so nothing is settled by it. What they said of each leans to the slideshow for
+  the letter and to the rooms for the talk.
 
 ## What works, what does not, and what another would cost
 
-Works (the last mendings were tried in Chromium only), tried in Chromium and in the Firefox on the user's desktop (60 pictures a second at 1600 by 900 while another job had the card):
+Works, tried in Chromium and in the Firefox on the user's desktop (60 pictures a second at 1600 by 900 while another job had the card):
 
 - the evening from the ladder to the answer, on all four days, by mouse or by keys; looking about; the eye at the hole; the letter, by the clerk's wordings and in his own words;
   the mute; the whole thing in words;
@@ -253,11 +290,11 @@ Does not, or is weak:
 - **The room follows any day the game can play, but for the side the hole is on** ("The days between").
 - **The hole's height is ours,** as the game keeps none, and so is the hole in her stern being the larger.
 - **The lantern's glass is drawn as lit and not as clear:** the hat behind it does not show through.
-- **He cannot get up and walk about,** or pick a thing up and turn it over.
+- **He cannot get up and walk about,** or pick a thing up and turn it over, but for the surgeon's list, and the landlord's glass at the inn.
 - **The sound has been measured and not heard.**
 - **The admiral's hand takes some reading,** though less since his small b, which read as a t, was redrawn (2026-12-22), and his lines set a little
   further apart. The Words button gives it in print.
-- **On a small screen held upright** it is not tried.
+- **On a telephone, or any screen held upright,** it is not tried.
 
 Later, from the coordinator's reading of the album:
 
@@ -273,7 +310,7 @@ Another scene, by what this one took:
   Little new work: most of it is writing.
 - **In a new room:** the room and its things are the work. This cabin and what is in it are about 1,600 lines of Python (the materials another 800), and some forty kept tries of
   drawing, looking and mending. The materials, the lights, the page, the pen and the sound are made and serve again.
-- **With people seen in it:** not known. Nothing here has tried a figure, and it is where pictures made this way fail first.
+- **With people seen in it:** one man, from behind and still, was an outline rendered here and one generated picture. A man who moves, or whose face is seen, has not been tried.
 
 The inn's plates, on the RTX 3070 Ti: 2 to 3 minutes for a wide one, half a minute for the window. On the processor alone a wide one is some forty times slower.
 
