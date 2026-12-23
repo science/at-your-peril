@@ -36,7 +36,8 @@ export type Manner = "humble" | "plain" | "boastful";
 export type Credit = "self" | "officers" | "people" | "fortune" | "shared" | "none";
 /** `blamed`: laid on another man. `clear`: nothing went wrong that the letter should tell. */
 export type Fault = "owned" | "excused" | "blamed" | "leftout" | "denied" | "clear";
-export type Asked = "nothing" | "ashby" | "ship" | "self";
+/** `people`: for the widows, the wounded and the men. The clerk never offers it; it is the captain's own to think of. */
+export type Asked = "nothing" | "ashby" | "ship" | "people" | "self";
 /** `nobody`: none was killed. */
 export type Dead = "felt" | "form" | "unsaid" | "nobody";
 
@@ -238,6 +239,9 @@ export const ASK_PARTS: Record<Asked, (d: LetterDay, c: Career, r: LetterReading
   nothing: (_d, _c, r) => (r.manner === "humble" ? "" : "You ask for nothing, which I have remarked."),
   ashby: (d, c) => (good(d) ? `${short(c, "first-lieutenant")}'s name goes up to their Lordships with mine under it. Do not ask me again this year.` : `As to ${short(c, "first-lieutenant")}, bring me something to ask it on.`),
   ship: (d) => (good(d) ? "The yard has my order to be quick with you. The men you must find as everybody finds them." : "The yard will take you in your turn."),
+  people: (d) => (d.killed
+    ? "Send me the names of the widows, and of the mothers where there is no wife, with their parishes. There is a bounty for them, and it is slow. It is less slow when I ask about it."
+    : "You ask for something for your people. Send me a list, with the reasons, and make it short. I do not promise the half of it."),
   self: (d) => (good(d) ? "You ask for something for yourself. So does every commander on the list; but most of them have the delicacy to do it through a cousin." : "You ask for something for yourself. On this letter, sir?"),
 };
 
@@ -330,6 +334,7 @@ export function effectsOf(r: LetterReading, d: LetterDay): Effect[] {
   if (r.dead === "unsaid") e.push({ regard: "surgeon", by: -1 });
   if (r.asked === "nothing") e.push({ regard: "carrow", by: 1 });
   if (r.asked === "ship" && good(d)) e.push({ yard: "plymouth", by: 1 });
+  if (r.asked === "people") e.push({ regard: "carrow", by: 1 }, { treatment: { kind: "kindness", cause: "what he asked of the admiral for them, after the Breton coast", by: 1 } });
   if (r.asked === "self") e.push({ regard: "carrow", by: -1 });
   if (r.asked === "ashby" && good(d)) e.push({ ledger: { who: "first-lieutenant", kind: "he-owes", cause: "you asked a step for him, and Sir Edmund sent his name up" } });
   return e;

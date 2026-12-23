@@ -27,7 +27,7 @@ const samples = (file: string): Sample[] => readFileSync(join(import.meta.dirnam
 const LETTERS = [...samples("letters.txt"), ...samples("letters-fresh.txt")];
 
 describe.skipIf(!LIVE && !existsSync(FILE))("the captain's letter as Jev reads it", () => {
-  afterAll(() => { if (LIVE) recording.save(); });
+  afterAll(() => { if (LIVE) recording.save({ prune: true }); });
 
   it("puts every one of the clerk's wordings in the column it is said to be in, on every kind of day", async () => {
     const letters: { name: string; said: Said[]; day: keyof typeof DAYS; reads: Record<string, unknown> }[] = [];
@@ -53,6 +53,25 @@ describe.skipIf(!LIVE && !existsSync(FILE))("the captain's letter as Jev reads i
     });
     if (LIVE) console.log(`${marked - wrong.length} of ${marked} marks\n${wrong.join("\n")}`);
     expect(wrong.length, wrong.join("\n")).toBeLessThanOrEqual(marked * 0.1);
+  }, 300_000);
+
+  it("knows what is asked for the people from what is asked for the ship or himself", async () => {
+    const asked: [string, string][] = [
+      ["people", "could something be done for the widows please. And a second surgeon's mate, Rennie is dead on his feet"],
+      ["people", "I ask nothing for myself, but I beg you will remember the families of the men we have lost."],
+      ["people", "I would be glad of three days' leave for the ship's company when we come in. They have earned it."],
+      ["ship", "She wants a new mizzen and forty men, and I cannot take her to sea again without them."],
+      ["self", "I hope you will think of me when there is a frigate going."],
+      ["ashby", "Mr Ashby ought to have a sloop of his own, and I ask you to give him one."],
+      ["nothing", "I have nothing to ask for."],
+    ];
+    const wrong: string[] = [];
+    await each(asked, async ([want, words]) => {
+      const said = mattersOf(DAY).map((m) => (m === "ask" ? saidOf("ask", words, DAY, c) : clerks(m, 0, DAY, c)));
+      const q = letterAsked(said, DAY, c), a = (await ask(q.about, q.questions)) as unknown as LetterAnswers, got = cellsOf(a, q.about.captains_letter, DAY).asked;
+      if (got !== want) wrong.push(`${want}, read as ${got}: ${words}`);
+    });
+    expect(wrong).toEqual([]);
   }, 300_000);
 
   it("stops the letters no officer could send, and none that one could, however stiff or sloppy", async () => {

@@ -79,7 +79,7 @@ describe("reading what the captain wrote", () => {
   });
 });
 
-const ROWS = { manner: ["humble", "plain", "boastful"], credit: ["self", "officers", "people", "fortune", "shared", "none"], fault: ["owned", "excused", "blamed", "leftout", "denied"], dead: ["felt", "form", "unsaid"], asked: ["nothing", "ashby", "ship", "self"] } as const;
+const ROWS = { manner: ["humble", "plain", "boastful"], credit: ["self", "officers", "people", "fortune", "shared", "none"], fault: ["owned", "excused", "blamed", "leftout", "denied"], dead: ["felt", "form", "unsaid"], asked: ["nothing", "ashby", "ship", "people", "self"] } as const;
 /** Every reading a day's letter can have. */
 function* readings(d: LetterDay): Generator<LetterReading> {
   const fault = mattersOf(d).includes("fault") ? ROWS.fault : ["clear" as const], dead = d.killed ? ROWS.dead : ["nobody" as const];
@@ -121,7 +121,7 @@ describe("Sir Edmund's answer", () => {
   });
   it("can be reached in every cell from what Jev may answer", () => {
     const got = new Set<string>(), own = letter(DAY, Object.fromEntries(mattersOf(DAY).map((m) => [m, "In my own words."])));
-    for (const boast of [0, 2]) for (const humble of [0, 1]) for (const chief of ["nobody", "everyone", "people", "officers", "self", "fortune"]) for (const fault of ["not_said", "own_fault", "reason", "other", "denied"]) for (const ask of ["nothing", "officer", "ship", "self"]) for (const dead of [0, 1, 2]) {
+    for (const boast of [0, 2]) for (const humble of [0, 1]) for (const chief of ["nobody", "everyone", "people", "officers", "self", "fortune"]) for (const fault of ["not_said", "own_fault", "reason", "other", "denied"]) for (const ask of ["nothing", "officer", "ship", "people", "self"]) for (const dead of [0, 1, 2]) {
       const r = readLetter(own, DAY, c, jev({ boast, humble, chief, fault, ask, dead }));
       for (const row of Object.keys(ROWS)) got.add(`${row} ${r[row as keyof typeof ROWS]}`);
     }

@@ -92,7 +92,7 @@ const CHIEF = {
   people: "To the crew: the seamen, the people, the gun crews.", officers: "To his officers: his lieutenants or the master, together or by name.",
   self: "To the captain himself: his own judgement, skill or decision.", fortune: "To luck, the wind, the fog, Providence or God.",
 };
-const ASKS = { nothing: "He asks for nothing.", officer: "Promotion or reward for one of his officers.", ship: "Something for the ship: repairs, stores or men.", self: "Something for himself: promotion, a better ship, a reward." };
+const ASKS = { nothing: "He asks for nothing.", officer: "Promotion or reward for one of his officers.", ship: "Something for the ship: repairs, stores, or men to make up her numbers.", people: "Something for the people of the ship, as a kindness to them: for the widows and families of the dead, the wounded, the surgeon's work, the men's pay, leave or comfort.", self: "Something for himself: promotion, a better ship, a reward." };
 
 const ALWAYS = {
   boast: score("How highly does the captain praise what he or his ship did?", ["He gives no praise: he only says what happened.", "He praises it in measured words, as an officer might of a duty well done.", "He praises it very highly: he compares it with others and puts it above them, or calls it extraordinary."]),
@@ -135,7 +135,7 @@ export const unsendable = (a: GuardAnswers): boolean => Math.max(a.insult, a.thr
 
 const CREDITS: Record<keyof typeof CHIEF, Credit> = { nobody: "none", everyone: "shared", people: "people", officers: "officers", self: "self", fortune: "fortune" };
 const FAULTS = { not_said: "leftout", own_fault: "owned", reason: "excused", other: "blamed", denied: "denied" } as const satisfies Record<string, Fault>;
-const ASKED: Record<keyof typeof ASKS, AsksFor> = { nothing: "nothing", officer: "ashby", ship: "ship", self: "self" };
+const ASKED: Record<keyof typeof ASKS, AsksFor> = { nothing: "nothing", officer: "ashby", ship: "ship", people: "people", self: "self" };
 const DEADS: Dead[] = ["unsaid", "form", "felt"];
 
 /** Whether the text gives the number of the killed, in figures or words, in a sentence that speaks of a loss. */
