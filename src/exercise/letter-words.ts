@@ -100,14 +100,14 @@ export const CLOSE = "I have the honour to be, Sir, your most obedient humble se
 export function kittoAsks(m: Matter, d: LetterDay, c: Career): string {
   const w = wrongOf(d), ashby = short(c, "first-lieutenant");
   switch (m) {
-    case "telling": return easy(d) ? "Mr Kitto, your clerk, has put on a clean stock for it. \"I have made three beginnings from the log, sir. They are all true. Or if you would sooner say it yourself, I can write as fast as you can talk.\"" : "Mr Kitto, your clerk, has ruled his lines and mended two pens. \"I have it three ways from the log, sir. Or if you would sooner say it yourself, I can write as fast as you can talk.\"";
+    case "telling": return easy(d) ? "Mr Kitto, your clerk, has put on a clean stock for it. \"I have made three beginnings from the log, sir. They are all true. Or if you would sooner say it yourself, I can write as fast as you can talk.\"" : "Mr Kitto, your clerk, has mended two pens, and tried them on his thumb. \"I have it three ways from the log, sir. Or if you would sooner say it yourself, I can write as fast as you can talk.\"";
     case "credit": return easy(d) ? "\"They will want somebody to thank for it, sir,\" says Mr Kitto. \"It makes a better paragraph if there is somebody.\"" : d.struck.length ? "\"And to whom is it owing, sir? They do look for that part first.\"" : "\"And what is to be said of the people, sir? Something is generally said.\"";
     case "fault": return w!.kind === "colours" ? "Mr Kitto looks at his pen. \"There is the matter of the colours, sir. It is in the log.\""
       : w!.kind === "away" ? `"Then there ${w!.many ? "are" : "is"} the ${w!.many ? w!.name : rigged(d, w!.name)}, sir." He does not look up. "${w!.many ? "They are" : "She is"} in the log. ${ashby} keeps the log."`
       : w!.kind === "retaken" ? `"Then there ${w!.many ? "are" : "is"} the ${w!.name}, sir, that we had, and have not." He does not look up. "${w!.many ? "They are" : "She is"} in the log."`
       : w!.kind === "unboarded" ? `"${w!.many ? "They" : "She"} struck, sir, and I have nothing here to say that we went and took ${w!.many ? "them" : "her"}. It is in the log that we did not."`
       : `"There ${w!.many ? "are" : "is"} the ${w!.name}, sir, that struck, and then thought better of it. It is in the log."`;
-    case "dead": return easy(d) ? `Mr Kitto looks at Mr Rennie's list, and then for somewhere else to look. "${cap(numberWords(d.killed))}, sir. At Plymouth they will call it a small number."` : `Mr Kitto puts Mr Rennie's list straight on the table, with one finger. "${cap(numberWords(d.killed))}, sir. The usual thing is to give the number."`;
+    case "dead": return easy(d) ? `Mr Kitto looks at Mr Rennie's list, and then for somewhere else to look. "${cap(numberWords(d.killed))}, sir. At Plymouth they will call it a small number."` : `Mr Kitto has Mr Rennie's list under his hand, and keeps it there. "${cap(numberWords(d.killed))}, sir. The usual thing is to give the number."`;
     case "ask": return easy(d) ? "\"It is a good letter to ask for something on, sir, if there is anything you want. One does not always have so good a one.\"" : "\"And will you be asking for anything, sir? It is the last place for it, and the usual one.\"";
   }
 }

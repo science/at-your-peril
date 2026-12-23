@@ -359,7 +359,7 @@ export function eveningFrame(e: Evening): EveningFrame {
     case "seal": 
       f.lines = ["Mr Kitto brings it back in a hand that makes it look like somebody else's letter. The rest of it is for you to do."];
       f.steps = [
-        { act: "Fold it", words: "In three, with the writing inward." },
+        { act: "Fold it", words: "Folded as letters to admirals are folded, with twice the care of any other." },
         { act: "Melt the wax", words: "The stick held to the candle, and let run." },
         { act: "Put your seal to it", words: easy(d) ? "The seal came with the commission, and is no older. It has done nothing till now but shut up requests for cordage." : "The seal came with the commission, and is no older. This is the first use you have made of it for anything that mattered." },
         { act: "Turn it over, and direct it", words: "" },

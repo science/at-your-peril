@@ -601,7 +601,7 @@ addEventListener("keydown", (e) => {
 $("mute").onclick = () => { sound.mute(!sound.muted); $("mute").textContent = sound.muted ? "Sound off" : "Sound on"; $("mute").setAttribute("aria-pressed", String(sound.muted)); };
 $("read").onclick = () => { const p = $("plain"); if (inInn()) p.querySelector("pre")!.replaceChildren(...(frame.log?.length ? Talk.log(frame) : ["Nothing has been said yet."])); p.hidden = !p.hidden; if (!p.hidden) p.focus(); $("read").textContent = p.hidden ? (inInn() ? "What was said" : "Words") : "Back"; $("read").setAttribute("aria-pressed", String(!p.hidden)); };
 
-const STEPS = [["Fold it", "In three, with the writing inward."], ["Melt the wax", ""], ["Put your seal to it", ""], ["Turn it over, and direct it", ""]].map(([act, words]) => ({ act: act!, words: words! }));
+const STEPS = [["Fold it", "Folded as letters to admirals are folded, with twice the care of any other."], ["Melt the wax", ""], ["Put your seal to it", ""], ["Turn it over, and direct it", ""]].map(([act, words]) => ({ act: act!, words: words! }));
 const page = { $, button, lines, onward, say };
 const desk = new Desk(captainFont as unknown as StrokeFont, HANDS.captain, letterInk, page), talk = new Talk(page);
 

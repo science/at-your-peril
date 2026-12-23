@@ -41,7 +41,7 @@ export const PLACE = "The Fountain, Plymouth Dock, January 1797";
 
 export function arriving(s: TalkState): string[] {
   return [
-    `The Fountain gives its captains the upstairs room, for the window. The Hamoaze is laid out under it like a chart: the ships in ordinary, the sheer hulk, and in the middle of everything the Ramillies, with Sir George Lydford's flag at the mizzen. The ${s.ship} lies off by the sheer hulk, with her topmasts down, looking like something the flagship has dropped.`,
+    `The Fountain gives its captains the upstairs room, for the window. The Hamoaze is laid out under it like a chart: the ships in ordinary, the sheer hulk, and, larger than seems necessary, the Ramillies, with Sir George Lydford's flag at the mizzen. The ${s.ship} lies off by the sheer hulk, with her topmasts down, looking like something the flagship has dropped.`,
     "Mr Ashby is there before you. He has taken the end of the table, where he need not look at the flagship unless he turns his head, and he has not touched his wine.",
   ];
 }
@@ -188,7 +188,7 @@ export const REPLIES: Record<Exclude<Act, "asks">, { none: (s: TalkState) => str
   },
   promises: {
     step: (s) => by(s, "He opens his mouth, and shuts it, and drinks off half his wine. \"Thank you, sir,\" he says, when it has gone down.", "\"Thank you, sir.\" He is looking at your hands, as if you might have the letter in them."),
-    flag: (s) => by(s, "\"You would do that, sir?\" He puts the letter straight with the edge of the table. \"I had not thought of its being made easy.\"", "\"That is handsome, sir,\" he says carefully. \"I should not like to be a trouble to anybody.\""),
+    flag: (s) => by(s, "\"You would do that, sir?\" He turns the letter a little on the table, and turns it back. \"I had not thought of its being made easy.\"", "\"That is handsome, sir,\" he says carefully. \"I should not like to be a trouble to anybody.\""),
     // Money for the three at Bideford, whichever way he goes.
     money: (s) => by(s, "He does not say anything to that. He looks for his handkerchief, and finds it, and only looks at it. \"They will want to know who to thank, sir,\" he says at last. \"They will write.\"", "\"I could not take it, sir,\" he says, much too quickly; and then, \"I do not know that I can afford not to.\""),
     none: (s) => by(s, "\"Then I am easier than I was, sir. I do not know that I am any wiser.\"", "\"Yes, sir. I will remember you said so.\""),
@@ -234,8 +234,8 @@ export const HARBOUR = [
   "A gun goes in the dockyard for no reason that anyone explains.",
   "Somebody on the sheer hulk is singing, and somebody else is asking him not to.",
   "The flagship's bell strikes, and every ship in the Hamoaze agrees with her, one after another, in order of seniority.",
-  "The girl comes in to see to the candle, looks at the two of you, and goes out again on her toes, as if somebody were ill.",
-  "The tide has turned. All the ships have begun, very slowly, to look the other way.",
+  "The girl comes in to trim the candle, looks at the two of you, and goes out again on her toes, as if somebody were ill.",
+  "The tide has turned. Mr Ashby looks out at it, as another man would look at a clock.",
 ];
 
 // ── What may be looked at ────────────────────────────────────────────────────
@@ -254,7 +254,7 @@ export function thingsAt(s: TalkState, offered: boolean, lit: boolean, end?: End
   out.push({ id: "chair", name: end ? "his chair" : "Mr Ashby's chair", words: end === "flag" ? "He set it square to the table before he went." : end === "hurt" ? "He has left it as it was when he stood up. It is the only untidy thing you have known him do." : end ? "It is pushed back, and nobody is in it." : "At the end of the table, side-on to the window. There were five others to choose from." });
   out.push({ id: "settle", name: "the settle", words: "Oak, and made by somebody who did not hold with sitting. Captains wait on it for news of their ships." });
   out.push({ id: "spyglass", name: "a spyglass", words: `The landlord's, for the use of captains. Through it the ${s.ship} looks a good deal nearer, and no better.` });
-  out.push({ id: "window", name: "the window", words: end === "flag" ? "The Ramillies has her topsails loosed. She was always going to look well doing it." : `The Hamoaze, with everything in it. The Ramillies is in the middle. The ${s.ship} lies off by the sheer hulk, if you know where to look.` });
+  out.push({ id: "window", name: "the window", words: end === "flag" ? "The Ramillies has her topsails loosed. She was always going to look well doing it." : `The Hamoaze, with everything in it. The Ramillies is the one you see first, and is meant to be. The ${s.ship} lies off by the sheer hulk, if you know where to look.` });
   return out;
 }
 
