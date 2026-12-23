@@ -37,7 +37,9 @@ Status: **the user's interview held 2026-12-22 ("What the user decided" below); 
    how his own people see him.
 10. **Mr Ashby decides for himself, moved by the captain.** He comes leaning one way, can surprise, and can leave hurt.
 11. **The trial of Jev is approved, up to $1.**
-12. **Finished pictures of approved rooms go in the repository;** raw renders never.
+12. **Mr Ashby's talk is in an inn at Plymouth Dock, by the window,** with the harbour below (T208). The flagship he has been
+    offered may lie in view, or get under way while he makes up his mind.
+13. **Finished pictures of approved rooms go in the repository;** raw renders never.
 
 ## The idea in one paragraph
 
@@ -84,7 +86,7 @@ more than either: a boast with the lugger's escape left out; the credit given aw
 
 - **The *Gazette*:** plain or fairly shared, and nothing denied, is printed whole; boastful is cut down by the
   Admiralty's Secretary; denied is not printed. An officer named in print is nearer his step, and that is what brings
-  Mr Ashby to the cabin.
+  Mr Ashby to ask for a word.
 - **What he is given next:** Sir Edmund's regard and whether he trusts the captain's word set the next mission's terms:
   men and boats lent or refused, a free hand or close orders, a quick refit or a slow one.
 - **The truth coming out:** a matter left out or denied is kept as an open thread. It reaches Sir Edmund later by a
@@ -168,7 +170,7 @@ moments bring a change to the world with them.
 
 ### The first lieutenant's scene
 
-Mr Ashby has read the letter and the *Gazette*. He does not know what he wants, and says so late or not at all.
+In the inn above the dockyard. Mr Ashby has read the letter and the *Gazette*. He does not know what he wants, and says so late or not at all.
 
 - **What pulls on him:** ambition, loyalty to the ship, doubt of himself, and money at home. Their starting strength
   comes from the career: his regard, whether the letter praised him, how the day went, the men lost.
@@ -221,7 +223,7 @@ humility.
   evening scene's cabin.
 - **W4. In the career:** the evening after the first command, from any day's real result, in the game and not beside it.
 - **W5. The conversation,** after a second trial of its questions, in the terminal first, with Mr Ashby's scene whole.
-- **W6. Mr Ashby in the cabin:** the same room, by day, with him in it.
+- **W6. Mr Ashby in the inn** (T208): the second room, with him at the table.
 - **W7. The next scenes,** by the user's choice.
 
 W0 to W2 need no pictures and could be one session's work; W3 and W6 are the page's.

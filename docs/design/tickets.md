@@ -2707,6 +2707,40 @@ The user has seen the cabin scene, likes it, and wants it better by T200. It com
   fine hand (the user). The ink itself stays as it is.
 - The terminal goes on playing all of it.
 
+### T208. The inn: a second room, with a live harbour in its windows (the host agent, after T207's editing trial) (the user, 2026-12-22)
+
+The user: "I want to be sure the pub is another location along with the cabin. I think we might just have (for now) a single pub with different exterior scenes (or maybe move a
+bit of the furniture around to make it seem different without full re-renders)... looking down on the bay with warships moving about and dockyard activity typical of the period.
+Maybe on a loop, where a ship heads out to sea, and then after a while another ship of identical nature returns and docks in the exact spot". Asked, the user chose **Plymouth, above the
+dockyard**, and **Mr Ashby's talk in the inn, by the window** (`in-your-own-words.md`, W5 and W6).
+
+**Why not Portsmouth first:** its waterside is a low spit, and Portsdown Hill, the high ground, is miles inland. A Portsmouth window at the water's edge, ships close
+to, may come later behind the same room.
+
+**How the window is made** (the coordinator's proposal; the trial decides):
+- **Drawn live, not filmed.** The new naval view's sky, sea and ships behind the room's open windows, as the evening scene already puts the sea in the shot hole. A film's light and weather are
+  fixed, and it would outweigh every other picture in the repository.
+- **On rails, not agents.** A written timetable gives each vessel's place, heading and sail as a function of the time and nothing else, so it can be entered at any moment and tested.
+  No game world runs, and nothing draws from the game's chance.
+- **The loop is the user's:** a ship casts off her mooring, makes sail and goes out; later one like her comes in to the same mooring. At four knots she makes about 600 m in five
+  minutes, so make the round twenty minutes or more, at true speeds, going out on the ebb and coming in on the flood.
+- **What moves:** men-of-war at moorings, ships in ordinary (laid up, masts out or housed), a sheer hulk, boats under oars, a hoy, a lighter; smoke from the yard. All from period views.
+- **Old window glass,** small panes with a little waviness, hides what the harbour lacks.
+
+**The room:** one room, with separate light for the window, the fire and the candles, so that morning, evening, night and rain need no new render. Two or three things that
+can be moved or changed (a table, the settle, a screen, what is on the wall) rendered as patches, so the room is not the same twice.
+
+**The inn is invented,** on the rising ground at Plymouth Dock. Check against period charts and views that from there one sees the moorings in the Hamoaze and the dockyard, and ships
+going out by the narrows; if one place cannot see all of it, say which place sees most. `interlude.ts` now has the Fountain on the Barbican, which looks on another harbour: settle the name.
+
+**In steps:**
+1. The sight lines and the period views: a page, with a plan drawn to scale.
+2. The harbour alone, in the browser, from the inn's height, with one ship going out and one coming in, timed on the card and on the processor.
+3. The room blocked out in grey with the harbour in its windows. **The user sees this before the real room is made.**
+4. The room finished, and the moved furniture.
+
+No people's faces, as in the cabin: Mr Ashby is a coat, hands, a hat on the table, a figure against the light. He must still seem to be there; try it at step 3.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
