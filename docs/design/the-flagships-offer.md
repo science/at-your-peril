@@ -1,6 +1,15 @@
 # The flagship's offer: Mr Ashby at the inn, straight after the convoy (T210)
 
-**Status:** a plan, 2026-12-23, from the user's direction of that morning. It waits for the user's answers to the questions at the end.
+**Status:** a plan, 2026-12-23, from the user's direction of that day. Two questions are still the user's (at the end); nothing is built. It goes with T212 (the convoy moves to October) and T213 (the visit to the admiral), which come before it in the story.
+
+## Decided by the user since (2026-12-23)
+
+- **The convoy moves to the middle of October 1796,** to join on to the landing of 28 to 30 November (T212). Autumn also suits the gale and the fog better.
+- **The admiral's reply gives no orders. It sends for the captain,** and the visit to him is a scene to be played (T213). He gives the service there, and the day to be at Jersey.
+- **The inn comes while the ship is refitted and victualled,** when there is nothing to do but keep the yard to its work and wait for the day. The inn is drawn for a winter dusk.
+- **The captain may refuse to spare him.** Mr Ashby then stays, does his duty and no more, and remembers it.
+- **A warm friend writes a friendly letter, with no private news in it. A cooler one does not write,** and nothing says so: the player infers it, if they notice at all.
+- **The finished pictures are the look of the game,** and may be public.
 
 ## The user's direction, in short
 
@@ -17,15 +26,15 @@
 
 ## When and where
 
-May 1796, a few days after Sir Edmund's answer to the letter, and before the summer's cruising and the refit (`interlude.ts`: after "letters", before "dockyard"). The Fountain at Plymouth Dock, with the room, the harbour and the
-pictures as they are. The *Ramillies* is the flagship in the window. In May the light lasts longer, so the hour is later, and nothing in the words may speak of winter.
+The third week of November 1796, in this order: the convoy in the middle of October, and the letter that evening; three weeks at Plymouth, and the reply; the admiral, the same day (T213); the refit, about two weeks, with this talk in it and the
+dockyard's scenes; Jersey by the 24th. The Fountain at Plymouth Dock, with the room, the harbour and the pictures as they are: they are already a winter's afternoon going into dusk.
 
 ## The letter, changed
 
 - The clerk no longer has a wording that asks for Mr Ashby's step. In its place is one that asks for something for the ship or the people.
 - A captain who asks for it in his own words is answered, and refused, once: Sir Edmund remarks how lately the captain got his own. It does nothing else, and does not spoil the offer.
-- The reading already knows which officers the letter names, and whether with praise or with blame. What is new is that **the naming has a consequence the player can see**: Sir Edmund's answer says that he has written a name down, and
-  why he wanted one.
+- The reading already knows which officers the letter names, and whether with praise or with blame. What is new is that **the naming has a consequence the player can see**: Sir Edmund's reply says that he has written a name down, and at the
+  visit he asks the captain what kind of officer Mr Ashby is.
 
 **Who is named, and what follows:**
 
@@ -51,7 +60,7 @@ question for Jev is that plain: is he speaking of what is good for Mr Ashby, or 
 - **He goes, a friend.** The captain spoke for Mr Ashby's good, or helped him to his own mind.
 - **He goes, cooler.** The captain pressed him to stay for the captain's sake. He is civil. He will answer a letter, and not put himself out.
 - **He stays, gladly.** He was asked, and not leaned on, or found for himself that he would sooner be where he is.
-- **He stays, because he was not spared** (question 2).
+- **He stays, because he was refused.** He does his duty and no more. The ship keeps his skill and loses his good will, and there is no friend in the flagship.
 
 **Mr Lisle is spoken of in the talk,** because he is the price of it: whoever hears it should know that the man who moves up is twenty-two and has never kept a ship in order.
 
@@ -60,7 +69,8 @@ question for Jev is that plain: is he speaking of what is good for Mr Ashby, or 
 - **If he goes:** Mr Lisle is first lieutenant, with his poor skill (`skill: -1`, which counts today only with the ship's company in action on, `--nerve`). A new second lieutenant joins, a stranger: Mr William Sayle, already written as a
   stand-in on the branch of the worktree ashby-career. Mission 2 needs a lieutenant who speaks French to go ashore, and that is Mr Lisle: the scenes must look for the man, and not for the post.
 - **Mr Ashby in the flagship** is kept among the people ashore (`followedBy` in `ashby.ts` on that branch does it), as a friend or a cooler one.
-- **What a friend there is worth:** news before it is official, or a favour asked once. A cool one gives the news, and not the favour. Question 3 is whether the first of these is built now.
+- **What a friend there is worth:** for now, a letter. If they parted warmly he writes, some weeks on, as a friend and with nothing in it that the captain could use. If they parted coolly no letter comes, and the game does not remark on it. What he
+  may do later (a favour, or news before it is official) is for later missions, and the career keeps which he is.
 - **If he stays:** he owes the captain nothing and the captain owes him something, and the ship is as good as she was.
 
 ## What becomes of the talk already built
@@ -75,12 +85,13 @@ machinery that branch made (the talk opened from the career, his going, the man 
 3. **F3. Jev's new question** tried on forty written lines (cents; within what the user approved, and run by the coordinator).
 4. **F4. The words,** by the rules of T211 for the narrator, and every path played in a test.
 5. **F5. The pages:** the letter leads on to the inn, with no change to the pictures but the hour.
-6. **F6. The career:** after "letters" and before "dockyard"; Mr Lisle moved up; the friend kept.
+6. **F6. The career:** after the visit to the admiral, during the refit; Mr Lisle moved up; the friend kept, and his letter if he is a warm one.
 7. **F7. Players:** test agents play it, and then the user.
 
 ## Decided here (for the user to overrule)
 
-- Mr Ashby brings the offer himself, as now. Sir Edmund's answer has told the captain that a name was written down, so the player sees the two joined.
+- Mr Ashby brings the offer himself, as now. The reply and the visit have told the captain that a name was written down, so the player sees them joined.
+- **The *Ramillies* is Sir Edmund's own flagship.** The game had two admirals in port and one flagship without a name. With one, the man who read the letter is the man who makes the offer, and a friend in his ship is near somebody the captain deals with.
 - He is to be the *Ramillies*'s third lieutenant, and not the admiral's flag lieutenant, which is another post.
 - That the pay is the same is the user's word. A search did not confirm the figures for 1796; Mr Ashby says only that the pay is no more.
 - If the first command was skipped, there is no letter. He is taken as named, and the offer is made.
@@ -88,5 +99,4 @@ machinery that branch made (the talk opened from the career, his going, the man 
 ## Questions for the user
 
 1. When the letter does not name him, is there a talk?
-2. May the captain refuse to spare him?
-3. Is a first use of the friend in the flagship built now?
+2. Is Mr Ashby seen in his chair, or is it left empty? (The user wishes to talk this over.)

@@ -2780,15 +2780,35 @@ the secret agent assignment. So really there are two events: the one you created
 immediately after the convoy action." The letter no longer asks for his promotion. Whether it names him decides whether the flagship offers him a place, as her third lieutenant. He goes, and the captain has a friend
 near the admiral and a lesser first lieutenant; or he stays, and the ship is the better for it; pressed too hard to stay, he goes and is cooler.
 
-**The plan:** `the-flagships-offer.md`, F1 to F7, with three questions for the user. **The talk of January 1797 stays as it is, joined to no mission** (it was to come between missions 2 and 3; it does not).
+**The plan:** `the-flagships-offer.md`, F1 to F7. Answered since: the captain may refuse to spare him; a warm friend writes a friendly letter, a cooler one none. Open: whether there is a talk when the letter does not name him, and whether he is seen in his chair. **The talk of January 1797 stays as it is, joined to no mission** (it was to come between missions 2 and 3; it does not).
 
 ### T211. The narrator's voice (the host agent reads and proposes; the coordinator puts it in) (the user, 2026-12-23)
 
 The user: "some of the language is very "AI sounding" and I'm hoping to excise it. A lot of the language in the letters is fine ... I think it's when you are in descriptive/narrator mode that you are using AI
 speak. When you are writing dialog or letters, I think you are in period voice that works much better; and is even poignant and moving at times (so keep that stuff)." What jarred most was the opening in the cabin.
 
-**To do:** every narrator's line in the letter and the talk read, and those that have the fault written again, from the manner of period letters and journals and of Dickens (`docs/references/period-language.md`). The dialogue and
-the letters stay. What to look for goes into that note, for every scene written afterwards. T210's words are written by it from the start.
+**The voice is settled** (the user, the same day): `docs/references/narrator-style-guide.md`, eight rules with examples from period writers and from Dickens, Stevenson and Conrad. Every scene written from now on is written by it.
+What was ours alone was the chopping: ten words to a sentence against their twenty-four and more.
+
+**To do:** the lines in `docs/review/narrator-lines.md` go into `evening.ts`, `letter-words.ts` and `talk-words.ts`. The user has read and settled the opening, the fair copy and the passage before the seal; the others they have not
+yet read one by one. With T212 "in two years aboard", "since the first Monday" and the hours want checking against the career. Then the same reading of the other scenes (`interlude.ts`, `jersey.ts`, `service-close.ts`, the intro), which nobody has gone over.
+The dialogue and the letters stay.
+
+### T212. The convoy moves to the middle of October 1796 (the user, 2026-12-23)
+
+The user: "Fine to change the first-command mission to attach it better to the second (b/c the second needs weather and moon alignment - but also yes, October seems better for a gale and fog)."
+
+**What it touches:** the commission (14 April) and the first orders (18 April); the letter, the reply and the *Gazette*; daylight in the first command (sunrise near half past six, sunset near five, so about ten and a half hours); any line that speaks of spring or
+summer; "By seven" in the cabin, when it is dark; `interlude.ts`, whose dockyard opens on a summer's cruising and an August refit; the talk of January 1797, which says "last spring's". **Measure before and after:** the hours of light may move par and the
+escorts' play, and so may the season's weather if the level draws any. Saves made before it must still open.
+
+### T213. The visit to the admiral, a scene to be played (the coordinator; the picture of the great cabin the host agent) (the user, 2026-12-23)
+
+The user: "if we get to visit the admiral, that's great, I didn't realize. We can leave that scene and the letter just says "you are to call on me at your earliest convenience" ... So you can leave the orders off the letter and let's have an admiral rpg scene."
+
+Sir Edmund's reply ends by sending for the captain, in words that go by the day. The scene is built from "The flagship" (`interlude.ts`), with the talk's engine and about five exchanges: what he thinks of the letter, what kind of officer Mr Ashby is (if
+the letter named him), the service at Jersey, what the captain may ask for, and the written orders. The sketch, with the ends of the letter and the orders, is `docs/review/the-admirals-orders.md`. **It wants a plan of its own**, with its grid, before it is built.
+A finished picture of the great cabin needs the image model, and new money, which is the user's to give.
 
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 

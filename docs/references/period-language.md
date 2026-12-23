@@ -7,6 +7,8 @@ writing a new line.
 
 Compiled 2026-12-04.
 
+This note is for what people say. For the voice that sets a scene and tells what happens in it, see `narrator-style-guide.md`.
+
 ## How to read this file
 
 - Each excerpt is quoted verbatim from the online text linked after it. The words, spelling

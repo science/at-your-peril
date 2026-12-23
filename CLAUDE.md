@@ -287,6 +287,7 @@ entry there, and here change only the line it changes.
   are read by Jev alone by default, the model tier frozen behind `--model` (T148, the user,
   2026-12-20; `jev-only-orders.md`). The game's own controls (help, status, time, the board) stay
   typed commands.
+- **The narrator's voice** (the user, 2026-12-23): every line that sets a scene or tells what happens in it is written by `docs/references/narrator-style-guide.md`; what people say, by `period-language.md`.
 - **Help and the player guide:** every player-facing change (a new order, command, rule,
   officer behaviour or option) updates its topic in `src/cli/help.ts` and its page in
   `docs/player/`, then `npx tsx src/cli/help.ts --write` regenerates
