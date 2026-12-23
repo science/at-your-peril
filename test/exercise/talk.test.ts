@@ -35,6 +35,10 @@ describe("his step asked for in the letter of the spring (the user, 2026-12-23)"
     expect(says("sent")).toMatch(/not to ask again before the new year\. It is the new year/); expect(says("refused")).toMatch(/ask him again/); expect(says()).toMatch(/^I will write to him tonight/);
   });
   it("ends as often each way as it did, for only the words are changed", () => { expect(shares(everyPath("sent"))).toEqual(shares(everyPath())); });
+  it("a letter that was never printed had nothing left out of it by the Gazette", () => {
+    const of = (letter: Talk["letter"]) => MOMENTS.letter.lines({ letter, trust: 0, killed: 0, ship: "Pelican", spring: "refused" }).join(" ");
+    expect(of("unprinted")).not.toMatch(/leaves that sort of thing out/); expect(of("named")).toMatch(/leaves that sort of thing out/);
+  });
   it("not asked for, nothing is said of it", () => { for (const { talk: t } of everyPath()) expect(all(t).map((l) => l.words).join("\n")).not.toMatch(/a step for me|new year/); });
 });
 

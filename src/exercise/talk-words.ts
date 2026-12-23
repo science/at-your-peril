@@ -68,7 +68,7 @@ export const MOMENTS: Record<MomentId, Moment> = {
       leftout: ["\"I read your letter last spring, sir. In the Gazette. We all did.\" He moves his glass an inch. \"It was a very clear account.\""],
       blamed: ["\"I read your letter last spring, sir.\" He moves his glass an inch, and then moves it back. \"I kept the log that day. So I knew the passage you meant.\""],
       unprinted: ["\"It was a pity about last spring, sir. The letter.\" He moves his glass an inch. \"The people looked for it in the Gazette for a month. I had to tell them how the thing is done, and that it was not going to be.\""],
-    })[s.letter], ...(s.spring ? [`"And you asked Sir Edmund for a step for me, sir, in the same letter. The Gazette leaves that sort of thing out. Mr Kitto told me, and has asked me not to know it. ${s.spring === "sent" ? "My name went up to their Lordships in May. I believe it is still going up." : "Sir Edmund wanted something to ask it on. I have been looking out for something ever since."}"`] : [])],
+    })[s.letter], ...(s.spring ? [`"And you asked Sir Edmund for a step for me, sir, in the same letter.${s.letter === "unprinted" ? "" : " The Gazette leaves that sort of thing out."} Mr Kitto told me, and has asked me not to know it. ${s.spring === "sent" ? "My name went up to their Lordships in May. I believe it is still going up." : "Sir Edmund wanted something to ask it on. I have been looking out for something ever since."}"`] : [])],
     says: (s) => [
       s.letter === "praised" || s.letter === "named" ? say("It was no more than the truth, Mr Ashby.", "praises", "none", "letter")
         : s.letter === "unprinted" ? say("That was my doing and not the ship's. I am sorry for it.", "owns", "none", "letter")
