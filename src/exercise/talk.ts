@@ -148,7 +148,8 @@ export function saying(before: Talk, r: TalkReading, words: string): Talk {
     answered(t, r, stung ? stateOf(t) : was);
     goOn(t);
   }
-  t.heard = spoken(t);
+  // While the matter is the same, what he said of it before the last question is still what is being answered.
+  t.heard = (t.at === before.at ? `${before.heard} ` : "") + spoken(t);
   return t;
 }
 

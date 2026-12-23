@@ -63,6 +63,13 @@ describe("how the talk goes", () => {
     expect(t.log.map((l) => l.words).join()).not.toContain(SAID_AGAIN["asks-to-stay"]);
   });
 
+  it("keeps the thread of the matter through a question, for whoever reads the next answer", () => {
+    const t = after(talk(), jest), asked = after(t, reads("asks", "none", "wine"));
+    expect(asked.at).toBe("offer");
+    expect(asked.heard).toMatch(/^.*flagship.*teaspoonful/);
+    expect(after(asked, jest).heard).not.toMatch(/teaspoonful/);
+  });
+
   it("drinks some of his wine when it is spoken of", () => {
     const t = after(talk(), jest, reads("asks", "none", "wine"));
     expect(text(t)).toMatch(/a teaspoonful of it/);
