@@ -255,6 +255,10 @@ export function thingsAt(s: TalkState, offered: boolean, lit: boolean, end?: End
   out.push({ id: "settle", name: "the settle", words: "Oak, and made by somebody who did not hold with sitting. Captains wait on it for news of their ships." });
   out.push({ id: "spyglass", name: "a spyglass", words: `The landlord's, for the use of captains. Through it the ${s.ship} looks a good deal nearer, and no better.` });
   out.push({ id: "window", name: "the window", words: end === "flag" ? "The Ramillies has her topsails loosed. She was always going to look well doing it." : lit ? `It is going dark, and the ships have hung their lamps up. The ${s.ship} shows one, which is regulations. The Ramillies has lost count.` : `The Hamoaze, with everything in it. The Ramillies is the one you see first, and is meant to be. The ${s.ship} lies off by the sheer hulk, if you know where to look.` });
+  // The ships, for a page that can point at them.
+  out.push({ id: "flagship", name: "the Ramillies", words: end === "flag" ? "They have his sea-chest to hoist in on Monday. She will not notice the weight." : lit ? "The Ramillies has every stern window lit. Somebody aboard her is giving a dinner." : "The Ramillies, seventy-four. She keeps a band, and can be heard to keep it." });
+  out.push({ id: "sloop", name: `the ${s.ship}`, words: lit ? `The ${s.ship}. She looks smaller from here, and you find you have been looking at nothing else.` : `The ${s.ship}. The dockyard has her topmasts, and has promised them for Tuesday without saying which.` });
+  out.push({ id: "hulk", name: "the sheer hulk", words: "She was a sixty-four once, and now she lifts other ships' masts in and out. It is said in the dockyard that she does it with a bad grace." });
   return out;
 }
 
