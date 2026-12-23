@@ -38,7 +38,6 @@ describe("reading what the captain wrote", () => {
     expect([0, CUTS.boast - 0.01, CUTS.boast].map((boast) => at({ boast }).manner)).toEqual(["plain", "plain", "boastful"]);
     expect(at({ humble: 0.8 }).manner).toBe("humble");
     expect(at({ chief: "self", p: 0.61 }).credit).toBe("self");
-    expect(at({ chief: "self", p: 0.59 }).credit).toBe("shared");
     expect(["not_said", "own_fault", "reason", "other", "denied"].map((fault) => at({ fault }).fault)).toEqual(["leftout", "owned", "excused", "blamed", "denied"]);
     expect([0, 1, 1.9].map((dead) => at({ dead }).dead)).toEqual(["unsaid", "form", "felt"]);
   });
@@ -119,6 +118,12 @@ describe("Sir Edmund's answer", () => {
       const said = cells.map((x) => JSON.stringify(answerTo({ ...base, [row]: x }, DAY, c)));
       expect(new Set(said).size, row).toBe(cells.length);
     }
+  });
+  it("shares the credit only when it is given away, if nobody is likely enough", () => {
+    const credit = (p: Record<string, number>, scold = 0) => cellsOf({ ...jev(), chief: { choice: Object.keys(p)[0], probabilities: { nobody: 0, everyone: 0, people: 0, officers: 0, self: 0, fortune: 0, ...p } }, "scold_first-lieutenant": scold } as unknown as LetterAnswers, "", DAY).credit;
+    expect(credit({ officers: 0.35, people: 0.28, nobody: 0.17 })).toBe("shared");
+    expect(credit({ self: 0.5, officers: 0.43 })).toBe("self");
+    expect(credit({ officers: 0.32, nobody: 0.3, people: 0.11 }, 0.9)).toBe("none");
   });
   it("answers a captain who finds fault with his first lieutenant, whose log it is, and lets the man hear of it", () => {
     const r: LetterReading = { manner: "boastful", credit: "self", fault: "owned", dead: "form", asked: "nothing", praised: [], scolded: ["first-lieutenant"], length: 90 };

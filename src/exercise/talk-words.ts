@@ -184,7 +184,7 @@ export const REPLIES: Record<Exclude<Act, "asks">, { none: (s: TalkState) => str
     step: (s) => by(s, "\"A ship of my own,\" says Mr Ashby. He tries it over again without the voice.", "\"That is good of you, sir. It would need somebody to say it to Sir Edmund.\""),
     flag: (s) => by(s, "He nods slowly. \"I had thought you would say that, sir. I had not thought I should mind.\"", "\"Yes, sir. I thought you might be able to spare me.\""),
     stay: (s) => by(s, "\"No,\" he says. \"No, that is fair, sir.\" He looks more comfortable than he has since he sat down.", "\"Stay as I am, sir. Yes. I have had some practice at that.\""),
-    none: (s) => by(s, "\"That is true, sir,\" he says, and turns it over to see what is on the other side.", "\"Quite so, sir,\" he says. \"That is how it is generally left.\""),
+    none: (s) => by(s, "\"Yes, sir,\" he says, and turns it over to see what is on the other side.", "\"Quite so, sir,\" he says. \"That is how it is generally left.\""),
   },
   promises: {
     step: (s) => by(s, "He opens his mouth, and shuts it, and drinks off half his wine. \"Thank you, sir,\" he says, when it has gone down.", "\"Thank you, sir.\" He is looking at your hands, as if you might have the letter in them."),
@@ -280,7 +280,9 @@ export const ENDS: Record<End, { lines: (s: TalkState) => string[]; after: (s: T
       `He ${wine(s)} and gets up, and for the first time he goes to the window and looks at the Ramillies. He looks at her for some time, as one looks at a large house in which somebody else lives.`,
       by(s, "\"She is slack in her main rigging, sir,\" he says. He seems very much cheered.", "\"She is slack in her main rigging, sir,\" he says. It seems to be some help to him."),
     ],
-    after: () => ["Mr Ashby was aboard before you. By the time you came up the side he had the maintopmast half way to where he wanted it, and had told Mr Lisle something about his gun crews that you have been trying to think how to say since August."],
+    after: (s) => [s.letter === "leftout" || s.letter === "blamed"
+      ? "He has written to Pendarves, and has shown you the letter, which he need not have done. It says that he is wanted where he is. He stood there while you read it, looking at the bulkhead."
+      : "Mr Ashby was aboard before you. By the time you came up the side he had the maintopmast half way to where he wanted it, and had told Mr Lisle something about his gun crews that you have been trying to think how to say since August."],
     effects: () => [
       { regard: "first-lieutenant", by: 1 }, { treatment: { kind: "kindness", cause: "Mr Ashby was offered the flagship, and stayed in her", by: 1 } },
       { ledger: { who: "first-lieutenant", kind: "he-owes", cause: "he was offered the flagship, and stayed with you" } },

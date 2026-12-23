@@ -342,7 +342,7 @@ export const TALK_QUESTIONS = {
     promises: "Undertaking to do something himself for Mr Ashby: to write, to recommend him, to give or lend money.",
     "asks-to-stay": "Asking Mr Ashby outright, as a request and not an order, to stay in the ship; or telling him he is wanted there.",
     orders: "Giving an order, or flatly refusing him leave to go.",
-    "puts-off": "Putting the matter off, or bringing the talk to an end without an answer.",
+    "puts-off": "Putting the matter off, not caring which way Mr Ashby decides, or bringing the talk to an end without an answer.",
     praises: "Praising Mr Ashby or his work, or thanking him.",
     "takes-back": "Saying that he did not mean the good he has said or written of Mr Ashby, or going back on a promise made to him.",
     owns: "Admitting a fault of the captain's own, or saying he is sorry for something the captain did.",

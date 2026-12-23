@@ -315,7 +315,7 @@ describe("the captain's own words, by a reader", () => {
   it("stand unread when nobody can read them", async () => {
     expect(await hear(talk(), "Well?", readerOf(askNobody))).toBeNull();
   });
-  it("read as they were marked in the trial, by its real answers (47 acts and 48 pushes of 52)", async () => {
+  it("read as they were marked in the trial, by its real answers (47 acts and 49 pushes of 52)", async () => {
     let acts = 0, pushes = 0;
     for (const l of trial) {
       const r = await readerOf((async () => l.a) as Ask)(talk("leftout"), l.text);
@@ -324,7 +324,7 @@ describe("the captain's own words, by a reader", () => {
     }
     expect(trial).toHaveLength(52);
     expect(acts).toBeGreaterThanOrEqual(47);
-    expect(pushes).toBeGreaterThanOrEqual(48);
+    expect(pushes).toBeGreaterThanOrEqual(49);
   });
   it("read by rule: a threat, a refusal, a thing put off that is advice, and what cannot be placed", () => {
     const base = trial.find((l) => l.a.act.choice === "advises")!.a;

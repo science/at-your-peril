@@ -182,6 +182,10 @@ export function wordingsOf(m: Matter, d: LetterDay, c: Career): [Wording, Wordin
 export const KITTO_COUNTS = (killed: number, given: number) => `Mr Kitto lifts his pen off the paper. "Mr Rennie has ${numberWords(killed)}, sir," he says. "You have given me ${given ? numberWords(given) : "none"}."`;
 export const KITTO_LOG = "Mr Kitto lifts his pen off the paper. \"It is in the log that nobody went, sir,\" he says. \"Mr Ashby wrote it down at the time.\"";
 
+/** Of a slip of the pen, and of a sentence left in the middle. */
+export const KITTO_BARE = (words: string) => `Mr Kitto turns his paper to the light. "I have '${words}' here, sir," he says, "and nothing else."`;
+export const KITTO_HUNG = (last: string) => `Mr Kitto waits with his pen up. "'${last[0]!.toUpperCase()}${last.slice(1)}', sir?" he says.`;
+
 /** What Mr Kitto lets be seen as he takes down the captain's own words: each once in a letter, and the first here that fits. */
 export type Notice = "sharp" | "coarse" | "strange" | "dead" | "long" | "short" | "own";
 export const KITTO_NOTICES: Record<Notice, string> = {

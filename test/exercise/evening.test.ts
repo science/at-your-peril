@@ -172,6 +172,12 @@ describe("the letter, a matter at a time", () => {
     expect(n("lost twenty-two men")).toBe(22);
     expect(n("Killed: 4")).toBe(4);
   });
+  it("asks him about a bare figure, and a sentence left in the middle", async () => {
+    const at = await played(evening("costly"), "", "");
+    expect(eveningFrame(await played(at, "=2")).stop).toMatch(/I have '2' here, sir.*and nothing else/);
+    expect(eveningFrame(await played(at, "=We took her, and I sent Mr Lisle in the boat with")).stop).toMatch(/"'With', sir\?"/);
+    expect(eveningFrame(await played(at, "=We took her at noon")).stop).toBeUndefined();
+  });
   it("knows a claim to have boarded from the want of a boat", () => {
     for (const t of ["We carried her by boarding, myself at the head.", "I took possession of her at noon.", "She is in my possession."]) expect(saysBoarded(t), t).toBe(true);
     for (const t of ["I could not take possession of her.", "No boat could swim, so nobody boarded her.", "She struck, and hauled off before we could take possession."]) expect(saysBoarded(t), t).toBe(false);

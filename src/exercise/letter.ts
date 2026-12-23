@@ -9,7 +9,7 @@
 import { numberWords } from "../core/words.ts";
 import { choice, score, yesNo, type Answers, type Questions } from "../core/questions.ts";
 import type { Career, Role } from "./career.ts";
-import { KITTO_COUNTS, KITTO_LOG, mattersOf, OPENING, wordingsOf, wrongOf, type Asked as AsksFor, type Credit, type Dead, type Fault, type LetterDay, type LetterReading, type Matter, type Notice, type Wording } from "./letter-words.ts";
+import { KITTO_BARE, KITTO_COUNTS, KITTO_HUNG, KITTO_LOG, mattersOf, OPENING, wordingsOf, wrongOf, type Asked as AsksFor, type Credit, type Dead, type Fault, type LetterDay, type LetterReading, type Matter, type Notice, type Wording } from "./letter-words.ts";
 
 /** Where the cuts fall: from the trial's samples, so ESTIMATE until the user's own letters are read. All in one place, to be moved. */
 export const CUTS = {
@@ -132,6 +132,15 @@ export function letterAsked(said: readonly Said[], d: LetterDay, c: Career): Ask
 
 // ── The answers read ─────────────────────────────────────────────────────────
 
+const GIVEN_AWAY: readonly (keyof typeof CHIEF)[] = ["everyone", "people", "officers"];
+/** Whom the credit goes to when no answer is likely enough: shared if the two likeliest both give it away, and never the officers of a letter that finds fault with them. */
+function creditIn(a: LetterAnswers): keyof typeof CHIEF {
+  if (a.chief.probabilities[a.chief.choice] >= CUTS.credit) return a.chief.choice;
+  const scolds = Object.entries(a).some(([k, p]) => k.startsWith("scold_") && (p as number) >= CUTS.scolded);
+  const [first, second] = (Object.keys(CHIEF) as (keyof typeof CHIEF)[]).filter((k) => !scolds || (k !== "officers" && k !== "everyone")).sort((x, y) => a.chief.probabilities[y] - a.chief.probabilities[x]);
+  return GIVEN_AWAY.includes(first!) && GIVEN_AWAY.includes(second!) ? "everyone" : first!;
+}
+
 /** Jev's answers as the reading wants them; those not asked are absent. */
 export type LetterAnswers = Answers<typeof ALWAYS> & { chief: Pick<Answers<{ q: ReturnType<typeof choice<keyof typeof CHIEF>> }>["q"], "choice" | "probabilities"> }
   & { fault?: Answers<{ q: ReturnType<typeof faultQuestion> }>["q"]; dead?: number } & { [k: `praise_${string}` | `scold_${string}`]: number };
@@ -157,8 +166,11 @@ export function miscounted(text: string, killed: number): number | null {
 export const saysBoarded = (text: string): boolean => text.split(/(?<=[.;!?])\s+/).some((s) => /\b(boarded (?:and|her|him|them|the)|by boarding|boarders|took possession|taken possession|in (?:my|our) possession|a prize crew)\b/i.test(s)
   && !/\b(no|not|never|nobody|without|could|couldn't|didn't|un\w+ed|failed|before|too late)\b/i.test(s));
 
-/** What the clerk asks once about words that are not what the log and the surgeon's list say, before he writes them. */
+/** What the clerk asks once about words that are not what the log and the surgeon's list say, or are no sentence, before he writes them. */
 export function queried(words: string, m: Matter, d: LetterDay): string | null {
+  if (!/[a-z]{2}/i.test(words)) return KITTO_BARE(words);
+  const hung = /(?:^|\s)(and|but|or|the|a|an|of|to|that|with|by|for|from|in|at|my|his|her|our|their|which|who|Mr)$/i.exec(words)?.[1];
+  if (hung) return KITTO_HUNG(hung);
   const n = m === "dead" ? miscounted(words, d.killed) : null;
   if (n !== null) return KITTO_COUNTS(d.killed, n);
   return m === "telling" && wrongOf(d)?.kind === "unboarded" && saysBoarded(words) ? KITTO_LOG : null;
@@ -192,7 +204,7 @@ export function cellsOf(a: LetterAnswers, text: string, d: LetterDay): Pick<Lett
   const dead = a.dead ?? 0;
   return {
     manner: a.boast >= CUTS.boast ? "boastful" : a.humble >= CUTS.humble ? "humble" : "plain",
-    credit: a.chief.probabilities[a.chief.choice] >= CUTS.credit ? CREDITS[a.chief.choice] : "shared",
+    credit: CREDITS[creditIn(a)],
     fault: a.fault && wrongOf(d) ? FAULTS[a.fault.choice] : "clear",
     dead: !d.killed ? "nobody" : dead >= CUTS.felt ? "felt" : dead >= CUTS.mentioned || countsTheKilled(text, d.killed) ? "form" : "unsaid",
     asked: ASKED[a.ask.choice],
