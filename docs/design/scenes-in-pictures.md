@@ -305,7 +305,8 @@ Later, from the coordinator's reading of the album:
 - the torn panel, from close to, still looks modelled in steps;
 - "Mr Ashby said nothing, and has had the gig painted" needs a second line for the day he gets his step.
 
-- **Three of the inn's plates want rendering again:** the ones for his going hurt, to the flagship, and a step up still lack the rail of pegs the others have. The scripts are right.
+- **His greatcoat is gone when he goes** (mended 2026-12-23): the finished pictures for his going hurt, to the flagship, and a step up showed it still on its peg. One picture of the bare corner was made and laid into
+  all three; the renders have the bare rail of pegs too.
 
 Another scene, by what this one took:
 
