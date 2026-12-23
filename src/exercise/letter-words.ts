@@ -41,6 +41,9 @@ export type Asked = "nothing" | "ashby" | "ship" | "people" | "self";
 /** `nobody`: none was killed. */
 export type Dead = "felt" | "form" | "unsaid" | "nobody";
 
+/** What a captain may ask for in his own words, that the admiral can answer by name. */
+export type Want = "surgeon" | "wounded" | "families" | "cruise" | "ashby" | "rest";
+
 /** How the letter was read: one cell of each row, the officers it names with praise, and whether it could be sent. */
 export interface LetterReading {
   manner: Manner;
@@ -53,6 +56,10 @@ export interface LetterReading {
   scolded?: Role[];
   /** How many killed he gave, when it was not the number. */
   count?: number;
+  /** What he asked for in his own words, by the thing. */
+  wants?: Want[];
+  /** He said very little of the dead, and meant it. */
+  brief?: boolean;
   /** Words in the body, counted by code. */
   length: number;
 }
@@ -184,6 +191,8 @@ export const KITTO_LOG = "Mr Kitto lifts his pen off the paper. \"It is in the l
 
 /** Of a slip of the pen, and of a sentence left in the middle. */
 export const KITTO_BARE = (words: string) => `Mr Kitto turns his paper to the light. "I have '${words}' here, sir," he says, "and nothing else."`;
+/** To a captain who asks the clerk himself what to put. */
+export const KITTO_SPOKEN_TO = "Mr Kitto considers it. \"I should put what happened, sir, and stop,\" he says. \"But it is your name that goes at the bottom.\"";
 export const KITTO_HUNG = (last: string) => `Mr Kitto waits with his pen up. "'${last[0]!.toUpperCase()}${last.slice(1)}', sir?" he says.`;
 
 /** What Mr Kitto lets be seen as he takes down the captain's own words: each once in a letter, and the first here that fits. */
@@ -259,10 +268,12 @@ export const DEAD_PARTS: Record<Dead, (d: LetterDay) => string> = {
   nobody: () => "",
 };
 
+const FELT_BRIEF = "You gave your dead one line. I have read a good many pages that said less, and I have not sent it to the printer.";
+
 /** A false number of the dead, to a man who has the surgeon's list. */
 const MISCOUNT = (n: number, d: LetterDay) => `You write that you had ${n ? numberWords(n) : "nobody"} killed. Your surgeon writes ${numberWords(d.killed)}. I have believed the surgeon. ${n < d.killed ? "I should like to know which of them you thought I would not miss." : "It is the first time I have known an officer to add to them."}`;
 
-const ofTheDead = (r: LetterReading, d: LetterDay) => (r.count === undefined ? DEAD_PARTS[r.dead](d) : MISCOUNT(r.count, d));
+const ofTheDead = (r: LetterReading, d: LetterDay) => (r.count !== undefined ? MISCOUNT(r.count, d) : r.dead === "felt" && r.brief ? FELT_BRIEF : DEAD_PARTS[r.dead](d));
 
 export const ASK_PARTS: Record<Asked, (d: LetterDay, c: Career, r: LetterReading) => string> = {
   nothing: (_d, _c, r) => (r.manner === "humble" ? "" : "You ask for nothing, which I have remarked."),
@@ -274,6 +285,21 @@ export const ASK_PARTS: Record<Asked, (d: LetterDay, c: Career, r: LetterReading
   self: (d) => (good(d) ? "You ask for something for yourself. So does every commander on the list; but most of them have the delicacy to do it through a cousin." : "You ask for something for yourself. On this letter, sir?"),
 };
 
+/** What he asked for by name, answered by name. */
+export const WANT_PARTS: Record<Want, (d: LetterDay, c: Career) => string> = {
+  surgeon: () => "There is not a second surgeon to be had in Plymouth, or not one that I would put into a ship with people I liked.",
+  wounded: () => "Your wounded go to the hospital at Stonehouse, by my order, and will be fed there as if somebody had asked.",
+  families: (d, c) => ASK_PARTS.people({ ...d, killed: Math.max(1, d.killed) }, c, {} as LetterReading),
+  cruise: () => "You ask to be sent out again. It is the only thing in the letter that will cost the King nothing, and you shall have it as soon as she will swim.",
+  ashby: (d, c) => ASK_PARTS.ashby(d, c, {} as LetterReading),
+  rest: () => "You may have a fortnight in port. You will find that the people are more tired at the end of it.",
+};
+/** Two of the things he asked for, and no more: he was not writing to his uncle. */
+function asking(r: LetterReading, d: LetterDay, c: Career): string {
+  const wants = r.wants?.length ? r.wants : null;
+  return wants ? wants.slice(0, 2).map((w) => WANT_PARTS[w](d, c)).join(" ") + (wants.length > 2 ? " For the rest of it, you must ask again when you have been longer in command." : "") : ASK_PARTS[r.asked](d, c, r);
+}
+
 /** Of the officers he finds fault with, by name and to an admiral. Where he has laid the day's fault on somebody that part says it. */
 function scolding(r: LetterReading, c: Career): string {
   if (!r.scolded?.length || r.fault === "blamed") return "";
@@ -283,7 +309,7 @@ function scolding(r: LetterReading, c: Career): string {
 
 /** Two cells that say more together than apart: a line after his name. The first that fits is used. */
 export const POSTSCRIPTS: { id: string; when: (r: LetterReading, d: LetterDay) => boolean; words: (d: LetterDay, c: Career) => string }[] = [
-  { id: "credit-away-blame-kept", when: (r) => r.fault === "owned" && (r.credit === "people" || r.credit === "officers" || r.credit === "shared"),
+  { id: "credit-away-blame-kept", when: (r) => r.fault === "owned" && !r.scolded?.length && (r.credit === "people" || r.credit === "officers" || r.credit === "shared"),
     words: () => "You give away the credit and keep the blame. I do not get many of those. Dine with me on Thursday." },
   { id: "boast-and-silence", when: (r) => r.manner === "boastful" && r.fault === "leftout",
     words: () => "The louder the letter, the more carefully I read the log. You may tell your brother commanders so." },
@@ -307,7 +333,7 @@ export function answerTo(r: LetterReading, d: LetterDay, c: Career): Answer {
   if (r.fault === "denied") return { paragraphs: [join(opening(d, r), FAULT_PARTS.denied(d)), join(ofTheDead(r, d)), "You will oblige me by being, for some months, an officer of whom I hear nothing."].filter(Boolean) };
   const p = POSTSCRIPTS.find((x) => x.when(r, d));
   return {
-    paragraphs: [join(opening(d, r), MANNER_PARTS[r.manner](d, r)), CREDIT_PARTS[r.credit](d, c), scolding(r, c), FAULT_PARTS[r.fault](d), ofTheDead(r, d), ASK_PARTS[r.asked](d, c, r)].filter(Boolean),
+    paragraphs: [join(opening(d, r), MANNER_PARTS[r.manner](d, r)), CREDIT_PARTS[r.credit](d, c), scolding(r, c), FAULT_PARTS[r.fault](d), ofTheDead(r, d), asking(r, d, c)].filter(Boolean),
     ...(p ? { postscript: p.words(d, c) } : {}),
   };
 }

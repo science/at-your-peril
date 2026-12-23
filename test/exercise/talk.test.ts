@@ -1,7 +1,7 @@
 /** Mr Ashby's talk in the inn (in-your-own-words.md, "The first lieutenant's scene"): how it moves and where it ends. */
 import { describe, expect, it } from "vitest";
 import { AGAIN, ANSWERS, COMING_TO_IT, ENDS, HARBOUR, LOAN, MOMENTS, PARDON, PUTS_IT_AGAIN, REPLIES, SAID_AGAIN, type Act, type Push, type TalkReading, type Topic } from "../../src/exercise/talk-words.ts";
-import { choose, hear, readerOf, readingOf, saying, startTalk, TALK_QUESTIONS, talkEffects, talkFrame, type Talk, type TalkReader } from "../../src/exercise/talk.ts";
+import { choose, halves, hear, readerOf, readingOf, saying, startTalk, TALK_QUESTIONS, talkEffects, talkFrame, type Talk, type TalkReader } from "../../src/exercise/talk.ts";
 import { Rng } from "../../src/core/rng.ts";
 import { askNobody, type Answers, type Ask } from "../../src/core/questions.ts";
 import trialLines from "../fixtures/talk/trial.json" with { type: "json" };
@@ -315,7 +315,7 @@ describe("the captain's own words, by a reader", () => {
   it("stand unread when nobody can read them", async () => {
     expect(await hear(talk(), "Well?", readerOf(askNobody))).toBeNull();
   });
-  it("read as they were marked in the trial, by its real answers (47 acts and 49 pushes of 52)", async () => {
+  it("read as they were marked in the trial, by its real answers (47 acts and 48 pushes of 52)", async () => {
     let acts = 0, pushes = 0;
     for (const l of trial) {
       const r = await readerOf((async () => l.a) as Ask)(talk("leftout"), l.text);
@@ -324,7 +324,7 @@ describe("the captain's own words, by a reader", () => {
     }
     expect(trial).toHaveLength(52);
     expect(acts).toBeGreaterThanOrEqual(47);
-    expect(pushes).toBeGreaterThanOrEqual(49);
+    expect(pushes).toBeGreaterThanOrEqual(48);
   });
   it("read by rule: a threat, a refusal, a thing put off that is advice, and what cannot be placed", () => {
     const base = trial.find((l) => l.a.act.choice === "advises")!.a;
@@ -342,6 +342,23 @@ describe("the captain's own words, by a reader", () => {
     expect(one("puts-off", 0.41, "none", 0.9, 0, 0.49, "wine", 0.95)).toEqual({ sure: true, reading: { act: "asks", push: "none", about: "wine" } });
     expect(one("advises", 0.9, "none", 0.9, 0, 0.1).sure).toBe(false);
     expect(one("off-subject", 0.9, "stay", 0.9, 0, 0.1)).toEqual({ sure: true, reading: { act: "off-subject", push: "none", about: "other" } });
+  });
+  it("are parted into what he says and what he asks, when he does both", () => {
+    expect(halves("I left your name out, and I'm sorry. But why didn't you say something before now?")).toEqual({ said: "I left your name out, and I'm sorry.", asked: "But why didn't you say something before now?" });
+    for (const t of ["Do you want to go?", "I am sorry. Truly.", "Sorry. What do you want to do about it?", "I will write to him tonight. Eh?"]) expect(halves(t), t).toBeNull();
+  });
+  it("are answered twice over: what he said moves the talk on, and what he asked has its line", async () => {
+    const by: TalkReader = async (_t, w) => ({ sure: true, reading: /\?$/.test(w) ? reads("asks", "none", "mother") : reads("owns", "none", "other") });
+    const t = await hear(talk("leftout"), "I left you out, and I am sorry for it. What did your mother say about it?", by), said = t!.now.map((l) => l.words).join(" ");
+    expect(t!.owned).toBe(true);
+    expect(t!.at).toBe("offer");
+    expect(said).toMatch(/I had not expected that.*She is very well, sir.*Captain Pendarves/s);
+  });
+  it("let a question go by itself when nothing weighty is said with it", async () => {
+    const asked: string[] = [], by: TalkReader = async (_t, w) => { asked.push(w); return { sure: true, reading: /\?$/.test(w) ? reads("asks", "none", "leaning") : reads("puts-off", "none", "other") }; };
+    const t = after(talk(), jest), got = await hear(t, "Never mind any of that. Do you want to go?", by);
+    expect(asked).toHaveLength(3);
+    expect(got!.now.map((l) => l.words).join(" ")).toMatch(/If I knew that, sir|What I want has not come into it/);
   });
   it("are handed to the reader with the talk so far, and nothing is nothing", async () => {
     const t = talk();

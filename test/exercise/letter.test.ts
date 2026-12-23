@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { Answers, Questions } from "../../src/core/questions.ts";
 import { newCareer } from "../../src/exercise/career.ts";
-import { bodyOf, cellsOf, clerks, countsTheKilled, CUTS, fairly, guardAsked, letterAsked, namedIn, nearest, readLetter, saidOf, unsendable, type LetterAnswers, type Said } from "../../src/exercise/letter.ts";
+import { bodyOf, cellsOf, clerks, countsTheKilled, CUTS, fairly, guardAsked, letterAsked, namedIn, nearest, readLetter, saidOf, unsendable, wantsIn, type LetterAnswers, type Said } from "../../src/exercise/letter.ts";
 import { aboard, answerTo, effectsOf, mattersOf, printed, wordingsOf, type LetterDay, type LetterReading, type Matter } from "../../src/exercise/letter-words.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
 import { DAY, DAYS } from "../support/letter-days.ts";
@@ -118,6 +118,12 @@ describe("Sir Edmund's answer", () => {
       const said = cells.map((x) => JSON.stringify(answerTo({ ...base, [row]: x }, DAY, c)));
       expect(new Set(said).size, row).toBe(cells.length);
     }
+  });
+  it("finds what is asked for by name", () => {
+    expect(wantsIn("Please send us a second surgeon if you can spare one, and some weeks in port so the wounded can go ashore. And give Mr Ashby a ship of his own one day.")).toEqual(["ashby", "surgeon", "wounded", "rest"]);
+    expect(wantsIn("I'd like fresh food for the wounded, please, and a chance to go back out and finish the job.")).toEqual(["wounded", "cruise"]);
+    expect(wantsIn("I beg that the widows may be looked to.")).toEqual(["families"]);
+    expect(wantsIn("Nothing, sir, but a new foretopmast.")).toEqual([]);
   });
   it("shares the credit only when it is given away, if nobody is likely enough", () => {
     const credit = (p: Record<string, number>, scold = 0) => cellsOf({ ...jev(), chief: { choice: Object.keys(p)[0], probabilities: { nobody: 0, everyone: 0, people: 0, officers: 0, self: 0, fortune: 0, ...p } }, "scold_first-lieutenant": scold } as unknown as LetterAnswers, "", DAY).credit;

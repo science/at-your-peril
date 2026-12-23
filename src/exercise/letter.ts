@@ -9,7 +9,7 @@
 import { numberWords } from "../core/words.ts";
 import { choice, score, yesNo, type Answers, type Questions } from "../core/questions.ts";
 import type { Career, Role } from "./career.ts";
-import { KITTO_BARE, KITTO_COUNTS, KITTO_HUNG, KITTO_LOG, mattersOf, OPENING, wordingsOf, wrongOf, type Asked as AsksFor, type Credit, type Dead, type Fault, type LetterDay, type LetterReading, type Matter, type Notice, type Wording } from "./letter-words.ts";
+import { KITTO_BARE, KITTO_COUNTS, KITTO_HUNG, KITTO_LOG, KITTO_SPOKEN_TO, mattersOf, OPENING, wordingsOf, wrongOf, type Asked as AsksFor, type Credit, type Dead, type Fault, type LetterDay, type LetterReading, type Matter, type Notice, type Want, type Wording } from "./letter-words.ts";
 
 /** Where the cuts fall: from the trial's samples, so ESTIMATE until the user's own letters are read. All in one place, to be moved. */
 export const CUTS = {
@@ -168,10 +168,22 @@ const ofOurs = (text: string): string => text.split(/(?<=[.;!?])\s+/).filter((s)
 export const saysBoarded = (text: string): boolean => text.split(/(?<=[.;!?])\s+/).some((s) => /\b(boarded (?:and|her|him|them|the)|by boarding|boarders|took possession|taken possession|in (?:my|our) possession|a prize crew)\b/i.test(s)
   && !/\b(no|not|never|nobody|without|could|couldn't|didn't|un\w+ed|failed|before|too late)\b/i.test(s));
 
+const WANTS: readonly [Want, RegExp][] = [
+  ["ashby", /\bAshby\b[^.]*\b(ship|sloop|command|promot\w+|step|commission)\b|\b(ship|sloop|command|promot\w+|step|commission)\b[^.]*\bAshby\b/i],
+  ["surgeon", /\b(second|another|more|extra|assistant|spare)\b[^.]*\b(surgeons?|doctors?)\b|\bsurgeon's mates?\b/i],
+  ["families", /\b(widows?|famil(?:y|ies)|mothers?|wives|children|orphans?|pensions?|bount(?:y|ies))\b/i],
+  ["wounded", /\b(wounded|hurt|injured|hospital|fresh (?:food|meat|beef|bread|vegetables|provisions))\b/i],
+  ["cruise", /\b(back out|out again|(?:back )?to sea|another (?:cruise|chance|go)|finish (?:it|them|the job|what)|after (?:her|them|him))\b/i],
+  ["rest", /\b(leave|rest|(?:days|weeks?|fortnight|time) (?:in port|ashore|in harbour))\b/i],
+];
+/** What he asks for by name, found by code: only where he is asked what he would ask for. */
+export const wantsIn = (text: string): Want[] => WANTS.filter(([, re]) => re.test(text)).map(([w]) => w);
+
 /** What the clerk asks once about words that are not what the log and the surgeon's list say, or are no sentence, before he writes them. */
 export function queried(words: string, m: Matter, d: LetterDay): string | null {
   if (!/[a-z]{2}/i.test(words)) return KITTO_BARE(words);
-  const hung = /(?:^|\s)(and|but|or|the|a|an|of|to|that|with|by|for|from|in|at|my|his|her|our|their|which|who|Mr)$/i.exec(words)?.[1];
+  if (/\bKitto\b/i.test(words) || /^(what|how) (would|should|do|can|shall) (you|i|we) (put|say|write)\b[^.]*\?/i.test(words)) return KITTO_SPOKEN_TO;
+  const hung = /(?:^|\s)(and|but|or|the|a|an|of|to|that|with|by|for|from|in|at|my|his|her|our|their|which|who|Mr|[b-hj-z])$/i.exec(words)?.[1];
   if (hung) return KITTO_HUNG(hung);
   const n = miscounted(m === "dead" ? words : ofOurs(words), d.killed);
   if (n !== null) return KITTO_COUNTS(d.killed, n);
@@ -232,7 +244,7 @@ export function readLetter(said: readonly Said[], d: LetterDay, c: Career, a: Le
   const his = (m: Matter) => said.find((s) => s.matter === m && s.clerk === undefined)?.words ?? "";
   const count = d.killed ? miscounted(his("dead"), d.killed) ?? miscounted(ofOurs(said.filter((s) => s.clerk === undefined && s.matter !== "dead").map((s) => s.words).join(" ")), d.killed) : null, untrue = wrongOf(d)?.kind === "unboarded" && saysBoarded(his("telling"));
   // Said against the log, and found by code: whoever reads the rest.
-  const found = count === null ? {} : { count };
+  const wants = wantsIn(his("ask")), dead = his("dead"), found = { ...(count === null ? {} : { count }), ...(wants.length ? { wants } : {}), ...(dead && dead.split(/\s+/).length <= 9 ? { brief: true } : {}) };
   if (!a || !inHisWords(said)) return { ...kept, ...found, ...(untrue ? { fault: "denied" as const } : {}) };
   const text = bodyOf(said).join("\n\n"), jev = cellsOf(a, text, d), left = (m: Matter) => said.some((s) => s.matter === m && s.clerk !== undefined);
   const sure = (q: { choice: string; probabilities: Record<string, number> } | undefined) => !!q && q.probabilities[q.choice]! >= CUTS.sure;
@@ -241,7 +253,7 @@ export function readLetter(said: readonly Said[], d: LetterDay, c: Career, a: Le
     credit: left("credit") && !sure(a.chief) ? kept.credit : jev.credit,
     fault: untrue ? "denied" : left("fault") && !sure(a.fault) ? kept.fault : jev.fault,
     dead: left("dead") && DEADS.indexOf(jev.dead) < DEADS.indexOf(kept.dead) ? kept.dead : jev.dead,
-    asked: left("ask") && !sure(a.ask) ? kept.asked : jev.asked,
+    asked: left("ask") && !sure(a.ask) ? kept.asked : jev.asked === "nothing" && wants.some((w) => w !== "cruise") ? (wants[0] === "ashby" ? "ashby" : "people") : jev.asked,
     praised: namedIn(text, c).filter((r) => a[`praise_${r}`]! >= CUTS.praised), length,
     ...found, scolded: namedIn(text, c).filter((r) => a[`scold_${r}`]! >= CUTS.scolded),
   };

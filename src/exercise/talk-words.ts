@@ -16,7 +16,7 @@ export type InLetter = "praised" | "named" | "leftout" | "blamed" | "unprinted";
 export type Act = "asks" | "advises" | "promises" | "asks-to-stay" | "orders" | "puts-off" | "praises" | "takes-back" | "owns" | "criticises" | "threatens" | "jokes" | "off-subject";
 /** Which way what was said would send him. */
 export type Push = "step" | "flag" | "stay" | "none";
-export type Topic = "letter" | "offer" | "pendarves" | "money" | "ready" | "leaning" | "ship" | "lisle" | "dead" | "admiral" | "harbour" | "captain" | "wine" | "other";
+export type Topic = "letter" | "offer" | "pendarves" | "money" | "ready" | "leaning" | "ship" | "lisle" | "dead" | "admiral" | "harbour" | "captain" | "wine" | "mother" | "other";
 export type End = "step" | "stay" | "flag" | "hurt";
 export type MomentId = "letter" | "offer" | "money" | "doubt" | "shut" | "caught" | "word" | "opinion" | "time";
 
@@ -25,6 +25,8 @@ export interface Saying { words: string; reads: TalkReading; }
 /** What the words may depend on. Trust runs about -3 to 3. */
 export interface TalkState {
   letter: InLetter; trust: number; killed: number; ship: string;
+  /** He has not yet said what he came about. */
+  untold?: boolean;
   /** He has drunk some of his wine; he has the captain's word for a sloop; his doubt was brought out and brushed aside. */
   drank?: boolean; word?: boolean; brushed?: boolean;
   /** He has been told that he is fit for a ship; he was told, before now, to take the flagship. */
@@ -150,6 +152,7 @@ export const ANSWERS: Record<Topic, (s: TalkState) => string> = {
   offer: () => "\"It is a good offer, sir. Everybody I have not told has said so.\"",
   pendarves: () => "\"We were midshipmen together in the Culloden, sir. He once let me take a beating for him. I believe this is by way of returning it.\"",
   money: () => "\"My mother, sir, and two sisters. Neither of them is married. They write to say how little they need, and it is always a long letter.\"",
+  mother: (s) => s.untold ? "\"She is very well, sir,\" says Mr Ashby. \"She will be a good deal better for having been asked after.\"" : "\"She says that I am to do as I think right, sir,\" says Mr Ashby. \"She has said it four times, on both sides of the paper.\"",
   ready: (s) => by(s, "\"I think he meant that I am very good at doing what another man has thought of,\" he says, and seems surprised to have said it.", "\"I could not say, sir. One would have to have been told.\""),
   leaning: (s) => by(s, "\"If I knew that, sir, I should have written to you, and saved you the walk.\"", "\"What I want has not come into it much, sir, up to now.\""),
   ship: (s) => `"She is stiff in the mornings, sir, and she gripes, and she eats cordage. I would know her in the dark." He looks for the ${s.ship} among the ships in ordinary, and finds her at once. "I have had to."`,
@@ -167,6 +170,7 @@ export const AGAIN: Partial<Record<Topic, (s: TalkState) => string>> = {
   letter: () => "\"My mother reads them for me, sir, the Gazettes. She says one learns to look for what is not there.\"",
   offer: () => "\"A cabin with a window, sir, and one's name in the way of being mentioned. I should be somebody's fourth lieutenant again. But nearer the fire.\"",
   money: () => "\"Forty pounds a year would do it, sir. I have never told anybody the figure. It sounds very small, now it is out.\"",
+  mother: () => "\"She does not ask what the Ramillies is like, sir. She asks whether it is damp.\"",
   ready: () => "\"I think that I should know what to do, sir. It is the moment before that. In the Pelican I look round, and there you are.\"",
   leaning: (s) => by(s, "\"I should like to be asked again on Sunday, sir, when it is too late. I believe I should know at once.\"", "\"I am sorry, sir. I had not got any further with it.\""),
   ship: () => "\"She will want her foremast looked at before the spring, sir, whoever is in her.\"",

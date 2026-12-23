@@ -608,6 +608,11 @@ be quicker. Not tried.
   asks once (`queried`; `Evening.query` beside `stopped`); what the captain lets stand Sir Edmund names (`LetterReading.count`), or it is read as a denial. How long the action was is not checked.
 - **Finding fault with an officer** is asked of Jev for each officer named (`scold_*`, `LetterReading.scolded`). **Taking back a kindness** is an act of its own in the talk (`takes-back`).
   Asked for his word or his opinion, a captain who gives a question or a shrug is asked again, once (`PUTS_IT_AGAIN`).
+- **Two things said in one breath are read apart** (`halves` in `talk.ts`): what he says and what he asks go to Jev separately, what he says moves the talk, and the question has its line after it
+  (`inPassing`). It costs a second question to Jev for such a line, and a third when the first half is slight. Jev must be told every name a captain may use: until it knew that the Ramillies is
+  the flagship, "go to the Ramillies" read as a ship of his own, and the end came out reversed.
+- **What he asks for in his own words is found by code** (`wantsIn`, `LetterReading.wants`), and Sir Edmund answers two of the things by name (`WANT_PARTS`). A question put to the clerk is not written
+  down (`KITTO_SPOKEN_TO`).
 - **A thing named in words must be where the picture has it.** The words are written once and three pages draw them: before a line says where a thing lies, look at the pictures.
 - **The recording is pruned** when it is made again (`recording.save({ prune: true })` in `letter-read.test.ts`), so run the whole file live, never one test of it.
 

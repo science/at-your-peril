@@ -179,6 +179,12 @@ describe("the letter, a matter at a time", () => {
     const stood = await played(at, "=One killed.", "=One killed.", "3", "1", "1", "");
     expect(answer(stood)).toMatch(/You write that you had one killed\./);
   });
+  it("is not a place to talk to the clerk in: he answers for himself, once", async () => {
+    const at = await played(evening("costly"), "", "", "1");
+    for (const t of ["What would you put, Mr Kitto? I don't want to hide it from him.", "What should I say?"]) expect(eveningFrame(await played(at, `=${t}`)).stop, t).toMatch(/I should put what happened, sir, and stop/);
+    expect(eveningFrame(await played(at, "=I asked them what I should do, and they did it.")).stop).toBeUndefined();
+    expect(eveningFrame(await played(at, "=The gun crews deserve as much credit as h")).stop).toMatch(/'H', sir\?/);
+  });
   it("asks him about a bare figure, and a sentence left in the middle", async () => {
     const at = await played(evening("costly"), "", "");
     expect(eveningFrame(await played(at, "=2")).stop).toMatch(/I have '2' here, sir.*and nothing else/);

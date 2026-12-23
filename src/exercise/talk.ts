@@ -88,7 +88,7 @@ const LAST: readonly MomentId[] = ["word", "opinion", "time"];
 
 const clampTrust = (n: number) => Math.max(-3, Math.min(3, n));
 const wronged = (t: Talk) => (t.letter === "leftout" || t.letter === "blamed") && !t.owned;
-const stateOf = (t: Talk): TalkState => ({ letter: t.letter, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed, fit: t.fit, sent: t.pushed.flag > 0 });
+const stateOf = (t: Talk): TalkState => ({ letter: t.letter, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed, fit: t.fit, sent: t.pushed.flag > 0, untold: t.at === "letter" });
 
 /** What he will do if it is left there. Nobody pushing him, his own pulls decide. */
 export function settles(t: Talk): End {
@@ -130,8 +130,8 @@ export function choose(t: Talk, i: number): Talk {
   return s && !t.end ? saying(t, s.reads, s.words) : t;
 }
 
-/** The captain says something that reads so: Mr Ashby's answer to it, and what comes next. */
-export function saying(before: Talk, r: TalkReading, words: string): Talk {
+/** The captain says something that reads so: Mr Ashby's answer to it, and what comes next. `also`: what he asked about in the same breath, answered after it. */
+export function saying(before: Talk, r: TalkReading, words: string, also?: Topic): Talk {
   if (before.end) return before;
   const t = structuredClone(before);
   t.log.push(...t.now, { who: "You", words });
@@ -149,11 +149,20 @@ export function saying(before: Talk, r: TalkReading, words: string): Talk {
     if (stung) { t.pulls.trust = clampTrust(t.pulls.trust - 1.5); t.pulls.loyalty = Math.max(0, t.pulls.loyalty - 1); }
     moved(t, r, stung);
     answered(t, r, stung ? stateOf(t) : was);
+    if (also) inPassing(t, also);
     goOn(t);
   }
   // While the matter is the same, what he said of it before the last question is still what is being answered.
   t.heard = (t.at === before.at ? `${before.heard} ` : "") + spoken(t);
   return t;
+}
+
+/** What was asked along with something weightier: a line, if there is one he has not used, and it is not what he is just coming to. */
+function inPassing(t: Talk, about: Topic): void {
+  if (about === "other" || (t.at === "letter" && ["offer", "leaning", "pendarves"].includes(about))) return;
+  const s = stateOf(t), words = [t.topics.includes(about) ? undefined : ANSWERS[about](s), AGAIN[about]?.(s)].find((w) => w && !saidBefore(t, w));
+  if (words) he(t, words);
+  if (!t.topics.includes(about)) t.topics.push(about);
 }
 
 /** A question or a shrug does not answer what he has brought himself to ask. It is not counted against the length of the talk. */
@@ -324,10 +333,26 @@ export type TalkReader = (t: Talk, words: string) => Promise<{ reading: TalkRead
 /** The longest thing he may say, in letters. */
 const LONGEST = 1200;
 
+/** What is not weighty enough to be answered before a question in the same breath. */
+const SLIGHT: readonly Act[] = ["asks", "off-subject", "jokes", "puts-off"];
+/** What he says and what he asks, when he does both; null when he does only one. */
+export function halves(text: string): { said: string; asked: string } | null {
+  const all = (text.match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).map((s) => s.trim()).filter(Boolean), long = (s: string) => s.split(/\s+/).length >= 3;
+  const said = all.filter((s) => !s.endsWith("?")).join(" "), asked = all.filter((s) => s.endsWith("?")).join(" ");
+  return long(said) && long(asked) ? { said, asked } : null;
+}
+
 /** His own words, read and answered. When the reader is not sure he is asked to say it again, twice in the scene, and then taken at the likeliest. */
 export async function hear(t: Talk, words: string, reader: TalkReader): Promise<Talk | null> {
   const text = words.replace(/\s+/g, " ").trim().slice(0, LONGEST);
   if (!text || t.end) return t;
+  // Something said and something asked in one breath are read apart: he answers the one, and then the other.
+  const both = halves(text);
+  if (both) {
+    const [said, asks] = await Promise.all([reader(t, both.said), reader(t, both.asked)]);
+    if (said?.sure && asks && !SLIGHT.includes(said.reading.act) && !["threatens", "takes-back"].includes(asks.reading.act))
+      return saying(t, said.reading, text, asks.sure && asks.reading.act === "asks" ? asks.reading.about : undefined);
+  }
   const r = await reader(t, text);
   if (!r) return null;
   if (r.sure || t.pardons >= 2) return saying(t, r.reading, text);
@@ -361,7 +386,8 @@ export const TALK_QUESTIONS = {
     letter: "The captain's letter about the battle, printed in the Gazette or not, and what it said or left out.",
     offer: "The place offered in the admiral's flagship, and whether to take it.",
     pendarves: "Captain Pendarves, who wrote with the offer.",
-    money: "Money, pay, prizes, or Mr Ashby's mother and sisters.",
+    money: "Money, pay, prizes, or what Mr Ashby sends home to his family.",
+    mother: "Mr Ashby's mother or sisters themselves: how they are, or what they say or think.",
     ready: "Whether Mr Ashby is fit to command a ship.",
     leaning: "What Mr Ashby himself wants or feels.",
     ship: "The captain's own ship, her people, or Mr Ashby's work in her.",
@@ -379,7 +405,7 @@ export const TALK_QUESTIONS = {
 
 /** What is sent with the questions: the matter, his last words and the captain's. */
 export const talkAbout = (t: Talk, words: string) => ({
-  the_matter: `Mr Ashby is first lieutenant of the ${t.ship}. Captain Pendarves has offered him a place in Admiral Lydford's flagship. He is talking of it with his own captain, at an inn.`,
+  the_matter: `Mr Ashby is first lieutenant of the ${t.ship}. Captain Pendarves has offered him a place in the Ramillies, Admiral Lydford's flagship. He is talking of it with his own captain, at an inn.`,
   mr_ashby_said: t.heard, captain_answers: words,
 });
 
@@ -398,6 +424,8 @@ export function readingOf(a: Answers<typeof TALK_QUESTIONS>): { reading: TalkRea
   else if (act === "puts-off" && urged !== "none") act = "advises";
   // Whatever is said of the wine, he drinks some of it.
   if (a.about.choice === "wine" && a.about.probabilities.wine >= 0.7 && act !== "threatens") return { reading: { act: "asks", push: "none", about: "wine" }, sure: true };
+  // He is always glad to be asked after his mother, though it is no part of what they came about.
+  if (a.about.choice === "mother" && a.about.probabilities.mother >= 0.6 && (act === "asks" || act === "off-subject" || act === "jokes")) return { reading: { act: "asks", push: "none", about: "mother" }, sure: true };
   const push: Push = act === "orders" ? "stay" : UNPUSHED.includes(act) ? "none" : urged;
   // What it is about is well read of a question; of the rest only a promise needs it, to know that it is of money.
   const q = a.about.choice, sureOf = a.about.probabilities[q], about: Topic = (act === "asks" && sureOf >= 0.35) || (act === "promises" && q === "money" && sureOf >= 0.6) ? q : "other";
