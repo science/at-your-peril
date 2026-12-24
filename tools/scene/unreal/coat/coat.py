@@ -76,6 +76,9 @@ POSES = {
                 "l": dict(upper=(0.32, 0.46, -0.83), fore=(-0.42, 0.90, -0.03), lie=4, curl=(2, 6, 4), first=(0, 4, 2), thumb=(-4, 4))},
     "listening": {"r": dict(upper=(0.26, 0.50, -0.83), fore=(-0.56, 0.83, -0.02), lie=10, curl=(4, 8, 6), first=(1, 5, 4), thumb=(0, 4)),
                   "l": dict(upper=(0.28, 0.40, -0.87), fore=(-0.50, 0.86, 0.02), lie=16, curl=(7, 12, 8), first=(4, 8, 6), thumb=(2, 6))},
+    # Both hands about the foot of his glass, which stands to his right (../../blender/shots/inn.py).
+    "glass": {"r": dict(upper=(0.22, 0.02, -0.97), fore=(-0.10, 0.98, 0.10), lie=58, curl=(26, 30, 18), first=(18, 26, 14), thumb=(4, 14)),
+              "l": dict(upper=(0.20, 0.36, -0.91), fore=(-0.86, 0.50, 0.05), lie=46, curl=(26, 30, 18), first=(18, 26, 14), thumb=(4, 14))},
     "giving": {"r": dict(upper=(0.12, 0.80, -0.58), fore=(-0.16, 0.98, -0.06), lie=30, curl=(30, 34, 18), first=(20, 28, 12), thumb=(10, 24)),
                "l": dict(upper=(0.34, 0.44, -0.83), fore=(-0.72, 0.69, -0.03), lie=6, curl=(8, 12, 8), first=(4, 8, 6), thumb=(0, 6))},
 }
@@ -316,6 +319,7 @@ def button(n, at, way, r=1.05):
     return o
 
 
+coat_whole = BVHTree.FromPolygons([v.co.copy() for v in coat.data.vertices], [list(p.vertices) for p in coat.data.polygons])
 FACING = WHITE if rank == "lieutenant" else BLUE
 TOP, FOOT = 155.6, 112.0
 for s in (1, -1):
@@ -332,7 +336,18 @@ for s in (1, -1):
             row.append(p if p is not None else row[-1].copy())
         rows.append(row)
     rows = soft(rows)
+    for r in rows:                                                  # evened, it may have sunk into a fold of the coat that it lies on; but a sleeve before him is no fold
+        for q in r:
+            on = front(coat_whole, q.x, q.z, 0.62, q.y - 2.2)
+            if on is not None and on.y < q.y: q.y = on.y
     strip(f"lapel{s}", rows, FACING, 0.34)
+    # Where he leans on a table the coat puckers under his arm, and a fold of it may come out before the lapel: that much of it is cut away.
+    laid = BVHTree.FromPolygons([q for r in rows for q in r], [[i * 12 + j, i * 12 + j + 1, i * 12 + j + 13, i * 12 + j + 12] for i in range(ups - 1) for j in range(11)])
+    b = bmesh.new(); b.from_mesh(coat.data); gone = []
+    for f in b.faces:
+        c = f.calc_center_median(); hit = laid.ray_cast(c - Vector((0, 0.7, 0)), Vector((0, 1, 0)), 9)[0]
+        if hit is not None and (sleeve(c) or (0,))[0] < 26: gone.append(f)
+    print("AYP cut away before the lapel:", len(gone)); bmesh.ops.delete(b, geom=gone, context="FACES"); b.to_mesh(coat.data); b.free()
     for k in range(9):                                              # nine a side, on the lapel's outer edge
         i = 1 + (ups - 4) * k / 8
         r = rows[int(i)]
@@ -502,6 +517,27 @@ if pose == "writing":                                               # the pen: i
     for q, wide in ((1, 1.25), (-1, 0.75)):
         strip(f"feather{q}", [[point + lie * 23 * h + Vector((-1.6, 0.6, -0.5)) * h * h + aside * q * wide * u * (ease(0.36, 0.5, h) * (1 - ease(0.86, 1.0, h) * 0.8)) + lie * 1.1 * u + lie.cross(aside) * 0.25 * u * u for u in np.linspace(0, 1, 6)] for h in np.linspace(0.36, 0.985, 50)], LINEN, 0.02)
 made = {}
+# --- where he sits, his knees in breeches of the waistcoat's cloth, and stockings: seen past the table's end, if the captain looks down
+def limb(n, line, mat):
+    """A soft tube along a line of (point, half its width, half its depth), with the creases that cloth takes at a bend."""
+    pts = [Vector(p) for p, *_ in line]; rows = []
+    for i in range((len(line) - 1) * 6 + 1):
+        k, u = min(i // 6, len(line) - 2), 0; u = i / 6 - k
+        q = [pts[max(0, k - 1)], pts[k], pts[k + 1], pts[min(len(pts) - 1, k + 2)]]
+        c = 0.5 * (2 * q[1] + (q[2] - q[0]) * u + (2 * q[0] - 5 * q[1] + 4 * q[2] - q[3]) * u * u + (3 * q[1] - q[0] - 3 * q[2] + q[3]) * u ** 3)
+        d = ((q[2] - q[0]).normalized() * (1 - u) + (q[3] - q[1]).normalized() * u).normalized()
+        w, h = (line[k][j] * (1 - u) + line[k + 1][j] * u for j in (1, 2))
+        side = Vector((1, 0, 0)); up = side.cross(d).normalized()
+        rows.append([c + side * math.cos(a) * w * f + up * math.sin(a) * h * f for a in [2 * math.pi * j / 24 for j in range(24)] for f in [1 + 0.022 * math.sin(i * 1.7 + 2 * math.cos(a)) * math.sin(3 * a + i * 0.4)]])
+    return strip(n, rows, mat, 0.3, closed=True)
+
+
+if arms:
+    up = RISE - SEAT                                                # from the floor's height to his
+    for s in (1, -1):
+        limb(f"thigh{s}", [((s * 8, 4, 57 + up), 9.5, 8.5), ((s * 9.5, -14, 58 + up), 9.2, 8.0), ((s * 11, -30, 57 + up), 8.0, 7.2), ((s * 12, -43, 54.5 + up), 6.8, 6.6), ((s * 12, -48.5, 47 + up), 6.0, 6.0), ((s * 12, -48, 40 + up), 5.4, 5.6)], WHITE)
+        limb(f"shin{s}", [((s * 12, -48.2, 42 + up), 5.0, 5.2), ((s * 12, -46, 32 + up), 5.4, 6.0), ((s * 12, -45, 20 + up), 4.4, 4.8), ((s * 12, -45, 6 + up), 3.4, 3.9)], LINEN)
+
 for m in (BLUE, WHITE, LINEN, GILT, SKIN):
     parts = [o for o in bpy.data.objects if o.type == "MESH" and o is not face and o.data.materials and o.data.materials[0] == m]
     if not parts: continue

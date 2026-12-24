@@ -8,6 +8,7 @@ import os
 
 import greatroom as g
 import props as P
+import seated
 from greatroom import DESK as T
 from inn import letter
 from kit import *  # noqa: F403
@@ -41,11 +42,8 @@ def build(state, view):
         if not o.parent: o.location.y += NEARER
     lights()
     if "man" in s:
-        him("writing" if "writing" in s else "listening", "only" in s)
-    if "only" in s:
-        for o in bpy.data.objects:
-            if o.type in ("MESH", "CURVE") and not o.name.startswith("him "):
-                o.visible_camera = False
+        seated.sit("Carrow", "writing" if "writing" in s else "listening", g.HIM, 0, "only" in s)
+    if "only" in s: seated.alone()
     if "grey" in s:
         bpy.context.view_layer.material_override = plain((0.42, 0.42, 0.42), 0.75)
     return {"flame": (flame[0], flame[1] + NEARER, flame[2]), "window": (0, g.STERN, 1.3), "him": (*g.HIM, 1.20)}
@@ -64,21 +62,6 @@ def lights():
     o.rotation_quaternion = Vector((-math.sin(a) * math.cos(h), -math.cos(a) * math.cos(h), -math.sin(h))).to_track_quat("-Z", "Y")
     o.lightgroup = "sun"
     o.visible_camera = False
-
-
-def him(pose, seen):
-    """His own shape in his coat (kept outside the repository), so that he shades the table and is seen in its polish; the camera itself does not see him."""
-    f = os.path.expanduser(f"~/.local/opt/unreal/work/Carrow-{pose}.npz")
-    if not os.path.exists(f):
-        print("RENDERED without him: no", f); return
-    import numpy as np
-    d = np.load(f)
-    blue, white, skin = plain((0.012, 0.018, 0.045), 0.9), plain((0.62, 0.59, 0.51), 0.9), plain((0.42, 0.25, 0.18), 0.6)
-    for part, mat in (("dark", blue), ("light", white), ("skin", skin)):
-        if part + "_v" not in d: continue
-        v = d[part + "_v"] * 0.01 * [1, 1, 1] + [g.HIM[0], g.HIM[1], float(d["lift"]) * 0.01]
-        o = mesh("him " + part, [tuple(p) for p in v], [tuple(int(i) for i in q) for q in d[part + "_f"]], mat, True)
-        o.visible_camera = seen
 
 
 # ---------------------------------------------------------------- on his table

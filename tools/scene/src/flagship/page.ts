@@ -5,7 +5,7 @@ import { curled } from "../frame.ts";
 import { harbour } from "../inn.ts";
 import { lamps, LIGHTS, Plate, type Light } from "../plate.ts";
 import { CabinSound } from "../sound.ts";
-import { Man } from "./man.ts";
+import { Man } from "../man.ts";
 import { begin, frameOf, say, type Talk } from "./talk.ts";
 import { DAYS, GIVES, type Look, type Way } from "./words.ts";
 
@@ -47,12 +47,13 @@ const outside = new THREE.Scene();
 const TINT: Partial<Record<Light, [number, number, number]>> = { sky: [4.8, 5.28, 5.88], sun: [0.8, 0.576, 0.336], hole: [3.2, 3.6, 3.8], candle: [9, 5.04, 2.16] };
 /** How strongly the room's lights tell on him, whose pictures were made by other lamps than hers. */
 const ON_HIM = { sky: 0.10, sun: 1, lamp: 0.07 };
+const on = new THREE.Vector3();
 function light(t: number): void {
   // Thin cloud goes over the sun, slowly; the water's light on the deckhead is never quite still.
   const cloud = still ? 1 : 0.80 + 0.20 * Math.sin(t * 0.11 + 1.2) * Math.sin(t * 0.047 + 0.4), water = still ? 1 : 1 + 0.07 * Math.sin(t * 1.9) + 0.05 * Math.sin(t * 3.1 + 1.0), flame = still ? 1 : 1 + 0.012 * Math.sin(t * 5.3) + 0.010 * Math.sin(t * 8.9 + 2.0);
   const how: Partial<Record<Light, number>> = { sun: cloud, sky: 0.94 + 0.06 * cloud, hole: water, candle: flame };
   LIGHTS.forEach((l, i) => lamps.uTint.value[i]!.set(...(TINT[l] ?? [0, 0, 0])).multiplyScalar(how[l] ?? 0));
-  if (man) { const on = (i: number, l: Light, k: number) => man!.tint.value[i]!.set(...TINT[l]!).multiplyScalar(k * how[l]!); on(0, "sky", ON_HIM.sky); on(1, "sun", ON_HIM.sun); on(2, "candle", ON_HIM.lamp); }
+  man?.lit((l) => { const g: Light = l === "lamp" ? "candle" : (l as Light); return on.set(...TINT[g]!).multiplyScalar(ON_HIM[l as keyof typeof ON_HIM] * how[g]!); });
 }
 
 // ---------------------------------------------------------------- his eye

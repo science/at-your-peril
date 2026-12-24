@@ -38,6 +38,7 @@ y, x = np.mgrid[0:N, 0:N] / N * 2 * np.pi
 nap = sum(noise(60, 260, w, 1.2) for w in np.linspace(0.2, 1.1, 5)) / 2.2
 twill = np.sin(96 * (x + y)) * 0.25
 cloth("wool", nap * 0.8 + twill + noise(2, 9) * 0.25, 0.60 + 0.05 * nap + 0.012 * noise(2, 7) + 0.03 * noise(200, 420), 0.22)
+cloth("kersey", nap * 0.8 + twill + noise(2, 9) * 0.02, 0.60 + 0.05 * nap + 0.03 * noise(200, 420), 0.22)     # fine and even: the other has lumps, near to
 T = 120                                                             # threads to the tile
 thick = 1 + 0.25 * noise(1, 30, 0.0, 0.5)
 warp, weft = np.abs(np.sin(T * x / 2 + 0.25 * noise(2, 20))), np.abs(np.sin(T * y / 2 + 0.25 * noise(2, 20)))

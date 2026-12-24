@@ -1,6 +1,7 @@
 """Lays a man (sat.py) in a room of ../blender/shots by the room's own lights, and cuts out of him what stands before him.
   blender -b --factory-startup -P lay.py -- <his folder> <pose-look> <room .exr> <its view> <room depth .exr> <his depth .exr> <out.png> <lights as develop.py's --preview> [behind r,g,b]
-The depths are of the view `him`, of the room without him and of him alone. It writes <pose>.before.npy beside his pictures: 1 where he can be seen."""
+  blender -b --factory-startup -P lay.py -- --before <his folder> <pose> <room depth .exr> <his depth .exr> <how far off everything is that is not before him>
+The second only finds what stands before him. The depths are of the view `him`, of the room without him and of him alone. It writes <pose>.before.npy beside his pictures: 1 where he can be seen."""
 import json, math, os, sys
 import numpy as np
 
@@ -9,8 +10,11 @@ sys.path.insert(0, HERE + "/../blender")
 src = open(HERE + "/../blender/develop.py").read().rsplit("\nmain()", 1)[0]
 dev = {"__name__": "develop", "__file__": HERE + "/../blender/develop.py"}
 exec(compile(src, "develop.py", "exec"), dev)
-him, name, room, view, zroom, zman, out, lights = sys.argv[sys.argv.index("--") + 1:][:8]
-behind = (sys.argv[sys.argv.index("--") + 9:] or [None])[0]
+args = sys.argv[sys.argv.index("--") + 1:]
+only = args[0] == "--before"
+if only: him, name, zroom, zman, behind_him = args[1:6]
+else: him, name, room, view, zroom, zman, out, lights = args[:8]; behind_him = 1.55
+behind = (args[8:] or [None])[0]
 GAIN = dict(sky=1, lamp=1, sun=1)
 GAIN.update({k: float(v) for k, v in (p.split("=") for p in os.environ.get("GAIN", "").split(",") if p)})
 
@@ -23,9 +27,10 @@ def exr(f):
 
 zr, zm = exr(zroom)["depth"], exr(zman)["depth"]
 there = zm < 50
-seen = np.where(there, zr > zm - 0.012, zr > 1.55).astype(np.float32)
+seen = np.where(there, zr > zm - 0.012, zr > float(behind_him)).astype(np.float32)
 for _ in range(1): seen = (seen + np.roll(seen, 1, 0) + np.roll(seen, 1, 1) + np.roll(np.roll(seen, 1, 0), 1, 1)) / 4
 np.save(f"{him}/{name.split('-')[0]}.before.npy", seen.astype(np.float16))
+if only: print("AYP seen %.0f%% of him" % (100 * seen[there].mean())); sys.exit()
 
 r = exr(room)
 o = dev["Oidn"]()

@@ -14,16 +14,23 @@ sits = [s.split(":") for s in os.environ["SITS"].split(",")]
 ROOMS = {"flagship": dict(eye=(0, 0, 120), him=(6, 203), drop=40.3, at=(6, 203, 103), fov=37, wide=0.95,
                           sky=[("rect", (0, 520, 134), (0, 0, 120), 580, 104, 480), ("rect", (0, 95, 74), (0, 130, 200), 190, 60, 4), ("rect", (-60, -160, 170), (0, 203, 110), 420, 200, 2.2)],
                           lamp=[("point", (-60, 152, 116), None, 9, 0, 3.0), ("rect", (-20, 100, 74), (0, 165, 200), 150, 60, 0.05)],
-                          sun=[("sun", (300, 703, 233), (0, 203, 100), 0, 0, 6.0)])}
+                          sun=[("sun", (300, 703, 233), (0, 203, 100), 0, 0, 6.0)]),
+         # Mr Ashby at the inn, turned to the captain: the window behind him and to his right, the low sun in at the left of it, the fire beside the captain on the right.
+         "inn": dict(eye=(0, 0, 120), him=(33, 150), turn=-0.45, drop=48.2, at=(24, 142, 100), fov=51, wide=1.1,
+                     sky=[("rect", (-15, 232, 156), (0, 0, 120), 240, 139, 120), ("rect", (10, 60, 76), (20, 110, 200), 120, 80, 0.8), ("rect", (-60, -160, 170), (33, 150, 110), 420, 200, 11)],
+                     candle=[("point", (-50, 109.5, 100), None, 1.2, 0, 1.2)], fire=[("rect", (190, -5, 42), (33, 150, 80), 52, 34, 14)],
+                     sun=[("sun", (-178, 590, 200), (33, 150, 110), 0, 0, 6.0)])}
 room = ROOMS[os.environ.get("ROOM", "flagship")]
-PASSES = ("sky", "lamp", "sun", "away")
+LIGHTS = [k for k in ("sky", "sun", "lamp", "candle", "fire") if k in room]
+PASSES = (*LIGHTS, "away")
 people = unreal.get_editor_subsystem(unreal.MetaHumanCharacterEditorSubsystem)
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
 
 
 def here(p):      # from the room's measure to his own, where he stands at nought and looks along +y
-    return V(p[0] - room["him"][0], -(p[1] - room["him"][1]), p[2] + room["drop"])
+    x, y, a = p[0] - room["him"][0], p[1] - room["him"][1], -room.get("turn", 0)
+    return V(x * math.cos(a) - y * math.sin(a), -(x * math.sin(a) + y * math.cos(a)), p[2] + room["drop"])
 
 
 def lamp(kind, at, to, w, h, strength):
@@ -53,7 +60,7 @@ class Sitting:
         if not people.try_add_object_to_edit(self.face): raise RuntimeError("cannot edit " + who)
         self.actor = people.spawn_meta_human_actor(self.face)
         people.assemble_for_preview(self.face)
-        self.lights = {k: [lamp(*l) for l in room[k]] for k in ("sky", "lamp", "sun")}
+        self.lights = {k: [lamp(*l) for l in room[k]] for k in LIGHTS}
         # The sheet behind him, bright of itself, for his outline.
         m = unreal.load_asset("/Game/Wardrobe/M_sheet")
         if not m:

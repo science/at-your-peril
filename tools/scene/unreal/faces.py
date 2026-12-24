@@ -17,8 +17,8 @@ LOOKS = {
     "wary": dict(head=(-6, 4, 3), eyes=(5, -3), look=24, face=dict(browDown=.30, browLateral=.24, browRaiseOuterL=.26, eyeSquintInner=.40, mouthPressU=.26, mouthPressD=.26, mouthCornerPullL=.10, jawClench=.35)),
     # Something dry has occurred to him.
     "amused": dict(head=(8, 4, -5), eyes=(-4, -2), look=14, face=dict(browRaiseOuterL=.42, browRaiseInL=.20, browDownR=.10, eyeCheekRaise=.30, eyeSquintInner=.22, mouthCornerPullL=.44, mouthDimpleL=.50, mouthCornerPullR=.14, mouthPressU=.24, mouthPressD=.24, noseNasolabialDeepenL=.3)),
-    # Out of the window, at the ships.
-    "harbour": dict(head=(26, -1, 0), eyes=(9, -1), look=-42, face=dict(browRaiseIn=.14, browLateral=.10, eyeSquintInner=.30, eyeLowerLidUp=.20, jawOpen=.012)),
+    # Out of the window, at the ships: over his right shoulder, as he sits at the inn.
+    "harbour": dict(head=(-44, 1, 0), eyes=(-15, -1), look=-42, face=dict(browRaiseIn=.14, browLateral=.10, eyeSquintInner=.30, eyeLowerLidUp=.20, jawOpen=.012)),
     # He has made up his mind, and says it.
     "resolved": dict(head=(1, -1, 0), eyes=(0, 1), look=18, face=dict(browLateral=.26, browDown=.20, eyeWiden=.06, eyeSquintInner=.16, mouthLipsTightenU=.24, mouthLipsTightenD=.24, jawOpen=.03, jawClench=.2)),
     # The admiral. Bent to his page.

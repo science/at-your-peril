@@ -17,12 +17,15 @@ def write(a, f):      # a picture of these bytes, and by way of a png a webp of 
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f + ".png", "-vf", f"scale=-2:{size}:flags=area", "-c:v", "libwebp", "-quality", os.environ.get("Q", "90"), "-compression_level", "5", f + ".webp"], check=True); os.remove(f + ".png")
 
 
+def lights_of(d, look, kind): return [k for k in ("sky", "sun", "lamp", "candle", "fire") if os.path.exists(f"{d}/{look}.{k}.{kind}")]
+
+
 if args[0] == "--page":
     src, dst, eye, at, fov, far = args[1:7]; os.makedirs(dst, exist_ok=True)
     looks = sorted(os.path.basename(f)[:-len(".alpha.npy")] for f in glob.glob(src + "/*.alpha.npy"))
     if os.environ.get("ONLY"): looks = [l for l in looks if l in os.environ["ONLY"].split(",")]
     scale = {}
-    for k in ("sky", "sun", "lamp"): scale[k] = float(max(np.percentile(np.load(f"{src}/{l}.{k}.npy").astype(np.float32), 99.95) for l in looks))
+    for k in lights_of(src, looks[0], "npy"): scale[k] = float(max(np.percentile(np.load(f"{src}/{l}.{k}.npy").astype(np.float32), 99.95) for l in looks))
     for l in looks:
         alpha = np.load(f"{src}/{l}.alpha.npy").astype(np.float32); seen = np.load(f"{src}/{l.split('-')[0]}.before.npy").astype(np.float32)
         if seen.shape != alpha.shape:
@@ -50,7 +53,7 @@ for f in sorted(glob.glob(src + "/*.away.exr")):
     away = read(f)[..., :3].mean(-1)
     alpha = np.clip(1 - away / np.percentile(away, 99), 0, 1)
     print("AYP", name, away.shape, "away", away.min(), np.percentile(away, 99), "he is %.0f%% of it" % (100 * alpha.mean()))
-    for k in ("sky", "lamp", "sun"):
+    for k in lights_of(src, name, "exr"):
         c = read(f"{src}/{name}.{k}.exr")[..., :3]
         print("AYP  ", k, "mean where he is %.4f, brightest %.3f" % (c[alpha > 0.5].mean(), np.percentile(c, 99.8)))
         np.save(f"{dst}/{name}.{k}.npy", c.astype(np.float16))

@@ -40,4 +40,17 @@ Sir Edmund, as he is on the page (`../flagship.html`), from the start:
     blender -b --factory-startup -P sat.py -- <exr> <arrays>      # then lay.py once for each way he sits
     blender -b --factory-startup -P sat.py -- --page <arrays> ../public/carrow 0,0,1.2 0.06,2.03,1.03 37 2.03
 
-**Still to do:** Mr Ashby in his chair at the inn, and the panels of his face, if they are wanted.
+Mr Ashby at the inn (`../index.html?talk=named&ashby=2`), who sits at another table (`ROOM=inn`) in the same way:
+
+    WORK=~/.local/opt/unreal/work POSE=glass blender -b --factory-startup -P coat/coat.py -- Ashby lieutenant
+    (cd ../blender; blender -b --factory-startup -P render.py -- inn <room.exr> --view him --state "" --spp 2 --scale 1
+                    blender -b --factory-startup -P render.py -- inn <him.exr> --view him --state man,only --spp 8 --scale 1)
+    ROOM=inn FRAMES=1 SIZE=2160 MAN=Ashby OUT=<exr> COATS=~/.local/opt/unreal/work SITS=glass:plain,glass:glad,... ./job.sh sitting.py 260
+    blender -b --factory-startup -P sat.py -- <exr> <arrays>
+    blender -b --factory-startup -P lay.py -- --before <arrays> glass <room.exr> <him.exr> 1.45      # what stands before him
+    blender -b --factory-startup -P sat.py -- --page <arrays> ../public/ashby 0,0,1.2 0.24,1.42,1.00 51 1.45
+
+A cloth is made once and kept: after a change to `coat/weave.py` or to `CLOTHS`, run once with `CLOTHS=1`, or the old one is worn. Sir Edmund's pictures were
+made in the older, coarser wool.
+
+**Still to do:** the panels of Mr Ashby's face, if they are wanted.

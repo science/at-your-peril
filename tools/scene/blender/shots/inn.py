@@ -9,6 +9,7 @@ import os
 import cabin
 import innroom as inn
 import props as P
+import seated
 from innroom import GLASS, LEFT, RIGHT, TABLE, WALL, X0, X1
 from kit import *  # noqa: F403
 from kit import _grime
@@ -25,11 +26,15 @@ MIX = (math.radians(6), math.radians(-4))
 # and has got up to look out; he goes to the flagship; he has been hurt. With none of these he is only out of sight.
 CHAIR = {"step": ((0.42, 1.54), -0.80), "stay": ((0.42, 1.54), -0.80), "flag": ((0.02, 1.555), 0.0), "hurt": ((0.42, 1.47), 0.55), "": ((0.30, 1.50), -0.45)}
 
+HE = ((0.33, 1.50), -0.45)          # where he sits, and how far he is turned: as his chair is
+
 VIEWS = {
     "wide": {"pano": (-62, 62, -46, 36), "size": (4600, 3042), "at": EYE},
     "window": {"at": (-0.10, 1.05, 1.55), "look": (-0.10, 2.05, 1.55 - math.tan(math.radians(13))), "lens": 22, "size": (3000, 1800)},
     # For a picture to be worked over by hand: what the page shows when he looks a little to the right of straight out.
     "mix": {"at": EYE, "look": (math.sin(MIX[0]) * math.cos(MIX[1]), math.cos(MIX[0]) * math.cos(MIX[1]), 1.20 + math.sin(MIX[1])), "lens": 36 / (2 * math.tan(math.radians(22)) * 16 / 9), "size": (2560, 1440)},
+    # Mr Ashby alone in his chair: the very picture ../unreal/sitting.py makes of him, for what stands before him (../unreal/lay.py).
+    "him": {"at": EYE, "look": (0.24, 1.42, 1.00), "lens": 36 / (2 * math.tan(math.radians(25.5)) * 1.1), "size": (1584, 1440)},
     # The page's own field at rest, for trying things.
     "front": {"at": EYE, "look": (0.0, 1.0, 1.20 - math.tan(math.radians(7))), "lens": 25.06, "size": (2560, 1440)},
     "table": {"at": EYE, "look": (0.05, 1.05, 0.80), "lens": 50, "size": (2560, 1440)},
@@ -67,6 +72,9 @@ def build(state, view):
     about(s)
     lap("about")
     lights()
+    # On trial: he is there to be seen (states `man`; `seen`, by the camera too; `only`, he alone). Nothing else is moved for him.
+    if "man" in s: seated.sit("Ashby", "glass", HE[0], HE[1], bool(s & {"only", "seen"}))
+    if "only" in s: seated.alone()
     if grey:
         bpy.context.view_layer.material_override = plain((0.42, 0.42, 0.42), 0.75)
     return {"flame": flame, "window": ((X0 + X1) / 2, GLASS, 1.55), "fire": (1.9, 0.0, 0.4)}

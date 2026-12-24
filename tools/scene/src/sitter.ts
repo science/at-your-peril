@@ -10,13 +10,13 @@ import { UNFILM } from "./film.ts";
 export const onHim = { uSky: { value: new THREE.Vector3() }, uFire: { value: new THREE.Vector3() }, uCandle: { value: new THREE.Vector3() } };
 
 /** Whether he is what is seen along a way of looking from the talk's own eye: by a small copy of his outline. */
-export function outline(picture: THREE.Texture, from: THREE.PerspectiveCamera): (way: THREE.Vector3) => boolean {
+export function outline(picture: THREE.Texture, from: THREE.PerspectiveCamera, /** Which of its four parts holds it. */ part = 3): (way: THREE.Vector3) => boolean {
   const w = 192, h = 108, c = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true })!, at = new THREE.Vector3();
   c.drawImage(picture.image as CanvasImageSource, 0, 0, w, h); const { data } = c.getImageData(0, 0, w, h);
   return (way) => {
     at.copy(way).add(from.position).project(from);
     const x = Math.floor(((at.x + 1) / 2) * w), y = Math.floor(((1 - at.y) / 2) * h);
-    return at.z < 1 && x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3]! > 100;
+    return at.z < 1 && x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + part]! > 100;
   };
 }
 

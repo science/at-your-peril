@@ -21,6 +21,8 @@ import { Flame, Lantern, Sea } from "./living.ts";
 import { type StrokeFont } from "./pen.ts";
 import { lamps, LIGHTS, Plate, type Light } from "./plate.ts";
 import { goingFrom } from "./going.ts";
+import { LOOKS, wears } from "./ashby.ts";
+import { Man } from "./man.ts";
 import { onHim, outline, sitter } from "./sitter.ts";
 import { CabinSound } from "./sound.ts";
 import { ease, fitted, flicker, held, pictureOf, plumb, roll } from "./view.ts";
@@ -76,7 +78,7 @@ const nameOf = (v: View) => (inInn() ? `inn-${v}${v === "wide" && table ? `-${ta
  * Each view in a picture made real by other means from this very view (docs/design/scenes-in-pictures.md, "Finished pictures over the rendered room"),
  * lit as this one's lights are lit just now. The page goes on without one where there is none.
  */
-const { finished: MIXED, ashby: ASHBY } = lookOf(query);
+const { finished: MIXED, ashby: ASHBY, faces: FACES } = lookOf(query);
 interface From { at: [number, number, number]; yaw: number; pitch: number; fov: number; aspect: number }
 /** Where the wide ones were taken from (their plates are bands of a sphere); the near ones, from just where their plates were. */
 const MIX_FROM: Record<string, From> = { evening: { at: [0, 0.3, 1.17], yaw: 0, pitch: -15, fov: 53.7224, aspect: 16 / 9 }, inn: { at: [0, 0, 1.2], yaw: 6, pitch: -4, fov: 44, aspect: 16 / 9 } };
@@ -106,10 +108,15 @@ async function mix(p: Plate, name: string): Promise<void> {
   if (pano) mixed = true;
   // While he is there: he goes with his hat, and the tables he has left have none of him.
   if (ASHBY && (name === "inn-wide" || name === "inn-wide-first")) { him ??= new THREE.TextureLoader().loadAsync("mix/ashby.webp").then((x) => { x.flipY = false; x.colorSpace = THREE.NoColorSpace; return x; }).catch(() => null); const x = await him; if (x) { p.scene.add(sitter(x, c, 1.45, p.fade)); ishim ??= outline(x, c); } }
+  if (FACES && (name === "inn-wide" || name === "inn-wide-first")) {
+    const m = await (ashby ??= Man.load("ashby", "glass-plain").catch((e: unknown) => { console.error(e); return null; }));
+    if (m) { p.scene.add(m.goingWith(p.fade)); if (!there) { there = m; ishim ??= outline(await m.outline("glass-plain"), Man.from(m.sheet), 0); for (const l of LOOKS) void m.ready(`glass-${l}`); } }
+  }
   // Its flame is where it is: ours goes there, as far off as it was.
   const place = MIX_FLAME[name.replace(/-(none|first|step|stay|flag|hurt)$/, "")];
   if (place && p.layout.places.flame && !mixFlame) { const was = new THREE.Vector3(...p.layout.places.flame), far = was.distanceTo(c.position); mixFlame = new THREE.Vector3(place[0] * 2 - 1, 1 - place[1] * 2, 0.5).unproject(c).sub(c.position).setLength(far).add(c.position); }
 }
+let ashby: Promise<Man | null> | null = null, there: Man | null = null;
 let him: Promise<THREE.Texture | null> | null = null, ishim: ((way: THREE.Vector3) => boolean) | null = null;
 /** Pictures being fetched and laid out just now: a machine is not slow for that. */
 let loading = 0;
@@ -248,12 +255,15 @@ function innLight(t: number, dt: number): void {
   lit += ((girl() || h > 17.1 ? 1 : 0) - lit) * (1 - Math.exp(-dt * 1.2));
   const tints = innTints(h, flicker(t), fire, lit); tints.forEach((v, i) => lamps.uTint.value[i]!.copy(v));
   { const of = (g: Light) => tints[LIGHTS.indexOf(g)]!; onHim.uSky.value.copy(of("sky")).multiplyScalar(0.20).addScaledVector(of("sun"), 0.10); onHim.uFire.value.copy(of("fire")).multiplyScalar(0.45); onHim.uCandle.value.copy(of("candle")).multiplyScalar(0.035); }
+  if (there) { there.tick(t, dt); there.lit((g) => tmp2.copy(tints[LIGHTS.indexOf(g as Light)]!).multiplyScalar(ON_ASHBY[g as keyof typeof ON_ASHBY])); }
   lamps.uSwing.value = 0;
   for (const [f, p] of [[candle, 5.5], [mirrored, 0.30]] as const) if (f) { f.u.uTime.value = t; f.u.uLean.value = 0.12 * Math.sin(t * 0.7) * Math.sin(t * 0.31); f.u.uTall.value = 0.93 + (flicker(t) - 1) * 1.6; f.u.uPower.value = p * lit; }
   // From the window itself there is no candle behind him to be given back.
   if (mirrored) mirrored.mesh.visible = view === "wide" || moved < 0.5;
   const dust = pane.u.uDust!.value as THREE.Vector3; dust.set(l.sky[0] * 0.016 + l.sun[0] * 0.022 + lit * 0.0020, l.sky[1] * 0.016 + l.sun[1] * 0.020 + lit * 0.0011, l.sky[2] * 0.016 + l.sun[2] * 0.015 + lit * 0.0006);
 }
+/** How strongly each light tells on Mr Ashby, whose pictures were made by other lamps than the room's. */
+const ON_ASHBY = { sky: 0.15, sun: 0.10, fire: 1.3, candle: 0.45 }, tmp2 = new THREE.Vector3();
 const INN = { sky: 5.5, sun: 6.0, fire: 0.42, candle: 3.0 };
 
 function light(t: number, dt: number): void {
@@ -421,6 +431,7 @@ async function show(was: string | null): Promise<void> {
     document.body.classList.add("talking"); document.body.classList.toggle("light", hours.hour < 16.7);
     if (frame.end) { parting(); return; }
     harbourAs(frame.harbour); talk.said(frame);
+    void there?.wear(`glass-${wears(frame.said ?? frame.lines)}`);
     const t = table; table = first();
     if (t !== table && view === "wide") await goTo("wide", 1.6);
     waiting = true;
@@ -504,7 +515,7 @@ function afterwards(end: NonNullable<SceneFrame["end"]>): void {
       await dark(0, 2.4);
       await pause(there ? 2.6 : 2);
       lines(...frame.lines);
-      onward("Another talk", () => { const all = ["named", "praised", "leftout", "blamed", "unprinted"]; location.search = `?talk=${all[(all.indexOf(meeting ?? "named") + 1) % all.length]}${MIXED ? "" : "&look=plain"}${ASHBY ? "&ashby=1" : ""}`; }, 4);
+      onward("Another talk", () => { const all = ["named", "praised", "leftout", "blamed", "unprinted"]; location.search = `?talk=${all[(all.indexOf(meeting ?? "named") + 1) % all.length]}${MIXED ? "" : "&look=plain"}${ASHBY ? "&ashby=1" : FACES ? "&ashby=2" : ""}`; }, 4);
     })();
   });
 }
@@ -870,5 +881,5 @@ async function begin(): Promise<void> {
   // The views to come, fetched while he looks about him.
   for (const v of inInn() ? (["window", "wide", "wide-first"] as const) : (["paper", "hole", ...SEALING] as const)) if (v !== "hole" || frame.room.hole) await load(inInn() ? `inn-${v}` : nameOf(v as View)).catch((e) => console.warn(String(e)));
 }
-Object.assign(window, { scene: { draw, keeping, sound, film, lamps, TINT, look, goTo, gaze, pose, desk, talk, hours, INN, pane, get harbour() { return port; }, watch(s: number) { watched = s; }, inks: () => [letterInk.texture.image, desk.editing.ink.image], async still(name: string) { const p = await load(name); from = null; now = p; moved = 1; view = "paper"; fixed = true; for (const o of p.scene.children) if (o.renderOrder === 2) o.visible = false; return p.layout.size; }, goHour(h: number) { hours.hour = h; hours.set({ ...frame, hour: h }, true); }, placeOf, placesOf: () => Object.fromEntries(frame.things.flatMap((t) => { const w = wayTo(t.id); return w ? [[t.name, (({ x, y }) => ({ x, y }))(seenAt(w))]] : []; })), get frame() { return frame; }, get done() { return letterInk.done; }, point, get moved() { return moved; }, get view() { return view; }, get ready() { return !$("on").hidden || document.querySelectorAll("#choices button").length > 0; } } });
+Object.assign(window, { scene: { draw, keeping, sound, film, lamps, TINT, look, goTo, gaze, pose, desk, talk, hours, INN, ON_ASHBY, pane, get harbour() { return port; }, watch(s: number) { watched = s; }, inks: () => [letterInk.texture.image, desk.editing.ink.image], async still(name: string) { const p = await load(name); from = null; now = p; moved = 1; view = "paper"; fixed = true; for (const o of p.scene.children) if (o.renderOrder === 2) o.visible = false; return p.layout.size; }, goHour(h: number) { hours.hour = h; hours.set({ ...frame, hour: h }, true); }, placeOf, placesOf: () => Object.fromEntries(frame.things.flatMap((t) => { const w = wayTo(t.id); return w ? [[t.name, (({ x, y }) => ({ x, y }))(seenAt(w))]] : []; })), get frame() { return frame; }, get done() { return letterInk.done; }, point, get moved() { return moved; }, get view() { return view; }, get ready() { return !$("on").hidden || document.querySelectorAll("#choices button").length > 0; } } });
 begin().catch((e: unknown) => { $("cardline").textContent = `It would not open: ${String(e)}`; console.error(e); });

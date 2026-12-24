@@ -170,8 +170,8 @@ Google font page:        https://fonts.google.com/specimen/Felipa
 Altered here (2026-12-22): Society.json's small b was redrawn as a round hand b, since the first one read as a t. (2026-12-23): more room after its capital I, and less about its apostrophe, stop and comma; no shape changed.
 
 ------------------------------------------------------------------------------------------------------------------------
-Sir Edmund Carrow (carrow/*.webp) is pictured with Unreal Engine and MetaHuman, by our own scripts (tools/scene/unreal). They are pictures only: no model,
-skin or hair of Epic's is here. His coat is our own work (tools/scene/unreal/coat).
+Sir Edmund Carrow (carrow/*.webp) and Mr Ashby (ashby/*.webp) are pictured with Unreal Engine and MetaHuman, by our own scripts (tools/scene/unreal).
+They are pictures only: no model, skin or hair of Epic's is here. Their coats are our own work (tools/scene/unreal/coat).
 
 At Your Peril uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere.
 

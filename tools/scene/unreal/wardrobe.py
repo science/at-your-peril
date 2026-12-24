@@ -6,10 +6,10 @@ FOLDER = "/Game/Wardrobe"
 make = unreal.MaterialEditingLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 # colour, roughness, how much nap catches the light and its colour, metal, centimetres to one tile of the pattern
-CLOTHS = {"blue": ("wool", (0.0040, 0.0060, 0.0150), 0.90, 0.40, (0.012, 0.016, 0.030), 0, 7.0),
-          "white": ("wool", (0.50, 0.45, 0.35), 0.92, 0.30, (0.40, 0.37, 0.30), 0, 7.0),
+CLOTHS = {"blue": ("kersey", (0.0040, 0.0060, 0.0150), 0.90, 0.40, (0.012, 0.016, 0.030), 0, 7.0),
+          "white": ("kersey", (0.50, 0.45, 0.35), 0.92, 0.30, (0.40, 0.37, 0.30), 0, 7.0),
           "linen": ("linen", (0.70, 0.68, 0.62), 0.80, 0.25, (0.6, 0.6, 0.58), 0, 5.0),
-          "hand": ("linen", (0.56, 0.33, 0.24), 0.58, 0, (0, 0, 0), 0, 3.0),
+          "hand": ("linen", (0.40, 0.205, 0.135), 0.55, 0, (0, 0, 0), 0, 3.0),
           "gilt": ("gilt", (0.86, 0.56, 0.20), 0.30, 0, (0, 0, 0), 1, 3.0)}
 
 
@@ -64,7 +64,7 @@ fresh = set()                                                       # the cloths
 
 def wear(name):
     coats = os.environ["COATS"]
-    for p in ("wool", "linen", "gilt"):
+    for p in ("kersey", "linen", "gilt"):
         for k in "SN":
             if not unreal.EditorAssetLibrary.does_asset_exist(f"{FOLDER}/T_{p}_{k}"):
                 bring(f"{coats}/T_{p}_{k}.png", FOLDER)
