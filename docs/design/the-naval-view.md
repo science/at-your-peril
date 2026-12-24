@@ -143,20 +143,23 @@ Asked by the user on 2026-12-23, and looked into that night. **Not directly:**
 - **The kind of view.** At the inn and in the admiral's cabin the captain sits still, so a man can be a set of finished pictures. On deck the captain walks, the sun moves and
   the men haul: a man there has to be a shape that is lit afresh sixty times a second.
 
-What it did give was a man to measure ours against. Side by side with Mr Ashby, the faults in our own people were plain, and five were mended (`fine/folk.ts`, `fine/light.ts`):
+What it did give was a man to measure ours against. Side by side with Mr Ashby, the faults in our own people were plain, and six were mended (`fine/folk.ts`, `fine/light.ts`,
+`fine/pose.ts`, `fine/fall.ts`):
 
 - Bare feet, and some fingers, had taken the colour of the man's shirt: checked, red or cream.
 - Scraps of a jacket or shirt were lit as its lining, a pale diamond at the hip of every jacket.
 - A bald wedge ran behind each ear.
 - Hair shone like varnish.
 - Faces had no age: they now have hollows about the eye, lines at the brow, eye and mouth, and a weathered red, more on some men than on others.
+- The guns' crews hauled on nothing, with open hands. Each man now has the fall of his side tackle in both fists, from its block on the gun's carriage, and its end on the
+  deck behind him.
 
-It costs nothing that could be measured: 4.1 ms of the card for a whole picture before and after, on the RTX 3070 Ti at 1920 by 1080. **What would help most next** is hands
-that close on what they hold, and a mouth and eyes that move when a man speaks.
+It costs nothing that could be measured: 4.1 ms of the card for a whole picture before and after, on the RTX 3070 Ti at 1920 by 1080. **What would help most next** is work at
+the gun that follows what the frame says is being done to it (sponging, loading, running out), and a mouth and eyes that move when a man speaks.
 
 ## What does not work, or not yet
 
-- Elbows and shoulders flatten when folded. Hands and faces are plain. The gunners' work is one motion, hauling, whatever the frame says is being done to the gun.
+- Elbows and shoulders flatten when folded. The gunners' work is one motion, hauling, whatever the frame says is being done to the gun.
 - Clouds are still a little soft in the glass.
 - The land is the game's blocks of 200 m, with cliffs and gullies of the view's own between them.
 - Nobody is seen to fall, or to be carried below. The frame's count of the killed and wounded has not been drawn.

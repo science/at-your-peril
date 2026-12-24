@@ -51,6 +51,9 @@ export class Bones {
   readonly leg: [Limb, Limb];
   /** For each hand, the line its fingers close about. */
   readonly hinge: [Vector3, Vector3];
+  /** For each hand as he was made: which way its palm faces, and where a rope lies in it. */
+  readonly inward: [Vector3, Vector3];
+  readonly palm: [Vector3, Vector3];
   constructor(made: { name: string; parent: number; at: [number, number, number] }[]) {
     this.at = made.map((b) => new Vector3(...b.at)); this.parent = made.map((b) => b.parent); made.forEach((b, i) => this.names.set(b.name, i));
     const limb = (a: string, b: string, c: string, pole: Vector3): Limb => {
@@ -64,6 +67,9 @@ export class Bones {
       const palm = f.clone().cross(t).multiplyScalar(s === "L" ? 1 : -1); return f.clone().cross(palm).normalize();
     };
     this.hinge = [hinge("L"), hinge("R")];
+    const fingers = (s: "L" | "R") => this.at[this.of(`fing${s}`)]!.clone().sub(this.at[this.of(`hand${s}`)]!);
+    this.inward = [this.hinge[0].clone().cross(fingers("L").normalize()), this.hinge[1].clone().cross(fingers("R").normalize())];
+    this.palm = [this.at[this.of("handL")]!.clone().addScaledVector(fingers("L"), 0.85).addScaledVector(this.inward[0], 0.022), this.at[this.of("handR")]!.clone().addScaledVector(fingers("R"), 0.85).addScaledVector(this.inward[1], 0.022)];
   }
   of(n: string): number { const i = this.names.get(n); if (i === undefined) throw new Error(`no bone ${n}`); return i; }
 }
@@ -168,9 +174,15 @@ export function pose(b: Bones, s: Stance, out: Float32Array, o: number): void {
     const S = i ? "R" : "L"; reach(l, to, pole);
     // What he holds lies in his palm, which is beyond the wrist and goes where the forearm points: the arm is laid again until the palm is there.
     if (s.hands) { const palm = b.at[b.of(`fing${S}`)]!.clone().sub(b.at[l.c]!).multiplyScalar(0.8), wrist = to.clone(); for (let k = 0; k < 8; k++) { wrist.copy(to).sub(palm.clone().applyQuaternion(q[l.b]!)); reach(l, wrist, pole); } }
-    // The hand goes on from the forearm; the fingers close.
+    // The hand goes on from the forearm; but on a rope the palms face each other, the fingers go under it and the thumb lies along it to the gun. Half the turn is the forearm's.
+    const on = b.of(`hand${S}`), rope = Math.max(work, ready) * (1 - low); q[on] = q[l.b]!.clone();
+    if (rope > 0) {
+      const f = b.at[b.of(`fing${S}`)]!.clone().sub(b.at[l.c]!), hold = turnTo(f, b.inward[i]!, v(0.22, -0.97, -side * 0.10), v(0, -side * 0.1, -side)), arm = b.at[l.c]!.clone().sub(b.at[l.b]!).normalize().applyQuaternion(q[l.b]!);
+      const all = hold.clone().multiply(q[l.b]!.clone().invert()), about = arm.dot(v(all.x, all.y, all.z)), roll = 2 * Math.atan2(about, all.w), turn = Math.atan2(Math.sin(roll), Math.cos(roll));
+      q[on].slerp(hold, rope); q[l.b]!.premultiply(new Quaternion().setFromAxisAngle(arm, turn * 0.5 * rope));
+    }
     const hinge = b.hinge[i]!, close = mix(s.curl, 1.15, Math.max(work, ready, s.kind === "wheel" || s.kind === "aloft" || (s.sit && s.hands) ? 1 : 0)), bent = (r: Quaternion, a: number) => r.clone().multiply(new Quaternion().setFromAxisAngle(hinge, a));
-    q[b.of(`hand${S}`)] = q[l.b]!.clone(); for (const [name, k] of [[`fing${S}`, 1], [`tips${S}`, 2.1], [`thum${S}`, 0.35]] as const) { q[b.of(name)] = bent(q[l.b]!, close * k); joint(b.of(name)); }
+    for (const [name, k] of [[`fing${S}`, 1], [`tips${S}`, 2.1], [`thum${S}`, 0.35]] as const) { q[b.of(name)] = bent(q[on]!, close * k); joint(b.of(name)); }
   });
 
   // --- Written out.

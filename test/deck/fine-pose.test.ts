@@ -59,6 +59,14 @@ describe("a man on deck", () => {
     }
     for (const f of ["footL", "footR"]) expect(at({ kind: "gun", ready: 1 }, f).y).toBeLessThan(new Vector3(...made.bones.find((b) => b.name === f)!.at).y + 0.05);
   });
+  it("hauls with the rope across his palms: they face each other, his fingers go under it and his thumbs lie toward the gun", () => {
+    for (const s of [{ kind: "gun", ready: 1 }, { kind: "gun", work: 1 }] as const) for (const [X, side, i] of [["L", -1, 0], ["R", 1, 1]] as const) {
+      const way = (d: Vector3) => { const h = made.bones.find((b) => b.name === `hand${X}`)!, p = new Vector3(...h.at); return at(s, `hand${X}`, p.clone().add(d)).sub(at(s, `hand${X}`)); };
+      const rest = (n: string) => new Vector3(...made.bones.find((b) => b.name === n + X)!.at);
+      const fingers = way(rest("fing").sub(rest("hand")).normalize()), thumb = way(rest("thum").sub(rest("hand")).normalize()), inward = way(bones.inward[i]);
+      expect(inward.z * side, "palm").toBeLessThan(-0.8); expect(fingers.y, "fingers").toBeLessThan(-0.75); expect(thumb.x, "thumb").toBeGreaterThan(0.3);
+    }
+  });
   it("goes down on his hams by the gun, to little more than half his height", () => {
     const top = new Vector3(0.03, 1.71, 0); expect(at({ low: 1 }, "head", top).y).toBeLessThan(1.71 * 0.62); expect(at({ low: 1 }, "head", top).y).toBeGreaterThan(0.75);
   });

@@ -13,6 +13,7 @@ import { capstanPlace } from "../ship3d.ts";
 import { STUFFS, muster, type Man } from "./dress.ts";
 import { BONES, Bones, pose, type Stance } from "./pose.ts";
 import { rebound } from "./binding.ts";
+import { Falls, fallLine } from "./fall.ts";
 import { held } from "./spokes.ts";
 import { boatmen, type Seated } from "./boatmen.ts";
 
@@ -128,9 +129,13 @@ export class Folk implements Crew {
   private readonly drum: number | null;
   /** The sections of her masts shot away. */
   lost: readonly string[] = [];
+  /** Which sides' guns are run out. */
+  out: { larboard: boolean; starboard: boolean } = { larboard: false, starboard: false };
+  private readonly falls = new Falls(new THREE.MeshLambertMaterial({ color: 0x6e5c40, fog: false }));
   helm = 0; away = 0; readonly wind = new THREE.Vector3();
   constructor(private readonly shape: ShipShape, private readonly o: { shadows?: boolean }, private readonly w: Wardrobe) {
     this.drum = capstanPlace(shape);
+    this.root.add(this.falls.mesh);
     this.plain = w.ready ? null : buildCrew(shape, o); if (this.plain) this.root.add(this.plain.root);
     this.mat.userData.folk = true;
     this.mat.onBeforeCompile = (sh) => {
@@ -184,6 +189,7 @@ export class Folk implements Crew {
   update(s: CrewState): void {
     if (this.plain) { if (!this.w.ready) { this.plain.update(s); return; } this.root.remove(this.plain.root); this.plain.dispose(); this.plain = null; }
     this.ensure(s); for (const x of this.meshes.values()) x.mesh.geometry.instanceCount = 0;
+    this.falls.begin();
     const up = new THREE.Vector3(0, 1, 0); if (this.root.parent) up.applyQuaternion(this.root.parent.quaternion.clone().invert());
     this.u.uNow.value = s.time % 3600; this.u.uBlow.value.copy(this.wind).multiplyScalar(0.11).clampLength(0, 1.5);
     const place = new THREE.Matrix4(), size = new THREE.Vector3(), here = new THREE.Vector3(), turn = new THREE.Quaternion(), k = Math.min(1, s.dt * 6);
@@ -204,10 +210,22 @@ export class Folk implements Crew {
       place.compose(here.set(spot.x, z, spot.y), turn.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, -m.way), size.set(m.tall * m.stout, m.tall, m.tall * m.stout));
       const p = place.elements, o = m.row * WIDE * 4, q = this.bone, d = this.data;
       for (let i = 0; i < BONES * 12; i += 12) for (let r = 0; r < 3; r++) for (let j = 0; j < 4; j++) d[o + i + r * 4 + j] = p[r]! * q[i + j]! + p[r + 4]! * q[i + 4 + j]! + p[r + 8]! * q[i + 8 + j]! + (j === 3 ? p[r + 12]! : 0);
-      const dist = this.away || Math.hypot(m.x - s.eye.x, m.y - s.eye.y), x = this.mesh(m, dist < NEAR ? 0 : dist < MIDDLE ? 1 : 2), g = x.mesh.geometry; x.who.array[g.instanceCount++] = m.row; x.who.needsUpdate = true;
+      const dist = this.away || Math.hypot(m.x - s.eye.x, m.y - s.eye.y);
+      if (m.post.gun && dist < MIDDLE && Math.max(m.work, m.ready) * (1 - m.low) > 0.5 && m.stride < 0.5) this.haul(m, o);
+      const x = this.mesh(m, dist < NEAR ? 0 : dist < MIDDLE ? 1 : 2), g = x.mesh.geometry; x.who.array[g.instanceCount++] = m.row; x.who.needsUpdate = true;
     }
+    this.falls.end();
     for (const x of this.meshes.values()) x.mesh.visible = x.mesh.geometry.instanceCount > 0;
     this.u.uMen.value!.needsUpdate = true;
+  }
+
+  /** The rope in a gunner's hands: from the inner block of the side tackle on his side of the gun (where hull.ts has it), by way of his palms as he was just posed. */
+  private haul(m: Placed, o: number): void {
+    const g = this.shape.guns.find((x) => x.id === m.post.gun); if (!g || !this.w.bones) return;
+    const s = g.y >= 0 ? 1 : -1, k = m.post.x >= g.x ? 1 : -1, y = g.y + ((s > 0 ? this.out.starboard : this.out.larboard) ? s * Math.min(0.55, 0.3 * g.length) : 0), b = this.w.bones;
+    const [left, right] = (["handL", "handR"] as const).map((n, i) => { const e = this.data.subarray(o + b.of(n) * 12), p = b.palm[i]!; return new THREE.Vector3(...([0, 4, 8] as const).map((r) => e[r]! * p.x + e[r + 1]! * p.y + e[r + 2]! * p.z + e[r + 3]!) as [number, number, number]); }) as [THREE.Vector3, THREE.Vector3];
+    const block = new THREE.Vector3(g.x + k * 0.32, g.deck + Math.min(0.4, (g.z - g.deck) * 0.5) + 0.1, y - s * 0.15 * g.length), near = left.distanceTo(block) < right.distanceTo(block);
+    this.falls.add(fallLine(block, near ? left : right, near ? right : left, m.post.z));
   }
 
   /** The helmsman's hands: each on a spoke, which goes round with the helm until it is out of his reach and he takes the next. */
@@ -223,7 +241,7 @@ export class Folk implements Crew {
   posts() { return this.plain ? this.plain.posts() : this.men.map((m) => m.post); }
   crouched(): Record<string, number> { return this.plain ? this.plain.crouched() : Object.fromEntries(this.men.map((m) => [m.post.id, m.low])); }
   fade(air: number, toward: THREE.Color): void { this.plain?.fade(air, toward); }
-  dispose(): void { this.plain?.dispose(); for (const x of this.meshes.values()) x.mesh.geometry.dispose(); this.u.uMen.value?.dispose(); this.mat.dispose(); this.shade.dispose(); }
+  dispose(): void { this.falls.dispose(); this.plain?.dispose(); for (const x of this.meshes.values()) x.mesh.geometry.dispose(); this.u.uMen.value?.dispose(); this.mat.dispose(); this.shade.dispose(); }
 }
 
 /** Where a seated man's hands are, in his own axes. */

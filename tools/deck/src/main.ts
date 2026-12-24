@@ -609,7 +609,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   lastWall = wall;
   dwell = dwellStep(dwell, look.yaw, dt);
   eyeAt = { x: station.x, y: station.z };
-  if (crew instanceof Folk) { crew.helm = f.own.rudder ?? 0; crew.lost = f.own.lost; blowOver(crew, f, f.own.heading); }
+  if (crew instanceof Folk) { crew.helm = f.own.rudder ?? 0; crew.lost = f.own.lost; crew.out = gunsOut(f.told.quarters); blowOver(crew, f, f.own.heading); }
   crew?.update({
     weather: f.wind.apparentAngle >= 0 ? 1 : -1, quarters: !!f.told.quarters, time: wall, dt,
     eye: { x: station.x, y: station.z }, gaze: look.yaw, held: dwell.held, onDeck: f.captain?.at !== "below",
