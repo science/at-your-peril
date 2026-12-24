@@ -1,8 +1,8 @@
 /** Which look Mr Ashby wears at the inn (tools/scene/src/ashby.ts), by what he says: read off his own words, on trial, for the talk does not tell the page. */
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ANSWERS, MOMENTS, type TalkState } from "../../src/exercise/talk-words.ts";
-import { LOOKS, wears } from "../../tools/scene/src/ashby.ts";
+import { LOOKS, SITS, wears } from "../../tools/scene/src/ashby.ts";
 
 const he: TalkState = { letter: "named", trust: 1, killed: 0, ship: "Pelican" } as TalkState;
 const said = (id: keyof typeof MOMENTS, s: Partial<TalkState> = {}) => wears(MOMENTS[id].lines({ ...he, ...s }));
@@ -22,7 +22,9 @@ describe("the look Mr Ashby wears", () => {
     const all = [...Object.keys(MOMENTS).map((m) => said(m as keyof typeof MOMENTS)), ...Object.values(ANSWERS).map((a) => wears([a(he)]))];
     for (const l of all) expect(LOOKS).toContain(l);
     expect(new Set(all).size).toBeGreaterThan(4);
-    for (const l of LOOKS) expect(existsSync(`tools/scene/public/ashby/glass-${l}.sky.webp`), l).toBe(true);
+    for (const l of LOOKS) expect(existsSync(`tools/scene/public/ashby/${SITS}-${l}.sky.webp`), l).toBe(true);
+    // And none is kept of a way he no longer sits.
+    expect(readdirSync("tools/scene/public/ashby").filter((f) => f.endsWith(".webp") && !f.startsWith(`${SITS}-`))).toEqual([]);
   });
   it("is plain when nobody has said anything of him", () => { expect(wears([])).toBe("plain"); expect(wears(["The tide has turned."])).toBe("plain"); });
 });

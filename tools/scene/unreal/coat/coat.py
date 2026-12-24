@@ -79,6 +79,9 @@ POSES = {
     # Both hands about the foot of his glass, which stands to his right (../../blender/shots/inn.py).
     "glass": {"r": dict(upper=(0.22, 0.02, -0.97), fore=(-0.10, 0.98, 0.10), lie=58, curl=(26, 30, 18), first=(18, 26, 14), thumb=(4, 14)),
               "l": dict(upper=(0.20, 0.36, -0.91), fore=(-0.86, 0.50, 0.05), lie=46, curl=(26, 30, 18), first=(18, 26, 14), thumb=(4, 14))},
+    # Nothing in them: his left hand laid over his right, in his lap. `on`: how high above the floor what they lie on is, if it is not the table.
+    "lap": {"r": dict(upper=(0.20, 0.16, -0.97), fore=(-0.60, 0.78, -0.20), lie=24, curl=(20, 24, 14), first=(14, 20, 10), thumb=(4, 10), on=65.5),
+            "l": dict(upper=(0.22, 0.20, -0.96), fore=(-0.72, 0.68, -0.15), lie=14, curl=(18, 22, 12), first=(12, 18, 10), thumb=(4, 12), on=68.8)},
     "giving": {"r": dict(upper=(0.12, 0.80, -0.58), fore=(-0.16, 0.98, -0.06), lie=30, curl=(30, 34, 18), first=(20, 28, 12), thumb=(10, 24)),
                "l": dict(upper=(0.34, 0.44, -0.83), fore=(-0.72, 0.69, -0.03), lie=6, curl=(8, 12, 8), first=(4, 8, 6), thumb=(0, 6))},
 }
@@ -170,7 +173,7 @@ for s, k in ((1, "l"), (-1, "r")) if pose else ():
     palm = [Vector(v) for v in vs if (Vector(v) - c).length < 24 and (Vector(v) - c).dot(f) > 0][::3]
     for _ in range(6):                                              # the forearm raised or lowered until his hand lies on the table and not in it
         arms[s] = Arm(k, how)
-        low_ = min(arms[s].at(v).z for v in palm) - BOARD
+        low_ = min(arms[s].at(v).z for v in palm) - BOARD + (75.6 - how.get("on", 75.6))
         x, y, z = how["fore"]; how["fore"] = (x, y, z - low_ / (arms[s].lb + 9))
 low, hands = [], []
 for v in vs:

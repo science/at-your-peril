@@ -205,10 +205,12 @@ nothing said there is kept. 1 to 3 answer; Enter hurries the words; M is the sou
 **To see it:** `npm run scene`, then add `?talk=named&ashby=2` to the address (`talk=praised`, `leftout`, `blamed` or `unprinted` for the other letters). Without `&ashby=2`
 the inn is as it was: he is told of, and not seen.
 
-- **Built, 2026-12-23, on trial.** He sits at the corner of the table with both hands about his glass, turned to the captain, in a lieutenant's undress coat with white
+- **Built, 2026-12-23, on trial.** He sits at the corner of the table with his hands in his lap, turned to the captain, in a lieutenant's undress coat with white
   facings. He has eight looks: plain, glad, abashed, hurt, wary, amused, at the harbour, and resolved. He is lit by the window, the sun, the fire and the candle as the
   room is, from the afternoon until night, and he is gone from his chair when he leaves.
 - **Nothing on the table was moved,** and the finished picture of the room is the same one. He is laid over it, and his hat, his glass and the table's edge are cut out of him.
+- **His hands were about his glass at first,** and did not hold it: the glass is the room's own, seen through a hole cut in him. The user had found the same fault in the
+  trial before, and asked for him clear of the table with nothing in his hands.
 - **Which look he wears** is read off his own words by a short list (`tools/scene/src/ashby.ts`), because the talk does not tell the page how he takes a thing. If he is
   liked, `talk-words.ts` should say it beside each line, and the list goes.
 - **For the user:** the older rule is that people in these rooms are seen vaguely or not at all. This page breaks it, so it waits for a word. The panels of Mr Ashby that the

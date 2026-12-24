@@ -42,12 +42,12 @@ Sir Edmund, as he is on the page (`../flagship.html`), from the start:
 
 Mr Ashby at the inn (`../index.html?talk=named&ashby=2`), who sits at another table (`ROOM=inn`) in the same way:
 
-    WORK=~/.local/opt/unreal/work POSE=glass blender -b --factory-startup -P coat/coat.py -- Ashby lieutenant
+    WORK=~/.local/opt/unreal/work POSE=lap blender -b --factory-startup -P coat/coat.py -- Ashby lieutenant
     (cd ../blender; blender -b --factory-startup -P render.py -- inn <room.exr> --view him --state "" --spp 2 --scale 1
                     blender -b --factory-startup -P render.py -- inn <him.exr> --view him --state man,only --spp 8 --scale 1)
-    ROOM=inn FRAMES=1 SIZE=2160 MAN=Ashby OUT=<exr> COATS=~/.local/opt/unreal/work SITS=glass:plain,glass:glad,... ./job.sh sitting.py 260
+    ROOM=inn FRAMES=1 SIZE=2160 MAN=Ashby OUT=<exr> COATS=~/.local/opt/unreal/work SITS=lap:plain,lap:glad,... ./job.sh sitting.py 260
     blender -b --factory-startup -P sat.py -- <exr> <arrays>
-    blender -b --factory-startup -P lay.py -- --before <arrays> glass <room.exr> <him.exr> 1.45      # what stands before him
+    blender -b --factory-startup -P lay.py -- --before <arrays> lap <room.exr> <him.exr> 1.45      # what stands before him
     blender -b --factory-startup -P sat.py -- --page <arrays> ../public/ashby 0,0,1.2 0.24,1.42,1.00 51 1.45
 
 A cloth is made once and kept: after a change to `coat/weave.py` or to `CLOTHS`, or for the other man's hands, run with `CLOTHS=1`, or the old one is worn.

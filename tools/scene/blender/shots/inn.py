@@ -73,7 +73,7 @@ def build(state, view):
     lap("about")
     lights()
     # On trial: he is there to be seen (states `man`; `seen`, by the camera too; `only`, he alone). Nothing else is moved for him.
-    if "man" in s: seated.sit("Ashby", "glass", HE[0], HE[1], bool(s & {"only", "seen"}))
+    if "man" in s: seated.sit("Ashby", "lap", HE[0], HE[1], bool(s & {"only", "seen"}))
     if "only" in s: seated.alone()
     if grey:
         bpy.context.view_layer.material_override = plain((0.42, 0.42, 0.42), 0.75)

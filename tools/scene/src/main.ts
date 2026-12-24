@@ -21,7 +21,7 @@ import { Flame, Lantern, Sea } from "./living.ts";
 import { type StrokeFont } from "./pen.ts";
 import { lamps, LIGHTS, Plate, type Light } from "./plate.ts";
 import { goingFrom } from "./going.ts";
-import { LOOKS, wears } from "./ashby.ts";
+import { LOOKS, SITS, wears } from "./ashby.ts";
 import { Man } from "./man.ts";
 import { onHim, outline, sitter } from "./sitter.ts";
 import { CabinSound } from "./sound.ts";
@@ -109,8 +109,8 @@ async function mix(p: Plate, name: string): Promise<void> {
   // While he is there: he goes with his hat, and the tables he has left have none of him.
   if (ASHBY && (name === "inn-wide" || name === "inn-wide-first")) { him ??= new THREE.TextureLoader().loadAsync("mix/ashby.webp").then((x) => { x.flipY = false; x.colorSpace = THREE.NoColorSpace; return x; }).catch(() => null); const x = await him; if (x) { p.scene.add(sitter(x, c, 1.45, p.fade)); ishim ??= outline(x, c); } }
   if (FACES && (name === "inn-wide" || name === "inn-wide-first")) {
-    const m = await (ashby ??= Man.load("ashby", "glass-plain").catch((e: unknown) => { console.error(e); return null; }));
-    if (m) { p.scene.add(m.goingWith(p.fade)); if (!there) { there = m; ishim ??= outline(await m.outline("glass-plain"), Man.from(m.sheet), 0); for (const l of LOOKS) void m.ready(`glass-${l}`); } }
+    const m = await (ashby ??= Man.load("ashby", `${SITS}-plain`).catch((e: unknown) => { console.error(e); return null; }));
+    if (m) { p.scene.add(m.goingWith(p.fade)); if (!there) { there = m; ishim ??= outline(await m.outline(`${SITS}-plain`), Man.from(m.sheet), 0); for (const l of LOOKS) void m.ready(`${SITS}-${l}`); } }
   }
   // Its flame is where it is: ours goes there, as far off as it was.
   const place = MIX_FLAME[name.replace(/-(none|first|step|stay|flag|hurt)$/, "")];
@@ -431,7 +431,7 @@ async function show(was: string | null): Promise<void> {
     document.body.classList.add("talking"); document.body.classList.toggle("light", hours.hour < 16.7);
     if (frame.end) { parting(); return; }
     harbourAs(frame.harbour); talk.said(frame);
-    void there?.wear(`glass-${wears(frame.said ?? frame.lines)}`);
+    void there?.wear(`${SITS}-${wears(frame.said ?? frame.lines)}`);
     const t = table; table = first();
     if (t !== table && view === "wide") await goTo("wide", 1.6);
     waiting = true;
