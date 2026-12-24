@@ -27,6 +27,7 @@ MIX = (math.radians(6), math.radians(-4))
 CHAIR = {"step": ((0.42, 1.54), -0.80), "stay": ((0.42, 1.54), -0.80), "flag": ((0.02, 1.555), 0.0), "hurt": ((0.42, 1.47), 0.55), "": ((0.30, 1.50), -0.45)}
 
 HE = ((0.33, 1.50), -0.45)          # where he sits, and how far he is turned: as his chair is
+CLOSE = ((0.06, 1.58), -0.25)       # and for the still of his hands alone (state `gloves`), square behind the table, that both may lie on it: no more of the room is seen
 
 VIEWS = {
     "wide": {"pano": (-62, 62, -46, 36), "size": (4600, 3042), "at": EYE},
@@ -41,6 +42,8 @@ VIEWS = {
     "right": {"at": EYE, "look": (1.35, 1.6, 1.00), "lens": 28, "size": (2560, 1440)},
     "left": {"at": EYE, "look": (-1.2, 1.6, 0.95), "lens": 28, "size": (2560, 1440)},
 }
+
+VIEWS.update(still_views("inn"))      # the stills of ../../shots.json
 
 
 def build(state, view):
@@ -65,7 +68,7 @@ def build(state, view):
     inn.table()
     inn.settle()
     at, turn = CHAIR[next((k for k in CHAIR if k in s), "")]
-    inn.chair(at, turn)
+    inn.chair(*(CLOSE if "gloves" in s else (at, turn)))
     lap("furniture")
     flame = on_table(s)
     lap("table")
@@ -73,7 +76,8 @@ def build(state, view):
     lap("about")
     lights()
     # On trial: he is there to be seen (states `man`; `seen`, by the camera too; `only`, he alone). Nothing else is moved for him.
-    if "man" in s: seated.sit("Ashby", "lap", HE[0], HE[1], bool(s & {"only", "seen"}))
+    if "gloves" in s: seated.sit("Ashby", "gloves", *CLOSE, bool(s & {"only", "seen"}), 0.009)      # as much lower as brings his fingers to the leather
+    elif "man" in s: seated.sit("Ashby", "glass" if "glass" in s else "lap", HE[0], HE[1], bool(s & {"only", "seen"}))
     if "only" in s: seated.alone()
     if grey:
         bpy.context.view_layer.material_override = plain((0.42, 0.42, 0.42), 0.75)
@@ -121,6 +125,9 @@ def on_table(s):
     if not ended and "first" not in s:
         group(letter(), (-0.155, 0.905, T), (0, 0, -0.10), "paper")["id"] = "paper"
     group(plate(), (-0.635, 0.895, T), (0, 0, 0.3), "plate")
+    if "gloves" in s:          # a still, and not the live room: his hat is put by, his gloves are under his hands and his glass beside them
+        for n, at, turn in (("hat", (-0.62, 1.30, T), 0.3), ("gloves", (0.035, 1.265, T), math.pi - 0.35), ("glass", (-0.205, 1.135, T), 0.4)):
+            bpy.data.objects[n].location = at; bpy.data.objects[n].rotation_euler[2] = turn
     return flame
 
 

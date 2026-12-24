@@ -1,7 +1,6 @@
 /**
- * A man in his chair (Sir Edmund aboard the flagship; Mr Ashby at the inn, on trial): one picture for each way he looks and each light in the room
- * (../unreal/sitting.py, sat.py), all made from the captain's own eye, stood up at the distance of his chair and lit here as the room is. He breathes, and goes
- * from one look to the next.
+ * A man in a live room (Sir Edmund at his stern windows): one picture for each way he looks and each light in the room (../unreal/sitting.py, sat.py), all made
+ * from the captain's own eye, stood up as far off as he is and lit here as the room is. He breathes, and can go from one look to the next.
  */
 import * as THREE from "three";
 
@@ -64,16 +63,8 @@ export class Man {
   private static async pictures(url: string, look: string, s: Sheet): Promise<Pictures> {
     return Object.fromEntries(await Promise.all([...Object.keys(s.scale), "alpha"].map(async (l) => [l, await picture(`${url}/${look}.${l}.webp`)] as const)));
   }
-  /** He again, in another picture of the same room, there as far as that picture is: one room fades into the next with him in both. */
-  goingWith(fade: { value: number }): THREE.Mesh {
-    const own = this.mesh.clone();
-    own.onBeforeRender = () => { this.u.uFade!.value = fade.value; (own.material as THREE.ShaderMaterial).uniformsNeedUpdate = true; };
-    return own;
-  }
   /** Lit by so much of each light, by its name. */
   lit(by: (light: string) => THREE.Vector3): void { this.lights.forEach((l, i) => this.tint.value[i]!.copy(by(l))); }
-  /** One of his pictures, to know his outline by. */
-  async outline(look: string): Promise<THREE.Texture> { return (await this.ready(look)).alpha!; }
   /** Fetched before it is wanted. */
   ready(look: string): Promise<Pictures> { let p = this.kept.get(look); if (!p) this.kept.set(look, (p = Man.pictures(this.url, look, this.sheet))); return p; }
 

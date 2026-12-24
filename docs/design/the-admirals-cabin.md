@@ -19,7 +19,7 @@ at once, and it is the captain who is being drawn out.
 - **The great cabin of the flagship,** in Cawsand Bay, on a November afternoon about three o'clock. Seven stern windows with a grey sky and the anchorage
   in them; a gun on either side, run in and lashed; the seat under the windows in old red morocco; a chequered floorcloth; white beams, with the light
   off the water moving on them.
-- **On his table:** a lamp, already lit; the day's letters, and the captain's own opened on the top of them; the page he is writing; a chart of the
+- **On his table:** a lamp, already lit; the day's letters, and the captain's own opened on the top of them; a page begun; a chart of the
   Channel from the Start to Ushant with a rule and dividers on it; a round shot for a paper-weight. Later, the packet with the orders.
 - **Sir Edmund Carrow** is past sixty, white-haired, his hair tied, in an undress coat: blue lapels with no lace on them, two epaulettes, three rows of
   lace on the cuff. He sits with his back to the windows, so that his face is in shadow and the captain's is not. He knows it.
@@ -37,7 +37,7 @@ at once, and it is the captain who is being drawn out.
 
 ## How it goes
 
-1. **The page.** He is writing when the captain comes in. The captain may wait, or speak, or sit down without being asked.
+1. **The windows.** He has his back to the captain when he comes in. The captain may wait, or speak, or sit down without being asked.
 2. **The letter.** What he thinks of it, by the day; and one question about it, the one the letter leaves open.
 3. **Mr Ashby,** if the letter named him, or blamed him, or left him out: what kind of officer is he?
 4. **The service.** Jersey, and Captain d'Auvergne, and that nothing more will be said.
@@ -95,15 +95,17 @@ Each line answers what was just said; the next moment follows it. *W* well dispo
 
 ## The moments, with three things the captain may say
 
-### The page
+### The windows
 
 > The first lieutenant of the flagship takes you aft, and a clerk goes out past you with his arms full of papers as you come in. Sir Edmund Carrow is
-> writing, on the far side of a broad table, with the whole of the stern windows behind him; and as he does not look up, you have time to find your own
-> letter, which has been opened, and lies on the top of the pile at his elbow.
+> on his feet at the stern windows, on the far side of a broad table, with his back to you and his hands behind him; and as he does not turn round, you
+> have time to find your own letter, which has been opened, and lies on the top of the pile on his table.
 
-- (Wait until he has done.) *He reads the page through, sands it, and lays it by, and then he looks at you.* (+0)
-- "Captain Darrow, sir, of the Pelican. You sent for me." *"I did," he says, and writes three lines more.* (+0, one of his patience)
-- (Take the chair.) *"Do sit down," says Sir Edmund, to the page.* (-1)
+He was writing, until the user chose on 2026-12-23 to have him seen first from behind (`the-stills.md`).
+
+- (Wait until he turns round.) *He watches a boat the whole way in to the flagship's side, and then he turns round, and sits down, and looks at you.* (+0)
+- "Captain Darrow, sir, of the Pelican. You sent for me." *"I did," he says, to the window, and it is some time before he turns round and sits down.* (+0, one of his patience)
+- (Take the chair.) *"Do sit down," says Sir Edmund, to the window; and he comes and does so himself.* (-1)
 
 With the last, the scene goes on as with the others: he does not mention it again, and does not forget it.
 
@@ -169,7 +171,7 @@ The word to the yard is asked for a moment earlier, when the orders are named. S
 > He takes a packet from the drawer, and looks at the seal, and sets it down before you himself, which he might have left to the clerk.
 
 "You will read that aboard. And do not leave the yard to itself. It has three ships in hand before yours, and will finish the one whose captain it sees
-oftenest." He has taken up his pen again before you are out of the chair.
+oftenest." He has gone back to the windows before you are out of the chair.
 
 The written orders follow, as they stand in the sketch.
 
@@ -191,29 +193,17 @@ nothing said there is kept. 1 to 3 answer; Enter hurries the words; M is the sou
 
 - **Built by the host agent, 2026-12-23:**
   - The room (`tools/scene/blender/greatroom.py`, `shots/flagship.py`), its light in four parts (the sky astern, the sun, the water's light on the deckhead, the lamp).
-  - Sir Edmund (`tools/scene/unreal/`): his face, coat, hands and eight ways of looking, each pictured once for each light from the captain's own eye.
-  - The page (`tools/scene/src/flagship/`): he bends to his page, looks up, looks at the letter or the chart as he speaks of it, and breathes. The live harbour of
+  - Sir Edmund (`tools/scene/unreal/`): on his feet at the windows in the live cabin, and then in eight staged stills (`the-stills.md`).
+  - The page (`tools/scene/src/flagship/`): it opens and ends in the live cabin, and dissolves from still to still between. The live harbour of
     the inn is outside his stern windows, looked at from the flagship's own mooring.
   - The talk (`words.ts`, `talk.ts`; `test/scene/flagship-talk.test.ts`): every line on this page, as data. The words are proposals.
 - **For the coordinator, if the words are liked:** the same data beside `talk-words.ts`, its readings, the dates, and whether the visit comes before the inn, as the
   sketch proposes.
-- **For the user:** whether Sir Edmund looks like Sir Edmund; whether he should be seen as plainly as this, or more lost against the light (`ON_HIM` in `page.ts`, one
-  number); and whether the image model is to finish this room as it finished the others, which is money.
+- **For the user:** whether Sir Edmund looks like Sir Edmund, and whether the image model is to finish this room as it finished the others, which is money.
 
 ## Mr Ashby at the inn, by the same means
 
-**To see it:** `npm run scene`, then add `?talk=named&ashby=2` to the address (`talk=praised`, `leftout`, `blamed` or `unprinted` for the other letters). Without `&ashby=2`
-the inn is as it was: he is told of, and not seen.
+**To see it:** `npm run scene`, then add `?talk=named&ashby=3` to the address (`talk=praised`, `leftout`, `blamed` or `unprinted` for the other letters). Without `&ashby=3`
+the inn is as it was: he is told of, and not seen. He is seen from behind when the talk opens, and then in eleven staged stills (`the-stills.md`).
 
-- **Built, 2026-12-23, on trial.** He sits at the corner of the table with his hands in his lap, turned to the captain, in a lieutenant's undress coat with white
-  facings. He has eight looks: plain, glad, abashed, hurt, wary, amused, at the harbour, and resolved. He is lit by the window, the sun, the fire and the candle as the
-  room is, from the afternoon until night, and he is gone from his chair when he leaves.
-- **Nothing on the table was moved,** and the finished picture of the room is the same one. He is laid over it, and his hat, his glass and the table's edge are cut out of him.
-- **His hands were about his glass at first,** and did not hold it: the glass is the room's own, seen through a hole cut in him. The user had found the same fault in the
-  trial before, and asked for him clear of the table with nothing in his hands.
-- **Which look he wears** is read off his own words by a short list (`tools/scene/src/ashby.ts`), because the talk does not tell the page how he takes a thing. If he is
-  liked, `talk-words.ts` should say it beside each line, and the list goes.
-- **For the user:** the older rule is that people in these rooms are seen vaguely or not at all. This page breaks it, so it waits for a word. The panels of Mr Ashby that the
-  user and the coordinator are talking over could be made from the same figure.
-- **Known and left:** his left sleeve goes a little way under the captain's words, for the finished picture is hardly wider than the view. His hands do not move: when the
-  words have him turn his glass, he does not.
+He was drawn over the live room first, seated with his face to the captain (`&ashby=2`), and so was Sir Edmund. The user found both of them uncanny, and they are gone.

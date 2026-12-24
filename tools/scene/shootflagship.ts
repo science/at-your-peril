@@ -1,12 +1,13 @@
 /**
  * Plays the talk in the great cabin in a browser and keeps pictures of it, to be looked at:
  *   npx tsx tools/scene/shootflagship.ts <folder> [--size 1920x1080] [--day notable] [--ashby named] [--still] [answers, as 11111]
- * With no answers it keeps one picture of each of his looks; with them it goes through the talk by those, with real keys, and keeps a picture of each step.
+ * With no answers it keeps one picture of each of his stills, as the page shows it; with them it goes through the talk by those, with real keys, and keeps a picture of each step.
  */
 import { mkdirSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { chromium } from "playwright";
 import { eveningServer } from "../../src/cli/evening.ts";
+import { CARROW_STILLS } from "./src/stills.ts";
 
 const args = process.argv.slice(2), take = (n: string) => { const i = args.indexOf(n); return i < 0 ? undefined : args.splice(i, 2)[1]; }, flag = (n: string) => { const i = args.indexOf(n); if (i >= 0) args.splice(i, 1); return i >= 0; };
 const [w, h] = (take("--size") ?? "1920x1080").split("x").map(Number) as [number, number], day = take("--day") ?? "creditable", ashby = take("--ashby") ?? "named", also = take("--also") ?? "", still = flag("--still"), [out, answers] = args as [string, string | undefined];
@@ -21,13 +22,15 @@ console.log(`open in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 await page.screenshot({ path: `${out}/00-card.png` }); await page.click("#begin"); await page.waitForTimeout(2600);
 const snap = (n: string) => page.screenshot({ path: `${out}/${n}.png` });
 if (!answers) {
-  for (const l of ["writing-bent", "writing-up", "listening-plain", "listening-dry", "listening-no", "listening-weighing", "listening-reading", "listening-chart"]) { await page.evaluate((l) => (window as any).cabin.man.wear(l), l); await page.waitForTimeout(1100); await snap(l); }
+  for (const n of CARROW_STILLS) { await page.evaluate((n) => (window as any).cabin.album.show(n), n); await page.waitForTimeout(2200); await snap(n); }
 } else {
   await snap("01-begins");
   for (const [i, k] of [...answers].entries()) {
     if (await page.isVisible("#on")) break;
     await page.keyboard.press(k); await page.waitForTimeout(1500); await snap(`0${i + 2}-after-${k}`);
   }
+  await page.waitForTimeout(3500); await snap("it-ends");
+  const over = await page.evaluate(() => (window as any).cabin.album.showing); if (over) errors.push(`it does not end in the live room: ${over} is still up`);
   const t = await page.evaluate(() => { const t = (window as any).cabin.talk; return { stage: t.stage, opinion: t.opinion, patience: t.patience, gifts: t.gifts, ashby: t.ashby }; });
   console.log(JSON.stringify(t)); if (t.stage !== "orders") errors.push("it did not come to the orders");
 }

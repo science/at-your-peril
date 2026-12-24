@@ -7,7 +7,7 @@ import bpy
 from kit import mesh, plain
 
 
-def sit(who, pose, at, turn, seen):
+def sit(who, pose, at, turn, seen, down=0.0):
     f = os.path.expanduser(f"~/.local/opt/unreal/work/{who}-{pose}.npz")
     if not os.path.exists(f):
         print("RENDERED without him: no", f); return
@@ -16,7 +16,7 @@ def sit(who, pose, at, turn, seen):
     c, s = math.cos(turn), math.sin(turn)
     for part, mat in (("dark", plain((0.012, 0.018, 0.045), 0.9)), ("light", plain((0.62, 0.59, 0.51), 0.9)), ("skin", plain((0.42, 0.25, 0.18), 0.6))):
         if part + "_v" not in d: continue
-        v = d[part + "_v"] * 0.01 @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]]) + [at[0], at[1], float(d["lift"]) * 0.01]
+        v = d[part + "_v"] * 0.01 @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]]) + [at[0], at[1], float(d["lift"]) * 0.01 - down]
         mesh("him " + part, [tuple(p) for p in v], [tuple(int(i) for i in q) for q in d[part + "_f"]], mat, True).visible_camera = seen
 
 

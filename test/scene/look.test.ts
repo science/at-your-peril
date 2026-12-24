@@ -15,6 +15,11 @@ describe("which pictures the rooms are shown in", () => {
     expect(of("talk=named&ashby=1").ashby).toBe(true);
     expect(of("talk=named&look=plain&ashby=1").ashby).toBe(false);
   });
+  it("tells the talk in stills, with him seen from behind in the live room, only when asked, and only in the finished room", () => {
+    expect(of("talk=named&ashby=3")).toEqual({ finished: true, ashby: true, stills: true });
+    expect(of("talk=named&ashby=1").stills).toBe(false);
+    expect(of("talk=named&look=plain&ashby=3").stills).toBe(false);
+  });
   it("has the pictures it shows by default in the repository", () => {
     for (const n of ["evening-costly", "evening-clean", "morning-costly", "morning-clean", "inn-wide", "inn-window", "inn-roofs"]) expect(existsSync(`tools/scene/public/mix/${n}.webp`), n).toBe(true);
     expect(readFileSync(".gitignore", "utf8")).not.toMatch(/tools\/scene\/public\/(mix|plates)/);

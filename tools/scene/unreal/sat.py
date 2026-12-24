@@ -2,10 +2,13 @@
   blender -b --factory-startup -P sat.py -- <folder of .exr> <folder for the arrays>
   blender -b --factory-startup -P sat.py -- --page <folder of the arrays> <the page's folder> <eye x,y,z> <looked at x,y,z> <angle> <how far off>
 The first makes arrays of them, which lay.py tries in a room and whose edges it cuts by what stands before him; the second makes of those what the page shows
-(../src/flagship/man.ts): a webp for each light and one for his outline, and sheet.json."""
+(../src/flagship/man.ts): a webp for each light and one for his outline, and sheet.json. WHO=Carrow puts his complexion right (complexion.py; COLLAR=0.23, how far down his collar is)."""
 import glob, json, os, subprocess, sys
 import bpy
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import complexion
 
 args = sys.argv[sys.argv.index("--") + 1:]
 
@@ -31,7 +34,7 @@ if args[0] == "--page":
         if seen.shape != alpha.shape:
             j, i = (np.arange(n) * m // n for n, m in zip(alpha.shape, seen.shape)); seen = seen[j][:, i]
         write(np.repeat((alpha * seen)[..., None], 3, -1), f"{dst}/{l}.alpha")
-        for k in scale: write(np.clip(np.load(f"{src}/{l}.{k}.npy").astype(np.float32) * seen[..., None] / scale[k], 0, 1) ** (1 / 2.2), f"{dst}/{l}.{k}")
+        for k in scale: write(np.clip(complexion.put_right(np.load(f"{src}/{l}.{k}.npy").astype(np.float32), os.environ.get("WHO"), float(os.environ.get("COLLAR", "0"))) * seen[..., None] / scale[k], 0, 1) ** (1 / 2.2), f"{dst}/{l}.{k}")
     n = lambda s: [float(x) for x in s.split(",")]
     high = int(os.environ.get("HIGH", "1440"))
     json.dump(dict(size=[alpha.shape[1] * high // alpha.shape[0], high], scale=scale, eye=n(eye), at=n(at), fov=float(fov), far=float(far), looks=looks), open(dst + "/sheet.json", "w"))

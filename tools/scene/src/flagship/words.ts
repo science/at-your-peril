@@ -17,8 +17,8 @@ const s = (act: Act, words: string): Saying => ({ act, words }), r = (words: str
 export const MOMENTS: Record<"page" | "letter" | "ashby" | "service" | "wants", (w: Way) => Moment> = {
   page: (w) => ({
     look: "bent",
-    lines: [`The first lieutenant of the flagship takes you aft, and a clerk goes out past you with his arms full of papers as you come in. Sir Edmund Carrow is writing, on the far side of a broad table, with the whole of the stern windows behind him; and as he does not look up, you have time to ${w.day === "none" ? "see that there is nothing of yours in the pile at his elbow" : "find your own letter, which has been opened, and lies on the top of the pile at his elbow"}.`],
-    says: [s("waits", "(Wait until he has done.)"), s("speaks", `Captain ${w.captain}, sir, of the ${w.ship}. You sent for me.`), s("sits", "(Take the chair.)")],
+    lines: [`The first lieutenant of the flagship takes you aft, and a clerk goes out past you with his arms full of papers as you come in. Sir Edmund Carrow is on his feet at the stern windows, on the far side of a broad table, with his back to you and his hands behind him; and as he does not turn round, you have time to ${w.day === "none" ? "see that there is nothing of yours in the pile on his table" : "find your own letter, which has been opened, and lies on the top of the pile on his table"}.`],
+    says: [s("waits", "(Wait until he turns round.)"), s("speaks", `Captain ${w.captain}, sir, of the ${w.ship}. You sent for me.`), s("sits", "(Take the chair.)")],
   }),
   letter: (w) => ({
     look: w.day === "none" ? "plain" : w.day === "lost" ? "weighing" : "reading", then: w.day === "poor" || w.day === "false" ? "no" : "plain",
@@ -61,9 +61,9 @@ export const MOMENTS: Record<"page" | "letter" | "ashby" | "service" | "wants", 
 
 /** The grid: what he says to each kind of thing, as he is well disposed, civil or displeased. */
 export const REPLIES: Record<Act, Record<Temper, Reply>> = {
-  waits: { well: r("He reads the page through, sands it, and lays it by, and then he looks at you.", "up"), civil: r("He reads the page through, sands it, and lays it by, and then he looks at you.", "up"), displeased: r("He comes to the end of the page, and turns it over, and writes half of another before he puts down the pen.", "up") },
-  speaks: { well: r(`"I did," says Sir Edmund, and writes three lines more.`, "up"), civil: r(`"I did," says Sir Edmund, and writes three lines more.`, "up"), displeased: r(`"I know who you are, Captain," says Sir Edmund, and writes three lines more.`, "up") },
-  sits: { well: r(`"Do sit down," says Sir Edmund, to the page.`, "up"), civil: r(`"Do sit down," says Sir Edmund, to the page.`, "up"), displeased: r("He looks up at that, and at the chair, and goes on to the end of his line. He does not mention it, then or afterwards.", "no") },
+  waits: { well: r("He watches a boat the whole way in to the flagship's side, and then he turns round, and sits down, and looks at you.", "up"), civil: r("He watches a boat the whole way in to the flagship's side, and then he turns round, and sits down, and looks at you.", "up"), displeased: r("He watches a boat the whole way in to the flagship's side, and another the whole way out from it, before he turns round and sits down.", "up") },
+  speaks: { well: r(`"I did," says Sir Edmund, to the window, and it is some time before he turns round and sits down.`, "up"), civil: r(`"I did," says Sir Edmund, to the window, and it is some time before he turns round and sits down.`, "up"), displeased: r(`"I know who you are, Captain," says Sir Edmund, to the window, and it is some time before he turns round and sits down.`, "up") },
+  sits: { well: r(`"Do sit down," says Sir Edmund, to the window; and he comes and does so himself.`, "up"), civil: r(`"Do sit down," says Sir Edmund, to the window; and he comes and does so himself.`, "up"), displeased: r("He turns round at the noise of the chair, and looks at it, and at you, and sits down in his own. He does not mention it, then or afterwards.", "no") },
   owns: { well: r(`"So I had supposed," he says. "I had not supposed you would tell me."`, "dry"), civil: r(`"Good. I have forty officers on this station who could not have got through that sentence."`, "dry"), displeased: r(`He looks at you for some time. "That is the first thing I have heard from you that I had not to find out for myself."`, "plain") },
   reasons: { well: r(`"That is an answer," he says, and appears to put it away somewhere.`), civil: r(`"Just so." He looks at the letter again, and seems to read the same line in it with more patience.`), displeased: r(`"It is a reason. I will not say it is a good one."`, "weighing") },
   excuses: { well: r(`"I dare say. The French had the same weather, I believe."`, "weighing"), civil: r(`"You need not explain it to me, Captain. I have been to sea."`, "no"), displeased: r(`"I did not send a boat for you to be told whose fault it was."`, "no") },
@@ -87,8 +87,8 @@ export const ORDERS = (short: boolean): string[] => [
   `"You will read that aboard. And do not leave the yard to itself. It has three ships in hand before yours, and will finish the one whose captain it sees oftenest."`,
 ];
 export const LAST: Record<"well" | "sent" | "want" | "kept", string> = {
-  well: `He has taken up his pen again before you are out of the chair; but he says, to the page, "I shall want to see you when you come back."`,
-  sent: `"Good day to you, Captain," he says, and he has taken up his pen again before you are out of the chair.`,
-  want: `"I have need of a sloop of your draught, and having no other to send, I send you. You may make of that what you can." He has taken up his pen again before you are out of the chair.`,
-  kept: `"I have need of a sloop of your draught, and having no other to send, I send you. I shall keep your letter." He puts it into the drawer that the packet came out of, and has taken up his pen again before you are out of the chair.`,
+  well: `He has gone back to the windows before you are out of the chair; but he says, with his back to you, "I shall want to see you when you come back."`,
+  sent: `"Good day to you, Captain," he says, and he has gone back to the windows before you are out of the chair.`,
+  want: `"I have need of a sloop of your draught, and having no other to send, I send you. You may make of that what you can." He has gone back to the windows before you are out of the chair.`,
+  kept: `"I have need of a sloop of your draught, and having no other to send, I send you. I shall keep your letter." He puts it into the drawer that the packet came out of, and has gone back to the windows before you are out of the chair.`,
 };

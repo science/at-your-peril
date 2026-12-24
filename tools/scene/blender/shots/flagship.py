@@ -19,6 +19,7 @@ LAMP = (-0.60, 1.74)
 NEARER = -0.22
 SUN = (-31.0, 13.0)       # low in the west and to the captain's left as he looks aft (degrees)
 SHOW = (math.radians(1.5), math.radians(-5.5))
+AT_WINDOW = ((-0.38, 3.35), math.pi - 0.16)      # where he stands with his back to the captain, before the first still
 LENS = 36 / (2 * math.tan(math.radians(22)) * 16 / 9)
 
 VIEWS = {
@@ -26,10 +27,13 @@ VIEWS = {
     "mix": {"at": EYE, "look": (math.sin(SHOW[0]) * math.cos(SHOW[1]), math.cos(SHOW[0]) * math.cos(SHOW[1]), 1.20 + math.sin(SHOW[1])), "lens": LENS, "size": (2560, 1440)},
     # Him alone: the very picture ../unreal/sitting.py makes of him, for what stands before him (../unreal/lay.py).
     "him": {"at": EYE, "look": (g.HIM[0], g.HIM[1], 1.03), "lens": 36 / (2 * math.tan(math.radians(18.5))), "size": (1368, 1440)},
+    "standing": {"at": EYE, "look": (AT_WINDOW[0][0], AT_WINDOW[0][1], 0.96), "lens": 36 / (2 * math.tan(math.radians(17))), "size": (1008, 1440)},
     "desk": {"at": (0.0, 0.42, 1.42), "look": (0.0, 1.34, T), "lens": 30, "size": (2560, 1440)},
     "left": {"at": EYE, "look": (-1.7, 2.4, 1.10), "lens": 22, "size": (2560, 1440)},
     "right": {"at": EYE, "look": (1.9, 2.2, 1.05), "lens": 22, "size": (2560, 1440)},
 }
+
+VIEWS.update(still_views("flagship"))      # the stills of ../../shots.json
 
 
 def build(state, view):
@@ -41,7 +45,9 @@ def build(state, view):
     for o in set(bpy.data.objects) - before:      # it was laid out on a table that stood further off
         if not o.parent: o.location.y += NEARER
     lights()
-    if "man" in s:
+    if "turning" in s: seated.sit("Carrow", "standing", AT_WINDOW[0], 0.85, bool(s & {"only", "seen"}))
+    elif "standing" in s: seated.sit("Carrow", "standing", AT_WINDOW[0], AT_WINDOW[1], bool(s & {"only", "seen"}))
+    elif "man" in s:
         seated.sit("Carrow", "writing" if "writing" in s else "listening", g.HIM, 0, "only" in s)
     if "only" in s: seated.alone()
     if "grey" in s:

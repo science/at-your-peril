@@ -68,7 +68,8 @@ def apply(o, kind, **kw):
 # --- the dummy: his body with the arms let down from the way Unreal stands him, and what is under the coat only
 vs, fs = read("Body")
 DOWN = math.radians(24)
-SEAT = 55.0 - (J["thigh_l"].z - RISE + 1.5)                                # how far he comes down when he sits: his hips to 55 cm from the deck
+STANDS = pose == "standing"                                         # on his feet, his hands behind him: to be seen from behind
+SEAT = 0 if STANDS else 55.0 - (J["thigh_l"].z - RISE + 1.5)               # how far he comes down when he sits: his hips to 55 cm from the deck
 # Where each arm goes when he sits at a table: which way the upper arm and the forearm point (outward, forward, up), and how far each finger's joints are
 # bent, in degrees from the way Unreal stands him. `lie`: the back of the hand up (0) or turned to its little finger's edge (90).
 POSES = {
@@ -76,12 +77,17 @@ POSES = {
                 "l": dict(upper=(0.32, 0.46, -0.83), fore=(-0.42, 0.90, -0.03), lie=4, curl=(2, 6, 4), first=(0, 4, 2), thumb=(-4, 4))},
     "listening": {"r": dict(upper=(0.26, 0.50, -0.83), fore=(-0.56, 0.83, -0.02), lie=10, curl=(4, 8, 6), first=(1, 5, 4), thumb=(0, 4)),
                   "l": dict(upper=(0.28, 0.40, -0.87), fore=(-0.50, 0.86, 0.02), lie=16, curl=(7, 12, 8), first=(4, 8, 6), thumb=(2, 6))},
+    # Both on the table, over his gloves.
+    "gloves": {"r": dict(upper=(0.24, 0.46, -0.85), fore=(-0.52, 0.85, -0.02), lie=14, curl=(16, 20, 12), first=(9, 15, 9), thumb=(4, 10)),
+               "l": dict(upper=(0.26, 0.38, -0.88), fore=(-0.52, 0.85, 0.02), lie=18, curl=(13, 18, 11), first=(8, 13, 8), thumb=(4, 10))},
     # Both hands about the foot of his glass, which stands to his right (../../blender/shots/inn.py).
     "glass": {"r": dict(upper=(0.22, 0.02, -0.97), fore=(-0.10, 0.98, 0.10), lie=58, curl=(26, 30, 18), first=(18, 26, 14), thumb=(4, 14)),
               "l": dict(upper=(0.20, 0.36, -0.91), fore=(-0.86, 0.50, 0.05), lie=46, curl=(26, 30, 18), first=(18, 26, 14), thumb=(4, 14))},
     # Nothing in them: his left hand laid over his right, in his lap. `on`: how high above the floor what they lie on is, if it is not the table.
     "lap": {"r": dict(upper=(0.20, 0.16, -0.97), fore=(-0.60, 0.78, -0.20), lie=24, curl=(20, 24, 14), first=(14, 20, 10), thumb=(4, 10), on=65.5),
             "l": dict(upper=(0.22, 0.20, -0.96), fore=(-0.72, 0.68, -0.15), lie=14, curl=(18, 22, 12), first=(12, 18, 10), thumb=(4, 12), on=68.8)},
+    "standing": {"r": dict(upper=(0.30, -0.24, -0.92), fore=(-0.80, -0.50, -0.32), lie=70, curl=(24, 28, 16), first=(18, 24, 12), thumb=(4, 10), on=93.0),
+                 "l": dict(upper=(0.30, -0.28, -0.91), fore=(-0.78, -0.55, -0.30), lie=70, curl=(28, 32, 18), first=(20, 26, 14), thumb=(6, 12), on=97.0)},
     "giving": {"r": dict(upper=(0.12, 0.80, -0.58), fore=(-0.16, 0.98, -0.06), lie=30, curl=(30, 34, 18), first=(20, 28, 12), thumb=(10, 24)),
                "l": dict(upper=(0.34, 0.44, -0.83), fore=(-0.72, 0.69, -0.03), lie=6, curl=(8, 12, 8), first=(4, 8, 6), thumb=(0, 6))},
 }
@@ -188,8 +194,9 @@ for v in vs:
         c = J["hand_" + ("l" if s > 0 else "r")]
         is_hand = bool(arms) and (v - b).dot((c - b).normalized()) > (c - b).length - 3
         core = a + (b - a).normalized() * along                     # the coats of the time sat close on the arm: his is drawn in towards its bone
-        if not arms: v = core + (v - core) * (1 - 0.20 * w)
-        v = arms[s].at(v, w) if arms else a + Matrix.Rotation(s * DOWN * w, 3, "Y") @ (v - a)
+        hung = not arms or (STANDS and not is_hand)                 # with his arms behind him his trunk is made as if they hung, and his sleeves apart
+        if hung: v = core + (v - core) * (1 - 0.20 * w)
+        v = arms[s].at(v, w) if not hung else a + Matrix.Rotation(s * DOWN * w, 3, "Y") @ (v - a)
     v.z -= 1.5 * ease(9, 19, abs(v.x)) * ease(138, 150, v.z)          # and sloped from the neck
     low.append(v); hands.append(is_hand)
 fv, ff = read("Face")
@@ -261,6 +268,8 @@ def ring(p):                                                       # how far fro
 
 def coat_is(p):
     if p.y < J["spine_05"].y - 17 and any((p - A.C).dot((A.C - A.B).normalized()) > -2.5 and (p - A.C).length < 26 for A in arms.values()): return False
+    if STANDS and p.y > 13.5 and any((p - A.C).length < 24 and (p - A.C).dot((A.C - A.B).normalized()) > -2.5 for A in arms.values()): return False
+    if STANDS and p.z < 141 and abs(p.x) > 17.5: return False      # his sleeves are made apart: so near his back they would be torn off it
     arm = sleeve(p)
     if arm and (arm[0] > 12 or abs(p.x) > 19): return arm[0] < arm[1] - 2.5
     if p.z < 90 or (p.y < J["spine_05"].y and abs(p.x) < opening(p.z)): return False
@@ -370,7 +379,7 @@ for i in range(9):
         fore = ease(0.2, 1.0, -math.cos(t))
         hit = coat_all.ray_cast(Vector((NECK.x, NECK.y + 0.6, 190)) + d * 10.2, Vector((0, 0, -1)))[0]
         base = (min(hit.z, 159.5) if hit is not None else 154) - 0.5
-        row.append(Vector((NECK.x, NECK.y + 0.6, 0)) + d * r + Vector((0, -0.6 * h * (1 - fore), base + (6.6 - 0.8 * fore) * h)))
+        row.append(Vector((NECK.x, NECK.y + 0.6, 0)) + d * r + Vector((0, -0.6 * h * (1 - fore), base + (9.4 - 1.2 * fore) * h)))
     rows.append(row)
 rows = [r for r in rows]
 for _ in range(8): rows = [[(r[j] * 2 + r[max(0, j - 1)] + r[min(48, j + 1)]) / 4 for j in range(49)] for r in rows]
@@ -380,7 +389,20 @@ rows = [[p + (p - Vector((NECK.x, NECK.y + 0.6, p.z))).normalized() * 0.12 for p
 strip("collar-edge", [[p + Vector((0, 0, 0.16)) for p in rows[-1]], [p.lerp(q, 0.35) + (p - Vector((NECK.x, NECK.y, p.z))).normalized() * 0.32 for p, q in zip(rows[-1], rows[-2])]], edge, 0.22)
 
 # --- the neckcloth: wound twice, its folds running round and sinking to the front; then the knot, and its ends over the shirt's frill
-rows = []
+rows, only_face = [], BVHTree.FromPolygons([Vector(v) for v in fv], ff)
+
+
+def throat(j, z):
+    """How far out his throat is, that way and at that height."""
+    t = 2 * math.pi * j / 96
+    d = Vector((math.sin(t), math.cos(t), 0)); hit = only_face.ray_cast(Vector((0, NECK.y + 0.4 + (z - 160) * -0.13, z)) + d * 22, -d, 22)      # from without: the body's own neck is within the head's
+    return 22 - hit[3] if hit[0] is not None else 6.0
+
+
+# It goes up to the jaw, and under the chin to where the chin begins, or his skin would come through it.
+tops = [next((z / 10 for z in range(1718, 1600, -2) if all(throat(j, z / 10 - k) < 8.3 for k in (0, 0.4, 0.8))), 160.0) for j in range(96)]
+for _ in range(3): tops = [min(tops[j], (tops[j - 1] + tops[j] + tops[(j + 1) % 96]) / 3) for j in range(96)]
+print("AYP the neckcloth's top, back, side, front, side:", [round(tops[j], 1) for j in (0, 24, 48, 72)])
 for i in range(40):
     h = i / 39
     row = []
@@ -388,11 +410,9 @@ for i in range(40):
         t = 2 * math.pi * j / 96
         d = Vector((math.sin(t), math.cos(t), 0))
         fore = ease(0.0, 1.0, -math.cos(t))
-        z = 156.2 + 9.6 * h - 2.0 * fore * (1 - 0.35 * h)
-        c = Vector((0, NECK.y + 0.4 + (z - 160) * -0.13, z))
-        hit = skin.ray_cast(c, d, 14)
-        r = (hit[3] if hit[0] is not None and hit[3] < 9.5 else 7.0)
-        row.append(c + d * (min(r, 7.9) + 0.75 + 0.75 * math.sin(math.pi * min(1, h * 1.12))))
+        z = (156.2 - 2.0 * fore) * (1 - h) + tops[j] * h      # to the jaw, as it was worn
+        c = Vector((0, NECK.y + 0.4 + (z - 160) * -0.13, z)); r = throat(j, z)
+        row.append(c + d * (min(r, 7.3 + 1.0 * ease(0.70, 0.95, -math.cos(t))) + 0.55 + 0.5 * math.sin(math.pi * min(1, h * 1.12))))
     rows.append(row)
 for _ in range(4): rows = [[(r[j] * 2 + r[j - 1] + r[(j + 1) % 96]) / 4 for j in range(96)] for r in rows]      # the throat's own shape gone
 for i in range(40):
@@ -400,9 +420,9 @@ for i in range(40):
     for j in range(96):
         t = 2 * math.pi * j / 96
         d = Vector((math.sin(t), math.cos(t), 0))
-        slant = 4.6 * h + 0.42 * math.sin(t + 0.7) + 0.20 * math.sin(2 * t) + 0.55 * noise.noise(Vector((d.x * 1.6, d.y * 1.6, h * 2.2)))
+        slant = 6.6 * h + 0.42 * math.sin(t + 0.7) + 0.20 * math.sin(2 * t) + 0.55 * noise.noise(Vector((d.x * 1.6, d.y * 1.6, h * 2.2)))
         f = slant % 1.0                                             # each turn of it laps over the one below: a slow swell and a quick fall
-        fold = 0.62 * (f ** 0.8 if f < 0.86 else (1 - f) / 0.14 * 0.886) - 0.3
+        fold = 0.55 * (f ** 0.8 if f < 0.86 else (1 - f) / 0.14 * 0.886) - 0.12
         fold += 0.20 * noise.noise(Vector((d.x * 4 + 9, d.y * 4, h * 11)))
         rows[i][j] += d * fold * (0.35 + 0.65 * math.sin(math.pi * min(1, 0.08 + h)))
 strip("neckcloth", rows, LINEN, 0.3, closed=True)
@@ -426,7 +446,7 @@ def tail(n, a, b, wide, seed, lift, mat=LINEN, pleats=3.0, cup=0.5):
     return strip(n, soft(rows, 1), mat, 0.16)
 
 
-low_front = rows[13][48] + Vector((0, -0.9, 0))
+low_front = rows[8][48] + Vector((0, -0.9, 0))
 breast = min(p.y for p in rows[2]) - 0.8
 tail("frill-l", Vector((1.0, breast + 0.6, 153.5)), Vector((2.0, low_front.y, 137.5)), 3.4, 0.3, 0.7, pleats=4.5)
 tail("frill-r", Vector((-1.0, breast + 0.6, 153.5)), Vector((-1.7, low_front.y, 137.5)), 3.4, 2.1, 0.7, pleats=4.5)
@@ -537,7 +557,26 @@ def limb(n, line, mat):
 
 if arms:
     up = RISE - SEAT                                                # from the floor's height to his
-    for s in (1, -1):
+    if STANDS:
+        for s, A in arms.items():
+            a, b_, c_ = A.a, A.B, A.C; F = (c_ - b_).normalized()
+            limb(f"sleeve{s}", [(a + Vector((-s * 3.5, 0, 3.2)), 6.6, 7.0), (a + Vector((s * 1.6, 0, -2.5)), 7.2, 7.8), (a.lerp(b_, 0.5), 6.6, 7.2), (b_ - (b_ - a).normalized() * 3, 6.0, 6.6), (b_ + F * 4, 5.8, 6.4), (b_.lerp(c_, 0.6), 5.2, 5.6), (c_ - F * 3.0, 4.7, 5.0)], BLUE)
+        for s in (1, -1):
+            limb(f"thigh{s}", [((s * 7.5, 1, 92 + up), 8.0, 9.5), ((s * 9.5, 0, 74 + up), 8.6, 9.2), ((s * 10, -1, 58 + up), 7.0, 7.4), ((s * 10.5, -1, 48 + up), 6.0, 6.4)], WHITE)
+            limb(f"shin{s}", [((s * 10.5, -1, 50 + up), 5.6, 6.0), ((s * 11, 1, 36 + up), 5.6, 6.6), ((s * 11.5, 2, 20 + up), 4.2, 4.8), ((s * 12, 2, 4 + up), 3.6, 4.2)], LINEN)
+            # The skirts, from the waist to the knee, hanging in their pleats from the two buttons at his back, and open between them.
+            rows = []
+            for i in range(28):
+                h = i / 27; z = 98 - 48 * h + up; row = []
+                for j in range(40):
+                    u = j / 39; a = math.radians(3 + 112 * u)      # from the middle of his back round to his side
+                    pleat = (0.4 + 1.5 * h) * math.exp(-((a - 0.42) / 0.30) ** 2) * math.sin(a * 26)
+                    r = 1 + (pleat + 0.6 * noise.noise(Vector((a * 2 * s, h * 2.4, s)))) / 18
+                    row.append(Vector((s * math.sin(a) * (16.4 + 6.6 * h ** 0.7) * r, 1.0 + math.cos(a) * (12.2 + 6.8 * h ** 0.7) * r, z)))
+                rows.append(row)
+            strip(f"skirt{s}", rows, BLUE, 0.45)
+            button(f"hip{s}", Vector((s * 5.5, 14.6, 95.5 + up)), Vector((s * 0.2, 1, 0)), 1.1)
+    for s in () if STANDS else (1, -1):
         limb(f"thigh{s}", [((s * 8, 4, 57 + up), 9.5, 8.5), ((s * 9.5, -14, 58 + up), 9.2, 8.0), ((s * 11, -30, 57 + up), 8.0, 7.2), ((s * 12, -43, 54.5 + up), 6.8, 6.6), ((s * 12, -48.5, 47 + up), 6.0, 6.0), ((s * 12, -48, 40 + up), 5.4, 5.6)], WHITE)
         limb(f"shin{s}", [((s * 12, -48.2, 42 + up), 5.0, 5.2), ((s * 12, -46, 32 + up), 5.4, 6.0), ((s * 12, -45, 20 + up), 4.4, 4.8), ((s * 12, -45, 6 + up), 3.4, 3.9)], LINEN)
 
@@ -597,6 +636,6 @@ if look:
         lo.rotation_euler = (Vector((0, 0, 150)) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
     cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.objects.link(cam); sc.camera = cam
     cam.data.lens, cam.data.clip_end = 70 if not arms else 62, 5000
-    cam.location = (38, -165, 160) if not arms else (45, -215, 165); cam.rotation_euler = (Vector((0, 0, 152 if not arms else 136)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.location = (38, -165, 160) if not arms else (70, 330, 150) if STANDS else (45, -215, 165); cam.rotation_euler = (Vector((0, 0, 152 if not arms else 105 + RISE if STANDS else 136)) - cam.location).to_track_quat("-Z", "Y").to_euler()
     sc.render.filepath = look; bpy.ops.render.render(write_still=True)
 print("AYP coat done", flush=True)

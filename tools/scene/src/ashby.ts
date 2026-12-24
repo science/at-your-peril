@@ -1,9 +1,7 @@
 /**
- * Mr Ashby in his chair at the inn, his face to the captain (`&ashby=2`, on trial): which of his looks he wears. The talk does not tell the page how he takes a thing,
- * so for the trial it is read off his own words; if he is liked, the talk should say it (src/exercise/talk-words.ts), and this list goes.
+ * How Mr Ashby looks as he talks at the inn, by which his still is chosen (stills.ts). The talk does not tell the page how he takes a thing, so for the trial it is
+ * read off his own words; if the stills are liked, the talk should say it (src/exercise/talk-words.ts), and this list goes.
  */
-/** How he sits, by which his pictures are named: his hands in his lap, clear of the table (the user, 2026-12-23), for a glass in the room's picture cannot be held. */
-export const SITS = "lap";
 export const LOOKS = ["plain", "glad", "abashed", "hurt", "wary", "amused", "harbour", "resolved"] as const;
 export type AshbyLook = (typeof LOOKS)[number];
 

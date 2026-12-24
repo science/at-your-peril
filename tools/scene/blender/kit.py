@@ -831,3 +831,13 @@ def oldbrass(bright=0.7):
     col = n.mix(t, (0.80 * bright, 0.54 * bright, 0.21 * bright), (0.075, 0.045, 0.018))
     rg = n.math("ADD", n.rng(a, 0.3, 0.7, 0.20, 0.36), n.math("ADD", n.math("MULTIPLY", t, 0.3), n.math("MULTIPLY", n.math("SUBTRACT", b, 0.5), 0.10)))
     return n.done(n.bsdf(col, rg, 1.0, normal=n.bump(n.math("ADD", n.math("MULTIPLY", a, 0.5), n.math("MULTIPLY", b, 0.2)), 0.10, 0.0005)))
+
+
+def still_views(room):
+    """The cameras of the stills taken in this room (../shots.json): the same that ../unreal/sitting.py photographs the man by."""
+    import json, os
+    out = {}
+    for n, s in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shots.json"))).items():
+        if s["room"] == room:
+            out[n] = {"at": tuple(s["eye"]), "look": tuple(s["at"]), "lens": 36 / (2 * math.tan(math.radians(s["fov"] / 2)) * 16 / 9), "size": (2560, 1440), **({"stop": s["stop"]} if "stop" in s else {})}
+    return out

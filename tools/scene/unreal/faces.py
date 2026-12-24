@@ -10,7 +10,7 @@ LOOKS = {
     # The offer comes to him; or a kind word. Glad, and trying not to be seen to be.
     "glad": dict(head=(6, 3, -2), eyes=(0, 0), look=20, face=dict(browRaiseIn=.12, browRaiseOuter=.22, eyeCheekRaise=.42, eyeSquintInner=.18, mouthCornerPull=.34, mouthDimple=.30, mouthPressU=.22, mouthPressD=.22, noseNasolabialDeepen=.20)),
     # Ashamed of being glad, or caught in a doubt: he looks at the table.
-    "abashed": dict(head=(10, 11, -3), eyes=(6, 26), look=12, face=dict(browRaiseIn=.34, browLateral=.16, eyeBlink=.18, mouthPressU=.36, mouthPressD=.36, mouthDimple=.16, jawChinRaiseD=.18)),
+    "abashed": dict(head=(10, 9, -3), eyes=(10, 13), look=12, face=dict(browRaiseIn=.34, browLateral=.16, eyeBlink=.02, mouthPressU=.36, mouthPressD=.36, mouthDimple=.16, jawChinRaiseD=.18)),
     # Passed over, or leaned on. It is in the brows, and he has shut his mouth on it.
     "hurt": dict(head=(-3, 5, 2), eyes=(-14, 14), look=22, face=dict(browRaiseIn=.40, browLateral=.34, browDown=.10, eyeSquintInner=.26, mouthPressU=.30, mouthPressD=.30, mouthCornerDepress=.10, jawChinRaiseD=.14, jawClench=.4)),
     # He weighs you.
@@ -32,6 +32,8 @@ LOOKS = {
     # Your letter, at his right hand.
     "reading": dict(head=(-20, 21, -2), eyes=(-9, 17), look=0, face=dict(browRaiseOuter=.20, browLateral=.22, eyeSquintInner=.26, mouthPressU=.16, mouthPressD=.16, mouthLipsTightenU=.16)),
     # The chart, on the other side of him.
+    # Half round from the windows, his head round further, to see who has come in.
+    "turning": dict(head=(-30, 3, 1), eyes=(-12, 1), look=0, face=dict(browLateral=.16, browRaiseOuter=.14, eyeSquintInner=.16, mouthPressU=.18, mouthPressD=.18)),
     "chart": dict(head=(17, 24, 3), eyes=(8, 18), look=0, face=dict(browLateral=.20, eyeSquintInner=.18, mouthPressU=.10, mouthPressD=.10)),
     # He turns it over, looking past you.
     "weighing": dict(head=(20, 5, 4), eyes=(20, 3), look=0, face=dict(browDown=.24, browLateral=.28, browRaiseOuterL=.34, eyeSquintInner=.44, mouthLipsTightenU=.45, mouthLipsTightenD=.45, mouthPressU=.30, mouthPressD=.30, jawChinRaiseD=.34)),
