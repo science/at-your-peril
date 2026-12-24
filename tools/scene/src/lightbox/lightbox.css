@@ -1,4 +1,4 @@
-/* The admiral's cabin: its own few rules beside style.css. */
+/* A scene in paintings (stage.ts): what it has beside style.css. */
 #days { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.1rem; margin-top: 1.4rem; max-width: 40rem; font-size: .82em; }
 #days a { color: #b7a37f; text-decoration: none; border-bottom: 1px solid transparent; }
 #days a:hover, #days a:focus-visible, #days a[aria-current] { color: #fff6e0; border-color: #c9843a; outline: none; }
@@ -8,3 +8,4 @@
 @keyframes come { from { opacity: 0; } }
 body.quick * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { #lines p, #choices button { animation: none; } }
+body:is(.scene, .letter) #room { position: fixed; inset: 0; }

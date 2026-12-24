@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>At Your Peril</title>
+<link rel="stylesheet" href="./src/style.css">
+<link rel="stylesheet" href="./src/lightbox/lightbox.css">
+</head>
+<body class="talking light scene">
+<div id="room" aria-hidden="true"></div>
+<main id="words">
+  <div id="lines" aria-live="polite"></div>
+  <div id="choices"></div>
+  <button id="on" hidden></button>
+</main>
+<nav id="tools"><button id="mute" aria-pressed="false" title="Sound on or off (M)">Sound on</button></nav>
+<div id="card"><h1>At Your Peril</h1><p id="cardline"></p><button id="begin" disabled>A moment...</button><p id="notice"></p><div id="days"></div></div>
+<script type="module" src="./src/lightbox/page.ts"></script>
+</body>
+</html>

@@ -49,6 +49,8 @@ export interface Person {
    * does, never as a number. Aboard only with the ship's company in action on (World.skills).
    */
   skill?: number;
+  /** How many times he has been named with credit in a letter that the Gazette printed (hidden): what the service has heard of him. Absent when never. */
+  noted?: number;
   /** Lost in the service (J7 2): killed, or taken by the French. Gone from her people; kept for the letters. */
   fate?: "killed" | "taken";
 }

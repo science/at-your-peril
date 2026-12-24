@@ -19,12 +19,12 @@ const call = (method: string, params: object) => new Promise<any>((r, j) => { co
 try {
   await call("session.new", { capabilities: {} }); const context = (await call("browsingContext.getTree", {})).contexts[0].context as string;
   const js = async (expression: string) => { const r = await call("script.evaluate", { expression, target: { context }, awaitPromise: true, userActivation: true }); if (r.type === "exception") throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 400)); return r.result?.value; };
-  await call("browsingContext.navigate", { context, url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/flagship.html`, wait: "complete" });
+  await call("browsingContext.navigate", { context, url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/scene.html?book=flagship`, wait: "complete" });
   for (let i = 0; i < 100 && (await js("document.getElementById('begin').disabled")); i++) await wait(200);
   await js("document.getElementById('begin').click()"); await wait(1500);
   // A move straight across, so that one row tells it; each frame it is drawn, and read back before it is shown.
   const got = JSON.parse(await js(`new Promise((ok) => {
-    const a = cabin.album, r = a.r, gl = r.getContext(), w = a.el.width, y = Math.round(a.el.height * 0.45), rows = [], times = [], said = [];
+    const a = scene.album, r = a.r, gl = r.getContext(), w = a.el.width, y = Math.round(a.el.height * 0.45), rows = [], times = [], said = [];
     a.up.move = { from: { x: 0.40, y: 0.5, z: 1.5 }, to: { x: 0.46, y: 0.5, z: 1.5 }, seconds: 28 }; a.up.since = 0; a.up.hand = null;
     const draw = a.draw.bind(a); a.draw = () => { draw(); const b = new Uint8Array(w * 4); gl.readPixels(0, y, w, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); rows.push(Array.from({ length: 700 }, (_, i) => b[(i + 200) * 4] + b[(i + 200) * 4 + 1] + b[(i + 200) * 4 + 2])); times.push(performance.now()); said.push(a.up.view.x);
       if (rows.length === 90) { const d = rows.slice(1).map((q, k) => { const p = rows[k]; let g = 0, h = 0; for (let i = 1; i < 699; i++) { const s = (p[i + 1] - p[i - 1]) / 2; g += s * (q[i] - p[i]); h += s * s; } return g / h; });

@@ -22,6 +22,10 @@ export function frameOn(v: View, picture: number, s: Screen): Frame {
 export function held(v: View, picture: number, s: Screen): View {
   const { w, h } = size(v.z, picture, s), half = (w * (1 - s.covered)) / 2; return { x: clamp(v.x, half, 1 - half), y: clamp(v.y, h / 2, 1 - h / 2), z: v.z };
 }
+/** The view that has all of one thing in the clear part of the window, as near as it can be had: left, top, right, bottom. No nearer than the whole painting, if the window is too low for it. */
+export function fitting(box: readonly [number, number, number, number], picture: number, s: Screen): View {
+  const one = size(1, picture, s), z = Math.max(1, Math.min((one.w * (1 - s.covered)) / (box[2] - box[0]), one.h / (box[3] - box[1]))); return held({ x: (box[0] + box[2]) / 2, y: (box[1] + box[3]) / 2, z }, picture, s);
+}
 export function inPicture(v: View, picture: number, s: Screen, x: number, y: number): { x: number; y: number } { const f = frameOn(v, picture, s); return { x: f.left + (x / s.w) * f.w, y: f.top + (y / s.h) * f.h }; }
 export function inWindow(v: View, picture: number, s: Screen, x: number, y: number): { x: number; y: number } { const f = frameOn(v, picture, s); return { x: ((x - f.left) / f.w) * s.w, y: ((y - f.top) / f.h) * s.h }; }
 

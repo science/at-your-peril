@@ -14,9 +14,15 @@ an officer who can be sent where nobody will be able to help him.
 So the talk with Mr Ashby and this one are opposites. Mr Ashby has something he cannot say, and the captain must wait for it. Sir Edmund says what he thinks
 at once, and it is the captain who is being drawn out.
 
+## Which ship she is
+
+**She is the *Cambridge*** (the user, 2026-12-24: the flagship "in real life probably had a name, so use that"). Sir Edmund is invented, but the command he holds is not: Admiral Sir Richard King commanded at Plymouth from the end of 1794
+to April 1799, with his flag in the [*Cambridge*, Captain Richard Boger](https://morethannelson.com/?p=491). She was an old eighty-gun ship, launched in 1755, and lay in the Hamoaze as the guardship. **What is not certain:**
+[another account](https://military-history.fandom.com/wiki/HMS_Cambridge_(1755)) dates her as his flagship only from 1797, and has her there as the guardship before it. No other ship is named for 1796.
+
 ## The room, and the man in it
 
-- **The great cabin of the flagship,** in Cawsand Bay, on a November afternoon about three o'clock. Seven stern windows with a grey sky and the anchorage
+- **The great cabin of the flagship,** the *Cambridge*, 80, in the Hamoaze, on a November afternoon about three o'clock. Seven stern windows with a grey sky and the anchorage
   in them; a gun on either side, run in and lashed; the seat under the windows in old red morocco; a chequered floorcloth; white beams, with the light
   off the water moving on them.
 - **On his table:** a lamp, already lit; the day's letters, and the captain's own opened on the top of them; a page begun; a chart of the
@@ -187,16 +193,16 @@ There is no failing it: he goes to Jersey whatever he says. What differs is what
 
 ## What is built, and what is left
 
-**To see it:** `npm run scene`, then `flagship.html` at the address it prints. The title offers the talk after each kind of day (`?day=notable`, `creditable`, `poor`,
+**To see it:** `npm run scene`, then `scene.html?book=flagship` at the address it prints (`flagship.html` goes there). The title offers the talk after each kind of day (`?day=notable`, `creditable`, `poor`,
 `false`, `lost`, `none`) and `&ashby=named`, `leftout` or `blamed` for how the letter spoke of the first lieutenant. It is a trial page: the game does not know of it, and
 nothing said there is kept. 1 to 3 answer; Enter hurries the words; M is the sound.
 
 - **Built by the host agent, 2026-12-23:**
   - The room (`tools/scene/blender/greatroom.py`, `shots/flagship.py`), its light in four parts (the sky astern, the sun, the water's light on the deckhead, the lamp).
   - Sir Edmund (`tools/scene/unreal/`): on his feet at the windows in the live cabin, and then in eight staged stills (`the-stills.md`).
-  - The page (`tools/scene/src/flagship/`): it opens and ends in the live cabin, and dissolves from still to still between. The live harbour of
+  - The page: since 2026-12-24 it is the one that plays every scene of this kind (`the-lightbox.md`), in paintings from beginning to end. The live cabin (`tools/scene/src/flagship/`) is kept to be photographed. The live harbour of
     the inn is outside his stern windows, looked at from the flagship's own mooring.
-  - The talk (`words.ts`, `talk.ts`; `test/scene/flagship-talk.test.ts`): every line on this page, as data. The words are proposals.
+  - The talk (`src/exercise/books/flagship.ts`; `test/exercise/books.test.ts`): every line on this page, as data. The words are proposals.
 - **For the coordinator, if the words are liked:** the same data beside `talk-words.ts`, its readings, the dates, and whether the visit comes before the inn, as the
   sketch proposes.
 - **For the user:** whether Sir Edmund looks like Sir Edmund, and whether the image model is to finish this room as it finished the others, which is money.

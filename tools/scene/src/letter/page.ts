@@ -1,35 +1,38 @@
 /**
  * The evening after the first command, told in paintings (docs/design/the-stills.md, "The letter"): `letter.html?day=costly`. The server holds the evening
  * (src/exercise/evening.ts), as it does for the live room; here nothing is written stroke by stroke. Each thing the captain puts in his letter stands in words beside a
- * painting of the day that it brings back (memories.ts).
+ * painting of the day that it brings back (memories.ts). When it is all written the letter itself is on the desk, in his own hand, to be read over
+ * and changed on the paper (paper.ts).
  */
-import { Album } from "../album.ts";
 import { actWords, curled, isAct, LONGEST, reply, type SceneFrame } from "../frame.ts";
-import { CabinSound } from "../sound.ts";
-import { CLOSING, MEMORIES, memoriesOf, roomOf, ROOMS, THINGS, thingIn } from "./memories.ts";
+import { $, query, Stage } from "../lightbox/stage.ts";
+import { CLOSING, MEMORIES, memoriesOf, PAPERS, roomOf, ROOMS, THINGS, thingIn } from "./memories.ts";
+import { Paper, type Paragraph } from "./paper.ts";
 
-const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T, query = new URLSearchParams(location.search), quick = query.has("quick"), day = query.get("day") ?? "costly";
-if (quick) document.body.classList.add("quick");
-const album = new Album("stills", $("room")), sound = new CabinSound(), own = $<HTMLTextAreaElement>("own"); own.maxLength = LONGEST;
+const day = query.get("day") ?? "costly", stage = new Stage(keys), { album, sound } = stage, own = $<HTMLTextAreaElement>("own"); own.maxLength = LONGEST;
+const { line, wait, button, pressed } = { line: stage.line.bind(stage), wait: stage.wait.bind(stage), button: stage.button.bind(stage), pressed: stage.pressed.bind(stage) };
+const onward = (words: string | null, act: () => void = () => void say("")): void => stage.onward(words, act);
 
-let id = "", frame!: SceneFrame, busy = false;
-async function post(path: string, line = ""): Promise<void> {
-  const r = await fetch(path, { method: "POST", body: line }); if (!r.ok) throw new Error(`${path}: ${r.status}`);
-  ({ id, frame } = (await r.json()) as { id: string; frame: SceneFrame });
+let id = "", frame!: SceneFrame, busy = false, live = false;
+async function post(path: string, said = ""): Promise<void> {
+  const r = await fetch(path, { method: "POST", body: said }); if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  ({ id, frame, live = live } = (await r.json()) as { id: string; frame: SceneFrame; live?: boolean });
 }
 
-// ---------------------------------------------------------------- the words
+// ---------------------------------------------------------------- the letter on its paper
 
-let hurry: (() => void) | null = null;
-const wait = (s: number): Promise<void> => (quick ? Promise.resolve() : new Promise((go) => { const t = setTimeout(done, s * 1000); function done() { clearTimeout(t); hurry = null; go(); } hurry = done; }));
-const el = (tag: string, words: string, cls = "") => { const p = document.createElement(tag); p.textContent = curled(words); p.className = cls; return p; };
-function line(words: string, cls = ""): void { if (words) $("lines").append(el("p", words, cls)); }
-function button(words: string, act: () => void, n: number): HTMLButtonElement { const b = document.createElement("button"), k = document.createElement("b"); k.textContent = `${n}`; b.append(k, curled(words)); b.style.animationDelay = `${(n - 1) * 0.12}s`; b.onclick = act; return b; }
-function onward(words: string | null, act: () => void = () => void say("")): void { const b = $<HTMLButtonElement>("on"); b.hidden = words === null; b.textContent = words ?? ""; b.onclick = act; }
-function clear(): void { for (const i of ["lines", "question", "choices", "place"]) $(i).replaceChildren(); own.hidden = true; $("sheet").hidden = true; onward(null); label(null); }
-type Paper = { kind: string; words: string };
-function sheet(ps: readonly Paper[]): void { $("sheet").replaceChildren(...ps.map((p) => el("p", p.words, p.kind))); $("sheet").hidden = false; $("sheet").scrollTop = 0; }
-const pressed = (words: string): Promise<void> => new Promise((go) => onward(words, () => { onward(null); go(); }));
+const paper = new Paper(album, $("room"), {
+  pick: (mend) => { if (frame.beat === "whole" && !busy) void say(String(mend)); }, changed: (t) => { if (mending()) onward(t.trim() ? "Let it stand" : null, stand); },
+  full: () => { $("hint").textContent = "There is no more room on the sheet. Something must come out before more goes in."; }, done: () => { if (!$("on").hidden) $("on").click(); },
+});
+/** He has gone back to a paragraph that he had put already. */
+const mending = (): boolean => frame.beat === "letter" && frame.asks?.now !== undefined;
+/** The same in plain type, beside it, for whoever would rather read it so. */
+let typed = false;
+function print(ps: readonly { kind: string; words: string }[]): void { type = ps; $("plain-type").hidden = !ps.length; $("sheet").replaceChildren(...ps.map((p) => stage.el("p", p.words, p.kind))); $("sheet").hidden = !typed || !ps.length; $("sheet").scrollTop = 0; }
+let type: readonly { kind: string; words: string }[] = [];
+const sheetUp = (seconds = 1.4): Promise<void> => album.show("letter-paper", seconds, paper.written);
+function clear(): void { for (const i of ["lines", "question", "choices", "place", "hint"]) $(i).replaceChildren(); own.hidden = true; print([]); onward(null); label(null); }
 
 // ---------------------------------------------------------------- what comes back to him
 
@@ -43,48 +46,67 @@ async function remember(words: string, clerks: readonly string[]): Promise<void>
 /** What he does when he puts nothing down. */
 const LEFT: Record<string, string> = { "(Leave it out.)": "You leave it out.", "(Nothing.)": "You ask for nothing." };
 
-/** What he has just put, and the clerk's wordings it was put instead of. */
+/** What he has just put, and the clerk's wordings it was put instead of. With no words, he named officers, and the server has put them into words. */
 let put: { words: string; clerks: readonly string[] } | null = null;
+async function told(): Promise<void> { const p = put!; put = null; if (!p.words) { p.words = frame.sheet.filter((x) => x.kind === "body").at(-1)!.words; p.clerks = [p.words]; } line(LEFT[p.words] ?? p.words, LEFT[p.words] ? "left" : "put"); await remember(p.words, p.clerks); }
 async function show(was: string | null): Promise<void> {
-  const f = frame, room = roomOf(f.room); clear(); for (const b of ["about", "whole"]) document.body.classList.toggle(b, f.beat === b); $("written").hidden = f.beat !== "letter" || !f.sheet.length;
+  const f = frame, room = roomOf(f.room); clear(); for (const b of ["about", "whole"]) document.body.classList.toggle(b, f.beat === b); looked = null; $("written").setAttribute("aria-pressed", "false"); $("written").hidden = f.beat !== "letter" || !f.sheet.length || mending();
   switch (f.beat) {
     case "below": $("place").textContent = f.place; for (const l of f.lines) line(l); await album.show(room); onward("Sit down"); return;
     case "about": for (const l of f.lines) line(l); line("Or look about you first: point to a thing, or go round them with the arrows.", "left"); onward("Take up the pen"); return;
     case "letter": {
       if (f.stop) { stopped(); return; }
+      if (mending()) { put = null; change(); return; }
       if (was === "about") { const o = f.sheet.filter((p) => p.kind === "body")[0]!.words; line("Sir,", "put"); line(o, "put"); await remember(o, []); }
-      else if (put) { line(LEFT[put.words] ?? put.words, LEFT[put.words] ? "left" : "put"); await remember(put.words, put.clerks); }
+      else if (put) await told();
       for (const l of f.lines) line(l);
-      if (f.asks?.now) line(f.asks.now, "put");
-      put = null; ask(); return;
+      ask(); return;
     }
     case "whole":
-      if (put) { line(LEFT[put.words] ?? put.words, LEFT[put.words] ? "left" : "put"); await remember(put.words, put.clerks); put = null; await pressed("Read it over"); clear(); }
-      void album.show(room, 2.4); sheet(f.sheet); for (const l of f.lines) line(l); $("choices").replaceChildren(...(f.choices ?? []).map((c, i) => button(actWords(c), () => void say(String(i + 1)), i + 1))); return;
+      if (put) { await told(); await pressed("Read it over"); clear(); }
+      paper.letter(f.sheet as Paragraph[]); await sheetUp(); print(f.sheet); for (const l of f.lines) line(l); $("hint").textContent = "To change a part of it, point to it on the paper, or choose it here.";
+      $("choices").replaceChildren(...(f.choices ?? []).map((c, i) => button(actWords(c), () => void say(String(i + 1)), i + 1))); return;
     case "seal": {
-      void album.show(room, 2.4); sheet(f.sheet.filter((p) => p.kind !== "sign")); for (const l of f.lines) line(l);
-      await pressed("Put your name to it"); sheet(f.sheet); $("sheet").scrollTop = 1e5; $("lines").replaceChildren();
+      const all = f.sheet as Paragraph[]; await album.dark(0.75, 0.5); paper.fair(all, false); await sheetUp(0.05); await album.dark(0, 0.7); print(all.filter((p) => p.kind !== "sign")); for (const l of f.lines) line(l);
+      await pressed("Put your name to it"); paper.fair(all, true); $("lines").replaceChildren();
       for (const [i, s] of (f.steps ?? []).entries()) { await pressed(s.act); clear(); if (CLOSING[i] === "letter-seal") sound.knock(150, 0.16, 0.12); else sound.rustle(0.06, 2200, 0.5); await album.show(CLOSING[i]!, 1.6); await wait(1); line(s.words); }
       onward("Send it"); return;
     }
     case "answer":
       if (was !== "answer") { await album.dark(1, 1.4); await album.show(room, 0.05); sound.place({ day: true, pumps: false }); album.again(); $("place").textContent = f.place; for (const l of f.lines) line(l); await album.dark(0, 2.0); await pressed("Break the seal"); clear(); sound.rustle(0.09, 2300, 0.6); }
-      sheet(f.answer as Paper[]); $("sheet").focus(); onward("Put it away with your papers"); return;
-    case "done": for (const l of f.lines) line(l); onward("Another evening", () => { location.search = `?day=${f.room.hole ? "clean" : "costly"}`; });
+      { const ps = f.answer!, n = paper.answer(ps); await album.show(f.room.hole ? "letter-answer-hole" : "letter-answer-whole", 1.4, paper.written); print(ps); for (let i = 1; i < n; i++) { await pressed("Turn it over"); sound.rustle(0.06, 2300, 0.4); paper.side(i); } }
+      onward("Put it away with your papers"); return;
+    case "done": void album.show(room, 1.8); for (const l of f.lines) line(l); onward("Another evening", () => { location.search = `?day=${f.room.hole ? "clean" : "costly"}`; });
   }
 }
 
-/** The clerk's question, and his wordings; and his own words, when there is somebody to read them. */
+/** The clerk's question, and his wordings; and his own words. */
 function ask(): void {
-  const f = frame, words = f.choices ?? []; $("question").textContent = curled(f.question ?? ""); own.hidden = true; onward(null);
-  const more: [string, () => void][] = [...(f.own ? [[f.asks?.now ? "Change it yourself." : "Write it yourself.", () => write(f.asks?.now ?? "")] as [string, () => void]] : []), ...(f.asks?.now ? [["Leave it as it is.", () => leave()] as [string, () => void]] : [])];
-  $("choices").replaceChildren(...words.map((c, i) => button(isAct(c) ? actWords(c) : `\"${c}\"`, () => { put = { words: c, clerks: words }; void say(String(i + 1)); }, i + 1)), ...more.map(([w, act], i) => button(w, act, words.length + 1 + i)));
+  const f = frame, words = f.choices ?? []; $("question").textContent = curled(f.question ?? ""); $("hint").replaceChildren(); own.hidden = true; onward(null);
+  const mine: [string, () => void][] = f.own && !mending() ? [["Write it yourself.", write]] : mending() ? [["Leave it as it is.", leave]] : [];
+  $("choices").replaceChildren(...(f.officers ? [officers()] : []), ...words.flatMap((c, i) => (f.officers && !i ? [] : [button(isAct(c) ? actWords(c) : `"${c}"`, () => { put = { words: c, clerks: words }; void say(String(i + 1)); }, i + 1)])), ...mine.map(([w, act], i) => button(w, act, words.length + 1 + i)));
 }
-function leave(): void { const now = frame.asks!.now!, words = frame.choices ?? [], n = words.indexOf(now); put = { words: now, clerks: words }; void say(n < 0 ? `=${now}` : String(n + 1)); }
-function write(begun: string): void { $("choices").replaceChildren(); own.hidden = false; own.value = begun; own.focus(); onward("Let it stand", stand); }
-function stand(): void { const words = own.value.replace(/\s+/g, " ").trim(), clerks = frame.choices ?? []; if (!words) { ask(); return; } put = { words, clerks }; void say(reply(words, clerks)); }
+/** Whom he will name for the day, by what each did in it: one of them, or two (the user, 2026-12-24). */
+function officers(): HTMLElement {
+  const f = frame, most = f.most ?? 2, box = document.createElement("fieldset"), of = f.officers!, give = button("", () => { const who = on(); if (!who.length) return; put = { words: "", clerks: [] }; void say(`1 ${who.map((b) => b.value).join(" ")}`); }, 1);
+  const boxes = of.map((o) => { const l = document.createElement("label"), b = document.createElement("input"), d = stage.el("span", o.did); b.type = "checkbox"; b.value = o.role; b.onchange = set; l.append(b, stage.el("b", o.name), d); box.append(l); return b; }), on = () => boxes.filter((b) => b.checked);
+  function set(): void { const who = on(); for (const b of boxes) b.disabled = !b.checked && who.length >= most; give.disabled = !who.length; give.lastChild!.textContent = who.length ? `Name ${who.map((b) => of.find((o) => o.role === b.value)!.name).join(" and ")}.` : "Name one of your officers, or two:"; }
+  set(); const all = document.createElement("div"); all.className = "officers"; all.append(give, box); return all;
+}
+/** He reads his own words nowhere but here, and is told who does. */
+const READ = (): string => (live ? "What you write yourself is sent to Jev to be read." : "There is no key for Jev here, so what you write yourself is read by rule, as the nearest of the clerk's wordings.");
+function leave(): void { const now = frame.asks!.now!; paper.shut(); void say(reply(now, frame.choices ?? [])); }
+function write(): void { $("choices").replaceChildren(); $("hint").textContent = READ(); own.hidden = false; own.value = ""; own.focus(); onward("Let it stand", stand); }
+/** Gone back to: it is changed where it lies, on the paper, or another of the clerk's wordings is put in its place. */
+function change(): void { const f = frame, ps = f.sheet as Paragraph[], at = f.asks!.at; paper.change([...ps.slice(0, at), { kind: "body", words: f.asks!.now! }, ...ps.slice(at)], at); void sheetUp(); ask(); line("Change what you like of it, on the paper."); $("hint").textContent = READ(); onward("Let it stand", stand); }
+function stand(): void {
+  const words = (mending() ? paper.text : own.value).replace(/\s+/g, " ").trim(), clerks = frame.choices ?? []; if (!words) { if (!mending()) ask(); return; }
+  // As the captain's pen has it: a letter his hand was never taught is not a change of his.
+  if (mending() && words === paper.first) { leave(); return; }
+  if (!mending()) put = { words, clerks }; void say(reply(words, clerks));
+}
 /** The clerk will not write it: it stays open to be mended, or the same words are given again, and insisted on. */
-function stopped(): void { const words = put?.words ?? frame.asks?.now ?? ""; line(frame.stop!); own.hidden = false; own.value = words; own.focus(); onward("Let it stand", stand); }
+function stopped(): void { line(frame.stop!); onward("Let it stand", stand); if (mending()) { paper.again(); return; } own.hidden = false; own.value = put?.words ?? ""; own.focus(); }
 
 async function say(l: string): Promise<void> {
   if (busy) return; busy = true;
@@ -101,14 +123,14 @@ function label(thing: string | null): void {
 }
 function tell(thing: string): void {
   const t = frame.things.find((x) => x.id === thing); if (!t) return;
-  $("lines").replaceChildren(); $("sheet").hidden = true; if (thing === "list" && frame.list?.length) sheet(frame.list.map((words, i) => ({ kind: i < 2 ? "cover" : "body", words }))); line(t.words); sound.rustle(0.03, 1500, 0.25);
+  $("lines").replaceChildren(); $("sheet").hidden = true; if (thing === "list" && frame.list?.length) { $("sheet").replaceChildren(...frame.list.map((words, i) => stage.el("p", words, i < 2 ? "cover" : "body"))); $("sheet").hidden = false; } line(t.words); sound.rustle(0.03, 1500, 0.25);
   // The hole is gone nearer to.
   if (thing === "hole") { album.glide({ x: 0.34, y: 0.27, z: 2.0 }, 5); return; }
   // What lies behind the words, or below the window, is brought out into the clear.
   const b = THINGS(album.showing!)[thing]!, x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2, at = album.inWindow(x, y); if (at && (at.x > innerWidth * 0.58 || at.x < 40 || at.y > innerHeight - 40 || at.y < 40)) album.glide({ x, y, z: 1.55 }, 2.6);
 }
 addEventListener("pointermove", (e) => { if (!looking() || album.hauling) return; const p = e.target instanceof Node && $("room").contains(e.target) ? album.inPicture(e.clientX, e.clientY) : null; picked = null; label(p && thingIn(album.showing!, frame.things, p)); });
-$("room").addEventListener("click", () => { if (looking() && over) tell(over); else hurry?.(); });
+$("room").addEventListener("click", () => { if (looking() && over) tell(over); else stage.hurry(); });
 function step(by: number): void {
   const at = THINGS(album.showing!), all = frame.things.map((t) => t.id).filter((n) => at[n]).sort((a, b) => at[a]![0] + at[a]![2] - at[b]![0] - at[b]![2]); if (!all.length) return;
   const i = picked ? all.indexOf(picked) : by > 0 ? -1 : 0; picked = all[(i + by + all.length) % all.length]!; label(picked); tell(picked);
@@ -120,31 +142,28 @@ requestAnimationFrame(follow);
 
 // ---------------------------------------------------------------- the hand
 
+/** While he is asked, the letter as far as it is written may be had up, and the painting that it was asked beside again. */
+let looked: string | null = null;
 $("written").onclick = () => {
-  const on = $("sheet").hidden; if (busy && on) return; $("written").setAttribute("aria-pressed", String(on));
-  if (on) sheet(frame.sheet.filter((p) => p.kind !== "close" && p.kind !== "sign")); else $("sheet").hidden = true;
-  for (const i of ["lines", "question", "choices"]) $(i).style.display = on ? "none" : "";
+  if (looked) { void album.show(looked, 0.9); looked = null; } else if (album.showing) { looked = album.showing; paper.letter(frame.sheet.filter((p) => p.kind !== "close" && p.kind !== "sign").map(({ kind, words }) => ({ kind, words }))); void sheetUp(0.9); }
+  $("written").setAttribute("aria-pressed", String(!!looked));
 };
-$("mute").onclick = () => { sound.mute(!sound.muted); $("mute").textContent = sound.muted ? "Sound off" : "Sound on"; $("mute").setAttribute("aria-pressed", String(sound.muted)); };
-own.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("on").click(); } else if (e.key === "Escape" && !frame.stop) ask(); });
-addEventListener("keydown", (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const n = Number(e.key); if (n >= 1 && n <= 9) { if ($("choices").style.display !== "none") ($("choices").children[n - 1] as HTMLElement | undefined)?.click(); return; }
-  if (e.key === "m") $("mute").click(); if (e.key === "l" && !$("written").hidden) $("written").click();
-  if (looking() && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); step(e.key === "ArrowLeft" ? -1 : 1); }
-  if (!$("sheet").hidden && (e.key === "ArrowDown" || e.key === "ArrowUp")) $("sheet").scrollBy({ top: e.key === "ArrowDown" ? 90 : -90, behavior: "smooth" });
-  if ((e.key === "Enter" || e.key === " ") && !(document.activeElement instanceof HTMLButtonElement) && !(document.activeElement instanceof HTMLAnchorElement)) { e.preventDefault(); if (hurry) hurry(); else if (!$("on").hidden) $("on").click(); else if (!$("card").classList.contains("gone")) $("begin").click(); }
-});
+$("plain-type").onclick = () => { typed = !typed; $("plain-type").setAttribute("aria-pressed", String(typed)); print(type); };
+own.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!$("on").hidden) $("on").click(); } else if (e.key === "Escape" && !frame.stop) ask(); });
+function keys(e: KeyboardEvent): boolean {
+  if (e.key === "l" && !$("written").hidden) $("written").click(); else if (e.key === "p" && !$("plain-type").hidden) $("plain-type").click();
+  else if (looking() && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); step(e.key === "ArrowLeft" ? -1 : 1); }
+  else if (!$("sheet").hidden && (e.key === "ArrowDown" || e.key === "ArrowUp")) $("sheet").scrollBy({ top: e.key === "ArrowDown" ? 90 : -90, behavior: "smooth" }); else return false;
+  return true;
+}
 
 // ---------------------------------------------------------------- beginning
 
 const DAYS: Record<string, string> = { costly: "After a costly day", clean: "After a good one", unboarded: "With no prize taken", "unboarded-hole": "With no prize, and a hole in the cabin" };
-for (const [d, words] of Object.entries(DAYS)) { const a = document.createElement("a"), q = new URLSearchParams(location.search); q.set("day", d); a.href = `?${q}`; a.textContent = words; if (d === day) a.setAttribute("aria-current", "true"); $("days").append(a); }
 async function open(): Promise<void> {
   await post(`evening/new?day=${day}`); await album.show(roomOf(frame.room), 0.01);
-  const b = $<HTMLButtonElement>("begin"); b.disabled = false; b.textContent = "Go below"; b.focus();
-  b.onclick = () => { sound.start(); sound.place({ day: false, pumps: frame.room.pumps }); $("card").classList.add("gone"); b.blur(); album.again(); void show(null); };
-  album.ready([...MEMORIES, ...CLOSING, roomOf({ ...frame.room, day: true })]);
+  stage.title("The evening after", "Go below", Object.entries(DAYS).map(([d, words]) => ({ words, query: { day: d }, here: d === day })), () => { sound.place({ day: false, pumps: frame.room.pumps }); void show(null); });
+  album.ready([...MEMORIES, ...CLOSING, ...PAPERS.filter((p) => p === "letter-paper" || p.endsWith(frame.room.hole ? "-hole" : "-whole")), roomOf({ ...frame.room, day: true })]);
 }
 open().catch((e: unknown) => { $("notice").textContent = `The cabin will not open: ${String(e)}`; console.error(e); });
-Object.assign(window, { scene: { album, get frame() { return frame; }, get busy() { return busy; }, get over() { return over; } } });
+Object.assign(window, { scene: { album, paper, get frame() { return frame; }, get busy() { return busy; }, get over() { return over; } } });

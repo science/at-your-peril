@@ -172,11 +172,11 @@ function flagship(c: Career): SceneScript {
     : { label: "Ask him to lend you marines and a boat's crew.", reply: paragraphs(`"No." He lets the word stand a moment. "You will have what the ${ship} has. Make it serve."`),
         effects: [{ regard: "carrow", by: -1 }, kept] };
   return {
-    id: "flagship", place: "Cawsand Bay, November 1796",
+    id: "flagship", place: "The Cambridge, Hamoaze, November 1796",
     beats: [
       { title: "The summons", lines: paragraphs(
           ...yard,
-          `In November a boat from the flagship brings a note: Admiral Sir Edmund Carrow desires to see the commander of the ${ship} at his earliest convenience, which means at once.`,
+          `In November a boat from the Cambridge, the flagship, brings a note: Admiral Sir Edmund Carrow desires to see the commander of the ${ship} at his earliest convenience, which means at once.`,
           `The great cabin is warm and smells of lamp oil. Sir Edmund is writing, and finishes his letter before he looks up.`,
           greeting[o] ?? greeting.gazetted!, ...background) },
       { title: "A particular service", lines: paragraphs(

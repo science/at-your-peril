@@ -17,8 +17,8 @@ import type { Answers, Ask, Questions } from "../core/questions.ts";
 import type { Career, Letter, Role } from "./career.ts";
 import { firstCommandVerdict, heavyLoss, type FirstCommandVerdict } from "./first-command.ts";
 import { wrap } from "./intro.ts";
-import { clerks, fairly, guardAsked, inHisWords, letterAsked, nextMatter, noticesIn, OWN_WORDS_MOST, queried, readLetter, saidOf, unsendable, type GuardAnswers, type LetterAnswers, type Said } from "./letter.ts";
-import { aboard, answerTo, CLOSE, easy, effectsOf, kittoAsks, KITTO_NOTICES, KITTO_REFUSES, KITTO_YIELDS, OPENING, printed, supersededFor, wordingsOf, type Answer, type LetterReading, type Matter, type Notice } from "./letter-words.ts";
+import { clerks, fairly, guardAsked, inHisWords, letterAsked, nextMatter, noticesIn, officersNamed, OWN_WORDS_MOST, queried, readLetter, saidOf, unsendable, type GuardAnswers, type LetterAnswers, type Said } from "./letter.ts";
+import { aboard, answerTo, CLOSE, easy, effectsOf, kittoAsks, KITTO_NOTICES, KITTO_REFUSES, KITTO_YIELDS, namedBy, NAMED_MOST, officersOf, OPENING, printed, supersededFor, wordingsOf, type Answer, type LetterReading, type Matter, type Notice } from "./letter-words.ts";
 import { applyEffects, prose } from "./scenes.ts";
 
 /**
@@ -174,9 +174,12 @@ export function sayEvening(e: Evening, line: string): Evening {
     case "about": return s ? e : { ...e, beat: "letter" };
     case "letter": {
       const matter = matterOf(e), own = ownWords(line);
+      // Let be as it stands, whoever is or is not there to read his own words.
+      if (own && e.mending !== undefined && own === e.said[e.mending]!.words) return put(e, e.said[e.mending]!);
+      const named = matter === "credit" ? namedBy(s, e.day, e.career) : null;
+      if (named) return put(e, officersNamed(named, e.day, e.career));
       if (own === null) return s && wordingsOf(matter, e.day, e.career)[n - 1] ? put(e, clerks(matter, n - 1, e.day, e.career)) : e;
       if (!own || !e.own) return e;
-      if (e.mending !== undefined && own === e.said[e.mending]!.words) return put(e, e.said[e.mending]!);
       const said = saidOf(matter, own, e.day, e.career);
       if (said.clerk !== undefined || e.insisted) return put(e, said);
       if (own === e.stopped && !e.query) return { ...put(e, said), insisted: true, yielded: true };
@@ -237,7 +240,7 @@ const num = (n: number) => (n ? numberWords(n) : "none");
 const person = (c: Career, r: Role) => c.people.find((p) => p.role === r)!;
 
 /** One paragraph on the sheet: what it is, for its place and its hand. */
-export interface Paragraph { kind: "head" | "salute" | "body" | "close" | "sign"; words: string }
+export interface Paragraph { kind: "head" | "salute" | "body" | "close" | "sign"; words: string; /** The choice that goes back to it, once it is all written. */ mend?: number }
 
 /** His letter as far as he has written it, with its close; `at`: where the matter in hand goes, among the paragraphs. */
 export function letterOf(e: Evening): { sheet: Paragraph[]; at: number } {
@@ -253,7 +256,7 @@ export function letterOf(e: Evening): { sheet: Paragraph[]; at: number } {
   let at = -1;
   for (const [i, s] of e.said.entries()) {
     if (i === e.mending) at = sheet.length;
-    else if (s.words) sheet.push({ kind: "body", words: copied ? fairly(s.words) : s.words });
+    else if (s.words) sheet.push({ kind: "body", words: copied ? fairly(s.words) : s.words, ...(e.beat === "whole" ? { mend: i + 2 } : {}) });
   }
   if (at < 0) at = sheet.length;
   // The close and his name from the first, so that the page can lay the whole sheet out once.
@@ -314,6 +317,9 @@ export interface EveningFrame {
   sheet: Paragraph[];
   question?: string;
   choices?: string[];
+  /** The first of the choices names officers: whom, what each did that day, and how many at most. Sent back as "1" and their roles; "1" alone names the first two. */
+  officers?: { role: Role; name: string; did: string }[];
+  most?: number;
   /** The choices are whole wordings for the paper, and he may change one or write his own (sent back as "=" and the text). */
   own?: boolean;
   /** The matter in hand goes before sheet[at]; `now`: the words to begin from, when he comes back to it. */
@@ -346,6 +352,7 @@ export function eveningFrame(e: Evening): EveningFrame {
       const m = matterOf(e), now = e.stopped ?? (e.mending !== undefined ? e.said[e.mending]!.words : "");
       f.question = (e.notice ? `${KITTO_NOTICES[e.notice]} ` : "") + kittoAsks(m, d, e.career, e.own);
       f.choices = wordingsOf(m, d, e.career).map((w) => w.words || `(${w.gist})`);
+      if (m === "credit") { f.officers = officersOf(d, e.career).map(({ role, name, did }) => ({ role, name, did })); f.most = NAMED_MOST; }
       f.own = e.own;
       f.asks = { at, ...(now ? { now } : {}) };
       if (e.stopped) f.stop = e.query ?? KITTO_REFUSES;
@@ -407,8 +414,9 @@ export function eveningText(e: Evening): string[] {
   if (f.beat === "letter") {
     out.push("");
     for (const [i, w] of wordingsOf(matterOf(e), e.day, e.career).entries()) out.push(...wrap(`${i + 1}. ${w.gist}`, "   ", ""), ...(w.words ? wrap(w.words, "      ", "      ") : []));
+    if (f.officers && !f.stop) out.push("", ...prose("1 alone names those two. To name one or two others, put them after it, as in: 1 penhallow rennie"), "", ...f.officers.flatMap((o) => wrap(`${o.name}. ${o.did}`, "      ", "   ")));
     if (f.asks!.now && !f.stop) out.push("", ...prose(`As it stands: ${f.asks!.now}`));
-    out.push("", ...prose(f.stop ? "(Say it another way, choose 1 to 3, or type = alone to let it stand.)" : f.own ? "(Choose 1 to 3, or write your own words. What you write yourself is sent to Jev to be read.)" : "(Choose 1 to 3. Your own words need a key for Jev, who reads them: help letter.)"));
+    out.push("", ...prose(f.stop ? `(Say it another way, choose 1 to ${f.choices!.length}, or type = alone to let it stand.)` : f.own ? `(Choose 1 to ${f.choices!.length}, or write your own words. What you write yourself is sent to Jev to be read.)` : `(Choose 1 to ${f.choices!.length}. Your own words need a key for Jev, who reads them: help letter.)`));
   } else if (f.choices) {
     out.push("", ...f.choices.map((c, i) => `${i + 1}. ${c.replace(/^\((.*)\)$/, "$1")}`), "", `(Choose 1 to ${f.choices.length}.)`);
   } else if (f.beat !== "done") out.push("", "(Enter to go on.)");
@@ -419,6 +427,7 @@ export function eveningText(e: Evening): string[] {
 export function typed(e: Evening, line: string): string {
   const s = line.trim();
   if (e.beat !== "letter" || !s || /^\d+$/.test(s)) return line;
+  if (matterOf(e) === "credit" && namedBy(s, e.day, e.career)) return s;
   if (s === "=") return e.stopped ? `=${e.stopped}` : line;
   return s.startsWith("=") ? line : `=${s}`;
 }

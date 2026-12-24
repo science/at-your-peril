@@ -11,13 +11,13 @@ function bunting(): Plugin {
   };
 }
 
-// The evening scene (docs/design/scenes-in-pictures.md), and the trial of the talk aboard the flagship (docs/design/the-admirals-cabin.md). `npm run scene` builds
+// The evening scene (docs/design/scenes-in-pictures.md), the scenes that are played from a book (docs/design/the-lightbox.md). `npm run scene` builds
 // them and serves them with its evenings.
 export default defineConfig({
   root: import.meta.dirname,
   base: "./",
   publicDir: "public",
   plugins: [bunting()],
-  build: { outDir: "dist", emptyOutDir: true, chunkSizeWarningLimit: 2000, rollupOptions: { input: ["index.html", "letter.html", "flagship.html"].map((f) => `${import.meta.dirname}/${f}`) } },
+  build: { outDir: "dist", emptyOutDir: true, chunkSizeWarningLimit: 2000, rollupOptions: { input: ["index.html", "letter.html", "scene.html", "flagship.html"].map((f) => `${import.meta.dirname}/${f}`) } },
   server: { port: 5181, proxy: { "/evening": "http://localhost:5180" } },
 });

@@ -904,7 +904,8 @@ async function begin(): Promise<void> {
   if (inInn()) table = first();
   await goTo("wide");
   film.u.uDark.value = 1;
-  if (album) await album.show("ashby-inn", 0.01);
+  // The words' side of the window is dark from the first, and the painting lies where it will lie when he speaks: it does not jump when he does (the user, 2026-12-24).
+  if (album) { document.body.classList.add("talking"); document.body.classList.toggle("light", hours.hour < 16.7); await album.show("ashby-inn", 0.01); }
   requestAnimationFrame(tick);
   const b = $<HTMLButtonElement>("begin");
   if (inInn()) $("cardline").textContent = "At the Fountain";
@@ -913,7 +914,7 @@ async function begin(): Promise<void> {
   b.onclick = () => {
     sound.start(); if (inInn()) sound.inn(); else sound.place({ day: false, pumps: frame.room.pumps });
     $("card").classList.add("gone"); b.blur(); album?.again();
-    void dark(0, album ? 1.2 : 3.2).then(() => show(null));
+    if (album) { void dark(0, 1.2); void show(null); } else void dark(0, 3.2).then(() => show(null));
   };
   // The views to come, fetched while he looks about him.
   for (const v of inInn() ? (["window", "wide", "wide-first"] as const) : (["paper", "hole", ...SEALING] as const)) if (v !== "hole" || frame.room.hole) await load(inInn() ? `inn-${v}` : nameOf(v as View)).catch((e) => console.warn(String(e)));

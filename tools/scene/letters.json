@@ -3,32 +3,16 @@
  "quality": "high",
  "size": "2560x1440",
  "pictures": {
-  "letter-fold": {
-   "prompt": "Make the first picture, a letter on a captain's table seen from above by candle-light, into a finished oil painting. The second picture is to be followed for how the paint is handled and for nothing else: visible brush strokes, thick lights, deep warm shadows. Everything in the first picture stays where it is, of the same shape and size, and the framing is the same. Candle-light falls from the left. Add nothing: no people, no hands, no border. The folded paper has no writing on it.",
-   "from": [
-    "public/mix/evening-fold-costly.webp",
-    "raw/stills/painted/inn-flag.png"
-   ]
-  },
-  "letter-wax": {
-   "prompt": "Make the first picture, a letter on a captain's table seen from above by candle-light, into a finished oil painting. The second picture is to be followed for how the paint is handled and for nothing else: visible brush strokes, thick lights, deep warm shadows. Everything in the first picture stays where it is, of the same shape and size, and the framing is the same. Candle-light falls from the left. Add nothing: no people, no hands, no border. The pool of red wax is wet and shining, just let fall, with no mark in it. There is no writing.",
-   "from": [
-    "public/mix/evening-wax-costly.webp",
-    "raw/stills/painted/inn-flag.png"
-   ]
-  },
-  "letter-seal": {
-   "prompt": "Make the first picture, a letter on a captain's table seen from above by candle-light, into a finished oil painting. The second picture is to be followed for how the paint is handled and for nothing else: visible brush strokes, thick lights, deep warm shadows. Everything in the first picture stays where it is, of the same shape and size, and the framing is the same. Candle-light falls from the left. Add nothing: no people, no hands, no border. The wax has the print of a small foul anchor in it. There is no writing.",
-   "from": [
-    "public/mix/evening-sealed-costly.webp",
-    "raw/stills/painted/inn-flag.png"
-   ]
-  },
   "letter-cover": {
-   "prompt": "Make the first picture, a letter on a captain's table seen from above by candle-light, into a finished oil painting. The second picture is to be followed for how the paint is handled and for nothing else: visible brush strokes, thick lights, deep warm shadows. Everything in the first picture stays where it is, of the same shape and size, and the framing is the same. Candle-light falls from the left. Add nothing: no people, no hands, no border. On the front of the folded letter, in brown-black ink, in a neat sloping hand of 1796 with a pen, are these three lines and no others, spelt exactly so: \"To\" and under it \"Admiral Sir Edmund Carrow, K.B.\" and under that \"Plymouth\". They fill the front of the letter well, and are easy to read.",
+   "prompt": "On the front of the folded letter in the middle of this picture write three lines in brown-black ink, in a neat sloping round hand of 1796 made with a pen, spelt exactly so and no others: \"To\", under it \"Admiral Sir Edmund Carrow, K.B.\" and under that \"Plymouth\". They fill the front of the letter well, are straight, and are easy to read. The paper is smooth cream laid paper, finely and evenly made, with no brush strokes, ridges or daubs on it at all. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
    "from": [
-    "public/mix/evening-cover-costly.webp",
-    "raw/stills/painted/inn-flag.png"
+    "public/mix/evening-cover-costly.webp"
+   ]
+  },
+  "letter-answer-whole": {
+   "prompt": "In this picture take away the round iron shot that stands on the table at the top left, with its shadow, and show only the bare table there. Change only that. Everything else in the picture stays exactly as it is.",
+   "from": [
+    "public/mix/morning-paper-costly.webp"
    ]
   }
  }

@@ -85,5 +85,7 @@ export class Ink {
     return at;
   }
 
+  /** Drawn at once over what is there. */
+  over(strokes: readonly Dot[][], man: Man): void { for (const s of strokes) for (let i = 1; i < s.length; i++) touch(this.c, this.px, man, s[i - 1]!, s[i]!); this.texture.needsUpdate = true; }
   finish(man: Man): void { this.write(1e6, man); this.t = this.end; }
 }

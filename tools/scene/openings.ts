@@ -15,7 +15,7 @@ const browser = await chromium.launch({ args: ["--use-angle=gl", "--enable-gpu",
 for (const [name, o] of Object.entries(OPENINGS)) {
   if (wanted.length && !wanted.includes(name)) continue;
   const page = await browser.newPage({ viewport: { width: 2048, height: 1152 } }); page.on("pageerror", (e) => console.error(String(e)));
-  await page.goto(at + o.page); await page.waitForSelector("#begin:not([disabled])", { timeout: 60000 }); await page.click("#begin"); await page.waitForTimeout(2500);
+  await page.goto(at + o.page); if (o.page.startsWith("flagship")) await page.waitForFunction(() => (window as any).cabin?.opened, undefined, { timeout: 60000 }); else { await page.waitForSelector("#begin:not([disabled])", { timeout: 60000 }); await page.click("#begin"); } await page.waitForTimeout(2500);
   await page.addStyleTag({ content: "#words,#tools,#label,#card,#aside,#album{display:none!important}" });
   await page.evaluate(([o]) => {
     const w = window as any, room = w.scene ?? w.cabin;

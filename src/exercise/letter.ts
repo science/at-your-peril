@@ -9,7 +9,7 @@
 import { numberWords } from "../core/words.ts";
 import { choice, score, yesNo, type Answers, type Questions } from "../core/questions.ts";
 import type { Career, Role } from "./career.ts";
-import { KITTO_BARE, KITTO_CLOCK, KITTO_COMMA, KITTO_COUNTS, KITTO_HUNG, KITTO_LOG, KITTO_SPOKEN_TO, mattersOf, OPENING, wordingsOf, wrongOf, type Asked as AsksFor, type Credit, type Dead, type Fault, type LetterDay, type LetterReading, type Matter, type Notice, type Want, type Wording } from "./letter-words.ts";
+import { KITTO_BARE, KITTO_CLOCK, KITTO_COMMA, KITTO_COUNTS, KITTO_HUNG, KITTO_LOG, KITTO_SPOKEN_TO, mattersOf, naming, OPENING, wordingsOf, wrongOf, type Asked as AsksFor, type Credit, type Dead, type Fault, type LetterDay, type LetterReading, type Matter, type Notice, type Want, type Wording } from "./letter-words.ts";
 
 /** Where the cuts fall: from the trial's samples, so ESTIMATE until the user's own letters are read. All in one place, to be moved. */
 export const CUTS = {
@@ -39,13 +39,15 @@ export const CUTS = {
 export const OWN_WORDS_MOST = 1200;
 
 /** A matter as it stands on the paper. `clerk`: which of the clerk's three it is, from 0, when it is one of them word for word. */
-export interface Said { matter: Matter; words: string; clerk?: number }
+export interface Said { matter: Matter; words: string; clerk?: number; /** Whom he named, where that wording has a choice of officers. */ named?: Role[] }
 
 /** The captain's words for a matter: the clerk's own wording if that is what he typed. */
 export function saidOf(matter: Matter, words: string, d: LetterDay, c: Career): Said {
   const tidy = words.replace(/\s+/g, " ").trim().slice(0, OWN_WORDS_MOST), k = wordingsOf(matter, d, c).findIndex((w) => w.words === tidy);
   return { matter, words: tidy, ...(k >= 0 ? { clerk: k } : {}) };
 }
+/** The clerk's wording for the credit, with the officers the captain has chosen to name. */
+export const officersNamed = (who: readonly Role[], d: LetterDay, c: Career): Said => ({ matter: "credit", words: naming(who, d, c).words, clerk: 0, named: [...who] });
 /** One of the clerk's wordings, taken as it stands. */
 export const clerks = (matter: Matter, k: number, d: LetterDay, c: Career): Said => ({ matter, words: wordingsOf(matter, d, c)[k]!.words, clerk: k });
 
@@ -254,7 +256,9 @@ export function nearest(s: Said, d: LetterDay, c: Career): Wording {
  * matter he wrote reads as the clerk's wording nearest to it: his words go as he wrote them all the same.
  */
 export function readLetter(said: readonly Said[], d: LetterDay, c: Career, a: LetterAnswers | null): LetterReading {
-  const reads = said.map((s) => (s.clerk === undefined ? nearest(s, d, c) : wordingsOf(s.matter, d, c)[s.clerk]!).reads);
+  // Those he names in his own words are known by code; the clerk's nearest wording would give it to its own two.
+  const inHis = (s: Said) => { const who = s.matter === "credit" ? namedIn(s.words, c) : []; return who.length ? { credit: "officers" as const, praised: who } : nearest(s, d, c).reads; };
+  const reads: Partial<LetterReading>[] = said.map((s) => (s.clerk === undefined ? inHis(s) : s.named ? naming(s.named, d, c).reads : wordingsOf(s.matter, d, c)[s.clerk]!.reads));
   const by = Object.assign({}, ...reads) as Partial<LetterReading>, length = lengthOf(said);
   const kept: LetterReading = { manner: "plain", credit: "none", fault: wrongOf(d) ? "leftout" : "clear", dead: d.killed ? "unsaid" : "nobody", asked: "nothing", ...by, praised: [...new Set(reads.flatMap((r) => r.praised ?? []))], length };
   const his = (m: Matter) => said.find((s) => s.matter === m && s.clerk === undefined)?.words ?? "";

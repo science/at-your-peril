@@ -39,7 +39,8 @@ export class Editing {
   took = 0;
 
   constructor(private readonly f: StrokeFont, private readonly h: Penman, private readonly ratio: number,
-    private readonly say: { changed(text: string): void; full(): void; done(): void }) {
+    private readonly say: { changed(text: string): void; full(): void; done(): void },
+    /** It is all there as soon as it is typed, and no pen is seen to write it. */ private readonly atOnce = false) {
     this.place = bodyAt(h, 0);
     const canvas = (w: number) => { const el = document.createElement("canvas"); el.width = w; el.height = Math.round(w * ratio); return el; };
     const a = canvas(PX), b = canvas(MARKS);
@@ -115,9 +116,9 @@ export class Editing {
       const had = k ? write(this.f, this.h, w.text.slice(0, k), { left: 0, right: 1e9, y: 0 }, w.seed * 7919 + 13, 0, w.since).strokes.at(-1)?.at(-1)?.t ?? 0 : 0;
       next.set(w, Math.min(had, this.toWrite.get(old) ?? Infinity));
     }
-    this.draft = draft; this.laid = laid; this.toWrite = next; this.since = 0;
+    this.draft = draft; this.laid = laid; this.toWrite = this.atOnce ? new Map() : next; this.since = 0;
     let left = 0;
-    for (const w of laid.words) if (next.has(w.word)) left += w.written.seconds - next.get(w.word)!;
+    for (const w of laid.words) if (this.toWrite.has(w.word)) left += w.written.seconds - this.toWrite.get(w.word)!;
     this.pace = Math.max(1.5, left / within);
     this.drawAll();
     this.took = performance.now() - t0;

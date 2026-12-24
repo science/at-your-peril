@@ -2,20 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>At Your Peril: the flagship</title>
+<title>At Your Peril: the great cabin</title>
 <link rel="stylesheet" href="./src/style.css">
-<link rel="stylesheet" href="./src/flagship/flagship.css">
+<script>/* The talk is played from its book; this is only the room it was painted from. */ if (!/[?&](still|room=live)\b/.test(location.search)) { const q = new URLSearchParams(location.search); q.set("book", "flagship"); location.replace(`scene.html?${q}`); }</script>
 </head>
-<body class="talking light flagship">
+<body>
 <canvas id="room" aria-hidden="true"></canvas>
-<main id="words">
-  <div id="lines" aria-live="polite"></div>
-  <div id="choices"></div>
-  <button id="on" hidden></button>
-</main>
-<nav id="tools"><button id="mute" aria-pressed="false" title="Sound on or off (M)">Sound on</button></nav>
-<div id="card"><h1>At Your Peril</h1><p id="cardline">Aboard the flagship</p><button id="begin" disabled>Coming alongside...</button><p id="notice"></p><div id="days"></div></div>
 <script type="module" src="./src/flagship/page.ts"></script>
 </body>
 </html>

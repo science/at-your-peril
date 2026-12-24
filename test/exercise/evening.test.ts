@@ -135,7 +135,7 @@ describe("the letter, a matter at a time", () => {
   });
   it("has a clerk who is seen to notice the captain's own words, each thing once, and nothing of his own wordings", async () => {
     let e = await played(evening("costly"), "", "", "=We went straight at the brig and she struck to us in the end.");
-    expect(eveningFrame(e).question).toMatch(/^Mr Kitto puts his own three beginnings away under the log/);
+    expect(eveningFrame(e).question).toMatch(/^Mr Kitto puts his own beginnings away under the log/);
     e = await played(e, "=The gunners.");
     expect(eveningFrame(e).question).toMatch(/^Mr Kitto waits, in case there is some more of it\. .*Furet/);
     e = await played(e, "1");

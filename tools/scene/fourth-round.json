@@ -1,0 +1,66 @@
+{
+ "out": "raw/stills/painted",
+ "quality": "high",
+ "size": "2560x1440",
+ "pictures": {
+  "mem-captain": {
+   "size": "2560x1440",
+   "prompt": "In this oil painting change the captain who stands in the light, and make him less theatrical. He is the same man in the same place, and of the same size, but he stands as an officer stands on his own deck: upright and easy, his weight on both feet, his chin level, looking out to the right over the smoke at the enemy, with a small satisfied smile that he would not admit to. His hand is out of his waistcoat: one hand rests on the rail of the wheel beside him or hangs at his side, and the other holds the telescope under his arm. His coat hangs as cloth hangs in a fresh breeze, buttoned across at the breast, and does not stream out behind him; he wears plain dark shoes and white stockings and not tall boots. His black cocked hat is worn a little fore and aft. The shaft of light from above is gone: he is lit by the same grey daylight and gun smoke as everybody else, only a little more clearly. The red ensign hangs behind him in ordinary folds. The seamen, the guns, the deck and the sea stay as they are. Everything else in the picture stays exactly as it is.",
+   "from": [
+    "raw/stills/painted/mem-captain.second.png"
+   ]
+  },
+  "mem-daybreak": {
+   "size": "2560x1440",
+   "prompt": "In the first picture, an oil painting, the red ensign at the top left is whole and in good order, for the fight has not begun: its outer edge is straight and hemmed, with no tear, notch, fringe or hole in it anywhere, and it is as clean as an old flag well kept. The union in the corner of the red ensign is the old one of before 1801, as the second picture shows it, which is given for that alone: a red upright cross edged with white, over broad white diagonals on dark blue, and no red line anywhere in the diagonals. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-daybreak.second.png",
+    "raw/stills/painted/union-1796.png"
+   ]
+  },
+  "mem-closing": {
+   "size": "2560x1440",
+   "prompt": "In the first picture, an oil painting, correct the flag at the top left. The union in the corner of the red ensign is the old one of before 1801, as the second picture shows it, which is given for that alone: a red upright cross edged with white, over broad white diagonals on dark blue, and no red line anywhere in the diagonals. The ensign's outer edge is whole and hemmed: it has not yet been shot at. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-closing.second.png",
+    "raw/stills/painted/union-1796.png"
+   ]
+  },
+  "letter-cover": {
+   "size": "2560x1440",
+   "prompt": "On the front of the folded letter in the middle of this picture write three lines in brown-black ink, in a neat sloping round hand of 1796 made with a pen, spelt exactly so and no others: \"To\", under it \"Admiral Sir Edmund Carrow, K.B.\" and under that \"Plymouth\". They fill the front of the letter well, are straight, and are easy to read. The paper is smooth cream laid paper, finely and evenly made, with no brush strokes, ridges or daubs on it at all. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "public/mix/evening-cover-costly.webp"
+   ]
+  },
+  "mem-coombe": {
+   "size": "2560x1440",
+   "prompt": "In the first picture, an oil painting, the small flag far back at the left is a red ensign: all its field is plain red bunting and not white, and the union in its corner is the old one of before 1801, as the second picture shows it, which is given for that alone: a red upright cross edged with white over broad white diagonals on dark blue, and no red in the diagonals. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-coombe.first.png",
+    "raw/stills/painted/union-1796.png"
+   ]
+  },
+  "mem-tilley": {
+   "size": "2560x1440",
+   "prompt": "The gunner of a small sloop of war in her powder magazine during a fight. A narrow careful man of fifty-five with spectacles pushed up on a bald forehead, in his shirt sleeves and a plain waistcoat, with felt slippers on his feet, stands in a very small low dark room lined with wet blankets, among copper-hooped powder barrels, and passes a flannel cartridge the size of a loaf out through the slit in a wet woollen curtain to a ship's boy, whose face and two hands are seen there holding up a leather case. The only light is a lantern behind a thick pane of glass let into the bulkhead at the left, warm and dim, with no flame anywhere in the room. He is counting under his breath. The right-hand third is dark timbers and hanging blanket in shadow. It is a finished oil painting in the manner of the first picture given, which is to be followed for how the paint is handled and for nothing else: visible brush strokes, thick lights, deep warm shadows, muted colour, real faces and real cloth, sober and truthful, as a very good painter who had been there would have done it about 1800. The first picture's room and things are not to appear. The people are ordinary men of 1796, weathered, of different ages, each with his own face. Hands, where they are seen, have five fingers and hold what they hold properly. Uniform of the Royal Navy in 1796: officers' coats dark blue and plain, with no gold lace but what is told here; seamen in striped or checked shirts, short jackets, neckerchiefs, loose trousers, some stripped to the waist, no caps with ribbons. No officer is in the picture but those told of. British flags are of the years before 1801: the union in the corner has a red upright cross edged white on a white saltire on blue, with no red in the saltire. Aboard the sloop the bulwarks inside are painted dull red, the deck is pale planking strewn with wet sand. No gore: hurt is shown by torn wood, cut rope and men's faces. The weather is grey, with the last of a sea fog. The chief figures stand in the left and the middle of the picture; the right-hand third has only smoke, sea, rigging or shadow in it, for words will lie over it. The painting runs to every edge: no frame, no border, no signature, no writing.",
+   "from": [
+    "raw/stills/painted/inn-flag.png"
+   ]
+  },
+  "cabin-morning-hole": {
+   "size": "3840x2160",
+   "prompt": "In this oil painting change the folded letter that lies on the table: its paper is smooth, flat, crisp cream laid paper, finely made, with clean straight edges and one clean fold, and no brush strokes, wrinkles, ridges or daubs on it at all. It keeps its place, its size and its small round red wax seal. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/cabin-morning-hole.second.png"
+   ]
+  },
+  "cabin-morning-whole": {
+   "size": "3840x2160",
+   "prompt": "In this oil painting change the folded letter that lies on the table: its paper is smooth, flat, crisp cream laid paper, finely made, with clean straight edges and one clean fold, and no brush strokes, wrinkles, ridges or daubs on it at all. It keeps its place, its size and its small round red wax seal. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/cabin-morning-whole.second.png"
+   ]
+  }
+ }
+}

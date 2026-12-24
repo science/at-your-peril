@@ -6,21 +6,26 @@
 import type { RoomShows } from "../../../../src/exercise/evening.ts";
 
 export const MEMORIES = ["mem-daybreak", "mem-closing", "mem-raked", "mem-struck", "mem-captain", "mem-ashby-gun", "mem-master", "mem-lisle-boat", "mem-lisle-guns", "mem-gun-crew", "mem-company", "mem-away", "mem-unboarded", "mem-retaken", "mem-ran", "mem-colours",
-  "mem-log", "mem-surgeon", "mem-dead", "mem-empty", "mem-quiet", "mem-command", "mem-yard", "mem-families"] as const;
+  "mem-log", "mem-surgeon", "mem-dead", "mem-empty", "mem-quiet", "mem-command", "mem-yard", "mem-families", "mem-coombe", "mem-tilley"] as const;
 export type Memory = (typeof MEMORIES)[number];
 type Rule = readonly [RegExp, readonly Memory[] | ((words: string) => readonly Memory[])];
 
+/** Each officer at his work, whoever names him. */
+const OFFICERS: readonly (readonly [RegExp, (words: string) => Memory])[] = [
+  [/\b(ashby|first lieutenant)\b/i, () => "mem-ashby-gun"], [/\b(lisle|second lieutenant)\b/i, (s) => (/boat|possession|cutter/i.test(s) ? "mem-lisle-boat" : "mem-lisle-guns")], [/\b(penhallow|the master)\b/i, () => "mem-master"],
+  [/\b(rennie|surgeon)\b/i, () => "mem-surgeon"], [/\b(coombe|boatswain)\b/i, () => "mem-coombe"], [/\b(tilley|gunner)\b/i, () => "mem-tilley"],
+];
 /** The clerk's own wordings (src/exercise/letter-words.ts): the first of these that fits. */
 const CLERKS: readonly Rule[] = [
   [/fell in with a French convoy/, ["mem-daybreak"]],
   [/^I closed with the escort/, ["mem-closing", "mem-struck"]],
-  // Told at length, it is told of himself.
-  [/^I stood for the .* made out\./, (s) => ["mem-closing", ...(/were raked/.test(s) ? ["mem-raked" as const] : []), "mem-captain"]],
+  [/^I stood for the .* made out\./, (s) => ["mem-closing", /were raked/.test(s) ? "mem-raked" : "mem-struck"]],
   [/^I can claim little for myself/, ["mem-struck"]],
   [/could not come up with her\.|not bring (them|the escort) to action/, ["mem-away"]],
   [/^I brought the escort to action|we exchanged fire|I engaged the escort/, ["mem-closing", "mem-away"]],
-  // The master is not named; but it was he who laid her alongside for them.
-  [/Mr Ashby.*Mr Lisle/, (s) => ["mem-ashby-gun", "mem-master", /away in the boat/.test(s) ? "mem-lisle-boat" : "mem-lisle-guns"]],
+  // Himself, and only when he claims it (the user, 2026-12-24).
+  [/^I must observe, in justice to myself, that the day was decided/, ["mem-captain"]], [/^I must observe, in justice to myself/, ["mem-away"]],
+  [/^I owe the day to|did all that (officers|an officer) could do/, (s) => OFFICERS.flatMap(([name, what]) => (name.test(s) ? [what(s)] : []))],
   [/^The people stood to their guns/, ["mem-gun-crew"]],
   [/^Every officer and man did his duty/, ["mem-company"]],
   [/colours were flying|before her own colours/, ["mem-colours"]],
@@ -29,15 +34,17 @@ const CLERKS: readonly Rule[] = [
   [/I find I knew (him|them all)/, ["mem-dead"]], [/^Our loss is/, ["mem-surgeon"]], [/^The surgeon's list goes with this/, ["mem-empty"]],
   [/^\(Nothing\.?\)$/, ["mem-quiet"]], [/^I beg leave to recommend Mr Ashby/, ["mem-command"]], [/taken in hand by the yard/, ["mem-yard"]],
 ];
+/** He takes it to himself; to take the fault of it is another thing. */
+const CLAIMS = /\b(nobody but my ?self|to my ?self|i my ?self|i alone|alone i|single-?handed|(by|to) my own|my own (skill|courage|conduct|judge?ment|exertions?|resolution|manner)|my glory)\b/i;
 /** What he writes himself: by whom and what he speaks of, three at the most. */
 const HIS_OWN: readonly Rule[] = [
   [/\b(widows?|famil(y|ies)|wives|mothers?|children|pensions?)\b/i, ["mem-families"]],
-  [/\b(ashby|first lieutenant)\b/i, (s) => [/recommend|command|promot|\bstep\b|ship of his own/i.test(s) ? "mem-command" : "mem-ashby-gun"]],
-  [/\b(penhallow|the master)\b/i, ["mem-master"]], [/\b(lisle|second lieutenant)\b/i, (s) => [/boat|possession|cutter/i.test(s) ? "mem-lisle-boat" : "mem-lisle-guns"]],
-  [/\b(rennie|surgeon|wounded|hurt)\b/i, ["mem-surgeon"]],
+  [/\bashby\b.*(recommend|command|promot|\bstep\b|ship of his own)|(recommend|command|promot|\bstep\b|ship of his own).*\bashby\b/i, ["mem-command"]],
+  ...OFFICERS.map(([name, what]): Rule => [name, (s) => [what(s)]]),
+  [/\b(wounded|hurt)\b/i, ["mem-surgeon"]],
   [/\b(dead|died|killed|fell|buried|lost their lives)\b/i, ["mem-dead"]],
-  [/\b(my ?self|i alone|by my own|my own (skill|courage|conduct|judge?ment|exertions?)|glory)\b/i, ["mem-captain"]],
-  [/\b(people|men|crews?|hands|seamen|gunners|tilley|coombe|brand)\b/i, ["mem-gun-crew"]], [/\b(all|every|company|everybody)\b/i, ["mem-company"]],
+  [CLAIMS, (s) => (/\b(fault|blame|excuse|neglect|sorry|regret|little for my ?self)\b/i.test(s) ? [] : ["mem-captain"])],
+  [/\b(people|men|crews?|hands|seamen|gunners|brand)\b/i, ["mem-gun-crew"]], [/\b(all|every|company|everybody)\b/i, ["mem-company"]],
   [/\b(raked|splinters?)\b/i, ["mem-raked"]], [/\bstruck\b/i, ["mem-struck"]], [/\b(escaped|got away|made off)\b/i, ["mem-away"]], [/\b(repairs?|yard|refit|timber|cordage|spars?)\b/i, ["mem-yard"]],
   [/\b(fortune|fortunate|luck|lucky|providence|fog)\b/i, ["mem-daybreak"]], [/\b(engaged|fought|action|broadsides?|fire)\b/i, ["mem-closing"]],
 ];
@@ -56,6 +63,8 @@ export const roomOf = (r: Pick<RoomShows, "hole" | "ensign" | "stove" | "day">):
 export const ROOMS: readonly string[] = [true, false].flatMap((day) => [true, false].flatMap((hole) => [true, false].flatMap((ensign) => [true, false].map((stove) => roomOf({ day, hole, ensign, stove }))))).filter((n, i, all) => all.indexOf(n) === i);
 /** The letter closed, a step at a time (the four things he does, in letters.json). */
 export const CLOSING = ["letter-fold", "letter-wax", "letter-seal", "letter-cover"] as const;
+/** The sheets that are written on, his and the admiral's (sheet.ts). */
+export const PAPERS = ["letter-paper", "letter-answer-hole", "letter-answer-whole"] as const;
 
 /** Left, top, right, bottom, in breadths and heights of the painting. */
 export type Box = readonly [number, number, number, number];

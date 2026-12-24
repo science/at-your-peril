@@ -1,0 +1,190 @@
+/**
+ * The talk with Sir Edmund in his cabin (docs/design/the-admirals-cabin.md, T213), as a book for the lightbox: PROPOSALS, for its trial (`scene.html?book=flagship`); the
+ * career still plays the flagship scene of ../interlude.ts. The narration follows docs/references/narrator-style-guide.md, and nothing is taken from Patrick O'Brian.
+ */
+import { LENT_MARINES } from "../interlude.ts";
+import type { Book, Change, When } from "../lightbox.ts";
+
+/** How he is disposed to the captain: well, civil at the least, or else displeased. */
+const WELL: When = { count: "opinion", least: 1 }, CIVIL: When = { count: "opinion", least: 0 };
+/** He has not yet given two things, which is the most he gives. */
+const FREE: When = { count: "gifts", most: 1 }, NOTHING: When = { count: "gifts", most: 0 };
+const after = (...is: string[]): When => ({ fact: "day", is }), of = (is: string): When => ({ fact: "ashby", is });
+/** What he gives is by what he thought of the captain when he was asked. */
+const gives = (what: string, when: When): Change[] => { const w: When = { all: [when, FREE, { count: what, most: 0 }] }; return [{ count: what, by: 1, when: w }, { count: "gifts", by: 1, when: w }]; };
+/** He turns from his windows, once, as he first answers; and he is shown over his papers when he is told of as writing. */
+const TURNS = ["carrow-turning"], LOOKS: Record<string, readonly string[]> = {
+  bent: ["carrow-reading", "carrow-wide"], up: ["carrow-close-plain", "carrow-wide"], plain: ["carrow-close-plain", "carrow-wide"], dry: ["carrow-close-dry", "carrow-close-plain"],
+  no: ["carrow-close-no", "carrow-close-weighing"], weighing: ["carrow-close-weighing", "carrow-wide"], reading: ["carrow-reading", "carrow-wide"], chart: ["carrow-chart", "carrow-wide"],
+}, writing = (look: string) => ["carrow-reading", ...LOOKS[look]!];
+/** From the packet on the table up to Sir Edmund, who has gone back to his windows. */
+const TO_THE_WINDOWS = { x: 0.41, y: 0.61, z: 1.40, seconds: 7 };
+const WENT_WELL: When = { all: [{ count: "opinion", least: 2 }, { count: "gifts", least: 1 }] }, FOR_WANT: When = { all: [{ count: "opinion", most: -1 }, NOTHING] };
+
+export const flagship: Book = {
+  id: "flagship", title: "Aboard the flagship", place: "The Cambridge, in the Hamoaze, November 1796", enter: "Go aft", leave: "Go down to your boat",
+  opens: "carrow-cabin", gallery: LOOKS, names: { captain: "Darrow", ship: "Pelican" },
+  facts: { day: ["creditable", "notable", "poor", "false", "lost", "none"], /** How the letter spoke of the first lieutenant. */ ashby: ["named", "leftout", "blamed"] },
+  trials: [
+    { words: "After a notable day", facts: { day: "notable" } }, { words: "After a creditable day", facts: { day: "creditable" } }, { words: "After a poor day", facts: { day: "poor" } },
+    { words: "After a letter that was not true", facts: { day: "false" } }, { words: "After a ship lost", facts: { day: "lost" } }, { words: "After no letter at all", facts: { day: "none" } },
+  ],
+  counts: {
+    opinion: { from: [{ is: 2, when: after("notable") }, { is: 1, when: after("creditable") }, { is: -1, when: after("poor") }, { is: -3, when: after("false") }, { is: 0 }], least: -3, most: 3 },
+    patience: { from: 5 }, owned: { from: 0 }, gifts: { from: 0 }, marines: { from: 0 }, yard: { from: 0 }, regard: { from: 0 },
+  },
+  first: "page",
+  moments: {
+    page: {
+      shows: "carrow-cabin",
+      lines: [
+        { words: "The first lieutenant of the flagship takes you aft, and a clerk goes out past you with his arms full of papers as you come in. Sir Edmund Carrow is on his feet at the stern windows, on the far side of a broad table, with his back to you and his hands behind him; and as he does not turn round, you have time to see that there is nothing of yours in the pile on his table.", when: after("none") },
+        { words: "The first lieutenant of the flagship takes you aft, and a clerk goes out past you with his arms full of papers as you come in. Sir Edmund Carrow is on his feet at the stern windows, on the far side of a broad table, with his back to you and his hands behind him; and as he does not turn round, you have time to find your own letter, which has been opened, and lies on the top of the pile on his table.", when: { not: after("none") } },
+      ],
+      says: [{ act: "waits", words: "(Wait until he turns round.)", told: "You wait until he turns round." }, { act: "speaks", words: "Captain {captain}, sir, of the {ship}. You sent for me." }, { act: "sits", words: "(Take the chair.)", told: "You take the chair." }],
+      next: [{ to: "letter" }],
+    },
+    letter: {
+      shows: "reading",
+      lines: [
+        { words: `"Sit down, Captain {captain}. I have read this twice, which I do not do for pleasure. It is a good letter about a good day, and there is one thing in it I do not find." He turns it round and puts his finger on the place. "You had them at gunshot by three o'clock. What were you waiting for?"`, when: after("notable") },
+        { words: `"Sit down, Captain {captain}. You did what you were sent to do, and have told me so in a page, for which I am obliged to you. There were two escorts. You write of one of them at some length. What of the other?"`, when: after("creditable") },
+        { words: `"Sit down." He puts his hand flat on the letter. "I should not have chosen you upon this account alone. I say so now, that you may not be at the trouble of wondering. What would you do differently?"`, when: after("poor") },
+        { words: `He lets you stand. "I have had a letter from you, and I have had a letter from the officer who carried in the prize, and I have been trying to make them out to be the same afternoon. Perhaps you can help me."`, when: after("false") },
+        { words: `"Sit down, Captain {captain}. The court has said what it has to say, and I shall not add to it. You have a ship again. What did you learn in the last one?"`, when: after("lost"), shows: "weighing" },
+        { words: `"Sit down, Captain {captain}. I have nothing of yours to read, so I must ask you. What is she like, the {ship}?"`, when: after("none"), shows: "plain" },
+      ],
+      says: [
+        { act: "owns", words: "I was too slow in closing, sir, and it cost us twenty minutes and four men.", when: after("notable") }, { act: "reasons", words: "To be sure of the first broadside, sir. The people were new to it.", when: after("notable") }, { act: "excuses", words: "The wind had backed two points, sir, and the merchantmen lay across me, and with the light going as it was I could not well have done it sooner.", when: after("notable") },
+        { act: "owns", words: "He got away from me, sir. I might have had him, and I stayed for the prize.", when: after("creditable") }, { act: "reasons", words: "I could have one of them or neither, sir. I took the one that was near.", when: after("creditable") }, { act: "excuses", words: "The fog came down, sir, and I had half my people out of the ship, and no other vessel to send after him.", when: after("creditable") },
+        { act: "owns", words: "I should have closed at once, sir. I stood off and waited for a better chance than the one I had.", when: after("poor") }, { act: "reasons", words: "Keep to windward of them, sir, and leave the merchantmen until the escorts were beaten.", when: after("poor") }, { act: "excuses", words: "With another pair of long guns, sir, and a crew that had been more than a week together, I believe it would have gone very differently.", when: after("poor") },
+        { act: "owns", words: "They are not the same, sir. Mine is the one that is wrong.", when: after("false") }, { act: "reasons", words: "He was in the prize, sir, a mile to leeward, and saw the end of it and not the beginning.", when: after("false") }, { act: "excuses", words: "I wrote it that night, sir, after sixteen hours on deck, and I dare say something was left out in the copying.", when: after("false") },
+        { act: "owns", words: "That I should have struck my topmasts an hour sooner than I did, sir.", when: after("lost") }, { act: "reasons", words: "To keep an offing on that coast, sir, whatever is to be had inshore.", when: after("lost") }, { act: "excuses", words: "That the charts of that coast are not to be relied on, sir, as I believe several officers have found.", when: after("lost") },
+        { act: "owns", words: "Slower than I made her out to be when I asked for her, sir. The fault is in how I have stowed her, and I am mending it.", when: after("none") }, { act: "reasons", words: "Dry and handy, sir, and crank if she is pressed.", when: after("none") }, { act: "excuses", words: "She would do very well, sir, if the yard had given me the masts I asked for.", when: after("none") },
+      ],
+      next: [{ to: "service", when: after("none", "lost", "false") }, { to: "ashby" }],
+    },
+    ashby: {
+      shows: "reading",
+      lines: [
+        { words: `He turns over the leaf. "You are hard upon your first lieutenant. Do you want another?"`, when: of("blamed") },
+        { words: `He turns over the leaf. "You do not name your first lieutenant. I looked for it on the other side. Is he not a good one?"`, when: of("leftout") },
+        { words: `He turns over the leaf. "You name your first lieutenant. A great many letters name the first lieutenant. What kind of officer is he?"`, when: of("named") },
+      ],
+      says: [{ act: "credits", words: "The best I have sailed with, sir, and I should be very sorry to lose him." }, { act: "forward", words: "He is ready for a ship of his own, sir, and he does not know it." }, { act: "holds", words: "A sound officer, sir. He wants another year." }],
+      next: [{ to: "service" }],
+    },
+    service: {
+      shows: "chart",
+      lines: [{ words: `He draws the chart across to him, and turns it so that it is the right way up for you.` }, { words: `"I have been asked for a sloop of small draught, and an officer who can hold his tongue. You will go to Jersey, and put yourself under Captain d'Auvergne, who is a prince in his own country, and does not insist upon it. You will be at anchor in Gorey roads by the twenty-fourth. What he wants of you he will tell you himself, and you will not write it down."` }],
+      says: [{ act: "little", words: "I shall be there, sir." }, { act: "curious", words: "May I ask what the service is, sir?" }, { act: "yard", words: "The yard has promised her for the end of the month, sir. As things stand she will not be ready." }],
+      next: [{ to: "wants" }],
+    },
+    wants: {
+      shows: "up",
+      lines: [{ words: `"Now," says Sir Edmund. "There is something every captain wants when he has got as far as that chair. What is it?"` }],
+      says: [{ act: "ship", words: "Marines, sir, and a boat's crew who can pull quietly. I have forty people fewer than her book." }, { act: "nothing", words: "Nothing, sir. I have what I need." }, { act: "himself", words: "I had hoped there might be a chance of prizes, sir. The people were disappointed of the last." }],
+      next: [{ to: "orders" }],
+    },
+    orders: {
+      shows: "up",
+      enters: [...gives("regard", { count: "opinion", least: 3 })],
+      lines: [
+        { words: "He takes a packet from the drawer, and looks at the seal, and sets it down before you himself, which he might have left to the clerk.", shows: ["carrow-orders"] },
+        { words: `"You will read that aboard. And do not leave the yard to itself. It has three ships in hand before yours, and will finish the one whose captain it sees oftenest."` },
+      ],
+    },
+  },
+  acts: {
+    waits: { answers: [
+      { words: "He watches a boat the whole way in to the flagship's side, and then he turns round, and sits down, and looks at you.", shows: TURNS, when: CIVIL },
+      { words: "He watches a boat the whole way in to the flagship's side, and another the whole way out from it, before he turns round and sits down.", shows: TURNS },
+    ] },
+    speaks: { answers: [
+      { words: `"I did," says Sir Edmund, to the window, and it is some time before he turns round and sits down.`, shows: TURNS, when: CIVIL },
+      { words: `"I know who you are, Captain," says Sir Edmund, to the window, and it is some time before he turns round and sits down.`, shows: TURNS },
+    ], changes: [{ count: "patience", by: -1 }] },
+    sits: { answers: [
+      { words: `"Do sit down," says Sir Edmund, to the window; and he comes and does so himself.`, shows: TURNS, when: CIVIL },
+      { words: "He turns round at the noise of the chair, and looks at it, and at you, and sits down in his own. He does not mention it, then or afterwards.", shows: TURNS },
+    ], changes: [{ count: "opinion", by: -1 }] },
+    owns: { answers: [
+      { words: `"So I had supposed," he says. "I had not supposed you would tell me."`, shows: "dry", when: WELL },
+      { words: `"Good. I have forty officers on this station who could not have got through that sentence."`, shows: "dry", when: CIVIL },
+      { words: `He looks at you for some time. "That is the first thing I have heard from you that I had not to find out for myself."`, shows: "plain" },
+    ], changes: [{ count: "opinion", by: 1, when: { count: "owned", most: 0 } }, { count: "owned", by: 1 }, { count: "patience", by: -1 }] },
+    reasons: { answers: [
+      { words: `"That is an answer," he says, and appears to put it away somewhere.`, shows: "plain", when: WELL },
+      { words: `"Just so." He looks at the letter again, and seems to read the same line in it with more patience.`, shows: "plain", when: CIVIL },
+      { words: `"It is a reason. I will not say it is a good one."`, shows: "weighing" },
+    ], changes: [{ count: "patience", by: -1 }] },
+    excuses: { answers: [
+      { words: `"I dare say. The French had the same weather, I believe."`, shows: "weighing", when: WELL },
+      { words: `"You need not explain it to me, Captain. I have been to sea."`, shows: "no", when: CIVIL },
+      { words: `"I did not send a boat for you to be told whose fault it was."`, shows: "no" },
+    ], changes: [{ count: "opinion", by: -1 }, { count: "patience", by: -2 }] },
+    credits: { answers: [
+      { words: `"I like to find an officer and his letter in the same story. Lydford is asking for a lieutenant for the Ramillies. I shall give him that name, and you will have only yourself to thank."`, shows: "dry", when: WELL },
+      { words: `"Then see that he hears it from you. He will not hear it from the Admiralty." He makes a note of the name.`, shows: writing("plain"), when: CIVIL },
+      { words: `"And what did you do, while he was doing it?" But he makes a note of the name.`, shows: writing("weighing") },
+    ], changes: [{ count: "opinion", by: 1 }, { count: "patience", by: -1 }], effects: [{ effect: { regard: "first-lieutenant", by: 1 } }] },
+    forward: { answers: [
+      { words: `"They never do. I will write to the First Lord, and you need not tell him of that either, for it may come to nothing."`, shows: "dry", when: WELL },
+      { words: `"Indeed. I will bear it in mind." He makes a note of it, in his own hand, and it is a short one.`, shows: writing("plain"), when: CIVIL },
+      { words: `"You are free with my interest, Captain."`, shows: "weighing" },
+    ], changes: [{ count: "patience", by: -1 }], effects: [{ effect: { ledger: { who: "first-lieutenant", kind: "owes-him", cause: "you told Sir Edmund Carrow that he was ready for a ship of his own" } } }] },
+    holds: { answers: [
+      { words: `"Then he shall have it, and you shall have him."`, shows: "plain", when: WELL },
+      { words: `"Most of us did," says Sir Edmund.`, shows: "dry", when: CIVIL },
+      { words: `"I have been wondering the same thing about another officer."`, shows: "no" },
+    ], changes: [{ count: "patience", by: -1 }] },
+    little: { answers: [
+      { words: "He nods, and you see that it was the length of the answer he was listening to.", shows: "dry", when: WELL },
+      { words: `"Just so."`, shows: "plain", when: CIVIL },
+      { words: "He waits for the rest of it, and as there is not any, he appears to think a little better of you.", shows: "weighing" },
+    ], changes: [{ count: "patience", by: -1 }] },
+    curious: { answers: [
+      { words: `"I do not know, and I have taken some pains not to. You had better do the same until you are off Gorey."`, shows: "weighing", when: WELL },
+      { words: `"If I were at liberty to tell you, I should have told you."`, shows: "no", when: CIVIL },
+      { words: `"You were told where to go. You were not asked whether you were curious."`, shows: "no" },
+    ], changes: [{ count: "patience", by: -2 }] },
+    ship: { answers: [
+      { words: `"You shall have a sergeant's party from this ship, and a boat's crew of my own people. Bring them back to me." He writes the order himself, there, while you wait for it.`, shows: writing("dry"), when: WELL },
+      { words: `"What do you want them for?" You tell him, in a dozen words, and he writes you an order for the boat's crew and a sergeant and twelve.`, shows: writing("plain"), when: CIVIL },
+      { words: `"No." He lets the word stand a moment. "You will have what she has already. Make it serve."`, shows: "no" },
+    ], changes: [{ count: "opinion", by: 1, when: CIVIL }, { count: "patience", by: -1 }, ...gives("marines", CIVIL)] },
+    yard: { answers: [
+      { words: `"She will be ready," says Sir Edmund, and writes four lines to the Commissioner of the yard, and does not show them to you.`, shows: writing("dry"), when: WELL },
+      { words: `"No, I do not suppose she will." He thinks about it, and draws a sheet towards him. "The Commissioner owes me a civility. You may have the benefit of it."`, shows: "weighing", when: CIVIL },
+      { words: `"Then you had better go and stand over them."`, shows: "no" },
+    ], changes: [{ count: "patience", by: -1 }, ...gives("yard", CIVIL)] },
+    himself: { answers: [
+      { words: `"There is no prize money on this service, and I should be sorry to find that you had gone upon it for want of being told."`, shows: "weighing", when: WELL },
+      { words: `"No," says Sir Edmund.`, shows: "no", when: CIVIL },
+      { words: `"I had been wondering when we should come to that."`, shows: "no" },
+    ], changes: [{ count: "opinion", by: -1 }, { count: "patience", by: -1 }] },
+    nothing: { answers: [
+      { words: `"Nothing? Then I shall have to think of it for you, and I am out of the habit." He writes four lines to the Commissioner of the yard, about your topmast.`, shows: writing("dry"), when: WELL },
+      { words: `"Good," says Sir Edmund. It is the warmest word you have had from him.`, shows: "dry", when: CIVIL },
+      { words: `"That is as well."`, shows: "plain" },
+    ], changes: [{ count: "opinion", by: 1, when: CIVIL }, { count: "patience", by: -1 }, ...gives("yard", WELL)] },
+  },
+  cut: { when: { count: "patience", most: 0 }, to: "orders", lines: [{ words: `"That will do, I think," says Sir Edmund.` }] },
+  goals: [
+    { id: "marines", words: "A sergeant's party of marines, and a boat's crew of Sir Edmund's own people.", when: { count: "marines", least: 1 } },
+    { id: "yard", words: "The yard to be quick with the {ship}.", when: { count: "yard", least: 1 } },
+    { id: "regard", words: "Sir Edmund's good opinion.", when: WENT_WELL },
+  ],
+  ends: [
+    { id: "kept", when: { all: [FOR_WANT, after("false")] }, lines: [{ words: `"I have need of a sloop of your draught, and having no other to send, I send you. I shall keep your letter." He puts it into the drawer that the packet came out of, and has gone back to the windows before you are out of the chair.`, toward: TO_THE_WINDOWS }] },
+    { id: "want", when: FOR_WANT, lines: [{ words: `"I have need of a sloop of your draught, and having no other to send, I send you. You may make of that what you can." He has gone back to the windows before you are out of the chair.`, toward: TO_THE_WINDOWS }] },
+    { id: "well", when: WENT_WELL, lines: [{ words: `He has gone back to the windows before you are out of the chair; but he says, with his back to you, "I shall want to see you when you come back."`, toward: TO_THE_WINDOWS }] },
+    { id: "sent", lines: [{ words: `"Good day to you, Captain," he says, and he has gone back to the windows before you are out of the chair.`, toward: TO_THE_WINDOWS }] },
+  ],
+  after: [
+    { effect: { fitting: LENT_MARINES }, when: { count: "marines", least: 1 } },
+    { effect: { ledger: { who: "carrow", kind: "he-owes", cause: "he lent you marines and a boat's crew for the particular service" } }, when: { count: "marines", least: 1 } },
+    { effect: { yard: "plymouth", by: 1 }, when: { count: "yard", least: 1 } },
+    { effect: { regard: "carrow", by: 1 }, when: WENT_WELL }, { effect: { regard: "carrow", by: -1 }, when: FOR_WANT },
+  ],
+};

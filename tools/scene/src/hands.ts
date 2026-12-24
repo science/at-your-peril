@@ -19,7 +19,7 @@ export const HANDS = {
   captain: { ...base, speed: 19, font: "HersheyScript", hair: 0.027, left: 0.115, right: 0.945, ink: [0.022, 0.014, 0.010], pale: 0.36 },
   admiral: { ...base, font: "Society", size: 0.060, leading: 1.08, stretch: 1, loose: 0.85, full: 0.105, hair: 0.034, tuck: 0.14, left: 0.10, right: 0.94, ink: [0.012, 0.008, 0.007], pale: 0.28 },
   /** The clerk's fair copy: a round copperplate, even and unhurried, and the pen always wet. */
-  clerk: { ...base, font: "DecorousScript", size: 0.0445, leading: 1.0, slant: 0.06, stretch: 1, space: 0.34, hair: 0.034, full: 0.092, loose: 0.16, left: 0.115, right: 0.945, ink: [0.030, 0.018, 0.012], pale: 0.10 },
+  clerk: { ...base, font: "DecorousScript", size: 0.0425, leading: 1.0, slant: 0.06, stretch: 1, space: 0.34, hair: 0.034, full: 0.092, loose: 0.16, left: 0.115, right: 0.945, ink: [0.030, 0.018, 0.012], pale: 0.10 },
   surgeon: { ...base, font: "Invite", size: 0.060, leading: 1.35, slant: -0.03, loose: 0.55, left: 0.09, right: 0.93, ink: [0.05, 0.04, 0.035], pale: 0.55 },
 } satisfies Record<string, Penman>;
 

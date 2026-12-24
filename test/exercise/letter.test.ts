@@ -26,7 +26,7 @@ describe("the clerk's wordings", () => {
     }
   });
   it("typed out word for word are still the clerk's", () => {
-    const w = wordingsOf("credit", DAY, c)[1].words;
+    const w = wordingsOf("credit", DAY, c)[1]!.words;
     expect(saidOf("credit", `  ${w.replace(" ", "   ")} `, DAY, c)).toEqual({ matter: "credit", words: w, clerk: 1 });
     expect(saidOf("credit", `${w} Mostly.`, DAY, c).clerk).toBeUndefined();
   });

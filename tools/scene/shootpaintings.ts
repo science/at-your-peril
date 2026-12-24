@@ -44,6 +44,6 @@ async function inn() {
   await page.keyboard.press("Escape"); await page.waitForTimeout(1600); check("and is put down again", (await page.evaluate("!scene.spying && scene.album.covers && scene.view === 'wide'")) === true); await page.screenshot({ path: `${out}/inn-glass-down.png` });
   await page.keyboard.press("1"); await page.waitForTimeout(4200); check("the talk goes on in stills", ((await page.evaluate(view)) as V).name.startsWith("ashby-"), ((await page.evaluate(view)) as V).name); await hand(o, "inn"); await page.close();
 }
-async function cabin() { const o = await open("flagship.html"); await o.page.screenshot({ path: `${out}/cabin-begins.png` }); await hand(o, "cabin"); await o.page.close(); }
+async function cabin() { const o = await open("scene.html?book=flagship"); await o.page.screenshot({ path: `${out}/cabin-begins.png` }); await hand(o, "cabin"); await o.page.close(); }
 await inn().catch((e) => { bad++; console.log("BAD ", String(e)); }); await cabin().catch((e) => { bad++; console.log("BAD ", String(e)); });
 await browser.close(); server.close(); console.log(bad ? `${bad} BAD` : "all well"); process.exit(bad ? 1 : 0);

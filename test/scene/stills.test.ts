@@ -1,10 +1,9 @@
 /** Which staged still is shown at each turn of a talk (tools/scene/src/stills.ts, docs/design/the-stills.md). */
-import { CLOSING, MEMORIES, ROOMS } from "../../tools/scene/src/letter/memories.ts";
+import { CLOSING, MEMORIES, PAPERS, ROOMS } from "../../tools/scene/src/letter/memories.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ANSWERS, MOMENTS, type TalkState } from "../../src/exercise/talk-words.ts";
-import { ASHBY_ROOMS, ASHBY_STILLS, CARROW_ROOMS, CARROW_STILLS, ashbyStill, carrowStill, fresh, glassAt, isHim } from "../../tools/scene/src/stills.ts";
-import { REPLIES, type Look } from "../../tools/scene/src/flagship/words.ts";
+import { ASHBY_ROOMS, ASHBY_STILLS, CARROW_ROOMS, CARROW_STILLS, ashbyStill, fresh, glassAt, isHim } from "../../tools/scene/src/stills.ts";
 
 const he: TalkState = { letter: "named", trust: 1, killed: 0, ship: "Pelican" } as TalkState;
 const at = (id: keyof typeof MOMENTS, had: string[] = [], s: Partial<TalkState> = {}) => ashbyStill(MOMENTS[id].lines({ ...he, ...s }), had);
@@ -24,18 +23,6 @@ describe("the still for a moment", () => {
     for (const a of Object.values(ANSWERS)) { const one = ashbyStill([a(he)], []); expect(ashbyStill([a(he)], [one])).not.toBe(one); }
     expect(fresh(["a", "b"], ["a", "b"], ["a", "b", "c"])).toBe("c");
   });
-  it("shows Sir Edmund turning from the windows first of all, whatever he says, and never again, for he has sat down", () => {
-    for (const l of ["up", "no", "plain"] as Look[]) expect(carrowStill(l, [])).toBe("carrow-turning");
-    let had = ["carrow-turning"]; for (let i = 0; i < 24; i++) had = [...had, carrowStill((["up", "chart", "no", "dry"] as Look[])[i % 4]!, had)];
-    expect(had.filter((n) => n === "carrow-turning")).toHaveLength(1);
-  });
-  it("shows Sir Edmund over his papers when he is told of as writing, unless he is so already", () => {
-    expect(carrowStill("dry", ["carrow-turning"], REPLIES.yard.well.words)).toBe("carrow-reading");
-    expect(carrowStill("plain", ["carrow-turning"], REPLIES.credits.civil.words)).toBe("carrow-reading");
-    expect(carrowStill("dry", ["carrow-reading"], REPLIES.yard.well.words)).toBe("carrow-close-dry");
-    expect(carrowStill("no", ["carrow-turning"], REPLIES.reasons.well.words)).toBe("carrow-close-no");
-  });
-  it("has him turn from the windows after the painting of the cabin, which is not one of his stills", () => { expect(carrowStill("up", ["carrow-cabin"])).toBe("carrow-turning"); });
   it("has the inn without him for every way that the talk may end, and at dusk for those after which nothing is seen from the window", () => {
     for (const end of ["flag", "stay", "step", "hurt"]) expect(ASHBY_ROOMS).toContain(`inn-${end}`);
     for (const end of ["step", "hurt"]) expect(ASHBY_ROOMS).toContain(`inn-${end}-dusk`);
@@ -54,7 +41,6 @@ describe("the still for a moment", () => {
     const rooms = Object.keys((JSON.parse(readFileSync("tools/scene/openings.json", "utf8")) as { pictures: object }).pictures).sort(), all = [...ASHBY_STILLS, ...CARROW_STILLS].sort();
     expect(Object.keys(shots).sort()).toEqual(all); expect(rooms).toEqual([...ASHBY_ROOMS, ...CARROW_ROOMS].sort());
     // The letter's have their own rules (memories.test.ts).
-    expect(readdirSync("tools/scene/public/stills").sort()).toEqual([...all, ...rooms, ...MEMORIES, ...ROOMS, ...CLOSING].map((n) => `${n}.webp`).sort());
-    for (const l of ["bent", "up", "plain", "dry", "no", "weighing", "reading", "chart"] as Look[]) { const one = carrowStill(l, []); expect(CARROW_STILLS).toContain(one); expect(carrowStill(l, [one])).not.toBe(one); }
+    expect(readdirSync("tools/scene/public/stills").sort()).toEqual([...all, ...rooms, ...MEMORIES, ...ROOMS, ...CLOSING, ...PAPERS].map((n) => `${n}.webp`).sort());
   });
 });

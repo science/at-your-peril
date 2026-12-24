@@ -1,10 +1,9 @@
 /**
  * The paintings of a talk (docs/design/the-stills.md): it opens on the room, goes from one staged picture to the next as he speaks, and comes back to the room at the
  * end. Which picture goes with which moment, and how it moves, is pure (test/scene/stills.test.ts, pan.test.ts); album.ts draws them. The stills are staged by
- * ../shots.json, and the rooms by openings.ts.
+ * ../shots.json, and the rooms by openings.ts. Which are shown with what Sir Edmund says is told in his book (src/exercise/books/flagship.ts).
  */
 import { wears, type AshbyLook } from "./ashby.ts";
-import type { Look } from "./flagship/words.ts";
 import type { Move, View } from "./pan.ts";
 
 export const ASHBY_STILLS = ["ashby-close-plain", "ashby-close-glad", "ashby-close-hurt", "ashby-close-abashed", "ashby-close-wary", "ashby-close-amused", "ashby-close-resolved", "ashby-harbour", "ashby-wide", "ashby-room"] as const;
@@ -31,13 +30,6 @@ export function ashbyStill(lines: readonly string[], had: readonly string[]): st
   return fresh([...(told ?? []), ...LOOKING[wears(lines)]], had, ASHBY_STILLS);
 }
 
-const SIR_EDMUND: Record<Look, readonly string[]> = {
-  bent: ["carrow-reading", "carrow-wide"], up: ["carrow-close-plain", "carrow-wide"], plain: ["carrow-close-plain", "carrow-wide"], dry: ["carrow-close-dry", "carrow-close-plain"],
-  no: ["carrow-close-no", "carrow-close-weighing"], weighing: ["carrow-close-weighing", "carrow-wide"], reading: ["carrow-reading", "carrow-wide"], chart: ["carrow-chart", "carrow-wide"],
-};
-export const carrowStill = (look: Look, had: readonly string[], told = ""): string => fresh([...(had.some((n) => (CARROW_STILLS as readonly string[]).includes(n)) ? [] : ["carrow-turning"]), ...(/\bwrites\b|makes a note/.test(told) ? ["carrow-reading"] : []), ...SIR_EDMUND[look]], had, CARROW_STILLS.slice(1));     // he turns from the windows once
-
-
 /** The rooms themselves, painted wider than a screen and at twice the size: the inn with him in it, and as he leaves it by each of the ways it may end; the cabin, and with the orders on the table. */
 export const ASHBY_ROOMS = ["ashby-inn", "inn-flag", "inn-hurt", "inn-stay", "inn-step", "inn-hurt-dusk", "inn-step-dusk"] as const;
 export const CARROW_ROOMS = ["carrow-cabin", "carrow-orders"] as const;
@@ -58,6 +50,7 @@ export const MOVES: Record<string, Move> = {
   "mem-captain": pan([0.35, 0.33, 1.62], [0.38, 0.48, 1.06], 37), "mem-ashby-gun": pan([0.42, 0.50, 1.10], [0.36, 0.42, 1.42], 22), "mem-master": pan([0.30, 0.50, 1.36], [0.42, 0.42, 1.20], 22), "mem-lisle-boat": pan([0.28, 0.62, 1.42], [0.42, 0.50, 1.12], 31),
   "mem-lisle-guns": pan([0.38, 0.62, 1.34], [0.44, 0.44, 1.18], 22), "mem-gun-crew": pan([0.30, 0.56, 1.34], [0.46, 0.60, 1.24], 20), "mem-company": pan([0.32, 0.66, 1.56], [0.42, 0.50, 1.08], 39), "mem-away": pan([0.32, 0.62, 1.30], [0.48, 0.46, 1.20], 28),
   "mem-unboarded": pan([0.34, 0.50, 1.12], [0.44, 0.44, 1.40], 26), "mem-retaken": pan([0.40, 0.44, 1.42], [0.42, 0.52, 1.10], 24), "mem-ran": pan([0.32, 0.56, 1.26], [0.46, 0.46, 1.30], 24), "mem-colours": pan([0.38, 0.66, 1.26], [0.40, 0.42, 1.30], 24),
+  "mem-coombe": pan([0.34, 0.62, 1.30], [0.44, 0.44, 1.16], 24), "mem-tilley": pan([0.34, 0.60, 1.40], [0.36, 0.48, 1.12], 24),
   "mem-log": pan([0.40, 0.52, 1.10], [0.36, 0.48, 1.40], 26), "mem-surgeon": pan([0.36, 0.48, 1.40], [0.44, 0.52, 1.10], 26), "mem-dead": pan([0.30, 0.56, 1.30], [0.46, 0.52, 1.14], 30), "mem-empty": pan([0.46, 0.56, 1.30], [0.34, 0.52, 1.22], 28),
   "mem-quiet": pan([0.40, 0.50, 1.40], [0.44, 0.48, 1.10], 30), "mem-command": pan([0.36, 0.60, 1.40], [0.40, 0.44, 1.16], 26), "mem-yard": pan([0.36, 0.60, 1.40], [0.42, 0.48, 1.12], 26), "mem-families": pan([0.32, 0.58, 1.36], [0.46, 0.48, 1.14], 28),
   // His own cabin: down from the beams to the table by evening, and across to the letter by morning.
@@ -65,11 +58,11 @@ export const MOVES: Record<string, Move> = {
   "letter-fold": pan([0.44, 0.44, 1.10], [0.47, 0.52, 1.34], 26), "letter-wax": pan([0.52, 0.54, 1.34], [0.46, 0.50, 1.50], 26), "letter-seal": pan([0.46, 0.50, 1.50], [0.46, 0.46, 1.20], 26), "letter-cover": pan([0.42, 0.44, 1.16], [0.47, 0.50, 1.46], 28),
   "carrow-close-weighing": pan([0.33, 0.62, 1.30], [0.35, 0.48, 1.26]), "carrow-reading": pan([0.50, 0.44, 1.18], [0.31, 0.50, 1.36]), "carrow-chart": pan([0.35, 0.50, 1.40], [0.46, 0.45, 1.10]), "carrow-wide": pan([0.34, 0.66, 1.42], [0.43, 0.55, 1.10], 32),
 };
-/** From the packet on the table up to Sir Edmund, who has gone back to his windows. */
-export const TO_THE_WINDOWS: View = { x: 0.41, y: 0.61, z: 1.40 };
-
 /** Where the landlord's glass lies in the stills that show it, for the player who points at it: left, top, right, bottom. In the room itself the room's own list of things is used. */
 const GLASS: Record<string, readonly [number, number, number, number]> = { "ashby-wide": [0.13, 0.73, 0.36, 0.81], "ashby-room": [0, 0.86, 0.07, 0.95] };
 export const glassAt = (still: string, p: { x: number; y: number }): boolean => { const g = GLASS[still]; return !!g && p.x > g[0] && p.x < g[2] && p.y > g[1] && p.y < g[3]; };
 /** Mr Ashby in the painting of the inn, who hides what is behind him: his head and his shoulders. */
 export const isHim = (p: { x: number; y: number }): boolean => Math.hypot((p.x - 0.522) / 0.040, (p.y - 0.52) / 0.095) < 1 || (p.y > 0.60 && p.x > 0.465 && p.x < 0.63);
+
+/** Sheets that are written on (letter/paper.ts): held still, to be read, with so much of the painting in the window: left, top, right, bottom. */
+export const HELD: Record<string, readonly [number, number, number, number]> = Object.fromEntries(["letter-paper", "letter-answer-hole", "letter-answer-whole"].map((n) => [n, [0.285, 0.155, 0.725, 0.985]]));

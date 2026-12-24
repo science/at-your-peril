@@ -72,7 +72,7 @@ cabin (`unreal/complexion.py`); his gilt is not touched. Mr Ashby's red was aske
 
 ## Which still, and when
 
-`tools/scene/src/stills.ts`, tested by `test/scene/stills.test.ts`. The first of Sir Edmund's is always the one of him turning from the windows, and it is not shown again. After that, what is
+`tools/scene/src/stills.ts`, tested by `test/scene/stills.test.ts`; Sir Edmund's are now told in his book (`the-lightbox.md`). The first of Sir Edmund's is always the one of him turning from the windows, and it is not shown again. After that, what is
 told comes first: Mr Ashby's doubt when he turns his glass, or Sir Edmund over his papers when he writes. Then how he
 looks. A still that was one of the last two is passed over for the next that suits. None is ever shown twice running.
 
@@ -111,12 +111,13 @@ captain praises the men, we see a vignette of sailors pulling on rope to run out
 captain makes pulls in portrait-painting-memories of that direction of the story."
 
 So the letter has a page of its own, `letter.html` (`src/letter/page.ts`), and `/?day=` goes to it. The engine, its words and its choices are what they were (`src/exercise/evening.ts`). Nothing is written a word at a
-time and the pen makes no sound: a paragraph stands whole beside the painting that it calls up. **The Letter** (or `l`) shows all that is written so far. The live desk is kept at `&room=live`.
+time and the pen makes no sound: a paragraph stands whole beside the painting that it calls up. **The letter** (or `l`) shows all that is written so far. The live desk is kept at `&room=live`.
 
 - **Which painting:** `src/letter/memories.ts`, tested by `test/scene/memories.test.ts`. The clerk's wordings each have theirs, up to three in turn: "I owe the day to Mr Ashby ..." shows him at the gun,
-  the master pointing at a torn sail, and Mr Lisle in the boat, or at the after guns if nobody was boarded. The captain's own words are read by a list of plain words, and nobody is asked. If nothing in
+  and Mr Lisle in the boat, or at the after guns if nobody was boarded. Each officer who may be named has his own. The captain's own words are read by a list of plain words, and nobody is asked. If nothing in
   them is known, the painting is that of the clerk's first wording.
-- **The captain is shown in one painting only,** as the user asked, and it is his own idea of himself. He comes when he claims the day in his own words, or tells the action "fully, every move of it".
+- **The captain is shown in one painting only,** as the user asked, and it is his own idea of himself. He comes only when he takes the day to himself, by the clerk's fourth wording or in his own words; not when he takes the
+  blame. (Until the afternoon of 2026-12-24 he came with "fully, every move of it" as well, which the user found wrong, and too like Napoleon: he was painted again, plainer.)
 - **How they were made:** the recorded first command was opened in the game's naval view and photographed at chosen moments, from the deck and from outside the sloop (`moments.ts`, `moments-list.ts`), so that her guns,
   rig and colours are hers. The photographs went to OpenAI's model with a description of the scene (`memories.json`), and the finished paintings back again for their faults (`memories-mended.json`).
 - **What it gets wrong,** to look for in any new one: the British flag as it was after 1801, with red in the diagonals (the union in `mem-captain` is right, and is given as the pattern); a white ensign for the red; a deck
@@ -126,3 +127,20 @@ time and the pen makes no sound: a paragraph stands whole beside the painting th
 - `shootletter.ts` plays a letter through and photographs each painting as it comes. `OWN="..."` has him write the second paragraph himself.
 - **What it cost:** 24 memories, ten cabins and four of the folded letter, with their mending, about $6. 80 cents of that went on a slip: `paint.ts` was given no names and painted four again, twice. It
   now does nothing unless it is given names, or `all`.
+
+### The letter on its paper, and who is named in it
+
+**The user, the same afternoon:** "the envelopes are covered with brush strokes which is unsightly/wrong ... I think they used to be better"; "you can show the letter in caligraphy on the left for review, and
+allow it to be a letter editor if the player wants to edit the text, as it was before"; "a checkbox interface that permits naming 2 officers and gives the list and says what each one contributed to the fight".
+
+- **The paper** is the live desk's own finished pictures again (`public/mix/evening-*-costly.webp`), which are smooth; `stills.sh` copies them. The letters on the cabin's table by morning were painted smooth too.
+- **The whole letter** is shown on that paper in the captain's hand when it is to be read over, all of it at once: no pen, and no sound of one. Point to a paragraph and press it, and it is changed where it lies, with the editor of
+  the old desk (`src/edit.ts`); or take another of the clerk's wordings. Enter lets it stand. A long letter is written smaller, to go on the sheet. Then come the clerk's fair copy in the clerk's hand, and the admiral's answer in his.
+  **Plain type** (or `p`) has the same beside it in print.
+- **How it lies on the paper:** the ink is drawn into the painting itself (`src/album.ts`), by the four corners of the sheet as they were measured on the painting (`src/letter/sheet.ts`, `test/scene/sheet.test.ts`). So it is drawn along
+  and dissolves with it. `src/letter/paper.ts` writes it.
+- **With no key for Jev** he may still write his own words. They are read by rule: an officer named in the paragraph of the credit has the credit of it, and anything else is taken as the nearest of the clerk's wordings. The page says so.
+- **Whom the day is owing to:** one officer or two, from a list of what each did that day (`officersOf` in `src/exercise/letter-words.ts`; in the terminal, `1 penhallow rennie`). Sir Edmund speaks of "officers" whoever they are. Each man named thinks the
+  better of the captain, and if the letter is printed it is remembered of him (`Person.noted`, shown only by `career.ts show`).
+- **The fourth wording is the captain's own claim.** The admiral does not mind it, and says he expects more of him; the two lieutenants, the master and the people do.
+- **What it cost:** nine paintings, one of them mended again, 73 cents.

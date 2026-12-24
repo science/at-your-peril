@@ -1,6 +1,6 @@
 /**
  * Plays the letter through on its page, and photographs each painting that it calls up (docs/design/the-stills.md, "The letter"):
- *   npx tsx tools/scene/shootletter.ts <folder> <day> <answers, a figure each> [WxH]
+ *   npx tsx tools/scene/shootletter.ts <folder> <day> <answers, a figure each, or n: the master and one more named for the day> [WxH]
  * Its clerk is asked nothing that costs money: nobody reads the captain's own words here.
  */
 import { mkdirSync } from "node:fs";
@@ -34,12 +34,23 @@ await page.click("#on"); await page.waitForTimeout(700); await snap("about");
 await page.click("#on"); await until((s) => s.choices > 0, "it opens"); await snap("asked");
 for (const [i, a] of [...answers].entries()) {
   if ((await now()).beat !== "letter") break;
-  if (OWN && i === 1) { await page.keyboard.press("4"); await page.waitForTimeout(200); await page.fill("#own", OWN); await snap("own-words"); await page.keyboard.press("Enter"); } else await page.keyboard.press(a);
+  if (OWN && i === 1) { const up = (await now()).up; await page.keyboard.press("l"); await page.waitForTimeout(1600); await snap("so-far"); check("the letter as far as it is written", (await now()).up === "letter-paper"); await page.keyboard.press("l"); await page.waitForTimeout(1200); check("and the painting again", (await now()).up === up); await page.locator("#choices button", { hasText: "Write it yourself." }).click(); await page.waitForTimeout(200); await page.fill("#own", OWN); await snap("own-words"); await page.keyboard.press("Enter"); await page.waitForTimeout(900); if (await page.evaluate("!!scene.frame.stop")) { await snap("the-clerk-stops"); await page.keyboard.press("Enter"); } } else if (a === "n") { const boxes = page.locator(".officers input"); await boxes.nth(2).check(); await boxes.last().check(); check("no more than two may be named", (await boxes.first().isDisabled())); await snap("officers"); await page.keyboard.press("1"); }
+  else await page.keyboard.press(a);
+  if (i === 0) await page.waitForTimeout(100);
   await page.waitForTimeout(300); const s = await until((s) => (s.beat === "letter" ? s.choices > 0 : s.on !== ""), `matter ${i + 1}, answer ${a}`); await snap(`after-${i + 1}`); void s;
 }
 check("it is all written", (await now()).beat === "whole"); await page.click("#on"); await page.waitForTimeout(2800); await snap("whole");
+{ // Changed on the paper: pointed at, pressed, and typed in.
+  const paragraph = () => page.evaluate("scene.frame.sheet.filter((p) => p.kind === 'body').map((p) => p.words)") as Promise<string[]>, was = await paragraph();
+  const at = async (k: number) => (await page.evaluate(`(() => { const p = scene.paper, l = p.lies[${k}], y = (l.from + l.to) / 2 / 1.6, m = p.written.onto(scene.album.showing), S = m; let best = null; for (let a = 0.3; a < 0.72; a += 0.004) for (let b = 0.15; b < 1; b += 0.004) { const w = S[6] * a + S[7] * b + S[8], u = (S[0] * a + S[1] * b + S[2]) / w, v = (S[3] * a + S[4] * b + S[5]) / w, d = Math.hypot(u - 0.5, v - y); if (!best || d < best.d) best = { d, a, b }; } const q = scene.album.inWindow(best.a, best.b); return [q.x, q.y]; })()`)) as [number, number];
+  const n = (await page.evaluate("scene.paper.lies.length")) as number; check("each thing he put may be gone back to", n === was.length - 1, `${n}`);
+  const [x, y] = await at(1); await page.mouse.move(x, y); await page.waitForTimeout(200); await snap("pointed-at"); await page.mouse.click(x, y); await page.waitForTimeout(700);
+  check("pressed, it is open to be changed", (await page.evaluate("scene.paper.changing")) === true); await page.keyboard.press("Control+End"); await page.keyboard.type(" I write this in some haste."); await page.waitForTimeout(300); await snap("changing");
+  await page.keyboard.press("Enter"); await page.waitForTimeout(1200); await snap("changed"); const is = await paragraph(); check("it stands as he changed it", is[2] === `${was[2]} I write this in some haste.` && is.length === was.length, is[2]);
+  await page.locator("#choices button").nth(2).click(); await page.waitForTimeout(500); await page.locator("#choices button", { hasText: "Leave it as it is." }).click(); await page.waitForTimeout(700); check("let be, it is as it was", JSON.stringify(await paragraph()) === JSON.stringify(is) && (await now()).beat === "whole");
+  await page.keyboard.press("p"); await page.waitForTimeout(400); await snap("in-plain-type"); await page.keyboard.press("p"); }
 await page.keyboard.press("1"); await page.waitForTimeout(1500); await snap("fair");
 for (let i = 0; i < 6; i++) { const s = await now(); if (s.on === "Send it") break; await page.click("#on"); await until((x) => x.on !== "" && x.on !== s.on, s.on); }
-await page.click("#on"); await until((s) => s.on === "Break the seal", "the answer comes"); await snap("morning"); await page.click("#on"); await page.waitForTimeout(900); await snap("answer"); await page.click("#on"); await page.waitForTimeout(900); await snap("done");
+await page.click("#on"); await until((s) => s.on === "Break the seal", "the answer comes"); await snap("morning"); await page.click("#on"); await page.waitForTimeout(2200); await snap("answer"); while ((await now()).on === "Turn it over") { await page.click("#on"); await page.waitForTimeout(500); await snap("answer-over"); } await page.click("#on"); await page.waitForTimeout(2200); await snap("done");
 check("it is done", (await now()).beat === "done"); check("nothing complained of", !said.length, said.slice(0, 4).join("; "));
 await browser.close(); server.close(); console.log(bad ? `${bad} BAD` : `${day} ${answers}: all well`); process.exit(bad ? 1 : 0);

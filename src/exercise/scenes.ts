@@ -13,6 +13,8 @@ import type { SceneId } from "./missions.ts";
 export type Effect =
   | { regard: string; by: number }
   | { meet: Acquaintance }
+  /** An officer named in a letter that was printed: what the service has heard of him. */
+  | { noted: Role; by: number }
   | { social: number }
   | { seamanship: number }
   /** The people's treatment, written to the ledger with its cause (K5a): their spirits are its view. */
@@ -62,7 +64,8 @@ export function applyEffects(c: Career, effects: readonly Effect[], when: string
       if (a) a.regard += e.by;
     } else if ("meet" in e) {
       if (!out.ashore.some((p) => p.id === e.meet.id)) out.ashore.push({ ...e.meet });
-    } else if ("social" in e) out.standing.social += e.social;
+    } else if ("noted" in e) { for (const p of out.people) if (p.role === e.noted) p.noted = (p.noted ?? 0) + e.by; }
+    else if ("social" in e) out.standing.social += e.social;
     else if ("seamanship" in e) out.standing.seamanship += e.seamanship;
     else if ("treatment" in e) out = treated(out, e.treatment);
     else if ("yard" in e) out.yards[e.yard] = (out.yards[e.yard] ?? 0) + e.by;

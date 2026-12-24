@@ -4,10 +4,12 @@
  * went by jerks (the user, 2026-12-24: "the existing jitter effect doesn't work"). Where the window lies on a picture is in pan.ts.
  */
 import * as THREE from "three";
-import { along, frameOn, held, inPicture, inWindow, type Move, type Screen, type View } from "./pan.ts";
-import { MOVES } from "./stills.ts";
+import { along, frameOn, fitting, held, inPicture, inWindow, type Move, type Screen, type View } from "./pan.ts";
+import { HELD, MOVES } from "./stills.ts";
 
-interface Shown { name: string; picture: THREE.Texture; aspect: number; move: Move; since: number; view: View; /** Taken by the player's hand: how fast it was let go, in pictures a second. */ hand: { x: number; y: number } | null }
+/** What is written on a sheet in a painting: three pictures laid over one another on it, and the way from the painting to the sheet, by the painting's name (letter/sheet.ts). */
+export interface Written { layers: readonly [THREE.Texture, THREE.Texture, THREE.Texture]; onto(name: string): readonly number[] }
+interface Shown { name: string; written: Written | null; picture: THREE.Texture; aspect: number; move: Move; since: number; view: View; /** Taken by the player's hand: how fast it was let go, in pictures a second. */ hand: { x: number; y: number } | null }
 const NEAREST = 2.2, SLIP = 4;
 const LOOK = /* glsl */ `
   vec3 look(sampler2D t, vec4 f, vec2 size, vec2 screen) {
@@ -19,13 +21,20 @@ const LOOK = /* glsl */ `
     vec2 a = (c - 1.0) / size, b = (c + w2 / w12) / size, e = (c + 2.0) / size;
     vec3 s = textureLod(t, vec2(b.x, a.y), 0.0).rgb * w12.x * w0.y + textureLod(t, vec2(a.x, b.y), 0.0).rgb * w0.x * w12.y + textureLod(t, b, 0.0).rgb * w12.x * w12.y + textureLod(t, vec2(e.x, b.y), 0.0).rgb * w3.x * w12.y + textureLod(t, vec2(b.x, e.y), 0.0).rgb * w12.x * w3.y;
     return clamp(s / (w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y), 0.0, 1.0);
+  }
+  vec3 inked(vec3 c, vec4 f, mat3 onto, sampler2D a, sampler2D b, sampler2D d) {
+    vec3 q = onto * vec3(f.xy + vec2(vUv.x, 1.0 - vUv.y) * f.zw, 1.0); vec2 p = q.xy / q.z; vec4 m = texture2D(d, p, -0.5), i = texture2D(a, p, -0.7), j = texture2D(b, p, -0.7);
+    // What is marked lies under the ink, as a stain on the paper; and the ink takes a little of the paper's light.
+    vec2 e = step(vec2(0.0), p) * step(p, vec2(1.0)); float in_ = e.x * e.y; c = mix(c, c * (m.rgb * 1.15 + 0.12), m.a * in_); c = mix(c, i.rgb + c * 0.10, min(1.0, i.a * 1.15) * in_); return mix(c, j.rgb + c * 0.10, min(1.0, j.a * 1.15) * in_);
   }`;
+const BARE = new THREE.DataTexture(new Uint8Array(4), 1, 1); BARE.needsUpdate = true;
 
 export class Album {
   readonly el = document.createElement("canvas");
   readonly had: string[] = [];
   private readonly r: THREE.WebGLRenderer;
-  private readonly u = { tNew: { value: null as THREE.Texture | null }, tOld: { value: null as THREE.Texture | null }, fNew: { value: new THREE.Vector4() }, fOld: { value: new THREE.Vector4() }, sNew: { value: new THREE.Vector2(1, 1) }, sOld: { value: new THREE.Vector2(1, 1) }, uScreen: { value: new THREE.Vector2(1, 1) }, uOver: { value: 1 }, uDark: { value: 0 } };
+  private readonly u = { tNew: { value: null as THREE.Texture | null }, tOld: { value: null as THREE.Texture | null }, fNew: { value: new THREE.Vector4() }, fOld: { value: new THREE.Vector4() }, sNew: { value: new THREE.Vector2(1, 1) }, sOld: { value: new THREE.Vector2(1, 1) }, uScreen: { value: new THREE.Vector2(1, 1) }, uOver: { value: 1 }, uDark: { value: 0 },
+    wNew: { value: 0 }, wOld: { value: 0 }, mNew: { value: new THREE.Matrix3() }, mOld: { value: new THREE.Matrix3() }, aNew: { value: BARE as THREE.Texture }, bNew: { value: BARE as THREE.Texture }, dNew: { value: BARE as THREE.Texture }, aOld: { value: BARE as THREE.Texture }, bOld: { value: BARE as THREE.Texture }, dOld: { value: BARE as THREE.Texture } };
   private readonly scene = new THREE.Scene();
   private readonly cam = new THREE.Camera();
   private readonly got = new Map<string, Promise<Blob>>();
@@ -46,8 +55,9 @@ export class Album {
     this.el.id = "album"; this.el.setAttribute("aria-hidden", "true"); document.getElementById("words")!.before(this.el);
     this.r = new THREE.WebGLRenderer({ canvas: this.el, antialias: false, alpha: true, premultipliedAlpha: true }); this.r.outputColorSpace = THREE.LinearSRGBColorSpace;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.u, vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-      fragmentShader: `precision highp float; varying vec2 vUv; uniform sampler2D tNew, tOld; uniform vec4 fNew, fOld; uniform vec2 sNew, sOld, uScreen; uniform float uOver, uDark; ${LOOK}
-        void main() { vec3 c = uOver > 0.0 ? look(tNew, fNew, sNew, uScreen) : vec3(0.0); if (uOver < 1.0) c = mix(look(tOld, fOld, sOld, uScreen), c, uOver); gl_FragColor = vec4(c * (1.0 - uDark), 1.0); }` }));
+      fragmentShader: `precision highp float; varying vec2 vUv; uniform sampler2D tNew, tOld; uniform vec4 fNew, fOld; uniform vec2 sNew, sOld, uScreen; uniform float uOver, uDark, wNew, wOld; uniform mat3 mNew, mOld; uniform sampler2D aNew, bNew, dNew, aOld, bOld, dOld; ${LOOK}
+        void main() { vec3 c = uOver > 0.0 ? look(tNew, fNew, sNew, uScreen) : vec3(0.0); if (wNew > 0.5) c = inked(c, fNew, mNew, aNew, bNew, dNew);
+          if (uOver < 1.0) { vec3 o = look(tOld, fOld, sOld, uScreen); if (wOld > 0.5) o = inked(o, fOld, mOld, aOld, bOld, dOld); c = mix(o, c, uOver); } gl_FragColor = vec4(c * (1.0 - uDark), 1.0); }` }));
     m.frustumCulled = false; this.scene.add(m);
     addEventListener("resize", () => this.size()); this.size();
     under.addEventListener("pointerdown", (e) => { if (e.button === 0 && this.up && !this.put && !e.defaultPrevented) { this.grip = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, far: 0 }; this.slipped = false; } });
@@ -79,17 +89,20 @@ export class Album {
   }
 
   /** Dissolves to a painting. If it cannot be had, what is up stays up, and it is not asked for again until others have been. */
-  async show(name: string, seconds = 1.8): Promise<void> {
-    const mine = ++this.told; if (name === this.showing) return;
+  async show(name: string, seconds = 1.8, written: Written | null = null): Promise<void> {
+    const mine = ++this.told; if (name === this.showing) { this.write(written); return; }
     let bits: ImageBitmap; try { bits = await createImageBitmap(await this.fetched(name), { colorSpaceConversion: "none", premultiplyAlpha: "none" }); } catch (e) { console.error(String(e)); this.had.push(name); return; }
     if (mine !== this.told) { bits.close(); return; }
     const t = new THREE.Texture(bits as unknown as HTMLImageElement); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; this.r.initTexture(t);
-    const aspect = bits.width / bits.height, m = MOVES[name] ?? { from: { x: 0.5, y: 0.5, z: 1.2 }, to: { x: 0.5, y: 0.5, z: 1.1 }, seconds: 24 }, s = this.screen, move = { ...m, from: held(m.from, aspect, s), to: held(m.to, aspect, s) };
-    const before = this.old; this.old = this.up; this.let(before); this.up = { name, picture: t, aspect, move, since: 0, view: this.quiet ? move.to : move.from, hand: null }; this.had.push(name);
+    const aspect = bits.width / bits.height, box = HELD[name], still = box && fitting(box, aspect, this.screen), m = MOVES[name] ?? (still ? { from: still, to: still, seconds: 0.01 } : { from: { x: 0.5, y: 0.5, z: 1.2 }, to: { x: 0.5, y: 0.5, z: 1.1 }, seconds: 24 }), s = this.screen, move = { ...m, from: held(m.from, aspect, s), to: held(m.to, aspect, s) };
+    const before = this.old; this.old = this.up; this.let(before); this.up = { name, written, picture: t, aspect, move, since: 0, view: this.quiet ? move.to : move.from, hand: null }; this.had.push(name);
     this.over = { t: this.old ? 0 : 1, seconds: Math.max(0.01, seconds) }; document.body.classList.add("still");
     // Over the bare room it comes up as a whole; over another it is mixed with it.
     if (!this.old) { this.el.style.transition = `opacity ${seconds}s ease-in-out`; void this.el.offsetWidth; this.full = performance.now() + seconds * 1000; } this.el.style.opacity = "1"; this.wake();
   }
+  /** What is written on the sheet that is up; and it is drawn again when that has changed. */
+  write(w: Written | null): void { if (this.up) { this.up.written = w; this.wake(); } }
+  redraw(): void { this.wake(); }
   /** From where the window lies now to somewhere else on the same painting. */
   glide(to: View, seconds: number): void { const p = this.up; if (!p || this.quiet) return; p.move = { from: p.view, to: held(to, p.aspect, this.screen), seconds, soft: true }; p.since = 0; p.hand = null; this.wake(); }
   /** Back to the room under it. */
@@ -143,6 +156,9 @@ export class Album {
   private draw(): void {
     const s = this.screen, k = this.over.t; if (!this.up) return;
     for (const [p, t, f, size] of [[this.up, this.u.tNew, this.u.fNew, this.u.sNew], [this.old, this.u.tOld, this.u.fOld, this.u.sOld]] as const) if (p) { const q = frameOn(p.view, p.aspect, s); t.value = p.picture; f.value.set(q.left, q.top, q.w, q.h); const i = p.picture.image as ImageBitmap; size.value.set(i.width, i.height); }
+    for (const [p, on, m, a, b, d] of [[this.up, this.u.wNew, this.u.mNew, this.u.aNew, this.u.bNew, this.u.dNew], [this.old, this.u.wOld, this.u.mOld, this.u.aOld, this.u.bOld, this.u.dOld]] as const) {
+      const w = p?.written; on.value = w ? 1 : 0; if (w) { m.value.set(...(w.onto(p.name) as [number, number, number, number, number, number, number, number, number])); [a.value, b.value, d.value] = w.layers; }
+    }
     this.u.uOver.value = this.old ? k * k * (3 - 2 * k) : 1; this.r.render(this.scene, this.cam);
   }
 }

@@ -63,7 +63,7 @@ const aTalk = (t: ReturnType<typeof openTalk>, ask: Ask | null): Open => ({ fram
 const LONGEST = OWN_WORDS_MOST + 1;
 
 
-/** With nobody to read them he is not asked for his own words. */
+/** With nobody to read them he is not asked for his own words in a talk. A letter may be changed all the same: it is read by the clerk's wording nearest to it. */
 const aloud = (f: Record<string, unknown>, ask: Ask | null) => (ask ? f : { ...f, own: false });
 /** The page and its evenings and talks. Each page opened has its own, and its lines are taken one after another. `ask`: who reads what he writes and says himself. */
 export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null): Server {
@@ -75,7 +75,7 @@ export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null
     const send = (code: number, type: string, body: string | Buffer) => { res.writeHead(code, { "content-type": type, "cache-control": "no-cache" }); res.end(body); };
     if (url.pathname === "/evening/new" && req.method === "POST") {
       const day = DAYS.find((d) => d === url.searchParams.get("day")) ?? "costly", talk = url.searchParams.get("talk"), id = String(next++);
-      open.set(id, Promise.resolve(talk === null ? anEvening(eveningOf(day, !!ask), ask ?? askNobody) : aTalk(openTalk(["--letter", letterFrom(talk) ? talk : "named"]), ask)));
+      open.set(id, Promise.resolve(talk === null ? anEvening(eveningOf(day), ask ?? askNobody) : aTalk(openTalk(["--letter", letterFrom(talk) ? talk : "named"]), ask)));
       if (open.size > 50) open.delete(open.keys().next().value!);
       return void reply(id).then((r) => send(200, TYPES[".json"]!, r));
     }

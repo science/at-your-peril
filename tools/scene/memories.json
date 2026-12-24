@@ -182,6 +182,12 @@
    "from": [
     "raw/stills/painted/inn-flag.png"
    ]
+  },
+  "mem-tilley": {
+   "prompt": "The gunner of a small sloop of war in her powder magazine during a fight. A narrow careful man of fifty-five with spectacles pushed up on a bald forehead, in his shirt sleeves and a plain waistcoat, with felt slippers on his feet, stands in a very small low dark room lined with wet blankets, among copper-hooped powder barrels, and passes a flannel cartridge the size of a loaf out through the slit in a wet woollen curtain to a ship's boy, whose face and two hands are seen there holding up a leather case. The only light is a lantern behind a thick pane of glass let into the bulkhead at the left, warm and dim, with no flame anywhere in the room. He is counting under his breath. The right-hand third is dark timbers and hanging blanket in shadow.",
+   "from": [
+    "raw/stills/painted/inn-flag.png"
+   ]
   }
  }
 }
