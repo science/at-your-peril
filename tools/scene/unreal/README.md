@@ -50,7 +50,7 @@ Mr Ashby at the inn (`../index.html?talk=named&ashby=2`), who sits at another ta
     blender -b --factory-startup -P lay.py -- --before <arrays> glass <room.exr> <him.exr> 1.45      # what stands before him
     blender -b --factory-startup -P sat.py -- --page <arrays> ../public/ashby 0,0,1.2 0.24,1.42,1.00 51 1.45
 
-A cloth is made once and kept: after a change to `coat/weave.py` or to `CLOTHS`, run once with `CLOTHS=1`, or the old one is worn. Sir Edmund's pictures were
-made in the older, coarser wool.
+A cloth is made once and kept: after a change to `coat/weave.py` or to `CLOTHS`, or for the other man's hands, run with `CLOTHS=1`, or the old one is worn.
+Sir Edmund's own masks: `--state ""` for the room and `--state man,writing,only` (or `listening`) for him, and `lay.py -- --before ... 1.95`.
 
 **Still to do:** the panels of Mr Ashby's face, if they are wanted.

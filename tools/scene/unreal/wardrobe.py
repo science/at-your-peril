@@ -11,6 +11,8 @@ CLOTHS = {"blue": ("kersey", (0.0040, 0.0060, 0.0150), 0.90, 0.40, (0.012, 0.016
           "linen": ("linen", (0.70, 0.68, 0.62), 0.80, 0.25, (0.6, 0.6, 0.58), 0, 5.0),
           "hand": ("linen", (0.40, 0.205, 0.135), 0.55, 0, (0, 0, 0), 0, 3.0),
           "gilt": ("gilt", (0.86, 0.56, 0.20), 0.30, 0, (0, 0, 0), 1, 3.0)}
+HANDS = {"Carrow": (0.50, 0.285, 0.205)}                              # years ashore and in a cabin: paler than a man's who stands a watch
+if os.environ.get("MAN") in HANDS: CLOTHS["hand"] = (CLOTHS["hand"][0], HANDS[os.environ["MAN"]], *CLOTHS["hand"][2:])
 
 
 def bring(path, folder, fbx=False):
