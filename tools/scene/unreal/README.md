@@ -49,7 +49,7 @@ The stills of the talks (`docs/design/the-stills.md`; the list is `../shots.json
 The project for film is `projects/Portrait` (`AYP_PROJECT`), a copy of the first with ray tracing and path tracing switched on. Never render the rooms on the card while Unreal is open: it has
 not the memory for both. On the processor (`CUDA_VISIBLE_DEVICES=`) they can go on together.
 
-Sir Edmund on his feet in the live cabin: `SITS=standing:plain ROOM=flagship-standing MAN=Carrow SIZE=2160`, then `sat.py`, `lay.py -- --before ... 2.95` over the view
-`standing` with `--state ""` and `--state man,standing,only`, and `WHO=Carrow COLLAR=0.23` with `sat.py -- --page <arrays> ../public/carrow-standing 0,0,1.2 -0.38,3.35,0.96 34 3.35`.
+Sir Edmund on his feet in the live cabin: `TRACE=260 SITS=standing:plain ROOM=flagship-standing MAN=Carrow SIZE=1620`, then `sat.py`, `lay.py -- --before ... 2.95` over the view
+`standing` with `--state ""` and `--state man,standing,only`, and `WHO=Carrow COLLAR=0.23 LIFT=lamp:2.6` with `sat.py -- --page <arrays> ../public/carrow-standing 0,0,1.2 -0.38,3.35,0.96 34 3.35`.
 
 A cloth is made once and kept: after a change to `coat/weave.py` or to `CLOTHS`, or for the other man's hands, run with `CLOTHS=1`, or the old one is worn.

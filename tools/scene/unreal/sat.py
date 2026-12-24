@@ -35,6 +35,7 @@ if args[0] == "--page":
             j, i = (np.arange(n) * m // n for n, m in zip(alpha.shape, seen.shape)); seen = seen[j][:, i]
         write(np.repeat((alpha * seen)[..., None], 3, -1), f"{dst}/{l}.alpha")
         for k in scale: write(np.clip(complexion.put_right(np.load(f"{src}/{l}.{k}.npy").astype(np.float32), os.environ.get("WHO"), float(os.environ.get("COLLAR", "0"))) * seen[..., None] / scale[k], 0, 1) ** (1 / 2.2), f"{dst}/{l}.{k}")
+    for k, v in (x.split(":") for x in os.environ.get("LIFT", "").split(",") if x): scale[k] *= float(v)      # LIFT=lamp:2.6 has the page show that light so much stronger on him
     n = lambda s: [float(x) for x in s.split(",")]
     high = int(os.environ.get("HIGH", "1440"))
     json.dump(dict(size=[alpha.shape[1] * high // alpha.shape[0], high], scale=scale, eye=n(eye), at=n(at), fov=float(fov), far=float(far), looks=looks), open(dst + "/sheet.json", "w"))

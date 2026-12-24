@@ -23,7 +23,7 @@ ROOMS = {"flagship": dict(eye=(0, 0, 120), him=(6, 203), drop=40.3, at=(6, 203, 
          # Sir Edmund on his feet at the stern windows, his back to the captain.
          "flagship-standing": dict(eye=(0, 0, 120), him=(-38, 335), turn=math.pi - 0.16, drop=0, at=(-38, 335, 96), fov=34, wide=0.7,
                           sky=[("rect", (0, 560, 134), (-38, 335, 120), 580, 104, 420), ("rect", (-60, -160, 170), (-38, 335, 110), 420, 200, 2.0)],
-                          lamp=[("point", (-60, 152, 116), None, 9, 0, 3.0)], sun=[("sun", (300, 835, 233), (-38, 335, 100), 0, 0, 6.0)]),
+                          lamp=[("point", (-60, 152, 116), None, 9, 0, 9.0)], sun=[("sun", (300, 835, 233), (-38, 335, 100), 0, 0, 6.0)]),
          # Mr Ashby at the inn, turned to the captain: the window behind him and to his right, the low sun in at the left of it, the fire beside the captain on the right.
          "inn": dict(eye=(0, 0, 120), him=(33, 150), turn=-0.45, drop=48.2, at=(24, 142, 100), fov=51, wide=1.1,
                      sky=[("rect", (-15, 232, 156), (0, 0, 120), 240, 139, 120), ("rect", (10, 60, 76), (20, 110, 200), 120, 80, 0.8), ("rect", (-60, -160, 170), (33, 150, 110), 420, 200, 11)],
@@ -132,6 +132,8 @@ class Sitting:
                 if not self.queue:
                     unreal.unregister_slate_post_tick_callback(self.handle); unreal.log("AYP sitting done"); unreal.SystemLibrary.quit_editor(); return
                 pose, self.look, self.still = self.queue.pop(0)
+                if not self.still:      # back from his face to where the page stands
+                    eye, at = here(room["eye"]), here(room["at"]); self.cam.set_actor_location_and_rotation(eye, unreal.MathLibrary.find_look_at_rotation(eye, at), False, False)
                 if self.still:
                     s = stills[self.still]; eye, at = (here([c * 100 for c in s[k]]) for k in ("eye", "at"))
                     if traced and "stop" in s:      # a close picture framed on the quick figure, whose neck was too long by this: he sits so much higher, and nothing shows it
