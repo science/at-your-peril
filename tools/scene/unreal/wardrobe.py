@@ -1,0 +1,96 @@
+"""Puts a coat cut by coat/coat.py on a figure in the studio. COATS is the folder of its .fbx and of the cloths' pictures (coat/weave.py).
+wear(name) brings them in, afresh when they are newer than what was brought in before, and gives back the meshes; on(actor, meshes) dresses him."""
+import os, unreal
+
+FOLDER = "/Game/Wardrobe"
+make = unreal.MaterialEditingLibrary
+tools = unreal.AssetToolsHelpers.get_asset_tools()
+# colour, roughness, how much nap catches the light and its colour, metal, centimetres to one tile of the pattern
+CLOTHS = {"blue": ("wool", (0.0040, 0.0060, 0.0150), 0.90, 0.40, (0.012, 0.016, 0.030), 0, 7.0),
+          "white": ("wool", (0.50, 0.45, 0.35), 0.92, 0.30, (0.40, 0.37, 0.30), 0, 7.0),
+          "linen": ("linen", (0.70, 0.68, 0.62), 0.80, 0.25, (0.6, 0.6, 0.58), 0, 5.0),
+          "gilt": ("gilt", (0.86, 0.56, 0.20), 0.30, 0, (0, 0, 0), 1, 3.0)}
+
+
+def bring(path, folder, fbx=False):
+    t = unreal.AssetImportTask()
+    t.filename, t.destination_path, t.replace_existing, t.automated, t.save = path, folder, True, True, True
+    if fbx:
+        o = unreal.FbxImportUI()
+        o.import_mesh, o.import_materials, o.import_textures, o.import_as_skeletal, o.automated_import_should_detect_type = True, False, False, False, False
+        o.mesh_type_to_import = unreal.FBXImportType.FBXIT_STATIC_MESH
+        d = o.static_mesh_import_data
+        d.combine_meshes, d.generate_lightmap_u_vs, d.auto_generate_collision, d.build_nanite = False, False, False, False
+        d.normal_import_method = unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS
+        t.options = o
+    tools.import_asset_tasks([t])
+    return [str(p) for p in t.imported_object_paths]
+
+
+def cloth(name, coats):
+    path = f"{FOLDER}/M_{name}"
+    if unreal.EditorAssetLibrary.does_asset_exist(path): unreal.EditorAssetLibrary.delete_asset(path)
+    pattern, colour, rough, nap, fuzz, metal, tile = CLOTHS[name]
+    m = tools.create_asset(f"M_{name}", FOLDER, unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_property("two_sided", True)
+    P = unreal.MaterialProperty
+    def node(kind, **kw):
+        n = make.create_material_expression(m, kind, -400, 0)
+        for k, v in kw.items(): n.set_editor_property(k, v)
+        return n
+    at = node(unreal.MaterialExpressionTextureCoordinate, u_tiling=1 / tile, v_tiling=1 / tile)
+    shade = node(unreal.MaterialExpressionTextureSample, texture=unreal.load_asset(f"{FOLDER}/T_{pattern}_S"), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+    bump = node(unreal.MaterialExpressionTextureSample, texture=unreal.load_asset(f"{FOLDER}/T_{pattern}_N"), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+    for s in (shade, bump): make.connect_material_expressions(at, "", s, "UVs")
+    tint = node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(*[c / 0.6 for c in colour]))
+    both = node(unreal.MaterialExpressionMultiply)
+    make.connect_material_expressions(shade, "RGB", both, "A"); make.connect_material_expressions(tint, "", both, "B")
+    make.connect_material_property(both, "", P.MP_BASE_COLOR)
+    make.connect_material_property(bump, "RGB", P.MP_NORMAL)
+    make.connect_material_property(node(unreal.MaterialExpressionConstant, r=rough), "", P.MP_ROUGHNESS)
+    if metal: make.connect_material_property(node(unreal.MaterialExpressionConstant, r=1), "", P.MP_METALLIC)
+    if nap:
+        m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_CLOTH)
+        make.connect_material_property(node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(*fuzz)), "", P.MP_SUBSURFACE_COLOR)
+        make.connect_material_property(node(unreal.MaterialExpressionConstant, r=nap), "", P.MP_CUSTOM_DATA0)
+    make.recompile_material(m)
+    unreal.EditorAssetLibrary.save_loaded_asset(m)
+    return m
+
+
+def wear(name):
+    coats = os.environ["COATS"]
+    for p in ("wool", "linen", "gilt"):
+        for k in "SN":
+            if not unreal.EditorAssetLibrary.does_asset_exist(f"{FOLDER}/T_{p}_{k}"):
+                bring(f"{coats}/T_{p}_{k}.png", FOLDER)
+                t = unreal.load_asset(f"{FOLDER}/T_{p}_{k}")
+                t.set_editor_property("srgb", False)
+                t.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP if k == "N" else unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)
+                unreal.EditorAssetLibrary.save_loaded_asset(t)
+    meshes = {}
+    for p in bring(f"{coats}/{name}-coat.fbx", f"{FOLDER}/{name}", True):
+        mesh = unreal.load_asset(p)
+        if not isinstance(mesh, unreal.StaticMesh): continue
+        which = mesh.get_name().split("-")[-1].split("_")[-1]
+        path = f"{FOLDER}/M_{which}"
+        m = cloth(which, coats) if os.environ.get("CLOTHS") or not unreal.EditorAssetLibrary.does_asset_exist(path) else unreal.load_asset(path)
+        mesh.set_material(0, m)
+        b = mesh.get_bounding_box()
+        unreal.log("AYP cloth %s: %s from (%.0f %.0f %.0f) to (%.0f %.0f %.0f)" % (mesh.get_name(), which, b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z))
+        meshes[which] = mesh
+    if not meshes: raise RuntimeError("no coat came in for " + name)
+    return meshes
+
+
+def on(actor, meshes, actors):
+    """His body is put out of sight (the coat is cut closer than it), and the clothes stand where he stands."""
+    for c in actor.get_components_by_class(unreal.PrimitiveComponent):
+        n = c.get_name()
+        if n not in ("Face",) and not isinstance(c, unreal.GroomComponent): c.set_visibility(False, False)
+    got = []
+    for mesh in meshes.values():
+        a = actors.spawn_actor_from_object(mesh, actor.get_actor_location(), actor.get_actor_rotation())
+        a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+        got.append(a)
+    return got

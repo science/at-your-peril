@@ -7,6 +7,8 @@ import hashlib, os, sys, traceback, unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 man = __import__(os.environ["MAN"]) if os.environ.get("MAN") else None      # the script that makes him and colours his hair
 if man and os.environ.get("BUILD"): man.build()
+import wardrobe
+coat = wardrobe.wear(os.environ["COAT"]) if os.environ.get("COAT") else None      # COAT=Ashby COATS=<folder>: the clothes cut for him
 
 faces = [f for f in os.environ["FACES"].split(",") if f]
 out = os.environ["OUT"]
@@ -39,7 +41,7 @@ def head_of(actor):
 class Studio:
     def __init__(self):
         self.queue, self.at, self.n, self.actor, self.face = list(faces), None, 0, None, None
-        self.lights, self.cam = [], None
+        self.lights, self.cam, self.clothes = [], None, []
         self.target = unreal.RenderingLibrary.create_render_target2d(world.get_editor_world(), size, size, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB)
         self.handle = unreal.register_slate_post_tick_callback(self.tick)
 
@@ -54,6 +56,8 @@ class Studio:
             return
         path = self.queue.pop(0)
         self.name, self.n = path.split("/")[-1], 0
+        for a in self.clothes: actors.destroy_actor(a)
+        self.clothes = []
         self.face = unreal.load_asset(path)
         if not self.face or not people.try_add_object_to_edit(self.face): raise RuntimeError("cannot edit " + path)
         self.actor = people.spawn_meta_human_actor(self.face)
@@ -64,7 +68,8 @@ class Studio:
         h = head_of(self.actor) + V(0, 0, 6)
         for a in self.lights: actors.destroy_actor(a)
         fwd, right = self.actor.get_actor_right_vector(), self.actor.get_actor_forward_vector()
-        eye = h + fwd * 95 + right * 28 + V(0, 0, 2)
+        back = float(os.environ.get("BACK", "95"))      # how far off the camera stands, and how far below his eyes it looks
+        eye = h + fwd * back + right * back * 0.295 + V(0, 0, 2)
         self.lights = [light(unreal.RectLight, h + right * 110 + fwd * 60 + V(0, 0, 45), h, (0.62, 0.78, 1.0), 9.0),
                        light(unreal.RectLight, h - right * 120 + fwd * 35 - V(0, 0, 55), h, (1.0, 0.47, 0.16), 3.2, 70, 50)]
         if not self.cam:
@@ -77,13 +82,14 @@ class Studio:
             p.override_auto_exposure_method, p.auto_exposure_method = True, unreal.AutoExposureMethod.AEM_MANUAL
             p.override_auto_exposure_bias, p.auto_exposure_bias = True, float(os.environ.get("EXPOSURE", "8.5"))
             c.post_process_settings = p
-        self.cam.set_actor_location_and_rotation(eye, unreal.MathLibrary.find_look_at_rotation(eye, h), False, False)
+        self.cam.set_actor_location_and_rotation(eye, unreal.MathLibrary.find_look_at_rotation(eye, h - V(0, 0, float(os.environ.get("DROP", "0")))), False, False)
 
     def tick(self, _):
         try:
             if not self.actor: return self.next()
             self.n += 1
             if self.n == 3 and man: man.dress(self.face)
+            if self.n == 4 and coat: self.clothes = wardrobe.on(self.actor, coat, actors)
             if self.n == 5: self.frame()
             if self.n >= (wait if hasattr(self, "last") else wait * 4):      # the first man waits for the hair to be loaded
                 unreal.RenderingLibrary.export_render_target(world.get_editor_world(), self.target, out, self.name + ".png")
