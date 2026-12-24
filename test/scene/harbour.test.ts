@@ -1,6 +1,6 @@
 /** The harbour in the inn's window (T208): what moves in it, and where the light comes from. */
 import { describe, expect, it } from "vitest";
-import { dayOf, fromRoom, lampsLit, moonAt, placed, ROOM_TO_HARBOUR, quay, seenAt, sunAt } from "../../tools/scene/src/harbour/place.ts";
+import { BEARING, dayOf, DROP, fromRoom, lampsLit, moonAt, placed, ROOM_TO_HARBOUR, quay, roomAt, seenAt, sunAt } from "../../tools/scene/src/harbour/place.ts";
 import { chances } from "../../tools/scene/src/harbour/dress.ts";
 import { Builder, frame } from "../../tools/scene/src/harbour/town.ts";
 import { along, braced, EBB, harbourAt, LENGTH, SLIPS, sounds, SUNSET, type HarbourWord, type Vessel } from "../../tools/scene/src/harbour/timetable.ts";
@@ -15,6 +15,12 @@ describe("where the harbour lies", () => {
     expect(seenAt(placed(12, 340))).toEqual({ a: expect.closeTo(12, 6), d: expect.closeTo(340, 6) });
     // The eye at the table stands so high above the water.
     expect(fromRoom(0, 0, 1.2).y).toBeCloseTo(34.2);
+  });
+  it("stands a room anywhere in the harbour: in the inn's own place it is the inn, and aboard a ship it looks out along her stern", () => {
+    roomAt({ a: 0, d: 0, up: DROP, bearing: BEARING }).forEach((n, i) => expect(n).toBeCloseTo(ROOM_TO_HARBOUR[i]!, 9));
+    const m = roomAt({ a: 47, d: 432, up: 5, bearing: 90 }), p = placed(47, 432, 5);
+    // Column by column: her right hand is south, out of the stern is east, and her cabin's floor is where it was put.
+    [0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, p.x, 5, p.z, 1].forEach((n, i) => expect(m[i]!).toBeCloseTo(n, 9));
   });
   it("turns the room's axes into the harbour's", () => {
     const m = ROOM_TO_HARBOUR, v = [0.7, 2.2, 1.5, 1], r = [0, 1, 2].map((i) => [0, 1, 2, 3].reduce((s, j) => s + m[j * 4 + i]! * v[j]!, 0)), p = fromRoom(0.7, 2.2, 1.5);

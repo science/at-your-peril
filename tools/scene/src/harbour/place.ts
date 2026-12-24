@@ -30,6 +30,12 @@ export function seenAt(p: { x: number; z: number }): { a: number; d: number } { 
 /** The room's axes in the harbour's, by columns (right, out, up), and the room's origin: a 4 by 4 matrix, column by column. */
 export const ROOM_TO_HARBOUR: readonly number[] = [right.x, 0, right.z, 0, out.x, 0, out.z, 0, 0, 1, 0, 0, 0, DROP, 0, 1];
 
+/** The same for a room somewhere else: its floor `up` m above the water at a place, its window looking out along `bearing`. */
+export function roomAt(at: { a: number; d: number; up: number; bearing: number }): number[] {
+  const p = placed(at.a, at.d, at.up), r = at.bearing * RAD;
+  return [Math.cos(r), 0, Math.sin(r), 0, Math.sin(r), 0, -Math.cos(r), 0, 0, 1, 0, 0, p.x, p.y, p.z, 1];
+}
+
 /** 1 February 1797: the sun goes down over Cornwall in the window before five, and the young moon, four days old, follows her some hours after. */
 const LAT = 50.37 * RAD, SUN_DEC = -17.2 * RAD, LATE = 13.7 / 60; // the sun's clock is so many hours behind the mean one on that day
 interface Up { bearing: number; altitude: number }

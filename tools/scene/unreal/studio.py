@@ -5,7 +5,7 @@ It works a frame at a time, since hair, skin and shaders are made ready between 
 import hashlib, math, os, sys, time, traceback, unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-man = __import__(os.environ["MAN"]) if os.environ.get("MAN") else None      # the script that makes him and colours his hair
+man = __import__("people") if os.environ.get("MAN") else None      # MAN=Ashby: makes him (with BUILD=1) and colours his hair
 if man and os.environ.get("BUILD"): man.build()
 import faces as looks_book, wardrobe
 coat = wardrobe.wear(os.environ["COAT"]) if os.environ.get("COAT") else None      # COAT=Ashby COATS=<folder>: the clothes cut for him

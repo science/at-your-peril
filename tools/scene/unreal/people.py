@@ -1,19 +1,28 @@
-"""Mr Robert Ashby, first lieutenant, about seven and twenty: made from Epic's own ready-made faces, mixed so that he is none of them.
-Clean shaven and his hair tied, as an officer's was in 1796. build() makes him afresh and saves him; it needs no sign-in."""
+"""The game's people as MetaHumans, each made from Epic's own ready-made faces, mixed so that he is none of them. Clean shaven and their hair tied, as
+officers' was in 1796. MAN=<name> says which; build() makes him afresh and saves him (which takes his rig away: rig.py), and needs no sign-in."""
 import os, unreal
 
-FOLDER = "/Game/Ashby/"
 PRESETS = "/MetaHumanCharacter/Optional/Presets/"
 GROOMS = "/MetaHumanCharacter/Optional/Grooms/Bindings/"
-# The face the user chose, 2026-12-23 (the third of three). The shares of each ready-made face; whose skin; Epic's names for hair and brows.
-HIM = dict(mix={"Orlando": 0.50, "Lorenzo": 0.22, "Bruce": 0.28}, skin="Bruce", hair="Hair_S_LowPonytail", brows="Eyebrows_M_Full")
-# "A bit more red-mottled skin (just a bit) to reflect life at sea" (the user). How far each part goes from plain (0) to as red as it can be (1),
-# at full weather; the parts the wind finds take most, so that it is uneven.
-RED = {"nose": 0.27, "cheeks": 0.58, "ears": 0.30, "chin": 0.30, "forehead": 0.36, "under_eye": 0.16, "lips": 0.06}
-MEN = {"Ashby": dict(HIM, weather=0.5)}
+# mix: the shares of each ready-made face, on the body of `body`; skin: whose, and where it lies between fair and dark (tone); hair, brows: Epic's names;
+# colour: of his hair; red: how far each part of the face goes from plain (0) to as red as it can be (1), at full weather; and how much weather he has had.
+PEOPLE = {
+    # Mr Robert Ashby, first lieutenant, about seven and twenty. The user's choice of three, 2026-12-23, with "a bit more red-mottled skin (just a bit) to
+    # reflect life at sea": the cheeks and forehead take most, for with the nose and ears as red he had a cold.
+    "Ashby": dict(mix={"Orlando": 0.50, "Lorenzo": 0.22, "Bruce": 0.28}, body="Orlando", skin="Bruce", tone=(0.30, 0.42), hair="Hair_S_LowPonytail", brows="Eyebrows_M_Full",
+                  colour={"Melanin": 0.60, "Redness": 0.22, "Roughness": 0.42}, weather=0.5,
+                  red={"nose": 0.27, "cheeks": 0.58, "ears": 0.30, "chin": 0.30, "forehead": 0.36, "under_eye": 0.16, "lips": 0.06}),
+    # Admiral Sir Edmund Carrow, past sixty: dry, sparing of words, and misses nothing. His looks are a proposal; the game says nothing of them.
+    "Carrow": dict(mix={"Walter": 0.62, "Jorge": 0.16, "Bruce": 0.22}, body="Walter", skin="Walter", tone=(0.26, 0.40), hair="Hair_S_LowPonytail", brows="Eyebrows_M_Full",
+                   colour={"Melanin": 0.12, "Redness": 0.05, "Whiteness": 0.75, "Roughness": 0.50}, weather=0.7,
+                   red={"nose": 0.42, "cheeks": 0.50, "ears": 0.30, "chin": 0.18, "forehead": 0.20, "under_eye": 0.18, "lips": 0.0}),
+}
+WHO = os.environ.get("MAN", "Ashby")
+HIM = PEOPLE[WHO]
+FOLDER, HAIR, RED = f"/Game/{WHO}/", HIM["colour"], HIM["red"]
+MEN = {WHO: HIM}
 if os.environ.get("TRY"):      # TRY=0,0.5,1 makes him once for each strength of weather
-    MEN = {"Ashby_w%s" % w.replace(".", ""): dict(HIM, weather=float(w)) for w in os.environ["TRY"].split(",")}
-HAIR = {"Melanin": 0.60, "Redness": 0.22, "Roughness": 0.42}      # brown, a little faded by weather, and not shining
+    MEN = {"%s_w%s" % (WHO, w.replace(".", "")): dict(HIM, weather=float(w)) for w in os.environ["TRY"].split(",")}
 
 people = unreal.get_editor_subsystem(unreal.MetaHumanCharacterEditorSubsystem)
 assets = unreal.EditorAssetLibrary
@@ -33,17 +42,17 @@ def key_of(man, slot, item):
 def build_one(name, how, parts):
     path = FOLDER + name
     if assets.does_asset_exist(path): assets.delete_asset(path)
-    man = assets.duplicate_asset(PRESETS + "Orlando", path)
+    man = assets.duplicate_asset(PRESETS + how["body"], path)
     if not people.try_add_object_to_edit(man): raise RuntimeError("cannot edit " + path)
     try:
         people.remove_face_rig(man)
         mix = how["mix"]
-        people.set_face_model_coefficients(man, [sum(s * parts[n][i] for n, s in mix.items()) for i in range(len(parts["Orlando"]))])
+        people.set_face_model_coefficients(man, [sum(s * parts[n][i] for n, s in mix.items()) for i in range(len(next(iter(parts.values()))))])
         people.commit_face_state(man)
         skin, his = man.get_editor_property("skin_settings"), unreal.load_asset(PRESETS + how["skin"]).get_editor_property("skin_settings").skin
         own = skin.skin
         own.face_texture_index, own.roughness = his.face_texture_index, 1.06
-        own.u, own.v = 0.30, 0.42      # an Englishman's skin that has been out in all weathers
+        own.u, own.v = how["tone"]
         skin.skin = own
         w, accents = how["weather"], skin.accents
         for part, far in RED.items():

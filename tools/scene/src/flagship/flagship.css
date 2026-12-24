@@ -1,0 +1,10 @@
+/* The admiral's cabin: its own few rules beside style.css. */
+#days { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.1rem; margin-top: 1.4rem; max-width: 40rem; font-size: .82em; }
+#days a { color: #b7a37f; text-decoration: none; border-bottom: 1px solid transparent; }
+#days a:hover, #days a:focus-visible, #days a[aria-current] { color: #fff6e0; border-color: #c9843a; outline: none; }
+#lines p { animation: come .55s ease-out both; }
+#lines .mine { color: #b7a37f; border-left: 2px solid rgba(201, 132, 58, .6); padding-left: .7rem; margin-bottom: .7rem; }
+#choices button { animation: come .5s ease-out both; }
+@keyframes come { from { opacity: 0; } }
+body.quick * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #lines p, #choices button { animation: none; } }

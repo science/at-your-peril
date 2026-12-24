@@ -34,4 +34,8 @@ export SHOT=inn Q=92
 one wide   inn-wide        ""    96 1
 one window inn-window      ""    96 1
 for how in first hurt flag step stay; do one wide "inn-wide-$how" $how 96 1; done
+# The admiral's great cabin (shots/flagship.py): with his shadow in it, before and after the orders are on the table. He is laid in by the page (../unreal/sat.sh).
+export SHOT=flagship
+one wide flagship-wide        man        112 1
+one wide flagship-wide-orders man,orders 112 1
 echo "ALL DONE $(date +%T)"

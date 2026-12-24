@@ -12,7 +12,7 @@ import { Fleet, type Shapes } from "./fleet.ts";
 import { buildLand } from "./land.ts";
 import { Look, type Part } from "./look.ts";
 import { card, parted } from "./near.ts";
-import { dayOf, lampsLit, moonAt, placed, ROOM_TO_HARBOUR, sunAt, toward, WINDOW } from "./place.ts";
+import { dayOf, lampsLit, moonAt, placed, ROOM_TO_HARBOUR, roomAt, sunAt, toward, WINDOW } from "./place.ts";
 import { harbourAt, sounds, WIND, type HarbourWord, type Sounding } from "./timetable.ts";
 import { buildTown } from "./town.ts";
 
@@ -93,6 +93,11 @@ export class Harbour {
     (this.sea.u.uBody!.value as THREE.Vector3).set(0.0165, 0.0250, 0.0205); // the river's water, with its mud
     was();
   }
+  /** Looked at from somewhere else than the inn: a ship's stern `d` m out and `a` m along, her cabin's floor `up` m above the water, looking out along `bearing`. The inn's own roofs are not there. */
+  from(at: { a: number; d: number; up: number; bearing: number }): void {
+    this.stood = new THREE.Matrix4().fromArray(roomAt(at)); this.elsewhere = true; this.last.seconds = -1e9;
+  }
+  private stood = TURN; private elsewhere = false;
   set(word: HarbourWord): void { if (word !== this.word) { this.word = word; this.last.seconds = -1e9; } }
   /** What is to be heard from one second to another, the scene having begun at `hour`: times and kinds. */
   sounds(from: number, to: number, hour: number): Sounding[] { return sounds(this.word, from, to, hour); }
@@ -101,7 +106,7 @@ export class Harbour {
     const r = this.r, back = keep(r); r.autoClear = false; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.setClearColor(0x000000, 1);
     this.look.size(w, h); this.place(camera);
     // Through the telescope the picture would be too coarse, and the drawn roofs stand for it.
-    if (this.near && this.card) { this.near.visible = this.eye.fov < 15; this.card.visible = !this.near.visible; }
+    if (this.elsewhere) { if (this.near) this.near.visible = false; if (this.card) this.card.visible = false; } else if (this.near && this.card) { this.near.visible = this.eye.fov < 15; this.card.visible = !this.near.visible; }
     this.day(hour, dt);
     const vs = harbourAt(this.word, seconds), jump = Math.abs(seconds - this.last.seconds) > 1.5 || !this.started, t = seconds;
     this.shared.uT.value = seconds % 5000; this.fleet.colours = this.shared.uLit.value < 0.35;
@@ -121,12 +126,12 @@ export class Harbour {
   /** The room's camera, stood in the harbour. */
   private place(c: THREE.PerspectiveCamera): void {
     c.updateMatrixWorld(); const e = this.eye; e.fov = c.fov; e.aspect = c.aspect; e.zoom = c.zoom; e.filmOffset = c.filmOffset; e.filmGauge = c.filmGauge; e.view = c.view; e.near = 6; e.far = 40000; e.updateProjectionMatrix();
-    new THREE.Matrix4().multiplyMatrices(TURN, c.matrixWorld).decompose(e.position, e.quaternion, e.scale); e.updateMatrixWorld(true);
+    new THREE.Matrix4().multiplyMatrices(this.stood, c.matrixWorld).decompose(e.position, e.quaternion, e.scale); e.updateMatrixWorld(true);
   }
   /** That part of the picture where the window's opening can be, in points of the picture. */
   private opening(c: THREE.PerspectiveCamera, w: number, h: number): Part {
     const m = new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), W = WINDOW; let x0 = 1, x1 = -1, y0 = 1, y1 = -1;
-    if (new THREE.Vector3().setFromMatrixPosition(c.matrixWorld).y > W.y - 0.35) return { x: 0, y: 0, w, h };
+    if (this.elsewhere || new THREE.Vector3().setFromMatrixPosition(c.matrixWorld).y > W.y - 0.35) return { x: 0, y: 0, w, h };
     for (const x of [W.x0 - 0.04, W.x1 + 0.04]) for (const z of [W.z0 - 0.04, W.z1 + 0.04]) for (const y of [W.y - 0.25, W.y + 0.15]) { const p = new THREE.Vector4(x, y, z, 1).applyMatrix4(m); if (p.w < 0.05) return { x: 0, y: 0, w, h }; x0 = Math.min(x0, p.x / p.w); x1 = Math.max(x1, p.x / p.w); y0 = Math.min(y0, p.y / p.w); y1 = Math.max(y1, p.y / p.w); }
     const X0 = Math.max(0, Math.floor((x0 * 0.5 + 0.5) * w)), X1 = Math.min(w, Math.ceil((x1 * 0.5 + 0.5) * w)), Y0 = Math.max(0, Math.floor((y0 * 0.5 + 0.5) * h)), Y1 = Math.min(h, Math.ceil((y1 * 0.5 + 0.5) * h)); return { x: X0, y: Y0, w: Math.max(1, X1 - X0), h: Math.max(1, Y1 - Y0) };
   }

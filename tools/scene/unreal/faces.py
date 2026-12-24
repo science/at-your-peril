@@ -1,7 +1,7 @@
 """The looks a face can wear in the talks, for the studio. A look is how far each muscle goes (MetaHuman's names, 0 to 1; both sides alike unless it ends
 in L or R), how the head is held (degrees: turn to his left, nod down, lean to his left), and where the camera stands (degrees round toward his left).
 They are held in: these are officers in front of an officer, and a photograph shows the half of what a man means to show."""
-import unreal
+import math, unreal
 
 FOLDER = "/Game/Looks"
 LOOKS = {
@@ -21,6 +21,20 @@ LOOKS = {
     "harbour": dict(head=(26, -1, 0), eyes=(9, -1), look=-42, face=dict(browRaiseIn=.14, browLateral=.10, eyeSquintInner=.30, eyeLowerLidUp=.20, jawOpen=.012)),
     # He has made up his mind, and says it.
     "resolved": dict(head=(1, -1, 0), eyes=(0, 1), look=18, face=dict(browLateral=.26, browDown=.20, eyeWiden=.06, eyeSquintInner=.16, mouthLipsTightenU=.24, mouthLipsTightenD=.24, jawOpen=.03, jawClench=.2)),
+    # The admiral. Bent to his page.
+    "bent": dict(head=(-11, 31, 3), eyes=(5, 24), look=0, face=dict(browDown=.34, browLateral=.26, eyeSquintInner=.26, mouthPressU=.24, mouthPressD=.24, mouthCornerDepress=.16)),
+    # He looks up, from under his brows, the page still under his hand.
+    "up": dict(head=(-3, 17, 0), eyes=(1, -15), look=0, face=dict(browRaiseOuter=.50, browRaiseIn=.28, browLateral=.10, mouthPressU=.18, mouthPressD=.18)),
+    # "Good." It is the warmest word he has.
+    "dry": dict(head=(-9, 4, -8), eyes=(6, -3), look=0, face=dict(browRaiseOuterR=.62, browRaiseInR=.30, eyeCheekRaise=.42, eyeSquintInner=.24, mouthCornerPullR=.58, mouthCornerPullL=.22, mouthDimpleR=.70, mouthPressU=.20, mouthPressD=.20, noseNasolabialDeepenR=.45)),
+    # "No." He lets the word stand a moment.
+    "no": dict(head=(1, 11, 0), eyes=(0, -9), look=0, face=dict(browDown=.80, browLateral=.62, eyeSquintInner=.46, eyeLowerLidUp=.20, mouthPressU=.60, mouthPressD=.60, mouthCornerDepress=.55, jawChinRaiseD=.34, jawClench=.7, noseNasolabialDeepen=.25)),
+    # Your letter, at his right hand.
+    "reading": dict(head=(-20, 21, -2), eyes=(-9, 17), look=0, face=dict(browRaiseOuter=.20, browLateral=.22, eyeSquintInner=.26, mouthPressU=.16, mouthPressD=.16, mouthLipsTightenU=.16)),
+    # The chart, on the other side of him.
+    "chart": dict(head=(17, 24, 3), eyes=(8, 18), look=0, face=dict(browLateral=.20, eyeSquintInner=.18, mouthPressU=.10, mouthPressD=.10)),
+    # He turns it over, looking past you.
+    "weighing": dict(head=(20, 5, 4), eyes=(20, 3), look=0, face=dict(browDown=.24, browLateral=.28, browRaiseOuterL=.34, eyeSquintInner=.44, mouthLipsTightenU=.45, mouthLipsTightenD=.45, mouthPressU=.30, mouthPressD=.30, jawChinRaiseD=.34)),
 }
 ALONE = ("jawOpen", "jawLeft", "jawRight", "jawFwd", "mouthLeft", "mouthRight")
 
@@ -37,31 +51,38 @@ def curves(look):
     return out
 
 
-def make(name, face):
-    """The look as an animation two frames long, for this face's own skeleton."""
-    skeleton = face.get_skeletal_mesh_asset().get_editor_property("skeleton")
-    path = f"{FOLDER}/L_{name}"
+def sequence(path, mesh):
+    """An empty animation of a second, for this mesh's own skeleton."""
     if unreal.EditorAssetLibrary.does_asset_exist(path): unreal.EditorAssetLibrary.delete_asset(path)
     f = unreal.AnimSequenceFactory()
-    f.set_editor_property("target_skeleton", skeleton)
-    seq = unreal.AssetToolsHelpers.get_asset_tools().create_asset(f"L_{name}", FOLDER, unreal.AnimSequence, f)
-    look, lib, c = LOOKS[name], unreal.AnimationLibrary, seq.get_editor_property("controller")
+    f.set_editor_property("target_skeleton", mesh.get_skeletal_mesh_asset().get_editor_property("skeleton"))
+    seq = unreal.AssetToolsHelpers.get_asset_tools().create_asset(path.split("/")[-1], FOLDER, unreal.AnimSequence, f)
+    c = seq.get_editor_property("controller")
     c.set_frame_rate(unreal.FrameRate(30, 1)); c.set_number_of_frames(unreal.FrameNumber(30))
-    for k, v in curves(look).items():
+    return seq, c
+
+
+def muscles(name, face):
+    seq, _ = sequence(f"{FOLDER}/L_{name}", face)
+    for k, v in curves(LOOKS[name]).items():
         n = "CTRL_expressions_" + k
-        lib.add_curve(seq, n, unreal.RawCurveTrackTypes.RCT_FLOAT, False)
-        lib.add_float_curve_key(seq, n, 0, v); lib.add_float_curve_key(seq, n, 1, v)
-    turn, nod, lean = look["head"]
-    P = unreal.RelativeTransformSpace.RTS_PARENT_BONE_SPACE
+        unreal.AnimationLibrary.add_curve(seq, n, unreal.RawCurveTrackTypes.RCT_FLOAT, False)
+        unreal.AnimationLibrary.add_float_curve_key(seq, n, 0, v); unreal.AnimationLibrary.add_float_curve_key(seq, n, 1, v)
+    unreal.EditorAssetLibrary.save_loaded_asset(seq)
+    return seq
+
+
+def neck(name, body):
+    """How the head is held. The face takes its neck from the body's, whatever is played on the face itself, so this is the body's to play, hidden or not."""
+    seq, c = sequence(f"{FOLDER}/N_{name}", body)
+    turn, nod, lean = LOOKS[name]["head"]
     for bone, share in (("neck_01", 0.2), ("neck_02", 0.3), ("head", 0.5)):
-        t = REST.setdefault(bone, face.get_socket_transform(bone, P))
-        whole = face.get_socket_transform(bone, unreal.RelativeTransformSpace.RTS_COMPONENT)
-        # Turned about the figure's own axes (z up, y before him), carried into the joint's.
-        to = lambda axis, a: unreal.MathLibrary.quat_make_from_euler(unreal.Vector(0, 0, 0)) if not a else unreal.MathLibrary.rotator_from_axis_and_angle(whole.rotation.unrotate_vector(axis), a).quaternion()
+        t, whole = REST.setdefault(bone, (body.get_socket_transform(bone, unreal.RelativeTransformSpace.RTS_PARENT_BONE_SPACE), body.get_socket_transform(bone, unreal.RelativeTransformSpace.RTS_COMPONENT)))
         q = t.rotation
-        for axis, a in ((unreal.Vector(0, 0, 1), -turn), (unreal.Vector(1, 0, 0), -nod), (unreal.Vector(0, 1, 0), lean)): q = q.multiply(to(axis, a * share)) if hasattr(q, "multiply") else q * to(axis, a * share)
-        c.add_bone_curve(bone)
-        c.set_bone_track_keys(bone, [t.translation] * 31, [q] * 31, [t.scale3d] * 31)
+        # Turned about the figure's own axes (z up, y before him), carried into the joint's.
+        for axis, a in ((unreal.Vector(0, 0, 1), -turn), (unreal.Vector(1, 0, 0), -nod), (unreal.Vector(0, 1, 0), lean)):
+            if a: q = q * unreal.MathLibrary.rotator_from_axis_and_angle(whole.rotation.unrotate_vector(axis), a * share).quaternion()
+        c.add_bone_curve(bone); c.set_bone_track_keys(bone, [t.translation] * 31, [q] * 31, [t.scale3d] * 31)
     unreal.EditorAssetLibrary.save_loaded_asset(seq)
     return seq
 
@@ -72,10 +93,18 @@ REST = {}
 def wear(name, actor):
     """Puts the look on his face; gives back where the camera should stand."""
     for f in actor.get_components_by_class(unreal.SkeletalMeshComponent):
-        if f.get_name() == "Face":
-            seq = make(name, f)
-            f.set_update_animation_in_editor(True)
-            f.set_animation_mode(unreal.AnimationMode.ANIMATION_SINGLE_NODE)
-            f.play_animation(seq, True)
-            unreal.log("AYP look %s: %d muscles" % (name, len(curves(LOOKS[name]))))
+        if f.get_name() not in ("Face", "Body"): continue
+        seq = (muscles if f.get_name() == "Face" else neck)(name, f)
+        f.set_editor_property("visibility_based_anim_tick_option", unreal.VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE_AND_REFRESH_BONES)
+        f.set_update_animation_in_editor(True)
+        f.set_animation_mode(unreal.AnimationMode.ANIMATION_SINGLE_NODE)
+        f.play_animation(seq, True)
+    unreal.log("AYP look %s: %d muscles" % (name, len(curves(LOOKS[name]))))
     return LOOKS[name]["look"]
+
+
+def held(actor):
+    """How far his head is turned from how it was first found, in degrees, to see that he has done as he was told."""
+    f = next(f for f in actor.get_components_by_class(unreal.SkeletalMeshComponent) if f.get_name() == "Face")
+    now = f.get_socket_transform("head", unreal.RelativeTransformSpace.RTS_COMPONENT).rotation
+    return math.degrees(now.angular_distance(REST["head"][1].rotation))

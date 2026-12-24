@@ -9,6 +9,7 @@ tools = unreal.AssetToolsHelpers.get_asset_tools()
 CLOTHS = {"blue": ("wool", (0.0040, 0.0060, 0.0150), 0.90, 0.40, (0.012, 0.016, 0.030), 0, 7.0),
           "white": ("wool", (0.50, 0.45, 0.35), 0.92, 0.30, (0.40, 0.37, 0.30), 0, 7.0),
           "linen": ("linen", (0.70, 0.68, 0.62), 0.80, 0.25, (0.6, 0.6, 0.58), 0, 5.0),
+          "hand": ("linen", (0.56, 0.33, 0.24), 0.58, 0, (0, 0, 0), 0, 3.0),
           "gilt": ("gilt", (0.86, 0.56, 0.20), 0.30, 0, (0, 0, 0), 1, 3.0)}
 
 
@@ -58,6 +59,9 @@ def cloth(name, coats):
     return m
 
 
+fresh = set()                                                       # the cloths made in this run: once each, or a coat that wears one would lose it
+
+
 def wear(name):
     coats = os.environ["COATS"]
     for p in ("wool", "linen", "gilt"):
@@ -72,9 +76,10 @@ def wear(name):
     for p in bring(f"{coats}/{name}-coat.fbx", f"{FOLDER}/{name}", True):
         mesh = unreal.load_asset(p)
         if not isinstance(mesh, unreal.StaticMesh): continue
-        which = mesh.get_name().split("-")[-1].split("_")[-1]
+        which = next(k for k in CLOTHS if k in mesh.get_name().split("-")[-1].split("_")[-1])
         path = f"{FOLDER}/M_{which}"
-        m = cloth(which, coats) if os.environ.get("CLOTHS") or not unreal.EditorAssetLibrary.does_asset_exist(path) else unreal.load_asset(path)
+        m = cloth(which, coats) if (os.environ.get("CLOTHS") and which not in fresh) or not unreal.EditorAssetLibrary.does_asset_exist(path) else unreal.load_asset(path)
+        fresh.add(which)
         mesh.set_material(0, m)
         b = mesh.get_bounding_box()
         unreal.log("AYP cloth %s: %s from (%.0f %.0f %.0f) to (%.0f %.0f %.0f)" % (mesh.get_name(), which, b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z))

@@ -9,6 +9,9 @@ import { UNFILM } from "./film.ts";
 export const LIGHTS = ["candle", "lantern0", "lantern1", "lantern2", "stove", "sky", "hole", "coals", "sun", "fire"] as const;
 export type Light = (typeof LIGHTS)[number];
 
+/** The great cabin's (blender/shots/flagship.py): its table lamp, and the light thrown up from the water. */
+export const STANDS: Record<string, Light> = { lamp: "candle", water: "hole" };
+
 export interface Layout {
   size: [number, number];
   camera: { matrix: number[][]; lens: number; sensor: number; pano?: [number, number, number, number] };
@@ -170,6 +173,9 @@ export class Plate {
   /** `width`: its lights brought down to so many points across, where only their soft light is wanted under a finished picture. */
   static async load(url: string, flat: number | null = null, width = 0): Promise<Plate> {
     const [layout, meta] = (await Promise.all([`${url}/layout.json`, `${url}/meta.json`].map(async (u) => (await fetch(u)).json()))) as [Layout, Meta];
+    // Another room's lights, by the one of these that stands for each: the card has no more places for pictures than there are lights already.
+    for (const [own, as] of Object.entries(STANDS)) if (meta.scale[own as Light] !== undefined) meta.scale[as] = meta.scale[own as Light]!;
+    const file = (g: Light) => Object.keys(STANDS).find((own) => STANDS[own] === g && meta.scale[own as Light] !== undefined) ?? g;
     const lights = LIGHTS.filter((g) => meta.scale[g]);
     const pixels = async (u: string) => {
       const b = await image(u), c = new OffscreenCanvas(b.width, b.height), x = c.getContext("2d", { willReadFrequently: true })!;
@@ -177,7 +183,7 @@ export class Plate {
       return x.getImageData(0, 0, b.width, b.height);
     };
     const [tex, alpha, depth, ids] = await Promise.all([
-      Promise.all(lights.map(async (g) => [g, texture(await image(`${url}/${g}.webp`, width))] as const)),
+      Promise.all(lights.map(async (g) => [g, texture(await image(`${url}/${file(g)}.webp`, width))] as const)),
       meta.open ? image(`${url}/alpha.webp`).then((b) => texture(b)) : null,
       pixels(`${url}/depth.png`), pixels(`${url}/ids.png`).catch(() => null),
     ]);

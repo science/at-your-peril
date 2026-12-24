@@ -11,8 +11,12 @@ from mathutils.bvhtree import BVHTree
 
 name, rank = sys.argv[sys.argv.index("--") + 1:][:2]
 look = (sys.argv[sys.argv.index("--") + 3:] or [None])[0]
+pose = os.environ.get("POSE")                                       # how he sits (POSES); without it he stands with his arms down, for a portrait
+made_for = name + (f"-{pose}" if pose else "")
 WORK = os.environ["WORK"]
 J = {k: Vector((v[0], -v[1], v[2])) for k, v in json.load(open(f"{WORK}/{name}-joints.json")).items()}
+RISE = 162.4 - J["neck_01"].z                                       # the pattern's heights are for a man whose neck is here: another is lifted to it, and let down again when all is cut
+for v in J.values(): v.z += RISE
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 
 
@@ -25,7 +29,7 @@ def read(part):
     vs, fs = [], []
     for l in open(f"{WORK}/{name}-{part}.obj"):
         a = l.split()
-        if a[0] == "v": vs.append((float(a[1]), -float(a[2]), float(a[3])))
+        if a[0] == "v": vs.append((float(a[1]), -float(a[2]), float(a[3]) + RISE))
         elif a[0] == "f": fs.append([int(i) - 1 for i in a[1:]])
     return vs, fs
 
@@ -54,6 +58,7 @@ BLUE, WHITE, LINEN, GILT = cloth("blue", (0.012, 0.018, 0.045)), cloth("white", 
 
 
 def apply(o, kind, **kw):
+    if kind == "SUBSURF" and not kw.get("levels"): return
     m = o.modifiers.new(kind, kind)
     for k, v in kw.items(): setattr(m, k, v)
     bpy.context.view_layer.objects.active = o
@@ -63,19 +68,124 @@ def apply(o, kind, **kw):
 # --- the dummy: his body with the arms let down from the way Unreal stands him, and what is under the coat only
 vs, fs = read("Body")
 DOWN = math.radians(24)
-low = []
+SEAT = 55.0 - (J["thigh_l"].z - RISE + 1.5)                                # how far he comes down when he sits: his hips to 55 cm from the deck
+# Where each arm goes when he sits at a table: which way the upper arm and the forearm point (outward, forward, up), and how far each finger's joints are
+# bent, in degrees from the way Unreal stands him. `lie`: the back of the hand up (0) or turned to its little finger's edge (90).
+POSES = {
+    "writing": {"r": dict(upper=(0.22, 0.52, -0.83), fore=(-0.30, 0.95, -0.03), lie=38, curl=(34, 40, 22), first=(26, 34, 14), thumb=(14, 26)),
+                "l": dict(upper=(0.32, 0.46, -0.83), fore=(-0.42, 0.90, -0.03), lie=4, curl=(2, 6, 4), first=(0, 4, 2), thumb=(-4, 4))},
+    "listening": {"r": dict(upper=(0.26, 0.50, -0.83), fore=(-0.56, 0.83, -0.02), lie=10, curl=(4, 8, 6), first=(1, 5, 4), thumb=(0, 4)),
+                  "l": dict(upper=(0.28, 0.40, -0.87), fore=(-0.50, 0.86, 0.02), lie=16, curl=(7, 12, 8), first=(4, 8, 6), thumb=(2, 6))},
+    "giving": {"r": dict(upper=(0.12, 0.80, -0.58), fore=(-0.16, 0.98, -0.06), lie=30, curl=(30, 34, 18), first=(20, 28, 12), thumb=(10, 24)),
+               "l": dict(upper=(0.34, 0.44, -0.83), fore=(-0.72, 0.69, -0.03), lie=6, curl=(8, 12, 8), first=(4, 8, 6), thumb=(0, 6))},
+}
+from mathutils import Quaternion
+
+
+def part_turn(q, w): return Quaternion().slerp(q, w)
+
+
+class Arm:
+    """One arm: bends any point of it, from the finger ends up to the shoulder, each joint's turn eased in over the flesh about it."""
+    def __init__(self, k, how):
+        self.s = 1 if k == "l" else -1
+        g = lambda n: J[f"{n}_{k}"]
+        self.a, self.b, self.c = g("upperarm"), g("lowerarm"), g("hand")
+        way = lambda v: Vector((self.s * v[0], -v[1], v[2])).normalized()
+        U, F = way(how["upper"]), way(how["fore"])
+        u, f = (self.b - self.a).normalized(), (self.c - self.b).normalized()
+        self.up = u.rotation_difference(U)
+        self.bend = f.rotation_difference(self.up.inverted() @ F)
+        whole = self.up @ self.bend
+        # The hand's back: across the knuckles and along the hand.
+        knuckles = g("middle_01") - self.c
+        back = (g("index_01") - g("pinky_01")).cross(knuckles) * self.s
+        back = (whole @ back); back = (back - F * back.dot(F)).normalized()
+        want = Vector((0, 0, 1)); want = (want - F * want.dot(F)).normalized()
+        want = Quaternion(F, self.s * -math.radians(how["lie"])) @ want
+        t = math.atan2(back.cross(want).dot(F), back.dot(want))
+        self.twist = Quaternion(f, t)
+        self.flex = (knuckles.normalized()).rotation_difference(f)      # the hand laid out in the line of the arm
+        self.fingers = []
+        across = (g("index_01") - g("pinky_01")).normalized()
+        for finger in ("index", "middle", "ring", "pinky", "thumb"):
+            js = [g(f"{finger}_0{i}") for i in (1, 2, 3)]
+            js.append(js[2] + (js[2] - js[1]) * 0.9)
+            curl = how["thumb"] if finger == "thumb" else how["first"] if finger == "index" else how["curl"]
+            axis = across if finger != "thumb" else (js[3] - js[0]).cross(back_rest(g)).normalized()
+            shut = lambda x: ((js[1] + Quaternion(x, 0.8) @ (js[3] - js[1])) - (g("middle_01") + (self.c - g("middle_01")) * 0.3 if finger == "thumb" else self.c)).length
+            self.fingers.append((js, curl, axis if shut(axis) < shut(-axis) else -axis))      # bent the way that shuts the hand
+        self.la, self.lb = (self.b - self.a).length, (self.c - self.b).length
+        self.B = self.a + self.up @ (self.b - self.a)
+        self.C = self.at(self.c)
+
+    def near(self, v):
+        """How much of a point is arm: all of it near the arm's bones and below the shoulder, none of it in the breast."""
+        along = (v - self.a).dot((self.b - self.a).normalized())
+        if v.x * self.s < 11: return 0
+        return ease(-5.5, 6.5, along)
+
+    def at(self, v, w=1.0):
+        p = Vector(v)
+        d = min(self.fingers, key=lambda q: min((p - x).length for x in q[0][1:]))
+        if min((p - x).length for x in d[0]) < 4.5 and (p - self.c).length > 6.0:
+            js, curl, axis = d
+            for i in range(len(curl) - 1, -1, -1):
+                k = i + (3 - len(curl))
+                ahead = (p - js[k]).dot((js[k + 1] - js[k]).normalized())
+                p = js[k] + part_turn(Quaternion(axis, math.radians(curl[i])), ease(-0.7, 0.7, ahead)) @ (p - js[k])
+        f = (self.c - self.b).normalized()
+        out = (p - self.b).dot(f)
+        p = self.c + part_turn(self.flex, ease(self.lb - 1.5, self.lb + 2.5, out)) @ (p - self.c)
+        core = self.b + f * out
+        if out > 0: p = core + part_turn(self.twist, ease(1, self.lb, out)) @ (p - core)
+        u = (self.b - self.a).normalized()
+        turn = ease(-4.5, 4.5, (p - self.b).dot((u + f).normalized()))
+        p = self.b + part_turn(self.bend, turn) @ (p - self.b)
+        return self.a + part_turn(self.up, w) @ (p - self.a)
+
+    def is_(self, p, far=7.5):
+        """Whether a point of a garment, as he sits, belongs to this sleeve, and how far down it: from the shoulder in centimetres."""
+        def on(a, b):
+            t = max(0, min(1, (p - a).dot(b - a) / (b - a).length_squared)); return (p - a.lerp(b, t)).length, t
+        d2, t2 = on(self.B, self.C + (self.C - self.B).normalized() * 18)
+        if d2 < far: return self.la + (p - self.B).dot((self.C - self.B).normalized())
+        d1, t1 = on(self.a, self.B)
+        if d1 < far + 1 and p.x * self.s > 17: return self.la * t1
+        return None
+
+
+def back_rest(g):
+    return (g("index_01") - g("pinky_01")).cross(g("middle_01") - g("hand"))
+
+
+BOARD = 75.6 - SEAT + RISE                                         # the table's top, as high as it comes on him
+arms = {}
+for s, k in ((1, "l"), (-1, "r")) if pose else ():
+    how = dict(POSES[pose][k])
+    c, f = J["hand_" + k], (J["hand_" + k] - J["lowerarm_" + k]).normalized()
+    palm = [Vector(v) for v in vs if (Vector(v) - c).length < 24 and (Vector(v) - c).dot(f) > 0][::3]
+    for _ in range(6):                                              # the forearm raised or lowered until his hand lies on the table and not in it
+        arms[s] = Arm(k, how)
+        low_ = min(arms[s].at(v).z for v in palm) - BOARD
+        x, y, z = how["fore"]; how["fore"] = (x, y, z - low_ / (arms[s].lb + 9))
+low, hands = [], []
 for v in vs:
     v = Vector(v)
     s = 1 if v.x > 0 else -1
     a, b = J["upperarm_" + ("l" if s > 0 else "r")], J["lowerarm_" + ("l" if s > 0 else "r")]
     along = (v - a).dot((b - a).normalized())
     w = ease(-5.5, 6.5, along) if abs(v.x) > 11 else 0
+    if arms and (v.z < 92 and (v - arms[s].c).length > 26): w = 0       # his hips are no part of his arms
+    is_hand = False
     if w:
+        c = J["hand_" + ("l" if s > 0 else "r")]
+        is_hand = bool(arms) and (v - b).dot((c - b).normalized()) > (c - b).length - 3
         core = a + (b - a).normalized() * along                     # the coats of the time sat close on the arm: his is drawn in towards its bone
-        v = core + (v - core) * (1 - 0.20 * w)
-        v = a + Matrix.Rotation(s * DOWN * w, 3, "Y") @ (v - a)
+        if not arms: v = core + (v - core) * (1 - 0.20 * w)
+        v = arms[s].at(v, w) if arms else a + Matrix.Rotation(s * DOWN * w, 3, "Y") @ (v - a)
     v.z -= 1.5 * ease(9, 19, abs(v.x)) * ease(138, 150, v.z)          # and sloped from the neck
-    low.append(v)
+    low.append(v); hands.append(is_hand)
 fv, ff = read("Face")
 # The body ends in a ragged edge on the breast, where the head's own model takes over: the two are sewn, cut off under the jaw, and stopped.
 body = mesh("body", low + [Vector(v) for v in fv], fs + [[i + len(low) for i in f] for f in ff])
@@ -86,7 +196,15 @@ bmesh.ops.holes_fill(b, edges=[e for e in b.edges if e.is_boundary], sides=0)
 b.to_mesh(body.data); print("AYP dummy", len(b.verts), "points,", sum(e.is_boundary for e in b.edges), "open edges"); b.free()
 face = mesh("face", fv, ff, cloth("skin", (0.5, 0.3, 0.22), 0.5))
 skin = BVHTree.FromPolygons([Vector(v) for v in fv] + low, ff + [[i + len(fv) for i in f] for f in fs])
-hand = {s: (J["lowerarm_l" if s > 0 else "lowerarm_r"]) for s in (1, -1)}
+
+
+def sleeve(p):
+    """How far down a sleeve this is, or None if it is not one (he sits), and how long that arm is to the wrist."""
+    for A in arms.values():
+        d = A.is_(p)
+        if d is not None: return d, A.la + A.lb
+    return None
+
 
 
 def shell(n, out, mat, keep, voxel=0.9, rounds=14, loose=1.0):
@@ -108,7 +226,10 @@ def shell(n, out, mat, keep, voxel=0.9, rounds=14, loose=1.0):
         folds.append(p + v.normal * loose * ((0.16 + 0.34 * arm + 0.9 * drag) * noise.noise(q * 1.9) + 0.30 * arm * noise.noise(Vector((p.x * 0.12, p.y * 0.12, p.z * 0.42)))))
     for v, p in zip(o.data.vertices, folds): v.co = p
     o.data.update()
-    whole = BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get())
+    if arms:                                                        # what the fronts are laid on is his trunk without his arms, which are before it
+        fs_ = [list(p.vertices) for p in o.data.polygons if not (sleeve(p.center) and (sleeve(p.center)[0] > 12 or p.center.y < J["spine_05"].y - 17))]
+        whole = BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices], fs_)
+    else: whole = BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get())
     b = bmesh.new(); b.from_mesh(o.data)
     bmesh.ops.delete(b, geom=[f for f in b.faces if not keep(f.calc_center_median())], context="FACES")
     bmesh.ops.delete(b, geom=[v for v in b.verts if not v.link_faces], context="VERTS")
@@ -133,11 +254,15 @@ def ring(p):                                                       # how far fro
 
 
 def coat_is(p):
+    if p.y < J["spine_05"].y - 17 and any((p - A.C).dot((A.C - A.B).normalized()) > -2.5 and (p - A.C).length < 26 for A in arms.values()): return False
+    arm = sleeve(p)
+    if arm and (arm[0] > 12 or abs(p.x) > 19): return arm[0] < arm[1] - 2.5
     if p.z < 90 or (p.y < J["spine_05"].y and abs(p.x) < opening(p.z)): return False
     return not (ring(p) < 9.4 and p.z > 148) and p.z < 168
 
 
 def vest_is(p):
+    if (sleeve(p) or (0,))[0] > 12: return False
     return 92 < p.z < 156 and abs(p.x) < 15 and p.y < J["spine_05"].y + 2 and not (abs(p.x) < 5.2 * ease(143, 153, p.z) + 0.1 and p.z > 143)
 
 
@@ -147,7 +272,7 @@ def out(p):                                                        # a coat stan
 
 coat, coat_all = shell("coat", out, BLUE, coat_is)
 vest, vest_all = shell("vest", 0.95, WHITE, vest_is, rounds=20, loose=0.25)
-shirt, shirt_all = shell("shirt", 0.45, LINEN, lambda p: 138 < p.z < 161 and abs(p.x) < 12 and p.y < NECK.y + 3, loose=0.6)
+shirt, shirt_all = shell("shirt", 0.45, LINEN, lambda p: 138 < p.z < 161 and abs(p.x) < 12 and p.y < NECK.y + 3 and not sleeve(p) and p.y > NECK.y - 22, loose=0.6)
 
 
 def front(tree, x, z, off, start=-60):
@@ -214,9 +339,6 @@ for s in (1, -1):
         n = (r[9] - r[11]).cross(rows[int(i) + 1][10] - r[10]).normalized()
         if n.y > 0: n = -n
         button(f"button{s}{k}", r[10] + n * 0.24, n, 1.0)
-        if rank == "admiral":                                       # gold lace to each buttonhole
-            half = [[r[c].lerp(rows[int(i) + 1][c], t) + n * 0.24 for t in (-0.35, 0, 0.35)] for c in range(1, 10)]
-            strip(f"hole{s}{k}", half, GILT, 0.12)
 
 # --- the standing collar, open in front, a little away from the neck, its top edge rolling out
 rows = []
@@ -235,7 +357,7 @@ for i in range(9):
 rows = [r for r in rows]
 for _ in range(8): rows = [[(r[j] * 2 + r[max(0, j - 1)] + r[min(48, j + 1)]) / 4 for j in range(49)] for r in rows]
 strip("collar", rows, BLUE, 0.55)
-edge = WHITE if rank == "lieutenant" else GILT
+edge = WHITE if rank == "lieutenant" else BLUE                      # an admiral's undress coat of 1795 has no lace but on the cuffs
 rows = [[p + (p - Vector((NECK.x, NECK.y + 0.6, p.z))).normalized() * 0.12 for p in r] for r in rows]
 strip("collar-edge", [[p + Vector((0, 0, 0.16)) for p in rows[-1]], [p.lerp(q, 0.35) + (p - Vector((NECK.x, NECK.y, p.z))).normalized() * 0.32 for p, q in zip(rows[-1], rows[-2])]], edge, 0.22)
 
@@ -303,10 +425,39 @@ for i in range(14):                                                 # the knot
     rows.append(row)
 strip("knot", rows, LINEN, 0.1, closed=True)
 
+
+def cuff(A, k):
+    """The turned-back cuff, its three rows of lace if he is an admiral, its buttons, and the shirt's frill below it."""
+    F = (A.C - A.B).normalized()
+    side = F.cross(Vector((0, 0, 1))).normalized(); top = side.cross(F)
+    tree = BVHTree.FromPolygons([v.co.copy() for v in coat.data.vertices], [list(p.vertices) for p in coat.data.polygons])
+    def tube(d0, d1, off, n=14, flare=0.0, frill=0.0, over=None):
+        rows = []
+        for i in range(n):
+            h = i / (n - 1); c = A.C + F * (d0 + (d1 - d0) * h); row = []
+            for j in range(64):
+                t = 2 * math.pi * j / 64; d = side * math.cos(t) + top * math.sin(t)
+                hit = tree.ray_cast(A.C + F * min(d0 + (d1 - d0) * h, -3.6) + d * 14, -d, 14)[0]
+                r = (hit - (A.C + F * min(d0 + (d1 - d0) * h, -3.6))).length if hit is not None else 4.6
+                r = min(r, 6.2)
+                if over:                                            # the hand may rise out of the arm's line: the frill goes over it, and not in at the back of it
+                    on = over.ray_cast(c + d * 8, -d, 8)[0]
+                    if on is not None: r = max(r, (on - c).length - off + 0.25)
+                row.append((c, d, r))
+            rows.append(row)
+        for _ in range(3): rows = [[(r[j][0], r[j][1], (2 * r[j][2] + r[j - 1][2] + r[(j + 1) % 64][2]) / 4) for j in range(64)] for r in rows]
+        return [[c + d * (r + off + flare * i / (n - 1) + frill * (i / (n - 1)) * math.sin(j * 64 / 64 * 2 * math.pi / 64 * 11 + 0.6 * math.sin(j * 0.3))) for j, (c, d, r) in enumerate(row)] for i, row in enumerate(rows)]
+    strip(f"cuff{k}", tube(-13.0, -2.2, 0.55, flare=0.10), BLUE, 0.45, closed=True)
+    if rank == "admiral":
+        for q in range(3): strip(f"lace{k}{q}", tube(-10.6 + 2.7 * q, -9.2 + 2.7 * q, 0.90, 4), GILT, 0.10, closed=True)
+    strip(f"wrist{k}", [[p + (A.C - p).normalized() * (1.0 - i / 15) for p in r] for i, r in enumerate(tube(-4.0, 1.4, -0.45, 16, 0.25, 0.28, skin))], LINEN, 0.12, closed=True)
+
+
+for s, A in arms.items(): cuff(A, s)
 for k in range(6):                                                  # the waistcoat's own buttons
     z = 140 - 5.6 * k
     p = front(vest_all, 0.5, z, 0.1)
-    button(f"vest{k}", p, Vector((0, -1, 0.05)), 0.72)
+    if p is not None: button(f"vest{k}", p, Vector((0, -1, 0.05)), 0.72)
 
 if rank == "admiral":                                               # two epaulettes: strap, crescent, bullion
     for s in (1, -1):
@@ -331,8 +482,27 @@ for o, thick in ((coat, 0.4), (vest, 0.3), (shirt, 0.15)):
 
 # --- one object for each cloth, with its pattern laid in centimetres from the side it faces
 bpy.data.objects.remove(body)
+SKIN = cloth("hand", (0.5, 0.3, 0.22), 0.5)
+if arms:                                                            # his hands, for his own body is put out of sight
+    keep = [f for f in fs if all(hands[i] for i in f)]
+    used = sorted({i for f in keep for i in f}); at = {i: k for k, i in enumerate(used)}
+    h = mesh("hands", [low[i] for i in used], [[at[i] for i in f] for f in keep], SKIN)
+    b = bmesh.new(); b.from_mesh(h.data); bmesh.ops.remove_doubles(b, verts=b.verts, dist=0.004); b.to_mesh(h.data); b.free()
+if pose == "writing":                                               # the pen: its point on the paper, its feather over the back of his hand
+    A = arms[-1]
+    grip = (A.at(J["thumb_03_r"]) + A.at(J["index_03_r"])) / 2 + Vector((0, -0.6, -0.4))
+    lie = Vector((-0.42, 0.50, 0.76)).normalized()
+    point = grip - lie * ((grip.z - BOARD) / lie.z)
+    aside = lie.cross(Vector((0, 1, 0.2))).normalized()
+    rows = []
+    for i in range(60):
+        h = i / 59; c = point + lie * 23 * h + Vector((-1.6, 0.6, -0.5)) * h * h
+        rows.append([c + (aside * math.cos(q) + lie.cross(aside) * math.sin(q)) * (0.05 + 0.17 * ease(0, 0.12, h) - 0.14 * ease(0.35, 1, h)) for q in np.linspace(0, 2 * math.pi, 8, endpoint=False)])
+    strip("pen", rows, LINEN, 0.02, closed=True)
+    for q, wide in ((1, 1.25), (-1, 0.75)):
+        strip(f"feather{q}", [[point + lie * 23 * h + Vector((-1.6, 0.6, -0.5)) * h * h + aside * q * wide * u * (ease(0.36, 0.5, h) * (1 - ease(0.86, 1.0, h) * 0.8)) + lie * 1.1 * u + lie.cross(aside) * 0.25 * u * u for u in np.linspace(0, 1, 6)] for h in np.linspace(0.36, 0.985, 50)], LINEN, 0.02)
 made = {}
-for m in (BLUE, WHITE, LINEN, GILT):
+for m in (BLUE, WHITE, LINEN, GILT, SKIN):
     parts = [o for o in bpy.data.objects if o.type == "MESH" and o is not face and o.data.materials and o.data.materials[0] == m]
     if not parts: continue
     bpy.ops.object.select_all(action="DESELECT")
@@ -349,12 +519,28 @@ for m in (BLUE, WHITE, LINEN, GILT):
             p = l.vert.co
             l[uv].uv = ((p.y, p.z) if k == 0 else (p.x, p.z) if k == 1 else (p.x, p.y))
     bmesh.ops.triangulate(b, faces=b.faces)
+    for v in b.verts: v.co.z -= RISE
     b.to_mesh(o.data); b.free()
     made[m.name] = o
     print("AYP cloth", o.name, len(o.data.polygons), "faces", flush=True)
+for v in face.data.vertices: v.co.z -= RISE
 bpy.ops.object.select_all(action="DESELECT")
 for o in made.values(): o.select_set(True)
-bpy.ops.export_scene.fbx(filepath=f"{WORK}/{name}-coat.fbx", use_selection=True, global_scale=0.01, apply_unit_scale=True, axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
+bpy.ops.export_scene.fbx(filepath=f"{WORK}/{made_for}-coat.fbx", use_selection=True, global_scale=0.01, apply_unit_scale=True, axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
+
+if arms:                                                            # and his whole shape, to shade the table he sits at (../../blender/shots/flagship.py)
+    save = {"lift": SEAT}
+    for part, objs in (("dark", [made["blue"]]), ("light", [made[k] for k in ("white", "linen", "gilt") if k in made]), ("skin", [made["hand"], face])):
+        v_, f_, n_ = [], [], 0
+        for o in objs:
+            v_ += [tuple(v.co) for v in o.data.vertices]
+            for p in o.data.polygons:
+                q = [i + n_ for i in p.vertices]
+                f_ += [(q[0], q[i], q[i + 1]) for i in range(1, len(q) - 1)]
+            n_ += len(o.data.vertices)
+        save[part + "_v"], save[part + "_f"] = np.array(v_, np.float32), np.array(f_, np.int32)
+    np.savez_compressed(f"{WORK}/{made_for}.npz", **save)
+    print("AYP sits %.1f cm lower; wrists at" % -SEAT, [(round(A.C.x, 1), round(A.C.y, 1), round(A.C.z - RISE + SEAT, 1)) for A in arms.values()])
 
 if look:
     sc = bpy.context.scene
@@ -371,7 +557,7 @@ if look:
         lo = bpy.data.objects.new("l", l); sc.collection.objects.link(lo); lo.location = at
         lo.rotation_euler = (Vector((0, 0, 150)) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
     cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.objects.link(cam); sc.camera = cam
-    cam.data.lens, cam.data.clip_end = 70, 5000
-    cam.location = (38, -165, 160); cam.rotation_euler = (Vector((0, 0, 152)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.data.lens, cam.data.clip_end = 70 if not arms else 62, 5000
+    cam.location = (38, -165, 160) if not arms else (45, -215, 165); cam.rotation_euler = (Vector((0, 0, 152 if not arms else 136)) - cam.location).to_track_quat("-Z", "Y").to_euler()
     sc.render.filepath = look; bpy.ops.render.render(write_still=True)
 print("AYP coat done", flush=True)
