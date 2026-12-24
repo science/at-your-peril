@@ -134,6 +134,26 @@ a new ball's smoke to the ship nearest it (`muzzleOf`). It is not mended there: 
 - **A gale by day** (`record-gale.ts`): the foam is drawn into streaks from force 6, spindrift is blown off the crests, a sea bursts over the weather bow every few seconds and goes down the wind in streaks, and the deck forward is wet. The heavier sky is the view's own choice, by the wind's force.
 - **Rain** is not drawn: the frame knows nothing of it.
 
+## Could Unreal and MetaHuman make her people?
+
+Asked by the user on 2026-12-23, and looked into that night. **Not directly:**
+
+- **The licence.** Epic lets us publish pictures made with Unreal. The heads, skins and hair themselves are Epic's content, and this repository is public, so no such model, nor
+  a skin painted off one, can go into the page.
+- **The kind of view.** At the inn and in the admiral's cabin the captain sits still, so a man can be a set of finished pictures. On deck the captain walks, the sun moves and
+  the men haul: a man there has to be a shape that is lit afresh sixty times a second.
+
+What it did give was a man to measure ours against. Side by side with Mr Ashby, the faults in our own people were plain, and five were mended (`fine/folk.ts`, `fine/light.ts`):
+
+- Bare feet, and some fingers, had taken the colour of the man's shirt: checked, red or cream.
+- Scraps of a jacket or shirt were lit as its lining, a pale diamond at the hip of every jacket.
+- A bald wedge ran behind each ear.
+- Hair shone like varnish.
+- Faces had no age: they now have hollows about the eye, lines at the brow, eye and mouth, and a weathered red, more on some men than on others.
+
+It costs nothing that could be measured: 4.1 ms of the card for a whole picture before and after, on the RTX 3070 Ti at 1920 by 1080. **What would help most next** is hands
+that close on what they hold, and a mouth and eyes that move when a man speaks.
+
 ## What does not work, or not yet
 
 - Elbows and shoulders flatten when folded. Hands and faces are plain. The gunners' work is one motion, hauling, whatever the frame says is being done to the gun.

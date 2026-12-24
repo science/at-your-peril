@@ -169,24 +169,32 @@ const FOLK = /* glsl */ `
     { float px = length(fwidth(vRest)), near_ = smoothstep(0.012, 0.0015, px), a_h = atan(vRest.z, vRest.x + 0.02), shut = vShut; int m_ = int(vStuff + 0.5); vec3 c = vTone.rgb; float grown = 0.0;
       if (m_ < 2 && vRest.y > 1.44) { // his hair's edge, over the brow, before the ear and down to the nape: drawn here, and finer than his shape is
         vec2 h_ = vRest.xy - vec2(0.0285, 1.5204); float fall = h_.x < -0.03 ? mix(-0.035, -0.015, clamp((h_.x + 0.09) / 0.06, 0.0, 1.0)) : h_.x < 0.005 ? mix(-0.015, 0.045, (h_.x + 0.03) / 0.035) : h_.x < 0.03 ? mix(0.045, 0.075, (h_.x - 0.005) / 0.025) : h_.x < 0.075 ? mix(0.075, 0.135, (h_.x - 0.03) / 0.045) : mix(0.135, 0.150, clamp((h_.x - 0.075) / 0.045, 0.0, 1.0));
-        grown = smoothstep(-0.006, 0.012, h_.y - fall + 0.022 * (n2(vec2(a_h * 60.0, vRest.y * 60.0)) - 0.5) + 0.010 * (n2(vec2(a_h * 170.0, vRest.y * 90.0)) - 0.5)); if (abs(vRest.z) > 0.055) { float e_ = length((h_ - vec2(-0.002, 0.046)) / vec2(0.035, 0.050)) + 0.22 * (n2(vec2(a_h * 150.0, vRest.y * 110.0)) - 0.5); grown *= mix(1.0, smoothstep(0.92, 1.16, e_), smoothstep(0.060, 0.071, abs(vRest.z))); } /* clear of the ear, in a round */ if (m_ == 1 && h_.x < -0.075) grown = 1.0; m_ = grown > 0.5 ? 1 : 0; }
+        grown = smoothstep(-0.006, 0.012, h_.y - fall + 0.022 * (n2(vec2(a_h * 60.0, vRest.y * 60.0)) - 0.5) + 0.010 * (n2(vec2(a_h * 170.0, vRest.y * 90.0)) - 0.5)); if (abs(vRest.z) > 0.055) { float e_ = length((h_ - vec2(0.004, 0.043)) / vec2(0.026, 0.040)) + 0.22 * (n2(vec2(a_h * 150.0, vRest.y * 110.0)) - 0.5); grown *= mix(1.0, smoothstep(0.92, 1.16, e_), smoothstep(0.060, 0.071, abs(vRest.z))); } /* clear of the ear, in a round */ if (m_ == 1 && h_.x < -0.075) grown = 1.0; m_ = grown > 0.5 ? 1 : 0; }
       bool arm = abs(vRest.z) > 0.19 && vRest.y > 0.80 && vRest.y < 1.40;
       float u_ = arm ? atan(vRest.x - 0.05, abs(vRest.z) - 0.26) * 0.05 : vRest.y < 0.86 && m_ == 3 ? atan(vRest.x, abs(vRest.z) - 0.12) * 0.08 : a_h * 0.15, v_ = vRest.y; vec2 q = vec2(u_, v_);
       if (m_ == 0) { c = vSkin.rgb;
         // Skin: redder at cheek, nose and ear; brows, lips, and a beard two days old.
-        float n_ = n2(vRest.zy * 300.0); vec3 f_ = vRest - vec3(vFace.x, vFace.y, 0.0); float az = abs(f_.z) - vFace.z, front = smoothstep(0.0, 0.03, vRest.x - vFace.x + 0.045);
-        c *= 0.93 + 0.10 * f2s(vRest.zy * 90.0) + 0.05 * n_ * near_;
+        vec2 round_ = vRest.y > 1.44 ? vec2(a_h * 0.085, vRest.y) : vRest.zy; float n_ = n2(round_ * 300.0); vec3 f_ = vRest - vec3(vFace.x, vFace.y, 0.0); float az = abs(f_.z) - vFace.z, front = smoothstep(0.0, 0.03, vRest.x - vFace.x + 0.045);
+        c *= 0.93 + 0.10 * f2s(round_ * 90.0) + 0.05 * n_ * near_;
         if (vRest.y > 1.44) {
           float nose = vFace.w - vFace.y, cheek = exp(-(az * az * 1100.0 + pow(f_.y - nose * 0.75, 2.0) * 1400.0)), tip = exp(-(f_.z * f_.z * 5000.0 + pow(f_.y - nose, 2.0) * 4000.0)); c = mix(c, c * vec3(1.10, 0.74, 0.66), front * min(1.0, 0.65 * cheek + 0.22 * tip) * vSkin.a);
           float jaw = smoothstep(nose + 0.012, nose - 0.012, f_.y + 0.35 * max(0.0, abs(f_.z) - 0.035)) * smoothstep(-0.135, -0.10, f_.y) * smoothstep(-0.055, -0.02, f_.x); c = mix(c, c * 0.52 + vHair * 0.12, jaw * vBeard * (0.75 + 0.5 * n_));
           float brow = smoothstep(0.0062, 0.0030, abs(f_.y - 0.0205 + 14.0 * az * az)) * smoothstep(0.025, 0.017, abs(az)) * front; c = mix(c, vHair * 0.8, 0.85 * brow);
           float lip = smoothstep(0.0055, 0.0030, abs(f_.y - nose + 0.0325)) * smoothstep(0.027, 0.018, abs(f_.z)) * front; c = mix(c, c * vec3(0.82, 0.55, 0.52), 0.75 * lip); c *= 1.0 - 0.55 * smoothstep(0.0022, 0.0008, abs(f_.y - nose + 0.0322)) * smoothstep(0.026, 0.020, abs(f_.z)) * front;
+          // Years and weather: hollows about the eye and beside the nose, lines across the brow, at the eye's corner and from the nose to the mouth, and a mottled red.
+          float x_ = abs(f_.z), old = 0.35 + 0.65 * fract(vFace.w * 917.0 + vBeard * 7.3), socket = exp(-(pow(az * 0.85, 2.0) * 2600.0 + pow(f_.y + 0.002, 2.0) * 5200.0)) * front;
+          c *= 1.0 - 0.30 * socket; c = mix(c, c * vec3(1.16, 0.76, 0.66), vSkin.a * 0.55 * front * smoothstep(0.48, 0.72, f2s(round_ * 46.0 + vFace.w * 60.0)));
+          vec2 fold_ = vec2(x_ - 0.0175, f_.y - nose - 0.001) - vec2(0.0135, -0.036) * clamp(dot(vec2(x_ - 0.0175, f_.y - nose - 0.001), vec2(0.0135, -0.036)) / 0.001478, 0.0, 1.0);
+          float fold = exp(-dot(fold_, fold_) * 90000.0) * front, wave = f_.y + 0.004 * n2s(vRest.zy * vec2(30.0, 12.0) + vFace.w * 90.0) - 10.0 * x_ * x_ * 0.12;
+          float lines = pow(0.5 + 0.5 * cos(wave * 6.2832 / 0.0095), 6.0) * smoothstep(0.034, 0.042, f_.y) * smoothstep(0.072, 0.060, f_.y) * smoothstep(0.050, 0.030, x_) * front;
+          vec2 crow_ = vec2(az - 0.019, f_.y); float crow = pow(0.5 + 0.5 * cos(atan(crow_.y, crow_.x + 0.004) * 11.0), 5.0) * smoothstep(0.0, 0.004, crow_.x) * smoothstep(0.020, 0.010, crow_.x) * smoothstep(0.014, 0.008, abs(crow_.y));
+          float deep = old * (fold + 0.55 * lines + 0.45 * crow); c *= 1.0 - 0.26 * deep; fineN = roughened(fineN, vAt, near_ * (-0.0011 * deep + 0.00013 * n2(round_ * 620.0)));
           float lid = smoothstep(0.0042, 0.0018, abs(length(vec2(az * 0.62, f_.y)) - 0.0085)) * front; c *= 1.0 - 0.45 * lid;
         }
         c = mix(c, vHair * 0.8, smoothstep(0.0, 0.5, grown)); // the hair thins to nothing at its edge, and is not cut
-        fineR = 0.52; fineF = 0.028; }
+        fineR = 0.60; fineF = 0.024; fineGlow = c * vec3(1.0, 0.30, 0.16) * skyIrr(vec3(0.0, 1.0, 0.0)) * 0.05; /* light that has gone in and comes out red */ }
       else if (m_ == 10) { vec2 e_ = vec2(abs(vRest.z) - vFace.z, vRest.y - vFace.y + 0.0005); float d_ = length(e_); c = mix(vec3(0.50, 0.47, 0.44), vec3(0.055, 0.045, 0.035), smoothstep(0.0068, 0.0058, d_)); c = mix(c, vec3(0.004), smoothstep(0.0030, 0.0022, d_)); c *= 0.75 + 0.25 * smoothstep(0.004, -0.002, e_.y); fineR = 0.16; fineF = 0.04; }
-      else if (m_ == 1) { c = vHair; float s_ = n2(vec2(a_h * 90.0, v_ * 18.0)) * 0.6 + n2(vec2(a_h * 230.0, v_ * 40.0)) * 0.4; c *= mix(1.0, 0.45 + 1.1 * s_, near_); fineR = 0.62; fineF = 0.030; fineN = normalize(fineN + 0.8 * near_ * (s_ - 0.5) * vec3(cos(a_h), 0.0, sin(a_h))); }
+      else if (m_ == 1) { c = vHair; float s_ = n2(vec2(a_h * 90.0, v_ * 18.0)) * 0.6 + n2(vec2(a_h * 230.0, v_ * 40.0)) * 0.4; c *= mix(1.0, 0.45 + 1.1 * s_, near_); fineR = 0.74; fineF = 0.022; fineN = normalize(fineN + 0.45 * near_ * (s_ - 0.5) * vec3(cos(a_h), 0.0, sin(a_h))); }
       else {
         float w_ = vTone.a;
         if (w_ > 0.5 && w_ < 1.5) { vec2 g_ = abs(fract(q / 0.018) - 0.5) * 2.0; float k_ = 0.5 * (smoothstep(0.5 - 60.0 * px, 0.5 + 60.0 * px, g_.x) + smoothstep(0.5 - 60.0 * px, 0.5 + 60.0 * px, g_.y)); c = mix(vec3(0.50, 0.49, 0.46), c, mix(0.5, k_, smoothstep(0.012, 0.004, px))); }  // checked

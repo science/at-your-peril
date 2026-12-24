@@ -19,8 +19,27 @@ import { boatmen, type Seated } from "./boatmen.ts";
 interface Made { stride: number; bones: { name: string; parent: number; at: [number, number, number] }[]; faces: Record<string, [number, number, number, number]>; pieces: Record<string, [number, number, number, number][]> }
 /** Texels to a man: three to a bone, one to each stuff, his face, and his beard and hair. */
 const TONES = BONES * 3, WIDE = TONES + STUFFS.length + 2;
+/** The height (m) from which a man's skin may be the shoulders his head was modelled with, and so under his clothes: hands and feet are lower. */
+export const SHOULDERS = 1.24;
 /** How far off (m) each making of him is good for. */
 const NEAR = 5.5, MIDDLE = 17;
+
+/**
+ * Which way each corner of the cloth faces (four numbers to a corner, of 127), put right where it says the opposite of the faces round it: when the cloth was thinned
+ * a corner took its direction from the nearest point of the whole cloth, which in a fold may be the layer beneath, and it was lit as its own lining.
+ */
+export function righted(at: ArrayLike<number>, nor: Int8Array, idx: ArrayLike<number>): Int8Array {
+  const sum = new Float32Array(at.length);
+  for (let k = 0; k + 2 < idx.length; k += 3) {
+    const a = idx[k]! * 3, b = idx[k + 1]! * 3, c = idx[k + 2]! * 3, [x, y, z] = [at[b]! - at[a]!, at[b + 1]! - at[a + 1]!, at[b + 2]! - at[a + 2]!], [u, v, w] = [at[c]! - at[a]!, at[c + 1]! - at[a + 1]!, at[c + 2]! - at[a + 2]!];
+    for (const i of [a, b, c]) { sum[i]! += y * w - z * v; sum[i + 1]! += z * u - x * w; sum[i + 2]! += x * v - y * u; }
+  }
+  for (let i = 0; i < sum.length / 3; i++) {
+    const [x, y, z] = [sum[i * 3]!, sum[i * 3 + 1]!, sum[i * 3 + 2]!]; if (x * nor[i * 4]! + y * nor[i * 4 + 1]! + z * nor[i * 4 + 2]! >= 0) continue;
+    const l = 127 / Math.hypot(x, y, z); nor[i * 4] = Math.round(x * l); nor[i * 4 + 1] = Math.round(y * l); nor[i * 4 + 2] = Math.round(z * l);
+  }
+  return nor;
+}
 
 /** The tailor's work, fetched once for the page. */
 export class Wardrobe {
@@ -61,7 +80,7 @@ export class Wardrobe {
         for (let c = 0; c < 4; c++) { bone[v * 4 + c] = carried ? BONES - 1 : by.bone[i * 4 + c]!; hold[v * 4 + c] = carried ? (c ? 0 : 255) : by.hold[i * 4 + c]!; }
       }
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(at, 3)); g.setAttribute("normal", new THREE.BufferAttribute(nor, 4, true));
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(at, 3)); g.setAttribute("normal", new THREE.BufferAttribute(righted(at, nor, idx), 4, true));
     g.setAttribute("aBone", new THREE.BufferAttribute(bone, 4)); g.setAttribute("aHold", new THREE.BufferAttribute(hold, 4, true)); g.setAttribute("aOf", new THREE.BufferAttribute(of, 4)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     this.cut.set(key, g); return g;
   }
@@ -126,7 +145,7 @@ export class Folk implements Crew {
    if (y >= 0 && abs(aOf.x - ${STUFFS.indexOf("neck")}.0) < 0.5 && position.x < 0.045) vTone = texelFetch(uMen, ivec2(texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("hose")}, y), 0).a > 0.5 ? ${TONES + STUFFS.indexOf("top")} : ${TONES + STUFFS.indexOf("shirt")}, y), 0);
    // So does a forearm within a sleeve that is not rolled.
    bool sleeve = y >= 0 && aOf.x < 0.5 && position.y > 0.94 && position.y < 1.30 && abs(position.z) > 0.13 && texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("hose")}, y), 0).a > 0.1;
-   if (sleeve || y >= 0 && aOf.x < 0.5 && position.y < 1.46 && abs(position.z) < 0.2 && (abs(position.z) > 0.075 || position.x < -0.045 || (position.y < 1.40 && position.x < 0.07))) {
+   if (sleeve || y >= 0 && aOf.x < 0.5 && position.y > ${SHOULDERS} && position.y < 1.46 && abs(position.z) < 0.2 && (abs(position.z) > 0.075 || position.x < -0.045 || (position.y < 1.40 && position.x < 0.07))) {
      bool coat = texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("hose")}, y), 0).a > 0.5; vStuff = coat ? ${STUFFS.indexOf("top")}.0 : ${STUFFS.indexOf("shirt")}.0; vTone = coat ? texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("top")}, y), 0) : texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("shirt")}, y), 0);
    } }`);
     };
