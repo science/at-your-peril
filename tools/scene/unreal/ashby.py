@@ -1,16 +1,18 @@
 """Mr Robert Ashby, first lieutenant, about seven and twenty: made from Epic's own ready-made faces, mixed so that he is none of them.
 Clean shaven and his hair tied, as an officer's was in 1796. build() makes him afresh and saves him; it needs no sign-in."""
-import unreal
+import os, unreal
 
 FOLDER = "/Game/Ashby/"
 PRESETS = "/MetaHumanCharacter/Optional/Presets/"
 GROOMS = "/MetaHumanCharacter/Optional/Grooms/Bindings/"
-# Three ways of him to choose from. mix: the shares of each face. skin: whose skin he has. hair, brows: Epic's names.
-MEN = {
-    "Ashby_a": dict(mix={"Orlando": 0.55, "Victor": 0.20, "Bruce": 0.25}, skin="Bruce", hair="Hair_S_LowPonytail", brows="Eyebrows_M_Thick"),
-    "Ashby_b": dict(mix={"Orlando": 0.50, "Lorenzo": 0.30, "Bruce": 0.20}, skin="Victor", hair="Hair_S_LowPonytail", brows="Eyebrows_M_Full"),
-    "Ashby_c": dict(mix={"Orlando": 0.50, "Lorenzo": 0.22, "Bruce": 0.28}, skin="Bruce", hair="Hair_S_LowPonytail", brows="Eyebrows_M_Full"),
-}
+# The face the user chose, 2026-12-23 (the third of three). The shares of each ready-made face; whose skin; Epic's names for hair and brows.
+HIM = dict(mix={"Orlando": 0.50, "Lorenzo": 0.22, "Bruce": 0.28}, skin="Bruce", hair="Hair_S_LowPonytail", brows="Eyebrows_M_Full")
+# "A bit more red-mottled skin (just a bit) to reflect life at sea" (the user). How far each part goes from plain (0) to as red as it can be (1),
+# at full weather; the parts the wind finds take most, so that it is uneven.
+RED = {"nose": 0.27, "cheeks": 0.58, "ears": 0.30, "chin": 0.30, "forehead": 0.36, "under_eye": 0.16, "lips": 0.06}
+MEN = {"Ashby": dict(HIM, weather=0.5)}
+if os.environ.get("TRY"):      # TRY=0,0.5,1 makes him once for each strength of weather
+    MEN = {"Ashby_w%s" % w.replace(".", ""): dict(HIM, weather=float(w)) for w in os.environ["TRY"].split(",")}
 HAIR = {"Melanin": 0.60, "Redness": 0.22, "Roughness": 0.42}      # brown, a little faded by weather, and not shining
 
 people = unreal.get_editor_subsystem(unreal.MetaHumanCharacterEditorSubsystem)
@@ -43,6 +45,16 @@ def build_one(name, how, parts):
         own.face_texture_index, own.roughness = his.face_texture_index, 1.06
         own.u, own.v = 0.30, 0.42      # an Englishman's skin that has been out in all weathers
         skin.skin = own
+        w, accents = how["weather"], skin.accents
+        for part, far in RED.items():
+            region = accents.get_editor_property(part)
+            region.redness, region.saturation, region.lightness = 0.5 + 0.5 * far * w, 0.5 + 0.30 * far * w, 0.5 - 0.10 * far * w
+            accents.set_editor_property(part, region)
+        skin.accents = accents
+        if w:      # the mottling: broken colour, faint, and red more than brown
+            spots = skin.freckles
+            spots.mask, spots.density, spots.strength, spots.saturation, spots.tone_shift = unreal.MetaHumanCharacterFrecklesMask.TYPE3, 0.55, 0.30 * w, 0.75, 0.30
+            skin.freckles = spots
         people.commit_skin_settings(man, skin)
         worn = man.internal_collection.default_instance
         none = unreal.MetaHumanPaletteItemKey()
