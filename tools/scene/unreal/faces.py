@@ -33,7 +33,7 @@ LOOKS = {
     "reading": dict(head=(-20, 21, -2), eyes=(-9, 17), look=0, face=dict(browRaiseOuter=.20, browLateral=.22, eyeSquintInner=.26, mouthPressU=.16, mouthPressD=.16, mouthLipsTightenU=.16)),
     # The chart, on the other side of him.
     # Half round from the windows, his head round further, to see who has come in.
-    "turning": dict(head=(-30, 3, 1), eyes=(-12, 1), look=0, face=dict(browLateral=.16, browRaiseOuter=.14, eyeSquintInner=.16, mouthPressU=.18, mouthPressD=.18)),
+    "turning": dict(head=(-20, 1, 1), eyes=(-20, 1), look=0, face=dict(browLateral=.16, browRaiseOuter=.14, eyeSquintInner=.16, mouthPressU=.18, mouthPressD=.18)),
     "chart": dict(head=(17, 24, 3), eyes=(8, 18), look=0, face=dict(browLateral=.20, eyeSquintInner=.18, mouthPressU=.10, mouthPressD=.10)),
     # He turns it over, looking past you.
     "weighing": dict(head=(20, 5, 4), eyes=(20, 3), look=0, face=dict(browDown=.24, browLateral=.28, browRaiseOuterL=.34, eyeSquintInner=.44, mouthLipsTightenU=.45, mouthLipsTightenD=.45, mouthPressU=.30, mouthPressD=.30, jawChinRaiseD=.34)),
@@ -64,8 +64,9 @@ def sequence(path, mesh):
     return seq, c
 
 
-def muscles(name, face):
-    seq, _ = sequence(f"{FOLDER}/L_{name}", face)
+def muscles(name, face, film=False):
+    seq, c = sequence(f"{FOLDER}/L_{name}", face)
+    if film: hold(name, face, c)      # the figure built for film takes no neck from its body
     for k, v in curves(LOOKS[name]).items():
         n = "CTRL_expressions_" + k
         unreal.AnimationLibrary.add_curve(seq, n, unreal.RawCurveTrackTypes.RCT_FLOAT, False)
@@ -77,6 +78,12 @@ def muscles(name, face):
 def neck(name, body):
     """How the head is held. The face takes its neck from the body's, whatever is played on the face itself, so this is the body's to play, hidden or not."""
     seq, c = sequence(f"{FOLDER}/N_{name}", body)
+    hold(name, body, c)
+    unreal.EditorAssetLibrary.save_loaded_asset(seq)
+    return seq
+
+
+def hold(name, body, c):
     turn, nod, lean = LOOKS[name]["head"]
     for bone, share in (("neck_01", 0.2), ("neck_02", 0.3), ("head", 0.5)):
         t, whole = REST.setdefault(bone, (body.get_socket_transform(bone, unreal.RelativeTransformSpace.RTS_PARENT_BONE_SPACE), body.get_socket_transform(bone, unreal.RelativeTransformSpace.RTS_COMPONENT)))
@@ -85,24 +92,36 @@ def neck(name, body):
         for axis, a in ((unreal.Vector(0, 0, 1), -turn), (unreal.Vector(1, 0, 0), -nod), (unreal.Vector(0, 1, 0), lean)):
             if a: q = q * unreal.MathLibrary.rotator_from_axis_and_angle(whole.rotation.unrotate_vector(axis), a * share).quaternion()
         c.add_bone_curve(bone); c.set_bone_track_keys(bone, [t.translation] * 31, [q] * 31, [t.scale3d] * 31)
-    unreal.EditorAssetLibrary.save_loaded_asset(seq)
-    return seq
 
 
 REST = {}
+MADE = {}
 
 
-def wear(name, actor):
+def wear(name, actor, film=False):
     """Puts the look on his face; gives back where the camera should stand."""
-    for f in actor.get_components_by_class(unreal.SkeletalMeshComponent):
-        if f.get_name() not in ("Face", "Body"): continue
-        seq = (muscles if f.get_name() == "Face" else neck)(name, f)
-        f.set_editor_property("visibility_based_anim_tick_option", unreal.VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE_AND_REFRESH_BONES)
+    # Setting a property on a figure made from a blueprint makes Unreal build him again, and what was in hand is then a part of nobody: so his parts are asked for anew after it.
+    parts = lambda: [f for f in actor.get_components_by_class(unreal.SkeletalMeshComponent) if f.get_name() in ("Face", "Body")]
+    for i in range(len(parts())): parts()[i].set_editor_property("visibility_based_anim_tick_option", unreal.VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE_AND_REFRESH_BONES)
+    for f in parts():
+        # Made once in a sitting: to make again the look he has on is to delete it from under him, and he is then a part of nobody again.
+        key = (name, f.get_name(), film)
+        if key not in MADE: MADE[key] = muscles(name, f, film) if f.get_name() == "Face" else neck(name, f)
+        seq = MADE[key]
         f.set_update_animation_in_editor(True)
+        if film:
+            # A blueprint's own part does not heed play_animation, and says that it is playing. And it takes up a second look only if it has been put out of the first one's mode.
+            f.set_animation_mode(unreal.AnimationMode.ANIMATION_BLUEPRINT); f.override_animation_data(seq, True, True, 0.2, 1.0); continue
         f.set_animation_mode(unreal.AnimationMode.ANIMATION_SINGLE_NODE)
         f.play_animation(seq, True)
     unreal.log("AYP look %s: %d muscles" % (name, len(curves(LOOKS[name]))))
     return LOOKS[name]["look"]
+
+
+def missed(name, actor):
+    """The muscle that is furthest from where this look puts it, and by how much: nought when he wears it."""
+    i = next(f for f in actor.get_components_by_class(unreal.SkeletalMeshComponent) if f.get_name() == "Face").get_anim_instance()
+    return max((abs(i.get_curve_value("CTRL_expressions_" + k) - v), k) for k, v in curves(LOOKS[name]).items())
 
 
 def held(actor):

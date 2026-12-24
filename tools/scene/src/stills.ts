@@ -5,8 +5,8 @@
 import { wears, type AshbyLook } from "./ashby.ts";
 import type { Look } from "./flagship/words.ts";
 
-export const ASHBY_STILLS = ["ashby-close-plain", "ashby-close-glad", "ashby-close-hurt", "ashby-close-abashed", "ashby-close-wary", "ashby-close-amused", "ashby-close-resolved", "ashby-harbour", "ashby-hands", "ashby-wide", "ashby-room"] as const;
-export const CARROW_STILLS = ["carrow-turning", "carrow-close-plain", "carrow-close-no", "carrow-close-dry", "carrow-close-weighing", "carrow-reading", "carrow-chart", "carrow-hands", "carrow-wide"] as const;
+export const ASHBY_STILLS = ["ashby-close-plain", "ashby-close-glad", "ashby-close-hurt", "ashby-close-abashed", "ashby-close-wary", "ashby-close-amused", "ashby-close-resolved", "ashby-harbour", "ashby-wide", "ashby-room"] as const;
+export const CARROW_STILLS = ["carrow-turning", "carrow-close-plain", "carrow-close-no", "carrow-close-dry", "carrow-close-weighing", "carrow-reading", "carrow-chart", "carrow-wide"] as const;
 
 /** The first of these that has not been seen lately; or of all there are, the one longest unseen. Never the one that is up. */
 export function fresh(want: readonly string[], had: readonly string[], all: readonly string[]): string {
@@ -14,15 +14,15 @@ export function fresh(want: readonly string[], had: readonly string[], all: read
   return want.find((n) => !lately.includes(n)) ?? [...all].filter((n) => !lately.includes(n)).sort((a, b) => had.lastIndexOf(a) - had.lastIndexOf(b))[0]!;
 }
 
-/** What is told of him, before how he looks: his hands, the window, the room. */
+/** What is told of him, before how he looks: the glass he turns, the window, the room. There are no pictures of hands (the user, 2026-12-24). */
 const TOLD: readonly (readonly [RegExp, readonly string[]])[] = [
-  [/turns the glass|moves his glass|puts the glass|same ring|drinks about/, ["ashby-hands", "ashby-close-amused"]],
+  [/turns the glass|moves his glass|puts the glass|same ring|drinks about/, ["ashby-close-amused", "ashby-close-abashed"]],
   [/Saturday is a good way off|counting the ships/, ["ashby-wide", "ashby-room"]],
   [/on the back of/, ["ashby-room", "ashby-close-abashed"]],
 ];
 const LOOKING: Record<AshbyLook, readonly string[]> = {
-  plain: ["ashby-close-plain", "ashby-room"], glad: ["ashby-close-glad", "ashby-close-plain"], abashed: ["ashby-close-abashed", "ashby-hands"], hurt: ["ashby-close-hurt", "ashby-harbour"],
-  wary: ["ashby-close-wary", "ashby-wide"], amused: ["ashby-close-amused", "ashby-hands"], harbour: ["ashby-harbour", "ashby-wide"], resolved: ["ashby-close-resolved", "ashby-hands"],
+  plain: ["ashby-close-plain", "ashby-room"], glad: ["ashby-close-glad", "ashby-close-plain"], abashed: ["ashby-close-abashed", "ashby-room"], hurt: ["ashby-close-hurt", "ashby-harbour"],
+  wary: ["ashby-close-wary", "ashby-wide"], amused: ["ashby-close-amused", "ashby-close-plain"], harbour: ["ashby-harbour", "ashby-wide"], resolved: ["ashby-close-resolved", "ashby-close-plain"],
 };
 export function ashbyStill(lines: readonly string[], had: readonly string[]): string {
   const told = [...lines].reverse().map((l) => TOLD.find(([says]) => says.test(l))?.[1]).find(Boolean);
@@ -30,10 +30,10 @@ export function ashbyStill(lines: readonly string[], had: readonly string[]): st
 }
 
 const SIR_EDMUND: Record<Look, readonly string[]> = {
-  bent: ["carrow-hands", "carrow-wide"], up: ["carrow-close-plain", "carrow-wide"], plain: ["carrow-close-plain", "carrow-wide"], dry: ["carrow-close-dry", "carrow-close-plain"],
-  no: ["carrow-close-no", "carrow-close-weighing"], weighing: ["carrow-close-weighing", "carrow-wide"], reading: ["carrow-reading", "carrow-hands"], chart: ["carrow-chart", "carrow-hands"],
+  bent: ["carrow-reading", "carrow-wide"], up: ["carrow-close-plain", "carrow-wide"], plain: ["carrow-close-plain", "carrow-wide"], dry: ["carrow-close-dry", "carrow-close-plain"],
+  no: ["carrow-close-no", "carrow-close-weighing"], weighing: ["carrow-close-weighing", "carrow-wide"], reading: ["carrow-reading", "carrow-wide"], chart: ["carrow-chart", "carrow-wide"],
 };
-export const carrowStill = (look: Look, had: readonly string[], told = ""): string => fresh([...(had.length ? [] : ["carrow-turning"]), ...(/\bwrites\b|makes a note/.test(told) ? ["carrow-hands"] : []), ...SIR_EDMUND[look]], had, CARROW_STILLS.slice(1));     // he turns from the windows once
+export const carrowStill = (look: Look, had: readonly string[], told = ""): string => fresh([...(had.length ? [] : ["carrow-turning"]), ...(/\bwrites\b|makes a note/.test(told) ? ["carrow-reading"] : []), ...SIR_EDMUND[look]], had, CARROW_STILLS.slice(1));     // he turns from the windows once
 
 /** The pictures themselves, one dissolving into the next, each drawing slowly nearer while it is looked at. */
 export class Album {

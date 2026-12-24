@@ -9,7 +9,8 @@ if [ -n "${FRAMES:-}" ]; then HOW="-ExecCmds=py $(readlink -f "$1")"; else HOW="
 setsid -f "$UE/unreal.sh" "$P" -RenderOffScreen -unattended -nosplash "$HOW" >/dev/null 2>&1 </dev/null
 sleep 4
 while systemctl --user is-active -q unreal-editor.scope && [ $(( $(date +%s)-t )) -lt "${2:-100}" ]; do sleep 1; done
-grep -aE 'AYP|LogPython: (Error|Warning)|LogMetaHumanAuth.*[Ff]ail|: Error: |Fatal' "$LOG" | cut -c1-260 | tail -40
+N=$(grep -ac 'Failed to allocate Device Memory' "$LOG"); [ "$N" -gt 0 ] && echo "THE CARD WAS FULL: $N times Unreal could not have the memory it asked for"
+grep -aE 'AYP|LogPython: (Error|Warning)|LogMetaHumanAuth.*[Ff]ail|: Error: |Fatal' "$LOG" | cut -c1-260 | tail -${SAY:-40}
 systemctl --user is-active -q unreal-editor.scope && echo "STILL RUNNING after ${2:-100} s"
 S=$(ls -t "$UE"/logs/unreal-editor-*.log | head -1)
 awk '{for(i=1;i<=NF;i++){split($i,a,"=");if(a[1]=="unreal_MB"&&a[2]>m)m=a[2];if(a[1]=="stalled%"&&a[2]>s)s=a[2];if(a[1]=="card_MB"&&a[2]>c)c=a[2]}} /CLOSING/{print} END{print "peak: memory",m,"MB, stalled",s+0"%, card",c,"MB"}' "$S"

@@ -13,7 +13,7 @@ SHOTS = json.load(open(HERE + "/../shots.json"))
 # How strong each light is and its colour, in the room; and by how much of that he is lit, Unreal's lamps not being the room's.
 ROOM = {"inn": dict(sky=(2.4, (.78, .87, 1)), sun=(.8, (1, .66, .36)), fire=(.55, (1, .60, .34)), candle=(3, (1, .60, .30))),
         "flagship": dict(sky=(4.2, (.86, .94, 1)), sun=(.9, (1, .74, .45)), water=(3, (.9, 1, .96)), lamp=(7, (1, .58, .28)), candle=(7, (1, .58, .28)))}
-HIM = {"inn": dict(sky=.17, sun=.35, fire=.35, candle=.95), "flagship": dict(sky=.10, sun=1, lamp=.07)}
+HIM = {"inn": dict(sky=.17, sun=.35, fire=.35, candle=.40), "flagship": dict(sky=.10, sun=1, lamp=.15)}
 
 # How bright the harbour is through the glass.
 PANES = {"inn": 1.0, "flagship": 2.0}
@@ -62,7 +62,8 @@ for n in names.split(","):
     s = SHOTS[n]; r = exr(f"{folder}/room/{n}.exr"); h, w = r["alpha"].shape; light = ROOM[s["room"]]
     alb, nor = o.run(np.clip(r["albedo"], 0, 1)), o.run(r["normal"])
     pic = sum(np.maximum(o.run(r["groups"][g], alb, nor, True), 0) * k * np.array(c, np.float32) for g, (k, c) in light.items() if g in r["groups"])
-    al = np.clip(o.run(np.repeat(r["alpha"][..., None], 3, -1)), 0, 1); pic = pic + (1 - al) * beyond(s, h, w, n)
+    # One mask for all three colours, and what is all but solid is solid: the denoiser gives it in steps, not the same in each, and seven times as bright as the wall the harbour drew them there in green.
+    al = np.clip((o.run(np.repeat(r["alpha"][..., None], 3, -1)).mean(-1, keepdims=True) - .01) / .98, 0, 1); pic = pic + (1 - al) * beyond(s, h, w, n)
     if s.get("man") and not os.environ.get("EMPTY"):
         away = flat(f"{folder}/man/{n}.away.exr").mean(-1); a = np.clip(1 - away / np.percentile(away, 99), 0, 1)[..., None]
         skin = lambda c: np.array(c, np.float32) ** .38      # his lamps are the room's, less coloured: skin is red enough of itself

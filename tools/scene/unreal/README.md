@@ -14,6 +14,8 @@ for still pictures. The game does not use Unreal, and nothing of Epic's is in th
   held out, tears the sleeve and is not used.)
 - `sitting.py`: pictures him from the very place the player's eye is in a room of `../blender/shots`, a picture for each light and one of his outline. `sat.py` makes
   arrays of those, and with `--page` the pictures the page shows; `lay.py` tries him in the room, and finds what stands before him.
+- `cine.py`: has him built as Epic builds a figure for film, with his skin at 8k (`MAN=Ashby SKIN=8k`). About four minutes and up to 25 GB of memory. `film.py`: that figure in the studio,
+  and the path tracer; what must be set for them is told there. `portrait.py` and `beside.py`: one face by several ways, laid side by side.
 - `rig.py`: gives a face its rig and its fine skin from Epic's service. It needs the Epic sign-in, made once by hand.
 
     FRAMES=1 MAN=Ashby BUILD=1 OUT=/some/folder FACES=/Game/Ashby/Ashby ./job.sh studio.py
@@ -35,16 +37,17 @@ give him years without making him old; "a bit more red-mottled skin (just a bit)
 
 The stills of the talks (`docs/design/the-stills.md`; the list is `../shots.json`), from the start. `W` is `~/.local/opt/unreal/work`, `S` is `../raw/stills`, and `ONLY=name,name` takes some of them:
 
-    for p in lap gloves; do WORK=$W POSE=$p blender -b --factory-startup -P coat/coat.py -- Ashby lieutenant; done
+    for p in lap; do WORK=$W POSE=$p blender -b --factory-startup -P coat/coat.py -- Ashby lieutenant; done
     for p in writing listening standing; do WORK=$W POSE=$p blender -b --factory-startup -P coat/coat.py -- Carrow admiral; done
     (cd ../blender; blender -b --factory-startup -P render.py -- inn $S/room/<name>.exr --view <name> --state man,lap --spp 64 --scale 0.75      # each room
                     blender -b --factory-startup -P render.py -- inn $S/him/<name>.exr --view <name> --state man,lap,only --spp 4 --scale 0.75)   # and him, if it says `front`
-    CLOTHS=1 SHOTS=../shots.json ROOM=inn FRAMES=1 SIZE=1440 MAN=Ashby OUT=$S/man COATS=$W ./job.sh sitting.py 400      # and ROOM=inn-gloves; and MAN=Carrow with ROOM=flagship and flagship-turning
+    TRACE=450 SHOTS=../shots.json ROOM=inn FRAMES=1 SIZE=1080 MAN=Ashby OUT=$S/man COATS=$W ./job.sh sitting.py 3400      # and MAN=Carrow with ROOM=flagship and flagship-turning
     npx tsx ../panes.ts                                                          # the harbour in the windows
     blender -b --factory-startup -P still.py -- $S <name>,<name>                 # developed
-    blender -b --factory-startup -P wash.py -- $S <name>,<name>                  # the free finish
+    (cd ..; npx tsx paint.ts paintings.json <name>,<name>)                      # the finish: it costs money, about 7 cents a picture
 
-Never render the rooms while Unreal is open: the card has not the memory for both.
+The project for film is `projects/Portrait` (`AYP_PROJECT`), a copy of the first with ray tracing and path tracing switched on. Never render the rooms on the card while Unreal is open: it has
+not the memory for both. On the processor (`CUDA_VISIBLE_DEVICES=`) they can go on together.
 
 Sir Edmund on his feet in the live cabin: `SITS=standing:plain ROOM=flagship-standing MAN=Carrow SIZE=2160`, then `sat.py`, `lay.py -- --before ... 2.95` over the view
 `standing` with `--state ""` and `--state man,standing,only`, and `WHO=Carrow COLLAR=0.23` with `sat.py -- --page <arrays> ../public/carrow-standing 0,0,1.2 -0.38,3.35,0.96 34 3.35`.

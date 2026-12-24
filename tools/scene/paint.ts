@@ -2,8 +2,8 @@
  * Has a staged still (shots.json, unreal/still.py) finished by OpenAI's image model, as the inn was (docs/design/the-stills.md).
  *   npx tsx tools/scene/paint.ts <job.json> [name,name]
  * The job: { "out": folder, "quality": "high", "size": "2048x1152", "pictures": { name: { "prompt": words, "from": [the still first, then what it is to be like] } } }
- * IT COSTS MONEY: the user allowed $20 for the night of 2026-12-23, and it stops there, by the ledger in raw/stills/spent.jsonl. The key is read from the file
- * the user named, and is never printed or kept.
+ * IT COSTS MONEY (about 7 cents a picture): the user, 2026-12-24, "now you can use the model regularly". It stops at LIMIT in all, by the ledger in
+ * raw/stills/spent.jsonl; ask before raising that. The key is read from this folder's credentials/env.production, where the user put it, and is never printed or kept.
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -21,7 +21,7 @@ export function cost(u: Usage | undefined): number {
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 export const mayPaint = (spent: readonly number[], now: number): boolean => sum(spent) + (now + 1) * WORST <= LIMIT + 1e-9;
 
-const KEYS = "/home/steve/dev/at-your-peril/credentials/env.production", HERE = dirname(fileURLToPath(import.meta.url)), LEDGER = join(HERE, "raw/stills/spent.jsonl");
+const KEYS = join(dirname(fileURLToPath(import.meta.url)), "../../credentials/env.production"), HERE = dirname(fileURLToPath(import.meta.url)), LEDGER = join(HERE, "raw/stills/spent.jsonl");
 const MODEL = "gpt-image-2.6-sunburst";
 interface Job { out: string; quality?: string; size?: string; pictures: Record<string, { prompt: string; from: string[] }> }
 interface Answer { data?: { b64_json?: string }[]; usage?: Usage; error?: { message?: string } }

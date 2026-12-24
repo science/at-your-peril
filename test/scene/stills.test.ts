@@ -10,8 +10,8 @@ const at = (id: keyof typeof MOMENTS, had: string[] = [], s: Partial<TalkState> 
 const shots = JSON.parse(readFileSync(new URL("../../tools/scene/shots.json", import.meta.url), "utf8")) as Record<string, { man: string }>;
 
 describe("the still for a moment", () => {
-  it("shows what is being told: his hands as he turns the glass, his face at the window as he speaks of the flagship, the room when he is thinking", () => {
-    expect(at("doubt")).toBe("ashby-hands");
+  it("shows what is being told: his doubt as he turns the glass, his face at the window as he speaks of the flagship, the room when he is thinking", () => {
+    expect(at("doubt")).toBe("ashby-close-amused");
     expect(at("offer")).toBe("ashby-harbour");
     expect(at("caught")).toBe("ashby-close-hurt");
     expect(at("opinion")).toBe("ashby-close-resolved");
@@ -28,11 +28,14 @@ describe("the still for a moment", () => {
     let had = ["carrow-turning"]; for (let i = 0; i < 24; i++) had = [...had, carrowStill((["up", "chart", "no", "dry"] as Look[])[i % 4]!, had)];
     expect(had.filter((n) => n === "carrow-turning")).toHaveLength(1);
   });
-  it("shows Sir Edmund's hands when he is told of as writing, unless they are up already", () => {
-    expect(carrowStill("dry", ["carrow-turning"], REPLIES.yard.well.words)).toBe("carrow-hands");
-    expect(carrowStill("plain", ["carrow-turning"], REPLIES.credits.civil.words)).toBe("carrow-hands");
-    expect(carrowStill("dry", ["carrow-hands"], REPLIES.yard.well.words)).toBe("carrow-close-dry");
+  it("shows Sir Edmund over his papers when he is told of as writing, unless he is so already", () => {
+    expect(carrowStill("dry", ["carrow-turning"], REPLIES.yard.well.words)).toBe("carrow-reading");
+    expect(carrowStill("plain", ["carrow-turning"], REPLIES.credits.civil.words)).toBe("carrow-reading");
+    expect(carrowStill("dry", ["carrow-reading"], REPLIES.yard.well.words)).toBe("carrow-close-dry");
     expect(carrowStill("no", ["carrow-turning"], REPLIES.reasons.well.words)).toBe("carrow-close-no");
+  });
+  it("has no picture of hands (the user, 2026-12-24: \"stay away from hands entirely in our shots\")", () => {
+    expect([...ASHBY_STILLS, ...CARROW_STILLS, ...Object.keys(shots)].filter((n) => /hand/.test(n))).toEqual([]);
   });
   it("is always one that is staged, of the right man", () => {
     for (const n of ASHBY_STILLS) expect(shots[n]?.man, n).toBe("Ashby");

@@ -2,14 +2,16 @@
 ../blender/shots. There is one picture for each light of that room, on nothing, so that the page can lay him in and light him as it lights the room.
   MAN=Carrow  ROOM=flagship  OUT=folder  COATS=folder  SITS=writing:bent,writing:up,listening:plain,...   SIZE=pixels high (1440)
   SHOTS=../shots.json: instead, the stills of that list which are of MAN in ROOM, each from its own camera and 16 to 9 (ONLY=name,name for some of them); it writes <name>.<light>.exr.
+  TRACE=600: the figure built for film (cine.py), path traced with so many samples to a light (film.py): about a minute and a half a light at 1440. Without it, the quick figure
+  and the quick renderer, as the men of the live rooms were taken.
 It writes <pose>-<look>.<light>.exr (linear) and .away.exr, white wherever he is not. sat.py makes the page's pictures of them."""
 import json, math, os, sys, time, traceback, unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import people as cast, faces as looks_book, wardrobe
+import film, people as cast, faces as looks_book, wardrobe
 
 V = unreal.Vector
-who, out, tall = os.environ["MAN"], os.environ["OUT"], int(os.environ.get("SIZE", "1440"))
+who, out, tall, traced = os.environ["MAN"], os.environ["OUT"], int(os.environ.get("SIZE", "1440")), int(os.environ.get("TRACE", "0"))
 stills = json.load(open(os.environ["SHOTS"])) if os.environ.get("SHOTS") else {}
 stills = {n: s for n, s in stills.items() if s["man"] == who and s.get("from", s["room"]) == os.environ.get("ROOM", "flagship") and (not os.environ.get("ONLY") or n in os.environ["ONLY"].split(","))}
 sits = [({"turning": "standing"}.get(s["pose"], s["pose"]), s["look"], n) for n, s in stills.items()] or [(*s.split(":"), None) for s in os.environ["SITS"].split(",")]
@@ -66,10 +68,12 @@ class Sitting:
         self.handle = unreal.register_slate_post_tick_callback(self.tick)
 
     def begin(self):
-        self.face = unreal.load_asset(f"/Game/{who}/{who}")
-        if not people.try_add_object_to_edit(self.face): raise RuntimeError("cannot edit " + who)
-        self.actor = people.spawn_meta_human_actor(self.face)
-        people.assemble_for_preview(self.face)
+        if traced: self.actor = film.spawn(actors, who, cast.FILM_HAIR, cast.FILM_BROWS)
+        else:
+            self.face = unreal.load_asset(f"/Game/{who}/{who}")
+            if not people.try_add_object_to_edit(self.face): raise RuntimeError("cannot edit " + who)
+            self.actor = people.spawn_meta_human_actor(self.face)
+            people.assemble_for_preview(self.face)
         self.lights = {k: [lamp(*l) for l in room[k]] for k in LIGHTS}
         # The sheet behind him, bright of itself, for his outline.
         m = unreal.load_asset("/Game/Wardrobe/M_sheet")
@@ -95,6 +99,7 @@ class Sitting:
         for k, v in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL, auto_exposure_bias=8.5, bloom_intensity=0.0, vignette_intensity=0.0, film_grain_intensity=0.0).items():
             p.set_editor_property("override_" + k, True); p.set_editor_property(k, v)
         c.post_process_settings = p
+        if traced: film.ready(world, c)
 
     def behind(self, eye, at):
         """The sheet stood square on the far side of him from the camera."""
@@ -110,6 +115,7 @@ class Sitting:
         for k, v in dict(dynamic_global_illumination_method=unreal.DynamicGlobalIlluminationMethod.NONE if off else unreal.DynamicGlobalIlluminationMethod.LUMEN, reflection_method=unreal.ReflectionMethod.NONE if off else unreal.ReflectionMethod.LUMEN).items():
             p.set_editor_property("override_" + k, True); p.set_editor_property(k, v)
         self.shot.post_process_settings = p
+        if traced: film.trace(world, self.shot, 160 if off else traced, 0 if off else 24)      # his outline wants no light but the sheet's own
 
     def tick(self, _):
         try:
@@ -117,8 +123,10 @@ class Sitting:
             if self.n > 4 or self.phase != "start": self.shot.capture_scene()
             if self.phase == "start":
                 if self.n == 1: self.began = time.time(); self.begin()
-                if self.n == 3: cast.dress(self.face)
+                if self.n == 3 and not traced: cast.dress(self.face)
                 if self.n == 4: self.light("sky")
+                if self.n == 5 and traced:      # seen close first: his hair is fetched as fine as he is near, and it stays so when the camera goes back
+                    eye, at = V(0, 62, 170), V(0, 0, 168); self.cam.set_actor_location_and_rotation(eye, unreal.MathLibrary.find_look_at_rotation(eye, at), False, False)
                 if self.n > 40 and time.time() - self.began > 16: self.phase, self.n = "next", 0
             elif self.phase == "next":
                 if not self.queue:
@@ -126,6 +134,8 @@ class Sitting:
                 pose, self.look, self.still = self.queue.pop(0)
                 if self.still:
                     s = stills[self.still]; eye, at = (here([c * 100 for c in s[k]]) for k in ("eye", "at"))
+                    if traced and "stop" in s:      # a close picture framed on the quick figure, whose neck was too long by this: he sits so much higher, and nothing shows it
+                        low = V(0, 0, film.LONG[who] - film.RISE.get(who, 0)); eye, at = eye - low, at - low
                     # The sheet stands square behind him from wherever he is taken.
                     self.behind(eye, at)
                     self.cam.set_actor_location_and_rotation(eye, unreal.MathLibrary.find_look_at_rotation(eye, at), False, False)
@@ -133,16 +143,23 @@ class Sitting:
                 if pose != self.pose:
                     for a in self.clothes: actors.destroy_actor(a)
                     self.clothes, self.pose = wardrobe.on(self.actor, self.coats[pose], actors), pose
-                looks_book.wear(self.look, self.actor)
-                self.left = list(PASSES); self.phase, self.n, self.settle = "pass", 0, 60 if self.taken else 400; self.taken = True      # the first of a run waits for his hair
+                if traced and not film.NECK: film.stand(self.actor, who)
+                looks_book.wear(self.look, self.actor, bool(traced))
+                self.left = list(PASSES); self.phase, self.n, self.settle = "pass", 0, (traced + 100 if self.taken else traced + 260) if traced else 60 if self.taken else 400; self.taken, self.since = True, time.time()      # the first of a run waits for his hair
             else:
                 if self.n == 1: self.light(self.left[0])
+                if traced and self.left[0] == LIGHTS[0] and self.n in (30, 60): film.stand(self.actor, who)
+                if traced and self.left[0] == LIGHTS[0] and self.n == 61:
+                    off, muscle = looks_book.missed(self.look, self.actor)
+                    if off > .03: raise RuntimeError(f"he does not wear the look {self.look}: {muscle} is out by {off:.2f}")
+                if traced and time.time() - self.since > 400: raise RuntimeError("too slow: is the card full?")
                 if self.n >= self.settle:
                     k = self.left.pop(0); name = f"{self.still or self.pose + '-' + self.look}.{k}.exr"
                     unreal.RenderingLibrary.export_render_target(world.get_editor_world(), self.target, out, name)
                     unreal.log("AYP " + name)
                     if not self.left: unreal.log("AYP head held %.0f degrees from rest" % looks_book.held(self.actor))
-                    self.n, self.settle = 0, 40
+                    if traced: unreal.log("AYP in %.0f s" % (time.time() - self.since)); self.since = time.time()
+                    self.n, self.settle = 0, (200 if self.left[:1] == ["away"] else traced + 10) if traced else 40
                     if not self.left: self.phase = "next"
         except Exception:
             unreal.log_error("AYP " + traceback.format_exc().replace("\n", " | "))

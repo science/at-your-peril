@@ -20,6 +20,9 @@ PEOPLE = {
 WHO = os.environ.get("MAN", "Ashby")
 HIM = PEOPLE[WHO]
 FOLDER, HAIR, RED = f"/Game/{WHO}/", HIM["colour"], HIM["red"]
+# Traced, hair is lighter and redder than the quick renderer has it.
+FILM_HAIR = {**HAIR, **{"Ashby": {"Melanin": 0.74, "Redness": 0.0}, "Carrow": {"Redness": 0.0}}.get(WHO, {})}
+FILM_BROWS = {**FILM_HAIR, **{"Carrow": {"Melanin": 0.45, "Whiteness": 0.30}}.get(WHO, {})}      # an old man's brows keep their colour longer than his head
 MEN = {WHO: HIM}
 if os.environ.get("TRY"):      # TRY=0,0.5,1 makes him once for each strength of weather
     MEN = {"%s_w%s" % (WHO, w.replace(".", "")): dict(HIM, weather=float(w)) for w in os.environ["TRY"].split(",")}
@@ -39,6 +42,26 @@ def key_of(man, slot, item):
     return man.internal_collection.try_add_item_from_wardrobe_item(slot, unreal.load_asset(GROOMS + item))
 
 
+def redden(skin, w):
+    """The sea's red in his face, at strength w: each part of it, and the mottling: broken colour, faint, and brown as much as red. At 8k, and lit so that the pores
+    show, the first of it (0.30 strong, saturation 0.75, tone 0.30) was a rash; what had passed for a bloom was the blur of a coarse skin."""
+    accents = skin.accents
+    for part, far in RED.items():
+        region = accents.get_editor_property(part)
+        region.redness, region.saturation, region.lightness = 0.5 + 0.5 * far * w, 0.5 + 0.15 * far * w, 0.5 - 0.10 * far * w
+        accents.set_editor_property(part, region)
+    skin.accents = accents
+    spots = skin.freckles
+    spots.mask = unreal.MetaHumanCharacterFrecklesMask.TYPE3 if w else unreal.MetaHumanCharacterFrecklesMask.NONE
+    spots.density, spots.strength, spots.saturation, spots.tone_shift = 0.45, 0.12 * w, 0.45, 0.55
+    skin.freckles = spots
+
+
+def weather(man, w):
+    """Another strength of it, on a man already made and open to be edited."""
+    skin = man.get_editor_property("skin_settings"); redden(skin, w); people.commit_skin_settings(man, skin)
+
+
 def build_one(name, how, parts):
     path = FOLDER + name
     if assets.does_asset_exist(path): assets.delete_asset(path)
@@ -54,16 +77,7 @@ def build_one(name, how, parts):
         own.face_texture_index, own.roughness = his.face_texture_index, 1.06
         own.u, own.v = how["tone"]
         skin.skin = own
-        w, accents = how["weather"], skin.accents
-        for part, far in RED.items():
-            region = accents.get_editor_property(part)
-            region.redness, region.saturation, region.lightness = 0.5 + 0.5 * far * w, 0.5 + 0.30 * far * w, 0.5 - 0.10 * far * w
-            accents.set_editor_property(part, region)
-        skin.accents = accents
-        if w:      # the mottling: broken colour, faint, and red more than brown
-            spots = skin.freckles
-            spots.mask, spots.density, spots.strength, spots.saturation, spots.tone_shift = unreal.MetaHumanCharacterFrecklesMask.TYPE3, 0.55, 0.30 * w, 0.75, 0.30
-            skin.freckles = spots
+        redden(skin, how["weather"])
         people.commit_skin_settings(man, skin)
         worn = man.internal_collection.default_instance
         none = unreal.MetaHumanPaletteItemKey()
