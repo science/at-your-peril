@@ -1,0 +1,21 @@
+{
+ "out": "raw/stills/panes-painted",
+ "quality": "high",
+ "size": "1536x1024",
+ "pictures": {
+  "pane-day": {
+   "prompt": "The first picture is a piece of a finished oil painting, much enlarged: one pane of an old window and the frame about it, with a harbour beyond. Paint into that pane the great ship of the second picture, lying at anchor: a British two-decked ship of the line of 1797, of the same build and seen from the same side, with exactly three masts and no more, her sails furled on their yards, a small plain red flag at the head of her aftermost mast. She is whole, and inside the pane with a little water on each side of her; her hull is about four fifths as wide as the pane, and stands in the water a little below the middle of it. She is half a mile off in haze and seen through old glass: soft, in the painting's own brushwork and colours, with only as much detail as could be seen from there. She has the light of the low sun behind her, so that this side of her is mostly in shadow, with her two pale bands just to be made out. The frame, the bars, the hills, the sky, the water and the roofs stay exactly where and as they are. Add nothing else: no other ship, no people, no writing, no border.",
+   "from": [
+    "raw/stills/ref/pane-day.png",
+    "raw/stills/ref/ramillies.png"
+   ]
+  },
+  "pane-dusk": {
+   "prompt": "The first picture is a piece of a finished oil painting, much enlarged: one pane of an old window and the frame about it, with a harbour beyond. Paint into that pane the great ship of the second picture, lying at anchor: a British two-decked ship of the line of 1797, of the same build and seen from the same side, with exactly three masts and no more, her sails furled on their yards, a small plain red flag at the head of her aftermost mast. She is whole, and inside the pane with a little water on each side of her; her hull is about four fifths as wide as the pane, and stands in the water a little below the middle of it. She is half a mile off in haze and seen through old glass: soft, in the painting's own brushwork and colours, with only as much detail as could be seen from there. It is after sunset and nearly dark: she is a dark shape against the last grey of the water, and her stern windows, at her left end, and one lantern above them are lit, small and warm. Do not make the picture lighter. The frame, the bars, the hills, the sky, the water and the roofs stay exactly where and as they are. Add nothing else: no other ship, no people, no writing, no border.",
+   "from": [
+    "raw/stills/ref/pane-dusk.png",
+    "raw/stills/ref/ramillies.png"
+   ]
+  }
+ }
+}

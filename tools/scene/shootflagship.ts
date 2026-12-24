@@ -29,8 +29,8 @@ if (!answers) {
     if (await page.isVisible("#on")) break;
     await page.keyboard.press(k); await page.waitForTimeout(1500); await snap(`0${i + 2}-after-${k}`);
   }
-  await page.waitForTimeout(3500); await snap("it-ends");
-  const over = await page.evaluate(() => (window as any).cabin.album.showing); if (over) errors.push(`it does not end in the live room: ${over} is still up`);
+  await page.waitForTimeout(8500); await snap("it-ends");
+  const over = await page.evaluate(() => (window as any).cabin.album.showing); if (over !== "carrow-orders") errors.push(`it does not end on the cabin with the orders on the table: ${over}`);
   const t = await page.evaluate(() => { const t = (window as any).cabin.talk; return { stage: t.stage, opinion: t.opinion, patience: t.patience, gifts: t.gifts, ashby: t.ashby }; });
   console.log(JSON.stringify(t)); if (t.stage !== "orders") errors.push("it did not come to the orders");
 }

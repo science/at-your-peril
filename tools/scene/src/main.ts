@@ -22,7 +22,9 @@ import { type StrokeFont } from "./pen.ts";
 import { lamps, LIGHTS, Plate, type Light } from "./plate.ts";
 import { goingFrom } from "./going.ts";
 import { photograph, type Place } from "./panes.ts";
-import { Album, ASHBY_STILLS, ashbyStill } from "./stills.ts";
+import { Album } from "./album.ts";
+import { OPENINGS } from "./openings.ts";
+import { ASHBY_ROOMS, ASHBY_STILLS, ashbyStill, glassAt, isHim } from "./stills.ts";
 import { onHim, outline, sitter } from "./sitter.ts";
 import { CabinSound } from "./sound.ts";
 import { ease, fitted, flicker, held, pictureOf, plumb, roll } from "./view.ts";
@@ -78,7 +80,9 @@ const nameOf = (v: View) => (inInn() ? `inn-${v}${v === "wide" && table ? `-${ta
  * Each view in a picture made real by other means from this very view (docs/design/scenes-in-pictures.md, "Finished pictures over the rendered room"),
  * lit as this one's lights are lit just now. The page goes on without one where there is none.
  */
-const { finished: MIXED, ashby: ASHBY, stills: STILLS } = lookOf(query), album = STILLS ? new Album("stills") : null;
+const { finished: MIXED, ashby: ASHBY, stills: STILLS } = lookOf(query), album = STILLS ? new Album("stills", $("room")) : null;
+/** Whether the painting that is up is one of the whole room, made from the talk's own eye: what is in it can be pointed at. */
+const roomUp = (): boolean => (ASHBY_ROOMS as readonly string[]).includes(album?.showing ?? "");
 interface From { at: [number, number, number]; yaw: number; pitch: number; fov: number; aspect: number }
 /** Where the wide ones were taken from (their plates are bands of a sphere); the near ones, from just where their plates were. */
 const MIX_FROM: Record<string, From> = { evening: { at: [0, 0.3, 1.17], yaw: 0, pitch: -15, fov: 53.7224, aspect: 16 / 9 }, inn: { at: [0, 0, 1.2], yaw: 6, pitch: -4, fov: 44, aspect: 16 / 9 } };
@@ -422,8 +426,8 @@ async function show(was: string | null): Promise<void> {
     hours.set(frame, was === null);
     $("place").textContent = was === null ? frame.place : ""; rest(-4);
     document.body.classList.add("talking"); document.body.classList.toggle("light", hours.hour < 16.7);
-    // It opens in the room; from his first answer on it is told in stills, and his going is told in the room again.
-    if (album) { if (was === null) album.ready(ASHBY_STILLS); else if (!frame.end) void album.show(ashbyStill(frame.said ?? frame.lines, album.had)); }
+    // It opens on the room; from his first answer on it goes from still to still, and his going is told by the room without him.
+    if (album) { if (was === null) album.ready([...ASHBY_STILLS, ...ASHBY_ROOMS]); else if (!frame.end) void album.show(ashbyStill(frame.said ?? frame.lines, album.had)); }
     if (frame.end) { parting(); return; }
     harbourAs(frame.harbour); talk.said(frame);
     const t = table; table = first();
@@ -478,6 +482,16 @@ function parting(): void {
   $("stand").hidden = true;
   // He is gone as it is told, and the table is as he left it.
   table = end;
+  if (album) {
+    const first = said.slice(0, goingFrom(said)); let hurried = false;
+    talk.said({ ...last, said: first }); fit(); onward("Go on", () => { onward(null); hurried = true; });
+    void (async () => {
+      for (let s = 0; s < Math.min(14, 2.5 + first.join(" ").length / 24) && !hurried; s += 0.25) await pause(0.25);
+      onward(null); if (spying) await spyPainted(false);
+      await album.show(`inn-${end}`, 2.6); await pause(first.length < said.length ? 1.4 : 0); talk.said(last); fit(); await goTo("wide", 0.05); afterwards(end);
+    })();
+    return;
+  }
   seated = view === "wide" && !!ishim;
   if (!seated) { talk.said(last); fit(); if (view === "wide") void goTo("wide", 1.6); afterwards(end); return; }
   // Drawn in his chair, he is not melted out of it, nor told of as standing while he sits: what he says is read, or hurried; it is dark for a moment; and his going is told beside the empty chair.
@@ -500,16 +514,19 @@ function afterwards(end: NonNullable<SceneFrame["end"]>): void {
     void (async () => {
       const there = end === "flag" || end === "stay";
       await load(nameOf("wide"));
-      await dark(1, 1.6);
+      if (spying) await spyPainted(false);
+      if (album) { await album.dark(1, 1.6); film.u.uDark.value = 1; } else await dark(1, 1.6);
       harbourAs(frame.harbour, 16); hours.pass(there ? 17.4 : 18.3);
       document.body.classList.add("after");
       lines(); $("place").textContent = "";
       from = null; now = undefined as unknown as Plate;
       await goTo(there ? "window" : "wide"); atWindow(there);
-      await dark(0, 2.4);
+      // What they do in the harbour is seen as it happens, from the window; the room at dusk is a painting too.
+      if (album && !there) { await album.show(`inn-${end}-dusk`, 0.05); await pause(0.1); album.again(); await album.dark(0, 2.4); }
+      else { if (album) { album.hide(0); await album.dark(0, 0.01); } await dark(0, 2.4); }
       await pause(there ? 2.6 : 2);
       lines(...frame.lines);
-      onward("Another talk", () => { const all = ["named", "praised", "leftout", "blamed", "unprinted"]; location.search = `?talk=${all[(all.indexOf(meeting ?? "named") + 1) % all.length]}${MIXED ? "" : "&look=plain"}${STILLS ? "&ashby=3" : ASHBY ? "&ashby=1" : ""}`; }, 4);
+      onward("Another talk", () => { const all = ["named", "praised", "leftout", "blamed", "unprinted"]; location.search = `?talk=${all[(all.indexOf(meeting ?? "named") + 1) % all.length]}${MIXED ? "" : "&look=plain"}${ASHBY ? "&ashby=1" : MIXED && !STILLS ? "&ashby=0" : ""}`; }, 4);
     })();
   });
 }
@@ -540,7 +557,7 @@ function wayTo(id: string): THREE.Vector3 | null {
   const w = of.get(id)!;
   return w && behindHim(w) && id !== "glass" ? null : w;
 }
-const seenAt = (way: THREE.Vector3) => { const v = tmp.copy(way).multiplyScalar(2).add(camera.position).project(camera); return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight, ahead: v.z < 1 }; };
+const seenAt = (way: THREE.Vector3) => { const v = tmp.copy(way).multiplyScalar(2).add(camera.position).project(camera), p = !spying && roomUp() ? album!.inWindow((v.x + 1) / 2, (1 - v.y) / 2) : null; return p ? { ...p, ahead: v.z < 1 } : { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight, ahead: v.z < 1 }; };
 /** Round the things in the room by the arrows, from left to right. */
 function step(by: number): void {
   const all = frame.things.flatMap((t) => { const w = (view !== "window" || AT_WINDOW.has(t.id)) && (!spying || SHIPS.has(t.id)) ? wayTo(t.id) : null, p = w && (spying ? { x: w.x * 1e4, y: 1, ahead: true } : seenAt(w)); return p && p.ahead && (spying || p.x > 0) && p.y > 0 && (spying || p.x < innerWidth) && p.y < innerHeight ? [{ id: t.id, x: p.x }] : []; }).sort((a, b) => a.x - b.x);
@@ -551,8 +568,11 @@ function step(by: number): void {
 let lately = "";
 function label(words: string, x: number, y: number): void { const l = $("label"); if (l.textContent !== words) l.textContent = words; l.style.opacity = words ? "1" : "0"; if (words) { const half = l.offsetWidth / 2 + 12; l.style.left = `${Math.max(half, Math.min(innerWidth - half, x))}px`; l.style.top = `${y}px`; } }
 function thingAt(x: number, y: number): string | null {
-  if (!lookable() || spying || !settled()) return null;
-  caster.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
+  if (spying) return null;
+  const p = album?.showing ? album.inPicture(x, y) : null;
+  if (p && !roomUp()) return !frame.end && glassAt(album!.showing!, p) ? "spyglass" : null;
+  if (!lookable() || !(p || settled()) || (p && album!.showing === "ashby-inn" && isHim(p))) return null;
+  caster.setFromCamera(p ? new THREE.Vector2(p.x * 2 - 1, 1 - p.y * 2) : new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
   const way = caster.ray.direction;
   if (behindHim(way)) return null;
   const got = now.at(way), hit = got === "telescope" ? "spyglass" : got;
@@ -570,8 +590,9 @@ function thingAt(x: number, y: number): string | null {
 async function look(id: string): Promise<void> {
   const t = frame.things.find((x) => x.id === id);
   if (!t) return;
+  if (id === "spyglass" && album?.showing) { void spyPainted(true); return; }
   if (id === "spyglass" && view === "window") { void spy(true); return; }
-  if (inInn()) { if (id === "window") { await goTo("window", 2.6); atWindow(true); return; } tell(t.words); return; }
+  if (inInn()) { if (id === "window" && !album) { await goTo("window", 2.6); atWindow(true); return; } tell(t.words); return; }
   if (id === "list" && frame.list?.length) { $("label").style.opacity = "0"; void takeUp(t.words); return; }
   lines(t.words);
   $("label").style.opacity = "0";
@@ -586,7 +607,7 @@ function tell(words: string, seconds = 7): void { $("aside").textContent = curle
 
 /** The landlord's glass, at the window: the harbour some six times nearer, in a round field that goes where he points it. */
 let spying = false;
-const AT_WINDOW = new Set([...SHIPS, "spyglass"]), lookable = (): boolean => !!now && moved >= 1 && (view === "wide" ? inInn() || frame.beat === "about" : view === "window" && inInn());
+const AT_WINDOW = new Set([...SHIPS, "spyglass"]), lookable = (): boolean => !!now && moved >= 1 && (view === "wide" ? inInn() || frame.beat === "about" : view === "window" && inInn()) && (!album?.showing || spying || roomUp());
 const aim = { yaw: 6, pitch: -4, told: "", since: 0, held: true }, GLASS = { fov: 7.6, yaw: [-29, 27], pitch: [-9.5, 3] } as const;
 async function spy(up: boolean): Promise<void> {
   if (up === spying || view !== "window" || moved < 1 || $("spy").hidden) return;
@@ -600,7 +621,23 @@ async function spy(up: boolean): Promise<void> {
   $("spy").textContent = up ? "Put the glass down" : "Take up the glass"; $("spy").hidden = false;
   await dark(0, 0.5);
 }
-$("spy").onclick = () => { void spy(!spying); };
+/** The same from the painting of the room, by the glass that lies on its sill: it goes to his eye, and the harbour in it is alive (the user, 2026-12-24). */
+let raising = false;
+async function spyPainted(up: boolean): Promise<void> {
+  if (up === spying || raising || !album?.showing) return;
+  raising = true;
+  try {
+    const t = over && SHIPS.has(over) ? over : seen === "quiet" ? "sloop" : "flagship";
+    if (up) { await album.dark(1, 0.35); album.aside(true); film.u.uDark.value = 1; } else await dark(1, 0.3);
+    label("", 0, 0); $("aside").textContent = ""; picked = over = null; from = null; now = undefined as unknown as Plate;
+    await goTo(up ? "window" : "wide"); spying = up;
+    document.body.classList.toggle("standing", up); document.body.classList.toggle("spying", up); film.u.uSpy.value = up ? 1 : 0; $("spy").textContent = "Put the glass down"; $("spy").hidden = !up;
+    if (up) { draw(0.01); const w = wayTo(t) ?? wayTo("sloop"); if (w) { aim.yaw = THREE.MathUtils.radToDeg(Math.atan2(w.x, w.y)) - 3; aim.pitch = THREE.MathUtils.radToDeg(Math.asin(w.z)); } Object.assign(aim, { told: "", since: 0, held: true }); }
+    sound.rustle(0.03, 1400, 0.3);
+    if (up) await dark(0, 0.5); else { album.aside(false); await album.dark(0, 0.5); }
+  } finally { raising = false; }
+}
+$("spy").onclick = () => { void (album?.showing ? spyPainted(!spying) : spy(!spying)); };
 /** What is in the middle of the glass: named at once, and told of when he has held it there a little. */
 function inGlass(dt: number): void {
   const id = shipBy(tmp.set(0, 0, -1).transformDirection(camera.matrixWorld).clone()), t = frame.things.find((x) => x.id === id);
@@ -612,7 +649,7 @@ function inGlass(dt: number): void {
 function atWindow(there: boolean): void {
   const b = $<HTMLButtonElement>("stand");
   $("spy").hidden = !there || !frame.things.some((t) => t.id === "spyglass"); $("spy").textContent = "Take up the glass";
-  b.hidden = false; b.textContent = there ? "Sit down again" : "Stand at the window";
+  b.hidden = !!album && !there || !!album && !!frame.end; b.textContent = there ? "Sit down again" : "Stand at the window";
   b.onclick = () => { if (moved < 1 || spying) return; $("spy").hidden = true; const go = view === "wide"; b.hidden = true; void goTo(go ? "window" : "wide", 2.6).then(() => atWindow(go)); };
   document.body.classList.toggle("standing", there);
 }
@@ -682,7 +719,7 @@ renderer.domElement.addEventListener("click", (e) => { const t = over ?? thingAt
 /** One step back, from wherever he is; nothing he has written is lost by it. */
 function back(): void {
   if (!$("plain").hidden) $("read").click();
-  else if (spying) void spy(false);
+  else if (spying) $("spy").click();
   else if (inInn()) { if (view === "window" && !$("stand").hidden) $("stand").click(); }
   else if (view === "hole" || holding) { if (!$("on").hidden) $("on").click(); }
   else if (frame.asks && !waiting) desk.back();
@@ -704,7 +741,7 @@ addEventListener("keydown", (e) => {
   if (e.key === "Enter" && inInn() && view === "window" && !$("stand").hidden && $("on").hidden) { e.preventDefault(); $("stand").click(); return; }
   // A choice may put him to writing, and the figure pressed is not the first thing he writes.
   if (/^[1-9]$/.test(e.key)) { e.preventDefault(); chooseNumber(Number(e.key)); }
-  else if (e.key === "g" && view === "window") $("spy").click();
+  else if (e.key === "g" && frame && inInn() && (view === "window" || (album?.showing && !frame.end))) $("spy").click();
   else if (e.key === "m") $("mute").click();
   else if (e.key === "t") $("read").click();
   else if (e.key === "Enter" && !(document.activeElement instanceof HTMLButtonElement)) { e.preventDefault(); if (!letterInk.done) hurry = 14; else if (!$("on").hidden) $("on").click(); else if (!$("card").classList.contains("gone")) $("begin").click(); }
@@ -761,6 +798,9 @@ export function draw(dt: number): void {
   } else if (fixed) { Object.assign(pose, { fov: now.fov }); pose.at.copy(now.eye); pose.q.setFromRotationMatrix(m4.set(...(now.layout.camera.matrix.flat() as Parameters<THREE.Matrix4["set"]>)));
   } else { pose.at.copy(want.at); pose.q.copy(want.q); pose.fov = want.fov; from = null; }
   camera.position.copy(pose.at); camera.quaternion.copy(pose.q); camera.fov = pose.fov;
+  // Under a painting nothing is drawn; and what is pointed at is found by the eye that the painting was made from.
+  const painted = !!album?.covers;
+  if (painted) { const f = OPENINGS["ashby-inn"]!, y = THREE.MathUtils.degToRad(f.yaw), a = THREE.MathUtils.degToRad(f.pitch); camera.position.set(0, 0, 1.2); camera.fov = f.fov; camera.aspect = 16 / 9; camera.up.set(0, 0, 1); camera.lookAt(Math.sin(y) * Math.cos(a), Math.cos(y) * Math.cos(a), 1.2 + Math.sin(a)); } else camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   light(t, dt);
   pointing();
@@ -781,6 +821,7 @@ export function draw(dt: number): void {
   }
   if (waiting && moved >= 1 && letterInk.done) { waiting = false; offer(); }
 
+  if (painted) { for (const h of port!.sounds?.(watched, watched + dt, hours.hour) ?? []) sound.heard(h); watched += dt; return; }
   sea.u.uEye.value.copy(camera.position);
   const out = now.layout.places.hole;
 // The way out to it is the outer hole, in her stern, a bread-room's length behind the one in the bulkhead.
@@ -862,6 +903,7 @@ async function begin(): Promise<void> {
   if (inInn()) table = first();
   await goTo("wide");
   film.u.uDark.value = 1;
+  if (album) await album.show("ashby-inn", 0.01);
   requestAnimationFrame(tick);
   const b = $<HTMLButtonElement>("begin");
   if (inInn()) $("cardline").textContent = "At the Fountain";
@@ -869,11 +911,11 @@ async function begin(): Promise<void> {
   b.disabled = false; b.textContent = inInn() ? "Go up" : "Go below"; b.focus();
   b.onclick = () => {
     sound.start(); if (inInn()) sound.inn(); else sound.place({ day: false, pumps: frame.room.pumps });
-    $("card").classList.add("gone"); b.blur();
-    void dark(0, 3.2).then(() => show(null));
+    $("card").classList.add("gone"); b.blur(); album?.again();
+    void dark(0, album ? 1.2 : 3.2).then(() => show(null));
   };
   // The views to come, fetched while he looks about him.
   for (const v of inInn() ? (["window", "wide", "wide-first"] as const) : (["paper", "hole", ...SEALING] as const)) if (v !== "hole" || frame.room.hole) await load(inInn() ? `inn-${v}` : nameOf(v as View)).catch((e) => console.warn(String(e)));
 }
-Object.assign(window, { scene: { photograph: (v: Place, hour: number, s: number) => photograph(renderer, port!, v, hour, s), draw, keeping, sound, film, lamps, TINT, look, goTo, gaze, pose, desk, talk, hours, INN, pane, get harbour() { return port; }, watch(s: number) { watched = s; }, inks: () => [letterInk.texture.image, desk.editing.ink.image], async still(name: string) { const p = await load(name); from = null; now = p; moved = 1; view = "paper"; fixed = true; for (const o of p.scene.children) if (o.renderOrder === 2) o.visible = false; return p.layout.size; }, goHour(h: number) { hours.hour = h; hours.set({ ...frame, hour: h }, true); }, placeOf, placesOf: () => Object.fromEntries(frame.things.flatMap((t) => { const w = wayTo(t.id); return w ? [[t.name, (({ x, y }) => ({ x, y }))(seenAt(w))]] : []; })), get frame() { return frame; }, get done() { return letterInk.done; }, point, get moved() { return moved; }, get view() { return view; }, get ready() { return !$("on").hidden || document.querySelectorAll("#choices button").length > 0; } } });
+Object.assign(window, { scene: { album, get spying() { return spying; }, photograph: (v: Place, hour: number, s: number) => photograph(renderer, port!, v, hour, s), draw, keeping, sound, film, lamps, TINT, look, goTo, gaze, pose, desk, talk, hours, INN, pane, get harbour() { return port; }, watch(s: number) { watched = s; }, /** The room from its own place, held still and as wide as is asked, to be painted from (openings.ts). */ wide(f: Partial<From>) { Object.assign(MIX_FROM.inn!, f); fixed = true; }, inks: () => [letterInk.texture.image, desk.editing.ink.image], async still(name: string) { const p = await load(name); from = null; now = p; moved = 1; view = "paper"; fixed = true; for (const o of p.scene.children) if (o.renderOrder === 2) o.visible = false; return p.layout.size; }, goHour(h: number) { hours.hour = h; hours.set({ ...frame, hour: h }, true); }, placeOf, placesOf: () => Object.fromEntries(frame.things.flatMap((t) => { const w = wayTo(t.id); return w ? [[t.name, (({ x, y }) => ({ x, y }))(seenAt(w))]] : []; })), get frame() { return frame; }, get done() { return letterInk.done; }, point, get moved() { return moved; }, get view() { return view; }, get ready() { return !$("on").hidden || document.querySelectorAll("#choices button").length > 0; } } });
 begin().catch((e: unknown) => { $("cardline").textContent = `It would not open: ${String(e)}`; console.error(e); });

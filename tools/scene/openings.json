@@ -1,0 +1,68 @@
+{
+ "out": "raw/stills/painted",
+ "quality": "high",
+ "size": "3840x2160",
+ "pictures": {
+  "inn-flag": {
+   "prompt": "In the first picture take the man away: he has got up and gone, and nobody is in the room. Where he was, show what was behind him: his empty Windsor chair, standing where it stands now, all of its bowed back and thin spindles seen, and through them the wainscot; the sill; the window and the grey water with a ship of the line lying far off at anchor. The second picture shows how his chair and the table look once he has gone, and is to be followed for those alone. His cocked hat, his gloves and his cloak are gone too: the table is bare where they lay, and the pegs on the wall are empty. His wine glass, by the chair, is empty. Change only that. The first picture is a finished oil painting, and everything else in it stays exactly as it is, stroke for stroke: the framing, the size and place of every thing, the window and its bars, the harbour, the sky, the light and the colours. Add nothing else: no people, no hands, no writing, no border.",
+   "from": [
+    "raw/stills/painted/ashby-inn.png",
+    "raw/stills/ref/flag.png"
+   ]
+  },
+  "inn-hurt": {
+   "prompt": "In the first picture take the man away: he has got up and gone, and nobody is in the room. Where he was, show what was behind him: his empty Windsor chair, standing where it stands now, all of its bowed back and thin spindles seen, and through them the wainscot; the sill; the window and the grey water with a ship of the line lying far off at anchor. The second picture shows how his chair and the table look once he has gone, and is to be followed for those alone. His cocked hat and his cloak are gone: the table is bare where the hat lay, and the pegs on the wall are empty. His gloves he has forgotten, and they lie where they lay. His wine glass is as full as it was. The chair is pushed back from the table a little, as in the second picture. Change only that. The first picture is a finished oil painting, and everything else in it stays exactly as it is, stroke for stroke: the framing, the size and place of every thing, the window and its bars, the harbour, the sky, the light and the colours. Add nothing else: no people, no hands, no writing, no border.",
+   "from": [
+    "raw/stills/painted/ashby-inn.png",
+    "raw/stills/ref/hurt.png"
+   ]
+  },
+  "inn-stay": {
+   "prompt": "In the first picture take the man away: he has got up and gone, and nobody is in the room. Where he was, show what was behind him: his empty Windsor chair, standing where it stands now, all of its bowed back and thin spindles seen, and through them the wainscot; the sill; the window and the grey water with a ship of the line lying far off at anchor. The second picture shows how his chair and the table look once he has gone, and is to be followed for those alone. His cocked hat, his gloves and his cloak stay where they are. His wine glass, by the chair, is empty. Change only that. The first picture is a finished oil painting, and everything else in it stays exactly as it is, stroke for stroke: the framing, the size and place of every thing, the window and its bars, the harbour, the sky, the light and the colours. Add nothing else: no people, no hands, no writing, no border.",
+   "from": [
+    "raw/stills/painted/ashby-inn.png",
+    "raw/stills/ref/stay.png"
+   ]
+  },
+  "inn-step": {
+   "prompt": "In the first picture take the man away: he has got up and gone, and nobody is in the room. Where he was, show what was behind him: his empty Windsor chair, standing where it stands now, all of its bowed back and thin spindles seen, and through them the wainscot; the sill; the window and the grey water with a ship of the line lying far off at anchor. The second picture shows how his chair and the table look once he has gone, and is to be followed for those alone. His cocked hat and his cloak are gone: the table is bare where the hat lay, and the pegs on the wall are empty. His gloves he has forgotten, and they lie where they lay. His wine glass is empty. A folded paper stands in the dish of the candlestick, as in the second picture. Change only that. The first picture is a finished oil painting, and everything else in it stays exactly as it is, stroke for stroke: the framing, the size and place of every thing, the window and its bars, the harbour, the sky, the light and the colours. Add nothing else: no people, no hands, no writing, no border.",
+   "from": [
+    "raw/stills/painted/ashby-inn.png",
+    "raw/stills/ref/step.png"
+   ]
+  },
+  "carrow-orders": {
+   "prompt": "In the first picture lay one thing on the near side of the table, on the dark leather between the pile of letters and the chart, close to the table's near edge: a long folded packet of stiff cream paper closed with a red wax seal, of the size and in the place that the second picture shows. It lies flat, with a soft shadow, painted as the rest is painted. Change only that. The first picture is a finished oil painting, and everything else in it stays exactly as it is, stroke for stroke: the framing, the size and place of every thing, the window and its bars, the harbour, the sky, the light and the colours. Add nothing else: no people, no hands, no writing, no border.",
+   "from": [
+    "raw/stills/painted/carrow-cabin.png",
+    "raw/stills/ref/packet.png"
+   ]
+  },
+  "ashby-inn": {
+   "prompt": "Give the first picture the finish of an oil painting, nearly real: the upstairs parlour of a harbour inn at Plymouth Dock on a winter afternoon in 1797, and a naval lieutenant sitting in a Windsor chair, seen from behind and to one side, his face to the window. The first picture was put together from parts, and the joins show: toward its edges, at the left, along the top and at the right, the wood, plaster, table and hanging cloak are paler, smoother and blurred. Make it all one room, in one light and one finish, as good at the edges as it is in the middle: old cream paint flaking from the window frames, worn oak, stained plaster, one dark boat-cloak hanging from the pegs. The light comes from the low sun and the sky in the window; the room is warm and dim, and the candle is not lit. The harbour is soft and far off through old glass, and its ships are right as they are: make them real ships of 1797 seen from a mile away, with no detail that could not be seen from here. The second picture shows only how the paint is to lie: soft visible brushwork, deep warm shadows, and every surface with its own age and wear. Take nothing else from it. The man is about thirty, in a plain dark blue undress coat with a high white neckcloth, his own dark brown hair tied behind with a black ribbon. Keep his face, turned away, as it is; give his coat weight, seams and creases, and let the window light its edge. His hands are wrong in the first picture. Change them: his forearms rest on the edge of the table, and his hands, about the stem of his wine glass, are hidden from us behind the cocked hat and his own sleeve, so that no hand and no finger is seen anywhere. The glass of pale wine stands on the table beside the hat. Everything keeps its place, its size and its shape to a hair: the camera, the framing, the window bars, each thing on the table, and the ships and houses outside. Add nothing that is not in the first picture: no more ships, no more things, no people, no writing that can be read, no border, no signature.",
+   "from": [
+    "raw/stills/ashby-inn.png",
+    "public/mix/inn-wide-first.webp"
+   ]
+  },
+  "carrow-cabin": {
+   "prompt": "Turn the first picture, which is a bare computer model, into an oil painting, nearly real: the great cabin of a British flagship at anchor off Plymouth Dock on a winter forenoon in 1797, seen from the captain's chair across the admiral's table. The room has had no texture given it. Give every surface what it would truly have: pale stone-green paint on the planking, laid on by brush many times, rubbed at the edges and yellowed near the lamp, with the seams and nail-heads of joiner's work; heavy deck beams overhead; polished mahogany with its grain; dark worn table leather with a tooled gilt edge; brass that has been cleaned daily; buttoned red leather cushions on the stern locker; two black iron guns, lashed, on dull red carriages; stiff paper that curls. The oil lamp on the table is of brass with a clear glass chimney, and is not lit. Cold silver daylight comes in at the stern windows and lies along the beams and the table, and some low sun comes in at the right; the near side of the room is in warm shadow, but can be made out. The harbour outside is soft and far off through old glass. The second picture shows only how the paint is to lie: soft visible brushwork, deep warm shadows, and every surface with its own age and wear. Take nothing else from it. Admiral Sir Edmund stands at the windows with his back to us: about sixty, white hair tied behind with a narrow black ribbon, a dark blue flag officer's coat with gold epaulettes, white breeches. His hair is lit from the windows and is not glowing. Give his coat weight, creases and a seam down the back. His hands are wrong in the first picture. Put them right: they are clasped behind him in the small of his back, one holding the other wrist, white cuffs showing, natural and an old man's, each of the right size. Everything keeps its place, its size and its shape to a hair: the camera, the framing, the window bars, each thing on the table, and the ships and houses outside. Add nothing that is not in the first picture: no more ships, no more things, no people, no writing that can be read, no border, no signature.",
+   "from": [
+    "raw/stills/carrow-cabin.png",
+    "public/mix/inn-wide-first.webp"
+   ]
+  },
+  "inn-hurt-dusk": {
+   "prompt": "Show the very same room about three hours later, on the same winter evening, painted by the same hand. The first picture is a finished oil painting: the framing, the size and place of every thing, the window and its bars, the chair, the table and all that is on it stay exactly as they are. Only the light changes. The sun has set: the sky in the window is deep blue going to black with a last dull band of light low in the west; the harbour is nearly dark, and the few ships in it show each a small warm lantern or two; a few of the roofs' windows are lit. In the room the tallow candle on the table is now lit, with one small steady flame, and is the chief light: warm on the table, the bottle, the brass, the glasses, the gloves and the near side of the chair, and faint on the wainscot, the sill and the window frames, which are else in deep brown shadow. A dim small reflection of the flame shows in one dark pane. Nobody is in the room. Add nothing else: no people, no hands, no writing, no border.",
+   "from": [
+    "raw/stills/painted/inn-hurt.png"
+   ]
+  },
+  "inn-step-dusk": {
+   "prompt": "Show the very same room about three hours later, on the same winter evening, painted by the same hand. The first picture is a finished oil painting: the framing, the size and place of every thing, the window and its bars, the chair, the table and all that is on it stay exactly as they are. Only the light changes. The sun has set: the sky in the window is deep blue going to black with a last dull band of light low in the west; the harbour is nearly dark, and the few ships in it show each a small warm lantern or two; a few of the roofs' windows are lit. In the room the tallow candle on the table is now lit, with one small steady flame, and is the chief light: warm on the table, the bottle, the brass, the glasses, the gloves and the near side of the chair, and faint on the wainscot, the sill and the window frames, which are else in deep brown shadow. A dim small reflection of the flame shows in one dark pane. Nobody is in the room. Add nothing else: no people, no hands, no writing, no border.",
+   "from": [
+    "raw/stills/painted/inn-step.png"
+   ]
+  }
+ }
+}

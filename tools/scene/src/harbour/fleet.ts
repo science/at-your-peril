@@ -57,7 +57,7 @@ export class Fleet {
   private ship(kind: Kind, shape: ShipShape, o: { two?: boolean; /** What the light is still to dress, and what it need not. */ flag?: THREE.Object3D; extra?: THREE.Object3D } = {}): Craft {
     const model = buildShip(shape, { sails: sailMaker, hull: hullMaker }), root = model.root; if (o.flag) root.add(o.flag);
     if (NAVAL.has(kind)) model.update({ braces: {}, sails: {}, lost: [], windFrom: 0, time: 0, colours: "british", pennant: "british" }); // so that her flags are made, and dressed with her
-    this.light.dress(root, madeOf); model.glow(0); if (o.extra) root.add(o.extra);
+    this.light.dress(root, madeOf); for (const f of model.flagsRoot.children) this.dressed.add(f); model.glow(0); if (o.extra) root.add(o.extra);
     if (o.two) root.traverse((x) => { const m = (x as THREE.Mesh).material as THREE.Material | undefined; if (m?.userData?.hull && !m.userData.hull.inside) twoDecks(m, this.shared, 0); });
     if (NAVAL.has(kind)) root.traverse((x) => { const m = (x as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined; if (!m?.color) return; if (m.color.getHex() === 0xe2dac6) x.scale.set(1.7, 1.55, 1); else if (m.color.getHex() === 0x2e2419 && x.children.length) x.scale.set(1.4, 1.4, 1); });
     if (kind === "flagship") { const k = 1.55, h = shape.hull; model.flagsRoot.scale.setScalar(k); model.flagsRoot.position.set((-h.lwl / 2 - 0.3) * (1 - k) - 1.2, (h.rail + 0.6) * (1 - k) + 2.6, 0); }
@@ -162,6 +162,8 @@ export class Fleet {
     c.root.add(new THREE.Mesh(g, this.woods)); return c;
   }
 
+  /** Those of the ships' flags that have been lit. */
+  private readonly dressed = new WeakSet<THREE.Object3D>();
   private flags: { mesh: THREE.Mesh; at: THREE.Vector3; len: number; hoist: number }[] = [];
   /** A rear-admiral's flag at her mizzen truck: he is of the red, as her ensign says. */
   private flag(s: ShipShape): THREE.Object3D {
@@ -183,6 +185,8 @@ export class Fleet {
     const wx = -Math.sin(WIND.from * RAD) * WIND.speed - Math.sin(v.heading * RAD) * v.speed, wy = -Math.cos(WIND.from * RAD) * WIND.speed - Math.cos(v.heading * RAD) * v.speed, from = (Math.atan2(-wx, -wy) / RAD + 360) % 360, felt = ((from - v.heading + 540) % 360) - 180;
     const naval = NAVAL.has(c.kind);
     c.model!.update({ braces: br, sails: looks, lost: [], windFrom: felt, windSpeed: Math.hypot(wx, wy), time: t, colours: naval ? "british" : null, pennant: naval && c.kind !== "flagship" ? "british" : null });
+    // Her blown flags come from the server when she is made and lit already: they are lit as they come, or they are black.
+    for (const f of c.model!.flagsRoot.children) if (!this.dressed.has(f)) { this.dressed.add(f); this.light.dress(f, madeOf); }
     c.model!.flagsRoot.visible = this.colours; // hauled down at sunset; and not unmade, or they would come back undressed
     if (c.kind === "flagship") for (const f of this.flags) wave(f, felt, Math.hypot(wx, wy), t);
   }

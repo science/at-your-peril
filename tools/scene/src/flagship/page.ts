@@ -7,7 +7,8 @@ import { lamps, LIGHTS, Plate, type Light } from "../plate.ts";
 import { CabinSound } from "../sound.ts";
 import { Man } from "../man.ts";
 import { photograph, type Place } from "../panes.ts";
-import { Album, CARROW_STILLS, carrowStill } from "../stills.ts";
+import { Album } from "../album.ts";
+import { CARROW_ROOMS, CARROW_STILLS, carrowStill, TO_THE_WINDOWS } from "../stills.ts";
 import { begin, frameOf, say, type Talk } from "./talk.ts";
 import { DAYS, GIVES, type Look, type Way } from "./words.ts";
 
@@ -101,8 +102,8 @@ function tick(ms: number): void {
 
 // ---------------------------------------------------------------- the talk
 
-/** The talk is told in stills (../stills.ts); the live room has him only on his feet at the windows, before the first of them and after the last. */
-const album = new Album("stills");
+/** The talk is told in paintings from beginning to end (../stills.ts). The live room, from which that of the cabin was made, is shown only to be photographed (../../openings.ts, ../../panes.ts). */
+const LIVE = still || query.get("room") === "live", album = new Album("stills", $("room"));
 let talk: Talk = begin(way), hurry: (() => void) | null = null;
 const wait = (s: number): Promise<void> => (quick ? Promise.resolve() : new Promise((go) => { const id = setTimeout(done, s * 1000); function done() { clearTimeout(id); hurry = null; go(); } hurry = done; }));
 const read = (s: string) => 0.7 + s.length * 0.030;
@@ -116,8 +117,8 @@ async function show(mine?: { act: string; words: string }): Promise<void> {
   // His answer first, and time to read it and see how he takes it, before he goes on.
   if (f.answer) { void album.show(carrowStill(f.first!, album.had, f.lines[0])); await wait(mine ? 0.5 : 0); for (const l of f.lines.slice(0, f.answer)) { line(l, l.includes("\"") ? "" : "told"); await wait(read(l)); } }
   for (const [i, l] of f.lines.slice(f.answer).entries()) {
-    if (f.end && l === GIVES) orders.to = 1;
-    if (f.end && i === f.lines.length - f.answer - 1) album.hide(1.8);     // he has gone back to the windows
+    if (f.end && l === GIVES) { orders.to = 1; void album.show("carrow-orders", 2.2); }
+    if (f.end && i === f.lines.length - f.answer - 1) { if (album.showing !== "carrow-orders") await album.show("carrow-orders", 2.2); album.glide(TO_THE_WINDOWS, 7); }     // he has gone back to the windows
     if (i === 0 && f.answer && !f.end) void album.show(carrowStill(f.look, album.had));
     line(l, l.includes("\"") ? "" : "told"); await wait(read(l) * 0.8);
   }
@@ -142,18 +143,19 @@ const AFTER: Record<Way["day"], string> = { notable: "a notable day", creditable
 for (const d of DAYS) { const a = document.createElement("a"), q = new URLSearchParams(location.search); q.set("day", d); a.href = `?${q}`; a.textContent = `After ${AFTER[d]}`; if (d === way.day) a.setAttribute("aria-current", "true"); $("days").append(a); }
 
 async function open(): Promise<void> {
-  resize();
+  if (!LIVE) await album.show("carrow-cabin", 0.01);
+  else { resize();
   [room, man, port] = await Promise.all([Plate.load("plates/flagship-wide"), Man.load("carrow-standing", "standing"), harbour(renderer)]);
   port.set("quiet"); (port as { from?(at: typeof LIES): void }).from?.(LIES);
-  draw(0); film.u.uDark.value = 1; requestAnimationFrame(tick);
+  draw(0); film.u.uDark.value = 1; requestAnimationFrame(tick); }
   const b = $<HTMLButtonElement>("begin"); b.disabled = false; b.textContent = "Go aft"; b.focus();
   b.onclick = () => {
-    sound.start(); sound.place({ day: true, pumps: false }); $("card").classList.add("gone"); b.blur();
+    sound.start(); sound.place({ day: true, pumps: false }); $("card").classList.add("gone"); b.blur(); album.again();
     const t0 = performance.now(), up = () => { const k = quick ? 1 : Math.min(1, (performance.now() - t0) / 2600); film.u.uDark.value = 1 - k; if (k < 1) requestAnimationFrame(up); }; up();
     void wait(1.4).then(() => show());
   };
-  given = await Plate.load("plates/flagship-wide-orders");
-  album.ready(CARROW_STILLS);
+  if (LIVE) given = await Plate.load("plates/flagship-wide-orders");
+  album.ready([...CARROW_STILLS, ...CARROW_ROOMS]);
   opened = true;
 }
 let opened = false;

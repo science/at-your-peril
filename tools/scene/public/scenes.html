@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>At Your Peril: two rooms</title>
+<title>At Your Peril: three rooms</title>
 <style>
 @font-face { font-family: Fell; src: url("/fonts/IMFeENrm28P.ttf"); }
 @font-face { font-family: Fell; font-style: italic; src: url("/fonts/IMFeENit28P.ttf"); }
@@ -21,14 +21,14 @@ label { display: block; width: fit-content; margin-top: .4rem; color: #b7a37f; }
 <ul><li><a href="/?day=costly">A costly day</a></li><li><a href="/?day=clean">A clean day</a></li><li><a href="/?day=unboarded">A day when nobody was boarded</a></li><li><a href="/?day=unboarded-hole">The same, and a shot through the cabin</a></li></ul>
 <h2>At the Fountain</h2><p>Plymouth Dock, the winter after. Mr Ashby has something to say.</p>
 <ul><li><a href="/?talk=named">Your letter named him</a></li><li><a href="/?talk=praised">It praised him</a></li><li><a href="/?talk=praised-sent">It praised him, and asked for his step</a></li><li><a href="/?talk=leftout">It left him out</a></li><li><a href="/?talk=blamed">It blamed him</a></li><li><a href="/?talk=unprinted">It was not printed</a></li></ul>
+<h2>Aboard the flagship</h2><p>Plymouth, some days later. Sir Edmund Carrow has sent for you.</p>
+<ul><li><a href="/flagship.html">The great cabin</a></li></ul>
 <label id="look" hidden><input type="checkbox" checked> Finished pictures over the rendered rooms</label>
-<label id="man" hidden><input type="checkbox"> Mr Ashby seen in his chair (on trial)</label>
 </main>
 <script>
-const look = document.querySelector("#look input"), man = document.querySelector("#man input"), links = [...document.querySelectorAll("a")], was = links.map((a) => a.getAttribute("href"));
-const on = (box) => box.checked && !box.parentElement.hidden;
-const set = () => { man.disabled = !on(look); links.forEach((a, i) => { a.href = was[i] + (!look.checked ? "&look=plain" : on(man) && was[i].includes("talk=") ? "&ashby=1" : ""); }); };
-for (const [box, picture] of [[look, "inn-wide"], [man, "ashby"]]) { fetch(`/mix/${picture}.webp`, { method: "HEAD" }).then((r) => { box.parentElement.hidden = !r.ok; set(); }); box.onchange = set; }
+const look = document.querySelector("#look input"), links = [...document.querySelectorAll("a")], was = links.map((a) => a.getAttribute("href"));
+const set = () => { links.forEach((a, i) => { a.href = was[i] + (!look.checked && was[i].includes("?") ? "&look=plain" : ""); }); };
+for (const [box, picture] of [[look, "inn-wide"]]) { fetch(`/mix/${picture}.webp`, { method: "HEAD" }).then((r) => { box.parentElement.hidden = !r.ok; set(); }); box.onchange = set; }
 </script>
 </body>
 </html>

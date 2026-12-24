@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ANSWERS, MOMENTS, type TalkState } from "../../src/exercise/talk-words.ts";
-import { ASHBY_STILLS, CARROW_STILLS, ashbyStill, carrowStill, fresh } from "../../tools/scene/src/stills.ts";
+import { ASHBY_ROOMS, ASHBY_STILLS, CARROW_ROOMS, CARROW_STILLS, ashbyStill, carrowStill, fresh, glassAt, isHim } from "../../tools/scene/src/stills.ts";
 import { REPLIES, type Look } from "../../tools/scene/src/flagship/words.ts";
 
 const he: TalkState = { letter: "named", trust: 1, killed: 0, ship: "Pelican" } as TalkState;
@@ -34,6 +34,15 @@ describe("the still for a moment", () => {
     expect(carrowStill("dry", ["carrow-reading"], REPLIES.yard.well.words)).toBe("carrow-close-dry");
     expect(carrowStill("no", ["carrow-turning"], REPLIES.reasons.well.words)).toBe("carrow-close-no");
   });
+  it("has him turn from the windows after the painting of the cabin, which is not one of his stills", () => { expect(carrowStill("up", ["carrow-cabin"])).toBe("carrow-turning"); });
+  it("has the inn without him for every way that the talk may end, and at dusk for those after which nothing is seen from the window", () => {
+    for (const end of ["flag", "stay", "step", "hurt"]) expect(ASHBY_ROOMS).toContain(`inn-${end}`);
+    for (const end of ["step", "hurt"]) expect(ASHBY_ROOMS).toContain(`inn-${end}-dusk`);
+  });
+  it("knows the landlord's glass in the stills that show it, and Mr Ashby in the painting of the room", () => {
+    expect(glassAt("ashby-wide", { x: 0.2, y: 0.77 })).toBe(true); expect(glassAt("ashby-wide", { x: 0.5, y: 0.77 })).toBe(false); expect(glassAt("ashby-close-plain", { x: 0.2, y: 0.77 })).toBe(false);
+    expect(isHim({ x: 0.52, y: 0.5 })).toBe(true); expect(isHim({ x: 0.55, y: 0.8 })).toBe(true); expect(isHim({ x: 0.25, y: 0.66 })).toBe(false);
+  });
   it("has no picture of hands (the user, 2026-12-24: \"stay away from hands entirely in our shots\")", () => {
     expect([...ASHBY_STILLS, ...CARROW_STILLS, ...Object.keys(shots)].filter((n) => /hand/.test(n))).toEqual([]);
   });
@@ -41,8 +50,9 @@ describe("the still for a moment", () => {
     for (const n of ASHBY_STILLS) expect(shots[n]?.man, n).toBe("Ashby");
     for (const n of CARROW_STILLS) expect(shots[n]?.man, n).toBe("Carrow");
     // And each has its picture, and no picture is kept of one that is not.
-    const all = [...ASHBY_STILLS, ...CARROW_STILLS].map((n) => `${n}.webp`).sort();
-    expect(readdirSync("tools/scene/public/stills").sort()).toEqual(all); expect(Object.keys(shots).map((n) => `${n}.webp`).sort()).toEqual(all);
+    const rooms = Object.keys((JSON.parse(readFileSync("tools/scene/openings.json", "utf8")) as { pictures: object }).pictures).sort(), all = [...ASHBY_STILLS, ...CARROW_STILLS].sort();
+    expect(Object.keys(shots).sort()).toEqual(all); expect(rooms).toEqual([...ASHBY_ROOMS, ...CARROW_ROOMS].sort());
+    expect(readdirSync("tools/scene/public/stills").sort()).toEqual([...all, ...rooms].map((n) => `${n}.webp`).sort());
     for (const l of ["bent", "up", "plain", "dry", "no", "weighing", "reading", "chart"] as Look[]) { const one = carrowStill(l, []); expect(CARROW_STILLS).toContain(one); expect(carrowStill(l, [one])).not.toBe(one); }
   });
 });

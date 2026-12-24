@@ -87,13 +87,8 @@ body.talking:not(.standing) #on { align-self: flex-start; padding-left: 0; text-
 body.spying #stand, body.spying #words > *:not(#spy), body.spying #tools { visibility: hidden !important; }
 body.spying #words { background: none !important; }
 
-/* The stills of a talk, over the room and under the words (stills.ts). Each draws a little nearer for as long as it is likely to be looked at. */
-#album { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-#album img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 38% 50%; opacity: 0; transition: opacity 1.6s ease-in-out; animation: nearer 26s ease-out both; transform-origin: 36% 45%; }
-#album img.other { animation-name: across; }
-#album img.up { opacity: 1; }
-@keyframes nearer { from { transform: scale(1.005); } to { transform: scale(1.055); } }
-@keyframes across { from { transform: scale(1.05) translateX(.8%); } to { transform: scale(1.03) translateX(-.6%); } }
-body.still:not(.standing) #label { visibility: hidden; }
-body.standing #album { opacity: 0; transition: opacity .6s; }
-@media (prefers-reduced-motion: reduce) { #album img { animation: none; } }
+/* The paintings of a talk, over the room and under the words (album.ts). They are drawn along by the hand. */
+#album { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+body.still:not(.standing) #room { cursor: grab; }
+body.hauling, body.hauling #room { cursor: grabbing !important; user-select: none; }
+body.hauling #label { visibility: hidden; }

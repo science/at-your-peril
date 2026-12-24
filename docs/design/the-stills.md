@@ -1,5 +1,7 @@
 # The stills: a talk told in staged pictures
 
+**As it stands now, a talk is told in paintings from beginning to end** (the last section). What is said below of opening and closing in the live room was so until 2026-12-24.
+
 **The user's direction, 2026-12-23.** The seated figures of Mr Ashby and Sir Edmund, drawn over the live rooms, looked uncanny. "I'm wondering if we should try a
 'photo shoot' approach": the scene opens in the live room, and as the talk goes on it dissolves to staged pictures: "a close up of Ashby; a portrait of his hands
 holding his gloves near the dessert wine glass on the worn wood table; a wide shot of him and the bigger room. Same with the admiral scene."
@@ -74,5 +76,29 @@ cabin (`unreal/complexion.py`); his gilt is not touched. Mr Ashby's red was aske
 told comes first: Mr Ashby's doubt when he turns his glass, or Sir Edmund over his papers when he writes. Then how he
 looks. A still that was one of the last two is passed over for the next that suits. None is ever shown twice running.
 
-`Album` in the same file does the dissolve, over a second and a half. Each still then draws slowly nearer, by about a twentieth in half a minute. With the browser's
-"reduce motion" set, it stands quite still.
+`src/album.ts` draws them, and `src/pan.ts` has its sums (`test/scene/pan.test.ts`).
+
+## Paintings from beginning to end
+
+**The user, having played both talks, 2026-12-24:** "The admirals cabin has not been "textured" the way the pub has been"; "the hands don't work in either 3d model scenario"; "the stills jump around
+by a pixel or two and it's unhelpful". And: "we can have just a painting for the initial scene instead of the 3d model at all. And let the player pan around a little bit in the photo ... But I don't
+think the models are wasted, particularly at the inn: it'll be a really nice easter egg to pick up the glass and switch to the models in the window and get a live action scene through the glass".
+
+So a talk is now paintings throughout, and it is the way both open by default. `&ashby=0` has the inn's live room as it was, `&ashby=1` with him in his chair.
+
+- **The rooms** (`ASHBY_ROOMS`, `CARROW_ROOMS`) are photographed from the live room, from the player's own place and wider than a screen (`openings.ts`), and painted at 3840 by 2160 by
+  `paint.ts openings.json`, about 13 cents each. The model was told what every surface of the cabin is made of. The inn's endings and its dusk were then made from its own first painting,
+  with only the difference asked for, so that one dissolves into the other as one room. The flagship was painted by herself (`panes.json`) from the game's own model of her, and laid in by `lay-pane.sh`: left
+  to itself the model gave her four masts.
+- **Hands:** OpenAI's model did put them right. Sir Edmund's are seen, clasped behind him, as the words say. Mr Ashby's are out of sight behind his sleeve; there is a good picture with them too
+  (`raw/stills/painted/ashby-opening-hands.png`).
+- **The moves** (`MOVES` in `src/stills.ts`) are one to a picture, about half a minute long: along it, or in, or back and toward a corner, each beginning or ending on his face. A test holds
+  each to more than 6 and less than 30 pixels a second.
+- **Why the first moves jerked:** they were pictures of the page, moved by its style sheet, some two pixels a second. Firefox sets such a picture down on whole pixels. They are drawn by the graphics card now.
+  `firefoxmove.ts` measures it in Firefox from the picture itself: 0.15 to 0.21 of a pixel from one frame to the next, at 60 a second.
+- **The player's hand:** any painting can be drawn along with the pointer, and brought nearer with the wheel. Its own move then stops. Its right edge can be brought out from behind the words. With the
+  browser's "reduce motion" set nothing moves of itself, and it can still be drawn.
+- **The landlord's glass** lies on the sill. Pointed at, it is named; pressed (or `g`), it goes to his eye, and the harbour in it is alive. The talk waits. It can also be taken up from the two stills
+  that show it. Things in the painting of the room can be pointed at as they could in the live one, since it was made from the same place.
+- **The end at the inn:** he goes, and the room is without him. If he goes to the flagship or stays, what followed is seen from the live window, where ships move; else the same room at dusk, painted.
+- `shootpaintings.ts` tries the hand, the wheel and the glass in a browser.

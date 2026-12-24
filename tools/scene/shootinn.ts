@@ -2,7 +2,7 @@
  * Plays the talk at the inn in a browser and keeps pictures of it, to be looked at:
  *   npx tsx tools/scene/shootinn.ts <folder> [--size 1920x1080] [--clean] [--look mix] [hours, as 15.5,17.4] [views, as wide,window] [harbour:seconds, as flagship-sailing:120]
  * With --play named:1213 it goes through the talk after that letter with real keys, by those answers, and keeps a picture of each step; --thorough also
- * tries his own words, the things that can be pointed at, the window and what was said.
+ * tries his own words, the things that can be pointed at, the window and what was said: that is for the live room, with ALSO='&ashby=0'.
  */
 import { mkdirSync } from "node:fs";
 import type { AddressInfo } from "node:net";
@@ -19,7 +19,7 @@ const browser = await chromium.launch({ args: ["--use-angle=gl", "--enable-gpu",
 page.on("console", (m) => { if (!/status of 404/.test(m.text()) && (m.type() === "error" || m.type() === "warning")) errors.push(m.text().slice(0, 300)); });
 page.on("pageerror", (e) => errors.push(String(e)));
 const t0 = Date.now();
-await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/?talk=${letter || "named"}${play ? "" : "&still&quick"}${look ? `&look=${look}` : ""}${process.env.ALSO ?? ""}`);
+await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/?talk=${letter || "named"}${play ? "" : "&still&quick&ashby=0"}${look ? `&look=${look}` : ""}${process.env.ALSO ?? ""}`);
 await page.waitForSelector("#begin:not([disabled])", { timeout: 40000 }).catch(() => { console.log("it does not open:", [...new Set(errors)].join("\n  ")); process.exit(1); });
 console.log(`open in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 await page.click("#begin");
@@ -52,7 +52,10 @@ if (play) {
   for (let i = way!.length; i < 8 && !(await state()).end; i++) { await answer("1"); await snap(`after-${i + 1}`); }
   check(`it ends: ${(await state()).end}`, !!(await state()).end);
   if (thorough) { await page.click("#read"); await snap("what-was-said"); await page.click("#read"); }
-  await page.click("#on"); await page.waitForTimeout(13000); await ready(); await snap("after-it");
+  // His last words, his going, and what came of it: "Go on" is pressed for each as it is offered.
+  const over = () => page.evaluate(() => document.body.classList.contains("after"));
+  for (let i = 0; i < 40 && !(await over()); i++) { if (await page.isVisible("#on")) { await page.click("#on"); await page.waitForTimeout(4500); if (!(await over())) await snap("he-has-gone"); } else await page.waitForTimeout(400); }
+  check("it comes to what followed", await over()); await page.waitForTimeout(7000); await ready(); await snap("after-it");
   if (thorough || (await state()).end === "flag") { await page.waitForTimeout(45000); await snap("a-minute-on"); }
   if (errors.length) { bad++; console.log("page said:", [...new Set(errors)].slice(0, 8).join("\n  ")); }
   console.log(bad ? `${letter} ${way}: ${bad} BAD` : `${letter} ${way}: all well`);
