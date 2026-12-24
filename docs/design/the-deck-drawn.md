@@ -357,3 +357,20 @@ harness waiting for the people, and `START_HOUR` moved to `src/core/clock.ts`:
   left on.
 - **The wind dial, the ribbon with the glass, her head and course on the ribbon, the edge markers:**
   see `docs/player/deck.md` and the handoff log's entry for the deck drawn.
+
+## The flags blown in earnest (2026-12-23)
+
+The user: the flags "are really bad. They are perfectly square and just wiggle a bit." They were one sine wave drawn through a flat sheet. Now the
+cloth is worked out beforehand and played back (`tools/deck/bunting/`, `tools/deck/src/bunting.ts`), in both views.
+
+- **How it is made.** `blow.py` is a small cloth simulator: a net of threads with wool bunting's weight, pressed by the wind on each patch of it, in a
+  wind with eddies that travel down the flag. Ten loops: the ensign and the pennant each in a calm, a light air, gusts, a breeze and a strong wind
+  (0.5 to 15 m/s). The wind repeats after 10 to 20 seconds, and so does the cloth, so most of the loops have no join to hide. `pack.py` keeps each as its mean
+  shape and the few dozen shapes it is made of: 954 KB for all ten. Both run in Blender's own Python, in under a minute.
+- **How it is played.** Each flag shows the loop nearest to the wind it stands in (the apparent wind for our own ship), keeps it until another is plainly nearer,
+  and gives way to the next over a second and a half. So a gusting wind lifts it and lets it fall. No two ships' flags keep time.
+- **Where the ensign is.** A ship with a gaff now hoists it at the gaff's end, and her staff is taken down: at the staff it blew through the boom. This is the practice as
+  I know it and is not sourced. Luggers, and a ship that has lost that mast, keep it at the stern. From the weather side of our own deck the sail may hide it.
+- **Unreal was not used for this.** The page needs small files that loop, at wind speeds of our choosing, which a simulator of our own gives directly.
+- To see them in any wind: `npx tsx tools/deck/bunting/shoot.ts <folder> new 0.4 3 7 15`, after `npm run deck:build`.
+

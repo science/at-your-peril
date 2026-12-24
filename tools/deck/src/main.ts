@@ -186,6 +186,8 @@ const fogColour = new THREE.Color(0xbac8d1);
 const feed = createFeed({ catchUp: NEW_VIEW });
 let shapes: Record<string, ShipShape> = {};
 let own: ShipModel | null = null;
+let flagWind: number | null = null; // see __deck.flagWind
+let eyeOff: [number, number, number] | null = null; // see __deck.eyeOff
 const vessels = new Map<string, { model: ShipModel; shape: string; scale: number; bow: BowMesh; crew?: Crew }>();
 /** In the new view, the sail each other ship is taking in (fine/handing.ts). */
 const handing = new Map<string, Handing>();
@@ -601,6 +603,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   if (fine) stepAside(shape, station, wall - lastWall, new Set(f.own.working ?? []));
   const eye = own.root.localToWorld(station.clone());
   camera.position.copy(eye);
+  if (eyeOff) camera.position.add(new THREE.Vector3(...eyeOff));
   // Her people: anyone in the captain's way steps aside once his eye has rested a moment.
   const dt = Math.max(0, Math.min(1, wall - lastWall));
   lastWall = wall;
@@ -768,7 +771,7 @@ function ownRig(f: PovFrame, wall: number): RigState {
   for (const s of f.own.sails) sails[s.id] = sailLook(torn.has(s.id) ? { ...s, split: true } : s);
   return {
     braces: Object.fromEntries(Object.entries(f.own.trim).map(([g, t]) => [g, t.brace])), sails, lost: f.own.lost,
-    windFrom: f.wind.apparentAngle, windSpeed: f.wind.apparentSpeed, time: wall,
+    windFrom: f.wind.apparentAngle, windSpeed: flagWind ?? f.wind.apparentSpeed, time: wall,
     rudder: f.own.rudder, gunsOut: gunsOut(f.told.quarters), colours: f.own.colours ?? null, pennant: f.own.nation ?? "british",
     chase: Object.fromEntries((f.own.chase ?? []).map((c) => [c.gun, { port: c.port, out: c.out }])),
   };
@@ -861,7 +864,7 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   // A boat's oars, out while she is pulled or lies on them; her mast stepped only under sail (T167). Before update, which hides the mast.
   // On her boat rope alongside her oars are boated: she is held by the rope, not her oars.
   if (t.boat) oarsDrawn.set(t.id, model.oars(t.alongside ? "sail" : t.boat.going, t.alongside ? 0 : t.boat.oars, wall));
-  model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, windSpeed: f.wind.speed, time: wall, colours: t.colours ?? null, pennant: t.colours ?? null });
+  model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, windSpeed: flagWind ?? f.wind.speed, time: wall, colours: t.colours ?? null, pennant: t.colours ?? null });
   model.holes(holes.of(t.id));
   if (fine) showHarm(t.id, model, f, t.heading, wall);
   model.fade(Math.sqrt(t.air), fogColour);
@@ -1835,6 +1838,10 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   /** Our sails seen through (T119): the fade where the gaze rests, 0 to 1, and the hole last given the sails, or null. */
   get sailFade() { return sailFade; },
   get seeThrough() { return lastHole; },
+  /** The wind (m/s) the flags are told, for pictures of them (tools/deck/bunting/shoot.ts); null for the true one. */
+  set flagWind(w: number | null) { flagWind = w; },
+  /** The eye moved so far (m: east, up, south) from the captain's own, for pictures of our own ship from outside her; null for his own. */
+  set eyeOff(o: [number, number, number] | null) { eyeOff = o; },
   set seeThroughOff(on: boolean) { seeThroughOff = on; },
   get gazeOnSails() { return gazeOnSails; },
   /** Whether our sails lie on the line of sight at this yaw and pitch (deg) from where the eye is now, the eye not moved. */

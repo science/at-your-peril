@@ -16,3 +16,9 @@ export function sparsOf(id: string, corners: readonly (readonly [number, number,
   const under = 0.018 * foot, a: P3 = [tack[0], tack[1], tack[2] - under], b: P3 = [clew[0], clew[1], clew[2] - under];
   return [{ from: throat, to: beyond(throat, peak, 0.06 * head), r: Math.max(0.05, head / 95) }, { from: a, to: beyond(a, b, 0.05 * foot), r: Math.max(0.07, foot / 105) }];
 }
+
+/** The outer end of a gaff, where a ship under sail hoists her ensign; null for a sail that has none (a lug, a staysail). */
+export function peakOf(id: string, corners: readonly (readonly [number, number, number])[]): P3 | null {
+  const s = sparsOf(id, corners);
+  return s.length > 1 ? s[0]!.to : null;
+}

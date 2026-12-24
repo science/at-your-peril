@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sparsOf } from "../../tools/deck/src/fine/spars.ts";
+import { peakOf, sparsOf } from "../../tools/deck/src/fine/spars.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { shapeOf } from "../../src/ship/shape.ts";
 
@@ -25,4 +25,10 @@ describe("the spars a fore-and-aft sail is set on", () => {
   it("every class's four-cornered fore-and-aft sails are set on something", () => {
     for (const c of SHIP_CLASSES) for (const s of shapeOf(c).sails) if (s.kind === "fore-aft" && s.points.length === 4) expect(sparsOf(s.id, s.points).length, `${c.id} ${s.id}`).toBeGreaterThan(0);
   });
+});
+
+describe("where the ensign is hoisted under sail", () => {
+  const gaff = [[0, 0, 3], [0, 0, 11], [-6, 1, 15], [-9, 1.5, 3]] as const;
+  it("is the outer end of the gaff: its highest and its aftermost", () => { const p = peakOf("spanker", gaff)!; expect(p[0]).toBeLessThan(-6); expect(p[2]).toBeGreaterThan(15); });
+  it("is nowhere on a lug or a staysail, which have no gaff", () => { expect(peakOf("main-lug", gaff)).toBeNull(); expect(peakOf("jib", gaff.slice(0, 3))).toBeNull(); });
 });

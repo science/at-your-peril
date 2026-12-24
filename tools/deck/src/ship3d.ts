@@ -21,7 +21,7 @@ import { levelsOf, mastAt, standingRigging, yardRigging, shroudsBy } from "./rig
 import { CLOTH_TILE, PLANK_TILE, grating, planks, sailcloth, sidePlanks } from "./textures.ts";
 import { buildFlags, type Flags } from "./flags.ts";
 import { INBOARD, slope } from "./fine/boatmen.ts";
-import { sparsOf } from "./fine/spars.ts";
+import { peakOf, sparsOf } from "./fine/spars.ts";
 import type { SailMaker } from "./fine/sails.ts";
 import type { HullMaker } from "./fine/hull.ts";
 import { HAMMOCKS, nettingAt, sheerAt } from "./rail.ts";
@@ -483,6 +483,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       }
       if (bowsprit) bowsprit.visible = !lost.has("bowsprit");
       runningPts.length = 0;
+      let peak: P3 | null = null; // of the gaff, if one stands
       for (const sm of sails) {
         const s = sm.shape, look = state.sails[s.id] ?? { shown: false, reef: 0, gear: false, flogging: false };
         const brace = state.braces[s.group] ?? (s.kind === "fore-aft" ? 0 : 90);
@@ -501,6 +502,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
           }
         }
         const show = (look.shown || look.gear || !!look.torn) && !mastGone;
+        if (s.kind === "fore-aft" && !mastGone) peak = peakOf(s.id, swingForeAft(s.points, brace)) ?? peak;
         if (sm.spars.length) sparsOf(s.id, swingForeAft(s.points, brace)).forEach((sp, i) => {
           // A lug's yard comes down with its sail; a gaff and boom stand.
           const mesh = sm.spars[i]!; mesh.visible = !mastGone && (show || sm.spars.length > 1);
@@ -555,7 +557,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
           cg.port[1]!.visible = there && out;
         }
       }
-      flags.update(state.colours ?? null, state.pennant ?? null, state.windFrom, state.windSpeed ?? 6, state.time);
+      flags.update(state.colours ?? null, state.pennant ?? null, state.windFrom, state.windSpeed ?? 6, state.time, peak);
     },
     glow(share) {
       sailMat.emissiveIntensity = share;
