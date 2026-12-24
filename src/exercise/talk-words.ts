@@ -50,8 +50,8 @@ export const PLACE = "The Fountain, Plymouth Dock, January 1797";
 
 export function arriving(s: TalkState): string[] {
   return [
-    `The Fountain gives its captains the upstairs room, for the window. The Hamoaze is laid out under it like a chart: the ships in ordinary, the sheer hulk, and, larger than seems necessary, the Ramillies, with Sir George Lydford's flag at the mizzen. The ${s.ship} lies off by the sheer hulk, with her topmasts down, looking like something the flagship has dropped.`,
-    "Mr Ashby is there before you. He has taken the chair by the window, with his wine between his hands, and is looking at the harbour. It is a little while before you see that he is looking at all of it except the flagship.",
+    `The Fountain keeps its upstairs room for captains, on account of the window, which has the whole of the Hamoaze in it. The Ramillies, seventy-four, lies nearest, with Sir George Lydford's flag at the mizzen, and beyond her, by the sheer hulk, is the ${s.ship} with her topmasts down.`,
+    "Mr Ashby has come before his time, in his best coat, and has taken the chair by the window. He has asked for this hour with you, which he never did before, and he gets up when you come in, and does not sit down again until you have.",
   ];
 }
 
@@ -105,7 +105,7 @@ export const MOMENTS: Record<MomentId, Moment> = {
     ],
   },
   shut: {
-    lines: () => ["You wait for the rest of it. There is generally a rest of it. Mr Ashby seems to be counting the ships. \"No, sir,\" he says, though you have not asked him anything. \"I believe that is all.\""],
+    lines: () => ["You wait for the rest of it, but Mr Ashby only looks out at the ships. \"No, sir,\" he says, though you have not asked him anything. \"I believe that is all.\""],
     says: () => [
       say("I have not been fair to you, and I do not believe I have heard the half of it. Say it now.", "owns", "none", "captain"),
       say("There is something else. What is it?", "asks", "none", "leaning"),
@@ -143,7 +143,7 @@ export const MOMENTS: Record<MomentId, Moment> = {
     ],
   },
   time: {
-    lines: () => ["\"I had better think, sir,\" says Mr Ashby. \"Saturday is a good way off.\" It is Thursday. He has gone on not looking at the flagship, and by now it is a thing one can hear."],
+    lines: () => ["\"I had better think, sir,\" says Mr Ashby. \"Saturday is a good way off.\" It is Thursday, and the post goes at noon on Saturday."],
     says: () => [
       say("Take until Saturday. Whichever it is, I shall write what you ask me to write.", "promises", "none", "offer"),
       say("Stay with us, Mr Ashby. I am not ordering it. I am asking.", "asks-to-stay", "stay", "ship"),
@@ -208,8 +208,8 @@ export const REPLIES: Record<Exclude<Act, "asks">, { none: (s: TalkState) => str
     money: (s) => by(s, "He does not say anything to that, and goes on for some time not saying it. \"They will want to know who to thank, sir,\" he says at last. \"They will write.\"", "\"I could not take it, sir,\" he says, much too quickly; and then, \"I do not know that I can afford not to.\""),
     none: (s) => by(s, "\"Then I am easier than I was, sir. I do not know that I am any wiser.\"", "\"Yes, sir. I will remember you said so.\""),
   },
-  "asks-to-stay": { none: (s) => (s.sent ? "\"I was to go, sir, a little while ago.\" He is not complaining of it. He likes a thing to agree with the log. " : "") + by(s, "Mr Ashby says nothing for some time. \"Nobody has ever asked me to stay in a ship, sir,\" he says. \"They have generally just not mentioned my going.\"", "\"You are the first who has asked it, sir.\" He considers this. \"I wish it had been last spring.\"") },
-  orders: { none: () => "\"Aye aye, sir,\" says Mr Ashby. He has sat up straight. It is how he sits at a court martial." },
+  "asks-to-stay": { none: (s) => (s.sent ? "\"I was to go, sir, a little while ago.\" He likes a thing to agree with the log. " : "") + by(s, "Mr Ashby says nothing for some time. \"Nobody has ever asked me to stay in a ship, sir,\" he says. \"They have generally just not mentioned my going.\"", "\"You are the first who has asked it, sir.\" He considers this. \"I wish it had been last spring.\"") },
+  orders: { none: () => "\"Aye aye, sir,\" says Mr Ashby. He has sat up straight, as he would at a court martial." },
   "puts-off": { none: (s) => by(s, "\"As you like, sir. The post does go on Saturday, though. I asked.\"", "\"No, sir,\" he says. \"There is never any hurry about it.\"") },
   praises: {
     step: (s) => by(s, s.letter === "praised"
@@ -232,14 +232,14 @@ export const SAID_AGAIN: Record<Exclude<Act, "asks">, string> = {
   advises: "\"Yes, sir. I have not forgotten it,\" says Mr Ashby.",
   promises: "\"Yes, sir. I have it safe.\" He touches the breast of his coat, as though you had put it in there.",
   "asks-to-stay": "\"I heard you the first time, sir,\" says Mr Ashby. \"I have been listening to it ever since.\"",
-  orders: "\"Aye aye, sir,\" he says again. It is exactly the same as the last one.",
+  orders: "\"Aye aye, sir,\" he says again, in exactly the same voice.",
   "puts-off": "\"So I understood, sir.\"",
   praises: "\"You said so before, sir.\" He does not seem to object to it.",
   "takes-back": "\"I have it, sir,\" says Mr Ashby. \"You need not go through the rest of it.\"",
   owns: "\"You have said it, sir, and I have heard it. I think we may leave it alone now, the pair of us.\"",
   criticises: "\"Yes, sir,\" he says. \"You did mention it.\"",
   threatens: "\"I understood you before, sir,\" says Mr Ashby.",
-  jokes: "He smiles. It does not get any further than that.",
+  jokes: "He smiles, and says nothing.",
   "off-subject": "\"Yes, sir,\" says Mr Ashby. \"That too.\"",
 };
 
@@ -248,11 +248,11 @@ export const PARDON = ["\"I do not take your meaning, sir.\"", "\"I beg your par
 
 /** Between the halves, what the harbour is doing: one each time, in order, and none twice. The page may show it. */
 export const HARBOUR = [
-  "A gun goes in the dockyard for no reason that anyone explains.",
+  "A gun is fired in the dockyard, and the gulls go up off the roofs.",
   "Somebody on the sheer hulk is singing, and somebody else is asking him not to.",
   "The flagship's bell strikes, and every ship in the Hamoaze agrees with her, one after another, in order of seniority.",
   "The girl comes in to trim the candle, looks at the two of you, and goes out again on her toes, as if somebody were ill.",
-  "The tide has turned. Mr Ashby looks out at it, as another man would look at a clock.",
+  "The tide has turned, and the ships are beginning to swing to it.",
 ];
 
 // ── What may be looked at ────────────────────────────────────────────────────
@@ -262,20 +262,20 @@ export interface Thing { id: string; name: string; words: string; }
 export function thingsAt(s: TalkState, offered: boolean, lit: boolean, end?: End): Thing[] {
   const gone = end !== undefined && end !== "stay", out: Thing[] = [];
   if (!gone) out.push({ id: "hat", name: "his hat", words: "His best hat. He has brushed it, and has put it down where he can reach it." });
-  if (end !== "flag") out.push({ id: "gloves", name: "his gloves", words: gone ? "Mr Ashby's gloves. They are quite new. You will have to think of some way of giving them back." : "New gloves, laid one on the other. He does not wear gloves aboard. They are for you, or for the Fountain." });
+  if (end !== "flag") out.push({ id: "gloves", name: "his gloves", words: gone ? "Mr Ashby's gloves. They are quite new. You will have to think of some way of giving them back." : "New gloves, laid one on the other. He does not wear them aboard." });
   out.push({ id: "glass", name: "his glass", words: end === "hurt" ? "It is full to the brim, and he has not spilt any." : end ? "Empty. He has set it back in its own ring." : s.drank ? "He has drunk some of it, and looks at the rest as if somebody else had." : "He has moved it several times, and has not drunk any." });
-  out.push({ id: "wine", name: "your glass", words: "The Fountain's madeira. It has been to India and back for its health, and you have been to the Soundings for yours." });
+  out.push({ id: "wine", name: "your glass", words: "The Fountain's madeira, which the landlord says has been twice to India, and charges for accordingly." });
   out.push({ id: "bottle", name: "the bottle", words: "Six shillings. It was four before the war, and the landlord blames the French for the difference." });
   out.push({ id: "candle", name: "the candle", words: end === "step" ? "There is a letter in the dish of it, from a flagship. It has begun to go brown at one corner." : lit ? "Tallow, and it smells of the sheep. Wax is for the captains of frigates." : "Tallow, and not lit yet. Wax is for the captains of frigates." });
   if (offered && (!end || end === "step")) out.push({ id: "paper", name: "a letter", words: end ? "Captain Pendarves's letter, with a sum on the back of it. The girl will light the fire with it in the morning." : "Captain Pendarves's letter. It is good paper, and has been opened so often that it no longer shuts." });
-  out.push({ id: "chair", name: end ? "his chair" : "Mr Ashby's chair", words: end === "flag" ? "He set it square to the table before he went." : end === "hurt" ? "He has left it as it was when he stood up. It is the only untidy thing you have known him do." : end ? "It is pushed back, and nobody is in it." : "At the end of the table, side-on to the window. There were five others to choose from." });
-  out.push({ id: "settle", name: "the settle", words: "Oak, and made by somebody who did not hold with sitting. Captains wait on it for news of their ships." });
-  out.push({ id: "spyglass", name: "a spyglass", words: `The landlord's, for the use of captains. Through it the ${s.ship} looks a good deal nearer, and no better.` });
-  out.push({ id: "window", name: "the window", words: end === "flag" ? "The Ramillies has her topsails loosed. She was always going to look well doing it." : lit ? `It is going dark, and the ships have hung their lamps up. The ${s.ship} shows one, which is regulations. The Ramillies has lost count.` : `The Hamoaze, with everything in it. The Ramillies is the one you see first, and is meant to be. The ${s.ship} lies off by the sheer hulk, if you know where to look.` });
+  out.push({ id: "chair", name: end ? "his chair" : "Mr Ashby's chair", words: end === "flag" ? "He set it square to the table before he went." : end === "hurt" ? "He has left it as it was when he stood up. You never knew him leave a chair so before." : end ? "It is pushed back, and nobody is in it." : "At the end of the table, side-on to the window. There were five others to choose from." });
+  out.push({ id: "settle", name: "the settle", words: "An oak settle, very upright, where captains wait for news of their ships." });
+  out.push({ id: "spyglass", name: "a spyglass", words: `The landlord's, for the use of captains. You can make out the men at work about the ${s.ship}'s foremast.` });
+  out.push({ id: "window", name: "the window", words: end === "flag" ? "The Ramillies has her topsails loosed, and is heaving short." : lit ? `It is going dark, and the ships have hung out their lamps.` : `The Hamoaze. The Ramillies lies nearest, and the ${s.ship} beyond her, by the sheer hulk.` });
   // The ships, for a page that can point at them.
-  out.push({ id: "flagship", name: "the Ramillies", words: end === "flag" ? "They have his sea-chest to hoist in on Monday. She will not notice the weight." : lit ? "The Ramillies has every stern window lit. Somebody aboard her is giving a dinner." : "The Ramillies, seventy-four. She keeps a band, and can be heard to keep it." });
-  out.push({ id: "sloop", name: `the ${s.ship}`, words: lit ? `The ${s.ship}. She looks smaller from here, and you find you have been looking at nothing else.` : `The ${s.ship}. The dockyard has her topmasts, and has promised them for Tuesday without saying which.` });
-  out.push({ id: "hulk", name: "the sheer hulk", words: "She was a sixty-four once, and now she lifts other ships' masts in and out. It is said in the dockyard that she does it with a bad grace." });
+  out.push({ id: "flagship", name: "the Ramillies", words: end === "flag" ? "They are to send a boat for his sea-chest on Monday." : lit ? "The Ramillies has every stern window lit. Somebody aboard her is giving a dinner." : "The Ramillies, seventy-four, with Sir George Lydford's flag." });
+  out.push({ id: "sloop", name: `the ${s.ship}`, words: lit ? `The ${s.ship}, with one lamp at the gangway. Mr Lisle has the watch.` : `The ${s.ship}. The dockyard has her topmasts, and has promised them for Tuesday without saying which.` });
+  out.push({ id: "hulk", name: "the sheer hulk", words: "She was a sixty-four once, and now lifts other ships' masts in and out." });
   return out;
 }
 
@@ -300,7 +300,7 @@ export const ENDS: Record<End, { lines: (s: TalkState) => string[]; after: (s: T
     lines: (s) => [
       `"I think I had better write to Pendarves, sir, and decline it," says Mr Ashby. "I will say that I am very sensible of the honour. I will say it twice; he is an old friend."${s.word ? ` He considers. "And I should be obliged if you did not write to Sir Edmund${s.spring ? " again" : ""}, sir. Not this year.${s.brushed ? " I should only begin to wonder whether you had meant anything by it." : ""}"` : s.fit && !s.brushed ? ' He considers. "If I am fit for a ship, sir, I would as soon be where you can go on saying so."' : ""}`,
       `He ${wine(s)} and gets up, and comes round behind your chair, where there is a good view of the Ramillies, and takes it. He looks at her for some time, as one looks at a large house in which somebody else lives.`,
-      by(s, "\"She is slack in her main rigging, sir,\" he says. He seems very much cheered.", "\"She is slack in her main rigging, sir,\" he says. It seems to be some help to him."),
+      by(s, "\"She is slack in her main rigging, sir,\" he says. He seems very much cheered.", "\"She is slack in her main rigging, sir,\" he says, and seems the better for having found it out."),
     ],
     after: (s) => [s.letter === "leftout" || s.letter === "blamed"
       ? "He has written to Pendarves, and has shown you the letter, which he need not have done. It says that he is wanted where he is. He stood there while you read it, looking at the bulkhead."
@@ -323,7 +323,7 @@ export const ENDS: Record<End, { lines: (s: TalkState) => string[]; after: (s: T
   },
   hurt: {
     lines: (s) => [
-      `Mr Ashby gets up, and thanks you for the wine. ${s.drank ? "He has filled his glass again to where it was." : "It is all in the glass."} "I will not take up your afternoon, sir," he says. He is perfectly civil. He is as civil as a closed door.`,
+      `Mr Ashby gets up, and thanks you for the wine. ${s.drank ? "He has filled his glass again to where it was." : "He has not touched it."} "I will not take up your afternoon, sir," he says. He is perfectly civil, and it is plain that he will say no more of the matter.`,
       ...(s.owned ? ["\"It was handsome of you to say what you did about the letter, sir,\" he says at the door. \"I should like to go while I can still remember it.\""] : s.joked ? ["\"You made me laugh, sir,\" he says at the door. \"I had not expected to. I do not think that I can do it for a living.\""] : []),
       "He goes without his gloves. You could call after him. By the time you have thought of what to call, he is in the street, walking uphill, away from the water.",
     ],
@@ -338,7 +338,7 @@ export const ENDS: Record<End, { lines: (s: TalkState) => string[]; after: (s: T
 };
 
 /** Given until Saturday, and knowing sooner: before the end is told. */
-export const SOONER = "It does not take him until Saturday. It takes him about a minute, and the flagship's bell strikes in the middle of it.";
+export const SOONER = "Mr Ashby makes up his mind in about a minute, while the flagship's bell is striking.";
 
 /** What became of the money the captain offered him. */
 export const LOAN: Record<End, string> = {

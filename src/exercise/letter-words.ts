@@ -132,7 +132,7 @@ export function officersOf(d: LetterDay, c: Career): Officer[] {
   const of = (role: Role, what: string, did: string, clause: string): Officer => ({ role, name: short(c, role), did: `${what} ${did}`, clause: `${role === "first-lieutenant" ? "my" : "the"} ${role === "second-lieutenant" ? "junior lieutenant" : role.replace("-", " ")}, ${clause}` });
   const hurt = d.wounded === 1 ? "one wounded man" : `${numberWords(d.wounded)} wounded`, won = d.struck.length > 0, away = d.boarded.length > 0;
   return [
-    of("first-lieutenant", "First lieutenant.", won ? `He had the guns, and it was to them that ${d.struck.length > 1 ? "they" : "she"} struck.` : "He had the guns, and kept them ready all day.", "whose guns decided it"),
+    of("first-lieutenant", "First lieutenant.", won ? `He had the guns, and ${d.struck.length > 1 ? "they" : "she"} struck to them.` : "He had the guns, and kept them ready all day.", "whose guns decided it"),
     of("second-lieutenant", "Second lieutenant.", away ? "He took the boat across, and had her before dark." : "He fought the after guns.", away ? "who went away in the boat to take possession" : "who fought the after guns with great spirit"),
     of("master", "Master.", d.raked ? "He brought her round again after she was raked." : "From daybreak he put her where the guns would tell.", d.raked ? "who brought the sloop round under a raking fire" : "who laid the sloop where her guns would tell"),
     ...(d.wounded ? [of("surgeon", "Surgeon.", `He has ${hurt} below, and has not sat down since.`, `who has had ${hurt} under his hands and has not left them`)] : []),
@@ -240,19 +240,19 @@ export const KITTO_HUNG = (last: string) => `Mr Kitto waits with his pen up. "'$
 /** What Mr Kitto lets be seen as he takes down the captain's own words: each once in a letter, and the first here that fits. */
 export type Notice = "sharp" | "officer" | "coarse" | "strange" | "dead" | "long" | "short" | "own";
 export const KITTO_NOTICES: Record<Notice, string> = {
-  sharp: "Mr Kitto's pen stops, and goes on. He has decided that he misheard you.",
+  sharp: "Mr Kitto's pen stops, and after a moment goes on.",
   officer: "Mr Kitto comes to the name, and writes it, and blots it, though it does not want blotting.",
   coarse: "Mr Kitto looks up. \"With a dash, I think, sir,\" he says.",
   strange: "Mr Kitto writes it down as you said it, and looks at it, and leaves it.",
   dead: "Mr Kitto takes longer over that than over all the rest, and does not look up at the end of it.",
-  long: "Mr Kitto has it all. He opens and shuts his fingers under the edge of the table, where he thinks you cannot see.",
+  long: "Mr Kitto has it all, and rubs the cramp out of his fingers when he thinks you are not looking.",
   short: "Mr Kitto waits, in case there is some more of it.",
   own: "Mr Kitto puts his own beginnings away under the log, not at all offended.",
 };
 
 /** The clerk will not write it, the first time; and what he says if the captain insists. */
 export const KITTO_REFUSES = "Mr Kitto has stopped writing. \"I cannot put that to Sir Edmund, sir,\" he says to the ink-pot. \"I will put down whatever you like to tell me. But if I put down that, there will be another captain in that chair by the end of the month, and I should have to break him in.\"";
-export const KITTO_YIELDS = "He writes it. He writes it very fair, and sands it, and does not ask whether there is anything more.";
+export const KITTO_YIELDS = "He writes it out very fair, and sands it, and says no more about it.";
 
 // ── Sir Edmund ───────────────────────────────────────────────────────────────
 
@@ -411,7 +411,7 @@ export function aboard(r: LetterReading, d: LetterDay, c: Career): string[] {
     out.push(r.fault === "denied" ? `Nothing in the Gazette this week, nor the week after. ${ashby}, who keeps the log, has not remarked on it. He has begun to have the log signed.`
       : d.boarded.length ? `Nothing in the Gazette this week, nor the week after. The boats go rather out of their way, all the same, to pass under the ${d.boarded[0]}'s stern.` : "Nothing in the Gazette this week, nor the week after. Nobody in the gunroom says so.");
     if (r.credit === "people") out.push(`${brand}, your coxswain, says the people know what was in the letter all the same. He does not say how. Mr Kitto is very busy with his pens.`);
-    if (r.scolded?.includes("first-lieutenant")) out.push(`Somebody has let ${ashby} know what the letter said of him. He has not said anything about it. He has been very careful to call you sir.`);
+    if (r.scolded?.includes("first-lieutenant")) out.push(`Somebody has let ${ashby} know what the letter said of him. He has said nothing about it, but has been very careful since to call you sir.`);
     return out;
   }
   switch (r.credit) {
@@ -422,8 +422,8 @@ export function aboard(r: LetterReading, d: LetterDay, c: Career): string[] {
     case "shared": out.push("The gunroom has it pinned up over the table. They have been through it for something to quarrel about and found nothing, and are a little let down."); break;
     case "none": out.push(`The Gazette came aboard with the bread. The gunroom has been through it for a name, and there is only the ${d.ship}'s.`); break;
   }
-  if (r.scolded?.includes("first-lieutenant")) out.push(`Somebody has let ${short(c, "first-lieutenant")} know what the letter said of him. He has not said anything about it. He has been very careful to call you sir.`);
-  if (r.dead === "felt") out.push("Mr Rennie asked for the loan of your rough copy, and brought it back within the hour. He said the hand was very legible. It is the nearest he has come to a compliment.");
+  if (r.scolded?.includes("first-lieutenant")) out.push(`Somebody has let ${short(c, "first-lieutenant")} know what the letter said of him. He has said nothing about it, but has been very careful since to call you sir.`);
+  if (r.dead === "felt") out.push("Mr Rennie asked for the loan of your rough copy, and brought it back within the hour. He said the hand was very legible, and he has never come so near to paying you a compliment.");
   return out;
 }
 

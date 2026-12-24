@@ -184,7 +184,7 @@ function flagship(c: Career): SceneScript {
           `"What the service is, I am not told, and you will not ask. You will proceed to Jersey and put yourself under the direction of Captain d'Auvergne. Nothing of it goes in the Gazette, ${surname}; whatever comes of it."`),
         question: "What do you say?",
         choices: [
-          { label: "Thank him, and ask for nothing.", reply: paragraphs(`"Good." It is the warmest word you have had from him. "A man who asks for nothing is remembered."`),
+          { label: "Thank him, and ask for nothing.", reply: paragraphs(`"Good," he says, and he has said nothing so warm to you since you came in. "A man who asks for nothing is remembered."`),
             effects: [{ regard: "carrow", by: 1 }, kept] },
           ask,
         ] },

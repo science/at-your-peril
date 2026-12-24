@@ -86,16 +86,16 @@ Each line answers what was just said; the next moment follows it. *W* well dispo
   - D: "I had been wondering when we should come to that."
 - **Asks nothing** (+1, if his opinion is civil or better)
   - W: "Nothing? Then I shall have to think of it for you, and I am out of the habit."
-  - C: "Good." It is the warmest word you have had from him.
+  - C: "Good," says Sir Edmund, and he has said nothing so warm to you since you came in.
   - D: "That is as well."
 - **Makes him laugh** (+1, once, and only if he is civil or better)
   - W: He does not laugh, but he puts down his pen to give himself the pleasure of not doing it.
   - C: "Very likely," says Sir Edmund, and the clerk by the door becomes interested in the deck.
   - D: "I am glad that one of us is easy, Captain."
 - **Says little, or says yes** (0; one of his patience)
-  - W: He nods, and you see that it was the length of the answer he was listening to.
+  - W: He nods. He likes a short answer, and has few officers who will give him one.
   - C: "Just so."
-  - D: He waits for the rest of it, and there is not any, and he appears to think a little better of you.
+  - D: He waits for more, and when none comes he appears to think a little better of you.
 - **Is not understood**
   - Any: "I do not follow you. Say it shorter."
 

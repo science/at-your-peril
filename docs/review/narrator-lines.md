@@ -1,6 +1,15 @@
 # The narrator's lines, rewritten
 
-Status: **a proposal, ready to go in when the user has read it; no line of the game is changed yet.** The user chose the voice on 2026-12-23, and asked that the opening say why the letter matters. The rules, with what was
+Status: **in the game since 2026-12-24.** The user had gone through the paper on the 23rd, and it was left a paper: the old lines were still in the scenes a day later, and the user met them there. `test/exercise/narrator.test.ts` now
+reads this paper and the style guide, and fails if a line that either refuses stands in a scene. What went in otherwise than as written below:
+
+- The clerk waits in the gunroom, not "in the coach": a brig-sloop has no coach.
+- Mr Ashby "has asked for this hour with you, which he never did before", not "which in two years aboard he never did with any captain": nothing in the game says how long he has been aboard. He gets up and spills nothing, for his glass is told of later as full.
+- On an easy day the steward poured the madeira when he had seen to the stove, there being few wounded.
+- After the words that the clerk would not write at first: *He writes it out very fair, and sands it, and says no more about it.* The letter may be finished by then, with no next matter to go on to.
+- Lines found since, with the same fault, in the inn, the admiral's cabin and what the sloop hears of the letter, are mended in the code and not listed here.
+
+The user chose the voice on 2026-12-23, and asked that the opening say why the letter matters. The rules, with what was
 counted and the examples, are in `docs/references/narrator-style-guide.md`. The lines are from `evening.ts`, `letter-words.ts` and `talk-words.ts`. No sentence was sent to Jev.
 
 ## The opening in the cabin

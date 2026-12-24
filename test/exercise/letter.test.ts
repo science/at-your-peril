@@ -138,7 +138,7 @@ describe("Sir Edmund's answer", () => {
     const r: LetterReading = { manner: "boastful", credit: "self", fault: "owned", dead: "form", asked: "nothing", praised: [], scolded: ["first-lieutenant"], length: 90 };
     expect(answerTo(r, DAYS.costly, c).paragraphs.join(" ")).toMatch(/I have your opinion of him\. I have also his log/);
     expect(answerTo({ ...r, fault: "blamed" }, DAYS.costly, c).paragraphs.join(" ")).not.toMatch(/your opinion of him/);
-    expect(aboard(r, DAYS.costly, c).join(" ")).toMatch(/careful to call you sir/);
+    expect(aboard(r, DAYS.costly, c).join(" ")).toMatch(/careful since to call you sir/);
     expect(effectsOf(r, DAYS.costly)).toContainEqual({ regard: "first-lieutenant", by: -2 });
   });
   it("sends Mr Ashby's name up, or will not, and tells which to whoever comes after", () => {

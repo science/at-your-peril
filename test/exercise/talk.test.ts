@@ -411,8 +411,8 @@ describe("the captain's own words, by a reader", () => {
   it("told that he may take until Saturday, says that he has not needed it", () => {
     const t = talk(); t.at = "time";
     const [slept, pressed] = [reads("promises", "none", "offer"), reads("advises", "flag", "offer")].map((r) => saying(t, r, "So.").now.map((l) => l.words).join(" "));
-    expect(slept).toMatch(/until Saturday/);
-    expect(pressed).not.toMatch(/until Saturday/);
+    expect(slept).toMatch(/makes up his mind/);
+    expect(pressed).not.toMatch(/makes up his mind/);
   });
   it("knows when he is being put off, though the reader makes nothing of it", async () => {
     const lost: TalkReader = async () => ({ sure: false, reading: reads("off-subject", "none", "wine") });

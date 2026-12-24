@@ -128,7 +128,7 @@ describe("the letter, a matter at a time", () => {
     expect(words(stopped)).not.toContain("fool");
     expect(eveningFrame(await played(stopped, "=I closed with her, and she struck.")).stop).toBeUndefined();
     const on = await played(stopped, "=You old fool.");
-    expect(eveningFrame(on).lines.join(" ")).toMatch(/writes it very fair/);
+    expect(eveningFrame(on).lines.join(" ")).toMatch(/writes it out very fair/);
     const end = await played(on, "1", "1", "1", "1", "1", "");
     expect(answer(end)).toMatch(/superseded in the command of the Pelican/);
     expect((await played(end, "")).career).toMatchObject({ ended: LETTER_ENDED, path: [] });

@@ -10,7 +10,7 @@ const BY: readonly (readonly [RegExp, AshbyLook])[] = [
   [/fit to have a ship|hear it from you|do not want to be let down/, "resolved"],
   [/red about the ears|gone redder|drink some of his wine|not thought I should mind|sums? *,|the figure/, "abashed"],
   [/framed|hat off to my mother|spelt right|asked me to stay|asked me to sit|do you good|more good than|more comfortable|without the voice|asked after/, "glad"],
-  [/end of the window|looking at the window|not looking at the flagship|among the ships|goes round the harbour/, "harbour"],
+  [/end of the window|looking at the window|Saturday is a good way off|among the ships|goes round the harbour/, "harbour"],
   [/clear account|kept the log|kind of you to say so|sat up straight|court martial|spare me|some practice|have been told|by heart/, "hurt"],
   [/whoever|no complaint|have not asked him anything|generally left|never any hurry|have it about you|handsome|when I have seen/, "wary"],
   [/for about a week|a pity about|I was in his light|taking? a beating|very loudly|on Sunday|whether it is damp|round by the letter|eats cordage|to oblige you|very good at doing/, "amused"],

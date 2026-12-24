@@ -106,7 +106,7 @@ export const flagship: Book = {
     ], changes: [{ count: "patience", by: -1 }] },
     sits: { answers: [
       { words: `"Do sit down," says Sir Edmund, to the window; and he comes and does so himself.`, shows: TURNS, when: CIVIL },
-      { words: "He turns round at the noise of the chair, and looks at it, and at you, and sits down in his own. He does not mention it, then or afterwards.", shows: TURNS },
+      { words: "He turns round at the noise of the chair, and looks at it, and at you, and sits down in his own without a word.", shows: TURNS },
     ], changes: [{ count: "opinion", by: -1 }] },
     owns: { answers: [
       { words: `"So I had supposed," he says. "I had not supposed you would tell me."`, shows: "dry", when: WELL },
@@ -114,8 +114,8 @@ export const flagship: Book = {
       { words: `He looks at you for some time. "That is the first thing I have heard from you that I had not to find out for myself."`, shows: "plain" },
     ], changes: [{ count: "opinion", by: 1, when: { count: "owned", most: 0 } }, { count: "owned", by: 1 }, { count: "patience", by: -1 }] },
     reasons: { answers: [
-      { words: `"That is an answer," he says, and appears to put it away somewhere.`, shows: "plain", when: WELL },
-      { words: `"Just so." He looks at the letter again, and seems to read the same line in it with more patience.`, shows: "plain", when: CIVIL },
+      { words: `"That is an answer," he says, and nods to himself.`, shows: "plain", when: WELL },
+      { words: `"Just so." He is a good deal less stiff with you than he was.`, shows: "plain", when: CIVIL },
       { words: `"It is a reason. I will not say it is a good one."`, shows: "weighing" },
     ], changes: [{ count: "patience", by: -1 }] },
     excuses: { answers: [
@@ -130,7 +130,7 @@ export const flagship: Book = {
     ], changes: [{ count: "opinion", by: 1 }, { count: "patience", by: -1 }], effects: [{ effect: { regard: "first-lieutenant", by: 1 } }] },
     forward: { answers: [
       { words: `"They never do. I will write to the First Lord, and you need not tell him of that either, for it may come to nothing."`, shows: "dry", when: WELL },
-      { words: `"Indeed. I will bear it in mind." He makes a note of it, in his own hand, and it is a short one.`, shows: writing("plain"), when: CIVIL },
+      { words: `"Indeed. I will bear it in mind." He makes a short note of it, in his own hand.`, shows: writing("plain"), when: CIVIL },
       { words: `"You are free with my interest, Captain."`, shows: "weighing" },
     ], changes: [{ count: "patience", by: -1 }], effects: [{ effect: { ledger: { who: "first-lieutenant", kind: "owes-him", cause: "you told Sir Edmund Carrow that he was ready for a ship of his own" } } }] },
     holds: { answers: [
@@ -139,9 +139,9 @@ export const flagship: Book = {
       { words: `"I have been wondering the same thing about another officer."`, shows: "no" },
     ], changes: [{ count: "patience", by: -1 }] },
     little: { answers: [
-      { words: "He nods, and you see that it was the length of the answer he was listening to.", shows: "dry", when: WELL },
+      { words: "He nods. He likes a short answer, and has few officers who will give him one.", shows: "dry", when: WELL },
       { words: `"Just so."`, shows: "plain", when: CIVIL },
-      { words: "He waits for the rest of it, and as there is not any, he appears to think a little better of you.", shows: "weighing" },
+      { words: "He waits for more, and when none comes he appears to think a little better of you.", shows: "weighing" },
     ], changes: [{ count: "patience", by: -1 }] },
     curious: { answers: [
       { words: `"I do not know, and I have taken some pains not to. You had better do the same until you are off Gorey."`, shows: "weighing", when: WELL },
@@ -165,7 +165,7 @@ export const flagship: Book = {
     ], changes: [{ count: "opinion", by: -1 }, { count: "patience", by: -1 }] },
     nothing: { answers: [
       { words: `"Nothing? Then I shall have to think of it for you, and I am out of the habit." He writes four lines to the Commissioner of the yard, about your topmast.`, shows: writing("dry"), when: WELL },
-      { words: `"Good," says Sir Edmund. It is the warmest word you have had from him.`, shows: "dry", when: CIVIL },
+      { words: `"Good," says Sir Edmund, and he has said nothing so warm to you since you came in.`, shows: "dry", when: CIVIL },
       { words: `"That is as well."`, shows: "plain" },
     ], changes: [{ count: "opinion", by: 1, when: CIVIL }, { count: "patience", by: -1 }, ...gives("yard", WELL)] },
   },

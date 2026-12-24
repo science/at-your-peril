@@ -37,7 +37,7 @@ describe("the letter after the first command, in the career", () => {
     const store = careerAfter("clean");
     expect(store.load()!.letters).toEqual([]);
     const r = await say(store, "", "", "1", "The gun crews won this, and I mean to see they are thanked.", "1", "1", "1", "", "", "");
-    expect(r.text).toMatch(/You go below.*Mr Kitto.*The gun crews won this.*fair copy.*Three weeks at Plymouth.*Admiral's answer/);
+    expect(r.text).toMatch(/go below to your cabin.*Mr Kitto.*The gun crews won this.*fair copy.*three weeks at Plymouth.*Admiral's answer/);
     expect(r.text).toMatch(/great satisfaction/); expect(r.text).toMatch(/read out on the forecastle/); expect(r.text).toMatch(/THE PRIZE AGENT/); expect(r.text).not.toMatch(/THE LETTERS/);
     const c = store.load()!;
     expect(c.evening).toBeUndefined(); expect(c.firstLetter).toMatchObject({ printed: "whole", reading: { credit: "people" } }); expect(c.gazetted).toHaveLength(1);

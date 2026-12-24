@@ -336,7 +336,7 @@ export interface EveningFrame {
 }
 
 export function eveningFrame(e: Evening): EveningFrame {
-  const d = e.day, late = e.beat === "answer" || e.beat === "done", { sheet, at } = letterOf(e);
+  const d = e.day, ashby = person(e.career, "first-lieutenant").short, late = e.beat === "answer" || e.beat === "done", { sheet, at } = letterOf(e);
   const f: EveningFrame = {
     beat: e.beat, place: late ? `The ${d.ship}, Hamoaze, May 1796` : `The ${d.ship}, ${d.ended === "port" ? "standing in for Plymouth" : "off Ushant"}, an evening in April 1796`,
     lines: [], room: { hole: !!d.through, ensign: d.boarded.length > 0, sword: d.boarded.length > 0, stove: !d.heavy, pumps: d.leaks > 0 && !late, day: late },
@@ -344,10 +344,11 @@ export function eveningFrame(e: Evening): EveningFrame {
   };
   switch (e.beat) {
     case "below":
-      f.lines = [d.heavy ? "They have carried the last of them below. You go down to your own cabin, because there is nothing left on deck that needs you, and a letter that does."
-        : `The ${d.ended === "fog" ? "fog has come down" : "light is going"} and the watch is set. You go below, and for the first time today nobody follows you.`];
+      f.lines = [d.heavy ? `By seven the last of the wounded has been got below, and as ${ashby} will not hear of being relieved, you leave him the deck and go down to your cabin, where the steward has lit the candle and cleared the table.`
+        : `The ${d.ended === "fog" ? "fog has come down again" : "light is going"}, and as there is nothing more to be done tonight you set the watch, give ${ashby} his course, and go below to your cabin, where the steward has the stove alight and the table cleared.`,
+      "The letter to Sir Edmund must be written tonight. He will know little of this day but what you tell him, and by it he will judge what you did and whom he has to thank. If he thinks well of it, it will go on to the Admiralty and be printed in the Gazette, where every officer in the service will look to see who is named."];
       break;
-    case "about": f.lines = ["Mr Kitto, your clerk, has laid out paper and ink, and gone away to be sent for. Sir Edmund will want it by the first boat."]; break;
+    case "about": f.lines = ["Mr Kitto, your clerk, has laid out paper and ink, and waits in the gunroom until he is called. The letter goes by the first boat that can be sent in with it."]; break;
     case "letter": {
       const m = matterOf(e), now = e.stopped ?? (e.mending !== undefined ? e.said[e.mending]!.words : "");
       f.question = (e.notice ? `${KITTO_NOTICES[e.notice]} ` : "") + kittoAsks(m, d, e.career, e.own);
@@ -364,16 +365,18 @@ export function eveningFrame(e: Evening): EveningFrame {
       f.choices = ["(Let him copy it.)", ...e.said.map((x) => `(${MENDS[x.matter]})`)];
       break;
     case "seal": 
-      f.lines = ["Mr Kitto brings it back in a hand that makes it look like somebody else's letter. The rest of it is for you to do."];
+      f.lines = ["In half an hour Mr Kitto brings back the fair copy, and you must sign it and seal it before the boat goes, for Sir Edmund will hold you to every word of it."];
       f.steps = [
-        { act: "Fold it", words: "Folded as letters to admirals are folded, with twice the care of any other." },
-        { act: "Melt the wax", words: "The stick held to the candle, and let run." },
-        { act: "Put your seal to it", words: easy(d) ? "The seal came with the commission, and is no older. It has done nothing till now but shut up requests for cordage." : "The seal came with the commission, and is no older. This is the first use you have made of it for anything that mattered." },
+        { act: "Fold it", words: "You fold it in three, and turn in the ends." },
+        { act: "Melt the wax", words: "You hold the stick to the candle, and let the wax run on the fold." },
+        { act: "Put your seal to it", words: easy(d) ? "You had the seal cut at Plymouth in the week you were given the sloop, and have used it since to ask the dockyard for cordage." : "You had the seal cut at Plymouth in the week you were given the sloop." },
         { act: "Turn it over, and direct it", words: "" },
       ];
       f.cover = ["To", "Admiral Sir Edmund Carrow, K.B.", "Plymouth"];
       break;
-    case "answer": f.lines = [d.through ? "Three weeks at Plymouth. The carpenter has put new deal where the shot came in, and nobody has painted it. Sir Edmund answers his letters in the order that they come, and today the boat brings yours." : "Three weeks at Plymouth. Sir Edmund answers his letters in the order that they come, and today the boat brings yours."]; f.answer = answerOf(e); break;
+    case "answer": f.lines = [
+      `The sloop has lain three weeks at Plymouth${d.through ? ", and the carpenter has made good the bulkhead in new deal, which is still to be painted" : ""}. Sir Edmund takes his letters in the order they come, and you have been on deck for every boat since the first Monday.`,
+      "This morning's has brought his reply. You have carried it below and shut the door, and have read the outside of it three times over. He has your name right, and the sloop's, but the outside of a letter does not say whether a man is made or ruined, and you sit idling with your knife and let the wax alone a minute longer, while it may still be either."]; f.answer = answerOf(e); break;
     case "done": f.answer = answerOf(e); f.lines = ["You put it away with your papers.", ...(e.insisted || d.falseColours ? [] : aboard(e.reading!, d, e.career))]; break;
   }
   return f;
@@ -387,17 +390,17 @@ const listOf = (d: Rigged) => ["A List of Killed and Wounded", `on board His Maj
 function thingsOf(e: Evening): Thing[] {
   const d = e.day, out: Thing[] = [], rennie = person(e.career, "surgeon").short, brand = person(e.career, "coxswain").short;
   const down = d.killed + d.wounded;
-  out.push({ id: "list", name: "the surgeon's list", words: down ? `${rennie}'s list. ${cap(num(d.killed))} killed, ${num(d.wounded)} wounded. He writes a fine clear hand, and has added it up twice.` : `${rennie}'s list, with nobody on it. He has signed it all the same.` });
+  out.push({ id: "list", name: "the surgeon's list", words: down ? `${rennie}'s list, in a fine clear hand. ${cap(num(d.killed))} killed, ${num(d.wounded)} wounded.` : `${rennie}'s list, with nobody on it. He has signed it all the same.` });
   if (d.through) out.push({ id: "ball", name: "a round shot", words: `A French ${numberWords(d.through.pounder)}-pounder's ball.${d.through.length ? ` It came in at the stern and went the length of her. ${brand}, your coxswain, found it right forward, and thought you would like to have it.` : ` ${brand}, your coxswain, found it, and thought you would like to have it.`}` });
-  if (d.through) out.push({ id: "hole", name: "the shot hole", words: `The ${d.through.by} did that. The ball came through the bread-room and out over your table. You were on deck. It is the only window you have ever had down here.` });
+  if (d.through) out.push({ id: "hole", name: "the shot hole", words: `The ${d.through.by} did that. The ball came in through the bread-room and passed over your table, at about the height of a man's head as he sits writing.` });
   if (d.boarded.length) out.push({ id: "ensign", name: "an ensign", words: `The ${d.boarded[0]}'s colours${d.boarded[1] ? `, with the ${d.boarded[1]}'s under them` : ""}. It is good bunting, and smells of smoke.` });
   if (d.boarded.length) out.push({ id: "sword", name: "a sword", words: `${d.boarded[1] ? `The ${d.boarded[0]}'s captain's` : "Her captain's"}. It was offered properly, hilt first, and you did not know what to say, and took it.${d.boarded[1] ? ` The ${d.boarded[1]}'s captain had put his over the side before the boat came, and begged your pardon for it.` : ""}` });
   out.push({ id: "stove", name: "the stove", words: d.heavy ? "It was put out when she cleared for action. Nobody has thought of lighting it." : "It was put out when she cleared for action. The steward has it going again." });
-  out.push({ id: "wine", name: "a glass of madeira", words: "The steward poured it, set it down where you would see it, and went away." });
+  out.push({ id: "wine", name: "a glass of madeira", words: d.heavy ? "Your steward poured it before he went forward to help the surgeon." : "Your steward poured it when he had seen to the stove." });
   out.push({ id: "watch", name: "your watch", words: "A quarter past seven. You had taken it for midnight." });
-  out.push({ id: "hat", name: "your hat", words: d.heavy ? "Your second-best hat. It was the best until this morning." : "Your second-best hat. The best is in its box, where it was perfectly safe all day." });
-  out.push({ id: "spyglass", name: "your glass", words: "You found the convoy with it at daybreak, and thought it a great piece of luck." });
-  out.push({ id: "log", name: "the log", words: `The deck log, for the letter. It is in ${person(e.career, "first-lieutenant").short}'s writing from ${d.heavy ? "the first shot onward" : "daybreak to dusk"}, and there is not a blot in it.` });
+  out.push({ id: "hat", name: "your hat", words: d.heavy ? "Your second-best hat. It was the best until this morning." : "Your second-best hat. The best is in its box." });
+  out.push({ id: "spyglass", name: "your glass", words: "You first made out the convoy with it, at daybreak." });
+  out.push({ id: "log", name: "the log", words: `The deck log, in ${person(e.career, "first-lieutenant").short}'s writing from ${d.heavy ? "the first shot onward" : "daybreak to dusk"}. The letter must agree with it.` });
   return out;
 }
 
