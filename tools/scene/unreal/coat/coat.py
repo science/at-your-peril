@@ -192,7 +192,7 @@ def button(n, at, way, r=1.05):
 
 
 FACING = WHITE if rank == "lieutenant" else BLUE
-TOP, FOOT = 157.0, 112.0
+TOP, FOOT = 155.6, 112.0
 for s in (1, -1):
     rows, ups = [], 34
     for i in range(ups):
