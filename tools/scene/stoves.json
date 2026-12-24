@@ -1,0 +1,31 @@
+{
+ "out": "raw/stills/painted",
+ "quality": "high",
+ "size": "3840x2160",
+ "pictures": {
+  "cabin-hole-colours-lit": {
+   "prompt": "In this oil painting the iron stove in the recess is now alight: its coals glow red and orange behind the bars, with a little warm light on the iron and on the edges of the recess and the floor before it. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/cabin-hole-colours-cold.png"
+   ]
+  },
+  "cabin-hole-none-lit": {
+   "prompt": "In this oil painting the iron stove in the recess is now alight: its coals glow red and orange behind the bars, with a little warm light on the iron and on the edges of the recess and the floor before it. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/cabin-hole-none-cold.png"
+   ]
+  },
+  "cabin-whole-none-lit": {
+   "prompt": "In this oil painting the iron stove in the recess is now alight: its coals glow red and orange behind the bars, with a little warm light on the iron and on the edges of the recess and the floor before it. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/cabin-whole-none-cold.png"
+   ]
+  },
+  "cabin-whole-colours-cold": {
+   "prompt": "In this oil painting the iron stove in the recess is now out: its grate is black, with no fire and no glow in it or about it. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/cabin-whole-colours-lit.png"
+   ]
+  }
+ }
+}

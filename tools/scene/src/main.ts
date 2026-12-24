@@ -2,7 +2,7 @@
  * The evening after the first command, in a room (docs/design/scenes-in-pictures.md). The server holds the evening; this
  * page draws what it is told and sends back what a player could type.
  */
-import { lookOf } from "./look.ts";
+import { letterIsPainted, lookOf } from "./look.ts";
 import * as THREE from "three";
 import admiralFont from "../fonts/Society.json";
 import captainFont from "../fonts/HersheyScript.json";
@@ -31,6 +31,7 @@ import { ease, fitted, flicker, held, pictureOf, plumb, roll } from "./view.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const query = new URLSearchParams(location.search), trial = query.get("trial"), meeting = query.get("talk"), day = trial ? "costly" : query.get("day") ?? "costly";
+if (letterIsPainted(query)) location.replace(`letter.html${location.search}`);
 /** `?still` holds the clock for pictures, and `?quick` hurries the pen and the moves. */
 const quick = query.has("quick");
 document.body.classList.toggle("quick", quick);

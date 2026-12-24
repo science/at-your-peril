@@ -1,4 +1,5 @@
 /** Which staged still is shown at each turn of a talk (tools/scene/src/stills.ts, docs/design/the-stills.md). */
+import { CLOSING, MEMORIES, ROOMS } from "../../tools/scene/src/letter/memories.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ANSWERS, MOMENTS, type TalkState } from "../../src/exercise/talk-words.ts";
@@ -52,7 +53,8 @@ describe("the still for a moment", () => {
     // And each has its picture, and no picture is kept of one that is not.
     const rooms = Object.keys((JSON.parse(readFileSync("tools/scene/openings.json", "utf8")) as { pictures: object }).pictures).sort(), all = [...ASHBY_STILLS, ...CARROW_STILLS].sort();
     expect(Object.keys(shots).sort()).toEqual(all); expect(rooms).toEqual([...ASHBY_ROOMS, ...CARROW_ROOMS].sort());
-    expect(readdirSync("tools/scene/public/stills").sort()).toEqual([...all, ...rooms].map((n) => `${n}.webp`).sort());
+    // The letter's have their own rules (memories.test.ts).
+    expect(readdirSync("tools/scene/public/stills").sort()).toEqual([...all, ...rooms, ...MEMORIES, ...ROOMS, ...CLOSING].map((n) => `${n}.webp`).sort());
     for (const l of ["bent", "up", "plain", "dry", "no", "weighing", "reading", "chart"] as Look[]) { const one = carrowStill(l, []); expect(CARROW_STILLS).toContain(one); expect(carrowStill(l, [one])).not.toBe(one); }
   });
 });

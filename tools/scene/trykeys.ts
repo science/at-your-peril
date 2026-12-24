@@ -19,7 +19,7 @@ const see = <T>(f: () => T) => page.evaluate(f), wait = (ms: number) => page.wai
 const beat = () => see(() => (window as any).scene.frame.beat as string), on = () => page.textContent("#on"), view = () => see(() => (window as any).scene.view as string), text = () => page.textContent("#lines");
 const label = () => see(() => { const l = document.getElementById("label")!; return l.style.opacity === "1" ? l.textContent! : ""; });
 const ready = () => page.waitForFunction(() => { const s = (window as any).scene; return s?.ready && s.moved >= 1; }, undefined, { timeout: 60000 });
-const open = async (q: string, w = 1920, h = 1080) => { await page.setViewportSize({ width: w, height: h }); await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/?${q}${look ? `&look=${look}` : ""}`); await page.waitForSelector("#begin:not([disabled])", { timeout: 60000 }); await k.press("Enter"); };
+const open = async (q: string, w = 1920, h = 1080) => { await page.setViewportSize({ width: w, height: h }); await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/?${q}&room=live${look ? `&look=${look}` : ""}`); await page.waitForSelector("#begin:not([disabled])", { timeout: 60000 }); await k.press("Enter"); };
 
 await open("day=unboarded-hole");
 await page.waitForSelector("#on:not([hidden])"); await k.press("Enter"); await k.press("Enter"); await wait(300);

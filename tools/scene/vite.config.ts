@@ -18,6 +18,6 @@ export default defineConfig({
   base: "./",
   publicDir: "public",
   plugins: [bunting()],
-  build: { outDir: "dist", emptyOutDir: true, chunkSizeWarningLimit: 2000, rollupOptions: { input: ["index.html", "flagship.html"].map((f) => `${import.meta.dirname}/${f}`) } },
+  build: { outDir: "dist", emptyOutDir: true, chunkSizeWarningLimit: 2000, rollupOptions: { input: ["index.html", "letter.html", "flagship.html"].map((f) => `${import.meta.dirname}/${f}`) } },
   server: { port: 5181, proxy: { "/evening": "http://localhost:5180" } },
 });

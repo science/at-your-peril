@@ -32,7 +32,7 @@ try {
   const js = async (expression: string) => (await call("script.evaluate", { expression, target: { context }, awaitPromise: true, userActivation: true })).result?.value;
   const snap = async (name: string) => writeFileSync(`${out}/firefox-${day}-${name}.png`, Buffer.from((await call("browsingContext.captureScreenshot", { context })).data, "base64"));
   const until = async (what: string, s: number) => { for (let i = 0; i < s * 5; i++) { if (await js(what)) return; await wait(200); } throw new Error(`never: ${what}; ${said.join("; ")}`); };
-  await call("browsingContext.navigate", { context, url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/?day=${day}`, wait: "complete" });
+  await call("browsingContext.navigate", { context, url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/?day=${day}&room=live`, wait: "complete" });
   await until("!document.getElementById('begin').disabled", 20);
   console.log("card:", await js("(()=>{const g=document.createElement('canvas').getContext('webgl2');return g?g.getParameter(g.RENDERER):'no WebGL 2'})()"));
   await js("document.getElementById('begin').click()");

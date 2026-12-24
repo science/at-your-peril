@@ -1,0 +1,19 @@
+{
+ "out": "raw/stills/painted",
+ "quality": "high",
+ "size": "3840x2160",
+ "pictures": {
+  "cabin-morning-hole": {
+   "prompt": "In this oil painting change the letter that lies on the table: it is not a modern envelope with a pointed flap. It is a letter of 1796, a sheet of thick cream laid paper folded in three and tucked in on itself to an oblong packet, with one straight fold across it and a small round red wax seal on the middle of that fold. It lies in the same place and is of the same size. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/cabin-morning-hole.first.png"
+   ]
+  },
+  "cabin-morning-whole": {
+   "prompt": "In this oil painting change the letter that lies on the table: it is not a modern envelope with a pointed flap. It is a letter of 1796, a sheet of thick cream laid paper folded in three and tucked in on itself to an oblong packet, with one straight fold across it and a small round red wax seal on the middle of that fold. It lies in the same place and is of the same size. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/cabin-morning-whole.first.png"
+   ]
+  }
+ }
+}

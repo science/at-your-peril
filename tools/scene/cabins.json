@@ -1,0 +1,49 @@
+{
+ "out": "raw/stills/painted",
+ "quality": "high",
+ "size": "3840x2160",
+ "pictures": {
+  "cabin-hole-colours-cold": {
+   "prompt": "Make the first picture, the captain's small cabin in a sloop of war by candle-light, into a finished oil painting. The second picture is to be followed for how the paint is handled and for nothing else: visible brush strokes, thick lights, deep warm shadows. Everything in the first picture stays where it is, of the same shape and size, and the framing is the same. The candle is lit: a small steady yellow flame on its wick, with a soft glow round it. The sheets of paper are blank. Add nothing: no people, no hands, no writing, no border. The stove is out: its grate is black, with no fire in it.",
+   "from": [
+    "public/mix/evening-costly.webp",
+    "raw/stills/painted/inn-flag.png"
+   ]
+  },
+  "cabin-hole-none-cold": {
+   "prompt": "Make the first picture, the captain's small cabin in a sloop of war by candle-light, into a finished oil painting. The second picture is to be followed for how the paint is handled and for nothing else: visible brush strokes, thick lights, deep warm shadows. Everything in the first picture stays where it is, of the same shape and size, and the framing is the same. The candle is lit: a small steady yellow flame on its wick, with a soft glow round it. The sheets of paper are blank. Add nothing: no people, no hands, no writing, no border. The stove is out: its grate is black, with no fire in it.",
+   "from": [
+    "public/mix/evening-costly-none.webp",
+    "raw/stills/painted/inn-flag.png"
+   ]
+  },
+  "cabin-whole-colours-lit": {
+   "prompt": "Make the first picture, the captain's small cabin in a sloop of war by candle-light, into a finished oil painting. The second picture is to be followed for how the paint is handled and for nothing else: visible brush strokes, thick lights, deep warm shadows. Everything in the first picture stays where it is, of the same shape and size, and the framing is the same. The candle is lit: a small steady yellow flame on its wick, with a soft glow round it. The sheets of paper are blank. Add nothing: no people, no hands, no writing, no border. The stove is alight, and its coals glow red behind the bars.",
+   "from": [
+    "public/mix/evening-clean.webp",
+    "raw/stills/painted/inn-flag.png"
+   ]
+  },
+  "cabin-whole-none-cold": {
+   "prompt": "Make the first picture, the captain's small cabin in a sloop of war by candle-light, into a finished oil painting. The second picture is to be followed for how the paint is handled and for nothing else: visible brush strokes, thick lights, deep warm shadows. Everything in the first picture stays where it is, of the same shape and size, and the framing is the same. The candle is lit: a small steady yellow flame on its wick, with a soft glow round it. The sheets of paper are blank. Add nothing: no people, no hands, no writing, no border. The stove is out: its grate is black, with no fire in it.",
+   "from": [
+    "public/mix/evening-clean-none.webp",
+    "raw/stills/painted/inn-flag.png"
+   ]
+  },
+  "cabin-morning-hole": {
+   "prompt": "Make the first picture, the captain's small cabin in a sloop of war on a May morning in harbour, into a finished oil painting. The second picture is to be followed for how the paint is handled and for nothing else: visible brush strokes, thick lights, deep warm shadows. Everything in the first picture stays where it is, of the same shape and size, and the framing is the same. The candle is out. The light is daylight, grey and silver, from the skylight above, with one patch of thin sun. The letter lying on the table is folded and sealed with a small red wax seal, and has not been opened. Add nothing: no people, no hands, no writing, no border.",
+   "from": [
+    "public/mix/morning-costly.webp",
+    "raw/stills/painted/inn-flag.png"
+   ]
+  },
+  "cabin-morning-whole": {
+   "prompt": "Make the first picture, the captain's small cabin in a sloop of war on a May morning in harbour, into a finished oil painting. The second picture is to be followed for how the paint is handled and for nothing else: visible brush strokes, thick lights, deep warm shadows. Everything in the first picture stays where it is, of the same shape and size, and the framing is the same. The candle is out. The light is daylight, grey and silver, from the skylight above, with one patch of thin sun. The letter lying on the table is folded and sealed with a small red wax seal, and has not been opened. Add nothing: no people, no hands, no writing, no border.",
+   "from": [
+    "public/mix/morning-clean.webp",
+    "raw/stills/painted/inn-flag.png"
+   ]
+  }
+ }
+}

@@ -1,6 +1,6 @@
 # The stills: a talk told in staged pictures
 
-**As it stands now, a talk is told in paintings from beginning to end** (the last section). What is said below of opening and closing in the live room was so until 2026-12-24.
+**As it stands now, a talk is told in paintings from beginning to end** (the last two sections, the second of them for the letter). What is said below of opening and closing in the live room was so until 2026-12-24.
 
 **The user's direction, 2026-12-23.** The seated figures of Mr Ashby and Sir Edmund, drawn over the live rooms, looked uncanny. "I'm wondering if we should try a
 'photo shoot' approach": the scene opens in the live room, and as the talk goes on it dissolves to staged pictures: "a close up of Ashby; a portrait of his hands
@@ -102,3 +102,27 @@ So a talk is now paintings throughout, and it is the way both open by default. `
   that show it. Things in the painting of the room can be pointed at as they could in the live one, since it was made from the same place.
 - **The end at the inn:** he goes, and the room is without him. If he goes to the flagship or stays, what followed is seen from the live window, where ships move; else the same room at dusk, painted.
 - `shootpaintings.ts` tries the hand, the wheel and the glass in a browser.
+
+## The letter
+
+**The user, 2026-12-24,** of the desk in the live cabin: "The thing I don't like about the 3d model in the cabin is that the writing goes word by word, plus the sound effect for the writing is nails on
+chalkboard for me". And of what might be there instead: "as the letter is written, rather than have text on paper, if the captain praises ashby and the master, we get two oil paintings of them ... If the
+captain praises the men, we see a vignette of sailors pulling on rope to run out the gun ... If the captain praises himself, we see him on the quarterdeck looking proud like Napoleon. So each choice the
+captain makes pulls in portrait-painting-memories of that direction of the story."
+
+So the letter has a page of its own, `letter.html` (`src/letter/page.ts`), and `/?day=` goes to it. The engine, its words and its choices are what they were (`src/exercise/evening.ts`). Nothing is written a word at a
+time and the pen makes no sound: a paragraph stands whole beside the painting that it calls up. **The Letter** (or `l`) shows all that is written so far. The live desk is kept at `&room=live`.
+
+- **Which painting:** `src/letter/memories.ts`, tested by `test/scene/memories.test.ts`. The clerk's wordings each have theirs, up to three in turn: "I owe the day to Mr Ashby ..." shows him at the gun,
+  the master pointing at a torn sail, and Mr Lisle in the boat, or at the after guns if nobody was boarded. The captain's own words are read by a list of plain words, and nobody is asked. If nothing in
+  them is known, the painting is that of the clerk's first wording.
+- **The captain is shown in one painting only,** as the user asked, and it is his own idea of himself. He comes when he claims the day in his own words, or tells the action "fully, every move of it".
+- **How they were made:** the recorded first command was opened in the game's naval view and photographed at chosen moments, from the deck and from outside the sloop (`moments.ts`, `moments-list.ts`), so that her guns,
+  rig and colours are hers. The photographs went to OpenAI's model with a description of the scene (`memories.json`), and the finished paintings back again for their faults (`memories-mended.json`).
+- **What it gets wrong,** to look for in any new one: the British flag as it was after 1801, with red in the diagonals (the union in `mem-captain` is right, and is given as the pattern); a white ensign for the red; a deck
+  above water let into the lower deck; a third arm; an envelope with a pointed flap, sixty years early.
+- **The cabin** is painted from the live room, by what the day left in it: the shot-hole, the French ensign, the stove lit or cold, and the morning three weeks after (`cabins.json`, `stoves.json`). The things in it
+  can be pointed at, or gone round with the arrows; one that lies behind the words is brought out from under them.
+- `shootletter.ts` plays a letter through and photographs each painting as it comes. `OWN="..."` has him write the second paragraph himself.
+- **What it cost:** 24 memories, ten cabins and four of the folded letter, with their mending, about $6. 80 cents of that went on a slip: `paint.ts` was given no names and painted four again, twice. It
+  now does nothing unless it is given names, or `all`.

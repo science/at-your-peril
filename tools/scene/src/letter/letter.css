@@ -1,0 +1,18 @@
+/* The letter, written among paintings (page.ts): its own few rules beside style.css and the flagship's. */
+body.letter #words { width: min(33rem, 40vw); }
+/* What he has just written stands over what is asked next, larger than either. */
+#lines .put { font-size: 1.12em; line-height: 1.44; color: #f6ead0; margin-bottom: .9rem; animation: come 1.6s ease-out both; }
+#lines .left { font-style: italic; color: #b7a37f; }
+#sheet { overflow-y: auto; max-height: 68vh; padding: 0 .8rem 1.4rem 0; flex-shrink: 1; min-height: 9rem; mask-image: linear-gradient(#000 calc(100% - 1.6rem), transparent); pointer-events: auto; scrollbar-width: thin; scrollbar-color: rgba(233, 220, 194, .3) transparent; animation: come .9s ease-out both; }
+#sheet:focus { outline: none; }
+#sheet:focus-visible { box-shadow: -2px 0 0 #c9843a; }
+#sheet p { margin: 0 0 .7rem; }
+#sheet .head { text-align: right; font-style: italic; color: #cdbb98; }
+#sheet .body { text-indent: 1.4em; }
+#sheet .close { padding-left: 2.2rem; } #sheet .sign { padding-left: 6rem; font-style: italic; }
+#sheet .cover { text-align: center; font-style: italic; }
+body.letter #room { position: fixed; inset: 0; }
+body.letter.about #room { cursor: grab; } body.letter.pointing #room { cursor: pointer; }
+#on { min-height: 1.9em; }
+/* Read over, the letter needs the height: what may be mended stands two abreast. */
+body.whole #choices { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }

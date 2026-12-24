@@ -1,0 +1,187 @@
+{
+ "out": "raw/stills/painted",
+ "quality": "high",
+ "size": "2560x1440",
+ "style": "It is a finished oil painting in the manner of the first picture given, which is to be followed for how the paint is handled and for nothing else: visible brush strokes, thick lights, deep warm shadows, muted colour, real faces and real cloth, sober and truthful, as a very good painter who had been there would have done it about 1800. The first picture's room and things are not to appear. The people are ordinary men of 1796, weathered, of different ages, each with his own face. Hands, where they are seen, have five fingers and hold what they hold properly. Uniform of the Royal Navy in 1796: officers' coats dark blue and plain, with no gold lace but what is told here; seamen in striped or checked shirts, short jackets, neckerchiefs, loose trousers, some stripped to the waist, no caps with ribbons. No officer is in the picture but those told of. British flags are of the years before 1801: the union in the corner has a red upright cross edged white on a white saltire on blue, with no red in the saltire. Aboard the sloop the bulwarks inside are painted dull red, the deck is pale planking strewn with wet sand. No gore: hurt is shown by torn wood, cut rope and men's faces. The weather is grey, with the last of a sea fog. The chief figures stand in the left and the middle of the picture; the right-hand third has only smoke, sea, rigging or shadow in it, for words will lie over it. The painting runs to every edge: no frame, no border, no signature, no writing.",
+ "pictures": {
+  "mem-ashby-gun": {
+   "prompt": "Mr Ashby at the guns, in the middle of a fight at sea. He is the man of the second and third pictures: the same face, a Devon man of thirty, brown hair tied behind, a plain dark blue lieutenant's coat with a white-edged collar and a white neckcloth, no epaulettes; here he has lost his hat, and is grimed with powder. He bends close over the breech of a short, thick iron carronade on its slide at an open port, sighting along it, wholly attending, one arm laid across the shoulders of a young seaman in a blue-striped shirt who is crouched there with the firing lanyard in his fist, to steady him until the moment to fire. Through the port and over the red bulwark, grey smoke, and in a gap of it the hull and torn sails of a French brig close by. Two more of the gun's crew wait behind them, one with a rammer. The fourth picture shows the ship's own guns, bulwark and rails, to be followed for how they are built. Close: the men fill the height of the picture, seen from the knees up.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/stills/painted/ashby-close-plain.png",
+    "raw/stills/painted/ashby-wide.png",
+    "raw/moments/deck-guns.png"
+   ]
+  },
+  "mem-master": {
+   "prompt": "The sailing master of a small sloop of war, on her quarterdeck in a fight at sea. Mr Penhallow is a grey Cornishman of near sixty, broad, short grey whiskers and grey hair blown about, a face like old rope, in a plain long dark blue coat with no lace and no epaulettes and a round black hat. He stands by the mizzen shrouds with his head thrown back and his arm flung up, pointing aloft to the topsail, which has three ragged round shot holes in it with daylight showing through, a cut rope flying loose from its yard; his mouth is open, he is calling to the men, perfectly calm. Powder smoke swirls round him to the waist and drifts across the deck. Behind him two seamen run to a rope, and the double steering wheel with its two helmsmen shows through the smoke. Seen from a little below, so that he stands against the pale sail and the sky. The second and third pictures show the ship's own mast, sails, rigging and wheel, to be followed for how they are built.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/aloft.png",
+    "raw/moments/deck-waist.png"
+   ]
+  },
+  "mem-gun-crew": {
+   "prompt": "Seamen running out a gun in the middle of a fight at sea. Five men of a gun's crew lie back on the rope tackles together, all their weight on it, hauling a short thick iron carronade on its slide out through its port in the red bulwark: heads down, teeth set, bare feet braced on the sanded deck, striped and checked shirts dark with sweat, one grey-haired, one a black seaman, one hardly more than a boy. The bulwark beside the port is smashed in, with long pale splinters and torn planking standing out of it and lying about their feet; a bucket has gone over; a cut rope hangs down. Smoke pours back in at the ports, lit orange from beyond by a gun going off. A ship's boy crouches farther off with a powder box held under his arm. The second and third pictures show the ship's own guns, deck and bulwark, to be followed for how they are built. Seen from low down, near the deck, close to them.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/deck-guns.png",
+    "raw/moments/deck-forward.png"
+   ]
+  },
+  "mem-captain": {
+   "prompt": "The captain of a small sloop of war as he would like to have looked. He stands alone on his quarterdeck in the thick of a fight, in the attitude of Bonaparte: one foot advanced, chin up, his profile to us and lifted to a shaft of light that has come through the smoke for nobody but him, one hand thrust into the breast of his white waistcoat, the other behind his back with a telescope. He is a man of about thirty, dark-haired, handsome in this picture, a little too noble. A black cocked hat, a dark blue coat with white lapels thrown open, white breeches, and a single gold epaulette on his left shoulder. His coat-tails and the great red ensign behind him stream out magnificently in the same wind. Round him, lower and in shadow, small in the smoke, seamen haul on ropes and serve the guns, and none of them is looking at him. It is painted perfectly in earnest, in the grand manner of a battle portrait; what is comical in it is only that it is a very small ship. The second and third pictures show the ship's own deck, wheel and rails, to be followed for how they are built.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/deck-waist.png",
+    "raw/moments/deck-aft.png"
+   ]
+  },
+  "mem-daybreak": {
+   "prompt": "Daybreak at sea, the fog breaking. From the quarterdeck of a small sloop of war, over her red bulwark and hammock nettings, the sea fog has torn open, pale gold and grey, and there on a cold green swell lie the sails of a scattered French convoy, near and far, a dozen of them, brigs and three-masted luggers with tanned sails, some half lost in the bank, all pointing different ways after a gale. At the rail, in the left of the picture, two seamen and a young midshipman have stopped what they were doing to stare; an old seaman counts them on his fingers. Nobody has spoken yet. The second and third pictures show the sloop's own deck and rail.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/deck-forward.png",
+    "raw/moments/deck-guns.png"
+   ]
+  },
+  "mem-closing": {
+   "prompt": "A sea-fight between two small ships, seen from the water. His Majesty's sloop Pelican runs down upon a French gun-brig and opens fire at half a cable: her broadside goes off from forward aft, tongues of orange in a rolling bank of white smoke, and the smoke blows down on the Frenchman, whose sails show over the top of it, holed, with a tricolour at her gaff. The Pelican is a small two-masted brig-sloop, with one long flush deck, a yellow band along her side with eight gunports, a boom mainsail, square topsails and a red ensign at the gaff; the second picture shows her, nearer to us, with a French brig beyond, and is to be followed for how she is built and rigged. She has two masts and never three. The sloop is large, left of the middle, her sails full; the French brig is beyond her. A long grey-green swell, torn water where shot have fallen short.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/both.png",
+    "raw/moments/sloop-side.png"
+   ]
+  },
+  "mem-raked": {
+   "prompt": "The deck of a small sloop of war at the moment that she is raked: a round shot has come in over her stern and gone the length of her. It is seen from beside the wheel, looking forward along the deck. The planking of the stern rail bursts inward in long pale splinters; the binnacle is smashed; one spoke of the double wheel is gone and the helmsman, a big man with a pigtail, has thrown himself flat across it and holds her with his whole weight; seamen crouch and throw up their arms; a rope comes down in coils; a hat is in the air. Smoke, and through the gap astern the bows of a French brig very near. No blood is seen. The second and third pictures show the sloop's own deck, wheel and rails.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/deck-waist.png",
+    "raw/moments/deck-aft.png"
+   ]
+  },
+  "mem-struck": {
+   "prompt": "The enemy's colours coming down. Over a bank of slow white powder smoke rises the after part of a French gun-brig, her sails in ribbons, her boom shot through, and at her gaff a big tricolour is half way down, collapsing, two French seamen hauling it in with their faces turned up to it. In the near left corner, dark against the smoke, part of the crew of a British gun stand up from their work to look, quite silent, one pulling a cloth from round his ears. The guns have stopped. Sunlight, the first of the day, on the falling flag. The second picture shows how the French brig is built and rigged; she has two masts.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/her-glass.png",
+    "raw/moments/deck-guns.png"
+   ]
+  },
+  "mem-lisle-boat": {
+   "prompt": "Mr Lisle goes to take possession of a prize. He is a lieutenant of twenty-two, newly made, fair, thin and very eager, in a plain dark blue coat with a white-edged collar, no epaulette, his hat jammed on, his sword across his knees; he half stands in the stern of a ship's cutter, one hand on the tiller, leaning forward as if that would make her go faster, and trying not to grin. Six seamen in checked and striped shirts pull hard at the oars, and two red-coated marines sit upright among them. Beyond the boat's bow, tall over them, lies the beaten French gun-brig with her torn sails hanging and no flag at her gaff, a few Frenchmen looking down over her rail. A choppy grey-green sea with bits of broken spar in it. Seen from the water, close, a little behind the boat. The second picture shows how the French brig is built and rigged; she has two masts.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/her-glass.png"
+   ]
+  },
+  "mem-lisle-guns": {
+   "prompt": "Mr Lisle fights the after guns. He is a lieutenant of twenty-two, newly made, fair and thin, in a plain dark blue coat with a white-edged collar, no epaulette, hatless, his neckcloth gone; he has jumped up on the slide of a short iron carronade that has just fired and leapt back in its smoke, holding on by a shroud, and leans far out over the red bulwark to see where the shot went, shouting back the news with his whole face alight. Below him the gun's crew are already busy, one sponging, one with a shot in his arms, and one, an old seaman with a grey pigtail, who has taken firm hold of the tail of the lieutenant's coat. Smoke, and through it the sails of a French brig. The second and third pictures show the sloop's own guns, bulwark and rigging.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/deck-guns.png",
+    "raw/moments/deck-waist.png"
+   ]
+  },
+  "mem-company": {
+   "prompt": "The whole company of a small sloop of war, every man at his work, in the middle of a fight. Seen from the taffrail, a little above the deck, looking forward along the whole length of her: a double line of guns' crews bent at their carronades down both sides, boys running up the middle with powder, topmen spread along the yards aloft knotting cut ropes, the boatswain bawling through his hands, a carpenter with a plug and a mallet, men at the pumps, two helmsmen at the double wheel in the foreground with their backs to us. Fifty men and more, and no one of them more lit, larger or finer than the rest; it is one thing with a hundred hands. Smoke drifts across from the right. Two masts, a boat stowed amidships. The second and third pictures show the sloop's own deck, to be followed for how she is built.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/deck-forward.png",
+    "raw/moments/deck-waist.png"
+   ]
+  },
+  "mem-away": {
+   "prompt": "The one that got away. Evening, and the fog coming down again. A French three-masted lugger, low, black and very fast, with great tanned lugsails, stands away from us into the bank, already half gone in it, a tricolour the only colour on her, her wake a long pale line on a darkening swell. In the near left, the broken after rail of the sloop we stand in, with a cut shroud trailing, and an old seaman leaning on the rail with his chin on his arms, watching her go. It is very quiet. The second picture shows the sloop's own rail and stern.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/deck-aft.png"
+   ]
+  },
+  "mem-unboarded": {
+   "prompt": "A beaten ship that nobody has gone to. Dusk. A French gun-brig lies stopped on a slow grey swell a quarter of a mile off, her colours down, her sails hanging in rags, one lantern lit on her deck, the fog coming up behind her. In the near left, dark and large, the sloop we stand in: her red bulwark, and hanging at her side in its davits, dry, its oars lashed, its cover half off, the cutter that should have been sent. A seaman stands with his hand on the boat's fall, looking round at us for an order. The second picture shows how the French brig is built and rigged, with two masts.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/her-glass.png"
+   ]
+  },
+  "mem-retaken": {
+   "prompt": "A prize lost again. Grey afternoon at sea. A small three-masted French coasting lugger with patched tanned sails, a chasse-marée, is standing away from us; on her deck a crowd of Frenchmen are hauling a tricolour up to her peak over a red ensign that has been thrown across the rail, and three British seamen sit in a row on her hatch with their hands on their knees, prisoners, one of them looking back at us across the water. An armed French lugger lies beyond her. They are out of reach, across a wide stretch of broken grey sea. Low in the near left corner a gun's muzzle and red port-sill of the sloop we stand in.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/deck-guns.png"
+   ]
+  },
+  "mem-ran": {
+   "prompt": "A vessel that had surrendered, thinking better of it. Afternoon at sea, grey and breezy. A small three-masted French coasting lugger, a chasse-marée, with patched tanned sails, half a mile off, is setting everything that she has: her fat master at the tiller looks back over his shoulder at us, holding his hat on, two men and a boy sweat up the biggest sail hand over hand, a hen-coop has gone over on her deck. Behind her the fog bank is waiting. In the near left, large and dark, two seamen of our own sloop at the red bulwark, one of them pointing at her and calling out, the other looking tiredly at the gun he is already serving. The second picture shows the sloop's own rail and guns.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/deck-guns.png"
+   ]
+  },
+  "mem-colours": {
+   "prompt": "Guns fired under the wrong flag. A small British sloop of war fires her broadside at close range, orange flame and white smoke rolling from her side; and over the smoke, lit up by it, plain for anyone to see, there flies from her gaff the French tricolour, blue, white and red. A seaman at the foot of the flag halyard, with the red ensign bundled ready under his arm, looks up at it, too late. Seen from close outside her quarter, a little above the water, looking up at the flag. The Pelican is a small two-masted brig-sloop, with one long flush deck, a yellow band along her side with eight gunports, a boom mainsail, square topsails; the second picture shows her, nearer to us, with a French brig beyond, and is to be followed for how she is built and rigged. She has two masts and never three. In this picture the flag at her gaff is French.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/sloop-side.png",
+    "raw/moments/deck-aft.png"
+   ]
+  },
+  "mem-log": {
+   "prompt": "The ship's log. Night, below decks in a small sloop of war. Mr Ashby, the first lieutenant, the man of the second picture, with the same face, thirty, brown hair tied behind, in his shirt-sleeves and waistcoat with his plain blue coat hung round his shoulders, sits writing up a big calf-bound book by one lantern on a narrow table, tired out, his cheek still black with powder, and has stopped with the pen lifted to look at the last line of what he has written. A watch lies open by the book. The writing on the page is only faint brown lines, not to be read. Low white-painted beams; everything beyond the lantern is dark.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/stills/painted/ashby-close-plain.png"
+   ]
+  },
+  "mem-surgeon": {
+   "prompt": "The surgeon makes up his list. Night, below the waterline in a small sloop of war, after a fight. Mr Rennie, an Edinburgh man of forty-five, dry, thin, exact, sandy hair going grey, steel spectacles pushed up on his forehead, in a black waistcoat with his shirt-sleeves rolled and a canvas apron, sits on a sea-chest under a lantern with a paper on his knee, a pencil in his hand, and counts, his lips moving. Behind him in the dimness wounded seamen lie in a row on a spread sail, bandaged in clean linen, one propped on his elbow drinking from a mug that a boy holds for him; hammocks beyond. A bucket, a folded cloth. No blood, no instruments. Low dark beams, one warm light.",
+   "from": [
+    "raw/stills/painted/inn-flag.png"
+   ]
+  },
+  "mem-dead": {
+   "prompt": "A burial at sea. Evening after a fight, on the deck of a small sloop of war. At the lee side a plank rests on the red bulwark with a seaman's body on it, sewn in a clean pale hammock, under a red ensign; two seamen hold the inner end of it, looking straight in front of them. Beyond lie others in a row, sewn up in the same way. The ship's company stand close together with their hats in their hands and the wind in their hair, old men and boys, some with a bandaged head or an arm in a sling. Nobody weeps; one boy looks at his own feet. The sea beyond is quiet and grey with a bar of yellow light low down in it. The captain is not shown.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/deck-guns.png"
+   ]
+  },
+  "mem-empty": {
+   "prompt": "The lower deck of a small sloop of war at supper on the evening of a fight. A narrow mess table hangs between two guns' tackles or beams, with a lantern over it. There are eight places, eight wooden plates and eight horn mugs set out by a boy who did it without thinking; and four men, sitting where they always sit, in their striped and checked shirts, with the gaps between them. One of them has put out a hand and turned an empty mug the right way up. Nobody is eating yet. Low beams, hammocks beyond, warm light on their tired faces and dark all round. No writing.",
+   "from": [
+    "raw/stills/painted/inn-flag.png"
+   ]
+  },
+  "mem-quiet": {
+   "prompt": "Night coming on at sea after a fight. The sloop Pelican lies quietly under her two topsails in a thin fog, seen from a little way off on the water, her stern lantern lit and making a gold path on the slow dark swell, a little light in two of her ports; her sails are patched, a rope or two hangs loose, and her red ensign droops. A new moon. There is nobody else on the sea. The Pelican is a small two-masted brig-sloop, with one long flush deck, a yellow band along her side with eight gunports, a boom mainsail, square topsails and a red ensign at the gaff; the second picture shows her, nearer to us, with a French brig beyond, and is to be followed for how she is built and rigged. She has two masts and never three.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/both.png",
+    "raw/moments/sloop-side.png"
+   ]
+  },
+  "mem-command": {
+   "prompt": "A ship of his own. Mr Ashby, the man of the second picture, the same face, thirty, brown hair tied behind, stands by himself on the quarterdeck of a small brig on a fresh bright morning, in a new dark blue coat with one plain gold epaulette on his left shoulder that he has not got used to, a black cocked hat under his arm; he looks up at her sails with his lips a little apart, as a man looks who has been told that all this is his and is waiting for somebody to say there has been a mistake. Behind him, a helmsman at the wheel looks at nothing with great tact. Clean sails, sunlight, blue-green sea, a clearer and lighter picture than the rest. The third picture shows how such a deck, wheel and rail are built.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/stills/painted/ashby-close-glad.png",
+    "raw/moments/deck-waist.png"
+   ]
+  },
+  "mem-yard": {
+   "prompt": "The sloop's wants. A small two-masted sloop of war lies alongside a dockyard jetty on a wet grey morning, a good deal knocked about: her side seen from close by and a little below, with four round shot holes in the yellow and black planking, stopped with lead and tallowed canvas, a gunport smashed into one with the next. On a stage slung over the side two shipwrights stand looking into the biggest hole; one has his whole arm in it up to the shoulder. Over the rail above them a broad weather-beaten boatswain leans down and tells them all about it. Topmasts down, ropes hanging, timber and casks on the jetty, chimneys and rain beyond. The second picture shows how the sloop is built.",
+   "from": [
+    "raw/stills/painted/inn-flag.png",
+    "raw/moments/sloop-side.png"
+   ]
+  },
+  "mem-families": {
+   "prompt": "Those who wait. A cold bright morning on the stone steps of a naval harbour. A dozen women in shawls, cloaks and caps, two old men, and children, stand looking out over the water to where a small two-masted sloop of war with patched sails is coming in, far off. One young woman with a baby has gone down to the lowest step, so that the water is at her shoes. An older one, further back, is not looking at the ship at all, but at the first boat. Nobody has been told anything yet.",
+   "from": [
+    "raw/stills/painted/inn-flag.png"
+   ]
+  }
+ }
+}

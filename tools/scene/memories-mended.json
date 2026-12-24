@@ -1,0 +1,104 @@
+{
+ "out": "raw/stills/painted",
+ "quality": "high",
+ "size": "2560x1440",
+ "pictures": {
+  "mem-ashby-gun": {
+   "prompt": "In this oil painting change the shirt of the young seaman who crouches at the gun: it is a white shirt with bold dark blue stripes, not a checked one. The hand laid on his shoulder is the hand of the officer, a man of thirty: make it a younger, stronger hand, grimed with powder, with five fingers. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-ashby-gun.first.png"
+   ]
+  },
+  "mem-master": {
+   "prompt": "In this oil painting take away the blue sleeve and the hand that grip the rope ladder at the left edge: they belong to nobody. Show there only the shrouds and ratlines, the smoke, and the wheel with its helmsmen behind. The grey-haired man in the black hat has two arms and no more: one flung up, pointing, and the other hanging at his side. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-master.first.png"
+   ]
+  },
+  "mem-gun-crew": {
+   "prompt": "In this oil painting take away the two officers in blue coats and cocked hats who stand at the left, one with a gold epaulette, and the post that he leans on. Where they were, show the deck going back into the smoke, the foot of a mast, and one or two seamen dim in the smoke at the next gun. The boy with the box stays. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-gun-crew.first.png"
+   ]
+  },
+  "mem-captain": {
+   "prompt": "In this oil painting change four things about the captain who stands in the light. His hat is a black two-cornered cocked hat of 1796, worn athwart, as Bonaparte wore his. The gold epaulette on his near shoulder is taken away, and that shoulder is plain blue cloth; his one epaulette is on his other, his left shoulder. The union in the corner of the red ensign is that of before 1801: a red upright cross edged with white over a white diagonal cross on dark blue, and no red in the diagonals. His face is that of a man of thirty who is very well pleased with himself. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-captain.first.png"
+   ]
+  },
+  "mem-daybreak": {
+   "prompt": "In the first picture, an oil painting, correct the flag at the top left: the union in the corner of the red ensign is the old union of before 1801, as the second picture shows it, which is given for that alone: a red upright cross edged with white, over broad white diagonals on dark blue, and no red at all in the diagonals.  Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-daybreak.first.png",
+    "raw/stills/painted/union-1796.png"
+   ]
+  },
+  "mem-closing": {
+   "prompt": "In the first picture, an oil painting, correct the flag at the top left: the union in the corner of the red ensign is the old union of before 1801, as the second picture shows it, which is given for that alone: a red upright cross edged with white, over broad white diagonals on dark blue, and no red at all in the diagonals.  Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-closing.first.png",
+    "raw/stills/painted/union-1796.png"
+   ]
+  },
+  "mem-dead": {
+   "prompt": "In the first picture, an oil painting, correct the big flag: the union in the corner of the red ensign is the old union of before 1801, as the second picture shows it, which is given for that alone: a red upright cross edged with white, over broad white diagonals on dark blue, and no red at all in the diagonals. The red of the flag is whole, with no holes or marks in it. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-dead.first.png",
+    "raw/stills/painted/union-1796.png"
+   ]
+  },
+  "mem-retaken": {
+   "prompt": "In the first picture, an oil painting, correct the red ensign that hangs over the side of the boat: the union in its corner is the old union of before 1801, as the second picture shows it, which is given for that alone: a red upright cross edged with white, over broad white diagonals on dark blue, and no red at all in the diagonals.  Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-retaken.first.png",
+    "raw/stills/painted/union-1796.png"
+   ]
+  },
+  "mem-lisle-guns": {
+   "prompt": "In the first picture, an oil painting, correct the flag at the top left: it is a red ensign, all its field plain red bunting and not white, and the union in its corner is the old union of before 1801, as the second picture shows it, which is given for that alone: a red upright cross edged with white, over broad white diagonals on dark blue, and no red at all in the diagonals.  Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-lisle-guns.first.png",
+    "raw/stills/painted/union-1796.png"
+   ]
+  },
+  "mem-company": {
+   "prompt": "In the first picture, an oil painting, take away the small white flag that flies far forward over the boat, and show only the smoke and the grey sky there. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-company.first.png"
+   ]
+  },
+  "mem-yard": {
+   "prompt": "In the first picture, an oil painting, correct the flag on its staff: it is the old union of before 1801, as the second picture shows it, which is given for that alone: a red upright cross edged with white, over broad white diagonals on dark blue, and no red at all in the diagonals.  Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-yard.first.png",
+    "raw/stills/painted/union-1796.png"
+   ]
+  },
+  "mem-families": {
+   "prompt": "In the first picture, an oil painting, correct the small flag on its staff: it is the old union of before 1801, as the second picture shows it, which is given for that alone: a red upright cross edged with white, over broad white diagonals on dark blue, and no red at all in the diagonals.  Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-families.first.png",
+    "raw/stills/painted/union-1796.png"
+   ]
+  },
+  "mem-surgeon": {
+   "prompt": "This oil painting is of the lower deck of a ship by night, and its right-hand third is wrong: it opens on a sky, a sea, rigging, a flag and a red bulwark. Paint there instead the same low dark lower deck going on: heavy deck beams overhead, the ship's side planked and whitewashed and dim, a hammock or two slung, a sea-chest, all sinking into brown darkness away from the lantern. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-surgeon.first.png"
+   ]
+  },
+  "mem-empty": {
+   "prompt": "This oil painting is of the lower deck of a ship in the evening, and its right-hand third is wrong: it opens on a sky, smoke, rigging, a red bulwark and guns. Paint there instead the same low dark lower deck going on: heavy deck beams overhead, the ship's side planked and whitewashed and dim, hammocks slung, another mess table hanging in the shadow, all sinking into brown darkness away from the lantern. At the left edge too, where a gun stands, show only the dim ship's side. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-empty.first.png"
+   ]
+  },
+  "mem-colours": {
+   "prompt": "In this oil painting correct the near left corner. The dark ship's quarter with small windows, at the bottom left, does not belong there and is taken away, and the man who holds the red ensign no longer stands outside the ship on a ledge: he stands inside her, on her deck, behind her red-topped bulwark like the men beside him, and is seen above it from the waist up, still looking up at the French flag with the bundled ensign under his arm. Below the bulwark her side goes on toward us, a yellow band between black, down to the water. Change only that. Everything else in the picture stays exactly as it is, stroke for stroke.",
+   "from": [
+    "raw/stills/painted/mem-colours.first.png"
+   ]
+  }
+ }
+}
