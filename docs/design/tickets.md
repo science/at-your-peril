@@ -2810,6 +2810,51 @@ Sir Edmund's reply ends by sending for the captain, in words that go by the day.
 the letter named him), the service at Jersey, what the captain may ask for, and the written orders. The sketch, with the ends of the letter and the orders, is `docs/review/the-admirals-orders.md`. **It wants a plan of its own**, with its grid, before it is built.
 A finished picture of the great cabin needs the image model, and new money, which is the user's to give.
 
+### T214. The career's event log: what happened, who knows of it, and what each made of it (the user, 2026-12-24)
+
+The user: "I don't think it's enough just to additively boost or subtract "reputation" ... I think we need to know what deals were done, what specific slights or compliments given as they relate to the changes in numerics ... a log / audit table that includes the
+event ID of what happened, what the choice was in that event, and what the additive effect on the world and relationships that resulted ... This would allow us to later determine that an NPC would be annoyed about something specific b/c it actually happened in the past.
+More practically and immediately, that log/audit system would be used by the admiral in terms of figuring out what he knows."
+
+**Why it is worth building: a number in the career mostly cannot say where it came from.** `applyEffects` (`scenes.ts`) adds `{ regard: "carrow", by: -1 }` and forgets why. `recordOutcome` (`standing.ts`), `hazarded` and `lostAshore` (`service.ts`) add to it directly, with
+no cause. A cause is kept only where a writer also added a `ledger` line, which is a sentence and not a fact that code can read. The day in the convoy is boiled down to a `LetterDay` for the evening, and is gone when the letter is sent; the letter leaves only its
+text and its `reading`. So in January nobody can be annoyed about something particular. **The treatment ledger already does it right** for the people (`treatment.ts`): entries with a cause, a weight and a time, and their spirits worked out from them. This is
+that pattern for everybody.
+
+**Three kinds of record, kept apart.** One table of events with their effects is not enough, because the letter is not the events: it is what the captain *says* of them, and he may leave one out or deny it.
+1. **An event:** what happened, once. An id, when (the mission or scene, and the time in it), a kind ("escort-got-away", "took-the-credit", "praised-to-his-face", "promised"), who was in it, its facts as data (the *Furet*, fifteen killed), and, if it was a choice, the
+   scene, the moment, and which was taken, with his own words if he wrote them.
+2. **An account:** who was told of an event, by whom, and how: told, owned, excused, blamed on another, left out, denied. The letter is a set of these addressed to Sir Edmund, and so are Mr Ashby's log, the surgeon's list, the officer in the prize and the *Gazette*. **What Sir Edmund knows
+   is the accounts that have reached him,** and what he saw for himself, which is written as an account of his own. Two that disagree are how he finds a captain out. Leaving a thing out is recorded as such, which is not the same as its never having happened.
+3. **A consequence:** a number moved, whose, by how much, and **the id of the event that moved it.** Regard is the sum of a person's consequences from where he began.
+
+**The rule that keeps it honest:** nobody is moved by, or speaks of, an event of which no account has reached him. A test checks it over the whole log.
+
+**Not a database.** The log is a list in the career's save, plain JSON, read by a few pure functions (`knownTo(career, "carrow")`, `because(career, "carrow")`). A career writes some hundreds of entries by the look of the scenes so far (a guess, to be counted in E1), which needs no
+index and no server. A database beside the save would have to be kept in step with it through the reload (`checkpoint`), the seeded replay and every test that builds a career in memory. In the save, a reload takes the log back with everything else. If it is ever too
+big, the functions that read it are the one place to change.
+
+**Steps, each landed by itself:**
+- **E1. The log, with nothing changed in the game.** `src/exercise/career-log.ts`; every change of regard goes through one function that takes its event, the direct ones included. Save version 4, an old save's numbers becoming one opening entry each. *Proof:*
+  every career test and the golden check as before, and each regard equal to its sum.
+- **E2. The day at sea written as events,** from `dayOf` and the outcome: who struck, who got away, the dead, the false colours.
+- **E3. The letter as accounts.** Each matter he writes on is an account of the events it speaks of, with how it was told; the surgeon's list goes as another. Sir Edmund's answer reads those in place of `LetterReading`'s cells, word for word as now.
+- **E4. The admiral's scene from what he knows.** The lightbox's `When` gains `{ knows: "carrow", of: "escort-got-away", how: ["leftout"] }`, and a book's lines may name the facts. Each saying chosen in a book writes its event of itself. This wants the career to
+  open the lightbox pages, which it does not yet (T213).
+- **E5. Deals.** A promise is an event with who is owed, what, and by when; keeping or breaking it is another that points back at it. First: the sloop promised to Mr Ashby, and the marines Sir Edmund lent.
+- **E6. For UAT:** `npx tsx src/cli/career.ts log [--who carrow]`, every entry in order with its consequences, and what that person knows. The numbers stay here, and out of the player's sight.
+
+E1 and E6 first and together: they change nothing for the player and show at once whether the shape is right. E2 to E4 are the first that he will notice.
+
+**What it takes in:** "What he knows of the captain", "Promises" and "Threads" in `scenes-ashore-and-aboard.md`, section 5, which are proposals still. `ledger` and `treatment` become views of the log once E5 is in, and not before. **What it leaves out:** people who act by
+themselves between scenes, gossip that travels by a rule, and any language model. A log is what those would want first.
+
+**For the user, each with a default:**
+1. **Do slights and favours fade?** The people's treatment halves with each mission. *Default: a person's regard does not fade, as now; the event is kept whatever is decided.*
+2. **How does news travel?** *Default: only by accounts that a scene or a mission writes* (the prize officer reports; the *Phaeton* meets the *Furet*), so that whoever knows a thing can be shown to have been told it.
+3. **May the player look back at it?** *Default: yes, in words, in his papers, and only what he would know himself:* what he did and promised, never what another man thinks of it.
+4. **After a reload, does anybody remember?** *Default: no.*
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
