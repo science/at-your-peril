@@ -3,12 +3,12 @@
  * of the next step, as the landing's (landing-aims.ts) with the party ashore to be taken off.
  */
 import { onErrand, SURF_MOST } from "./landing.ts";
-import { mayComeAgain } from "./surf-counsel.ts";
+import { counselUnanswered, mayComeAgain } from "./surf-counsel.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatName, boatOfficerName, boatVessel, noBoatLeft, shoreBoat } from "./boats.ts";
 import { answerReminder, lastSeenLantern } from "./lanterns.ts";
-import { closeItWords, lyingOff } from "./landing-aims.ts";
+import { boatAwayStep, closeItWords, dayStep, lateLight, lyingOff } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { ours, type World } from "./world.ts";
 
@@ -16,7 +16,9 @@ export function pickupStep(world: World): LevelStep | null {
   const cove = world.shorePlaces?.find((p) => p.id === "cove");
   if (!cove) return null;
   const me = ours(world), party = world.shoreParties?.find((p) => p.kind === "passengers");
-  if (onErrand(world, "take-off")) return { aim: "Wait for the cutter to come back with the passengers." };
+  if (onErrand(world, "take-off")) return boatAwayStep(world, "with the passengers");
+  const day = dayStep(world);
+  if (day) return day;
   if (party?.where === "ship") return {
     aim: "Done: the passengers are aboard. Stand out to sea before daylight.",
     remind: "We have them all aboard, sir: there's nothing to keep us here. Shall we stand out to sea before daylight? (stand out to sea)",
@@ -26,6 +28,14 @@ export function pickupStep(world: World): LevelStep | null {
     return {
       aim: "No boat is left that will swim: they cannot be taken off tonight. Stand off the land.",
       remind: "There's not a boat left that will swim, sir: we can't take them off tonight. We should stand off the land before daylight.",
+    };
+  }
+  // Blowing too hard, and his officers have said so (T218): the answer first, as at the landing.
+  if (counselUnanswered(world)) {
+    const again = mayComeAgain(world);
+    return {
+      aim: again ? "Tell the first lieutenant whether to risk the boat, or come back tomorrow." : "Tell the first lieutenant whether to risk the boat: it is the last night.",
+      ...(world.officers.inquiry?.kind === "surf-counsel" ? {} : { remind: `It's no easier for the boat, sir: ${again ? "do we send her, or come back tomorrow? (come back tomorrow; or take off the shore party)" : "and there's no other night. Do we send her? (take off the shore party)"}` }),
     };
   }
   const lantern = world.lanterns?.[0];
@@ -43,7 +53,7 @@ export function pickupStep(world: World): LevelStep | null {
   if (lastSeenLantern(world)) return { aim: "Answer their light, then send in for them.", remind: answerReminder(world) };
   const where = bearingWords(world, reckonedOf(world), cove);
   if (lantern && world.t >= lantern.from) {
-    return { aim: "Lie off the cove, darkened, and watch for their light.", remind: `No light yet from the shore, sir. The cove bears ${where}: we should lie within a mile or two of it, darkened, and keep a sharp lookout.${closeItWords(world, cove)}` };
+    return { aim: "Lie off the cove, darkened, and watch for their light.", remind: `No light yet from the shore, sir. The cove bears ${where}: ${lateLight(world, lantern.from) ?? `we should lie within a mile or two of it, darkened, and keep a sharp lookout.${closeItWords(world, cove)}`}` };
   }
   if (lyingOff(world, cove)) return { aim: "Lie off the cove, darkened, until eight in the evening, and watch for their light." };
   return { aim: "Close the cove, darkened, by eight in the evening, when their light should show.", remind: `The cove bears ${where}, sir. We should be off it, darkened, by eight o'clock, when their light should show.${closeItWords(world, cove)}` };

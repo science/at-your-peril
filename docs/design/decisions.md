@@ -3,6 +3,16 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-25 (T218: mission 2 for a captain who knows nothing of the sea)
+
+- **The first lieutenant's reminder ends with the order that does it,** in brackets, in words the game reads. A captain who asks "what do I do now?" and types that finishes both nights.
+- **The officers' counsel holds at the pickup as at the landing:** in a strong breeze (force 6) or with more surf than a boat can land in, he asks whether to risk her or come back tomorrow, before the boat goes. On the last of the four nights he says there is no other, and refusing is to wait.
+- **A pickup lost to four nights of gale is left lost.** The weather and the sea are not tuned toward a result.
+- **The night always has an end:** once it is day, standing out to sea ends it, with a boat still away too; he is told she is not back, and the order given again leaves her.
+- **A ship lying to keeps no speed.** Whoever heaves her to, the master's keeping of a speed is over (`orderManoeuvre`).
+- **A course or passage ordered under bare poles means get her under way first,** short of a gale; ordered while the anchor is coming up, it waits for it.
+- **On a lee shore the master looks for room as far as four miles off** (it was two), so on the rough night he stops farther out.
+
 ## 2026-12-24 (T210, T216: Mr Ashby at the inn; the user)
 
 - **How it ends goes by where the captain leaves him** (the user, the same evening, over the first build). **Pushed to go,** he goes. **Pushed or forced to stay,** he says neither yes nor no, finds another way to be recommended, and is gone all the

@@ -2,7 +2,9 @@
  * The landing's aims (tickets.md T93): what its orders ask at each moment, and the first lieutenant's reminder of
  * the next step. The user's UAT found no one said to wait for the friends' light from about eight.
  */
-import { onErrand } from "./landing.ts";
+import { errandBoat, onErrand } from "./landing.ts";
+import { boatOfficerOf } from "./boat-officer.ts";
+import { tackleOf } from "./anchors.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatName, boatOfficerName, boatVessel, noBoatLeft, shoreBoat } from "./boats.ts";
@@ -12,8 +14,6 @@ import { ours, type World } from "./world.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { eveningHour } from "../core/clock.ts";
 import { orderedPlace, type LevelStep } from "./level-orders.ts";
-
-
 
 /** Within this of the cove (m), by the reckoning, she is lying off it, as the orders ask: two miles. */
 const LYING_OFF = 2 * NAUTICAL_MILE;
@@ -44,12 +44,45 @@ export function closeItWords(world: World, cove: { x: number; y: number; name: s
   return say.length ? ` (${say.join("; then ")})` : "";
 }
 
+/** This long past the hour of their light with nothing seen (s), she is too far off, or the cove is not where the master has it: two of its showings missed. */
+const LATE = 1500;
+
+/** What the first lieutenant makes of a light that is late (T218: anchored where it could not be seen, she waited for it all night). Null before that. */
+export function lateLight(world: World, from: number): string | null {
+  if (world.t < from + LATE || ours(world).order?.spec.kind === "make-for") return null;
+  return "we should have seen it by now if we lay where we think. Shall we stand in closer? (take us closer to the land)";
+}
+
+/** Overdue this long (s), the boat is spoken of again (T218: said once at eleven, and nothing more till daylight). */
+const LONG_OVERDUE = 1800;
+
+/** The boat away on the errand: wait for her; long overdue, or the night over, what the first lieutenant would do. */
+export function boatAwayStep(world: World, from: string): LevelStep {
+  const boat = errandBoat(world), o = boatOfficerOf(boat), name = boatName(ours(world).cls, boat?.id ?? "first-cutter"), aim = `Wait for the ${name} to come back ${from}.`;
+  if (o?.due === undefined || world.t < o.due + LONG_OVERDUE) return { aim };
+  if (world.service?.ended) return { aim: `It is day, and the ${name} is not back: leave her, or wait.`, remind: `It's day, sir, and the ${name}'s not back. Shall we stand out to sea before we're seen? (stand out to sea)` };
+  return { aim, remind: `The ${name}'s long overdue, sir, and no sign of her. Shall we stand in closer, and look for her? (take us closer to the land)` };
+}
+
+/** Daybreak, and the night's work not done (T218): nothing more is to be done of it, and what ends it. */
+export function dayStep(world: World): LevelStep | null {
+  const how = world.service?.ended;
+  if (how !== "left-ashore" && how !== "not-landed") return null;
+  const at = tackleOf(ours(world)).some((a) => a.where === "down") ? "weigh, and stand" : "stand";
+  return {
+    aim: "It is day, and there is no more to be done of it tonight. Stand out to sea.",
+    remind: `It's day, sir, and ${how === "left-ashore" ? "we can't take them off now" : "there's no landing them now"}. Shall we ${at} out to sea before we're seen? (stand out to sea)`,
+  };
+}
+
 export function landingStep(world: World): LevelStep | null {
   const cove = world.shorePlaces?.find((p) => p.id === "cove");
   if (!cove) return null;
   const me = ours(world), party = world.shoreParties?.find((p) => p.kind === "passengers");
   // Nothing of the boat's work is seen from the ship at night: until she is back alongside, she is away (finding 12).
-  if (onErrand(world, "land")) return { aim: "Wait for the cutter to come back from the cove." };
+  if (onErrand(world, "land")) return boatAwayStep(world, "from the cove");
+  const day = dayStep(world);
+  if (day) return day;
   if (party?.where === "ashore") return {
     aim: "Done: the passengers are ashore. Stand out to sea before daylight.",
     remind: "The passengers are ashore, sir, and the boat's back: there's nothing to keep us here. Shall we stand out to sea before daylight? (stand out to sea)",
@@ -79,7 +112,7 @@ export function landingStep(world: World): LevelStep | null {
   if (lastSeenLantern(world)) return { aim: "Answer the friends' light, then land the passengers.", remind: answerReminder(world) };
   const where = bearingWords(world, reckonedOf(world), cove), light = eveningHour(lantern?.from ?? 12 * 3600), when = `${light.hour} ${light.part}`;
   if (lantern && world.t >= lantern.from) {
-    return { aim: "Lie off the cove, darkened, and watch for the friends' light.", remind: `No light yet from the shore, sir. The cove bears ${where}: we should lie within a mile or two of it, darkened, and keep a sharp lookout.${closeItWords(world, cove)}` };
+    return { aim: "Lie off the cove, darkened, and watch for the friends' light.", remind: `No light yet from the shore, sir. The cove bears ${where}: ${lateLight(world, lantern.from) ?? `we should lie within a mile or two of it, darkened, and keep a sharp lookout.${closeItWords(world, cove)}`}` };
   }
   // Lying off already, darkened and within two miles by the reckoning: nothing to remind him of until the light is due.
   if (lyingOff(world, cove)) {

@@ -1380,7 +1380,7 @@ them again). On a bad night the first lieutenant asks: "Shall we risk it, or com
   risk it (or yes)              the boat goes in when you order her
   come back tomorrow (or no)    you stand out to sea, and the night is over
 Ordered in with no light seen, he asks first: "Shall we wait for it?" (wait for it; send her in).
-The passengers ashore and the boat back, "stand out to sea" ends the night.
+The work done and the boat back, or the day come, "stand out to sea" ends the night.
 While the boat is away say next: time runs on until something happens (the boat sighted, a light, a
 change in the weather). That is how a captain waits.
 

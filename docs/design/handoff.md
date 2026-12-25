@@ -595,6 +595,16 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T218: mission 2 playable by a captain who knows nothing of the sea (2026-12-25, scenes-16 worktree)
+
+- **What was tried and found:** `docs/review/landing-words.md`.
+- **The words:** `src/command/service-words.ts` (read only with a service in hand, `ctx.service`), `deck-lexicon.ts`; new intents `stand-in`, `wait-for`; `saidPlainly` in `decide.ts` corrects Jev where a plain word settles it.
+- **The next step:** `landing-aims.ts` and `pickup-aims.ts`: `closeItWords` (the order in brackets), `lateLight` (their light not seen by its hour), `boatAwayStep` (long overdue), `dayStep` (day, and not done).
+- **The counsel** (`surf-counsel.ts`): `tooHard` is the landing's drawn surf, or the pickup's wind and sea.
+- **Hove to:** `orderManoeuvre` ends a speed being kept, and `keepHerQuiet` hauls the spanker flat whatever left it drawing. **Coming home to a ship at anchor** (`comeAlongside`): she pulls round ground between, and up to stand by.
+- **The watch** (`crew/watch.ts`): a vessel seen again farther off than she could have gone begins a new reckoning.
+- **Tests:** `test/cli/plain-captain.test.ts`, `pickup-weather.test.ts`, `night-over.test.ts`, `test/anchoring/weigh-and-make-for.test.ts`.
+
 ### T200, T207, T208: the two scenes played by test players, and mended (2026-12-23, ashby-talk worktree)
 
 - **Mr Ashby's talk** is `src/exercise/talk.ts` (how it moves and where it ends, the weights at the top) and `talk-words.ts` (every word). It is not yet in the career. Every path of

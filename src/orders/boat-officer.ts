@@ -94,6 +94,8 @@ export interface BoatOfficer extends Clearing {
   sheer: number;
   /** Recalled with way on the ship: he stands by, and has told the captain so; since when (s). */
   standingOff: boolean;
+  /** When it was last said that she cannot come alongside (s): not said again within the half hour (T218). */
+  standingSaid?: number;
   standingSince?: number;
   /** Coming alongside: he has made his gate and is running in to his place. */
   runIn: boolean;
@@ -405,6 +407,8 @@ const RUN_IN_WAY_LEAST = 1.2;
 /** Running in, this far past his place (m) he has overshot, and goes round again. */
 const OVERSHOT = 10;
 /** He will not come alongside with more way on the ship than this (kn), and comes in again when it has fallen to the second. */
+/** How long before he says again that she cannot come alongside (s). */
+const STANDING_AGAIN = 1800;
 export const TOO_MUCH_WAY = 2;
 const WAY_OFF = 1.5;
 /** Standing by: this far out on the lee quarter (m). */
@@ -1873,7 +1877,9 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
     // Far off, she is not "under our lee": she cannot come up with us (playtest 2026-12-11, twelve cables off).
     // At anchor her way through the water is the tide running past her, which no order takes off (the agent's UAT, 2026-12-19).
     const riding = ridingToAnchor(me);
-    said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...(Math.hypot(b.x, b.y) > STAND_OFF_RANGE ? { far: true } : {}), ...(riding ? { riding: true } : {}) } });
+    const again = o.standingSaid !== undefined && world.t - o.standingSaid < STANDING_AGAIN;
+    if (!again) o.standingSaid = world.t;
+    if (!again) said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...(Math.hypot(b.x, b.y) > STAND_OFF_RANGE ? { far: true } : {}), ...(riding ? { riding: true } : {}) } });
   } else if (o.standingOff && way < WAY_OFF) o.standingOff = false;
 
   const out = b.y * lee; // how far to leeward of the ship's centre line he is
@@ -1919,7 +1925,11 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   // On a coast, with ground between him and her, he goes round it (NB14).
   const round = world.coast && !avoid && !o.runIn ? wayRound(world, boat, o, to) : null;
   // To a ship riding to her anchor she pulls the last of it (T141).
-  if (!round && !o.standingOff && pullsToRider(world, boat, o, bodyToWorld(T, place.x, place.y))) {
+  // With ground between them she pulls round it, and with the tide too strong to lie alongside she pulls up to stand
+  // by (T218): her sails are struck, and left to sail she drifted, the pickup's cutter on to the rocks.
+  if (pullsToRider(world, boat, o, bodyToWorld(T, place.x, place.y))) {
+    if (round) { pull(world, boat, o, round, Infinity); return said; }
+    if (o.standingOff) { pull(world, boat, o, to, r); return said; }
     const at = b.x > -(half + ROUND_STERN) && out < 0 ? { x: -(half + ROUND_STERN + 15), y: b.y } // up her weather side: back, and round her stern
       : b.x < -half && out < beam + 1 ? { x: -(half + 10), y: lee * (beam + 10) } // astern: her lee quarter, then up along the side
       : place;

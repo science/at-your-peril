@@ -753,7 +753,8 @@ function keepHerQuiet(ship: ShipState, m: ManoeuvreState, twa: number, awa: numb
   // lies at her mark or further off.
   if (!m.braking) {
     if (off < -BRAKE_OFF && ship.trim.spanker.mode === "hold") trim(ship, ["spanker"], "luff");
-    else if (off >= 0 && ship.trim.spanker.mode === "luff") { ship.trim.spanker.mode = "hold"; ship.trim.spanker.brace = s * SPANKER_FLAT; }
+    // (Spilled, or filled by other work now ended: T218.)
+    else if (off >= 0 && ship.trim.spanker.mode !== "hold") { ship.trim.spanker.mode = "hold"; ship.trim.spanker.brace = s * SPANKER_FLAT; }
   }
   ship.trim.fore.mode = "hold";
   const rate = s * (HEAD_YARD_GAIN * off + HEAD_YARD_DAMP * fallingOff);

@@ -26,6 +26,8 @@ export interface Reckoning {
   track: { x: number; y: number; t: number }[];
   /** The figure the master last gave the captain for her, and when (the watch's clock). */
   said: { t: number; speedKn: number; course: number } | null;
+  /** Where she was put at the last sighting, and when: a leap no vessel could make begins the reckoning again. */
+  at?: { x: number; y: number; t: number };
 }
 
 export interface Watch {
@@ -40,6 +42,8 @@ export interface Watch {
 
 const TRACK_EVERY = 10; // s between points of her track
 const TRACK_MOST = 400;
+/** No vessel goes so fast (m/s): she was carried on in fog where he thought she was, and is seen again elsewhere (T218: "the cutter 102 knots, sir"). */
+const LEAP = 15;
 
 export function createWatch(): Watch {
   return { t: 0, sightedAt: -Infinity, inSight: [], on: {} };
@@ -73,6 +77,8 @@ export function stepWatch(watch: Watch, us: Pt, dt: number, also: readonly (Sigh
     if (seen.has(her.id)) return;
     seen.add(her.id);
     const r = reckoningOf(watch, her.id);
+    if (r.at && Math.hypot(her.x - r.at.x, her.y - r.at.y) > LEAP * Math.max(SIGHT_EVERY, watch.t - r.at.t)) { r.est = createEstimate(); r.track = []; }
+    r.at = { x: her.x, y: her.y, t: watch.t };
     observe(r.est, watch.t, us, her);
     if (r.est.ready && watch.t - (r.track[r.track.length - 1]?.t ?? -Infinity) >= TRACK_EVERY - 1e-9) {
       r.track.push({ ...reckonedPlace(r, watch.t), t: watch.t });

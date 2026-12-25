@@ -506,7 +506,7 @@ const LEE_FAN = 60;
 /**
  * Where the master will heave her to for a place in the written orders (J6; the coordinator, 2026-12-18): the place
  * itself if its lee, and her drift either side of it (LEE_FAN), is clear of shoal water for LEE_ROOM by his margin,
- * else the nearest point that is, a cable at a time out to two miles, the bearings nearest to windward first (in a cove
+ * else the nearest point that is, a cable at a time out to four miles, the bearings nearest to windward first (in a cove
  * closed to windward, toward its mouth); the place if none is.
  */
 export function leeRoomPoint(world: World, v: Vessel, place: { x: number; y: number }, anchor = false): { x: number; y: number } {

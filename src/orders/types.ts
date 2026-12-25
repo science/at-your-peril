@@ -141,7 +141,7 @@ export type OrderSpec =
   /** The anchorage's day left to the officers (T109): the level over as the gale blown out. */
   | { kind: "leave-the-day" }
   /** The boat risked in the surf (T178 part 2, surf-counsel.ts): the order to land waiting on the answer, if one was given. */
-  | { kind: "risk-boat"; order?: Extract<DeckIntent, { kind: "land" }> }
+  | { kind: "risk-boat"; order?: Extract<DeckIntent, { kind: "land" | "take-off" }> }
   /** The passengers ordered in with no light seen (T187, 2): the order waiting on whether to wait for it. */
   | { kind: "wait-for-light"; order: Extract<DeckIntent, { kind: "land" | "take-off" }> }
   /** Every light in the ship out (T218, surf-counsel.ts): the first lieutenant's offer, carried out as "darken ship". */

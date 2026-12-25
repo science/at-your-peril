@@ -69,7 +69,7 @@ describe("too much surf to take them off (T218)", () => {
   };
   it("the boat back with nothing done, the captain may leave it for tomorrow, and the night ends", () => {
     const p = rough(6);
-    expect(p.say("come back tomorrow")).toMatch(/if we've not got them off by daybreak/);
+    p.w.service!.risked = true; // the boat sent all the same, against the first lieutenant's counsel
     p.w.service!.tooRough = true;
     expect(pickupStep(p.w)!.aim).toMatch(/lie off until it goes down, or come back tomorrow/);
     expect(p.say("how is the surf?")).toMatch(/too much surf on that beach for any boat/);

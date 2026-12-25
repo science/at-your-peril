@@ -176,6 +176,8 @@ export function makeSail(crew: CrewState, ship: ShipState, cls: ShipClass, prese
 export function orderManoeuvre(crew: CrewState, ship: ShipState, env: Env, kind: ManoeuvreKind, atOnce = false): void {
   const close = crew.weatherliness.closeHauledTwa;
   delete crew.then;
+  // Hove to, he keeps no speed (T218): left in force, its end filled the sails of a ship lying to.
+  if (kind === "heave-to") endSpeed(crew, ship);
   crew.manoeuvre = kind === "tack" ? startTack(ship, env, close, crew.boat)
     : kind === "wear" ? startWear(ship, env, close, crew.boat)
     : startHeaveTo(ship, env, close, atOnce);

@@ -3,6 +3,7 @@
  * A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
+import { beaufortForce } from "../weather/beaufort.ts";
 import { fireSignalGun } from "./signal-gun.ts";
 import { orderRally } from "./remedies.ts";
 import { sailEndsSlack } from "./disguise.ts";
@@ -616,7 +617,7 @@ export function issueOrders(world: World, specs: OrderSpec[], v: Vessel = ours(w
  * does not mean "once the sail is set". Returns the last order issued.
  */
 export function issueSteps(world: World, specs: OrderSpec[], v: Vessel = ours(world)): Order {
-  specs = underWayOnto(world, specs, v);
+  specs = withSail(world, underWayOnto(world, specs, v), v);
   const together = stepsTogether(specs);
   let order: Order | undefined;
   for (const spec of specs.slice(0, together)) order = issueOrder(world, spec, v);
@@ -626,6 +627,22 @@ export function issueSteps(world: World, specs: OrderSpec[], v: Vessel = ours(wo
   if (rest.length && order.spec.kind === "under-way" && order.status === "completed") return issueSteps(world, rest, v);
   if (rest.length) v.queue = { after: order.id, specs: rest };
   return order;
+}
+
+/** Orders that take her somewhere, which need sail on her: under bare poles the master gets her under way first. (Keeping station or laying aboard, he makes what sail he wants himself.) */
+const PASSAGES: readonly OrderSpec["kind"][] = ["make-for", "chase", "sail-course", "round", "beat-to", "bring-to"];
+
+/**
+ * A passage ordered with no sail on her at all and her anchors up (T218: the anchor weighed to make for the cove, she lay
+ * eight hours under bare poles, the master at the helm): our own ship is got under way first. Not in a gale, scudding, where
+ * it is the captain's to say; nor becalmed, or aground.
+ */
+function withSail(world: World, specs: OrderSpec[], v: Vessel): OrderSpec[] {
+  const first = specs[0];
+  if (!first || !PASSAGES.includes(first.kind) || !isOurs(world, v) || v.ship.aground || v.sailOrder?.status === "active") return specs;
+  if (v.anchors?.some((x) => x.where === "down" && !x.lead)) return specs;
+  if (Object.values(v.ship.sails).some((s) => isSet(s)) || beaufortForce(toKnots(world.wind.meanSpeed)) >= 8) return specs;
+  return [{ kind: "under-way" }, ...specs];
 }
 
 /**

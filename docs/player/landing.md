@@ -189,6 +189,18 @@ boat goes in empty and brings them out: `send the boat`, or `take off the passen
 6th to the 9th of December. If the surf is too high for the boat, `come back tomorrow` ends the night and tries the next,
 with the weather a day older. On the ninth there is no tomorrow.
 
+Your officers give their counsel here too (see below): in a strong wind, or with more surf than a boat can land in, the
+first lieutenant asks before the boat goes whether to risk her or come back tomorrow. On the ninth he says there is no
+other night, and `no` then means to lie off and see if it goes down. A gale on all four nights can lose them.
+
+If their light has not been seen by its hour, he may ask to stand in closer: `take us closer to the land`.
+
+### How the night ends
+
+The night ends when the work is done and the boat is back, or when you `come back tomorrow`. If it is day and the work is
+not done, the first lieutenant says so: `stand out to sea` ends the night. If the boat is still away he asks first
+whether to leave her. Give the order again to leave her, or `next` to wait for her.
+
 ### If she goes ashore
 
 A ship on the sand is not always lost. The master says when the tide will float her, and an anchor laid out by boat may

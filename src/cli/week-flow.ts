@@ -5,6 +5,7 @@
  * (Decided here, 7). On a day blowing onto the land the master questions standing in. Every day is left to the
  * officers and reported that evening until the episodes are built (WK7). The seventh morning, the week's report.
  */
+import { numberWords } from "../core/words.ts";
 import { wrap } from "../exercise/intro.ts";
 import { districtOf } from "../exercise/week-bay.ts";
 import { place } from "../coast/places.ts";
@@ -47,11 +48,16 @@ const MENU: FlowResult["then"] = { menu: true };
 /** Paragraphs wrapped for the terminal, a blank line between them. */
 const paras = (ps: string[]) => ps.flatMap((p, i) => [...(i ? [""] : []), ...wrap(p)]);
 
+/** What the choices mean, said on the first morning (T218: the test players could not tell showing her off from looking in). */
+const firstMorning = (days: number) => `First lieutenant: We have ${numberWords(days)} days before the pickup, sir, and what we do with them tells on it. `
+  + "Lying in the offing, nobody sees us. Showing her off a place, we stand in by day to be seen, and the coast there is roused: well away from the cove it draws their eyes off it, and near the cove it brings them. "
+  + "Looking into a harbour, we go close enough to see what lies there. A raid lands a party at dawn to blow up a battery, and may cost us men.";
+
 function morningLines(week: Week): string[] {
   const cs = morningChoices(week);
   return [
     "", `THE MORNING OF ${dayName(week.day, true, week.first).toUpperCase()}  (day ${week.day} of ${weekDays(week)})`, "",
-    ...paras(morningReport(week)), "", "What are your orders for the day, sir?",
+    ...paras(morningReport(week)), ...(week.day === 1 ? ["", ...paras([firstMorning(weekDays(week))])] : []), "", "What are your orders for the day, sir?",
     ...cs.flatMap((c, i) => wrap(`${i + 1}. ${choiceLabel(week, c)}`, "     ", "  ")), "", FOOTER(cs.length),
   ];
 }

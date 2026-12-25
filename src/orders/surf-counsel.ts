@@ -3,9 +3,11 @@
  * captain: listen to your crew and the environment"). As she closes the beach with the party still aboard, the master
  * and the first lieutenant say what they see of the surf, the wind and the sea, never a figure or a chance. On a night
  * too rough for the boat (`Service.capsize`, the 28th) the first lieutenant asks whether to risk her or come back
- * tomorrow, and asks again if she is ordered away before he has his answer. On any other they say it can be done.
+ * tomorrow, and asks again if she is ordered away before he has his answer. On any other they say it can be done. So too at
+ * the pickup (T218): in a strong breeze, or with more surf than any boat can land in, on every night but the last.
  */
 import { compassWords } from "../core/angles.ts";
+import { beaufortForce } from "../weather/beaufort.ts";
 import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind } from "./findings.ts";
@@ -38,6 +40,22 @@ function takingOffToMake(world: World): Service | null {
   return sv && !sv.ended && sv.how === "take-off" && world.shoreParties?.find((p) => p.id === sv.party)?.where === "ashore" ? sv : null;
 }
 
+/** The night's work with the boat still to be done, landing or taking off. */
+const toMake = (world: World): Service | null => landingToMake(world) ?? takingOffToMake(world);
+
+/** From this force of wind an open boat may not pull back to the ship from the beach, nor be hoisted out whole (T218). ESTIMATE. */
+const BOAT_BLOW = 6;
+const blowing = (world: World): boolean => beaufortForce(toKnots(world.wind.meanSpeed)) >= BOAT_BLOW;
+
+/** A night too hard for the boat: the landing's by its surf, as drawn; the pickup's by the wind and the sea there are. */
+const tooHard = (world: World, sv: Service): boolean => (sv.how === "take-off" ? blowing(world) || world.sea.waveHeight > SURF_MOST : sv.capsize !== undefined);
+
+/** What the first lieutenant's question is about: the wind or the surf at the pickup, and whether there is another night. */
+function counselFacts(world: World, sv: Service): Record<string, string> {
+  if (sv.how !== "take-off") return {};
+  return { hard: world.sea.waveHeight > SURF_MOST ? "surf" : "blow", ...(mayComeAgain(world) ? {} : { last: "yes" }) };
+}
+
 /** How the officers know the surf from where she lies: seen by day, heard in the dark, or felt in the swell with the light ashore in sight. */
 function surfKnown(world: World, sv: Service): "seen" | "heard" | "felt" | null {
   const place = world.shorePlaces?.find((p) => p.id === sv.place), me = ours(world).ship;
@@ -53,7 +71,7 @@ function masterSees(world: World, sv: Service, how: "seen" | "heard" | "felt"): 
   const kn = toKnots(world.wind.meanSpeed);
   return {
     t: world.t, type: "SurfSeen", significance: 1,
-    data: { how, rough: sv.capsize !== undefined || world.sea.waveHeight > SURF_MOST, wind: compassWords(world.wind.meanDir), blow: kn >= 14 ? "fresh" : kn >= 9 ? "moderate" : "light" },
+    data: { how, rough: sv.capsize !== undefined || world.sea.waveHeight > SURF_MOST, wind: compassWords(world.wind.meanDir), blow: kn >= 22 ? "strong" : kn >= 14 ? "fresh" : kn >= 9 ? "moderate" : "light", ...(sv.how === "take-off" ? { pickup: true } : {}) },
   };
 }
 
@@ -65,26 +83,26 @@ export function surfNow(world: World): { seen: GameEvent; rough: boolean; shut: 
   const sv = world.service;
   if (!sv || sv.ended) return null;
   const how = surfKnown(world, sv);
-  return how ? { seen: masterSees(world, sv, how), rough: sv.capsize !== undefined, shut: world.sea.waveHeight > SURF_MOST } : "too far";
+  return how ? { seen: masterSees(world, sv, how), rough: tooHard(world, sv), shut: world.sea.waveHeight > SURF_MOST } : "too far";
 }
 
 /** The master's word of the surf, once, as she closes the beach; and on a night the boat can be sent, the first lieutenant's. */
 export function watchSurf(world: World): GameEvent[] {
-  const sv = landingToMake(world);
+  const sv = toMake(world);
   if (!sv || sv.surfTold || !world.officers.enabled) return [];
   const how = surfKnown(world, sv);
   if (!how) return [];
   sv.surfTold = true;
   const said = [masterSees(world, sv, how)];
-  if (sv.capsize === undefined) said.push({ t: world.t, type: "SurfFair", significance: 1, data: {} });
+  if (!tooHard(world, sv)) said.push({ t: world.t, type: "SurfFair", significance: 1, data: {} });
   return said;
 }
 
 /** The first lieutenant's question on a night too rough for the boat, until the captain has said to risk her. */
 export function surfChecks(world: World): Seen[] {
-  const sv = landingToMake(world);
-  if (!sv?.surfTold || !unanswered(sv)) return [];
-  return [noticed("surf-counsel", { due: world.t, facts: {}, matter: MATTER, proposal: { kind: "risk-boat" } })];
+  const sv = toMake(world);
+  if (!sv?.surfTold || !unanswered(world, sv)) return [];
+  return [noticed("surf-counsel", { due: world.t, facts: counselFacts(world, sv), matter: MATTER, proposal: { kind: "risk-boat" } })];
 }
 
 /** Dark, with the night's work in hand, and the ship showing her lights to the coast she is not to be seen from (T218). */
@@ -95,22 +113,22 @@ export function lightsChecks(world: World): Seen[] {
 
 /** Whether the officers have spoken of a surf too rough for the boat, and the captain has not said to risk her. */
 export function counselUnanswered(world: World): boolean {
-  const sv = landingToMake(world);
-  return !!sv?.surfTold && unanswered(sv);
+  const sv = toMake(world);
+  return !!sv?.surfTold && unanswered(world, sv);
 }
 
-const unanswered = (sv: Service): boolean => sv.capsize !== undefined && !sv.risked;
+const unanswered = (world: World, sv: Service): boolean => tooHard(world, sv) && !sv.risked;
 
 /**
  * The boat ordered in on a night too rough for her, and the question not answered: he asks it first, and "risk it"
  * carries out the order. Returns what the master says of the surf, if he has not said it, or null where nothing is asked.
  */
-export function offerSurfCounsel(world: World, order: LandOrder): GameEvent[] | null {
-  const sv = landingToMake(world), o = world.officers;
-  if (!sv || !unanswered(sv) || !o.enabled || o.silenced.includes("surf-counsel")) return null;
+export function offerSurfCounsel(world: World, order: LandOrder | TakeOffOrder): GameEvent[] | null {
+  const sv = order.kind === "take-off" ? takingOffToMake(world) : landingToMake(world), o = world.officers;
+  if (!sv || !unanswered(world, sv) || !o.enabled || o.silenced.includes("surf-counsel")) return null;
   const said = sv.surfTold ? [] : [masterSees(world, sv, surfKnown(world, sv) ?? "felt")];
   sv.surfTold = true;
-  o.inquiry = { ...ofKind("surf-counsel"), facts: {}, proposal: { kind: "risk-boat", order }, at: world.t, matter: MATTER, offered: true };
+  o.inquiry = { ...ofKind("surf-counsel"), facts: counselFacts(world, sv), proposal: { kind: "risk-boat", order }, at: world.t, matter: MATTER, offered: true };
   return said;
 }
 
@@ -142,7 +160,7 @@ export function whyNotAnotherNight(world: World): "no landing" | "taking off" | 
   const sv = world.service;
   if (!sv) return "no landing";
   if (sv.ended) return "over";
-  if (sv.how === "take-off" && !(sv.tooRough && mayComeAgain(world))) return "taking off";
+  if (sv.how === "take-off" && !((sv.tooRough || tooHard(world, sv)) && mayComeAgain(world))) return "taking off";
   if (world.ships.some((v) => boatOfficerOf(v)?.duty === "landing") || (world.landingsDue?.length ?? 0) > 0) return "boat away";
   if (sv.how === "take-off") return null;
   return landingToMake(world) ? null : "landed";
@@ -150,7 +168,7 @@ export function whyNotAnotherNight(world: World): "no landing" | "taking off" | 
 
 /** On a night the boat can be sent, the master doubts there will be a better, and asks before it is given up. False where he has no such doubt. */
 export function offerToLeaveNight(world: World): boolean {
-  if (world.service?.capsize !== undefined || world.service?.tooRough || !world.officers.enabled || noBoatLeft(world)) return false;
+  if (world.service?.capsize !== undefined || world.service?.tooRough || (world.service && tooHard(world, world.service)) || !world.officers.enabled || noBoatLeft(world)) return false;
   world.officers.inquiry = { ...ofKind("leave-the-night"), facts: {}, proposal: { kind: "another-night" }, at: world.t, matter: "a better night", offered: true };
   return true;
 }
@@ -160,5 +178,5 @@ export function leaveForTonight(world: World): GameEvent | null {
   if (whyNotAnotherNight(world) !== null) return null;
   world.service!.ended = "refused";
   world.officers.inquiry = null;
-  return { t: world.t, type: "ServiceEnded", significance: 2, data: { how: "refused", party: "", rough: world.service!.capsize !== undefined || !!world.service!.tooRough } };
+  return { t: world.t, type: "ServiceEnded", significance: 2, data: { how: "refused", party: "", rough: !!world.service!.tooRough || tooHard(world, world.service!) } };
 }

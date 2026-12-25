@@ -17,7 +17,8 @@ import { reckonedOf } from "./dead-reckoning.ts";
 import { reachTo } from "./chart.ts";
 import { FATHOM, armingWords, keepCast, type Cast } from "./lead.ts";
 import { noteCast } from "./chart-notes.ts";
-import { issueOrder } from "./orders.ts";
+import { issueOrder, issueOrders } from "./orders.ts";
+import type { OrderSpec } from "./types.ts";
 import { ours, seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 
 /** The deep-sea line (fathoms, ESTIMATE). */
@@ -32,7 +33,7 @@ const DEEP_ERROR_FM = 1;
 const DEEP_GIVE_UP_S = 1200;
 
 /** A cast of the deep-sea lead asked for: when, and once her way was off, when the depth will be called. */
-export interface DeepSea { asked: number; due?: number }
+export interface DeepSea { asked: number; due?: number; /** The passage she was hove to on for it, taken up again after (T218). */ stand?: OrderSpec }
 
 const wayOn = (v: Vessel) => toKnots(Math.hypot(v.ship.u, v.ship.v));
 
@@ -42,7 +43,9 @@ export function deepSeaLead(world: World, v: Vessel): string {
   v.deepSea = { asked: world.t };
   const hoveTo = v.order?.spec.kind === "heave-to" || v.crew.manoeuvre?.kind === "heave-to";
   if (wayOn(v) >= DEEP_KN && !v.crew.moored && !hoveTo) {
+    const was = v === ours(world) && v.order?.status === "active" && v.order.spec.kind === "make-for" ? v.order.spec : null;
     issueOrder(world, { kind: "heave-to" });
+    if (was) v.deepSea.stand = was;
     return "Aye aye, sir. I'll heave her to for the deep-sea lead.";
   }
   return "Aye aye, sir: the deep-sea lead.";
@@ -62,6 +65,8 @@ export function stepDeepSea(world: World, v: Vessel): GameEvent[] {
   }
   if (world.t < d.due) return [];
   delete v.deepSea;
+  // The passage she was on, taken up again, unless the captain has given an order since.
+  const on = d.stand?.kind === "make-for" && v.crew.manoeuvre?.kind === "heave-to" ? d.stand : null;
   v.deepSounded = world.t;
   const at = { x: v.ship.x, y: v.ship.y };
   // His own dice for the cast, drawn from the world's state without moving it, as the hand lead's are.
@@ -73,7 +78,8 @@ export function stepDeepSea(world: World, v: Vessel): GameEvent[] {
   const cast: Cast = { t: world.t, x: at.x, y: at.y, fathoms, ...(bottom ? { bottom } : {}), ...(reckoned ? { reckoned } : {}) };
   keepCast(v, cast);
   if (reckoned) { reachTo(world, reckoned); noteCast(world, cast, DEEP_LINE_FATHOMS); }
-  return [{ t: world.t, type: "DeepSounding", significance: 2, data: { fathoms, ...(bottom ? { bottom } : {}), x: at.x, y: at.y } }];
+  if (on) issueOrders(world, [on], v);
+  return [{ t: world.t, type: "DeepSounding", significance: 2, data: { fathoms, ...(bottom ? { bottom } : {}), x: at.x, y: at.y, ...(on ? { on: on.name } : {}) } }];
 }
 
 /** The depth by the deep-sea lead as the master reports it. */

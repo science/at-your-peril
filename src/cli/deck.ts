@@ -1174,7 +1174,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "lead") return [order.what === "deep" ? deepSeaLead(world, ours(world)) : leadOrder(world, ours(world), order.what)];
   if (order.kind === "departure") return [takeDeparture(world, order.by)];
   if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
-  if (order.kind === "land") {
+  if (order.kind === "land" || order.kind === "take-off") {
     // The surf too rough for her, and his question not answered (T178 part 2): he asks before the boat is called away.
     const seen = offerSurfCounsel(world, order);
     if (seen) return [...seen.map((e) => describeEvent(e, world)!), `First lieutenant: ${inquiryWords(world.officers.inquiry!, world)}`];
@@ -1643,6 +1643,7 @@ function surfWarning(world: World): string {
   return "";
 }
 
+const upper = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 /** When the boat's officer looks to be back (NB15): ", and looks to be back by half past ten in the evening". */
 const backBy = (due: number | undefined) => (due === undefined ? "" : `, and looks to be back by ${aboutTimeWords(due)}`);
 
@@ -1664,14 +1665,14 @@ function landAnswer(world: World, how: "land" | "take-off", named: string, party
   if (me.boats.work?.kind === "hoist-out" && me.boats.work.boat === boatId && me.boats.towOut !== boatId && me.boats.sendTo?.boat !== boatId) {
     me.boats.landAfter = { boat: boatId, how, party: party.id, place: place.id };
     return how === "land"
-      ? `Land ${party.name} at ${place.name}, aye aye, sir. ${officer} will take them in as soon as she's manned.${surfWarning(world)}`
-      : `Take off ${party.name} from ${place.name}, aye aye, sir. ${officer} will go for them as soon as she's manned.${surfWarning(world)}`;
+      ? `Land ${party.name} at ${place.name}, aye aye, sir. ${upper(officer)} will take them in as soon as she's manned.${surfWarning(world)}`
+      : `Take off ${party.name} from ${place.name}, aye aye, sir. ${upper(officer)} will go for them as soon as she's manned.${surfWarning(world)}`;
   }
   const r = sendToLand(world, how, boatId, party.id, place.id);
   if (r.ok) {
     const aye = how === "land"
-      ? `Land ${party.name} at ${place.name}, aye aye, sir. ${officer} will take them in with muffled oars${backBy(r.due)}.`
-      : `Take off ${party.name} from ${place.name}, aye aye, sir. ${officer} will bring them off${backBy(r.due)}.`;
+      ? `Land ${party.name} at ${place.name}, aye aye, sir. ${upper(officer)} will take them in with muffled oars${backBy(r.due)}.`
+      : `Take off ${party.name} from ${place.name}, aye aye, sir. ${upper(officer)} will bring them off${backBy(r.due)}.`;
     return `${aye}${surfWarning(world)}`;
   }
   // On the booms with no other work at the boats: hoisted out, and the order kept until she is manned, as possession
@@ -1690,7 +1691,7 @@ function landAnswer(world: World, how: "land" | "take-off", named: string, party
   const hauled = r.why === "away" ? hauledUp(world, boatId) : r.why === "not alongside" && me.boatRope?.vessel === boatId ? "" : null;
   if (hauled !== null) {
     me.boats.landAfter = { boat: boatId, how, party: party.id, place: place.id };
-    const go = how === "land" ? `Land ${party.name} at ${place.name}, aye aye, sir. ${officer} will take them in` : `Take off ${party.name} from ${place.name}, aye aye, sir. ${officer} will go for them`;
+    const go = how === "land" ? `Land ${party.name} at ${place.name}, aye aye, sir. ${upper(officer)} will take them in` : `Take off ${party.name} from ${place.name}, aye aye, sir. ${upper(officer)} will go for them`;
     return `${go} as soon as the ${name}'s alongside.${hauled}${surfWarning(world)}`;
   }
   switch (r.why) {

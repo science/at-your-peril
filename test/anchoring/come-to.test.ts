@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { chartedDepth, depthAt } from "../../src/coast/coast.ts";
 import { COMMON_SCOPE, LONG_SCOPE, comeTo, hawseOf, plannedScope, swingFoul, tackleOf } from "../../src/orders/anchors.ts";
 import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
-import { ours, stepWorld } from "../../src/orders/world.ts";
+import { envOf, ours, stepWorld } from "../../src/orders/world.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { orderManoeuvre } from "../../src/crew/master.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { conOf } from "../../src/orders/con.ts";
@@ -45,6 +47,22 @@ describe("coming to an anchor at the captain's spot (anchoring.md, M6 and A5; th
     comeTo(w, v, {});
     rideFor(w, 6);
     expect(tackleOf(v)[0]!.where).toBe("down");
+  });
+
+  it("hove to by the master himself while he kept her at five knots, he lets go within five minutes, and never runs on", () => {
+    // (T218, the pickup of week 62: his keeping of the speed ended only at the order to anchor, and filled the spanker of
+    // a ship lying to. She ran a mile and a half at five knots, the lead shoaling from eighteen fathoms to two, and struck.)
+    const { w, v } = standingIn({ windKn: 19, y: 600 });
+    issueOrder(w, { kind: "keep-speed", kn: 5 });
+    rideFor(w, 3);
+    orderManoeuvre(v.crew, v.ship, envOf(w), "heave-to");
+    rideFor(w, 8);
+    expect(v.crew.speed, "hove to, he keeps no speed").toBeNull();
+    const from = { x: v.ship.x, y: v.ship.y };
+    comeTo(w, v, {});
+    rideFor(w, 5);
+    expect(tackleOf(v)[0]!.where).toBe("down");
+    expect(Math.hypot(v.ship.x - from.x, v.ship.y - from.y)).toBeLessThan(300);
   });
 
   it("'anchor in twelve metres': he stands on with the lead going until it gives the depth, and anchors there", () => {

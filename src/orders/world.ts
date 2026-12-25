@@ -48,7 +48,7 @@ import { holdInTow, meantClose, type Said } from "./boat-officer.ts";
 import { command, type Commander } from "./commander.ts";
 import { createBoats, type BoatsState } from "../crew/boats.ts";
 import { GENTLE_KN, HARD_KN } from "../exercise/exercise.ts";
-import { madeForPoint, sideToLay, stopStation, targetOf } from "./orders.ts";
+import { madeForPoint, sideToLay, stopSpeed, stopStation, targetOf } from "./orders.ts";
 import { trackedVessel, vesselsInSight, watchFigure, type TrackedVessel } from "./tracked.ts";
 import { sightOf } from "./sight.ts";
 import type { Visibility } from "../weather/visibility.ts";
@@ -1191,7 +1191,8 @@ function watchFor(world: World, tel: Telemetry): GameEvent[] {
   const onPurpose = Object.values(ours(world).ship.trim).some((tr) => tr.mode !== "auto");
   // With no wind (a flat calm, she turned by her sweeps) nothing is aback, whatever the sails' angle (sweeps.md).
   const calm = envOf(world).wind.speed < BECALMED;
-  w.abackFor = !manoeuvring && !onPurpose && !calm && tel.drawingDrive < 0 && !bracingRound(world, tel.awa) ? w.abackFor + DT : 0;
+  // Riding to an anchor she sheers about, and no sail is to drive her (T218).
+  w.abackFor = !ours(world).crew.moored && !manoeuvring && !onPurpose && !calm && tel.drawingDrive < 0 && !bracingRound(world, tel.awa) ? w.abackFor + DT : 0;
   // Said once, and again only when she has gathered way and drawn since, or ten minutes on (T218: in irons in a gale, he said it every minute for hours).
   if (w.abackSaid !== undefined && tel.drawingDrive > 0 && ours(world).ship.u > ABACK_OVER) delete w.abackSaid;
   if (w.abackFor === TAKEN_ABACK_AFTER && (w.abackSaid === undefined || t - w.abackSaid >= ABACK_AGAIN)) {
@@ -1314,6 +1315,7 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     } else {
       events.push({ t, type: "OrderCompleted", significance: 2, data });
       if (place) {
+        stopSpeed(v);
         orderManoeuvre(v.crew, v.ship, envOf(world), "heave-to");
         world.officers.hoveByOrder = true; // hove to where the captain sent her: he may offer to anchor there too (T187, 6)
       }

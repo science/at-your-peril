@@ -11,7 +11,8 @@ its weather, and what lies in the harbours. Without `--seed` a new one is drawn 
 ## Each morning
 
 At eight o'clock the master gives you the wind, and the first lieutenant gives you the ship and the
-news. Then he asks for your orders for the day, as a numbered list. Type the number. The choices are:
+news. On the first morning he also says what each kind of day is for. Then he asks for your orders for the
+day, as a numbered list. Type the number. The choices are:
 
 - **Lie in the offing**, out of sight of the land. No one sees her. The wounded mend, one man in two
   a day, and the coast settles.

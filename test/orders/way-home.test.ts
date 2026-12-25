@@ -230,6 +230,38 @@ describe("coming back to a ship riding head to wind (T141: the landing's 28th, p
   }, 600_000);
 });
 
+describe("coming back round the ground to a ship riding to her anchor (T218: the pickup's cutter lost on the rocks)", () => {
+  // Her sails struck to pull home, a reef in the way, the end of it well off the wind, and open water on both tacks: nobody pulled, no sail was set, and the ebb took her.
+  it("she is pulled round a reef lying between, and is home within two hours", () => {
+    const c = testCoast();
+    for (let j = 0; j < c.rows; j++) for (let i = 0; i < c.cols; i++) {
+      const x = c.x0 + (i + 0.5) * c.cell, y = c.y0 + (j + 0.5) * c.cell;
+      c.depth[j * c.cols + i] = Math.abs(x) < 150 && Math.abs(y) < 900 ? -20 : 200;
+    }
+    c.dangers = [];
+    const w = createWorld({
+      cls: APOLLO, name: "Apollo", preset: "bare poles", heading: 90, speedKn: 0, wind: { from: 90, kn: 8 }, seed: 1,
+      weatherliness: F5_WEATHERLINESS, origin: TEST_ORIGIN, coast: c,
+    });
+    const me = ours(w);
+    Object.assign(me.ship, { x: 900, y: 0, u: 0, v: 0, r: 0 });
+    tackleOf(me)[0]!.bent = true;
+    if (!letGo(w, me, tackleOf(me)[0]!.id, 200).ok) throw new Error("the anchor would not let go");
+    for (let i = 0; i < 2 * 600; i++) stepWorld(w);
+    if (!hoistOut(w).ok) throw new Error("the cutter would not hoist out");
+    sail(w, 2400, (t) => t.includes("BoatHoistedOut"));
+    if (!awayBoat(w).ok) throw new Error("the cutter would not go away");
+    me.boatRope = null; // cast off
+    const boat = boatVessel(w)!;
+    Object.assign(boat.ship, { x: 250, y: 0, heading: 90, u: 0, v: 0, r: 0 });
+    obeyRecall(w, boat, officerOf(w)!, null);
+    for (let i = 0; i < 2 * 60; i++) stepWorld(w); // under oars already, for the ship to windward
+    expect(officerOf(w)!.oars).toBe(true);
+    Object.assign(boat.ship, { x: -700, y: 0, heading: 90, u: 0, v: 0, r: 0 });
+    expect(homeward(w, 2 * 3600).home).toBe(true);
+  }, 600_000);
+});
+
 describe("no way round to be found (mission 2's agent UAT, 2026-12-18)", () => {
   /** The cape made a wall of rock right across the bay: there is no way round it. */
   function walledOff(): World {

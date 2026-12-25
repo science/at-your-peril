@@ -2917,6 +2917,14 @@ The user: "we need some kind of "time bomb" system for things the captain does t
 
 **H1 and H2 built 2026-12-24** (`src/exercise/hooks.ts`): the small thing and the escort kept from Sir Edmund come out. **The plan:** `plot-hooks.md`, H1 to H5, its questions answered 2026-12-24: he finds out later; not everything comes out, but some small thing will, early, to teach the player that the game remembers. It stands on T214's log: a hook begins at an event there, and its coming back is another event that points at it. H2 waits for T214's E4.
 
+### T218. Mission 2 made playable by a captain who knows nothing of the sea (the user, 2026-12-25)
+
+The user: "I think we're ready to move onto the secret-landing mission and playtest UAT there? Can you verify that this mission is ready for playtesting or if you want to do more automated work to verify that it's playable? Last time I tried it, it was far from playable."
+
+**Built 2026-12-25;** what was tried, what stopped a player and what is left is in `docs/review/landing-words.md`. **Waiting on the user's UAT:** `npm start`, then Your career, which stands in Gorey roads just before the landing.
+
+**The user's budgets, the same day:** $10 in all for Jev, $20 in all for generated pictures; worked within without asking, and reported after.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's

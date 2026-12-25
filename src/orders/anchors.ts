@@ -550,6 +550,12 @@ export function weighThen(world: World, v: Vessel, specs: OrderSpec[]): { second
   return { seconds };
 }
 
+/** An anchor is coming up: a course or a passage ordered now waits on it (T218), and is not worked while the cable holds her. */
+export function weighingNow(v: Vessel): boolean {
+  const down = tackleOf(v).filter((a) => a.where === "down" && !a.lead);
+  return down.length > 0 && down.every((a) => a.work?.kind === "heave" && a.work.weigh);
+}
+
 /** Free of her last anchor, the orders that waited on it are given (weighThen; or a course ordered as the cable was slipped). */
 function giveWaiting(world: World, v: Vessel): boolean {
   if (!v.afterWeigh || tackleOf(v).some((x) => x.where === "down" && !x.lead)) return false;

@@ -24,7 +24,7 @@ import { directionsFor, masterOnDepths, readDirections, sourceWords } from "../c
 import { captainFrame } from "../present/captain-frame.ts";
 import { depthAnswer } from "../orders/lead.ts";
 import { leadAskedAt, ridingAnswer } from "../orders/anchor-watch.ts";
-import { CAT_S, weighThen } from "../orders/anchors.ts";
+import { CAT_S, weighThen, weighingNow } from "../orders/anchors.ts";
 import { knotsWords, numberWords } from "../core/words.ts";
 import { soundHerIn, tideAnswer } from "../orders/pilotage.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
@@ -70,7 +70,7 @@ import { clockTime, damageReport, damageStatus, declinedAnswer, describeEvent, d
 import { figureWithOrder } from "../orders/tracked.ts";
 import { targetName } from "../orders/firing.ts";
 import { awaitBriefed, goForRightShip, noteBriefed } from "../orders/wrong-ship.ts";
-import { leaveForTonight, riskTheBoat, surfNow } from "../orders/surf-counsel.ts";
+import { leaveForTonight, mayComeAgain, riskTheBoat, surfNow } from "../orders/surf-counsel.ts";
 import { adviseCaptain, answerQuestion, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
@@ -123,7 +123,7 @@ import { peopleAnswer } from "../orders/company.ts";
 import { lastPumps, pumpsWords, stopPumpsWords, wellAnswer } from "../orders/water.ts";
 import { repairWords } from "../orders/repairs.ts";
 import { workAnswer, workStatus } from "../orders/work.ts";
-import { bendWords, SURF_FAIR, SURF_HARD, SURF_SHUT, sparesDownWords, sparesUpWords, stormWords } from "../present/text.ts";
+import { bendWords, BLOW_HARD, SURF_FAIR, SURF_HARD, SURF_SHUT, sparesDownWords, sparesUpWords, stormWords } from "../present/text.ts";
 
 /** A span of time in the master's words: "twelve minutes". */
 const minutesSaid = (s: number): string => { const n = Math.max(1, Math.round(s / 60)); return `${numberWords(n)} minute${n === 1 ? "" : "s"}`; };
@@ -212,6 +212,8 @@ export interface Session {
   startProgress: Progress | null;
   /** Working up: the day has ended, and the question about tomorrow is open. */
   dayEnded: boolean;
+  /** Told the boat is not back as he stood out with the night over (T218): ordered again, she is left. */
+  boatLeft?: true;
   /** Working up: save the progress now (cli/saves.ts sets it when there is a save to keep). */
   saveProgress: (() => void) | null;
   /** Whoever answers for the opposing captain, when a live provider is attached (captain-desk.ts); else the coded rules. */
@@ -1015,7 +1017,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     const specs = takeNearest(world, compiled.specs);
     // Off to sea with the night's work over (T187, 3): the night ends, as when it is left for tomorrow.
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && nightAground(world)) return [spoken("master", "She's fast ashore, sir: she must be got off first. (come back tomorrow leaves her to the officers, and ends the night)")];
-    if (specs[0]!.kind === "steer" && specs[0]!.seaward && nightDone(world)) return [...deckSaid, ...nightOver(s)];
+    if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && errandBoat(world) && !s.boatLeft) {
+      s.boatLeft = true;
+      return [...deckSaid, ...leftUndone(world).map((l) => `${l} Shall we leave her? (stand out to sea leaves her, and ends the night; next waits for her)`)];
+    }
+    if (specs[0]!.kind === "steer" && specs[0]!.seaward && (nightDone(world) || (s.boatLeft && world.service?.ended))) return [...deckSaid, ...nightOver(s)];
     // An order of his own answers any question put to him; a bare compass letter is only a course, and leaves it open (T162).
     if (!/^[nsew]$/i.test(text.trim())) closeInquiry(world);
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
@@ -1028,6 +1034,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if (weighing) {
       resume(s.clock);
       return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir. I'll weigh first: ${minutesSaid(weighing.seconds + CAT_S)} at the capstan, then get her under way.`)])];
+    }
+    if (weighingNow(ours(world)) && !["heave-to", "make-sail", "handle-sail", "carry-sail", "shiver", "spill"].includes(specs[0]!.kind)) {
+      const up = weighThen(world, ours(world), specs);
+      resume(s.clock);
+      if (up) return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir: ${specs.map((x) => describeOrder(x)).join(", then ")}, as soon as the anchor's up, in ${minutesSaid(up.seconds + CAT_S)}.`)])];
     }
     const said = issueAndAcknowledge(world, specs);
     resume(s.clock); // an order answers the call for orders
@@ -1222,7 +1233,7 @@ const SAIL_WORD = /\b(?:sail|sails|canvas|topsails?|courses|reef(?:ed|s)?|plain|
 /** The words of a session command, without the commas and stops a player types ("very well, carry on."). */
 const sessionWords = (cmd: string, rest: string[]) => [cmd, ...rest].join(" ").replace(/[,.!?;:]/g, "").replace(/\s+/g, " ").trim();
 const STATUS_WORDS = ["status report", "report", "sitrep", "ship's state", "state of the ship"];
-const CARRY_ON = new Set(["aye", "aye aye", "aye sir", "carry on", "very good", "very well", "very well carry on", "very good carry on", "continue", "make it so", "very good mr bowles", "thank you carry on"]);
+const CARRY_ON = new Set(["aye", "aye aye", "aye sir", "carry on", "very good", "very well", "very well carry on", "very good carry on", "continue", "make it so", "very good mr bowles", "thank you carry on", "keep going", "go on", "let's go", "carry on as you are", "carry on as we are"]);
 
 /**
  * An officer's either-or question answered by naming one of its choices (the agent's UAT, 2026-12-19, the
@@ -1234,14 +1245,14 @@ const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Reco
   // speak of tomorrow, of tonight or of how rough it is. A question of the captain's own is no answer.
   "surf-counsel": {
     say: ["risk it", "come back tomorrow"],
-    yes: /^(?!.*(?:\btomorrow\b|\banother night\b|\bnot\b|n't\b|\bnever\b|\bno\b))(?:yes |aye |very well )?(?:(?:we|we'?ll|we will|i'?ll|i will|let'?s|we must|we'?ll have to) )?(?:risk|chance) (?:it|her|them|the (?:boat|cutter|surf))(?: tonight| all the same| anyway| then)?$|^(?:yes |aye )?(?:send|take) (?:her|them|the (?:boat|cutter|passengers)) in(?: tonight| anyway| all the same)?$|^(?:yes |aye )?(?:we'?ll go|go|it must be) tonight$/,
+    yes: /^(?!.*(?:\btomorrow\b|\banother night\b|\bnot\b|n't\b|\bnever\b|\bno\b))(?:yes |aye |very well )?(?:(?:we|we'?ll|we will|i'?ll|i will|let'?s|we must|we'?ll have to) )?(?:risk|chance) (?:it|her|them|the (?:boat|cutter|surf))(?: tonight| all the same| anyway| then)?$|^(?:yes |aye )?(?:send|take) (?:her|them|the (?:boat|cutter|passengers))(?: in(?: tonight| anyway| all the same)?| anyway| all the same)$|^(?:yes |aye )?(?:we'?ll go|go|it must be) tonight$/,
     no: /^(?!(?:what|when|how|where|why|who|will|would|is|are|can|could|call|wait until)\b)(?:.*\b(?:tomorrow|another night|next night|not tonight|too (?:rough|dangerous|risky|great a risk|much (?:surf|sea|swell|risk)))\b.*|.*\b(?:not|never|no|don'?t|won'?t|can'?t|cannot|shan'?t|mustn'?t) (?:to |take |worth )?(?:the )?(?:risk|chance|risking)\b.*|(?:we'?ll |we will )?stand (?:off|out)(?: to sea)?(?: for tonight)?|(?:we'?ll )?(?:come|go) back(?: again)?|(?:we'?ll )?wait(?: a (?:day|night))?)$/,
     when: () => true,
   },
   "no-light": {
     say: ["wait for it", "send her in"],
     yes: /^(?:yes )?(?:we'?ll |we will |let'?s )?wait(?: then| for (?:it|them|their light|the light|the signal)| till (?:they show it|we see it|it shows))?$/,
-    no: /^(?:no )?(?:send (?:her|them|the (?:boat|cutter|passengers)) in(?: now| all the same| anyway)?|go in(?: now| anyway)?|(?:we'?ll|we will) not wait(?: for it)?|(?:don'?t|do not) wait(?: for it)?|in with (?:her|them)|land them(?: now| anyway)?)$/,
+    no: /^(?:no )?(?:send (?:her|them|it|the (?:boat|cutter|passengers))(?: in(?: now| all the same| anyway)?| now| all the same| anyway)|go in(?: now| anyway)?|(?:we'?ll|we will) not wait(?: for it)?|(?:don'?t|do not) wait(?: for it)?|in with (?:her|them)|land them(?: now| anyway)?)$/,
     when: () => true,
   },
   "way-on-for-boat": {
@@ -1313,6 +1324,8 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
     return drain(s, answer === "no" ? carryOutDeck(world, asked.proposal.order) : [spoken("first-lieutenant", "Aye aye, sir: we'll wait for their light.")]);
   }
   if ((asked?.kind !== "surf-counsel" || answer !== "no") && (asked?.kind !== "leave-the-night" || answer !== "yes")) return null;
+  // The last night they wait (T218): there is no tomorrow to come back on.
+  if (asked.kind === "surf-counsel" && !mayComeAgain(world)) return drain(s, [spoken("first-lieutenant", "Aye aye, sir: we'll lie off, and see if it goes down. They'll not wait past daybreak.")]);
   s.pending.push(spoken("master", STAND_OUT));
   endTheDayNow(s, leaveForTonight(world));
   return drain(s);
@@ -1751,11 +1764,12 @@ const FAST_ASHORE = "She's fast, sir, and there's nothing more to be done tonigh
 /** The night ended by standing out to sea: the master says so, and nothing more happens. */
 function nightOver(s: Session): string[] {
   const sv = s.clock.world.service!;
+  const boat = errandBoat(s.clock.world), left = boat ? `, and the ${boatName(ours(s.clock.world).cls, boat.id)} is not back` : "";
   const how = sv.ended === "landed" ? "the passengers are ashore" : sv.ended === "taken-off" ? "the passengers are aboard" : sv.how === "take-off" ? "they are still ashore" : "the landing was not made";
   closeInquiry(s.clock.world);
   s.dayEnded = true;
   pause(s.clock);
-  return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", `(The night is over: ${how}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}. Quit to leave it.)`]);
+  return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", `(The night is over: ${how}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}. Quit to leave it.)`]);
 }
 
 /** Standing out to sea with the night's work not done (T187, 3): the first lieutenant says what is left. */
@@ -1778,7 +1792,7 @@ function surfAnswer(world: World): string[] {
   const now = surfNow(world);
   if (!now) return [spoken("master", "We've nobody to send to a beach here, sir.")];
   if (now === "too far") return [spoken("master", "It's too far off to tell yet, sir: we must stand in nearer the beach to see it.")];
-  return [describeEvent(now.seen, world)!, spoken("first-lieutenant", now.shut ? SURF_SHUT : now.rough ? SURF_HARD : SURF_FAIR)];
+  return [describeEvent(now.seen, world)!, spoken("first-lieutenant", now.shut ? SURF_SHUT : now.rough ? (world.service?.how === "take-off" ? BLOW_HARD : SURF_HARD) : SURF_FAIR)];
 }
 
 /**

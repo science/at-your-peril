@@ -28,6 +28,7 @@ import { boatOfficerOf } from "./boat-officer.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
+import { lyingFast } from "./anchor-watch.ts";
 import { noticed } from "./findings.ts";
 import type { Seen } from "./officers.ts";
 import {
@@ -201,6 +202,7 @@ function blowsToward(world: World, maker: Vessel, viewer: Vessel): boolean {
  */
 function remedy(world: World, v: Vessel, why: Unreadable): { proposal: OrderSpec; remedy: string } | null {
   const me = ours(world), st = me.crew.station, name = nameOf(world, v.id);
+  if (lyingFast(me)) return null; // at anchor (T218: he made sail after the cutter in a gale, the anchor down)
   const on = st?.vessel === v.id && st.mode === "station" ? st.at : undefined;
   const range = on ? ("astern" in on ? on.astern : on.range) : REMEDY_RANGE;
   const station = (at: { astern: number } | { bearing: number; range: number }): OrderSpec => ({ kind: "keep-station", target: v.id, name, mode: "station", at });
@@ -231,6 +233,7 @@ function remedy(world: World, v: Vessel, why: Unreadable): { proposal: OrderSpec
  */
 function ourRemedy(world: World, boat: Vessel, why: Unreadable): { proposal: OrderSpec; remedy: string } | null {
   const me = ours(world), name = nameOf(world, boat.id), st = me.crew.station;
+  if (lyingFast(me)) return null;
   const station = (at: { astern: number } | { bearing: number; range: number }): OrderSpec => ({ kind: "keep-station", target: boat.id, name, mode: "station", at });
   const on = st?.vessel === boat.id && st.mode === "station" ? JSON.stringify(st.at) : undefined;
   if (why === "too-far") return on ? null : { proposal: station({ astern: REMEDY_RANGE }), remedy: "close" };

@@ -23,7 +23,25 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
-### T187 item 3: "Stand out to sea" (landing-nights, 2026-12-22)
+Nothing waits.
+
+## Done
+
+### The re-record of 2026-12-25 (T218, scenes-16 worktree)
+
+Jev's half alone, within the user's budget for Jev ($10 in all, 2026-12-25); it cost cents. Every item that was queued was
+taught, and with them T218's own: `stand_in` (closer to the land), `wait_for`, `leave_for_tonight`, and the questions `ask_task`,
+`ask_light`, `ask_party`, `ask_hidden`, `ask_arrival`, `ask_how_close`, `ask_hour`, `ask_weather`, `ask_surf`. Nineteen verbs in all.
+`WAITING_FOR_RERECORD` is empty.
+
+Scorecard: right 481, asked 59, asked wrongly 10, not made out 21, wrong none, after `saidPlainly` (`src/command/decide.ts`), which
+corrects Jev's first choice where a plain word in the order settles it. The run also asked again about the letter
+(`test/fixtures/letter/jev.json`); that recording was kept as it was, because one of the clerk's wordings sits at the edge of
+"humble" and fell the other way on the second asking.
+
+The items, as they were queued:
+
+#### T187 item 3: "Stand out to sea" (landing-nights, 2026-12-22)
 
 A new order, read by the lexicon: Intent `{ kind: "stand-out" }`, fixture group `stand-out`. Its Jev verb, to add before
 the run (with `VERB_KIND`, `SAY` "stand out to sea" and a case in `values()`): `stand_out`, "Take the ship off the land
@@ -31,13 +49,13 @@ and out to sea, the course left to the master: 'stand out to sea', 'make an offi
 `haul_off_refit` (out of an enemy's gunshot) nor a distance kept from a vessel ("stand off from the brig"). Jev lines for the
 group: "I want some sea room between us and that coast", "let's be away from here before it's light".
 
-### T187 item 2: "Shall we wait for it?" (landing-nights, 2026-12-22)
+#### T187 item 2: "Shall we wait for it?" (landing-nights, 2026-12-22)
 
 Replies to the first lieutenant's "We've not had their light, sir. Shall we wait for it?" (a yes waits, a no sends the
 boat), for the replies fixture: yes: "give them till nine", "not a boat goes till I see that light"; no: "they'll be there,
 light or no light", "in with them, we've no time".
 
-### T187 item 4: "How is the surf?" (landing-nights, 2026-12-22)
+#### T187 item 4: "How is the surf?" (landing-nights, 2026-12-22)
 
 A new question of the ask intent, read by the lexicon: Intent `{ kind: "ask", about: "surf" }`, fixture group `ask-surf`.
 Its Jev verb, to add before the run (with `VERB_KIND` "ask", its place among the questions in `decide.ts`, `SAY` "tell you
@@ -45,7 +63,7 @@ how the surf is" and a case in `values()`): `ask_surf`, "Ask how the surf or the
 could land there: 'how is the surf?', 'could the boat get ashore?'." Jev lines for the group: "would you take a boat in
 through that?", "what are the breakers doing", "will they get ashore dry".
 
-### T178 part 3: the cable buoyed beforehand (landing-nights, 2026-12-21)
+#### T178 part 3: the cable buoyed beforehand (landing-nights, 2026-12-21)
 
 A new work of the anchor intent, read by the lexicon (`readAnchor` in `deck-lexicon.ts`): Intent `{ kind: "anchor", what:
 "buoy" }`, fixture group `anchor-buoy`. Its Jev verb, to add before the run (with `VERB_KIND` "anchor", `SAY` "buoy the
@@ -58,7 +76,7 @@ cable in case we have to leave in a hurry", "I want to be able to slip if she dr
 Replies to the master's "Shall I let go the anchor, sir? Twelve fathoms, sand.": yes: "aye, let's lie here", "yes, and
 buoy it"; no: "no, keep her under way", "I'd sooner lie to".
 
-### T178 part 2: the landing left for tonight, and the boat risked in the surf (landing-nights, 2026-12-21)
+#### T178 part 2: the landing left for tonight, and the boat risked in the surf (landing-nights, 2026-12-21)
 
 A new order, read by the lexicon (`ANOTHER_NIGHT` in `deck-lexicon.ts`): Intent `{ kind: "another-night" }`, fixture
 group `another-night`. Its Jev verb, to add before the run (with `VERB_KIND`, `SAY` "come back tomorrow night" and a
@@ -70,7 +88,7 @@ Replies to the first lieutenant's "Shall we risk it, or come back tomorrow?" (a 
 for the replies fixture: no: "I'll not drown them for the sake of a day", "that surf is more than I like", "you're
 right, let's not"; yes: "we have our orders, she goes tonight", "they'll have to take their wetting".
 
-### T147: the offline words of 48's agent UAT (48, 2026-12-21)
+#### T147: the offline words of 48's agent UAT (48, 2026-12-21)
 
 The lexicon now reads them; Jev should too. `fire-held`: "hold your fire until I say", "don't fire till I say so";
 `fire-by-broadside`: "keep firing broadsides", "go on firing by broadsides"; `pumps-man`: "get some men on the pumps",
@@ -79,7 +97,7 @@ The lexicon now reads them; Jev should too. `fire-held`: "hold your fire until I
 `fire-which` (a bare fire, asked which unless held): "let them have it", "give it them". "Fire both broadsides" is
 rewritten by `normalise()` to the two broadsides joined by "and".
 
-### T155: a course and distance to our boat (21, 2026-12-21)
+#### T155: a course and distance to our boat (21, 2026-12-21)
 
 The lexicon reads "signal the cutter to pull west six cables", "cutter, west six cables", "send the cutter six cables
 to the westward" as `signal-vessel` to the boat with a course and a distance (`boat-course-distance` in the commands
@@ -91,20 +109,20 @@ And the summons (`summon-hoy`: `hail-boat` with `strike: true`, read from `hail_
 surrender or haul down and not boat, send or papers): "hail the hoy and order her to strike"; Jev: "call on the hoy to
 haul down her colours", "hail the hoy, tell her master to strike or we fire".
 
-### T174 (session 21): "follow us" for the cutter and a prize hailed
+#### T174 (session 21): "follow us" for the cutter and a prize hailed
 
 No new verb: `signal_prizes` read with the follow step. `boat-follow` (to our boat): "signal the cutter to follow
 us", "cutter, follow us"; Jev: "have the cutter tag along behind us", "tell the boat to come after us and keep up".
 `prize-hail-follow` (to a prize): "hail the hoy to follow us"; Jev: "call across to the hoy to come along behind us",
 "sing out to the hoy to follow in our wake".
 
-### T161: how is she firing (48, 2026-12-21)
+#### T161: how is she firing (48, 2026-12-21)
 
 Make-of now says what she last fired. The lexicon reads "how is X firing", "what is X firing (at|with)", "what shot is X
 firing", "what is X aiming at" as make-of (`make-of-hoy`). Jev lines for `make_of`: "what's the hoy shooting at?";
 "is the hoy firing at us?"; "what is she throwing at us?"
 
-### T154: has she struck, in other words (48, 2026-12-21)
+#### T154: has she struck, in other words (48, 2026-12-21)
 
 The lexicon reads "surrendered", "given up", "given in", "hauled down her colours" and "is she ours?" as the struck
 question (`ask-struck`, `ask-struck-named`). Jev lines for `ask_struck`:
@@ -112,7 +130,7 @@ question (`ask-struck`, `ask-struck-named`). Jev lines for `ask_struck`:
 - `ask-struck`: "has she given in?"; "are her colours down?"; "has she surrendered to us?"
 - `ask-struck-named`: "is the hoy our prize yet?"; "did the hoy give up?"
 
-### T150: strange sails by letter, by the period's words and by kind (ce, 2026-12-20)
+#### T150: strange sails by letter, by the period's words and by kind (ce, 2026-12-20)
 
 No new Jev verb. The letter ("make for B"), the period's words ("the headmost", "the weathermost brig", "the chase")
 and a kind word fitting one sail are put as her name before any tier reads the line (`tagsRead`, `pickRead`,
@@ -124,7 +142,7 @@ groups `make-for-letter`, `make-for-period` and `make-for-chase` carry lexicon l
 - `make-for-period`: "get after the headmost of them"
 - `make-for-chase`: "carry on after the chase"
 
-### T159: run the guns in (48, 2026-12-21)
+#### T159: run the guns in (48, 2026-12-21)
 
 "Run the guns in" rolls them in, cast loose and loaded, the crews at them; "secure" lashes them (the user). New work
 `{ kind: "guns", work: "run-in", side?, port? }` (fixture groups `guns-run-in`, `guns-run-in-starboard`,
@@ -136,7 +154,7 @@ until then `secure_guns` of words that say "run ... in" and not secure, house or
 - `guns-run-in-starboard`: "run in the starboard side's guns"
 - `chasers-run-in`: "haul the bow chasers in"
 
-### T158: an officer sent forward or aft to steady the guns (48, 2026-12-21)
+#### T158: an officer sent forward or aft to steady the guns (48, 2026-12-21)
 
 "Put Mr Lisle foward at the guns" (the user's UAT) went to Jev as `man_guns` at 0.58. The lexicon now reads an officer
 sent forward or aft in one line (`RALLY_SENT` and the "have Mr Lisle steady the bow guns" frame, `deck-lexicon.ts`;
@@ -149,7 +167,7 @@ whether `rally_people` beats `man_guns` on them:
 
 No new verb; no model lines.
 
-### T171: which to fight first (cheer-doubt, 2026-12-22)
+#### T171: which to fight first (cheer-doubt, 2026-12-22)
 
 A new ask subject, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "first" }` ("which should we go
 for first?", "should we take the lugger or the brig first?"), read by `readFirstQuestion` and answered by the master
@@ -163,7 +181,7 @@ for first?", "should we take the lugger or the brig first?"), read by `readFirst
 
 No model lines (T148).
 
-### T148: whether we are at quarters, and whether she has struck (48, 2026-12-20)
+#### T148: whether we are at quarters, and whether she has struck (48, 2026-12-20)
 
 Questions the model only deflected in the journals ("You'd best ask that of the officer who keeps that reckoning"),
 now read by the lexicon and answered in code (`src/present/state-answers.ts`): `{ kind: "ask", about: "quarters" }`
@@ -182,7 +200,7 @@ and these lines to the groups' jev tiers:
 
 No model kind or model lines (the model tier is frozen).
 
-### T147: a gun fired with the recall (48, 2026-12-20)
+#### T147: a gun fired with the recall (48, 2026-12-20)
 
 No new Jev verb or model kind: the order is the `gun` intent to windward (`signal_gun` and the model's `gun`), which
 both know. The user's choice (via the coordinator): our boat not reading the recall, the signal midshipman offers "Shall
@@ -195,7 +213,7 @@ next run, add these lines to `gun-windward`'s tiers and record them:
 - jev: "give the cutter a gun, she's not seen the recall"; "a gun to make the boat look at our signal"
 - model (frozen, T148: not added): "she hasn't twigged the recall, wake her up with a gun"
 
-### T137: wet the sails (4b, 2026-12-20)
+#### T137: wet the sails (4b, 2026-12-20)
 
 Intent `{ kind: "wet-sails" }` (`src/orders/directive.ts`; tickets.md, T137, Q8): the sails wetted at once, buckets
 hoisted to the tops, so the guns' flash and burning wads are less likely to set a course alight (`src/orders/wet-sails.ts`).
@@ -216,8 +234,6 @@ the run. Listed in `WAITING_FOR_RERECORD`. To add just before the run:
   "pass the buckets up and soak the canvas, I'll not have the courses catching fire".
 - Tests: `["wet_sails", "wet-sails"]` in `test/command/deck-jev.test.ts`, and `["wet-sails", "wet-sails"]` in
   `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
-
-## Done
 
 ### The re-record of 2026-12-20 (branch worktree-rerecord-prep, run 2026-12-20)
 

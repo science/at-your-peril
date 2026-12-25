@@ -28,8 +28,10 @@ describe("the week at the terminal", () => {
   });
 
   it("a choice is reported that evening, and the next morning follows", () => {
-    const { flow } = westerly();
+    const { flow, lines } = westerly();
+    expect(text(lines).replace(/\s+/g, " ")).toMatch(/First lieutenant: We have six days before the pickup, sir.* Showing her off a place, we stand in by day to be seen/);
     const r = weekLine(flow, "1");
+    expect(text(r.lines), "said once").not.toMatch(/Showing her off a place/);
     expect(text(r.lines)).toMatch(/THE EVENING/);
     expect(text(r.lines)).toMatch(/First lieutenant: A quiet day in the offing/);
     expect(text(r.lines)).toMatch(/THE MORNING OF THURSDAY 1 DECEMBER 1796 {2}\(day 2 of 6\)/);

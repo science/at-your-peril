@@ -108,7 +108,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     title: "The landing: passengers put ashore by night, 1796",
     kind: "sailing",
     describe: "The landing.\n"
-      + "HMS Pelican, 18, brig-sloop, hove to off the coast at four in the evening, the sun about to set . Four passengers "
+      + "HMS Pelican, 18, brig-sloop, hove to off the coast at four in the evening, the sun about to set. Four passengers "
       + "are aboard, to be landed unseen before first light; their friends will show a light on the shore. help night for "
       + "darkening ship and the lantern signal, help landing for the boat, help cove for the night.",
     describeWorld: (w) => w.sky?.dark || w.t > 12 * 3600 ? SCENARIOS.landing!.describe.replace("at four in the evening, the sun about to set", "at eleven at night, for the middle watch") : SCENARIOS.landing!.describe,

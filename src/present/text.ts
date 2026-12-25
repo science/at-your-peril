@@ -347,11 +347,14 @@ export function declinedAnswer(asked: Pick<Inquiry, "kind" | "facts">): string |
 /** What the first lieutenant makes of the surf for the boat: too rough, or to be done (T178 part 2, surf-counsel.ts). */
 export const SURF_HARD = "It'll be hard work to get the cutter through that surf, sir, and harder to get her off again.";
 export const SURF_SHUT = "There's too much surf on that beach for any boat, sir, until the sea goes down.";
+export const BLOW_HARD = "It's blowing hard for an open boat, sir: she may be stove as she's hoisted out, and I'd not swear she could pull back to us.";
 export const SURF_FAIR = "It's not good, sir, but it can be done: the cutter can be run in stern-first, and they'll get wet.";
 
 /** What the master sees, hears or feels of the surf on the beach, and the wind (T178 part 2, surf-counsel.ts). */
 function surfSeenWords(d: Record<string, unknown>): string {
   const wind = `the wind's ${d.blow} in the ${d.wind}`;
+  // The pickup: the week's own weather, and no swell left by a gale that is going down.
+  if (d.pickup && !d.rough) return `${d.how === "seen" ? "There's some surf on that beach" : d.how === "heard" ? "I can hear some surf on that beach" : "There's some swell running in to that beach"}, sir, and ${wind}.`;
   if (!d.rough) {
     const surf = d.how === "seen" ? "There's some surf yet on that beach" : d.how === "heard" ? "I can hear some surf yet on that beach" : "There's some swell yet running in to that beach";
     return `${surf}, sir, but ${wind} and the sea's going down.`;
@@ -551,7 +554,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "Sounding": return [leadCall(d.fathoms as number | null), d.bottom ? armingWords(d.bottom as Bottom) : ""].filter(Boolean).join(" ");
     case "LeadTooFast": return "Can't get bottom at this speed, sir.";
     case "LeadGoing": return "I've a man in the chains, sir.";
-    case "DeepSounding": return deepSoundingWords(d.fathoms as number | null, d.bottom as Bottom | undefined);
+    case "DeepSounding": return `${deepSoundingWords(d.fathoms as number | null, d.bottom as Bottom | undefined)}${d.on ? ` I'll stand on for ${d.on}.` : ""}`;
     case "DeepSeaGivenUp": return "She's too much way on her for the deep-sea lead, sir: I've given it up.";
     case "GunsOverboard": { const n = d.count as number; return n === 1 ? "The gun's over the side, sir." : `${cap(numberWords(n))} guns over the side, sir.`; }
     case "Bilged": return "She's bilged on the rock, sir: her bottom's stove in, and the water coming in faster than the pumps will clear it.";
@@ -793,7 +796,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MasterStandsOff": return `${fathomWords(Number(d.fathoms))}, sir: ${d.low === undefined ? "five" : lowWords(Number(d.low))} at low water, and I'll stand in no closer by the lead without a sight of ${d.place}: my reckoning may be out. I'm putting her about to stand back the way we came.`;
     // The night orders (night-orders.ts): the officer of the watch sends down for the captain.
     case "CaptainCalled": return `My compliments, sir, and ${calledFor(d)}. Will you come on deck?`;
-    case "BoatOverdue": return `The ${d.name} is overdue, sir. ${d.officer} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;
+    case "BoatOverdue": return `The ${d.name} is overdue, sir. ${cap(String(d.officer))} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;
     case "ServiceEnded": return d.how === "landed"
       ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: ${d.lit ? "landed, with our lights showing to all the coast" : "landed unseen"}${d.met === false ? ", but no one met them on the beach" : ""}.`
       : d.how === "boat-out" ? `Day's breaking, sir. ${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, but the boat is not back.`
@@ -1212,7 +1215,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "leadsman-out": return ["Shall I take him out? The anchor watch will feel for her dragging.", "Shall I take the leadsman out of the chains?"];
     case "darken": { const ask = "Shall I darken ship?"; return [ask, ask]; }
     case "wait-for-light": { const ask = "Shall we wait for it?"; return [ask, ask]; }
-    case "risk-boat": { const ask = "Shall we risk it, or come back tomorrow?"; return [ask, ask]; }
+    case "risk-boat": { const ask = f.last ? "Shall we risk it?" : "Shall we risk it, or come back tomorrow?"; return [ask, ask]; }
     case "another-night": { const ask = "Shall we leave it for tonight all the same?"; return [ask, ask]; }
     case "go-for": { const ask = p.from || p.lines ? "Shall we go for her?" : "Shall we engage her?"; return [ask, p.from || p.lines ? `Shall we go for ${theOf(p.name)}?` : `Shall we engage ${theOf(p.name)}?`]; }
     case "leave-the-day": { const ask = "Shall I leave the rest of the day to the officers?"; return [ask, ask]; }
@@ -1515,7 +1518,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "guns-idle":
       return end(`${capital(theOf(f.name!))}'s firing on us, sir, and our guns ${f.laid ? `are laid on ${theOf(f.laid)}` : "have no orders for her"}.`);
     case "surf-counsel":
-      return end(SURF_HARD);
+      return end(`${f.hard === "blow" ? BLOW_HARD : f.hard === "surf" ? SURF_SHUT : SURF_HARD}${f.last ? " But it's the last night they'll wait for us." : ""}`);
     case "lights-showing":
       return end("It's dark, sir, and we're showing our lights: they'll be seen from the shore for miles.");
     case "no-light":
