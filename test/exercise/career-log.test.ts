@@ -77,7 +77,7 @@ describe("the career's log", () => {
     expect(because(c, "master").at(-1)).toEqual({ by: 1, event: e });
     expect(because(c, "nobody-he-has-met")).toEqual([]);
     expect(because(c, "carrow").some((x) => x.event === e)).toBe(false);
-    expect(knownTo(c, "brockwell")).toEqual([{ how: "saw", event: e }]);
+    expect(knownTo(c, "brockwell")).toEqual([{ event: e, accounts: [{ of: e.id, to: "brockwell", how: "saw" }] }]);
   });
 
   it("a man met who thinks something of the captain already has a cause of his own for it, apart from the choice", () => {

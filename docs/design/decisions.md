@@ -7,7 +7,8 @@ settled questions.
 
 - **Events, accounts of them and their consequences are three lists in the career's save,** and not a database beside it: a reload takes the log back with everything else (the ticket gives the reasons).
 - **The regard is still kept as a number on the person,** and the log must add up to it. Everything that reads a regard goes on as it did, and `faultsIn` finds any number moved without a cause.
-- **"Saw" and "heard" are the only two ways of knowing, for now.** The ticket's others (told, owned, excused, blamed, left out, denied) come with the letter's accounts in E3, when something writes them.
+- **An account that leaves a thing out, or denies it, is written down and tells the man nothing** (E3). He knows of the thing only if somebody else has told him.
+- **Sir Edmund has from others whatever went worst that day,** if the captain left it out or denied it, because his answer already says so. Of a lesser thing left out he does not know, and no line of his speaks of it.
 - **A choice that moves nobody is still an event:** what the captain put off or passed over may be remembered later.
 
 ## 2026-12-23 (T200, W1, W2 and W4: the captain's letter in his own words)

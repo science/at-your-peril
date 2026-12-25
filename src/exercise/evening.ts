@@ -19,6 +19,8 @@ import { firstCommandVerdict, heavyLoss, type FirstCommandVerdict } from "./firs
 import { wrap } from "./intro.ts";
 import { clerks, fairly, guardAsked, inHisWords, letterAsked, nextMatter, noticesIn, officersNamed, OWN_WORDS_MOST, queried, readLetter, saidOf, unsendable, type GuardAnswers, type LetterAnswers, type Said } from "./letter.ts";
 import { aboard, answerTo, CLOSE, easy, effectsOf, kittoAsks, KITTO_NOTICES, KITTO_REFUSES, KITTO_YIELDS, namedBy, NAMED_MOST, officersOf, OPENING, printed, supersededFor, wordingsOf, type Answer, type LetterReading, type Matter, type Notice } from "./letter-words.ts";
+import { withDay } from "./day-log.ts";
+import { letterIn, letterSent, readingBy } from "./letter-log.ts";
 import { applyEffects, prose } from "./scenes.ts";
 
 /**
@@ -71,6 +73,9 @@ export interface Day {
   /** Guns fired under a false flag, or none. */
   falseColours?: "none" | "French";
   verdict: FirstCommandVerdict;
+  /** When each escort that struck did so (s from the day's beginning), and who had each prize back that was retaken: by her name. */
+  struckAt?: Record<string, number>;
+  retakenBy?: Record<string, string>;
 }
 
 const rigs: Record<string, string> = { "French gun-brig": "gun-brig", "armed lugger": "lugger", "chasse-marée": "chasse-marée" };
@@ -110,6 +115,8 @@ export function theDay(w: World): Rigged | null {
     ...(through ? { through } : {}),
     ...(c.firedUnderFalseColours ? { falseColours: c.firedUnder === "none" ? "none" as const : "French" as const } : {}),
     verdict: firstCommandVerdict(w),
+    struckAt: Object.fromEntries(escorts.flatMap((x) => { const b = beaten(x.id); return b ? [[name(x.id), b.t]] : []; })),
+    retakenBy: Object.fromEntries(vessels.flatMap((x) => (x.retakenBy ? [[name(x.id), x.retakenBy]] : []))),
     rigs: Object.fromEntries(c.vessels.map((x) => [name(x.id), Object.entries(rigs).find(([k]) => vessel(x.id)?.cls.name.startsWith(k))?.[1] ?? "vessel"])),
   };
 }
@@ -267,9 +274,15 @@ export function letterOf(e: Evening): { sheet: Paragraph[]; at: number } {
   return { sheet, at };
 }
 
-/** The admiral's answer, which follows the day and the letter both. */
+/** The career with the letter gone: the day's events in its log, if the day did not write them there, and the letter as accounts of them. */
+function sent(e: Evening): Career {
+  const day = e.career.log.events.some((x) => x.when === "first-command" && x.kind !== "mission-ended") ? e.career : withDay(e.career, e.day);
+  return letterSent(day, e.reading!, e.day, letterOf(e).sheet.map((p) => p.words).join(" "), { insisted: !!e.insisted });
+}
+
+/** The admiral's answer, which follows the day and what has reached him of it (letter-log.ts). */
 export function answerOf(e: Evening): Paragraph[] {
-  const over = e.day.falseColours || e.insisted, a: Answer = e.insisted && !e.day.falseColours ? supersededFor(e.day) : answerTo(e.reading!, e.day, e.career);
+  const over = e.day.falseColours || e.insisted, a: Answer = e.insisted && !e.day.falseColours ? supersededFor(e.day) : answerTo(readingBy(sent(e), "carrow", e.day), e.day, e.career);
   return [{ kind: "salute", words: "Sir," }, ...a.paragraphs.map((words) => ({ kind: "body" as const, words })),
     ...(over ? [] : [{ kind: "close" as const, words: "I am, sir, your obedient humble servant," }]), { kind: "sign", words: "E. Carrow" },
     ...(a.postscript ? [{ kind: "body" as const, words: a.postscript }] : [])];
@@ -281,11 +294,11 @@ export const LETTER_ENDED = "superseded in the command for a letter no officer c
 /** The evening written into the career, once the answer has been read: what each cell of the reading does, both letters, and the reading itself. */
 function written(e: Evening): Career {
   const r = e.reading!, kept = (ps: Paragraph[], from: string, to: string, date: string): Letter => ({ date, from, to, lines: ps.map((x) => x.words), whole: true });
-  const out = applyEffects(e.career, [
+  const now = sent(e), out = applyEffects(now, [
     ...(e.insisted ? [] : effectsOf(r, e.day)),
     { letter: kept(letterOf(e).sheet, e.career.name, "Admiral Sir Edmund Carrow", "April 1796") },
     { letter: kept(answerOf(e), "Admiral Sir Edmund Carrow", e.career.name, "May 1796") },
-  ], "first-command-evening", { kind: "letter-sent", who: ["carrow"], facts: { insisted: !!e.insisted } }, "heard");
+  ], "first-command-evening", { id: letterIn(now)!.id }, "heard");
   out.firstLetter = { reading: r, printed: e.insisted ? "not" : printed(r, e.day) };
   // The day was put down for the Gazette when it ended: a letter that is not sent on is not printed.
   if (out.firstLetter.printed === "not") out.gazetted = out.gazetted.filter((g) => !/off the Breton coast, 1796$/.test(g));

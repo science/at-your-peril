@@ -11,7 +11,7 @@
 import { BACKGROUNDS, type Career } from "../exercise/career.ts";
 import { YARDS, yardFavour } from "../exercise/yards.ts";
 import { finishedMissions, spiritsOf, TREATMENT_HALVES } from "../exercise/treatment.ts";
-import { because, everybody, faultsIn, knownTo, type CareerEvent } from "../exercise/career-log.ts";
+import { accountsTo, because, everybody, faultsIn, knownTo, type Account, type CareerEvent } from "../exercise/career-log.ts";
 import { careerStore } from "./saves.ts";
 
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
@@ -53,8 +53,14 @@ export function inspectCareer(c: Career): string[] {
 
 /** An event in one line: its id, when, its kind, and its facts or what was chosen. */
 function eventLine(e: CareerEvent): string {
-  const facts = Object.entries(e.facts ?? {}).map(([k, v]) => `${k} ${v}`).join(", ");
+  const facts = Object.entries(e.facts ?? {}).map(([k, v]) => `${k} ${Array.isArray(v) ? v.join(" and ") || "nobody" : v}`).join(", ");
   return `${e.id.padEnd(4)} ${e.when}${e.t !== undefined ? `, ${Math.round(e.t / 60)} min` : ""}: ${e.kind}${e.choice ? `, "${e.choice.taken}" (${e.choice.moment})` : ""}${facts ? ` (${facts})` : ""}${e.who?.length ? `, with ${e.who.join(", ")}` : ""}`;
+}
+
+/** One account of an event in words: "heard", "owned by captain", "left out by captain", "told by surgeon (killed 15, wounded 38)". */
+function accountWords(a: Account): string {
+  const how = a.how === "leftout" ? "left out" : a.how, said = Object.entries(a.said ?? {}).map(([k, v]) => `${k} ${v}`).join(", ");
+  return `${how}${a.by ? ` ${a.how === "heard" ? "from" : "by"} ${a.by}` : ""}${said ? ` (${said})` : ""}`;
 }
 
 /** The career's event log, every event in order with what each man made of it; or only what `who` knows of. */
@@ -65,16 +71,16 @@ export function inspectLog(c: Career, who?: string): string[] {
   const out = [him ? `${him.name} (${him.id}): regard ${signed(him.regard)}. He knows of ${known!.size} of the ${n} events.` : `The log of ${c.name}, of the ${c.ship.name}: ${n} events.`, ""];
   const came = new Map<string, number>();
   for (const e of c.log.events) {
-    if (known && !known.has(e.id)) continue;
+    if (him && !accountsTo(c, him.id, e.id).length) continue;
     out.push(eventLine(e));
     const people = !him && c.log.accounts.find((a) => a.of === e.id && a.to === "people");
     if (people) out.push(col("   his ship's people", people.how, 64));
     for (const p of him ? [him] : all) {
-      const moved = because(c, p.id).filter((x) => x.event.id === e.id), how = knownTo(c, p.id).find((k) => k.event.id === e.id)?.how;
-      if (!how || (people && !moved.length)) continue;
+      const moved = because(c, p.id).filter((x) => x.event.id === e.id), has = accountsTo(c, p.id, e.id);
+      if (!has.length || (people && has.includes(people) && has.length === 1 && !moved.length)) continue;
       const by = moved.reduce((s, x) => s + x.by, 0), now = (came.get(p.id) ?? 0) + by;
       came.set(p.id, now);
-      out.push(col(`   ${p.name} (${p.id})`, `${signed(by)}, now ${signed(now)}; ${how}`, 64));
+      out.push(col(`   ${p.name} (${p.id})`, `${signed(by)}, now ${signed(now)}; ${has.map(accountWords).join(", ")}${knownTo(c, p.id).some((k) => k.event.id === e.id) ? "" : "; he does not know of it"}`, 64));
     }
   }
   const faults = faultsIn(c);

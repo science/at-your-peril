@@ -57,13 +57,13 @@ export type Scene = (c: Career) => SceneScript;
 /**
  * The effects applied to a career, written at the step `when`; the career given is left as it was. What was done is one
  * event of the career's log (`what`), and every regard it moves is moved because of it; `how` is how those moved came to
- * know of it, who were there unless it is said that they heard.
+ * know of it, who were there unless it is said that they heard. An event already in the log is given by its id.
  */
-export function applyEffects(c: Career, effects: readonly Effect[], when: string, what: Omit<Happening, "when"> = { kind: "scene" }, how: Reached = "saw"): Career {
+export function applyEffects(c: Career, effects: readonly Effect[], when: string, what: Omit<Happening, "when"> | { id: string } = { kind: "scene" }, how: Reached = "saw"): Career {
   let out = structuredClone(c);
   // What a man thought of the captain before they met is no fruit of the choice made now: it has an event of its own, before it.
   const met = new Map(effects.flatMap((e) => ("meet" in e && e.meet.regard && !out.ashore.some((p) => p.id === e.meet.id) ? [e.meet.id] : [])).map((m) => [m, happened(out, { when, kind: "met", who: [m] })]));
-  const id = happened(out, { when, ...what });
+  const id = "id" in what ? what.id : happened(out, { when, ...what });
   for (const e of effects) {
     if ("regard" in e) {
       for (const who of e.regard === "people" ? out.people.map((p) => p.role) : [e.regard]) moveRegard(out, who, e.by, id, how);

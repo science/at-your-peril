@@ -64,6 +64,15 @@ describe("npx tsx src/cli/career.ts log (T214, E6)", () => {
     expect(inspectLog(d, "master").join("\n")).toMatch(/escort-struck[^\n]*\n[^\n]*Penhallow \(master\) +0, now 0; saw/);
   });
 
+  it("says of a thing the captain left out who left it out, and does not count it as known", () => {
+    const d = structuredClone(c); d.log.events.push({ id: "e4", when: "first-command", kind: "prize-ran" }); d.log.accounts.push({ of: "e4", to: "carrow", how: "leftout", by: "captain" });
+    const text = inspectLog(d, "carrow").join("\n");
+    expect(text).toContain("He knows of 2 of the 4 events.");
+    expect(text).toMatch(/e4 +first-command: prize-ran\n[^\n]*left out by captain; he does not know of it/);
+    d.log.accounts.push({ of: "e4", to: "carrow", how: "heard", by: "others" });
+    expect(inspectLog(d, "carrow").join("\n")).toMatch(/left out by captain, heard from others\n/);
+  });
+
   it("says who there are when it is asked for somebody the captain has not met, and says so when a regard is not its sum", () => {
     expect(inspectLog(c, "dauvergne").join("\n")).toMatch(/nobody called dauvergne.*carrow.*hatherleigh.*first-lieutenant/s);
     const bad = structuredClone(c); bad.people[0]!.regard += 1;

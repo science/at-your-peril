@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import { newCareer } from "../../src/exercise/career.ts";
 import { because, faultsIn, knownTo, moveRegard, type CareerEvent } from "../../src/exercise/career-log.ts";
 import { withDay } from "../../src/exercise/day-log.ts";
+import { theDay } from "../../src/exercise/evening.ts";
+import { sloopFought } from "../../src/exercise/first-command.ts";
 import type { World } from "../../src/orders/world.ts";
 
 const world = (name: string, alter: (w: World) => void = () => undefined): World => {
@@ -11,13 +13,14 @@ const world = (name: string, alter: (w: World) => void = () => undefined): World
   alter(w); return w;
 };
 const c0 = newCareer("Thomas Hale");
-const day = (w: World) => withDay(c0, w).log.events.slice(c0.log.events.length);
+const logged = (w: World) => withDay(c0, theDay(w)!, w.convoy!.ended === "taken" ? { fought: sloopFought(w) } : undefined);
+const day = (w: World) => logged(w).log.events.slice(c0.log.events.length);
 const of = (es: CareerEvent[], kind: string) => es.filter((e) => e.kind === kind).map((e) => e.facts);
 
 describe("the day at sea, in the career's log", () => {
   it("a costly day: the brig struck and was boarded, the lugger got away, and what it cost", () => {
     const es = day(world("costly"));
-    expect(of(es, "escort-struck")).toEqual([{ vessel: "Vigilante", rig: "gun-brig", boarded: true }]);
+    expect(of(es, "escort-struck")).toEqual([{ vessel: "Vigilante", rig: "gun-brig" }]);
     expect(of(es, "escort-got-away")).toEqual([{ vessel: "Furet", rig: "lugger" }]);
     expect(of(es, "people-lost")).toEqual([{ killed: 15, wounded: 38, heavy: true }]);
     expect(of(es, "fired-under-false-colours")).toEqual([]);
@@ -27,7 +30,7 @@ describe("the day at sea, in the career's log", () => {
   it("a clean day: both struck, in the order they did, one of them never boarded, and a prize", () => {
     const es = day(world("clean")), struck = es.filter((e) => e.kind === "escort-struck");
     expect(struck.map((e) => e.facts!.vessel).sort()).toEqual(["Furet", "Vigilante"]);
-    expect(struck.find((e) => e.facts!.vessel === "Furet")!.facts!.boarded).toBe(false);
+    expect(of(es, "escort-not-possessed")).toEqual([{ vessel: "Furet", rig: "lugger" }]);
     expect(struck[0]!.t).toBeGreaterThan(0);
     expect(struck[0]!.t).toBeLessThanOrEqual(struck[1]!.t!);
     expect(of(es, "prize-taken")).toEqual([{ vessel: "Marie-Jeanne", rig: "chasse-marée" }]);
@@ -50,8 +53,8 @@ describe("the day at sea, in the career's log", () => {
   });
 
   it("his people saw it, and nobody ashore knows of it yet: it moves no one", () => {
-    const c = withDay(c0, world("costly")), away = c.log.events.find((e) => e.kind === "escort-got-away")!;
-    expect(knownTo(c, "first-lieutenant")).toContainEqual({ how: "saw", event: away });
+    const c = logged(world("costly")), away = c.log.events.find((e) => e.kind === "escort-got-away")!;
+    expect(knownTo(c, "first-lieutenant")).toContainEqual({ event: away, accounts: [{ of: away.id, to: "people", how: "saw" }] });
     expect(knownTo(c, "carrow").map((k) => k.event.kind)).not.toContain("escort-got-away");
     expect(because(c, "carrow")).toEqual([]);
     expect(c.log.consequences).toEqual(c0.log.consequences);

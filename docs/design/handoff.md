@@ -4320,19 +4320,36 @@ Nothing changes for the player.
 - **Proof that nothing changed:** 600 seeded careers, through every scene, outcome, letter, talk and loss ashore, came to the same
   saves before and after, the log left out; and the golden hashes of all 21 scenarios are the same.
 
-**E2, the day at sea (built the same day):** `withDay(c, w)` in `src/exercise/day-log.ts`, called by `writeCareerDay` before the
-outcome. Its kinds: `escort-struck` (with `t`, the game seconds into the day, and whether she was `boarded`), `escort-got-away`,
+**E2, the day at sea (built the same day):** `withDay(c, day)` in `src/exercise/day-log.ts`, called by `writeCareerDay` before the
+outcome. Its kinds: `escort-struck` (with `t`, the game seconds into the day), `escort-not-possessed` (she struck and no boat went), `escort-got-away`,
 `prize-taken`, `prize-ran`, `prize-retaken`, `people-lost`, `fired-under-false-colours`, `sloop-taken`. All his people "saw" them,
 written as one account to `"people"`, which counts as each man's own. Nobody ashore knows of them until E3 tells him. A day with
 nothing struck or taken is played again and writes no events, as its letter leaves nothing. A skipped mission has none either.
 `theDay` in `evening.ts` is `dayOf` without the sloop having to be still ours.
+
+**E3, the letter as accounts (built the same day):** `src/exercise/letter-log.ts`. `letterSent` writes the letter as an event of its
+own (`letter-sent`: its manner, whom it gives the day to, what it asks) and as an account to Sir Edmund of each event of the day;
+`readingBy` reads a `LetterReading` back out of what has reached him, and `answerOf` gives that to `answerTo`. An account now has
+`how` (told, owned, excused, blamed, leftout, denied, besides saw and heard), `by` ("captain", "surgeon", "others") and `said`,
+what it claims where that may differ (the number of the dead).
+- **Left out and denied are written down and are not knowledge:** `knownTo` passes over an event of which a man has nothing else.
+  The thing that went wrong (`wrongOf`) he has from others as well, because his answer says that he has. A lesser thing that the
+  letter passes over is left out and nobody has told him: that is what he may yet find out.
+- **Of the lesser things it is known only whether the letter names the vessel,** by code; Jev is asked of the worst one alone.
+- The surgeon's list always goes, as an account by "surgeon".
+- The accounts are written into the career when the answer is put away (`written`). Until then `answerOf` works them out each time,
+  so an evening saved half-way by an older game goes on.
+- **Proof:** the answer is the same for every reading of eight kinds of day (over 20,000, in `test/exercise/letter-log.test.ts`),
+  and 3,408 evenings played through before and after showed the same lines.
 
 **Found, and for the next steps:**
 - One of his own people is named in the log by his role, as in `ledger`. If another man takes the post (Mr Ashby's successor, the
   `ashby-career` worktree), he would inherit the first man's causes. He needs a name of his own in the log before that lands.
 - The log accounts for regard alone. Seamanship, social standing, a yard's favour and the people's treatment are still moved
   directly, without an event.
-- `letter-sent` is one event for the whole letter, and everyone it moved "heard" of it. E3 parts it into accounts.
+- All that the letter does to anybody's regard is put down to `letter-sent`, and not to the one matter that did it. `accountsTo` says how
+  each matter was told, which is what E4's `knows` will read.
+- E4 waits for the career to open the lightbox pages (T213). E5's first deal, Mr Ashby's sloop, waits for the `ashby-career` worktree.
 - A regard is still moved for a man killed or taken, as before the log.
 
 ### T73: the career frame (2026-12-16, career-frame)

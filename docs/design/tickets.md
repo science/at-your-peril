@@ -2838,7 +2838,7 @@ big, the functions that read it are the one place to change.
 - **E1. The log, with nothing changed in the game.** `src/exercise/career-log.ts`; every change of regard goes through one function that takes its event, the direct ones included. Save version 4, an old save's numbers becoming one opening entry each. *Proof:*
   every career test and the golden check as before, and each regard equal to its sum.
 - **E2. The day at sea written as events,** from `dayOf` and the outcome: who struck, who got away, the dead, the false colours. **Built 2026-12-24** (`src/exercise/day-log.ts`).
-- **E3. The letter as accounts.** Each matter he writes on is an account of the events it speaks of, with how it was told; the surgeon's list goes as another. Sir Edmund's answer reads those in place of `LetterReading`'s cells, word for word as now.
+- **E3. The letter as accounts.** Each matter he writes on is an account of the events it speaks of, with how it was told; the surgeon's list goes as another. Sir Edmund's answer reads those in place of `LetterReading`'s cells, word for word as now. **Built 2026-12-24** (`src/exercise/letter-log.ts`).
 - **E4. The admiral's scene from what he knows.** The lightbox's `When` gains `{ knows: "carrow", of: "escort-got-away", how: ["leftout"] }`, and a book's lines may name the facts. Each saying chosen in a book writes its event of itself. This wants the career to
   open the lightbox pages, which it does not yet (T213).
 - **E5. Deals.** A promise is an event with who is owed, what, and by when; keeping or breaking it is another that points back at it. First: the sloop promised to Mr Ashby, and the marines Sir Edmund lent.

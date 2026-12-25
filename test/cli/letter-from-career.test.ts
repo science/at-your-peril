@@ -37,7 +37,7 @@ describe("the letter after the first command, in the career", () => {
     const store = careerAfter("clean");
     expect(store.load()!.letters).toEqual([]);
     // The day's events, and then what came of them (T214, E2).
-    expect(store.load()!.log.events.map((e) => e.kind)).toEqual(["birth", "escort-struck", "escort-struck", "prize-taken", "people-lost", "mission-ended"]);
+    expect(store.load()!.log.events.map((e) => e.kind)).toEqual(["birth", "escort-struck", "escort-struck", "escort-not-possessed", "prize-taken", "people-lost", "mission-ended"]);
     const r = await say(store, "", "", "1", "The gun crews won this, and I mean to see they are thanked.", "1", "1", "1", "", "", "");
     expect(r.text).toMatch(/go below to your cabin.*Mr Kitto.*The gun crews won this.*fair copy.*three weeks at Plymouth.*Admiral's answer/);
     expect(r.text).toMatch(/great satisfaction/); expect(r.text).toMatch(/read out on the forecastle/); expect(r.text).toMatch(/THE PRIZE AGENT/); expect(r.text).not.toMatch(/THE LETTERS/);

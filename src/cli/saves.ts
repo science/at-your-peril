@@ -28,8 +28,8 @@ import { menuLines, migrateLevelRecord, newLevelRecord, recordResult, type Level
 import { SCENARIOS } from "./scenarios.ts";
 import { nextCareerSeed, DEFAULT_NAME, migrateCareer, newCareer, broughtBack, type Career } from "../exercise/career.ts";
 import { drawSeed, gameSeed } from "./args.ts";
-import { dayOf, eveningKept, startEvening } from "../exercise/evening.ts";
-import { firstCommandLetter, firstCommandOutcome, firstCommandTreatment, heavyLoss, recordFirstCommand } from "../exercise/first-command.ts";
+import { eveningKept, startEvening, theDay } from "../exercise/evening.ts";
+import { firstCommandLetter, firstCommandOutcome, firstCommandTreatment, heavyLoss, recordFirstCommand, sloopFought } from "../exercise/first-command.ts";
 import { recordAttempt, recordOutcome } from "../exercise/standing.ts";
 import { withDay } from "../exercise/day-log.ts";
 
@@ -235,9 +235,9 @@ export function beginCareerDay(store: CareerStore): boolean {
  * letter to the admiral (T200, W4); with the sloop taken he has no cabin to write it in, and the clerk's letter stands.
  */
 export function writeCareerDay(store: CareerStore, w: World): void {
-  const day = dayOf(w), outcome = firstCommandOutcome(w), kept = recordFirstCommand(store.load() ?? newCareer(DEFAULT_NAME), w);
+  const lost = w.convoy!.ended === "taken", known = theDay(w)!, day = lost ? null : known, outcome = firstCommandOutcome(w), kept = recordFirstCommand(store.load() ?? newCareer(DEFAULT_NAME), w);
   // The day's events before what came of them (T214, E2). A day with nothing struck or taken is played again, and leaves none.
-  const c = outcome === "empty" ? kept : withDay(kept, w);
+  const c = outcome === "empty" ? kept : withDay(kept, known, lost ? { fought: sloopFought(w) } : undefined);
   const out = recordOutcome(c, "first-command", outcome, { ...(day ? {} : { letter: firstCommandLetter(c, w) }), heavyLoss: heavyLoss(w), people: firstCommandTreatment(w) });
   store.save(day ? eveningKept(startEvening(out, day)) : out);
 }
