@@ -2913,7 +2913,7 @@ It is so: the *Pelican* has two lieutenants, Mr Ashby and Mr Lisle. When Mr Ashb
 
 The user: "we need some kind of "time bomb" system for things the captain does that set in motion things that will come back into the story later (plot hooks - and not all bombs I guess, the movement of Ashby to a flag LT role is a future hook too)."
 
-**The plan:** `plot-hooks.md`, H1 to H5, its questions answered 2026-12-24: he finds out later; not everything comes out, but some small thing will, early, to teach the player that the game remembers. It stands on T214's log: a hook begins at an event there, and its coming back is another event that points at it. H2 waits for T214's E4.
+**H1 and H2 built 2026-12-24** (`src/exercise/hooks.ts`): the small thing and the escort kept from Sir Edmund come out. **The plan:** `plot-hooks.md`, H1 to H5, its questions answered 2026-12-24: he finds out later; not everything comes out, but some small thing will, early, to teach the player that the game remembers. It stands on T214's log: a hook begins at an event there, and its coming back is another event that points at it. H2 waits for T214's E4.
 
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 

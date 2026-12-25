@@ -4363,7 +4363,7 @@ plays it and writes it; `scene-server.ts` serves the page, by the level's own se
 - **The visit has a new moment, "unsaid"** (`books/flagship.ts`), when anything that went wrong was left out or denied (the book's fact `hidden`). An act of a book may now be an account (`accounts`, `lightbox.ts`): it tells whom the scene is with of
   each event of those kinds that had been kept from him. `tell` lets a teller who left a thing out say otherwise later; `readingBy` still reads the letter's own account, which comes first.
 - **The *Gazette* and what the ship made of it** are kept in `firstLetter.aboard` when the letter is answered, and told in the letters scene, because it cannot have been printed on the day she came home.
-- Between this and T217's H2, a captain who hides a thing from Sir Edmund pays nothing for it.
+- **What he pays for it** is T217's: `src/exercise/hooks.ts` (`plot-hooks.md`, "As built"). New effects for a scene's choice: `found` (kept things found out, with their cost) and `account` (he tells of things already in the log).
 - A regard is still moved for a man killed or taken, as before the log.
 
 ### T73: the career frame (2026-12-16, career-frame)

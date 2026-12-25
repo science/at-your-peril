@@ -296,7 +296,7 @@ export function nextCareerSeed(c: Career, first: () => number): { career: Career
 }
 
 /** A whole number from 1 to 99999 mixed from a career's seed and a count (an integer hash: the same on every machine). */
-function derivedSeed(seed: number, n: number): number {
+export function derivedSeed(seed: number, n: number): number {
   let h = (Math.imul(seed, 0x9e3779b1) ^ Math.imul(n + 1, 0x85ebca6b)) >>> 0;
   h = Math.imul(h ^ (h >>> 16), 0x7feb352d) >>> 0;
   h = Math.imul(h ^ (h >>> 15), 0x846ca68b) >>> 0;

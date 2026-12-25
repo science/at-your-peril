@@ -9,6 +9,7 @@
  * Built as the Jersey scenes are (jersey.ts). D'Auvergne is historical; the passengers, Renouf and every word are
  * invented, and the figures are ESTIMATES.
  */
+import { comesBack } from "./hooks.ts";
 import { numberWords } from "../core/words.ts";
 import { acquaintance, personIn, type Career, type Letter } from "./career.ts";
 import { paragraphs } from "./intro.ts";
@@ -187,6 +188,7 @@ export function carrowAnswer(c: Career): SceneScript {
             reply: paragraphs(`It goes into the stove in the cabin. You find you remember most of it.`),
             effects: [{ letter: answer }, { regard: "dauvergne", by: 1 }] },
         ] },
+      ...comesBack(c, "carrow-answer"),
     ],
   };
 }

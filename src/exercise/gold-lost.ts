@@ -9,6 +9,7 @@
  *
  * D'Auvergne is historical; the passengers and every word are invented, and the figures are ESTIMATES.
  */
+import { comesBack } from "./hooks.ts";
 import { acquaintance, personIn, type Career, type Letter } from "./career.ts";
 import { paragraphs } from "./intro.ts";
 import type { SceneScript } from "./scenes.ts";
@@ -121,6 +122,7 @@ export function goldLost(c: Career): SceneScript {
             reply: paragraphs(`The copy goes into the cabin stove. Sir Edmund's note you keep.`),
             effects: [{ letter: answer }, { regard: "carrow", by: 1 }] },
         ] },
+      ...comesBack(c, "gold-lost"),
     ],
   };
 }

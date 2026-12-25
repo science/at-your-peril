@@ -6,6 +6,7 @@
  * historical. The sums are ESTIMATE.
  */
 import { goldLost } from "./gold-lost.ts";
+import { comesBack } from "./hooks.ts";
 import { acquaintance, personIn, type Acquaintance, type Career } from "./career.ts";
 import type { Outcome, SceneId } from "./missions.ts";
 import { paragraphs } from "./intro.ts";
@@ -75,6 +76,7 @@ function letters(c: Career): SceneScript {
     beats: [
       ...(c.firstLetter ? (c.firstLetter.aboard ? [{ title: "The Gazette", lines: paragraphs(...c.firstLetter.aboard) }] : []) : [{ title: "The letters", lines: paragraphs(gazette[o] ?? gazette.gazetted!) }]),
       { title: "The prize agent", lines: agent, question: "What do you write back?", choices },
+      ...comesBack(c, "letters"),
     ],
   };
 }
@@ -111,6 +113,7 @@ function dockyard(c: Career): SceneScript {
               { ledger: { who: "plymouth", kind: "owes-him", cause: "you let Mr Brockwell's beef pass without a survey, and made the yard no trouble" } }] },
         ] },
       defaulter(c),
+      ...comesBack(c, "dockyard"),
     ],
   };
 }

@@ -8,6 +8,7 @@
  * `npx tsx src/cli/career.ts log [--who carrow] [--save name]` (T214, E6) prints the career's event log: every event in
  * order, with who was moved by it and how he knew of it; with --who, only what that person knows.
  */
+import { waiting } from "../exercise/hooks.ts";
 import { BACKGROUNDS, type Career } from "../exercise/career.ts";
 import { YARDS, yardFavour } from "../exercise/yards.ts";
 import { finishedMissions, spiritsOf, TREATMENT_HALVES } from "../exercise/treatment.ts";
@@ -83,6 +84,8 @@ export function inspectLog(c: Career, who?: string): string[] {
       out.push(col(`   ${p.name} (${p.id})`, `${signed(by)}, now ${signed(now)}; ${has.map(accountWords).join(", ")}${knownTo(c, p.id).some((k) => k.event.id === e.id) ? "" : "; he does not know of it"}`, 64));
     }
   }
+  // What the career waits to bring back (hooks.ts): for UAT, and never shown to a player.
+  if (!him) for (const w of waiting(c)) out.push(`Waits: ${w.about.map((e) => `${e.kind}${e.facts?.vessel ? ` (${e.facts.vessel})` : ""}`).join(", ")}, kept from Sir Edmund; comes out at ${w.hook.places[w.at]!.join(" or ")}.`);
   const faults = faultsIn(c);
   out.push("", ...(faults.length ? faults.map((f) => `FAULT: ${f}`) : ["Every regard is the sum of its causes."]));
   return out;

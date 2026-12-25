@@ -11,7 +11,8 @@ settled questions.
 - **Sir Edmund gives the captain his next service at the visit:** refit the ship, and go to Jersey. The orders are now his own, by direction of the Admiralty, and not the Admiralty's.
 - **He finds out later.** His answer and the visit know only what the letter and the surgeon's list told him. A thing denied he believes; a thing left out he does not speak of. So the loss of his regard for either has moved to the day he finds out (T217).
 - **He asks once, in his cabin,** whether anything ought to be in the letter and is not. Said then, it costs nothing. "No, sir. It is all there" is written in the log as a denial (decided here).
-- **Not everything comes out, but some small thing will,** early, so that the player learns that the game remembers.
+- **Not everything comes out, but some small thing will,** early, so that the player learns that the game remembers. Built (T217, H1 and H2): Mr Pratt the prize agent comes on the small thing in November; the *Phaeton* comes on the escort, before
+  the service or after it by the career's seed. The costs are ESTIMATE.
 - **Mr Ashby goes to the Mediterranean, to Sir John Jervis's fleet,** and not to a ship at Plymouth. The captain loses touch with him altogether, and meets him again much later, to his benefit. It is true to the time: that fleet left Corsica at the beginning of
   November 1796 for Gibraltar, and lay at Lisbon by the end of the year.
 - **A captain who lost his ship** sees Sir Edmund in November, after his court martial and after she is given back to him (decided here).

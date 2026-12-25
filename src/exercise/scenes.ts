@@ -8,7 +8,7 @@ import { wrap } from "./intro.ts";
 import type { Acquaintance, Career, LedgerEntry, Letter, Role, Service, Treatment, Yard } from "./career.ts";
 import { treated } from "./treatment.ts";
 import type { SceneId } from "./missions.ts";
-import { happened, moveRegard, type Happening, type Reached } from "./career-log.ts";
+import { happened, moveRegard, tell, type Happening, type How, type Reached } from "./career-log.ts";
 
 /** One thing a choice writes. Regard is moved for an acquaintance's id, a role of his ship's people, or "people" for them all. */
 export type Effect =
@@ -27,7 +27,11 @@ export type Effect =
   | { letter: Letter }
   | { service: Service }
   /** How the captain last saw an acquaintance (T110): kept for the papers and for a later mission. */
-  | { last: string; words: string };
+  | { last: string; words: string }
+  /** Things that had been kept from somebody, found out (T217, hooks.ts): an event of its own, an account of each to him by whoever found it, and what it costs. */
+  | { found: { of: readonly string[]; to: string; by: string; cost: number } }
+  /** An account the captain gives of things already in the log. */
+  | { account: { of: readonly string[]; to: string; how: How } };
 
 export interface Choice {
   /** As it is offered: "Ask him for an advance against it." */
@@ -84,6 +88,12 @@ export function applyEffects(c: Career, effects: readonly Effect[], when: string
     else if ("ledger" in e) out.ledger.push({ ...e.ledger, when });
     else if ("service" in e) out.service = { ...out.service, ...e.service };
     else if ("last" in e) { const a = out.ashore.find((p) => p.id === e.last); if (a) a.last = e.words; }
+    else if ("found" in e) {
+      const { of, to, by, cost } = e.found, first = out.log.events.find((x) => x.id === of[0])!;
+      const it = happened(out, { when, kind: "found-out", who: [to], facts: { what: first.kind, ...(first.facts?.vessel ? { vessel: first.facts.vessel } : {}) } });
+      for (const x of of) tell(out, x, to, "heard", { by });
+      moveRegard(out, to, -cost, it, "heard");
+    } else if ("account" in e) for (const x of e.account.of) tell(out, x, e.account.to, e.account.how, { by: "captain" });
     else out.letters.push(e.letter);
   }
   return out;

@@ -12,6 +12,7 @@
  * 14 December, so the half moon (first quarter) about 7 December.
  */
 import { acquaintance, personIn, type Acquaintance, type Career } from "./career.ts";
+import { keptFrom } from "./hooks.ts";
 import { paragraphs } from "./intro.ts";
 import type { Outcome } from "./missions.ts";
 import { grudgesAt, yardFavour } from "./yards.ts";
@@ -46,6 +47,8 @@ export function jersey(c: Career): SceneScript {
   const o = firstOutcome(c), ship = c.ship.name, surname = c.name.split(" ").at(-1);
   const him = dauvergne(c), lisle = personIn(c, "second-lieutenant");
   const meet: Effect = { meet: him };
+  // What Sir Edmund has not been told he has not written to Jersey.
+  const unknown = c.log.events.some((e) => e.kind === "escort-got-away" && keptFrom(c, "carrow", e));
   const greeting: Record<string, string> = {
     distinguished: `"Sir Edmund writes that you are discreet, and that you can fight your ship. On this service I shall want the first a great deal more than the second."`,
     gazetted: `"Sir Edmund writes that you are discreet, and that you can fight your ship. On this service I shall want the first a great deal more than the second."`,
@@ -66,7 +69,7 @@ export function jersey(c: Career): SceneScript {
           `The ${ship} comes to an anchor in Gorey roads under the castle on the 24th, which is the day she was ordered for. The boats that lie about her are not the Navy's: two Dutch hoys with a gun apiece, a lugger with her name painted out, a fishing boat that nobody hails.`,
           `A note is waiting: Captain d'Auvergne will see the commander of the ${ship} at the castle, alone.`,
           `He receives you in a room high in Mont Orgueil, with a fire and a chart of the Breton coast pinned flat on the table. A Jerseyman, a post captain in the King's service, and a prince of a house in France that the Revolution has put out of doors. He has your admiral's letter open beside the chart.`,
-          greeting[o] ?? greeting.gazetted!) },
+          greeting[o === "gazetted-below" && unknown ? "gazetted" : o] ?? greeting.gazetted!) },
       { title: "The service", lines: paragraphs(
           `"You will carry four people to the bay of Saint-Brieuc and put them ashore unseen. They carry gold and letters for our friends inland. The paper money we used to send over is worth nothing now: they abolished it in the spring. So it is gold, and it must not be found on a beach."`,
           `His finger goes to the east side of the bay. "Here, below the cape at Erquy, where the fishermen haul up. Our frigates were in there in March and spiked the battery on the cliff, so the coast is watchful, and you will be seen by day if you stand in. Keep out of sight of the land until the evening."`,

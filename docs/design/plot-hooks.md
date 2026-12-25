@@ -1,6 +1,6 @@
 # Plot hooks: what the captain does now that comes back later (T217)
 
-**Status:** a plan, 2026-12-24, from the user's direction of that day. The questions at the end are answered. What is built: Sir Edmund no longer knows what the letter kept from him, and asks once at the visit (T212).
+**Status:** a plan, 2026-12-24, from the user's direction of that day. The questions at the end are answered. **Built the same day:** Sir Edmund no longer knows what the letter kept from him, and asks once at the visit (T212); H1 and H2, in `src/exercise/hooks.ts` ("As built", below).
 
 The user: "The admiral doesn't know about Furet yet, but he is certain to find out in the future, so we need some kind of "time bomb" system for things the captain does that set in motion things that will come back into the
 story later (plot hooks - and not all bombs I guess, the movement of Ashby to a flag LT role is a future hook too)."
@@ -55,14 +55,27 @@ For the *Furet* to be a hook, that answer must be written again for a letter tha
 
 ## In steps
 
-1. **H1. The rule and the reader,** with no hook in the game: `src/exercise/hooks.ts`, `dueAt(career, step)`. Tests: certain ones always go off by their last place, the same seed gives the same time, a stopped one never does, and nobody speaks of
+1. **H1. The rule and the reader (built),** with no hook in the game: `src/exercise/hooks.ts`, `dueAt(career, step)`. Tests: certain ones always go off by their last place, the same seed gives the same time, a stopped one never does, and nobody speaks of
    what he has not been told. `career.ts log` lists the hooks waiting, for UAT.
-2. **H2. The escort left out,** with the letter's answer changed, and the captain able to own up at the visit. This wants the visit played from the log (T214, E4).
+2. **H2. The escort left out (built),** with the letter's answer changed, and the captain able to own up at the visit. This wants the visit played from the log (T214, E4).
 3. **H3. The marines lent,** which is E5's second deal.
 4. **H4. Mr Ashby met again,** in a later mission, planned with that mission.
 5. **H5.** After that a hook is written with every mission, as part of its plan.
 
-## The words that were taken out, kept for the day he finds out
+## As built, H1 and H2 (2026-12-24)
+
+- **`HOOKS`** is a list of rules. Each says what begins it (events in the log that every account to Sir Edmund leaves out or denies), its places, and the page in which it comes back. `dueAt(career, scene)` finds the one that is due, and `comesBack` gives
+  its page to the scene, which puts it where it belongs. The place is drawn from the career's seed.
+- **Coming back is written** as an event, "found-out"; an account by whoever told him; and what it costs, because of that event. Once he knows, the thing is no longer kept from him, so it cannot come back twice.
+- **The small thing** (`small-thing`) comes out in the letters scene, two weeks after the visit, always: a prize retaken, an escort that struck and was not taken possession of, or a merchantman that struck and made off. Mr Pratt the prize agent finds it in making out his
+  claim. It costs 1 of Sir Edmund's regard, or 2 if the captain had told him to his face that the letter was whole. If the escort is being kept back as well, he may own to it in his answer.
+- **The escort that got away** (`escort`) comes out before the captain sails for Jersey, or with the packet after the service, and for certain by then. It costs 1, 2 after a lie to his face, and 2 and a grudge if the letter denied it. To own the fault gives 1 back.
+- **Not everything comes out:** of several small things only the worst does, and the rest are never heard of.
+- **Captain d'Auvergne** no longer says that one of them was let go before Sir Edmund knows it.
+- `npx tsx src/cli/career.ts log --save <name>` lists what waits, and where it will come out.
+- **Not built:** a captain who hides nothing meets no hook yet. A small thing that anybody might hide (the beef let pass is the likeliest) would teach him too.
+
+## The words that were taken out, and are mostly used again now
 
 These were in his answer and at the visit until 2026-12-24, when he knew of a hidden thing at once. They are good, and belong to H2:
 - "The Phaeton fell in with your Furet off the Isle of Bas eight days after your letter had done with her, and found her in very good order. I have not sent your letter to the Admiralty. I have put it in a drawer. We neither of us want it taken out."

@@ -336,7 +336,7 @@ are fair game.
   `pilotage`, a trial on the same coast: into Erquy roads on a falling tide (`the-coast.md`, CS12).
 - `npx tsx src/cli/career.ts show [--save name]`: the career save with its hidden numbers (standing, regard, the
   ledger, the path), for UAT; the player's papers (`papers` at the menu) tell them only in words. `career.ts log [--who carrow]
-  [--save name]`: the career's event log (T214): each event, whom it moved, and what one person knows.
+  [--save name]`: the career's event log (T214): each event, whom it moved, and what one person knows. Last, what waits to come back (T217, `hooks.ts`), which a player is never told.
 - `npx tsx src/cli/journal.ts [files...]`: the UAT report on the parse journals that `npm start`
   writes to `journal/` (gitignored): lines not understood and what came next, questions asked
   back, answers to the officers, orders belayed within 30 s, and lines the lexicon could learn.
