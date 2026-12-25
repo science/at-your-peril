@@ -218,7 +218,7 @@ export function wordingsOf(m: Matter, d: LetterDay, c: Career): Wording[] {
     ];
     case "ask": return [
       { gist: "Nothing.", words: "", reads: { asked: "nothing" } },
-      d.killed ? { gist: "Something for the widows.", words: `I beg that something may be done for the ${d.killed === 1 ? "family of the man" : "families of those"} we have lost, whose ${d.killed === 1 ? "name" : "names"} I will send.`, reads: { asked: "people" } }
+      d.killed ? { gist: "Something for the widows.", words: `I beg that something may be done for the ${d.killed === 1 ? "family of the man" : "families of those"} we have lost, whose ${d.killed === 1 ? "name" : "names"} I will send.`, /* It speaks for the dead as well, whatever else is said of them, and Jev reads it so. */ reads: { asked: "people", dead: "felt" } }
         : { gist: "The people's pay.", words: "I beg that the people may have what is owing to them of their pay, some of them being above a year behind with it.", reads: { asked: "people" } },
       { gist: "The sloop's wants.", words: `${d.heavy || d.raked ? "The sloop is a good deal knocked about, and I beg she may be taken in hand by the yard" : "I beg the sloop may be taken in hand by the yard when she comes in"}${d.killed + d.wounded ? ", and that I may have men to make up her complement" : ""}.`, reads: { asked: "ship" } },
     ];

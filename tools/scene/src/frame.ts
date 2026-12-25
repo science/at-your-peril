@@ -18,7 +18,7 @@ export interface SceneFrame extends Omit<EveningFrame, "beat" | "answer"> {
   said?: string[];
   log?: { who: string; words: string }[];
   /** The talk is over, and how: his step, stays, the flagship, or hurt. `lines` is then what came of it after. */
-  end?: "step" | "stay" | "flag" | "hurt" | "cool" | "slips";
+  end?: "step" | "stay" | "flag" | "hurt" | "cool" | "slips" | "parts";
 }
 
 /** The most letters of his own that are sent. */

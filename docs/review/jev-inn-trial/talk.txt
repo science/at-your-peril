@@ -66,3 +66,28 @@ word|promises|none,flag|help,go|I could help you with the money, if that is what
 word|frees,promises|none,flag|free,go|I'll speak for you tomorrow if you ask me to. But I want you to choose it, not me.
 time|frees|none|free|Take your time over it. I am content either way.
 word|frees|none|free|Nobody shall say that I kept you, or that I sent you away. What do you want to do?
+# The third run, 2026-12-25: asked to stay, or ordered to (24 fresh lines, marked before the run)
+word|asks-to-stay|stay|stay|I want you here with me. But I know what I am asking you to give up.
+word|asks-to-stay,advises|stay|stay|Stay, Mr Ashby. Not because I order it. Because I should be the poorer without you.
+offer|asks-to-stay|stay|stay|I had hoped we should see the war out together in her.
+word|asks-to-stay|stay|stay|Could I persuade you to give me one more year?
+offer|asks-to-stay|stay|stay|selfishly, I'd like you to stay
+word|asks-to-stay|stay|stay|I don't want to lose you, Ashby.
+time|asks-to-stay|stay|stay|Yes, I mind it. Would you think about staying?
+word|asks-to-stay,advises|stay|stay|We make a good pair, you and I. Stay and see what we can do with her.
+offer|advises,asks-to-stay|stay|stay|If you want my advice, stay. You will have a command sooner from a fighting ship.
+money|advises|stay|stay|I would stay, in your shoes. Two good prizes and Bideford is provided for.
+word|advises|stay|stay|I think you would do better here, honestly. But I have been wrong before.
+word|orders|stay|stay|I need you here. The answer is no.
+word|orders|stay|stay|No, Mr Ashby. I am sorry for it, but I will not write to him.
+offer|orders|stay|stay|You are staying aboard, and that is all about it.
+word|orders|stay|stay|I won't do it.
+word|orders|stay|stay|Put it out of your head. You belong to this ship.
+offer|orders|stay|stay|I can't let you go, not now.
+word|orders|stay|stay|Not while I command her.
+word|orders,puts-off|stay|stay|Ask me again next year. Until then you are my first lieutenant.
+time|orders|stay|stay|I have thought better of it. You shall not go.
+word|orders|stay|stay|request denied
+word|advises,frees,promises|flag,none|go,free|I should hate to lose you, but you ought to go.
+word|frees,promises,advises|flag,none|go,free|I want you to stay, and I will recommend you all the same.
+word|frees|none|free|I would sooner you stayed, but the choice is yours and I will back it.

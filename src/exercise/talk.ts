@@ -33,7 +33,7 @@ const SETS = { october: OCTOBER, january: JANUARY } satisfies Record<string, Tal
 export type TalkSet = keyof typeof SETS;
 const wordsOf = (t: { set: TalkSet }): TalkWords => SETS[t.set];
 
-export type Lean = Record<Exclude<End, "hurt" | "cool" | "slips">, number>;
+export type Lean = Record<Exclude<End, "hurt" | "cool" | "slips" | "parts">, number>;
 /** Who speaks: nobody, for what the room does. */
 export type Who = "" | "You" | "Mr Ashby";
 export interface Line { who: Who; words: string; }
@@ -55,6 +55,8 @@ export interface Talk {
   last: Push;
   /** Where the captain has left him, by the last thing that settled it: pushed one way or the other, or free. And how much has been done to help him to his own mind. */
   left?: "flag" | "stay" | "free";
+  /** Leaned on to stay, and it was asked of him or advised, and not ordered. */
+  gently?: boolean;
   helped: string[];
   /** Orders, threats and insults, less what was made good. */
   harm: number;
@@ -68,8 +70,7 @@ export interface Talk {
   /** He has been offered money; he has been asked to stay, and has answered. */
   lent: boolean;
   begged: boolean;
-  /** How often he has been asked to stay; he has been refused what he asked, and it stands; it was refused him once. */
-  pleas: number;
+  /** He has been refused what he asked, and it stands; it was refused him once. */
   refused: boolean;
   refusedOnce: boolean;
   /** His pardon has been asked for the refusal. */
@@ -143,7 +144,7 @@ export function startTalk(career: Career, o: { letter: InLetter; killed?: number
   const t: Talk = {
     set,
     ship: career.ship.name, letter: o.letter, ...(o.spring ? { spring: o.spring } : {}), killed: o.killed ?? 0, granted: words.stepGranted(career),
-    pulls: words.pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", helped: [], harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, joked: false, lent: false, begged: false, pleas: 0, refused: false, refusedOnce: false, putAgain: false, drank: false,
+    pulls: words.pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", helped: [], harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, joked: false, lent: false, begged: false, refused: false, refusedOnce: false, putAgain: false, drank: false,
     at: "letter", gone: [], offered: [], asked: 0, topics: [], exchanges: 0, pardons: 0, now: [], log: [], heard: "",
   };
   t.now = words.arriving(stateOf(t)).map((words) => ({ who: "", words }));
@@ -277,10 +278,10 @@ function moved(t: Talk, { act, push, about }: TalkReading, stung: boolean): void
   if (yes && push === to && t.at !== "caught" && (to === "step" || about !== "money")) { t.word = true; t.refused = false; }
   if (act === "orders") { t.refused = t.refusedOnce = true; t.mended = false; if (to === "flag") t.word = false; }
   if (act === "owns" && t.refused) { t.refused = false; t.mended = true; }
-  t.left = leaves({ act, push, about }) ?? t.left;
+  const left = leaves({ act, push, about });
+  if (left) { t.left = left; t.gently = left === "stay" && (act === "asks-to-stay" || act === "advises"); }
   if (act === "frees") { t.word = true; t.refused = false; }
   if (act === "owns" && t.left === "stay") delete t.left;
-  if (act === "asks-to-stay") t.pleas++;
   if (act === "promises" && about === "money") t.lent = true;
   if (act === "promises" && (about === "money" || t.at === "money")) p.money = 0;
   if (push === "step" && (act === "praises" || act === "advises")) t.fit = true;
@@ -515,6 +516,8 @@ export function readingOf(a: Answers<typeof TALK_QUESTIONS> | Answers<typeof OCT
   else if (act === "puts-off" && urged !== "none") act = "advises";
   // Ordered to go, he is told to go, and there is one place to go to: an order is a refusal only when it keeps him.
   else if (set === "october" && act === "orders" && (urged === "flag" || urged === "step")) { act = "advises"; urged = "flag"; }
+  // A promise to recommend him, in the same breath as a wish that he would stay, is still the promise.
+  else if (set === "october" && act === "promises" && p === "flag") urged = "flag";
   // To be told that there is no hurry, by a captain who is content either way, is to be left free.
   else if (act === "puts-off" && (odds.frees ?? 0) >= 0.3) act = "frees";
   // Whatever is said of the wine, he drinks some of it.

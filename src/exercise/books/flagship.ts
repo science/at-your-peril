@@ -13,7 +13,7 @@ const FREE: When = { count: "gifts", most: 1 }, NOTHING: When = { count: "gifts"
 const after = (...is: string[]): When => ({ fact: "day", is }), of = (is: string): When => ({ fact: "ashby", is }), born = (is: string): When => ({ fact: "birth", is });
 const both = (...all: When[]): When => ({ all }), GOOD = after("notable", "creditable"), SAID = (fact: string, is: string): When => ({ fact, is });
 /** What was settled with Mr Ashby at the inn the night before (inn.ts). */
-const INN = (is: string): When => ({ fact: "inn", is }), atInn = (end: string): Known => ({ event: "inn", has: { end } });
+const INN = (...is: string[]): When => ({ fact: "inn", is }), atInn = (end: string): Known => ({ event: "inn", has: { end } });
 const came = (...o: Outcome[]): Known => ({ mission: "first-command", came: o });
 const kept = (of: string): Known => ({ given: "carrow", of, how: ["leftout", "denied"] });
 /** What a letter may keep back (letter-log.ts). */
@@ -36,7 +36,7 @@ export const flagship: Book = {
     /** `half`: one of the escort struck, and the other got away. `prizes`: prizes taken, and the escort let alone. `skipped`: a day not played, for which a letter stands that he did not write. */
     day: ["creditable", "notable", "half", "poor", "prizes", "lost", "skipped"],
     /** How the letter spoke of the first lieutenant. */ ashby: ["named", "leftout", "blamed"],
-    /** Whether he is to go to the Mediterranean, or stays of his own will, or was leaned on to stay and has got it by another man's word (T210). */ inn: ["nothing", "goes", "stays", "slipped"],
+    /** Whether he is to go to the Mediterranean, or was asked to stay and is going, or stays of his own will, or was ordered to stay and has got it by another man's word (T210). */ inn: ["nothing", "goes", "asked", "stays", "slipped"],
     /** Whether it told of the escort that got away; and whether the hour is known at which the first of them struck, and was late enough to ask about. */ other: ["unsaid", "told"], struck: ["unsaid", "known"],
     /** The worst thing that the letter did not tell him of, or denied: he does not know of it, and he asks whether there is anything. */ hidden: ["nothing", "retaken", "escort", "unboarded", "ran"],
     birth: ["parson", "merchant", "peer"],
@@ -52,7 +52,7 @@ export const flagship: Book = {
       { is: "blamed", when: { event: "letter-sent", has: { scolded: "first-lieutenant" } } }, { is: "blamed", when: { event: "letter-sent", has: { blamed: "first-lieutenant" } } },
       { is: "named", when: { event: "letter-sent", has: { named: "first-lieutenant" } } }, { is: "leftout", when: { event: "letter-sent" } },
     ],
-    inn: [{ is: "goes", when: atInn("flag") }, { is: "goes", when: atInn("cool") }, { is: "stays", when: atInn("stay") }, { is: "slipped", when: atInn("slips") }, { is: "slipped", when: atInn("hurt") }],
+    inn: [{ is: "goes", when: atInn("flag") }, { is: "goes", when: atInn("cool") }, { is: "asked", when: atInn("parts") }, { is: "stays", when: atInn("stay") }, { is: "slipped", when: atInn("slips") }, { is: "slipped", when: atInn("hurt") }],
     other: [{ is: "told", when: { given: "carrow", of: "escort-got-away", how: ["told", "owned", "excused", "blamed"] } }],
     struck: [{ is: "known", when: { event: "escort-struck", after: 2 * 3600 } }],
     hidden: [{ is: "retaken", when: kept("prize-retaken") }, { is: "escort", when: kept("escort-got-away") }, { is: "unboarded", when: kept("escort-not-possessed") }, { is: "ran", when: kept("prize-ran") }],
@@ -115,13 +115,13 @@ export const flagship: Book = {
         { words: `He turns over the leaf. "You are hard upon your first lieutenant. Do you want another?"`, when: both(INN("nothing"), of("blamed")) },
         { words: `He turns over the leaf. "You do not name your first lieutenant. I looked for it on the other side. Is he not a good one?"`, when: both(INN("nothing"), of("leftout")) },
         { words: `He turns over the leaf. "You name your first lieutenant. A great many letters name the first lieutenant. What kind of officer is he?"`, when: both(INN("nothing"), of("named")) },
-        { words: `He turns over the leaf. "There is a rear-admiral here who goes out to Sir John Jervis next month, and has no flag lieutenant. Captain Pendarves would like him to have yours. I have heard what Pendarves thinks of the man, and I should like to hear it from the officer who has had the use of him."`, when: INN("goes") },
+        { words: `He turns over the leaf. "There is a rear-admiral here who goes out to Sir John Jervis next month, and has no flag lieutenant. Captain Pendarves would like him to have yours. I have heard what Pendarves thinks of the man, and I should like to hear it from the officer who has had the use of him."`, when: INN("goes", "asked") },
         { words: `He turns over the leaf. "Captain Pendarves wanted your first lieutenant for his admiral, and has had a note this morning to say that he is wanted where he is. I do not often hear of a man's refusing the Mediterranean. What have you promised him?"`, when: INN("stays") },
         { words: `He turns over the leaf. "Captain Pendarves was here at eight o'clock this morning, and has your first lieutenant for his admiral. I asked him why I did not have it from you." He looks at you over the top of the page. "He thought that you might not have had time to mention it."`, when: INN("slipped") },
       ],
       says: [
         { act: "credits", words: "The best I have sailed with, sir, and I should be very sorry to lose him.", when: INN("nothing") }, { act: "forward", words: "He is ready for a ship of his own, sir, and he does not know it.", when: INN("nothing") }, { act: "holds", words: "A sound officer, sir. He wants another year.", when: INN("nothing") },
-        { act: "recommends", words: "He is the best I have sailed with, sir. I recommend him with all my heart, and I shall be very sorry to lose him.", when: INN("goes") }, { act: "recommends", words: "He is worth a good deal more than that, sir. But it is what he wants, and I ask it for him.", when: INN("goes") }, { act: "vouches", words: "He asked me to speak for him, sir, and I said that I would. He will do it well.", when: INN("goes") },
+        { act: "recommends", words: "He is the best I have sailed with, sir. I recommend him with all my heart, and I shall be very sorry to lose him.", when: INN("goes", "asked") }, { act: "recommends", words: "He is worth a good deal more than that, sir. But it is what he wants, and I ask it for him.", when: INN("goes", "asked") }, { act: "recommends", words: "I asked him to stay, sir, and he would not. He was right, and I recommend him to you.", when: INN("asked") }, { act: "vouches", words: "He asked me to speak for him, sir, and I said that I would. He will do it well.", when: INN("goes") },
         { act: "keeps", words: "Nothing, sir. I left it to him.", when: INN("stays") }, { act: "keeps", words: "That I would speak for him to you, sir, if he wished to go.", when: INN("stays") }, { act: "forward", words: "That he will be fit for a ship of his own, sir, and that I should say so to you.", when: INN("stays") },
         { act: "spares", words: "I had time, sir. I did not want to lose him.", when: INN("slipped") }, { act: "belated", words: "He will do it very well, sir. I ought to have told him so last night.", when: INN("slipped") }, { act: "pleads", words: "He might have had the goodness to tell me of it, sir.", when: INN("slipped") },
       ],

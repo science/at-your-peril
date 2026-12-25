@@ -45,9 +45,9 @@ describe("who follows Mr Ashby", () => {
 
 describe("his going, in November", () => {
   it("is told after the letters, whether the captain spoke for him or not, and as they parted; and asks who is to follow him", () => {
-    const warm = going(before("flag"))!, cool = going(before("cool"))!, slipped = going(before("slips"))!;
-    expect(warm.choices).toHaveLength(2); expect(new Set([warm, cool, slipped].map((b) => b.lines.join(" "))).size).toBe(3);
-    for (const b of [warm, cool, slipped]) for (const l of [...b.lines, ...b.choices!.flatMap((x) => [x.label, ...x.reply])]) expect(l.length, l).toBeLessThanOrEqual(100);
+    const warm = going(before("flag"))!, cool = going(before("cool"))!, slipped = going(before("slips"))!, friend = going(before("parts"))!;
+    expect(warm.choices).toHaveLength(2); expect(new Set([warm, cool, slipped, friend].map((b) => b.lines.join(" "))).size).toBe(4);
+    for (const b of [warm, cool, slipped, friend]) for (const l of [...b.lines, ...b.choices!.flatMap((x) => [x.label, ...x.reply])]) expect(l.length, l).toBeLessThanOrEqual(100);
     expect(SCENES.letters(before("flag")).beats.at(-1)).toEqual(warm);
     expect(going(before("stay"))).toBeUndefined();
   });

@@ -4358,10 +4358,10 @@ plays it and writes it; `scene-server.ts` serves the page, by the level's own se
 - **Found, not mended:** the older scenes (letters, dockyard, Jersey) write each choice as it is made, and are begun again from their first page if the game is left in the middle, so that a choice can be made and written twice. A book is not.
 
 **T210 and T216, Mr Ashby at the inn, and who follows him (2026-12-24):** the step "inn" (`missions.ts`) comes before the flagship, and an older save waiting to see Sir Edmund is given it (`withInn`, `career.ts`).
-- `inn.ts` opens the talk by the letter (`ashbyStood`) and writes its end (`innWritten`: one event, `inn`, with `end`: flag, cool, stay or slips). The words and the rule for the end (`settles`) are in `inn-words.ts`.
-- **The end goes by `t.left`** (flag, stay or free: the last thing said that settled anything) and `t.helped` (the kinds of help given him, each once). Asked outright and told something else, he asks once more (`UNANSWERED`).
+- `inn.ts` opens the talk by the letter (`ashbyStood`) and writes its end (`innWritten`: one event, `inn`, with `end`: flag, cool, stay, parts or slips). The words and the rule for the end (`settles`) are in `inn-words.ts`.
+- **The end goes by `t.left`** (flag, stay or free: the last thing said that settled anything), by `t.gently` (leaned on to stay, but asked or advised and not ordered: he `parts`, a strong friend) and `t.helped` (the kinds of help given him, each once). Asked outright and told something else, he asks once more (`UNANSWERED`).
 - `talk.ts` plays any set of words (`SETS`: october, january). What a set does its own way is in `TalkWords`. The January talk is the same to the last path (10,188 paths, hashed before and after).
-- `books/flagship.ts` reads the `inn` event (fact `inn`: goes, stays, slipped) and asks about him by it.
+- `books/flagship.ts` reads the `inn` event (fact `inn`: goes, asked, stays, slipped) and asks about him by it.
 - `following.ts`: his going, a beat at the end of the letters scene, and `followedBy`. An effect `follows` does it.
 - The captain's own words are read by `OCTOBER_QUESTIONS` (two more acts, `frees` and `weighs`), tried on 66 marked lines and in whole talks: `docs/review/jev-inn-trial/`; the answers are played back by `test/exercise/inn-reading.test.ts`. A
   word changed in them is a new trial.

@@ -212,6 +212,13 @@ export const ENDS: Record<InnEnd, EndWords> = {
     after: () => ["He had left Captain Pendarves's letter on the table, beside his glass. By seven in the morning the hands were setting up the fore rigging, and there were two midshipmen at the masthead, for reasons which nobody told you. Your boat was manned for the flagship at half past nine."],
     effects: () => [{ regard: "first-lieutenant", by: 2 }, { treatment: { kind: "kindness", cause: "Mr Ashby might have gone to an admiral, and stayed in her", by: 1 } }, friend("he-owes", "you left him free to go to the Mediterranean, and he stayed with you")],
   },
+  // Asked, and not ordered. He is wanted, and his chance is elsewhere, and he can see both (the user, 2026-12-25).
+  parts: {
+    lines: (s) => [`"I was quite sure of it, sir, until you said that," says Mr Ashby. He looks for the ${s.ship}'s lamp, and finds it, and does not look at it again. "But I must go. I shall not get a better chance of a ship, and in a year or two you would wonder why I had let it by. I should like to go with your good will."`,
+      "He has it, and he shakes your hand upon it, which he has never done. \"If there should be anything I can do for you out there, sir,\" he says, and stops, for he cannot think what it would be. \"Well. You would only have to write.\""],
+    after: (s) => [`He had been all round the ${s.ship} with Mr Lisle before breakfast, showing him where things are, and had your boat manned for the flagship at half past nine. He had told Mr Kitto, and nobody else, that you had asked him to stay; and by the time you went over the side the whole ship's company knew it.`],
+    effects: () => [{ regard: "first-lieutenant", by: 3 }, friend("owes-him", "you asked him to stay with you, and let him go with your good will when he could not")],
+  },
   // He says neither the one nor the other, and what he does about it the captain hears next morning from Sir Edmund.
   slips: {
     lines: (s) => [s.refused ? "\"Very good, sir,\" says Mr Ashby. He puts Pendarves's letter away in his coat, and buttons the coat over it, and thanks you for the wine." : "\"I will think of it, sir,\" says Mr Ashby. He puts Pendarves's letter away in his coat, and gets up, and thanks you for the wine.",
@@ -223,7 +230,7 @@ export const ENDS: Record<InnEnd, EndWords> = {
 export const SOONER = "Mr Ashby makes up his mind in about a minute, while the flagship's bell is striking.";
 export const LOAN: Record<InnEnd, string> = {
   flag: "As to the money, he has made you out a receipt for it with the interest worked out, which you had not asked for.", cool: "He has thanked you for the offer of the money, and will not be wanting it.",
-  stay: "He would not take the money, since he was not going anywhere. He has thanked you for it twice.", slips: "He has asked Mr Kitto to tell you that he will not be wanting the money.",
+  stay: "He would not take the money, since he was not going anywhere. He has thanked you for it twice.", parts: "He would not take the money. He had refused you one thing already, he said, and might as well be consistent.", slips: "He has asked Mr Kitto to tell you that he will not be wanting the money.",
 };
 
 // ── What moves him, and how it ends (ESTIMATE, to tune in play) ──────────────
@@ -242,9 +249,10 @@ export const WORD_FOR: Push = "flag";
 
 /** How much must have been done to help him to his own mind, before being left free is more than being given leave (ESTIMATE). */
 const HELP = 2;
-/** By where the captain leaves him (the user, 2026-12-24). Pushed to go, he goes; and cooler, if he was refused first and his pardon not asked, or was hard used. Pushed to stay, or never answered, he says nothing, and gets the place another way. Helped to think it out and then left free, by a captain he trusts, he stays. Left free with no more done than that, he takes it for leave. */
+/** By where the captain leaves him (the user, 2026-12-24). Pushed to go, he goes; and cooler, if he was refused first and his pardon not asked, or was hard used. Ordered to stay, or never answered, he says nothing, and gets the place another way. Asked to stay, by a captain who has not refused him nor wronged him past believing, he goes, and is the better friend for having been wanted (the user, 2026-12-25). Helped to think it out and then left free, by a captain he trusts, he stays. Left free with no more done than that, he takes it for leave. */
 export function settles(t: Talk): End {
   if (t.left === "free" && t.helped.length >= HELP && t.pulls.trust >= 0) return "stay";
+  if (t.left === "stay" && t.gently && !t.refused && t.harm < 2 && !(t.letter === "blamed" && !t.owned)) return "parts";
   if (t.left !== "free" && t.left !== "flag") return "slips";
-  return (t.refusedOnce && !t.mended) || t.pleas >= 2 || t.harm >= 2 || t.pulls.trust <= -2 ? "cool" : "flag";
+  return (t.refusedOnce && !t.mended) || t.harm >= 2 || t.pulls.trust <= -2 ? "cool" : "flag";
 }

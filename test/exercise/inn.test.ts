@@ -1,6 +1,6 @@
 /**
  * Mr Ashby at the inn on the night she is home (T210, the-flagships-offer.md): he always comes; credit given to others does not hurt him; he asks to be recommended for a
- * flag lieutenant's place in the Mediterranean; and how it ends goes by where the captain leaves him: pushed to go, he goes; pushed to stay, he says nothing and gets the place another way; helped to think it out
+ * flag lieutenant's place in the Mediterranean; and how it ends goes by where the captain leaves him: pushed to go, he goes; ordered to stay, he says nothing and gets the place another way; asked to stay, he goes and is the better friend for it; helped to think it out
  * and left free, he stays.
  */
 import { describe, expect, it } from "vitest";
@@ -60,7 +60,7 @@ describe("whatever is said at the inn", () => {
       ends.add(t.end!); expect(t.exchanges).toBeGreaterThanOrEqual(4); expect(t.exchanges).toBeLessThanOrEqual(7);
       const his = [...t.log, ...t.now].filter((l) => l.who === "Mr Ashby").map((l) => l.words); expect(new Set(his).size, his.join("\n")).toBe(his.length);
     }
-    expect([...ends].sort()).toEqual(["cool", "flag", "slips", "stay"]);
+    expect([...ends].sort()).toEqual(["cool", "flag", "parts", "slips", "stay"]);
   });
 });
 
@@ -69,15 +69,24 @@ const lines = (t: Talk) => talkFrame(t).said.join(" ");
 
 describe("how it ends: by where the captain leaves him (the user, 2026-12-24)", () => {
   it("pushed to go, he goes, and is a friend", () => { const t = asked(LETTERS.people, recommends); expect(t.end).toBe("flag"); expect(regard(t)).toBeGreaterThan(0); });
-  it("pushed to stay, whichever way it is done and however the letter spoke of him, he goes away saying neither yes nor no, and thinks the less of the captain", () => {
-    for (const [k, c] of Object.entries(LETTERS)) for (const push of [refuses, begs, reads("advises", "stay", "offer")]) {
+  it("ordered to stay, however the letter spoke of him, he goes away saying neither yes nor no, and thinks the less of the captain", () => {
+    for (const [k, c] of Object.entries(LETTERS)) for (const push of [refuses, reads("puts-off", "stay", "offer")]) {
       const t = asked(c, push); expect(t.end, `${k} ${push.act}`).toBe("slips"); expect(regard(t), k).toBeLessThan(0);
       expect(lines(t), k).not.toMatch(/I shall (stay|go)|cannot be spared|I am wanted|write to Pendarves/);
     }
   });
-  it("ordered to stay he bears a grudge for it; only asked to, he does not", () => {
-    expect(JSON.stringify(talkEffects(asked(LETTERS.people, refuses)))).toMatch(/grudge/); const t = asked(LETTERS.people, begs); expect(JSON.stringify(talkEffects(t))).not.toMatch(/grudge/); expect(regard(t)).toBeGreaterThan(regard(asked(LETTERS.people, refuses)));
+  it("ordered to stay he bears a grudge for it", () => { expect(JSON.stringify(talkEffects(asked(LETTERS.people, refuses)))).toMatch(/grudge/); });
+  it("asked to stay by a captain who wants him, he says to his face that he must go, and goes a strong friend (the user, 2026-12-25)", () => {
+    for (const k of ["praised", "lisle", "people", "shared", "nobody", "self", "skipped"] as const) for (const push of [begs, reads("advises", "stay", "offer")]) {
+      const t = asked(LETTERS[k], push); expect(t.end, `${k} ${push.act}`).toBe("parts"); expect(regard(t), k).toBeGreaterThanOrEqual(regard(asked(LETTERS[k], recommends)));
+      expect(lines(t), k).toMatch(/must go/); expect(JSON.stringify(talkEffects(t))).toMatch(/owes-him/); expect(JSON.stringify(talkEffects(t))).not.toMatch(/grudge/);
+    }
   });
+  it("asked kindly by a captain who has refused him and not taken it back, or who blamed him in the letter and has not owned to it, he does not believe in it", () => {
+    expect(asked(LETTERS.people, begs, jest, refuses).end).toBe("slips"); expect(asked(LETTERS.people, begs, jest, refuses, reads("owns", "none", "captain")).end).toBe("parts");
+    const t = asked(LETTERS.blamed, begs); expect(t.end).toBe("slips"); expect(JSON.stringify(talkEffects(t))).not.toMatch(/grudge/); expect(asked(LETTERS.blamed, begs, reads("owns", "none", "letter")).end).toBe("parts");
+  });
+  it("asked to stay more than once, and then told to go, he goes no cooler for having been wanted", () => { expect(asked(LETTERS.people, recommends, jest, begs, begs).end).toBe("flag"); });
   it("helped to think it out, and left free to choose, he stays, and gladly", () => {
     for (const k of ["praised", "lisle", "people", "shared", "nobody", "skipped"] as const) { const t = asked(LETTERS[k], frees, jest, ...helps); expect(t.end, k).toBe("stay"); expect(regard(t), k).toBeGreaterThan(0); expect(JSON.stringify(talkEffects(t))).toMatch(/he-owes/); }
   });
@@ -100,7 +109,7 @@ describe("how it ends: by where the captain leaves him (the user, 2026-12-24)", 
   it("does not look the easier for being advised to stay", () => { expect(all(after(innOpened(LETTERS.praised), jest, reads("advises", "stay", "offer")))).not.toMatch(/more comfortable/); });
   it("goes on from a talk saved before any of this was counted", () => { const { helped: _none, ...old } = after(innOpened(LETTERS.people), jest); expect(after(old as Talk, ...helps, jest, frees).end).toBe("stay"); });
   it("helped, and then pushed one way after all, goes by the push: it is the last that counts", () => {
-    expect(asked(LETTERS.people, recommends, jest, ...helps).end).toBe("flag"); expect(asked(LETTERS.people, refuses, jest, ...helps).end).toBe("slips"); expect(asked(LETTERS.people, begs, jest, ...helps).end).toBe("slips");
+    expect(asked(LETTERS.people, recommends, jest, ...helps).end).toBe("flag"); expect(asked(LETTERS.people, refuses, jest, ...helps).end).toBe("slips"); expect(asked(LETTERS.people, begs, jest, ...helps).end).toBe("parts");
     expect(asked(LETTERS.people, frees, refuses, ...helps).end).toBe("stay");
   });
   it("blamed in the letter, he does not believe that he is free until it has been owned to", () => {
@@ -111,6 +120,6 @@ describe("how it ends: by where the captain leaves him (the user, 2026-12-24)", 
   it("refused, and then begged pardon of and recommended, he goes a friend: it has been put right", () => { const t = asked(LETTERS.people, recommends, jest, refuses, reads("owns", "none", "captain")); expect(t.end).toBe("flag"); expect(all(t)).toMatch(/ask you once more/); });
   it("told, when others were credited, that his own name should have been there, he had not looked for it: it was no injury", () => { const t = after(innOpened(LETTERS.people), reads("owns", "none", "letter")); expect(all(t)).toMatch(/did not look for it/); });
   it("can be brought to every end by the written sayings, from every letter", () => {
-    for (const [k, c] of Object.entries(LETTERS)) expect(new Set(paths(c).map((t) => t.end)), k).toEqual(new Set(["cool", "flag", "slips", "stay"]));
+    for (const [k, c] of Object.entries(LETTERS)) expect(new Set(paths(c).map((t) => t.end)), k).toEqual(new Set(["cool", "flag", "parts", "slips", "stay"]));
   });
 });

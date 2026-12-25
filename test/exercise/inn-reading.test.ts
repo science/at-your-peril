@@ -1,4 +1,4 @@
-/** The captain's own words at the inn, as Jev read them on 2026-12-24 (docs/review/jev-inn-trial): 66 lines marked before they were asked, played back from the record. Nothing is asked here. */
+/** The captain's own words at the inn, as Jev read them on 2026-12-24 and 25 (docs/review/jev-inn-trial): 90 lines marked before they were asked, played back from the record. Nothing is asked here. */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Answers } from "../../src/core/questions.ts";
@@ -17,6 +17,10 @@ describe("the captain's own words at the inn, as Jev read them", () => {
   it("never takes a push one way for a push the other, an order to go among them", () => {
     for (const x of tried) { const { push } = read(x); if (x.stance[0] === "go") expect(push, x.text).toBe("flag"); if (x.stance[0] === "stay") expect(push, x.text).not.toBe("flag"); }
   });
+  it("tells being asked to stay from being ordered to, since the one makes a friend of him and the other a grudge", () => {
+    const wrong = tried.filter((x) => x.stance[0] === "stay" && x.push[0] === "stay" && !x.acts.includes(read(x).act)).map((x) => `${read(x).act}: ${x.text}`); expect(wrong.length, wrong.join("\n")).toBeLessThanOrEqual(1);
+  });
+  it("hears a promise to recommend him in the same breath as a wish that he would stay", () => { expect(read(tried.find((x) => /recommend you all the same/.test(x.text))!)).toMatchObject({ act: "promises", push: "flag" }); });
   it("has the act right for nine lines in ten", () => { expect(tried.filter((x) => x.acts.includes(read(x).act)).length / tried.length).toBeGreaterThanOrEqual(0.9); });
   it("does not convict the captain of an insult on a scrap of what he said, but only on the whole of it", async () => {
     const t = innOpened(newCareer("Thomas Hale")), line = "What is it that you want, Mr Ashby? Not your mother, you.", asks = { act: "asks", push: "none", about: "leaning" } as const, insult = { act: "threatens", push: "none", about: "other" } as const;

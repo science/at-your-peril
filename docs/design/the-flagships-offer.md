@@ -25,6 +25,7 @@
 
 - **Pushed to go, he goes.**
 - **Pushed or forced to stay, he leaves without saying either,** finds another way to be recommended, and is gone all the same.
+- **Asked to stay, and not forced, he goes, as a strong ally** (the user, 2026-12-25): the captain wants him, but his opportunity is better away, and he can see that.
 - **Helped to find his best course, and left free to choose it, he stays.** He says so by looking out towards the *Pelican*: her rigging wants attending to, and if the mids are left alone too long there will be hell to pay. He thinks of the ship,
   and stays with the captain.
 - It is an early crux of the story, and need not touch the fighting for a long time.

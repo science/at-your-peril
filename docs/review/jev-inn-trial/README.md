@@ -12,6 +12,9 @@ The questions of the January talk are as they were.
 
 **Second run, 66 lines** (14 of them new, and two answers reworded): the act right for 62, the push for 65, where it leaves him for 63.
 
+**Third run, 2026-12-25, 24 fresh lines** (within the user's budget of $10 for Jev): since the user made asking him to stay and ordering him to stay end differently, only these two were tried. The act right for all 24, the push for all 24.
+"I want you to stay, and I will recommend you all the same" was read as a promise, and the code then dropped which way it was meant; a promise now goes the likelier way.
+
 **Rules in code since, chosen after seeing these lines, so expect a little less in play:**
 - An order that sends him away is advice to go.
 - `puts-off` with `frees` at 0.3 or more is `frees`. No line that did not leave him free had 0.1.

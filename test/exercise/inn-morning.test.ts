@@ -25,6 +25,10 @@ describe("Sir Edmund, the morning after", () => {
       expect(v.c.log.events.some((e) => e.kind === "said" && e.facts?.act === act)).toBe(true);
     }
   });
+  it("asks about him whom the captain asked to stay and who would not, and the captain may say so; but not that he gave his word, for he did not", () => {
+    const v = visit(after("parts"), "recommends"); expect(v.told).toMatch(/has no flag lieutenant/); expect(v.offered).toMatch(/asked him to stay, sir/); expect(v.offered).not.toMatch(/I said that I would/); expect(v.told).toMatch(/he shall have it/i); expect(v.told).not.toMatch(STALE); expect(faultsIn(v.c)).toEqual([]);
+    expect(visit(after("flag")).offered).not.toMatch(/asked him to stay, sir/);
+  });
   it("does not offer the captain a way to break his word", () => { expect(visit(after("flag")).offered).not.toMatch(/wants another year|cannot spare/); });
   it("has heard that he stays, and asks what he was promised; and the captain left it to him", () => { const v = visit(after("stay")); expect(v.told).toMatch(/wanted where he is/); expect(v.offered).toMatch(/left it to him/); expect(v.offered).not.toMatch(/asked him whether he would stay/); expect(v.told).not.toMatch(STALE); expect(v.told).not.toMatch(/give him that name/); });
   it("has given him the place on another man's word, when the captain leaned on him to stay; and it is here that the captain learns it", () => {

@@ -10,7 +10,9 @@ settled questions.
   nothing to the fighting for a long time.
 - **What counts as help** (decided here): being asked about himself, his family or what he would miss; weighing it with him; being believed in, or lent money; having a refusal taken back. Two different ones are wanted, and that he trusts the
   captain at the last. Left free with less than that, he takes it for leave, and goes.
-- **A gentle push is still a push** (decided here): begged to stay, he slips away as he does when he is ordered, but bears no grudge.
+- **Asked to stay, and not ordered, he goes, and is a strong friend for it** (the user, 2026-12-25): the captain wants him, his chance is elsewhere, and he can see both. He says to the captain's face that he must go. Advice to stay counts the same
+  (decided here). A captain who has refused him and not taken it back, or who blamed him in the letter and has not owned to it, he does not believe, and he slips away (decided here).
+- **To ask something for the families of the dead is to speak for the dead** (2026-12-25): Jev read the clerk's new line so, whatever else the letter said of them, and the clerk's own marking was changed to agree.
 - **The captain learns it from Sir Edmund next morning** (decided here): Captain Pendarves has been there at eight and has him for his admiral. A good word said then, late, is carried to him.
 - **He always comes to the inn, and credit given to anybody else does not hurt him.** Only a letter that credits the captain alone does, a little, and one that blames him, more. A letter that credits nobody does not (decided here).
 - **He asks to be recommended** for a flag lieutenant's place in the Mediterranean, because of his money troubles, and because it may bring him on by another road than prizes.

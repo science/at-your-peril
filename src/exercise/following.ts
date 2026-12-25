@@ -44,6 +44,9 @@ export function ashbyGoes(c: Career): Beat[] {
       ...(c.ashby === "flag" ? [
         `The people have found reasons to be on deck. He shakes your hand, and gives you a small key. "It is the bread-room, sir. There are supposed to be two of them, and there have never been two." Then he goes down the side; and when the boat has gone some way he can be seen to turn round, and look at her foremast.`,
         `The squadron sailed that night, and by the morning there was nothing to be seen of it.`]
+      : c.ashby === "parts" ? [
+        `The people have found reasons to be on deck. He shakes your hand, and gives you a small key. "It is the bread-room, sir. There are supposed to be two of them, and there have never been two." He has got as far as the gangway when he comes back. "I have been in five ships," he says. "It was only the one that asked me."`,
+        `The squadron sailed that night, and by the morning there was nothing to be seen of it.`]
       : c.ashby === "slips" ? [`He brought you the order himself, and waited while you read it. "I ought to have told you that I had asked elsewhere, sir," he said. "I did not know how to begin." Now he takes off his hat to you at the gangway, and seems to be about to say something, and tells you that the second pump wants a new leather.`,
         `The squadron sailed that night, and by the morning there was nothing to be seen of it.`]
       : [`He takes off his hat to you at the gangway, and hopes that you will have a good winter. The boat is a long time crossing the Hamoaze, and he sits in it with his back to the ship, as a man must who is steering.`,
