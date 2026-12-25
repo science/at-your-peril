@@ -36,6 +36,8 @@ describe("the letter after the first command, in the career", () => {
   it("is written that evening, answered in May, and kept; and the prize agent's letter follows", async () => {
     const store = careerAfter("clean");
     expect(store.load()!.letters).toEqual([]);
+    // The day's events, and then what came of them (T214, E2).
+    expect(store.load()!.log.events.map((e) => e.kind)).toEqual(["birth", "escort-struck", "escort-struck", "prize-taken", "people-lost", "mission-ended"]);
     const r = await say(store, "", "", "1", "The gun crews won this, and I mean to see they are thanked.", "1", "1", "1", "", "", "");
     expect(r.text).toMatch(/go below to your cabin.*Mr Kitto.*The gun crews won this.*fair copy.*three weeks at Plymouth.*Admiral's answer/);
     expect(r.text).toMatch(/great satisfaction/); expect(r.text).toMatch(/read out on the forecastle/); expect(r.text).toMatch(/THE PRIZE AGENT/); expect(r.text).not.toMatch(/THE LETTERS/);
@@ -65,6 +67,7 @@ describe("the letter after the first command, in the career", () => {
   it("of a day in which nothing struck is written and answered, and leaves nothing: the day is to be played again", async () => {
     const store = careerAfter("clean", (w) => { for (const v of w.ships) if (v.rulings && v !== w.ships[0]) delete v.rulings.beaten; for (const x of w.convoy!.vessels) { delete x.state; delete x.retakenBy; } });
     expect(store.load()!.missions["first-command"]!.outcome).toBe("empty");
+    expect(store.load()!.log.events.map((e) => e.kind)).toEqual(["birth", "mission-ended"]);
     const before = store.load()!, r = await say(store, "", "", "1", "1", "1", "1", "1", "1", "", "", "");
     expect(r.text).toMatch(/am disappointed.*Play it again/);
     const { evening: _e, ...rest } = before; expect(store.load()).toEqual(rest);

@@ -14,6 +14,8 @@ export interface CareerEvent {
   id: string;
   /** The mission or scene it happened in, or "background". */
   when: string;
+  /** The time in it (s of the game), where it is known. */
+  t?: number;
   /** What kind of thing it was: "choice", "mission-ended", "men-lost-ashore". */
   kind: string;
   /** Who was in it besides the captain: an acquaintance's id or a role of his ship's people. */
@@ -26,6 +28,7 @@ export interface CareerEvent {
 
 /** How an event came to be known: he was there, or he was told and by whom is not yet written (E3 says how it was told). */
 export type Reached = "saw" | "heard";
+/** `to`: an acquaintance's id, a role of his ship's people, or "people" for all of them at once. */
 export interface Account { of: string; to: string; how: Reached }
 export interface Consequence { who: string; by: number; because: string }
 export interface CareerLog { events: CareerEvent[]; accounts: Account[]; consequences: Consequence[] }
@@ -42,6 +45,14 @@ export function happened(c: Career, what: Happening): string {
   return id;
 }
 
+/** Whether an account is one that reached somebody: his own, or all his ship's people's if he is one of them. */
+const reached = (c: Career, a: Account, who: string): boolean => a.to === who || (a.to === "people" && c.people.some((p) => p.role === who));
+
+/** Somebody comes to know of an event, in the career given; written once, however often he is told. */
+export function tell(c: Career, id: string, to: string, how: Reached): void {
+  if (!c.log.accounts.some((a) => a.of === id && reached(c, a, to))) c.log.accounts.push({ of: id, to, how });
+}
+
 /** Those a name stands for: one of his ship's people by role, or an acquaintance by id. */
 const those = (c: Career, who: string): { regard: number }[] => [...c.people.filter((p) => p.role === who), ...c.ashore.filter((a) => a.id === who)];
 
@@ -53,7 +64,7 @@ export function moveRegard(c: Career, who: string, by: number, because: string, 
   const them = those(c, who);
   if (!them.length || !by) return;
   for (const p of them) p.regard += by;
-  if (!c.log.accounts.some((a) => a.of === because && a.to === who)) c.log.accounts.push({ of: because, to: who, how });
+  tell(c, because, who, how);
   c.log.consequences.push({ who, by, because });
 }
 
@@ -61,7 +72,7 @@ const eventOf = (c: Career, id: string): CareerEvent | undefined => c.log.events
 
 /** What somebody knows of: the events of which an account has reached him, in the order they reached him. */
 export function knownTo(c: Career, who: string): { event: CareerEvent; how: Reached }[] {
-  return c.log.accounts.filter((a) => a.to === who).flatMap((a) => { const event = eventOf(c, a.of); return event ? [{ event, how: a.how }] : []; });
+  return c.log.accounts.filter((a) => reached(c, a, who)).flatMap((a) => { const event = eventOf(c, a.of); return event ? [{ event, how: a.how }] : []; });
 }
 
 /** Why somebody stands as he does with the captain: each event that moved him, and by how much. */
@@ -83,7 +94,7 @@ export function faultsIn(c: Career): string[] {
   }
   for (const x of c.log.consequences) {
     if (!eventOf(c, x.because)) out.push(`${x.who}: moved by ${x.because}, which is not in the log`);
-    if (!c.log.accounts.some((a) => a.of === x.because && a.to === x.who)) out.push(`${x.who}: moved by ${x.because}, of which no account has reached him`);
+    if (!c.log.accounts.some((a) => a.of === x.because && reached(c, a, x.who))) out.push(`${x.who}: moved by ${x.because}, of which no account has reached him`);
   }
   return out;
 }

@@ -54,7 +54,7 @@ export function inspectCareer(c: Career): string[] {
 /** An event in one line: its id, when, its kind, and its facts or what was chosen. */
 function eventLine(e: CareerEvent): string {
   const facts = Object.entries(e.facts ?? {}).map(([k, v]) => `${k} ${v}`).join(", ");
-  return `${e.id.padEnd(4)} ${e.when}: ${e.kind}${e.choice ? `, "${e.choice.taken}" (${e.choice.moment})` : ""}${facts ? ` (${facts})` : ""}${e.who?.length ? `, with ${e.who.join(", ")}` : ""}`;
+  return `${e.id.padEnd(4)} ${e.when}${e.t !== undefined ? `, ${Math.round(e.t / 60)} min` : ""}: ${e.kind}${e.choice ? `, "${e.choice.taken}" (${e.choice.moment})` : ""}${facts ? ` (${facts})` : ""}${e.who?.length ? `, with ${e.who.join(", ")}` : ""}`;
 }
 
 /** The career's event log, every event in order with what each man made of it; or only what `who` knows of. */
@@ -67,9 +67,11 @@ export function inspectLog(c: Career, who?: string): string[] {
   for (const e of c.log.events) {
     if (known && !known.has(e.id)) continue;
     out.push(eventLine(e));
+    const people = !him && c.log.accounts.find((a) => a.of === e.id && a.to === "people");
+    if (people) out.push(col("   his ship's people", people.how, 64));
     for (const p of him ? [him] : all) {
       const moved = because(c, p.id).filter((x) => x.event.id === e.id), how = knownTo(c, p.id).find((k) => k.event.id === e.id)?.how;
-      if (!how) continue;
+      if (!how || (people && !moved.length)) continue;
       const by = moved.reduce((s, x) => s + x.by, 0), now = (came.get(p.id) ?? 0) + by;
       came.set(p.id, now);
       out.push(col(`   ${p.name} (${p.id})`, `${signed(by)}, now ${signed(now)}; ${how}`, 64));

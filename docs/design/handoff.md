@@ -4320,6 +4320,13 @@ Nothing changes for the player.
 - **Proof that nothing changed:** 600 seeded careers, through every scene, outcome, letter, talk and loss ashore, came to the same
   saves before and after, the log left out; and the golden hashes of all 21 scenarios are the same.
 
+**E2, the day at sea (built the same day):** `withDay(c, w)` in `src/exercise/day-log.ts`, called by `writeCareerDay` before the
+outcome. Its kinds: `escort-struck` (with `t`, the game seconds into the day, and whether she was `boarded`), `escort-got-away`,
+`prize-taken`, `prize-ran`, `prize-retaken`, `people-lost`, `fired-under-false-colours`, `sloop-taken`. All his people "saw" them,
+written as one account to `"people"`, which counts as each man's own. Nobody ashore knows of them until E3 tells him. A day with
+nothing struck or taken is played again and writes no events, as its letter leaves nothing. A skipped mission has none either.
+`theDay` in `evening.ts` is `dayOf` without the sloop having to be still ours.
+
 **Found, and for the next steps:**
 - One of his own people is named in the log by his role, as in `ledger`. If another man takes the post (Mr Ashby's successor, the
   `ashby-career` worktree), he would inherit the first man's causes. He needs a name of his own in the log before that lands.

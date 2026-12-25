@@ -77,10 +77,13 @@ const rigs: Record<string, string> = { "French gun-brig": "gun-brig", "armed lug
 const rigged = (d: Rigged, name: string) => `${d.rigs[name] ?? "vessel"} ${name}`;
 interface Rigged extends Day { rigs: Record<string, string> }
 
-/** What the world says of the day; null when he has no cabin to go down to (the sloop taken, or the day not done). */
-export function dayOf(w: World): Rigged | null {
+/** The day as the evening has it; null when he has no cabin to go down to (the sloop taken, or the day not done). */
+export const dayOf = (w: World): Rigged | null => (w.convoy?.ended === "taken" ? null : theDay(w));
+
+/** What the world says of the day, the sloop taken or not; null when it is not done. */
+export function theDay(w: World): Rigged | null {
   const c = w.convoy;
-  if (!c || !c.ended || c.ended === "taken") return null;
+  if (!c?.ended) return null;
   const us = ours(w), r = us.rulings, vessels = c.vessels;
   const vessel = (id: string) => w.ships.find((v) => v.id === id);
   const name = (id: string) => vessel(id)?.ship.name ?? id;

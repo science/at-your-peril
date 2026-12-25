@@ -58,6 +58,12 @@ describe("npx tsx src/cli/career.ts log (T214, E6)", () => {
     expect(text).toMatch(/e3 +flagship/);
   });
 
+  it("says in one line that all his people saw a thing, and gives it to each of them", () => {
+    const d = structuredClone(c); d.log.events.push({ id: "e4", when: "first-command", t: 5400, kind: "escort-struck", facts: { vessel: "Vigilante" } }); d.log.accounts.push({ of: "e4", to: "people", how: "saw" });
+    expect(inspectLog(d).join("\n")).toMatch(/e4 +first-command, 90 min: escort-struck \(vessel Vigilante\)\n +his ship's people +saw\n\n/);
+    expect(inspectLog(d, "master").join("\n")).toMatch(/escort-struck[^\n]*\n[^\n]*Penhallow \(master\) +0, now 0; saw/);
+  });
+
   it("says who there are when it is asked for somebody the captain has not met, and says so when a regard is not its sum", () => {
     expect(inspectLog(c, "dauvergne").join("\n")).toMatch(/nobody called dauvergne.*carrow.*hatherleigh.*first-lieutenant/s);
     const bad = structuredClone(c); bad.people[0]!.regard += 1;
