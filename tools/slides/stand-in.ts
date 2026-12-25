@@ -16,7 +16,6 @@ import { eveningFrame, playEvening, type Evening } from "../../src/exercise/even
 import { bodyOf, namedIn } from "../../src/exercise/letter.ts";
 import { readerOf, type TalkReader } from "../../src/exercise/talk.ts";
 import type { InLetter } from "../../src/exercise/talk-words.ts";
-import { springOf } from "../../src/exercise/letter-words.ts";
 import type { Frame } from "./src/main.ts";
 
 interface Scene { frame(): Frame; say(line: string): Promise<void> }
@@ -41,7 +40,7 @@ function stood(e: Evening): InLetter | undefined {
 function letter(day: string | null, ask: Ask | null = null): Scene {
   let e = eveningOf(DAYS.find((d) => d === day) ?? "costly");
   return {
-    frame: () => { const word = stood(e); return { ...eveningFrame(e), ...(word ? { stood: letterWord(word, springOf(e.career.firstLetter!.reading, e.day)) } : {}) } as unknown as Frame; },
+    frame: () => { const word = stood(e); return { ...eveningFrame(e), ...(word ? { stood: letterWord(word) } : {}) } as unknown as Frame; },
     async say(line) { e = await playEvening(e, line, ask ?? askNobody); },
   };
 }

@@ -20,15 +20,15 @@ describe("the inn in the career", () => {
     expect(MISSIONS["first-command"].route("lost").next).not.toContain("inn");
   });
   it("is played through, written once, and leads on to the flagship", () => {
-    const { s, said } = play(home(), 1, 2, 1, 1), c = s.now();
+    const { s, said } = play(home(), 1, 3, 1, 1), c = s.now();
     expect(said.join("\n")).toMatch(/Fountain, Plymouth Dock, the night of 21 October 1796/); expect(said.at(-1)).toMatch(/ABOARD THE FLAGSHIP|THE SUMMONS/);
     expect(c.path[0]).toBe("flagship"); expect(c.talk).toBeUndefined(); expect(c.ashby).toBe("flag");
     expect(c.log.events.filter((e) => e.kind === "inn")).toHaveLength(1); expect(c.log.events.find((e) => e.kind === "inn")!.facts).toMatchObject({ end: "flag" });
     expect(faultsIn(c)).toEqual([]);
   });
-  it("refused and kept, he thinks the less of the captain, and is still aboard", () => {
-    const { s } = play(home(), 1, 3, 3, 3), c = s.now();
-    expect(c.ashby).toBe("hurt"); expect(regard(c)).toBe(regard(home()) - 2); expect(personIn(c, "first-lieutenant")!.short).toBe("Mr Ashby");
+  it("refused, he says nothing of what he will do, thinks the less of the captain, and is still aboard", () => {
+    const { s } = play(home(), 1, 4, 1, 4), c = s.now();
+    expect(c.ashby).toBe("slips"); expect(regard(c)).toBe(regard(home()) - 2); expect(personIn(c, "first-lieutenant")!.short).toBe("Mr Ashby");
   });
   it("is kept as far as it has gone, and taken up again there", () => {
     const s = store(home()), a = openCareer(s).flow; flowLine(a, ""); flowLine(a, "1");

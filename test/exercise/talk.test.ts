@@ -354,7 +354,7 @@ describe("the captain's own words, by a reader", () => {
   });
   it("read by rule: a threat, a refusal, a thing put off that is advice, and what cannot be placed", () => {
     const base = trial.find((l) => l.a.act.choice === "advises")!.a;
-    const one = (act: Act, p: number, push: Push, q: number, harsh = 0, words = 0.9, about: Topic = "money", b = 0.9) =>
+    const one = (act: Exclude<Act, "frees" | "weighs">, p: number, push: Push, q: number, harsh = 0, words = 0.9, about: Topic = "money", b = 0.9) =>
       readingOf({ act: { choice: act, probabilities: { ...base.act.probabilities, [act]: p } }, push: { choice: push, probabilities: { ...base.push.probabilities, [push]: q } }, about: { choice: about, probabilities: { ...base.about.probabilities, [about]: b } }, harsh, words });
     expect(one("criticises", 0.9, "none", 1, 0.6).reading.act).toBe("threatens");
     expect(one("advises", 0.9, "step", 1, 0.77).reading).toMatchObject({ act: "advises", push: "step" });

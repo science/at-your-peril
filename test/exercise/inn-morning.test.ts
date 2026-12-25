@@ -1,7 +1,7 @@
 /** The morning after the inn (T210): Sir Edmund asks about Mr Ashby by what was settled there, and never as if nothing had been. */
 import { describe, expect, it } from "vitest";
 import { BOOKS } from "../../src/exercise/books/index.ts";
-import { newCareer, type Career } from "../../src/exercise/career.ts";
+import { newCareer, personIn, type Career } from "../../src/exercise/career.ts";
 import { faultsIn, happened } from "../../src/exercise/career-log.ts";
 import { beginIn, careerAfter, frameOf, say, sayingsOf } from "../../src/exercise/lightbox.ts";
 import type { Outcome } from "../../src/exercise/missions.ts";
@@ -26,10 +26,14 @@ describe("Sir Edmund, the morning after", () => {
     }
   });
   it("does not offer the captain a way to break his word", () => { expect(visit(after("flag")).offered).not.toMatch(/wants another year|cannot spare/); });
-  it("has heard that he stays, and asks what he was promised", () => { const v = visit(after("stay")); expect(v.told).toMatch(/wanted where he is/); expect(v.told).not.toMatch(STALE); expect(v.told).not.toMatch(/give him that name/); });
-  it("has heard that he cannot be spared, and asks by whom", () => {
-    const v = visit(after("hurt"), "spares"); expect(v.told).toMatch(/cannot be spared[\s\S]*By whom\?/); expect(v.told).not.toMatch(STALE);
-    expect(visit(after("hurt"), "spares").p.counts.opinion).toBeLessThan(visit(after("flag"), "recommends").p.counts.opinion!);
+  it("has heard that he stays, and asks what he was promised; and the captain left it to him", () => { const v = visit(after("stay")); expect(v.told).toMatch(/wanted where he is/); expect(v.offered).toMatch(/left it to him/); expect(v.offered).not.toMatch(/asked him whether he would stay/); expect(v.told).not.toMatch(STALE); expect(v.told).not.toMatch(/give him that name/); });
+  it("has given him the place on another man's word, when the captain leaned on him to stay; and it is here that the captain learns it", () => {
+    const v = visit(after("slips"), "spares"); expect(v.told).toMatch(/Pendarves was here[\s\S]*has your first lieutenant/); expect(v.told).not.toMatch(STALE); expect(faultsIn(v.c)).toEqual([]);
+    expect(v.p.counts.opinion).toBeLessThan(visit(after("flag"), "recommends").p.counts.opinion!);
+  });
+  it("reads a career in which he was refused, of the first build, in the same way", () => { expect(visit(after("hurt")).told).toMatch(/has your first lieutenant/); });
+  it("carries a good word said late to Mr Ashby, who thinks a little better of him for it", () => {
+    const him = (c: Career) => personIn(c, "first-lieutenant")!.regard; expect(him(visit(after("slips"), "belated").c)).toBe(him(visit(after("slips"), "pleads").c) + 1);
   });
   it("asks it after a day skipped as well, since the inn was played; and as he always did when it was not", () => {
     expect(visit(after("flag", "skipped")).told).toMatch(/flag lieutenant/); expect(visit(after(null, "skipped")).told).not.toMatch(/flag lieutenant|first lieutenant\?/);

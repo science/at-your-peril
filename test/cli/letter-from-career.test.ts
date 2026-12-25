@@ -45,7 +45,7 @@ describe("the letter after the first command, in the career", () => {
     expect(c.evening).toBeUndefined(); expect(c.firstLetter).toMatchObject({ printed: "whole", reading: { credit: "people" } }); expect(c.gazetted).toHaveLength(1);
     expect(c.letters.map((l) => l.from)).toEqual(["Thomas Hale", "Admiral Sir Edmund Carrow"]); expect(c.letters[0]!.lines.join(" ")).toContain("The gun crews won this");
     expect(papers(c).join(" ").replace(/\s+/g, " ")).toMatch(/The gun crews won this.*your most obedient humble servant, Thomas Hale/);
-    const inn = await say(store, "1", "2", "1", "1"); expect(inn.text).toMatch(/recommend me to Sir Edmund.*THE SUMMONS/); expect(store.load()!.ashby).toBe("flag");
+    const inn = await say(store, "1", "3", "1", "1"); expect(inn.text).toMatch(/recommend me to Sir Edmund.*THE SUMMONS/); expect(store.load()!.ashby).toBe("flag");
     const later = await say(store, "", ...Array<string>(6).fill("1"), "", "");
     expect(later.text).toMatch(/YOUR ORDERS.*THE GAZETTE.*read out on the forecastle.*THE PRIZE AGENT/); expect(later.text).not.toMatch(/THE LETTERS/);
     for (const l of [...r.out, ...later.out, ...papers(c)]) expect(l.length, l).toBeLessThanOrEqual(100);

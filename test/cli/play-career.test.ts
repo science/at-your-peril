@@ -41,7 +41,7 @@ describe("the career at the command line (T78)", () => {
     // Skipped: the par letter, and the summons; the scenes' choices as in the demo.
     expect(await run("say", "hale", "2")).toMatch(/skipped, and counted as par[\s\S]*great satisfaction[\s\S]*The Fountain, Plymouth Dock/);
     // Mr Ashby at the inn (T210), half of it at one call and the rest at the next.
-    expect(await run("say", "hale", "1", "2")).toMatch(/Thank you, sir/);
+    expect(await run("say", "hale", "1", "3")).toMatch(/Thank you, sir/);
     expect(await run("look", "hale")).toMatch(/excellent first lieutenant/);
     expect(await run("say", "hale", "1", "1")).toMatch(/THE SUMMONS/);
     expect(await run("look", "hale")).toMatch(/THE SUMMONS/);

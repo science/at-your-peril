@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Answers, Questions } from "../../src/core/questions.ts";
 import { newCareer } from "../../src/exercise/career.ts";
 import { bodyOf, cellsOf, clerks, countsTheKilled, CUTS, fairly, guardAsked, letterAsked, namedIn, nearest, readLetter, saidOf, unsendable, wantsIn, type LetterAnswers, type Said } from "../../src/exercise/letter.ts";
-import { aboard, answerTo, effectsOf, springOf, mattersOf, printed, wordingsOf, type LetterDay, type LetterReading, type Matter } from "../../src/exercise/letter-words.ts";
+import { aboard, answerTo, effectsOf, mattersOf, printed, wordingsOf, type LetterDay, type LetterReading, type Matter } from "../../src/exercise/letter-words.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
 import { DAY, DAYS } from "../support/letter-days.ts";
 
@@ -141,15 +141,12 @@ describe("Sir Edmund's answer", () => {
     expect(aboard(r, DAYS.costly, c).join(" ")).toMatch(/careful since to call you sir/);
     expect(effectsOf(r, DAYS.costly)).toContainEqual({ regard: "first-lieutenant", by: -2 });
   });
-  it("sends Mr Ashby's name up, or will not, and tells which to whoever comes after", () => {
-    const r: LetterReading = { manner: "plain", credit: "people", fault: "clear", dead: "nobody", asked: "ashby", praised: [], length: 60 };
-    const good = { ...DAYS.costly, verdict: "par" as const }, poor = { ...DAYS.costly, verdict: "nothing" as const };
-    expect(answerTo(r, good, c).paragraphs.join(" ")).toMatch(/a ship of your own since the beginning of the month/); expect(answerTo(r, good, c).paragraphs.join(" ")).not.toMatch(/their Lordships with mine|before the new year/);
-    // The clerk does not offer it, and nothing comes of it but the refusal (the user, 2026-12-23 and 24).
+  it("passes over a step asked for Mr Ashby: the clerk does not offer it, and written in his own words nobody remarks on it (the user, 2026-12-24)", () => {
+    const r: LetterReading = { manner: "plain", credit: "people", fault: "clear", dead: "nobody", asked: "ashby", praised: [], length: 60 }, good = { ...DAYS.costly, verdict: "par" as const };
+    const told = (x: Partial<LetterReading>) => { const a = answerTo({ ...r, ...x }, good, c); return [...a.paragraphs, a.postscript ?? ""].join(" "); };
+    for (const x of [{}, { credit: "self" as const }, { wants: ["ashby" as const] }]) { expect(told(x)).not.toMatch(/Ashby|\bstep\b|undefined/); expect(answerTo({ ...r, ...x }, good, c).paragraphs.every(Boolean)).toBe(true); }
+    expect(told({ asked: "people", wants: ["ashby", "surgeon", "wounded"] })).toBe(told({ asked: "people", wants: ["surgeon", "wounded"] }));
     expect(wordingsOf("ask", good, c).map((w) => w.gist).join(" ")).not.toMatch(/Ashby/); expect(wordingsOf("ask", good, c).map((w) => w.reads.asked)).toEqual(["nothing", "people", "ship"]); expect(JSON.stringify(effectsOf(r, good))).not.toMatch(/asked a step/);
-    expect([springOf(r, good), springOf(r, poor), springOf({ ...r, asked: "ship" }, good)]).toEqual(["refused", "refused", undefined]);
-    // Asked for with other things, the admiral answers two, and no more.
-    expect([springOf({ ...r, asked: "people", wants: ["surgeon", "ashby"] }, good), springOf({ ...r, wants: ["surgeon", "wounded", "ashby"] }, good)]).toEqual(["refused", undefined]);
   });
   it("can be reached in every cell from what Jev may answer", () => {
     const got = new Set<string>(), own = letter(DAY, Object.fromEntries(mattersOf(DAY).map((m) => [m, "In my own words."])));

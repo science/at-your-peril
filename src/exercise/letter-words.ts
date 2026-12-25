@@ -325,8 +325,8 @@ const ofTheDead = (r: LetterReading, d: LetterDay) => (r.count !== undefined ? M
 
 export const ASK_PARTS: Record<Asked, (d: LetterDay, c: Career, r: LetterReading) => string> = {
   nothing: (_d, _c, r) => (r.manner === "humble" ? "" : "You ask for nothing, which I have remarked."),
-  // Refused, and once: he is himself newly made, and is not listened to upon it (the user, 2026-12-23).
-  ashby: (_d, c) => `You ask a step for ${short(c, "first-lieutenant")}. You have had a ship of your own since the beginning of the month, Captain, and it is early to be giving them away.`,
+  // Passed over: it is for the inn that night, and the clerk does not offer it (the user, 2026-12-24).
+  ashby: () => "",
   ship: (d) => (good(d) ? "The yard has my order to be quick with you. The men you must find as everybody finds them." : "The yard will take you in your turn."),
   people: (d) => (d.killed
     ? "Send me the names of the widows, and of the mothers where there is no wife, with their parishes. There is a bounty for them, and it is slow. It is less slow when I ask about it."
@@ -340,19 +340,14 @@ export const WANT_PARTS: Record<Want, (d: LetterDay, c: Career) => string> = {
   wounded: () => "Your wounded go to the hospital at Stonehouse, by my order, and will be fed there as if somebody had asked.",
   families: (d, c) => ASK_PARTS.people({ ...d, killed: Math.max(1, d.killed) }, c, {} as LetterReading),
   cruise: () => "You ask to be sent out again. It is the only thing in the letter that will cost the King nothing, and you shall have it as soon as she will swim.",
-  ashby: (d, c) => ASK_PARTS.ashby(d, c, {} as LetterReading),
+  ashby: () => "",
   rest: () => "You may have a fortnight in port. You will find that the people are more tired at the end of it.",
 };
 /** Two of the things he asked for, and no more: he was not writing to his uncle. */
 function asking(r: LetterReading, d: LetterDay, c: Career): string {
-  const wants = r.wants?.length ? r.wants : null;
+  const wants = r.wants?.length ? r.wants.filter((w) => w !== "ashby") : null;
   return wants ? wants.slice(0, 2).map((w) => WANT_PARTS[w](d, c)).join(" ") + (wants.length > 2 ? " For the rest of it, you must ask again when you have been longer in command." : "") : ASK_PARTS[r.asked](d, c, r);
 }
-
-/** His first lieutenant's step, if he asked for it and was answered: always refused him now; "sent" is of the talk for later in the game (talk-words.ts). */
-export type Spring = "sent" | "refused";
-export const springOf = (r: LetterReading, _d: LetterDay): Spring | undefined =>
-  (r.wants?.length ? r.wants.slice(0, 2).includes("ashby") : r.asked === "ashby") ? "refused" : undefined;
 
 /** Of the officers he finds fault with, by name and to an admiral. Where he has laid the day's fault on somebody that part says it. */
 function scolding(r: LetterReading, c: Career): string {
@@ -369,8 +364,6 @@ export const POSTSCRIPTS: { id: string; when: (r: LetterReading, d: LetterDay) =
     words: () => "I have looked in the list for a larger ship, and find we have only the ones we have." },
   { id: "luck-and-humble", when: (r, d) => r.credit === "fortune" && r.manner === "humble" && good(d),
     words: () => "It is possible you are good at this. You had better get used to the idea before the French do." },
-  { id: "credit-and-step", when: (r, d) => r.asked === "ashby" && r.credit === "self" && good(d),
-    words: () => "You ask a step for an officer, and tell me nothing he did. I have had to take him on trust. So, I imagine, does he." },
 ];
 
 export interface Answer { paragraphs: string[]; postscript?: string; }

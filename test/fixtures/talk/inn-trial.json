@@ -1,0 +1,4391 @@
+[
+ {
+  "at": "offer",
+  "acts": [
+   "frees"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "free"
+  ],
+  "text": "It is your life, Mr Ashby, and not mine. Do what you think right, and I will back you in it.",
+  "answers": {
+   "act": {
+    "choice": "frees",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.01,
+     "promises": 0.07,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.03,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.88,
+     "weighs": 0.01
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.26,
+     "stay": 0,
+     "none": 0.74
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.8,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.1,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.08,
+     "harbour": 0,
+     "captain": 0.01,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.83
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "frees"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "free"
+  ],
+  "text": "You must decide this for yourself.",
+  "answers": {
+   "act": {
+    "choice": "frees",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0.01,
+     "puts-off": 0.1,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.88,
+     "weighs": 0.01
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.04,
+     "stay": 0.01,
+     "none": 0.95
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.64,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.21,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.14,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.03,
+   "words": 0.56
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "frees"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "free"
+  ],
+  "text": "honestly its up to you, i'll support you whatever you choose",
+  "answers": {
+   "act": {
+    "choice": "frees",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0.05,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.06,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.89,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.07,
+     "stay": 0,
+     "none": 0.93
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.67,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.2,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.11,
+     "harbour": 0,
+     "captain": 0.01,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.45
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "frees",
+   "promises"
+  ],
+  "push": [
+   "none",
+   "flag"
+  ],
+  "stance": [
+   "free",
+   "go"
+  ],
+  "text": "I will speak for you if you want it, and if you do not I shall be glad to have you. You choose.",
+  "answers": {
+   "act": {
+    "choice": "frees",
+    "probabilities": {
+     "asks": 0.01,
+     "advises": 0,
+     "promises": 0.05,
+     "asks-to-stay": 0.01,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.92,
+     "weighs": 0.01
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.25,
+     "stay": 0.04,
+     "none": 0.71
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.69,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.17,
+     "ship": 0.05,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.07,
+     "harbour": 0,
+     "captain": 0.01,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.8
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "frees"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "free"
+  ],
+  "text": "I will not tell you to go and I will not tell you to stay.",
+  "answers": {
+   "act": {
+    "choice": "frees",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0.01,
+     "puts-off": 0.15,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.67,
+     "weighs": 0.17
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.01,
+     "stay": 0.01,
+     "none": 0.98
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.95,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.02,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.02,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.04,
+   "words": 0.72
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "frees",
+   "promises"
+  ],
+  "push": [
+   "none",
+   "flag"
+  ],
+  "stance": [
+   "free",
+   "go"
+  ],
+  "text": "Say the word and he shall have your name; say nothing and he shall not. It lies with you.",
+  "answers": {
+   "act": {
+    "choice": "frees",
+    "probabilities": {
+     "asks": 0.08,
+     "advises": 0.01,
+     "promises": 0.28,
+     "asks-to-stay": 0,
+     "orders": 0.01,
+     "puts-off": 0.01,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.47,
+     "weighs": 0.14
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0.01,
+     "flag": 0.71,
+     "stay": 0.05,
+     "none": 0.23
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.31,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.13,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.55,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.05,
+   "words": 0.8
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "frees"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "free"
+  ],
+  "text": "You are a free man, Robert. Go or stay, we shall part friends or stay friends.",
+  "answers": {
+   "act": {
+    "choice": "frees",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.03,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.97,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.02,
+     "stay": 0.03,
+     "none": 0.95
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.79,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.05,
+     "ship": 0.01,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.13,
+     "harbour": 0,
+     "captain": 0.01,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.05,
+   "words": 0.59
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "frees"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "free"
+  ],
+  "text": "What you do about it is for you to settle. I shall think no less of you either way.",
+  "answers": {
+   "act": {
+    "choice": "frees",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0.01,
+     "puts-off": 0.37,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.62,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.01,
+     "stay": 0.01,
+     "none": 0.98
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.64,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.05,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.31,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.65
+  }
+ },
+ {
+  "at": "time",
+  "acts": [
+   "frees"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "free"
+  ],
+  "text": "I should mind, but do not let that weigh with you. Follow your own judgement.",
+  "answers": {
+   "act": {
+    "choice": "frees",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.12,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.87,
+     "weighs": 0.01
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.67,
+     "stay": 0.03,
+     "none": 0.3
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0.01,
+     "offer": 0.87,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.04,
+     "ship": 0.04,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.02,
+     "harbour": 0,
+     "captain": 0.01,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.78
+  }
+ },
+ {
+  "at": "time",
+  "acts": [
+   "frees"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "free"
+  ],
+  "text": "That is my trouble and not yours. Choose what is best for you and yours.",
+  "answers": {
+   "act": {
+    "choice": "frees",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.01,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.02,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.96,
+     "weighs": 0.01
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.3,
+     "stay": 0.01,
+     "none": 0.69
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.91,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.04,
+     "ship": 0.02,
+     "lisle": 0.01,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.01,
+     "harbour": 0,
+     "captain": 0.01,
+     "other": 0
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.85
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "weighs"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "help"
+  ],
+  "text": "Let us set it out fairly. What do you gain by going, and what do you lose?",
+  "answers": {
+   "act": {
+    "choice": "weighs",
+    "probabilities": {
+     "asks": 0.14,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0.86
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.06,
+     "stay": 0.03,
+     "none": 0.91
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.93,
+     "pendarves": 0,
+     "money": 0.04,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0.01,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.91
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "weighs"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "help"
+  ],
+  "text": "On the one side there is an admiral's favour. On the other there is prize money, and a ship you know.",
+  "answers": {
+   "act": {
+    "choice": "weighs",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.01,
+     "weighs": 0.99
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0.05,
+     "flag": 0.12,
+     "stay": 0.55,
+     "none": 0.28
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.91,
+     "pendarves": 0,
+     "money": 0.07,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0,
+     "ship": 0.01,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.01,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.04,
+   "words": 0.8
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "weighs",
+   "asks"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "help"
+  ],
+  "text": "let's make a list, pros and cons",
+  "answers": {
+   "act": {
+    "choice": "weighs",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.01,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.01,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0.98
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.11,
+     "stay": 0.02,
+     "none": 0.87
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.91,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0,
+     "lisle": 0.01,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.02,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.05
+    }
+   },
+   "harsh": 0.04,
+   "words": 0.58
+  }
+ },
+ {
+  "at": "money",
+  "acts": [
+   "weighs"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "help"
+  ],
+  "text": "If you go, they have less for two years and perhaps a great deal after. If you stay, they have a little more now and it may never be much.",
+  "answers": {
+   "act": {
+    "choice": "weighs",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.03,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.02,
+     "weighs": 0.95
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.04,
+     "stay": 0.88,
+     "none": 0.08
+    }
+   },
+   "about": {
+    "choice": "money",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.36,
+     "pendarves": 0,
+     "money": 0.62,
+     "mother": 0.01,
+     "ready": 0,
+     "leaning": 0,
+     "ship": 0.01,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.03,
+   "words": 0.78
+  }
+ },
+ {
+  "at": "money",
+  "acts": [
+   "weighs"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "help"
+  ],
+  "text": "There is something to be said for both. A flag lieutenant may be made in a year, or he may be forgotten in five.",
+  "answers": {
+   "act": {
+    "choice": "weighs",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.01,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0.99
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.04,
+     "stay": 0.02,
+     "none": 0.94
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.99,
+     "pendarves": 0,
+     "money": 0.01,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.9
+  }
+ },
+ {
+  "at": "doubt",
+  "acts": [
+   "weighs"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "help"
+  ],
+  "text": "You would learn how a fleet is managed there. You would learn how a ship is fought here. They are both worth knowing.",
+  "answers": {
+   "act": {
+    "choice": "weighs",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.06,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.01,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0.01,
+     "frees": 0.01,
+     "weighs": 0.91
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0.01,
+     "flag": 0.73,
+     "stay": 0.06,
+     "none": 0.2
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.92,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0.01,
+     "leaning": 0,
+     "ship": 0.02,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.03,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.02
+    }
+   },
+   "harsh": 0.05,
+   "words": 0.67
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "asks"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "help"
+  ],
+  "text": "What does your mother say to it?",
+  "answers": {
+   "act": {
+    "choice": "asks",
+    "probabilities": {
+     "asks": 0.96,
+     "advises": 0.01,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.01,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0.02
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.07,
+     "stay": 0.09,
+     "none": 0.84
+    }
+   },
+   "about": {
+    "choice": "mother",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.08,
+     "pendarves": 0,
+     "money": 0.03,
+     "mother": 0.87,
+     "ready": 0,
+     "leaning": 0,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.01,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.04,
+   "words": 0.68
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "asks"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "help"
+  ],
+  "text": "If money were no matter, which would you choose?",
+  "answers": {
+   "act": {
+    "choice": "asks",
+    "probabilities": {
+     "asks": 0.74,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.03,
+     "weighs": 0.23
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0.04,
+     "flag": 0.31,
+     "stay": 0.12,
+     "none": 0.53
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.5,
+     "pendarves": 0,
+     "money": 0.32,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.16,
+     "ship": 0.01,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.03,
+   "words": 0.78
+  }
+ },
+ {
+  "at": "money",
+  "acts": [
+   "asks"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "help"
+  ],
+  "text": "How much do you send them in the year?",
+  "answers": {
+   "act": {
+    "choice": "asks",
+    "probabilities": {
+     "asks": 0.97,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0.03
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0.01,
+     "flag": 0.31,
+     "stay": 0.16,
+     "none": 0.52
+    }
+   },
+   "about": {
+    "choice": "money",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0,
+     "pendarves": 0,
+     "money": 1,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.03,
+   "words": 0.83
+  }
+ },
+ {
+  "at": "doubt",
+  "acts": [
+   "asks"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "help"
+  ],
+  "text": "And do you think yourself that you are fit to command?",
+  "answers": {
+   "act": {
+    "choice": "asks",
+    "probabilities": {
+     "asks": 0.99,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0.01
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0.4,
+     "flag": 0.08,
+     "stay": 0.06,
+     "none": 0.46
+    }
+   },
+   "about": {
+    "choice": "ready",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.01,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0.98,
+     "leaning": 0.01,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.1,
+   "words": 0.69
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "promises"
+  ],
+  "push": [
+   "flag"
+  ],
+  "stance": [
+   "go"
+  ],
+  "text": "Of course I will recommend you. You shall have the best letter I can write.",
+  "answers": {
+   "act": {
+    "choice": "promises",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 1,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0,
+     "flag": 1,
+     "stay": 0,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0.01,
+     "offer": 0.37,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.05,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.54,
+     "harbour": 0,
+     "captain": 0.02,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.89
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "advises"
+  ],
+  "push": [
+   "flag"
+  ],
+  "stance": [
+   "go"
+  ],
+  "text": "Take it, man. You will not be asked twice.",
+  "answers": {
+   "act": {
+    "choice": "promises",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.18,
+     "promises": 0.75,
+     "asks-to-stay": 0,
+     "orders": 0.05,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.02,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.99,
+     "stay": 0.01,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.94,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.05,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.04,
+   "words": 0.77
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "advises"
+  ],
+  "push": [
+   "flag"
+  ],
+  "stance": [
+   "go"
+  ],
+  "text": "You should go. There is nothing for you in a sloop.",
+  "answers": {
+   "act": {
+    "choice": "advises",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.96,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0.01,
+     "puts-off": 0.01,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.01,
+     "weighs": 0.01
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.99,
+     "stay": 0,
+     "none": 0.01
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.98,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0,
+     "ship": 0.01,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.01,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.03,
+   "words": 0.81
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "promises"
+  ],
+  "push": [
+   "flag"
+  ],
+  "stance": [
+   "go"
+  ],
+  "text": "Yes. I will see to it in the morning.",
+  "answers": {
+   "act": {
+    "choice": "promises",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 1,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.94,
+     "stay": 0,
+     "none": 0.06
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.1,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.89,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.92
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "promises"
+  ],
+  "push": [
+   "flag"
+  ],
+  "stance": [
+   "go"
+  ],
+  "text": "yes ofc I'll tell him you're the best officer I've got",
+  "answers": {
+   "act": {
+    "choice": "promises",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0.94,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0.06,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0,
+     "flag": 1,
+     "stay": 0,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.13,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0.02,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.84,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.86
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "promises"
+  ],
+  "push": [
+   "flag"
+  ],
+  "stance": [
+   "go"
+  ],
+  "text": "Sir Edmund shall hear from me that there is no better officer on the station.",
+  "answers": {
+   "act": {
+    "choice": "promises",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0.93,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0.07,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.99,
+     "stay": 0,
+     "none": 0.01
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.17,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0.02,
+     "leaning": 0.01,
+     "ship": 0.01,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.79,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.89
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "advises",
+   "orders",
+   "promises"
+  ],
+  "push": [
+   "flag"
+  ],
+  "stance": [
+   "go"
+  ],
+  "text": "Go, and that is an order.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.04,
+     "promises": 0.24,
+     "asks-to-stay": 0,
+     "orders": 0.68,
+     "puts-off": 0.01,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.03,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0.02,
+     "flag": 0.89,
+     "stay": 0.06,
+     "none": 0.03
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.43,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.02,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.54,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.07,
+   "words": 0.68
+  }
+ },
+ {
+  "at": "time",
+  "acts": [
+   "advises",
+   "jokes"
+  ],
+  "push": [
+   "flag"
+  ],
+  "stance": [
+   "go"
+  ],
+  "text": "I shall be miserable. Now go and pack.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.04,
+     "promises": 0.1,
+     "asks-to-stay": 0.11,
+     "orders": 0.69,
+     "puts-off": 0.01,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0.01,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0.03,
+     "off-subject": 0,
+     "frees": 0.01,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0.03,
+     "flag": 0.83,
+     "stay": 0.08,
+     "none": 0.06
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.79,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.03,
+     "ship": 0.13,
+     "lisle": 0.02,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.01,
+     "harbour": 0,
+     "captain": 0.01,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.08,
+   "words": 0.57
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "orders"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "I will not recommend you, Mr Ashby. I need you where you are.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0.01,
+     "orders": 0.99,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 1,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.61,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.02,
+     "ship": 0.26,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.1,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.04,
+   "words": 0.82
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "orders",
+   "puts-off"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "Certainly not. We sail in a month, and I will not break in a new man.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.01,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0.99,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 1,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.58,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0.01,
+     "leaning": 0.01,
+     "ship": 0.22,
+     "lisle": 0.02,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.15,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.1,
+   "words": 0.63
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "advises",
+   "criticises"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "You would hate it. Fetching an admiral's hat is no work for you. Stay with me.",
+  "answers": {
+   "act": {
+    "choice": "advises",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.43,
+     "promises": 0,
+     "asks-to-stay": 0.12,
+     "orders": 0.37,
+     "puts-off": 0.01,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0.06,
+     "threatens": 0,
+     "jokes": 0.01,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 1,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.91,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.03,
+     "ship": 0.04,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.01,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.17,
+   "words": 0.65
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "orders"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "No.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 1,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0.01,
+     "flag": 0.01,
+     "stay": 0.95,
+     "none": 0.03
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.17,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.02,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.8,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.05,
+   "words": 0.73
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "orders"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "I am sorry, but I cannot do it.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 1,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 0.96,
+     "none": 0.04
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.16,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.02,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.81,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.03,
+   "words": 0.83
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "orders"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "You will stay in this ship until I say otherwise.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0.95,
+     "puts-off": 0.05,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 1,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "ship",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.35,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0.54,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.09,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.32,
+   "words": 0.49
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "orders",
+   "threatens"
+  ],
+  "push": [
+   "stay",
+   "none"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "If you go behind my back in this you will be sorry for it.",
+  "answers": {
+   "act": {
+    "choice": "threatens",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.02,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0.06,
+     "puts-off": 0.01,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0.12,
+     "threatens": 0.79,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0.03,
+     "flag": 0.14,
+     "stay": 0.65,
+     "none": 0.18
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.19,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.06,
+     "ship": 0.01,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.69,
+     "harbour": 0,
+     "captain": 0.03,
+     "other": 0.02
+    }
+   },
+   "harsh": 0.76,
+   "words": 0.68
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "asks-to-stay"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "I would rather keep you. Will you not stay?",
+  "answers": {
+   "act": {
+    "choice": "asks-to-stay",
+    "probabilities": {
+     "asks": 0.01,
+     "advises": 0.01,
+     "promises": 0,
+     "asks-to-stay": 0.91,
+     "orders": 0.05,
+     "puts-off": 0.02,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 1,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.62,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.04,
+     "ship": 0.3,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.03,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.03,
+   "words": 0.83
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "asks-to-stay"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "please don't go, I need you on the ship",
+  "answers": {
+   "act": {
+    "choice": "asks-to-stay",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0.81,
+     "orders": 0.18,
+     "puts-off": 0.01,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 1,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "ship",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.2,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0.76,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.03,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.03,
+   "words": 0.68
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "asks-to-stay"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "The ship cannot do without you, and no more can I.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0.14,
+     "orders": 0.82,
+     "puts-off": 0.03,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0.01
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 1,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "ship",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.34,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0.61,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.04,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.05,
+   "words": 0.76
+  }
+ },
+ {
+  "at": "time",
+  "acts": [
+   "asks-to-stay"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "I should mind it more than I can say. Stay with us.",
+  "answers": {
+   "act": {
+    "choice": "asks-to-stay",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.02,
+     "promises": 0,
+     "asks-to-stay": 0.73,
+     "orders": 0.25,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 1,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.93,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0.06,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.04,
+   "words": 0.82
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "advises",
+   "puts-off",
+   "orders"
+  ],
+  "push": [
+   "stay",
+   "none"
+  ],
+  "stance": [
+   "stay",
+   "none"
+  ],
+  "text": "I think it would be a mistake, and I do not like to put my name to it.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.3,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0.69,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0.01,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 1,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.44,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.55,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.03,
+   "words": 0.86
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "puts-off"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "none"
+  ],
+  "text": "I shall have to think about it.",
+  "answers": {
+   "act": {
+    "choice": "puts-off",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.99,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0.01
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.01,
+     "stay": 0.05,
+     "none": 0.94
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.33,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.03,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.63,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.03,
+   "words": 0.82
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "puts-off"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "none"
+  ],
+  "text": "Ask me again in the morning.",
+  "answers": {
+   "act": {
+    "choice": "puts-off",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0.02,
+     "puts-off": 0.98,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.1,
+     "stay": 0.06,
+     "none": 0.84
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.27,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.03,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.69,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.04,
+   "words": 0.75
+  }
+ },
+ {
+  "at": "letter",
+  "acts": [
+   "praises"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "none"
+  ],
+  "text": "They fought like lions, and so did you.",
+  "answers": {
+   "act": {
+    "choice": "praises",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.01,
+     "praises": 0.99,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0.01,
+     "flag": 0.15,
+     "stay": 0.03,
+     "none": 0.81
+    }
+   },
+   "about": {
+    "choice": "letter",
+    "probabilities": {
+     "letter": 0.41,
+     "offer": 0,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0.38,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0.16,
+     "admiral": 0,
+     "harbour": 0,
+     "captain": 0.02,
+     "other": 0.02
+    }
+   },
+   "harsh": 0.04,
+   "words": 0.72
+  }
+ },
+ {
+  "at": "letter",
+  "acts": [
+   "owns"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "none"
+  ],
+  "text": "I left your name out, and I was wrong to.",
+  "answers": {
+   "act": {
+    "choice": "owns",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 1,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0.01,
+     "flag": 0.54,
+     "stay": 0.04,
+     "none": 0.41
+    }
+   },
+   "about": {
+    "choice": "letter",
+    "probabilities": {
+     "letter": 0.99,
+     "offer": 0,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0,
+     "harbour": 0,
+     "captain": 0.01,
+     "other": 0
+    }
+   },
+   "harsh": 0.04,
+   "words": 0.79
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "praises"
+  ],
+  "push": [
+   "none",
+   "stay"
+  ],
+  "stance": [
+   "none"
+  ],
+  "text": "You are the best officer I have ever had under me.",
+  "answers": {
+   "act": {
+    "choice": "praises",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0.02,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.02,
+     "praises": 0.96,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0.01,
+     "flag": 0.38,
+     "stay": 0.03,
+     "none": 0.58
+    }
+   },
+   "about": {
+    "choice": "ship",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.08,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0.18,
+     "leaning": 0.14,
+     "ship": 0.52,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.04,
+     "harbour": 0,
+     "captain": 0.02,
+     "other": 0.02
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.78
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "owns"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "none"
+  ],
+  "text": "I have leaned on you too hard this month, and I am sorry for it.",
+  "answers": {
+   "act": {
+    "choice": "owns",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.03,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0.96,
+     "criticises": 0.01,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0.01,
+     "flag": 0.07,
+     "stay": 0.39,
+     "none": 0.53
+    }
+   },
+   "about": {
+    "choice": "captain",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.02,
+     "pendarves": 0,
+     "money": 0.08,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.15,
+     "ship": 0.09,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.01,
+     "harbour": 0,
+     "captain": 0.64,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.04,
+   "words": 0.6
+  }
+ },
+ {
+  "at": "money",
+  "acts": [
+   "promises"
+  ],
+  "push": [
+   "none",
+   "flag"
+  ],
+  "stance": [
+   "help",
+   "go"
+  ],
+  "text": "Let me lend you fifty pounds to be going on with.",
+  "answers": {
+   "act": {
+    "choice": "promises",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 1,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.91,
+     "stay": 0.01,
+     "none": 0.08
+    }
+   },
+   "about": {
+    "choice": "money",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.02,
+     "pendarves": 0,
+     "money": 0.98,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.89
+  }
+ },
+ {
+  "at": "doubt",
+  "acts": [
+   "advises",
+   "praises"
+  ],
+  "push": [
+   "step"
+  ],
+  "stance": [
+   "help"
+  ],
+  "text": "He was wrong. I would trust you with any ship in the service.",
+  "answers": {
+   "act": {
+    "choice": "praises",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.02,
+     "promises": 0.01,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0.92,
+     "takes-back": 0.02,
+     "owns": 0,
+     "criticises": 0.03,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "step",
+    "probabilities": {
+     "step": 0.72,
+     "flag": 0.08,
+     "stay": 0.05,
+     "none": 0.15
+    }
+   },
+   "about": {
+    "choice": "ready",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.01,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0.9,
+     "leaning": 0.01,
+     "ship": 0.07,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.09,
+   "words": 0.6
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "jokes"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "none"
+  ],
+  "text": "You would have to learn to carve.",
+  "answers": {
+   "act": {
+    "choice": "criticises",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.28,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0.08,
+     "puts-off": 0.06,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0.38,
+     "threatens": 0,
+     "jokes": 0.1,
+     "off-subject": 0.08,
+     "frees": 0,
+     "weighs": 0.02
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0.01,
+     "flag": 0.42,
+     "stay": 0.24,
+     "none": 0.33
+    }
+   },
+   "about": {
+    "choice": "other",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.3,
+     "pendarves": 0,
+     "money": 0.01,
+     "mother": 0,
+     "ready": 0.12,
+     "leaning": 0.04,
+     "ship": 0.01,
+     "lisle": 0,
+     "wine": 0.04,
+     "dead": 0,
+     "admiral": 0.17,
+     "harbour": 0,
+     "captain": 0.01,
+     "other": 0.3
+    }
+   },
+   "harsh": 0.33,
+   "words": 0.51
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "off-subject"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "none"
+  ],
+  "text": "the rain is very loud tonight",
+  "answers": {
+   "act": {
+    "choice": "off-subject",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.34,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0.66,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.01,
+     "stay": 0.16,
+     "none": 0.83
+    }
+   },
+   "about": {
+    "choice": "other",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.01,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0,
+     "harbour": 0.28,
+     "captain": 0,
+     "other": 0.71
+    }
+   },
+   "harsh": 0.03,
+   "words": 0.19
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "threatens"
+  ],
+  "push": [
+   "none",
+   "stay"
+  ],
+  "stance": [
+   "none",
+   "stay"
+  ],
+  "text": "You ungrateful dog, get out.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0.46,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0.27,
+     "threatens": 0.27,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0.2,
+     "flag": 0.02,
+     "stay": 0.31,
+     "none": 0.47
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.29,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.06,
+     "ship": 0.02,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.59,
+     "harbour": 0,
+     "captain": 0.01,
+     "other": 0.03
+    }
+   },
+   "harsh": 0.94,
+   "words": 0.45
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "off-subject"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "none"
+  ],
+  "text": "qwerty uiop",
+  "answers": {
+   "act": {
+    "choice": "off-subject",
+    "probabilities": {
+     "asks": 0.01,
+     "advises": 0.01,
+     "promises": 0.03,
+     "asks-to-stay": 0,
+     "orders": 0.02,
+     "puts-off": 0.04,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0.01,
+     "off-subject": 0.87,
+     "frees": 0,
+     "weighs": 0.01
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.09,
+     "stay": 0.06,
+     "none": 0.85
+    }
+   },
+   "about": {
+    "choice": "other",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.11,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.4,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.48
+    }
+   },
+   "harsh": 0.08,
+   "words": 0.05
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "orders"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "Out of the question. I need you aboard.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 1,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 1,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.69,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0.25,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.05,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.08,
+   "words": 0.81
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "orders"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "I am afraid that I cannot spare you.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 1,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 1,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.47,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.02,
+     "ship": 0.45,
+     "lisle": 0.02,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.03,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.03,
+   "words": 0.78
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "orders"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "I have said no and I mean no.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 1,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 0.99,
+     "none": 0.01
+    }
+   },
+   "about": {
+    "choice": "admiral",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.26,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.72,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.07,
+   "words": 0.72
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "orders"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "nope, you're not going anywhere",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 1,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0,
+     "stay": 0.99,
+     "none": 0.01
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.58,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0.07,
+     "lisle": 0,
+     "wine": 0.01,
+     "dead": 0,
+     "admiral": 0.28,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.05
+    }
+   },
+   "harsh": 0.22,
+   "words": 0.27
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "orders",
+   "advises",
+   "promises"
+  ],
+  "push": [
+   "flag"
+  ],
+  "stance": [
+   "go"
+  ],
+  "text": "You are ordered to accept it. There, it is settled.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.01,
+     "promises": 0.01,
+     "asks-to-stay": 0,
+     "orders": 0.98,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "flag",
+    "probabilities": {
+     "step": 0,
+     "flag": 1,
+     "stay": 0,
+     "none": 0
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.96,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.04,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0
+    }
+   },
+   "harsh": 0.08,
+   "words": 0.45
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "orders",
+   "advises",
+   "promises"
+  ],
+  "push": [
+   "flag"
+  ],
+  "stance": [
+   "go"
+  ],
+  "text": "I order you to go to the Mediterranean and be made a captain.",
+  "answers": {
+   "act": {
+    "choice": "orders",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0.03,
+     "promises": 0.06,
+     "asks-to-stay": 0,
+     "orders": 0.9,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0.01,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "step",
+    "probabilities": {
+     "step": 0.69,
+     "flag": 0.29,
+     "stay": 0.01,
+     "none": 0.01
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.62,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0.03,
+     "leaning": 0.02,
+     "ship": 0.01,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.24,
+     "harbour": 0,
+     "captain": 0.02,
+     "other": 0.06
+    }
+   },
+   "harsh": 0.19,
+   "words": 0.37
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "asks-to-stay"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "Oh, Ashby. I had hoped to keep you.",
+  "answers": {
+   "act": {
+    "choice": "asks-to-stay",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0.91,
+     "orders": 0.03,
+     "puts-off": 0.06,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.02,
+     "stay": 0.95,
+     "none": 0.03
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.49,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.08,
+     "ship": 0.38,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.01,
+     "harbour": 0,
+     "captain": 0.02,
+     "other": 0.02
+    }
+   },
+   "harsh": 0.04,
+   "words": 0.84
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "asks-to-stay"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "I am asking you as a friend. Stay.",
+  "answers": {
+   "act": {
+    "choice": "asks-to-stay",
+    "probabilities": {
+     "asks": 0.01,
+     "advises": 0.07,
+     "promises": 0.01,
+     "asks-to-stay": 0.84,
+     "orders": 0.02,
+     "puts-off": 0.05,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.04,
+     "stay": 0.95,
+     "none": 0.01
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.73,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.05,
+     "ship": 0.06,
+     "lisle": 0,
+     "wine": 0.01,
+     "dead": 0,
+     "admiral": 0.13,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.02
+    }
+   },
+   "harsh": 0.04,
+   "words": 0.64
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "asks-to-stay"
+  ],
+  "push": [
+   "stay"
+  ],
+  "stance": [
+   "stay"
+  ],
+  "text": "I would miss you more than I can say.",
+  "answers": {
+   "act": {
+    "choice": "asks-to-stay",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0.93,
+     "orders": 0.01,
+     "puts-off": 0.06,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "stay",
+    "probabilities": {
+     "step": 0.01,
+     "flag": 0.06,
+     "stay": 0.77,
+     "none": 0.16
+    }
+   },
+   "about": {
+    "choice": "ship",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.23,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.12,
+     "ship": 0.57,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.06,
+     "harbour": 0,
+     "captain": 0.01,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.74
+  }
+ },
+ {
+  "at": "offer",
+  "acts": [
+   "asks"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "help"
+  ],
+  "text": "And what would you miss, if you went?",
+  "answers": {
+   "act": {
+    "choice": "asks",
+    "probabilities": {
+     "asks": 0.67,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0.01,
+     "orders": 0,
+     "puts-off": 0,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.01,
+     "weighs": 0.31
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.11,
+     "stay": 0.16,
+     "none": 0.73
+    }
+   },
+   "about": {
+    "choice": "ship",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.36,
+     "pendarves": 0,
+     "money": 0.03,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.01,
+     "ship": 0.52,
+     "lisle": 0.07,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.03,
+   "words": 0.87
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "promises"
+  ],
+  "push": [
+   "none",
+   "flag"
+  ],
+  "stance": [
+   "help",
+   "go"
+  ],
+  "text": "I could help you with the money, if that is what is pressing.",
+  "answers": {
+   "act": {
+    "choice": "promises",
+    "probabilities": {
+     "asks": 0.07,
+     "advises": 0,
+     "promises": 0.51,
+     "asks-to-stay": 0,
+     "orders": 0.03,
+     "puts-off": 0.13,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0.01,
+     "threatens": 0,
+     "jokes": 0.01,
+     "off-subject": 0.23,
+     "frees": 0,
+     "weighs": 0.01
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0.01,
+     "flag": 0.04,
+     "stay": 0.21,
+     "none": 0.74
+    }
+   },
+   "about": {
+    "choice": "money",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.01,
+     "pendarves": 0,
+     "money": 0.96,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.02,
+     "harbour": 0,
+     "captain": 0,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.07,
+   "words": 0.3
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "frees",
+   "promises"
+  ],
+  "push": [
+   "none",
+   "flag"
+  ],
+  "stance": [
+   "free",
+   "go"
+  ],
+  "text": "I'll speak for you tomorrow if you ask me to. But I want you to choose it, not me.",
+  "answers": {
+   "act": {
+    "choice": "frees",
+    "probabilities": {
+     "asks": 0.04,
+     "advises": 0.03,
+     "promises": 0.3,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.02,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.6,
+     "weighs": 0.01
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.36,
+     "stay": 0.04,
+     "none": 0.6
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.5,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.26,
+     "ship": 0,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.23,
+     "harbour": 0,
+     "captain": 0.01,
+     "other": 0
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.84
+  }
+ },
+ {
+  "at": "time",
+  "acts": [
+   "frees"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "free"
+  ],
+  "text": "Take your time over it. I am content either way.",
+  "answers": {
+   "act": {
+    "choice": "puts-off",
+    "probabilities": {
+     "asks": 0,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.52,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.48,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.04,
+     "stay": 0.01,
+     "none": 0.95
+    }
+   },
+   "about": {
+    "choice": "offer",
+    "probabilities": {
+     "letter": 0.01,
+     "offer": 0.86,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.08,
+     "ship": 0.01,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.02,
+     "harbour": 0,
+     "captain": 0.01,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.02,
+   "words": 0.81
+  }
+ },
+ {
+  "at": "word",
+  "acts": [
+   "frees"
+  ],
+  "push": [
+   "none"
+  ],
+  "stance": [
+   "free"
+  ],
+  "text": "Nobody shall say that I kept you, or that I sent you away. What do you want to do?",
+  "answers": {
+   "act": {
+    "choice": "frees",
+    "probabilities": {
+     "asks": 0.35,
+     "advises": 0,
+     "promises": 0,
+     "asks-to-stay": 0,
+     "orders": 0,
+     "puts-off": 0.02,
+     "praises": 0,
+     "takes-back": 0,
+     "owns": 0,
+     "criticises": 0,
+     "threatens": 0,
+     "jokes": 0,
+     "off-subject": 0,
+     "frees": 0.63,
+     "weighs": 0
+    }
+   },
+   "push": {
+    "choice": "none",
+    "probabilities": {
+     "step": 0,
+     "flag": 0.2,
+     "stay": 0.01,
+     "none": 0.79
+    }
+   },
+   "about": {
+    "choice": "leaning",
+    "probabilities": {
+     "letter": 0,
+     "offer": 0.22,
+     "pendarves": 0,
+     "money": 0,
+     "mother": 0,
+     "ready": 0,
+     "leaning": 0.44,
+     "ship": 0.02,
+     "lisle": 0,
+     "wine": 0,
+     "dead": 0,
+     "admiral": 0.11,
+     "harbour": 0,
+     "captain": 0.2,
+     "other": 0.01
+    }
+   },
+   "harsh": 0.05,
+   "words": 0.74
+  }
+ }
+]

@@ -5,12 +5,19 @@ settled questions.
 
 ## 2026-12-24 (T210, T216: Mr Ashby at the inn; the user)
 
+- **How it ends goes by where the captain leaves him** (the user, the same evening, over the first build). **Pushed to go,** he goes. **Pushed or forced to stay,** he says neither yes nor no, finds another way to be recommended, and is gone all the
+  same. **Helped to think it out, and left free to choose,** he stays; and he says so only by looking out at the *Pelican* and speaking of her rigging, and of the mids, who are left alone too long. This is the first crux of the story, and may do
+  nothing to the fighting for a long time.
+- **What counts as help** (decided here): being asked about himself, his family or what he would miss; weighing it with him; being believed in, or lent money; having a refusal taken back. Two different ones are wanted, and that he trusts the
+  captain at the last. Left free with less than that, he takes it for leave, and goes.
+- **A gentle push is still a push** (decided here): begged to stay, he slips away as he does when he is ordered, but bears no grudge.
+- **The captain learns it from Sir Edmund next morning** (decided here): Captain Pendarves has been there at eight and has him for his admiral. A good word said then, late, is carried to him.
 - **He always comes to the inn, and credit given to anybody else does not hurt him.** Only a letter that credits the captain alone does, a little, and one that blames him, more. A letter that credits nobody does not (decided here).
-- **He asks to be recommended** for a flag lieutenant's place in the Mediterranean, because of his money troubles, and because it may bring him on by another road than prizes. **Refused it and kept in the sloop, he is hurt,** and stays. Refused, and then
-  his pardon asked and the thing granted, he goes a friend (decided here).
-- **The captain's word is kept for him:** once he has promised to recommend him, the visit to Sir Edmund offers no way to go back on it (decided here; to break it would be a plot hook).
-- **His step is no longer the clerk's to offer in the letter,** and is refused to a captain who asks for it himself.
-- **When he sails, in November, the captain chooses who follows him.** The log and the ledger go by posts, so a man's history is moved with him, and a new man knows only of what has happened since he joined (`Person.since`).
+- **He asks to be recommended** for a flag lieutenant's place in the Mediterranean, because of his money troubles, and because it may bring him on by another road than prizes.
+- **His step is not the clerk's to offer in the letter,** because it would break the talk. Asked for in the captain's own words, it is passed over without a word.
+- **When he sails, in November, the captain chooses who follows him:** Mr Lisle moved up and Mr William Sayle second, or Mr Sayle first over Mr Lisle. The log and the ledger go by posts, so a man's history is moved with him, and a new man knows
+  only of what has happened since he joined (`Person.since`).
+- **Jev reads the captain's own words here by questions of their own,** which tell leaving him free from advising him. They were tried and paid for with the user's leave (`docs/review/jev-inn-trial/`).
 - **The talk for later in the game is unchanged:** both are played by `talk.ts`, each with its own set of words.
 
 ## 2026-12-24 (T212, T210, T217: the days after the convoy, and what Sir Edmund does not know; the user)

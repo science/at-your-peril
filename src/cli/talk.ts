@@ -58,7 +58,7 @@ export function chosen({ talk }: TalkAt, line: string): TalkAt {
   // An empty line shows him again where it stands.
   if (!s) return { talk };
   if (!/^\d+$/.test(s)) return { talk, stop: UNREAD };
-  return k >= 1 && k <= n ? { talk: choose(talk, k - 1) } : { talk, stop: `Say ${n === 3 ? "1, 2 or 3" : "1 or 2"}, or your own words.` };
+  return k >= 1 && k <= n ? { talk: choose(talk, k - 1) } : { talk, stop: `Say ${Array.from({ length: n - 1 }, (_, i) => i + 1).join(", ")} or ${n}, or your own words.` };
 }
 
 /** One line from the captain. */

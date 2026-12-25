@@ -4358,11 +4358,15 @@ plays it and writes it; `scene-server.ts` serves the page, by the level's own se
 - **Found, not mended:** the older scenes (letters, dockyard, Jersey) write each choice as it is made, and are begun again from their first page if the game is left in the middle, so that a choice can be made and written twice. A book is not.
 
 **T210 and T216, Mr Ashby at the inn, and who follows him (2026-12-24):** the step "inn" (`missions.ts`) comes before the flagship, and an older save waiting to see Sir Edmund is given it (`withInn`, `career.ts`).
-- `inn.ts` opens the talk by the letter (`ashbyStood`) and writes its end (`innWritten`: one event, `inn`, with `end`: flag, cool, stay or hurt). The words and the rule for the end (`settles`) are in `inn-words.ts`.
+- `inn.ts` opens the talk by the letter (`ashbyStood`) and writes its end (`innWritten`: one event, `inn`, with `end`: flag, cool, stay or slips). The words and the rule for the end (`settles`) are in `inn-words.ts`.
+- **The end goes by `t.left`** (flag, stay or free: the last thing said that settled anything) and `t.helped` (the kinds of help given him, each once). Asked outright and told something else, he asks once more (`UNANSWERED`).
 - `talk.ts` plays any set of words (`SETS`: october, january). What a set does its own way is in `TalkWords`. The January talk is the same to the last path (10,188 paths, hashed before and after).
-- `books/flagship.ts` reads the `inn` event (fact `inn`: goes, stays, refused) and asks about him by it.
+- `books/flagship.ts` reads the `inn` event (fact `inn`: goes, stays, slipped) and asks about him by it.
 - `following.ts`: his going, a beat at the end of the letters scene, and `followedBy`. An effect `follows` does it.
-- His own words are read by Jev's questions as they were tried on the January talk, told what the matter is now (`MATTER`). They have not been tried on this talk.
+- The captain's own words are read by `OCTOBER_QUESTIONS` (two more acts, `frees` and `weighs`), tried on 66 marked lines and in whole talks: `docs/review/jev-inn-trial/`; the answers are played back by `test/exercise/inn-reading.test.ts`. A
+  word changed in them is a new trial.
+- **The clerk's wordings are held to Jev's recorded readings** (`test/command/letter-read.test.ts`): a wording changed in `letter-words.ts` needs its letters asked again, which is paid. Run `test/command` before landing such a change.
+- An insult is never found in half a line (`hear`): "Not your mother, you.", read alone, had been taken for one.
 
 **T212, the days after the convoy (2026-12-24):** `src/exercise/calendar.ts` holds the days. `afterFirst` (`missions.ts`) puts the flagship before the letters and the yard; an older save that has come to none of the three is put in the new order
 (`withAdmiralFirst`, `career.ts`).

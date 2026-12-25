@@ -34,15 +34,17 @@ export function followedBy(c: Career, how: Follows): Career {
 /** The man who speaks French like a Frenchman, whichever post he has; or the second lieutenant. */
 export const frenchSpeaker = (c: Career): Person | undefined => c.people.find((p) => p.french === "fluent" && !p.fate) ?? personIn(c, SECOND);
 
-/** The morning he goes, in the first week of November: to a captain who spoke for him, and only while he is still aboard. */
+/** The morning he goes, in the first week of November, on his captain's word or on another's; and only while he is still aboard. */
 export function ashbyGoes(c: Career): Beat[] {
   const him = personIn(c, FIRST), lisle = personIn(c, SECOND)?.short ?? "the second lieutenant", ship = c.ship.name;
-  if ((c.ashby !== "flag" && c.ashby !== "cool") || him?.name !== "Mr Robert Ashby" || !personIn(c, SECOND)) return [];
+  if (!c.ashby || c.ashby === "stay" || him?.name !== "Mr Robert Ashby" || !personIn(c, SECOND)) return [];
   return [{
     title: "Mr Ashby goes", lines: paragraphs(
       `Mr Ashby's orders come in the first week of November, and give him until the evening tide. By noon his sea-chest is at the gangway with his name on it in new paint, and he has been twice round the ship with ${lisle}, telling him things that are in the list already.`,
       ...(c.ashby === "flag" ? [
         `The people have found reasons to be on deck. He shakes your hand, and gives you a small key. "It is the bread-room, sir. There are supposed to be two of them, and there have never been two." Then he goes down the side; and when the boat has gone some way he can be seen to turn round, and look at her foremast.`,
+        `The squadron sailed that night, and by the morning there was nothing to be seen of it.`]
+      : c.ashby === "slips" ? [`He brought you the order himself, and waited while you read it. "I ought to have told you that I had asked elsewhere, sir," he said. "I did not know how to begin." Now he takes off his hat to you at the gangway, and seems to be about to say something, and tells you that the second pump wants a new leather.`,
         `The squadron sailed that night, and by the morning there was nothing to be seen of it.`]
       : [`He takes off his hat to you at the gangway, and hopes that you will have a good winter. The boat is a long time crossing the Hamoaze, and he sits in it with his back to the ship, as a man must who is steering.`,
         `The squadron sailed that night, and by the morning there was nothing to be seen of it.`]),

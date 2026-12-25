@@ -16,21 +16,24 @@ import type { Career } from "./career.ts";
 import type { Effect } from "./scenes.ts";
 import * as OCTOBER from "./inn-words.ts";
 import * as JANUARY from "./talk-words.ts";
-import type { Act, End, InLetter, MomentId, Pulls, Push, Saying, Spring, TalkReading, TalkState, Thing, Topic } from "./talk-words.ts";
+import type { Act, End, InLetter, MomentId, Pulls, Replies, Push, Saying, Spring, TalkReading, TalkState, Thing, Topic } from "./talk-words.ts";
 
 /** What a set of words must have for a talk to be made of it. */
-type EndWords = (typeof JANUARY.ENDS)["stay"];
-export type TalkWords = Pick<typeof JANUARY, "AGAIN" | "ANSWERS" | "arriving" | "asksFor" | "HARBOUR" | "letsOut" | "MOMENTS" | "PARDON" | "pullsAt" | "PUTS_IT_AGAIN" | "REPLIES" | "SAID_AGAIN" | "SOONER" | "stepGranted" | "thingsAt"> & {
+type EndWords = Omit<(typeof JANUARY.ENDS)["stay"], "effects"> & { effects: (granted: boolean, s: TalkState) => Effect[] };
+/** What the October talk hears and the January one does not: he answers it there as he would advice. */
+type Free = "frees" | "weighs";
+export type TalkWords = Pick<typeof JANUARY, "AGAIN" | "ANSWERS" | "arriving" | "asksFor" | "HARBOUR" | "letsOut" | "MOMENTS" | "PARDON" | "pullsAt" | "PUTS_IT_AGAIN" | "SOONER" | "stepGranted" | "thingsAt"> & {
+  REPLIES: Replies & Partial<Record<Free, Replies["advises"]>>; SAID_AGAIN: Record<Exclude<Act, "asks" | Free>, string> & Partial<Record<Free, string>>;
   PLACE: string; COMING_TO_IT: (s: TalkState) => string; ENDS: Partial<Record<End, EndWords>>; LOAN: Partial<Record<End, string>>;
   /** What a set may have of its own: the hour it is all the while; the end at which the flagship sails; what the reader is told the matter is; what he asks at the last; which way the captain's word would send him; and how it ends. */
-  HOUR?: "dusk"; SAILS?: End | null; MATTER?: (ship: string) => string; LASTLY_ASKS?: (t: Talk) => MomentId; WORD_FOR?: Push; settles?: (t: Talk) => End;
+  HOUR?: "dusk"; SAILS?: End | null; MATTER?: (ship: string) => string; UNANSWERED?: string; LASTLY_ASKS?: (t: Talk) => MomentId; WORD_FOR?: Push; settles?: (t: Talk) => End;
 };
 /** The talks there are, by what is saved with one: the inn on the night she is home (T210); his own ship or the flagship, for later in the game (T200). */
 const SETS = { october: OCTOBER, january: JANUARY } satisfies Record<string, TalkWords>;
 export type TalkSet = keyof typeof SETS;
 const wordsOf = (t: { set: TalkSet }): TalkWords => SETS[t.set];
 
-export type Lean = Record<Exclude<End, "hurt" | "cool">, number>;
+export type Lean = Record<Exclude<End, "hurt" | "cool" | "slips">, number>;
 /** Who speaks: nobody, for what the room does. */
 export type Who = "" | "You" | "Mr Ashby";
 export interface Line { who: Who; words: string; }
@@ -50,6 +53,9 @@ export interface Talk {
   lean: Lean;
   pushed: Lean;
   last: Push;
+  /** Where the captain has left him, by the last thing that settled it: pushed one way or the other, or free. And how much has been done to help him to his own mind. */
+  left?: "flag" | "stay" | "free";
+  helped: string[];
   /** Orders, threats and insults, less what was made good. */
   harm: number;
   /** The captain has owned the letter; he has given his word for a sloop; Mr Ashby's doubt was brought out and brushed aside; he has been told he is not ready; he has drunk. */
@@ -101,11 +107,13 @@ const FORCE: Partial<Record<Act, number>> = { advises: 2, promises: 3, "asks-to-
 /** What each act does to his trust, when it is good and when it is not. */
 const TRUST: Record<Act, [number, number]> = {
   asks: [0.25, 0.25], advises: [0, 0], promises: [0.5, 0.25], "asks-to-stay": [0.5, 0.5], orders: [-1, -1], "puts-off": [-0.5, -1],
-  praises: [0.5, 0.25], "takes-back": [-2.5, -1], owns: [0.5, 1.5], criticises: [-0.25, -0.5], threatens: [-2, -1], jokes: [0.25, 0], "off-subject": [-0.25, -0.25],
+  praises: [0.5, 0.25], "takes-back": [-2.5, -1], owns: [0.5, 1.5], criticises: [-0.25, -0.5], threatens: [-2, -1], jokes: [0.25, 0], "off-subject": [-0.25, -0.25], frees: [0.5, 0.5], weighs: [0.5, 0.5],
 };
 const HARM: Partial<Record<Act, number>> = { orders: 1, "takes-back": 1, threatens: 2, criticises: 0.5, owns: -1 };
 /** What the last thing said to him counts for, over its push. */
 const LASTLY = 2;
+/** What it helps him to be asked about. */
+const HIS_OWN: readonly Topic[] = ["leaning", "money", "mother", "ready", "offer", "ship"];
 const LAST: readonly MomentId[] = ["word", "opinion", "time"];
 
 const clampTrust = (n: number) => Math.max(-3, Math.min(3, n));
@@ -135,7 +143,7 @@ export function startTalk(career: Career, o: { letter: InLetter; killed?: number
   const t: Talk = {
     set,
     ship: career.ship.name, letter: o.letter, ...(o.spring ? { spring: o.spring } : {}), killed: o.killed ?? 0, granted: words.stepGranted(career),
-    pulls: words.pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, joked: false, lent: false, begged: false, pleas: 0, refused: false, refusedOnce: false, putAgain: false, drank: false,
+    pulls: words.pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", helped: [], harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, joked: false, lent: false, begged: false, pleas: 0, refused: false, refusedOnce: false, putAgain: false, drank: false,
     at: "letter", gone: [], offered: [], asked: 0, topics: [], exchanges: 0, pardons: 0, now: [], log: [], heard: "",
   };
   t.now = words.arriving(stateOf(t)).map((words) => ({ who: "", words }));
@@ -161,6 +169,9 @@ export function saying(before: Talk, r: TalkReading, words: string, also?: Topic
   t.log.push(...t.now, { who: "You", words });
   t.now = [];
   t.exchanges++;
+  t.helped ??= [];
+  const help = t.at === "letter" ? null : helpIn(t, r);
+  if (help && !t.helped.includes(help)) t.helped.push(help);
   if ((r.act === "asks" || (r.act === "puts-off" && r.push === "none" && t.at === "opinion")) && wordsOf(t).PUTS_IT_AGAIN[t.at] && !t.putAgain) putAgain(t, r);
   else if (r.act === "asks") asked(t, r.about);
   else if (r.act === "praises" && wronged(t) && !t.gone.includes("caught") && t.at !== "caught" && t.exchanges < MOST) {
@@ -174,11 +185,30 @@ export function saying(before: Talk, r: TalkReading, words: string, also?: Topic
     moved(t, r, stung);
     answered(t, r, stung ? stateOf(t) : was);
     if (also) inPassing(t, also);
-    goOn(t, t.at === "time" && r.act === "promises" && r.push === "none");
+    const once = wordsOf(t).UNANSWERED;
+    // Told something else, when he has asked outright, he asks once more. It is not counted against the length of the talk.
+    if (once && t.at === "word" && !t.putAgain && !leaves(r) && r.act !== "threatens" && r.act !== "takes-back") { t.putAgain = true; t.exchanges--; he(t, once); }
+    else goOn(t, t.at === "time" && r.act === "promises" && r.push === "none");
   }
   // While the matter is the same, what he said of it before the last question is still what is being answered.
   t.heard = (t.at === before.at ? `${before.heard} ` : "") + spoken(t);
   return t;
+}
+
+/** Where this would leave him: pushed one way or the other, or free; or nothing, when it settles nothing. */
+function leaves({ act, push }: TalkReading): Talk["left"] {
+  if (act === "frees") return "free";
+  if (act === "orders") return "stay";
+  return (push === "flag" || push === "stay") && ["advises", "promises", "asks-to-stay", "puts-off", "criticises"].includes(act) ? push : undefined;
+}
+
+/** What helps him to his own mind, once he has said what he came about: to be asked about himself, to have it weighed with him, to be heard after all, to have his doubt or the money made easy. */
+function helpIn(t: Talk, { act, push, about }: TalkReading): string | null {
+  if (act === "asks") return HIS_OWN.includes(about) ? `asked of ${about}` : null;
+  if (act === "weighs") return "weighed";
+  if (act === "owns" && (t.at === "shut" || t.refused)) return "heard";
+  if (act === "promises" && about === "money") return "lent";
+  return push === "step" && (act === "advises" || act === "praises" || act === "promises") ? "believed in" : null;
 }
 
 /** What was asked along with something weightier: a line, if there is one he has not used, and it is not what he is just coming to. */
@@ -247,6 +277,9 @@ function moved(t: Talk, { act, push, about }: TalkReading, stung: boolean): void
   if (yes && push === to && t.at !== "caught" && (to === "step" || about !== "money")) { t.word = true; t.refused = false; }
   if (act === "orders") { t.refused = t.refusedOnce = true; t.mended = false; if (to === "flag") t.word = false; }
   if (act === "owns" && t.refused) { t.refused = false; t.mended = true; }
+  t.left = leaves({ act, push, about }) ?? t.left;
+  if (act === "frees") { t.word = true; t.refused = false; }
+  if (act === "owns" && t.left === "stay") delete t.left;
   if (act === "asks-to-stay") t.pleas++;
   if (act === "promises" && about === "money") t.lent = true;
   if (act === "promises" && (about === "money" || t.at === "money")) p.money = 0;
@@ -267,11 +300,11 @@ function moved(t: Talk, { act, push, about }: TalkReading, stung: boolean): void
 
 /** The first half of his reply: for what was done and the way it pushes, or plainer if he has said that already. */
 function answered(t: Talk, { act, push, about }: TalkReading, was: TalkState): void {
-  const of = wordsOf(t).REPLIES[act as Exclude<Act, "asks">], cell = (push === "none" && about === "money" ? of.money : of[push]) ?? of.none, is = stateOf(t);
+  const all = wordsOf(t).REPLIES, of = all[act as Exclude<Act, "asks">] ?? all.advises, cell = (push === "none" && about === "money" ? of.money : of[push]) ?? of.none, is = stateOf(t);
   // Asked to stay a second time he does not say again that nobody has ever asked it.
   const words = act === "asks-to-stay" && t.begged ? undefined : [cell(was), cell(is), of.none(was), of.none(is)].find((s) => !saidBefore(t, s));
   t.begged ||= act === "asks-to-stay";
-  if (!words) { const once = wordsOf(t).SAID_AGAIN[act as Exclude<Act, "asks">]; if (!saidBefore(t, once)) he(t, once); return; }
+  if (!words) { const again = wordsOf(t).SAID_AGAIN, once = again[act as Exclude<Act, "asks">] ?? again.advises; if (!saidBefore(t, once)) he(t, once); return; }
   he(t, words);
   if (/drinks? some of his wine/.test(words)) t.drank = true;
 }
@@ -319,7 +352,7 @@ function finish(t: Talk, slept = false): void {
 }
 
 /** What the end writes to the career; nothing until it has come. */
-export const talkEffects = (t: Talk): Effect[] => (t.end ? wordsOf(t).ENDS[t.end]!.effects(t.granted) : []);
+export const talkEffects = (t: Talk): Effect[] => (t.end ? wordsOf(t).ENDS[t.end]!.effects(t.granted, stateOf(t)) : []);
 
 // ── What is shown ────────────────────────────────────────────────────────────
 
@@ -384,7 +417,9 @@ export async function hear(t: Talk, words: string, reader: TalkReader): Promise<
   const both = halves(text);
   if (both) {
     const [said, asks] = await Promise.all([reader(t, both.said), reader(t, both.asked)]);
-    if (said?.sure && asks && !SLIGHT.includes(said.reading.act) && !["threatens", "takes-back"].includes(asks.reading.act))
+    // An insult is not found in a scrap of what he said, but only in the whole of it.
+    const ill = (r: TalkReading) => r.act === "threatens" || r.act === "takes-back";
+    if (said?.sure && asks && !SLIGHT.includes(said.reading.act) && !ill(said.reading) && !ill(asks.reading))
       return saying(t, said.reading, text, asks.sure && asks.reading.act === "asks" ? asks.reading.about : undefined);
   }
   const r = await reader(t, text);
@@ -396,7 +431,7 @@ export async function hear(t: Talk, words: string, reader: TalkReader): Promise<
 
 /** What is asked about the captain's words. The wording is the one tried (docs/review/jev-letter-trial), changed a little on 2026-12-23 and all 52 lines asked again: a word changed is a new trial. */
 export const TALK_QUESTIONS = {
-  act: choice<Act>("Read what Mr Ashby has just said, and what the captain answers. What is the captain chiefly doing in his answer?", {
+  act: choice<Exclude<Act, Free>>("Read what Mr Ashby has just said, and what the captain answers. What is the captain chiefly doing in his answer?", {
     asks: "Asking Mr Ashby a question, about himself or about anybody or anything else, or pressing him to say what he thinks or feels.",
     advises: "Giving his opinion: what Mr Ashby should do, whether he is ready for a command, or leaving the choice to him.",
     promises: "Undertaking to do something himself for Mr Ashby: to write, to recommend him, to give or lend money.",
@@ -444,21 +479,44 @@ export const talkAbout = (t: Talk, words: string) => ({
   mr_ashby_said: t.heard, captain_answers: words,
 });
 
-export const readerOf = (ask: Ask): TalkReader => async (t, words) => {
-  const a = await ask(talkAbout(t, words), TALK_QUESTIONS);
-  return a && readingOf(a);
+/** The October talk's: the same, with the captain's leaving him free, and his helping him to think, told apart from advice (tried 2026-12-24, docs/review/jev-inn-trial). */
+export const OCTOBER_QUESTIONS = {
+  ...TALK_QUESTIONS,
+  act: choice<Act>("Read what Mr Ashby has just said, and what the captain answers. What is the captain chiefly doing in his answer?", {
+    ...TALK_QUESTIONS.act.criteria,
+    "asks-to-stay": "Asking Mr Ashby to stay, as a request that he may refuse; or telling him with kindness that he will be missed.",
+    orders: "Refusing him: saying no, or that it is out of the question, or that he cannot be spared; or giving an order.",
+    advises: "Giving his own opinion of what Mr Ashby should do, or of whether he is ready for a command.",
+    frees: "Leaving the choice to Mr Ashby: telling him that he is free to go or to stay, and is to decide for himself.",
+    weighs: "Helping Mr Ashby to think it out for himself: setting one side against the other, without urging either.",
+  }),
+  push: choice<Push>("If Mr Ashby did what the captain's answer urges, which way would he go?", {
+    ...TALK_QUESTIONS.push.criteria,
+    flag: "To the admiral's flagship: the captain urges him to take the place there, or says that he will recommend him for it.",
+    stay: "To stay as first lieutenant in the captain's ship: the captain urges it, asks it or orders it, or will not recommend him for the other place.",
+  }),
 };
 
-const UNPUSHED: readonly Act[] = ["asks", "jokes", "off-subject", "threatens", "takes-back"];
+export const readerOf = (ask: Ask): TalkReader => async (t, words) => {
+  const a = await ask(talkAbout(t, words), t.set === "october" ? OCTOBER_QUESTIONS : TALK_QUESTIONS);
+  return a && readingOf(a, t.set);
+};
+
+const UNPUSHED: readonly Act[] = ["frees", "weighs", "asks", "jokes", "off-subject", "threatens", "takes-back"];
 
 /** The answers made into a reading, by rule. The cuts are the trial's. */
-export function readingOf(a: Answers<typeof TALK_QUESTIONS>): { reading: TalkReading; sure: boolean } {
-  let act = a.act.choice, sure = a.act.probabilities[act] >= 0.4 && (a.words >= 0.2 || act === "off-subject");
+export function readingOf(a: Answers<typeof TALK_QUESTIONS> | Answers<typeof OCTOBER_QUESTIONS>, set: TalkSet = "january"): { reading: TalkReading; sure: boolean } {
+  const odds: Partial<Record<Act, number>> = a.act.probabilities;
+  let act: Act = a.act.choice, sure = (odds[act] ?? 0) >= 0.4 && (a.words >= 0.2 || act === "off-subject");
   // A joke is taken for one sooner than the rest: to smile at what was no joke costs him little.
   if (act === "jokes" && a.act.probabilities.jokes >= 0.25 && a.words >= 0.4 && a.harsh < 0.3) sure = true;
-  const p = a.push.choice, urged = a.push.probabilities[p] >= 0.6 ? p : "none";
+  const p = a.push.choice; let urged: Push = a.push.probabilities[p] >= 0.6 ? p : "none";
   if (a.harsh >= 0.9 || (a.harsh >= 0.6 && (act === "criticises" || act === "orders" || act === "threatens"))) { act = "threatens"; sure = true; }
   else if (act === "puts-off" && urged !== "none") act = "advises";
+  // Ordered to go, he is told to go, and there is one place to go to: an order is a refusal only when it keeps him.
+  else if (set === "october" && act === "orders" && (urged === "flag" || urged === "step")) { act = "advises"; urged = "flag"; }
+  // To be told that there is no hurry, by a captain who is content either way, is to be left free.
+  else if (act === "puts-off" && (odds.frees ?? 0) >= 0.3) act = "frees";
   // Whatever is said of the wine, he drinks some of it.
   if (a.about.choice === "wine" && a.about.probabilities.wine >= 0.7 && act !== "threatens") return { reading: { act: "asks", push: "none", about: "wine" }, sure: true };
   // He is always glad to be asked after his mother, though it is no part of what they came about.

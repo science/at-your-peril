@@ -87,8 +87,8 @@ after the letters, in November:
 - **The inn** (the night of 21 October 1796, the night you are home): Mr Ashby, your first lieutenant, asks for an hour of your
   time and a favour. There is a place for a flag lieutenant with an admiral going out to the Mediterranean, and he wants you to
   recommend him for it to Sir Edmund, whom you see in the morning. Say one of the three things offered, or, with a key for Jev,
-  anything you like. What you say, and how, settles whether he goes, and what he thinks of you afterwards. If he goes, he sails
-  in November, and you choose who is first lieutenant after him: Mr Lisle moved up, or a stranger over him.
+  anything you like. What you say, and how, settles whether he goes or stays, and what he thinks of you afterwards. If he goes, he
+  sails in November, and you choose who is first lieutenant after him: Mr Lisle moved up, or a stranger over him.
 - **The flagship** (22 October 1796, the day after you are home): the Admiral sends for you, and you talk with him in his cabin.
   He has your letter before him. He asks about the day as it went and as you told it, and about your
   first lieutenant as you wrote of him. What you say decides what he thinks of you, and whether you

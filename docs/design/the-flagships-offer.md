@@ -1,6 +1,6 @@
 # The flagship's offer: Mr Ashby at the inn, straight after the convoy (T210)
 
-**Status:** a plan, 2026-12-23, from the user's direction of that day. The user has answered its first question. **Built 2026-12-24:** F1, F2, F4 and F6 (`src/exercise/inn.ts`, `inn-words.ts`, `following.ts`). Not built: F3, F5 and F7. It goes with T212 (the convoy moves to October) and T213 (the visit to the admiral), which come before it in the story.
+**Status:** a plan, 2026-12-23, from the user's direction of that day. The user has answered its first question. **Built 2026-12-24:** F1 to F4 and F6 (`src/exercise/inn.ts`, `inn-words.ts`, `following.ts`; `docs/review/jev-inn-trial/`). Not built: F5 and F7. It goes with T212 (the convoy moves to October) and T213 (the visit to the admiral), which come before it in the story.
 
 ## Decided by the user, 2026-12-24, over what is written below
 
@@ -20,6 +20,15 @@
 - **If the captain refuses to recommend him, and tries to lock him into the sloop,** he is hurt, and supports the captain less.
 - **He is becoming one of the game's heroes,** a man the player is to care about and meet again.
 - It is still the Mediterranean, and he is still lost sight of altogether when he goes.
+
+## Decided by the user, 2026-12-24 (third time): how it ends. It stands over the ends in the grid below
+
+- **Pushed to go, he goes.**
+- **Pushed or forced to stay, he leaves without saying either,** finds another way to be recommended, and is gone all the same.
+- **Helped to find his best course, and left free to choose it, he stays.** He says so by looking out towards the *Pelican*: her rigging wants attending to, and if the mids are left alone too long there will be hell to pay. He thinks of the ship,
+  and stays with the captain.
+- It is an early crux of the story, and need not touch the fighting for a long time.
+- A request for his step typed in the letter is passed over.
 
 ## The talk as a grid (F2, 2026-12-24)
 

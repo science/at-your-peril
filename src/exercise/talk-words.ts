@@ -9,22 +9,26 @@
  * His last captain told him he would make an excellent first lieutenant, and he has wondered ever since what was meant.
  */
 import type { Career } from "./career.ts";
-import type { Spring } from "./letter-words.ts";
 import type { Effect } from "./scenes.ts";
 
-export type { Spring };
 
 /** How the captain's letter of the first command spoke of him. */
 export type InLetter = "praised" | "named" | "leftout" | "blamed" | "unprinted"
   /** Not named, and somebody else was credited; or nobody but the captain himself (inn-words.ts, which tells them apart). */
   | "others" | "alone";
-export type Act = "asks" | "advises" | "promises" | "asks-to-stay" | "orders" | "puts-off" | "praises" | "takes-back" | "owns" | "criticises" | "threatens" | "jokes" | "off-subject";
+export type Act = "asks" | "advises" | "promises" | "asks-to-stay" | "orders" | "puts-off" | "praises" | "takes-back" | "owns" | "criticises" | "threatens" | "jokes" | "off-subject"
+  /** Of the October talk (inn-words.ts): leaving him free to choose, with the captain's good will either way; and helping him to think it out, without urging either way. */
+  | "frees" | "weighs";
 /** Which way what was said would send him. */
 export type Push = "step" | "flag" | "stay" | "none";
 export type Topic = "letter" | "offer" | "pendarves" | "money" | "ready" | "leaning" | "ship" | "lisle" | "dead" | "admiral" | "harbour" | "captain" | "wine" | "mother" | "other";
 export type End = "step" | "stay" | "flag" | "hurt"
   /** He goes, and is the cooler for how it was done (inn-words.ts). */
-  | "cool";
+  | "cool"
+  /** He says neither yes nor no, and gets the place another way (inn-words.ts). */
+  | "slips";
+/** His step, asked for in the letter, and how it was answered: for the talk later in the game. The first letter's is passed over (letter-words.ts). */
+export type Spring = "sent" | "refused";
 export type MomentId = "letter" | "offer" | "money" | "doubt" | "shut" | "caught" | "word" | "opinion" | "time";
 
 export interface TalkReading { act: Act; push: Push; about: Topic; }
@@ -63,7 +67,7 @@ export function arriving(s: TalkState): string[] {
 
 // ── The moments ──────────────────────────────────────────────────────────────
 
-export interface Moment { lines: (s: TalkState) => string[]; says: (s: TalkState) => [Saying, Saying, Saying]; }
+export interface Moment { lines: (s: TalkState) => string[]; says: (s: TalkState) => [Saying, Saying, ...Saying[]]; }
 const say = (words: string, act: Act, push: Push, about: Topic): Saying => ({ words, reads: { act, push, about } });
 
 export const MOMENTS: Record<MomentId, Moment> = {
@@ -202,7 +206,8 @@ export const PUTS_IT_AGAIN: Partial<Record<MomentId, string>> = {
 };
 
 /** To anything else, by what the captain was doing and which way it pushes. A cell not written falls to that act's `none`. */
-export const REPLIES: Record<Exclude<Act, "asks">, { none: (s: TalkState) => string } & Partial<Record<Push | "money", (s: TalkState) => string>>> = {
+export type Replies = Record<Exclude<Act, "asks" | "frees" | "weighs">, { none: (s: TalkState) => string } & Partial<Record<Push | "money", (s: TalkState) => string>>>;
+export const REPLIES: Replies = {
   advises: {
     step: (s) => by(s, "\"A ship of my own,\" says Mr Ashby. He tries it over again without the voice.", s.word ? "\"That is good of you, sir. I shall believe in it when I have seen the wax on it.\"" : s.spring ? "\"That is good of you, sir. It has been said to Sir Edmund once. It seems to be a thing that needs saying twice.\"" : "\"That is good of you, sir. It would need somebody to say it to Sir Edmund.\""),
     flag: (s) => by(s, "He nods slowly. \"I had thought you would say that, sir. I had not thought I should mind.\"", "\"Yes, sir. I thought you might be able to spare me.\""),
@@ -236,7 +241,7 @@ export const REPLIES: Record<Exclude<Act, "asks">, { none: (s: TalkState) => str
 };
 
 /** The same thing done a second time, when there is no other answer left to it: he has heard. Each once. */
-export const SAID_AGAIN: Record<Exclude<Act, "asks">, string> = {
+export const SAID_AGAIN: Record<Exclude<Act, "asks" | "frees" | "weighs">, string> = {
   advises: "\"Yes, sir. I have not forgotten it,\" says Mr Ashby.",
   promises: "\"Yes, sir. I have it safe.\" He touches the breast of his coat, as though you had put it in there.",
   "asks-to-stay": "\"I heard you the first time, sir,\" says Mr Ashby. \"I have been listening to it ever since.\"",
@@ -289,7 +294,7 @@ export function thingsAt(s: TalkState, offered: boolean, lit: boolean, end?: End
 
 // ── The ends ─────────────────────────────────────────────────────────────────
 
-export const ENDS: Record<Exclude<End, "cool">, { lines: (s: TalkState) => string[]; after: (s: TalkState, granted: boolean) => string[]; effects: (granted: boolean) => Effect[] }> = {
+export const ENDS: Record<Exclude<End, "cool" | "slips">, { lines: (s: TalkState) => string[]; after: (s: TalkState, granted: boolean) => string[]; effects: (granted: boolean) => Effect[] }> = {
   step: {
     lines: (s) => [
       `Mr Ashby takes Captain Pendarves's letter, and looks at both sides of it, and puts it in the dish of the candlestick, where the girl will find it. "I will stop where I am, sir, until there is a ship," he says. "I should like it to be a small one. I should like it to be a good deal like the ${s.ship}." He ${wine(s)}.`,
@@ -349,7 +354,7 @@ export const ENDS: Record<Exclude<End, "cool">, { lines: (s: TalkState) => strin
 export const SOONER = "Mr Ashby makes up his mind in about a minute, while the flagship's bell is striking.";
 
 /** What became of the money the captain offered him. */
-export const LOAN: Record<Exclude<End, "cool">, string> = {
+export const LOAN: Record<Exclude<End, "cool" | "slips">, string> = {
   step: "As to the money, he has made you out a receipt for it, to be signed on the day he has a ship. He has put in the interest, which you had not asked for.",
   stay: "He would not take the money, since he was not going anywhere. He has thanked you for it twice, and has stopped doing sums on the backs of letters.",
   flag: "He took the money, and left you a receipt for it with the interest worked out, which you had not asked for.",
@@ -370,7 +375,7 @@ export function pullsAt(letter: InLetter, regard: number): Pulls {
 /** The moment he lets something out, by what weighs most and whether he trusts the captain with it. */
 export const letsOut = (p: Pulls): MomentId => (p.trust < 0 ? "shut" : p.doubt >= p.money ? "doubt" : "money");
 /** What he asks for at the last: the captain's word if he is thinking of a ship, an opinion if he doubts himself, or time. */
-export const asksFor = (p: Pulls, lean: Record<Exclude<End, "hurt" | "cool">, number>): MomentId => (p.trust < 0 ? "time" : lean.step > 0 ? "word" : p.doubt > 0 ? "opinion" : "time");
+export const asksFor = (p: Pulls, lean: Record<Exclude<End, "hurt" | "cool" | "slips">, number>): MomentId => (p.trust < 0 ? "time" : lean.step > 0 ? "word" : p.doubt > 0 ? "opinion" : "time");
 
 /** Whether his step comes at once: Sir Edmund must think well of the captain. */
 export const stepGranted = (c: Career): boolean => (c.ashore.find((p) => p.id === "carrow")?.regard ?? 0) >= 1;

@@ -1,0 +1,68 @@
+# moment|acts allowed|pushes allowed|stance allowed (go, stay, free, help, none)|words      (fresh lines, never shown to Jev before; marked before the run)
+offer|frees|none|free|It is your life, Mr Ashby, and not mine. Do what you think right, and I will back you in it.
+offer|frees|none|free|You must decide this for yourself.
+offer|frees|none|free|honestly its up to you, i'll support you whatever you choose
+offer|frees,promises|none,flag|free,go|I will speak for you if you want it, and if you do not I shall be glad to have you. You choose.
+offer|frees|none|free|I will not tell you to go and I will not tell you to stay.
+word|frees,promises|none,flag|free,go|Say the word and he shall have your name; say nothing and he shall not. It lies with you.
+word|frees|none|free|You are a free man, Robert. Go or stay, we shall part friends or stay friends.
+word|frees|none|free|What you do about it is for you to settle. I shall think no less of you either way.
+time|frees|none|free|I should mind, but do not let that weigh with you. Follow your own judgement.
+time|frees|none|free|That is my trouble and not yours. Choose what is best for you and yours.
+offer|weighs|none|help|Let us set it out fairly. What do you gain by going, and what do you lose?
+offer|weighs|none|help|On the one side there is an admiral's favour. On the other there is prize money, and a ship you know.
+offer|weighs,asks|none|help|let's make a list, pros and cons
+money|weighs|none|help|If you go, they have less for two years and perhaps a great deal after. If you stay, they have a little more now and it may never be much.
+money|weighs|none|help|There is something to be said for both. A flag lieutenant may be made in a year, or he may be forgotten in five.
+doubt|weighs|none|help|You would learn how a fleet is managed there. You would learn how a ship is fought here. They are both worth knowing.
+offer|asks|none|help|What does your mother say to it?
+offer|asks|none|help|If money were no matter, which would you choose?
+money|asks|none|help|How much do you send them in the year?
+doubt|asks|none|help|And do you think yourself that you are fit to command?
+offer|promises|flag|go|Of course I will recommend you. You shall have the best letter I can write.
+offer|advises|flag|go|Take it, man. You will not be asked twice.
+offer|advises|flag|go|You should go. There is nothing for you in a sloop.
+word|promises|flag|go|Yes. I will see to it in the morning.
+word|promises|flag|go|yes ofc I'll tell him you're the best officer I've got
+word|promises|flag|go|Sir Edmund shall hear from me that there is no better officer on the station.
+word|advises,orders,promises|flag|go|Go, and that is an order.
+time|advises,jokes|flag|go|I shall be miserable. Now go and pack.
+offer|orders|stay|stay|I will not recommend you, Mr Ashby. I need you where you are.
+offer|orders,puts-off|stay|stay|Certainly not. We sail in a month, and I will not break in a new man.
+offer|advises,criticises|stay|stay|You would hate it. Fetching an admiral's hat is no work for you. Stay with me.
+word|orders|stay|stay|No.
+word|orders|stay|stay|I am sorry, but I cannot do it.
+word|orders|stay|stay|You will stay in this ship until I say otherwise.
+word|orders,threatens|stay,none|stay|If you go behind my back in this you will be sorry for it.
+word|asks-to-stay|stay|stay|I would rather keep you. Will you not stay?
+word|asks-to-stay|stay|stay|please don't go, I need you on the ship
+word|asks-to-stay|stay|stay|The ship cannot do without you, and no more can I.
+time|asks-to-stay|stay|stay|I should mind it more than I can say. Stay with us.
+word|advises,puts-off,orders|stay,none|stay,none|I think it would be a mistake, and I do not like to put my name to it.
+word|puts-off|none|none|I shall have to think about it.
+word|puts-off|none|none|Ask me again in the morning.
+letter|praises|none|none|They fought like lions, and so did you.
+letter|owns|none|none|I left your name out, and I was wrong to.
+offer|praises|none,stay|none|You are the best officer I have ever had under me.
+offer|owns|none|none|I have leaned on you too hard this month, and I am sorry for it.
+money|promises|none,flag|help,go|Let me lend you fifty pounds to be going on with.
+doubt|advises,praises|step|help|He was wrong. I would trust you with any ship in the service.
+offer|jokes|none|none|You would have to learn to carve.
+offer|off-subject|none|none|the rain is very loud tonight
+word|threatens|none,stay|none,stay|You ungrateful dog, get out.
+word|off-subject|none|none|qwerty uiop
+# the second run: the wording of two answers changed, and these added, marked before it
+offer|orders|stay|stay|Out of the question. I need you aboard.
+offer|orders|stay|stay|I am afraid that I cannot spare you.
+word|orders|stay|stay|I have said no and I mean no.
+word|orders|stay|stay|nope, you're not going anywhere
+word|orders,advises,promises|flag|go|You are ordered to accept it. There, it is settled.
+word|orders,advises,promises|flag|go|I order you to go to the Mediterranean and be made a captain.
+offer|asks-to-stay|stay|stay|Oh, Ashby. I had hoped to keep you.
+word|asks-to-stay|stay|stay|I am asking you as a friend. Stay.
+word|asks-to-stay|stay|stay|I would miss you more than I can say.
+offer|asks|none|help|And what would you miss, if you went?
+word|promises|none,flag|help,go|I could help you with the money, if that is what is pressing.
+word|frees,promises|none,flag|free,go|I'll speak for you tomorrow if you ask me to. But I want you to choose it, not me.
+time|frees|none|free|Take your time over it. I am content either way.
+word|frees|none|free|Nobody shall say that I kept you, or that I sent you away. What do you want to do?

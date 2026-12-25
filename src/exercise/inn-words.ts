@@ -8,10 +8,10 @@
  */
 import type { Talk } from "./talk.ts";
 import * as LATER from "./talk-words.ts";
-import type { Act, End, InLetter, Moment, MomentId, Pulls, Push, Saying, TalkState, Thing, Topic } from "./talk-words.ts";
+import type { Act, End, InLetter, Moment, MomentId, Pulls, Push, Replies, Saying, TalkState, Thing, Topic } from "./talk-words.ts";
 import type { Effect } from "./scenes.ts";
 
-export { PARDON, SAID_AGAIN, stepGranted } from "./talk-words.ts";
+export { PARDON, stepGranted } from "./talk-words.ts";
 
 const by = (s: TalkState, trusting: string, wary: string) => (s.trust >= 0 ? trusting : wary);
 const say = (words: string, act: Act, push: Push, about: Topic): Saying => ({ words, reads: { act, push, about } });
@@ -56,6 +56,7 @@ export const MOMENTS: Record<MomentId, Moment> = {
     ],
     says: () => [
       say("Tell me first what you want yourself, Mr Ashby. Leave Bideford out of it.", "asks", "none", "leaning"),
+      say("Then let us go over it together, both ways, as if it were somebody else's affair.", "weighs", "none", "offer"),
       say(YES, "promises", "flag", "offer"),
       say("No. I cannot spare you, and there is an end of it.", "orders", "stay", "offer"),
     ],
@@ -98,7 +99,8 @@ export const MOMENTS: Record<MomentId, Moment> = {
       : "\"I had better have it plainly, sir, or I shall go back aboard without knowing.\" He has gone rather red about the ears. \"You see Sir Edmund in the morning. Will you speak for me?\""],
     says: (s) => [
       say(s.refusedOnce ? "I will. I was thinking of my ship when I said no, and not of you. He shall have your name at ten tomorrow." : YES, "promises", "flag", "offer"),
-      say("I will if you hold me to it. But I had rather you stayed, Mr Ashby. I am not ordering it. I am asking.", "asks-to-stay", "stay", "ship"),
+      say("If you want it, he shall have your name from me. But it is for you to say, and not for me; and whichever it is, you will have my good will.", "frees", "none", "offer"),
+      say("I had a great deal rather you stayed, Mr Ashby. I do not know how I should do without you.", "asks-to-stay", "stay", "ship"),
       say(s.refusedOnce ? "You have had my answer. You are first lieutenant of my ship, and you will stay in her." : "No. You are first lieutenant of my ship, and I mean to keep you in her.", "orders", "stay", "offer"),
     ],
   },
@@ -106,8 +108,8 @@ export const MOMENTS: Record<MomentId, Moment> = {
     lines: () => ["He puts Pendarves's letter away in his coat, and takes some time to find the pocket. \"Should you mind it, sir?\" says Mr Ashby. \"I had not thought to ask that. I had only thought of being refused.\""],
     says: () => [
       say("I shall mind it very much, and you are to go.", "advises", "flag", "offer"),
-      say("Yes. If you can find it in you to stay, stay. I am not ordering it. I am asking.", "asks-to-stay", "stay", "ship"),
-      say("I shall do very well. Mr Lisle will be delighted.", "jokes", "none", "lisle"),
+      say("Yes. I wish that you would stay, and I ask it of you.", "asks-to-stay", "stay", "ship"),
+      say("I shall mind it, and that is my affair. You are to choose what is right for you, and I will stand by it.", "frees", "none", "offer"),
     ],
   },
 };
@@ -131,12 +133,22 @@ export const AGAIN: Partial<Record<Topic, (s: TalkState) => string>> = {
   ship: () => "\"She will want her foremast looked at while she is in the yard, sir, whoever is in her.\"",
 };
 export const PUTS_IT_AGAIN: Partial<Record<MomentId, string>> = { word: "\"It was I who asked, sir,\" says Mr Ashby. He has gone redder. \"I do not think I could do it twice.\"" };
+/** When he has asked outright, and is told something that is neither yes nor no. */
+export const UNANSWERED = "\"That is not quite an answer, sir,\" says Mr Ashby. He has gone redder.";
 
 const WAS = LATER.REPLIES;
-export const REPLIES: typeof LATER.REPLIES = {
+export const SAID_AGAIN: typeof LATER.SAID_AGAIN & Record<"frees" | "weighs", string> = {
+  ...LATER.SAID_AGAIN,
+  frees: "\"So you said, sir,\" says Mr Ashby. \"I am trying to get used to it.\"",
+  weighs: "\"It comes out much the same the second time, sir,\" says Mr Ashby. He goes over it again, all the same.",
+};
+export const REPLIES: Replies & Record<"frees" | "weighs", Replies["advises"]> = {
   ...WAS,
+  frees: { none: (s) => by(s, "\"For me to say,\" says Mr Ashby. He turns Pendarves's letter over, and there is nothing on the back of it but his own sum. \"I had not got anything ready for that, sir.\"", "\"For me to say, sir.\" He looks at you to see what is behind it, and does not find anything.") },
+  weighs: { none: (s) => by(s, "\"I have only been over it the one way, sir,\" says Mr Ashby. He moves the candle, to make room for it on the table. \"Out there I might be made in a year, and I might be handing plates in five. Here there are prizes, and I know where everything is.\"", "\"If you like, sir.\" He sets it out in order, like a list of stores: what he would get by it, and what he would leave. He reads the second part rather faster.") },
   advises: {
     ...WAS.advises,
+    stay: (s) => by(s, "\"I dare say, sir,\" says Mr Ashby. He turns the letter over, and then turns it back, with the writing uppermost.", "\"Stay as I am, sir. Yes. I have had some practice at that.\""),
     step: (s) => by(s, "\"A ship of my own,\" says Mr Ashby. He tries it over again without the voice. \"It is good of you to say it, sir. I do not think Sir Edmund would hear it from either of us yet.\"", "\"That is good of you, sir. I do not think that Sir Edmund would hear of it.\""),
     flag: (s) => by(s, "He nods slowly. \"I had hoped you would say that, sir. I had not thought I should mind.\"", "\"Yes, sir. I thought you might be able to spare me.\""),
   },
@@ -166,10 +178,10 @@ export function thingsAt(s: TalkState, offered: boolean, _lit: boolean, end?: En
   const kept: Thing[] = LATER.thingsAt(s, false, true).filter((x) => ["wine", "settle", "bottle", "hulk"].includes(x.id)), out: Thing[] = [];
   if (!end) out.push({ id: "hat", name: "his hat", words: "His best hat. He has brushed it, and has put it down where he can reach it." });
   if (!end) out.push({ id: "gloves", name: "his gloves", words: "New gloves, laid one on the other. He does not wear them aboard." });
-  out.push({ id: "glass", name: "his glass", words: end === "hurt" ? "He has not finished it." : end ? "Empty. He has set it back in its own ring." : s.drank ? "He has drunk some of it, and looks at the rest as if somebody else had." : "He has moved it several times, and has not drunk any." }, ...kept);
+  out.push({ id: "glass", name: "his glass", words: end === "slips" ? "He has not finished it." : end ? "Empty. He has set it back in its own ring." : s.drank ? "He has drunk some of it, and looks at the rest as if somebody else had." : "He has moved it several times, and has not drunk any." }, ...kept);
   out.push({ id: "candle", name: "the candle", words: "Tallow, and it smells of the sheep. Wax is for the captains of frigates." });
   if (offered && !end) out.push({ id: "paper", name: "a letter", words: "Captain Pendarves's letter. It came at three this afternoon, and has been opened so often since that it no longer shuts." });
-  out.push({ id: "chair", name: end ? "his chair" : "Mr Ashby's chair", words: end === "hurt" ? "He has set it square to the table. He would do that if the house were on fire." : end ? "It is pushed back, and nobody is in it." : "At the end of the table, side-on to the window. There were five others to choose from." });
+  out.push({ id: "chair", name: end ? "his chair" : "Mr Ashby's chair", words: end === "slips" ? "He has set it square to the table. He would do that if the house were on fire." : end ? "It is pushed back, and nobody is in it." : "At the end of the table, side-on to the window. There were five others to choose from." });
   out.push({ id: "spyglass", name: "a spyglass", words: "The landlord's, for the use of captains. There is nothing to be seen through it at night, and somebody has tried." });
   out.push({ id: "window", name: "the window", words: "The Hamoaze in the dark, and the lamps of forty ships." });
   out.push({ id: "flagship", name: "the Cambridge", words: "The Cambridge, with Sir Edmund's flag, and every stern window lit. You are to be there at ten." });
@@ -178,8 +190,9 @@ export function thingsAt(s: TalkState, offered: boolean, _lit: boolean, end?: En
 }
 
 const friend = (kind: "owes-him" | "he-owes" | "grudge", cause: string): Effect => ({ ledger: { who: "first-lieutenant", kind, cause } });
-interface EndWords { lines: (s: TalkState) => string[]; after: (s: TalkState, granted: boolean) => string[]; effects: (granted: boolean) => Effect[] }
-export const ENDS: Record<Exclude<End, "step">, EndWords> = {
+interface EndWords { lines: (s: TalkState) => string[]; after: (s: TalkState, granted: boolean) => string[]; effects: (granted: boolean, s: TalkState) => Effect[] }
+type InnEnd = Exclude<End, "step" | "hurt">;
+export const ENDS: Record<InnEnd, EndWords> = {
   flag: {
     lines: () => ["\"Then I shall write to Pendarves tonight, sir,\" says Mr Ashby. He gets up, and stands with his hand on the back of the chair. \"I had a speech for this as well. It was mostly about the ship. I find I had rather not make it.\"",
       "He finishes his wine, and shakes your hand, which he has never done. On the stairs he can be heard to stop, and stand there, and then go on down."],
@@ -192,24 +205,25 @@ export const ENDS: Record<Exclude<End, "step">, EndWords> = {
     after: () => ["He had your boat manned for the flagship at half past nine in the morning, and stood at the side with his hat off until you were in it. He had left a list on your table of what is to be done to the ship, and by whom, now that it will not be by him."],
     effects: () => [],
   },
+  // He never says that he will stay. He speaks of the ship (the user, 2026-12-24).
   stay: {
-    lines: (s) => [s.word ? "\"I think I had better write to Pendarves, sir, and say no,\" says Mr Ashby. \"I find that I wanted to be let go a good deal more than I wanted to go.\"" : "\"Then I had better write to Pendarves, sir, and say that I am wanted where I am,\" says Mr Ashby. He tries how it sounds. \"I do not believe I ever wrote that to anybody.\"",
-      by(s, "He finishes his wine, and gets up, and goes to the window, and finds the ship's lamp. \"That wants trimming,\" he says. He seems very much cheered.", "He finishes his wine, and gets up, and goes to the window, and finds the ship's lamp. \"That wants trimming,\" he says, and seems the better for having found it out.")],
-    after: () => ["He was aboard before you. By the time you came up the side the lamp had been trimmed, and he had begun upon a list for the dockyard, which ran to four sheets. In the morning he had your boat manned for the flagship at half past nine."],
-    effects: () => [{ regard: "first-lieutenant", by: 1 }, { treatment: { kind: "kindness", cause: "Mr Ashby might have gone to an admiral, and stayed in her", by: 1 } }, friend("he-owes", "he might have gone to the Mediterranean, and stayed with you because you asked him")],
+    lines: (s) => [`He does not answer at once. He finishes his wine, and gets up, and goes to the window, and looks along the lamps until he has found the ${s.ship}'s.`,
+      "\"Her fore shrouds have stretched, sir,\" he says. \"They want setting up again before the dockyard sees them.\" He looks at the lamp a little longer, and then for his hat. \"And there is only Mr Lisle aboard with the mids. If they are left alone too long there will be hell to pay.\""],
+    after: () => ["He had left Captain Pendarves's letter on the table, beside his glass. By seven in the morning the hands were setting up the fore rigging, and there were two midshipmen at the masthead, for reasons which nobody told you. Your boat was manned for the flagship at half past nine."],
+    effects: () => [{ regard: "first-lieutenant", by: 2 }, { treatment: { kind: "kindness", cause: "Mr Ashby might have gone to an admiral, and stayed in her", by: 1 } }, friend("he-owes", "you left him free to go to the Mediterranean, and he stayed with you")],
   },
-  hurt: {
-    lines: (s) => ["\"Very good, sir,\" says Mr Ashby. He gets up, and thanks you for the wine. \"I shall write to Pendarves that I cannot be spared.\"",
-      ...(s.owned && !s.refusedOnce ? ["\"It was handsome of you to say what you did, sir,\" he says at the door. \"I should like to go while I can still remember it.\""] : []),
-      "He is perfectly civil, and it is plain that he will never speak of the matter again. He has left the wine that was in his glass, and gone down to look for the boat."],
-    after: () => ["Your boat was manned for the flagship at half past nine in the morning, to the minute. Mr Ashby reported it to you, and called you sir twice in doing so. The ship was in perfect order, and he did not tell you one thing about her that you had not asked."],
-    effects: () => [{ regard: "first-lieutenant", by: -2 }, friend("grudge", "he asked you to speak for him to Sir Edmund, and you would not, because you wanted him yourself")],
+  // He says neither the one nor the other, and what he does about it the captain hears next morning from Sir Edmund.
+  slips: {
+    lines: (s) => [s.refused ? "\"Very good, sir,\" says Mr Ashby. He puts Pendarves's letter away in his coat, and buttons the coat over it, and thanks you for the wine." : "\"I will think of it, sir,\" says Mr Ashby. He puts Pendarves's letter away in his coat, and gets up, and thanks you for the wine.",
+      "He is perfectly civil, and wishes you a good night. He is half way down the stairs before you notice that he has not said what he will do."],
+    after: () => ["There was a light in his cabin until past two. At six in the morning a shore boat came alongside for a letter, and at half past nine your own was manned for the flagship, to the minute. Mr Ashby reported it to you, and called you sir twice in doing so."],
+    effects: (_granted, s) => (s.refused ? [{ regard: "first-lieutenant", by: -2 }, friend("grudge", "he asked you to speak for him to Sir Edmund, and you would not, because you wanted him yourself")] : [{ regard: "first-lieutenant", by: -1 }]),
   },
 };
 export const SOONER = "Mr Ashby makes up his mind in about a minute, while the flagship's bell is striking.";
-export const LOAN: Record<Exclude<End, "step">, string> = {
+export const LOAN: Record<InnEnd, string> = {
   flag: "As to the money, he has made you out a receipt for it with the interest worked out, which you had not asked for.", cool: "He has thanked you for the offer of the money, and will not be wanting it.",
-  stay: "He would not take the money, since he was not going anywhere. He has thanked you for it twice.", hurt: "He has asked Mr Kitto to tell you that he will not be wanting the money.",
+  stay: "He would not take the money, since he was not going anywhere. He has thanked you for it twice.", slips: "He has asked Mr Kitto to tell you that he will not be wanting the money.",
 };
 
 // ── What moves him, and how it ends (ESTIMATE, to tune in play) ──────────────
@@ -226,12 +240,11 @@ export const LASTLY_ASKS = (t: Talk): MomentId => (t.word ? "time" : "word");
 /** The captain's word is for the place, and not for a ship. */
 export const WORD_FOR: Push = "flag";
 
-/** Without his captain's word he cannot go; refused it, he is hurt. With it, he goes unless he has been brought to wish to stay; and cooler, if he was refused it first and his pardon not asked, or was begged for the captain's own sake over and over. */
+/** How much must have been done to help him to his own mind, before being left free is more than being given leave (ESTIMATE). */
+const HELP = 2;
+/** By where the captain leaves him (the user, 2026-12-24). Pushed to go, he goes; and cooler, if he was refused first and his pardon not asked, or was hard used. Pushed to stay, or never answered, he says nothing, and gets the place another way. Helped to think it out and then left free, by a captain he trusts, he stays. Left free with no more done than that, he takes it for leave. */
 export function settles(t: Talk): End {
-  const p = t.pulls;
-  if (t.refused) return "hurt";
-  if (!t.word) return p.trust > -2 && t.harm < 2 && (t.begged || (t.lean.stay > 0 && p.trust >= 0)) ? "stay" : "hurt";
-  const stay = t.lean.stay + p.loyalty + (t.last === "stay" ? 2 : 0), go = t.lean.flag + p.ambition + (t.last === "flag" ? 2 : 0);
-  if (!t.refusedOnce && p.trust >= 0 && stay > go) return "stay";
-  return (t.refusedOnce && !t.mended) || t.pleas >= 2 || t.harm >= 2 || p.trust <= -2 ? "cool" : "flag";
+  if (t.left === "free" && t.helped.length >= HELP && t.pulls.trust >= 0) return "stay";
+  if (t.left !== "free" && t.left !== "flag") return "slips";
+  return (t.refusedOnce && !t.mended) || t.pleas >= 2 || t.harm >= 2 || t.pulls.trust <= -2 ? "cool" : "flag";
 }

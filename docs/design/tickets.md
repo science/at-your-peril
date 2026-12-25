@@ -2780,7 +2780,7 @@ the secret agent assignment. So really there are two events: the one you created
 immediately after the convoy action." The letter no longer asks for his promotion. Whether it names him decides whether the flagship offers him a place, as her third lieutenant. He goes, and the captain has a friend
 near the admiral and a lesser first lieutenant; or he stays, and the ship is the better for it; pressed too hard to stay, he goes and is cooler.
 
-**Changed by the user, 2026-12-24:** he goes to the Mediterranean and is lost sight of, and the talk is on the night she is home, the night before the admiral. **The plan:** `the-flagships-offer.md`, F1 to F7. Answered since: the captain may refuse to spare him; a warm friend writes a friendly letter, a cooler one none. **Built 2026-12-24** (F1, F2, F4, F6): he always comes, and credit given to others does not hurt him (the user, the same day); he asks to be recommended for a flag lieutenant's place in the Mediterranean; refused it and kept, he is hurt. Not built: the inn on its page of paintings from the career (F5), and Jev tried on the new talk (F3, paid: the user's word is wanted). Open: whether he is seen in his chair. **The talk of January 1797 stays as it is, joined to no mission** (it was to come between missions 2 and 3; it does not).
+**Changed by the user, 2026-12-24:** he goes to the Mediterranean and is lost sight of, and the talk is on the night she is home, the night before the admiral. **The plan:** `the-flagships-offer.md`, F1 to F7. Answered since: the captain may refuse to spare him; a warm friend writes a friendly letter, a cooler one none. **Built 2026-12-24** (F1, F2, F4, F6): he always comes, and credit given to others does not hurt him (the user, the same day); he asks to be recommended for a flag lieutenant's place in the Mediterranean; pushed to go, he goes; pushed to stay, he says nothing and gets it another way; helped to think it out and left free, he stays (the user, the same evening). Jev tried on it (F3: `docs/review/jev-inn-trial/`). Not built: the inn on its page of paintings from the career (F5). Open: whether he is seen in his chair. **The talk of January 1797 stays as it is, joined to no mission** (it was to come between missions 2 and 3; it does not).
 
 ### T211. The narrator's voice (the host agent reads and proposes; the coordinator puts it in) (the user, 2026-12-23)
 
@@ -2902,7 +2902,7 @@ It is so: the *Pelican* has two lieutenants, Mr Ashby and Mr Lisle. When Mr Ashb
 
 **The new man is one person, whichever post he is given:** below Mr Ashby in skill (-1, as Mr Lisle is; Mr Ashby is 0), with a regard of his own beginning at 0, and no grudge. No other numbers. The words may say what each choice means; the game does not weigh them yet.
 
-**Built 2026-12-24** (`src/exercise/following.ts`): the choice is made on the day he sails, at the end of the letters scene. The new man is Mr William Sayle (a stand-in's name, for the user to change).
+**Built 2026-12-24** (`src/exercise/following.ts`): the choice is made on the day he sails, at the end of the letters scene. The new man is Mr William Sayle (the user agrees to the name, 2026-12-24).
 
 **This settles** the open question of the worktree `ashby-career`, and replaces the three candidates in `scenes-ashore-and-aboard.md` ("The replacement"), of whom Mr Treffry was better than this and soured.
 
