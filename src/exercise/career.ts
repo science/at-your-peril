@@ -108,7 +108,7 @@ export interface LedgerEntry {
 
 /** A letter kept in his papers. */
 export interface Letter {
-  /** "May 1796". */
+  /** "18 October 1796", or "November 1796". */
   date: string;
   from: string;
   to: string;
@@ -206,7 +206,7 @@ export interface Career {
   /** The evening after the first command, while his letter to the admiral is still to be written (evening.ts). */
   evening?: Omit<Evening, "career">;
   /** How that letter was read, kept with it and never asked again, and whether the Gazette printed it (letter-words.ts). */
-  firstLetter?: { reading: LetterReading; printed: "whole" | "cut" | "not" };
+  firstLetter?: { reading: LetterReading; printed: "whole" | "cut" | "not"; /** What the ship made of it when the Gazette came aboard, told in the scene after the admiral's. */ aboard?: string[] };
   missions: Partial<Record<MissionId, MissionRecord>>;
   /** The steps still before him, in order; the head is where the career stands. Empty when it has ended. */
   path: StepId[];
@@ -424,9 +424,9 @@ export function migrateCareer(raw: unknown): Career {
   if (typeof c.name !== "string" || !c.ship || !Array.isArray(c.people)) throw new Error("a career save missing its name, ship or people");
   if (c.version === 1) return withLog(withBook(fromVersion1(raw as Record<string, unknown>)));
   if (c.version === 2) return withLog(withBook(fromVersion2(raw as Record<string, unknown>)));
-  if (c.version === 3) return withLog(withCarrowAnswer(withServiceScenes(withBook(c as Career))));
+  if (c.version === 3) return withLog(withCarrowAnswer(withServiceScenes(withAdmiralFirst(withBook(c as Career)))));
   if (c.version !== CAREER_VERSION) throw new Error(`a career save of version ${String(c.version)}, not ${CAREER_VERSION}`);
-  return withCarrowAnswer(withServiceScenes(withBook(c as Career)));
+  return withCarrowAnswer(withServiceScenes(withAdmiralFirst(withBook(c as Career))));
 }
 
 /**
@@ -485,6 +485,12 @@ export function serviceHour(c?: Career | null): "flood" | "middle-watch" {
 /** A career saved waiting at mission 2's close before Sir Edmund's answer followed it (T110) is given it. */
 function withCarrowAnswer(c: Career): Career {
   return c.path.length === 1 && c.path[0] === "service-close" ? { ...c, path: ["service-close", "carrow-answer"] } : c;
+}
+
+/** A career saved with the admiral after the yard (before 2026-12-24), none of those scenes yet come to: the admiral is first. */
+function withAdmiralFirst(c: Career): Career {
+  const [a, b, d, ...then] = c.path;
+  return a === "letters" && b === "dockyard" && d === "flagship" && c.missions["first-command"]?.outcome !== "lost" ? { ...c, path: ["flagship", "letters", "dockyard", ...then] } : c;
 }
 
 /** A career saved waiting at mission 2 before its opening scenes were written (T84) is given them. */

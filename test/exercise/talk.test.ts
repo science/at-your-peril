@@ -394,8 +394,8 @@ describe("the captain's own words, by a reader", () => {
   it("remembers at the end what the letter said at the beginning: praised in the Gazette, he is not told it as news", () => {
     const at = (letter: Talk["letter"]) => ({ letter, trust: 1, killed: 0, ship: "Pelican" }), told = (letter: Talk["letter"]) => [MOMENTS.opinion.lines(at(letter)), MOMENTS.opinion.says(at(letter))[0].words, REPLIES.praises.step!(at(letter))].flat().join(" ");
     expect(told("praised")).toMatch(/what you told Sir Edmund of me.*to the admiral afterwards.*Gazette/s);
-    expect(told("praised")).not.toMatch(/in April|ought to have told you/);
-    expect(told("named")).toMatch(/ought to have told you.*in April/s);
+    expect(told("praised")).not.toMatch(/in October|ought to have told you/);
+    expect(told("named")).toMatch(/ought to have told you.*in October/s);
     expect(MOMENTS.word.lines(at("praised")).join()).toMatch(/to Sir Edmund again/);
   });
   it("answers a man who was blamed as one who was blamed, and not as one who was left out", () => {

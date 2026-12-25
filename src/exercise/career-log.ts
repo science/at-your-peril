@@ -64,9 +64,9 @@ const informs = (a: Account): boolean => a.how !== "leftout" && a.how !== "denie
 /** Whether somebody knows of an event: whether any account that has reached him says it happened. */
 const knows = (c: Career, who: string, id: string): boolean => c.log.accounts.some((a) => a.of === id && informs(a) && reached(c, a, who));
 
-/** An account of an event given to somebody, in the career given; the same teller's of the same thing is written once. */
+/** An account of an event given to somebody, in the career given; the same teller's of the same thing is written once, unless he left it out or denied it, and now says otherwise. */
 export function tell(c: Career, id: string, to: string, how: How, o: { by?: string; said?: Facts } = {}): void {
-  if (!c.log.accounts.some((a) => a.of === id && a.by === o.by && reached(c, a, to))) c.log.accounts.push({ of: id, to, how, ...o });
+  if (!c.log.accounts.some((a) => a.of === id && a.by === o.by && reached(c, a, to) && (informs(a) || a.how === how))) c.log.accounts.push({ of: id, to, how, ...o });
 }
 
 /** Those a name stands for: one of his ship's people by role, or an acquaintance by id. */

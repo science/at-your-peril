@@ -87,15 +87,15 @@ describe("after an honest attempt that did not pass", () => {
     expect(lines.join("\n")).toMatch(/Skip it/);
   });
 
-  it("skipped: counted as par, the par letter shown, and the letters scene begins", () => {
+  it("skipped: counted as par, the par letter shown, and Sir Edmund sends for him", () => {
     const store = memory(tried());
     const { flow } = openCareer(store);
     const r = type(flow, "2");
     expect(r.text).toMatch(/skipped, and counted as par/);
     expect(r.text).toMatch(/great satisfaction/);
-    expect(r.text).toContain("THE LETTERS  (Plymouth, May 1796)");
+    expect(r.text).toContain("THE SUMMONS  (The Cambridge, Hamoaze, 22 October 1796)");
     expect(store.now()!.missions["first-command"]!.outcome).toBe("skipped");
-    expect(store.now()!.path[0]).toBe("letters");
+    expect(store.now()!.path[0]).toBe("flagship");
   });
 });
 
@@ -103,8 +103,13 @@ describe("the interlude, played", () => {
   it("each scene's pages and choices, written as chosen, then mission 2's page and the menu", () => {
     const store = memory(recordOutcome(newCareer("Thomas Hale", "peer"), "first-command", "gazetted", {}));
     const { flow, lines } = openCareer(store);
-    expect(lines.join("\n")).toContain("THE LETTERS");
-    let r = type(flow, "");                    // the Gazette page, then the agent's choice
+    expect(lines.join("\n")).toContain("THE SUMMONS");
+    let r = type(flow, "", "1", "1");          // the summons; the talk with Sir Edmund (T213)
+    while (bookOpen(flow)) r = type(flow, "1");  // and marines asked for
+    expect(r.text).toMatch(/sergeant's party/);
+    expect(r.text).toContain("YOUR ORDERS");
+    expect(type(flow, "").text).toContain("THE LETTERS");
+    r = type(flow, "");                    // the Gazette page, then the agent's choice
     expect(r.text).toMatch(/1\. Leave the money/);
     expect(type(flow, "9").text).toMatch(/Choose 1 to 3/);
     r = type(flow, "2");                       // borrow: the reply, then the dockyard
@@ -114,18 +119,12 @@ describe("the interlude, played", () => {
     expect(store.now()!.money.debt).toBe(100);
     r = type(flow, "2", "1");                  // a launch; the beef condemned; then the defaulter (K5c)
     expect(r.text).toMatch(/Josiah Pengelly/);
-    r = type(flow, "1");                       // a dozen lashes: told in words, then the summons
+    r = type(flow, "1");                       // a dozen lashes: told in words, then Jersey
     expect(r.text).toMatch(/witness punishment/);
-    expect(r.text).toContain("THE SUMMONS");
-    expect(store.now()!.fittings).toEqual(["a launch"]);
+    expect(store.now()!.fittings).toContain("a launch");
     expect(acquaintance(store.now()!, "brockwell")!.regard).toBeLessThan(0);
-    r = type(flow, "", "1", "1");              // the summons; the talk with Sir Edmund (T213)
-    while (bookOpen(flow)) r = type(flow, "1");  // and marines asked for
-    expect(r.text).toMatch(/sergeant's party/);
-    expect(r.text).toContain("YOUR ORDERS");
     // Mission 2's opening scenes (T84): Mont Orgueil; asked what if no signal; the cable tier; the chevalier refused;
     // the first lieutenant told all; the chart; the half moon.
-    r = type(flow, "");
     expect(r.text).toContain("GOREY  (Mont Orgueil, Jersey, November 1796)");
     r = type(flow, "", "1", "3", "2", "1", "2", "2");
     expect(r.text).toContain("THE RUN IN");
@@ -135,14 +134,14 @@ describe("the interlude, played", () => {
     expect(end.last.then).toEqual({ level: "landing", service: true });
     const c = store.now()!;
     expect(c.path).toEqual(["a-particular-service"]);
-    expect(c.letters.at(-1)!.from).toBe("the Admiralty");
+    expect(c.letters.at(-1)!.from).toBe("Admiral Sir Edmund Carrow");
   });
 
   it("papers, at any prompt, shows his papers and leaves him where he was", () => {
     const store = memory(recordOutcome(newCareer("Thomas Hale"), "first-command", "gazetted", {}));
     const { flow } = openCareer(store);
     expect(type(flow, "papers").text).toContain("THE PAPERS OF THOMAS HALE, COMMANDER");
-    expect(type(flow, "").text).toMatch(/1\. Leave the money/);
+    expect(type(flow, "").text).toMatch(/Wait until he turns round/);
   });
 
   it("a career waiting at mission 2 begins its landing night (mission-2-joined.md)", () => {
@@ -182,7 +181,7 @@ describe("an ended career", () => {
   it("skipped: par, and the interlude begins", () => {
     const store = memory(dismissed());
     const { flow } = openCareer(store);
-    expect(type(flow, "2").text).toContain("THE LETTERS");
+    expect(type(flow, "2").text).toContain("THE SUMMONS");
     expect(store.now()!.ended).toBeUndefined();
     expect(store.now()!.missions["first-command"]!.outcome).toBe("skipped");
   });

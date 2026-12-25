@@ -44,14 +44,14 @@ describe("the career frame's demo", () => {
     flow = again.flow;
     expect(again.lines.join("\n")).toMatch(/tried once, and not yet done/);
 
-    // 3. Skipped: the par letter, the action gazetted, and the letters scene.
-    expect(say("2").lines.join("\n")).toMatch(/skipped, and counted as par[\s\S]*great satisfaction[\s\S]*THE LETTERS/);
+    // 3. Skipped: the par letter, the action gazetted, and Sir Edmund sends for him.
+    expect(say("2").lines.join("\n")).toMatch(/skipped, and counted as par[\s\S]*great satisfaction[\s\S]*THE SUMMONS/);
 
-    // 4. The letters: borrow against the prize money. The dockyard: a launch, the beef condemned, and the drunk
-    //    topman's grog stopped (K5c). The flagship: the talk with Sir Edmund, and marines asked for.
-    say(""); say("2");
-    say("2"); say("1"); say("2");
+    // 4. The flagship: the talk with Sir Edmund, and marines asked for; and his orders. The letters: borrow against the
+    //    prize money. The dockyard: a launch, the beef condemned, and the drunk topman's grog stopped (K5c).
     say(""); for (let i = 0; i < 4; i++) say("1");
+    say(""); say(""); say("2");
+    say("2"); say("1"); say("2");
     const cabin = said.join(" ").replace(/\s+/g, " ");
     expect(cabin).toContain("have nothing to ask you about it");
     expect(cabin).toContain("Lord Hatherleigh has written to me about you");
@@ -59,13 +59,13 @@ describe("the career frame's demo", () => {
 
     // 5. Jersey (T84): d'Auvergne asked what if no signal comes; the passengers in the cabin, the chevalier put off,
     //    the first lieutenant told all; the smuggler shipped as pilot; the dark of the moon.
-    for (const line of ["", "", "1", "1", "3", "1", "1", "1"]) say(line);
+    for (const line of ["", "1", "1", "3", "1", "1", "1"]) say(line);
     expect(said.join("\n")).toMatch(/THE RUN IN/);
 
     // 6. The orders for Jersey were read before Jersey; mission 2 begins with its landing night (mission-2-joined.md).
     let end: FlowResult = { lines: [] };
     for (let i = 0; i < 5 && !end.then; i++) end = say("");
-    expect(said.join("\n")).toMatch(/proceed without loss of time .* to Jersey/s);
+    expect(said.join("\n")).toMatch(/make good the hull and rigging .* to Jersey/s);
     expect(end.lines.join("\n")).toMatch(/A PARTICULAR SERVICE/);
     expect(end.then).toEqual({ level: "landing", service: true });
     for (const l of [...open.lines, ...again.lines, ...said]) expect(l.length, l).toBeLessThanOrEqual(100);
@@ -73,14 +73,14 @@ describe("the career frame's demo", () => {
     // 7. The papers: the letters, the debt, his patron and his enemies with their causes, the launch; no number of standing.
     const c = store.load()!;
     const text = papers(c).join("\n"), flat = text.replace(/\s+/g, " ");
-    expect(flat).toMatch(/November 1796, from the Admiralty/);
+    expect(flat).toMatch(/22 October 1796, from Admiral Sir Edmund Carrow/);
     expect(flat).toMatch(/Your debts: £100/);
     expect(flat).toMatch(/Lord Hatherleigh, [^:]*: speaks warmly of you/);
     expect(flat).toMatch(/Sir Rowland Thorpe, [^:]*: has no good word for you\. He has not forgotten/);
     expect(flat).toMatch(/Mr Elias Brockwell, [^:]*: has no good word for you\. He has not forgotten that you had his beef surveyed/);
     expect(flat).toMatch(/You are in his debt: he lent you marines/);
     expect(flat).toMatch(/Given beyond her establishment: a launch/);
-    expect(text.replace(/£[\d,]+/g, "").replace(/\b1[78]\d\d\b/g, "").replace(/\b\d{1,2}(st|nd|rd|th)\b/g, "").replace(/\d+-pounder/g, "")).not.toMatch(/\d/);
+    expect(text.replace(/\b\d{1,2}(?= (October|November) 1796)/g, "").replace(/£[\d,]+/g, "").replace(/\b1[78]\d\d\b/g, "").replace(/\b\d{1,2}(st|nd|rd|th)\b/g, "").replace(/\d+-pounder/g, "")).not.toMatch(/\d/);
 
     // 8. The inspect command: the numbers the choices moved.
     const numbers = inspectCareer(c).join("\n");

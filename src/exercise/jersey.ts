@@ -14,6 +14,7 @@
 import { acquaintance, personIn, type Acquaintance, type Career } from "./career.ts";
 import { paragraphs } from "./intro.ts";
 import type { Outcome } from "./missions.ts";
+import { grudgesAt, yardFavour } from "./yards.ts";
 import type { Effect, SceneScript } from "./scenes.ts";
 
 /** How the first command came out: skipped is told as par (the-full-game.md, decided 7). */
@@ -53,11 +54,16 @@ export function jersey(c: Career): SceneScript {
     "prize-hunter": `"Sir Edmund tells me you have a nose for prizes. There are none to be had on this errand, and a captain who looks for one will spoil it. I say it once."`,
     lost: `"You have been a prisoner in France, I understand. Then you know what is done there to men who come ashore by night, and I need not tell you to be careful."`,
   };
+  const favour = yardFavour(c, "plymouth"), enemies = grudgesAt(c, "plymouth").map((p) => p.short);
+  const yard = favour < 0
+    ? [`The yard has been slow with the ${ship}.${enemies.length ? ` ${enemies.join(" and ")} ${enemies.length > 1 ? "have" : "has"} friends in it.` : ""} Her stores came down a fortnight after they were promised, and you have had to carry sail all the way to be here by the day.`]
+    : favour > 0 ? [`The yard has been quick with the ${ship}. Her stores came down the day they were asked for, and she lay a week in Cawsand Bay with nothing to do but exercise her guns.`] : [];
   return {
     id: "jersey", place: "Mont Orgueil, Jersey, November 1796",
     beats: [
       { title: "Gorey", lines: paragraphs(
-          `The ${ship} comes to an anchor in Gorey roads under the castle. The boats that lie about her are not the Navy's: two Dutch hoys with a gun apiece, a lugger with her name painted out, a fishing boat that nobody hails.`,
+          ...yard,
+          `The ${ship} comes to an anchor in Gorey roads under the castle on the 24th, which is the day she was ordered for. The boats that lie about her are not the Navy's: two Dutch hoys with a gun apiece, a lugger with her name painted out, a fishing boat that nobody hails.`,
           `A note is waiting: Captain d'Auvergne will see the commander of the ${ship} at the castle, alone.`,
           `He receives you in a room high in Mont Orgueil, with a fire and a chart of the Breton coast pinned flat on the table. A Jerseyman, a post captain in the King's service, and a prince of a house in France that the Revolution has put out of doors. He has your admiral's letter open beside the chart.`,
           greeting[o] ?? greeting.gazetted!) },

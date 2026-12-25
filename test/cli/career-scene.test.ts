@@ -22,7 +22,7 @@ const inCabin = (store = atFlagship()) => { const { flow } = openCareer(store); 
 describe("the visit to Sir Edmund in the career", () => {
   it("follows the summons, in words with its choices numbered", () => {
     const store = atFlagship(), first = openCareer(store).lines.join("\n");
-    expect(first).toMatch(/THE SUMMONS[\s\S]*at his earliest convenience/); expect(first).not.toMatch(/great cabin is warm/);
+    expect(first).toMatch(/THE SUMMONS[\s\S]*ten in the forenoon/); expect(first).not.toMatch(/great cabin is warm/);
     const { flow, lines } = inCabin(store);
     expect(lines).toMatch(/Sir Edmund Carrow is on his feet at the stern windows/); expect(lines).toMatch(/1\. \(Wait until he turns round\.\)[\s\S]*3\. /);
     expect(bookOpen(flow)).toMatchObject({ book: "flagship", said: [], names: { captain: "Hale" } });
@@ -35,9 +35,9 @@ describe("the visit to Sir Edmund in the career", () => {
     const { store, flow } = inCabin(), before = store.load()!;
     let out = "";
     for (let i = 0; bookOpen(flow) && i < 9; i++) { expect(store.load()).toEqual(before); out = flowLine(flow, "1").lines.join("\n"); }
-    expect(out).toMatch(/YOUR ORDERS[\s\S]*proceed without loss of time/);
+    expect(out).toMatch(/YOUR ORDERS[\s\S]*make good the hull and rigging/);
     const c = store.load()!;
-    expect(c.letters.at(-1)).toMatchObject({ from: "the Admiralty" }); expect(c.log.events.filter((e) => e.kind === "talk")).toHaveLength(1);
+    expect(c.letters.at(-1)).toMatchObject({ from: "Admiral Sir Edmund Carrow", date: "22 October 1796" }); expect(c.log.events.filter((e) => e.kind === "talk")).toHaveLength(1);
     // The game left with the orders on the table: it is not played again.
     expect(openCareer(store).lines.join("\n")).not.toMatch(/THE SUMMONS/);
     expect(flowLine(flow, "").lines.join("\n")).toMatch(/JERSEY|Gorey|Mont Orgueil/i);

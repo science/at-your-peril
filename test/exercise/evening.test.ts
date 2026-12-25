@@ -119,8 +119,8 @@ describe("the letter, a matter at a time", () => {
     const sealed = await played(e, "1");
     expect(asks).toHaveLength(2);
     expect(sealed.reading).toMatchObject({ manner: "boastful", fault: "denied" });
-    expect(answer(await played(sealed, ""))).toMatch(/Phaeton.*drawer/);
-    expect((await played(sealed, "", "")).career).toMatchObject({ firstLetter: { printed: "not", reading: { fault: "denied" } }, gazetted: [] });
+    expect(answer(await played(sealed, ""))).not.toMatch(/Phaeton|drawer|Furet/);
+    expect((await played(sealed, "", "")).career).toMatchObject({ firstLetter: { printed: "not", reading: { fault: "denied" }, aboard: expect.arrayContaining([expect.stringMatching(/begun to have the log signed/)]) } });
   });
   it("stops him once at words no officer could send, and sends them if he insists: superseded, and his career ended", async () => {
     const at = await played(evening("costly"), "", ""), stopped = await played(at, "=You old fool.");

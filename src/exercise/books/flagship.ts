@@ -13,6 +13,9 @@ const FREE: When = { count: "gifts", most: 1 }, NOTHING: When = { count: "gifts"
 const after = (...is: string[]): When => ({ fact: "day", is }), of = (is: string): When => ({ fact: "ashby", is }), born = (is: string): When => ({ fact: "birth", is });
 const both = (...all: When[]): When => ({ all }), GOOD = after("notable", "creditable"), SAID = (fact: string, is: string): When => ({ fact, is });
 const came = (...o: Outcome[]): Known => ({ mission: "first-command", came: o });
+const kept = (of: string): Known => ({ given: "carrow", of, how: ["leftout", "denied"] });
+/** What a letter may keep back (letter-log.ts). */
+const KEPT = ["prize-retaken", "escort-got-away", "escort-not-possessed", "prize-ran"];
 /** What he gives is by what he thought of the captain when he was asked. */
 const gives = (what: string, when: When): Change[] => { const w: When = { all: [when, FREE, { count: what, most: 0 }] }; return [{ count: what, by: 1, when: w }, { count: "gifts", by: 1, when: w }]; };
 /** He turns from his windows, once, as he first answers; and he is shown over his papers when he is told of as writing. */
@@ -25,19 +28,22 @@ const TO_THE_WINDOWS = { x: 0.41, y: 0.61, z: 1.40, seconds: 7 };
 const WENT_WELL: When = { all: [{ count: "opinion", least: 2 }, { count: "gifts", least: 1 }] }, FOR_WANT: When = { all: [{ count: "opinion", most: -1 }, NOTHING] };
 
 export const flagship: Book = {
-  id: "flagship", title: "Aboard the flagship", place: "The Cambridge, in the Hamoaze, November 1796", enter: "Go aft", leave: "Go down to your boat",
+  id: "flagship", title: "Aboard the flagship", place: "The Cambridge, in the Hamoaze, the autumn of 1796", enter: "Go aft", leave: "Go down to your boat",
   opens: "carrow-cabin", gallery: LOOKS, with: "carrow", names: { captain: "Darrow", ship: "Pelican", other: "Furet", struck: "eleven o'clock in the forenoon" },
   facts: {
     /** `half`: one of the escort struck, and the other got away. `prizes`: prizes taken, and the escort let alone. `skipped`: a day not played, for which a letter stands that he did not write. */
-    day: ["creditable", "notable", "half", "poor", "prizes", "false", "lost", "skipped"],
+    day: ["creditable", "notable", "half", "poor", "prizes", "lost", "skipped"],
     /** How the letter spoke of the first lieutenant. */ ashby: ["named", "leftout", "blamed"],
     /** Whether it told of the escort that got away; and whether the hour is known at which the first of them struck, and was late enough to ask about. */ other: ["unsaid", "told"], struck: ["unsaid", "known"],
+    /** The worst thing that the letter did not tell him of, or denied: he does not know of it, and he asks whether there is anything. */ hidden: ["nothing", "retaken", "escort", "unboarded", "ran"],
     birth: ["parson", "merchant", "peer"],
   },
   known: {
     day: [
-      { is: "false", when: { given: "carrow", how: ["denied"] } }, { is: "lost", when: came("lost") }, { is: "skipped", when: came("skipped") }, { is: "notable", when: came("distinguished") },
-      { is: "half", when: came("gazetted-below") }, { is: "poor", when: came("driven-off") }, { is: "prizes", when: came("prize-hunter") },
+      { is: "lost", when: came("lost") }, { is: "skipped", when: came("skipped") }, { is: "notable", when: came("distinguished") },
+      { is: "poor", when: came("driven-off") }, { is: "prizes", when: came("prize-hunter") },
+      // One got away, and he has not been told of it: he has a letter about a day on which an escort struck.
+      { is: "creditable", when: kept("escort-got-away") }, { is: "half", when: came("gazetted-below") },
     ],
     ashby: [
       { is: "blamed", when: { event: "letter-sent", has: { scolded: "first-lieutenant" } } }, { is: "blamed", when: { event: "letter-sent", has: { blamed: "first-lieutenant" } } },
@@ -45,15 +51,16 @@ export const flagship: Book = {
     ],
     other: [{ is: "told", when: { given: "carrow", of: "escort-got-away", how: ["told", "owned", "excused", "blamed"] } }],
     struck: [{ is: "known", when: { event: "escort-struck", after: 2 * 3600 } }],
+    hidden: [{ is: "retaken", when: kept("prize-retaken") }, { is: "escort", when: kept("escort-got-away") }, { is: "unboarded", when: kept("escort-not-possessed") }, { is: "ran", when: kept("prize-ran") }],
     birth: [{ is: "merchant", when: { born: "merchant" } }, { is: "peer", when: { born: "peer" } }],
   },
   called: { other: { event: "escort-got-away", fact: "vessel" }, struck: { event: "escort-struck" } },
   trials: [
     { words: "After a notable day", facts: { day: "notable" } }, { words: "After a creditable day", facts: { day: "creditable" } }, { words: "After one of the two got away", facts: { day: "half" } }, { words: "After a poor day", facts: { day: "poor" } }, { words: "After prizes and no fight", facts: { day: "prizes" } },
-    { words: "After a letter that was not true", facts: { day: "false" } }, { words: "After a ship lost", facts: { day: "lost" } }, { words: "After a day skipped", facts: { day: "skipped" } },
+    { words: "After a letter that kept something back", facts: { hidden: "escort" } }, { words: "After a ship lost", facts: { day: "lost" } }, { words: "After a day skipped", facts: { day: "skipped" } },
   ],
   counts: {
-    opinion: { from: [{ is: 2, when: after("notable") }, { is: 1, when: after("creditable", "half", "skipped") }, { is: -1, when: after("poor", "prizes") }, { is: -3, when: after("false") }, { is: 0 }], least: -3, most: 3 },
+    opinion: { from: [{ is: 2, when: after("notable") }, { is: 1, when: after("creditable", "half", "skipped") }, { is: -1, when: after("poor", "prizes") }, { is: 0 }], least: -3, most: 3 },
     patience: { from: 5 }, owned: { from: 0 }, gifts: { from: 0 }, marines: { from: 0 }, yard: { from: 0 }, regard: { from: 0 },
   },
   first: "page",
@@ -76,7 +83,6 @@ export const flagship: Book = {
         { words: `"Sit down, Captain {captain}. One of the escort struck to you, and you have told me so in a page, for which I am obliged to you. There were two of them. What of the other?"`, when: both(after("half"), SAID("other", "unsaid")) },
         { words: `"Sit down, Captain {captain}. One of the escort struck to you, for which I am obliged to you; and the other, the {other}, did not, as you tell me yourself. How did he get away?"`, when: both(after("half"), SAID("other", "told")) },
         { words: `"Sit down." He puts his hand flat on the letter. "I should not have chosen you upon this account alone. I say so now, that you may not be at the trouble of wondering. What would you do differently?"`, when: after("poor", "prizes") },
-        { words: `He lets you stand. "I have had a letter from you, and I have had a letter from the captain of the Phaeton, and I have been trying to make them out to be the same afternoon. Perhaps you can help me."`, when: after("false") },
         { words: `"Sit down, Captain {captain}. The court has said what it has to say, and I shall not add to it. You have a ship again. What did you learn in the last one?"`, when: after("lost"), shows: "weighing" },
         { words: `"Sit down, Captain {captain}. I have read your letter, and have nothing to ask you about it, which is as much as I can say for any letter. What is she like, the {ship}?"`, when: after("skipped"), shows: "plain" },
       ],
@@ -84,11 +90,20 @@ export const flagship: Book = {
         { act: "owns", words: "I was too slow in closing, sir. It might have been over sooner, and at less cost.", when: GOOD }, { act: "reasons", words: "To be sure of the first broadside, sir. The people were new to it.", when: GOOD }, { act: "excuses", words: "The wind had backed two points, sir, and the merchantmen lay across me, and with the light going as it was I could not well have done it sooner.", when: GOOD },
         { act: "owns", words: "He got away from me, sir. I might have had him, and I stayed for the prize.", when: after("half") }, { act: "reasons", words: "I could have one of them or neither, sir. I took the one that was near.", when: after("half") }, { act: "excuses", words: "The fog came down, sir, and I had half my people out of the ship, and no other vessel to send after him.", when: after("half") },
         { act: "owns", words: "I should have closed at once, sir. I stood off and waited for a better chance than the one I had.", when: after("poor", "prizes") }, { act: "reasons", words: "Keep to windward of them, sir, and leave the merchantmen until the escorts were beaten.", when: after("poor", "prizes") }, { act: "excuses", words: "With another pair of long guns, sir, and a crew that had been more than a week together, I believe it would have gone very differently.", when: after("poor", "prizes") },
-        { act: "owns", words: "They are not the same, sir. Mine is the one that is wrong.", when: after("false") }, { act: "reasons", words: "She was not there, sir. Her captain has it from a Frenchman, and a Frenchman has his own letter to write.", when: after("false") }, { act: "excuses", words: "I wrote it that night, sir, after sixteen hours on deck, and I dare say something was left out in the copying.", when: after("false") },
         { act: "owns", words: "That I should have hauled off an hour sooner than I did, sir.", when: after("lost") }, { act: "reasons", words: "To keep an offing on that coast, sir, whatever is to be had inshore.", when: after("lost") }, { act: "excuses", words: "That a sloop is not a frigate, sir, as I believe several officers have found before me.", when: after("lost") },
         { act: "owns", words: "Slower than I made her out to be when I asked for her, sir. The fault is in how I have stowed her, and I am mending it.", when: after("skipped") }, { act: "reasons", words: "Dry and handy, sir, and crank if she is pressed.", when: after("skipped") }, { act: "excuses", words: "She would do very well, sir, if the yard had given me the masts I asked for.", when: after("skipped") },
       ],
-      next: [{ to: "service", when: after("skipped", "lost", "false") }, { to: "ashby" }],
+      next: [{ to: "unsaid", when: { not: SAID("hidden", "nothing") } }, { to: "service", when: after("skipped", "lost") }, { to: "ashby" }],
+    },
+    unsaid: {
+      shows: "weighing",
+      lines: [{ words: `He squares your letter on the table in front of him, and keeps his hand on it. "Is there anything that ought to be in this, and is not?"` }],
+      says: [
+        { act: "tells", words: "There is, sir. The {other} got away from me, and I did not write it.", when: SAID("hidden", "escort") }, { act: "tells", words: "There is, sir. The enemy had one of my prizes back, and my people in her.", when: SAID("hidden", "retaken") },
+        { act: "tells", words: "There is, sir. Not all that struck to us was taken possession of, and I ought to have said so.", when: SAID("hidden", "unboarded") }, { act: "tells", words: "There is, sir. A merchantman struck to us, and made sail again when my back was turned.", when: SAID("hidden", "ran") },
+        { act: "hedges", words: "Nothing that would alter it, sir." }, { act: "lies", words: "No, sir. It is all there." },
+      ],
+      next: [{ to: "service", when: after("skipped", "lost") }, { to: "ashby" }],
     },
     ashby: {
       shows: "reading",
@@ -102,10 +117,10 @@ export const flagship: Book = {
     },
     service: {
       shows: "chart",
-      lines: [{ words: `He draws the chart across to him, and turns it so that it is the right way up for you.` }, { words: `"I have been asked for a sloop of small draught, a captain who can hold his tongue, an officer who speaks French, and a master who knows his charts; and you have all of them. You will go to Jersey, and put yourself under Captain d'Auvergne, who is a prince in his own country, and does not insist upon it. You will be at anchor in Gorey roads by the twenty-fourth. What he wants of you he will tell you himself, and you will not write it down."` },
+      lines: [{ words: `He draws the chart across to him, and turns it so that it is the right way up for you.` }, { words: `"I have been asked for a sloop of small draught, a captain who can hold his tongue, an officer who speaks French, and a master who knows his charts; and you have all of them. You will refit her here. Then you will go to Jersey, and put yourself under Captain d'Auvergne, who is a prince in his own country, and does not insist upon it. You will be at anchor in Gorey roads by the twenty-fourth of November. What he wants of you he will tell you himself, and you will not write it down."` },
         { words: `"Understand me plainly, Captain. On this service there is to be no prize-taking whatever."`, when: after("prizes") },
         { words: `"They tell me that your father's house knows the trade of that coast. So much the better, if you can keep your own counsel."`, when: born("merchant") }],
-      says: [{ act: "little", words: "I shall be there, sir." }, { act: "curious", words: "May I ask what the service is, sir?" }, { act: "yard", words: "The yard has promised her for the end of the month, sir. As things stand she will not be ready." }],
+      says: [{ act: "little", words: "I shall be there, sir." }, { act: "curious", words: "May I ask what the service is, sir?" }, { act: "yard", words: "The yard has not looked at her yet, sir, and I do not know that she will be ready." }],
       next: [{ to: "wants" }],
     },
     wants: {
@@ -149,10 +164,16 @@ export const flagship: Book = {
     excuses: { answers: [
       { words: `"I dare say. The French had the same weather, I believe."`, shows: "weighing", when: WELL },
       { words: `"You need not explain it to me, Captain. I have been to sea."`, shows: "no", when: CIVIL },
-      { words: `"I did not send a boat for you to be told whose fault it was."`, shows: "no" },
+      { words: `"I did not send for you to be told whose fault it was."`, shows: "no" },
     ], changes: [{ count: "opinion", by: -1 }, { count: "patience", by: -2 }] },
+    tells: { answers: [
+      { words: `He takes up his pen, and writes a line at the foot of your letter himself. "Now it is a good letter," he says.`, shows: writing("plain"), when: CIVIL },
+      { words: `He takes up his pen, and writes a line at the foot of your letter himself. "I had rather have had that on Wednesday, with the rest. But I had rather have it from you than from somebody else."`, shows: writing("weighing") },
+    ], changes: [{ count: "opinion", by: 1 }], accounts: { of: KEPT, how: "owned" } },
+    hedges: { answers: [{ words: `"Everybody tells me that," says Sir Edmund, and looks at you for a little longer than you like.`, shows: "weighing" }], changes: [{ count: "patience", by: -1 }] },
+    lies: { answers: [{ words: `"Good," says Sir Edmund, and he puts it on the pile with the others.`, shows: "plain" }], accounts: { of: KEPT, how: "denied" } },
     credits: { answers: [
-      { words: `"I like to find an officer and his letter in the same story. Lydford is asking for a lieutenant for the Ramillies. I shall give him that name, and you will have only yourself to thank."`, shows: "dry", when: WELL },
+      { words: `"I like to find an officer and his letter in the same story. Sir John Jervis is asking for lieutenants in the Mediterranean. I shall give him that name, and you will have only yourself to thank."`, shows: "dry", when: WELL },
       { words: `"Then see that he hears it from you. He will not hear it from the Admiralty." He makes a note of the name.`, shows: writing("plain"), when: CIVIL },
       { words: `"And what did you do, while he was doing it?" But he makes a note of the name.`, shows: writing("weighing") },
     ], changes: [{ count: "opinion", by: 1 }, { count: "patience", by: -1 }], effects: [{ effect: { regard: "first-lieutenant", by: 1 } }] },
@@ -204,7 +225,6 @@ export const flagship: Book = {
     { id: "regard", words: "Sir Edmund's good opinion.", when: WENT_WELL },
   ],
   ends: [
-    { id: "kept", when: { all: [FOR_WANT, after("false")] }, lines: [{ words: `"I have need of a sloop of your draught, and having no other to send, I send you. I shall keep your letter." He puts it into the drawer that the packet came out of, and has gone back to the windows before you are out of the chair.`, toward: TO_THE_WINDOWS }] },
     { id: "want", when: FOR_WANT, lines: [{ words: `"I have need of a sloop of your draught, and having no other to send, I send you. You may make of that what you can." He has gone back to the windows before you are out of the chair.`, toward: TO_THE_WINDOWS }] },
     { id: "well", when: WENT_WELL, lines: [{ words: `He has gone back to the windows before you are out of the chair; but he says, with his back to you, "I shall want to see you when you come back."`, toward: TO_THE_WINDOWS }] },
     { id: "sent", lines: [{ words: `"Good day to you, Captain," he says, and he has gone back to the windows before you are out of the chair.`, toward: TO_THE_WINDOWS }] },

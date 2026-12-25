@@ -26,9 +26,9 @@ function play(c: Career, s: SceneScript, picks: number[]): Career {
 const text = (s: SceneScript) => s.beats.flatMap((b) => [b.title, ...b.lines, ...(b.choices ?? []).flatMap((x) => [x.label, ...x.reply])]).join(" ").replace(/\s+/g, " ");
 
 describe("mission 2's opening scenes (T84)", () => {
-  it("follow the Admiralty's orders: Jersey, the passengers and the council, then the mission", () => {
+  it("follow the yard: Jersey, the passengers and the council, then the mission", () => {
     const path = after("gazetted").path;
-    expect(path.slice(path.indexOf("flagship"))).toEqual(["flagship", "jersey", "passengers", "council", "a-particular-service"]);
+    expect(path.slice(path.indexOf("dockyard"))).toEqual(["dockyard", "jersey", "passengers", "council", "a-particular-service"]);
   });
 
   it("at Jersey, d'Auvergne gives the cove, the signals, the nights, the cargo, and no Gazette", () => {

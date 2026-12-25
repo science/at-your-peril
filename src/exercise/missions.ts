@@ -38,10 +38,13 @@ export interface Mission {
   route(outcome: Outcome): Route;
 }
 
-/** The scenes after the first command, then mission 2. */
 /** Mission 2's opening scenes (T84): Jersey, the passengers, and the council on the pilot and the night. */
 export const BEFORE_SERVICE: StepId[] = ["jersey", "passengers", "council"];
-const AFTER_FIRST: StepId[] = ["letters", "dockyard", "flagship", ...BEFORE_SERVICE, "a-particular-service"];
+/**
+ * What follows the first command: Sir Edmund the day after she is home (calendar.ts), then the Gazette and the prize agent, the yard, and mission 2. A captain who lost
+ * his ship is told of the court and of her being given back to him ("letters") before the admiral sends for him.
+ */
+const afterFirst = (o: Outcome): StepId[] => [...(o === "lost" ? ["letters", "flagship"] as const : ["flagship", "letters"] as const), "dockyard", ...BEFORE_SERVICE, "a-particular-service"];
 
 export const MISSIONS: Record<MissionId, Mission> = {
   "first-command": {
@@ -53,8 +56,8 @@ export const MISSIONS: Record<MissionId, Mission> = {
         case "dismissed": return { passed: false, next: [], ends: "dismissed the service for giving up the sloop without a fight" };
         case "superseded": return { passed: false, next: [], ends: "superseded in the command for firing under false colours" };
         // The gate (the user, 2026-12-16): the first command must be won, or skipped after an honest attempt.
-        case "empty": return { passed: false, next: ["first-command", ...AFTER_FIRST] };
-        default: return { passed: true, next: [...AFTER_FIRST] };
+        case "empty": return { passed: false, next: ["first-command", ...afterFirst(outcome)] };
+        default: return { passed: true, next: afterFirst(outcome) };
       }
     },
   },

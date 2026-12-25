@@ -62,8 +62,8 @@ describe("the interlude after the first command", () => {
 
   it("the letters: the Gazette prints a par day and a skipped one; not one driven off; the prize-hunter is talked of", () => {
     const text = (o: Outcome) => SCENES.letters(after(o)).beats.map((b) => b.lines.join(" ")).join(" ");
-    expect(text("gazetted")).toMatch(/Gazette of the 10th of May prints your letter/);
-    expect(text("skipped")).toMatch(/Gazette of the 10th of May prints your letter/);
+    expect(text("gazetted")).toMatch(/Gazette of the 1st of November prints your letter/);
+    expect(text("skipped")).toMatch(/Gazette of the 1st of November prints your letter/);
     expect(text("distinguished")).toMatch(/highest credit/);
     expect(text("driven-off")).toMatch(/prints nothing/);
     expect(text("prize-hunter")).toMatch(/sharp eye for a prize/);
@@ -90,13 +90,13 @@ describe("the interlude after the first command", () => {
     expect(personIn(d, "master")!.regard).toBe(1);
   });
 
-  it("the flagship: the summons, then the talk from its book (books.test.ts, book-career.test.ts), then the Admiralty's orders for Jersey, kept in his papers", () => {
+  it("the flagship: the summons, then the talk from its book (books.test.ts, book-career.test.ts), then his orders for Jersey, kept in his papers", () => {
     const { beats } = SCENES.flagship(after("gazetted"));
     expect(beats.map((b) => b.book ?? b.title)).toEqual(["The summons", "flagship", "Your orders"]);
     const last = beats.at(-1)!.lines.join(" ");
     expect(last).toMatch(/proceed .* to Jersey/);
     expect(last).toMatch(/d'Auvergne/);
-    expect(applyEffects(after("gazetted"), beats[1]!.effects!, "flagship").letters.at(-1)!.from).toBe("the Admiralty");
+    expect(applyEffects(after("gazetted"), beats[1]!.effects!, "flagship").letters.at(-1)!.from).toBe("Admiral Sir Edmund Carrow");
   });
 
   it("the flagship: marines are lent on a warm footing and written as an obligation, and refused on a cool one", () => {

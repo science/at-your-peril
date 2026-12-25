@@ -82,7 +82,7 @@ describe("the outcome written into the career", () => {
     expect(c.missions["first-command"]).toEqual({ attempts: 1, honest: true, outcome: "gazetted" });
     expect(acquaintance(c, "carrow")!.regard).toBe(1);
     expect(c.letters).toEqual([letter]);
-    expect(c.path).toEqual(["letters", "dockyard", "flagship", "jersey", "passengers", "council", "a-particular-service"]);
+    expect(c.path).toEqual(["flagship", "letters", "dockyard", "jersey", "passengers", "council", "a-particular-service"]);
     expect(c.ended).toBeUndefined();
   });
 
@@ -97,7 +97,7 @@ describe("the outcome written into the career", () => {
     const c = recordOutcome(newCareer("Thomas Hale"), "first-command", "prize-hunter", {});
     expect(acquaintance(c, "carrow")!.regard).toBe(-1);
     expect(c.stains).toContain("the prize-hunter");
-    expect(c.path[0]).toBe("letters");
+    expect(c.path[0]).toBe("flagship");
   });
 
   it("a heavy loss costs his officers' regard", () => {
@@ -155,7 +155,7 @@ describe("the skip (the-career-frame.md, 'The skip and the honest attempt')", ()
     expect(c.letters.at(-1)!.lines.join(" ")).toMatch(/stands for the day/);
     expect(acquaintance(c, "carrow")!.regard).toBe(1);
     expect(c.standing.seamanship).toBe(1); // as par's (T83, S1)
-    expect(c.path).toEqual(["letters", "dockyard", "flagship", "jersey", "passengers", "council", "a-particular-service"]);
+    expect(c.path).toEqual(["flagship", "letters", "dockyard", "jersey", "passengers", "council", "a-particular-service"]);
   });
 
   it("is refused before an honest attempt", () => {

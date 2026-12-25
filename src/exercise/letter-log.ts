@@ -22,8 +22,8 @@ export const letterIn = (c: Career): CareerEvent | undefined => c.log.events.fil
 /**
  * The letter sent: an event of its own, with its manner, whom it gives the day to and what it asks; and an account to Sir
  * Edmund of each event of the day. What went wrong is told as the letter was read to tell it. Of the rest it is known only
- * whether the letter names the vessel (`text`, the whole of it). `named`: the officers it names, and `blamed` those it lays the fault to by name. What is left out or denied of the thing that went wrong he
- * has from others, as his answer says; of a lesser thing left out nobody has told him. The career given is left as it was.
+ * whether the letter names the vessel (`text`, the whole of it). `named`: the officers it names, and `blamed` those it lays the fault to by name. What is left out or denied
+ * nobody has told him of: he may be told of it at the visit, and else he finds it out later (plot-hooks.md). The career given is left as it was.
  */
 export function letterSent(c: Career, r: LetterReading, d: LetterDay, text: string, o: { insisted?: boolean; named?: readonly Role[]; blamed?: readonly Role[] } = {}): Career {
   const out = structuredClone(c), day = dayOfIt(out), wrong = wrongOf(d), ill = wrong && WENT_WRONG[wrong.kind];
@@ -40,7 +40,6 @@ export function letterSent(c: Career, r: LetterReading, d: LetterDay, text: stri
       tell(out, e.id, TO, "told", { by: "surgeon", said: { killed: d.killed, wounded: d.wounded } });
     } else if (e.kind === ill && r.fault !== "clear") {
       tell(out, e.id, TO, HOW[r.fault], { by: BY });
-      if (r.fault === "leftout" || r.fault === "denied") tell(out, e.id, TO, "heard", { by: "others" });
     } else if (e.facts?.vessel) tell(out, e.id, TO, text.includes(String(e.facts.vessel)) ? "told" : "leftout", { by: BY });
   }
   return out;

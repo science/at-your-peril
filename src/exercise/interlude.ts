@@ -1,8 +1,8 @@
 /**
  * The interlude after the first command (the-career-frame.md, CF5; a-particular-service.md, "The interlude
- * before it" and "Where it follows from"): the letters at Plymouth, the dockyard's refit, and the admiral's
- * summons to the flagship, each in its variants by the first command's outcome and by his background, ending
- * with the Admiralty's orders to proceed to Jersey. Invented people (career.ts); d'Auvergne and Pellew are
+ * before it" and "Where it follows from"): the admiral's summons to the flagship the day after she is
+ * home, with his orders to refit and be at Jersey (calendar.ts); the letters at Plymouth, and the dockyard's refit,
+ * each in its variants by the first command's outcome and by his background. Invented people (career.ts); d'Auvergne and Pellew are
  * historical. The sums are ESTIMATE.
  */
 import { goldLost } from "./gold-lost.ts";
@@ -11,7 +11,7 @@ import type { Outcome, SceneId } from "./missions.ts";
 import { paragraphs } from "./intro.ts";
 import { council, jersey, passengers } from "./jersey.ts";
 import type { Beat, Choice, Effect, Scene, SceneScript } from "./scenes.ts";
-import { grudgesAt, yardFavour } from "./yards.ts";
+import { AT_JERSEY, FLAGSHIP, SEEN } from "./calendar.ts";
 import { carrowAnswer, serviceClose } from "./service-close.ts";
 
 /** How the first command came out, for the variants: skipped is told as par (the-full-game.md, decided 7). */
@@ -36,10 +36,10 @@ export const PEOPLE_SHARE = 60;
 function letters(c: Career): SceneScript {
   const o = firstOutcome(c), ship = c.ship.name;
   const gazette: Record<string, string> = {
-    distinguished: `The London Gazette of the 10th of May prints your letter to Sir Edmund entire, with his own covering words: "an action which reflects the highest credit on Captain ${c.name.split(" ").at(-1)} and the officers and company of the ${ship}." Your people read it aloud on the forecastle, twice.`,
-    gazetted: `The London Gazette of the 10th of May prints your letter to Sir Edmund. It is short, as such letters are; but it is printed, and your name is in it, and the wardroom has a copy pinned up by the evening.`,
+    distinguished: `The London Gazette of the 1st of November prints your letter to Sir Edmund entire, with his own covering words: "an action which reflects the highest credit on Captain ${c.name.split(" ").at(-1)} and the officers and company of the ${ship}." Your people read it aloud on the forecastle, twice.`,
+    gazetted: `The London Gazette of the 1st of November prints your letter to Sir Edmund. It is short, as such letters are; but it is printed, and your name is in it, and the wardroom has a copy pinned up by the evening.`,
     // Below par (T149): printed, and no more.
-    "gazetted-below": `The London Gazette of the 17th of May prints your letter to Sir Edmund at the foot of a column, beneath a frigate's. It is short, and nobody reads it aloud; but your name is in it.`,
+    "gazetted-below": `The London Gazette of the 5th of November prints your letter to Sir Edmund at the foot of a column, beneath a frigate's. It is short, and nobody reads it aloud; but your name is in it.`,
     "driven-off": `The Gazette prints nothing of the ${ship}. Sir Edmund's secretary writes that your letter has been received and laid before the Admiral. That is all.`,
     "prize-hunter": `The Gazette prints nothing of the ${ship}. In the Fountain on the Barbican, men who were not there say that the ${ship}'s new commander has a sharp eye for a prize, and a blind one for an escort.`,
     lost: `You come ashore from the cartel at Plymouth with your officers. The court martial sits in the Hamoaze and acquits you honourably. Better news follows it: the ${ship} was retaken off Ushant a fortnight after she was carried into Brest, by a frigate of Sir Edward Pellew's squadron, and has been bought back into the service. Their Lordships give her to you again, with her people exchanged with you.`,
@@ -70,10 +70,10 @@ function letters(c: Career): SceneScript {
       effects: [{ meet: PRATT }, { regard: "people", by: 1 }, { treatment: { kind: "kindness", cause: "he paid them their prize money from his own purse", by: 1 } }, ...(short ? [{ money: { debt: PEOPLE_SHARE - c.money.private, private: -c.money.private } }] : [{ money: { private: -PEOPLE_SHARE } }])] });
   }
   return {
-    id: "letters", place: "Plymouth, May 1796",
-    // His own letter written, answered and printed, or not, in the evening before (evening.ts): only the agent's is left to read.
+    id: "letters", place: "Plymouth, November 1796",
+    // His own letter was written, and answered, before the visit to Sir Edmund (evening.ts): what is left is whether the Gazette printed it, and what the ship made of that.
     beats: [
-      ...(c.firstLetter ? [] : [{ title: "The letters", lines: paragraphs(gazette[o] ?? gazette.gazetted!) }]),
+      ...(c.firstLetter ? (c.firstLetter.aboard ? [{ title: "The Gazette", lines: paragraphs(...c.firstLetter.aboard) }] : []) : [{ title: "The letters", lines: paragraphs(gazette[o] ?? gazette.gazetted!) }]),
       { title: "The prize agent", lines: agent, question: "What do you write back?", choices },
     ],
   };
@@ -83,10 +83,10 @@ function dockyard(c: Career): SceneScript {
   const purser = personIn(c, "purser"), boatswain = personIn(c, "boatswain");
   const ship = c.ship.name;
   return {
-    id: "dockyard", place: "Plymouth Dock, the summer of 1796",
+    id: "dockyard", place: "Plymouth Dock, November 1796",
     beats: [
       { title: "The dockyard", lines: paragraphs(
-          `The summer goes in cruising off the Black Rocks with the inshore squadron, and in August the ${ship} comes into the Hamoaze to refit: her copper looked at, her rigging overhauled, her bread room cleaned.`,
+          `The yard has the ${ship} for four weeks. Her copper is looked at and her rigging overhauled, her bread room is cleaned, and whatever the last cruise did to her is made good, as fast as you can keep the yard to it.`,
           `The master attendant, a heavy man with a cold, tells you the Navy Board will allow a sloop on detached service one boat beyond her establishment. ${boatswain?.short ?? "The boatswain"} wants a second cutter, quick under oars and sail; ${personIn(c, "first-lieutenant")?.short ?? "the first lieutenant"} wants a launch, which will carry a carronade in the bows and thirty men.`),
         question: "Which do you ask for?",
         choices: [
@@ -142,25 +142,22 @@ function defaulter(c: Career): Beat {
   };
 }
 
-/** The summons to the flagship, by how the yard has used him; the talk with Sir Edmund, from its book; and the Admiralty's orders. */
+/** The visit to the flagship, at the hour Sir Edmund named: the talk with him, from its book; and his orders. */
 function flagship(c: Career): SceneScript {
   const ship = c.ship.name;
-  const favour = yardFavour(c, "plymouth"), enemies = grudgesAt(c, "plymouth").map((p) => p.short);
-  const yard = favour < 0
-    ? [`The yard is slow with the ${ship}.${enemies.length ? ` ${enemies.join(" and ")} has friends in it.` : ""} Her stores and her new topmast come a fortnight after they were promised, and the squadron sails for the Black Rocks without her.`]
-    : favour > 0 ? [`The yard is quick with the ${ship}: her stores come down the day they are asked for, and she is out of the Hamoaze a week before she was looked for.`] : [];
+  const lost = firstOutcome(c) === "lost";
   const orders = paragraphs(
-    "By the Commissioners for executing the Office of Lord High Admiral of Great Britain and Ireland, &c.",
-    `You are hereby required and directed to proceed without loss of time in His Majesty's Sloop the ${ship} under your command to Jersey, and there put yourself under the direction of Captain Philippe d'Auvergne, Prince de Bouillon, on a particular service, following such orders as you shall receive from him; and to keep the whole of it secret. Hereof you are not to fail, as you will answer the contrary at your peril. For which this shall be your order.`,
-    `To ${c.name}, Esquire, Commander of His Majesty's Sloop the ${ship}. Given under our hands, the 21st of November, 1796.`);
+    "By Admiral Sir Edmund Carrow, K.B., Commander-in-Chief of His Majesty's ships and vessels employed in the Channel Soundings.",
+    `In pursuance of directions from my Lords Commissioners of the Admiralty, you are hereby required and directed to make good the hull and rigging of His Majesty's Sloop the ${ship} under your command, to complete her water and provisions for a month, and to proceed in her to Jersey, so as to be at anchor in Gorey roads by ${AT_JERSEY}; and there put yourself under the direction of Captain Philippe d'Auvergne, Prince de Bouillon, on a particular service, following such orders as you shall receive from him; and to keep the whole of it secret. Hereof you are not to fail, as you will answer the contrary at your peril. For which this shall be your order.`,
+    `To ${c.name}, Esquire, Commander of His Majesty's Sloop the ${ship}. Given under my hand aboard the ${FLAGSHIP} in the Hamoaze, the ${lost ? "12th of November" : "22nd of October"}, 1796.`);
   return {
-    id: "flagship", place: "The Cambridge, Hamoaze, November 1796",
+    id: "flagship", place: `The ${FLAGSHIP}, Hamoaze, ${lost ? "12 November 1796" : SEEN}`,
     beats: [
-      { title: "The summons", lines: paragraphs(
-          ...yard,
-          `In November a boat from the Cambridge, the flagship, brings a note: Admiral Sir Edmund Carrow desires to see the commander of the ${ship} at his earliest convenience, which means at once.`) },
+      { title: "The summons", lines: paragraphs(lost
+          ? `The day after she is given back to you a boat from the ${FLAGSHIP}, the flagship, brings a note: Admiral Sir Edmund Carrow will see the commander of the ${ship} tomorrow at ten in the forenoon. You are there at five minutes before.`
+          : `A few minutes before ten in the forenoon of Saturday the 22nd you go alongside the ${FLAGSHIP} in your best coat, with the ${ship}'s log under your arm in case he should ask for it. He did not send for you to pay you a compliment, which he could have done in the letter. What he makes of you this morning will decide where you are sent next, and with what.`) },
       // The talk itself is a book (books/flagship.ts, T213). The orders are kept in his papers, whatever he says in it.
-      { title: "The great cabin", lines: [], book: "flagship", effects: [{ letter: { date: "November 1796", from: "the Admiralty", to: c.name, lines: orders.filter(Boolean) } }] },
+      { title: "The great cabin", lines: [], book: "flagship", effects: [{ letter: { date: lost ? "12 November 1796" : SEEN, from: "Admiral Sir Edmund Carrow", to: c.name, lines: orders.filter(Boolean) } }] },
       { title: "Your orders", lines: orders },
     ],
   };

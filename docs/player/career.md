@@ -53,7 +53,8 @@ owing, what went wrong if anything did, the dead if there were any, and whether 
 At each he offers three wordings. Type `1`, `2` or `3` to take one as it stands, or type your own words, and he puts them down as
 you typed them. When it is all written you may mend any matter before he copies it fair.
 
-**The answer** comes three weeks later. Sir Edmund answers what you wrote, and he knows what happened, for he has the log. What you
+**The answer** is brought aboard as you come to your moorings at Plymouth three days later, and says when he will see you, which is
+the next day. Sir Edmund has nothing before him but your letter and the surgeon's list, and he answers what you wrote. What you
 claimed, whom you praised, what you owned to or left out, how you spoke of the dead and what you asked for all change it. His answer
 is the only sign you are given of how your letter was read. It settles whether the *Gazette* prints the letter, and how he, your
 officers and your people think of you afterwards. Both letters are kept whole in your papers.
@@ -80,11 +81,20 @@ and not passed.
 
 Between missions your career is played as scenes: a page or two of what happens, then a choice,
 typed as its number. Each choice is written into your career, and some of them make friends or
-enemies. After the first command:
+enemies. After the first command (18 October 1796), in this order; a captain who lost his ship sees the Admiral
+after the letters, in November:
 
-- **The letters** (Plymouth, May 1796): the prize agent asking what to do about your prize money.
-  If the day was skipped or the sloop lost, the *Gazette*, or its silence, comes first.
-- **The dockyard** (the summer's refit): one boat more for the sloop, and the contractor's bad
+- **The flagship** (22 October 1796, the day after you are home): the Admiral sends for you, and you talk with him in his cabin.
+  He has your letter before him. He asks about the day as it went and as you told it, and about your
+  first lieutenant as you wrote of him. What you say decides what he thinks of you, and whether you
+  come away with marines, a word to the yard, or neither. If there is anything that your letter ought
+  to have told him and did not, this is the time to say so. He has not all morning. It ends with his
+  orders: to refit, and to be at Jersey by the 24th of November on a particular service. **The scene is told in paintings:**
+  the game prints an address when you come to it, and you may answer there or in the terminal, by the
+  same numbers. It is written into your career when it is over; leave it half-way, and it begins again.
+- **The letters** (Plymouth, November 1796): the *Gazette*, or its silence, and what your people make of
+  it; then the prize agent, asking what to do about your prize money.
+- **The dockyard** (four weeks' refit, to the day you must sail for Jersey): one boat more for the sloop, and the contractor's bad
   beef. It is a trade either way. Have it surveyed and condemned, and your people think the better
   of you and are in better heart; but the contractor holds a grudge, and he has friends in the
   yard at Plymouth, which is slower with your refits and less ready to grant what you ask for as
@@ -93,13 +103,6 @@ enemies. After the first command:
   on his watch is brought aft: a dozen lashes, his grog stopped, or let off with a word. The first
   two are firm and fair, and your people think no worse of you for either; a man let off is
   slackness, which the men who kept their watches sober notice, and so does your first lieutenant.
-- **The flagship** (November 1796): the Admiral sends for you, and you talk with him in his cabin.
-  He has your letter before him. He asks about the day as it went and as you told it, and about your
-  first lieutenant as you wrote of him. What you say decides what he thinks of you, and whether you
-  come away with marines, a word to the yard, or neither. He has not all afternoon. It ends with the
-  Admiralty's orders to proceed to Jersey on a particular service. **The scene is told in paintings:**
-  the game prints an address when you come to it, and you may answer there or in the terminal, by the
-  same numbers. It is written into your career when it is over; leave it half-way, and it begins again.
 - **Jersey** (Mont Orgueil): Captain d'Auvergne, who runs the King's affairs on that coast, gives
   you the service: four people to land unseen in the bay of Saint-Brieuc, the cove, the lantern
   signals, the nights and the nights to fall back on. How your first command went colours how he

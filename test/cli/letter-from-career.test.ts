@@ -33,19 +33,21 @@ async function say(store: CareerStore, ...lines: string[]) {
 }
 
 describe("the letter after the first command, in the career", () => {
-  it("is written that evening, answered in May, and kept; and the prize agent's letter follows", async () => {
+  it("is written that evening, answered the day she is home, and kept; and Sir Edmund is seen before the Gazette comes", async () => {
     const store = careerAfter("clean");
     expect(store.load()!.letters).toEqual([]);
     // The day's events, and then what came of them (T214, E2).
     expect(store.load()!.log.events.map((e) => e.kind)).toEqual(["birth", "escort-struck", "escort-struck", "escort-not-possessed", "prize-taken", "people-lost", "mission-ended"]);
     const r = await say(store, "", "", "1", "The gun crews won this, and I mean to see they are thanked.", "1", "1", "1", "", "", "");
-    expect(r.text).toMatch(/go below to your cabin.*Mr Kitto.*The gun crews won this.*fair copy.*three weeks at Plymouth.*Admiral's answer/);
-    expect(r.text).toMatch(/great satisfaction/); expect(r.text).toMatch(/read out on the forecastle/); expect(r.text).toMatch(/THE PRIZE AGENT/); expect(r.text).not.toMatch(/THE LETTERS/);
+    expect(r.text).toMatch(/go below to your cabin.*Mr Kitto.*The gun crews won this.*fair copy.*forenoon of Friday the 21st.*Admiral's answer.*tomorrow, Saturday the 22nd of October, at ten in the forenoon/);
+    expect(r.text).toMatch(/great satisfaction/); expect(r.text).toMatch(/THE SUMMONS/); expect(r.text).not.toMatch(/read out on the forecastle/);
     const c = store.load()!;
     expect(c.evening).toBeUndefined(); expect(c.firstLetter).toMatchObject({ printed: "whole", reading: { credit: "people" } }); expect(c.gazetted).toHaveLength(1);
     expect(c.letters.map((l) => l.from)).toEqual(["Thomas Hale", "Admiral Sir Edmund Carrow"]); expect(c.letters[0]!.lines.join(" ")).toContain("The gun crews won this");
     expect(papers(c).join(" ").replace(/\s+/g, " ")).toMatch(/The gun crews won this.*your most obedient humble servant, Thomas Hale/);
-    for (const l of [...r.out, ...papers(c)]) expect(l.length, l).toBeLessThanOrEqual(100);
+    const later = await say(store, "", ...Array<string>(6).fill("1"), "", "");
+    expect(later.text).toMatch(/YOUR ORDERS.*THE GAZETTE.*read out on the forecastle.*THE PRIZE AGENT/); expect(later.text).not.toMatch(/THE LETTERS/);
+    for (const l of [...r.out, ...later.out, ...papers(c)]) expect(l.length, l).toBeLessThanOrEqual(100);
   });
   it("is taken up again where it was left, when the game is closed in the middle of it", async () => {
     const store = careerAfter("clean");

@@ -3,6 +3,20 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-24 (T212, T210, T217: the days after the convoy, and what Sir Edmund does not know; the user)
+
+- **Mr Ashby at the inn and the visit to Sir Edmund are a day apart,** and both come straight after the convoy. The fight and the letter are on Tuesday 18 October 1796; she is home on Friday the 21st, with the answer that day and the
+  inn that night; Sir Edmund on Saturday the 22nd, at ten. Then the *Gazette*, the prize agent and the yard, and Jersey by 24 November. The days are in `src/exercise/calendar.ts`.
+- **The answer names the day and the hour,** and not "your earliest convenience".
+- **Sir Edmund gives the captain his next service at the visit:** refit the ship, and go to Jersey. The orders are now his own, by direction of the Admiralty, and not the Admiralty's.
+- **He finds out later.** His answer and the visit know only what the letter and the surgeon's list told him. A thing denied he believes; a thing left out he does not speak of. So the loss of his regard for either has moved to the day he finds out (T217).
+- **He asks once, in his cabin,** whether anything ought to be in the letter and is not. Said then, it costs nothing. "No, sir. It is all there" is written in the log as a denial (decided here).
+- **Not everything comes out, but some small thing will,** early, so that the player learns that the game remembers.
+- **Mr Ashby goes to the Mediterranean, to Sir John Jervis's fleet,** and not to a ship at Plymouth. The captain loses touch with him altogether, and meets him again much later, to his benefit. It is true to the time: that fleet left Corsica at the beginning of
+  November 1796 for Gibraltar, and lay at Lisbon by the end of the year.
+- **A captain who lost his ship** sees Sir Edmund in November, after his court martial and after she is given back to him (decided here).
+- **The first command's day needed no measuring again:** it is six hours long, and October has ten and a half of light.
+
 ## 2026-12-24 (T216, T217: who follows Mr Ashby, and plot hooks; the user)
 
 - **When Mr Ashby goes, the captain chooses:** Mr Lisle moved up and a new second lieutenant, or a new first over Mr Lisle. The new man is below Mr Ashby in either post, can grow, and is no enemy. It is a choice with no new stats behind it;

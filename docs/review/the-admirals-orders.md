@@ -3,6 +3,8 @@
 Status: **the user's direction of 2026-12-23; the words and the scene are proposals, and nothing in the game is changed.** The orders were first drafted into Sir Edmund's letter. The user then learned that the game has a visit to him, and chose
 that: the letter only sends for the captain, and the visit becomes a scene played like the talk at the inn.
 
+**Superseded in part, 2026-12-24:** the answer names the day and the hour, and the visit is the day after she is home, before the yard (T212, `docs/design/decisions.md`).
+
 ## Decided by the user
 
 - The convoy moves from April to **the middle of October 1796**, to join on to the landing of 28 to 30 November.

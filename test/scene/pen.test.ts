@@ -52,8 +52,8 @@ describe("a letter on its sheet", () => {
       e = sayEvening(sayEvening(e, "1"), "");
       expect(fits(layOut(font(HANDS.captain.font), HANDS.captain, letterOf(e).sheet, 1)), `${name} ${k} ${fault}`).toBeLessThan(1.57);
       // Sir Edmund's answers, laid together from parts, are longer than they were: two in five run past the paper (1.57) at this size of hand, the longest
-      // to 2.0 (2026-12-23). The page has to turn the sheet over or write smaller; here only that none is longer than it was told to expect.
-      expect(fits(layOut(font(HANDS.admiral.font), HANDS.admiral, answerOf(e), 2))).toBeLessThan(2.1);
+      // to 2.3 with his summons at the end (2026-12-24). The page turns the sheet over (hands.ts); here only that none is longer than it was told to expect.
+      expect(fits(layOut(font(HANDS.admiral.font), HANDS.admiral, answerOf(e), 2))).toBeLessThan(2.4);
     }
   });
   it("adds to what is written without moving it", () => {

@@ -50,7 +50,7 @@ export interface Beat {
 
 export interface SceneScript {
   id: SceneId;
-  /** "Plymouth, May 1796". */
+  /** "Plymouth, November 1796". */
   place: string;
   beats: Beat[];
 }

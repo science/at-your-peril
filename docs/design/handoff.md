@@ -4356,7 +4356,14 @@ plays it and writes it; `scene-server.ts` serves the page, by the level's own se
 - `letter-sent` now has the officers it names (`named`) and those it lays the fault to (`blamed`), for the talk and for T210.
 - **A career saved before the log** has no accounts, so he is asked "What of the other?" even if his letter said, and a letter that denied is not found out at the visit.
 - **Found, not mended:** the older scenes (letters, dockyard, Jersey) write each choice as it is made, and are begun again from their first page if the game is left in the middle, so that a choice can be made and written twice. A book is not.
-- The convoy is still in April (T212), so in November he speaks of a letter seven months old.
+
+**T212, the days after the convoy (2026-12-24):** `src/exercise/calendar.ts` holds the days. `afterFirst` (`missions.ts`) puts the flagship before the letters and the yard; an older save that has come to none of the three is put in the new order
+(`withAdmiralFirst`, `career.ts`).
+- **The answer is written from the day as the letter has it** (`believed`, `letter-words.ts`). `letterSent` no longer writes that Sir Edmund heard "from others" of the worst thing: that account now waits for its hook (T217).
+- **The visit has a new moment, "unsaid"** (`books/flagship.ts`), when anything that went wrong was left out or denied (the book's fact `hidden`). An act of a book may now be an account (`accounts`, `lightbox.ts`): it tells whom the scene is with of
+  each event of those kinds that had been kept from him. `tell` lets a teller who left a thing out say otherwise later; `readingBy` still reads the letter's own account, which comes first.
+- **The *Gazette* and what the ship made of it** are kept in `firstLetter.aboard` when the letter is answered, and told in the letters scene, because it cannot have been printed on the day she came home.
+- Between this and T217's H2, a captain who hides a thing from Sir Edmund pays nothing for it.
 - A regard is still moved for a man killed or taken, as before the log.
 
 ### T73: the career frame (2026-12-16, career-frame)

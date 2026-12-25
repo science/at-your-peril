@@ -2,6 +2,14 @@
 
 **Status:** a plan, 2026-12-23, from the user's direction of that day. Two questions are still the user's (at the end); nothing is built. It goes with T212 (the convoy moves to October) and T213 (the visit to the admiral), which come before it in the story.
 
+## Decided by the user, 2026-12-24, over what is written below
+
+- **He goes to the Mediterranean,** to a ship in Sir John Jervis's fleet, and not to the flagship. The captain loses touch with him altogether, and meets him again in a later mission, and gains by it. There is no letter from him meanwhile, and no
+  friend near the admiral.
+- **The talk is on the night she is home,** Friday 21 October 1796, the night before the captain sees Sir Edmund, and not in the refit. Whatever is said in it is behind him when Sir Edmund asks what kind of officer Mr Ashby is.
+- So the offer reaches Mr Ashby that afternoon, by the boat that brings Sir Edmund's answer: the letter named him, and Sir John Jervis has written for lieutenants.
+- Sir Edmund's answer names the day and the hour. That part, the dates and the order of the scenes are built (T212).
+
 ## Decided by the user since (2026-12-23)
 
 - **The convoy moves to the middle of October 1796,** to join on to the landing of 28 to 30 November (T212). Autumn also suits the gale and the fog better.

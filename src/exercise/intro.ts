@@ -5,6 +5,7 @@
  * texts follow the forms quoted in docs/references/first-command-setting.md, written for the game:
  * period-style, not copies of any one document. The persons are invented (career.ts).
  */
+import { COMMISSIONED, ORDERED } from "./calendar.ts";
 import { personIn, type Career } from "./career.ts";
 
 export interface IntroPage {
@@ -32,7 +33,6 @@ export function paragraphs(...ps: string[]): string[] {
   return ps.flatMap((p, i) => [...(i ? [""] : []), ...wrap(p)]);
 }
 
-const COMMISSION_DATE = "the 14th of April, 1796";
 
 function commission(c: Career): IntroPage {
   const ship = `His Majesty's Sloop the ${c.ship.name}`;
@@ -48,7 +48,7 @@ function commission(c: Career): IntroPage {
         + "unto you their said Commander; and you likewise to observe and execute such orders and directions as you shall "
         + "from time to time receive from your superior officers for His Majesty's service. Hereof nor you nor any of you "
         + "may fail as you will answer the contrary at your peril. And for so doing this shall be your Warrant.",
-      `Given under our hands and the seal of the Office of Admiralty, ${COMMISSION_DATE}.`,
+      `Given under our hands and the seal of the Office of Admiralty, ${COMMISSIONED}.`,
       `You were first lieutenant of a seventy-four in Lord Howe's fleet on the First of June, 1794, and were made commander, `
         + `${c.seniority}, with the other first lieutenants of the fleet. Like most new commanders you have waited ashore on half `
         + `pay ever since. Now the ${c.ship.name}'s commander has been made post, and the vacancy is yours.`,
@@ -94,7 +94,7 @@ function orders(c: Career): IntroPage {
         + "of consequence. Hereof you are not to fail, as you will answer the contrary at your peril. For which this shall "
         + "be your order.",
       `To ${c.name}, Esquire, Commander of His Majesty's Sloop the ${c.ship.name}. Given under my hand in Plymouth Sound, `
-        + "the 18th of April, 1796.",
+        + `${ORDERED}.`,
     ),
   };
 }

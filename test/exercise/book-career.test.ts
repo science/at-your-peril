@@ -26,14 +26,14 @@ const through = (c: Career, acts: string[] = []): { p: Play; told: string } => {
 };
 
 describe("how the visit to Sir Edmund is come to", () => {
-  it("is by how the day came out, and by a letter that denied what happened before anything else", () => {
+  it("is by how the day came out, as far as he has been told of it", () => {
     expect((["distinguished", "gazetted", "gazetted-below", "driven-off", "prize-hunter"] as const).map((o) => facts(come(o)).day)).toEqual(["notable", "creditable", "half", "poor", "prizes"]);
     expect([facts(come("lost", null)).day, facts(come("skipped", null)).day]).toEqual(["lost", "skipped"]);
-    expect(facts(come("gazetted-below", { fault: "denied" })).day).toBe("false");
+    expect((["denied", "leftout", "owned"] as const).map((fault) => facts(come("gazetted-below", { fault })))).toMatchObject([{ day: "creditable", hidden: "escort" }, { day: "creditable", hidden: "escort" }, { day: "half", hidden: "nothing" }]);
   });
 
-  it("asks what became of the escort that got away only when the letter did not say", () => {
-    expect(through(come("gazetted-below", { fault: "leftout" })).told).toContain("What of the other?");
+  it("speaks of the escort that got away only when the letter did", () => {
+    expect(through(come("gazetted-below", { fault: "leftout" }), ["lies"]).told.replace("The Furet got away from me", "")).not.toMatch(/Furet|What of the other/);
     const owned = through(come("gazetted-below", { fault: "owned" })).told;
     expect(owned).not.toContain("What of the other?");
     expect(owned).toMatch(/the Furet/);
@@ -66,12 +66,12 @@ describe("how the visit to Sir Edmund is come to", () => {
 });
 
 describe("what is said to Sir Edmund, in the career's log", () => {
-  const c = come("gazetted-below", { fault: "leftout" }), { p } = through(c, ["waits", "owns", "credits", "little", "ship"]), after = careerAfter(p, c);
+  const c = come("gazetted-below", { fault: "leftout" }), { p } = through(c, ["waits", "owns", "tells", "credits", "little", "ship"]), after = careerAfter(p, c);
   const said = after.log.events.filter((e) => e.kind === "said");
 
   it("is an event for each thing said, with where and what, and Sir Edmund heard it", () => {
-    expect(said.map((e) => e.facts!.act)).toEqual(["waits", "owns", "credits", "little", "ship"]);
-    expect(said[1]!.choice).toEqual({ moment: "letter", taken: "He got away from me, sir. I might have had him, and I stayed for the prize." });
+    expect(said.map((e) => e.facts!.act)).toEqual(["waits", "owns", "tells", "credits", "little", "ship"]);
+    expect(said[1]!.choice).toEqual({ moment: "letter", taken: "I was too slow in closing, sir. It might have been over sooner, and at less cost." });
     const known = knownTo(after, "carrow").map((k) => k.event.id);
     for (const e of said) expect(known).toContain(e.id);
     expect(faultsIn(after)).toEqual([]);

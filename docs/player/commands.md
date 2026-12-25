@@ -1700,8 +1700,8 @@ Then the pages and the first command. When its day ends, or you quit after half 
 The skip: a mission tried honestly once (to the day's end, or for half an hour) may be skipped.
 It counts as par: the par letter, and nothing better.
 
-Scenes between missions: pages and choices, typed as numbers. The first are the letters at
-Plymouth, the dockyard's refit, a talk with the Admiral in his cabin, and at Jersey the service:
+Scenes between missions: pages and choices, typed as numbers. The first are a talk with the
+Admiral in his cabin, the letters at Plymouth, the dockyard's refit, and at Jersey the service:
 the passengers, a pilot or the chart, and in on the flood or in the middle watch. The talk is in
 paintings too, at the address the game prints: answer there or here. Some choices trade one good
 for another: the contractor's bad beef condemned pleases your people and makes the yard at
@@ -1744,9 +1744,9 @@ Your own words need a key for Jev, who reads them, and nothing is written for yo
 or with --offline, choose among the clerk's wordings. If Jev does not answer, your words go as you
 wrote them all the same, and are read as the nearest of the clerk's.
 
-Sir Edmund answers what you wrote and what happened: he has the log. The answer is the only sign
-of how you were read. It settles whether the Gazette prints the letter, and how he, your officers
-and your people think of you. Both letters are kept whole in your papers.
+Sir Edmund's answer meets you at Plymouth three days later, and names the hour he will see you, the
+next day. He answers the letter he was sent. It settles whether the Gazette prints it, and how he,
+your officers and your people think of you. Both letters are kept whole in your papers.
 
 There are words no officer could send. Mr Kitto stops at them once; mend them, or type = alone to
 insist, and he writes them. The career ends there, with the day to be played again if you choose.

@@ -26,11 +26,11 @@ describe("the letter as accounts", () => {
     }
   });
 
-  it("left out or denied, it is written so; and Sir Edmund, who asks about, has it from others", () => {
+  it("left out or denied, it is written so, and he knows nothing of it", () => {
     for (const how of ["leftout", "denied"] as const) {
       const c = sent({ ...R, fault: how }, DAY), away = event(c, "escort-got-away");
-      expect(toldHim(c, away)).toEqual([{ how, by: "captain" }, { how: "heard", by: "others" }]);
-      expect(knows(c, away)).toBe(true);
+      expect(toldHim(c, away)).toEqual([{ how, by: "captain" }]);
+      expect(knows(c, away)).toBe(false);
     }
   });
 
@@ -74,11 +74,10 @@ describe("the evening, and what is written of it", () => {
     return e.career;
   };
 
-  it("the lugger left out of the letter: he has it from others, and what he makes of it is for the letter", () => {
+  it("the lugger left out of the letter: he has not been told, and what he makes of the letter is for the letter", () => {
     const c = played(day(), { fault: "3" }), away = event(c, "escort-got-away"), letter = event(c, "letter-sent");
-    expect(toldHim(c, away).map((a) => a.how)).toEqual(["leftout", "heard"]);
+    expect(toldHim(c, away).map((a) => a.how)).toEqual(["leftout"]);
     expect(because(c, "carrow").map((x) => x.event.id)).toEqual(because(c, "carrow").map(() => letter.id));
-    expect(because(c, "carrow").length).toBeGreaterThan(0);
     expect(faultsIn(c)).toEqual([]);
   });
 

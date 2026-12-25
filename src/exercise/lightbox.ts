@@ -27,7 +27,9 @@ export type Known = { mission: MissionId; came: Outcome | readonly Outcome[] } |
 export interface Change { count: string; by: number; when?: When }
 export interface Consequence { effect: Effect; when?: When }
 /** What a kind of thing said does: the first of its answers that fits, and all of the rest that do, as things stood before it was said. */
-export interface Act { answers: readonly Line[]; changes?: readonly Change[]; effects?: readonly Consequence[] }
+export interface Act { answers: readonly Line[]; changes?: readonly Change[]; effects?: readonly Consequence[]; accounts?: Accounts }
+/** By saying it he gives whom the scene is with an account of every event of these kinds that he had left out to him, or denied. */
+export interface Accounts { of: readonly string[]; how: How }
 /** Something the captain may say, or, in round brackets, do. `told`: how what he did is told afterwards. */
 export interface Saying { act: string; words: string; told?: string; when?: When }
 export interface Moment {
@@ -73,7 +75,7 @@ export interface Play {
   book: Book; names: Record<string, string>; facts: Record<string, string>; counts: Record<string, number>;
   at: string; passed: string[]; answer: Line | null; cut: boolean; end?: string;
   /** Everything he has said, with where, and what it does; and what the scene does by how it ended. */
-  said: { moment: string; act: string; words: string; effects: Effect[] }[]; after: Effect[];
+  said: { moment: string; act: string; words: string; effects: Effect[]; accounts?: Accounts }[]; after: Effect[];
 }
 
 const holds = (p: Pick<Play, "facts" | "counts">, w: When | undefined): boolean => {
@@ -130,7 +132,7 @@ export const sayingsOf = (p: Play): Saying[] => (p.book.moments[p.at]!.says ?? [
 /** He says the nth of what he may say, from 1. Anything else leaves it as it was. */
 export function say(p: Play, n: number): Play {
   const s = sayingsOf(p)[n - 1]; if (!s) return p;
-  const act = p.book.acts[s.act]!, answer = act.answers.find((a) => holds(p, a.when)) ?? null, now: Play = { ...p, answer, counts: changed(p, act.changes), said: [...p.said, { moment: p.at, act: s.act, words: s.words, effects: gained(p, act.effects) }] };
+  const act = p.book.acts[s.act]!, answer = act.answers.find((a) => holds(p, a.when)) ?? null, now: Play = { ...p, answer, counts: changed(p, act.changes), said: [...p.said, { moment: p.at, act: s.act, words: s.words, effects: gained(p, act.effects), ...(act.accounts ? { accounts: act.accounts } : {}) }] };
   const to = p.book.moments[p.at]!.next!.find((x) => holds(now, x.when))!.to, { cut } = p.book;
   return cut && to !== cut.to && holds(now, cut.when) ? come({ ...now, cut: true }, cut.to) : come(now, to);
 }
@@ -154,10 +156,12 @@ export function frameOf(p: Play): PlayFrame {
 /** The career once it is over: each thing said in it an event of its own, heard by whom it was said to, and moving whom it moved; then how it ended. Nothing is, before then. */
 export function careerAfter(p: Play, c: Career): Career {
   if (!p.end) return c;
-  const what = [...p.said.map((s) => ({ kind: "said", choice: { moment: s.moment, taken: s.words }, facts: { act: s.act }, effects: s.effects })), { kind: "talk", facts: { end: p.end }, effects: p.after }];
-  return what.reduce((now, { effects, ...e }) => {
+  const what = [...p.said.map((s) => ({ kind: "said", choice: { moment: s.moment, taken: s.words }, facts: { act: s.act }, effects: s.effects, accounts: s.accounts })), { kind: "talk", facts: { end: p.end }, effects: p.after, accounts: undefined }];
+  return what.reduce((now, { effects, accounts, ...e }) => {
     const out = structuredClone(now), id = happened(out, { when: p.book.id, who: [p.book.with], ...e });
     tell(out, id, p.book.with, "saw");
+    const hid = (x: CareerEvent) => { const his = accountsTo(out, p.book.with, x.id); return his.length > 0 && his.every((a) => a.how === "leftout" || a.how === "denied"); };
+    if (accounts) for (const x of out.log.events.filter((y) => accounts.of.includes(y.kind) && hid(y))) tell(out, x.id, p.book.with, accounts.how, { by: "captain" });
     return applyEffects(out, effects, p.book.id, { id });
   }, c);
 }

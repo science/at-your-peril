@@ -2780,7 +2780,7 @@ the secret agent assignment. So really there are two events: the one you created
 immediately after the convoy action." The letter no longer asks for his promotion. Whether it names him decides whether the flagship offers him a place, as her third lieutenant. He goes, and the captain has a friend
 near the admiral and a lesser first lieutenant; or he stays, and the ship is the better for it; pressed too hard to stay, he goes and is cooler.
 
-**The plan:** `the-flagships-offer.md`, F1 to F7. Answered since: the captain may refuse to spare him; a warm friend writes a friendly letter, a cooler one none. Open: whether there is a talk when the letter does not name him, and whether he is seen in his chair. **The talk of January 1797 stays as it is, joined to no mission** (it was to come between missions 2 and 3; it does not).
+**Changed by the user, 2026-12-24:** he goes to the Mediterranean and is lost sight of, and the talk is on the night she is home, the night before the admiral. **The plan:** `the-flagships-offer.md`, F1 to F7. Answered since: the captain may refuse to spare him; a warm friend writes a friendly letter, a cooler one none. Open: whether there is a talk when the letter does not name him, and whether he is seen in his chair. **The talk of January 1797 stays as it is, joined to no mission** (it was to come between missions 2 and 3; it does not).
 
 ### T211. The narrator's voice (the host agent reads and proposes; the coordinator puts it in) (the user, 2026-12-23)
 
@@ -2798,6 +2798,8 @@ The dialogue and the letters stay.
 
 The user: "Fine to change the first-command mission to attach it better to the second (b/c the second needs weather and moon alignment - but also yes, October seems better for a gale and fog)."
 
+**Built 2026-12-24,** with the order of the scenes that the user gave that day: the inn the night she is home, the admiral the next forenoon, then the yard and Jersey (`calendar.ts`; decisions.md). The hours of light move nothing: the level's day is six hours long.
+
 **What it touches:** the commission (14 April) and the first orders (18 April); the letter, the reply and the *Gazette*; daylight in the first command (sunrise near half past six, sunset near five, so about ten and a half hours); any line that speaks of spring or
 summer; "By seven" in the cabin, when it is dark; `interlude.ts`, whose dockyard opens on a summer's cruising and an August refit; the talk of January 1797, which says "last spring's". **Measure before and after:** the hours of light may move par and the
 escorts' play, and so may the season's weather if the level draws any. Saves made before it must still open.
@@ -2810,8 +2812,7 @@ Sir Edmund's reply ends by sending for the captain, in words that go by the day.
 the letter named him), the service at Jersey, what the captain may ask for, and the written orders. The sketch, with the ends of the letter and the orders, is `docs/review/the-admirals-orders.md`. **It wants a plan of its own**, with its grid, before it is built.
 A finished picture of the great cabin needs the image model, and new money, which is the user's to give.
 
-**In the career since 2026-12-24** (the user: "That seems fine"): the talk is played in the terminal and on its page together (`the-lightbox.md`, "Played in the career"). **Left:** the end of the letter, which should send for him
-(`the-admirals-orders.md`); the letter and the inn opened on their pages from the career; the user's reading of the words.
+**In the career since 2026-12-24** (the user: "That seems fine"): the talk is played in the terminal and on its page together (`the-lightbox.md`, "Played in the career"). The end of the letter sends for him since T212. **Left:** the letter and the inn opened on their pages from the career; the user's reading of the words.
 
 ### T214. The career's event log: what happened, who knows of it, and what each made of it (the user, 2026-12-24)
 
@@ -2912,7 +2913,7 @@ It is so: the *Pelican* has two lieutenants, Mr Ashby and Mr Lisle. When Mr Ashb
 
 The user: "we need some kind of "time bomb" system for things the captain does that set in motion things that will come back into the story later (plot hooks - and not all bombs I guess, the movement of Ashby to a flag LT role is a future hook too)."
 
-**The plan:** `plot-hooks.md`, H1 to H5, with three questions for the user. It stands on T214's log: a hook begins at an event there, and its coming back is another event that points at it. H2 waits for T214's E4.
+**The plan:** `plot-hooks.md`, H1 to H5, its questions answered 2026-12-24: he finds out later; not everything comes out, but some small thing will, early, to teach the player that the game remembers. It stands on T214's log: a hook begins at an event there, and its coming back is another event that points at it. H2 waits for T214's E4.
 
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 

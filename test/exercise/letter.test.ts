@@ -104,7 +104,7 @@ describe("Sir Edmund's answer", () => {
   it("does not call a day little on which a ship was taken, and does not run the dead and the yard together", () => {
     const r: LetterReading = { manner: "plain", credit: "officers", fault: "excused", dead: "felt", asked: "ship", praised: ["first-lieutenant"], length: 90 }, a = answerTo(r, DAYS.costly, c).paragraphs;
     expect(a.join(" ")).not.toContain("little was done"); expect(answerTo(r, DAYS.none, c).paragraphs.join(" ")).toContain("little was done");
-    expect(a.at(-1)).toMatch(/^The yard/);
+    expect(a.at(-2)).toMatch(/^The yard/);
   });
   it("is whole for every reading of every kind of day: no gap, no broken word, and effects the career takes", () => {
     const bad: string[] = [];
@@ -136,7 +136,7 @@ describe("Sir Edmund's answer", () => {
   });
   it("answers a captain who finds fault with his first lieutenant, whose log it is, and lets the man hear of it", () => {
     const r: LetterReading = { manner: "boastful", credit: "self", fault: "owned", dead: "form", asked: "nothing", praised: [], scolded: ["first-lieutenant"], length: 90 };
-    expect(answerTo(r, DAYS.costly, c).paragraphs.join(" ")).toMatch(/I have your opinion of him\. I have also his log/);
+    expect(answerTo(r, DAYS.costly, c).paragraphs.join(" ")).toMatch(/I have your opinion of him\. He has not been asked for his/);
     expect(answerTo({ ...r, fault: "blamed" }, DAYS.costly, c).paragraphs.join(" ")).not.toMatch(/your opinion of him/);
     expect(aboard(r, DAYS.costly, c).join(" ")).toMatch(/careful since to call you sir/);
     expect(effectsOf(r, DAYS.costly)).toContainEqual({ regard: "first-lieutenant", by: -2 });
@@ -157,8 +157,8 @@ describe("Sir Edmund's answer", () => {
     }
     for (const [row, cells] of Object.entries(ROWS)) for (const x of cells) expect(got, `${row} ${x}`).toContain(`${row} ${x}`);
   });
-  it("prints what was plain, cuts down what was loud or long, and prints nothing denied", () => {
+  it("prints what was plain, cuts down what was loud or long, and prints what was denied as if it were so", () => {
     const r: LetterReading = { manner: "plain", credit: "people", fault: "owned", dead: "form", asked: "nothing", praised: [], length: 90 };
-    expect([printed(r, DAY), printed({ ...r, manner: "boastful" }, DAY), printed({ ...r, fault: "denied" }, DAY)]).toEqual(["whole", "cut", "not"]);
+    expect([printed(r, DAY), printed({ ...r, manner: "boastful" }, DAY), printed({ ...r, fault: "denied" }, DAY)]).toEqual(["whole", "cut", "whole"]);
   });
 });

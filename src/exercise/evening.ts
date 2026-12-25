@@ -10,6 +10,7 @@
  *
  * The career's flow plays it after the first command (src/cli/career-flow.ts), and its own page draws it (tools/scene).
  */
+import { FLAGSHIP, FOUGHT, HOME } from "./calendar.ts";
 import { numberWords } from "../core/words.ts";
 import type { GunSide } from "../ship/guns.ts";
 import { ours, type Vessel, type World } from "../orders/world.ts";
@@ -259,7 +260,7 @@ export function letterOf(e: Evening): { sheet: Paragraph[]; at: number } {
   // From the seal onward it is the clerk's copy that is read and kept.
   const copied = e.beat === "seal" || e.beat === "answer" || e.beat === "done";
   const sheet: Paragraph[] = [
-    { kind: "head", words: `His Majesty's Sloop ${d.ship}, ${d.ended === "port" ? "at sea" : "off Ushant"}, April 1796.` },
+    { kind: "head", words: `His Majesty's Sloop ${d.ship}, ${d.ended === "port" ? "at sea" : "off Ushant"}, ${FOUGHT}.` },
     { kind: "salute", words: "Sir," },
     { kind: "body", words: OPENING },
   ];
@@ -297,10 +298,10 @@ function written(e: Evening): Career {
   const r = e.reading!, kept = (ps: Paragraph[], from: string, to: string, date: string): Letter => ({ date, from, to, lines: ps.map((x) => x.words), whole: true });
   const now = sent(e), out = applyEffects(now, [
     ...(e.insisted ? [] : effectsOf(r, e.day)),
-    { letter: kept(letterOf(e).sheet, e.career.name, "Admiral Sir Edmund Carrow", "April 1796") },
-    { letter: kept(answerOf(e), "Admiral Sir Edmund Carrow", e.career.name, "May 1796") },
+    { letter: kept(letterOf(e).sheet, e.career.name, "Admiral Sir Edmund Carrow", FOUGHT) },
+    { letter: kept(answerOf(e), "Admiral Sir Edmund Carrow", e.career.name, HOME) },
   ], "first-command-evening", { id: letterIn(now)!.id }, "heard");
-  out.firstLetter = { reading: r, printed: e.insisted ? "not" : printed(r, e.day) };
+  out.firstLetter = { reading: r, printed: e.insisted ? "not" : printed(r, e.day), ...(e.insisted || e.day.falseColours ? {} : { aboard: aboard(r, e.day, e.career) }) };
   // The day was put down for the Gazette when it ended: a letter that is not sent on is not printed.
   if (out.firstLetter.printed === "not") out.gazetted = out.gazetted.filter((g) => !/off the Breton coast, 1796$/.test(g));
   if (e.insisted) { out.ended = LETTER_ENDED; out.path = []; }
@@ -355,14 +356,14 @@ export interface EveningFrame {
 export function eveningFrame(e: Evening): EveningFrame {
   const d = e.day, ashby = person(e.career, "first-lieutenant").short, late = e.beat === "answer" || e.beat === "done", { sheet, at } = letterOf(e);
   const f: EveningFrame = {
-    beat: e.beat, place: late ? `The ${d.ship}, Hamoaze, May 1796` : `The ${d.ship}, ${d.ended === "port" ? "standing in for Plymouth" : "off Ushant"}, an evening in April 1796`,
+    beat: e.beat, place: late ? `The ${d.ship}, Hamoaze, ${HOME}` : `The ${d.ship}, ${d.ended === "port" ? "standing in for Plymouth" : "off Ushant"}, the evening of ${FOUGHT}`,
     lines: [], room: { hole: !!d.through, ensign: d.boarded.length > 0, sword: d.boarded.length > 0, stove: !d.heavy, pumps: d.leaks > 0 && !late, day: late },
     things: late ? [] : thingsOf(e), list: listOf(d), sheet, hand: late || e.beat === "seal" ? "clerk" : "captain",
   };
   switch (e.beat) {
     case "below":
       f.lines = [d.heavy ? `By seven the last of the wounded has been got below, and as ${ashby} will not hear of being relieved, you leave him the deck and go down to your cabin, where the steward has lit the candle and cleared the table.`
-        : `The ${d.ended === "fog" ? "fog has come down again" : "light is going"}, and as there is nothing more to be done tonight you set the watch, give ${ashby} his course, and go below to your cabin, where the steward has the stove alight and the table cleared.`,
+        : `The ${d.ended === "fog" ? "fog has come down again" : "daylight has gone"}, and as there is nothing more to be done tonight you set the watch, give ${ashby} his course, and go below to your cabin, where the steward has the stove alight and the table cleared.`,
       "The letter to Sir Edmund must be written tonight. He will know little of this day but what you tell him, and by it he will judge what you did and whom he has to thank. If he thinks well of it, it will go on to the Admiralty and be printed in the Gazette, where every officer in the service will look to see who is named."];
       break;
     case "about": f.lines = ["Mr Kitto, your clerk, has laid out paper and ink, and waits in the gunroom until he is called. The letter goes by the first boat that can be sent in with it."]; break;
@@ -392,9 +393,9 @@ export function eveningFrame(e: Evening): EveningFrame {
       f.cover = ["To", "Admiral Sir Edmund Carrow, K.B.", "Plymouth"];
       break;
     case "answer": f.lines = [
-      `The sloop has lain three weeks at Plymouth${d.through ? ", and the carpenter has made good the bulkhead in new deal, which is still to be painted" : ""}. Sir Edmund takes his letters in the order they come, and you have been on deck for every boat since the first Monday.`,
-      "This morning's has brought his reply. You have carried it below and shut the door, and have read the outside of it three times over. He has your name right, and the sloop's, but the outside of a letter does not say whether a man is made or ruined, and you sit idling with your knife and let the wax alone a minute longer, while it may still be either."]; f.answer = answerOf(e); break;
-    case "done": f.answer = answerOf(e); f.lines = ["You put it away with your papers.", ...(e.insisted || d.falseColours ? [] : aboard(e.reading!, d, e.career))]; break;
+      `You bring her into the Hamoaze on the forenoon of Friday the 21st, and she is hardly fast to her moorings when a boat comes alongside from the ${FLAGSHIP}, the flagship, with a midshipman in it, and a letter in the midshipman's hat.${d.through ? " The carpenter has made good the bulkhead of your cabin in new deal, which is still to be painted." : ""}`,
+      "Your own letter was in two days before you, and this is Sir Edmund's answer. You have carried it below and shut the door, and have read the outside of it three times over. He has your name right, and the sloop's, but the outside of a letter does not say whether a man is made or ruined, and you sit idling with your knife and let the wax alone a minute longer, while it may still be either."]; f.answer = answerOf(e); break;
+    case "done": f.answer = answerOf(e); f.lines = [e.insisted || d.falseColours ? "You put it away with your papers." : "You put it away with your papers. An admiral who names the hour means it, and you send your steward to see what can be done with your best coat before ten tomorrow."]; break;
   }
   return f;
 }

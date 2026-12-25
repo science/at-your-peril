@@ -10,6 +10,7 @@
  * orders/convoy.ts. The escorts are commanded by the coded opposing captain (captain.ts), who waits
  * until his belief says the sloop is an enemy.
  */
+import { FLAGSHIP, FOUGHT, HOME, SUMMONED } from "./calendar.ts";
 import { kindWord, rigWord } from "../orders/stages.ts";
 import { NAUTICAL_MILE, knots } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
@@ -288,14 +289,14 @@ const PAR_ANSWER = "he has read your letter with great satisfaction, and sends i
 export function firstCommandPar(c: Career): { gazetted: string; letter: Letter } {
   return {
     gazetted: `The ${c.ship.name}'s action with the Vigilante and Furet, off the Breton coast, 1796`,
-    letter: { date: "April 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`${PAR_ANSWER[0]!.toUpperCase()}${PAR_ANSWER.slice(1)}`, "(The day was skipped, and counted as par: this letter stands for the day.)"] },
+    letter: { date: HOME, from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`${PAR_ANSWER[0]!.toUpperCase()}${PAR_ANSWER.slice(1)}`, `You are to wait on him aboard the ${FLAGSHIP} ${SUMMONED}.`, "(The day was skipped, and counted as par: this letter stands for the day.)"] },
   };
 }
 
 /** The day's letter and the Admiral's answer, kept in his papers (the-career-frame.md, "The papers"). */
 export function firstCommandLetter(c: Career, w: World): Letter {
   // The letter itself and the Admiral's answer, without the game's framing line before it (T83, C7).
-  return { date: "April 1796", from: c.name, to: "Admiral Sir Edmund Carrow", lines: firstCommandReport(w).filter(Boolean).slice(1).filter((l) => !/^Your letter to .*:$/.test(l)) };
+  return { date: FOUGHT, from: c.name, to: "Admiral Sir Edmund Carrow", lines: firstCommandReport(w).filter(Boolean).slice(1).filter((l) => !/^Your letter to .*:$/.test(l)) };
 }
 
 /**

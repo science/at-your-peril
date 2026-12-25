@@ -22,7 +22,7 @@ function beef(choice: 0 | 1): Career {
 }
 
 const flat = (c: Career) => papers(c).join("\n").replace(/\s+/g, " ");
-const summons = (c: Career) => SCENES.flagship(c).beats[0]!.lines.join(" ").replace(/\s+/g, " ");
+const summons = (c: Career) => SCENES.jersey(c).beats[0]!.lines.join(" ").replace(/\s+/g, " ");
 
 describe("the beef condemned", () => {
   const c = beef(0);
@@ -51,8 +51,8 @@ describe("the beef condemned", () => {
     expect(papers(c).join("\n").replace(/£[\d,]+|\b1[78]\d\d\b|\b\d{1,2}(st|nd|rd|th)\b|\d+-pounder/g, "")).not.toMatch(/\d/);
   });
 
-  it("the next scene opens with the yard slow with the sloop", () => {
-    expect(summons(c)).toMatch(/The yard is slow with the Pelican\. Mr Brockwell has friends in it/);
+  it("the passage to Jersey opens with the yard slow with the sloop", () => {
+    expect(summons(c)).toMatch(/The yard has been slow with the Pelican\. Mr Brockwell has friends in it/);
   });
 });
 
@@ -75,8 +75,8 @@ describe("the beef let pass", () => {
     expect(t).toMatch(/Your people are sullen\./);
   });
 
-  it("the next scene opens with the yard quick", () => {
-    expect(summons(c)).toMatch(/The yard is quick with the Pelican/);
+  it("the passage to Jersey opens with the yard quick", () => {
+    expect(summons(c)).toMatch(/The yard has been quick with the Pelican/);
   });
 });
 
@@ -86,7 +86,7 @@ describe("the yard's favour", () => {
     expect(c.spirits).toBe(0);
     expect(yardFavour(c, "plymouth")).toBe(0);
     expect(flat(c)).not.toMatch(/The yard at Plymouth Dock/);
-    expect(summons(atDockyard())).not.toMatch(/The yard is/);
+    expect(summons(atDockyard())).not.toMatch(/The yard has been/);
   });
 
   it("makes a refit there slower or quicker, and a request granted less or more often", () => {

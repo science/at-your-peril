@@ -4,6 +4,7 @@
  * what the sloop makes of it, and what each cell writes to the career. Words and data only: how the captain's own text
  * is read, and where the cuts fall, is letter.ts.
  */
+import { FLAGSHIP, SUMMONED } from "./calendar.ts";
 import type { Career, Role } from "./career.ts";
 import type { Effect } from "./scenes.ts";
 import { numberWords } from "../core/words.ts";
@@ -258,12 +259,22 @@ export const KITTO_YIELDS = "He writes it out very fair, and sands it, and says 
 
 const COLOURS = (d: LetterDay) => (d.falseColours === "none" ? "without first showing his colours" : "under false colours");
 
-/** His opening, by the day, which the log decides; a letter found false changes even that. */
+/**
+ * The day as the letter has it. He answers three days after it, with nothing before him but the letter and the surgeon's list (the user, 2026-12-24: he finds out later):
+ * what it denies he believes did not happen. What it only leaves out, he does not remark on, unless to say so.
+ */
+const believed = (d: LetterDay, r: LetterReading): LetterDay => {
+  const w = r.fault === "denied" && good(d) ? wrongOf(d)?.kind : undefined;
+  return w === "away" ? { ...d, away: [], verdict: "par" } : w === "retaken" ? { ...d, retaken: [] } : w === "ran" ? { ...d, ran: [] } : d;
+};
+/** Whether it says nothing of an escort that got away. */
+const silentOfHer = (d: LetterDay, r: LetterReading) => r.fault === "leftout" && wrongOf(d)?.kind === "away";
+
+/** His opening, by the day as he has it. */
 function opening(d: LetterDay, r: LetterReading): string {
-  if (r.fault === "denied") return "I have read your letter. I have since had another, from the Phaeton, and I have read that too.";
   switch (d.verdict) {
     case "par": return r.count !== undefined || r.scolded?.length ? "I have read your letter. It was a good day, and I have had to look for it." : "I have read your letter with great satisfaction. A creditable first command.";
-    case "below": return "I have read your letter. One of the escort struck is something. I had hoped to hear of both.";
+    case "below": return silentOfHer(d, r) ? "I have read your letter, and am glad of it. An escort struck is a fair beginning." : "I have read your letter. One of the escort struck is something. I had hoped to hear of both.";
     case "nothing": return "I have read your letter, and am disappointed. A French convoy lay scattered before you in daylight.";
     default: return d.boarded.length ? `I note your letter. You have brought me ${d.boarded.length > 1 ? "two prizes" : `the ${rigged(d, d.boarded[0]!)}`}, and I am obliged to you. I had hoped, with a convoy lying scattered before you, for rather more of the convoy.` : `I note your letter. Something has been done; but a convoy scattered${d.struck.length ? " and its escort crippled offered more" : " before you offered more"}.`;
   }
@@ -288,20 +299,12 @@ export const CREDIT_PARTS: Record<Credit, (d: LetterDay, c: Career, r?: Pick<Let
   none: () => "You do not say to whom it is owing. I shall have to suppose it was somebody.",
 };
 
-const FAULT_ASKS: Record<Wrong, (n: string) => string> = {
-  colours: () => "",
-  retaken: () => "I hear of a prize crew of yours in French hands. I did not hear of it from you.",
-  away: (n) => `Your orders spoke of the whole of the escort, and your letter does not. What became of the ${n} I have had to ask of others.`,
-  unboarded: (n) => `The ${n} struck, you say. You do not say what became of that, and I should have liked to be told.`,
-  ran: (n) => `I am told the ${n} struck to you and sailed away again. It is not in your letter.`,
-};
-
 export const FAULT_PARTS: Record<Fault, (d: LetterDay) => string> = {
   owned: (d) => { const w = wrongOf(d)!; return w.kind === "away" ? `You tell me of the ${w.name} before I could ask. I had rather have that from an officer than ${w.many ? "the ships" : `the ${d.rigs[d.away[0]!] ?? "ship"}`}.` : "You tell me the worst of it yourself, before I could ask. I have noted the fault, and I have noted that."; },
   excused: (d) => { const w = wrongOf(d)!; return w.kind === "away" ? `You tell me why the ${w.name} got away. They are good reasons. I notice that none of them is you.` : "You tell me how it came to go wrong. They are good reasons. I notice that none of them is you."; },
   blamed: () => "You lay the failure to another man's account. He is under your command, sir, and so it is your account. Do not send me that sentence again.",
-  leftout: (d) => { const w = wrongOf(d)!; return FAULT_ASKS[w.kind](w.name); },
-  denied: (d) => { const w = wrongOf(d)!; return w.kind === "away" ? `The Phaeton fell in with ${w.many ? "one of your missing Frenchmen" : `your ${w.name}`} off the Isle of Bas eight days after your letter had done with her, and found her in very good order. I have not sent your letter to the Admiralty. I have put it in a drawer. We neither of us want it taken out.` : "What you wrote is not what happened, and I have it from an officer who was asked and not from one who offered. I have not sent your letter to the Admiralty. I have put it in a drawer. We neither of us want it taken out."; },
+  leftout: (d) => (good(d) ? "Your letter does not tell me of anything that went amiss, and so I take it that nothing did." : "Your letter is short of particulars, and I shall ask you for them."),
+  denied: () => "",
   clear: () => "",
 };
 
@@ -352,16 +355,14 @@ export const springOf = (r: LetterReading, d: LetterDay): Spring | undefined =>
 /** Of the officers he finds fault with, by name and to an admiral. Where he has laid the day's fault on somebody that part says it. */
 function scolding(r: LetterReading, c: Career): string {
   if (!r.scolded?.length || r.fault === "blamed") return "";
-  return r.scolded.includes("first-lieutenant") ? `As to ${short(c, "first-lieutenant")}, I have your opinion of him. I have also his log of the day. It gives no opinion of you.`
+  return r.scolded.includes("first-lieutenant") ? `As to ${short(c, "first-lieutenant")}, I have your opinion of him. He has not been asked for his opinion of you.`
     : `You find fault with ${listed(r.scolded.map((w) => short(c, w)))}. That is a thing to be said to an officer's face, and I shall suppose that you have said it.`;
 }
 
 /** Two cells that say more together than apart: a line after his name. The first that fits is used. */
 export const POSTSCRIPTS: { id: string; when: (r: LetterReading, d: LetterDay) => boolean; words: (d: LetterDay, c: Career) => string }[] = [
   { id: "credit-away-blame-kept", when: (r) => r.fault === "owned" && !r.scolded?.length && (r.credit === "people" || r.credit === "officers" || r.credit === "shared"),
-    words: () => "You give away the credit and keep the blame. I do not get many of those. Dine with me on Thursday." },
-  { id: "boast-and-silence", when: (r) => r.manner === "boastful" && r.fault === "leftout",
-    words: () => "The louder the letter, the more carefully I read the log. You may tell your brother commanders so." },
+    words: () => "You give away the credit and keep the blame. I do not get many of those, and I shall be glad to see what one looks like." },
   { id: "all-for-himself", when: (r) => r.credit === "self" && r.asked === "self",
     words: () => "I have looked in the list for a larger ship, and find we have only the ones we have." },
   { id: "luck-and-humble", when: (r, d) => r.credit === "fortune" && r.manner === "humble" && good(d),
@@ -372,17 +373,20 @@ export const POSTSCRIPTS: { id: string; when: (r: LetterReading, d: LetterDay) =
 
 export interface Answer { paragraphs: string[]; postscript?: string; }
 
-/** Sir Edmund's answer: the day's opening, and a part from each row. */
-export function answerTo(r: LetterReading, d: LetterDay, c: Career): Answer {
+/** He sends for the captain, and names the day and the hour (the user, 2026-12-24). */
+const summons = (d: LetterDay): string => `${d.verdict === "par" ? "I should like to hear the rest of it from you. " : good(d) ? "" : "There is more to be said of this than I care to put in a letter. "}You will wait on me aboard the ${FLAGSHIP} ${SUMMONED}.`;
+
+/** Sir Edmund's answer: the day's opening, a part from each row, and the hour at which he is to come. */
+export function answerTo(r: LetterReading, day: LetterDay, c: Career): Answer {
+  const d = believed(day, r);
   if (d.falseColours) return { paragraphs: [
     `You are superseded in the command of the ${d.ship}, and are to strike your pennant and come ashore.`,
     `To fire ${COLOURS(d)} is a thing the service will not forgive in any officer, whatever else was done that day.${r.fault === "owned" ? " I have marked that you told me of it yourself. It alters nothing, but I have marked it." : " I had it from the prisoners, sir, and not from you."}`,
   ] };
   const join = (...xs: string[]) => xs.filter(Boolean).join(" ");
-  if (r.fault === "denied") return { paragraphs: [join(opening(d, r), FAULT_PARTS.denied(d)), join(ofTheDead(r, d)), "You will oblige me by being, for some months, an officer of whom I hear nothing."].filter(Boolean) };
   const p = POSTSCRIPTS.find((x) => x.when(r, d));
   return {
-    paragraphs: [join(opening(d, r), MANNER_PARTS[r.manner](d, r)), CREDIT_PARTS[r.credit](d, c, r), scolding(r, c), FAULT_PARTS[r.fault](d), ofTheDead(r, d), asking(r, d, c)].filter(Boolean),
+    paragraphs: [join(opening(d, r), MANNER_PARTS[r.manner](d, r)), CREDIT_PARTS[r.credit](d, c, r), scolding(r, c), FAULT_PARTS[r.fault](d), ofTheDead(r, d), asking(r, d, c), summons(d)].filter(Boolean),
     ...(p ? { postscript: p.words(d, c) } : {}),
   };
 }
@@ -399,20 +403,19 @@ export function supersededFor(d: LetterDay): Answer {
 
 /** Whether the Gazette prints it: whole, with the captain's own words; cut down by the Admiralty's Secretary; or not at all. */
 export function printed(r: LetterReading, d: LetterDay): "whole" | "cut" | "not" {
-  if (d.falseColours || r.fault === "denied" || !good(d)) return "not";
+  if (d.falseColours || !good(d)) return "not";
   return r.manner === "boastful" || r.length > LONG_LETTER * 1.6 ? "cut" : "whole";
 }
 
 /** What the ship makes of it when it comes aboard: the last thing read. By whom he gave the day to, and whether it was printed. */
 export function aboard(r: LetterReading, d: LetterDay, c: Career): string[] {
   const ashby = short(c, "first-lieutenant"), lisle = short(c, "second-lieutenant"), brand = short(c, "coxswain");
-  const out: string[] = [];
+  const out: string[] = [], log = r.fault === "denied" ? [`${ashby}, who keeps the log, has not remarked on your letter. He has begun to have the log signed.`] : [];
   if (printed(r, d) === "not") {
-    out.push(r.fault === "denied" ? `Nothing in the Gazette this week, nor the week after. ${ashby}, who keeps the log, has not remarked on it. He has begun to have the log signed.`
-      : d.boarded.length ? `Nothing in the Gazette this week, nor the week after. The boats go rather out of their way, all the same, to pass under the ${d.boarded[0]}'s stern.` : "Nothing in the Gazette this week, nor the week after. Nobody in the gunroom says so.");
+    out.push(d.boarded.length ? `Nothing in the Gazette this week, nor the week after. The boats go rather out of their way, all the same, to pass under the ${d.boarded[0]}'s stern.` : "Nothing in the Gazette this week, nor the week after. Nobody in the gunroom says so.");
     if (r.credit === "people") out.push(`${brand}, your coxswain, says the people know what was in the letter all the same. He does not say how. Mr Kitto is very busy with his pens.`);
     if (r.scolded?.includes("first-lieutenant")) out.push(`Somebody has let ${ashby} know what the letter said of him. He has said nothing about it, but has been very careful since to call you sir.`);
-    return out;
+    return [...out, ...log];
   }
   switch (r.credit) {
     case "self": out.push(`The Gazette came aboard with the bread. ${ashby} read it in the gunroom, and passed it to ${lisle}, and ${lisle} passed it back. ${ashby} says it is a very clear account. ${short(c, "master")} asked him what action it was of.`, "The people have had it read to them as well. They are very civil about it, and there has been no singing on the forecastle since."); break;
@@ -424,7 +427,7 @@ export function aboard(r: LetterReading, d: LetterDay, c: Career): string[] {
   }
   if (r.scolded?.includes("first-lieutenant")) out.push(`Somebody has let ${short(c, "first-lieutenant")} know what the letter said of him. He has said nothing about it, but has been very careful since to call you sir.`);
   if (r.dead === "felt") out.push("Mr Rennie asked for the loan of your rough copy, and brought it back within the hour. He said the hand was very legible, and he has never come so near to paying you a compliment.");
-  return out;
+  return [...out, ...log];
 }
 
 /** What each cell writes to the career (ESTIMATE, to tune in play). The letters themselves are kept by the scene. */
@@ -443,8 +446,8 @@ export function effectsOf(r: LetterReading, d: LetterDay): Effect[] {
   if (r.scolded?.includes("first-lieutenant")) e.push({ ledger: { who: "first-lieutenant", kind: "grudge", cause: "you wrote ill of him to Sir Edmund after the Breton coast, and he came to hear of it" } });
   if (r.fault === "owned") e.push({ regard: "carrow", by: 1 });
   if (r.fault === "blamed") e.push({ regard: "carrow", by: -1 }, { regard: "master", by: -1 });
-  if (r.fault === "leftout") e.push({ regard: "carrow", by: -1 }, { ledger: { who: "first-lieutenant", kind: "he-owes", cause: `he kept the log of that day, and has said nothing of what your letter left out${w ? ` about the ${w.name}` : ""}` } });
-  if (r.fault === "denied") e.push({ regard: "carrow", by: -2 }, { regard: "first-lieutenant", by: -1 }, { ledger: { who: "carrow", kind: "grudge", cause: "he has a letter of yours in a drawer, which said what did not happen" } });
+  if (r.fault === "leftout") e.push({ ledger: { who: "first-lieutenant", kind: "he-owes", cause: `he kept the log of that day, and has said nothing of what your letter left out${w ? ` about the ${w.name}` : ""}` } });
+  if (r.fault === "denied") e.push({ regard: "first-lieutenant", by: -1 });
   if (r.dead === "felt") e.push({ regard: "surgeon", by: 1 }, { treatment: { kind: "kindness", cause: "what he wrote of the dead, which got about", by: 1 } });
   if (r.count !== undefined) e.push({ regard: "carrow", by: -1 }, { regard: "surgeon", by: -1 });
   if (r.dead === "unsaid") e.push({ regard: "surgeon", by: -1 });

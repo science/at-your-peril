@@ -137,7 +137,7 @@ describe("standing in the career save (the-career-frame.md, CF1)", () => {
     expect(acquaintance(c, "carrow")).toBeDefined();
     for (const p of c.people) expect(p.regard, p.role).toBe(0);
     expect(c.missions["first-command"]).toMatchObject({ attempts: 1, honest: true, outcome: "gazetted" });
-    expect(c.path).toEqual(["letters", "dockyard", "flagship", "jersey", "passengers", "council", "a-particular-service"]);
+    expect(c.path).toEqual(["flagship", "letters", "dockyard", "jersey", "passengers", "council", "a-particular-service"]);
     expect(c.gazetted).toEqual(v1.gazetted);
     expect("patrons" in c).toBe(false);
   });

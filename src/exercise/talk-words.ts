@@ -64,10 +64,10 @@ export const MOMENTS: Record<MomentId, Moment> = {
   letter: {
     lines: (s) => [...({
       praised: ["\"My mother has your letter, sir. The one in the Gazette. She has had it framed.\" He moves his glass an inch. \"I told her it was only a newspaper. She said it was not the newspaper she was framing.\""],
-      named: ["\"I never thanked you for the letter, sir. Last spring's. My name was in it, and spelt right.\" He moves his glass an inch. \"My mother asks what it was I did. I said it did not say.\""],
-      leftout: ["\"I read your letter last spring, sir. In the Gazette. We all did.\" He moves his glass an inch. \"It was a very clear account.\""],
-      blamed: ["\"I read your letter last spring, sir.\" He moves his glass an inch, and then moves it back. \"I kept the log that day. So I knew the passage you meant.\""],
-      unprinted: ["\"It was a pity about last spring, sir. The letter.\" He moves his glass an inch. \"The people looked for it in the Gazette for a month. I had to tell them how the thing is done, and that it was not going to be.\""],
+      named: ["\"I never thanked you for the letter, sir. October's. My name was in it, and spelt right.\" He moves his glass an inch. \"My mother asks what it was I did. I said it did not say.\""],
+      leftout: ["\"I read your letter in October, sir. In the Gazette. We all did.\" He moves his glass an inch. \"It was a very clear account.\""],
+      blamed: ["\"I read your letter in October, sir.\" He moves his glass an inch, and then moves it back. \"I kept the log that day. So I knew the passage you meant.\""],
+      unprinted: ["\"It was a pity about October, sir. The letter.\" He moves his glass an inch. \"The people looked for it in the Gazette for a month. I had to tell them how the thing is done, and that it was not going to be.\""],
     })[s.letter], ...(s.spring ? [`"And you asked Sir Edmund for a step for me, sir, in the same letter.${s.letter === "unprinted" ? "" : " The Gazette leaves that sort of thing out."} Mr Kitto told me, and has asked me not to know it. ${s.spring === "sent" ? "My name went up to their Lordships in May. I believe it is still going up." : "Sir Edmund wanted something to ask it on. I have been looking out for something ever since."}"`] : [])],
     says: (s) => [
       s.letter === "praised" || s.letter === "named" ? say("It was no more than the truth, Mr Ashby.", "praises", "none", "letter")
@@ -214,7 +214,7 @@ export const REPLIES: Record<Exclude<Act, "asks">, { none: (s: TalkState) => str
   praises: {
     step: (s) => by(s, s.letter === "praised"
       ? "He has gone red to the ears. \"I had something like it from the Gazette, sir,\" he says. \"I find that it is not the same thing at all.\""
-      : "He has gone red to the ears. \"I wish you had told me that in April, sir,\" he says. \"I would have been unbearable all summer.\"", "\"Do you say so, sir?\" He wants to believe it, and looks at it all round, like a man buying a horse."),
+      : "He has gone red to the ears. \"I wish you had told me that in October, sir,\" he says. \"I would have been unbearable all the winter.\"", "\"Do you say so, sir?\" He wants to believe it, and looks at it all round, like a man buying a horse."),
     none: (s) => by(s, "\"You are very good, sir,\" he says to the window.", "\"Thank you, sir.\" He waits, in case there is some more of it."),
   },
   "takes-back": {
