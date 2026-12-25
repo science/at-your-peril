@@ -65,7 +65,8 @@ the man and the room are taken from the same place.
 
 7. **Into the page:** `tools/scene/stills.sh`, which also says if one was painted from an older photograph than there is now.
 
-The raw pictures are in `tools/scene/raw/stills`, which is not in the repository. The finished ones are `tools/scene/public/stills/*.webp`, which are.
+The raw pictures are in `tools/scene/raw/stills`, which is not in the repository. The ledger of what `paint.ts` has spent is there too, so it paints only from the main
+checkout: where there is no ledger it refuses, and spends nothing (T215). The finished ones are `tools/scene/public/stills/*.webp`, which are.
 
 **Sir Edmund's skin** is made less red as he is developed and his hair greyer, both in the stills and in the live
 cabin (`unreal/complexion.py`); his gilt is not touched. Mr Ashby's red was asked for.

@@ -1,6 +1,6 @@
 /** What a painted still may cost (tools/scene/paint.ts, docs/design/the-stills.md): the user's limit is never passed. */
 import { describe, expect, it } from "vitest";
-import { LIMIT, WORST, cost, mayPaint } from "../../tools/scene/paint.ts";
+import { LIMIT, WORST, cost, mayPaint, paint, spentIn } from "../../tools/scene/paint.ts";
 
 describe("the money for pictures", () => {
   it("is counted from what each answer says it used", () => {
@@ -14,5 +14,22 @@ describe("the money for pictures", () => {
     expect(mayPaint([LIMIT - WORST], 0)).toBe(true);
     expect(mayPaint([LIMIT - WORST + 0.01], 0)).toBe(false);
     expect(mayPaint([LIMIT - 2 * WORST + 0.01], 1)).toBe(false);
+  });
+});
+
+describe("the ledger of what is spent", () => {
+  it("is wanted before anything else: without it nothing is painted or spent, and it says to run from the main checkout (T215)", async () => {
+    const said: string[] = [], sent: string[] = [];
+    const code = await paint(["no-such-job.json", "all"], {
+      ledger: "/no-such-folder/spent.jsonl", say: (s) => said.push(s),
+      send: async (url) => { sent.push(url); return Response.json({}); },
+    });
+    expect(code).not.toBe(0);
+    expect(sent).toEqual([]);
+    expect(said.join("\n")).toMatch(/nothing painted, nothing spent.*main checkout/);
+  });
+  it("is one line a picture, each with its cost", () => {
+    expect(spentIn('{"name":"inn","cost":0.07}\n{"name":"cabin","cost":0.13}\n')).toEqual([0.07, 0.13]);
+    expect(spentIn("")).toEqual([]);
   });
 });
