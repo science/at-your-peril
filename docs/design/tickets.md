@@ -2855,6 +2855,31 @@ themselves between scenes, gossip that travels by a rule, and any language model
 3. **May the player look back at it?** *Default: yes, in words, in his papers, and only what he would know himself:* what he did and promised, never what another man thinks of it.
 4. **After a reload, does anybody remember?** *Default: no.*
 
+### T215. Close the host's scenes folder: land its work, and mend the two faults found on the way (the user, 2026-12-24)
+
+The user: "It seems like this project is ready to merge into the main branch and remove the -scenes folder entirely?" The picture scenes were made on the host in a folder of their own, `/home/steve/dev/at-your-peril-scenes`. The host has no more to do until new
+character scenes are wanted, and the work goes on in dev-1. Do the steps in order.
+
+1. **Land scenes-16.** (If you read this in `docs/design/tickets.md` on `main`, it is done.) Its work is in one file, a git bundle, which git can fetch from as if it were a repository. Do not merge the folder's branch `inn`: most of it is on `main` already as patches, and a merge
+   conflicts in about 80 files. Start a worktree with `coord start scenes-16 --task "T215: land the host's scenes"`, enter it, and there run, one at a time:
+   - `git fetch /home/steve/dev/at-your-peril-scenes/mail/landing/scenes-16/scenes-16.bundle scenes-16`
+   - `git cherry-pick 5e928c93..FETCH_HEAD`
+   - `./scripts/test.sh smoke`, and then `coord land`.
+
+   It was made on `main` at 5e928c93 and goes on there without a conflict. If `main` has moved and something conflicts, mend it in the worktree. **Tell the user when it has reached `main`,** and not when it is only staged.
+2. **`tools/scene/paint.ts` must not start without its ledger.** It buys pictures from OpenAI, and the user's limit is $20 in all ($9.63 spent by 2026-12-24). It adds up what is spent from `raw/stills/spent.jsonl` beside itself, and with no such file it counts from nothing. A coord
+   worktree has no `raw/`, so there it would allow another $20. Test first (`test/scene/paint.test.ts`): with no ledger it paints nothing, spends nothing, and says to run it from the main checkout. The test calls no service. Until this is mended, run it only from the main checkout.
+3. **`sail-table.ts --out` must not leave a path that works on one machine only.** A table written to a folder for comparing imports its type by the full path of the `sail-table.ts` that made it. Two such tables, the gun-brig's and the Albatross's, were copied into the game (beaa41ec, T136)
+   and pointed into a temporary folder on dev-1, so the type check failed anywhere else. The two are mended in scenes-16. What is left is a test that no table in `src/trials/sail-tables/` imports from anywhere but `"../sail-table.ts"`.
+4. **Leave the folder itself alone.** The user tells the host session when it may go, and that session stops what it has running there and removes it.
+
+Then go on to **T214**, the career's event log, steps E1 and E6 first. Its four questions for the user have defaults.
+
+**What was moved to the main checkout** on 2026-12-24, at the user's word. Git ignores all of it, so it is in no repository and in no worktree, and `git clean` there would destroy it:
+- `tools/scene/raw/`: the renders, the unfinished paintings and the ledger (3.5 GB).
+- The OpenAI key, a line in `credentials/env.production`.
+- `docs/references/local-licenses/`: licences kept for reference and not published. In it is `unreal-license.md`, Epic's licence for the Unreal Engine as the user saved it.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
