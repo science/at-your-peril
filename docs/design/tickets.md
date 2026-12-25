@@ -2848,6 +2848,8 @@ big, the functions that read it are the one place to change.
 
 E1 and E6 first and together: they change nothing for the player and show at once whether the shape is right. E2 to E4 are the first that he will notice.
 
+**What comes back later** from the log is T217 (`plot-hooks.md`). **Two men in one post** is T216.
+
 **What it takes in:** "What he knows of the captain", "Promises" and "Threads" in `scenes-ashore-and-aboard.md`, section 5, which are proposals still. `ledger` and `treatment` become views of the log once E5 is in, and not before. **What it leaves out:** people who act by
 themselves between scenes, gossip that travels by a rule, and any language model. A log is what those would want first.
 
@@ -2884,6 +2886,30 @@ Then go on to **T214**, the career's event log, steps E1 and E6 first. Its four 
 - `tools/scene/raw/`: the renders, the unfinished paintings and the ledger (3.5 GB).
 - The OpenAI key, a line in `credentials/env.production`.
 - `docs/references/local-licenses/`: licences kept for reference and not published. In it is `unreal-license.md`, Epic's licence for the Unreal Engine as the user saved it.
+
+### T216. Who follows Mr Ashby: the captain chooses (goes with T210, F6) (the user, 2026-12-24)
+
+The user: "I think in pelican there is just a 1st and 2nd officer? If so, the captain can promote the 2nd officer and replace with new 2nd or add a new 1st officer above the 2nd. Wherever the new officer is assigned and he's always going to be inferior to Ashby but
+can grow and doesn't have to be an enemy. Let's leave this as a choice in the game without deep stats work now, and add that as a future feature in the roadmap".
+
+It is so: the *Pelican* has two lieutenants, Mr Ashby and Mr Lisle. When Mr Ashby goes, the captain chooses:
+1. **Move Mr Lisle up,** and a new man comes as second lieutenant.
+2. **Keep Mr Lisle where he is,** and a new man comes over him as first.
+
+**The new man is one person, whichever post he is given:** below Mr Ashby in skill (-1, as Mr Lisle is; Mr Ashby is 0), with a regard of his own beginning at 0, and no grudge. No other numbers. The words may say what each choice means; the game does not weigh them yet.
+
+**This settles** the open question of the worktree `ashby-career`, and replaces the three candidates in `scenes-ashore-and-aboard.md` ("The replacement"), of whom Mr Treffry was better than this and soured.
+
+**To do with it:**
+- **The log must know men and not posts.** It names the ship's people by role, so a new first lieutenant would inherit Mr Ashby's causes, and Mr Lisle moved up would lose his own. His accounts and consequences go with the man, as `followedBy` on that branch does for the ledger.
+- The man who speaks French is looked for by his French and not by his post (mission 2; Mr Lisle's name is also written out in `boats.ts`, `text.ts` and `gold-lost.ts`).
+- `ashby-career` is not to be landed as it is: its talk is for later in the game (T210). Its machinery is taken from it.
+
+### T217. Plot hooks: what the captain does that comes back later (the user, 2026-12-24)
+
+The user: "we need some kind of "time bomb" system for things the captain does that set in motion things that will come back into the story later (plot hooks - and not all bombs I guess, the movement of Ashby to a flag LT role is a future hook too)."
+
+**The plan:** `plot-hooks.md`, H1 to H5, with three questions for the user. It stands on T214's log: a hook begins at an event there, and its coming back is another event that points at it. H2 waits for T214's E4.
 
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 

@@ -352,6 +352,10 @@ grow.
     forecasts and objectives follow in `first-lieutenant.md`.
   - Milestone 5: treatment and discipline during a cruise.
   - Milestone 6: progression across commissions, and followers.
+- **Choosing whom to promote (the user, 2026-12-24; later):** the captain examines an officer's skill and character, in
+  words and by what he has seen of him, and decides whom to move up and whom to keep where he is. The first case is
+  already a choice in the game without any of this (T216: who follows Mr Ashby). What is to come is the stats behind it:
+  a new officer who grows, two candidates who differ in what they are good at, and a man wrongly promoted who shows it at sea.
 - **Guard rails (revised 2026-12-05):** every attribute moves performance through a modifier or
   a seeded roll, never through a separate code path. The baseline is par, a properly worked-up
   ship; attributes may go well below or well above it (`ships-company.md`). Tests pin par, and

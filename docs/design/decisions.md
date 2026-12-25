@@ -3,6 +3,13 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-24 (T216, T217: who follows Mr Ashby, and plot hooks; the user)
+
+- **When Mr Ashby goes, the captain chooses:** Mr Lisle moved up and a new second lieutenant, or a new first over Mr Lisle. The new man is below Mr Ashby in either post, can grow, and is no enemy. It is a choice with no new stats behind it;
+  examining officers to decide whom to promote is on the roadmap.
+- **Things the captain does are to come back later in the story,** good and bad: a planned system (`plot-hooks.md`), not yet built. Mr Ashby in the flagship is one of them.
+- **The career is to open the lightbox pages next** (T213), so that the visit to Sir Edmund is played there.
+
 ## 2026-12-24 (T214, E1 and E6: the career's event log)
 
 - **Events, accounts of them and their consequences are three lists in the career's save,** and not a database beside it: a reload takes the log back with everything else (the ticket gives the reasons).

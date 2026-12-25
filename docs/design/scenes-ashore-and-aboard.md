@@ -724,6 +724,8 @@ time". The cost of indecision is real and small, and it is said.
 
 ### The replacement
 
+**Settled otherwise by the user, 2026-12-24 (T216):** the captain chooses between moving Mr Lisle up and taking a new man over him; the new man is below Mr Ashby in skill, and no enemy. The three candidates below are kept for the record.
+
 When Mr Ashby goes, the Admiralty appoints a lieutenant. Who he is decides whether Mr Lisle becomes first lieutenant,
 because the senior by commission is first. The captain chooses:
 
