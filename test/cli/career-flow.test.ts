@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { bookOpen, flowLine, openCareer, type CareerFlow, type FlowResult } from "../../src/cli/career-flow.ts";
 import type { CareerStore } from "../../src/cli/saves.ts";
-import { acquaintance, newCareer, type Career } from "../../src/exercise/career.ts";
+import { acquaintance, newCareer, personIn, type Career } from "../../src/exercise/career.ts";
 import { recordAttempt, recordOutcome } from "../../src/exercise/standing.ts";
 import { papers } from "../../src/exercise/papers.ts";
 
@@ -116,6 +116,10 @@ describe("the interlude, played", () => {
     expect(type(flow, "9").text).toMatch(/Choose 1 to 3/);
     r = type(flow, "2");                       // borrow: the reply, then the dockyard
     expect(r.text).toMatch(/at five per cent/);
+    // Mr Ashby, spoken for, sails; Mr Lisle is moved up (T216).
+    expect(r.text).toContain("MR ASHBY GOES");
+    r = type(flow, "1");
+    expect(personIn(store.now()!, "first-lieutenant")!.short).toBe("Mr Lisle");
     expect(r.text).toContain("THE DOCKYARD");
     expect(store.now()!.path[0]).toBe("dockyard");
     expect(store.now()!.money.debt).toBe(100);

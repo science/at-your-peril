@@ -5,6 +5,7 @@
  * each in its variants by the first command's outcome and by his background. Invented people (career.ts); d'Auvergne and Pellew are
  * historical. The sums are ESTIMATE.
  */
+import { ashbyGoes } from "./following.ts";
 import { goldLost } from "./gold-lost.ts";
 import { comesBack } from "./hooks.ts";
 import { acquaintance, personIn, type Acquaintance, type Career } from "./career.ts";
@@ -77,6 +78,7 @@ function letters(c: Career): SceneScript {
       ...(c.firstLetter ? (c.firstLetter.aboard ? [{ title: "The Gazette", lines: paragraphs(...c.firstLetter.aboard) }] : []) : [{ title: "The letters", lines: paragraphs(gazette[o] ?? gazette.gazetted!) }]),
       { title: "The prize agent", lines: agent, question: "What do you write back?", choices },
       ...comesBack(c, "letters"),
+      ...ashbyGoes(c),
     ],
   };
 }

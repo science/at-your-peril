@@ -10,6 +10,7 @@ export function ashbyStood(c: Career): InLetter {
   if (!r) return "named";
   if (r.scolded?.includes(he)) return "blamed";
   if (r.praised.includes(he)) return "praised";
+  if (r.asked === "ashby" || r.wants?.includes("ashby") || c.log.events.some((e) => e.kind === "letter-sent" && Array.isArray(e.facts?.named) && e.facts.named.includes(he))) return "named";
   return r.credit === "self" && !r.praised.length ? "alone" : "others";
 }
 

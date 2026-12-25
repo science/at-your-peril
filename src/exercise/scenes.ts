@@ -4,6 +4,7 @@
  * pages of text, and choices each with its reply and its effects, applied by one pure function. A scene is
  * written from the career, so its variants by outcome and background are one script, not copies.
  */
+import { followedBy, type Follows } from "./following.ts";
 import { wrap } from "./intro.ts";
 import type { Acquaintance, Career, LedgerEntry, Letter, Role, Service, Treatment, Yard } from "./career.ts";
 import { treated } from "./treatment.ts";
@@ -31,6 +32,8 @@ export type Effect =
   /** Things that had been kept from somebody, found out (T217, hooks.ts): an event of its own, an account of each to him by whoever found it, and what it costs. */
   | { found: { of: readonly string[]; to: string; by: string; cost: number } }
   /** An account the captain gives of things already in the log. */
+  /** Mr Ashby gone, and who follows him (T216, following.ts). */
+  | { follows: Follows }
   | { account: { of: readonly string[]; to: string; how: How } };
 
 export interface Choice {
@@ -93,7 +96,8 @@ export function applyEffects(c: Career, effects: readonly Effect[], when: string
       const it = happened(out, { when, kind: "found-out", who: [to], facts: { what: first.kind, ...(first.facts?.vessel ? { vessel: first.facts.vessel } : {}) } });
       for (const x of of) tell(out, x, to, "heard", { by });
       moveRegard(out, to, -cost, it, "heard");
-    } else if ("account" in e) for (const x of e.account.of) tell(out, x, e.account.to, e.account.how, { by: "captain" });
+    } else if ("follows" in e) out = followedBy(out, e.follows);
+    else if ("account" in e) for (const x of e.account.of) tell(out, x, e.account.to, e.account.how, { by: "captain" });
     else out.letters.push(e.letter);
   }
   return out;

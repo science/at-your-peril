@@ -3,6 +3,16 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-24 (T210, T216: Mr Ashby at the inn; the user)
+
+- **He always comes to the inn, and credit given to anybody else does not hurt him.** Only a letter that credits the captain alone does, a little, and one that blames him, more. A letter that credits nobody does not (decided here).
+- **He asks to be recommended** for a flag lieutenant's place in the Mediterranean, because of his money troubles, and because it may bring him on by another road than prizes. **Refused it and kept in the sloop, he is hurt,** and stays. Refused, and then
+  his pardon asked and the thing granted, he goes a friend (decided here).
+- **The captain's word is kept for him:** once he has promised to recommend him, the visit to Sir Edmund offers no way to go back on it (decided here; to break it would be a plot hook).
+- **His step is no longer the clerk's to offer in the letter,** and is refused to a captain who asks for it himself.
+- **When he sails, in November, the captain chooses who follows him.** The log and the ledger go by posts, so a man's history is moved with him, and a new man knows only of what has happened since he joined (`Person.since`).
+- **The talk for later in the game is unchanged:** both are played by `talk.ts`, each with its own set of words.
+
 ## 2026-12-24 (T212, T210, T217: the days after the convoy, and what Sir Edmund does not know; the user)
 
 - **Mr Ashby at the inn and the visit to Sir Edmund are a day apart,** and both come straight after the convoy. The fight and the letter are on Tuesday 18 October 1796; she is home on Friday the 21st, with the answer that day and the

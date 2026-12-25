@@ -144,10 +144,12 @@ describe("Sir Edmund's answer", () => {
   it("sends Mr Ashby's name up, or will not, and tells which to whoever comes after", () => {
     const r: LetterReading = { manner: "plain", credit: "people", fault: "clear", dead: "nobody", asked: "ashby", praised: [], length: 60 };
     const good = { ...DAYS.costly, verdict: "par" as const }, poor = { ...DAYS.costly, verdict: "nothing" as const };
-    expect(answerTo(r, good, c).paragraphs.join(" ")).toMatch(/Do not ask me again before the new year/); expect(answerTo(r, good, c).paragraphs.join(" ")).not.toMatch(/this year/);
-    expect([springOf(r, good), springOf(r, poor), springOf({ ...r, asked: "ship" }, good)]).toEqual(["sent", "refused", undefined]);
+    expect(answerTo(r, good, c).paragraphs.join(" ")).toMatch(/a ship of your own since the beginning of the month/); expect(answerTo(r, good, c).paragraphs.join(" ")).not.toMatch(/their Lordships with mine|before the new year/);
+    // The clerk does not offer it, and nothing comes of it but the refusal (the user, 2026-12-23 and 24).
+    expect(wordingsOf("ask", good, c).map((w) => w.gist).join(" ")).not.toMatch(/Ashby/); expect(wordingsOf("ask", good, c).map((w) => w.reads.asked)).toEqual(["nothing", "people", "ship"]); expect(JSON.stringify(effectsOf(r, good))).not.toMatch(/asked a step/);
+    expect([springOf(r, good), springOf(r, poor), springOf({ ...r, asked: "ship" }, good)]).toEqual(["refused", "refused", undefined]);
     // Asked for with other things, the admiral answers two, and no more.
-    expect([springOf({ ...r, asked: "people", wants: ["surgeon", "ashby"] }, good), springOf({ ...r, wants: ["surgeon", "wounded", "ashby"] }, good)]).toEqual(["sent", undefined]);
+    expect([springOf({ ...r, asked: "people", wants: ["surgeon", "ashby"] }, good), springOf({ ...r, wants: ["surgeon", "wounded", "ashby"] }, good)]).toEqual(["refused", undefined]);
   });
   it("can be reached in every cell from what Jev may answer", () => {
     const got = new Set<string>(), own = letter(DAY, Object.fromEntries(mattersOf(DAY).map((m) => [m, "In my own words."])));

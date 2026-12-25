@@ -218,7 +218,8 @@ export function wordingsOf(m: Matter, d: LetterDay, c: Career): Wording[] {
     ];
     case "ask": return [
       { gist: "Nothing.", words: "", reads: { asked: "nothing" } },
-      { gist: `A step for ${ashby}.`, words: `I beg leave to recommend ${ashby} to your notice, and to say that he is fit for a command.`, reads: { asked: "ashby", praised: ["first-lieutenant"] } },
+      d.killed ? { gist: "Something for the widows.", words: `I beg that something may be done for the ${d.killed === 1 ? "family of the man" : "families of those"} we have lost, whose ${d.killed === 1 ? "name" : "names"} I will send.`, reads: { asked: "people" } }
+        : { gist: "The people's pay.", words: "I beg that the people may have what is owing to them of their pay, some of them being above a year behind with it.", reads: { asked: "people" } },
       { gist: "The sloop's wants.", words: `${d.heavy || d.raked ? "The sloop is a good deal knocked about, and I beg she may be taken in hand by the yard" : "I beg the sloop may be taken in hand by the yard when she comes in"}${d.killed + d.wounded ? ", and that I may have men to make up her complement" : ""}.`, reads: { asked: "ship" } },
     ];
   }
@@ -324,7 +325,8 @@ const ofTheDead = (r: LetterReading, d: LetterDay) => (r.count !== undefined ? M
 
 export const ASK_PARTS: Record<Asked, (d: LetterDay, c: Career, r: LetterReading) => string> = {
   nothing: (_d, _c, r) => (r.manner === "humble" ? "" : "You ask for nothing, which I have remarked."),
-  ashby: (d, c) => (good(d) ? `${short(c, "first-lieutenant")}'s name goes up to their Lordships with mine under it. Do not ask me again before the new year.` : `As to ${short(c, "first-lieutenant")}, bring me something to ask it on.`),
+  // Refused, and once: he is himself newly made, and is not listened to upon it (the user, 2026-12-23).
+  ashby: (_d, c) => `You ask a step for ${short(c, "first-lieutenant")}. You have had a ship of your own since the beginning of the month, Captain, and it is early to be giving them away.`,
   ship: (d) => (good(d) ? "The yard has my order to be quick with you. The men you must find as everybody finds them." : "The yard will take you in your turn."),
   people: (d) => (d.killed
     ? "Send me the names of the widows, and of the mothers where there is no wife, with their parishes. There is a bounty for them, and it is slow. It is less slow when I ask about it."
@@ -347,10 +349,10 @@ function asking(r: LetterReading, d: LetterDay, c: Career): string {
   return wants ? wants.slice(0, 2).map((w) => WANT_PARTS[w](d, c)).join(" ") + (wants.length > 2 ? " For the rest of it, you must ask again when you have been longer in command." : "") : ASK_PARTS[r.asked](d, c, r);
 }
 
-/** His first lieutenant's step, if he asked for it and was answered: the name sent up to their Lordships, or not. */
+/** His first lieutenant's step, if he asked for it and was answered: always refused him now; "sent" is of the talk for later in the game (talk-words.ts). */
 export type Spring = "sent" | "refused";
-export const springOf = (r: LetterReading, d: LetterDay): Spring | undefined =>
-  (r.wants?.length ? r.wants.slice(0, 2).includes("ashby") : r.asked === "ashby") ? (good(d) ? "sent" : "refused") : undefined;
+export const springOf = (r: LetterReading, _d: LetterDay): Spring | undefined =>
+  (r.wants?.length ? r.wants.slice(0, 2).includes("ashby") : r.asked === "ashby") ? "refused" : undefined;
 
 /** Of the officers he finds fault with, by name and to an admiral. Where he has laid the day's fault on somebody that part says it. */
 function scolding(r: LetterReading, c: Career): string {
@@ -455,6 +457,5 @@ export function effectsOf(r: LetterReading, d: LetterDay): Effect[] {
   if (r.asked === "ship" && good(d)) e.push({ yard: "plymouth", by: 1 });
   if (r.asked === "people") e.push({ regard: "carrow", by: 1 }, { treatment: { kind: "kindness", cause: "what he asked of the admiral for them, after the Breton coast", by: 1 } });
   if (r.asked === "self") e.push({ regard: "carrow", by: -1 });
-  if (r.asked === "ashby" && good(d)) e.push({ ledger: { who: "first-lieutenant", kind: "he-owes", cause: "you asked a step for him, and Sir Edmund sent his name up" } });
   return e;
 }

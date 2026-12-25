@@ -51,8 +51,9 @@ describe("the career frame's demo", () => {
 
     // 4. The flagship: the talk with Sir Edmund, and marines asked for; and his orders. The letters: borrow against the
     //    prize money. The dockyard: a launch, the beef condemned, and the drunk topman's grog stopped (K5c).
-    say(""); for (let i = 0; i < 4; i++) say("1");
-    say(""); say(""); say("2");
+    say(""); for (let i = 0; i < 5; i++) say("1");
+    // Mr Ashby recommended there, he sails in November, and Mr Lisle is moved up (T216).
+    say(""); say(""); say("2"); say("1");
     say("2"); say("1"); say("2");
     const cabin = said.join(" ").replace(/\s+/g, " ");
     expect(cabin).toContain("have nothing to ask you about it");

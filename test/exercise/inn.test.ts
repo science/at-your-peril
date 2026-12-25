@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
+import { happened } from "../../src/exercise/career-log.ts";
 import { ashbyStood, innOpened } from "../../src/exercise/inn.ts";
 import type { LetterReading } from "../../src/exercise/letter-words.ts";
 import { choose, saying, talkEffects, talkFrame, type Talk } from "../../src/exercise/talk.ts";
@@ -27,6 +28,10 @@ const regard = (t: Talk) => talkEffects(t).reduce((n, e) => n + ("regard" in e &
 describe("how he comes to it, by the letter", () => {
   it("is not hurt at all when anybody but the captain is credited, or nobody is", () => {
     for (const k of ["lisle", "people", "shared", "nobody"] as const) { expect(ashbyStood(LETTERS[k]), k).toBe("others"); expect(innOpened(LETTERS[k]).pulls.trust, k).toBe(innOpened(LETTERS.skipped).pulls.trust); }
+  });
+  it("is named if the letter names him at all, or asks something for him, whatever else it says", () => {
+    expect(ashbyStood(wrote({ asked: "ashby" }))).toBe("named"); expect(ashbyStood(wrote({ credit: "self", wants: ["surgeon", "ashby"] }))).toBe("named");
+    const c = wrote({}); happened(c, { when: "first-command", kind: "letter-sent", facts: { named: ["first-lieutenant", "master"] } }); expect(ashbyStood(c)).toBe("named");
   });
   it("is a little hurt by a captain who credited himself alone, and more by one who blamed him", () => {
     const trust = (c: Career) => innOpened(c).pulls.trust;

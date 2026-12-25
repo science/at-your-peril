@@ -1,6 +1,6 @@
 # The flagship's offer: Mr Ashby at the inn, straight after the convoy (T210)
 
-**Status:** a plan, 2026-12-23, from the user's direction of that day. The user has answered its questions; the grid is written (F2). It goes with T212 (the convoy moves to October) and T213 (the visit to the admiral), which come before it in the story.
+**Status:** a plan, 2026-12-23, from the user's direction of that day. The user has answered its first question. **Built 2026-12-24:** F1, F2, F4 and F6 (`src/exercise/inn.ts`, `inn-words.ts`, `following.ts`). Not built: F3, F5 and F7. It goes with T212 (the convoy moves to October) and T213 (the visit to the admiral), which come before it in the story.
 
 ## Decided by the user, 2026-12-24, over what is written below
 

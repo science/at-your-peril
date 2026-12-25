@@ -56,8 +56,8 @@ export function happened(c: Career, what: Happening): string {
   return id;
 }
 
-/** Whether an account is one that reached somebody: his own, or all his ship's people's if he is one of them. */
-const reached = (c: Career, a: Account, who: string): boolean => a.to === who || (a.to === "people" && c.people.some((p) => p.role === who));
+/** Whether an account is one that reached somebody: his own, or all his ship's people's if he is one of them, and was when it happened. */
+const reached = (c: Career, a: Account, who: string): boolean => a.to === who || (a.to === "people" && c.people.some((p) => p.role === who && Number(a.of.slice(1)) > (p.since ?? 0)));
 
 /** Whether an account tells the man it is given to that the thing happened. */
 const informs = (a: Account): boolean => a.how !== "leftout" && a.how !== "denied";

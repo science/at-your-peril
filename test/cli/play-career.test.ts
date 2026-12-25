@@ -46,12 +46,12 @@ describe("the career at the command line (T78)", () => {
     expect(await run("say", "hale", "1", "1")).toMatch(/THE SUMMONS/);
     expect(await run("look", "hale")).toMatch(/THE SUMMONS/);
     // The talk with Sir Edmund (T213), part of it at one call and the rest at the next.
-    expect(await run("say", "hale", "", "1", "1")).toMatch(/put yourself under Captain d'Auvergne/);
+    expect(await run("say", "hale", "", "1", "1", "1")).toMatch(/He shall have it[\s\S]*put yourself under Captain d'Auvergne|he shall have it[\s\S]*put yourself under Captain d'Auvergne/);
     const cabin = (await run("say", "hale", "1", "1")).replace(/\s+/g, " ");
     expect(cabin).toContain("Lord Hatherleigh has written to me about you");
     expect(cabin).toMatch(/sergeant's party.*YOUR ORDERS/);
     // His orders put away; the Gazette, the agent's advance, a launch, the beef condemned, the topman's grog stopped; and Gorey.
-    expect(await run("say", "hale", "", "", "2", "2", "1", "2")).toMatch(/THE LETTERS[\s\S]*THE DOCKYARD[\s\S]*GOREY/);
+    expect(await run("say", "hale", "", "", "2", "1", "2", "1", "2")).toMatch(/THE LETTERS[\s\S]*MR ASHBY GOES[\s\S]*THE DOCKYARD[\s\S]*GOREY/);
     // Jersey, the passengers and the council (T84), as in the demo.
     expect(await run("say", "hale", "", "1", "1", "3", "1", "1", "1")).toMatch(/THE RUN IN/);
     let end = "";

@@ -54,6 +54,8 @@ export interface Person {
    * does, never as a number. Aboard only with the ship's company in action on (World.skills).
    */
   skill?: number;
+  /** He joined after so many of the log's events (career-log.ts): what all her people saw before that he did not see. Absent for those who were in her from the first. */
+  since?: number;
   /** How many times he has been named with credit in a letter that the Gazette printed (hidden): what the service has heard of him. Absent when never. */
   noted?: number;
   /** Lost in the service (J7 2): killed, or taken by the French. Gone from her people; kept for the letters. */

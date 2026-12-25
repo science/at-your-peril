@@ -31,7 +31,7 @@ describe("the paintings the letter calls up", () => {
     }
   });
   it("shows the dead as he speaks of them", () => expect([1, 2, 3].map((n) => of("dead", n, day())[0])).toEqual(["mem-surgeon", "mem-dead", "mem-empty"]));
-  it("shows what he asks for", () => expect([1, 2, 3].map((n) => of("ask", n, day())[0])).toEqual(["mem-quiet", "mem-command", "mem-yard"]));
+  it("shows what he asks for", () => expect([1, 2, 3].map((n) => of("ask", n, day())[0])).toEqual(["mem-quiet", "mem-families", "mem-yard"]));
   it("never fires a gun on a day without one", () => {
     const none = day({ struck: [], boarded: [], fought: undefined, opened: undefined, killed: 0, wounded: 0, verdict: "nothing" });
     for (const n of [1, 2, 3]) expect(of("telling", n, none)).toEqual(["mem-away"]);

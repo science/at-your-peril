@@ -12,6 +12,7 @@
  * 14 December, so the half moon (first quarter) about 7 December.
  */
 import { acquaintance, personIn, type Acquaintance, type Career } from "./career.ts";
+import { frenchSpeaker } from "./following.ts";
 import { keptFrom } from "./hooks.ts";
 import { paragraphs } from "./intro.ts";
 import type { Outcome } from "./missions.ts";
@@ -45,7 +46,7 @@ export const RENOUF: Acquaintance = { id: "renouf", name: "Jean Renouf", short: 
 /** Mont Orgueil: d'Auvergne gives him the service, coloured by Sir Edmund's letter. */
 export function jersey(c: Career): SceneScript {
   const o = firstOutcome(c), ship = c.ship.name, surname = c.name.split(" ").at(-1);
-  const him = dauvergne(c), lisle = personIn(c, "second-lieutenant");
+  const him = dauvergne(c), lisle = frenchSpeaker(c);
   const meet: Effect = { meet: him };
   // What Sir Edmund has not been told he has not written to Jersey.
   const unknown = c.log.events.some((e) => e.kind === "escort-got-away" && keptFrom(c, "carrow", e));
@@ -152,7 +153,7 @@ export function passengers(c: Career): SceneScript {
 /** The council in the cabin: a Jersey pilot or the master and his chart, and when the boat goes in (T170). */
 export function council(c: Career): SceneScript {
   const ship = c.ship.name, master = personIn(c, "master"), penhallow = master?.short ?? "your master";
-  const lisle = personIn(c, "second-lieutenant")?.short ?? "your second lieutenant";
+  const lisle = frenchSpeaker(c)?.short ?? "your second lieutenant";
   const known = acquaintance(c, "dauvergne") ? "Captain d'Auvergne" : "the castle";
   return {
     id: "council", place: `The ${ship}'s cabin, Gorey roads, November 1796`,
