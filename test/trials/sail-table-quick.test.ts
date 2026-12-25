@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
 import { measureSettled, measureSteady } from "../../src/trials/sea-trials.ts";
@@ -46,6 +47,18 @@ describe("the engine's version in a table's fingerprint", () => {
     expect(classFingerprint(CUTTER)).toBe(classFingerprint(CUTTER, ENGINE_VERSION));
     expect(classFingerprint(CUTTER, ENGINE_VERSION + 1)).not.toBe(classFingerprint(CUTTER));
   });
+});
+
+describe("the tables kept in the game", () => {
+  // One written with `--out`, to be compared, names its type by the full path of the sail-table.ts that made it: copied
+  // into the game it passes the type check on that machine alone (beaa41ec, T136; T215).
+  const folder = new URL("../../src/trials/sail-tables/", import.meta.url);
+  for (const file of readdirSync(folder).filter((f) => f !== "index.ts")) {
+    it(`import from the game and from nowhere else: ${file}`, () => {
+      const from = [...readFileSync(new URL(file, folder), "utf8").matchAll(/^import .* from (.*);$/gm)].map((m) => m[1]);
+      expect(from).toEqual(['"../sail-table.ts"']);
+    });
+  }
 });
 
 describe("the light airs of a table made again (`--light`)", () => {

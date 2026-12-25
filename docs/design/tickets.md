@@ -2873,6 +2873,9 @@ character scenes are wanted, and the work goes on in dev-1. Do the steps in orde
    and pointed into a temporary folder on dev-1, so the type check failed anywhere else. The two are mended in scenes-16. What is left is a test that no table in `src/trials/sail-tables/` imports from anywhere but `"../sail-table.ts"`.
 4. **Leave the folder itself alone.** The user tells the host session when it may go, and that session stops what it has running there and removes it.
 
+**Steps 1 to 3 done 2026-12-24** (worktree `scenes-16`). 2: `paint.ts` stops before it reads the key or the job when there is no ledger (`paint` in `tools/scene/paint.ts`, `test/scene/paint.test.ts`). 3: `test/trials/sail-table-quick.test.ts`,
+"the tables kept in the game", reads what each table imports. Step 4 waits on the user.
+
 Then go on to **T214**, the career's event log, steps E1 and E6 first. Its four questions for the user have defaults.
 
 **What was moved to the main checkout** on 2026-12-24, at the user's word. Git ignores all of it, so it is in no repository and in no worktree, and `git clean` there would destroy it:
