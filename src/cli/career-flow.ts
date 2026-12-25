@@ -301,7 +301,7 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
         const k = pick(said, b.choices.length);
         if (k === null) return { lines: [`(Choose 1 to ${b.choices.length}.)`] };
         const ch = b.choices[k]!;
-        keep(f, applyEffects(f.career!, ch.effects, f.career!.path[0]!));
+        keep(f, applyEffects(f.career!, ch.effects, f.career!.path[0]!, { kind: "choice", choice: { moment: b.title, taken: ch.label } }));
         reply = ["", ...ch.reply];
       }
       if (st.beat < st.beats.length - 1) {

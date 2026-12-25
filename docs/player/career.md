@@ -194,7 +194,8 @@ on the lower deck, sir". He says why, when something weighs with them: "They sti
 prizes taken off the Breton coast, sir", or "They have not forgotten a man drunk on watch let off at
 Plymouth, sir". Your papers say the same. A first lieutenant who stands ill with you keeps the mood
 to himself and says only that they are well enough, and gives no cause.
-For a UAT, `npx tsx src/cli/career.ts show --save <name>` prints the numbers behind the papers.
+For a UAT, `npx tsx src/cli/career.ts show --save <name>` prints the numbers behind the papers,
+and `npx tsx src/cli/career.ts log --save <name>` where each came from (`--who carrow` for one person: what he knows of you).
 
 ## Practice
 

@@ -3,8 +3,10 @@
  * the papers never show as numbers, printed whole.
  */
 import { describe, expect, it } from "vitest";
-import { inspectCareer } from "../../src/cli/career.ts";
+import { inspectCareer, inspectLog } from "../../src/cli/career.ts";
 import { newCareer } from "../../src/exercise/career.ts";
+import { applyEffects } from "../../src/exercise/scenes.ts";
+import { recordOutcome } from "../../src/exercise/standing.ts";
 
 describe("npx tsx src/cli/career.ts show", () => {
   it("prints his standing, each person's regard, the ledger, the money and where the career stands", () => {
@@ -33,5 +35,32 @@ describe("npx tsx src/cli/career.ts show", () => {
   it("says when the career has ended", () => {
     const c = { ...newCareer("A"), path: [], ended: "dismissed the service" };
     expect(inspectCareer(c).join("\n")).toContain("ended: dismissed the service");
+  });
+});
+
+describe("npx tsx src/cli/career.ts log (T214, E6)", () => {
+  const c = applyEffects(recordOutcome(newCareer("Thomas Hale", "peer"), "first-command", "gazetted", {}), [{ regard: "carrow", by: -1 }, { regard: "master", by: 1 }],
+    "flagship", { kind: "choice", choice: { moment: "The great cabin", taken: "Ask him for marines." } });
+
+  it("prints every event in order, with its facts, what was chosen, and what each man made of it", () => {
+    const text = inspectLog(c).join("\n");
+    expect(text).toMatch(/e1 +background: birth \(background peer\)[\s\S]*Sir Rowland Thorpe \(thorpe\) +-2, now -2; heard/);
+    expect(text).toMatch(/e2 +first-command: mission-ended \(outcome gazetted\)[\s\S]*Carrow \(carrow\) +\+1, now \+1; heard/);
+    expect(text).toMatch(/e3 +flagship: choice, "Ask him for marines\." \(The great cabin\)[\s\S]*Carrow \(carrow\) +-1, now 0; saw/);
+    expect(text).toContain("Every regard is the sum of its causes.");
+  });
+
+  it("with --who, prints only what that person knows of, and what it came to", () => {
+    const text = inspectLog(c, "carrow").join("\n");
+    expect(text).toContain("Admiral Sir Edmund Carrow (carrow): regard 0. He knows of 2 of the 3 events.");
+    expect(text).not.toContain("birth");
+    expect(text).not.toContain("Penhallow");
+    expect(text).toMatch(/e3 +flagship/);
+  });
+
+  it("says who there are when it is asked for somebody the captain has not met, and says so when a regard is not its sum", () => {
+    expect(inspectLog(c, "dauvergne").join("\n")).toMatch(/nobody called dauvergne.*carrow.*hatherleigh.*first-lieutenant/s);
+    const bad = structuredClone(c); bad.people[0]!.regard += 1;
+    expect(inspectLog(bad).join("\n")).toMatch(/FAULT: first-lieutenant/);
   });
 });

@@ -4,10 +4,14 @@
  * the papers tell only in words: his standing, each person's regard, the ledger, the money, the missions
  * and where the career stands. The career lives between levels, outside any world, so the god view has
  * nothing to show it in; this is the UAT's window instead.
+ *
+ * `npx tsx src/cli/career.ts log [--who carrow] [--save name]` (T214, E6) prints the career's event log: every event in
+ * order, with who was moved by it and how he knew of it; with --who, only what that person knows.
  */
 import { BACKGROUNDS, type Career } from "../exercise/career.ts";
 import { YARDS, yardFavour } from "../exercise/yards.ts";
 import { finishedMissions, spiritsOf, TREATMENT_HALVES } from "../exercise/treatment.ts";
+import { because, everybody, faultsIn, knownTo, type CareerEvent } from "../exercise/career-log.ts";
 import { careerStore } from "./saves.ts";
 
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
@@ -47,15 +51,44 @@ export function inspectCareer(c: Career): string[] {
   return out;
 }
 
+/** An event in one line: its id, when, its kind, and its facts or what was chosen. */
+function eventLine(e: CareerEvent): string {
+  const facts = Object.entries(e.facts ?? {}).map(([k, v]) => `${k} ${v}`).join(", ");
+  return `${e.id.padEnd(4)} ${e.when}: ${e.kind}${e.choice ? `, "${e.choice.taken}" (${e.choice.moment})` : ""}${facts ? ` (${facts})` : ""}${e.who?.length ? `, with ${e.who.join(", ")}` : ""}`;
+}
+
+/** The career's event log, every event in order with what each man made of it; or only what `who` knows of. */
+export function inspectLog(c: Career, who?: string): string[] {
+  const all = everybody(c), him = all.find((p) => p.id === who), n = c.log.events.length;
+  if (who !== undefined && !him) return [`There is nobody called ${who} in this career. There are: ${all.map((p) => p.id).join(", ")}.`];
+  const known = him && new Set(knownTo(c, him.id).map((k) => k.event.id));
+  const out = [him ? `${him.name} (${him.id}): regard ${signed(him.regard)}. He knows of ${known!.size} of the ${n} events.` : `The log of ${c.name}, of the ${c.ship.name}: ${n} events.`, ""];
+  const came = new Map<string, number>();
+  for (const e of c.log.events) {
+    if (known && !known.has(e.id)) continue;
+    out.push(eventLine(e));
+    for (const p of him ? [him] : all) {
+      const moved = because(c, p.id).filter((x) => x.event.id === e.id), how = knownTo(c, p.id).find((k) => k.event.id === e.id)?.how;
+      if (!how) continue;
+      const by = moved.reduce((s, x) => s + x.by, 0), now = (came.get(p.id) ?? 0) + by;
+      came.set(p.id, now);
+      out.push(col(`   ${p.name} (${p.id})`, `${signed(by)}, now ${signed(now)}; ${how}`, 64));
+    }
+  }
+  const faults = faultsIn(c);
+  out.push("", ...(faults.length ? faults.map((f) => `FAULT: ${f}`) : ["Every regard is the sum of its causes."]));
+  return out;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [cmd, ...rest] = process.argv.slice(2);
-  const at = rest.indexOf("--save");
-  const save = at >= 0 ? rest[at + 1] : "captain";
-  if (cmd !== "show" || !save) {
-    console.log("Usage: npx tsx src/cli/career.ts show [--save name]");
+  const after = (flag: string, none?: string) => { const at = rest.indexOf(flag); return at >= 0 ? rest[at + 1] ?? "" : none; };
+  const save = after("--save", "captain"), who = after("--who");
+  if ((cmd !== "show" && cmd !== "log") || !save || who === "") {
+    console.log("Usage: npx tsx src/cli/career.ts show [--save name]\n       npx tsx src/cli/career.ts log [--who carrow] [--save name]");
     process.exit(1);
   }
   const store = careerStore(save);
   const c = store.load();
-  console.log(c ? inspectCareer(c).join("\n") : `No career saved at ${store.where}.`);
+  console.log(c ? (cmd === "log" ? inspectLog(c, who) : inspectCareer(c)).join("\n") : `No career saved at ${store.where}.`);
 }

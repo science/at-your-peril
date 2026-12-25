@@ -4301,6 +4301,33 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   with `landInSight`; else by his reckoning corrected by a fresh cast (`leadPlace`), with half his doubt in the room
   wanted. Out of sight with no lead going he says nothing (tested in thick weather).
 
+### T214, E1 and E6: the career's event log (2026-12-24, scenes-16)
+
+`src/exercise/career-log.ts`, kept in the save as `Career.log`: `events` (what happened, once), `accounts` (who came to know of
+an event, and whether he "saw" or "heard") and `consequences` (whose regard moved, by how much, and the event that did it).
+Nothing changes for the player.
+
+- **To write to it:** `happened(c, {...})` writes an event and gives its id; `moveRegard(c, who, by, id, how)` moves a regard
+  because of it, and writes the account and the consequence. It is the only thing that may change a regard: a test reads the
+  whole of `src` for any other. Both change the career they are given, so clone it first, as their callers do.
+- **`applyEffects` writes one event for each call.** Say what it was in its fourth argument (a scene's choice gives the question
+  and the answer taken); left out, it is a bare "scene". A man met who already thinks something of the captain has an event
+  "met" for that, before the choice's own.
+- **To read it:** `knownTo(c, who)`, `because(c, who)`, and `faultsIn(c)`, which says in words where a regard is not the sum of
+  its causes, or a man was moved by what no account of has reached him.
+- **Save version 4.** An older save's numbers become one opening entry each, and its checkpoint's too.
+- **For UAT:** `npx tsx src/cli/career.ts log [--who carrow] [--save name]`.
+- **Proof that nothing changed:** 600 seeded careers, through every scene, outcome, letter, talk and loss ashore, came to the same
+  saves before and after, the log left out; and the golden hashes of all 21 scenarios are the same.
+
+**Found, and for the next steps:**
+- One of his own people is named in the log by his role, as in `ledger`. If another man takes the post (Mr Ashby's successor, the
+  `ashby-career` worktree), he would inherit the first man's causes. He needs a name of his own in the log before that lands.
+- The log accounts for regard alone. Seamanship, social standing, a yard's favour and the people's treatment are still moved
+  directly, without an event.
+- `letter-sent` is one event for the whole letter, and everyone it moved "heard" of it. E3 parts it into accounts.
+- A regard is still moved for a man killed or taken, as before the log.
+
 ### T73: the career frame (2026-12-16, career-frame)
 
 The plan is `docs/design/the-career-frame.md` (CF1 to CF7, all built; its "Decided here" lists the choices

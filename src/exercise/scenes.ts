@@ -8,6 +8,7 @@ import { wrap } from "./intro.ts";
 import type { Acquaintance, Career, LedgerEntry, Letter, Role, Service, Treatment, Yard } from "./career.ts";
 import { treated } from "./treatment.ts";
 import type { SceneId } from "./missions.ts";
+import { happened, moveRegard, type Happening, type Reached } from "./career-log.ts";
 
 /** One thing a choice writes. Regard is moved for an acquaintance's id, a role of his ship's people, or "people" for them all. */
 export type Effect =
@@ -53,17 +54,23 @@ export interface SceneScript {
 
 export type Scene = (c: Career) => SceneScript;
 
-/** The effects applied to a career, written at the step `when`; the career given is left as it was. */
-export function applyEffects(c: Career, effects: readonly Effect[], when: string): Career {
+/**
+ * The effects applied to a career, written at the step `when`; the career given is left as it was. What was done is one
+ * event of the career's log (`what`), and every regard it moves is moved because of it; `how` is how those moved came to
+ * know of it, who were there unless it is said that they heard.
+ */
+export function applyEffects(c: Career, effects: readonly Effect[], when: string, what: Omit<Happening, "when"> = { kind: "scene" }, how: Reached = "saw"): Career {
   let out = structuredClone(c);
+  // What a man thought of the captain before they met is no fruit of the choice made now: it has an event of its own, before it.
+  const met = new Map(effects.flatMap((e) => ("meet" in e && e.meet.regard && !out.ashore.some((p) => p.id === e.meet.id) ? [e.meet.id] : [])).map((m) => [m, happened(out, { when, kind: "met", who: [m] })]));
+  const id = happened(out, { when, ...what });
   for (const e of effects) {
     if ("regard" in e) {
-      const people = e.regard === "people" ? out.people : out.people.filter((p) => p.role === (e.regard as Role));
-      for (const p of people) p.regard += e.by;
-      const a = out.ashore.find((p) => p.id === e.regard);
-      if (a) a.regard += e.by;
+      for (const who of e.regard === "people" ? out.people.map((p) => p.role) : [e.regard]) moveRegard(out, who, e.by, id, how);
     } else if ("meet" in e) {
-      if (!out.ashore.some((p) => p.id === e.meet.id)) out.ashore.push({ ...e.meet });
+      if (out.ashore.some((p) => p.id === e.meet.id)) continue;
+      out.ashore.push({ ...e.meet, regard: 0 });
+      if (e.meet.regard) moveRegard(out, e.meet.id, e.meet.regard, met.get(e.meet.id)!, "heard");
     } else if ("noted" in e) { for (const p of out.people) if (p.role === e.noted) p.noted = (p.noted ?? 0) + e.by; }
     else if ("social" in e) out.standing.social += e.social;
     else if ("seamanship" in e) out.standing.seamanship += e.seamanship;

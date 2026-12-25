@@ -3,6 +3,13 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-24 (T214, E1 and E6: the career's event log)
+
+- **Events, accounts of them and their consequences are three lists in the career's save,** and not a database beside it: a reload takes the log back with everything else (the ticket gives the reasons).
+- **The regard is still kept as a number on the person,** and the log must add up to it. Everything that reads a regard goes on as it did, and `faultsIn` finds any number moved without a cause.
+- **"Saw" and "heard" are the only two ways of knowing, for now.** The ticket's others (told, owned, excused, blamed, left out, denied) come with the letter's accounts in E3, when something writes them.
+- **A choice that moves nobody is still an event:** what the captain put off or passed over may be remembered later.
+
 ## 2026-12-23 (T200, W1, W2 and W4: the captain's letter in his own words)
 
 - **The clerk's wordings carry their own reading,** and Jev is asked only of what the captain wrote or changed. A letter all in the clerk's words asks nothing.

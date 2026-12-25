@@ -8,6 +8,7 @@ import type { Career, Letter, Treatment } from "./career.ts";
 import { treated } from "./treatment.ts";
 import { MISSIONS, type MissionId, type Outcome } from "./missions.ts";
 import { firstCommandPar } from "./first-command.ts";
+import { happened, moveRegard } from "./career-log.ts";
 
 /** What an outcome moves: the admiral's regard, his seamanship stature, his officers' regard, and a stain. ESTIMATE, to tune in UAT. */
 export interface OutcomeStanding {
@@ -72,14 +73,14 @@ export function recordOutcome(c: Career, mission: MissionId, outcome: Outcome, o
   let out = o.attempt === false ? structuredClone(c) : recordAttempt(c, mission);
   out.missions[mission] = { ...out.missions[mission]!, outcome, ...(outcome === "skipped" ? { skipped: true as const } : {}) };
   const s = STANDING[mission][outcome] ?? {};
-  const admiral = out.ashore.find((p) => p.id === ADMIRAL[mission]);
-  if (admiral && s.admiral) admiral.regard += s.admiral;
-  for (const [id, by] of Object.entries(s.regard ?? {})) { const a = out.ashore.find((p) => p.id === id); if (a) a.regard += by; }
+  const ended = happened(out, { when: mission, kind: "mission-ended", facts: { outcome, ...(o.heavyLoss ? { heavyLoss: true } : {}) } });
+  if (s.admiral) moveRegard(out, ADMIRAL[mission], s.admiral, ended, "heard");
+  for (const [id, by] of Object.entries(s.regard ?? {})) moveRegard(out, id, by, ended, "heard");
   if (s.esteem && !(out.esteem ??= []).includes(s.esteem)) out.esteem.push(s.esteem);
   if (s.seamanship) out.standing.seamanship += s.seamanship;
   for (const e of [...(s.people ? [s.people] : []), ...(o.people ?? [])]) out = treated(out, e);
   const officers = (s.officers ?? 0) - (o.heavyLoss ? 1 : 0);
-  if (officers) for (const p of out.people) p.regard += officers;
+  if (officers) for (const p of out.people) moveRegard(out, p.role, officers, ended, "saw");
   if (s.stain && !out.stains.includes(s.stain)) out.stains.push(s.stain);
   if (o.letter) out.letters.push(o.letter);
   const route = MISSIONS[mission].route(outcome);

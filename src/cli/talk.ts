@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { askJev } from "../command/ask.ts";
 import { loadKeys } from "../command/keys.ts";
 import { askNobody } from "../core/questions.ts";
+import { happened, moveRegard } from "../exercise/career-log.ts";
 import { newCareer } from "../exercise/career.ts";
 import { prose } from "../exercise/scenes.ts";
 import { afterwards, choose, hear, readerOf, startTalk, talkFrame, type Talk, type TalkReader } from "../exercise/talk.ts";
@@ -44,7 +45,7 @@ export function openTalk(args: string[]): TalkAt {
   const word = given("--letter") ?? "named", how = letterFrom(word);
   if (!how) throw new Error(`--letter takes one of ${LETTERS.join(", ")}, with -sent or -refused after it if his step was asked for, not "${word}"`);
   const career = newCareer("James Darrow", "parson");
-  career.people.find((p) => p.role === "first-lieutenant")!.regard = whole("--regard");
+  moveRegard(career, "first-lieutenant", whole("--regard"), happened(career, { when: "background", kind: "opening" }), "heard");
   return { talk: startTalk(career, { ...how, killed: Math.max(0, whole("--killed")) }) };
 }
 

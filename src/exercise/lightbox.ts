@@ -115,8 +115,8 @@ export function frameOf(p: Play): PlayFrame {
     shows: all(m.shows), says: sayingsOf(p).map(({ words, told: t }) => ({ words, ...(t ? { told: t } : {}) })), ...(p.end ? { end: p.end } : {}), leave: book.leave, goals: book.goals.map((g) => ({ id: g.id, words: fill(p, g.words), won: holds(p, g.when) })) };
 }
 
-/** The career once it is over: what was said in it, and how it ended, written down. */
-export const careerAfter = (p: Play, c: Career): Career => applyEffects(c, p.effects, p.book.id);
+/** The career once it is over: what was said in it, and how it ended, written down. Nothing is, before then. */
+export const careerAfter = (p: Play, c: Career): Career => (p.end ? applyEffects(c, p.effects, p.book.id, { kind: "talk", facts: { end: p.end } }) : c);
 
 /** Read through by every way there is: what in the book is wrong, in words; nothing, if nothing is. `paintings`: those there are. */
 export function faultsOf(book: Book, paintings: ReadonlySet<string>): string[] {

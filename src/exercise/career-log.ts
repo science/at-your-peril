@@ -1,0 +1,99 @@
+/**
+ * The career's event log (T214, the user's direction, 2026-12-24): three kinds of record, kept apart. An event is what
+ * happened, once. An account is how somebody came to know of it: what a man knows is the accounts that have reached him.
+ * A consequence is a number moved, whose, by how much, and the event that moved it: a man's regard is the sum of his.
+ *
+ * It is a plain list in the career's save, so a reload takes it back with everything else. `moveRegard` is the only
+ * thing in the game that changes a regard, and it takes the event that did it. Nobody is moved by an event of which no
+ * account has reached him: `faultsIn` checks both over a whole log.
+ */
+import type { Career } from "./career.ts";
+
+export interface CareerEvent {
+  /** "e12": its place in the log, never used again. */
+  id: string;
+  /** The mission or scene it happened in, or "background". */
+  when: string;
+  /** What kind of thing it was: "choice", "mission-ended", "men-lost-ashore". */
+  kind: string;
+  /** Who was in it besides the captain: an acquaintance's id or a role of his ship's people. */
+  who?: string[];
+  /** Its facts, which code can read. */
+  facts?: Record<string, string | number | boolean>;
+  /** If the captain chose: what was before him, and which he took. */
+  choice?: { moment: string; taken: string };
+}
+
+/** How an event came to be known: he was there, or he was told and by whom is not yet written (E3 says how it was told). */
+export type Reached = "saw" | "heard";
+export interface Account { of: string; to: string; how: Reached }
+export interface Consequence { who: string; by: number; because: string }
+export interface CareerLog { events: CareerEvent[]; accounts: Account[]; consequences: Consequence[] }
+
+/** What a writer says of an event: its number in the log is the log's to give. */
+export type Happening = Omit<CareerEvent, "id">;
+
+export const emptyLog = (): CareerLog => ({ events: [], accounts: [], consequences: [] });
+
+/** An event written into the log of the career given, which is changed; its id. */
+export function happened(c: Career, what: Happening): string {
+  const id = `e${c.log.events.length + 1}`;
+  c.log.events.push({ id, ...what });
+  return id;
+}
+
+/** Those a name stands for: one of his ship's people by role, or an acquaintance by id. */
+const those = (c: Career, who: string): { regard: number }[] => [...c.people.filter((p) => p.role === who), ...c.ashore.filter((a) => a.id === who)];
+
+/**
+ * A regard moved, in the career given, because of an event he saw or heard of: the account and the consequence are
+ * written with it. Nothing is written for a man the captain has not met, nor when he makes nothing of it.
+ */
+export function moveRegard(c: Career, who: string, by: number, because: string, how: Reached): void {
+  const them = those(c, who);
+  if (!them.length || !by) return;
+  for (const p of them) p.regard += by;
+  if (!c.log.accounts.some((a) => a.of === because && a.to === who)) c.log.accounts.push({ of: because, to: who, how });
+  c.log.consequences.push({ who, by, because });
+}
+
+const eventOf = (c: Career, id: string): CareerEvent | undefined => c.log.events.find((e) => e.id === id);
+
+/** What somebody knows of: the events of which an account has reached him, in the order they reached him. */
+export function knownTo(c: Career, who: string): { event: CareerEvent; how: Reached }[] {
+  return c.log.accounts.filter((a) => a.to === who).flatMap((a) => { const event = eventOf(c, a.of); return event ? [{ event, how: a.how }] : []; });
+}
+
+/** Why somebody stands as he does with the captain: each event that moved him, and by how much. */
+export function because(c: Career, who: string): { by: number; event: CareerEvent }[] {
+  return c.log.consequences.filter((x) => x.who === who).flatMap((x) => { const event = eventOf(c, x.because); return event ? [{ by: x.by, event }] : []; });
+}
+
+/** Everybody the log can speak of: those ashore, then his ship's people. */
+export const everybody = (c: Career): { id: string; name: string; regard: number }[] =>
+  [...c.ashore.map((a) => ({ id: a.id, name: a.name, regard: a.regard })), ...c.people.map((p) => ({ id: p.role as string, name: p.name, regard: p.regard }))];
+
+/** What is wrong with a log, in words; nothing, if nothing is. */
+export function faultsIn(c: Career): string[] {
+  const out: string[] = [];
+  if (new Set(c.log.events.map((e) => e.id)).size !== c.log.events.length) out.push("two events have one id");
+  for (const p of everybody(c)) {
+    const sum = because(c, p.id).reduce((s, x) => s + x.by, 0);
+    if (sum !== p.regard) out.push(`${p.id}: his regard is ${p.regard}, and its causes come to ${sum}`);
+  }
+  for (const x of c.log.consequences) {
+    if (!eventOf(c, x.because)) out.push(`${x.who}: moved by ${x.because}, which is not in the log`);
+    if (!c.log.accounts.some((a) => a.of === x.because && a.to === x.who)) out.push(`${x.who}: moved by ${x.because}, of which no account has reached him`);
+  }
+  return out;
+}
+
+/** An older save's numbers, each become one opening entry: how they were come by was never kept. */
+export function openLog<C extends Omit<Career, "checkpoint">>(c: C): C {
+  const out = { ...structuredClone(c), log: emptyLog() }, id = happened(out as unknown as Career, { when: "background", kind: "opening" });
+  for (const p of everybody(out as unknown as Career)) if (p.regard) {
+    out.log.accounts.push({ of: id, to: p.id, how: "heard" });
+    out.log.consequences.push({ who: p.id, by: p.regard, because: id });
+  }
+  return out;
+}

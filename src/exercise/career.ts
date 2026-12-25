@@ -10,6 +10,8 @@
  *
  * Version 3 (T76): the ship's company's spirits, and the favour of the dockyards he refits at (yards.ts).
  *
+ * Version 4 (T214, E1): the event log (career-log.ts), from which every regard can be accounted for.
+ *
  * Every person here is invented (the plan's "Originality": no character of O'Brian's). The sloop and
  * the year are historical: HMS Pelican, an Albatross-class brig-sloop, in 1796, her real year rewritten
  * (the user's choice, the plan's open question 1).
@@ -21,8 +23,9 @@ import type { ChartNote } from "../coast/coast.ts";
 import type { Choice, Week } from "./week.ts";
 import type { Evening } from "./evening.ts";
 import type { LetterReading } from "./letter-words.ts";
+import { emptyLog, happened, moveRegard, openLog, type CareerLog } from "./career-log.ts";
 
-export const CAREER_VERSION = 3;
+export const CAREER_VERSION = 4;
 
 /** His name when he gives none. */
 export const DEFAULT_NAME = "James Darrow";
@@ -42,7 +45,7 @@ export interface Person {
   follows?: true;
   /** He speaks French: like a Frenchman, or poorly (T120: a hail in French, orders/disguise.ts). */
   french?: "fluent" | "poor";
-  /** How he stands with the captain (hidden): a small whole number, 0 ordinary, about -3 to +3. */
+  /** How he stands with the captain (hidden): a small whole number, 0 ordinary, about -3 to +3. Changed only by `moveRegard` (career-log.ts). */
   regard: number;
   /**
    * His skill at his own work (hidden; the-ships-company-plan.md, K6): -1 poor, +1 good, absent par. Told by what he
@@ -179,6 +182,8 @@ export interface Career {
   /** The people ashore who matter to him, the admiral first. */
   ashore: Acquaintance[];
   ledger: LedgerEntry[];
+  /** What happened, who knows of it, and what each made of it (career-log.ts). */
+  log: CareerLog;
   /** What the ship has been given beyond her establishment ("a launch"). */
   fittings: string[];
   /** Boats and stores lost in the service, gone from her establishment until made good (T83, Q5: "the cutter"). */
@@ -300,13 +305,13 @@ function derivedSeed(seed: number, n: number): number {
 
 export function newCareer(name: string, background: Background = "parson"): Career {
   const bg = BACKGROUNDS.find((b) => b.id === background)!;
-  return {
+  const c: Career = {
     version: CAREER_VERSION,
     name: name.trim() || DEFAULT_NAME,
     rank: "commander",
     seniority: "the 25th of June, 1794",
     ship: { name: "Pelican", cls: "albatross", armament: "sixteen 32-pounder carronades and two long 6-pounders" },
-    people: PELICAN_PEOPLE.map((p) => ({ ...p, regard: bg.officers[p.role] ?? 0 })),
+    people: PELICAN_PEOPLE.map((p) => ({ ...p })),
     money: { owed: 0, paid: 0, private: bg.private, debt: 0 },
     gazetted: [],
     stains: [],
@@ -315,14 +320,20 @@ export function newCareer(name: string, background: Background = "parson"): Care
     standing: { social: bg.social, seamanship: 0 },
     spirits: 0,
     yards: {},
-    ashore: [{ ...CARROW }, ...bg.ashore.map((a) => ({ ...a }))],
+    ashore: [{ ...CARROW }, ...bg.ashore.map((a) => ({ ...a, regard: 0 }))],
     ledger: bg.ledger.map((e) => ({ ...e, when: "background" })),
+    log: emptyLog(),
     fittings: [],
     expended: [],
     letters: [],
     missions: {},
     path: ["first-command"],
   };
+  // His birth, and what those it matters to think of it before they have met him.
+  const birth = happened(c, { when: "background", kind: "birth", facts: { background } });
+  for (const [role, by] of Object.entries(bg.officers)) moveRegard(c, role, by, birth, "heard");
+  for (const a of bg.ashore) moveRegard(c, a.id, a.regard, birth, "heard");
+  return c;
 }
 
 /** The day's expense book written into the career (the coordinator, 2026-12-17): the vessel's entries, with the level. */
@@ -358,7 +369,7 @@ export function personIn(c: Career, role: Role): Person | undefined {
   return c.people.find((p) => p.role === role && !p.fate);
 }
 
-/** Version 2 brought up to 3: the spirits ordinary and no yard's favour, its checkpoint likewise. */
+/** Version 2 brought up: the spirits ordinary and no yard's favour, its checkpoint likewise. */
 function fromVersion2(c: Record<string, unknown>): Career {
   const up = (x: Record<string, unknown>) => ({ spirits: 0, yards: {}, ...x, version: CAREER_VERSION });
   const out = up(c) as unknown as Career;
@@ -400,13 +411,20 @@ function withBook(c: Career): Career {
   return out.checkpoint && !out.checkpoint.expended ? { ...out, checkpoint: { ...out.checkpoint, expended: [] } } : out;
 }
 
+/** A save from before the event log (T214), its checkpoint too, brought up to version 4. */
+function withLog(c: Career): Career {
+  const { checkpoint, ...now } = c, up = <C extends Omit<Career, "checkpoint">>(x: C): C => ({ ...openLog(x), version: CAREER_VERSION });
+  return { ...up(now), ...(checkpoint ? { checkpoint: up(checkpoint) } : {}) };
+}
+
 /** A saved career, checked and brought up to this version; throws on one it does not understand. */
 export function migrateCareer(raw: unknown): Career {
   if (!raw || typeof raw !== "object") throw new Error("not a career save");
   const c = raw as Partial<Career>;
   if (typeof c.name !== "string" || !c.ship || !Array.isArray(c.people)) throw new Error("a career save missing its name, ship or people");
-  if (c.version === 1) return withBook(fromVersion1(raw as Record<string, unknown>));
-  if (c.version === 2) return withBook(fromVersion2(raw as Record<string, unknown>));
+  if (c.version === 1) return withLog(withBook(fromVersion1(raw as Record<string, unknown>)));
+  if (c.version === 2) return withLog(withBook(fromVersion2(raw as Record<string, unknown>)));
+  if (c.version === 3) return withLog(withCarrowAnswer(withServiceScenes(withBook(c as Career))));
   if (c.version !== CAREER_VERSION) throw new Error(`a career save of version ${String(c.version)}, not ${CAREER_VERSION}`);
   return withCarrowAnswer(withServiceScenes(withBook(c as Career)));
 }

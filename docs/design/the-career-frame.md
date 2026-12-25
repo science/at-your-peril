@@ -172,6 +172,10 @@ The career page reads like a captain's own papers, never a number of standing:
 each regard, the ledger, the path. Hidden values live outside a world, so the god view has nothing to
 show them in; this is the UAT's window instead.
 
+`npx tsx src/cli/career.ts log [--who carrow] [--save name]` (T214, 2026-12-24) prints where those numbers came from: every
+event of the career in order, whom it moved and by how much, and whether he saw it or heard of it. With `--who`, only the
+events that person knows of. It ends by checking that every regard is the sum of its causes, and names any that is not.
+
 ## Decided here (for the user to overrule)
 
 1. **One honest attempt:** the day's end reached, or 30 minutes of game time played before quitting.

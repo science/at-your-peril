@@ -60,10 +60,6 @@ describe("the career", () => {
 });
 
 describe("standing in the career save (the-career-frame.md, CF1)", () => {
-  it("is version 3 (T76: the company's spirits and the yards' favour)", () => {
-    expect(CAREER_VERSION).toBe(3);
-  });
-
   it("a parson's son by default: ordinary standing, no means, no patron, no enemy; the admiral knows his name only", () => {
     const c = newCareer("John Carver");
     expect(c.background).toBe("parson");

@@ -11,6 +11,7 @@ import { anchoragePlayed, endDay, raidPlayed, type AnchoragePlayed, type RaidPla
 import { raise } from "./week-attention.ts";
 import { treated } from "./treatment.ts";
 import { LENT_MARINES } from "./interlude.ts";
+import { happened, moveRegard } from "./career-log.ts";
 
 export const SERVICE = "a-particular-service" as const;
 
@@ -101,10 +102,10 @@ const HAZARDED = { ground: -1, rock: -2 };
 
 /** A ship put ashore at the night's end and got off: his regard, her seamanship standing, and the night named. */
 function hazarded(c: Career, s: Stranded, night: "landing" | "pickup"): void {
-  const d = c.ashore.find((p) => p.id === "dauvergne");
-  if (d) d.regard += s.rock ? HAZARDED.rock : HAZARDED.ground;
+  const on = s.rock ? "rock" : "ground", id = happened(c, { when: SERVICE, kind: "put-ashore", facts: { night, on, seen: s.seen } });
+  moveRegard(c, "dauvergne", HAZARDED[on], id, "heard");
   c.standing.seamanship -= 1;
-  c.service = { ...c.service, stranded: { ...c.service?.stranded, [night]: s.rock ? "rock" : "ground" } };
+  c.service = { ...c.service, stranded: { ...c.service?.stranded, [night]: on } };
 }
 
 /** Not floated by the flood, or bilged: the night is an attempt, and is played again. */
@@ -179,14 +180,17 @@ const SPIRITS_BREAK = 10;
  * marines lost costing the admiral's regard; the company's spirits lowered once the week's losses pass ten.
  */
 function lostAshore(c: Career, r: RaidPlayed | null, before: number, after: number): void {
-  for (const o of r?.lost?.officers ?? []) {
+  const lost = r?.lost, gone = (x?: { killed: number; taken: number }) => (x?.killed ?? 0) + (x?.taken ?? 0), marines = gone(lost?.marines), seamen = gone(lost?.seamen);
+  const officers = (lost?.officers ?? []).filter((o) => o.fate !== "wounded").map((o) => o.role);
+  for (const o of lost?.officers ?? []) {
     if (o.fate === "wounded") continue;
     const p = c.people.find((x) => x.role === o.role && !x.fate);
     if (p) p.fate = o.fate;
   }
-  const marines = (r?.lost?.marines.killed ?? 0) + (r?.lost?.marines.taken ?? 0);
-  const lender = c.ashore.find((a) => a.id === "carrow");
-  if (marines && lender && c.fittings.includes(LENT_MARINES)) lender.regard -= Math.min(2, Math.floor(marines / MARINES_PER_REGARD));
+  if (marines || seamen || officers.length) {
+    const id = happened(c, { when: SERVICE, kind: "men-lost-ashore", ...(officers.length ? { who: officers } : {}), facts: { marines, seamen } });
+    if (c.fittings.includes(LENT_MARINES)) moveRegard(c, "carrow", -Math.min(2, Math.floor(marines / MARINES_PER_REGARD)), id, "heard");
+  }
   if (before < SPIRITS_BREAK && after >= SPIRITS_BREAK) c.treatment = treated(c, { kind: "losses", cause: "the men lost on the Breton coast", by: -1 }).treatment;
 }
 

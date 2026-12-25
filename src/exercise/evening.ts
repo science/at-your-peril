@@ -282,7 +282,7 @@ function written(e: Evening): Career {
     ...(e.insisted ? [] : effectsOf(r, e.day)),
     { letter: kept(letterOf(e).sheet, e.career.name, "Admiral Sir Edmund Carrow", "April 1796") },
     { letter: kept(answerOf(e), "Admiral Sir Edmund Carrow", e.career.name, "May 1796") },
-  ], "first-command-evening");
+  ], "first-command-evening", { kind: "letter-sent", who: ["carrow"], facts: { insisted: !!e.insisted } }, "heard");
   out.firstLetter = { reading: r, printed: e.insisted ? "not" : printed(r, e.day) };
   // The day was put down for the Gazette when it ended: a letter that is not sent on is not printed.
   if (out.firstLetter.printed === "not") out.gazetted = out.gazetted.filter((g) => !/off the Breton coast, 1796$/.test(g));

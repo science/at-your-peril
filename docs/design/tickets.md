@@ -2844,6 +2844,8 @@ big, the functions that read it are the one place to change.
 - **E5. Deals.** A promise is an event with who is owed, what, and by when; keeping or breaking it is another that points back at it. First: the sloop promised to Mr Ashby, and the marines Sir Edmund lent.
 - **E6. For UAT:** `npx tsx src/cli/career.ts log [--who carrow]`, every entry in order with its consequences, and what that person knows. The numbers stay here, and out of the player's sight.
 
+**E1 and E6 built 2026-12-24** (worktree `scenes-16`; the handoff log, "T214"). A career played through mission 2 writes 19 events, 39 accounts and 40 consequences, about 6 KB: tens and not hundreds, before E2 to E4 add theirs.
+
 E1 and E6 first and together: they change nothing for the player and show at once whether the shape is right. E2 to E4 are the first that he will notice.
 
 **What it takes in:** "What he knows of the captain", "Promises" and "Threads" in `scenes-ashore-and-aboard.md`, section 5, which are proposals still. `ledger` and `treatment` become views of the log once E5 is in, and not before. **What it leaves out:** people who act by

@@ -102,16 +102,15 @@ describe("the yard's favour", () => {
   });
 });
 
-describe("the career save, version 3", () => {
-  it("is version 3, and a version 2 save is brought up with the spirits ordinary and no yard's favour, its checkpoint too", () => {
-    expect(CAREER_VERSION).toBe(3);
+describe("the career save, from version 2", () => {
+  it("a version 2 save is brought up with the spirits ordinary and no yard's favour, its checkpoint too", () => {
     const { spirits: _s, yards: _y, ...rest } = atDockyard();
     const v2 = { ...rest, version: 2, checkpoint: (({ spirits: _a, yards: _b, ...r }) => ({ ...r, version: 2 }))(newCareer("Thomas Hale")) };
     const c = migrateCareer(structuredClone(v2));
-    expect(c.version).toBe(3);
+    expect(c.version).toBe(CAREER_VERSION);
     expect(c.spirits).toBe(0);
     expect(c.yards).toEqual({});
-    expect(c.checkpoint).toMatchObject({ version: 3, spirits: 0, yards: {} });
+    expect(c.checkpoint).toMatchObject({ version: CAREER_VERSION, spirits: 0, yards: {} });
     expect(c.path).toEqual(rest.path);
   });
 });
