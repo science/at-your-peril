@@ -43,6 +43,9 @@ export interface Beat {
   lines: string[];
   question?: string;
   choices?: Choice[];
+  /** Played from this book (lightbox.ts), in place of lines and choices; and what is written besides, when it is over. */
+  book?: string;
+  effects?: Effect[];
 }
 
 export interface SceneScript {

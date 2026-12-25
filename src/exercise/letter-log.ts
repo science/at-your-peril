@@ -22,14 +22,14 @@ export const letterIn = (c: Career): CareerEvent | undefined => c.log.events.fil
 /**
  * The letter sent: an event of its own, with its manner, whom it gives the day to and what it asks; and an account to Sir
  * Edmund of each event of the day. What went wrong is told as the letter was read to tell it. Of the rest it is known only
- * whether the letter names the vessel (`text`, the whole of it). What is left out or denied of the thing that went wrong he
+ * whether the letter names the vessel (`text`, the whole of it). `named`: the officers it names, and `blamed` those it lays the fault to by name. What is left out or denied of the thing that went wrong he
  * has from others, as his answer says; of a lesser thing left out nobody has told him. The career given is left as it was.
  */
-export function letterSent(c: Career, r: LetterReading, d: LetterDay, text: string, o: { insisted?: boolean } = {}): Career {
+export function letterSent(c: Career, r: LetterReading, d: LetterDay, text: string, o: { insisted?: boolean; named?: readonly Role[]; blamed?: readonly Role[] } = {}): Career {
   const out = structuredClone(c), day = dayOfIt(out), wrong = wrongOf(d), ill = wrong && WENT_WRONG[wrong.kind];
   const letter = happened(out, { when: "first-command-evening", kind: "letter-sent", who: [TO], facts: {
     manner: r.manner, credit: r.credit, asked: r.asked, length: r.length, praised: listed(r.praised),
-    ...(r.scolded?.length ? { scolded: listed(r.scolded) } : {}), ...(r.wants?.length ? { wants: listed(r.wants) } : {}), ...(o.insisted ? { insisted: true } : {}),
+    ...(r.scolded?.length ? { scolded: listed(r.scolded) } : {}), ...(r.wants?.length ? { wants: listed(r.wants) } : {}), ...(o.named ? { named: listed(o.named) } : {}), ...(o.blamed?.length ? { blamed: listed(o.blamed) } : {}), ...(o.insisted ? { insisted: true } : {}),
   } });
   tell(out, letter, TO, "told", { by: BY });
   for (const e of day) {

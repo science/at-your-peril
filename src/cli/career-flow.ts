@@ -13,6 +13,9 @@ import { applyEffects, type Beat } from "../exercise/scenes.ts";
 import { eveningKept, eveningOpened, eveningText, heard, playEvening, sayEvening, toAsk, typed, type Evening } from "../exercise/evening.ts";
 import { askNobody, type Ask } from "../core/questions.ts";
 import { SCENES } from "../exercise/interlude.ts";
+import { BOOKS } from "../exercise/books/index.ts";
+import { beginIn, careerAfter, frameOf, say, type Play } from "../exercise/lightbox.ts";
+import type { SceneAt } from "./scene-server.ts";
 import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
 import { numberWords } from "../present/brief.ts";
@@ -35,7 +38,8 @@ type Stage =
   | { kind: "pages"; level: string; page: number }
   | { kind: "decide"; mission: MissionId }
   | { kind: "ended" }
-  | { kind: "scene"; beat: number; beats: Beat[]; place: string }
+  /** `play`: the book that the beat is played from, as far as it has gone, with the numbers of what was said. `over`: the path has been moved on past this scene already. */
+  | { kind: "scene"; beat: number; beats: Beat[]; place: string; play?: Play; said?: number[]; over?: true }
   | { kind: "week"; flow: WeekFlow }
   /** The evening after the first command: his letter to the admiral, and the answer (evening.ts; T200, W4). */
   | { kind: "evening"; evening: Evening }
@@ -79,6 +83,42 @@ function backgroundLines(): string[] {
 function pageLines(f: CareerFlow, st: Extract<Stage, { kind: "pages" }>): string[] {
   const pages = introPages(f.career!), pg = pages[st.page]!, last = st.page === pages.length - 1;
   return ["", `${pg.title.toUpperCase()}  (${st.page + 1} of ${pages.length})`, "", ...pg.lines, "", last ? LAST : NEXT];
+}
+
+/** A book as it stands, in words: what he did, if it is told; the answer; what is told and said; and what he may say, or, at the end, nothing more. */
+function playLines(p: Play, did?: string): string[] {
+  const fr = frameOf(p), told = [...(did ? [did] : []), ...(fr.answer ? [fr.answer.words] : []), ...fr.lines.map((l) => l.words)].flatMap((l) => ["", ...wrap(l)]);
+  return fr.end ? told : [...told, ...choices("What do you say?", fr.says.map((s) => s.words))];
+}
+
+/** The scene in paintings that is open just now, for its page (scene-server.ts); null, if none is. */
+export function bookOpen(f: CareerFlow): SceneAt | null {
+  const st = f.stage;
+  return st.kind === "scene" && st.play && !st.play.end ? { book: st.play.book.id, facts: st.play.facts, names: st.play.names, said: [...st.said!] } : null;
+}
+
+/** The nth thing said in the book. When it is over it is written to the career, and the path moved on, so that it is never played twice; what is left of the scene is read. */
+function bookSaid(f: CareerFlow, st: Extract<Stage, { kind: "scene" }>, k: number): FlowResult {
+  const was = st.play!, told = frameOf(was).says[k]!.told, b = st.beats[st.beat]!;
+  st.play = say(was, k + 1);
+  st.said = [...st.said!, k + 1];
+  const lines = playLines(st.play, told);
+  if (!st.play.end) return { lines };
+  const c = careerAfter(st.play, f.career!);
+  keep(f, { ...(b.effects ? applyEffects(c, b.effects, c.path[0]!, { kind: "orders" }) : c), path: c.path.slice(1) });
+  st.over = true;
+  if (st.beat < st.beats.length - 1) { st.beat++; delete st.play; return { lines: [...lines, ...beatLines(st)] }; }
+  const next = proceed(f);
+  return { ...next, lines: [...lines, ...next.lines] };
+}
+
+/** The beat at hand; a book in it begun as the career has come to it. */
+function beatBegun(f: CareerFlow, st: Extract<Stage, { kind: "scene" }>): string[] {
+  const { book } = st.beats[st.beat]!;
+  if (!book) return beatLines(st);
+  st.play = beginIn(BOOKS[book]!, f.career!);
+  st.said = [];
+  return ["", `${st.play.book.title.toUpperCase()}  (${frameOf(st.play).place})`, ...playLines(st.play)];
 }
 
 function beatLines(st: Extract<Stage, { kind: "scene" }>): string[] {
@@ -178,7 +218,7 @@ function proceed(f: CareerFlow): FlowResult {
   const script = SCENES[head](c);
   const st = { kind: "scene" as const, beat: 0, beats: script.beats, place: script.place };
   f.stage = st;
-  return { lines: beatLines(st) };
+  return { lines: beatBegun(f, st) };
 }
 
 /** The six days done: the week's report, then the pickup night (J5). */
@@ -296,6 +336,10 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
     }
     case "scene": {
       const b = st.beats[st.beat]!;
+      if (st.play) {
+        const n = frameOf(st.play).says.length, k = pick(said, n);
+        return k === null ? { lines: [`(Choose 1 to ${n}.)`] } : bookSaid(f, st, k);
+      }
       let reply: string[] = [];
       if (b.choices) {
         const k = pick(said, b.choices.length);
@@ -306,9 +350,9 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       }
       if (st.beat < st.beats.length - 1) {
         st.beat++;
-        return { lines: [...reply, ...beatLines(st)] };
+        return { lines: [...reply, ...beatBegun(f, st)] };
       }
-      keep(f, { ...f.career!, path: f.career!.path.slice(1) });
+      if (!st.over) keep(f, { ...f.career!, path: f.career!.path.slice(1) });
       const next = proceed(f);
       return { ...next, lines: [...reply, ...next.lines] };
     }

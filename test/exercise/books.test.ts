@@ -25,7 +25,7 @@ describe.each(Object.entries(BOOKS))("the book of %s", (id, book) => {
 
 /** A small scene of nothing in particular, to try the engine by. */
 const SMALL: Book = {
-  id: "small", title: "At the gate", place: "The yard", enter: "Knock", leave: "Go", opens: "gate", gallery: { cross: ["frown", "gate"] }, names: { man: "Mr Dow" }, facts: { late: ["no", "yes"] }, trials: [{ words: "Late", facts: { late: "yes" } }],
+  id: "small", title: "At the gate", place: "The yard", enter: "Knock", leave: "Go", opens: "gate", gallery: { cross: ["frown", "gate"] }, with: "dow", names: { man: "Mr Dow" }, facts: { late: ["no", "yes"] }, trials: [{ words: "Late", facts: { late: "yes" } }],
   counts: { temper: { from: [{ is: 0, when: { fact: "late", is: "yes" } }, { is: 1 }], least: -1, most: 2 } }, first: "gate",
   moments: {
     gate: { shows: "gate", lines: [{ words: "\"Well?\" says {man}." }], says: [{ act: "asks", words: "The keys, {man}." }, { act: "bangs", words: "(Bang on it again.)", told: "You bang on it again." }], next: [{ to: "in", when: { count: "temper", least: 1 } }, { to: "gate" }] },
@@ -70,7 +70,7 @@ describe("the talk with Sir Edmund", () => {
     for (const day of DAYS) for (const a of [["owns", "credits", "yard", "ship"], ["yard", "nothing"]]) expect(play(flagship, { day }, a).p.counts.gifts).toBeLessThanOrEqual(2);
   });
   it("does not ask after Mr Ashby when there is no letter to name him in, and keeps a letter that was not true", () => {
-    expect(play(flagship, { day: "none" }).told).not.toMatch(/first lieutenant\?|name your first lieutenant/); expect(play(flagship, { day: "notable" }).p.passed).toContain("ashby");
+    expect(play(flagship, { day: "skipped" }).told).not.toMatch(/first lieutenant\?|name your first lieutenant/); expect(play(flagship, { day: "notable" }).p.passed).toContain("ashby");
     for (const day of DAYS) expect(play(flagship, { day }, ["sits", "excuses"]).told.includes("I shall keep your letter"), day).toBe(day === "false");
   });
   it("has him turn from the windows once, and over his papers when he is told of as writing", () => {

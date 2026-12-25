@@ -33,7 +33,7 @@
 import { answering, attributed } from "../present/speaker.ts";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { createServer, type Server } from "node:http";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { WebSocketServer, type WebSocket } from "ws";
@@ -75,6 +75,8 @@ export interface VizOptions {
   staticDir?: string;
   /** The captain's view's built page, served at /deck/ (tools/deck/dist). */
   deckDir?: string;
+  /** The scenes in paintings, at /scene/ (scene-server.ts): true, if it has answered. */
+  scene?: (req: IncomingMessage, res: ServerResponse) => boolean;
   liveHz?: number;
   /** Where the deck page's graphics bench results are kept (POST /deck/bench; tools/deck/src/bench.ts). Default `bench` in the working folder. */
   benchDir?: string;
@@ -143,6 +145,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   session.observers.push(watch);
 
   const http: Server = createServer((req, res) => {
+    if (opts.scene?.(req, res)) return;
     const url = req.url ?? "/";
     if (url === "/deck") { res.writeHead(301, { location: "/deck/" }).end(); return; }
     if (url === "/deck/bench" && req.method === "POST") { void keepBench(req, res, opts.benchDir ?? "bench"); return; }

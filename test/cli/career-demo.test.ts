@@ -48,13 +48,14 @@ describe("the career frame's demo", () => {
     expect(say("2").lines.join("\n")).toMatch(/skipped, and counted as par[\s\S]*great satisfaction[\s\S]*THE LETTERS/);
 
     // 4. The letters: borrow against the prize money. The dockyard: a launch, the beef condemned, and the drunk
-    //    topman's grog stopped (K5c). The flagship: the warm greeting of a par day, and marines asked for.
+    //    topman's grog stopped (K5c). The flagship: the talk with Sir Edmund, and marines asked for.
     say(""); say("2");
     say("2"); say("1"); say("2");
-    const summons = said.join(" ").replace(/\s+/g, " ");
-    expect(summons).toContain("A glass of wine");
-    expect(summons).toContain("Lord Hatherleigh has written to me about you");
-    say(""); say("2");
+    say(""); for (let i = 0; i < 4; i++) say("1");
+    const cabin = said.join(" ").replace(/\s+/g, " ");
+    expect(cabin).toContain("have nothing to ask you about it");
+    expect(cabin).toContain("Lord Hatherleigh has written to me about you");
+    expect(cabin).toContain("You shall have a sergeant's party");
 
     // 5. Jersey (T84): d'Auvergne asked what if no signal comes; the passengers in the cabin, the chevalier put off,
     //    the first lieutenant told all; the smuggler shipped as pilot; the dark of the moon.
@@ -83,7 +84,7 @@ describe("the career frame's demo", () => {
 
     // 8. The inspect command: the numbers the choices moved.
     const numbers = inspectCareer(c).join("\n");
-    expect(numbers).toMatch(/Admiral Sir Edmund Carrow\s+\+1/); // par's +1; asking for marines spends none
+    expect(numbers).toMatch(/Admiral Sir Edmund Carrow\s+\+2/); // par's +1, and +1 for the talk, which went well
     expect(numbers).toMatch(/Mr Elias Brockwell\s+-2/);
     expect(numbers).toMatch(/Mr Abel Coombe \(boatswain\)\s+\+1/); // the people's regard, for the beef
     expect(numbers).toMatch(/first-command: 1 attempt, honest, skipped$/m);

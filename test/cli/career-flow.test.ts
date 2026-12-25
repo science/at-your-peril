@@ -4,7 +4,7 @@
  * not pass, the skip, the scenes and their choices, mission 2's landing night begun, and an ended career.
  */
 import { describe, expect, it } from "vitest";
-import { flowLine, openCareer, type CareerFlow, type FlowResult } from "../../src/cli/career-flow.ts";
+import { bookOpen, flowLine, openCareer, type CareerFlow, type FlowResult } from "../../src/cli/career-flow.ts";
 import type { CareerStore } from "../../src/cli/saves.ts";
 import { acquaintance, newCareer, type Career } from "../../src/exercise/career.ts";
 import { recordAttempt, recordOutcome } from "../../src/exercise/standing.ts";
@@ -119,7 +119,8 @@ describe("the interlude, played", () => {
     expect(r.text).toContain("THE SUMMONS");
     expect(store.now()!.fittings).toEqual(["a launch"]);
     expect(acquaintance(store.now()!, "brockwell")!.regard).toBeLessThan(0);
-    r = type(flow, "", "2");                   // the summons; ask for marines
+    r = type(flow, "", "1", "1");              // the summons; the talk with Sir Edmund (T213)
+    while (bookOpen(flow)) r = type(flow, "1");  // and marines asked for
     expect(r.text).toMatch(/sergeant's party/);
     expect(r.text).toContain("YOUR ORDERS");
     // Mission 2's opening scenes (T84): Mont Orgueil; asked what if no signal; the cable tier; the chevalier refused;

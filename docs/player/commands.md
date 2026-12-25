@@ -1700,17 +1700,17 @@ Then the pages and the first command. When its day ends, or you quit after half 
 The skip: a mission tried honestly once (to the day's end, or for half an hour) may be skipped.
 It counts as par: the par letter, and nothing better.
 
-Scenes between missions: a page or two, then a choice, typed as its number. The first are the
-letters at Plymouth, the dockyard's refit, the Admiral's summons, and at Jersey the service:
-the passengers, a pilot or the chart, and in on the flood or in the middle watch. Some
-choices trade one good for another: the contractor's bad beef
-condemned pleases your people and makes the yard at Plymouth slow for you; let pass, the yard
-obliges you and your people, who eat it, are the sourer for it. The next mission, A particular
-service: the landing, the 28th or 29th of November (quit when it ends to go on); the week's
-mornings to 5 December in the career's pages, each kept as done (a raid chosen is played);
-the pickup on the 6th, or the three nights after; taken off, they go ashore at Gorey, d'Auvergne
-writes privately to Sir Edmund, and nothing is gazetted. A boat capsized on the landing night
-loses the gold, and the service with it: play the night again, or let it stand, told privately.
+Scenes between missions: pages and choices, typed as numbers. The first are the letters at
+Plymouth, the dockyard's refit, a talk with the Admiral in his cabin, and at Jersey the service:
+the passengers, a pilot or the chart, and in on the flood or in the middle watch. The talk is in
+paintings too, at the address the game prints: answer there or here. Some choices trade one good
+for another: the contractor's bad beef condemned pleases your people and makes the yard at
+Plymouth slow for you; let pass, the other way about. The next mission, A particular service: the
+landing, the 28th or 29th of November (quit when it ends to go on); the week's mornings to 5
+December in the career's pages, each kept as done (a raid chosen is played); the pickup on the
+6th, or the three nights after; taken off, they go ashore at Gorey, d'Auvergne writes privately to
+Sir Edmund, and nothing is gazetted. A boat capsized on the landing night loses the gold, and the
+service with it: play the night again, or let it stand, told privately.
 
 Your papers (type papers at the menu or in a scene): your commission, your name in the service,
 the letters kept, your accounts, the people you know and how each stands with you, the yards
@@ -2112,7 +2112,7 @@ shows what the captain could not know.
   viz                         in the game: print the links, the deck's first
   --no-viz                    the terminal alone; --viz 5200 serves the pages on another port
 
-The game builds a page first if its code changed since it was built (npm run build: both).
+The game builds a page first if its code changed since it was built (npm run build: all of them).
 
 On the page: drag to pan, the wheel to zoom, double-click to follow the ship again; shift-drag
 measures range and bearing; click the ship to inspect her; click the water for a bearing line;

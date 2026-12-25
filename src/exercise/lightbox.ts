@@ -4,8 +4,11 @@
  * career. A new scene is a new book (src/exercise/books) and its paintings. Pure: the page draws `frameOf` (tools/scene/src/lightbox), and `faultsOf` reads a book through
  * by every way there is, for its test (test/exercise/books.test.ts).
  */
-import type { Career } from "./career.ts";
+import type { Background, Career } from "./career.ts";
+import { accountsTo, happened, tell, type CareerEvent, type How } from "./career-log.ts";
+import type { MissionId, Outcome } from "./missions.ts";
 import { applyEffects, type Effect } from "./scenes.ts";
+import { aboutTimeWords } from "../core/clock.ts";
 
 /** Whether something is so just now: a count within bounds, or a fact of how the scene was come to. */
 export type When = { count: string; least?: number; most?: number } | { fact: string; is: string | readonly string[] } | { all: readonly When[] } | { any: readonly When[] } | { not: When };
@@ -15,6 +18,12 @@ export interface Line {
   /** The painting that is up is gone over to this place in it, 0 to 1 across and down and so near, in so many seconds. */
   toward?: { x: number; y: number; z: number; seconds: number };
 }
+/**
+ * What the career must hold for a scene to be come to in one way: how a mission came out; how he was born; that somebody has been given an account of a kind of event
+ * (of any event, if none is named), told in one of these ways, though it were only that it was left out; or that an event was written, with this among its facts, or so
+ * many seconds into its day.
+ */
+export type Known = { mission: MissionId; came: Outcome | readonly Outcome[] } | { born: Background } | { given: string; of?: string; how: readonly How[] } | { event: string; has?: Readonly<Record<string, string>>; after?: number };
 export interface Change { count: string; by: number; when?: When }
 export interface Consequence { effect: Effect; when?: When }
 /** What a kind of thing said does: the first of its answers that fits, and all of the rest that do, as things stood before it was said. */
@@ -43,6 +52,12 @@ export interface Book {
   trials: readonly { words: string; facts: Readonly<Record<string, string>> }[];
   /** How it was come to: each fact, and what it may be; the first is what it is if nobody says. */
   facts: Readonly<Record<string, readonly string[]>>;
+  /** Whom it is with: who hears what is said in it. */
+  with: string;
+  /** How the career says it was come to: for each fact, the first of these that is so. Else the fact is the first of what it may be. */
+  known?: Readonly<Record<string, readonly { is: string; when: Known }[]>>;
+  /** Names found in the log: a fact of the first event of a kind, or the hour that it happened. Else they are the book's own. */
+  called?: Readonly<Record<string, { event: string; fact?: string }>>;
   counts: Readonly<Record<string, Count>>;
   first: string; moments: Readonly<Record<string, Moment>>; acts: Readonly<Record<string, Act>>;
   /** Broken off from anywhere, when this is so: straight to that moment, with this said first. */
@@ -56,7 +71,9 @@ export interface Book {
 
 export interface Play {
   book: Book; names: Record<string, string>; facts: Record<string, string>; counts: Record<string, number>;
-  at: string; passed: string[]; answer: Line | null; cut: boolean; end?: string; effects: Effect[];
+  at: string; passed: string[]; answer: Line | null; cut: boolean; end?: string;
+  /** Everything he has said, with where, and what it does; and what the scene does by how it ended. */
+  said: { moment: string; act: string; words: string; effects: Effect[] }[]; after: Effect[];
 }
 
 const holds = (p: Pick<Play, "facts" | "counts">, w: When | undefined): boolean => {
@@ -79,22 +96,41 @@ const gained = (p: Play, from: readonly Consequence[] | undefined): Effect[] => 
 function come(p: Play, at: string): Play {
   const m = p.book.moments[at]!, now = { ...p, at, passed: [...p.passed, at] }, next = { ...now, counts: changed(now, m.enters) };
   if (m.says) return next;
-  return { ...next, end: p.book.ends.find((e) => holds(next, e.when))!.id, effects: [...next.effects, ...gained(next, p.book.after)] };
+  return { ...next, end: p.book.ends.find((e) => holds(next, e.when))!.id, after: gained(next, p.book.after) };
 }
 
 /** The scene begun, as it was come to; `names` over the book's own. A fact that the book has not heard of is passed over. */
 export function begin(book: Book, facts: Record<string, string | null | undefined> = {}, names: Record<string, string> = {}): Play {
   const known = Object.fromEntries(Object.entries(book.facts).map(([f, of]) => [f, of.find((v) => v === facts[f]) ?? of[0]!])), bare = { facts: known, counts: {} as Record<string, number> };
   for (const [n, c] of Object.entries(book.counts)) bare.counts[n] = typeof c.from === "number" ? c.from : c.from.find((x) => holds(bare, x.when))!.is;
-  return come({ book, names: { ...book.names, ...names }, ...bare, at: "", passed: [], answer: null, cut: false, effects: [] }, book.first);
+  return come({ book, names: { ...book.names, ...names }, ...bare, at: "", passed: [], answer: null, cut: false, said: [], after: [] }, book.first);
 }
+
+const eventsOf = (c: Career, kind: string): CareerEvent[] => c.log.events.filter((e) => e.kind === kind);
+function isKnown(c: Career, k: Known): boolean {
+  if ("mission" in k) return [k.came].flat().includes(c.missions[k.mission]?.outcome as Outcome);
+  if ("born" in k) return c.background === k.born;
+  if ("given" in k) return (k.of ? eventsOf(c, k.of) : c.log.events).some((e) => accountsTo(c, k.given, e.id).some((a) => k.how.includes(a.how)));
+  return eventsOf(c, k.event).some((e) => (k.after === undefined || (e.t ?? -1) >= k.after) && Object.entries(k.has ?? {}).every(([f, v]) => [e.facts?.[f]].flat().includes(v)));
+}
+/** How the scene is come to in this career, and what everything in it is called. */
+export function howCome(book: Book, c: Career): { facts: Record<string, string>; names: Record<string, string> } {
+  const facts = Object.fromEntries(Object.entries(book.known ?? {}).flatMap(([f, ways]) => { const w = ways.find((x) => isKnown(c, x.when)); return w ? [[f, w.is]] : []; }));
+  const found = Object.fromEntries(Object.entries(book.called ?? {}).flatMap(([n, { event, fact }]) => {
+    const e = eventsOf(c, event)[0], v = !e ? undefined : fact ? e.facts?.[fact] : e.t === undefined ? undefined : aboutTimeWords(e.t);
+    return v === undefined ? [] : [[n, String(v)]];
+  }));
+  return { facts, names: { ...found, captain: c.name.split(" ").at(-1)!, ship: c.ship.name } };
+}
+/** The scene begun as the career has come to it. */
+export const beginIn = (book: Book, c: Career): Play => { const { facts, names } = howCome(book, c); return begin(book, facts, names); };
 
 export const sayingsOf = (p: Play): Saying[] => (p.book.moments[p.at]!.says ?? []).filter((s) => holds(p, s.when)).map((s) => filled(p, s));
 
 /** He says the nth of what he may say, from 1. Anything else leaves it as it was. */
 export function say(p: Play, n: number): Play {
   const s = sayingsOf(p)[n - 1]; if (!s) return p;
-  const act = p.book.acts[s.act]!, answer = act.answers.find((a) => holds(p, a.when)) ?? null, now: Play = { ...p, answer, counts: changed(p, act.changes), effects: [...p.effects, ...gained(p, act.effects)] };
+  const act = p.book.acts[s.act]!, answer = act.answers.find((a) => holds(p, a.when)) ?? null, now: Play = { ...p, answer, counts: changed(p, act.changes), said: [...p.said, { moment: p.at, act: s.act, words: s.words, effects: gained(p, act.effects) }] };
   const to = p.book.moments[p.at]!.next!.find((x) => holds(now, x.when))!.to, { cut } = p.book;
   return cut && to !== cut.to && holds(now, cut.when) ? come({ ...now, cut: true }, cut.to) : come(now, to);
 }
@@ -115,8 +151,16 @@ export function frameOf(p: Play): PlayFrame {
     shows: all(m.shows), says: sayingsOf(p).map(({ words, told: t }) => ({ words, ...(t ? { told: t } : {}) })), ...(p.end ? { end: p.end } : {}), leave: book.leave, goals: book.goals.map((g) => ({ id: g.id, words: fill(p, g.words), won: holds(p, g.when) })) };
 }
 
-/** The career once it is over: what was said in it, and how it ended, written down. Nothing is, before then. */
-export const careerAfter = (p: Play, c: Career): Career => (p.end ? applyEffects(c, p.effects, p.book.id, { kind: "talk", facts: { end: p.end } }) : c);
+/** The career once it is over: each thing said in it an event of its own, heard by whom it was said to, and moving whom it moved; then how it ended. Nothing is, before then. */
+export function careerAfter(p: Play, c: Career): Career {
+  if (!p.end) return c;
+  const what = [...p.said.map((s) => ({ kind: "said", choice: { moment: s.moment, taken: s.words }, facts: { act: s.act }, effects: s.effects })), { kind: "talk", facts: { end: p.end }, effects: p.after }];
+  return what.reduce((now, { effects, ...e }) => {
+    const out = structuredClone(now), id = happened(out, { when: p.book.id, who: [p.book.with], ...e });
+    tell(out, id, p.book.with, "saw");
+    return applyEffects(out, effects, p.book.id, { id });
+  }, c);
+}
 
 /** Read through by every way there is: what in the book is wrong, in words; nothing, if nothing is. `paintings`: those there are. */
 export function faultsOf(book: Book, paintings: ReadonlySet<string>): string[] {
@@ -133,6 +177,8 @@ export function faultsOf(book: Book, paintings: ReadonlySet<string>): string[] {
   }
   for (const [id, a] of Object.entries(book.acts)) { for (const l of a.answers) line(l, id); for (const c of a.changes ?? []) change(c, id); for (const c of a.effects ?? []) asks(c.when, id); }
   for (const e of book.ends) { asks(e.when, e.id); for (const l of e.lines) line(l, e.id); } for (const x of [...book.goals, ...book.after]) asks(x.when, "id" in x ? x.id : "after"); if (book.cut) { asks(book.cut.when, "the cut"); for (const l of book.cut.lines) line(l, "the cut"); }
+  for (const [f, ways] of Object.entries(book.known ?? {})) for (const w of ways) asks({ fact: f, is: w.is }, `${f} in the career`);
+  for (const n of Object.keys(book.called ?? {})) if (!(n in book.names)) out.add(`the names: nobody is called {${n}}`);
   for (const t of book.trials) for (const [f, v] of Object.entries(t.facts)) asks({ fact: f, is: v }, `the trial "${t.words}"`);
   if (out.size) return [...out];
   const seen = new Set<string>(), go = (p: Play, deep: number): void => {

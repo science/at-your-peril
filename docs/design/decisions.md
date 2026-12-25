@@ -8,7 +8,10 @@ settled questions.
 - **When Mr Ashby goes, the captain chooses:** Mr Lisle moved up and a new second lieutenant, or a new first over Mr Lisle. The new man is below Mr Ashby in either post, can grow, and is no enemy. It is a choice with no new stats behind it;
   examining officers to decide whom to promote is on the roadmap.
 - **Things the captain does are to come back later in the story,** good and bad: a planned system (`plot-hooks.md`), not yet built. Mr Ashby in the flagship is one of them.
-- **The career is to open the lightbox pages next** (T213), so that the visit to Sir Edmund is played there.
+- **The career opens the lightbox pages** (T213, built the same day): the visit to Sir Edmund is played in the terminal and on its page together, and the game's own copy of the scene is the one that counts.
+- **How a scene was come to is found by conditions written in its book,** and not by code beside it, so that a new scene is still data alone.
+- **No line states what did not happen.** The trial's lines gave numbers and hours of their own ("twenty minutes and four men"). They now come from the log or are not said. A denied letter is found out by the *Phaeton*, as in his written answer.
+- **The old scene's short choice is gone** (thank him, or ask for marines): both are in the talk.
 
 ## 2026-12-24 (T214, E1 and E6: the career's event log)
 

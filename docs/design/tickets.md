@@ -2810,6 +2810,9 @@ Sir Edmund's reply ends by sending for the captain, in words that go by the day.
 the letter named him), the service at Jersey, what the captain may ask for, and the written orders. The sketch, with the ends of the letter and the orders, is `docs/review/the-admirals-orders.md`. **It wants a plan of its own**, with its grid, before it is built.
 A finished picture of the great cabin needs the image model, and new money, which is the user's to give.
 
+**In the career since 2026-12-24** (the user: "That seems fine"): the talk is played in the terminal and on its page together (`the-lightbox.md`, "Played in the career"). **Left:** the end of the letter, which should send for him
+(`the-admirals-orders.md`); the letter and the inn opened on their pages from the career; the user's reading of the words.
+
 ### T214. The career's event log: what happened, who knows of it, and what each made of it (the user, 2026-12-24)
 
 The user: "I don't think it's enough just to additively boost or subtract "reputation" ... I think we need to know what deals were done, what specific slights or compliments given as they relate to the changes in numerics ... a log / audit table that includes the
@@ -2839,7 +2842,7 @@ big, the functions that read it are the one place to change.
   every career test and the golden check as before, and each regard equal to its sum.
 - **E2. The day at sea written as events,** from `dayOf` and the outcome: who struck, who got away, the dead, the false colours. **Built 2026-12-24** (`src/exercise/day-log.ts`).
 - **E3. The letter as accounts.** Each matter he writes on is an account of the events it speaks of, with how it was told; the surgeon's list goes as another. Sir Edmund's answer reads those in place of `LetterReading`'s cells, word for word as now. **Built 2026-12-24** (`src/exercise/letter-log.ts`).
-- **E4. The admiral's scene from what he knows.** The lightbox's `When` gains `{ knows: "carrow", of: "escort-got-away", how: ["leftout"] }`, and a book's lines may name the facts. Each saying chosen in a book writes its event of itself. This wants the career to
+- **E4. The admiral's scene from what he knows** (**built 2026-12-24**, with T213; the condition is in the book's `known`, not in `When`, so that a book can still be tried and read through without a career)**.** The lightbox's `When` gains `{ knows: "carrow", of: "escort-got-away", how: ["leftout"] }`, and a book's lines may name the facts. Each saying chosen in a book writes its event of itself. This wants the career to
   open the lightbox pages, which it does not yet (T213).
 - **E5. Deals.** A promise is an event with who is owed, what, and by when; keeping or breaking it is another that points back at it. First: the sloop promised to Mr Ashby, and the marines Sir Edmund lent.
 - **E6. For UAT:** `npx tsx src/cli/career.ts log [--who carrow]`, every entry in order with its consequences, and what that person knows. The numbers stay here, and out of the player's sight.

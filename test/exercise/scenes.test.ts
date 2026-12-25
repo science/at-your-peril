@@ -7,6 +7,8 @@ import { acquaintance, newCareer, personIn, type Background, type Career } from 
 import type { Outcome } from "../../src/exercise/missions.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
 import { SCENES } from "../../src/exercise/interlude.ts";
+import { BOOKS } from "../../src/exercise/books/index.ts";
+import { beginIn, careerAfter, say, sayingsOf } from "../../src/exercise/lightbox.ts";
 import { recordOutcome } from "../../src/exercise/standing.ts";
 
 const after = (outcome: Outcome, bg: Background = "parson"): Career => recordOutcome(newCareer("Thomas Hale", bg), "first-command", outcome, {});
@@ -45,7 +47,7 @@ describe("the interlude after the first command", () => {
       const c = after(o, bg);
       for (const id of ["letters", "dockyard", "flagship"] as const) {
         const s = SCENES[id](c);
-        expect(s.beats.some((b) => b.choices?.length), `${id} ${o} ${bg}`).toBe(true);
+        expect(s.beats.some((b) => b.choices?.length || b.book), `${id} ${o} ${bg}`).toBe(true);
         for (const b of s.beats) {
           for (const l of [...b.lines, ...(b.choices ?? []).flatMap((x) => [x.label, ...x.reply])]) {
             expect(l.length, l).toBeLessThanOrEqual(100);
@@ -88,36 +90,25 @@ describe("the interlude after the first command", () => {
     expect(personIn(d, "master")!.regard).toBe(1);
   });
 
-  it("the flagship: the admiral's greeting by outcome, and the Admiralty's orders for Jersey at the end", () => {
-    const text = (o: Outcome, bg: Background = "parson") => SCENES.flagship(after(o, bg)).beats.map((b) => b.lines.join(" ")).join(" ");
-    expect(text("gazetted")).toMatch(/A glass of wine/);
-    expect(text("skipped")).toMatch(/A glass of wine/);
-    expect(text("driven-off")).toMatch(/what you left undone/);
-    expect(text("prize-hunter")).toMatch(/no prize-taking whatever/);
-    expect(text("lost")).toMatch(/You have your sloop back/);
-    expect(text("gazetted", "peer")).toMatch(/Lord Hatherleigh has written/);
-    const last = SCENES.flagship(after("gazetted")).beats.at(-1)!.lines.join(" ");
+  it("the flagship: the summons, then the talk from its book (books.test.ts, book-career.test.ts), then the Admiralty's orders for Jersey, kept in his papers", () => {
+    const { beats } = SCENES.flagship(after("gazetted"));
+    expect(beats.map((b) => b.book ?? b.title)).toEqual(["The summons", "flagship", "Your orders"]);
+    const last = beats.at(-1)!.lines.join(" ");
     expect(last).toMatch(/proceed .* to Jersey/);
     expect(last).toMatch(/d'Auvergne/);
+    expect(applyEffects(after("gazetted"), beats[1]!.effects!, "flagship").letters.at(-1)!.from).toBe("the Admiralty");
   });
 
-  it("the flagship: asking for marines is granted on a warm footing and written as an obligation; refused on a cool one", () => {
-    const ask = (c: Career) => SCENES.flagship(c).beats.find((b) => b.choices)!.choices!.find((x) => /marines/.test(x.label))!;
-    const warm = after("gazetted");
-    const granted = applyEffects(warm, ask(warm).effects, "flagship");
-    expect(granted.fittings.some((f) => /marines/.test(f))).toBe(true);
-    expect(granted.ledger.at(-1)).toMatchObject({ who: "carrow", kind: "he-owes" });
-    const cool = after("prize-hunter");
-    const refused = applyEffects(cool, ask(cool).effects, "flagship");
-    expect(refused.fittings).toEqual([]);
-    expect(acquaintance(refused, "carrow")!.regard).toBe(acquaintance(cool, "carrow")!.regard - 1);
-  });
-
-  it("every flagship choice keeps the Admiralty's orders in his papers", () => {
-    const c = after("gazetted");
-    for (const ch of SCENES.flagship(c).beats.find((b) => b.choices)!.choices!) {
-      const d = applyEffects(c, ch.effects, "flagship");
-      expect(d.letters.at(-1)!.from).toBe("the Admiralty");
-    }
+  it("the flagship: marines are lent on a warm footing and written as an obligation, and refused on a cool one", () => {
+    const asked = (o: Outcome, first: string) => {
+      const c = after(o); let p = beginIn(BOOKS.flagship!, c);
+      while (!p.end) p = say(p, Math.max(0, sayingsOf(p).findIndex((s) => [first, "ship"].includes(s.act))) + 1);
+      return { was: c, now: careerAfter(p, c) };
+    };
+    const warm = asked("gazetted", "waits").now, cool = asked("prize-hunter", "excuses");
+    expect(warm.fittings.some((f) => /marines/.test(f))).toBe(true);
+    expect(warm.ledger.some((e) => e.who === "carrow" && e.kind === "he-owes")).toBe(true);
+    expect(cool.now.fittings).toEqual([]);
+    expect(acquaintance(cool.now, "carrow")!.regard).toBe(acquaintance(cool.was, "carrow")!.regard - 1);
   });
 });

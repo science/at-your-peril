@@ -1,5 +1,5 @@
 /**
- * The game's two browser pages, the deck and the god view, built when the game starts if either is older than its
+ * The game's browser pages, the deck, the scenes in paintings and the god view, built when the game starts if either is older than its
  * source or not built at all (T112, the user, 2026-12-19: "a single build to rebuild everything, and a single run
  * command"). Before T112 a stale page was only said so (the user's UAT, 2026-12-18: a stale god view showed no coast).
  */
@@ -15,6 +15,7 @@ export function gamePages(root: string): Page[] {
   const shared = [join(root, "src", "core"), join(root, "src", "inspect"), join(root, "src", "present")];
   return [
     { name: "deck", sources: [join(root, "tools", "deck", "src"), join(root, "tools", "deck", "public"), ...shared], dist: join(root, "tools", "deck", "dist"), script: "deck:build" },
+    { name: "scenes", sources: [...["src", "public"].map((d) => join(root, "tools", "scene", d)), join(root, "src", "exercise"), shared[0]!], dist: join(root, "tools", "scene", "dist"), script: "scene:build" },
     { name: "god view", sources: [join(root, "tools", "viz", "src"), ...shared], dist: join(root, "tools", "viz", "dist"), script: "viz:build" },
   ];
 }

@@ -93,8 +93,13 @@ enemies. After the first command:
   on his watch is brought aft: a dozen lashes, his grog stopped, or let off with a word. The first
   two are firm and fair, and your people think no worse of you for either; a man let off is
   slackness, which the men who kept their watches sober notice, and so does your first lieutenant.
-- **The flagship** (November 1796): the Admiral's summons, spoken as your first command earned it,
-  ending with the Admiralty's orders to proceed to Jersey on a particular service.
+- **The flagship** (November 1796): the Admiral sends for you, and you talk with him in his cabin.
+  He has your letter before him. He asks about the day as it went and as you told it, and about your
+  first lieutenant as you wrote of him. What you say decides what he thinks of you, and whether you
+  come away with marines, a word to the yard, or neither. He has not all afternoon. It ends with the
+  Admiralty's orders to proceed to Jersey on a particular service. **The scene is told in paintings:**
+  the game prints an address when you come to it, and you may answer there or in the terminal, by the
+  same numbers. It is written into your career when it is over; leave it half-way, and it begins again.
 - **Jersey** (Mont Orgueil): Captain d'Auvergne, who runs the King's affairs on that coast, gives
   you the service: four people to land unseen in the bay of Saint-Brieuc, the cove, the lantern
   signals, the nights and the nights to fall back on. How your first command went colours how he

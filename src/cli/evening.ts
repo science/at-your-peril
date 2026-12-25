@@ -14,13 +14,14 @@
  * The page is sent `eveningFrame` and the plain text, and sends back only lines a player could type; the evening itself is
  * kept here. Nothing is saved: the career is a fresh one, thrown away when it ends.
  */
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
-import { extname, join, normalize } from "node:path";
+import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { newCareer } from "../exercise/career.ts";
 import { asText, frameLine, letterFrom, openTalk, step } from "./talk.ts";
+import { sendFile } from "./scene-server.ts";
 import { dayOf, eveningFrame, eveningText, playEvening, startEvening, typed, type Evening } from "../exercise/evening.ts";
 import { OWN_WORDS_MOST } from "../exercise/letter.ts";
 import { askNobody, type Ask } from "../core/questions.ts";
@@ -49,7 +50,6 @@ export function eveningOf(day: DayName, own = true): Evening {
   return startEvening(newCareer("James Darrow", "parson"), dayOf(world)!, own);
 }
 
-const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".webm": "video/webm", ".woff2": "font/woff2", ".ttf": "font/ttf", ".bin": "application/octet-stream" };
 
 /** The letters that Mr Ashby may have read before the talk. */
 const LETTERS = ["named", "praised", "leftout", "blamed", "unprinted"] as const;
@@ -77,7 +77,7 @@ export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null
       const day = DAYS.find((d) => d === url.searchParams.get("day")) ?? "costly", talk = url.searchParams.get("talk"), id = String(next++);
       open.set(id, Promise.resolve(talk === null ? anEvening(eveningOf(day), ask ?? askNobody) : aTalk(openTalk(["--letter", letterFrom(talk) ? talk : "named"]), ask)));
       if (open.size > 50) open.delete(open.keys().next().value!);
-      return void reply(id).then((r) => send(200, TYPES[".json"]!, r));
+      return void reply(id).then((r) => send(200, "application/json", r));
     }
     if (url.pathname === "/evening/say" && req.method === "POST") {
       const id = url.searchParams.get("id") ?? "";
@@ -89,16 +89,11 @@ export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null
         if (!was) return send(404, "text/plain", "no such evening");
         const now = was.then((o) => o.say(Buffer.concat(said).toString("utf8").slice(0, LONGEST)));
         open.set(id, now);
-        void now.then(({ frame, text }) => send(200, TYPES[".json"]!, JSON.stringify({ id, frame, text })), () => { open.set(id, was); send(500, "text/plain", "that could not be taken"); });
+        void now.then(({ frame, text }) => send(200, "application/json", JSON.stringify({ id, frame, text })), () => { open.set(id, was); send(500, "text/plain", "that could not be taken"); });
       });
       return;
     }
-    let asked: string;
-    try { asked = decodeURIComponent(url.pathname); } catch { res.writeHead(404); return void res.end("not found"); }
-    const path = normalize(asked).replace(/^([/\\]|\.\.)+/, "");
-    const file = join(root, path || "index.html");
-    if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) return send(404, "text/plain", "not found");
-    send(200, TYPES[extname(file)] ?? "application/octet-stream", readFileSync(file));
+    sendFile(res, root, url.pathname);
   });
 }
 

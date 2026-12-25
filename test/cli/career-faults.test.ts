@@ -9,6 +9,8 @@ import type { CareerStore } from "../../src/cli/saves.ts";
 import { BACKGROUNDS, newCareer, type Career } from "../../src/exercise/career.ts";
 import { createFirstCommand, firstCommandLetter, firstCommandReport } from "../../src/exercise/first-command.ts";
 import { SCENES } from "../../src/exercise/interlude.ts";
+import { BOOKS } from "../../src/exercise/books/index.ts";
+import { beginIn, frameOf, say } from "../../src/exercise/lightbox.ts";
 import type { Outcome } from "../../src/exercise/missions.ts";
 import { papers } from "../../src/exercise/papers.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
@@ -111,7 +113,8 @@ describe("the letters and the papers (T83, C1, C7 to C9)", () => {
 
   it("C9: the Admiral does not say Mr Penhallow knows the coast of Brittany (the user's T74 decision)", () => {
     for (const bg of ["parson", "peer", "merchant"] as const) {
-      const text = SCENES.flagship(after("gazetted", bg)).beats.map((b) => b.lines.join(" ")).join(" ");
+      let p = beginIn(BOOKS.flagship!, after("gazetted", bg)), text = "";
+      while (!p.end) { p = say(p, 1); text += frameOf(p).lines.map((l) => l.words).join(" "); }
       expect(text).not.toMatch(/knows the coast of Brittany/);
       expect(text).toMatch(/knows his charts/);
     }

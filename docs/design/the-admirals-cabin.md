@@ -1,6 +1,6 @@
 # The admiral's cabin: a plan for the talk with Sir Edmund, with its grid
 
-Ticket T213. Status: **the pictures are made; the words and the grid are proposals.** Nothing in the game is changed by this. The user chose the scene on
+Ticket T213. Status: **in the career since 2026-12-24** (`the-lightbox.md`, "Played in the career"), the words being still for the user to read. The words are now in `src/exercise/books/flagship.ts`; where they differ from this page, it is so that nothing is said of the day which did not happen. The user chose the scene on
 2026-12-23 ("let's have an admiral rpg scene"); the sketch it grows from is `docs/review/the-admirals-orders.md`, and today's scene is "The flagship" in
 `src/exercise/interlude.ts`. The engine is the inn's (`src/exercise/talk.ts`), and the words, the readings and the tests are the coordinator's to take or
 leave. The narration follows `docs/references/narrator-style-guide.md`. Nothing is taken from Patrick O'Brian.

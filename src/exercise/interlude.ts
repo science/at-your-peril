@@ -142,52 +142,25 @@ function defaulter(c: Career): Beat {
   };
 }
 
+/** The summons to the flagship, by how the yard has used him; the talk with Sir Edmund, from its book; and the Admiralty's orders. */
 function flagship(c: Career): SceneScript {
-  const o = firstOutcome(c), ship = c.ship.name, surname = c.name.split(" ").at(-1);
-  const lisle = personIn(c, "second-lieutenant"), master = personIn(c, "master");
-  const regard = acquaintance(c, "carrow")?.regard ?? 0;
+  const ship = c.ship.name;
   const favour = yardFavour(c, "plymouth"), enemies = grudgesAt(c, "plymouth").map((p) => p.short);
   const yard = favour < 0
     ? [`The yard is slow with the ${ship}.${enemies.length ? ` ${enemies.join(" and ")} has friends in it.` : ""} Her stores and her new topmast come a fortnight after they were promised, and the squadron sails for the Black Rocks without her.`]
     : favour > 0 ? [`The yard is quick with the ${ship}: her stores come down the day they are asked for, and she is out of the Hamoaze a week before she was looked for.`] : [];
-  const greeting: Record<string, string> = {
-    distinguished: `"Sit down, ${surname}, sit down. A glass of wine. I have not forgot your letter; nor have their Lordships."`,
-    gazetted: `"Sit down, ${surname}. A glass of wine. Your letter did you credit."`,
-    "gazetted-below": `"Sit down, ${surname}. Your letter was printed, and so it should have been. I had hoped to read of both of them."`,
-    "driven-off": `"Sit down, ${surname}. Your letter showed me what you can do, and what you left undone. Here is a chance to show me the rest."`,
-    "prize-hunter": `He does not ask you to sit. "You took prizes, ${surname}, and left the escort to go about its business. I am asked for a sloop I can spare, and I have named yours. Understand me plainly: on this service there is to be no prize-taking whatever."`,
-    lost: `"Sit down, ${surname}. The court has said what it has to say, and I do not mean to say it again. You have your sloop back. Now you shall have something to do with her."`,
-  };
-  const background = c.background === "peer" ? [`Then, drily: "Lord Hatherleigh has written to me about you. I do not hold it against you."`]
-    : c.background === "merchant" ? [`Then: "They tell me your father's house knows the trade of that coast. So much the better, if you can keep your own counsel."`] : [];
   const orders = paragraphs(
     "By the Commissioners for executing the Office of Lord High Admiral of Great Britain and Ireland, &c.",
     `You are hereby required and directed to proceed without loss of time in His Majesty's Sloop the ${ship} under your command to Jersey, and there put yourself under the direction of Captain Philippe d'Auvergne, Prince de Bouillon, on a particular service, following such orders as you shall receive from him; and to keep the whole of it secret. Hereof you are not to fail, as you will answer the contrary at your peril. For which this shall be your order.`,
     `To ${c.name}, Esquire, Commander of His Majesty's Sloop the ${ship}. Given under our hands, the 21st of November, 1796.`);
-  // The orders kept in his papers, whatever he answers.
-  const kept: Effect = { letter: { date: "November 1796", from: "the Admiralty", to: c.name, lines: orders.filter(Boolean) } };
-  const ask: Choice = warm(o) || regard > 0
-    ? { label: "Ask him to lend you marines and a boat's crew.", reply: paragraphs(`"You shall have a sergeant's party from the flagship, and a boat's crew of my own people. Bring them back to me, ${surname}." He writes the order himself.`),
-        effects: [{ fitting: LENT_MARINES }, { ledger: { who: "carrow", kind: "he-owes", cause: "he lent you marines and a boat's crew for the particular service" } }, kept] }
-    : { label: "Ask him to lend you marines and a boat's crew.", reply: paragraphs(`"No." He lets the word stand a moment. "You will have what the ${ship} has. Make it serve."`),
-        effects: [{ regard: "carrow", by: -1 }, kept] };
   return {
     id: "flagship", place: "The Cambridge, Hamoaze, November 1796",
     beats: [
       { title: "The summons", lines: paragraphs(
           ...yard,
-          `In November a boat from the Cambridge, the flagship, brings a note: Admiral Sir Edmund Carrow desires to see the commander of the ${ship} at his earliest convenience, which means at once.`,
-          `The great cabin is warm and smells of lamp oil. Sir Edmund is writing, and finishes his letter before he looks up.`,
-          greeting[o] ?? greeting.gazetted!, ...background) },
-      { title: "A particular service", lines: paragraphs(
-          `"I have been asked by the Admiralty for a discreet officer with a small vessel, an officer who speaks French, and a master who knows his charts and the coasting trade. You have ${lisle?.short ?? "a lieutenant"}, whose mother was a Jersey woman, and ${master?.short ?? "your master"}. I have named you."`,
-          `"What the service is, I am not told, and you will not ask. You will proceed to Jersey and put yourself under the direction of Captain d'Auvergne. Nothing of it goes in the Gazette, ${surname}; whatever comes of it."`),
-        question: "What do you say?",
-        choices: [
-          { label: "Thank him, and ask for nothing.", reply: paragraphs(`"Good," he says, and he has said nothing so warm to you since you came in. "A man who asks for nothing is remembered."`),
-            effects: [{ regard: "carrow", by: 1 }, kept] },
-          ask,
-        ] },
+          `In November a boat from the Cambridge, the flagship, brings a note: Admiral Sir Edmund Carrow desires to see the commander of the ${ship} at his earliest convenience, which means at once.`) },
+      // The talk itself is a book (books/flagship.ts, T213). The orders are kept in his papers, whatever he says in it.
+      { title: "The great cabin", lines: [], book: "flagship", effects: [{ letter: { date: "November 1796", from: "the Admiralty", to: c.name, lines: orders.filter(Boolean) } }] },
       { title: "Your orders", lines: orders },
     ],
   };

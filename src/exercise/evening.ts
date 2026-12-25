@@ -17,7 +17,7 @@ import type { Answers, Ask, Questions } from "../core/questions.ts";
 import type { Career, Letter, Role } from "./career.ts";
 import { firstCommandVerdict, heavyLoss, type FirstCommandVerdict } from "./first-command.ts";
 import { wrap } from "./intro.ts";
-import { clerks, fairly, guardAsked, inHisWords, letterAsked, nextMatter, noticesIn, officersNamed, OWN_WORDS_MOST, queried, readLetter, saidOf, unsendable, type GuardAnswers, type LetterAnswers, type Said } from "./letter.ts";
+import { clerks, fairly, guardAsked, inHisWords, letterAsked, namedIn, nextMatter, noticesIn, officersNamed, OWN_WORDS_MOST, queried, readLetter, saidOf, unsendable, type GuardAnswers, type LetterAnswers, type Said } from "./letter.ts";
 import { aboard, answerTo, CLOSE, easy, effectsOf, kittoAsks, KITTO_NOTICES, KITTO_REFUSES, KITTO_YIELDS, namedBy, NAMED_MOST, officersOf, OPENING, printed, supersededFor, wordingsOf, type Answer, type LetterReading, type Matter, type Notice } from "./letter-words.ts";
 import { withDay } from "./day-log.ts";
 import { letterIn, letterSent, readingBy } from "./letter-log.ts";
@@ -277,7 +277,8 @@ export function letterOf(e: Evening): { sheet: Paragraph[]; at: number } {
 /** The career with the letter gone: the day's events in its log, if the day did not write them there, and the letter as accounts of them. */
 function sent(e: Evening): Career {
   const day = e.career.log.events.some((x) => x.when === "first-command" && x.kind !== "mission-ended") ? e.career : withDay(e.career, e.day);
-  return letterSent(day, e.reading!, e.day, letterOf(e).sheet.map((p) => p.words).join(" "), { insisted: !!e.insisted });
+  const text = letterOf(e).sheet.map((p) => p.words).join(" "), laid = e.reading!.fault === "blamed" ? e.said.find((s) => s.matter === "fault")?.words ?? "" : "";
+  return letterSent(day, e.reading!, e.day, text, { insisted: !!e.insisted, named: namedIn(text, day), blamed: namedIn(laid, day) });
 }
 
 /** The admiral's answer, which follows the day and what has reached him of it (letter-log.ts). */

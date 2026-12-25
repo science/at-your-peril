@@ -25,4 +25,4 @@ game, start with `CLAUDE.md` → "Start here".
     npm start                         # play on the deck at http://localhost:5174/deck/,
                                       # the truth in the god view at http://localhost:5174
                                       # (slow without a good graphics card: /deck/?view=old is plainer)
-    npm run build                     # build both pages (npm start builds a stale one itself)
+    npm run build                     # build the pages (npm start builds a stale one itself)

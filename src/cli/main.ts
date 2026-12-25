@@ -19,7 +19,8 @@ import { gameSeed, npmKept, parseArgs, seedLine } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
-import { flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
+import { bookOpen, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
+import { sceneHandler, startSceneServer, type SceneServer } from "./scene-server.ts";
 import { openWeek, weekLine, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
 import { freshenPages, gamePages, npmBuild, pagesLines } from "./page-age.ts";
 import { papers } from "../exercise/papers.ts";
@@ -42,6 +43,8 @@ const TICK_MS = 200;
 const PAGE_DIR = join(import.meta.dirname, "..", "..", "tools", "viz", "dist");
 /** The captain's view's built page, served at /deck/ (the-captains-view.md). */
 const DECK_DIR = join(import.meta.dirname, "..", "..", "tools", "deck", "dist");
+/** The scenes in paintings, served at /scene/ (the-lightbox.md). */
+const SCENE_DIR = join(import.meta.dirname, "..", "..", "tools", "scene", "dist");
 const MENU_PROMPT = "level> ";
 /** Told in the pages when a level or the game ends, wherever it was quit from (the user's UAT, 2026-12-17). */
 const LEVEL_ENDED = "Level ended: back at the level menu (it is shown here and in the terminal).", GAME_ENDED = "The game is ended. Start it again at the terminal.";
@@ -115,6 +118,24 @@ async function main(argv: string[]): Promise<void> {
     print([...before, ...problems.map((p) => `(Could not read ${p})`), ...lines]);
   };
 
+  /** A line from a page goes into the same queue as the terminal's, as if typed there. */
+  const fromPage = (line: string, where: string): Promise<void> => {
+    if (process.stdout.isTTY) process.stdout.write("\r\x1b[K");
+    console.log(`> ${line} (${where})`);
+    const done = queue.then(() => take(line, true));
+    queue = done;
+    return done;
+  };
+  /** The scene in paintings that the career has open, for its page: by the game's own pages, or, before any level has begun, by a server of its own at the same port. */
+  const scene = sceneHandler({ dir: SCENE_DIR, at: () => (flow ? bookOpen(flow) : null), say: (n) => fromPage(String(n), "from the scene's page") });
+  let sceneAlone: SceneServer | null = null;
+  /** Where the scene may be seen, said as it is come to. */
+  const sceneLines = async (): Promise<string[]> => {
+    if (!args.viz || !flow || bookOpen(flow)?.said.length !== 0) return [];
+    try { if (!viz) sceneAlone ??= await startSceneServer(args.viz.port, scene); } catch { return []; }
+    return ["", `(In paintings, and played there or here: ${viz?.url ?? sceneAlone!.url}scene/)`];
+  };
+
   /** What the career flow hands back: its lines printed, then the level it names begun, or the menu. */
   const follow = async (r: FlowResult): Promise<boolean> => {
     if (r.then) flow = null;
@@ -124,7 +145,7 @@ async function main(argv: string[]): Promise<void> {
     }
     if (r.then) { showMenu([...r.lines, ""]); return true; }
     rl.setPrompt("> ");
-    print(r.lines);
+    print([...r.lines, ...(await sceneLines())]);
     return true;
   };
 
@@ -183,19 +204,16 @@ async function main(argv: string[]): Promise<void> {
     const { session } = started;
     if (args.viz && !viz) {
       const port = args.viz.port;
+      await sceneAlone?.close(); // the same port, from now on by the level's pages
+      sceneAlone = null;
       viz = await startVizServer(session, {
         port: args.viz.port,
         staticDir: PAGE_DIR,
         deckDir: DECK_DIR,
         // A line from either page goes into the same queue as the terminal's, as if typed there: "quit" in a level
         // returns to the menu, at the menu it ends the game, and the menu's choices work (the user's UAT, 2026-12-17).
-        onLine: (line) => {
-          if (process.stdout.isTTY) process.stdout.write("\r\x1b[K");
-          console.log(`> ${line} (from the visualizer)`);
-          const done = queue.then(() => take(line, true));
-          queue = done;
-          return done;
-        },
+        onLine: (line) => fromPage(line, "from the visualizer"),
+        scene,
       }).catch((err: NodeJS.ErrnoException) => {
         // Both pages are served by default (T112), so a second game finds the port taken: it goes on in the terminal.
         noPages = [err.code === "EADDRINUSE"
@@ -278,6 +296,7 @@ async function main(argv: string[]): Promise<void> {
         if (!level.session.quit) execute(level.session, "quit");
         level.career?.quit(); // an honest attempt is counted even when the input ends
       }
+      await sceneAlone?.close();
       await (viz?.close() ?? Promise.resolve());
       process.exit(0);
     });

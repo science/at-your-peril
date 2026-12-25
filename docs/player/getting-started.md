@@ -20,7 +20,7 @@ The game also serves two pages in the browser. Open the deck, the address printe
 [The captain's view](deck.md). The page and the terminal take the same orders. The god view,
 printed after `God view (the truth):`, shows everything true, for testing: see
 [The god view](god-view.md). The game builds a page first when its code has changed since it was
-built, and says so; `npm run build` builds both by hand.
+built, and says so; `npm run build` builds them all by hand.
 
 ## What the game is
 

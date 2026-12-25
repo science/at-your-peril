@@ -302,7 +302,7 @@ entry there, and here change only the line it changes.
 
 - Node 22 or later, then `npm install` and `./scripts/test.sh` (expect it all green).
 - The pages: `npm start` builds them if need be and serves both (T112): play on the deck at
-  http://localhost:5174/deck/, the god view at http://localhost:5174. `npm run build` builds both.
+  http://localhost:5174/deck/, the god view at http://localhost:5174. `npm run build` builds them all.
 - The browser tests and the pictures need Chromium: Playwright is a dev dependency (2026-12-10),
   so `npm install` brings it, and `npx playwright install chromium` fetches the browser once
   (again after Playwright is upgraded). Then `./scripts/test.sh viz` and `./scripts/test.sh deck`.
@@ -368,7 +368,7 @@ are fair game.
 - `npm start` serves both pages (T112; `--no-viz` the terminal alone, `--viz <port>` another
   port): it prints the deck's address first (`Play: http://localhost:5174/deck/`), then the god
   view's (`http://localhost:5174`), and builds a page first that is older than its source or not
-  built (`src/cli/page-age.ts`). `npm run build` builds both pages; `viz:build` and `deck:build` one each. `record <file>` in the REPL writes a command log that `--replay`
+  built (`src/cli/page-age.ts`). `npm run build` builds them all; `viz:build`, `deck:build` and `scene:build` one each. A career's scene in paintings is served at `/scene/` when the career comes to it (`the-lightbox.md`). `record <file>` in the REPL writes a command log that `--replay`
   re-runs exactly.
 - `npx tsx src/cli/help.ts --write`: regenerate `docs/player/commands.md` from the in-game help.
 - `./scripts/test.sh check <test file>...`: one red or green step, the type check and the tests

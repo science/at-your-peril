@@ -63,10 +63,11 @@ describe("the pages built at start", () => {
     ]);
   });
 
-  it("the game's two pages, the deck first, each with its own source and the game's shared modules", () => {
+  it("the game's pages, the deck first, each with its own source and the game's shared modules", () => {
     const pages = gamePages("/r");
     expect(pages.map((p) => [p.name, p.script, p.dist])).toEqual([
       ["deck", "deck:build", "/r/tools/deck/dist"],
+      ["scenes", "scene:build", "/r/tools/scene/dist"],
       ["god view", "viz:build", "/r/tools/viz/dist"],
     ]);
     expect(pages[0]!.sources).toEqual(["/r/tools/deck/src", "/r/tools/deck/public", "/r/src/core", "/r/src/inspect", "/r/src/present"]);

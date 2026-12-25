@@ -4349,7 +4349,14 @@ what it claims where that may differ (the number of the dead).
   directly, without an event.
 - All that the letter does to anybody's regard is put down to `letter-sent`, and not to the one matter that did it. `accountsTo` says how
   each matter was told, which is what E4's `knows` will read.
-- E4 waits for the career to open the lightbox pages (T213). E5's first deal, Mr Ashby's sloop, waits for the `ashby-career` worktree.
+- E5's first deal, Mr Ashby's sloop, waits for T210 and T216.
+
+**T213 and E4, the visit to Sir Edmund in the career (built the same day):** `docs/design/the-lightbox.md`, "Played in the career", says how it works. `howCome` and `beginIn` (`lightbox.ts`) read the career; `bookSaid` (`career-flow.ts`)
+plays it and writes it; `scene-server.ts` serves the page, by the level's own server or, before a level has begun, by one of its own at the same port. `npm run scene:build` builds the pages, and `npm start` does when they are stale.
+- `letter-sent` now has the officers it names (`named`) and those it lays the fault to (`blamed`), for the talk and for T210.
+- **A career saved before the log** has no accounts, so he is asked "What of the other?" even if his letter said, and a letter that denied is not found out at the visit.
+- **Found, not mended:** the older scenes (letters, dockyard, Jersey) write each choice as it is made, and are begun again from their first page if the game is left in the middle, so that a choice can be made and written twice. A book is not.
+- The convoy is still in April (T212), so in November he speaks of a letter seven months old.
 - A regard is still moved for a man killed or taken, as before the log.
 
 ### T73: the career frame (2026-12-16, career-frame)
