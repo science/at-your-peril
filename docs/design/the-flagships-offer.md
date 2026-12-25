@@ -1,6 +1,6 @@
 # The flagship's offer: Mr Ashby at the inn, straight after the convoy (T210)
 
-**Status:** a plan, 2026-12-23, from the user's direction of that day. Two questions are still the user's (at the end); nothing is built. It goes with T212 (the convoy moves to October) and T213 (the visit to the admiral), which come before it in the story.
+**Status:** a plan, 2026-12-23, from the user's direction of that day. The user has answered its questions; the grid is written (F2). It goes with T212 (the convoy moves to October) and T213 (the visit to the admiral), which come before it in the story.
 
 ## Decided by the user, 2026-12-24, over what is written below
 
@@ -9,6 +9,49 @@
 - **The talk is on the night she is home,** Friday 21 October 1796, the night before the captain sees Sir Edmund, and not in the refit. Whatever is said in it is behind him when Sir Edmund asks what kind of officer Mr Ashby is.
 - So the offer reaches Mr Ashby that afternoon, by the boat that brings Sir Edmund's answer: the letter named him, and Sir John Jervis has written for lieutenants.
 - Sir Edmund's answer names the day and the hour. That part, the dates and the order of the scenes are built (T212).
+
+## Decided by the user, 2026-12-24 (second time), over everything else here
+
+- **He always comes to the inn,** whatever the letter said.
+- **Credit given to others does not hurt him.** If the letter names anyone but the captain, or credits the crew, he is not hurt at all.
+- **If he was not mentioned,** he says that he knows the others deserved it. But he has this trouble about money, and would the captain recommend him for a flag lieutenant's place? It might bring him on quickly by another road than prizes and the
+  command of a sloop and then a frigate.
+- **The captain talks him through it exactly as now:** the same kind of talk, on the same engine.
+- **If the captain refuses to recommend him, and tries to lock him into the sloop,** he is hurt, and supports the captain less.
+- **He is becoming one of the game's heroes,** a man the player is to care about and meet again.
+- It is still the Mediterranean, and he is still lost sight of altogether when he goes.
+
+## The talk as a grid (F2, 2026-12-24)
+
+**The place.** A rear-admiral is going out to join Sir John Jervis, and wants a flag lieutenant. Captain Pendarves, Mr Ashby's old shipmate, goes with him and has written of it. The place is not Mr Ashby's yet: it wants his captain's word to Sir
+Edmund, whom the captain sees at ten the next morning. So what is said at the inn is acted on the next day.
+
+**How he comes, by the letter:**
+
+- **Praised or named:** Pendarves has read it, and that is why he wrote. Mr Ashby is grateful.
+- **Not mentioned, and others or the people were:** no hurt. He says that they deserved it, and means it. He asks as a favour.
+- **The captain credited himself alone:** a little hurt. He asks all the same.
+- **Blamed:** hurt, and he finds it hard to ask.
+
+**The moments, in order:** the letter; the place, and what he asks; his money or his doubt, whichever weighs more, or neither to a captain he does not trust; then his question put plainly, "Will you speak for me tomorrow, sir?"; then the end.
+
+**What the captain's words do:**
+
+- **Promises to recommend him:** he has the captain's word, and will go unless he is talked round to staying of his own will.
+- **Advises him to go, or to stay, for his own good:** it weighs with him by how far he trusts the captain.
+- **Asks him to stay:** it weighs too, and is no injury. He may still go.
+- **Refuses to speak for him, or orders him to stay:** the injury. Once he may be mended, by an apology or by the promise; left standing, it decides the end.
+- **Speaks of a sloop for him:** he is pleased, and does not build on it. The captain is himself newly made, and Sir Edmund would not listen.
+
+**The ends:**
+
+- **He goes, a friend:** recommended freely.
+- **He goes, cooler:** recommended, after being pressed hard to stay for the captain's own sake.
+- **He stays, gladly:** he came to it himself, with the captain's word there if he wanted it.
+- **He stays, refused:** he does his duty and no more. Regard falls, and there is a grudge.
+
+**Decided here, for the user to overrule:** a letter that credits nobody at all does not hurt him either. The admiral going out is invented and may be left without a name. His own words are read by the questions Jev already has, changed only where they
+name the flagship; no paid run is made for it without the user's word, and until then the written sayings stand.
 
 ## Decided by the user since (2026-12-23)
 
@@ -106,5 +149,5 @@ machinery that branch made (the talk opened from the career, his going, the man 
 
 ## Questions for the user
 
-1. When the letter does not name him, is there a talk?
+1. When the letter does not name him, is there a talk? **Yes, always** (2026-12-24).
 2. Is Mr Ashby seen in his chair, or is it left empty? (The user wishes to talk this over.)

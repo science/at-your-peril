@@ -14,17 +14,30 @@
 import { choice, yesNo, type Answers, type Ask } from "../core/questions.ts";
 import type { Career } from "./career.ts";
 import type { Effect } from "./scenes.ts";
-import {
-  AGAIN, ANSWERS, COMING_TO_IT, arriving, asksFor, ENDS, HARBOUR, LOAN, letsOut, MOMENTS, PARDON, PLACE, pullsAt, PUTS_IT_AGAIN, REPLIES, SAID_AGAIN, SOONER, stepGranted, thingsAt,
-  type Act, type End, type InLetter, type Spring, type MomentId, type Pulls, type Push, type Saying, type TalkReading, type TalkState, type Thing, type Topic,
-} from "./talk-words.ts";
+import * as OCTOBER from "./inn-words.ts";
+import * as JANUARY from "./talk-words.ts";
+import type { Act, End, InLetter, MomentId, Pulls, Push, Saying, Spring, TalkReading, TalkState, Thing, Topic } from "./talk-words.ts";
 
-export type Lean = Record<Exclude<End, "hurt">, number>;
+/** What a set of words must have for a talk to be made of it. */
+type EndWords = (typeof JANUARY.ENDS)["stay"];
+export type TalkWords = Pick<typeof JANUARY, "AGAIN" | "ANSWERS" | "arriving" | "asksFor" | "HARBOUR" | "letsOut" | "MOMENTS" | "PARDON" | "pullsAt" | "PUTS_IT_AGAIN" | "REPLIES" | "SAID_AGAIN" | "SOONER" | "stepGranted" | "thingsAt"> & {
+  PLACE: string; COMING_TO_IT: (s: TalkState) => string; ENDS: Partial<Record<End, EndWords>>; LOAN: Partial<Record<End, string>>;
+  /** What a set may have of its own: the hour it is all the while; the end at which the flagship sails; what the reader is told the matter is; what he asks at the last; which way the captain's word would send him; and how it ends. */
+  HOUR?: "dusk"; SAILS?: End | null; MATTER?: (ship: string) => string; LASTLY_ASKS?: (t: Talk) => MomentId; WORD_FOR?: Push; settles?: (t: Talk) => End;
+};
+/** The talks there are, by what is saved with one: the inn on the night she is home (T210); his own ship or the flagship, for later in the game (T200). */
+const SETS = { october: OCTOBER, january: JANUARY } satisfies Record<string, TalkWords>;
+export type TalkSet = keyof typeof SETS;
+const wordsOf = (t: { set: TalkSet }): TalkWords => SETS[t.set];
+
+export type Lean = Record<Exclude<End, "hurt" | "cool">, number>;
 /** Who speaks: nobody, for what the room does. */
 export type Who = "" | "You" | "Mr Ashby";
 export interface Line { who: Who; words: string; }
 
 export interface Talk {
+  /** Which talk it is. */
+  set: TalkSet;
   ship: string;
   letter: InLetter;
   /** The captain asked for his step in that letter, and how it was answered. */
@@ -49,6 +62,12 @@ export interface Talk {
   /** He has been offered money; he has been asked to stay, and has answered. */
   lent: boolean;
   begged: boolean;
+  /** How often he has been asked to stay; he has been refused what he asked, and it stands; it was refused him once. */
+  pleas: number;
+  refused: boolean;
+  refusedOnce: boolean;
+  /** His pardon has been asked for the refusal. */
+  mended?: boolean;
   /** He has put his last question a second time. */
   putAgain: boolean;
   drank: boolean;
@@ -90,8 +109,8 @@ const LASTLY = 2;
 const LAST: readonly MomentId[] = ["word", "opinion", "time"];
 
 const clampTrust = (n: number) => Math.max(-3, Math.min(3, n));
-const wronged = (t: Talk) => (t.letter === "leftout" || t.letter === "blamed") && !t.owned;
-const stateOf = (t: Talk): TalkState => ({ letter: t.letter, spring: t.spring, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed, fit: t.fit, sent: t.pushed.flag > 0, untold: t.at === "letter", owned: t.owned, joked: t.joked });
+const wronged = (t: Talk) => ["leftout", "blamed", "alone"].includes(t.letter) && !t.owned;
+const stateOf = (t: Talk): TalkState => ({ letter: t.letter, spring: t.spring, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed, fit: t.fit, sent: t.pushed.flag > 0, untold: t.at === "letter", owned: t.owned, joked: t.joked, refused: t.refused, refusedOnce: t.refusedOnce });
 
 /** What he will do if it is left there. Nobody pushing him, his own pulls decide. */
 export function settles(t: Talk): End {
@@ -110,14 +129,16 @@ export function settles(t: Talk): End {
 
 // ── How it goes ──────────────────────────────────────────────────────────────
 
-export function startTalk(career: Career, o: { letter: InLetter; killed?: number; spring?: Spring }): Talk {
+export function startTalk(career: Career, o: { letter: InLetter; killed?: number; spring?: Spring; set?: TalkSet }): Talk {
   const regard = career.people.find((p) => p.role === "first-lieutenant")?.regard ?? 0;
+  const set = o.set ?? "january", words = wordsOf({ set });
   const t: Talk = {
-    ship: career.ship.name, letter: o.letter, ...(o.spring ? { spring: o.spring } : {}), killed: o.killed ?? 0, granted: stepGranted(career),
-    pulls: pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, joked: false, lent: false, begged: false, putAgain: false, drank: false,
+    set,
+    ship: career.ship.name, letter: o.letter, ...(o.spring ? { spring: o.spring } : {}), killed: o.killed ?? 0, granted: words.stepGranted(career),
+    pulls: words.pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, joked: false, lent: false, begged: false, pleas: 0, refused: false, refusedOnce: false, putAgain: false, drank: false,
     at: "letter", gone: [], offered: [], asked: 0, topics: [], exchanges: 0, pardons: 0, now: [], log: [], heard: "",
   };
-  t.now = arriving(stateOf(t)).map((words) => ({ who: "", words }));
+  t.now = words.arriving(stateOf(t)).map((words) => ({ who: "", words }));
   come(t, "letter");
   t.heard = spoken(t);
   return t;
@@ -140,7 +161,7 @@ export function saying(before: Talk, r: TalkReading, words: string, also?: Topic
   t.log.push(...t.now, { who: "You", words });
   t.now = [];
   t.exchanges++;
-  if ((r.act === "asks" || (r.act === "puts-off" && r.push === "none" && t.at === "opinion")) && PUTS_IT_AGAIN[t.at] && !t.putAgain) putAgain(t, r);
+  if ((r.act === "asks" || (r.act === "puts-off" && r.push === "none" && t.at === "opinion")) && wordsOf(t).PUTS_IT_AGAIN[t.at] && !t.putAgain) putAgain(t, r);
   else if (r.act === "asks") asked(t, r.about);
   else if (r.act === "praises" && wronged(t) && !t.gone.includes("caught") && t.at !== "caught" && t.exchanges < MOST) {
     t.pulls.trust = clampTrust(t.pulls.trust - 1);
@@ -163,7 +184,7 @@ export function saying(before: Talk, r: TalkReading, words: string, also?: Topic
 /** What was asked along with something weightier: a line, if there is one he has not used, and it is not what he is just coming to. */
 function inPassing(t: Talk, about: Topic): void {
   if (about === "other" || (t.at === "letter" && ["offer", "leaning", "pendarves"].includes(about))) return;
-  const s = stateOf(t), words = [t.topics.includes(about) ? undefined : ANSWERS[about](s), AGAIN[about]?.(s)].find((w) => w && !saidBefore(t, w));
+  const s = stateOf(t), words = [t.topics.includes(about) ? undefined : wordsOf(t).ANSWERS[about](s), wordsOf(t).AGAIN[about]?.(s)].find((w) => w && !saidBefore(t, w));
   if (words) he(t, words);
   if (!t.topics.includes(about)) t.topics.push(about);
 }
@@ -172,8 +193,8 @@ function inPassing(t: Talk, about: Topic): void {
 function putAgain(t: Talk, r: TalkReading): void {
   t.putAgain = true;
   t.exchanges--;
-  if (r.act === "asks" && !["offer", "ready", "leaning", "admiral", "other"].includes(r.about) && !t.topics.includes(r.about)) { he(t, ANSWERS[r.about](stateOf(t))); t.topics.push(r.about); }
-  he(t, PUTS_IT_AGAIN[t.at]!);
+  if (r.act === "asks" && !["offer", "ready", "leaning", "admiral", "other"].includes(r.about) && !t.topics.includes(r.about)) { he(t, wordsOf(t).ANSWERS[r.about](stateOf(t))); t.topics.push(r.about); }
+  he(t, wordsOf(t).PUTS_IT_AGAIN[t.at]!);
 }
 
 function asked(t: Talk, about: Topic): void {
@@ -181,7 +202,7 @@ function asked(t: Talk, about: Topic): void {
   // He is asked what he came about: the offer answers it. To a man wronged by the letter it is a poor way to leave the subject.
   if (t.at === "letter" && (about === "offer" || about === "leaning" || about === "pendarves")) {
     t.pulls.trust = clampTrust(t.pulls.trust + (wronged(t) ? -0.5 : 0));
-    he(t, COMING_TO_IT(stateOf(t)));
+    he(t, wordsOf(t).COMING_TO_IT(stateOf(t)));
     return goOn(t);
   }
   t.pulls.trust = clampTrust(t.pulls.trust + TRUST.asks[0]);
@@ -189,11 +210,11 @@ function asked(t: Talk, about: Topic): void {
   const pressed = t.at === "shut" && ["leaning", "money", "ready", "offer", "other"].includes(about);
   if (t.exchanges < MOST - 1 && (pressed || (t.at === "offer" && t.pulls.trust >= 0 && (about === "money" || about === "ready")))) return leave(t, thing);
   if (t.topics.includes(about)) {
-    const again = AGAIN[about]?.(stateOf(t));
+    const again = wordsOf(t).AGAIN[about]?.(stateOf(t));
     if (again && !saidBefore(t, again)) he(t, again);
     return goOn(t);
   }
-  he(t, ANSWERS[about](stateOf(t)));
+  he(t, wordsOf(t).ANSWERS[about](stateOf(t)));
   if (about === "wine") t.drank = true;
   t.topics.push(about);
   t.asked++;
@@ -221,7 +242,12 @@ function moved(t: Talk, { act, push, about }: TalkReading, stung: boolean): void
   t.harm = Math.max(0, t.harm + (HARM[act] ?? 0));
   if (act === "jokes") t.joked = true;
   if (act === "owns" || (t.at === "caught" && act === "promises")) t.owned = true;
-  if (act === "promises" && push === "step" && t.at !== "caught") t.word = true;
+  // At his last question, to be told to go is to be told yes.
+  const to = wordsOf(t).WORD_FOR ?? "step", yes = act === "promises" || (to === "flag" && act === "advises" && t.at === "word");
+  if (yes && push === to && t.at !== "caught" && (to === "step" || about !== "money")) { t.word = true; t.refused = false; }
+  if (act === "orders") { t.refused = t.refusedOnce = true; t.mended = false; if (to === "flag") t.word = false; }
+  if (act === "owns" && t.refused) { t.refused = false; t.mended = true; }
+  if (act === "asks-to-stay") t.pleas++;
   if (act === "promises" && about === "money") t.lent = true;
   if (act === "promises" && (about === "money" || t.at === "money")) p.money = 0;
   if (push === "step" && (act === "praises" || act === "advises")) t.fit = true;
@@ -241,11 +267,11 @@ function moved(t: Talk, { act, push, about }: TalkReading, stung: boolean): void
 
 /** The first half of his reply: for what was done and the way it pushes, or plainer if he has said that already. */
 function answered(t: Talk, { act, push, about }: TalkReading, was: TalkState): void {
-  const of = REPLIES[act as Exclude<Act, "asks">], cell = (push === "none" && about === "money" ? of.money : of[push]) ?? of.none, is = stateOf(t);
+  const of = wordsOf(t).REPLIES[act as Exclude<Act, "asks">], cell = (push === "none" && about === "money" ? of.money : of[push]) ?? of.none, is = stateOf(t);
   // Asked to stay a second time he does not say again that nobody has ever asked it.
   const words = act === "asks-to-stay" && t.begged ? undefined : [cell(was), cell(is), of.none(was), of.none(is)].find((s) => !saidBefore(t, s));
   t.begged ||= act === "asks-to-stay";
-  if (!words) { const once = SAID_AGAIN[act as Exclude<Act, "asks">]; if (!saidBefore(t, once)) he(t, once); return; }
+  if (!words) { const once = wordsOf(t).SAID_AGAIN[act as Exclude<Act, "asks">]; if (!saidBefore(t, once)) he(t, once); return; }
   he(t, words);
   if (/drinks? some of his wine/.test(words)) t.drank = true;
 }
@@ -256,11 +282,11 @@ function goOn(t: Talk, slept = false): void {
   if (LAST.includes(from) || t.exchanges >= MOST || (t.harm >= HURT && t.exchanges >= LEAST)) return finish(t, slept);
   if (from === "letter" && t.exchanges < MOST - 2) return leave(t, "offer");
   if (from === "offer" && t.exchanges < MOST - 1) {
-    const next = letsOut(t.pulls);
+    const next = wordsOf(t).letsOut(t.pulls);
     if (next !== "shut") harbour(t);
     return leave(t, next);
   }
-  const last = t.told ? "time" : t.word ? (t.pulls.doubt > 0 && t.pulls.trust >= 0 ? "opinion" : "time") : asksFor(t.pulls, t.lean);
+  const last = wordsOf(t).LASTLY_ASKS?.(t) ?? (t.told ? "time" : t.word ? (t.pulls.doubt > 0 && t.pulls.trust >= 0 ? "opinion" : "time") : wordsOf(t).asksFor(t.pulls, t.lean));
   if (last !== "time") harbour(t);
   leave(t, last);
 }
@@ -271,7 +297,7 @@ function leave(t: Talk, next: MomentId): void {
 }
 
 function come(t: Talk, at: MomentId): void {
-  const s = stateOf(t), m = MOMENTS[at];
+  const s = stateOf(t), m = wordsOf(t).MOMENTS[at];
   t.at = at;
   t.asked = 0;
   he(t, ...m.lines(s));
@@ -280,20 +306,20 @@ function come(t: Talk, at: MomentId): void {
 
 /** The harbour goes on with its own affairs between the halves, a line for each hour of the talk. */
 function harbour(t: Talk): void {
-  const words = HARBOUR[t.exchanges - 2];
+  const words = wordsOf(t).HARBOUR[t.exchanges - 2];
   if (words && t.harm === 0) t.now.push({ who: "", words });
 }
 
 /** `slept`: the captain has just given him until Saturday. */
 function finish(t: Talk, slept = false): void {
   t.gone.push(...(t.at === "caught" ? [t.broken!, t.at] : [t.at]));
-  t.end = settles(t);
+  t.end = (wordsOf(t).settles ?? settles)(t);
   t.offered = [];
-  he(t, ...(slept ? [SOONER] : []), ...ENDS[t.end].lines(stateOf(t)));
+  he(t, ...(slept ? [wordsOf(t).SOONER] : []), ...wordsOf(t).ENDS[t.end]!.lines(stateOf(t)));
 }
 
 /** What the end writes to the career; nothing until it has come. */
-export const talkEffects = (t: Talk): Effect[] => (t.end ? ENDS[t.end].effects(t.granted) : []);
+export const talkEffects = (t: Talk): Effect[] => (t.end ? wordsOf(t).ENDS[t.end]!.effects(t.granted) : []);
 
 // ── What is shown ────────────────────────────────────────────────────────────
 
@@ -320,15 +346,15 @@ export interface TalkFrame {
 export function talkFrame(t: Talk): TalkFrame {
   const s = stateOf(t), words = (room: boolean) => t.now.filter((l) => (l.who === "") === room).map((l) => l.words);
   return {
-    beat: t.end ? "done" : t.at, place: PLACE, where: "inn", hour: t.exchanges >= LEAST - 1 ? "dusk" : t.exchanges === LEAST - 2 ? "evening" : "day",
-    harbour: t.end === "flag" ? "flagship-sailing" : "flagship-lying", speaker: "Mr Ashby",
-    lines: [...words(true), ...afterwards(t)], said: words(false), log: t.log, things: thingsAt(s, t.at === "offer" || t.gone.includes("offer"), t.exchanges >= LEAST - 1, t.end),
+    beat: t.end ? "done" : t.at, place: wordsOf(t).PLACE, where: "inn", hour: wordsOf(t).HOUR ?? (t.exchanges >= LEAST - 1 ? "dusk" : t.exchanges === LEAST - 2 ? "evening" : "day"),
+    harbour: t.end && t.end === (wordsOf(t).SAILS === undefined ? "flag" : wordsOf(t).SAILS) ? "flagship-sailing" : "flagship-lying", speaker: "Mr Ashby",
+    lines: [...words(true), ...afterwards(t)], said: words(false), log: t.log, things: wordsOf(t).thingsAt(s, t.at === "offer" || t.gone.includes("offer"), t.exchanges >= LEAST - 1, t.end),
     ...(t.end ? { end: t.end } : { own: true as const, choices: t.offered.map((o) => o.words) }),
   };
 }
 
 /** What came of it, told when it is over. */
-export const afterwards = (t: Talk): string[] => (t.end ? [...ENDS[t.end].after(stateOf(t), t.granted), ...(t.lent ? [LOAN[t.end]] : [])] : []);
+export const afterwards = (t: Talk): string[] => (t.end ? [...wordsOf(t).ENDS[t.end]!.after(stateOf(t), t.granted), ...(t.lent ? [wordsOf(t).LOAN[t.end]!] : [])] : []);
 
 // ── The captain's own words ──────────────────────────────────────────────────
 
@@ -365,7 +391,7 @@ export async function hear(t: Talk, words: string, reader: TalkReader): Promise<
   if (!r) return null;
   if (FENCED.test(text) && (!r.sure || SLIGHT.includes(r.reading.act))) return saying(t, { act: "puts-off", push: "none", about: "other" }, text);
   if (r.sure || t.pardons >= 2) return saying(t, r.reading, text);
-  return { ...t, log: [...t.log, ...t.now, { who: "You", words: text }], now: [{ who: "Mr Ashby", words: PARDON[t.pardons]! }], pardons: t.pardons + 1 };
+  return { ...t, log: [...t.log, ...t.now, { who: "You", words: text }], now: [{ who: "Mr Ashby", words: wordsOf(t).PARDON[t.pardons]! }], pardons: t.pardons + 1 };
 }
 
 /** What is asked about the captain's words. The wording is the one tried (docs/review/jev-letter-trial), changed a little on 2026-12-23 and all 52 lines asked again: a word changed is a new trial. */
@@ -414,7 +440,7 @@ export const TALK_QUESTIONS = {
 
 /** What is sent with the questions: the matter, his last words and the captain's. */
 export const talkAbout = (t: Talk, words: string) => ({
-  the_matter: `Mr Ashby is first lieutenant of the ${t.ship}. Captain Pendarves has offered him a place in the Ramillies, Admiral Lydford's flagship. He is talking of it with his own captain, at an inn.`,
+  the_matter: wordsOf(t).MATTER?.(t.ship) ?? `Mr Ashby is first lieutenant of the ${t.ship}. Captain Pendarves has offered him a place in the Ramillies, Admiral Lydford's flagship. He is talking of it with his own captain, at an inn.`,
   mr_ashby_said: t.heard, captain_answers: words,
 });
 

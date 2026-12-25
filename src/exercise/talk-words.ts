@@ -15,12 +15,16 @@ import type { Effect } from "./scenes.ts";
 export type { Spring };
 
 /** How the captain's letter of the first command spoke of him. */
-export type InLetter = "praised" | "named" | "leftout" | "blamed" | "unprinted";
+export type InLetter = "praised" | "named" | "leftout" | "blamed" | "unprinted"
+  /** Not named, and somebody else was credited; or nobody but the captain himself (inn-words.ts, which tells them apart). */
+  | "others" | "alone";
 export type Act = "asks" | "advises" | "promises" | "asks-to-stay" | "orders" | "puts-off" | "praises" | "takes-back" | "owns" | "criticises" | "threatens" | "jokes" | "off-subject";
 /** Which way what was said would send him. */
 export type Push = "step" | "flag" | "stay" | "none";
 export type Topic = "letter" | "offer" | "pendarves" | "money" | "ready" | "leaning" | "ship" | "lisle" | "dead" | "admiral" | "harbour" | "captain" | "wine" | "mother" | "other";
-export type End = "step" | "stay" | "flag" | "hurt";
+export type End = "step" | "stay" | "flag" | "hurt"
+  /** He goes, and is the cooler for how it was done (inn-words.ts). */
+  | "cool";
 export type MomentId = "letter" | "offer" | "money" | "doubt" | "shut" | "caught" | "word" | "opinion" | "time";
 
 export interface TalkReading { act: Act; push: Push; about: Topic; }
@@ -38,6 +42,8 @@ export interface TalkState {
   drank?: boolean; word?: boolean; brushed?: boolean;
   /** He has been told that he is fit for a ship; he was told, before now, to take the flagship. */
   fit?: boolean; sent?: boolean;
+  /** He asked, and was refused, and it stands; or it was refused him once. */
+  refused?: boolean; refusedOnce?: boolean;
 }
 
 const by = (s: TalkState, trusting: string, wary: string) => (s.trust >= 0 ? trusting : wary);
@@ -66,6 +72,8 @@ export const MOMENTS: Record<MomentId, Moment> = {
       praised: ["\"My mother has your letter, sir. The one in the Gazette. She has had it framed.\" He moves his glass an inch. \"I told her it was only a newspaper. She said it was not the newspaper she was framing.\""],
       named: ["\"I never thanked you for the letter, sir. October's. My name was in it, and spelt right.\" He moves his glass an inch. \"My mother asks what it was I did. I said it did not say.\""],
       leftout: ["\"I read your letter in October, sir. In the Gazette. We all did.\" He moves his glass an inch. \"It was a very clear account.\""],
+      others: ["\"I read your letter in October, sir. In the Gazette. We all did.\" He moves his glass an inch. \"It was a very clear account.\""],
+      alone: ["\"I read your letter in October, sir. In the Gazette. We all did.\" He moves his glass an inch. \"It was a very clear account.\""],
       blamed: ["\"I read your letter in October, sir.\" He moves his glass an inch, and then moves it back. \"I kept the log that day. So I knew the passage you meant.\""],
       unprinted: ["\"It was a pity about October, sir. The letter.\" He moves his glass an inch. \"The people looked for it in the Gazette for a month. I had to tell them how the thing is done, and that it was not going to be.\""],
     })[s.letter], ...(s.spring ? [`"And you asked Sir Edmund for a step for me, sir, in the same letter.${s.letter === "unprinted" ? "" : " The Gazette leaves that sort of thing out."} Mr Kitto told me, and has asked me not to know it. ${s.spring === "sent" ? "My name went up to their Lordships in May. I believe it is still going up." : "Sir Edmund wanted something to ask it on. I have been looking out for something ever since."}"`] : [])],
@@ -281,7 +289,7 @@ export function thingsAt(s: TalkState, offered: boolean, lit: boolean, end?: End
 
 // ── The ends ─────────────────────────────────────────────────────────────────
 
-export const ENDS: Record<End, { lines: (s: TalkState) => string[]; after: (s: TalkState, granted: boolean) => string[]; effects: (granted: boolean) => Effect[] }> = {
+export const ENDS: Record<Exclude<End, "cool">, { lines: (s: TalkState) => string[]; after: (s: TalkState, granted: boolean) => string[]; effects: (granted: boolean) => Effect[] }> = {
   step: {
     lines: (s) => [
       `Mr Ashby takes Captain Pendarves's letter, and looks at both sides of it, and puts it in the dish of the candlestick, where the girl will find it. "I will stop where I am, sir, until there is a ship," he says. "I should like it to be a small one. I should like it to be a good deal like the ${s.ship}." He ${wine(s)}.`,
@@ -341,7 +349,7 @@ export const ENDS: Record<End, { lines: (s: TalkState) => string[]; after: (s: T
 export const SOONER = "Mr Ashby makes up his mind in about a minute, while the flagship's bell is striking.";
 
 /** What became of the money the captain offered him. */
-export const LOAN: Record<End, string> = {
+export const LOAN: Record<Exclude<End, "cool">, string> = {
   step: "As to the money, he has made you out a receipt for it, to be signed on the day he has a ship. He has put in the interest, which you had not asked for.",
   stay: "He would not take the money, since he was not going anywhere. He has thanked you for it twice, and has stopped doing sums on the backs of letters.",
   flag: "He took the money, and left you a receipt for it with the interest worked out, which you had not asked for.",
@@ -354,7 +362,7 @@ export interface Pulls { ambition: number; loyalty: number; doubt: number; money
 
 /** How he comes to the table: by the letter, and by how he stood with the captain already (ESTIMATE, to tune in play). */
 export function pullsAt(letter: InLetter, regard: number): Pulls {
-  const l = { praised: [1, 1], named: [0, 0], leftout: [-1, -1], blamed: [-2, -1], unprinted: [0, 0] }[letter] as [number, number];
+  const l = { praised: [1, 1], named: [0, 0], leftout: [-1, -1], blamed: [-2, -1], unprinted: [0, 0], others: [-1, -1], alone: [-1, -1] }[letter] as [number, number];
   const r = Math.max(-2, Math.min(2, regard));
   return { ambition: 2, loyalty: Math.max(0, 1 + l[1] + r), doubt: letter === "praised" ? 1 : 2, money: 2, trust: Math.max(-3, Math.min(3, l[0] + r)) };
 }
@@ -362,7 +370,7 @@ export function pullsAt(letter: InLetter, regard: number): Pulls {
 /** The moment he lets something out, by what weighs most and whether he trusts the captain with it. */
 export const letsOut = (p: Pulls): MomentId => (p.trust < 0 ? "shut" : p.doubt >= p.money ? "doubt" : "money");
 /** What he asks for at the last: the captain's word if he is thinking of a ship, an opinion if he doubts himself, or time. */
-export const asksFor = (p: Pulls, lean: Record<Exclude<End, "hurt">, number>): MomentId => (p.trust < 0 ? "time" : lean.step > 0 ? "word" : p.doubt > 0 ? "opinion" : "time");
+export const asksFor = (p: Pulls, lean: Record<Exclude<End, "hurt" | "cool">, number>): MomentId => (p.trust < 0 ? "time" : lean.step > 0 ? "word" : p.doubt > 0 ? "opinion" : "time");
 
 /** Whether his step comes at once: Sir Edmund must think well of the captain. */
 export const stepGranted = (c: Career): boolean => (c.ashore.find((p) => p.id === "carrow")?.regard ?? 0) >= 1;

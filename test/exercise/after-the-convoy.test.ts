@@ -24,14 +24,14 @@ const visit = (c: Career, act: string) => { let p = beginIn(BOOKS.flagship!, c),
 describe("the days after the convoy", () => {
   it("the admiral comes before the Gazette, the prize agent and the yard; but after the court, for a captain who lost his ship", () => {
     const next = MISSIONS["first-command"].route("gazetted").next;
-    expect(next.slice(0, 3)).toEqual(["flagship", "letters", "dockyard"]);
+    expect(next.slice(0, 4)).toEqual(["inn", "flagship", "letters", "dockyard"]);
     expect(MISSIONS["first-command"].route("lost").next.slice(0, 3)).toEqual(["letters", "flagship", "dockyard"]);
   });
 
   it("an older save that has yet to come to any of them is put in the new order, and one in the middle of them goes on as it was", () => {
     const c = recordOutcome(c0, "first-command", "gazetted", {});
     const old = (path: Career["path"]) => migrateCareer(JSON.parse(JSON.stringify({ ...c, path }))).path;
-    expect(old(["letters", "dockyard", "flagship", "jersey"])).toEqual(["flagship", "letters", "dockyard", "jersey"]);
+    expect(old(["letters", "dockyard", "flagship", "jersey"])).toEqual(["inn", "flagship", "letters", "dockyard", "jersey"]);
     expect(old(["dockyard", "flagship", "jersey"])).toEqual(["dockyard", "flagship", "jersey"]);
   });
 

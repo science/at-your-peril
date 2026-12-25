@@ -51,12 +51,22 @@ export function openTalk(args: string[]): TalkAt {
 
 const NOBODY = readerOf(askNobody);
 
+const UNREAD = "Your own words cannot be read without a key. What is written there may still be said.";
+/** One of the written sayings, by its number; without anybody to read them, nothing else can be taken. */
+export function chosen({ talk }: TalkAt, line: string): TalkAt {
+  const s = line.trim(), n = talk.offered.length, k = Number(s);
+  // An empty line shows him again where it stands.
+  if (!s) return { talk };
+  if (!/^\d+$/.test(s)) return { talk, stop: UNREAD };
+  return k >= 1 && k <= n ? { talk: choose(talk, k - 1) } : { talk, stop: `Say ${n === 3 ? "1, 2 or 3" : "1 or 2"}, or your own words.` };
+}
+
 /** One line from the captain. */
 export async function step({ talk }: TalkAt, line: string, reader: TalkReader = NOBODY): Promise<TalkAt> {
-  const s = line.trim(), n = talk.offered.length;
-  if (/^\d+$/.test(s)) return Number(s) >= 1 && Number(s) <= n ? { talk: choose(talk, Number(s) - 1) } : { talk, stop: `Say ${n === 3 ? "1, 2 or 3" : "1 or 2"}, or your own words.` };
+  const s = line.trim();
+  if (/^\d+$/.test(s)) return chosen({ talk }, s);
   const next = await hear(talk, s.replace(/^=/, ""), reader);
-  return next ? { talk: next } : { talk, stop: reader === NOBODY ? "Your own words cannot be read without a key. What is written there may still be said." : "Your own words could not be read just now. Say it again, or take what is written there." };
+  return next ? { talk: next } : { talk, stop: reader === NOBODY ? UNREAD : "Your own words could not be read just now. Say it again, or take what is written there." };
 }
 
 export const frameLine = (s: TalkAt): string => JSON.stringify({ ...talkFrame(s.talk), ...(s.stop ? { stop: s.stop } : {}) });

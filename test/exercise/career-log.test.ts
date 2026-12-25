@@ -4,6 +4,8 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { innOpened, innWritten } from "../../src/exercise/inn.ts";
+import { choose } from "../../src/exercise/talk.ts";
 import { acquaintance, CAREER_VERSION, migrateCareer, newCareer, personIn, type Background, type Career } from "../../src/exercise/career.ts";
 import { because, faultsIn, knownTo } from "../../src/exercise/career-log.ts";
 import { SCENES } from "../../src/exercise/interlude.ts";
@@ -25,6 +27,7 @@ function played(bg: Background, outcome: Outcome, n: number): Career {
   let c = recordOutcome(newCareer("Thomas Hale", bg), "first-command", outcome, { heavyLoss: n === 1 });
   while (c.path.length) {
     const step = c.path[0]!;
+    if (step === "inn") { let t = innOpened(c); while (!t.end) t = choose(t, Math.min(n, t.offered.length - 1)); c = innWritten({ ...c, talk: t }); continue; }
     if (!isMission(step)) {
       for (const b of SCENES[step](c).beats) if (b.choices) { const ch = b.choices[Math.min(n, b.choices.length - 1)]!; c = applyEffects(c, ch.effects, step, { kind: "choice", choice: { moment: b.title, taken: ch.label } }); }
       c = { ...c, path: c.path.slice(1) };

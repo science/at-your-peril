@@ -11,7 +11,9 @@ export type MissionId = "first-command" | "a-particular-service";
 export type SceneId = "letters" | "dockyard" | "flagship" | "jersey" | "passengers" | "council" | "service-close" | "carrow-answer" | "gold-lost";
 
 /** A step of the career: a mission or a scene. */
-export type StepId = MissionId | SceneId;
+export type StepId = MissionId | SceneId | Inn;
+/** Mr Ashby at the inn, the night she is home (inn.ts): a talk, and not a scene of pages (T210). */
+export type Inn = "inn";
 
 /**
  * How a mission came out. The first command's (the-career-frame.md, "The mission graph"): distinguished,
@@ -41,10 +43,10 @@ export interface Mission {
 /** Mission 2's opening scenes (T84): Jersey, the passengers, and the council on the pilot and the night. */
 export const BEFORE_SERVICE: StepId[] = ["jersey", "passengers", "council"];
 /**
- * What follows the first command: Sir Edmund the day after she is home (calendar.ts), then the Gazette and the prize agent, the yard, and mission 2. A captain who lost
+ * What follows the first command: Mr Ashby at the inn the night she is home, Sir Edmund the day after (calendar.ts), then the Gazette and the prize agent, the yard, and mission 2. A captain who lost
  * his ship is told of the court and of her being given back to him ("letters") before the admiral sends for him.
  */
-const afterFirst = (o: Outcome): StepId[] => [...(o === "lost" ? ["letters", "flagship"] as const : ["flagship", "letters"] as const), "dockyard", ...BEFORE_SERVICE, "a-particular-service"];
+const afterFirst = (o: Outcome): StepId[] => [...(o === "lost" ? ["letters", "flagship"] as const : ["inn", "flagship", "letters"] as const), "dockyard", ...BEFORE_SERVICE, "a-particular-service"];
 
 export const MISSIONS: Record<MissionId, Mission> = {
   "first-command": {

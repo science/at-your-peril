@@ -11,6 +11,9 @@ import { introPages, wrap } from "../exercise/intro.ts";
 import { MISSIONS, isMission, type MissionId } from "../exercise/missions.ts";
 import { applyEffects, type Beat } from "../exercise/scenes.ts";
 import { eveningKept, eveningOpened, eveningText, heard, playEvening, sayEvening, toAsk, typed, type Evening } from "../exercise/evening.ts";
+import { innOpened, innWritten } from "../exercise/inn.ts";
+import { readerOf } from "../exercise/talk.ts";
+import { asText, chosen, step, type TalkAt } from "./talk.ts";
 import { askNobody, type Ask } from "../core/questions.ts";
 import { SCENES } from "../exercise/interlude.ts";
 import { BOOKS } from "../exercise/books/index.ts";
@@ -43,6 +46,8 @@ type Stage =
   | { kind: "week"; flow: WeekFlow }
   /** The evening after the first command: his letter to the admiral, and the answer (evening.ts; T200, W4). */
   | { kind: "evening"; evening: Evening }
+  /** Mr Ashby at the inn (inn.ts, T210): the talk is kept in the career. */
+  | { kind: "talk" }
   /** The boat capsized on the 28th (T170): the night again, or the service let fail (T175). */
   | { kind: "capsized" }
   | { kind: "done" };
@@ -196,6 +201,11 @@ function proceed(f: CareerFlow): FlowResult {
   }
   const head = c.path[0];
   if (!head) { f.stage = { kind: "done" }; return { lines: ["", "There is no more of the career yet."], then: MENU }; }
+  if (head === "inn") {
+    f.stage = { kind: "talk" };
+    if (!c.talk) keep(f, { ...c, talk: innOpened(c) });
+    return { lines: talkLines(f, { talk: f.career!.talk! }) };
+  }
   if (isMission(head)) {
     const m = MISSIONS[head], r = c.missions[head];
     if (!m.level) {
@@ -254,9 +264,28 @@ function eveningOn(f: CareerFlow, e: Evening): FlowResult {
   return { ...next, lines: ["", ...eveningText(e), ...next.lines] };
 }
 
+/** The talk as it stands, and what he may type. */
+function talkLines(f: CareerFlow, s: TalkAt): string[] {
+  const n = s.talk.offered.length;
+  return ["", ...asText(s), ...(s.talk.end ? [] : ["", ...wrap(f.own ? `(1 to ${n}, or say it in your own words, which are sent to Jev to be read; papers to read your papers.)`
+    : `(Choose 1 to ${n}; papers to read your papers. Your own words need a key for Jev: help letter.)`)])];
+}
+
+/** The talk moved on by a line, and kept; once it is over its end is written into the career, and the next step begun. */
+function talkOn(f: CareerFlow, s: TalkAt): FlowResult {
+  const lines = talkLines(f, s);
+  if (s.stop) return { lines };
+  keep(f, { ...f.career!, talk: s.talk });
+  if (!s.talk.end) return { lines };
+  keep(f, innWritten(f.career!));
+  const next = proceed(f);
+  return { ...next, lines: [...lines, ...next.lines] };
+}
+
 /** One line typed, with whoever is to be asked asked (Jev, of what the captain writes himself): what the terminal calls. */
 export async function flowSaid(f: CareerFlow, line: string, ask: Ask = askNobody): Promise<FlowResult> {
   const st = f.stage;
+  if (st.kind === "talk" && !isPapers(f, line)) return talkOn(f, await step({ talk: f.career!.talk! }, line, ...(f.own ? [readerOf(ask)] : [])));
   if (st.kind !== "evening" || isPapers(f, line)) return flowLine(f, line);
   return eveningOn(f, await playEvening(st.evening, typed(st.evening, line), ask));
 }
@@ -301,6 +330,9 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       while (toAsk(e)) e = heard(e, null);
       return eveningOn(f, e);
     }
+    // His own words wait on somebody to read them (flowSaid): here only the written sayings are taken.
+    case "talk":
+      return talkOn(f, chosen({ talk: f.career!.talk! }, line));
     case "capsized": {
       const k = pick(said, 2);
       if (k === null) return { lines: ["(Choose 1 or 2.)"] };

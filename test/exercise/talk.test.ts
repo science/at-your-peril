@@ -137,7 +137,7 @@ describe("how the talk goes", () => {
     const lend = reads("promises", "flag", "money");
     const t = after(talk("praised"), jest, jest, lend, jest, jest, jest, jest);
     expect(t.end).toBeDefined();
-    expect(talkFrame(t).lines).toContain(LOAN[t.end!]);
+    expect(talkFrame(t).lines).toContain(LOAN[t.end as "stay"]);
     expect(talkFrame(after(talk("praised"), jest, jest, jest, jest, jest, jest, jest)).lines.join()).not.toMatch(/the money/);
   });
 

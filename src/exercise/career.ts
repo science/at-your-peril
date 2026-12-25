@@ -22,6 +22,8 @@ import type { Expended } from "../orders/expended.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import type { Choice, Week } from "./week.ts";
 import type { Evening } from "./evening.ts";
+import type { Talk } from "./talk.ts";
+import type { End } from "./talk-words.ts";
 import type { LetterReading } from "./letter-words.ts";
 import { emptyLog, happened, moveRegard, openLog, type CareerLog } from "./career-log.ts";
 
@@ -207,6 +209,9 @@ export interface Career {
   evening?: Omit<Evening, "career">;
   /** How that letter was read, kept with it and never asked again, and whether the Gazette printed it (letter-words.ts). */
   firstLetter?: { reading: LetterReading; printed: "whole" | "cut" | "not"; /** What the ship made of it when the Gazette came aboard, told in the scene after the admiral's. */ aboard?: string[] };
+  /** Mr Ashby's talk at the inn while it is going on (inn.ts), and how it ended. */
+  talk?: Talk;
+  ashby?: End;
   missions: Partial<Record<MissionId, MissionRecord>>;
   /** The steps still before him, in order; the head is where the career stands. Empty when it has ended. */
   path: StepId[];
@@ -424,9 +429,9 @@ export function migrateCareer(raw: unknown): Career {
   if (typeof c.name !== "string" || !c.ship || !Array.isArray(c.people)) throw new Error("a career save missing its name, ship or people");
   if (c.version === 1) return withLog(withBook(fromVersion1(raw as Record<string, unknown>)));
   if (c.version === 2) return withLog(withBook(fromVersion2(raw as Record<string, unknown>)));
-  if (c.version === 3) return withLog(withCarrowAnswer(withServiceScenes(withAdmiralFirst(withBook(c as Career)))));
+  if (c.version === 3) return withLog(withInn(withCarrowAnswer(withServiceScenes(withAdmiralFirst(withBook(c as Career))))));
   if (c.version !== CAREER_VERSION) throw new Error(`a career save of version ${String(c.version)}, not ${CAREER_VERSION}`);
-  return withCarrowAnswer(withServiceScenes(withAdmiralFirst(withBook(c as Career))));
+  return withInn(withCarrowAnswer(withServiceScenes(withAdmiralFirst(withBook(c as Career)))));
 }
 
 /**
@@ -491,6 +496,11 @@ function withCarrowAnswer(c: Career): Career {
 function withAdmiralFirst(c: Career): Career {
   const [a, b, d, ...then] = c.path;
   return a === "letters" && b === "dockyard" && d === "flagship" && c.missions["first-command"]?.outcome !== "lost" ? { ...c, path: ["flagship", "letters", "dockyard", ...then] } : c;
+}
+
+/** A career saved waiting to see Sir Edmund before Mr Ashby came to the inn (T210) is given it, on the night before. */
+function withInn(c: Career): Career {
+  return c.path[0] === "flagship" && c.path[1] === "letters" && !c.ashby ? { ...c, path: ["inn", ...c.path] } : c;
 }
 
 /** A career saved waiting at mission 2 before its opening scenes were written (T84) is given them. */

@@ -194,8 +194,8 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
     for (const [i, line] of args.entries()) {
       out.push(`> ${line}`);
       const r = await flowSaid(flow, line, o.ask ?? askNobody);
-      // The evening is kept in the career itself, with what was read of it: opened from there, and never asked about again.
-      if (flow.stage.kind === "evening") st.flow = { open: store.load(), lines: [] };
+      // The evening, or the talk at the inn, is kept in the career itself, with what was read of it: opened from there, and never asked about again.
+      if (flow.stage.kind === "evening" || flow.stage.kind === "talk") st.flow = { open: store.load(), lines: [] };
       else st.flow!.lines.push(line);
       out.push(...follow(r, st, dir, name, store, seedFlag, draw, o));
       if (r.then) {
