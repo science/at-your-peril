@@ -232,7 +232,7 @@ export function stationLimits(world: World, v: Vessel = ours(world), course?: nu
   const keep = (p: string) => (!kept || fightingPlan(v.cls, p)) && (!captains || withinCeiling(v.cls, p, captains));
   const plans = v === ours(world) ? planSpeeds(world, floor, course, kept || captains ? keep : undefined) : null;
   const most = plans?.length ? Math.max(...plans.map((p) => p.speedKn)) : Infinity;
-  return { ceiling: kept ? fighting : ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}), ...(fighting ? { leastKn: Math.min(ACTION_WAY_KN, most) } : {}), ...(on && !foe && v === ours(world) && !enemyNear(world, v) ? { letsDraw: true as const } : {}) };
+  return { ceiling: kept ? fighting : ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}), ...(fighting ? { leastKn: Math.min(ACTION_WAY_KN, most) } : {}), ...(on && !foe && v === ours(world) && !enemyNear(world, v) ? { letsDraw: true as const } : {}), ...(v === ours(world) && world.officers.unsure?.sounding !== undefined && v.sailOrder?.id === world.officers.unsure.sounding ? { neverMore: true as const } : {}) };
 }
 
 /** An armed enemy in sight within this (m), he keeps way on the ship: she would be in gunshot in the time it takes to get it on again. ESTIMATE. */

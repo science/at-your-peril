@@ -33,12 +33,13 @@ describe("the landing's written orders", () => {
 });
 
 describe("the first lieutenant's reminder", () => {
-  it("comes when the aim has stood twenty minutes with no order from the captain, and again twenty minutes after", () => {
+  it("comes when the aim has stood twenty minutes with no order from the captain, and again forty minutes after: each repeat waits twice as long (T218)", () => {
     const w = landingLevel(6);
     const early = reminders(run(w, REMIND_AFTER - 60));
     expect(early).toEqual([]);
     const later = reminders(run(w, 2 * REMIND_AFTER));
-    expect(later.length).toBe(2);
+    expect(later.length).toBe(1);
+    expect(reminders(run(w, REMIND_AFTER)).length).toBe(1);
     expect(later[0]!.significance).toBe(2);
     expect(describeEvent(later[0]!, w)).toMatch(/^First lieutenant: .*cove/);
   });

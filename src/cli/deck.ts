@@ -1179,7 +1179,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     const seen = offerSurfCounsel(world, order);
     if (seen) return [...seen.map((e) => describeEvent(e, world)!), `First lieutenant: ${inquiryWords(world.officers.inquiry!, world)}`];
   }
-  if (order.kind === "land" && offerToWaitForLight(world, order)) return [`First lieutenant: ${inquiryWords(world.officers.inquiry!, world)}`];
+  if ((order.kind === "land" || order.kind === "take-off") && offerToWaitForLight(world, order)) return [`First lieutenant: ${inquiryWords(world.officers.inquiry!, world)}`];
   if (order.kind === "land" || order.kind === "take-off") return [landAnswer(world, order.kind, order.boat, order.party, order.place)];
   if (order.kind === "gun") return [signalGunAnswer(world, order.to)];
   if (order.kind === "repair") return repairDeckAnswer(world, order);
@@ -1686,6 +1686,13 @@ function landAnswer(world: World, how: "land" | "take-off", named: string, party
         : `Take off ${party.name} from ${place.name}, aye aye, sir. I'll hoist out the ${name}: ${officer} will go for them ${when}.${waitsForWay(world)}${surfWarning(world)}`;
     }
   }
+  // In tow astern, or hauling alongside (T218): the order is kept till she is in her place.
+  const hauled = r.why === "away" ? hauledUp(world, boatId) : r.why === "not alongside" && me.boatRope?.vessel === boatId ? "" : null;
+  if (hauled !== null) {
+    me.boats.landAfter = { boat: boatId, how, party: party.id, place: place.id };
+    const go = how === "land" ? `Land ${party.name} at ${place.name}, aye aye, sir. ${officer} will take them in` : `Take off ${party.name} from ${place.name}, aye aye, sir. ${officer} will go for them`;
+    return `${go} as soon as the ${name}'s alongside.${hauled}${surfWarning(world)}`;
+  }
   switch (r.why) {
     case "not afloat": return `The ${name}'s on the booms, sir: she must be hoisted out first.`;
     case "not alongside": return `The ${name} must be alongside to take them in, sir.`;
@@ -1694,6 +1701,15 @@ function landAnswer(world: World, how: "land" | "take-off", named: string, party
     case "party not ashore": return `${capital(party.name)} aren't ashore, sir.`;
     default: return "I don't follow you, sir.";
   }
+}
+
+/** The boat in tow astern of us hauled up alongside to take a party in, and what is said of it; null where she is not in tow of us. */
+function hauledUp(world: World, id: string): string | null {
+  const o = officerOf(world, id);
+  if (o?.duty !== "in-tow" || o.towedBy !== ours(world).id) return null;
+  const r = recallBoat(world, id), name = boatName(ours(world).cls, id);
+  if (!r.ok) return null;
+  return r.hauled === "way-off" ? ` We'll haul the ${name} up from astern when the way is off the ship. (heave to)` : ` We'll haul the ${name} up from astern now.`;
 }
 
 /** Answer the shore's lantern (night-and-boats.md, model 5): the signal midshipman shows lights toward where it was seen. */

@@ -36,6 +36,8 @@ export interface Group {
   /** Vessels in sight and our own boats away, for this group's lines alone (T155: the cutter away, signalled). */
   vessels?: string[];
   ours?: ParseContext["ours"];
+  /** A night's service in hand, for this group's lines alone (T218). */
+  service?: ParseContext["service"];
 }
 
 export interface Corpus {
@@ -52,7 +54,7 @@ export function loadCorpus(): Corpus {
 
 /** The context a group's lines are read in: the shared one, with the group's own places. */
 export function contextOf(corpus: Corpus, g: Group): ParseContext {
-  if (!g.places && !g.tags && !g.picks && !g.vessels && !g.ours) return corpus.context;
+  if (!g.places && !g.tags && !g.picks && !g.vessels && !g.ours && !g.service) return corpus.context;
   return {
     ...corpus.context,
     marks: [...corpus.context.marks, ...(g.places ?? [])],
@@ -60,6 +62,7 @@ export function contextOf(corpus: Corpus, g: Group): ParseContext {
     ...(g.picks ? { picks: g.picks } : {}),
     ...(g.vessels ? { vessels: [...(corpus.context.vessels ?? []), ...g.vessels] } : {}),
     ...(g.ours ? { ours: g.ours } : {}),
+    ...(g.service ? { service: g.service } : {}),
   };
 }
 

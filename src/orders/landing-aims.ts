@@ -33,13 +33,27 @@ export function lyingOff(world: World, cove: { x: number; y: number }): boolean 
   return !!h && !!place && Math.hypot(place.x - cove.x, place.y - cove.y) <= CABLE && Math.hypot(h.x - r.x, h.y - r.y) <= HELD_DRIFT;
 }
 
+/**
+ * What to say to be off the cove as the orders ask: darken her, and make for it (T218: carried off it, the lieutenant said
+ * where she ought to be and not the order that takes her there). Nothing while the master makes for a place already.
+ */
+export function closeItWords(world: World, cove: { x: number; y: number; name: string }): string {
+  const me = ours(world), r = reckonedOf(world), going = me.order?.spec.kind === "make-for" && me.order.status === "active";
+  const off = !going && Math.hypot(cove.x - r.x, cove.y - r.y) > LYING_OFF && !lyingOff(world, cove);
+  const say = [...(me.lights === "darkened" ? [] : ["darken ship"]), ...(off ? [`make for ${cove.name}`] : [])];
+  return say.length ? ` (${say.join("; then ")})` : "";
+}
+
 export function landingStep(world: World): LevelStep | null {
   const cove = world.shorePlaces?.find((p) => p.id === "cove");
   if (!cove) return null;
   const me = ours(world), party = world.shoreParties?.find((p) => p.kind === "passengers");
   // Nothing of the boat's work is seen from the ship at night: until she is back alongside, she is away (finding 12).
   if (onErrand(world, "land")) return { aim: "Wait for the cutter to come back from the cove." };
-  if (party?.where === "ashore") return { aim: "Done: the passengers are ashore. Stand out to sea before daylight." };
+  if (party?.where === "ashore") return {
+    aim: "Done: the passengers are ashore. Stand out to sea before daylight.",
+    remind: "The passengers are ashore, sir, and the boat's back: there's nothing to keep us here. Shall we stand out to sea before daylight? (stand out to sea)",
+  };
   if (party?.where === "boat") return { aim: "Wait for the cutter to come back from the cove." };
   if (world.service?.ended === "capsized") return { aim: "There is no landing now: the gold is lost. Stand out to sea before daylight." };
   if (noBoatLeft(world)) {
@@ -65,12 +79,11 @@ export function landingStep(world: World): LevelStep | null {
   if (lastSeenLantern(world)) return { aim: "Answer the friends' light, then land the passengers.", remind: answerReminder(world) };
   const where = bearingWords(world, reckonedOf(world), cove), light = eveningHour(lantern?.from ?? 12 * 3600), when = `${light.hour} ${light.part}`;
   if (lantern && world.t >= lantern.from) {
-    return { aim: "Lie off the cove, darkened, and watch for the friends' light.", remind: `No light yet from the shore, sir. The cove bears ${where}: we should lie within a mile or two of it, darkened, and keep a sharp lookout.` };
+    return { aim: "Lie off the cove, darkened, and watch for the friends' light.", remind: `No light yet from the shore, sir. The cove bears ${where}: we should lie within a mile or two of it, darkened, and keep a sharp lookout.${closeItWords(world, cove)}` };
   }
   // Lying off already, darkened and within two miles by the reckoning: nothing to remind him of until the light is due.
   if (lyingOff(world, cove)) {
     return { aim: `Lie off the cove, darkened, until ${when}, and watch for the friends' light.` };
   }
-  const dark = me.lights === "darkened" ? "" : " (darken ship)";
-  return { aim: `Close the cove, darkened, by ${when}, when the friends' light should show.`, remind: `The cove bears ${where}, sir. We should be off it, darkened, by ${light.hour}, when their light should show.${dark}` };
+  return { aim: `Close the cove, darkened, by ${when}, when the friends' light should show.`, remind: `The cove bears ${where}, sir. We should be off it, darkened, by ${light.hour}, when their light should show.${closeItWords(world, cove)}` };
 }

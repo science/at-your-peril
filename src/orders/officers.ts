@@ -56,7 +56,7 @@ import type { OrderSpec, GameEvent } from "./types.ts";
 import { designWindKn, judgeSail, presetWithin, recommendSail, sailTerms, spareWounded, steeredTwa, type SailCeiling, type SailJudgement } from "./judgement.ts";
 import { nameOfSails } from "../ship/groups.ts";
 import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
-import { surfChecks, watchSurf } from "./surf-counsel.ts";
+import { lightsChecks, surfChecks, watchSurf } from "./surf-counsel.ts";
 import { idleGunsChecks, wrongShipChecks } from "./wrong-ship.ts";
 import { closingFoe, createLieutenant, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
 import { FIGHTING_SAIL_WAIT, HALF_MILE } from "./fighting-sail.ts";
@@ -402,7 +402,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning");
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
-  const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world), ...surfChecks(world),
+  const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world), ...surfChecks(world), ...lightsChecks(world),
     ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...pilotageChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {

@@ -143,7 +143,9 @@ export type OrderSpec =
   /** The boat risked in the surf (T178 part 2, surf-counsel.ts): the order to land waiting on the answer, if one was given. */
   | { kind: "risk-boat"; order?: Extract<DeckIntent, { kind: "land" }> }
   /** The passengers ordered in with no light seen (T187, 2): the order waiting on whether to wait for it. */
-  | { kind: "wait-for-light"; order: Extract<DeckIntent, { kind: "land" }> }
+  | { kind: "wait-for-light"; order: Extract<DeckIntent, { kind: "land" | "take-off" }> }
+  /** Every light in the ship out (T218, surf-counsel.ts): the first lieutenant's offer, carried out as "darken ship". */
+  | { kind: "darken" }
   /** The landing left for another night (surf-counsel.ts): the master's question on a fair one. */
   | { kind: "another-night" }
   /** The first command's day ended, both escorts struck (T132): the first lieutenant's offer to make for the rendezvous. */

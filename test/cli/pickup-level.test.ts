@@ -8,7 +8,9 @@ import { landingEpoch, pickupLevel } from "../../src/cli/landing-level.ts";
 import { LEVELS } from "../../src/cli/levels.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { levelAim } from "../../src/orders/level-orders.ts";
-import { stepWorld } from "../../src/orders/world.ts";
+import { ours, stepWorld } from "../../src/orders/world.ts";
+import { pickupStep } from "../../src/orders/pickup-aims.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
 import { doubtWords } from "../../src/orders/dead-reckoning.ts";
 
 describe("the pickup night", () => {
@@ -53,5 +55,32 @@ describe("the pickup night", () => {
     expect(LEVELS.map((l) => l.name)).not.toContain("pickup");
     const r = startLevel("pickup", { seed: 6, autoPause: "off", station: null, save: null, replay: null });
     expect("error" in r).toBe(false);
+  });
+});
+
+describe("too much surf to take them off (T218)", () => {
+  const rough = (night: 6 | 9) => {
+    const w = pickupLevel(6, night), s = createSession(w, { scenario: "pickup", seed: 6, autoPause: "off" });
+    w.sky = { dark: true, moonUp: false };
+    Object.assign(ours(w).ship, { x: 0, y: 1000 });
+    w.lanterns![0]!.answered = w.t;
+    w.sea.waveHeight = 3;
+    return { w, s, say: (line: string) => execute(s, line).join("\n") };
+  };
+  it("the boat back with nothing done, the captain may leave it for tomorrow, and the night ends", () => {
+    const p = rough(6);
+    expect(p.say("come back tomorrow")).toMatch(/if we've not got them off by daybreak/);
+    p.w.service!.tooRough = true;
+    expect(pickupStep(p.w)!.aim).toMatch(/lie off until it goes down, or come back tomorrow/);
+    expect(p.say("how is the surf?")).toMatch(/too much surf on that beach for any boat/);
+    expect(p.say("come back tomorrow")).toMatch(/night is over: the passengers are left for tomorrow/);
+    expect(p.s.dayEnded).toBe(true);
+  });
+  it("but not on the last night of the four", () => {
+    const p = rough(9);
+    p.w.service!.tooRough = true;
+    expect(pickupStep(p.w)!.remind).toMatch(/last night they'll wait/);
+    p.say("come back tomorrow");
+    expect(p.s.dayEnded).toBe(false);
   });
 });

@@ -11,8 +11,9 @@ import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind } from "./findings.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { noBoatLeft } from "./boats.ts";
-import { partyFor, type Service } from "./landing.ts";
+import { partyFor, SURF_MOST, type Service } from "./landing.ts";
 import type { Seen } from "./officers.ts";
+import { showsLights } from "./clarity.ts";
 import { lastSeenLantern } from "./lanterns.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 
@@ -27,6 +28,14 @@ function landingToMake(world: World): Service | null {
   const sv = world.service;
   if (!sv || sv.ended || sv.how === "take-off" || sv.goldLost) return null;
   return world.shoreParties?.find((p) => p.id === sv.party)?.where === "ship" ? sv : null;
+}
+
+type TakeOffOrder = Extract<DeckIntent, { kind: "take-off" }>;
+
+/** The pickup still to be made (T218): the orders forbid the boat with no light shown, as the landing's do. */
+function takingOffToMake(world: World): Service | null {
+  const sv = world.service;
+  return sv && !sv.ended && sv.how === "take-off" && world.shoreParties?.find((p) => p.id === sv.party)?.where === "ashore" ? sv : null;
 }
 
 /** How the officers know the surf from where she lies: seen by day, heard in the dark, or felt in the swell with the light ashore in sight. */
@@ -44,7 +53,7 @@ function masterSees(world: World, sv: Service, how: "seen" | "heard" | "felt"): 
   const kn = toKnots(world.wind.meanSpeed);
   return {
     t: world.t, type: "SurfSeen", significance: 1,
-    data: { how, rough: sv.capsize !== undefined, wind: compassWords(world.wind.meanDir), blow: kn >= 14 ? "fresh" : kn >= 9 ? "moderate" : "light" },
+    data: { how, rough: sv.capsize !== undefined || world.sea.waveHeight > SURF_MOST, wind: compassWords(world.wind.meanDir), blow: kn >= 14 ? "fresh" : kn >= 9 ? "moderate" : "light" },
   };
 }
 
@@ -52,11 +61,11 @@ function masterSees(world: World, sv: Service, how: "seen" | "heard" | "felt"): 
  * The surf as the officers would tell it now, asked by the captain (T187, 4) or by the master's own advice: what the
  * master sees, hears or feels of it; "too far" from the beach to tell; null with nobody to send to a beach.
  */
-export function surfNow(world: World): { seen: GameEvent; rough: boolean } | "too far" | null {
+export function surfNow(world: World): { seen: GameEvent; rough: boolean; shut: boolean } | "too far" | null {
   const sv = world.service;
   if (!sv || sv.ended) return null;
   const how = surfKnown(world, sv);
-  return how ? { seen: masterSees(world, sv, how), rough: sv.capsize !== undefined } : "too far";
+  return how ? { seen: masterSees(world, sv, how), rough: sv.capsize !== undefined, shut: world.sea.waveHeight > SURF_MOST } : "too far";
 }
 
 /** The master's word of the surf, once, as she closes the beach; and on a night the boat can be sent, the first lieutenant's. */
@@ -76,6 +85,12 @@ export function surfChecks(world: World): Seen[] {
   const sv = landingToMake(world);
   if (!sv?.surfTold || !unanswered(sv)) return [];
   return [noticed("surf-counsel", { due: world.t, facts: {}, matter: MATTER, proposal: { kind: "risk-boat" } })];
+}
+
+/** Dark, with the night's work in hand, and the ship showing her lights to the coast she is not to be seen from (T218). */
+export function lightsChecks(world: World): Seen[] {
+  if (!world.service || world.service.ended || !world.sky?.dark || !showsLights(ours(world))) return [];
+  return [noticed("lights-showing", { due: world.t, facts: {}, matter: "our lights", proposal: { kind: "darken" } })];
 }
 
 /** Whether the officers have spoken of a surf too rough for the boat, and the captain has not said to risk her. */
@@ -100,14 +115,13 @@ export function offerSurfCounsel(world: World, order: LandOrder): GameEvent[] | 
 }
 
 /**
- * The passengers ordered in with no light seen from the shore (T187, 2): he asks, once a night, whether to wait for it.
- * Whether he asked; the order waits in the question, and "send her in" carries it out.
+ * The passengers ordered in with no light seen from the shore (T187, 2): he asks whether to wait for it, each time they
+ * are ordered in (T218), until the captain has said to send them without it. Whether he asked; the order waits in the question, and "send her in" carries it out.
  */
-export function offerToWaitForLight(world: World, order: LandOrder): boolean {
-  const sv = landingToMake(world), o = world.officers;
+export function offerToWaitForLight(world: World, order: LandOrder | TakeOffOrder): boolean {
+  const sv = order.kind === "take-off" ? takingOffToMake(world) : landingToMake(world), o = world.officers;
   if (!sv || sv.lightAsked || !world.lanterns?.length || lastSeenLantern(world) || world.lanterns.some((l) => l.answered !== undefined)) return false;
-  if (!o.enabled || o.silenced.includes("no-light") || order.party && partyFor(world, "land", order.party)?.id !== sv.party) return false;
-  sv.lightAsked = true;
+  if (!o.enabled || o.silenced.includes("no-light") || order.party && partyFor(world, order.kind, order.party)?.id !== sv.party) return false;
   o.inquiry = { ...ofKind("no-light"), facts: {}, proposal: { kind: "wait-for-light", order }, at: world.t, matter: "their light", offered: true };
   return true;
 }
@@ -117,19 +131,26 @@ export function riskTheBoat(world: World): void {
   if (world.service) world.service.risked = true;
 }
 
+/** Whether the orders give another night after this one (T170): the pickup's last is the 9th of December. */
+const LAST_NIGHT = 9;
+export function mayComeAgain(world: World): boolean {
+  return world.service?.how !== "take-off" || new Date(world.epoch!).getUTCDate() < LAST_NIGHT;
+}
+
 /** Why the landing cannot be left for another night now, or null if it can. */
 export function whyNotAnotherNight(world: World): "no landing" | "taking off" | "over" | "landed" | "boat away" | null {
   const sv = world.service;
   if (!sv) return "no landing";
   if (sv.ended) return "over";
-  if (sv.how === "take-off") return "taking off";
+  if (sv.how === "take-off" && !(sv.tooRough && mayComeAgain(world))) return "taking off";
   if (world.ships.some((v) => boatOfficerOf(v)?.duty === "landing") || (world.landingsDue?.length ?? 0) > 0) return "boat away";
+  if (sv.how === "take-off") return null;
   return landingToMake(world) ? null : "landed";
 }
 
 /** On a night the boat can be sent, the master doubts there will be a better, and asks before it is given up. False where he has no such doubt. */
 export function offerToLeaveNight(world: World): boolean {
-  if (world.service?.capsize !== undefined || !world.officers.enabled || noBoatLeft(world)) return false;
+  if (world.service?.capsize !== undefined || world.service?.tooRough || !world.officers.enabled || noBoatLeft(world)) return false;
   world.officers.inquiry = { ...ofKind("leave-the-night"), facts: {}, proposal: { kind: "another-night" }, at: world.t, matter: "a better night", offered: true };
   return true;
 }
@@ -139,5 +160,5 @@ export function leaveForTonight(world: World): GameEvent | null {
   if (whyNotAnotherNight(world) !== null) return null;
   world.service!.ended = "refused";
   world.officers.inquiry = null;
-  return { t: world.t, type: "ServiceEnded", significance: 2, data: { how: "refused", party: "", rough: world.service!.capsize !== undefined } };
+  return { t: world.t, type: "ServiceEnded", significance: 2, data: { how: "refused", party: "", rough: world.service!.capsize !== undefined || !!world.service!.tooRough } };
 }

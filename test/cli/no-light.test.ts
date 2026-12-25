@@ -31,13 +31,12 @@ describe("the passengers ordered in with no light seen (T187, 2)", () => {
     expect(sent(p.w)).toBe(false);
   });
 
-  it("asked once: ordered again, she goes", () => {
+  it("ordered again before it shows, he asks again (T218): told to send her in, he asks no more", () => {
     const p = ready();
     p.say(LAND);
     p.say("wait for it");
-    const again = p.say(LAND);
-    expect(again).not.toMatch(ASK);
-    expect(again).toMatch(/Land the passengers at the cove, aye aye, sir/);
+    expect(p.say(LAND)).toMatch(ASK);
+    expect(p.say("send her in")).toMatch(/Land the passengers at the cove, aye aye, sir/);
   });
 
   for (const line of ["no", "send her in", "no, send them in", "we'll not wait", "don't wait"]) {

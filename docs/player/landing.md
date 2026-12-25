@@ -113,7 +113,7 @@ cove bears, when the light should show and how to answer it. `orders` reads them
 line `Aim:` says what they ask of you now: close the cove, darkened, by half past five; watch for the light;
 answer it; hoist out the cutter; send the passengers in; wait for her; stand off. If the same aim has
 stood twenty minutes with no order from you, the first lieutenant reminds you of the next step,
-and every twenty minutes after: "The cove bears south, about three and a half miles, sir. We should
+and again if you leave it, waiting twice as long each time: "The cove bears south, about three and a half miles, sir. We should
 be off it, darkened, by half past five, when their light should show." He says nothing while your
 course closes the cove (within four points of it, with way on her), and once you have steered for it
 or lain off it, he reminds you at most once an hour until the light is due. Darkened within two miles
@@ -154,8 +154,8 @@ A way to play it:
    or wait for it to show again, and answer once more.
 4. `hoist out the cutter`, and when she is in the water, `land the passengers at the cove` (or
    `send the passengers in to the cove in the cutter`). Ordered in with no light seen from the shore, the first
-   lieutenant asks once: "We've not had their light, sir. Shall we wait for it?" `wait for it` keeps them aboard;
-   `send her in` sends them.
+   lieutenant asks: "We've not had their light, sir. Shall we wait for it?" `wait for it` keeps them aboard;
+   `send her in` sends them. He asks each time, until you have told him to send her in.
 5. She is away an hour or two. Say `next`, and time runs on until something happens: the boat sighted again, a light, a
    change in the weather, a question ([Time](time.md)). Say it again to go on waiting.
 6. When she is back alongside, her officer's report is passed on deck. With the passengers ashore
@@ -163,6 +163,37 @@ A way to play it:
    first if she is at anchor), and the night is over. Ordered before then, he takes her out all the same, and the first
    lieutenant says what is left undone. If day breaks with them still aboard, or
    with them ashore and the boat not back, it ends unfinished.
+
+### In plain words
+
+You need not know the sea's words for any of this. `what do I do now?` gives the next step, and what to say for it.
+These are all understood, among others:
+
+- **To be told how things stand:** `where are we?`, `how long until we get there?`, `how close can we get?`, `when will
+  they show the light?`, `can they see us?`, `how is the surf?`, `where are the passengers?`, `are they ashore yet?`,
+  `what time is it?`, `what's the weather like?`. A word of the sea may be asked too: `what is a cable?`
+- **To take her in:** `take us to the cove`, `take us closer`, `turn off the lights`, `stay here`. Told to go closer,
+  the master stands in sounding as he goes, and stops where he thinks it no longer safe.
+- **To let time pass:** `wait for the light`, `wait until dark`, `wait for the boat`, `wait until eight o'clock`.
+  The ship lies to, and time runs on until it comes, or until something else wants your attention.
+- **To do the business:** `answer the light`, `send the boat`. The boat is hoisted out if she is not in the water yet,
+  and goes as soon as she is manned.
+- **To be gone:** `take us home`.
+
+If the ship shows lights within sight of the shore after dark, the first lieutenant asks: "Shall I darken ship?"
+
+### The pickup
+
+A week after the landing the passengers are taken off again from the same cove, or near it. The work is the same, but the
+boat goes in empty and brings them out: `send the boat`, or `take off the passengers`. They wait on four nights, the
+6th to the 9th of December. If the surf is too high for the boat, `come back tomorrow` ends the night and tries the next,
+with the weather a day older. On the ninth there is no tomorrow.
+
+### If she goes ashore
+
+A ship on the sand is not always lost. The master says when the tide will float her, and an anchor laid out by boat may
+heave her off ([Anchoring](anchoring.md)). If she is still fast when you have had enough, `come back tomorrow` leaves her to
+the officers and ends the night, with her fast ashore. It ends of itself at daybreak.
 
 ### Your officers' counsel
 

@@ -225,6 +225,8 @@ export const FINDINGS = {
   "guns-idle": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE, stops: true },
   "surf-counsel": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
   "no-light": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
+  // The first lieutenant's (T218; surf-counsel.ts): dark, on a coast where she is not to be seen, and her lights showing.
+  "lights-showing": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
   "leave-the-night": { role: "master", nature: "objective", about: "boats", closedBy: "cause", stops: true },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },
   // The master's (balance-and-spares.md, S4): a sail split with a spare in the sail room, and the sails the

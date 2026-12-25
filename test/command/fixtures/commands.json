@@ -1711,7 +1711,9 @@
         "make for B",
         "make for sail B"
       ],
-      "jev": [],
+      "jev": [
+        "bear down on B, if you please"
+      ],
       "model": [],
       "places": [
         {
@@ -1744,7 +1746,9 @@
         "make for the headmost of them",
         "make for the weathermost brig"
       ],
-      "jev": [],
+      "jev": [
+        "get after the headmost of them"
+      ],
       "model": [],
       "places": [
         {
@@ -1779,7 +1783,9 @@
       "lexicon": [
         "make for the chase"
       ],
-      "jev": [],
+      "jev": [
+        "carry on after the chase"
+      ],
       "model": [],
       "places": [
         {
@@ -3245,7 +3251,10 @@
         "should we take the lugger or the brig first?",
         "the brig or the lugger first?"
       ],
-      "jev": [],
+      "jev": [
+        "if you had the choice, which of those two would you be at before the other",
+        "is it better to settle the brig before we bother with the lugger"
+      ],
       "model": []
     },
     {
@@ -3497,7 +3506,10 @@
         "is the ship cleared for action?",
         "have we beat to quarters yet?"
       ],
-      "jev": [],
+      "jev": [
+        "is everybody at their station for the fight?",
+        "are we ready for action?"
+      ],
       "model": []
     },
     {
@@ -3521,7 +3533,11 @@
         "has she given up?",
         "is she ours?"
       ],
-      "jev": [],
+      "jev": [
+        "has she given in?",
+        "are her colours down?",
+        "has she surrendered to us?"
+      ],
       "model": []
     },
     {
@@ -3544,7 +3560,11 @@
         "has the hoy surrendered?",
         "is the hoy ours?"
       ],
-      "jev": [],
+      "jev": [
+        "is the hoy our prize yet?",
+        "did the hoy give up?",
+        "has the hoy given up the fight?"
+      ],
       "model": []
     },
     {
@@ -3921,7 +3941,10 @@
         "claw off the land",
         "put to sea"
       ],
-      "jev": [],
+      "jev": [
+        "I want some sea room between us and that coast",
+        "let's be away from here before it's light"
+      ],
       "model": []
     },
     {
@@ -3946,7 +3969,11 @@
         "is it too rough to land?",
         "how is the beach?"
       ],
-      "jev": [],
+      "jev": [
+        "would you take a boat in through that?",
+        "what are the breakers doing",
+        "will they get ashore dry"
+      ],
       "model": []
     },
     {
@@ -4015,7 +4042,6 @@
         "don't tack",
         "do not wear yet",
         "what's our heading?",
-        "how's the wind?",
         "splice the mainbrace",
         "pipe the hands to dinner",
         "good morning, Mr Hale",
@@ -4276,7 +4302,10 @@
         "run in the guns",
         "run in your guns"
       ],
-      "jev": [],
+      "jev": [
+        "haul the guns in from the ports",
+        "bring the guns in, but keep them loaded"
+      ],
       "model": []
     },
     {
@@ -4296,7 +4325,9 @@
         "run the starboard guns in",
         "run in the starboard battery"
       ],
-      "jev": [],
+      "jev": [
+        "run in the starboard side's guns"
+      ],
       "model": []
     },
     {
@@ -4316,7 +4347,9 @@
         "run in the bow chasers",
         "run the bow chasers in"
       ],
-      "jev": [],
+      "jev": [
+        "haul the bow chasers in"
+      ],
       "model": []
     },
     {
@@ -4808,7 +4841,8 @@
       ],
       "jev": [
         "from now on we fire in broadsides",
-        "let each broadside go as soon as it is ready"
+        "let each broadside go as soon as it is ready",
+        "go on firing by broadsides"
       ],
       "model": [
         "keep the guns for full broadsides, no firing piecemeal"
@@ -4853,7 +4887,9 @@
         "are the guns manned?",
         "how are the gun crews?"
       ],
-      "jev": [],
+      "jev": [
+        "have all the guns got crews?"
+      ],
       "model": []
     },
     {
@@ -5998,7 +6034,31 @@
         "have Mr Lisle steady the bow guns",
         "tell Mr Lisle to steady the forward guns"
       ],
-      "jev": [],
+      "jev": [
+        "get Mr Lisle up forward with the gun crews",
+        "Lisle forward to the guns, and keep them at it"
+      ],
+      "model": []
+    },
+    {
+      "id": "rally-steady-forward",
+      "section": "deck",
+      "status": "active",
+      "canonical": "steady the men at the forward guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "rally",
+          "how": "officer",
+          "to": "forward guns"
+        }
+      },
+      "lexicon": [
+        "steady the men at the forward guns"
+      ],
+      "jev": [
+        "send the lieutenant for'ard to put heart in the bow guns"
+      ],
       "model": []
     },
     {
@@ -6202,7 +6262,10 @@
         "put it off till tomorrow",
         "it's too rough tonight"
       ],
-      "jev": [],
+      "jev": [
+        "I mislike the look of it, we'll have another go tomorrow",
+        "take us back out, we'll do this when the sea is down"
+      ],
       "model": []
     },
     {
@@ -8714,7 +8777,9 @@
       "jev": [
         "how is the hoy getting on?",
         "how far off is the hoy now",
-        "give me the range and bearing of the hoy"
+        "give me the range and bearing of the hoy",
+        "what's the hoy shooting at?",
+        "is the hoy firing at us?"
       ],
       "model": [
         "how far off is the hoy now, and which way is she heading?"
@@ -9910,7 +9975,8 @@
         "slip the cable and buoy it"
       ],
       "jev": [
-        "slip the cable and leave a buoy on it"
+        "slip the cable and leave a buoy on it",
+        "let the cable go, the buoy's on it"
       ],
       "model": [
         "no time to weigh, slip it and buoy the end"
@@ -9938,7 +10004,10 @@
         "buoy the cable so we can slip it",
         "buoy the cable, ready to slip"
       ],
-      "jev": [],
+      "jev": [
+        "get a buoy on that cable in case we have to leave in a hurry",
+        "I want to be able to slip if she drags, so buoy it"
+      ],
       "model": []
     },
     {
@@ -10206,7 +10275,9 @@
       ],
       "jev": [
         "a gun to windward, let her know we mean to fight",
-        "fire a challenge to windward"
+        "fire a challenge to windward",
+        "give the cutter a gun, she's not seen the recall",
+        "a gun to make the boat look at our signal"
       ],
       "model": [
         "throw down the gauntlet with a gun to windward"
@@ -10925,6 +10996,283 @@
         "swing round and fire as they bear"
       ],
       "jev": [],
+      "model": []
+    },
+    {
+      "id": "stand-in",
+      "section": "steering",
+      "status": "active",
+      "canonical": "take us closer to the land",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "stand-in"
+        }
+      },
+      "lexicon": [
+        "take us closer to the land",
+        "get closer",
+        "move closer to the shore",
+        "go in"
+      ],
+      "jev": [
+        "edge her in toward that beach a bit",
+        "I want to be nearer the land than this"
+      ],
+      "model": [],
+      "service": "land"
+    },
+    {
+      "id": "wait-for-light",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait for the light",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "light"
+        }
+      },
+      "lexicon": [
+        "wait for the light",
+        "wait until they show the light",
+        "wait for the signal"
+      ],
+      "jev": [
+        "we'll sit here till that lantern shows itself"
+      ],
+      "model": [],
+      "service": "land"
+    },
+    {
+      "id": "wait-for-dark",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait until dark",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "dark"
+        }
+      },
+      "lexicon": [
+        "wait until dark",
+        "wait for nightfall"
+      ],
+      "jev": [
+        "bide out here until it's properly dark"
+      ],
+      "model": [],
+      "service": "land"
+    },
+    {
+      "id": "wait-for-boat",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait for the boat",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "boat"
+        }
+      },
+      "lexicon": [
+        "wait for the boat",
+        "stay here until the boat comes back"
+      ],
+      "jev": [
+        "we'll hang about for Mr Lisle and the cutter"
+      ],
+      "model": [],
+      "service": "land"
+    },
+    {
+      "id": "ask-task",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what are our orders?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "task"
+        }
+      },
+      "lexicon": [
+        "what are our orders?",
+        "what do I do now?",
+        "what next?",
+        "what is my mission?"
+      ],
+      "jev": [
+        "remind me what we've come here for",
+        "so what is it the Admiralty wants of us tonight"
+      ],
+      "model": [],
+      "service": "land"
+    },
+    {
+      "id": "ask-light",
+      "section": "questions",
+      "status": "active",
+      "canonical": "when will the light show?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "light"
+        }
+      },
+      "lexicon": [
+        "when will the light show?",
+        "is there any light ashore?",
+        "what are we looking for?"
+      ],
+      "jev": [
+        "have those people on the beach made themselves known yet",
+        "what hour are they supposed to hang out the lantern"
+      ],
+      "model": [],
+      "service": "land"
+    },
+    {
+      "id": "ask-party",
+      "section": "questions",
+      "status": "active",
+      "canonical": "where are the passengers?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "party"
+        }
+      },
+      "lexicon": [
+        "where are the passengers?",
+        "are they ashore yet?",
+        "who is going ashore?"
+      ],
+      "jev": [
+        "have our guests got to the beach in one piece",
+        "which officer goes in with these people"
+      ],
+      "model": [],
+      "service": "land"
+    },
+    {
+      "id": "ask-hidden",
+      "section": "questions",
+      "status": "active",
+      "canonical": "can they see us?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "hidden"
+        }
+      },
+      "lexicon": [
+        "can they see us?",
+        "are we hidden?",
+        "is it dark enough?"
+      ],
+      "jev": [
+        "would a sentry up on that cliff pick us out",
+        "is there any chance somebody ashore has noticed us"
+      ],
+      "model": [],
+      "service": "land"
+    },
+    {
+      "id": "ask-arrival",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how long until we get there?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "arrival"
+        }
+      },
+      "lexicon": [
+        "how long until we get there?",
+        "when will we reach the cove?",
+        "are we there yet?"
+      ],
+      "jev": [
+        "what time do you suppose we'll be off the place"
+      ],
+      "model": [],
+      "service": "land"
+    },
+    {
+      "id": "ask-how-close",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how close can we get?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "how-close"
+        }
+      },
+      "lexicon": [
+        "how close can we get?",
+        "are we close enough?",
+        "should we get closer?"
+      ],
+      "jev": [
+        "what's the nearest you'd take her to that shore"
+      ],
+      "model": [],
+      "service": "land"
+    },
+    {
+      "id": "ask-hour",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what time is it?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "hour"
+        }
+      },
+      "lexicon": [
+        "what time is it?",
+        "what's the time?"
+      ],
+      "jev": [
+        "have you the time about you"
+      ],
+      "model": []
+    },
+    {
+      "id": "ask-weather",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what's the weather like?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "weather"
+        }
+      },
+      "lexicon": [
+        "what's the weather like?",
+        "where is the wind?",
+        "how's the wind?"
+      ],
+      "jev": [
+        "what do you say to this weather"
+      ],
       "model": []
     }
   ]

@@ -166,11 +166,7 @@ function drawWeather(rng: Rng, westerly: boolean, n = WEEK_DAYS): DayWeather[] {
   const days: DayWeather[] = [];
   let from = norm(MEAN_FROM + rng.range(-TWO_POINTS, TWO_POINTS)), force = 3 + Math.floor(rng.next() * 2);
   for (let day = 1; day <= n; day++) {
-    if (day > 1) {
-      const quarter = rng.chance(0.25, "week: the wind goes round");
-      from = norm(from + (quarter ? (rng.next() < 0.5 ? -90 : 90) : 0) + rng.range(-TWO_POINTS, TWO_POINTS));
-      force = Math.max(2, Math.min(6, force + Math.floor(rng.next() * 3) - 1));
-    }
+    if (day > 1) ({ from, force } = nextDay(rng, from, force));
     if (day === blowDay) {
       const onto = norm(Math.round(rng.range(-45, 45)));
       // A westerly gale along the coast instead (J4): the cove under the land is shelter from it.
@@ -185,7 +181,27 @@ function drawWeather(rng: Rng, westerly: boolean, n = WEEK_DAYS): DayWeather[] {
   return days;
 }
 
-/** A new week from its seed, on its first morning. */
+/** The next day's wind from the last: a shift of up to two points, one day in four round a quarter, a step of force at most. */
+function nextDay(rng: Rng, from: number, force: number): { from: number; force: number } {
+  const quarter = rng.chance(0.25, "week: the wind goes round");
+  return {
+    from: norm(from + (quarter ? (rng.next() < 0.5 ? -90 : 90) : 0) + rng.range(-TWO_POINTS, TWO_POINTS)),
+    force: Math.max(2, Math.min(6, force + Math.floor(rng.next() * 3) - 1)),
+  };
+}
+
+/** The weather so many days after the week's last morning (the pickup's later nights, T218), by the week's own rules, and no blow drawn. */
+export function weatherAfter(last: DayWeather, seed: number, days: number): DayWeather {
+  const rng = new Rng(seed * 7919 + 606);
+  let { from, force } = last;
+  for (let i = 0; i < days; i++) {
+    ({ from, force } = nextDay(rng, from, force));
+    from = Math.round(from);
+    if (isLeeShore(from)) from = norm(from + 180);
+  }
+  return days > 0 ? { from: norm(from), force } : last;
+}
+
 /** A new week from its seed, after the landing on the night `landed` (T170: the 28th or, as before, the 29th). */
 export function createWeek(seed: number, landed = 29): Week {
   const rng = new Rng(seed * 7919 + 88), first = landed + 1;

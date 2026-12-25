@@ -68,7 +68,13 @@ describe("stand out to sea (T187, 3)", () => {
       if (how === "at anchor") ours(w).crew.moored = true as never;
       if (how === "aground") ours(w).ship.aground = { bottom: "sand", at: "forefoot", lacking: 1 } as never;
       const said = say(s, "stand out to sea");
-      if (how === "aground") { expect(s.dayEnded, said).toBe(false); continue; }
+      if (how === "aground") { // told how to leave her for the night (T218): it could not be ended at all
+        expect(s.dayEnded, said).toBe(false);
+        expect(said).toMatch(/fast ashore.*come back tomorrow/);
+        expect(say(s, "come back tomorrow")).toMatch(/night is over: the passengers are ashore, and she lies fast ashore/);
+        expect(s.dayEnded).toBe(true);
+        continue;
+      }
       expect(said).toMatch(/Master: Aye aye, sir\. I'll stand her out to sea, and have her out of sight of the land by daylight\./);
       expect(said).toMatch(/\(The night is over: the passengers are ashore\. Quit to leave it\.\)/);
       expect(s.dayEnded).toBe(true);

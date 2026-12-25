@@ -13,6 +13,7 @@ import { pickupStep } from "./pickup-aims.ts";
 import { raidStep } from "./raid-aims.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
+import { leeRoomPoint } from "./pilotage.ts";
 
 export { bearingWords } from "./bearing-words.ts";
 
@@ -42,6 +43,8 @@ export interface LevelOrders {
   /** The course the captain last ordered (a steer order), kept after the order is done and the helm holds it. */
   steered?: number;
   remindedAt?: number;
+  /** How many times he has reminded him of this step. */
+  reminded?: number;
   /** The captain has steered for a place in the orders, or she has lain off it, since the aim last changed: reminded hourly. */
   toward?: true;
 }
@@ -68,6 +71,8 @@ export const REMIND_AFTER = 20 * 60;
  * stopping the game, the last with her darkened and two miles off).
  */
 export const REMIND_AFTER_STEERED = 60 * 60;
+/** The longest he leaves between reminders of the same step (s). */
+const REMIND_MOST = 2 * 3600;
 
 /** A place named in the level's written orders, by its id; null if the orders name none so. */
 export function orderedPlace(world: World, id: string): NonNullable<LevelOrders["places"]>[number] | null {
@@ -83,6 +88,30 @@ export function placeTarget(world: World, id: string): Pt | null {
   if (!p) return null;
   const me = ours(world).ship, r = reckonedOf(world);
   return { x: p.x + (me.x - r.x), y: p.y + (me.y - r.y) };
+}
+
+/** What the level's orders ask now, and the step the first lieutenant would remind the captain of; null in a level without written orders. */
+export function levelStep(world: World): LevelStep | null {
+  const lo = world.levelOrders;
+  return lo ? LEVEL_STEPS[lo.id]?.(world) ?? null : null;
+}
+
+/** The place a night's work is done at: the beach the service names, else the first place the orders name (T218). */
+export function servicePlace(world: World): (Pt & { id: string; name: string }) | null {
+  const beach = world.service ? world.shorePlaces?.find((p) => p.id === world.service!.place) : undefined;
+  return (beach && orderedPlace(world, beach.id)) ?? world.levelOrders?.places?.[0] ?? null;
+}
+
+/**
+ * Where the master would lie, asked to stand in to so far (m) from a place, on the side of it she is now: the point, or
+ * the nearest to it with room to leeward (leeRoomPoint). By his reckoning, as the place is.
+ */
+export function standInPoint(world: World, place: Pt, d: number): Pt {
+  const me = ours(world).ship, at = reckonedOf(world), far = Math.hypot(at.x - place.x, at.y - place.y) || 1;
+  const p = { x: place.x + ((at.x - place.x) / far) * d, y: place.y + ((at.y - place.y) / far) * d };
+  const off = { x: me.x - at.x, y: me.y - at.y };
+  const q = world.coast ? leeRoomPoint(world, ours(world), { x: p.x + off.x, y: p.y + off.y }) : p;
+  return world.coast ? { x: q.x - off.x, y: q.y - off.y } : p;
 }
 
 /** The aim of the moment, for the status line; null in a level without written orders. */
@@ -119,7 +148,7 @@ export function stepLevelOrders(world: World): GameEvent[] {
   const lo = world.levelOrders;
   const step = lo ? LEVEL_STEPS[lo.id]?.(world) : null;
   if (!lo || !step) return [];
-  if (step.aim !== lo.aim) { lo.aim = step.aim; lo.quietSince = world.t; delete lo.remindedAt; if (!BEFORE_THE_LIGHT.test(lo.aim)) delete lo.toward; }
+  if (step.aim !== lo.aim) { lo.aim = step.aim; lo.quietSince = world.t; delete lo.remindedAt; delete lo.reminded; if (!BEFORE_THE_LIGHT.test(lo.aim)) delete lo.toward; }
   // Making for a place by the captain's order is not standing idle: the reminder waits until she is there.
   const making = ours(world).order;
   if (making?.spec.kind === "make-for" && making.status === "active") lo.quietSince = world.t;
@@ -142,7 +171,9 @@ export function stepLevelOrders(world: World): GameEvent[] {
     return [];
   }
   const since = Math.max(lo.quietSince ?? world.t, lo.remindedAt ?? -Infinity);
-  if (world.t - since < (lo.toward ? REMIND_AFTER_STEERED : REMIND_AFTER)) return [];
+  // The same step again: twice as long each time, to two hours (T218: twenty-two times in one night).
+  if (world.t - since < Math.min(REMIND_MOST, (lo.toward ? REMIND_AFTER_STEERED : REMIND_AFTER) * 2 ** (lo.reminded ?? 0))) return [];
   lo.remindedAt = world.t;
+  lo.reminded = (lo.reminded ?? 0) + 1;
   return [{ t: world.t, type: "LevelReminder", significance: 2, data: { level: lo.id, words: step.remind } }];
 }

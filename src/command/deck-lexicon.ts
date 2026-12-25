@@ -87,7 +87,7 @@ const HOIST_IN_FRAMES = ["hoist in *", "hoist * in", "in *", "get * in", "get in
  * A boat towed astern (T36): hoisted out first if she is on the booms, veered astern if she is in the water. Read
  * before the tow of a vessel, so that "take the cutter in tow" is this whether she is afloat or not.
  */
-const TOW_BOAT_FRAMES = ["tow * astern", "veer * astern", "take * in tow", "drop * astern", "put * in tow", "hoist out * and tow her astern", "hoist * out and tow her astern",
+const TOW_BOAT_FRAMES = ["tow *", "tow * astern", "veer * astern", "take * in tow", "drop * astern", "put * in tow", "hoist out * and tow her astern", "hoist * out and tow her astern",
   "hoist out * and tow her", "hoist * out and tow her", "hoist out * and veer her astern", "hoist out * to tow", "hoist out * to tow astern", "hoist out * and tow * astern",
   "hoist out * for towing", "lower * and tow her astern", "out * and tow her astern",
   // The user's UAT (T58): "put the cutter in the water and tow it behind us" ("behind us" and "it" are read as "astern" and "her").
@@ -416,7 +416,7 @@ function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
   }
   if (m("heave (?:in )?(?:to )?(?:a )?short(?: stay)?")) return anchorOrder("heave-in", { scope: "short" });
   // At the capstan with no scope said, as when kedging off (T90): "heave in", "heave her off", "man the capstan and heave away".
-  if (m("(?:man capstan and )?heave (?:in|away)|heave (?:her |us )?off")) return anchorOrder("heave-in", { scope: "short" });
+  if (m("(?:man capstan and )?heave (?:in|away)|heave(?: (?:her |us )?off)?|pull (?:her |us )?off(?: rock| ground| rocks)?")) return anchorOrder("heave-in", { scope: "short" });
   if ((r = m(`heave (?:in |away )?(?:(?:her |us )?off )?on ${AN}(?: anchor)?(?:(?:'s)? (?:cable|hawser))?`))) return anchorOrder("heave-in", { scope: "short", ...named(r[1]) });
   if ((r = m(`heave in(?: cable)?(?: to)? ${FATHOMS}`))) return anchorOrder("heave-in", { fathoms: Number(r[1]) });
   if ((r = m(`weigh|up anchor|weigh anchor|weigh ${AN}(?: anchor)?`))) return anchorOrder("weigh", named(r[1]));
@@ -595,6 +595,8 @@ const LIGHTS_OFF = [
   /^darken (?:the )?ship$/,
   /^(?:douse|dowse|put out|extinguish) (?:the |all (?:the )?|every |our )?(?:lights?|lanterns?)$/,
   /^(?:lights out|show no lights?|no lights(?: tonight)?)$/,
+  // In a player's words (T218): "turn off all the lights", "switch the lights off", "blow out the lamps".
+  /^(?:turn|switch|put|blow) (?:off|out) (?:the |all (?:the |our )?|every |our )?(?:lights?|lanterns?|lamps?)$|^(?:turn|switch|put|blow) (?:the |all (?:the |our )?|every |our )?(?:lights?|lanterns?|lamps?) (?:off|out)$/,
 ];
 const LIGHTS_ON = [
   /^show (?:the |our )?lights$/,
@@ -630,6 +632,9 @@ const SHOW_LIGHT = [
   /^answer (?:it |them |him |the signal |that signal )?(?:with|by) (a|an|one|two|three|four|1|2|3|4|single) (?:single )?(?:lights?|lanterns?)$/,
   /^show (a|an|one|two|three|four|1|2|3|4|single) (?:single )?(?:lights?|lanterns?) (?:toward|towards|to) (?:the )?(?:shore|land|beach|light)$/,
   /^(?:make|show) (?:the |our )?answering (?:light|lantern)$/,
+  /^answer (?:the |their |that )?(?:friends' )?signal from (?:the )?(?:shore|cove|beach)$|^light (?:a|one) (?:light|lantern|lamp) for (?:them|friends|our friends|the friends)$/,
+  // In a player's words (T218): "flash them back", "signal the shore", "show them our light".
+  /^(?:flash|signal|answer|reply)(?: to)?(?: (?:them|friends|our friends|shore))? back$|^flash (?:them|friends|our friends|shore)$|^(?:give|show|make) (?:them )?(?:our|an?) (?:light|answer|lantern|reply|signal|flash)(?: back)?(?: to (?:them|shore))?$/,
 ];
 
 function readShowLight(said: string): DeckIntent | null {
@@ -880,11 +885,11 @@ export function possessedVessel(clause: string, ctx: ParseContext, find: (c: str
  * "put the party ashore", "send the cutter to land them", "take off the shore party", "bring the party off the
  * beach". The boat named, else the cutter; the party and the place as said, matched on deck.
  */
-const LANDING_PARTIES = "(?:(?:our )?passengers|(?:shore |landing |raiding |boarding )?party|them|agents|guests|friends|our friends|marines|men|people|seamen)";
+const LANDING_PARTIES = "(?:(?:our )?passengers|count(?: and (?:the )?(?:others|rest|family))?|gentlemen|everyone|(?:shore |landing |raiding |boarding )?party|them|agents|guests|friends|our friends|marines|men|people|seamen)";
 const LANDING_BOAT = new RegExp(`^send (${Object.keys(BOAT_WORDS).join("|")}|boat) (?:in )?to `);
 const LANDING_IN = new RegExp(` (?:in|into|by) (${Object.keys(BOAT_WORDS).join("|")}|boat)$`);
 /** "Load the landing party in the cutter", "load the cutter" (T93, the user's UAT): the party into a boat named is landing them. */
-const LOAD_PARTY = new RegExp(`^(?:load|put|set) (${LANDING_PARTIES})$`);
+const LOAD_PARTY = new RegExp(`^(?:load|put|set|get|take|embark) (${LANDING_PARTIES})$`);
 const LOAD_BOAT = new RegExp(`^load (?:up )?(${Object.keys(BOAT_WORDS).join("|")}|boat)$`);
 const LAND = [
   new RegExp(`^land (${LANDING_PARTIES})(?: (?:at|on|in) (.+))?$`),
@@ -897,12 +902,18 @@ const LAND = [
   // "Send the passengers in", as the orders say it (the landing played, 2026-12-22).
   new RegExp(`^(?:row|pull|send) (${LANDING_PARTIES}) in$`),
   new RegExp(`^(?:row|pull|send) in (${LANDING_PARTIES})$`),
+  // "Take the passengers in", "get the count and the others ashore" (T218).
+  new RegExp(`^(?:take|get|bring) (${LANDING_PARTIES.replace("them|", "")}) (?:in|ashore|on shore|to beach|to shore)$`),
+  /^get (them) (?:ashore|on shore|to beach|to shore)$/,
 ];
 const TAKE_OFF = [
   new RegExp(`^(?:take|bring|fetch|get) off (${LANDING_PARTIES})(?: (?:from|at|on|off) (.+))?$`),
   new RegExp(`^(?:take|bring|fetch|get) (${LANDING_PARTIES}) off(?: (?:from|at|on))?(?: (.+))?$`),
   new RegExp(`^(?:pick up|embark) (${LANDING_PARTIES})(?: (?:from|at|on|off) (.+))?$`),
 ];
+
+const FETCH_THEM = new RegExp(`^(?:send (?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|mr \\S+)(?: in| ashore)? (?:to |for |and )+(?:(?:get|fetch|collect|pick up|bring off|bring back|take off|bring|pick) )?${LANDING_PARTIES}|(?:go (?:and |in and )?)?(?:get|fetch|collect|pick up|bring|bring back|bring off) ${LANDING_PARTIES})(?: (?:up|off|back|aboard|on board|home|from (?:beach|shore|cove)|from there))*(?: now)?$`);
+const SERVICE_BOAT = new RegExp(`^(?:take|row|bring|get) them (?:in|in to (?:beach|cove|shore))(?: now)?$|^send (?:(?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat)(?: in| ashore| to (?:beach|cove|shore))?(?: with ${LANDING_PARTIES})?|them|${LANDING_PARTIES})(?: (?:in|ashore)? ?(?:to|on to) (?:beach|cove|shore))?(?: (?:now|in now|off|away))?$|^(?:tell|order|get) (?:men|people|passengers|them) (?:to )?(?:get |go )?(?:in|into|in to) (?:boat|boats|cutter)$`);
 
 function readLanding(said: string): DeckIntent | null {
   let boat = "first-cutter";
@@ -913,12 +924,12 @@ function readLanding(said: string): DeckIntent | null {
   const inBoat = LANDING_IN.exec(said);
   if (inBoat) { boat = BOAT_WORDS[inBoat[1]!] ?? "first-cutter"; said = said.slice(0, inBoat.index); }
   const loaded = inBoat ? LOAD_PARTY.exec(said) : null;
-  if (loaded) return { kind: "land", boat, ...(loaded[1] === "them" ? {} : { party: loaded[1]!.replace(/^our /, "") }) };
+  if (loaded) return { kind: "land", boat, ...(/^(?:them|count\b.*|gentlemen|everyone)$/.test(loaded[1]!) ? {} : { party: loaded[1]!.replace(/^our /, "") }) };
   for (const [kind, frames] of [["land", LAND], ["take-off", TAKE_OFF]] as const) {
     for (const f of frames) {
       const m = f.exec(said);
       if (!m) continue;
-      const party = m[1] === "them" ? undefined : m[1]!.replace(/^our /, "");
+      const party = /^(?:them|count\b.*|gentlemen|everyone)$/.test(m[1]!) ? undefined : m[1]!.replace(/^our /, "");
       const place = m[2] && !["beach", "shore"].includes(m[2]) ? m[2] : undefined;
       return { kind, boat, ...(party ? { party } : {}), ...(place ? { place } : {}) };
     }
@@ -1030,6 +1041,7 @@ const ANOTHER_NIGHT = [
 
 function readMakePort(said: string, ctx: ParseContext): DeckIntent | null {
   if (!MAKE_PORT.some((f) => f.test(said))) return null;
+  if (ctx.service) return null; // from the coast at night, home is out to sea (service-words.ts)
   // Working up's rendezvous is a mark on the sea to sail to: "make for the rendezvous" is the master's course there.
   if (/\brendezvous\b/.test(said) && ctx.marks.some((m) => m.id === "rendezvous")) return null;
   return { kind: "make-port" };
@@ -1575,6 +1587,13 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (anchor) return anchor;
   const raid = readRaid(said);
   if (raid) return raid;
+  // "Take them in" with a party for the shore aboard is the boat's; else the sails' (T218).
+  // So "send the boat", "send the passengers", with nowhere else for a boat to go.
+  if (ctx.service && SERVICE_BOAT.test(said)) return { kind: ctx.service, boat: BOAT_WORDS[SERVICE_BOAT.exec(said)![1] ?? ""] ?? "first-cutter" };
+  // The people ashore to be taken off (T218): "send the boat to get them", "fetch the passengers", "go and get them", "bring them aboard".
+  if (ctx.service === "take-off" && FETCH_THEM.test(said)) return { kind: "take-off", boat: BOAT_WORDS[FETCH_THEM.exec(said)![1] ?? ""] ?? "first-cutter" };
+  // "Answer" with the light in sight, and at the capstan "heave".
+  if (ctx.service && /^(?:answer|reply|signal|show (?:a |one |our )?(?:single )?(?:light|lantern)|answer (?:their|them|their signal|friends))$/.test(said)) return { kind: "show-light", count: 1 };
   const landed = readLanding(said);
   if (landed) return landed;
   const towed = boatIn(towSaid(said), TOW_BOAT_FRAMES);

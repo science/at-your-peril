@@ -438,6 +438,25 @@ function lastOfThem(world: World): { last?: "landing" | "take-off" } {
   return sv && !sv.ended && noBoatLeft(world) ? { last: sv.how === "take-off" ? "take-off" : "landing" } : {};
 }
 
+/**
+ * A boat hauled up alongside to take a party (T218): as soon as she is in her place, her officer goes with them, as from the
+ * tackles (NB16). Hoisting out, her manning sends her (stepBoatWork).
+ */
+export function landWhenAlongside(world: World): GameEvent[] {
+  const me = ours(world), land = me.boats.landAfter;
+  if (!land || me.boats.work || boatInPlace(world) !== land.boat || boatOfficerOf(boatVessel(world, land.boat))) return [];
+  me.boats.landAfter = null;
+  const r = sendToLand(world, land.how, land.boat, land.party, land.place);
+  if (!r.ok) return [];
+  return [{
+    t: world.t, type: "BoatHoistedOut", significance: 2,
+    data: {
+      boat: land.boat, name: boatName(me.cls, land.boat), alongside: true, landing: land.how, party: partyOf(world, land.party)?.name ?? "the party",
+      place: placeOf(world, land.place)?.name ?? "the beach", officer: boatOfficerName(me.cls, land.boat), ...(r.due !== undefined ? { due: r.due } : {}),
+    },
+  }];
+}
+
 /** One step of the evolution in hand, and what it does to the world. */
 export function stepBoatWork(world: World): GameEvent[] {
   const me = ours(world), work = me.boats.work;
@@ -588,6 +607,8 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     if (me.boatRope?.vessel === id && me.boatRope.to && bo?.hauled) return `The ${name} is being hauled up alongside from astern, to be manned`;
     if (me.boatRope?.vessel === id && bo?.hauled) return `The ${name} lies alongside under our lee, her people going down into her`;
     if (me.boatRope?.vessel === id && me.boatRope.to) return `The ${name} has our line, and is hauling alongside`;
+    // The party going down into her for the beach (T218): she is not away yet, whatever the first lieutenant has ordered.
+    if (me.boatRope?.vessel === id && bo?.landing?.how === "land") return `The ${name} lies alongside under our lee, ${partyOf(world, bo.landing.party)?.name ?? "the party"} going down into her`;
     if (me.boatRope?.vessel === id) return `The ${name} lies alongside under our lee, ${duty === "making-sail" ? "making sail" : "manned"}`;
     // In a heavy sea (T44): what her officer chose, and his signal of distress.
     const distress = bo?.distress !== undefined ? ", flying a signal of distress" : "";

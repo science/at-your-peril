@@ -89,6 +89,7 @@ function bearingFromUs(world: World, p: { x: number; y: number }): number {
 /** The watch on the shore's lanterns after a step: flashes counted, and each group seen reported when it ends. */
 export function watchLanterns(world: World): GameEvent[] {
   const events: GameEvent[] = [];
+  if (world.service?.ended) return events; // the night's work over, the watch has done with it (T218)
   for (const l of world.lanterns ?? []) {
     const g = groupAt(l, world.t);
     if (!g) continue;

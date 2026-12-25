@@ -11,10 +11,12 @@ import { describe, expect, it } from "vitest";
 import { pickupOptionsFor } from "../../src/cli/career-day.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { careerStore } from "../../src/cli/saves.ts";
-import { pickupLevel } from "../../src/cli/landing-level.ts";
+import { COVE_FETCH, pickupLevel } from "../../src/cli/landing-level.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { createWeek, WEEK_DAYS } from "../../src/exercise/week.ts";
-import { forceToKnots, probableWaveHeight } from "../../src/weather/beaufort.ts";
+import { forceToKnots } from "../../src/weather/beaufort.ts";
+import { windSea } from "../../src/weather/sea-state.ts";
+import { SURF_MOST } from "../../src/orders/landing.ts";
 
 function atPickup(): Career {
   const week = createWeek(3);
@@ -29,8 +31,19 @@ describe("the pickup played from the career", () => {
     expect(o.wind).toEqual({ from: last.from, kn });
     const w = pickupLevel(1, 6, o);
     expect(w.wind.meanDir).toBeCloseTo(last.from, 6);
-    expect(w.sea.waveHeight).toBeGreaterThanOrEqual(probableWaveHeight(kn) - 1e-9);
+    expect(w.sea.waveHeight).toBeGreaterThanOrEqual(windSea(kn, last.from, COVE_FETCH) - 1e-9);
     expect(pickupOptionsFor(newCareer("No Week"))).toBeNull();
+  });
+
+  it("the wind goes on changing over the four nights, and some night of them the boat can go in (T218: a gale on all four, played twice)", () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const c = atPickup(), week = createWeek(seed);
+      week.day = WEEK_DAYS + 1;
+      week.weather[WEEK_DAYS - 1] = { from: 247, force: 6 };
+      const nights = ([6, 7, 8, 9] as const).map((pickupNight) => pickupOptionsFor({ service: { ...c.service!, week, pickupNight } })!.wind!);
+      expect(new Set(nights.map((n) => `${n.from} ${n.kn}`)).size, `seed ${seed}`).toBeGreaterThan(1);
+      expect(Math.min(...nights.map((n) => windSea(n.kn, n.from, COVE_FETCH))), `seed ${seed}`).toBeLessThan(SURF_MOST);
+    }
   });
 
   // Its seed is the career's for the level (careerLevelSeed, j6-more), given by the caller; only a raid taken from the

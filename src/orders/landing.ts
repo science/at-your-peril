@@ -191,7 +191,7 @@ export type LandingAnswer = { ok: true; due?: number } | { ok: false; why: "not 
  * the party must be in the ship; to take off, ashore (where they wait for her or not: she waits on the beach).
  */
 /** The pace her officer reckons on, pulling (m/s): a cutter's under muffled oars. */
-const PULL_RECKONED = 2.5 * 0.514444 * MUFFLED;
+export const PULL_RECKONED = 2.5 * 0.514444 * MUFFLED;
 /** A boat's pull, the oars not muffled (m/s): two and a half knots. */
 export const PULL_PLAIN = 2.5 * 0.514444;
 /** What he allows over his reckoning for the beach and the surf (s). ESTIMATE. */
@@ -512,6 +512,7 @@ export function watchLandings(world: World): Said[] {
 /** Her officer's report of the errand, passed on deck by the first lieutenant when she is alongside. */
 export function landingReport(world: World, boatId: string, l: Landing): Said {
   const party = partyOf(world, l.party);
+  if (l.gaveUp && world.service?.how === "take-off" && world.service.party === l.party) world.service.tooRough = true;
   return {
     type: "LandingReported", significance: 2,
     data: {
@@ -541,11 +542,13 @@ export interface Service {
   /** The master has spoken of the surf on the beach (T178 part 2, surf-counsel.ts), and the captain has said to risk the boat in it. */
   surfTold?: true;
   risked?: true;
-  /** The first lieutenant has asked whether to wait for the friends' light (T187, 2): once a night. */
+  /** The captain has said to send the boat in with no light seen (T187, 2; T218): the first lieutenant asks no more whether to wait. */
   lightAsked?: true;
   /** The night's chance that a broach in the surf capsizes the boat (T170: the 28th, too rough), and whether it did, the gold lost. */
   capsize?: number;
   goldLost?: true;
+  /** The boat has been in for them and found too much surf to land (T218, the pickup): the captain may leave it for tomorrow, and he is not asked every few minutes to send her again. */
+  tooRough?: true;
 }
 
 /** A boat of ours away on a landing's errand, to land people or to take them off, and not yet back. */
@@ -590,13 +593,13 @@ export function watchService(world: World): Said[] {
   }
   if (party?.where === "ashore" && party.place === sv.place && !out) {
     sv.ended = "landed";
-    return [{ type: "ServiceEnded", significance: 2, data: { how: "landed", party: party.name, ...(party.met !== undefined ? { met: party.met } : {}) } }];
+    return [{ type: "ServiceEnded", significance: 2, data: { how: "landed", party: party.name, ...(party.met !== undefined ? { met: party.met } : {}), ...(world.sky?.dark && ours(world).lights !== "darkened" ? { lit: true } : {}) } }];
   }
   if (sv.dark && world.sky && !world.sky.dark) {
     // Ashore, with the boat not back (T87): not "still aboard".
     const how = party?.where === "ashore" && party.place === sv.place ? "boat-out" : "not-landed";
     sv.ended = how;
-    return [{ type: "ServiceEnded", significance: 2, data: { how, party: party?.name ?? "" } }];
+    return [{ type: "ServiceEnded", significance: 2, data: { how, party: party?.name ?? "", ...(ours(world).ship.aground ? { fast: true } : {}) } }];
   }
   return [];
 }

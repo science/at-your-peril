@@ -1,0 +1,149 @@
+/**
+ * The officers' answers about a night's service (T218), from what the ship knows: what is asked of us now, the friends'
+ * light, the passengers, whether we are seen from the shore, how near the master will take her, and how long she will be.
+ */
+import { compassWords, norm180 } from "../core/angles.ts";
+import { aboutTimeWords, eveningHour } from "../core/clock.ts";
+import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { numberWords } from "../core/words.ts";
+import { bearingWords } from "../orders/bearing-words.ts";
+import { boatName, boatOfficerName, shoreBoat } from "../orders/boats.ts";
+import { boatOfficerOf } from "../orders/boat-officer.ts";
+import { momentOf } from "../orders/clarity.ts";
+import { reckonedOf } from "../orders/dead-reckoning.ts";
+import { answerReminder, GROUP_EVERY, lastSeenLantern } from "../orders/lanterns.ts";
+import { onErrand, PULL_RECKONED, type ShoreParty } from "../orders/landing.ts";
+import { nearestLand } from "../orders/land-watch.ts";
+import { levelStep, servicePlace, standInPoint } from "../orders/level-orders.ts";
+import { nearWhy } from "../orders/compile.ts";
+import { madeForPoint } from "../orders/orders.ts";
+import { ours, type World } from "../orders/world.ts";
+import { DAYLIGHT_LUX, luxAt } from "../weather/light.ts";
+import { timeWords } from "../exercise/orders.ts";
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const about = (s: number) => timeWords(Math.max(300, Math.round(s / 300) * 300));
+
+/** "What are my orders?", "what now?": the aim of the moment and the order that serves it. Null in a level with none written. */
+export function taskAnswer(world: World): string | null {
+  const step = levelStep(world), aims = world.aims;
+  const whole = aims?.length ? `We're to ${aims.map(low).join(", and to ")}, sir.` : "";
+  // The next step is an order he can give: that and no more.
+  if (step?.remind && (/^Done:/.test(step.aim) || (world.lanterns?.[0]?.watch?.reported !== undefined && /\)$/.test(step.remind)))) return step.remind;
+  if (step && /^Done:/.test(step.aim)) return asDuty(step.aim);
+  if (step) return `${whole ? `${whole} ` : ""}${step.remind ?? asDuty(step.aim)} (orders: the whole of them)`;
+  return whole ? `${whole} (orders: the whole of them)` : null;
+}
+
+/** The status line's aim, said: "Lie off the cove, darkened, ..." as "We're to lie off the cove, darkened, ..., sir." */
+function asDuty(aim: string): string {
+  const done = /^Done: (.+?)\.(?: (.+))?$/.exec(aim);
+  if (done) return `${cap(done[1]!)}, sir.${done[2] ? ` We're to ${low(done[2]).replace(/\.$/, "")}.` : ""}`;
+  if (/^(?:No|There)\b/.test(aim)) return aim.replace(/\.$/, ", sir.").replace(/^(.*?)\. (.*), sir\.$/, "$1, sir. $2.");
+  return `We're to ${low(aim).replace(/\.$/, "")}, sir.`;
+}
+
+/** The friends' light. */
+export function lightAnswer(world: World): string {
+  const l = lastSeenLantern(world) ?? world.lanterns?.[0], sv = world.service;
+  if (!l || !sv) return "I know of no light to look for, sir.";
+  if (sv.ended || l.met !== undefined) return "There'll be no more light tonight, sir: our friends have gone up from the beach.";
+  if (l.answered !== undefined) return "They showed it, sir, and they've seen our answer: they know we're here.";
+  const flashes = `${numberWords(l.flashes)} flashes`, seen = l.watch?.reported !== undefined;
+  if (seen) {
+    if (l.unseen) return answerReminder(world);
+    return `We've seen it, sir: ${flashes}, bearing ${compassWords(l.watch!.bearing!)} at ${aboutTimeWords(l.watch!.at!)}. We've not answered it yet. (answer with one light)`;
+  }
+  const place = servicePlace(world), from = eveningHour(l.from), due = world.t >= l.from;
+  const at = place ? place.name : "the shore";
+  const what = `${cap(flashes)} from ${at}, sir, every ${numberWords(GROUP_EVERY / 60)} minutes ${due ? "since" : "from"} ${from.hour} ${from.part}; and we answer with one.`;
+  const where = place ? ` It should show ${bearingWords(world, reckonedOf(world), place)} from us.` : "";
+  return `${due ? "Nothing yet, sir. " : ""}${due ? what.replace(", sir,", "") : what}${where} The lookouts have their orders: you'll be called when it shows. (wait for the light)`;
+}
+
+function partyInHand(world: World): ShoreParty | undefined {
+  return world.shoreParties?.find((p) => p.id === world.service?.party) ?? world.shoreParties?.[0];
+}
+
+/** Our people for the shore. */
+export function partyAnswer(world: World): string {
+  const p = partyInHand(world), sv = world.service, me = ours(world);
+  if (!p) return "We've nobody aboard for the shore, sir.";
+  const who = p.names?.length ? `${p.names.slice(0, -1).join(", ")} and ${p.names.at(-1)}` : `${numberWords(p.count)} of them`;
+  const how = sv?.how === "take-off" ? "take-off" : "land";
+  if (onErrand(world, how) || p.where === "boat") {
+    const boat = world.ships.find((v) => boatOfficerOf(v)?.landing), id = boat?.id ?? shoreBoat(world), due = boatOfficerOf(boat)?.due;
+    const back = due !== undefined ? ` He looks to be back by ${aboutTimeWords(due)}.` : "";
+    return how === "land" ? `They're away in the ${boatName(me.cls, id)} with ${boatOfficerName(me.cls, id)}, sir.${back} We'll know how they've fared when she's alongside. (next)`
+      : `${boatOfficerName(me.cls, id)} is away in the ${boatName(me.cls, id)} to fetch them, sir.${back} (next)`;
+  }
+  const place = world.shorePlaces?.find((s) => s.id === (p.place ?? sv?.place));
+  const id = shoreBoat(world), boat = boatName(me.cls, id), officer = boatOfficerName(me.cls, id);
+  if (p.where === "ashore") {
+    if (how === "take-off") return `They're ashore yet, sir: ${who}. ${officer} will bring them off in the ${boat} when their light's answered. (take off the passengers)`;
+    const met = p.met === true ? " Their friends were on the beach to meet them." : p.met === false ? " There was no one on the beach to meet them." : "";
+    return `They're ashore${place ? ` at ${place.name}` : ""}, sir, all ${numberWords(p.count)} of them.${met}`;
+  }
+  if (how === "take-off") return `They're safe aboard, sir: ${who}.`;
+  if (sv?.goldLost) return `They're below, sir, wet through: ${who}. The gold's at the bottom, and there's nothing now to land them for.`;
+  const at = reckonedOf(world);
+  const pull = place ? `, about ${about(Math.hypot(place.x - at.x, place.y - at.y) / PULL_RECKONED)}' pull from here` : "";
+  const order = place ? ` (land ${p.name} at ${place.name})` : "";
+  const gold = p.kind === "passengers" ? " and their gold" : "";
+  return `They're aboard yet, sir, and ready to go: ${who}${gold ? `,${gold}` : ""}. ${officer} will take them in, in the ${boat}${pull}. They want only your word.${order}`;
+}
+
+/** How long (s) until it is dark by the sky, or null within a day. */
+function untilDark(world: World): number | null {
+  const ms = momentOf(world);
+  for (let s = 0; s < 86_400; s += 300) if (luxAt(world.origin, ms + s * 1000) < DAYLIGHT_LUX) return s;
+  return null;
+}
+
+/** Whether they can see us from the shore. */
+export function hiddenAnswer(world: World): string {
+  const dark = world.sky ? world.sky.dark : luxAt(world.origin, momentOf(world)) < DAYLIGHT_LUX, me = ours(world);
+  if (!dark) {
+    const left = untilDark(world);
+    return `It's daylight, sir: anyone on the cliffs with a glass can see a ship here, and nothing we do will hide her.${left ? ` It will be dark in about ${about(left)}.` : ""}`;
+  }
+  if (me.lights !== "darkened") return "We're showing our lights, sir: they can be seen for miles. (darken ship)";
+  const land = world.coast ? nearestLand(world, reckonedOf(world)) : null;
+  const far = land ? `${cap(bearingWords(world, { x: 0, y: 0 }, { x: Math.sin((land.deg * Math.PI) / 180) * land.m, y: Math.cos((land.deg * Math.PI) / 180) * land.m }))} is the nearest land. ` : "";
+  if (world.sky?.moonUp) return `We're darkened, sir, but the moon's up. ${far}A sharp eye ashore might make out our sails within a mile or two.`;
+  if (land && land.m < 4 * CABLE) return `We're darkened, sir, and there's no moon. ${far}They'll hardly see us, but we're near enough to be heard.`;
+  return `We're darkened, sir, and there's no moon: nobody on the shore will make us out. ${far}`.trim();
+}
+
+/** How near the place in the orders the master will lie. */
+export function howCloseAnswer(world: World): string {
+  const place = servicePlace(world);
+  if (!place) return "As near as the lead allows, sir: give me a course, and I'll sing out when there's no more than a fathom to spare under her.";
+  const at = reckonedOf(world), p = standInPoint(world, place, 0), d = Math.hypot(p.x - place.x, p.y - place.y);
+  const now = `We're ${bearingWords(world, place, at).replace(/^(.*), about (.*)$/, "about $2 $1")} of it now.`;
+  const near = d < CABLE ? `I can lay her within a cable of ${place.name}, sir, as the wind is.` : `With the wind here I'd lie no nearer ${place.name} than about ${numberWords(Math.round(d / CABLE))} cables, sir: ${nearWhy(world)}.`;
+  return `${near} ${now} (take us in closer)`;
+}
+
+/** Slower than this (kn) she is getting nowhere. */
+const NO_WAY = 0.5;
+
+/** How long until she is where she is going. */
+export function arrivalAnswer(world: World): string {
+  const me = ours(world), o = me.order, making = o?.status === "active" && (o.spec.kind === "make-for" || o.spec.kind === "bring-to") ? o.spec : null;
+  const place = servicePlace(world), kn = toKnots(Math.abs(me.ship.u));
+  if (making) {
+    const to = making.kind === "make-for" ? madeForPoint(world, making) : madeForPoint(world, { target: making.target });
+    const d = Math.hypot(to.x - me.ship.x, to.y - me.ship.y), name = making.name;
+    if (kn < NO_WAY) return `She's hardly moving yet, sir: I'll tell you when she has way on her. ${cap(name)} is ${bearingWords(world, me.ship, to).replace(/^.*, about /, "about ")} off.`;
+    const brg = (Math.atan2(to.x - me.ship.x, to.y - me.ship.y) * 180) / Math.PI;
+    const beat = Math.abs(norm180(world.wind.meanDir - brg)) < 60;
+    const t = d / Math.abs(me.ship.u);
+    return beat ? `An hour or more to ${name}, sir, by my guess: it lies to windward, and we must beat up to it.`.replace("An hour or more", cap(about(t * 1.7)))
+      : `About ${about(t)} to ${name}, sir, at ${numberWords(Math.max(1, Math.round(kn)))} ${Math.round(kn) <= 1 ? "knot" : "knots"}, if the wind holds.`;
+  }
+  if (!place) return "We're not making for any place, sir: she holds her course until you alter it.";
+  const at = reckonedOf(world), nm = Math.hypot(place.x - at.x, place.y - at.y) / NAUTICAL_MILE;
+  return `We're not making for ${place.name} yet, sir: it bears ${bearingWords(world, at, place)}.${nm > 0.3 ? ` At four knots it's ${about((nm / 4) * 3600)}.` : ""} (make for ${place.name})`;
+}

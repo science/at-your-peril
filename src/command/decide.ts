@@ -16,6 +16,7 @@ import { isSailGroup } from "../ship/groups.ts";
 import { findAmount, findDistance, findKnots, findMark, findOffPlace, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, BY_BROADSIDES_SAID, HELD_SAID, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { findPlaceAsked } from "./lexicon.ts";
+import { waitValues } from "./service-words.ts";
 import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, TOW_ASTERN, findChaserPort, findColours, findFiringChasers, findColoursDown, findOwnUp, findFresh, findGunSide, findParty, findRepairParty, findPrizeSteps,
   findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, possessedVessel, workJob,
   anchorValues, departureValues, findFreeFire, findGunKind, findYawEach, landingValues, manGunsValues, rallyValues, disguiseValues, glassAloftValues, showLightValues, stormValues, sweepsValues, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
@@ -95,12 +96,15 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   ask_aground: "ask", ask_float: "ask", ask_moon: "ask", ask_bottom: "ask", ask_draught: "ask", take_departure: "departure", yaw_to_fire: "yaw",
   ask_our_speed: "ask", ask_gun_range: "ask", ask_guns_bear: "ask", ask_guns_ready: "ask", sweeps: "sweeps",
   ask_people: "ask", rally_people: "rally", use_discretion: "discretion", disguise_ship: "disguise", make_for_port: "make-port", glass_aloft: "glass-aloft",
+  // Taught at the re-record of 2026-12-25 (T218 and the queue before it).
+  stand_out: "stand-out", stand_in: "stand-in", wait_for: "wait-for", leave_for_tonight: "another-night", wet_sails: "wet-sails", run_in_guns: "guns", buoy_cable: "anchor", ask_surf: "ask", ask_task: "ask", ask_light: "ask", ask_party: "ask", ask_hidden: "ask", ask_arrival: "ask", ask_how_close: "ask", ask_hour: "ask", ask_weather: "ask", ask_first: "ask", ask_quarters: "ask", ask_struck: "ask",
 };
 /** The verbs that are questions the officers answer: a question is sent up the tiers only when it is none of these. */
 const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions", "ask_advice", "ask_signal", "ask_guns", "ask_losses", "sound_well", "ask_damage",
   "ask_sight", "ask_prizes", "ask_position", "ask_work", "ask_boats",
   "ask_which", "ask_sail", "ask_depth", "ask_anchor", "ask_tide", "ask_bearing", "ask_aground", "ask_float", "ask_moon", "ask_bottom", "ask_draught",
-  "ask_our_speed", "ask_gun_range", "ask_guns_bear", "ask_guns_ready", "ask_people"];
+  "ask_our_speed", "ask_gun_range", "ask_guns_bear", "ask_guns_ready", "ask_people",
+  "ask_surf", "ask_task", "ask_light", "ask_party", "ask_hidden", "ask_arrival", "ask_how_close", "ask_hour", "ask_weather", "ask_first", "ask_quarters", "ask_struck"];
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
@@ -135,6 +139,7 @@ const SAY: Record<Verb, string> = {
   ask_our_speed: "give you our speed", ask_gun_range: "tell you how far the guns reach", ask_guns_bear: "tell you whether the guns bear",
   ask_guns_ready: "tell you when the guns will be ready", sweeps: "see to the sweeps",
   ask_people: "tell you how the people are", rally_people: "steady the people", use_discretion: "fight her as I see fit", disguise_ship: "disguise her", make_for_port: "make for the rendezvous", glass_aloft: "send an officer aloft with a glass",
+  stand_out: "stand out to sea", stand_in: "stand in for the land", wait_for: "lie to and wait", leave_for_tonight: "come back tomorrow night", wet_sails: "wet the sails", run_in_guns: "run in the guns", buoy_cable: "buoy the cable", ask_surf: "tell you how the surf is", ask_task: "tell you what is asked of us", ask_light: "tell you about their light", ask_party: "tell you about the passengers", ask_hidden: "tell you whether we are seen", ask_arrival: "tell you when we'll be there", ask_how_close: "tell you how near we may go", ask_hour: "tell you the time", ask_weather: "tell you the weather", ask_first: "tell you which I'd fight first", ask_quarters: "tell you whether we are at quarters", ask_struck: "tell you whether she has struck",
 };
 
 export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: { single: boolean }): JevOutcome {
@@ -147,30 +152,33 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
   }
   if (a.offTopic >= T.offTopic) return { status: "escalate", reason: `not about sailing (${a.offTopic.toFixed(2)})` };
   const ranked = (Object.entries(a.verb.probabilities) as [Verb, number][]).sort((x, y) => y[1] - x[1]);
-  const [top, second] = ranked;
+  // What the words settle against Jev's first choice takes its place, with the share of both.
+  const first = saidPlainly(ranked[0]![0], clause, ctx);
+  const top: [Verb, number] = first === ranked[0]![0] ? ranked[0]! : [first, Math.min(1, ranked[0]![1] + (ranked.find(([v]) => v === first)?.[1] ?? 0))];
+  const second = ranked.slice(1).find(([v]) => v !== first);
   // A negation, or several orders, with Jev sure of one order: asked whether it is meant, never carried out unasked,
   // for "don't fire" may find Jev as sure of firing (T148, d).
   const doubt = NEGATION.test(clause) ? "a negation word"
     : a.negated >= T.negated && a.verb.choice !== "belay" ? `negated (${a.negated.toFixed(2)})`
     : opts.single && a.multi >= T.multi ? `several orders (${a.multi.toFixed(2)})` : null;
-  if (doubt) return top![1] >= T.sure ? confirmed(top![0], clause, a, ctx, doubt) : { status: "escalate", reason: doubt };
-  if (askingOf && a.question >= T.plainQuestion) return unusedMeasure(clause, values(top![0], clause, a, ctx), ctx);
+  if (doubt) return top[1] >= T.sure ? confirmed(top[0], clause, a, ctx, doubt) : { status: "escalate", reason: doubt };
+  if (askingOf && a.question >= T.plainQuestion) return unusedMeasure(clause, values(top[0], clause, a, ctx), ctx);
   // Two orders on deck of one family (quarters or the retreat; the boarders made ready or sent away; firing as they bear
   // or a broadside): the words settle which, as values are read in code. Jev's choice between them is noisy.
-  const family = FAMILIES.find((f) => f.includes(top![0]));
-  if (family && (top![1] >= T.accept || (second && family.includes(second[0]) && top![1] + second[1] >= T.pair))) {
-    const settled = settleFamily(top![0], clause);
-    if (settled === "escalate") return { status: "escalate", reason: `no word of it in the clause (${top![0]})` };
+  const family = FAMILIES.find((f) => f.includes(top[0]));
+  if (family && (top[1] >= T.accept || (second && family.includes(second[0]) && top[1] + second[1] >= T.pair))) {
+    const settled = settleFamily(top[0], clause);
+    if (settled === "escalate") return { status: "escalate", reason: `no word of it in the clause (${top[0]})` };
     if (settled) return unusedMeasure(clause, values(settled, clause, a, ctx), ctx);
     if (second && family.includes(second[0])) {
-      return { status: "clarify", verb: VERB_KIND[top![0]], question: `Beg pardon, sir: ${SAY[top![0]]}, or ${SAY[second[0]]}?` };
+      return { status: "clarify", verb: VERB_KIND[top[0]], question: `Beg pardon, sir: ${SAY[top[0]]}, or ${SAY[second[0]]}?` };
     }
   }
   // Mended after the live run of 2026-12-20. "Forget the act": belay with the disguise named is the disguise ended.
-  if (top![0] === "belay" && /\b(?:act|acting|disguise|masquerade|pretence|pretense|pretending|play)\b/.test(clause)) {
+  if (top[0] === "belay" && /\b(?:act|acting|disguise|masquerade|pretence|pretense|pretending|play)\b/.test(clause)) {
     return { status: "exact", intent: { kind: "disguise", how: "end" } };
   }
-  const torn = second && top![1] + second[1] >= T.pair ? new Set([top![0], second[0]]) : null;
+  const torn = second && top[1] + second[1] >= T.pair ? new Set([top[0], second[0]]) : null;
   // The prizes the subject ("the prizes are to make for home"): a signal to them, not our own course for port.
   if (torn?.has("signal_prizes") && /^(?:the )?prizes? (?:are|is) to\b/.test(clause)) {
     const signal = values("signal_prizes", clause, a, ctx);
@@ -180,52 +188,52 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
   if (torn?.has("make_sail") && torn.has("bend_sail") && /\bstorm (?:sails|canvas)\b/.test(clause)) {
     return { status: "clarify", options: [VERB_KIND.bend_sail, VERB_KIND.make_sail], question: "Beg pardon, sir: bend the storm canvas, or set the storm staysails?" };
   }
-  if (top![1] >= T.accept) return unusedMeasure(clause, values(top![0], clause, a, ctx), ctx);
+  if (top[1] >= T.accept) return unusedMeasure(clause, values(top[0], clause, a, ctx), ctx);
   // Torn between taking her in tow and hoisting out a boat, with one of our own boats named: she is hoisted out and towed
   // astern, for our own boat can be towed no other way (T58, the user's UAT).
-  if (second && top![1] + second[1] >= T.pair && new Set([top![0], second[0]]).has("tow") && new Set([top![0], second[0]]).has("hoist_out_boat")) {
+  if (second && top[1] + second[1] >= T.pair && new Set([top[0], second[0]]).has("tow") && new Set([top[0], second[0]]).has("hoist_out_boat")) {
     const ours = findBoat(clause);
     if (ours) return { status: "exact", intent: { kind: "hoist", way: "out", boat: ours, tow: true } };
   }
   // Torn between making for a vessel and keeping station on her: a vessel named is closed on.
-  const pair = second ? new Set([top![0], second[0]]) : null;
-  if (second && top![1] + second[1] >= T.pair && pair!.has("make_for") && pair!.has("keep_station")) {
+  const pair = second ? new Set([top[0], second[0]]) : null;
+  if (second && top[1] + second[1] >= T.pair && pair!.has("make_for") && pair!.has("keep_station")) {
     const id = findMark(clause, ctx) ?? markOfLabel(confident(a.mark) ?? "");
     if (id && ctx.vessels?.includes(id)) return unusedMeasure(clause, values("keep_station", clause, a, ctx, "close"), ctx);
   }
   // Torn between a plan and work on named sails: the words settle it. A single sail named is work
   // on it; a plan named (by the words, or by Jev with confidence) is the plan.
-  if (second && top![1] + second[1] >= T.pair && new Set([top![0], second[0]]).has("make_sail") && new Set([top![0], second[0]]).has("handle_sail")) {
+  if (second && top[1] + second[1] >= T.pair && new Set([top[0], second[0]]).has("make_sail") && new Set([top[0], second[0]]).has("handle_sail")) {
     const w = findSailWork(clause);
     if (w && !isSailGroup(w.sails)) return unusedMeasure(clause, values("handle_sail", clause, a, ctx), ctx);
     const plan = confident(a.preset);
     if ((plan && ctx.presets.includes(plan)) || findPreset(clause, ctx)) return unusedMeasure(clause, values("make_sail", clause, a, ctx), ctx);
   }
   // Torn between a signal to the prizes and an order of our own: the words of a signal settle it, when they read whole.
-  if (second && top![1] + second[1] >= T.pair && pair!.has("signal_prizes") && (SIGNALLED.test(clause) || /\bsignal\b/.test(clause))) {
+  if (second && top[1] + second[1] >= T.pair && pair!.has("signal_prizes") && (SIGNALLED.test(clause) || /\bsignal\b/.test(clause))) {
     const signal = values("signal_prizes", clause, a, ctx);
     if (signal.status === "exact") return unusedMeasure(clause, signal, ctx);
   }
   // Torn between two ways of firing, the words naming a warning shot: it is a warning shot, whatever gun fires it.
-  if (second && top![1] + second[1] >= T.pair && VERB_KIND[top![0]] === "fire" && VERB_KIND[second[0]] === "fire" && WARNING_WORDS.test(clause)) {
+  if (second && top[1] + second[1] >= T.pair && VERB_KIND[top[0]] === "fire" && VERB_KIND[second[0]] === "fire" && WARNING_WORDS.test(clause)) {
     return unusedMeasure(clause, values("fire_as_they_bear", clause, a, ctx), ctx);
   }
-  if (second && top![1] + second[1] >= T.pair) {
-    const question = `Beg pardon, sir: ${SAY[top![0]]}, or ${SAY[second[0]]}?`;
-    const [k1, k2] = [VERB_KIND[top![0]], VERB_KIND[second[0]]];
+  if (second && top[1] + second[1] >= T.pair) {
+    const question = `Beg pardon, sir: ${SAY[top[0]]}, or ${SAY[second[0]]}?`;
+    const [k1, k2] = [VERB_KIND[top[0]], VERB_KIND[second[0]]];
     return k1 === k2 ? { status: "clarify", verb: k1, question } : { status: "clarify", options: [k1, k2], question };
   }
   // Jev-only (T148, a): unsure, a question back from the top two, or whether the one order is meant when the second is far behind.
   // Never of a word alone: in the journals those were game controls mistyped ("unpause", "resme").
-  if (second && top![1] >= T.ask && clause.trim().includes(" ")) {
-    if (second[1] >= top![1] * T.near) {
-      const question = `Beg pardon, sir: ${SAY[top![0]]}, or ${SAY[second[0]]}?`;
-      const [k1, k2] = [VERB_KIND[top![0]], VERB_KIND[second[0]]];
+  if (second && top[1] >= T.ask && clause.trim().includes(" ")) {
+    if (second[1] >= top[1] * T.near) {
+      const question = `Beg pardon, sir: ${SAY[top[0]]}, or ${SAY[second[0]]}?`;
+      const [k1, k2] = [VERB_KIND[top[0]], VERB_KIND[second[0]]];
       return k1 === k2 ? { status: "clarify", verb: k1, question } : { status: "clarify", options: [k1, k2], question };
     }
-    return confirmed(top![0], clause, a, ctx, `unsure of the order (${top![0]} ${top![1].toFixed(2)})`);
+    return confirmed(top[0], clause, a, ctx, `unsure of the order (${top[0]} ${top[1].toFixed(2)})`);
   }
-  return { status: "escalate", reason: `unsure of the order (${top![0]} ${top![1].toFixed(2)})` };
+  return { status: "escalate", reason: `unsure of the order (${top[0]} ${top[1].toFixed(2)})` };
 }
 
 /**
@@ -236,6 +244,28 @@ function confirmed(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext,
   const o = unusedMeasure(clause, values(verb, clause, a, ctx), ctx);
   if (o.status !== "exact") return o.status === "escalate" ? { status: "escalate", reason } : o;
   return { status: "clarify", verb: o.intent.kind, question: `Beg pardon, sir: ${SAY[verb]}?`, confirm: o.intent };
+}
+
+/** Following in our wake, said of a boat or a prize. */
+const FOLLOW_US = /\b(?:follow|tag along|come (?:along|on|after)|keep up)\b/;
+
+/**
+ * Lines Jev was sure of and had wrong at the re-record of 2026-12-25, where a word in them settles it: the verb meant, or
+ * the one he gave.
+ */
+function saidPlainly(verb: Verb, clause: string, ctx: ParseContext): Verb {
+  const has = (r: RegExp) => r.test(clause);
+  if (verb === "ask_task" && has(/\b(?:will|do|are|would) you\b/)) return "ask_intentions";
+  if ((verb === "ask_work" || verb === "ask_weather") && has(/\b(?:surf|breakers)\b/)) return "ask_surf";
+  if (verb === "ask_party" && has(/\bthemselves (?:known|seen)\b|\b(?:lantern|light|signal)\b/)) return "ask_light";
+  if (verb === "engage" && has(/\b(?:ensign|colou?rs|flag) (?:stays?|shall stay|will stay)\b/)) return "rally_people";
+  if (verb === "man_guns") { const r = rallyValues(clause, ctx); if (r.kind === "rally" && r.how === "officer" && "who" in r && r.who) return "rally_people"; }
+  if (verb === "heave_to" && has(/^make \S+(?: \S+)? signal\b|^signal\b/)) return "signal_prizes";
+  if (verb === "take_possession" && has(/\b(?:wait|lie|stand|hang about)\b/) && has(/\b(?:if|until|till) she strikes\b/)) return "signal_prizes";
+  if (verb === "hoist_out_boat" && ctx.ours?.boats.length && has(FOLLOW_US)) return "signal_prizes";
+  if (verb === "keep_station" && has(/^(?:call (?:across|over|out)|sing out|hail|signal)\b/) && has(FOLLOW_US)) return "signal_prizes";
+  if ((verb === "signal_prizes" || verb === "ask_struck") && has(/\bstrike\b/) && has(/^(?:hail|call|order|tell|summon)\b/) && !has(/\bboat\b/)) return "hail_for_boat";
+  return verb;
 }
 
 /** Orders on deck that differ only in a value the words say plainly. */
@@ -506,6 +536,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "beat_retreat": return ok({ kind: "quarters", beat: "retreat" });
     case "cast_loose_guns": return ok(sided({ kind: "guns", work: "cast-loose" }));
     case "run_out_guns": return ok(sided({ kind: "guns", work: "run-out" }));
+    case "run_in_guns": return ok(sided({ kind: "guns", work: "run-in" }));
     case "secure_guns": return ok(sided({ kind: "guns", work: /\brun\b(?:.*\bin\b)/.test(clause) && !/\b(?:secure|house|lash)/.test(clause) ? "run-in" : "secure" }));
     case "load_guns": {
       if (findFresh(clause)) return ok(sided({ kind: "load", fresh: true }));
@@ -610,9 +641,9 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "deep_sea_lead": return ok({ kind: "lead", what: "deep" });
     case "ask_depth": return ok({ kind: "ask", about: "depth" });
     case "bend_cables": case "come_to_anchor": case "let_go_anchor": case "veer_cable": case "heave_in_cable": case "weigh_anchor":
-    case "slip_cable": case "cut_cable": case "spring": case "lay_out_anchor": case "recover_anchor": {
+    case "buoy_cable": case "slip_cable": case "cut_cable": case "spring": case "lay_out_anchor": case "recover_anchor": {
       const what = ({ bend_cables: "bend", come_to_anchor: "come-to", let_go_anchor: "let-go", veer_cable: "veer", heave_in_cable: "heave-in", weigh_anchor: "weigh",
-        slip_cable: "slip", cut_cable: "cut", spring: "spring", lay_out_anchor: "kedge", recover_anchor: "recover" } as const)[verb];
+        buoy_cable: "buoy", slip_cable: "slip", cut_cable: "cut", spring: "spring", lay_out_anchor: "kedge", recover_anchor: "recover" } as const)[verb];
       return ok(anchorValues(what, clause, ctx, findMark(clause, ctx)));
     }
     case "ask_anchor": return ok({ kind: "ask", about: "anchor" });
@@ -636,6 +667,29 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "use_discretion": return ok({ kind: "discretion" });
     case "disguise_ship": return ok(disguiseValues(clause, ctx));
     case "make_for_port": return ok({ kind: "make-port" });
+    case "stand_out": return ok({ kind: "stand-out" });
+    case "stand_in": return ok({ kind: "stand-in" });
+    case "leave_for_tonight": return ok({ kind: "another-night" });
+    case "wet_sails": return ok({ kind: "wet-sails" });
+    case "ask_surf": return ok({ kind: "ask", about: "surf" });
+    case "ask_task": return ok({ kind: "ask", about: "task" });
+    case "ask_light": return ok({ kind: "ask", about: "light" });
+    case "ask_party": return ok({ kind: "ask", about: "party" });
+    case "ask_hidden": return ok({ kind: "ask", about: "hidden" });
+    case "ask_arrival": return ok({ kind: "ask", about: "arrival" });
+    case "ask_how_close": return ok({ kind: "ask", about: "how-close" });
+    case "ask_hour": return ok({ kind: "ask", about: "hour" });
+    case "ask_weather": return ok({ kind: "ask", about: "weather" });
+    case "ask_first": return ok({ kind: "ask", about: "first" });
+    case "ask_quarters": return ok({ kind: "ask", about: "quarters" });
+    case "wait_for": {
+      const wait = waitValues(clause);
+      return wait ? ok(wait) : ask("Wait for what, sir: the light, the dark, the boat, or an hour?");
+    }
+    case "ask_struck": {
+      const of = vessel();
+      return ok(of ? { kind: "ask", about: "struck", of } : { kind: "ask", about: "struck" });
+    }
     case "glass_aloft": return ok(glassAloftValues(clause));
     case "yaw_to_fire": {
       const target = vessel(), each = findYawEach(clause) ? { each: true as const } : {};

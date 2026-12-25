@@ -6,7 +6,7 @@
  * onto the shore two kilometres west of it; and hove to there, with no way to tack or wear clear, she struck.
  */
 import { issueOrder } from "./orders.ts";
-import { soundedIn, standBackHeading } from "./pilotage.ts";
+import { soundedIn, standBackHeading, wayBack } from "./pilotage.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { FATHOM } from "./lead.ts";
 import { orderedPlace } from "./level-orders.ts";
@@ -30,6 +30,6 @@ export function shoalStop(world: World, events: GameEvent[]): GameEvent[] {
   if (!cast) return [];
   const place = orderedPlace(world, spec.target)!;
   soundedIn(world);
-  issueOrder(world, { kind: "steer", heading: standBackHeading(world, me) });
+  issueOrder(world, { kind: "steer", heading: standBackHeading(world, me, wayBack(world, me)) });
   return [{ t: world.t, type: "MasterStandsOff", significance: 3, data: { fathoms: cast.data!.fathoms, low: Math.max(0, Math.round((cast.data!.fathoms as number) - tide)), place: place.name } }];
 }

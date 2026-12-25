@@ -218,7 +218,7 @@ function pickupNotMade(c: Career, night: 6 | 7 | 8 | 9): Career {
     return out;
   }
   const tried = recordAttempt(out, SERVICE);
-  tried.service = { ...tried.service, pickupNight: 6, evening: "The fourth night passes with no boat sent off for them, and Captain d'Auvergne's orders allow no more: the passengers are left ashore. (The pickup is to be played again, from the 6th.)" };
+  tried.service = { ...tried.service, pickupNight: 6, evening: "The fourth night passes with the passengers not taken off, and Captain d'Auvergne's orders allow no more: they are left ashore. (The pickup is to be played again, from the 6th.)" };
   return tried;
 }
 

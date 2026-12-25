@@ -29,7 +29,7 @@ const TRAILING = new RegExp(`\\s*,\\s*${ADDRESS}\\s*[.!?]*$`, "i");
 const TOLD = new RegExp(`^(?:tell|order|have|ask|get|pass the word to)\\s+(?:the\\s+)?${ADDRESS}\\s+(?:to\\s+)?`, "i");
 
 const POLITE = /\b(if you please|please|thank you|thankee|sir)\b/g;
-const OPENERS = /^(very well|now then|right then|well then|right)\b/;
+const OPENERS = /^(very well|now then|right then|well then|right|(?:ok|okay|alright|oh)(?= \S))\b/;
 
 /** "No, heave to": a refusal said before an order of his own (T90). The order is what is read; the comma is needed, and a word must follow ("No. 1" is a buoy). */
 const REFUSED = /^\s*(?:no|nay)\s*(?:,\s*sir\s*)?[,;:.!]\s*(?=[a-z])/i;

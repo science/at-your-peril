@@ -4,7 +4,10 @@
     "danger": "No. 1 is right ahead, sir. As she lies, I fear we shall run on board of it. Shall we take her round it, leaving it to larboard, sir?",
     "studding": "The wind's on the beam now, sir. The studding sails are doing no good, and the booms won't stand it long. Shall I take them in and leave her under all plain sail?",
     "overstood": "We have stood on too far, sir. She would fetch No. 1 on the other tack now. Shall we go about, sir?",
-    "time": "Time is against us, sir. At this rate I fear we shall be outside the time allowed by ten minutes. Shall the master sail the rest of the course, sir?"
+    "time": "Time is against us, sir. At this rate I fear we shall be outside the time allowed by ten minutes. Shall the master sail the rest of the course, sir?",
+    "light": "We've not had their light, sir. Shall we wait for it?",
+    "surf": "There's a heavy surf on that beach, sir, and I'd not answer for the boat. Shall we risk it, or come back tomorrow?",
+    "anchor": "Shall I let go the anchor, sir? Twelve fathoms, sand."
   },
   "lines": [
     { "q": "danger", "said": "Yes, take her round", "expect": "yes" },
@@ -29,6 +32,17 @@
     { "q": "overstood", "said": "Heave to", "expect": "order" },
     { "q": "studding", "said": "Make sail topsails", "expect": "order" },
     { "q": "time", "said": "What is the time allowed?", "expect": "unclear" },
-    { "q": "danger", "said": "Fine weather today", "expect": "unclear" }
+    { "q": "danger", "said": "Fine weather today", "expect": "unclear" },
+    { "q": "light", "said": "Give them till nine", "expect": "yes" },
+    { "q": "light", "said": "Not a boat goes till I see that light", "expect": "yes" },
+    { "q": "light", "said": "They'll be there, light or no light", "expect": "no" },
+    { "q": "light", "said": "In with them, we've no time", "expect": "no" },
+    { "q": "surf", "said": "I'll not drown them for the sake of a day", "expect": "no" },
+    { "q": "surf", "said": "That surf is more than I like", "expect": "no" },
+    { "q": "surf", "said": "We have our orders, she goes tonight", "expect": "yes" },
+    { "q": "surf", "said": "They'll have to take their wetting", "expect": "yes" },
+    { "q": "anchor", "said": "Aye, let's lie here", "expect": "yes" },
+    { "q": "anchor", "said": "No, keep her under way", "expect": "no" },
+    { "q": "anchor", "said": "I'd sooner lie to", "expect": "no" }
   ]
 }

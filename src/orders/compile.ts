@@ -5,8 +5,9 @@
  * captain knows them. A sequence ("wear, then steer south") becomes its orders in turn.
  */
 import { OFFING_NM, seawardCourse } from "./pilotage.ts";
-import { offWords } from "./bearing-words.ts";
-import { orderedPlace } from "./level-orders.ts";
+import { bearingWords, offWords } from "./bearing-words.ts";
+import { doubtMargin, reckonedOf } from "./dead-reckoning.ts";
+import { orderedPlace, servicePlace, standInPoint } from "./level-orders.ts";
 import { compassName, norm180, norm360 } from "../core/angles.ts";
 import { armedEnemy } from "./enemies.ts";
 import { enemyOf } from "./gun-reports.ts";
@@ -94,6 +95,9 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       const heading = seawardCourse(world, ours(world));
       return heading === null ? NO_LAND_BY : { kind: "steer", heading, distanceNm: OFFING_NM, seaward: true };
     }
+    case "stand-in": return standIn(world);
+    // On its own the session runs time on to what is waited for; after another order she is hove to there already.
+    case "wait-for": return { kind: "heave-to" };
     case "under-way": return i.tack ? { kind: "under-way", tack: i.tack } : { kind: "under-way" };
     case "make-sail": return { kind: "make-sail", preset: i.preset };
     case "carry-sail": return { kind: "carry-sail" };
@@ -220,6 +224,29 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     case "man-guns": case "sweeps": case "yaw": case "make-port": case "another-night": case "glass-aloft":
       return "That's an order on deck, sir: give it on its own.";
   }
+}
+
+/** Why the master lies so far off a place: his doubt of where she is, where it is the most of it, else the room to leeward. */
+export function nearWhy(world: World): string {
+  return doubtMargin(world) > 3 * CABLE ? "I'd not swear to her place within a mile, with the land to leeward" : "she must have room to leeward to get out again";
+}
+
+/** Farther than this (m) from the place, "take us in" is to the place itself; nearer, half the distance left. */
+const STAND_IN_WHOLE = 2 * NAUTICAL_MILE;
+
+/**
+ * "Take us in closer" (T218): from far off, make for the place the orders name; off it already, half as near again, or as
+ * near as the master will lie with room to leeward, and when that is no nearer than she is, he says so.
+ */
+function standIn(world: World): OrderSpec | string {
+  const place = servicePlace(world);
+  if (!place) return "Stand in to what, sir? Give me a course, or a place to make for.";
+  const at = reckonedOf(world), d = Math.hypot(at.x - place.x, at.y - place.y);
+  if (d > STAND_IN_WHOLE) return { kind: "make-for", target: place.id, name: place.name };
+  const p = standInPoint(world, place, d / 2), near = Math.hypot(p.x - place.x, p.y - place.y);
+  if (d - near < CABLE) return `She's as near as I'd lay her, sir: ${place.name} bears ${bearingWords(world, at, place)}, and ${nearWhy(world)}. The boat can pull that.`;
+  const nm = Math.max(0.05, Math.round((near / NAUTICAL_MILE) * 20) / 20), bearing = norm360(Math.round((Math.atan2(p.x - place.x, p.y - place.y) * 180) / Math.PI));
+  return { kind: "make-for", target: place.id, name: `${offWords({ bearing, nm })} of ${place.name}`, off: { bearing, nm } };
 }
 
 /** The weather gauge is taken this far to windward of her, with no distance named (m): the plan's default, for the user's review. */

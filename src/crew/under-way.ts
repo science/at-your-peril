@@ -75,10 +75,14 @@ export function chooseCourse(ship: ShipState, helm: HelmOrder, env: Env, close: 
   if (named) return { tack: named === "starboard" ? 1 : -1, heading: heading ?? null };
   if (heading !== undefined) return { tack: side(heading), heading };
   if (helm.kind === "course" && Math.abs(norm180(env.wind.dir - helm.heading)) >= close) return { tack: side(helm.heading), heading: helm.heading };
+  // A course a shift of the wind has put just inside what she can lie: still the tack it was given for (T218: standing back
+  // off a shoal on the larboard tack she missed stays, and was boxed off onto the starboard, back onto it).
+  if (helm.kind === "course" && Math.abs(norm180(env.wind.dir - helm.heading)) >= close - SHIFTED) return { tack: side(helm.heading), heading: null };
   // Where her head will be in ten seconds, at the rate it is turning.
   return { tack: side(ship.heading + toDeg(ship.r) * FALLING_AHEAD), heading: null };
 }
 const FALLING_AHEAD = 10; // s
+const SHIFTED = 11.25; // degrees: a point
 
 /**
  * In irons, or nearly: her head inside the close-hauled angle with no headway, or the wind near dead

@@ -9,6 +9,7 @@ import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { landingStep } from "../../src/orders/landing-aims.ts";
+import { knownPoint } from "../../src/orders/dead-reckoning.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 
 const ASK = /First lieutenant: It'll be hard work to get the cutter through that surf, sir, and harder to get her off again\. Shall we risk it, or come back tomorrow\?/;
@@ -96,6 +97,9 @@ describe("the officers' counsel on the 28th (T178 part 2)", () => {
     expect(until("sound-in", 20)).toBe("sound-in");
     execute(s, "no");
     expect(until("surf-counsel", 20)).toBe("surf-counsel");
+    // He lies two miles off since T218: put in where she lay then, and he knowing it, she sets down on the shoal.
+    Object.assign(ours(w).ship, { x: 0, y: 450 });
+    knownPoint(w, 60, { kind: "fix" });
     expect(until("setting-down", 20), heard.join("\n")).toBe("setting-down");
     expect(ours(w).ship.aground).toBeFalsy();
     execute(s, "yes");

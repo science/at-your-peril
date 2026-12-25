@@ -61,6 +61,8 @@ function answerFor(a: Addressee): string {
 export function guardAddressee(text: string, ctx: ParseContext, reply: Reply): Reply | null {
   const a = addressee(text, ctx);
   if (!a) return null;
+  // Unsure of an order that is one for her ("Beg pardon, sir: hail her?"): his question stands.
+  if (reply.kind === "clarify" && [reply.verb, ...(reply.options ?? [])].some((k) => k === "hail-boat")) return null;
   if (reply.kind === "directive") {
     const intents: Intent[] = [];
     for (let d: typeof reply.directive | undefined = reply.directive; d; d = d.then) intents.push(d.intent);

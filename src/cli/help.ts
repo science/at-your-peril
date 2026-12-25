@@ -1379,15 +1379,57 @@ At the landing your officers say what they see of the surf as you stand in ("how
 them again). On a bad night the first lieutenant asks: "Shall we risk it, or come back tomorrow?"
   risk it (or yes)              the boat goes in when you order her
   come back tomorrow (or no)    you stand out to sea, and the night is over
-Ordered in with no light seen, he asks once: "Shall we wait for it?" (wait for it; send her in).
+Ordered in with no light seen, he asks first: "Shall we wait for it?" (wait for it; send her in).
 The passengers ashore and the boat back, "stand out to sea" ends the night.
 While the boat is away say next: time runs on until something happens (the boat sighted, a light, a
 change in the weather). That is how a captain waits.
 
 Order the boat in with him unanswered and he asks again first. "Come back tomorrow" may be ordered
 at any time before the passengers leave the ship.
+
+Plain words for all this, and the questions you may ask: help service.
 ${more("landing.md")}`,
     examples: { orders: ["come back tomorrow", "where is the cove?", "where away is the land?", "take a departure: the cove bears south, two miles", "where is the west point?"] },
+  },
+  {
+    id: "service", title: "A night's service on the coast, in plain words", aliases: ["mission", "task", "pickup", "plain words", "lost"],
+    summary: "the landing and the pickup in plain words: what to ask, and what to say",
+    guide: "landing.md",
+    body: `A NIGHT'S SERVICE ON THE COAST, IN PLAIN WORDS
+
+You need not know the sea's words for it. If you do not know what to do next, ask:
+
+  what do I do now?             the next step, and what to say for it
+  what are our orders?          the same; orders prints them whole
+  what would you advise?        the master, on the ship herself
+
+And of the officers, at any time:
+  where are we?                 where is the cove?             how long until we get there?
+  how close can we get?         are we close enough?           how deep is it?
+  when will they show the light?         any sign of the light?
+  can they see us?              is it dark enough?             how is the surf?
+  where are the passengers?     are they ashore yet?           where is the boat?
+  what time is it?              what's the weather like?       what is a cable?
+
+The night's work, in the order it is done:
+  take us to the cove           the master steers for it, sounding as he goes
+  turn off the lights           (darken ship)
+  take us closer                nearer the land: he goes in as far as he thinks safe
+  stay here                     (heave to), or drop anchor
+  wait for the light            time runs on until it shows; so too wait until dark, wait for
+                                the boat, wait until eight o'clock, and next
+  answer the light              one light shown to them, which their orders ask
+  send the boat                 the boat is hoisted out and goes in when she is manned: with the
+                                passengers at the landing, for them at the pickup
+  take us home                  out to sea, when the boat is back (stand out to sea)
+
+The pickup is the same work with the boat going in empty: there the friends may wait four nights,
+from the 6th to the 9th of December. If the surf is too high for her, come back tomorrow.
+A ship that has gone ashore is not always lost: help anchor says how to heave her off. Not got
+off, come back tomorrow leaves her to your officers and ends the night.
+${more("landing.md")}`,
+    examples: { orders: ["what do I do now?", "when will they show the light?", "can they see us?", "how close can we get?", "take us to the cove", "turn off the lights", "take us closer", "stay here",
+      "wait for the light", "answer the light", "send the boat", "take us home", "where are the passengers?", "what time is it?", "what's the weather like?"] },
   },
   {
     id: "batteries", title: "Coastal batteries and raids", aliases: ["battery", "raid", "storm", "fort", "spike", "furnace", "heated", "fire"],
@@ -2192,6 +2234,47 @@ ${more("glossary.md")}`,
     examples: {},
   },
 ];
+
+/** Words a player asks the meaning of in the game (T218): "what is a cable?", "what does the offing mean?". The fuller list is the guide's glossary. */
+const TERMS: Record<string, string> = {
+  cable: "A cable is a tenth of a nautical mile, about 200 yards. (It is also the anchor's rope.)",
+  offing: "The offing is the sea a safe way off the land, still in sight of it.",
+  fathom: "A fathom is six feet: the depth of water is told in them.",
+  knot: "A knot is a nautical mile an hour.",
+  league: "A league is three nautical miles.",
+  point: "A point is a thirty-second of the compass, 11¼ degrees.",
+  larboard: "Larboard is her left side, facing forward.",
+  starboard: "Starboard is her right side, facing forward.",
+  windward: "Windward is the side the wind comes from.",
+  leeward: "Leeward is the side the wind blows toward.",
+  lee: "The lee is the side away from the wind; under our lee is sheltered by us.",
+  "lee shore": "A lee shore is land the wind blows her onto.",
+  "heave to": "To heave to is to stop her at sea, by setting some sails against the others.",
+  "hove to": "Hove to is stopped at sea, some sails set against the others.",
+  tack: "To tack is to turn her bow through the wind, so that it comes over the other side.",
+  wear: "To wear is to turn her stern through the wind, so that it comes over the other side.",
+  "in irons": "In irons is stopped head to wind, the helm useless until she falls off.",
+  "taken aback": "Taken aback is the wind on the wrong side of her sails, stopping her.",
+  "darken ship": "To darken ship is to put out every light that can be seen from outside her.",
+  surf: "Surf is the sea breaking on a beach: too much of it capsizes a boat.",
+  reckoning: "The reckoning is the master's figure of where she is, from her course and speed since he last knew.",
+  "the lead": "The lead is a weight on a marked line, cast to find the depth.",
+  lead: "The lead is a weight on a marked line, cast to find the depth.",
+  chains: "The chains are the ledges at her sides where a man stands to cast the lead.",
+  bower: "The bowers are her two great anchors, carried at the bows.",
+};
+
+/** "What is a cable?", "what does the offing mean?": the word told, out of the officers' mouths; null for anything else. */
+export function termAsked(line: string): string | null {
+  const said = line.trim().toLowerCase().replace(/[?.!"]+/g, "").replace(/\s+/g, " ");
+  const m = /^what(?:'s| is| are) (?:an? |the )?(?:meaning of )?(.+)$|^what does (?:it mean |(?:being |an? |the )?)(.+?) mean$|^(?:define|explain) (?:an? |the )?(.+)$/.exec(said);
+  const word = m?.[1] ?? m?.[2] ?? m?.[3];
+  if (!word) return null;
+  // "What is the lead?" is the word; "what is the surf?" is asked of the master.
+  if (m![1] && /^what(?:'s| is| are) the /.test(said) && !/^what(?:'s| is| are) the (?:offing|lee|lead|chains|reckoning)$/.test(said)) return null;
+  const told = TERMS[word] ?? TERMS[word.replace(/s$/, "")];
+  return told ? `(${told} help terms has more.)` : null;
+}
 
 /** The topic for "help <word>": its id, another of its names, or the start of either. */
 export function findTopic(query: string): HelpTopic | null {

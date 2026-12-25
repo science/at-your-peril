@@ -74,7 +74,7 @@ describe("the layered parse with a classifier", () => {
 
   it("leaves the line unresolved when Jev hears a question, a negated order, or something not about sailing", async () => {
     expect((await interpret("splice the mainbrace", ctx, { jev: stub({ tack: 0.7 }, { offTopic: 0.9 }).c })).unresolved).toBe(true);
-    expect((await interpret("how's the wind", ctx, { jev: stub({ full_and_by: 0.7 }, { question: 0.9 }).c })).unresolved).toBe(true);
+    expect((await interpret("how's the pudding", ctx, { jev: stub({ full_and_by: 0.7 }, { question: 0.9 }).c })).unresolved).toBe(true);
     expect((await interpret("don't tack", ctx, { jev: stub({ tack: 0.7 }, { negated: 0.9 }).c })).unresolved).toBe(true);
   });
 

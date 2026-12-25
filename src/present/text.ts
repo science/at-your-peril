@@ -346,6 +346,7 @@ export function declinedAnswer(asked: Pick<Inquiry, "kind" | "facts">): string |
 
 /** What the first lieutenant makes of the surf for the boat: too rough, or to be done (T178 part 2, surf-counsel.ts). */
 export const SURF_HARD = "It'll be hard work to get the cutter through that surf, sir, and harder to get her off again.";
+export const SURF_SHUT = "There's too much surf on that beach for any boat, sir, until the sea goes down.";
 export const SURF_FAIR = "It's not good, sir, but it can be done: the cutter can be run in stern-first, and they'll get wet.";
 
 /** What the master sees, hears or feels of the surf on the beach, and the wind (T178 part 2, surf-counsel.ts). */
@@ -752,7 +753,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       // Hoisted out for a landing ordered meanwhile (NB16): she is away at once.
       if (!d.landing) return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;
       const errand = d.landing === "take-off" ? `take off ${d.party} from ${d.place}` : `land ${d.party} at ${d.place}`;
-      return `The ${d.name}'s in the water, sir, and ${d.officer} is away to ${errand}${d.due !== undefined ? `: he looks to be back by ${aboutTimeWords(Number(d.due))}` : ""}.`;
+      return `The ${d.name}'s ${d.alongside ? "alongside" : "in the water"}, sir, and ${d.officer} is away to ${errand}${d.due !== undefined ? `: he looks to be back by ${aboutTimeWords(Number(d.due))}` : ""}.`;
     }
     case "SurfSeen": return surfSeenWords(d);
     case "SurfFair": return SURF_FAIR;
@@ -794,7 +795,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "CaptainCalled": return `My compliments, sir, and ${calledFor(d)}. Will you come on deck?`;
     case "BoatOverdue": return `The ${d.name} is overdue, sir. ${d.officer} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;
     case "ServiceEnded": return d.how === "landed"
-      ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: landed unseen${d.met === false ? ", but no one met them on the beach" : ""}.`
+      ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: ${d.lit ? "landed, with our lights showing to all the coast" : "landed unseen"}${d.met === false ? ", but no one met them on the beach" : ""}.`
       : d.how === "boat-out" ? `Day's breaking, sir. ${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, but the boat is not back.`
       // The pickup (mission-2-joined.md, J5).
       : d.how === "taken-off" ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are aboard, sir, and the boat is back: taken off.`
@@ -803,6 +804,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       // Left for another night by the captain's word (T178 part 2).
       : d.how === "refused" ? (d.rough ? "We'll come back tomorrow, sir. Their friends will come down to the cove again, and I'd sooner try it with the sea gone down." : "We'll come back tomorrow, sir, and hope for no worse a night.")
       : d.how === "capsized" ? `Everyone's aboard again, sir, and the boat is in. Without the gold there is nothing to land them for.`
+      : d.fast ? `Day's breaking, sir, with ${d.party} still aboard and the ship fast ashore. They'll see us from the cliffs.`
       : `Day's breaking, sir, and ${d.party} are still aboard. We must stand off before we're seen.`;
     // The lantern signal from the shore (night-and-boats.md, model 5): the count of flashes the watch saw.
     // A battery ashore (batteries.md): its alarm and each gun are learned by its fire, and not told.
@@ -1090,7 +1092,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
   "anchor-to-wait": "an anchorage to wait in", "buoy-offered": "buoying the cable",
-  "surf-counsel": "the surf on the beach", "no-light": "no light seen from the shore", "wrong-ship": "the ship your orders named", "guns-idle": "the guns idle under fire", "leave-the-night": "leaving the landing for another night", "battery-height": "a battery on a height", "battery-low": "a battery low or without works", "run-out": "running out the guns", "draw-shot": "another shot in the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "men-from-guns": "men for the pumps from the guns", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "cables-unbent": "the cables not bent in soundings", "slip-offered": "an enemy in sight at anchor", "spring-offered": "a battery bearing on her at anchor, or an enemy at anchor the broadside does not bear on", "riding-sail": "sail or helm ordered at anchor", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "leave-the-day": "the rest of the day left to the officers", "make-for-port": "making for the rendezvous, both escorts struck", "rake-coming": "being raked", "rake-officer": "an officer to the guns she will rake", "beyond-good-work": "firing beyond our guns' good work", "yaw-beyond": "yawing to fire beyond the guns' best work", "heel-against": "the heel against the guns", "fighting-sail": "the courses set as she closes an enemy",
+  "surf-counsel": "the surf on the beach", "no-light": "no light seen from the shore", "lights-showing": "our lights showing", "wrong-ship": "the ship your orders named", "guns-idle": "the guns idle under fire", "leave-the-night": "leaving the landing for another night", "battery-height": "a battery on a height", "battery-low": "a battery low or without works", "run-out": "running out the guns", "draw-shot": "another shot in the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "men-from-guns": "men for the pumps from the guns", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "cables-unbent": "the cables not bent in soundings", "slip-offered": "an enemy in sight at anchor", "spring-offered": "a battery bearing on her at anchor, or an enemy at anchor the broadside does not bear on", "riding-sail": "sail or helm ordered at anchor", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "leave-the-day": "the rest of the day left to the officers", "make-for-port": "making for the rendezvous, both escorts struck", "rake-coming": "being raked", "rake-officer": "an officer to the guns she will rake", "beyond-good-work": "firing beyond our guns' good work", "yaw-beyond": "yawing to fire beyond the guns' best work", "heel-against": "the heel against the guns", "fighting-sail": "the courses set as she closes an enemy",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
@@ -1208,6 +1210,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "deep-sea-lead": { const ask = f.hove ? "Shall I get a cast of the deep-sea lead?" : "Shall I heave her to for a cast of the deep-sea lead?"; return [ask, ask]; }
     case "sound-in": { const ask = "Shall I shorten sail and sound our way in?"; return [ask, ask]; }
     case "leadsman-out": return ["Shall I take him out? The anchor watch will feel for her dragging.", "Shall I take the leadsman out of the chains?"];
+    case "darken": { const ask = "Shall I darken ship?"; return [ask, ask]; }
     case "wait-for-light": { const ask = "Shall we wait for it?"; return [ask, ask]; }
     case "risk-boat": { const ask = "Shall we risk it, or come back tomorrow?"; return [ask, ask]; }
     case "another-night": { const ask = "Shall we leave it for tonight all the same?"; return [ask, ask]; }
@@ -1513,6 +1516,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`${capital(theOf(f.name!))}'s firing on us, sir, and our guns ${f.laid ? `are laid on ${theOf(f.laid)}` : "have no orders for her"}.`);
     case "surf-counsel":
       return end(SURF_HARD);
+    case "lights-showing":
+      return end("It's dark, sir, and we're showing our lights: they'll be seen from the shore for miles.");
     case "no-light":
       return end("We've not had their light, sir.");
     case "leave-the-night":

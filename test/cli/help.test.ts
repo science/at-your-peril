@@ -67,7 +67,7 @@ describe("the help's examples work", () => {
     const roads = SCENARIOS.pilotage!.create(1, { par: false });
     const cove = SCENARIOS.landing!.create(1, { par: false });
     for (const t of HELP_TOPICS) for (const e of t.examples.orders ?? []) {
-      const it = interpretOffline(e, contextFor(t.id === "boarding" || t.id === "station" || t.id === "towing" ? hoy : t.id === "first-command" ? convoy : t.id === "pilotage" ? roads : t.id === "landing" || t.id === "cove" ? cove : world));
+      const it = interpretOffline(e, contextFor(t.id === "boarding" || t.id === "station" || t.id === "towing" ? hoy : t.id === "first-command" ? convoy : t.id === "pilotage" ? roads : t.id === "landing" || t.id === "cove" || t.id === "service" ? cove : world));
       expect(it.unresolved, `${t.id}: "${e}"`).toBe(false);
       expect(it.reply.kind, `${t.id}: "${e}"`).toBe("directive");
     }

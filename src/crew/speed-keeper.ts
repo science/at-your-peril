@@ -157,6 +157,8 @@ export interface KeepLimits {
   leastKn?: number;
   /** Our own master's station on a vessel that is no armed enemy: too slow for him, he heaves to and lets her draw ahead (T177). */
   letsDraw?: true;
+  /** Sail shortened to sound her way in (T206): he takes sail in to come down to the speed, and makes none to come up to it (T218). */
+  neverMore?: true;
 }
 
 export interface PlanSpeed {
@@ -771,6 +773,7 @@ const NEAR_AHEAD = 240, LOST = 1500;
 
 /** He orders a plan, and says so. */
 function shift(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipClass, limits: KeepLimits, preset: string, more: boolean): CrewEvent[] {
+  if (more && limits.neverMore) return [];
   orderSailPlan(crew.sails, ship, cls, preset, limits.windKn);
   k.seen = {}; // under other sail, every rung is worth something else
   k.pinnedSince = null;

@@ -50,6 +50,7 @@ Type help <topic> for any of these:
   week       six days on the coast between the landing and the pickup: a choice each morning
   landing    a boat sent to land people on a beach or take them off; the surf and the tide
   cove       the landing level: finding the cove, and your officers' counsel on the surf
+  service    the landing and the pickup in plain words: what to ask, and what to say
   batteries  a battery's guns, heated shot and fire aboard, and taking a battery from the land side
   chasers    shift guns to the bow or stern ports to fire ahead or astern
   mark       Broke's cask: four rounds a gun, shot close enough to be called effective
@@ -1430,13 +1431,55 @@ At the landing your officers say what they see of the surf as you stand in ("how
 them again). On a bad night the first lieutenant asks: "Shall we risk it, or come back tomorrow?"
   risk it (or yes)              the boat goes in when you order her
   come back tomorrow (or no)    you stand out to sea, and the night is over
-Ordered in with no light seen, he asks once: "Shall we wait for it?" (wait for it; send her in).
+Ordered in with no light seen, he asks first: "Shall we wait for it?" (wait for it; send her in).
 The passengers ashore and the boat back, "stand out to sea" ends the night.
 While the boat is away say next: time runs on until something happens (the boat sighted, a light, a
 change in the weather). That is how a captain waits.
 
 Order the boat in with him unanswered and he asks again first. "Come back tomorrow" may be ordered
 at any time before the passengers leave the ship.
+
+Plain words for all this, and the questions you may ask: help service.
+More: docs/player/landing.md
+```
+
+## help service: A night's service on the coast, in plain words
+
+Also found by: mission, task, pickup, plain words, lost. The guide's page: [A night's service on the coast, in plain words](landing.md).
+
+```text
+A NIGHT'S SERVICE ON THE COAST, IN PLAIN WORDS
+
+You need not know the sea's words for it. If you do not know what to do next, ask:
+
+  what do I do now?             the next step, and what to say for it
+  what are our orders?          the same; orders prints them whole
+  what would you advise?        the master, on the ship herself
+
+And of the officers, at any time:
+  where are we?                 where is the cove?             how long until we get there?
+  how close can we get?         are we close enough?           how deep is it?
+  when will they show the light?         any sign of the light?
+  can they see us?              is it dark enough?             how is the surf?
+  where are the passengers?     are they ashore yet?           where is the boat?
+  what time is it?              what's the weather like?       what is a cable?
+
+The night's work, in the order it is done:
+  take us to the cove           the master steers for it, sounding as he goes
+  turn off the lights           (darken ship)
+  take us closer                nearer the land: he goes in as far as he thinks safe
+  stay here                     (heave to), or drop anchor
+  wait for the light            time runs on until it shows; so too wait until dark, wait for
+                                the boat, wait until eight o'clock, and next
+  answer the light              one light shown to them, which their orders ask
+  send the boat                 the boat is hoisted out and goes in when she is manned: with the
+                                passengers at the landing, for them at the pickup
+  take us home                  out to sea, when the boat is back (stand out to sea)
+
+The pickup is the same work with the boat going in empty: there the friends may wait four nights,
+from the 6th to the 9th of December. If the surf is too high for her, come back tomorrow.
+A ship that has gone ashore is not always lost: help anchor says how to heave her off. Not got
+off, come back tomorrow leaves her to your officers and ends the night.
 More: docs/player/landing.md
 ```
 

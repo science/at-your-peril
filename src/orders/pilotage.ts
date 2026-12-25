@@ -309,6 +309,19 @@ const SHOALING_FALL = 3 * FATHOM;
 const SHOALING_WITHIN = 10 * FATHOM;
 
 /**
+ * The way back to the water she came from: the reverse of her heading; or her own heading, where the chart has the
+ * deeper water that way (T218: the lead gave seven fathoms as she went about off a lee shore, her head already to
+ * seaward, and the reverse of it was back onto the shore).
+ */
+export function wayBack(world: World, v: Vessel): number {
+  const back = v.ship.heading + 180;
+  return offing(world, v.ship.heading) > offing(world, back) ? v.ship.heading : back;
+}
+
+/** The water along a heading for a mile and a half from where he reckons her, by the chart (m, summed, 40 at most each): a mile's error in his reckoning leaves true which way is seaward. */
+const offing = (world: World, h: number): number => [0.5, 1, 1.5].reduce((sum, nm) => sum + Math.min(40, chartDepth(world, along(reckonedOf(world), h, nm * NAUTICAL_MILE))), 0);
+
+/**
  * The course to stand back the way she came (J7 4): the reverse of her heading, or, if that lies inside the wind, the
  * nearest course she can lie to it, close-hauled on the tack that takes her back (found in the measure: running before
  * a westerly, the way back lay in the wind's eye, and she was taken aback and fell into irons).
@@ -377,6 +390,9 @@ const WEAR_SWEEP = 1.5 * CABLE;
 /** The speed he reckons she will make standing off, for how far ahead he looks on her new course (m/s). */
 const STAND_OFF = 3 * KNOT;
 
+/** The point so far (m) from another on a true bearing. */
+const along = (p: { x: number; y: number }, deg: number, d: number) => ({ x: p.x + Math.sin((deg * Math.PI) / 180) * d, y: p.y + Math.cos((deg * Math.PI) / 180) * d });
+
 /**
  * Hove to, or lying with little way and not at anchor: her drift over the ground, as he sees her go by the land and
  * the stream, will set her into shoal water within the hour. He proposes to fill and stand off close-hauled on the
@@ -397,7 +413,11 @@ function settingDown(world: World, v: Vessel): Seen | null {
   const windDir = world.wind.meanDir + world.wind.veer, close = v.crew.weatherliness.closeHauledTwa;
   const away = (h: number) => Math.cos(((h - towards) * Math.PI) / 180);
   const tacks = [norm360(windDir + close), norm360(windDir - close)].sort((a, b) => away(a) - away(b));
-  let heading = tacks.find((h) => clears(world, v, h, STAND_OFF, 0)) ?? tacks[0]!;
+  // The lead giving less than the chart, she is not where he reckons her, and the chart cannot tell him which tack is
+  // clear: he takes the one with the deeper water by it for a mile and a half, which a mile's error leaves true (T218:
+  // hove to heading north, off the shore, she was filled and put about to the south-west, onto the rock).
+  const doubted = lessThanChart(world, v) !== null;
+  let heading = doubted ? [...tacks].sort((a, b) => offing(world, b) - offing(world, a))[0]! : tacks.find((h) => clears(world, v, h, STAND_OFF, 0)) ?? tacks[0]!;
   // A course on her other tack is reached by wearing her, which bears away to leeward a cable and more before she
   // comes round: toward what she is setting onto. If that water is not clear and her own tack's course is, she fills
   // on her own tack (found in the landing's play: close to the shoal, the wear took her down onto it).
@@ -408,7 +428,8 @@ function settingDown(world: World, v: Vessel): Seen | null {
   // Both sweeps widened by half his doubt of her place (doubtMargin, J7 4; the landing at seed 7 in the measure).
   let about = false;
   const margin = v === world.ships[0] ? doubtMargin(world) : 0;
-  if (heading !== own && shoalAhead(world, v, norm360(windDir + 180), 0, { reach: WEAR_SWEEP + margin })) {
+  if (heading !== own && doubted) about = true;
+  else if (heading !== own && shoalAhead(world, v, norm360(windDir + 180), 0, { reach: WEAR_SWEEP + margin })) {
     if (!shoalAhead(world, v, own, STAND_OFF, { reach: Math.max(AHEAD_MIN, STAND_OFF * AHEAD_S) + margin })) heading = own;
     else about = true;
   }
@@ -470,8 +491,11 @@ export const LEE_ROOM = Math.max(3 * CABLE, KNOT * 2 * DRIFT_WARN);
  * brought up in nine fathoms in eleven minutes and rode it out).
  */
 export const LEE_ROOM_READY = Math.max(2 * CABLE, KNOT * 600);
-/** How far to windward of the place he will look for that room (m): two miles, a cable at a time. */
-const LEE_SEARCH = 2 * 1852;
+/**
+ * How far from the place he will look for that room (m), a cable at a time: four miles. Two, with half his doubt of her
+ * place wanted as well, found none on the landing's rough night, and he made for the cove itself, a lee shore (T218).
+ */
+const LEE_SEARCH = 4 * 1852;
 /**
  * Hove to she forereaches as she drifts, on whichever tack: her drift lies from dead to leeward to this far either side
  * of it (degrees, ESTIMATE: found in the anchorage's play, where she lay hove to heading S by W and drifted SE onto the

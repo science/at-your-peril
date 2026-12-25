@@ -20,6 +20,7 @@ import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
 import { deckLexiconWords, readDeck, readFirstQuestion, readGunsBearQuestion, readGunsQuestion, readGunsReadyQuestion, readQuartersQuestion, readStruckQuestion, readWorkQuestion } from "./deck-lexicon.ts";
 import { normalise } from "./normalise.ts";
+import { readBeGone, readServiceAsk, readStandIn, readWait } from "./service-words.ts";
 
 export type ClauseParse =
   | { status: "exact"; intent: Intent }
@@ -44,6 +45,8 @@ interface Frame {
   shared?: true;
   /** With the phrase "": the reader takes the clause whole, verb and all, so what it finds missing is asked about, as after a verb at the start. */
   whole?: true;
+  /** With `whole`: the clause as it stands, "us", "now" and the other fillers kept. */
+  raw?: true;
 }
 
 /** "Why are we steering north-north-west?", "why this course?" (T82): asked of the master's intentions. */
@@ -177,6 +180,11 @@ const FRAMES: Frame[] = [
       "gain an offing", "get clear of the land", "get her clear of the land", "get us clear of the land", "get off the land", "get away from the land", "keep clear of the land"],
     read: nothing({ kind: "stand-out" }),
   },
+  // A night's service in plain words (T218), read whole.
+  { verb: "ask", phrases: [""], whole: true, keepsHer: true, raw: true, read: readServiceAsk },
+  { verb: "stand-in", phrases: [""], whole: true, keepsHer: true, raw: true, read: readStandIn },
+  { verb: "wait-for", phrases: [""], whole: true, keepsHer: true, raw: true, read: (rest) => readWait(rest) },
+  { verb: "stand-out", phrases: [""], whole: true, keepsHer: true, raw: true, read: readBeGone },
   { verb: "beat-to", phrases: ["beat to", "beat up", "beat"], read: (rest) => beat(rest) },
   {
     verb: "make-sail",
@@ -561,7 +569,7 @@ const FRAMES: Frame[] = [
     phrases: ["what is our damage", "what's our damage", "our damage", "damage report", "report damage", "report the damage", "what damage have we taken",
       "what damage have we", "what damage", "how badly are we hurt", "how badly are we damaged", "how is the ship", "are we damaged",
       "what is the damage", "the damage", "give me a damage report", "what is the state of the ship", "state of the ship", "the state of the ship",
-      "carpenter report", "damage", "any damage", "report on the damage", "full damage report", "a damage report", "damage and repairs",
+      "carpenter report", "damage", "any damage", "what is the damage", "what's the damage", "how bad is the damage", "how bad is it", "report on the damage", "full damage report", "a damage report", "damage and repairs",
       "what repairs are in hand", "what repairs are under way", "what are the repairs", "how are the repairs going", "how go the repairs",
       "repairs report", "report the repairs", "the carpenter's report", "send for the carpenter's report", "what is being repaired"],
     read: nothing({ kind: "ask", about: "damage" }),
@@ -573,7 +581,8 @@ const FRAMES: Frame[] = [
       "what do you see", "what can you see", "what can we see", "what ships can you see", "what vessels can you see", "where are the merchants",
       "where is the convoy", "where are the french", "where is the enemy", "where are the enemy", "report the sails in sight", "sails in sight",
       "how many sail in sight", "how many sail are in sight", "anything in sight", "is anything in sight", "who is in sight", "what's about",
-      "where are they all", "report all vessels in sight", "list the vessels in sight"],
+      "where are they all", "report all vessels in sight", "list the vessels in sight",
+      "any french ships about", "any ships about", "are there any ships about", "any french ships", "any enemy ships about", "is there anyone about", "any ships near us"],
     read: nothing({ kind: "ask", about: "sight" }),
   },
   {
@@ -706,6 +715,18 @@ const FRAMES: Frame[] = [
     read: nothing({ kind: "ask", about: "float" }),
   },
   {
+    // The hour, and the weather (T218): a player who does not read the status line.
+    verb: "ask",
+    phrases: ["what time is it", "what is the time", "what's the time", "what hour is it", "what o'clock is it", "how late is it", "tell me the time", "the time", "what time do you make it"],
+    read: nothing({ kind: "ask", about: "hour" }),
+  },
+  {
+    verb: "ask",
+    phrases: ["what is the weather", "what's the weather", "what is the weather like", "what's the weather like", "how is the weather", "how's the weather", "what is the weather doing",
+      "what's the weather doing", "what is the wind", "what's the wind", "what is the wind doing", "what's the wind doing", "where is the wind", "how is the wind", "how's the wind", "what wind have we", "is there a storm coming", "is a storm coming"],
+    read: nothing({ kind: "ask", about: "weather" }),
+  },
+  {
     // The moon (T91): her age and phase, and when she rises or sets, from the master's almanac.
     verb: "ask",
     phrases: ["what is the moon", "what's the moon", "what moon is there", "what moon have we", "what moon tonight", "what is the moon doing", "what's the moon doing",
@@ -769,7 +790,7 @@ const FRAMES: Frame[] = [
     // What the master would advise (under-way.md, U6).
     verb: "ask",
     phrases: ["what would you advise", "what do you advise", "your advice", "what is your advice", "what would serve", "what will serve", "what do you recommend",
-      "what would you recommend", "what would you do", "what should we do", "what do you suggest", "what would you suggest", "advise me"],
+      "what would you recommend", "what would you do", "what should we do", "what do you suggest", "what would you suggest", "advise me", "what do you think", "what do you think we should do"],
     read: nothing({ kind: "ask", about: "advice" }),
   },
   {
@@ -1084,7 +1105,7 @@ export function parseClause(text: string, ctx: ParseContext): ClauseParse {
         atStart = m.index === 0;
         rest = (text.slice(0, m.index) + " " + text.slice(m.index + m[0].length)).trim();
       }
-      const r = f.read(clean(rest, f.keepsHer), ctx);
+      const r = f.read(f.raw ? rest : clean(rest, f.keepsHer), ctx);
       if (r === null) continue;
       matched.add(f.verb);
       if ("missing" in r) {

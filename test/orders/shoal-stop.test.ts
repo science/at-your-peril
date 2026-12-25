@@ -17,7 +17,8 @@ const sounding = (fathoms: number): GameEvent => ({ t: 0, type: "Sounding", sign
 
 describe("the master making for a place by the lead", () => {
   it("at five fathoms at low water puts her about to stand back the way she came, and says what the lead gives", () => {
-    const w = landingLevel(6), heading = ours(w).ship.heading;
+    const w = landingLevel(6), heading = 170;
+    ours(w).ship.heading = heading; // standing in
     issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
     // Five fathoms at chart datum: the depth called, less the tide standing above datum now.
     const tide = tideHeight(w, w.t, ours(w).ship) / FATHOM, at = (low: number) => Math.round((low + tide) * 4) / 4;
@@ -34,5 +35,15 @@ describe("the master making for a place by the lead", () => {
     const w = landingLevel(6);
     issueOrder(w, { kind: "steer", heading: 180 });
     expect(shoalStop(w, [sounding(5)])).toEqual([]);
+  });
+
+  it("just gone about as the lead shoals, her head says nothing of the way she came: he stands her on to seaward", () => {
+    const w = landingLevel(6), v = ours(w);
+    issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
+    // She stood in to the southward, and has come round to the north-west: the reverse is the shore.
+    Object.assign(v.ship, { x: 0, y: 900, heading: 312 });
+    expect(shoalStop(w, [sounding(5)])).toHaveLength(1);
+    const heading = (ours(w).order!.spec as { heading: number }).heading;
+    expect(Math.cos((heading * Math.PI) / 180)).toBeGreaterThan(0.3);
   });
 });

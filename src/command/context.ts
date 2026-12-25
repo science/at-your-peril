@@ -28,6 +28,8 @@ export interface MarkRef {
 }
 
 export interface ParseContext {
+  /** A party to be landed or taken off by the orders in hand, done or not (T218): "take them in" is the boat's, "home" is out to sea. */
+  service?: "land" | "take-off";
   presets: string[];
   marks: MarkRef[];
   /** The vessel to be laid aboard, when a boarding is in hand: "lay her aboard" means her. */
@@ -132,6 +134,7 @@ export function contextFor(world: World): ParseContext {
   }
   const quarry = ex?.kind === "board" && !ex.result && !ex.progress.taken && marks.some((m) => m.id === ex.boarding.vessel) ? ex.boarding.vessel : undefined;
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
+  if (world.service) ctx.service = world.service.how ?? "land";
   if (briefed && (briefed.likely.length || briefed.unmade.length)) ctx.briefed = briefed;
   if (quarry) ctx.quarry = quarry;
   const vessels = marks.filter((m) => trackedVessel(world, m.id)).map((m) => m.id);

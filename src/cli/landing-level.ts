@@ -23,7 +23,7 @@ import { periodChart, type ChartSpec } from "../coast/period-chart.ts";
 import type { Coast } from "../coast/coast.ts";
 import { Rng } from "../core/rng.ts";
 import { seedFor } from "../orders/world.ts";
-import { FALL_TAU } from "../weather/sea-state.ts";
+import { FALL_TAU, windSea, type FetchSector } from "../weather/sea-state.ts";
 import { probableWaveHeight } from "../weather/beaufort.ts";
 import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
 import { beginReckoning, knownPoint, reckonedOf } from "../orders/dead-reckoning.ts";
@@ -162,13 +162,21 @@ export function pickupEpoch(night: PickupNight): number {
 export interface CoveDay { wind?: { from: number; kn: number } }
 
 /**
+ * The open water off the cove by where the wind blows from (nautical miles; read off the chart of the bay of Saint-Brieuc
+ * about Erquy, ESTIMATES): the land close under a southerly, the bay's fifteen miles to the Saint-Quay shore for a
+ * westerly, eight to Cape Frehel for an easterly; from the west-north-west round to the north-east, the open Channel.
+ */
+export const COVE_FETCH: readonly FetchSector[] = [{ from: 75, to: 120, nm: 8 }, { from: 120, to: 235, nm: 3 }, { from: 235, to: 292.5, nm: 16 }];
+
+/**
  * The pickup (mission-2-joined.md, J5; T170): the same cove on the 6th of December or a night after it, the passengers ashore
  * and showing their own light from eight, to be taken off by the boat before first light. Its night's swell is its own.
  */
 export function pickupLevel(seed = 1, night: PickupNight = 6, day: CoveDay = {}): World {
   // From the career (J6) the week's last morning's wind, and the sea at least what it raises over the night's swell.
   const wind = day.wind, swell = landingSwell(seed + 7919);
-  const world = coveNight(seed, pickupEpoch(night), wind ? Math.max(swell, probableWaveHeight(wind.kn)) : swell, "pickup", wind);
+  const world = coveNight(seed, pickupEpoch(night), wind ? Math.max(swell, windSea(wind.kn, wind.from, COVE_FETCH)) : swell, "pickup", wind);
+  if (wind) world.sea.fetch = COVE_FETCH;
   world.shoreParties = [{
     id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ashore", place: "cove",
     names: ["the count", "his nephew", "the priest", "the young woman"],
@@ -237,7 +245,7 @@ function landingOrders(world: World): LevelOrders {
     id: "landing",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
     lines: [
-      `You are to proceed with His Majesty's sloop under your command to the cove on the coast of Brittany that now bears ${cove} of you, and there land the four persons embarked with you, unseen, before first light. The cove lies between two rocky points, the west point the lower, each with a reef running off its end; its beach is sand, and the ground off it sand and shell.`,
+      `You are to proceed with His Majesty's sloop under your command to the cove on the coast of Brittany that now bears ${cove} of you, and there land the four persons embarked with you, and the gold they carry to our friends, unseen, before first light. The cove lies between two rocky points, the west point the lower, each with a reef running off its end; its beach is sand, and the ground off it sand and shell.`,
       `Their friends will come down to the cove on the nights of the 28th, the 29th and the 30th of November; this is the night of the ${new Date(world.epoch!).getUTCDate()}th. They will show a light from the head of the cove, in groups of three flashes, from about ${light.hour} ${light.part}. You will answer it with a single light toward the shore, and not before; then send the passengers in by your boat, on that signal and no other. Until then you will keep your ship darkened.`,
       "When they are landed you will stand off, so as to be out of sight of the land by daylight. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
     ],

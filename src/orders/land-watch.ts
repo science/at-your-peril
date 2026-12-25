@@ -104,7 +104,7 @@ export function watchTheLand(world: World, dt: number): GameEvent[] {
 }
 
 /** The nearest land to a point by the chart as the tide stands (m away and its true bearing), or null within the rays' reach. */
-function nearestLand(world: World, from: { x: number; y: number }): { m: number; deg: number } | null {
+export function nearestLand(world: World, from: { x: number; y: number }): { m: number; deg: number } | null {
   let best: { m: number; deg: number } | null = null;
   for (let deg = 0; deg < 360; deg += RAY_EVERY) {
     const ray = landOnRay(world, from, deg);

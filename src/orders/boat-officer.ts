@@ -744,6 +744,7 @@ export function veerAstern(world: World, id: string = FIRST_CUTTER): VeerAnswer 
     if (!near || (o && o.duty !== "lying-to")) return { ok: false, why: "away" };
   }
   if (onRope) me.boatRope = null;
+  if (me.boats.landAfter?.boat === id) me.boats.landAfter = null; // she was coming up to take a party in (T218)
   const officer: BoatOfficer = o ?? { kind: "boat", duty: "in-tow", since: world.t, course: [], leg: 0, plan: "bare poles", clear: false, sheer: 0, standingOff: false, runIn: false, say: [] };
   boat.officer = officer;
   takeInTow(world, boat, officer, me);

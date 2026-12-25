@@ -24,7 +24,7 @@ import { ceaseFiring, gunnerySeen, stepFiring, type Shot } from "./firing.ts";
 import { stepYaw, type YawTask } from "./yaw.ts";
 import { stepYawFire } from "./yaw-fire.ts";
 import { stepShot, type Gunnery } from "./shot.ts";
-import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
+import { holdBoat, landWhenAlongside, stepBoatWork, type BoatRope } from "./boats.ts";
 import { stepBacking, stepStopping, type Backing } from "./deck.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
 import { overTheSide, stepWrecks, type Wreck } from "./wreck.ts";
@@ -496,6 +496,8 @@ interface Watch {
   /** Seconds each reported section has been eased below the re-arm stress. */
   easedFor: Record<string, number>;
   abackFor: number;
+  /** When he last said so, until she has gathered way and drawn again. */
+  abackSaid?: number;
   /** Objects he has cried out about at close quarters, until she is clear of them. */
   closeQuarters: Record<string, true>;
 }
@@ -652,7 +654,7 @@ export function envOf(world: World, at?: { x: number; y: number }): Env {
 export function stepWorld(world: World): GameEvent[] {
   if (!world.forecast && !world.reckoned) beginReckoning(world);
   stepWind(world.wind, world.t, DT, world.rng);
-  stepSea(world.sea, toKnots(world.wind.meanSpeed), DT);
+  stepSea(world.sea, toKnots(world.wind.meanSpeed), DT, world.wind.meanDir);
   const me = ours(world);
   const env = envOf(world, me.ship); // the stream where she lies (the-coast.md, CS4)
   const hands = conOf(world, me); // who has the helm and the sails as the step begins
@@ -849,7 +851,7 @@ export function stepWorld(world: World): GameEvent[] {
   // The officers at the guns report what they see of ours and of her (gunnery.md, D10).
   if (!world.sailedOnly) events.push(...stepGunReports(world, events, aboard.get(enemyOf(world)?.id ?? "") ?? []));
   events.push(...stepMarkBearing(world));
-  events.push(...stepBoatWork(world));
+  events.push(...stepBoatWork(world), ...landWhenAlongside(world));
   events.push(...stepBacking(world));
   events.push(...stepStopping(world));
   for (const e of hailed) events.push({ t, ...e });
@@ -1190,7 +1192,12 @@ function watchFor(world: World, tel: Telemetry): GameEvent[] {
   // With no wind (a flat calm, she turned by her sweeps) nothing is aback, whatever the sails' angle (sweeps.md).
   const calm = envOf(world).wind.speed < BECALMED;
   w.abackFor = !manoeuvring && !onPurpose && !calm && tel.drawingDrive < 0 && !bracingRound(world, tel.awa) ? w.abackFor + DT : 0;
-  if (w.abackFor === TAKEN_ABACK_AFTER) events.push({ t, type: "TakenAback", significance: 3 });
+  // Said once, and again only when she has gathered way and drawn since, or ten minutes on (T218: in irons in a gale, he said it every minute for hours).
+  if (w.abackSaid !== undefined && tel.drawingDrive > 0 && ours(world).ship.u > ABACK_OVER) delete w.abackSaid;
+  if (w.abackFor === TAKEN_ABACK_AFTER && (w.abackSaid === undefined || t - w.abackSaid >= ABACK_AGAIN)) {
+    w.abackSaid = t;
+    events.push({ t, type: "TakenAback", significance: 3 });
+  }
   if ((world.objects.length || world.ships.length > 1) && Math.round(t / DT) % CLOSE_QUARTERS_EVERY === 0) events.push(...closeQuarters(world));
   return events;
 }
@@ -1268,6 +1275,8 @@ export function isRoutine(e: GameEvent): boolean {
 
 const BRACING_TOLERANCE = 15; // degrees of yard still to swing
 const TAKEN_ABACK_AFTER = 5; // s of negative drive outside a manoeuvre
+const ABACK_OVER = 1.5; // m/s of headway (three knots), her sails drawing: she is clear of it
+const ABACK_AGAIN = 600; // s
 const OVERPRESSED_REARM = 0.8; // report a section overpressed again only after it eases this far
 const OVERPRESSED_REARM_AFTER = 120; // s eased before it can be reported again
 const STEADY_FOR = 20; // s on course before a course order counts as done

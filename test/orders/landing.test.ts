@@ -180,9 +180,15 @@ describe("the light answered (NB17, T89 item 3)", () => {
     passengers(w).where = "ashore";
     Object.assign(passengers(w), { place: "cove", met: false });
     w.service = { party: "passengers", place: "cove" };
+    w.sky = { dark: true, moonUp: false };
+    ours(w).lights = "darkened";
     const said = watchService(w);
     expect(said[0]!.data).toMatchObject({ how: "landed", met: false });
     expect(describeEvent({ t: w.t, ...said[0]! }, w)).toMatch(/landed unseen, but no one met them on the beach\.$/);
+    // With her lights showing (T218) she was not unseen.
+    delete w.service.ended;
+    ours(w).lights = "shown";
+    expect(describeEvent({ t: w.t, ...watchService(w)[0]! }, w)).toMatch(/landed, with our lights showing to all the coast, but no one met them/);
   });
 });
 

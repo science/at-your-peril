@@ -379,3 +379,23 @@ describe("the verbs taught at the re-record of 2026-12-19, their values read fro
     expect(read("reckon from 48 41.5 north, 2 28.3 west", jev("take_departure"))).toEqual(exact({ kind: "departure", by: { kind: "position", lat: 48 + 41.5 / 60, lon: -(2 + 28.3 / 60) } }));
   });
 });
+
+describe("a word in the line settles what Jev had wrong (the re-record of 2026-12-25)", () => {
+  it.each([
+    ["what will you do next, master?", "ask_task", { kind: "ask", about: "intentions" }],
+    ["what are the breakers doing", "ask_work", { kind: "ask", about: "surf" }],
+    ["have those people on the beach made themselves known yet", "ask_party", { kind: "ask", about: "light" }],
+    ["hail the hoy, tell her master to strike or we fire", "ask_struck", { kind: "hail-boat", vessel: "hoy", strike: true }],
+    ["bide here till that lantern shows itself", "wait_for", { kind: "wait-for", what: "light" }],
+    ["we'll hang about for Mr Lisle and the cutter", "wait_for", { kind: "wait-for", what: "boat" }],
+    ["run in the starboard side's guns", "run_in_guns", { kind: "guns", work: "run-in", side: "starboard" }],
+    ["get a buoy on that cable", "buoy_cable", { kind: "anchor", what: "buoy" }],
+    ["take us off this coast", "stand_out", { kind: "stand-out" }],
+    ["has the hoy given in?", "ask_struck", { kind: "ask", about: "struck", of: "hoy" }],
+  ] as const)("%s", (line, verb, intent) => {
+    expect(read(line, jev(verb))).toEqual(exact(intent));
+  });
+  it("waiting for nothing named is asked about", () => {
+    expect(read("let us bide a while", jev("wait_for"))).toMatchObject({ status: "clarify" });
+  });
+});

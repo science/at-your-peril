@@ -56,7 +56,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
           && (i.position.range === undefined || i.position.range > 0)));
     case "ask": return (ASK_ABOUT as readonly string[]).includes(i.about) && (i.side === undefined || (i.about === "guns" && ["starboard", "larboard", "lee", "weather"].includes(i.side)) || (i.about === "guns-ready" && ["starboard", "larboard"].includes(i.side)));
     case "under-way": return i.tack === undefined || i.tack === "larboard" || i.tack === "starboard";
-    case "tack": case "wear": case "heave-to": case "refit": case "stand-out": case "sail-course": case "carry-sail": case "belay": return true;
+    case "tack": case "wear": case "heave-to": case "refit": case "stand-out": case "stand-in": case "sail-course": case "carry-sail": case "belay": return true;
     // The orders on deck (every-order-understood.md, O3).
     case "quarters": return i.beat === "to" || i.beat === "retreat";
     case "guns": return ["cast-loose", "run-out", "run-in", "secure"].includes(i.work) && side(i.side) && (i.port === undefined || i.port === "bow" || i.port === "stern");
@@ -80,6 +80,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
       && (i.target === undefined || (i.how === "bear" && (mark(i.target) || known(i.target))));
     case "lights": return typeof i.on === "boolean";
     case "wet-sails": return true;
+    case "wait-for": return ["light", "dark", "daylight", "boat", "hour"].includes(i.what) && (i.what === "hour" ? typeof i.at === "string" : i.at === undefined);
     case "lead": return ["keep", "both", "cast", "stop", "deep"].includes(i.what);
     case "show-light": return Number.isInteger(i.count) && i.count >= 1 && i.count <= 4;
     case "storm": return (i.battery === undefined || typeof i.battery === "string") && (i.work === undefined || i.work === "spike" || i.work === "destroy") && (i.place === undefined || typeof i.place === "string");
