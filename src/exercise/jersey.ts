@@ -118,7 +118,7 @@ export function passengers(c: Career): SceneScript {
             effects: [...meet, { service: { berth: "cable-tier" } }, { regard: "kerhallec", by: -1 }] },
         ] },
       { title: "The chevalier", lines: paragraphs(
-          `At breakfast the next morning the chevalier asks whether it is true that the ${ship} will be raiding the coast while his uncle is ashore. He would very much like to go with the boats. He has been eight years an exile with a sword he has never drawn.`,
+          `At breakfast the next morning the chevalier asks whether it is true that the ${ship} will be raiding the coast while his uncle is ashore. He would very much like to go with the boats. He has been five years an exile with a sword he has never drawn.`,
           `His uncle looks at his plate. Mademoiselle Corlay looks at you.`),
         question: "What do you tell him?",
         choices: [
@@ -133,7 +133,7 @@ export function passengers(c: Career): SceneScript {
             effects: [{ service: { nephew: "put-off" } }] },
         ] },
       { title: "The gunroom", lines: paragraphs(
-          `That evening ${ashby} finds a reason to be alone with you on the quarterdeck. The gunroom has four Frenchmen at its table and no notion why; the people forward have a notion, and it is not a good one. He does not ask outright. He waits.`),
+          `That evening ${ashby} finds a reason to be alone with you on the quarterdeck. There are four French passengers in the ship, and the gunroom has no notion why; the people forward have a notion, and it is not a good one. He does not ask outright. He waits.`),
         question: "What do you tell him?",
         choices: [
           { label: "Everything: the cove, the night, the signals and what they carry.",

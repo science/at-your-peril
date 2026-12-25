@@ -46,8 +46,6 @@ not tuned toward a result (the user's rule, realism first).
   good deal to read.
 - Two officers can give opposite advice within a minute, each right by his own lights.
 - After the third night of the pickup a boat left behind is aboard again without a word of how.
-- Four Frenchmen are spoken of where the party is three men and Mademoiselle Corlay; the chevalier's years abroad differ
-  between two scenes.
 - "Drop anchor" is obeyed with the topsails still set.
 - Not read offline (Jev may read them): "go to that ship", "why do we keep turning around?", "take in some sail so we don't
   break the mast", "take us into the cove and drop anchor there".

@@ -33,7 +33,7 @@ function passengersAboard(c: Career): string[] {
       ? `The count sits wrapped in a boat cloak by the companion and does not look up when you come on deck. When he speaks, it is to the abbé, in French, and not about the sea.`
       : `The count thanks you, gravely, for his life. He does not speak of anything else, and you understand that he is not going to.`);
   if (acquaintance(c, "armand")) out.push(sv.nephew === "promised" || nephew >= 1
-    ? `The chevalier is furious, and not with you: with the surf, with the boat, with the eight years. He wants to go in again tonight, money or no money, and has to be told twice by his uncle that he will not.`
+    ? `The chevalier is furious, and not with you: with the surf, with the boat, with the five years. He wants to go in again tonight, money or no money, and has to be told twice by his uncle that he will not.`
     : `The chevalier is furious, and lets you see that it is with you. "A boat of the King's navy," he says, to nobody in particular, "and it could not land four people on a beach."`);
   if (acquaintance(c, "le-moal")) out.push(`The Abbé Le Moal has said his office, wet through, in the lee of the boat on the booms, and asks the steward for nothing but a dry stock. He has seen worse things go to the bottom.`);
   if (acquaintance(c, "corlay")) out.push(corlay >= 1
