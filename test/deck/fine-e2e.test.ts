@@ -5,11 +5,12 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { chromium, type Browser, type Page } from "playwright";
+import type { Browser, Page } from "playwright";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import { ours } from "../../src/orders/world.ts";
+import { launchBrowser, PROCESSOR_DRAWS } from "../support/browser.ts";
 
 const PAGE = join(import.meta.dirname, "../../tools/deck/dist");
 
@@ -21,8 +22,8 @@ describe.skipIf(process.env.DECK_E2E !== "1")("the new view in the browser", () 
     if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
     session = createSession(thickWeather(1), { scenario: "thick-weather", seed: 1, autoPause: false }); execute(session, "wait 2");
     server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 5 });
-    // Drawn by the processor, as on a machine with no card: slow, and so small.
-    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    // Drawn by the processor unless DECK_GPU=1, as on a machine with no card: slow, and so small.
+    browser = await launchBrowser<Browser>();
     page = await browser.newPage({ viewport: { width: 480, height: 300 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e))); page.on("console", (m) => { if (m.type() === "error") errors.push(`${m.text()} ${m.location().url}`); });
     await page.goto(`${server.url}deck/?view=new&fine=plain`);
@@ -55,15 +56,15 @@ describe.skipIf(process.env.DECK_E2E !== "1")("which view the deck's plain addre
   beforeAll(async () => {
     const session = createSession(thickWeather(1), { scenario: "thick-weather", seed: 1, autoPause: false }); execute(session, "wait 2");
     server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 5 });
-    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    browser = await launchBrowser<Browser>();
   }, 60_000);
   afterAll(async () => { await browser?.close(); await server?.close(); });
   // A page left open goes on drawing, and the next test waits behind it: closed whether the test passed or not.
   afterEach(async () => { for (const c of browser?.contexts() ?? []) await c.close(); });
   /** The page opened at an address, after `before` has been done to the browser's own drawing; and what it says of the view. */
-  async function open(search: string, before?: string): Promise<{ page: Page; note: string | null; new: boolean }> {
+  async function open(search: string, before?: string, by: Browser = browser): Promise<{ page: Page; note: string | null; new: boolean }> {
     // Very small: the plain address draws at the full quality, and here by the processor.
-    const page = await browser.newPage({ viewport: { width: 128, height: 80 }, deviceScaleFactor: 1 });
+    const page = await by.newPage({ viewport: { width: 128, height: 80 }, deviceScaleFactor: 1 });
     if (before) await page.addInitScript(before);
     await page.goto(`${server.url}deck/${search}`, { waitUntil: "commit" });
     await page.waitForFunction("window.__deck && window.__deck.connected && window.__deck.renders > 0", undefined, { timeout: 140_000 });
@@ -73,8 +74,12 @@ describe.skipIf(process.env.DECK_E2E !== "1")("which view the deck's plain addre
   const named = (name: string) => `{ const was = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (p) { return p === 0x9246 ? ${JSON.stringify(name)} : was.call(this, p); }; }`;
 
   it("is the older one where the processor draws, and says so until the player closes it", async () => {
-    const o = await open(""); expect(o.new).toBe(false); expect(o.note).toMatch(/older view.*no graphics card/);
-    await o.page.evaluate("document.querySelector('#view-close').click()"); expect(await o.page.isVisible("#view-note")).toBe(false);
+    // It is about the processor, and so has the processor's words whatever DECK_GPU says.
+    const own = await launchBrowser<Browser>(PROCESSOR_DRAWS);
+    try {
+      const o = await open("", undefined, own); expect(o.new).toBe(false); expect(o.note).toMatch(/older view.*no graphics card/);
+      await o.page.evaluate("document.querySelector('#view-close').click()"); expect(await o.page.isVisible("#view-note")).toBe(false);
+    } finally { await own.close(); }
   }, 150_000);
   it("is the older one when asked for, with nothing said", async () => {
     const o = await open("?view=old"); expect(o.new).toBe(false); expect(o.note).toBeNull();
@@ -92,7 +97,7 @@ describe.skipIf(process.env.DECK_E2E !== "1")("which view the deck's plain addre
   // Last, and in a browser of its own: at the full quality the processor takes minutes to begin the view, and nothing else is drawn meanwhile. So only
   // what the page says it is opening is waited for; that the view draws is the tests' above.
   it("is the new one where there is a graphics card, with nothing said of it", async () => {
-    const own = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    const own = await launchBrowser<Browser>();
     try {
       const page = await own.newPage({ viewport: { width: 128, height: 80 }, deviceScaleFactor: 1 }); await page.addInitScript(named("NVIDIA GeForce RTX 3060"));
       const said = page.waitForEvent("console", { predicate: (m) => m.text().startsWith("The deck:"), timeout: 60_000 });

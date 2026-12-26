@@ -338,6 +338,7 @@ describe("the gate: what each kind of run asks for", () => {
   it("the type check alone, a browser test and a one-process tool each ask for a fixed amount", () => {
     expect(needs("typecheck")).toBe("--mb 768 --cores 1 --label the type check");
     expect(needs("deck")).toBe("--mb 2304 --cores 3 --label the deck's browser test");
+    expect(sh(["--gate-needs", "deck"], { env: { DECK_WORKERS: "4" } }).out).toContain("--mb\n9216\n--cores\n12"); // a browser to each worker
     expect(needs("viz")).toBe("--mb 2304 --cores 3 --label the god view's browser test");
     for (const tool of ["golden", "bench", "profile", "keeper", "ways", "stages", "balance"]) expect(needs(tool, "x")).toBe(`--mb 640 --cores 1 --label ${tool} x`);
     expect(needs("counts")).toBe("--mb 384 --cores 1 --label counts");

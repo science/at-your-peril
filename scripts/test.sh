@@ -17,6 +17,8 @@
 #   ./scripts/test.sh trials     sea-trial / calibration tests only
 #   ./scripts/test.sh viz        build the god-view page and run its browser smoke test
 #   ./scripts/test.sh deck       build the captain's view and run its browser smoke test
+#                                (DECK_GPU=1: the graphics card draws and not the processor, for viz too;
+#                                DECK_WORKERS=N: that many files at once, a browser to each)
 #   ./scripts/test.sh command    the order parser against the commands fixture (offline, recorded)
 #   ./scripts/test.sh live       the same with live Jev calls, re-recording its answers, and Jev
 #                                on the first lieutenant's corpus (costs cents; needs keys in
@@ -108,7 +110,8 @@ gate_needs() {
     smoke) printf '%s\n' --mb 1024 --cores 1 --workers "2-${SMOKE_WORKERS:-4}" --mb-each "$each" --label "the smoke set" ;;
     typecheck) printf '%s\n' --mb 768 --cores 1 --label "the type check" ;;
     viz) printf '%s\n' --mb 2304 --cores 3 --label "the god view's browser test" ;;
-    deck) printf '%s\n' --mb 2304 --cores 3 --label "the deck's browser test" ;;
+    deck) # A browser to each worker: one, unless DECK_WORKERS says more (the test worker on the host).
+      printf '%s\n' --mb $(( 2304 * ${DECK_WORKERS:-1} )) --cores $(( 3 * ${DECK_WORKERS:-1} )) --label "the deck's browser test" ;;
     escorts) ;; # asked for nothing here: the tool shares its games among workers and asks the gate itself (T173 part 4)
     golden | bench | profile | keeper | ways | stages | balance) printf '%s\n' --mb 640 --cores 1 --label "$mode$(rest "${@:2}")" ;;
     counts) printf '%s\n' --mb 384 --cores 1 --label "counts" ;;
@@ -322,7 +325,7 @@ case "$mode" in
     ;;
   deck)
     npx vite build --config tools/deck/vite.config.ts --logLevel warn
-    DECK_E2E=1 vitest --maxWorkers=1 test/deck/e2e.test.ts test/deck/fine-e2e.test.ts
+    DECK_E2E=1 vitest --maxWorkers="${DECK_WORKERS:-1}" test/deck/e2e test/deck/fine-e2e.test.ts
     ;;
   trials)
     vitest test/trials

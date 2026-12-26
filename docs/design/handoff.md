@@ -685,6 +685,11 @@ The page's alone (`tools/deck/src/chart-view.ts`, `chart.ts`); no order and noth
   hide it: F6 then seemed dead. The page shows it where the walk is counted, on deck and at the chart (`ladderRefusal` in `words.ts`,
   `showLadder` in `main.ts`), for seven seconds or until the clock goes on. It is known by its words: change the two together.
 - **A fold of positions in one minute** has one time and not "09:30–09:30" (`foldTimes`).
+- **The deck's browser tests are in four files** (2026-12-25; one file was one worker's work for nine minutes): `e2e.test.ts` (on the
+  quarterdeck), `e2e-fog.test.ts` (the fog, the walk below, the words' panel), `e2e-chart.test.ts` (the chart table) and `e2e-sights.test.ts` (what is
+  seen and studied; quitting), with `e2e-support.ts` shared. An entry here naming a test in `e2e.test.ts` may mean any of the four. Chromium's launch
+  words are in `test/support/browser.ts` alone, for the god view's tests too: `DECK_GPU=1` has the graphics card draw, for a machine whose card is
+  free (the test worker on the host), and `DECK_WORKERS=4` runs four files at once. The one test about the processor keeps the processor's words.
 
 ### T221: four drawing faults on the deck page (2026-12-25, deck-faults worktree)
 

@@ -4,13 +4,13 @@
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { createRequire } from "node:module";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { demo } from "../../src/cli/scenarios.ts";
 import { createSession, execute, tick, type Session } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import { ours } from "../../src/orders/world.ts";
+import { launchBrowser } from "../support/browser.ts";
 
 const RUN = process.env.VIZ_E2E === "1";
 const PAGE = join(import.meta.dirname, "../../tools/viz/dist");
@@ -37,7 +37,6 @@ interface Page {
   keyboard: { press(key: string): Promise<void> };
 }
 interface Browser { newPage(opts: object): Promise<Page>; close(): Promise<void> }
-interface PW { chromium: { launch(opts: object): Promise<Browser> } }
 interface VizHandle {
   store: { history: unknown[]; toRecording(): string; live: { t: number } | null; current(): { t: number } | null; seek(t: number): void; goLive(): void };
   renders: number;
@@ -47,14 +46,6 @@ interface VizHandle {
   cam: { scale: number };
   ghost: { t: number }[] | null;
   bearings: { pins: unknown[]; legs: unknown[]; armed: boolean };
-}
-
-function loadPlaywright(): PW {
-  const req = createRequire(import.meta.url);
-  for (const p of ["playwright", "/opt/node-tools/node_modules/playwright"]) {
-    try { return req(p) as PW; } catch { /* try the next */ }
-  }
-  throw new Error("Playwright not found");
 }
 
 describe.skipIf(!RUN)("the god-view page", () => {
@@ -68,8 +59,7 @@ describe.skipIf(!RUN)("the god-view page", () => {
     execute(session, "make sail plain sail");
     execute(session, "full and by");
     execute(session, "wait 10");
-    const { chromium } = loadPlaywright();
-    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    browser = await launchBrowser<Browser>();
     page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -250,8 +240,7 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     // Until No. 1 is rounded and she is on the run down to the gate.
     for (let i = 0; i < 30 && (session.clock.world.exercise!.progress as { leg: number }).leg < 2; i++) execute(session, "wait 5");
     execute(session, "wait 5");
-    const { chromium } = loadPlaywright();
-    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    browser = await launchBrowser<Browser>();
     page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -348,8 +337,7 @@ describe.skipIf(!RUN)("the god-view page on the working-up board", () => {
     server = await startVizServer(session, { port: 0, staticDir: PAGE, liveHz: 10 });
     execute(session, "begin out and back");
     execute(session, "wait 1");
-    const { chromium } = loadPlaywright();
-    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    browser = await launchBrowser<Browser>();
     page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -402,8 +390,7 @@ describe.skipIf(!RUN)("the god-view page in the hoy trial", () => {
     execute(session, "sail the course");
     for (let i = 0; i < 30 && !session.clock.world.exercise!.progress.started; i++) execute(session, "wait 1");
     execute(session, "wait 3"); // the hoy under way
-    const { chromium } = loadPlaywright();
-    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    browser = await launchBrowser<Browser>();
     page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -451,8 +438,7 @@ describe.skipIf(!RUN)("the god-view page with a boat hoisted out (the-boat-ahead
     session = createSession(demo(1), { scenario: "demo", seed: 1, autoPause: false });
     server = await startVizServer(session, { port: 0, staticDir: PAGE, liveHz: 10 });
     execute(session, "wait 1");
-    const { chromium } = loadPlaywright();
-    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    browser = await launchBrowser<Browser>();
     page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -534,8 +520,7 @@ describe.skipIf(!RUN)("the god-view page with a boat alongside, close in (the-bo
     execute(session, "hoist out the cutter");
     for (let i = 0; i < 20 && session.clock.world.ships.length < 2; i++) execute(session, "wait 1");
     execute(session, "wait 3");
-    const { chromium } = loadPlaywright();
-    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    browser = await launchBrowser<Browser>();
     page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -579,8 +564,7 @@ describe.skipIf(!RUN)("the god-view page in the exercise of following the cutter
     execute(session, "wait 1");
     execute(session, "keep station two cables astern of the cutter");
     for (let i = 0; i < 20 && ex.progress.turns.length === 0; i++) execute(session, "wait 1");
-    const { chromium } = loadPlaywright();
-    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    browser = await launchBrowser<Browser>();
     page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -640,8 +624,7 @@ describe.skipIf(!RUN)("the coast layer in the god view (the-coast.md, section 7;
     ours(session.clock.world).shoals = [{ x: ours(session.clock.world).ship.x + 600, y: ours(session.clock.world).ship.y }];
     server = await startVizServer(session, { port: 0, staticDir: PAGE, liveHz: 10 });
     execute(session, "wait 1");
-    const { chromium } = loadPlaywright();
-    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    browser = await launchBrowser<Browser>();
     page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -691,8 +674,7 @@ describe.skipIf(!RUN)("the land in a live session on a coast level (the user's U
     const session = createSession(landingLevel(6), { scenario: "landing", seed: 6, autoPause: false });
     server = await startVizServer(session, { port: 0, staticDir: PAGE, liveHz: 10 });
     execute(session, "wait 1");
-    const { chromium } = loadPlaywright();
-    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    browser = await launchBrowser<Browser>();
     page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 }) as typeof page;
     await page.goto(server.url);
     await page.waitForFunction(() => {
