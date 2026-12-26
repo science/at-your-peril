@@ -86,6 +86,33 @@ describe("Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears
     expect(told(["saint-quay"], (c) => { c.service!.nephewKilled = true; })).toMatch(/Mademoiselle Corlay tells you/);
   });
 
+  it("the day and the reason are the week's own: what drew the guard off, and when (a third newcomer's week)", () => {
+    const told = (log: [number, object, string][], attention: Record<string, number>, change: (c: Career) => void = () => {}) => {
+      const c = pickupEnded(atPickup([]), "taken-off"), week = c.service!.week!;
+      Object.assign(week.attention, attention);
+      week.log = log.map(([day, choice, outcome]) => ({ day, choice, how: "reported", outcome, words: "" }) as never);
+      change(c);
+      return text(scene(c));
+    };
+    const look = (district: string, harbour: string) => ({ kind: "look", district, harbour }), raid = { kind: "raid", district: "saint-quay", battery: "saint-quay" };
+    // Spiked by night on the third day, Friday 2 December, and shown off Bréhat at the end of the week, where the coast is most awake.
+    const spiked = told([[1, look("saint-cast", "saint-cast"), "looked"], [3, raid, "spiked"], [5, look("brehat", "brehat"), "looked"], [6, { kind: "show", district: "brehat" }, "seen"]], { brehat: 0.48, "saint-quay": 0.37 });
+    expect(spiked).toMatch(/marched off along the coast on the Saturday, because the battery at Saint-Quay had been taken in the night, and its guns spiked/);
+    expect(spiked).not.toMatch(/off Bréhat, and nobody/);
+    // Captain d'Auvergne does not take it back: no battery is down, and the road was empty all the same.
+    expect(spiked).toMatch(/as many batteries on that coast as there were/);
+    expect(spiked).not.toMatch(/more to think of than it has/);
+    // Only seen: the first day she was off that stretch of the coast.
+    expect(told([[5, look("brehat", "brehat"), "looked"], [6, { kind: "show", district: "brehat" }, "seen"]], { brehat: 0.48 })).toMatch(/on the Sunday, because there was an English sloop off Bréhat/);
+    // A week that drew nobody off: he had hoped for more.
+    expect(told([], {})).toMatch(/more to think of than it has/);
+  });
+
+  it("gold lost in the surf is not carried to Lamballe by anybody", () => {
+    const at = atPickup(["saint-quay"]), c = pickupEnded({ ...at, service: { ...at.service, goldLost: true } }, "taken-off");
+    expect(text(scene(c))).not.toMatch(/Lamballe were paid|gold over/);
+  });
+
   it("an officer lost is named by the abbé", () => {
     const c = pickupEnded(atPickup(["erquy"], { killed: 3 }), "taken-off");
     const lisle = c.people.find((p) => p.role === "second-lieutenant")!;

@@ -17,7 +17,8 @@ import { PASSENGERS } from "./jersey.ts";
 import type { Effect, SceneScript } from "./scenes.ts";
 import { COVE_DISTRICT, REST } from "./week-attention.ts";
 import { DISTRICTS } from "./week-bay.ts";
-import { BATTERY_NAMES, temptationWords } from "./week-day.ts";
+import type { Week } from "./week.ts";
+import { BATTERY_NAMES, dayName, temptationWords } from "./week-day.ts";
 
 const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? "");
 const regardOf = (c: Career, id: string) => acquaintance(c, id)?.regard ?? 0;
@@ -55,6 +56,24 @@ const owedRenouf = (c: Career) => c.ledger.some((e) => e.who === "renouf" && e.k
 /** Above the ordinary watch by this much, a stretch of the coast has had the soldiers sent to it, and those near the cove are seen from it (ESTIMATES, as week-day.ts has them). */
 const DRAWN = 0.1, NEAR_THE_COVE = 0.3;
 
+/** What the week did, far from the cove, that emptied the road to Lamballe: the loudest thing in its log, and the day the guard would have marched. Null, if nothing drew them. */
+function drewThemOff(week: Week): string | null {
+  const far = week.log.filter((l) => "district" in l.choice && l.choice.district !== COVE_DISTRICT);
+  const on = (day: number) => ` on the ${dayName(day, false, week.first).split(" ")[0]}`;
+  const named = (b: string) => BATTERY_NAMES[b] ?? b;
+  // By night, so the soldiers marched the day after.
+  for (const [outcome, what] of [["destroyed", "had been blown up"], ["spiked", "had been taken in the night, and its guns spiked"]] as const) {
+    const l = far.find((x) => x.choice.kind === "raid" && x.outcome === outcome);
+    if (l?.choice.kind === "raid") return `${on(l.day + 1)}, because ${named(l.choice.battery)} ${what}`;
+  }
+  const blown = DISTRICTS.flatMap((d) => (d.id === COVE_DISTRICT ? [] : d.batteries)).find((b) => week.targets[b] === "destroyed");
+  if (blown) return `, because ${named(blown)} had been blown up`;
+  const drawn = DISTRICTS.filter((d) => d.id !== COVE_DISTRICT).sort((a, b) => week.attention[b.id] - week.attention[a.id])[0]!;
+  if (week.attention[drawn.id] < REST + DRAWN) return null;
+  const first = far.find((l) => "district" in l.choice && l.choice.district === drawn.id);
+  return `${first ? on(first.day) : ""}, because there was an English sloop off ${drawn.name}, and nobody could tell them where she would land`;
+}
+
 /**
  * What became of the errand and the gold (a playtest, 2026-12-26: "nothing about whether the gold got through", and no knowing whether the week's
  * noise had helped them): told by the count, or by Mademoiselle Corlay where he is cold or has lost his nephew. Noise far from the cove
@@ -64,14 +83,12 @@ function errandTold(c: Career): string[] {
   const week = c.service?.week;
   const who = regardOf(c, "kerhallec") >= 0 && acquaintance(c, "kerhallec") && !c.service?.nephewKilled ? { name: "the count", he: "he" }
     : acquaintance(c, "corlay") ? { name: "Mademoiselle Corlay", he: "she" } : null;
-  if (!week || !who) return [];
-  const blown = DISTRICTS.flatMap((d) => (d.id === COVE_DISTRICT ? [] : d.batteries)).find((b) => week.targets[b] === "destroyed");
-  const drawn = DISTRICTS.filter((d) => d.id !== COVE_DISTRICT).sort((a, b) => week.attention[b.id] - week.attention[a.id])[0]!;
-  const why = blown ? `because ${BATTERY_NAMES[blown] ?? blown} had been blown up` : week.attention[drawn.id] >= REST + DRAWN ? `because there was an English sloop off ${drawn.name}, and nobody could tell them where she would land` : null;
+  if (!week || !who || c.service?.goldLost) return [];
+  const why = drewThemOff(week);
   const near = week.targets.erquy === "destroyed" || week.attention[COVE_DISTRICT] >= NEAR_THE_COVE;
   const opening = `While the boat is coming ${who.name} tells you what ${who.he} would not speak of with the French coast still in sight. The gold lay in a barn near the cove till they could find a road for it`;
   return [
-    why ? `${opening}, and the men at Lamballe were paid before the week was out. "There is a guard kept on the bridge there, Captain, and they look into every cart," ${who.he} says. "They were marched off along the coast in the middle of the week, ${why}, and we took the gold over under a load of seaweed, and nobody looked into it but an old man who wanted to buy the seaweed."`
+    why ? `${opening}, and the men at Lamballe were paid before the week was out. "There is a guard kept on the bridge there, Captain, and they look into every cart," ${who.he} says. "They were marched off along the coast${why}, and we took the gold over under a load of seaweed, and nobody looked into it but an old man who wanted to buy the seaweed."`
       : `${opening}, and most of it is in France still, under a hearthstone. "The soldiers had nothing else to do this week than to look into carts, Captain," ${who.he} says. "We have paid a few of the men at Lamballe, a little at a time, and the others have another promise to put with the last one."`,
     ...(near ? [`The last night was the worst of it, ${who.he} says, for there were soldiers quartered at Erquy, who walked the cliff with lanterns, and the ${c.service?.nephewKilled ? "three" : "four"} of them lay in a wet ditch from dark until they saw your light.`] : []),
   ];
@@ -119,7 +136,9 @@ function dauvergneHears(c: Career): string {
   const w = weekDone(c), surname = c.name.split(" ").at(-1);
   const done = w.destroyed.length ? `${list(w.destroyed)} ${w.destroyed.length > 1 ? "are" : "is"} done for` : "";
   return w.outcome === "distinguished" ? `"My friends are back, ${surname}, and ${done || "the coast is roused from one end to the other"}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. I had not hoped for so much, and I shall say so."`
-    : w.outcome === "empty" ? `"My friends are back, and that was the errand. I had hoped the coast would have more to think of than it has."`
+    : w.outcome === "empty" ? (c.service?.week && !c.service.goldLost && drewThemOff(c.service.week)
+      ? `"My friends are back, ${surname}, and they tell me that they had the road to themselves, for which I have you to thank. There are as many batteries on that coast as there were a week ago, and I had hoped for fewer; but that was the errand, and it is done."`
+      : `"My friends are back, and that was the errand. I had hoped the coast would have more to think of than it has."`)
     : `"My friends are back, ${surname}, and ${done || "the coast has been kept busy"}. That is what I asked of you."`;
 }
 
