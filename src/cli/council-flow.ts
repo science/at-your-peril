@@ -52,7 +52,7 @@ export function councilLine(flow: WeekFlow, line: string): { lines: string[]; ov
   councilClosed(flow.week, st.council, st.play);
   delete flow.sitting;
   const now = settledToday(flow.week);
-  return { lines: [...lines, "", ...wrap(now?.choice ? `(Settled. Type go to ${doing(flow.week, now.choice)} today, or chart for the chart of the bay: any other day's work may still be chosen.)` : "(Nothing is settled. The chart of the bay is before you: type chart to see it again.)")] };
+  return { lines: [...lines, "", ...wrap(now?.choice ? `(Settled: ${doing(flow.week, now.choice)}. Type go for that, or chart for the chart of the bay: any other day's work may still be chosen.)` : "(Nothing is settled. The chart of the bay is before you: type chart to see it again.)")] };
 }
 
 /** The council for the page that plays scenes in paintings (scene-server.ts), made for this morning and so sent with it; null, if they are not sitting. */

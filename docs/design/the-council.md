@@ -83,7 +83,7 @@ may be put forward. The likely next uses are the morning before the convoy fight
 ## As built (C2, C3 and C5, and C4 as cards; 2026-12-25)
 
 **To see it.** `npm start the-week -- --seed 1`, then `council`. Or press "Call the officers to council" on the chart's page (`/scene/week.html`). For the storyboard with no week to play: `npm run scene`, then
-`scene.html?book=breakfast&morning=first`, and `far` (nothing in reach by dark), `wounded` (after a raid that failed), `gale`. The title card of each has the other three to go to.
+`scene.html?book=breakfast&morning=first`, and `far` (nothing in reach by dark), `wounded` (after a raid that failed), `gale`. The title card of each has the other three to go to. Three pictures of it are in `docs/design/council-shots/`.
 
 **The parts.**
 
