@@ -99,7 +99,7 @@ describe("allowing for it", () => {
 });
 
 describe("making for the cove by his reckoning", () => {
-  /** She makes for the cove from two miles north-west of it by day or in the dark, the set known to him or not; how far east of it she is when he heaves her to. */
+  /** She makes for the cove from two miles north-west of it by day or in the dark, the set known to him or not; how far east of his reckoning she is when the lead first goes. */
   const run = (known: boolean) => {
     const w = landingLevel(1, 29);
     w.officers.enabled = false;
@@ -110,18 +110,14 @@ describe("making for the cove by his reckoning", () => {
     w.visibility = { clear: 300 }; // nothing seen of the land: he has only what he knows
     if (known) { const s = streamAt(w, ours(w).ship); w.tideSet = { known: { t: w.t, east: s.east, north: s.north, by: "land" } }; }
     issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
-    const from = { ...reckonedOf(w) };
-    let lead = false;
-    for (let i = 0; i < 3 * HOUR * 2 && ours(w).order?.spec.kind === "make-for" && ours(w).order?.status === "active"; i++) lead ||= stepWorld(w).some((e) => e.type === "ReckonedByLead");
-    const r = reckonedOf(w);
-    return { lead, moved: Math.hypot(r.x - from.x, r.y - from.y), err: ours(w).ship.x - r.x, head: ours(w).ship.heading, t: (w.t - 8 * HOUR) / 60 };
+    for (let i = 0; i < HOUR && !stepWorld(w).some((e) => e.type === "Sounding"); i++); // till the lead begins to tell him more
+    return ours(w).ship.x - reckonedOf(w).x;
   };
 
   it("a stream he knows nothing of puts her as far east of where he thinks her as it ran; one he has found, not a quarter of that", () => {
     const blind = run(false), found = run(true);
-    expect(blind.moved).toBeGreaterThan(1500);
-    expect(blind.err).toBeGreaterThan(800);
-    expect(Math.abs(found.err)).toBeLessThan(blind.err / 4);
+    expect(blind).toBeGreaterThan(1200);
+    expect(Math.abs(found)).toBeLessThan(blind / 4);
   });
 });
 

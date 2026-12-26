@@ -36,7 +36,8 @@ import { FATHOM } from "../ship/ground-tackle.ts";
 /** The hand line's length (fathoms): as lead.ts's LINE_FATHOMS, which imports this module. */
 const LINE_FATHOMS = 20;
 import { clockWithSeconds } from "../core/clock.ts";
-import { streamByDirections } from "../coast/streams.ts";
+import { springsRiseOf } from "../coast/streams.ts";
+import { findsTheSet, setAllowed } from "./tide-set.ts";
 import { withinWords } from "../core/words.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type Vessel, type World } from "./world.ts";
@@ -122,6 +123,8 @@ export interface Doubt {
   run: number;
   /** The seconds since then that she lay at anchor or aground, when no set carries her (the anchor is the fix). */
   held?: number;
+  /** Where no directions give the streams (T224): since when a set he does not know may have carried her, if later than `t`. */
+  setFrom?: number;
   /** The point: his own fix by cross bearings, the captain's departure, the land last seen by name, or where he began. */
   by: { kind: "fix" } | { kind: "departure" } | { kind: "land"; name: string } | { kind: "start" } | { kind: "lead" } | { kind: "daylight" };
 }
@@ -130,6 +133,40 @@ export interface Doubt {
 const DOUBT_OF_RUN = 1 / 20;
 /** The set of a tide or current he does not know, allowed for every hour (kn): an ESTIMATE for the Channel's coasts. */
 const DOUBT_SET_KN = 0.2;
+/**
+ * On a coast whose streams no directions give (T224): the strongest he would look for off an open shore there at mean
+ * springs (kn), and what may still be amiss of one he has found and allows for. ESTIMATES: SHOM's atlas has 1.3 to 1.9
+ * knots off the shore between Erquy and Cape Frehel (docs/references/the-coast.md), and a Channel master looks for as much.
+ */
+const UNKNOWN_STREAM_KN = 2, FOUND_STREAM_KN = 0.5;
+/** How long after the tide's own turn such a stream may turn (s): anything from nothing to an hour and a half, by the Pilot. */
+const STREAM_LAGS = [0, 1800, 3600, 5400];
+
+/**
+ * How far a stream he does not know may have carried her since `from` (m). It runs with the tide's making and falling, so
+ * by his tide tables: the height the tide has made or lost between, against its rate of rise at springs, at whichever
+ * lag would have carried her farthest. Over a whole tide it brings her back.
+ */
+function strangeSet(world: World, from: number, to = world.t): number {
+  const rise = findsTheSet(world) ? springsRiseOf(world) : 0;
+  if (!rise || to <= from) return 0;
+  const at = reckonedOf(world), kn = world.tideSet?.known ? FOUND_STREAM_KN : UNKNOWN_STREAM_KN;
+  return kn * KNOT * Math.max(...STREAM_LAGS.map((lag) => Math.abs(tideHeight(world, to - lag, at) - tideHeight(world, from - lag, at)))) / rise;
+}
+
+/** What a set may have done to her up to `to` is put into his doubt for good, and he reckons it anew from there. */
+function bankTheSet(world: World, to: number): void {
+  const d = world.reckoned?.doubt;
+  if (!d || !findsTheSet(world)) return;
+  const from = Math.max(d.t, d.setFrom ?? d.t);
+  if (to <= from) return;
+  d.base += strangeSet(world, from, to);
+  d.setFrom = to;
+}
+
+/** He has found the set by a look begun at `since`: what it did before that is in doubt still, and what it does from there he allows for. */
+export const setLearned = (world: World, since: number): void => bankTheSet(world, since);
+
 /** What he allows at a fix by cross bearings, or a position given him from the chart (m): a cable. */
 export const FIX_DOUBT = NAUTICAL_MILE / 10;
 
@@ -137,7 +174,7 @@ export const FIX_DOUBT = NAUTICAL_MILE / 10;
 export function doubtOf(world: World): number {
   const d = world.reckoned?.doubt;
   if (!d) return 0;
-  return d.base + DOUBT_OF_RUN * d.run + DOUBT_SET_KN * KNOT * Math.max(0, world.t - d.t - (d.held ?? 0));
+  return d.base + DOUBT_OF_RUN * d.run + DOUBT_SET_KN * KNOT * Math.max(0, world.t - d.t - (d.held ?? 0)) + strangeSet(world, Math.max(d.t, d.setFrom ?? d.t));
 }
 
 /**
@@ -261,13 +298,17 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
   // (the deck worker's play, 2026-12-18). Coming to lie fast with charted marks in sight, he fixes her by them.
   const fast = lyingFastHere(ours(world));
   if (fast && !r.fast) {
+    bankTheSet(world, world.t);
     const fix = takeFix(world);
     if (fix) fixHer(world, fix);
     r.log = { t: world.t, kn: 0, leeway: 0 };
   }
   r.fast = fast;
   if (fast) {
-    if (dt > 0 && r.doubt) r.doubt.held = (r.doubt.held ?? 0) + dt;
+    if (dt > 0 && r.doubt) {
+      r.doubt.held = (r.doubt.held ?? 0) + dt;
+      if (findsTheSet(world)) r.doubt.setFrom = world.t;
+    }
     return;
   }
   if (dt > 0) {
@@ -279,8 +320,9 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     r.x += (u * Math.sin(h) + v * Math.cos(h)) * dist;
     r.y += (u * Math.cos(h) - v * Math.sin(h)) * dist;
     if (r.doubt) r.doubt.run += Math.hypot(u, v) * dt;
-    // The stream as the sailing directions give it, where he reckons her (J7 4): none on a coast without them.
-    if (world.coast) { const c = streamByDirections(world, r, world.t); r.x += c.east * dt; r.y += c.north * dt; }
+    // The stream as the sailing directions give it, where he reckons her (J7 4), or as he has found it himself on a coast
+    // without them (T224): none till then.
+    if (world.coast) { const c = setAllowed(world); r.x += c.east * dt; r.y += c.north * dt; }
   }
   const turned = events.some((e) => e.type === "ManoeuvreCompleted" && (e.data?.kind === "tack" || e.data?.kind === "wear"));
   const drifting = s.u < DRIFT_BELOW_KN * KNOT, every = drifting ? DRIFT_EVERY : LOG_EVERY;

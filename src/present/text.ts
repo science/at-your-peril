@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { rateWords, setTowards } from "../orders/tide-set.ts";
 import { shotAwayWords, toQuartersWords, type SweepsOrder } from "../orders/sweeps.ts";
 import { RAIDERS_NAME } from "../orders/raid-ashore.ts";
 import { boatDistanceWords } from "../orders/boat-officer.ts";
@@ -551,6 +552,13 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.nearest && d.castFm !== undefined) return `${Number(d.castFm) > 20 ? "The deep-sea lead" : "The lead"} gives ${fathomWords(Number(d.castFm)).toLowerCase()} where I have her in ${fathomWords(Number(d.chartFm)).toLowerCase()}, sir: I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart, to the nearest water it allows.`;
       if (d.nearest) return `The lead finds no bottom where I have her, sir: I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart, to the nearest water it allows.`;
       return `The soundings put her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} of where I reckoned her, sir: I've moved her on the chart, and would put her within ${withinWords(d.doubt as number)} now.`;
+    }
+    // The stream found out by the master on a coast where no directions give it (T224), and once more when it has turned.
+    case "SetNoticed": {
+      const way = setTowards(Number(d.toward)), rate = rateWords(Number(d.kn));
+      if (d.turned) return `The stream has turned, sir: it sets ${way} now, ${rate}.`;
+      if (d.by === "anchor") return `There's a stream running past us ${way}, sir, ${rate}.`;
+      return `There's a stream setting us ${way}, sir, ${rate}.`;
     }
     case "FixedByLand": {
       const [a, b] = d.marks as [string, string], dx = Number(d.dx ?? 0), dy = Number(d.dy ?? 0);
