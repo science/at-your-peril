@@ -132,7 +132,7 @@ export function councilOf(week: Week, company: Company): Council {
 export function councilClosed(week: Week, council: Council, p: Play): void {
   if (!p.end) return;
   const been = [...p.passed, ...p.said.map((s) => `said ${s.act}`)], held = (week.council ??= { held: 0, said: {} });
-  held.held++; held.day = week.day;
+  held.held++; held.day = week.day; held.dead = week.killed;
   for (const where of new Set(been)) for (const id of council.uses[where] ?? []) held.said[id] = (held.said[id] ?? 0) + 1;
   for (const c of week.counsel ?? []) if (c.came) c.told = true;
   const it = council.plans[p.end];

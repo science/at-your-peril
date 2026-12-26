@@ -3006,7 +3006,11 @@ pencil's grain on the lines; any line under the cursor highlighted under every t
 
 ### T227. The council in the cabin, and the chart of the whole bay (the user's playtest, 2026-12-25)
 
-Plan and the user's answers: `the-council.md`. C1 (the chart, the choice by place) handed out 2026-12-25; C2 to C6 follow.
+Plan and the user's answers: `the-council.md`.
+
+- **Built:** C1 (the chart, the choice by place); C2, C3 and C5 (what each man knows, the council at breakfast in the terminal and on the page, the plan for the week, how each man takes it), 2026-12-25; C4 as twenty cards.
+- **To do:** the pictures painted on the host (`the-council.md`, "For the host: paint them", about $2); the captain's own words, when the lightbox takes them; C6, mission 1's morning.
+- **For the user:** whether a morning with nothing in reach should have one more choice, a boat along the shore at dusk to look into a harbour (recommended: yes, after the pictures).
 
 ### T226. "Next" with work in hand, the night's work done, a course given mid-tack, the cutter's marks (the user's playtest, 2026-12-25)
 

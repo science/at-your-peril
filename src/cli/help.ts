@@ -1288,7 +1288,7 @@ ${more("lead.md")}`,
     examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "get a cast of the deep-sea lead", "what water have we?", "when is high water?", "how is the tide setting?", "what is the bottom here?", "are we aground?", "when will she float?", "what does she draw?", "take soundings of the water"] },
   },
   {
-    id: "week", title: "The week before the pickup", aliases: ["the-week", "morning", "offing", "temptations"],
+    id: "week", title: "The week before the pickup", aliases: ["the-week", "morning", "offing", "temptations", "council", "breakfast"],
     summary: "six days on the coast between the landing and the pickup: a choice each morning",
     guide: "the-week.md",
     body: `THE WEEK BEFORE THE PICKUP
@@ -1302,6 +1302,9 @@ master's hours to it in this wind, what the chart prints there and what has been
   back                      the whole chart again
   raid erquy, look into binic, show her off brehat, lie in the offing
                             the day's choice given outright
+  council                   call the officers to breakfast: each says what he knows and from whom,
+                            two or three put plans to you, and you settle one, your own or none
+  go                        go on with what was settled; each morning they say if it still stands
 The game prints the address of the chart itself: press a place on it, then what is to be done.
 What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles
@@ -1310,18 +1313,16 @@ What may be done:
   Raid a battery            a landing party at dawn: the battery blown up, or beaten off
   Cut out a vessel          once found by looking in: a privateer lugger or a gun-boat
   Ride out the blow         on a westerly gale's morning: at anchor in the cove, under the land
-A place she cannot reach by the evening is listed with the master's reason. On a day blowing onto
-the land he questions standing in: 1 to stand in all the same, 2 to keep the sea.
-
+  Stand for a place         one she cannot reach by dark: all day and all night, off it at daylight
+On a day blowing onto the land the master questions standing in: 1 to do it, 2 to keep the sea.
 Any raid asks first, outside the story, how it is to be done:
   1. Play it                by day or by night; in a career, the battery on the Cap d'Erquy only
   2. Leave it to chance     the first lieutenant leads it, the dice decide, told that evening
 In force 6 or more no boat can land: left to chance, they come back with nobody sent or hurt.
-
 The other days are left to the officers and reported that evening; in a career the blow at anchor
-is sailed by you, as a level. What the French know of you is never given as a
-number: it shows in fishermen's news, smoke and patrol craft. A corvette
-from Saint-Malo comes out when the coast is roused; the orders forbid engaging her.
+is sailed by you, as a level. What the French know of you is never a number: it shows in
+fishermen's news (which may be wrong), smoke and patrol craft. A corvette from Saint-Malo comes
+out when the coast is roused; the orders forbid engaging her.
 
 The seventh morning: the week's report, and the word on the coast about Erquy. quit leaves it.
 See docs/player/the-week.md`,

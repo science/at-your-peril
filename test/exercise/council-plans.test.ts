@@ -8,6 +8,7 @@ import { judged, objections, planStands, proposals, settled, type Plan } from ".
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { endDay, morningChoices, raidPlayed, reportDay, type Choice } from "../../src/exercise/week-day.ts";
 import { createWeek, type Week } from "../../src/exercise/week.ts";
+import { reachable } from "../../src/exercise/week-bay.ts";
 
 function westerly(seed = 1, temptations: Week["temptations"] = []): Week {
   const w = createWeek(seed); w.weather = w.weather.map(() => ({ from: 270, force: 4 })); w.temptations = temptations; return w;
@@ -111,5 +112,15 @@ describe("who is proved right", () => {
     const look: Choice = { kind: "look", district: "saint-quay", harbour: "saint-quay" }, him = { by: "pilot", name: "Renouf" } as const;
     const w = westerly(1, [{ ...PRIVATEER }]); settled(w, { ...him, aims: [look], day: 1 }, []); reportDay(w, look); expect(judged(w)[0]).toMatchObject({ who: { name: "Renouf" }, heeded: true, right: true });
     const v = westerly(); settled(v, { ...him, aims: [look], day: 1 }, [sitter]); reportDay(v, look); expect(judged(v), "nobody is proved right by a quiet harbour").toEqual([expect.objectContaining({ who: expect.objectContaining({ name: "Renouf" }), right: false })]);
+  });
+});
+
+describe("a place that she cannot reach by dark", () => {
+  it("is spoken against for the night that it would take, and never as if she would be there with the last of the light", () => {
+    let seen = 0;
+    for (let s = 1; s <= 30; s++) { const w = createWeek(s), co = companyOf(career(), w); for (const d of ["brehat", "saint-quay", "saint-cast"] as const) {
+      const far = !reachable(w.station, w.weather[w.day - 1]!).includes(d), whys = objections(w, co, { kind: "show", district: d }, "french").map((o) => o.why); expect(whys.includes("all-night"), `seed ${s}, ${d}`).toBe(far); if (far) { seen++; expect(whys).not.toContain("long-way"); }
+    } }
+    expect(seen).toBeGreaterThan(5);
   });
 });

@@ -149,6 +149,9 @@ The mission is played in parts, in order:
    from the 28th, six from the 29th) off the coast before she goes back for the party, a choice each morning,
    told in the career's own pages (see [The week](the-week.md)). Each day is kept as it is done:
    `quit` leaves the week, and Your career takes it up again at the same morning.
+   - **Your officers may be called to council** on any morning, at breakfast, to say what they know and what they
+     would do ([The officers' council](the-week.md#the-officers-council)). What comes of their advice moves how they
+     stand with you.
    - **Any raid** asks first how it is to be done: play it, or leave it to chance, when the first
      lieutenant leads it and you hear of it that evening.
    - **The raid on Erquy's battery** is the one that can be played for now: the first lieutenant

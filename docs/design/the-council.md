@@ -1,6 +1,6 @@
 # The Council in the Cabin, and the Chart of the Whole Bay
 
-Ticket T227. Status: plan, 2026-12-25; the user's answers are at the end. Being built: C1.
+Ticket T227. Status: C1, C2, C3 and C5 built 2026-12-25, the pictures (C4) as cards to be painted ("For the host"); C6 not begun. The user's answers are under "Decided", and what differs from the plan under "As built".
 
 **The user, 2026-12-25, on the first morning of mission 2's week:** "I'm presented with 12 options for tasks to accomplish and I want to go below to understand the relative locations of each. I think this is an opportunity for a
 new part of the game: officers' council in captain's cramped quarters. On this ship their knees might bump as they sit around a small table on stools, but all pretend they might as well be on a great cabin in a 1st rate. But the
@@ -79,3 +79,103 @@ may be put forward. The likely next uses are the morning before the convoy fight
 2. **It is offered whenever there is a strategic choice to be made.** The list of choices has one more: "Call the officers to council, to consider your options." The captain may always choose without it.
 3. **Overruling is judged by the result.** To hear a man and decide otherwise costs nothing. A man ignored and proved right remembers it; a man trusted and proved right grows.
 4. **It settles a plan for the week, changed any morning.** Each morning the officers say whether it still stands, by the wind and the news, and the captain confirms it or changes it.
+
+## As built (C2, C3 and C5, and C4 as cards; 2026-12-25)
+
+**To see it.** `npm start the-week -- --seed 1`, then `council`. Or press "Call the officers to council" on the chart's page (`/scene/week.html`). For the storyboard with no week to play: `npm run scene`, then
+`scene.html?book=breakfast&morning=first`, and `far` (nothing in reach by dark), `wounded` (after a raid that failed), `gale`. The title card of each has the other three to go to.
+
+**The parts.**
+
+- `src/exercise/council-facts.ts`: who sits there (`companyOf`) and what each knows (`councilFacts`), each fact with its source and day, from what `weekChart` and the week's log hold. The French attention is not read.
+- `src/exercise/council-plans.ts`: the plans put forward (`proposals`), what is said against each and by whom (`objections`), how a plan stands on a later morning (`planStands`), and who was proved right (`judged`).
+- `src/exercise/council-words.ts`: every line. `src/exercise/council.ts`: the lines and facts made into a book for the lightbox (`councilOf`) and what was settled written back into the week (`councilClosed`).
+- `src/exercise/council-regard.ts`: what it does to the officers' regard. `src/cli/council-flow.ts`: the council in the week, for the terminal and the page. `src/exercise/council-trials.ts`: the four mornings to try.
+
+**What differs from the plan, or was decided in building it.**
+
+- **The council is a book made each morning,** and so it is sent to the page with the scene (`SceneAt.made`), and not looked up there. When it is over the page goes back to the chart (`SceneAt.next`).
+- **It is held once in a morning.** They have their duties. Broken off, it may be called again.
+- **A place out of reach may be stood for through the night** (`Choice` "stand"). This is the choice that a morning with nothing in reach was missing: she is off the place at daylight, unseen, and the wounded do not mend. The
+  master says so at the council, and says what wind would serve. It is not offered on the last day, nor with the wind on the land.
+- **What a fisherman says may be false** (`Known.false`), three times in ten where the coast is quiet: he tells of soldiers where there are none. Nobody at the table knows it. It costs a day spent elsewhere at the most.
+- **How it is judged:** a plan taken that came off, one step of regard for the man who put it forward. A plan taken that failed, one step to the man who spoke against it and was not listened to, the other way: he remembers it. Each man moves
+  once each way in a week at the most. A plan taken from him that fails costs him nothing.
+- **The words "council of war" are not used,** and no line speaks of sharing the blame. What this plan says of that above was looked for and not found in a source.
+- **Length:** 300 to 720 words by the straight way through, 425 as a mean, over 40 seeds and all their mornings: two to four minutes. Hardly a line comes twice in one week.
+
+**Not built.**
+
+- **The captain's own words,** which another piece of work is building for the lightbox. Two sayings in the book are made for it: "I have something else in mind" (moment `own`, whose list is every thing the morning offers) and "What of ...?" at the
+  table (one for each of the six places). A line read as a place goes to `at-<place>`; read as a day's work, to `own-<n>`.
+- **The pictures** (below). **C6,** mission 1's morning.
+- **Other choices for a morning with nothing in reach,** thought of and left as questions: a day given to exercising the guns (what would it do in this week?); a boat along the shore at dusk to look into a harbour that she cannot come up to; a coaster chased
+  in the offing. The boat at dusk is the one worth building: it would learn something without rousing the coast, at the risk of her crew.
+
+## The people at the table
+
+For whoever makes the portraits. No two of them may be mistaken for each other by candlelight, half turned away, or as a dark shape against the stern windows; so each has an outline, a colouring and a way of sitting that nobody else has. The short form of each is in
+`tools/scene/cards.json` under `people`, and every card there says the mood.
+
+**Mr Robert Ashby, first lieutenant.** Painted already: the same man as at the inn (`ashby-close-plain` and its fellows).
+
+- *Age and build:* about thirty; middle height, straight, spare.
+- *Face:* a long oval, regular, clean shaven. *Hair:* brown, parted and tied. *Weathering:* brown to the line of the hat, and no more; he shaves whatever the weather.
+- *Dress:* a lieutenant's blue coat with white lapels, brushed; a white stock, properly tied. The best kept coat at the table, and not a new one.
+- *How he sits:* upright, square to the table, on a stool that he brought himself. *How he listens:* quite still, looking at the man who is speaking.
+- *His alone:* white lapels; a tidy head; stillness.
+
+**Mr Josiah Penhallow, the master.** The man of `mem-master`: make him to match it.
+
+- *Age and build:* near sixty; long and lean, the shoulders gone a little forward.
+- *Face:* long and deeply lined, with a big nose and pale eyes creased nearly shut. *Hair:* thick, curling and nearly white, over the ears, with whiskers. *Weathering:* skin like old rope; a mark across the forehead where his hat has been.
+- *Dress:* a plain long dark coat, no lapels and no lace, over a grey knitted waistcoat; a white neckcloth, tied anyhow; often wet.
+- *How he sits:* back from the table, chin down, looking up from under his brows. *How he listens:* with his eyes on the chart.
+- *His alone:* whiskers; white curling hair; the chin on the chest.
+
+**Mr Lisle, second lieutenant.** The man of `mem-lisle-boat` and `mem-lisle-guns`: match them.
+
+- *Age and build:* twenty-two; thin, all elbows, long in the neck.
+- *Face:* narrow, a long upper lip and a pointed chin, light eyebrows that hardly show. *Hair:* straw-coloured, badly tied, coming down over one ear. *Weathering:* he does not brown; his nose is pink.
+- *Dress:* a plain blue coat edged with white, too short in the cuffs; a black stock tied in a hurry.
+- *How he sits:* leaning over the table, nearer to us than anybody. *How he listens:* with his mouth a little open, waiting to speak.
+- *His alone:* fair hair; youth; the black stock; leaning in.
+
+**Mr Rennie, the surgeon.** The man of `mem-surgeon`: match it.
+
+- *Age and build:* forty-five; tall, narrow and dry.
+- *Face:* long and sallow, hollow cheeks, sandy lashes. *Hair:* sandy, going grey, cut shorter for the breakfast than in that painting. *Weathering:* none; he lives below.
+- *Dress:* a black waistcoat buttoned wrong by one, a plain blue coat put on over it to come to breakfast, a clean white neckcloth; steel spectacles pushed up on his forehead.
+- *How he sits:* very upright on the corner nearest the door. *How he listens:* with one eyebrow up.
+- *His alone:* the spectacles; the pallor; cropped hair.
+
+**Jean Renouf, the pilot.** Also in the scenes at Jersey (`council-renouf`): one man in both. Whichever is painted first is the likeness for the other.
+
+- *Age and build:* fifty; the widest man at the table, and slow.
+- *Face:* round and red-brown, a broken nose, small light eyes half shut, grey stubble. *Hair:* a short tarred grey pigtail. *Weathering:* all of it, long ago.
+- *Dress:* a blue pilot jacket, a red neckerchief, a waistcoat whose buttons do not match; a gold ring in the left ear.
+- *How he sits:* square, filling the picture, his arms under the table's edge. *How he listens:* chewing, and watching the captain and not the chart.
+- *His alone:* red at the throat; the earring; the breadth; no uniform.
+
+**The pair who could be confused** are Mr Penhallow and Mr Rennie: in the paintings that there are, both are long in the face, lined and going grey. Mr Penhallow is white-haired, whiskered, brown as leather, and sits low. Mr Rennie is sandy, clean shaven, cropped and pale, with steel
+on his forehead, and sits high. After them, Mr Penhallow and Renouf, both old and weathered: the one is long and the other is round and broad, with red at his throat. Look at each pair side by side, small and dark, before any money is spent.
+
+## For the host: paint them
+
+**Who, where and how** are as in `the-jersey-scenes.md`, "For the host: paint them": a session on the host with dev-1 shut down, in the main checkout, by the approved method and no other. Everything that section holds a picture to is held to here: the right-hand third quiet and dark,
+no hands, 1796, the game's own chart and ship. Paint the Jersey pictures first, for Renouf and Mr Ashby are in both.
+
+**Order:** the photographs first, all five men side by side; then one painting of each, and look; then the moods, each given that man's first painting for his likeness; then the three wide ones.
+
+- [ ] `breakfast-ashby-plain`, `breakfast-ashby-counting`, `breakfast-ashby-troubled`, `breakfast-ashby-amused`
+- [ ] `breakfast-penhallow-plain`, `breakfast-penhallow-dividers`, `breakfast-penhallow-doubtful`, `breakfast-penhallow-weather`
+- [ ] `breakfast-lisle-eager`, `breakfast-lisle-telling`, `breakfast-lisle-stubborn`, `breakfast-lisle-crestfallen`
+- [ ] `breakfast-renouf-plain`, `breakfast-renouf-remembering`, `breakfast-renouf-amused`
+- [ ] `breakfast-rennie-plain`, `breakfast-rennie-grave`
+- [ ] Wide, `3840x2160`: `breakfast-table` (backs and shoulders only, so that it is true whoever has come), `breakfast-chart` (nobody; the coast from the game's chart), `breakfast-after` (the cabin empty)
+
+**What it should cost,** at the ledger's prices: 17 at about 7 cents and 3 at about 13, $1.60; with a few done again, about $2. $9.63 of the $20 was spent by 2026-12-25, and the Jersey job is put at $3 to $4, so both fit.
+
+**If there is time for only some:** one picture of each man, plain, and `breakfast-table`. Until the others are painted their cards are shown.
+
+**Try it:** `scene.html?book=breakfast`, and `./scripts/test.sh check test/scene/cards.test.ts`.

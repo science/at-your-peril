@@ -70,12 +70,13 @@ export function opening(x: Ctx): Line[] {
   if (!held) {
     out.push(...line(FIRST(x.company.sitters.length + 1)));
     out.push({ words: left > 1 ? `You have ${plural(left, "day")} to fill before she goes back to the cove on ${x.chart.cove.pickup}, and whatever you settle here the whole ship will be at work upon by noon.` : `She goes back to the cove tomorrow night, and what you do today you cannot mend afterwards.`, shows: "breakfast-chart" });
-  } else out.push(...line(AGAIN[(held - 1) % AGAIN.length]));
+  } else out.push(...line(AGAIN[(held - 1 + week.seed) % AGAIN.length]));
   for (const a of x.company.away) out.push(...line(x.pick(`away-${a.name}`, a.fate === "killed" ? [`Nobody has taken ${a.name}'s stool. The steward set it out from habit, and then had not the face to carry it away again.`]
     : a.fate === "taken" ? [`${a.name} is a prisoner on shore. His stool has been put away behind the door, and the others sit a little wider to fill the place.`]
     : [`${a.name} is in his cot by the surgeon's order, and has sent word that he can hear very well through the bulkhead, and will knock if he disagrees with anything.`, `Before anybody has spoken there is a knock on the bulkhead. ${a.name} wishes it to be known that he is awake.`])));
   out.push(...weather(x));
-  if (!held) out.push(...firstMatter(x)); else out.push(...judgedMatter(x), ...yesterday(x));
+  // Men lost are spoken of first, and nobody is dry after it.
+  const dead = deadMatter(x); out.push(...dead); if (!held) out.push(...firstMatter(x)); else if (!dead.length) out.push(...judgedMatter(x), ...yesterday(x));
   out.push(...surgeonMatter(x));
   // With much to tell of already, those who have only their hopes to speak of keep them.
   const news = out.length < 6;
@@ -166,6 +167,21 @@ function yesterday(x: Ctx): Line[] {
   if (left <= 2) return count("last-but-one", [`"Two days, sir, and then the cove," says ${o}. "If there's a noise still to be made, it should have been made already."`]);
   if (c.kind === "offing") return count("y-offing", [`"We've had a quiet day of it, sir," says ${o}, "and ${plural(left, "day")} are left, counting this one. If I were a French corporal I'd have gone back to bed by now."`, `"The people have mended everything that can be mended, sir," says ${o}, "and have begun upon each other. I shouldn't mind if we found them something to do."`, `"That's another quiet one, sir," says ${o}. "${cap(plural(left, "day"))} left. I don't call it wasted, if nobody on shore has thought of us."`], "counting");
   return count("y-days", [`"${cap(plural(left, "day"))}, sir, counting this one," says ${o}, who has the number ready on every morning, like a man with a bill to meet.`, `"That leaves us ${plural(left, "day")}," says ${o}. He looks at the cove on the chart, and moves the salt so that it stands in front of it.`], "counting");
+}
+
+/** The men lost since they last sat here, killed or left in the hands of the French. */
+function deadMatter(x: Ctx): Line[] {
+  const { week } = x, n = week.killed - (week.council?.dead ?? 0), o = oneOf(x, "order", "master", "french").name, l = week.log.at(-1); if (n <= 0) return [];
+  const men = plural(n, "man", "men"), at = l && l.day === week.day - 1 && (l.choice.kind === "raid" || l.choice.kind === "take") ? placeName(l.choice) : undefined;
+  if (at && l!.outcome === "beaten-off") return line(x.turn("dead-beaten", [
+    `"We lost ${men} at ${at}, sir, and it is still there," says ${o}. "I'd sooner not send the others in at the same hour again."`,
+    `"${cap(men)}, sir, and nothing to show their friends for it," says ${o}. "They were waiting for us at ${at}."`,
+  ]), o, "troubled");
+  return line(x.turn("dead", [
+    `${o} has written out the ${n === 1 ? "name of the man" : `names of the ${numberWords(n)}`} who did not come back${at ? ` from ${at}` : ""}, and puts the paper where you will find it when the plates have gone. "${cap(men)}, sir," he says.`,
+    `"${cap(men)}${at ? ` at ${at}` : ""}, sir," says ${o}. "Their messmates have asked me what we got for it, and I told them."`,
+    `"I've struck ${men} off the books, sir," says ${o}, and nobody asks for the butter for some time.`,
+  ]), o, "troubled");
 }
 
 /** Who was right, the last time that they were asked. */
@@ -402,6 +418,7 @@ export function against(x: Ctx, o: Objection, c: Choice): Line {
       : f.id === "beaten" ? s("troubled", `"They have seen us off from there once already, ${sir}," says ${n}. "We'd have to tell the people what is different."`) : s("stubborn", `"They had ${f.id === "corvette" ? "the corvette" : f.what} off it on ${sourced(f)}, ${sir}," says ${n}, "and I don't suppose that we were the only ones who noticed."`, `"I don't forget what we met off ${at}, ${sir}," says ${n}.`); }
     case "late": return s("counting", left <= 1 ? `"She goes in tomorrow night, ${sir}," says ${n}. "I'd not ring a bell under anybody's window today."` : `"There are ${plural(left, "day")} left, ${sir}," says ${n}. "It would not have died down by the time that we go in for them."`, `"If we'd done it on the first day I'd have said yes, ${sir}," says ${n}.`);
     case "hurt": return seat === "surgeon" ? s("grave", `"I have ${plural(week.wounded, "man", "men")} below already," says ${n}. "I make no objection to anybody's plan. I only tell you, sir, what the last one came to."`, `"I would ask whoever goes to remember that I have one table," says ${n}.`, `"I've no opinion of ${at}, sir," says ${n}. "I have one of musket balls."`) : s("doubtful", `"We've ${plural(week.wounded, "man", "men")} hurt, ${sir}," says ${n}, "and it takes the same number to pull a boat as it did before."`);
+    case "all-night": return s("dividers", `"I can't have you off ${at} today at all, ${sir}," says ${n}. "It's all day and all night about it, with the lead going and no lights, and then the day's work to begin."`, `"It'll be a night with nobody asleep, ${sir}," says ${n}, "and if the wind changes its mind we've had it for nothing."`, `"That's today gone, ${sir}, whatever we find at ${at} tomorrow," says ${n}.`, `"I'll take her there in the dark, ${sir}," says ${n}, "but I'd sooner have the wind to thank for it than the night."`);
     case "long-way": return s("dividers", `"It's ${d ? hoursWords(d.hours) : "a day"}, ${sir}," says ${n}. "We'd be there with the last of the light, and have to feel our way off again in the dark."`, `"That's the whole of the day gone in getting to ${at}, ${sir}," says ${n}, "and nothing done at the end of it unless it's done tired."`, `"It's a long way, ${sir}, and the wind may think again before we're there," says ${n}.`, `"I can be there by dark, ${sir}," says ${n}. "I can't be there and away again by dark, and that's what you'll be wanting."`);
     case "prize-crew": return s("counting", `"A prize wants hands to take her to Jersey, ${sir}," says ${n}. "Count her crew out of the watch bill from the same hour that you count her in."`, `"I should be sorry to lose another boat's crew to a prize, ${sir}," says ${n}, "though they would not."`);
     case "wakes-them": return seat === "pilot" ? s("amused", `"You will see them, Captain, and they will see you," says ${n}. "It is the same window."`, `"One does not look into a harbour in secret, Captain," says ${n}. "I have tried it with a very small boat."`) : s("doubtful", `"We can't look in without being looked at, ${sir}," says ${n}. "Up goes the smoke on every post along the shore; and we may have nothing to show for it."`, `"It lights every fire on the coast, ${sir}," says ${n}, "for the sake of a sight of some fishing boats, as like as not."`, `"I'd want to be sure there was something in there first, ${sir}," says ${n}, "and I know that's the very thing we'd be going to find out."`, `"There will be a man on the cliff counting our gun-ports, ${sir}, while we are counting his boats," says ${n}.`, `"I never knew anybody look into a harbour, ${sir}, but the whole harbour was looking out," says ${n}.`, `"They'd have the fire lit before we had the lead wet, ${sir}," says ${n}.`, `"It tells them where we are, ${sir}," says ${n}, "which up to now they've had to guess."`);

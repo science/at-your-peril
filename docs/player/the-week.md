@@ -28,7 +28,33 @@ learned of it, with the day.
   have learned is pencilled on the sheet: what lay in a harbour and on which day, a battery blown up struck through,
   and in red where the ship has been. You may go from the page to the terminal and back as you like: each follows the other.
 
-What may be done in a day:
+- **Or call the officers to council** (type `council`, or its number, or press it on the page): see below.
+
+## The officers' council
+
+You may call your officers to breakfast on any morning, once, and you need never do it. It takes two to four minutes. If
+you play from the chart's page, it is a scene with pictures, and you come back to the chart when it ends; in the terminal it is told in words. (The pictures are
+not painted yet. In their place are cards that say what each will show.) `leave` breaks it off at any moment, and nothing is lost by that.
+
+Five of you sit round a table made for two: Mr Ashby, the first lieutenant; Mr Penhallow, the master; Mr Lisle, the second
+lieutenant; Renouf, if you shipped him as pilot at Jersey; and Mr Rennie, the surgeon, when he has wounded to speak for.
+
+- **Each says what he knows,** with where he had it: what the ship has seen, what the chart gives, what a fisherman told. What they
+  were told may be false, and they do not know it. The source and the day are given so that you can weigh it. A false story never costs you more
+  than a day or a harder approach.
+- **Ask about any place,** and then ask any man at the table what he thinks of it.
+- **Ask what they would have you do.** Two or three plans are put to you, each by the man who believes in it, and
+  somebody objects. They do not want the same things: the first lieutenant wants noise a long way from the cove, the second lieutenant wants a fight,
+  and the master wants his ship back.
+- **Settle one,** or say that you have something else in mind, or thank them and settle nothing.
+
+What you settle is a plan for the week. `go` goes on with it. On each later morning they tell you whether it still stands, must wait
+for the wind, or is off, and you may go on with it, call them again and change it, or do any other thing on the chart.
+
+Hearing a man and deciding otherwise costs you nothing with him. How it turns out does: a man whose advice you took, and who was
+right, stands better with you; a man whom you did not listen to, and who was right, remembers it.
+
+## What may be done in a day
 
 - **Lie in the offing**, out of sight of the land. No one sees her. The wounded mend, one man in two
   a day, and the coast settles.
@@ -42,8 +68,11 @@ What may be done in a day:
   gun-boat at her moorings. A convoy guarded by a corvette is offered too, but your orders forbid you
   to engage a ship of the corvette's force, and the officers will not try it.
 
-A place she cannot reach by the time the light goes stays on the chart, with the master's reason, and nothing is
-offered there. The master reckons each passage by the day's wind. Running free she goes at her speed. Against the wind she must tack, and
+- **Stand for a place she cannot reach by dark.** She stands on all day and all night, out of sight of the land, and is off it
+  at daylight, when anything may be done there. Nobody sees her, and the wounded do not mend.
+
+A place she cannot reach by the time the light goes stays on the chart, with the master's reason, and to stand for it is all that is
+offered there. It is not offered on the last day, or with the wind on the land. The master reckons each passage by the day's wind. Running free she goes at her speed. Against the wind she must tack, and
 makes good less than half of it. A strong westerly can keep her from the western end of the bay all
 day.
 

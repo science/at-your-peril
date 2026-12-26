@@ -14,7 +14,8 @@ export interface Plan { by: Seat | "captain"; name: string; role?: Sitter["role"
 /** A plan settled at a council, and who spoke against it there; and, when it has been tried, how it came out. */
 export interface Counsel { plan: Plan; against: Sitter[]; came?: "right" | "wrong"; on?: number; told?: true }
 /** What the week keeps of its councils: how many, the day of the last, and how often each thing has been said (council-words.ts), so that nobody says it twice. */
-export interface CouncilsHeld { held: number; day?: number; said: Record<string, number> }
+/** `dead`: her people killed or taken by the last one, so that those lost since are spoken of at the next. */
+export interface CouncilsHeld { held: number; day?: number; dead?: number; said: Record<string, number> }
 
 const same = (a: Choice, b: Choice) => JSON.stringify(a) === JSON.stringify(b);
 const apartOf = (d: DistrictId) => Math.abs(DISTRICTS.findIndex((x) => x.id === d) - DISTRICTS.findIndex((x) => x.id === COVE_DISTRICT));
@@ -114,7 +115,7 @@ export function proposals(week: Week, company: Company, facts: readonly CouncilF
   return out.slice(0, 3);
 }
 
-export type Against = "no-landing" | "lee-shore" | "near-the-cove" | "awake" | "late" | "hurt" | "long-way" | "prize-crew" | "forbidden" | "wakes-them" | "shoal-water" | "nobody-looked" | "only-paint" | "a-day-lost" | "cable" | "men-on-a-beach" | "for-nothing";
+export type Against = "no-landing" | "lee-shore" | "near-the-cove" | "awake" | "late" | "hurt" | "long-way" | "all-night" | "prize-crew" | "forbidden" | "wakes-them" | "shoal-water" | "nobody-looked" | "only-paint" | "a-day-lost" | "cable" | "men-on-a-beach" | "for-nothing";
 export interface Objection { sitter: Sitter; why: Against }
 
 /** What may be said against a thing, the weightiest first, each by a man whose matter it is; never by him who proposed it. */
@@ -129,7 +130,10 @@ export function objections(week: Week, company: Company, aim: Choice, by: Plan["
   say("awake", noisy && (news("soldiers") || news("craft") || news("beaten") || news("corvette")), "french", "pilot", "order");
   say("late", !!d && days <= 2, "order", "master");
   say("hurt", noisy && week.wounded >= 2, "surgeon", "master");
-  say("long-way", !!d && passageHours(week.station, d, w) > 6, "master", "order");
+  // Out of reach by dark, what is against it is the night, and not the hour at which she would get there.
+  const there = !d || week.station === d || reachable(week.station, w).includes(d);
+  say("all-night", !there, "master", "order");
+  say("long-way", !!d && there && passageHours(week.station, d, w) > 6, "master", "order");
   say("prize-crew", aim.kind === "take", "order", "master");
   say("wakes-them", aim.kind === "look", "order", "pilot", "master");
   say("shoal-water", (aim.kind === "look" || aim.kind === "raid") && d !== "frehel" && d !== "saint-cast", "master", "order");

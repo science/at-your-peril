@@ -748,6 +748,22 @@ The page's alone (`tools/deck/src/chart-view.ts`, `chart.ts`); no order and noth
 - **The weather:** `NO_LANDING_FORCE` (6) in `week-day.ts`. A raid left to chance in it is "withdrawn", with no dice thrown; the coast there sees her by day, as when a played raid sends nobody. Cutting out a vessel, which is also done in the boats, is not held to it yet.
 - **`play.ts career`:** a flow kept before this (`places` not 2) is taken up from the career's save, since 1 and 2 after a raid mean other things now.
 
+### T227, C2, C3 and C5: the officers' council (2026-12-25; plan `the-council.md`, "As built" has the list of files)
+
+- **How it goes together:** `councilOf(week, company)` in `src/exercise/council.ts` makes a `Book` for the lightbox from the facts (`council-facts.ts`), the plans (`council-plans.ts`) and the lines (`council-words.ts`). `councilClosed` writes the plan back (`Week.plan`, `Week.counsel`,
+  `Week.council`). It is the same book made twice from the same week, so a page may be sent it again at any moment.
+- **The captain's own words plug in here.** The book has two moments made for them: `own` ("I have something else in mind"), whose sayings `own-<n>` are every thing that the morning offers and no man proposed; and the table's `at-<place>`, one for each of the six places. A line read as a place or as a day's
+  work needs only the number of that saying. The council is played by `councilLine` in `src/cli/council-flow.ts`, which takes a number and nothing else: a typed line goes to the reader there, and the page's `say` comes through the same function.
+- **On the page:** a book that the page has not got is sent in `SceneAt.made`, and `SceneAt.next` says where to go when it is over. Both are for any scene made by the game's state.
+- **In the week:** `src/cli/week-flow.ts` puts "Call the officers" and "Go on with what was settled" after everything in `WeekChart.apart`; `councilThings` is the list. `weekOpen` has `council`, `settled`, `stands` and `sitting` for the page.
+- **A new line** goes in `council-words.ts` through `x.turn(key, ways)`, which takes the way least said so far this week (`CouncilsHeld.said`). A line said on many mornings wants four ways or more. `test/exercise/council-book.test.ts` holds that nothing is said twice in a council, that hardly anything is said twice in a week, that
+  every line is short, and that a false fact is never pointed at.
+- **Another mission** gives it a company, facts and plans of its own, and can use the rest. What is the week's alone is in `council-facts.ts` and `council-plans.ts`.
+- **"Stand"** is a new day's `Choice` (`week-day.ts`), with the outcome "stood". `STAND_HOURS` (22) is as far as a day and a night will take her.
+- **Regard** (`council-regard.ts`): events of the kind "counsel" in the career's log. `counselJudged` is called when the week is kept and when a raid or the anchorage has been played; it is safe to call again.
+- **Cards:** an insert card is known on the page by its size (1600 by 900) and is held still with its words in sight (`album.ts`); a painting moves as before.
+- **To look at it:** `npx tsx tools/scene/shootscene.ts <folder> breakfast morning=wounded 74 1600x900`, and `tools/scene/shootweek.ts`, which now calls the council from the chart and comes back.
+
 ### T227, C1: the chart of the whole bay, and the week's choice by place (2026-12-25; plan `the-council.md`)
 
 - **The sheet's contents** are `weekChart(week)` in `src/exercise/week-chart.ts`, pure: the six places west to east (`ChartPlace`: its number, miles

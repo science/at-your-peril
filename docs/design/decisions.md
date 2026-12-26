@@ -30,6 +30,15 @@ settled questions.
 - **A page by itself, joined to nothing,** till the user has played it and said whether it is fun (the user asked for a sketch).
 - **The boat is lost by the forces on her and never by a throw of the dice.** What the player is told, and which seas come, may be changed to make it fair; the water may not.
 - **The player is Mr Lisle, the second lieutenant,** not the captain. Decided here, for the user to overrule (`the-cutter-game.md`, question 3).
+## 2026-12-25 (T227, C2, C3 and C5: the officers' council)
+
+The user's own decisions on it are in `the-council.md`, "Decided". These were decided here, in building it:
+
+- **The council is made each morning as a book for the lightbox** and sent to the page whole, so that the terminal, the page and the tests play the same scene.
+- **Once in a morning,** unless it is broken off. It is never forced, and the morning's choice never waits for it.
+- **A place out of reach may be stood for through the night:** unseen, off it at daylight, and the wounded do not mend. Every place out of reach was a morning with no choice in it. This changes C1's "nothing is offered there". Not on the last day, and not with the wind on the land.
+- **A fisherman may say what is not so,** by the user's rule on false information: only of soldiers where there are none, three times in ten where the coast is quiet. It costs a day spent elsewhere at the most.
+- **Advice is judged once, by what came of the day it led to:** a man heeded and right is one step the better; a man who spoke against it, unheeded and right, one step the worse; a man who was wrong loses nothing. Once each way for each man in a week.
 
 ## 2026-12-25 (T225 to T227: the user's playtest of the landing and the week)
 
