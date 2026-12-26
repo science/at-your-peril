@@ -8,7 +8,7 @@ import { bearingTo } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { eyeOf, LANTERN_RANGE, lightClarity, seeing, vesselTarget } from "./clarity.ts";
-import { friendsByNight, watchAshore } from "./patrol-boat.ts";
+import { friendsByNight, liesBetween, watchAshore } from "./patrol-boat.ts";
 import { errandBoat } from "./landing.ts";
 import { friendsAgain, stepWatchHouse } from "./patrol-shore.ts";
 import { stepPatrolCounsel } from "./patrol-counsel.ts";
@@ -105,7 +105,7 @@ function watchHer(world: World): GameEvent[] {
     now.reported = true;
     now.heading = v.ship.heading;
     if (n.roused) return events;
-    tell(2, "officer-of-the-watch", { what: w.told ? "again" : "sighted", stop: true, rel, range, course: v.ship.heading, dark: !light, boat: !!errandBoat(world) });
+    tell(2, "officer-of-the-watch", { what: w.told ? "again" : "sighted", stop: true, rel, range, course: v.ship.heading, dark: !light, boat: !!errandBoat(world), ...(liesBetween(world, v.ship) ? { between: true } : {}) });
     w.told = true;
     if (soon <= 0 || soon > JUDGE_WITHIN) return events;
   }

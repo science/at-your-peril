@@ -25,8 +25,8 @@ const toward = (course: number) => `the ${WAYS[Math.round((((course % 360) + 360
 export function patrolWords(d: Record<string, unknown>): string {
   const where = d.rel === undefined ? "" : describeRelative(Number(d.rel)), range = guess(Number(d.range ?? 0));
   switch (d.what) {
-    case "sighted": return `Two lights, sir, one over the other, ${where}. That will be the lugger they told us of: ${range} off, by guess, and standing to ${toward(Number(d.course))}.${d.boat ? " Three lights would tell the boat to lie close. (show three lights)" : ""}`;
-    case "again": return d.dark ? `There she is again, sir, ${where}, and no light on her: ${range} off, and heading to ${toward(Number(d.course))}.` : `The lugger's lights again, sir, ${where}: ${range} off, by guess, and standing to ${toward(Number(d.course))}.`;
+    case "sighted": return `Two lights, sir, one over the other, ${where}. That will be the lugger they told us of: ${range} off, by guess, and standing to ${toward(Number(d.course))}.${lantern(d)}`;
+    case "again": return d.dark ? `There she is again, sir, ${where}, and no light on her: ${range} off, and heading to ${toward(Number(d.course))}.` : `The lugger's lights again, sir, ${where}: ${range} off, by guess, and standing to ${toward(Number(d.course))}.${lantern(d)}`;
     case "hull": return `I can make out the lugger herself, sir, ${where}: she's dark, and no more than ${range} off.`;
     case "lights-gone": return d.near ? `The lugger's lights are gone, sir, ${where}. She has put them out, or the point has shut her in: I can't tell which.` : `I've lost the lugger's lights, sir. They were ${where}.`;
     case "drawn-off": return `The lugger's lights are out of sight, sir, ${where}.`;
@@ -49,10 +49,13 @@ export function patrolWords(d: Record<string, unknown>): string {
   }
 }
 
+/** What a light to the boat would do, she being away and the lugger seen. */
+const lantern = (d: Record<string, unknown>) => !d.boat ? "" : d.between ? " I'd show the boat no lantern, sir: the lugger lies between, and would see it first." : " Three lights would tell the boat to lie close. (show three lights)";
+
 function passing(d: Record<string, unknown>): string {
   const n = Number(d.minutes), when = n <= 2 ? "in a minute or two" : `in ${n < 8 ? numberWords(n) : `about ${numberWords(Math.round(n / 5) * 5)}`} minutes`;
   const lights = d.lights ? " And we've our lights showing. (darken ship)" : "";
-  if (d.answered && d.band !== "clear") return `The lugger will come by us again, sir, ${when}. She has had our answer, sir, and should let us be: it's the boat I'd keep out of her way.`;
+  if (d.answered && d.band !== "clear") return `The lugger will come by us again, sir, ${when}. She has had our answer, and should let us be: it's the boat I'd keep out of her way.`;
   switch (d.band) {
     case "aboard": return `If the lugger holds on she'll be right on top of us, sir, ${when}. ${d.riding ? "We lie still, or we slip and get out of her road, and she may see our canvas against the sky. (slip the cable)" : "Shall we bear out of her road?"}${lights}`;
     case "close": return `The lugger will pass within two or three cables of us, sir, ${d.side === "inshore" ? "and inside us, with the open sea behind us" : "to seaward, and we've the land at our back"}, ${when}.${d.side === "inshore" ? " She'd see us plain enough from there, I think." : d.riding && d.sails === false ? " I think she'd make us out at that, dark as we are." : " She'd see our sails."}${lights}`;

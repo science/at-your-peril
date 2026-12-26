@@ -18,7 +18,7 @@ import { norm180 } from "../core/angles.ts";
 import { eyeOf, LANTERN_RANGE, lightClarity, seeing, seeingFrom, vesselTarget } from "./clarity.ts";
 import { pull, type BoatOfficer, type Said } from "./boat-officer.ts";
 import { clearTo } from "./clear-water.ts";
-import { FLASH_GAP, GROUP_EVERY, lastSeenLantern } from "./lanterns.ts";
+import { AIM_ARC, FLASH_GAP, GROUP_EVERY, lastSeenLantern } from "./lanterns.ts";
 import { knownOf } from "./known.ts";
 import { CLEAR_INLAND_S, noteShown, patrolVessel, SATISFIED, shownSeen } from "./patrol.ts";
 import { sightOf } from "./sight.ts";
@@ -158,6 +158,12 @@ export function watchAshore(world: World): void {
   if (p?.where !== "ashore") return;
   n.landed ??= { t: world.t, overtaken: false };
   n.landed.overtaken = !!n.roused && n.roused.soldiers < n.landed.t + CLEAR_INLAND_S;
+}
+
+/** Whether a lantern shown toward the cove would be seen from her too: she lies within the arc of it. */
+export function liesBetween(world: World, her: { x: number; y: number }): boolean {
+  const aim = lastSeenLantern(world)?.watch?.bearing;
+  return aim !== undefined && Math.abs(norm180(bearingTo(ours(world).ship, her) - aim)) <= AIM_ARC;
 }
 
 /** Three lights toward the shore: danger, lie close. False if no light has been seen there to show them toward. */

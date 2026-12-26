@@ -1346,26 +1346,28 @@ Also found by: lugger patrol, landing-patrol, night patrol. The guide's page: [T
 ```text
 THE PATROL LUGGER
 
-npm start landing-patrol   a prototype, started by name. The Pelican at an anchor off the cove at
-seven in the evening, dark, the passengers aboard; and an armed lugger that keeps the shore, her two
-lights showing. Land the passengers, get the boat back, and be seen by nobody. Your career has
-nothing of it.
+npm start landing-patrol   a prototype, started by name. The Pelican hove to three miles off the
+cove at half past five, the light going, the passengers aboard; an armed lugger that keeps the
+shore, her two lights showing; and a watch-house on the east point. Land them, get the boat back,
+and be seen by nobody. Your career has nothing of it.
 
-She sees what anyone sees by night: a ship at four or five cables with the land behind her, at
-six with the open sea behind her, further with sail set, and a light for miles. When she sees
-something she goes to look. A ship made out, she puts out her own lights, heaves to three cables
-off and shows the private signal of the night, which you have not got.
+You choose where she lies, and go in. Your officers say what each place costs, and do not agree.
+  make for the outer berth  or the middle, or the inner; then come to an anchor
+  what would you advise?    the berths again, or what is left to do
+The lugger sees a ship at anchor at four cables or less, one under sail at four to six by the sky,
+and a light for miles. The watch-house sees the same; its fire rouses the coast. She heaves to
+three cables off a ship she makes out, and shows the night's signal, which you have not got.
   show two lights           any answer brings her within hail; none, and she gives the alarm
   hail her in French        whoever speaks it best answers. The count may satisfy her; Mr Rennie
                             seldom will
-The alarm is a gun, a blue light and two rockets. The friends go home, and the soldiers come down.
+The coast roused, the friends go home and soldiers come down. If the passengers are still aboard,
+get out of sight, and come in again for two o'clock: the friends may show their light once more.
 
 Your boat will look for you where she left you. She has a code of lights with you:
   show three lights         danger, lie close: she stays on the beach, or lies still where she is
                             (or warn the boat)
   show one light            come off; and here we are, if she is looking for you
 The lugger may see a light shown toward the shore too, if she is that way.
-
   darken ship, show lights  a light will draw the lugger to you, if that is what you want
   slip the cable            away in a minute; to weigh takes the best part of an hour
 More: docs/player/patrol.md

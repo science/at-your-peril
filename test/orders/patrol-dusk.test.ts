@@ -6,9 +6,10 @@ import { describe, expect, it } from "vitest";
 import { BERTHS, drawPatrolNight, patrolAtAnchor, patrolLevel } from "../../src/cli/patrol-level.ts";
 import { keptWorld } from "../support/kept.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
-import { patrolOf, patrolVessel } from "../../src/orders/patrol.ts";
+import { noteShown, patrolOf, patrolVessel } from "../../src/orders/patrol.ts";
 import { berthCosts, nightFacts } from "../../src/orders/patrol-counsel.ts";
 import { friendsAgain, settle, SETTLES_S, WATCHMAN_SURE } from "../../src/orders/patrol-shore.ts";
+import { liesBetween } from "../../src/orders/patrol-boat.ts";
 import { patrolStep } from "../../src/orders/patrol-aims.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { knownOf, nameOf } from "../../src/orders/known.ts";
@@ -71,9 +72,41 @@ describe("the lugger once she has had our answer", () => {
     c.satisfied = true;
     Object.assign(v.ship, { x: me.x - 3000, y: me.y + 350, heading: 90 });
     const passing = run(w, 1500).filter((e) => e.type === "NightPatrol" && e.data!.what === "passing" && e.data!.band !== "clear")[0]!;
-    expect(describeEvent(passing, w)).toMatch(/She has had our answer, sir, and should let us be: it's the boat I'd keep out of her way\./);
+    expect(describeEvent(passing, w)).toMatch(/She has had our answer, and should let us be: it's the boat I'd keep out of her way\./);
     const by = { ...passing, data: { who: "officer-of-the-watch", what: "by", rel: 90, range: 0.5, nearest: 0.3, answered: true } };
     expect(describeEvent(by, w)).toMatch(/The lugger's gone by, sir, .* at the nearest\. She has had our answer, and lets us be\.$/);
+  });
+});
+
+describe("the lugger, satisfied, and a light from the ship she has spoken", () => {
+  it("knows whose it is: she neither comes to it nor runs the ship down", () => {
+    const w = anchored(), v = patrolVessel(w)!, c = patrolOf(v)!, me = ours(w).ship;
+    c.satisfied = true;
+    Object.assign(v.ship, { x: me.x + 1500, y: me.y, heading: 270 });
+    noteShown(w, { x: me.x, y: me.y, count: 1, height: 6, from: "ship" });
+    run(w, 5);
+    expect(c.phase).toBe("beat");
+    // Bound for a mark right beyond her, he goes round her.
+    Object.assign(v.ship, { x: me.x + 700, y: me.y, heading: 270 });
+    c.quarry = { id: "light:boat", what: "light", x: me.x - 800, y: me.y, t: w.t };
+    c.phase = "going-to-look";
+    let near = Infinity;
+    for (let i = 0; i < 1200; i++) { stepWorld(w); near = Math.min(near, Math.hypot(v.ship.x - me.x, v.ship.y - me.y)); }
+    expect(near).toBeGreaterThan(80);
+  });
+});
+
+describe("a lantern to the boat", () => {
+  it("is not advised with the lugger between us and the cove, for she would see it first", () => {
+    const w = anchored(), words = (d: Record<string, unknown>) => describeEvent({ t: w.t, type: "NightPatrol", significance: 2, data: { who: "officer-of-the-watch", what: "sighted", rel: 0, range: 1, course: 90, boat: true, ...d } }, w)!;
+    expect(words({})).toMatch(/\(show three lights\)$/);
+    expect(words({ between: true })).toMatch(/I'd show the boat no lantern, sir: the lugger lies between, and would see it first\.$/);
+    w.lanterns![0]!.watch = { bearing: 180, reported: w.t } as never;
+    const me = ours(w).ship, her = patrolVessel(w)!.ship;
+    Object.assign(her, { x: me.x, y: me.y - 900 });
+    expect(liesBetween(w, her)).toBe(true);
+    Object.assign(her, { x: me.x + 2000, y: me.y });
+    expect(liesBetween(w, her)).toBe(false);
   });
 });
 

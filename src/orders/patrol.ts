@@ -175,6 +175,14 @@ function carry(world: World, v: Vessel, c: Patrol, plan: string): void {
   issueOrder(world, { kind: "make-sail", preset: plan }, v);
 }
 
+/** A ship he has spoken and still makes out lies on his course: he goes a cable clear of her, by the side he is on. */
+function clearOf(world: World, v: Vessel, c: Patrol, h: number): number {
+  const me = ours(world), d = dist(v.ship, me.ship);
+  if (!c.satisfied || d > 4 * CABLE || makesOut(world, v, me) !== "hull") return h;
+  const to = bearingTo(v.ship, me.ship), off = norm180(h - to), need = (Math.asin(Math.min(1, CABLE / Math.max(d, CABLE))) * 180) / Math.PI;
+  return Math.abs(off) >= need ? h : to + (off < 0 ? -need : need);
+}
+
 /** He steers for a mark, laid off for the stream as he has known it all his life, and as near it as she will lie. */
 function steerFor(world: World, v: Vessel, c: Patrol, to: Pt): void {
   delete c.heldTo;
@@ -188,7 +196,7 @@ function steerFor(world: World, v: Vessel, c: Patrol, to: Pt): void {
   }
   // His own course never carries him on to the ground: out to sea first.
   if (shoalOn(world, v, h)) h = c.beat.seaward;
-  h = Math.round(norm360(h));
+  h = Math.round(norm360(clearOf(world, v, c, h)));
   if (c.steering !== undefined && Math.abs(norm180(h - c.steering)) < STEER_STEP) return;
   c.steering = h;
   issueOrder(world, { kind: "steer", heading: h }, v);
@@ -248,7 +256,8 @@ function look(world: World, v: Vessel, c: Patrol): Quarry | null {
       return { id: me.id, what, x: me.ship.x, y: me.ship.y, t: world.t };
     }
   }
-  const l = n.shown.find((x) => world.t - x.t < LOOK_S && shownSeen(world, eye, x));
+  // A light from the ship he has spoken is hers, and nothing to look into.
+  const l = n.shown.find((x) => world.t - x.t < LOOK_S && !(c.satisfied && x.from === "ship") && shownSeen(world, eye, x));
   if (l) return { id: `light:${l.from}`, what: "light", x: l.x, y: l.y, t: world.t };
   const shore = (world.lanterns ?? []).find((x) => lanternLit(x, world.t) && lightClarity(world, eye, { x: x.x, y: x.y, range: LANTERN_RANGE, height: x.height }) > 0);
   return shore ? { id: "light:shore", what: "light", x: shore.x, y: shore.y, t: world.t } : null;

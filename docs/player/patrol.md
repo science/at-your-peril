@@ -3,39 +3,68 @@
 # The patrol lugger
 
 A prototype level, to try whether the ship has enough to do while her boat is ashore. It is not in the level menu, and
-nothing of it is in your career. Start it with `npm start landing-patrol`.
+nothing of it is in your career. Start it with `npm start landing-patrol`. Each game draws its own night; `--seed N` plays one again.
 
-The *Pelican* lies at an anchor a mile and a furlong off the beach at seven in the evening, dark, with the four passengers
-aboard. There is no moon. Their friends show their light from a quarter past seven. An armed lugger of eight guns keeps that
-shore, half a mile to a mile and more off it, with two lights showing, one over the other. She turns back when her commander
+It is half past five in the evening, with the light going and no moon to come. The *Pelican* is hove to three miles off the cove, dark,
+with the four passengers aboard and a Jersey pilot who has the tides by heart. Their friends show their light from a quarter to seven. An armed lugger of
+eight guns keeps that shore, half a mile to a mile and more off it, with two lights showing, one over the other. She turns back when her commander
 pleases, and sometimes she looks into the cove.
 
 You want three things: the passengers ashore, the boat back, and nobody the wiser.
 
-## What she can see
+## Where she lies
 
-She sees by the same rules as you.
+You choose. There are three berths on your chart, and your officers tell you as the night begins what each will cost. They do not
+agree, and neither decides it. `make for the outer berth` (or the middle, or the inner), and when she is there `come to an anchor`. You need not
+anchor, or use a berth at all.
 
-- A ship at anchor, bare of sail, with the land behind her: about four cables.
-- The same ship with the open sea behind her, or with sail set: five or six.
+- **The outer,** a mile and three quarters off. The lugger passes inside you. The boat has three quarters of an hour's pull each
+  way, across the lugger's road.
+- **The middle,** six cables off, in the lugger's road.
+- **The inner,** three cables off. The lugger passes outside you, and the boat has a short pull. But you have the shore and its watch-house for
+  company, and if the wind is on the land you may not get out in a hurry.
+
+To reach the middle or the inner you cross the lugger's road with sail set, when you are easiest to see. See her go by first.
+
+The nights differ. The wind is the season's, mostly from the west and some nights straight on to the land. About half are clear, with stars, and
+half are thick overhead, when nobody sees so far.
+
+## Who can see you
+
+They see by the same rules as you.
+
+- A ship at anchor, bare of sail, with the land behind her: three or four cables, by the sky.
+- A ship with sail set, or with the open sea behind her: four cables on a thick night, six on a clear one.
 - A boat: a cable or two.
-- A light: miles. That is the friends' light, your own lights, and any lantern you show toward the shore if she is that way.
+- A light: miles. That is the friends' light, your own lights, and any lantern you show toward the shore if the lugger is that way.
 
-When she sees something she comes to look, and once she has made out a ship she puts out her own lights. What she loses she
+When the lugger sees something she comes to look, and once she has made out a ship she puts out her own lights. What she loses she
 searches for, some ten minutes or a quarter of an hour. Then she lights up again and goes back to her beat.
 
-## If she finds you
+The watch-house on the east point has a man who looks out to sea every few minutes. If he keeps a ship in sight for three minutes he
+fires a musket and lights a fire, and the coast is roused.
+
+## If the lugger finds you
 
 She heaves to three cables off and shows a light, once and twice and once again. It is the French signal for the night, and you
 have not got the answer.
 
 - `show two lights` (or any number) is a wrong answer, but it brings her closer to ask.
 - `hail her in French` when she hails you. Whoever speaks it best answers for the ship. If the count has not landed yet he may
-  well satisfy her. Mr Rennie seldom will.
+  well satisfy her. Mr Rennie seldom will. Once satisfied, she lets the ship be for the rest of the night, but not your boat.
 - Say nothing for two minutes, or draw away from her, and she gives the alarm: a gun, a blue light and two rockets.
 
-Once the coast is roused the friends' light goes out for good, and soldiers reach the beach in forty minutes to an hour. A boat with the
-passengers still in her brings them back. The lugger goes for your boat if she sees her.
+## When the coast is roused
+
+The friends' light goes out, and soldiers reach the beach in forty minutes to an hour. The first lieutenant says what is left to do.
+
+- **The passengers still aboard:** there is no landing them now. `stand out to sea`, out of sight of the land, and heave to there. The lugger gives
+  you up when she has seen nothing for an hour and a half. The friends agreed a second hour, two in the morning. Be off the cove again by
+  then, dark. If no soldiers were left on the beach you will see the light. She will not trouble to ask who you are a second time.
+- **The boat on her way in:** she brings them back to where she left you. `show one light` tells her where you are.
+- **The passengers landed:** get the boat off, and be gone.
+
+There is no third time.
 
 ## Your boat
 
@@ -53,5 +82,6 @@ If he sees the lugger coming down on him himself, he pulls out of her way.
 - Lie still and dark, and let her go by.
 - Keep the boat alongside until she has passed.
 - Get out of her way: `slip the cable`, make sail, and come back. Slipping takes a minute. Weighing takes the best part of an hour.
-- Draw her off: get well out, `show lights`, let her come after them, `darken ship`, and come back round her.
+- Draw her off. Put the boat in, stand well out, `show lights`, and let her come after you to seaward for half an hour. Then `darken ship`, run off
+  to one side for ten minutes, and come back. She searches where she last saw the light, so if you darken close to the berth you bring her to it.
 - Brazen it out, with lights and with French.

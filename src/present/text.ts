@@ -1056,7 +1056,6 @@ function listSections(ids: string[]): string {
 function objectName(world: World, id: unknown): string {
   const o = world.objects.find((x) => x.id === id);
   if (!o && id === world.patrol?.id) return "the lugger"; // nobody has read her name
-  if (!o && id === world.patrol?.id) return "the lugger"; // nobody has read her name
   if (!o) return world.ships.find((v) => v.id === id)?.ship.name ?? String(id);
   const sid = stationOf(o.id), ex = trialInHand(world);
   if (!world.board || !sid || (ex && exerciseObjects(ex).includes(o.id))) return o.name;

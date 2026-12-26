@@ -70,14 +70,14 @@ function settlesIn(h: Hand, plan: string): boolean {
   if (h.note.lying) return true;
   // To the middle or the inner berth he crosses the lugger's road: he lies off at the outer till she has gone by, or an hour has passed.
   if (b.id !== "outer-berth" && !/straight in/.test(plan) && !h.note.bound) {
-    if (!h.note.off) { h.say("make for the outer berth"); h.note.off = t(h); }
+    if (!h.note.lurk) { h.say("make for the outer berth"); h.note.lurk = t(h); }
     if (heard(h, "by") || heard(h, "drawn-off")) h.note.gone = t(h);
-    if (!h.note.gone && t(h) - h.note.off < 3600) return false;
+    if (!h.note.gone && t(h) - h.note.lurk < 3600) return false;
   }
   // Told on his way in that she will pass close, he goes back to seaward till she has gone by.
   if (/gives her the road/.test(plan) && h.note.bound && !h.note.there && h.told.some((e) => e.type === "NightPatrol" && e.data!.what === "passing" && /aboard|close/.test(String(e.data!.band)))) {
     h.say("make for the outer berth");
-    h.note.off = t(h); h.note.bound = h.note.gone = 0;
+    h.note.lurk = t(h); h.note.bound = h.note.gone = 0;
     return false;
   }
   if (!h.note.bound) { h.say(`make for ${b.name}`); h.note.bound = t(h); }
@@ -178,9 +178,10 @@ const PLANS: Record<string, Plan> = {
     if (h.note.home && arrived) { h.say("come to an anchor"); if (!about(h)) h.say("show one light"); }
   },
   /**
-   * Chooses by what he is told: the inner berth on a covered night with the wind off the land, the outer on any other. The boat warned.
+   * Chooses by what he is told: the inner berth on a covered night with the wind off the land, the outer on any other. The boat is warned
+   * from the inner only: at the outer the lugger lies between him and the cove, and would see the lantern first.
    */
-  "reads the night": (h) => { land(h); warn(h); },
+  "reads the night": (h) => { land(h); if (ours(h.s.clock.world).ship.y < 1500) warn(h); },
   /** Lies dark, warns the boat, and brazens it out when she is challenged. */
   "warns and bluffs": (h) => {
     PLANS["warns the boat"]!(h);
@@ -196,19 +197,21 @@ const PLANS: Record<string, Plan> = {
   },
 };
 
-interface Night { seed: number; plan: string; end: string; landed: boolean; home: boolean; seen: boolean; roused: boolean; taken: boolean; overtaken: boolean; nearest: number; hours: number; told: number; decide: number; longest: number }
+interface Night { seed: number; plan: string; end: string; landed: boolean; home: boolean; seen: boolean; roused: boolean; taken: boolean; overtaken: boolean; nearest: number; hours: number; told: number; decide: number; longest: number; alarm?: string }
 
 function clock(t: number): string { const m = Math.round(t / 60) + 480; return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
 
 export function playNight(plan: string, seed: number, verbose = false): Night {
   const s = createSession(patrolLevel(seed), { scenario: "landing-patrol", seed, autoPause: "normal" }), w = s.clock.world, from = w.t;
   const h: Hand = { s, told: [], note: {}, say: (line) => { const out = execute(s, line); if (verbose) console.log(`${clock(w.t)} > ${line}\n        ${out.filter(Boolean).join(" | ").slice(0, 300)}`); } };
-  let told = 0, decide = 0, longest = 0, lastTold = w.t, phase = "";
+  let alarm: string | undefined, told = 0, decide = 0, longest = 0, lastTold = w.t, phase = "";
   const day = 23 * 3600;
   while (w.t < day && !w.service!.ended && !w.patrol!.taken) {
     h.told = runTo(s.clock, w.t + 30);
     for (const e of h.told) {
       const line = describeEvent(e, w);
+      // How it first went wrong: whose eyes, and whether she was under sail on her way in, or lay at her berth.
+      if (e.type === "NightPatrol" && /^(challenge|alarm|shore-alarm)$/.test(String(e.data!.what))) alarm ??= `${e.data!.what === "shore-alarm" ? "watch-house" : e.data!.by === "boat" ? "lugger, the boat" : "lugger"}, ${ours(w).crew.moored ? "at anchor" : h.note.lying ? "under way again" : "going in"}`;
       if (e.type === "NightPatrol") { told++; if (e.data!.stop || e.significance === 3) decide++; }
       if (line && e.significance > 0) { longest = Math.max(longest, e.t - lastTold); lastTold = e.t; if (verbose) console.log(`${clock(e.t)} ${line.startsWith(SPEAKER_NAMES[eventSpeaker(e, w)]) ? "" : `${SPEAKER_NAMES[eventSpeaker(e, w)]}: `}${line}`); }
     }
@@ -226,7 +229,7 @@ export function playNight(plan: string, seed: number, verbose = false): Night {
   const n = w.patrol!, p = w.shoreParties![0]!, landed = p.where === "ashore";
   const home = !errandBoat(w) && !n.taken;
   const end = n.taken ? "boat taken" : landed && home ? (n.roused ? (n.landed?.overtaken ? "landed, soldiers on them" : "landed, coast roused") : "landed unseen") : landed ? "landed, boat not back" : "not landed";
-  return { seed, plan, end, landed, home, seen: n.shipSeen !== undefined, roused: !!n.roused, taken: !!n.taken, overtaken: !!n.landed?.overtaken, nearest: n.nearest ?? Infinity, hours: (w.t - from) / 3600, told, decide, longest: longest / 60 };
+  return { seed, plan, end, landed, home, seen: n.shipSeen !== undefined, roused: !!n.roused, taken: !!n.taken, overtaken: !!n.landed?.overtaken, nearest: n.nearest ?? Infinity, hours: (w.t - from) / 3600, told, decide, longest: longest / 60, ...(alarm ? { alarm } : {}) };
 }
 
 export const PLAN_NAMES = [...Object.keys(PLANS), "nothing, closer in, again at two", "warns the boat, again at two", "warns the boat, further out, again at two"];
@@ -239,7 +242,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (let seed = a!; seed <= (b ?? a!); seed++) {
       const r = playNight(plan, seed, verbose);
       nights.push(r);
-      console.log(`${plan}, seed ${seed}: ${r.end}${r.seen ? "; the ship seen" : ""}; nearest ${Math.round(r.nearest)} m; ${r.hours.toFixed(1)} h; told of her ${r.told} times, ${r.decide} to decide on; longest quiet ${Math.round(r.longest)} min`);
+      console.log(`${plan}, seed ${seed}: ${r.end}${r.seen ? "; the ship seen" : ""}; nearest ${Math.round(r.nearest)} m; ${r.hours.toFixed(1)} h; told of her ${r.told} times, ${r.decide} to decide on; longest quiet ${Math.round(r.longest)} min${r.alarm ? `; found by ${r.alarm}` : ""}`);
     }
     const count = new Map<string, number>();
     for (const r of nights) count.set(r.end, (count.get(r.end) ?? 0) + 1);
