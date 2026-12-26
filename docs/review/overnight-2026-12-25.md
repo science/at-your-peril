@@ -31,3 +31,8 @@ Look at the storyboard's first screen before answering. The three that decide th
 1. **The shape.** The night, the morning after, and one road of three (recommended); one night only; or all the way to Ireland.
 2. **Build the false lights first, by themselves, to learn whether they are fun?** Recommended: yes.
 3. **How dark may it be?** His own false signals may have put the *Séduisant* on the rock with 1,300 people, and nobody ever knows; and an Irishman in French uniform hangs if the captain writes him down as Irish. Recommended: both.
+
+### Why mission 2 is dull to sail
+
+From the journals of the user's own five games on the coast: about 81 of some 100 minutes were played at about real time, with the rate put up to x20 or x100 for short stretches only. The page itself is not slow (60 frames a second on the host's card, night
+scenes of the landing and the raid). So the fault is in what happens, and in how time is passed. `docs/review/where-the-night-goes.md` follows the minutes, and `docs/design/the-cutter-game.md` has the other half.
