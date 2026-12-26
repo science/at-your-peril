@@ -1,0 +1,122 @@
+# The pilot's channel: the ship herself taken into the cove
+
+2026-12-26. The user's idea, worked out in talk over that morning, and their go-ahead the same day. It is a new form of mission 2's
+landing. It is built first as a level of its own, started by name:
+
+    npm start pilots-channel
+
+Nothing in the `landing` level or in the career changes. Whether it takes the landing's place is the user's decision, after they have played it.
+
+## What the user asked for
+
+- "The ship approaches near dusk ... and there's a bit of time pressure (but a guaranteed wind so the ship has way)."
+- "You find two points off land and sail to the location of their intersection by reverse bearing."
+- "Then you keep a third and fourth POI lined up as you head on a single bearing in ... The captain calls via telescope to the master (more
+  east, more west) on the way in."
+- "I think we might allow the chart to be used on deck because the pilot is on board."
+- "Using the telescope plus the ribbon at the top to take bearings from deck can be part of it (measuring both points of interest for 2s fixes
+  new positions on the chart)."
+- "Put out the jolly boat with a hooded bullseye lantern pointing towards the ship. The jolly boat will run out 100 yards ahead and take
+  soundings and the ship follows the jolly boat out."
+- A sextant, "from the Jersey Captain who says it will likely prove useful in navigating a tricky course to shore".
+- "Touching the edges during flood is no big deal as it's soft sand but the risk of getting stuck there should be possible if things are not
+  efficiently executed."
+- "This whole situation adds urgency but makes the shore party vastly more successful in getting into the country unnoticed."
+
+## The evening, stage by stage
+
+It is the 29th of November 1796, with the wind westerly, seven knots. The hours are the game's own tide and sun for that day.
+
+1. **Finding the entry (from half past three).** The captain rules the pilot's two bearings on the chart: the spire of a ruined church on the
+   east side, and a lone tree on a hill to the west. They cross at the entry. The difference between the two bearings is the angle to set on
+   the sextant. He runs in with one of them held on its bearing, and when the other's image touches it, she is there.
+2. **Running in (about twenty past four).** Two more marks, a white rock at the head of the beach and a mill on the ridge behind it, are held
+   one over the other through the glass. The flood sets her to the eastward at more than a knot, so she must be pointed to the west of the line
+   to stay on it. The captain calls "more to the west" or "more to the east" to the master. The rule for him: **follow the nearer mark.** If the
+   rock slides to the right of the mill, go to the right.
+3. **Anchoring (by a quarter to five).** The line does not say how far in she is. The sextant does. The angle between the line and the spire
+   opens as she closes the shore, and at 67 degrees she is in the pool. The marks can no longer be made out after about a quarter to five.
+4. **Waiting (to about six).** She is turned to point out, by the sweeps. She rides to a light anchor on a short cable. The friends' light shows
+   at half past five. The passengers are in the boat before that. The pull is a quarter of a mile.
+5. **Going out (a quarter past six to seven).** In the dark, at the top of the tide, with the stream slack. The jolly boat has gone ahead with a
+   pole and a dark lantern, and lies in the channel. The friends' light is astern and the boat's is ahead. When the two are opposite each other
+   she is on the line. If both lie to starboard, steer to starboard.
+
+**What presses him is the tide.** The *Pelican* draws 3.3 metres. The bar at the channel's mouth dries 5.5 metres at low water. There is water
+enough on it for her from about twenty past four until about twenty to eight, and for nobody after that until the next morning's tide.
+
+## The ground
+
+A new coast in memory, `src/coast/pilots-bay.ts`, beside the fixture bay, which is left as it is. It is an invented place at the same latitude and
+longitude, as the cove is. In the game's plane, metres, x to the east and y to the north:
+
+- **The sands.** The whole head of the bay dries, eight metres above low water, out to about y = 2,000. At the top of this tide there are two and a half metres on
+  them. A boat goes over them. The *Pelican* cannot.
+- **The channel,** cut through the sands by the stream that comes down at the head of the cove. It runs in a straight line, S by E going in (168¾ degrees). It is
+  about 160 metres wide between its edges, with soft sand sides sloping 1 in 15. Its floor dries five metres.
+- **The bar** at its mouth, drying 5.5 metres.
+- **The pool** at its inner end, about 300 metres across, half a metre deeper than the channel.
+- **The beach** beyond it, steep-to, with the high-water line a quarter of a mile from the pool.
+- **The chart** has the sands, and has no channel. A channel cut through sand by a stream moves with the winters. No surveyor's chart had it, and the pilots did.
+
+**The marks:** the ruined spire (1,700, 200), the lone tree (-2,300, 500), the white rock (119, -48), the mill (439, -1,657).
+
+**What the marks show her.** At the bar, 40 metres off the line opens the rock and the mill by about half a degree. That is nearly four degrees through the glass of
+eight powers. At the pool the same 40 metres opens them by nearly three degrees. So the line is hard to hold at first and easier as she goes in.
+
+## What is true to the period, and what is ours
+
+- **Two marks held in one** is the ordinary form of a pilot's direction. "Just open" and "in one" are the period's words
+  ([directions for the Thames, 1817](https://www.thames.me.uk/sailing1817.htm)).
+- **Crossed compass bearings** for a position: `docs/references/chart-work.md`, section 4.
+- **Angles by sextant between marks on the land:** naval surveyors used them in 1774 (the same page). Plotting two of them needed a station
+  pointer, which hardly any ship had. One angle with one bearing, or on one line, needs none. **Not found:** a pilot's direction that gives an
+  angle by the sextant. That wording is ours.
+- **The sextant** measures up to about 120 degrees. The view is split: one half of the glass shows the mark direct, and the other half shows the
+  other mark by reflection. The mirror that shows both over the whole glass is modern.
+- **A boat ahead sounding:** *Theseus* at the Nile, 1798 (`docs/references/ships-boats.md`, section 5). Hardy sounding by night with a pole before Copenhagen, 1801
+  ([Welsh Journals](https://journals.library.wales/view/2062893/2065552/30)). **Not found:** a ship led out by a boat's lantern. The lantern's signals are ours.
+- **A lantern that shows on one side only** is a "dark lantern" in the period. The game uses that name.
+- **A King's sloop taken into such a place** was unusual, and the master says so. Sloops on this service lay well out and sent their boats.
+
+## Decided here
+
+1. **The pilot is Renouf,** and he is aboard. Without him there are no directions, and so no channel.
+2. **The captain does the finding.** The pilot gives the bearings, the marks and the angles. He does not con the ship in. If she is being set off the line he says so
+   once she is near the edge, and not before.
+3. **The chart is on deck,** on the binnacle, while the pilot is aboard in this level.
+4. **He goes in the jolly boat** on the way out, for he knows the channel. The captain and the master have the ship without him.
+5. **The jolly boat lies in the channel, or leads.** To lie as a mark is the better use. To be followed at 200 yards is for when the line is lost.
+   At 100 yards and two knots there would be about 90 seconds to act in.
+6. **The way out may also be made by compass** with the friends' light astern, faster, with nobody feeling the way.
+7. **A touch on the rising tide** is soft sand, and she lifts off. On the falling tide she stays.
+8. **Aground for the night** is told as a short scene at first, and not played.
+9. **Anchored,** the master advises the stream anchor on a short cable, and never "up and down", which is an anchor already breaking out. He advises turning her first.
+   If he must leave in haste he slips it, and it lies on dry sand at daylight for the French to find.
+10. **If the light has gone before she is in the channel,** the master and the pilot both advise against it. She anchors outside, and the boat has the long pull, as in the landing now.
+11. **The reward** (the career's part, not built in the level): the passengers land unseen and close to the road, which counts with d'Auvergne and with "those who know".
+
+## The steps
+
+Each is built test-first, and landed when green.
+
+- **PC1. The ground and the marks.** The bay, its chart, its streams, the four marks. A test walks the line at the hours above: water enough for her in the channel, and not a hundred and
+  thirty metres to either side.
+- **PC2. The level.** The ship in the offing at half past three, the pilot's directions in the written orders, the aims stage by stage. A test takes her in, lands the passengers and brings
+  her out, by typed orders alone.
+- **PC3. Marks seen and measured.** "What does the spire bear?", "what is the angle between the spire and the tree?", "how do the marks stand?", "tell me when they are 83 degrees apart". Each is
+  refused when the mark cannot be made out. A bearing taken is ruled on the chart, and two of them crossed give a place.
+- **PC4. Calls to the master.** "More to the west", "a little more east", "steady so": small changes of course under the captain's eye, answered shortly.
+- **PC5. On the page.** The marks drawn in plain shapes. The glass held on one for two seconds takes its bearing. The sextant's split view. The chart on deck.
+- **PC6. Turning and riding.** The master's advice on the sweeps, the stream anchor and the short cable. The tide told as the time he has left.
+- **PC7. The jolly boat and the dark lantern.** Sent out to lie as a mark, or to lead. The two lights, and the call when they are out of line.
+- **PC8. What goes wrong.** Touching on the flood and on the ebb. The tide lost. The night on the sand, as a scene.
+- **PC9. Help, the guide and measures.** Fixed plans over many seeds, so that it is known how often each way in and out comes off. A newcomer's play.
+
+PC1 to PC4 make a game that can be played in the terminal. PC5 is what makes it the captain's own. The user is asked to play after PC5, and again after PC8.
+
+## Not verified
+
+- **The sands, the channel and the tide's streams in it** are invented for this place. Channels of this kind are on that coast: the bay of Saint-Brieuc dries for miles. The width and the slopes are ESTIMATES.
+- **Whether a brig-sloop can be turned by her sweeps in such a pool** with seven knots of wind blowing. The game's figure of three minutes for a quarter turn is for a calm.
+- **How well a sextant serves in the last of the light.** Its mirrors lose some of it. The rule in the game will be that a mark must be plainly seen, not only made out.

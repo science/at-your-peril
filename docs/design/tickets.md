@@ -17,6 +17,12 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
+### T241. The pilot's channel: the ship herself taken into the cove (scenes-16) (the user, 2026-12-26)
+
+Plan and steps PC1 to PC9: `the-pilots-channel.md`. A level by name, `npm start pilots-channel`; the career untouched. The user, after
+the talk over it: yes to the plan with four stages (the entry by two bearings and the sextant, the marks in line through the glass, the sextant for the anchorage, a light ahead and
+a light astern to go out), the sextant lent by Captain d'Auvergne. The user is asked to play after PC5 and again after PC8.
+
 ### T223. Orders given while she rides to an anchor (a subagent of the scenes-16 session) (the user's UAT and interview, 2026-12-25) *Built 2026-12-25.*
 
 In the landing (seed 44253, the night of the 28th) the user let go the main anchor, then ordered "1 knot", "heave to", "full and by"
