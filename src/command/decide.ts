@@ -6,7 +6,8 @@
  * Parsing takes Jev's top answer and does not sample it: the captain's meaning is not a matter
  * of chance (the exception to rule 1 of the decision specs in docs/design/officer-agents.md).
  */
-import { POINT } from "../core/angles.ts";
+import { compassName, POINT } from "../core/angles.ts";
+import { parseCourse } from "./compass.ts";
 import type { Intent, IntentKind } from "../orders/directive.ts";
 import { findCourse } from "./compass.ts";
 import { findDistance as findRun } from "../core/distance.ts";
@@ -839,6 +840,16 @@ function unused(clause: string, outcome: JevOutcome, left: { word: string; index
   return { status: "clarify", ...(verb ? { verb } : {}), ...(outcome.status === "clarify" && outcome.options ? { options: outcome.options } : {}), question: `Beg pardon, sir: I don't follow the ${said.join(" and the ")}. Give me the order again, and that as an order of its own.` };
 }
 
+/** The orders for sail alone, and a course named among an order's words ("course n"), as he would say it back; else null. */
+const SAIL_ORDERS = new Set<string>(["make-sail", "carry-sail", "handle-sail"]);
+function courseNamed(clause: string): string | null {
+  const m = /\b(?:course|heading|steer|steering)(?: of| for| to)? (.+)$/.exec(clause);
+  if (!m) return null;
+  const words = m[1]!.split(" ");
+  for (let n = Math.min(words.length, 5); n > 0; n--) { const deg = parseCourse(words.slice(0, n).join(" ")); if (deg !== null) return `course ${compassName(deg)}`; }
+  return null;
+}
+
 /**
  * The reading must use every measure in the words. The lexicon is safe because a reading has to
  * use every word; after Jev, code hunts for values and could pass over one ("steer 330 at 4
@@ -846,6 +857,9 @@ function unused(clause: string, outcome: JevOutcome, left: { word: string; index
  */
 function unusedMeasure(clause: string, outcome: JevOutcome, ctx: ParseContext): JevOutcome {
   if (outcome.status === "escalate") return outcome;
+  // An order for sail holds no course: one named with it is asked about, and never dropped (T232).
+  const course = outcome.status === "exact" && SAIL_ORDERS.has(outcome.intent.kind) ? courseNamed(clause) : null;
+  if (course) return { status: "clarify", verb: outcome.status === "exact" ? outcome.intent.kind : undefined, question: `Beg pardon, sir: I have the sail, but not the ${course}. Give me that as an order of its own.` };
   const all = measuresIn(clause);
   // A station order holds a rate and distances: what its reading leaves is what is unused.
   // A speed over hers, or a speed of our own: the knots are the order's value.

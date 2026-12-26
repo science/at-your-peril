@@ -1,8 +1,8 @@
 /**
  * Mission 2's close (tickets.md, T110; mission-2-joined.md, J7 3 and Decided here 15 to 19), as the user changed it:
  * after the pickup, the passengers go ashore at Gorey and Captain d'Auvergne hears the week at Mont Orgueil
- * (`serviceClose`); then his private letter goes to the admiral who sent him, Admiral Sir Edmund Carrow, who sends the
- * captain a copy with his own answer (`carrowAnswer`). Nothing of it goes in the Gazette: the reward is esteem within
+ * (`serviceClose`); then he writes privately to the admiral who sent him, Admiral Sir Edmund Carrow, who tells the
+ * captain in a letter of his own what he chooses of it (`carrowAnswer`; the captain never sees d'Auvergne's: T233, the user). Nothing of it goes in the Gazette: the reward is esteem within
  * the service, Sir Edmund's regard and the seamanship standing (standing.ts). The passengers stay in the career's
  * acquaintance, each with how the captain last saw them, to be met again.
  *
@@ -133,65 +133,50 @@ export function serviceClose(c: Career): SceneScript {
   };
 }
 
-/** D'Auvergne's private letter to Sir Edmund (Decided here 18): warm, plain or cold by the outcome and his regard. */
-export function dauvergneLetter(c: Career): Letter {
-  const w = weekDone(c), ship = c.ship.name, captain = c.name, regard = regardOf(c, "dauvergne");
-  const done = [w.destroyed.length ? `destroyed ${list(w.destroyed)}` : "", w.prizes.length ? `took ${list(w.prizes)}` : ""].filter(Boolean);
-  const deeds = done.length ? `He ${list(done)}, and the coast between Bréhat and the Cap Fréhel will remember the ${ship} for it.`
-    : `He kept the coast in a state of alarm for a week, and that is something; but nothing was struck that the French will miss.`;
-  const warm = w.outcome === "distinguished";
-  const opening = w.outcome === "empty" ? `my friends are returned to me by Captain ${captain} of the ${ship}, and for that I thank him. I had hoped for more of the week.`
-    : warm ? `my friends are ${c.service?.nephewKilled ? "" : "safely "}returned to me by Captain ${captain} of the ${ship}, and I send you my warmest thanks for the loan of him, and those of persons who cannot sign their names to a letter.`
-    : `my friends are ${c.service?.nephewKilled ? "" : "safely "}returned to me by Captain ${captain} of the ${ship}, and you have my thanks for him.`;
-  // The count's nephew left on that beach (T225): the letter says so, and says why.
-  const dead = c.service?.nephewKilled ? " There were four of them, and three are come back. The count's nephew was killed upon the beach on the 29th, covering the landing. They had waited there the whole of the night before, with their light showing, for a boat that was not sent and a signal that was not made." : "";
-  const ashore = w.nights.length ? ` The ${ship} was aground at the cove ${w.nights.length > 1 ? "on both nights" : w.nights[0] === "landing" ? "on the night of the landing" : "on the last night"}${w.rock ? ", and on the rocks" : ""}. A King's ship on that coast in daylight is a thing the French talk of, and I would rather they did not.` : "";
-  const lost = [w.killed ? `${numberWords(w.killed)} of his men` : "", w.officers.length ? officersLost(w.officers) : ""].filter(Boolean);
-  const cost = lost.length ? ` He lost ${lost.join(", and ")}; I am sorry for it, and they will be in my mind when I write to London.` : "";
-  const close = regard >= 2 ? ` I should be glad of him again, if you can spare him.` : regard < 0 ? ` I shall not need him again this winter.` : "";
-  // The gold lost in the surf on the first night (T170), between the two of them.
-  const gold = c.service?.goldLost ? " You will wish to know, privately, that his boat capsized in the surf on the first night and the gold went to the bottom; my friends went in without it on the next." : "";
-  return {
-    date: "December 1796", from: "Captain d'Auvergne", to: "Admiral Sir Edmund Carrow",
-    lines: [`Sir, ${opening} ${deeds}${ashore}${cost}${dead}${gold}${close} You will understand that nothing of it goes in the Gazette: those who need to know, know. I am, sir, your most obedient servant, d'Auvergne.`],
-  };
-}
-
-/** Sir Edmund's answer to the captain, by the outcome and his regard (Decided here 18 and 19). */
+/**
+ * Sir Edmund's letter to the captain (Decided here 18 and 19, changed by T233): the only one he sees. What Captain d'Auvergne wrote of him is between
+ * those two, and Sir Edmund tells him what he chooses of it: the praise where it was earned, and little where it was not.
+ */
 export function carrowLetter(c: Career): Letter {
-  const w = weekDone(c), regard = regardOf(c, "carrow"), surname = c.name.split(" ").at(-1);
-  const body = w.outcome === "distinguished"
-    ? `I enclose a copy of a letter I have had from Jersey, which you are not to show to anybody. It is the best letter I have had about one of my commanders this year, and it is the more to your credit that it can never be printed. The service will know of it, in the way the service knows things. I shall remember it when there is something better than a sloop to give.`
-    : w.outcome === "empty" ? `I enclose a copy of Captain d'Auvergne's letter, so that you may see how you are spoken of at Jersey. He is satisfied that his people are returned, and so am I. I had hoped you would find more to do on that coast than you did.`
-    : `I enclose a copy of Captain d'Auvergne's letter, which you are not to show to anybody. He is satisfied, and so am I. Nothing of this will be printed, but it will not be forgotten at Plymouth.`;
-  const tail = regard >= 3 ? ` I am glad to have been right about you, ${surname}.` : regard <= -1 ? " You will find me less easy to satisfy than Captain d'Auvergne." : "";
-  // The gold lost in the surf on the first night (T170): told to him privately, and said once.
-  const gold = c.service?.goldLost ? " Captain d'Auvergne tells me privately of the gold lost in the surf on the first night. I say no more of it; nor, I think, will you." : "";
-  return { date: "December 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`Sir, ${body}${gold}${tail} I am, sir, your obedient humble servant, E. Carrow.`] };
+  const w = weekDone(c), ship = c.ship.name, regard = regardOf(c, "carrow"), his = regardOf(c, "dauvergne"), surname = c.name.split(" ").at(-1);
+  const done = [w.destroyed.length ? `destroyed ${list(w.destroyed)}` : "", w.prizes.length ? `took ${list(w.prizes)}` : ""].filter(Boolean);
+  const dead = !!c.service?.nephewKilled, warm = w.outcome === "distinguished" && !dead;
+  const body = dead
+    ? `I have had a letter from Captain d'Auvergne at Jersey. Of the four persons he put into your hands, three are returned to him. The count's nephew was killed upon the beach on the 29th, covering the landing. They had waited there the whole of the night before, with their light showing, for a boat that was not sent and a signal that was not made. ${done.length ? `He allows that you ${list(done)}. ` : ""}He says no more about you than that, and I have remarked it.`
+    : warm ? `I have had a letter from Captain d'Auvergne at Jersey, which I may not show you, and will tell you of. His friends are safely returned to him, and he sends you his warmest thanks, and those of persons who cannot sign their names to a letter. He writes that you ${list(done)}, and that the coast between Bréhat and the Cap Fréhel will remember the ${ship} for it. It is the best letter I have had about one of my commanders this year, and it is the more to your credit that it can never be printed. The service will know of it, in the way the service knows things. I shall remember it when there is something better than a sloop to give.`
+    : w.outcome === "empty" ? `Captain d'Auvergne informs me that his friends are returned to him. He had hoped for more of the week, and so had I. You kept that coast in alarm for a week, and struck nothing on it that the French will miss.`
+    : `I have had a letter from Captain d'Auvergne at Jersey. His friends are safely returned to him, and I am to give you his thanks. He writes that you ${list(done)}. He is satisfied, and so am I. Nothing of this will be printed, but it will not be forgotten at Plymouth.`;
+  const ashore = w.nights.length ? ` The ${ship} was aground at the cove, he tells me, ${w.nights.length > 1 ? "on both nights" : w.nights[0] === "landing" ? "on the night of the landing" : "on the last night"}${w.rock ? ", and on the rocks" : ""}. A King's ship on that coast in daylight is a thing the French talk of, and he had rather they did not.` : "";
+  const lost = [w.killed ? `${numberWords(w.killed)} of your men` : "", w.officers.length ? officersLost(w.officers) : ""].filter(Boolean);
+  const cost = lost.length ? ` You lost ${lost.join(", and ")}, and I am sorry for it.` : "";
+  // The gold lost in the surf on the first night (T170): told to Sir Edmund privately, and said once.
+  const gold = c.service?.goldLost ? " He tells me privately of the gold lost in the surf on the first night. I say no more of it; nor, I think, will you." : "";
+  const again = his >= 2 && !dead ? " He would be glad of you again, if I can spare you." : his < 0 ? " He does not ask for you again this winter." : "";
+  const tail = regard >= 3 && !dead ? ` I am glad to have been right about you, ${surname}.` : regard <= -1 ? " You will find me less easy to satisfy than Captain d'Auvergne." : "";
+  return { date: "December 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`Sir, ${body}${ashore}${cost}${gold}${again}${tail} You will understand that nothing of it goes in the Gazette, and that you are not to speak of it. I am, sir, your obedient humble servant, E. Carrow.`] };
 }
 
-/** Sir Edmund's answer, with the copy of d'Auvergne's letter to him (Decided here 18): what the captain does with them. */
+/** Sir Edmund's letter come from Plymouth (Decided here 18; T233), and what the captain does with it. */
 export function carrowAnswer(c: Career): SceneScript {
-  const copy = dauvergneLetter(c), answer = carrowLetter(c);
-  const better = c.missions["a-particular-service"]?.outcome !== "empty";
+  const letter = carrowLetter(c), pleased = c.missions["a-particular-service"]?.outcome !== "empty" && !c.service?.nephewKilled;
   return {
     id: "carrow-answer", place: "Gorey roads, December 1796",
     beats: [
-      { title: "Captain d'Auvergne's letter to Sir Edmund", lines: paragraphs(
-          `A packet comes from Plymouth in the cutter, under Admiral Sir Edmund Carrow's seal. Inside, in a clerk's hand, a copy of a letter from Jersey; and with it a note in Sir Edmund's own.`,
-          `"${copy.lines.join(" ")}"`) },
-      { title: "Sir Edmund's answer", lines: paragraphs(`"${answer.lines.join(" ")}"`),
-        question: "What do you do with them?",
+      { title: "Sir Edmund's letter", lines: paragraphs(
+          `The cutter from Plymouth brings a packet for you under Admiral Sir Edmund Carrow's seal, and in it a single sheet in his own hand. Captain d'Auvergne has written to him of the week, as he told you that he would, and this is what Sir Edmund has made of it.`,
+          `"${letter.lines.join(" ")}"`),
+        question: "What do you do with it?",
         choices: [
-          { label: "Keep both with your papers.",
-            reply: paragraphs(`You put them away with your commission, and do not read them again more than twice.`),
-            effects: [{ letter: copy }, { letter: answer }] },
-          { label: "Answer Sir Edmund at once, with your thanks.",
-            reply: paragraphs(better ? `You write him a short letter, and say nothing in it that d'Auvergne would not. Sir Edmund likes a short letter.` : `You write him a short letter. It does not make the week any longer.`),
-            effects: [{ letter: copy }, { letter: answer }, { regard: "carrow", by: better ? 1 : 0 }] },
-          { label: "Burn the copy, as Captain d'Auvergne would wish, and keep Sir Edmund's note.",
-            reply: paragraphs(`It goes into the stove in the cabin. You find you remember most of it.`),
-            effects: [{ letter: answer }, { regard: "dauvergne", by: 1 }] },
+          { label: "Keep it with your papers.",
+            reply: paragraphs(pleased ? `You put it away with your commission, and do not read it again more than twice.` : `You put it away with your commission, at the bottom.`),
+            effects: [{ letter }] },
+          { label: "Answer Sir Edmund at once with your thanks, and keep his letter.",
+            reply: paragraphs(pleased ? `You write him a short letter, for Sir Edmund likes a short letter.` : `You write him a short letter. It does not make the week any longer.`),
+            effects: [{ letter }, { regard: "carrow", by: pleased ? 1 : 0 }] },
+          // The user (T233): to answer him and to leave nothing on paper are both right, and one does not shut out the other.
+          { label: "Answer Sir Edmund at once with your thanks, tell him that his letter is burned, and burn it.",
+            reply: paragraphs(`You write him a short letter, and put his own into the stove in the cabin before the ink is dry on yours. You find that you remember most of it.`),
+            effects: [{ regard: "carrow", by: pleased ? 1 : 0 }, { regard: "dauvergne", by: 1 }] },
         ] },
       ...comesBack(c, "carrow-answer"),
     ],

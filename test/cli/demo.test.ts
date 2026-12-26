@@ -69,7 +69,8 @@ describe("the milestone 1 demo, played through the REPL", () => {
     expect(beat.some((l) => /fetched the mark/.test(l))).toBe(true);
     expect(beat.filter((l) => /Let go and haul/.test(l)).length).toBeGreaterThanOrEqual(2);
 
-    // 4. The wind rises to force 7 and sail is not shortened: the officer warns, then the
+    // 4. The wind rises to force 7: the master warns, and shortens sail himself (T229). The captain will have the topgallants
+    //    set all the same; ordered by name they are his, and the master leaves them. Then the
     //    canvas aloft splits (or a topgallant mast carries away).
     say(s, "dev on", log);
     say(s, "full and by", log);
@@ -77,6 +78,9 @@ describe("the milestone 1 demo, played through the REPL", () => {
     say(s, "wind NE 30 10", log);
     say(s, "autopause off", log);
     const galeFrom = log.length;
+    until(s, "wait 1", () => lost() || indexOf(log, /Shortening sail to courses and close-reefed topsails/, galeFrom) >= 0, log, 120);
+    expect(lost()).toBe(false);
+    say(s, "set the topgallants", log);
     until(s, "wait 1", lost, log, 120);
     const warned = indexOf(log, /I'm afraid of the/, galeFrom);
     expect(warned).toBeGreaterThan(-1);

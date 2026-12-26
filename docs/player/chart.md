@@ -8,7 +8,8 @@ table. Going below costs you your eyes: you see nothing of the sea while you are
 ## Going below and coming on deck
 
 - `go below` (or `below`) takes you down to the chart table.
-- `go on deck` (or `on deck`) brings you back up.
+- `go on deck` (or `on deck`) brings you back up. The walk takes game time, so with the clock
+  stopped neither is taken: `resume` first.
 
 With no gun being worked, the way takes about 2 seconds each way: a few steps for a captain not
 hurried by action, so a night's navigation can be played from the chart. While any of your guns is

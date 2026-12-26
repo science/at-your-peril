@@ -1970,7 +1970,7 @@ ${more("sight.md")}`,
     guide: "chart.md",
     body: `BELOW AT THE CHART TABLE
 
-  go below                    go down to the chart table in your cabin (also: below)
+  go below                    down to the chart in your cabin (also: below); not while paused
   go on deck                  come back up (also: on deck)
 The way takes about 2 seconds; with any gun cast loose, run out, loading or firing, your ship's
 time (about 9 seconds in the brig-sloop, 18 in the Apollo), said as you go and counted down in

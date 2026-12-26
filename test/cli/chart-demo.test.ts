@@ -13,10 +13,15 @@ import { ladderSeconds, QUICK_LADDER_S } from "../../src/orders/cabin.ts";
 import { runTo } from "../../src/time/controller.ts";
 import { legOf, legOrder, local } from "../../tools/deck/src/chart.ts";
 
-const start = (level: string) => createSession(SCENARIOS[level]!.create(1), { scenario: level, seed: 1, autoPause: "off" });
+const start = (level: string) => {
+  const s = createSession(SCENARIOS[level]!.create(1), { scenario: level, seed: 1, autoPause: "off" });
+  execute(s, "resume"); // the walk below takes time (T231)
+  return s;
+};
 /** Runs on, in steps of at most ten seconds, until `until` holds or `seconds` have passed; what was said. */
 function run(s: Session, seconds: number, until: () => boolean = () => false): string[] {
   const out: string[] = [], end = s.clock.world.t + seconds;
+  s.clock.paused = false; // the walk takes time (T231)
   while (s.clock.world.t < end - 1e-9 && !until()) { runTo(s.clock, Math.min(end, s.clock.world.t + 10)); out.push(...tick(s, 0)); }
   return out;
 }

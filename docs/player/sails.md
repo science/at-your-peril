@@ -161,6 +161,9 @@ masts and yards are strained, and in a strong gust something can carry away (bre
 lost). The master watches the strain and will ask to shorten sail ("She's over-pressed, sir,
 and I'm afraid of the spars.").
 
+A course may go with the order: `make all sail she'll bear for course N`, or `plain sail, steering
+NNE`, is both orders.
+
 When he has the sails himself ("all the sail she'll bear") he does not ask. He leaves something in
 hand for the gusts, and if a mast complains he takes sail in at once.
 

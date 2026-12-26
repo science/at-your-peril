@@ -12,6 +12,8 @@ import { raidLevel, raidOptionsFor } from "../../src/cli/raid-level.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
+import { raidEnded } from "../../src/exercise/service.ts";
+import { spiritsOf } from "../../src/exercise/treatment.ts";
 import { createWeek } from "../../src/exercise/week.ts";
 import { ours } from "../../src/orders/world.ts";
 import { probableWaveHeight } from "../../src/weather/beaufort.ts";
@@ -56,6 +58,22 @@ describe("a raid given up", () => {
   });
 });
 
+describe("the credit for holding back (T233)", () => {
+  const givenUp = (force: number) => { const { c } = atRaid(); c.service!.week!.weather[2] = { from: 174, force }; return { c, after: raidEnded(c, null) }; };
+  const first = (c: Career) => c.people.find((p) => p.role === "first-lieutenant")!.regard;
+  it("in force 6 no boat could land: his first lieutenant and the people think the better of him, once in the week", () => {
+    const { c, after } = givenUp(6);
+    expect(after.service!.evening).toMatch(/came away again with no party sent\. No boat could have landed on that beach today/);
+    expect(first(after)).toBe(first(c) + 1); expect(spiritsOf(after)).toBe(spiritsOf(c) + 1);
+    const again = raidEnded({ ...after, service: { ...after.service, pending: c.service!.pending! } }, null);
+    expect(first(again)).toBe(first(after)); expect(spiritsOf(again)).toBe(spiritsOf(after));
+  });
+  it("in a fine breeze there is no credit in it", () => {
+    const { c, after } = givenUp(3);
+    expect(first(after)).toBe(first(c)); expect(spiritsOf(after)).toBe(spiritsOf(c)); expect(after.service!.evening).not.toMatch(/No boat/);
+  });
+});
+
 describe("the sea under the land", () => {
   it("the wind blowing off the shore at Erquy raises little sea there; blowing on, the whole of it", () => {
     const { c } = atRaid(), off = raidLevel(1, { ...raidOptionsFor(c), night: true });
@@ -77,7 +95,7 @@ describe("all the sail she'll bear, in a strong breeze", () => {
     const w = raidLevel(1, { night: true, wind: { from: 174, kn: 18 } }), s = createSession(w, { scenario: "raid-night", seed: 1, autoPause: "off" });
     execute(s, "make all sail she'll bear"); execute(s, "steer N by E"); for (let i = 0; i < 12; i++) execute(s, "wait 1");
     const before = Object.values(ours(w).ship.sails).filter((x) => x.stage === "set").length;
-    w.watch.overpressed["main-topgallant"] = true; w.watch.easedFor["main-topgallant"] = 0; const said = execute(s, "wait 1").join("\n");
+    w.watch.overpressed["main-topgallant"] = true; w.watch.easedFor["main-topgallant"] = 0; w.officers.stress = 2; const said = execute(s, "wait 1").join("\n");
     expect(said).toMatch(/Master: (?:Shortening sail to|Taking in the studding sails)/);
     for (let i = 0; i < 8; i++) execute(s, "wait 1");
     expect(Object.values(ours(w).ship.sails).filter((x) => x.stage === "set").length).toBeLessThan(before);

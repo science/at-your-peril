@@ -17,6 +17,7 @@ const run = (s: Session, seconds: number) => {
 function belowWithTheBrig(): Session {
   const s = createSession(thickWeather(1), { scenario: "thick-weather", seed: 1, autoPause: "off" });
   run(s, 1000);
+  execute(s, "resume"); // the walk takes time (T231); typed, so that a replay has it too
   execute(s, "go below");
   run(s, 20);
   return s;

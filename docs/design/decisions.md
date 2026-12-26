@@ -14,6 +14,10 @@ settled questions.
 - **A raid may always be given up** (T229). "Stand out to sea" with nobody sent ends it, asked once so that a captain who only wants an offing does not lose his day. A raid left unfinished by quitting is a choice in the career, in again or
   come away, and never a wall.
 - **The master carries no more than he would warn of** (T229). With the sails his, he strains no spar past 0.85 of its rating at the top of the force, the figure at which he warns the captain; and when a spar complains he shortens at once.
+- **The captain never reads what Captain d'Auvergne writes of him** (the user, T233): Sir Edmund tells him, in his own letter, the praise if he earned it, and is stony if he did not. To answer Sir Edmund and to burn the letter do not shut each other out.
+- **A raid is played or left to chance, and the game says which, out of the story** (the user, T233). Holding back in wind or sea that no boat could land in earns credit with the officers and the people.
+- **Going below takes time, so it is refused with the clock stopped** (the user, T231), and he is told to resume first.
+- **A course named with an order for sail is an order too,** and is never dropped (T232).
 - **A distance alone is an order** (T230): on, as she is steering, for so far.
 - **The night's work done is said to be done,** with the two ways to leave it.
 - **A course she cannot lie is questioned in the middle of a tack too.**

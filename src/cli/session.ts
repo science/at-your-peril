@@ -219,6 +219,8 @@ export interface Session {
   dayEnded: boolean;
   /** Told the boat is not back as he stood out with the night over (T218): ordered again, she is left. */
   boatLeft?: true;
+  /** The line in hand lets the clock go on once it is carried out (`goOnAfterQuestion`): not stopped, for one who would walk (T231). */
+  lettingGo?: boolean;
   /** Standing out to sea with a raid not begun, he has been asked whether to give it up (T229): the order again does. */
   raidLeft?: true;
   /** Working up: save the progress now (cli/saves.ts sets it when there is a save to keep). */
@@ -703,7 +705,9 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
   s.landsman = null;
   const held = s.held;
   s.held = false;
+  s.lettingGo = held && !s.clock.world.officers.inquiry;
   const out = runLine(s, typed, given, escalate, answered);
+  delete s.lettingGo;
   if (out === ESCALATE) { s.held = held; return out; }
   // Any officer's answer that ends asking which ("Bear on which vessel, sir?"): the next line may name one (T158, 3).
   const last = out.at(-1);
@@ -1736,6 +1740,13 @@ function goToStation(s: Session, to: Where): string[] {
   const world = s.clock.world, was = stationOf(world);
   // Wounded (--nerve; wounded.ts): in the cockpit for the rest of the mission.
   if (captainDown(world)) return [to === "deck" ? "(The surgeon will not hear of it: you are to lie still in the cockpit.)" : "(You are below, in the cockpit.)"];
+  // The walk takes game time: with the clock stopped he would stand on the ladder for ever (T231, the user: "it should tell the player: resume time first").
+  const there = was.moving ? was.moving.to === to : was.at === to;
+  if (s.clock.paused && !there && !s.lettingGo) {
+    const q = world.officers.inquiry, go = to === "below" ? "go below" : "go on deck";
+    const holds = q && (s.clock.autoPause === "aggressive" || (s.clock.autoPause === "normal" && questionCannotWait(q.kind)));
+    return [holds ? `(The clock is stopped for the ${ROLE_NAMES[q.role].toLowerCase()}'s question: answer it first, then ${go}.)` : `(The clock is stopped, and the walk takes time: resume first, then ${go}.)`];
+  }
   const went = goTo(world, to);
   if (!went.ok) return [was.moving ? `(You are on your way ${to === "below" ? "below" : "on deck"}.)` : `(You are ${to === "below" ? "below" : "on deck"}.)`];
   // The walk, with its time, said once (T152).

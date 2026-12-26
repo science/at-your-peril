@@ -57,6 +57,7 @@ describe("the letters on the pages' frames (T150)", () => {
     expect(god.some((f) => f.tag)).toBe(true);
     for (const f of god) expect(f.tag ?? null).toBe(tagOf(f.id));
     // The master pencils what is seen while the captain is below.
+    execute(s, "resume"); // the walk takes time (T231)
     execute(s, "go below");
     execute(s, "wait 30");
     const pencil = chartFrame(w)!.pencil.filter((m) => m.kind === "vessel");

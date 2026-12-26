@@ -7,7 +7,7 @@ import type { Career } from "./career.ts";
 import type { ServiceEnd } from "../orders/landing.ts";
 import { recordAttempt, recordOutcome } from "./standing.ts";
 import { createWeek, type Choice, type Week } from "./week.ts";
-import { anchoragePlayed, endDay, raidPlayed, type AnchoragePlayed, type RaidPlayed } from "./week-day.ts";
+import { anchoragePlayed, endDay, NO_LANDING_FORCE, raidPlayed, type AnchoragePlayed, type RaidPlayed } from "./week-day.ts";
 import { raise } from "./week-attention.ts";
 import { treated } from "./treatment.ts";
 import { LENT_MARINES } from "./interlude.ts";
@@ -182,8 +182,25 @@ export function raidEnded(c: Career, r: RaidPlayed | null): Career {
   const { pending: _done, ...rest } = sv;
   const out: Career = { ...structuredClone(c), service: { ...rest, week, evening: words } };
   lostAshore(out, r, before, week.killed);
-  return out;
+  return heldBack(out, sv.week, r, words);
 }
+
+/**
+ * A raid given up because no boat could land (T233, the user: "a captain should get credit for not conducting a raid in heavy seas/wind, at least
+ * with the crew and officers"): with nobody sent, or all brought off unhurt, in a wind of force 6 or more. His first lieutenant thinks the better of
+ * him, and the people are the more willing, once in the week (the weights ESTIMATES).
+ */
+function heldBack(c: Career, week: Week, r: RaidPlayed | null, words: string): Career {
+  const force = week.weather[week.day - 1]?.force ?? 0;
+  const done = r && (r.ended !== "left" || r.state === "destroyed" || r.state === "spiked" || r.killed || r.missing || r.wounded);
+  if (done || force < NO_LANDING_FORCE) return c;
+  c.service = { ...c.service, evening: `${words} No boat could have landed on that beach today, and the people know that you kept them off it.` };
+  if (c.treatment?.some((x) => x.cause === KEPT_OFF)) return c;
+  const id = happened(c, { when: SERVICE, kind: "raid-held-back", facts: { force } });
+  moveRegard(c, "first-lieutenant", 1, id, "saw");
+  return treated(c, { kind: "conduct", cause: KEPT_OFF, by: 1 });
+}
+const KEPT_OFF = "kept off a beach that no boat could land on";
 
 /** Lent marines lost cost the admiral who lent them one of his regard for this many (ESTIMATE), at most two. */
 const MARINES_PER_REGARD = 6;

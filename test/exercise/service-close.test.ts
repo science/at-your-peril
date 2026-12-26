@@ -113,18 +113,20 @@ describe("Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears
   });
 });
 
-describe("Sir Edmund's answer, with the copy of d'Auvergne's letter to him", () => {
+describe("Sir Edmund's letter, and nothing of d'Auvergne's own (T233, the user)", () => {
   const scene = (c: Career) => SCENES["carrow-answer"](c);
 
-  it("d'Auvergne writes to Sir Edmund, not to him: warm, plain or cold, and never for the Gazette", () => {
+  it("the captain sees one letter, Sir Edmund's, which tells him d'Auvergne's praise if he earned it: warm, plain or stony, and never for the Gazette", () => {
     const warm = text(scene(pickupEnded(atPickup(["erquy", "la-latte"]), "taken-off")));
     const plain = text(scene(pickupEnded(atPickup(["erquy"]), "taken-off")));
     const cold = text(scene(pickupEnded(atPickup([]), "taken-off")));
-    expect(plain).toMatch(/Sir Edmund/);
+    for (const t of [warm, plain, cold]) { expect(t).toMatch(/E\. Carrow/); expect(t).not.toMatch(/most obedient servant, d'Auvergne|copy|enclose/); }
     expect(plain).toMatch(/Gazette/);
     expect(warm).toMatch(/warmest/);
     expect(plain).not.toMatch(/warmest/);
-    expect(cold).toMatch(/hoped for more/);
+    expect(cold).toMatch(/He had hoped for more of the week, and so had I/); expect(cold).not.toMatch(/thanks\b(?!\.")/);
+    const dead = pickupEnded(atPickup(["erquy", "la-latte"]), "taken-off"); dead.service!.nephewKilled = true;
+    expect(text(scene(dead))).toMatch(/three are returned to him.*He says no more about you than that/); expect(text(scene(dead))).not.toMatch(/warmest|better than a sloop/);
   });
 
   it("names the batteries, the prizes, a stranding and the men lost, the officers by name", () => {
@@ -146,17 +148,14 @@ describe("Sir Edmund's answer, with the copy of d'Auvergne's letter to him", () 
     expect(warm).toMatch(/Edmund Carrow|E\. Carrow/);
   });
 
-  it("the letters kept, Sir Edmund answered, or the copy burned as d'Auvergne would wish", () => {
+  it("the letter kept, Sir Edmund answered, or both answered and burned, which pleases both of them", () => {
     const c = pickupEnded(atPickup(["erquy"]), "taken-off");
     const [keep, answer, burn] = scene(c).beats.at(-1)!.choices!;
     const kept = applyEffects(c, keep!.effects, "carrow-answer");
-    expect(kept.letters.slice(-2).map((l) => [l.from, l.to])).toEqual([
-      ["Captain d'Auvergne", "Admiral Sir Edmund Carrow"], ["Admiral Sir Edmund Carrow", c.name],
-    ]);
+    expect(kept.letters.length).toBe(c.letters.length + 1); expect(kept.letters.at(-1)).toMatchObject({ from: "Admiral Sir Edmund Carrow", to: c.name });
     expect(regard(applyEffects(c, answer!.effects, "x"), "carrow")).toBe(regard(c, "carrow") + 1);
     const burned = applyEffects(c, burn!.effects, "x");
-    expect(regard(burned, "dauvergne")).toBe(regard(c, "dauvergne") + 1);
-    expect(burned.letters.length).toBe(c.letters.length + 1);
+    expect([regard(burned, "carrow") - regard(c, "carrow"), regard(burned, "dauvergne") - regard(c, "dauvergne"), burned.letters.length - c.letters.length]).toEqual([1, 1, 0]);
     // An empty service: answering at once flatters nobody.
     const e = pickupEnded(atPickup([]), "taken-off");
     expect(regard(applyEffects(e, scene(e).beats.at(-1)!.choices![1]!.effects, "x"), "carrow")).toBe(regard(e, "carrow"));

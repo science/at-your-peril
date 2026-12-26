@@ -57,9 +57,9 @@ describe("mission 2's close", () => {
     const plain = letter(pickupEnded(withWeek(["erquy"]), "taken-off"));
     const cold = letter(pickupEnded(withWeek([]), "taken-off"));
     expect(warm).toMatch(/warmest thanks/);
-    expect(plain).toMatch(/my thanks/);
+    expect(plain).toMatch(/his thanks/);
     expect(plain).not.toMatch(/warmest/);
-    expect(cold).toMatch(/I had hoped for more/);
+    expect(cold).toMatch(/He had hoped for more of the week/);
   });
 
   it("names the men lost in the week", async () => {

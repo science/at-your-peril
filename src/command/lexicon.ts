@@ -212,6 +212,7 @@ const FRAMES: Frame[] = [
       "set all the sail she will bear", "set all sail she can bear", "set all the sail she can bear",
       "set all sail she'll bear", "set all the sail she'll bear", "make all sail she'll bear",
       "make all the sail she'll bear", "carry all she'll bear", "carry all the sail she'll bear",
+      "all sail she'll bear", "all the sail she'll bear", "all sail she will bear", "all the sail she will bear", "all sail she can carry", "all the sail she can carry",
       "carry all she will bear", "carry all the sail she will bear", "carry all she can",
       "carry all sail she can", "carry all the sail she can", "crack on", "crack on sail", "pile on all she will bear"],
     read: nothing({ kind: "carry-sail" }),

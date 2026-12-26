@@ -280,6 +280,7 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     // The clock runs a few seconds: the chart is paper and is not sent again.
     for (let i = 0; i < 5; i++) { execute(s, "wait 1"); tick(s, 1); await new Promise((r) => setTimeout(r, 40)); }
     expect(deck.msgs.filter((m) => m.type === "chart")).toHaveLength(1);
+    s.clock.paused = false; // the walk takes time (T231)
     execute(s, "go below");
     execute(s, "wait 1");
     tick(s, 1);
@@ -326,11 +327,12 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     open.ws.close();
   });
 
-  it("sends the chart after a command that changes it with the clock stopped (the eraser, going below)", async () => {
+  it("sends the chart after a command that changes it, before the next step (the eraser, going below)", async () => {
     const s = createSession(frigateAtSea({ heading: 90 }), { scenario: "test", seed: 1 });
     server = await startVizServer(s, { port: 0, liveHz: 20 });
     const deck = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
     await deck.waitFor((m) => m.type === "chart");
+    s.clock.paused = false; // the walk takes time (T231)
     deck.ws.send(JSON.stringify({ type: "command", line: "go below" }));
     await deck.waitFor((m) => m.type === "chart" && (m.chart as ChartFrame).captain.to === "below");
     deck.ws.close();

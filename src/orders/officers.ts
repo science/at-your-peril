@@ -394,10 +394,10 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const studdingForward = plan !== null && Math.abs(twa) < ABEAM
     && ours(world).cls.sails.some((x) => x.studding && plan[x.id]?.stage === "set");
   const settled = studdingForward ? !(m !== null && !m.done) && t >= o.conditionsAt + SETTLE : !busy && t >= o.changedAt + SETTLE;
-  // A spar complains while he has the sails (T229, the user's topgallant mast): he takes sail in at once, whatever the hands are about, and
-  // does not only say that he is afraid for it.
+  // A spar complains while he has the sails (T229, the user's topgallant mast), and goes on straining: he takes sail in, and does not only say
+  // that he is afraid for it. Not with the hands already at the sails: work in hand, the captain's or his own, is finished first (T6's raking pass).
   const complains = Object.values(world.watch.overpressed).some(Boolean);
-  if (carryingSail(world) && o.carrying && complains && (m === null || m.done) && !(o.carrying.eased && t < o.carrying.eased.at + EASE_AGAIN)) {
+  if (carryingSail(world) && o.carrying && complains && !busy && o.stress! > PRESSED_OFF && !(o.carrying.eased && t < o.carrying.eased.at + EASE_AGAIN)) {
     const shift = shiftSail(world, { ease: true });
     o.carrying.judgedAt = t;
     if (shift && shift !== "later") said.push({ t, type: "SailShifted", significance: 1, data: { role: "master", ...shift, pointOfSail: pos } });

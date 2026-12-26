@@ -222,7 +222,7 @@ describe("mission 2 closed", () => {
     const all = [...lines, ...said].join("\n");
     expect(all).toMatch(/GOREY ROADS/);
     expect(all).toMatch(/MONT ORGUEIL/);
-    expect(all).toMatch(/SIR EDMUND'S ANSWER/);
+    expect(all).toMatch(/SIR EDMUND'S LETTER/);
     expect(all).toMatch(/nothing of it goes in\s+the Gazette/);
     expect(all).toMatch(/There is no more of the career yet\./);
     // Esteem in the service in place of the Gazette, and the letters kept.

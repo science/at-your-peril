@@ -141,7 +141,7 @@ function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretatio
   if ("ask" in kind) return { text: n.text, clauses: [n.text], reply: { kind: "clarify", question: kind.ask, complete: kind.complete, ways: kind.ways }, unresolved: false, tier: "lexicon" };
   const text = kind.text;
   // A signal to a vessel is one order, whatever joins its steps ("steer west for three miles, then heave to").
-  const clauses = wholeSignalToVessel(text, ctx) ? [text] : splitClauses(text).flatMap((c) => ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? [c]);
+  const clauses = wholeSignalToVessel(text, ctx) ? [text] : splitClauses(text).flatMap((c) => ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? sailForCourse(c, ctx) ?? [c]);
   const base = { text, clauses };
   if (clauses.length === 0) return { ...base, reply: { kind: "no-order", message: "Sir?" }, unresolved: false, tier: "lexicon" };
   const lexical = clauses.map((c) => parseClause(c, ctx));
@@ -166,6 +166,22 @@ function ordersJoinedByAnd(clause: string, ctx: ParseContext): string[] | null {
   // read whole is split again where every piece does (playtest 2026-12-11).
   const pieces = parts.map((p) => ordersInRow(p.split(" "), ctx));
   return pieces.every((x) => x !== null) ? pieces.flat() as string[] : null;
+}
+
+/** The words that join a course to an order for sail: "for course N", "on a course of NNE", "steering north", "to the north". */
+const FOR_COURSE = /^(.+?) (?:(?:and|for|on|to|at|upon) )?(?:(?:a|the|our) )?(?:course(?: of| for| to)?|heading|steering|steer|for|to(?: the)?) (.+)$/;
+
+/**
+ * Sail ordered and a course with it, nothing between them but "for" or "on" (T232, the user: "make all sail she will bear for course N", when the
+ * sail was made and the course was dropped without a word): the two orders, if each part reads whole; else null.
+ */
+function sailForCourse(clause: string, ctx: ParseContext): string[] | null {
+  if (parseClause(clause, ctx).status === "exact") return null;
+  const m = FOR_COURSE.exec(clause);
+  if (!m) return null;
+  const sail = parseClause(m[1]!, ctx), steer = `steer ${m[2]!}`, on = parseClause(steer, ctx);
+  const ordersSail = sail.status === "exact" && (sail.intent.kind === "make-sail" || sail.intent.kind === "carry-sail");
+  return ordersSail && on.status === "exact" && on.intent.kind === "steer" ? [m[1]!, steer] : null;
 }
 
 /**

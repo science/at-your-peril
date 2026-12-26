@@ -15,7 +15,8 @@ const run = (s: Session, seconds: number) => {
   while (s.clock.world.t < end - 1e-9) { runTo(s.clock, Math.min(end, s.clock.world.t + 5)); said.push(...tick(s, 0)); }
   return said;
 };
-const fresh = () => createSession(SCENARIOS["out-and-back"]!.create(1), { scenario: "out-and-back", seed: 1, autoPause: "off" });
+const stopped = () => createSession(SCENARIOS["out-and-back"]!.create(1), { scenario: "out-and-back", seed: 1, autoPause: "off" });
+const fresh = () => { const s = stopped(); s.clock.paused = false; return s; };
 
 describe("the log heard below (T153, the user's UAT: hove and sung out, the cabin hears it)", () => {
   it("each heave below is said with no stop; on deck nothing new is said", () => {
@@ -30,6 +31,23 @@ describe("the log heard below (T153, the user's UAT: hove and sung out, the cabi
     expect(hove.t).toBeGreaterThan(20);
     const deck = fresh();
     expect(run(deck, 3700).join("\n")).not.toMatch(/The log, sir/);
+  });
+});
+
+describe("with the clock stopped (T231, the user: \"it should tell the player: resume time first\")", () => {
+  it("neither walk is begun, and he is told what to do first; resumed, he goes", () => {
+    const s = stopped();
+    expect(execute(s, "go below")).toEqual(["(The clock is stopped, and the walk takes time: resume first, then go below.)"]);
+    expect(stationOf(s.clock.world)).toEqual({ at: "deck", moving: null });
+    execute(s, "resume"); execute(s, "go below"); run(s, 19); expect(stationOf(s.clock.world).at).toBe("below");
+    execute(s, "pause"); expect(execute(s, "go on deck")).toEqual(["(The clock is stopped, and the walk takes time: resume first, then go on deck.)"]);
+    expect(execute(s, "go below")).toEqual(["(You are below.)"]);
+  });
+
+  it("stopped for an officer's question, that is what he is told", () => {
+    const s = stopped(), w = s.clock.world; s.clock.autoPause = "aggressive";
+    w.officers.inquiry = { kind: "could-carry-more", role: "master", nature: "advice", facts: {}, proposal: { kind: "make-sail", preset: "topsails" }, at: w.t, matter: "could-carry-more" } as never;
+    expect(execute(s, "go below").at(-1)).toMatch(/^\(The clock is stopped for the master's question: answer it first, then go below\.\)$/i);
   });
 });
 

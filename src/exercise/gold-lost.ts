@@ -42,34 +42,25 @@ function passengersAboard(c: Career): string[] {
   return out;
 }
 
-/** Captain d'Auvergne's private letter to Sir Edmund on the service lost (T175): the facts, his displeasure, no Gazette. */
-export function goldLostLetter(c: Career): Letter {
-  const ship = c.ship.name, captain = c.name;
-  const plain = regardOf(c, "dauvergne") >= 1;
-  const temper = plain
-    ? `I do not think it was his fault, and I do not think it was not. The sea was high that night, and he sent his boat in.`
-    : `I am told the sea was high that night. It was high when I asked him to go; that is why I asked for a King's ship, and not a smuggler.`;
-  return {
-    date: "December 1796", from: "Captain d'Auvergne", to: "Admiral Sir Edmund Carrow",
-    lines: [`Sir, I must tell you privately that the service on which you lent me Captain ${captain} of the ${ship} has failed. His boat capsized in the surf at the cove on the night of the 28th November, and the money my friends were to carry went to the bottom with her. Without it there was no purpose in putting them ashore, and he has brought them back to me. ${temper} The loss is not one I can make good this winter, and the persons it was meant for will not wait for the next. You will understand that nothing of this goes in the Gazette, and that I write it to you alone. I am, sir, your most obedient servant, d'Auvergne.`],
-  };
-}
-
-/** Sir Edmund's word to the captain, in confidence, with the copy (T175). */
+/**
+ * Sir Edmund's word to the captain, in confidence (T175; T233, the user: the captain sees no letter of d'Auvergne's, only what Sir Edmund says of it):
+ * the facts, the displeasure, no Gazette.
+ */
 export function goldLostAnswer(c: Career): Letter {
   const surname = c.name.split(" ").at(-1), regard = regardOf(c, "carrow");
+  const temper = regardOf(c, "dauvergne") >= 1 ? `He does not think it was your fault, he says, and he does not think it was not.` : `He asked for a King's ship, he says, and not a smuggler, because the sea is high there in the winter.`;
   const tail = regard >= 3 ? ` I have not changed my mind about you, ${surname}; but I have had to defend it, and I had rather not have had to.`
     : regard <= -1 ? ` You will understand that I cannot ask Captain d'Auvergne to take you again.` : "";
   return {
     date: "December 1796", from: "Admiral Sir Edmund Carrow", to: c.name,
-    lines: [`Sir, I enclose a copy of a letter I have had from Jersey, which you are not to show to anybody and which I had rather not have received. Boats are lost on that coast; I know it, and so does he. But it was your boat, and it was the one night. Nothing of it will be printed, and nothing of it will be said aloud at Plymouth; it will be known, all the same, in the way such things are known.${tail} I am, sir, your obedient humble servant, E. Carrow.`],
+    lines: [`Sir, I have had a letter from Captain d'Auvergne at Jersey which I had rather not have received. He tells me that your boat capsized in the surf on the night of the 28th November, that the money his friends were to carry went to the bottom with her, and that you have brought them back to him with nothing done. ${temper} It is not a loss that he can make good this winter. Boats are lost on that coast; I know it, and so does he. But it was your boat, and it was the one night. Nothing of it will be printed, and nothing of it will be said aloud at Plymouth; it will be known, all the same, in the way such things are known.${tail} I am, sir, your obedient humble servant, E. Carrow.`],
   };
 }
 
 /** The service lost with the gold (T175): the morning after, the first lieutenant, Mont Orgueil, and the letters. */
 export function goldLost(c: Career): SceneScript {
   const ship = c.ship.name, first = personIn(c, "first-lieutenant"), ashby = first?.short ?? "your first lieutenant", surname = c.name.split(" ").at(-1);
-  const plain = regardOf(c, "dauvergne") >= 1, copy = goldLostLetter(c), answer = goldLostAnswer(c);
+  const plain = regardOf(c, "dauvergne") >= 1, letter = goldLostAnswer(c);
   return {
     id: "gold-lost", place: "Off the Breton coast, and Gorey, the end of November 1796",
     beats: [
@@ -108,20 +99,18 @@ export function goldLost(c: Career): SceneScript {
             reply: paragraphs(`He sees you to the door himself, which is courtesy, and no more than courtesy.`),
             effects: [] },
         ] },
-      { title: "The letters", lines: paragraphs(
-          `A packet comes from Plymouth under Admiral Sir Edmund Carrow's seal. Inside, a copy of Captain d'Auvergne's letter to him, in a clerk's hand:`,
-          ...copy.lines,
-          `And with it, in Sir Edmund's own:`,
-          ...answer.lines,
+      { title: "Sir Edmund's letter", lines: paragraphs(
+          `Captain d'Auvergne has written to Sir Edmund, as he said that he would, and a week later a packet comes for you from Plymouth, with one sheet in it in the admiral's own hand:`,
+          ...letter.lines,
           `There is nothing in the Gazette, and there will be nothing. The service will know, in the way the service knows things.`),
-        question: "What do you do with them?",
+        question: "What do you do with it?",
         choices: [
-          { label: "Keep them both in your desk.",
-            reply: paragraphs(`They go in the desk with your commission, and you do not take them out again.`),
-            effects: [{ letter: copy }, { letter: answer }] },
-          { label: "Burn the copy, as he plainly meant you to, and keep his note.",
-            reply: paragraphs(`The copy goes into the cabin stove. Sir Edmund's note you keep.`),
-            effects: [{ letter: answer }, { regard: "carrow", by: 1 }] },
+          { label: "Keep it in your desk.",
+            reply: paragraphs(`It goes in the desk with your commission, and you do not take it out again.`),
+            effects: [{ letter }] },
+          { label: "Burn it, since he would have nothing of it known.",
+            reply: paragraphs(`It goes into the cabin stove. You find that you remember all of it.`),
+            effects: [{ regard: "carrow", by: 1 }] },
         ] },
       ...comesBack(c, "gold-lost"),
     ],

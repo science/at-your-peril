@@ -15,6 +15,7 @@ const run = (s: Session, seconds: number) => {
 };
 function below(w: World): Session {
   const s = createSession(w, { autoPause: "off" });
+  s.clock.paused = false; // the walk takes time (T231)
   execute(s, "go below");
   run(s, 20);
   return s;

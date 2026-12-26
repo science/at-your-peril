@@ -83,6 +83,8 @@ function alarmAlong(att: Attention): void {
 /** How roused a district is above the coast's ordinary watch, 0 to 1. */
 const roused = (week: Week, d: DistrictId) => Math.max(0, (week.attention[d] - REST) / (1 - REST));
 
+/** No boat lands on that coast in a wind of this force or more (Beaufort; ESTIMATE; T233). */
+export const NO_LANDING_FORCE = 6;
 /** A raid left to the officers carries the battery this often at the ordinary watch, and this much less when roused (ESTIMATES). */
 const RAID_CARRIES = 0.6, RAID_ROUSED = 0.75;
 

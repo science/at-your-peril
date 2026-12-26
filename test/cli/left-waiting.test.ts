@@ -7,7 +7,7 @@ import { landingLevel, pickupLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { coveNightOf, newCareer, type Career } from "../../src/exercise/career.ts";
 import { landingEnded, SERVICE } from "../../src/exercise/service.ts";
-import { dauvergneLetter, serviceClose } from "../../src/exercise/service-close.ts";
+import { carrowLetter, serviceClose } from "../../src/exercise/service-close.ts";
 import { MET_UNANNOUNCED } from "../../src/orders/landing.ts";
 import { ours } from "../../src/orders/world.ts";
 
@@ -68,8 +68,8 @@ describe("the nephew dead", () => {
     expect(pickupLevel(1, 6, {}, coveNightOf({ ...c, service: { ...c.service, part: "pickup" } })!).shoreParties![0]).toMatchObject({ count: 3, names: ["the count", "the priest", "the young woman"] });
   });
 
-  it("his uncle comes home without him, and Captain d'Auvergne's letter says why", () => {
+  it("his uncle comes home without him, and Sir Edmund's letter says why", () => {
     const home = { ...c, service: { ...c.service, part: "pickup" }, missions: { ...c.missions, [SERVICE]: { ...c.missions[SERVICE], outcome: "approved" } } } as Career, words = JSON.stringify(serviceClose(home));
-    expect(dauvergneLetter(home).lines.join(" ")).toMatch(/There were four of them, and three are come back\..*a signal that was not made/); expect(words).toMatch(/his nephew's hat/); expect(words).not.toMatch(/The chevalier (thanks|reminds|shakes|bows|has forgiven)/);
+    expect(carrowLetter(home).lines.join(" ")).toMatch(/Of the four persons he put into your hands, three are returned to him\..*a signal that was not made/); expect(words).toMatch(/his nephew's hat/); expect(words).not.toMatch(/The chevalier (thanks|reminds|shakes|bows|has forgiven)/);
   });
 });

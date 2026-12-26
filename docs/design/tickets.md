@@ -2949,6 +2949,21 @@ to ask for a pilot, and be thought the better of for it; six-hour tides are no m
 - **Being built:** what a pilot is worth at sea. The user: "we get better data on our charts and he will notice if we off course or too close to land in useful ways".
 - **Not built, offered to the user:** the captain's own words read by Jev in any scene of the lightbox. The nephew's request was the user's example.
 
+### T233. The end of mission 2: whose letter he reads, and the raids he never made (the user's playtest, 2026-12-25)
+
+- **The letter** (the user): the captain sees no letter of d'Auvergne's, only Sir Edmund's, which tells him of the praise if it was earned and is stony if it was not. To answer Sir Edmund and to burn the letter may both be done. Built; the lost gold's scene the same.
+- **The raids:** only Erquy's is played. The others are left to the officers and decided by chance, and the morning did not say so: the user was credited with Fort-la-Latte and did not know why. To be said in the morning's choices at the least; the user has said how (2026-12-25): "we can identify that you can choose to play the raid or leave it to chance of a random roll". Every raid asks which; those whose battery is not yet built say so (with T227 C1's agent). To build after that: the other sites, so that each can be played.
+- **Held back in heavy weather** (the user): given up in force 6 or more, the first lieutenant and the people think the better of him, once in the week (`heldBack`, `exercise/service.ts`). Built.
+
+### T232. "Make all sail she will bear for course N" (the user's playtest, 2026-12-25)
+
+Weighed, lying head to wind under bare poles, the order was taken for the sail alone: Jev read "carry_sail" and the course was dropped without a word. The sails filled aback, and nobody boxed her off until the course was given again.
+Mended: sail with a course is two orders (`sailForCourse`, `command/interpret.ts`), so he boxes her off at once; and an order for sail read by Jev with a course left over asks about the course (`courseNamed`, `command/decide.ts`).
+
+### T231. Going below with the clock stopped (the user's playtest, 2026-12-25)
+
+"Go below" and "go on deck" were taken with the clock stopped and then hung, the walk being game time. Refused now, with what to do first: resume, or answer the question that stopped it. Built.
+
 ### T230. "Proceed 1.8 miles" (the user's playtest, 2026-12-25)
 
 A distance with no course is an order to run on, as she is steering, for so far; the distance alone is the same order (`runOn`, `command/lexicon.ts`). Built.

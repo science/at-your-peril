@@ -685,6 +685,36 @@
       "model": []
     },
     {
+      "id": "all-sail-for-course-north",
+      "section": "conning",
+      "status": "active",
+      "canonical": "make all sail she'll bear, then steer north",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "carry-sail"
+        },
+        "then": {
+          "intent": {
+            "kind": "steer",
+            "course": {
+              "kind": "absolute",
+              "deg": 0
+            }
+          }
+        }
+      },
+      "lexicon": [
+        "make all sail she will bear for course N",
+        "all the sail she'll bear and course north",
+        "make all sail she'll bear, course north",
+        "make all sail she'll bear, steering north",
+        "make all sail she'll bear on a course of N"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "steer-330-2-miles",
       "section": "conning",
       "status": "active",

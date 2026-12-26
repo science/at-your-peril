@@ -248,7 +248,7 @@ costs anything. These are the defaults, for the coordinator to put to the user; 
    of it, the ground and the men lost with the batteries (+1), what was done and no more (0), or ask him to ask
    for the ship again (+1 if he stands at 1 or more, else -1: a presumption). His letter is written after it, so
    it reads his regard as the scene left it.
-18. **His letter to Carrow, and Carrow's answer.** The letter is warm, plain or cold by the outcome and by his
+18. **His letter to Carrow, and Carrow's answer.** (Changed by the user, 2026-12-25, T233: the captain never sees d'Auvergne's letter; Sir Edmund tells him of it in his own.) The letter is warm, plain or cold by the outcome and by his
    regard (2 or more warm, below 0 cold, as before). It names the batteries destroyed, the prizes, a stranding, and
    the men lost: the count, and the officers lost by name. Carrow sends a copy with his answer, which is warm, plain
    or cold by the outcome and by his own regard. "What do you do with them?": keep both with your papers; answer

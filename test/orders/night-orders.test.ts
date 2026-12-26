@@ -77,6 +77,7 @@ describe("night orders, at the terminal", () => {
     const r = startLevel("landing", { seed: 6, autoPause: "normal", station: null, save: null, replay: null });
     if ("error" in r) throw new Error(r.error);
     expect(execute(r.session, "night orders").join("\n")).toMatch(/^NIGHT ORDERS: The officer of the watch is to call me if a light is seen ashore, .*shoal to 10 fathoms/);
+    r.session.clock.paused = false; // the walk takes time (T231)
     execute(r.session, "below");
     const out = [...execute(r.session, "wait 300"), ...execute(r.session, "no"), ...execute(r.session, "wait 300")].join("\n");
     expect(out).toMatch(/Officer of the watch: My compliments, sir, and .*Will you come on deck\?/);
