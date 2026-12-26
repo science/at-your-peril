@@ -204,7 +204,7 @@ describe("a speed of our own: make four knots", () => {
     expect(describeOrder(own(4))).toBe("make four knots");
     expect(describeOrder(own(3.5))).toBe("make three and a half knots");
     const s = createSession(alone(), { autoPause: "off" });
-    expect(execute(s, "make four knots")).toEqual(["Master: Make four knots, aye aye, sir. I have the sails, sir."]);
+    expect(execute(s, "make four knots")).toEqual(["Master: Make four knots, aye aye, sir. I have the sails, sir. She'll be a few minutes losing her way: I'll tell you when she's down to it."]);
     expect(execute(s, "status").find((l) => l.startsWith("Orders:"))).toMatch(/^Orders: steer E; make four knots/);
     expect(execute(s, "heave to")).toEqual(["Master: Heave to, aye aye, sir. I leave off keeping the speed: the sails are yours, sir."]);
   });
@@ -212,7 +212,7 @@ describe("a speed of our own: make four knots", () => {
   it("given while he matches a vessel's speed, it says that he leaves that off", () => {
     const s = createSession(abeam(), { autoPause: "off" });
     execute(s, "match speed with the hoy");
-    expect(execute(s, "make four knots")).toEqual(["Master: Make four knots, aye aye, sir. I leave off matching the hoy's speed."]);
+    expect(execute(s, "make four knots")).toEqual(["Master: Make four knots, aye aye, sir. She'll be a few minutes losing her way: I'll tell you when she's down to it. I leave off matching the hoy's speed."]);
   });
 
   it("while he holds it the master says nothing of the sail she could carry", () => {

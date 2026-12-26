@@ -458,11 +458,13 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (her && d.preset === "close-reefed topsails") return "She'll not go slow enough under the least of her canvas, sir: I'll close-reef the topsails.";
       return `I must shorten sail ${her ? `not to overrun ${her}` : "to hold the speed"}, sir: ${d.preset}.`;
     }
+    // The speed he was given, come to (T222).
+    case "SpeedMade": return d.down ? `She's down to ${knotsWords(Number(d.kn))}, sir.` : `She's making ${knotsWords(Number(d.kn))}, sir.`;
     case "SpeedBeyond": {
       // By his table's ladder there is no slower set of sails that leaves the helm in balance (the-con.md, K5):
       // he says how slow he can hold her, to the half knot above.
       const handy = d.why === "handy" ? `I cannot hold her under ${knotsWords(Math.ceil(Number(d.leastKn) * 2) / 2)} on this course and keep her handy` : null;
-      if (handy) return d.vessel === undefined ? `${handy}, sir.` : `We'll overrun ${vesselName(world, d.vessel)}, sir: ${handy}.`;
+      if (handy) return d.vessel === undefined ? `${handy}, sir. If you want the way off her, I'd heave to.` : `We'll overrun ${vesselName(world, d.vessel)}, sir: ${handy}.`;
       // A speed of our own, with no vessel.
       // Held by the captain's plan (T160): the plan named, and what she would carry without it.
       const held = d.why === "heels" && d.held !== undefined ? `under ${String(d.held)}, as ${d.own ? "I shortened her for action" : "you ordered"}. She'd carry ${String(d.carry)}.` : null;

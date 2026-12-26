@@ -157,7 +157,7 @@ entry there, and here change only the line it changes.
   5 to 40 degrees with the wheel hard over, in every class, and nobody tells the captain: the cause
   is too little windage on hull and masts (`what-she-can-lie.md`, two choices for the user; the sail
   tables themselves are right there, and in light airs since T172); close-hauled the tables have no
-  ladder to speak of, and the master keeping a speed works by eye with up to 35° of helm.
+  ladder to speak of (since T222 the master eases every sail alike there, with little helm).
 - **Being built: the first command** (`the-first-command.md`, revision 3, 2026-12-09), milestone
   2's target: a commander in an Albatross-class brig-sloop in 1796, closing a scattered French
   convoy under false colours; the intro, the career save, and the shipyard for new classes. Phase 1

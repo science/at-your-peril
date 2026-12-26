@@ -1153,7 +1153,7 @@ function fromExercise(e: ExerciseEvent): GameEvent {
 }
 
 const CREW_SIGNIFICANCE: Record<CrewEvent["type"], GameEvent["significance"]> = {
-  HeavesToBy: 1, DroppedAway: 1, SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, HelmAmidships: 2, TakenInToBack: 1, BackedAtOnce: 2, WearsInstead: 1, NoWayOn: 2, CameRoundTacking: 2, MarkReached: 1, Alongside: 2, AlongsidePhase: 1, SpeedBeyond: 2, SailForSpeed: 1, VesselJudged: 1, OnStation: 1, CourseMatched: 1, CourseBeyond: 2, RouteLegDone: 0, RouteDone: 1, UnderCommand: 0, UnderWayFailed: 0,
+  HeavesToBy: 1, DroppedAway: 1, SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, HelmAmidships: 2, TakenInToBack: 1, BackedAtOnce: 2, WearsInstead: 1, NoWayOn: 2, CameRoundTacking: 2, MarkReached: 1, Alongside: 2, AlongsidePhase: 1, SpeedBeyond: 2, SpeedMade: 1, SailForSpeed: 1, VesselJudged: 1, OnStation: 1, CourseMatched: 1, CourseBeyond: 2, RouteLegDone: 0, RouteDone: 1, UnderCommand: 0, UnderWayFailed: 0,
 };
 
 function fromCrew(t: number, e: CrewEvent): GameEvent {
@@ -1260,7 +1260,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed", "SignalSeen", "RecallAnswered", "SailBalanced", "BalanceRestored", "FullAndByAgain", "CourseRestored", "SailShifting", "SailBent", "SailRepaired", "SparesRoused", "SparesStruck", "SweepsOut", "SweepsIn", "RefitLyingTo", "GivingWay", "BackOnCourse", "Sounding", "LeadGoing", "BroadsideReady", "YawToFire"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed", "SpeedMade", "SignalSeen", "RecallAnswered", "SailBalanced", "BalanceRestored", "FullAndByAgain", "CourseRestored", "SailShifting", "SailBent", "SailRepaired", "SparesRoused", "SparesStruck", "SweepsOut", "SweepsIn", "RefitLyingTo", "GivingWay", "BackOnCourse", "Sounding", "LeadGoing", "BroadsideReady", "YawToFire"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,

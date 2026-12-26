@@ -286,14 +286,17 @@ export interface SailState {
 /**
  * How a trim group is worked. `amidships`: a boom hauled to the centreline, as the spanker is in stays
  * (Luce, "Tacking"); the closest a sheet is otherwise hauled (`foreAftLimit`) is a headsail's, whose
- * sheet leads to the ship's side.
+ * sheet leads to the ship's side. `eased`: the braces checked in or the sheet eased a share of the way
+ * from where the sail draws best to where it lifts (`TrimState.ease`, T222).
  */
-export type TrimMode = "auto" | "hold" | "luff" | "aback" | "amidships";
+export type TrimMode = "auto" | "hold" | "luff" | "aback" | "amidships" | "eased";
 
 export interface TrimState {
   /** Chord angle from the centreline (deg), signed: + = sheeted to larboard (wind from starboard). */
   brace: number;
   mode: TrimMode;
+  /** Mode `eased`: the share of the way from the best brace (0) to the one at which the sail lifts (1). */
+  ease?: number;
 }
 
 /** The skill of the people handling the ship, 0 (lubberly) .. 1 (superb); 0.5 = average. */

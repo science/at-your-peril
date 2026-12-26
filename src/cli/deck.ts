@@ -44,7 +44,7 @@ import { abackNeeds, back, fillAll, SHIVER_GROUPS, shiver, spill, stop, type Bac
 import { noTimeToShorten } from "../orders/reckoning.ts";
 import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
 import type { World } from "../orders/world.ts";
-import { presetSet, spankerName } from "../ship/ship.ts";
+import { isSpilled, presetSet, spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
 import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToSummon, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerMenFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
@@ -1469,7 +1469,7 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
       ...(pressed ? [`${ROLE_NAMES.master}: No time to shorten sail, sir: aback as she is!`] : abackWords(world, groups, r))];
   }
   if (!order.groups) {
-    const shivered = SHIVER_GROUPS.filter((g) => ours(world).ship.trim[g].mode === "luff" || ours(world).ship.trim[g].mode === "aback");
+    const shivered = SHIVER_GROUPS.filter((g) => isSpilled(ours(world).ship, g));
     const r = fillAll(world);
     if (!r.ok) return ["Every sail is drawing, sir."];
     takeTheSail(world, []);

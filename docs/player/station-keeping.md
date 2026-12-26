@@ -122,9 +122,17 @@ she comes in sight again the watch on her begins again from nothing.
   four knots`, `slow to three knots`, `reduce speed to four knots`.
   No vessel is named. The master holds that speed through the water with the sails, by the same
   means as he matches a vessel's: sail made or shortened by his table, and sails spilled for the
-  rest. The helm stays yours. If she cannot do it he says so: "She'll not make 13 knots, sir,
-  under all the sail she'll bear." or "She'll not go as slow as one knot, sir, even with every
-  sail spilled."
+  rest. The helm stays yours.
+  **It takes minutes.** She has to lose her way through the water, and nothing but the water takes it
+  off her. From eight or nine knots the brig is down to four in one to two and a half minutes, a
+  frigate in four or five; from four to three, or three to two, less. When the speed is most of a
+  knot or more from what she has, he says so ("She'll be a few minutes losing her way: I'll tell you
+  when she's down to it"), and reports when she is there: "She's down to four knots, sir." The
+  report does not stop the game.
+  If she cannot do it he says that instead: "She'll not make 13 knots, sir, under all the sail
+  she'll bear." or "I cannot hold her under three knots on this course and keep her handy, sir. If
+  you want the way off her, I'd heave to." That last is mostly with the wind well aft: the yards
+  cannot be braced far enough round to spill it.
 - **Keep station on her.** `keep station two cables astern of the hoy`, `keep station on her lee
   beam, half a cable off`, `take station on the hoy's weather quarter`, `keep station a cable on
   her starboard bow`.
@@ -248,46 +256,41 @@ knots".
   These reports do not stop the game, and he does not ask leave. He takes a plan of whole sails
   before one that needs a reef: whole topsails are set from bare poles in about three minutes, a
   reefed plan takes about a quarter of an hour.
-- **He holds the speed with sails spilled, by his table.** For each sail plan, in each strength
-  of wind and on each point of sail, his table has a ladder: sets of sails shivered, let fly or
-  laid aback, from every sail drawing down to the slowest set, half a knot or so apart. Each set
-  on a ladder was tried at sea and leaves her in balance: she steers with ten degrees of helm or
-  less, and answers a small alteration of course. Asked a speed, he goes straight to the set that
-  gives it, several sails at once if need be, and the hands take about ten seconds to brace
-  round. Far from the speed he spills or fills more than holding it needs and eases back as she
-  comes to it. She comes within a quarter of a knot in about two minutes and he holds her within
-  a quarter of a knot after.
-- **He corrects his table by what she does.** He keeps one figure of his own: how she compares
-  with his table today. He moves it only when she is steady: no sail being made or taken in,
-  little helm on, his last change well past, her speed nearly settled. He allows for the wind he
-  has felt over the last half minute, so a turn, a gust or a lull does not enter it.
-- **Spilled canvas is no reason to shorten sail.** While the ladder under the sail plan has a set
-  for the speed, he changes no plan, however many sails are shaking. (He used to shorten sail
-  after three sails had been spilled for three minutes. That rule is gone.)
-- **When the ladder does not reach the speed.** Too slow with every sail drawing: more sail, by
-  his table. Too fast on the slowest set: if whole sails can come in, he takes them in after
-  half a minute, for the plan whose ladder has a set for the speed.
-- **He does not reef to hold a speed while there is canvas left to spill.** A reef is a quarter
-  of an hour's work in which the hands can do nothing else, and as long again to shake out. When
-  only a reef would go slower he says so once: "I cannot hold her under four knots on this
-  course and keep her handy, sir." Then he goes past his table: he spills the sails its slowest
-  set leaves drawing, and she carries more helm for it (he bears up to twenty-five degrees). She
-  is slower and she is less handy. If you want her handy, alter course, shorten sail yourself or
-  take the way off her (heave to). He reefs of himself only when everything he may spill is
-  spilled and she has still been too fast for two and a half minutes. Then he weighs the work
-  against the excess: a reef in one topsail, a reef in all of them, or the next plan down, each by
-  how far off the speed she would be while the hands are at it and for a quarter of an hour after.
-  A few tenths too fast, he reefs one topsail, the one drawing, and fills what he had spilled
-  while it is done; or he bears it. He no longer close-reefs all three topsails for a few tenths,
-  which left her at two knots under staysails for a quarter of an hour.
-- **Close-hauled he works by eye.** With the wind forward of the beam by a point and a half or
-  more there is little she can spill and stay in balance, and his table has no set there, or one
-  or two. He spills sail in his old fixed order (mizzen topsail first, the headsails last) and
-  she carries helm. Expect a speed held to half a knot there, not a quarter.
-- **A set that proves heavy on the helm is given up.** His table is made in steady trials. If
-  she carries more than fifteen degrees of helm on a set for twenty seconds, on a steady course,
-  he fills to the next set up and does not use that one again until the wind or the course has
-  changed by a point.
+- **He takes the drive out of her sails in one of two ways,** and does not take sail in while it will
+  serve.
+  - **He eases every sail alike.** The yards are checked in and the sheets eased off, each by the same
+    part of the way to where the sail would lift and shake. The sails forward, which pay her head off,
+    and those aft, which bring her to the wind, lose the same part of their pull, so she steers as
+    easily as before. It gives any speed down to about a third of her best. With the wind abaft the
+    beam a sheet cannot spill, so if she must go much slower he lets the fore-and-aft sheets fly and
+    works her with the braces. This is his way in a brig, a gun-brig or any vessel with no mizzen, and
+    in a frigate wherever his other way does not reach, as it does not close-hauled.
+  - **He shivers or backs whole sails, by his table** (a frigate). For each sail plan, wind and point
+    of sail his table has a ladder: sets of sails shivered, let fly or laid aback, half a knot or so
+    apart, each tried at sea and found to leave her in balance.
+
+  Asked a speed he goes straight to what gives it, and the hands take about ten seconds at the braces.
+  Far from the speed he eases more than holding it needs, and fills again as she comes to it. In a
+  steady breeze he then holds her within a quarter of a knot or so; in the gusts of force 5, half.
+- **He corrects himself by what she does.** He keeps one figure of his own: how she compares today
+  with his table, or with his rule for easing her. He moves it only when she is steady: little helm
+  on, his last change well past, her speed nearly settled. He allows for the wind he has felt over
+  the last half minute.
+- **When he takes in sail for it.** At the order, if what is set gives several knots more than you
+  asked ("I must shorten sail to hold the speed, sir: topsails"). Later, if she has been eased so far
+  that everything shakes for three minutes, or if she will go no slower and whole sails can come in.
+  He leaves the driver (the boom mainsail, or the spanker) as it is: with it off her she falls off.
+- **He does not reef to hold a speed while easing her will do.** A reef is a quarter of an hour's work
+  in which the hands can do nothing else, and as long again to shake out. When she is eased all she
+  will go, has settled, and is still half a knot or more too fast, he says how slow he can hold her:
+  "I cannot hold her under three knots on this course and keep her handy, sir. If you want the way off
+  her, I'd heave to." If you leave the order standing he weighs a reef two and a half minutes after:
+  a reef in one topsail, a reef in all of them, or the next plan down, each by how far off the speed
+  she would be while the hands are at it and for a quarter of an hour after.
+- **A set that proves heavy on the helm is given up.** His table is made in steady trials. If she
+  carries more than fifteen degrees of helm on a set for twenty seconds, on a steady course, or her
+  head goes from her course with the wheel hard over, he does not use that set again until the wind or
+  the course has changed by a point. In the second case he eases every sail alike from then on.
 - **No distance is held.** See "Match her speed" above. He measures nothing from the vessel but
   her speed.
 - **Closing on her, the sail is for getting there until he is nearly there.** `close on the hoy`

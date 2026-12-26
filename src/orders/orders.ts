@@ -18,7 +18,7 @@ import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { chooseCourse, inIrons, startUnderWay, UNDER_COMMAND } from "../crew/under-way.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
-import { beatTo, endSpeed, HELM_AMIDSHIPS_KN, holdSpeed, makeSail, orderHelm, orderHelmRound, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
+import { beatTo, endSpeed, HELM_AMIDSHIPS_KN, holdSpeed, makeSail, orderHelm, orderHelmRound, orderManoeuvre, tellSpeed, type Weatherliness } from "../crew/master.ts";
 import { endStation, keepStation, type StationOrder } from "../crew/station.ts";
 import { closeQuarter } from "./enemies.ts";
 import { askAnew, release, type SpeedKeeper } from "../crew/speed-keeper.ts";
@@ -31,7 +31,7 @@ import { chaseLeg, fromHer, quarryOf } from "./chase.ts";
 import { orderRepair } from "./repairs.ts";
 import { boardingQuarry, hailToSteady, struckVessel } from "./board-prize.ts";
 import { COURSES, makingSail, type ManoeuvreState } from "../crew/manoeuvres.ts";
-import { effectiveSailArea, isSet } from "../ship/ship.ts";
+import { effectiveSailArea, isSet, isSpilled } from "../ship/ship.ts";
 /** Standing off a danger, he makes sail when the plan she will bear spreads this much more than she has. */
 const STAND_OFF_MORE = 1.1;
 import { leaveSails, orderSailWork, sailsInHand } from "../crew/sail-handling.ts";
@@ -112,11 +112,12 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     if (v.sailOrder) v.sailOrder.status = "belayed";
     v.sailOrder = order;
     holdSpeed(crew, spec.kn, stationLimits(world, v), carried);
+    if (v === ours(world)) tellSpeed(crew, ship);
     return order;
   }
   if (spec.kind === "fill") {
     // Done as soon as said: the yards are trimmed to draw, whatever else is in hand.
-    for (const g of spec.groups) if (ship.trim[g].mode === "luff" || ship.trim[g].mode === "aback") ship.trim[g].mode = "auto";
+    for (const g of spec.groups) if (isSpilled(ship, g)) ship.trim[g].mode = "auto";
     order.status = "completed";
     return order;
   }

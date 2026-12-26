@@ -15,7 +15,7 @@ import { apparentIn, groundVelocity, windFrame } from "./apparent.ts";
 import { CN_RATING, sectionStressOf, strengthLeft } from "./rig-loads.ts";
 import { FLOGGING_LOAD, floggingLimit, floggingLoadShare, floggingOf, floggingRate, holedStrength, pressureRate, type CanvasStrain } from "./canvas.ts";
 import { handlingModifiers } from "./modifiers.ts";
-import { abackBrace, bestBrace, braceSide, clampBrace, cn, GROUP_KIND, LIFTED_DEG, liftBrace, sailNormal, WING_TURN, wingBrace } from "./trim.ts";
+import { abackBrace, bestBrace, braceSide, clampBrace, cn, easedBrace, GROUP_KIND, LIFTED_DEG, liftBrace, sailNormal, WING_TURN, wingBrace } from "./trim.ts";
 
 export interface Env {
   wind: { dir: number; speed: number };
@@ -132,7 +132,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     const kind = GROUP_KIND[g];
     const t = ship.trim[g];
     let target = t.brace;
-    if (t.mode === "auto") {
+    if (t.mode === "auto" || t.mode === "eased") {
       // Running, a goose-winged group is set out on the side away from the other (T51): only with the other's sail
       // set, and not while she turns, as in wearing.
       const gw = rig.gooseWing;
@@ -142,6 +142,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
       const key = `${kind}${braceSide(rig, kind, ref.awa, t.brace)}`;
       const best = wing ?? (bests[key] ??= bestBrace(rig, kind, ref.awa, t.brace));
       target = best + Math.sign(ref.awa || 1) * mods.trimError;
+      if (t.mode === "eased") target = easedBrace(rig, kind, ref.awa, target, t.ease ?? 0);
     }
     else if (t.mode === "aback") target = abackBrace(rig, kind, ref.awa);
     // Shivering: the yard braced to the wind until the sail lifts (keeping-station.md, K1).

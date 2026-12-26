@@ -125,7 +125,8 @@ ghost. With it the page is fair to play from; without it, it is for looking back
   [Who has the ship](officers.md#who-has-the-ship). While the master holds a speed with the
   sails (matching a vessel's, a speed of your own, or keeping station), his line ends with the
   sails he has spilled and the step of his table's ladder that is ("the main topsail shivered,
-  the spanker spilled (step 3 of 9)"), the speed and the helm his table gives for that set ("his
+  the spanker spilled (step 3 of 9)", or, when he eases every sail alike, "the yards checked in and
+  the sheets eased (step 6 of 10)", in tenths of the way to lifting), the speed and the helm his table gives for that set ("his
   table: 4.5 kn, 3° of helm"), and "his number": how she compares with his table today (1.00 is
   as tabled; he moves it only when she is steady). "Hands going to the braces" means a change
   he has ordered has not reached the yards yet. A line

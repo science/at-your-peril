@@ -35,6 +35,8 @@ export type CrewEvent =
   | { type: "SpeedBeyond"; why: "heels" | "overrun" | "handy"; leastKn?: number;
       /** She has the heels of us under the most sail that draws on this course, less than the most she may carry (T83). */
       course?: true }
+  /** She has come to the speed of our own he was given (T222): `down`, down to it, else up to it. Told once for each order. */
+  | { type: "SpeedMade"; kn: number; down: boolean }
   /** Keeping a speed, he changes the sail plan by his table: the plan, and whether it is more sail. */
   | { type: "SailForSpeed"; preset: string; more: boolean }
   /** Keeping station (crew/station.ts): he has her course and speed, his first figure. */

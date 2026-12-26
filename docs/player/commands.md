@@ -643,10 +643,11 @@ How it goes:
   - One speed order after another (her speed, a knot over it, a speed of our own, in any order):
     he goes on from the sails as he has them spilled, and judges the new speed at once. Your own
     sail order ("set topsails", "fill the sails") still takes the sails back: he fills them.
-  - He holds a speed by his table: for the sail she has, sets of sails spilled that each leave
-    her easy on the helm. He goes straight to the set for the speed, and while there is one he
-    changes no sail plan. Past the slowest he takes in whole sails; if only a reef would do he
-    says "I cannot hold her under four knots on this course and keep her handy, sir" and spills on.
+  - To slow her he eases every sail alike, or in a frigate shivers and backs sails by his table, and
+    keeps her easy on the helm either way. It takes minutes for the way to come off: "I'll tell you
+    when she's down to it", and he does. He shortens sail if what is set gives far too much.
+  - When she will go no slower: "I cannot hold her under three knots on this course and keep her
+    handy, sir. If you want the way off her, I'd heave to."
 More: docs/player/station-keeping.md
 ```
 

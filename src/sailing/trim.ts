@@ -283,6 +283,18 @@ export function liftBrace(rig: RigSpec, kind: SailKind, awa: number, from: numbe
 }
 
 /**
+ * The brace of a sail eased (T222): `share` of the way from `drawing`, where it draws best, to where it lifts. The
+ * yard is checked in, or the sheet eased off to leeward, toward the wind until less of it fills the sail; where the
+ * stops keep it from the wind (running free), as near as it will come. A sheet is never hauled across to weather.
+ */
+export function easedBrace(rig: RigSpec, kind: SailKind, awa: number, drawing: number, share: number): number {
+  let lifts: number;
+  if (kind === "square") lifts = clampBrace(rig, kind, ((norm180(awa) % 180) + 180) % 180);
+  else lifts = (Math.sign(drawing) || 1) * Math.max(rig.foreAftLimit, Math.min(90, Math.abs(norm180(awa))));
+  return drawing + share * (lifts - drawing);
+}
+
+/**
  * liftBrace where each stop is a whole number of half degrees: the candidates `lo + k / 2` are then
  * exactly those the half-degree steps reach, so the ones near the chord are found by their number.
  */

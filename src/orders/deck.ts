@@ -9,7 +9,7 @@ import { norm180 } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { sailsToTakeIn } from "../sailing/rig-loads.ts";
-import { effectiveSailArea, isSet } from "../ship/ship.ts";
+import { effectiveSailArea, isSet, isSpilled } from "../ship/ship.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import type { GameEvent } from "./types.ts";
 import { envOf, type Vessel, type World, ours } from "./world.ts";
@@ -210,7 +210,7 @@ export function spill(world: World): DeckResult & { clewed?: string[] } {
 export function fillAll(world: World): DeckResult & { groups?: TrimGroupId[]; set?: string[] } {
   if (ours(world).crew.manoeuvre) return { ok: false, why: "busy" };
   const { ship, cls } = ours(world);
-  const groups = TRIM_GROUPS.filter((g) => ship.trim[g].mode === "luff" || ship.trim[g].mode === "aback");
+  const groups = TRIM_GROUPS.filter((g) => isSpilled(ship, g));
   const again = (ours(world).spilled ?? []).filter((id) => !ship.sails[id]!.split && !ship.sails[id]!.lost && ship.sails[id]!.stage !== "furled");
   if (!groups.length && !again.length && !ours(world).backing) return { ok: false, why: "already" };
   ours(world).backing = null;

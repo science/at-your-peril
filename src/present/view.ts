@@ -202,6 +202,8 @@ function yardsWords(m: number): string {
 export function spilledWords(keeper: SpeedKeeper, cls?: ShipClass): string {
   const mode = new Map<string, "luff" | "aback">(Object.entries(spillOf(keeper).trim));
   const parts: string[] = [];
+  const eased = easedWords(keeper);
+  if (eased) return eased;
   const shivered = (["fore", "main", "mizzen"] as const).filter((g) => mode.get(g) === "luff");
   if (shivered.length === 3) parts.push("all three topsails shivered");
   else if (shivered.length) parts.push(`the ${shivered.join(" and ")} topsail${shivered.length > 1 ? "s" : ""} shivered`);
@@ -211,6 +213,17 @@ export function spilledWords(keeper: SpeedKeeper, cls?: ShipClass): string {
   for (const g of ["fore", "main", "mizzen"] as const) if (mode.get(g) === "aback") parts.push(`the ${g} topsail aback`);
   return parts.length ? parts.join(", ") : "every sail drawing";
 }
+
+/** The sails eased alike to hold a speed (T222), or null when he is not easing them. */
+function easedWords(keeper: SpeedKeeper): string | null {
+  const { eased, flown } = spillOf(keeper);
+  if (!eased && !flown) return null;
+  const lifting = (eased ?? 0) >= LIFTING;
+  if (flown) return `the yards checked in${lifting ? " till the sails lift" : ""}, the fore-and-aft sheets let fly`;
+  return `the yards checked in and the sheets eased${lifting ? " till the sails lift" : ""}`;
+}
+/** Eased by this share of the way to lifting and more, the sails are seen to lift and shake. */
+const LIFTING = 0.8;
 
 /**
  * The master's answer to "lay her aboard": the side of her he takes (her lee or weather side, or

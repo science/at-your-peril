@@ -96,6 +96,9 @@ export function applyPreset(ship: ShipState, cls: ShipClass, preset: string): vo
   }
 }
 
+/** A group of sails that does not draw as it might: shivered or let fly, laid aback, or eased to hold a speed (T222). */
+export const isSpilled = (ship: ShipState, group: TrimGroupId): boolean => ["luff", "aback", "eased"].includes(ship.trim[group].mode);
+
 /** Set and drawing: set, and neither carried away nor split. */
 export function isSet(state: SailState): boolean {
   return state.stage === "set" && !state.lost && !state.split;

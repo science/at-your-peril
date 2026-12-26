@@ -14,7 +14,7 @@ import { stepMatchCourse, type CourseTask } from "./match-course.ts";
 import { createKeeper, keepSpeed, release, type KeepLimits, type SpeedKeeper } from "./speed-keeper.ts";
 import { createWatch, stepWatch, type Watch } from "./watch.ts";
 import type { Rng } from "../core/rng.ts";
-import { NAUTICAL_MILE, CABLE, KNOT } from "../core/units.ts";
+import { NAUTICAL_MILE, CABLE, KNOT, toKnots } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
 import { TRIM_GROUPS, type ShipClass, type ShipState } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
@@ -96,7 +96,38 @@ export interface CrewState {
 export const HELM_AMIDSHIPS_KN = 0.5;
 
 /** A speed of our own to hold (kn), his keeper, and the sail he may carry for it (the world refreshes it). */
-export interface SpeedTask { kn: number; keeper: SpeedKeeper; limits: KeepLimits }
+export interface SpeedTask {
+  kn: number;
+  keeper: SpeedKeeper;
+  limits: KeepLimits;
+  /**
+   * The captain is to be told when she comes to it (T222): the way she has to go (`down`: losing way), and how long she
+   * has been near the speed and as good as at it (s). Absent when she was there already, and once he has been told.
+   */
+  tell?: { down: boolean; near: number; at: number };
+}
+/** Asked a speed this far (kn) or more from what she has, he will tell when she is at it. */
+const WORTH_TELLING_KN = 0.75;
+/** She is at the speed when she has been within `NEAR_KN` of it for `NEAR_FOR` seconds, or within `AT_KN` for `AT_FOR`. */
+const NEAR_KN = 0.5, NEAR_FOR = 60, AT_KN = 0.25, AT_FOR = 10;
+
+/** He is to tell the captain when she comes to the speed, if it is far enough off to take her some time. */
+export function tellSpeed(crew: CrewState, ship: ShipState): void {
+  const task = crew.speed, off = task ? toKnots(ship.u) - task.kn : 0;
+  if (task && Math.abs(off) >= WORTH_TELLING_KN) task.tell = { down: off > 0, near: 0, at: 0 };
+}
+
+/** Whether she has come to the speed he was to tell of: said once. */
+function speedMade(task: SpeedTask, ship: ShipState, dt: number): CrewEvent[] {
+  const tell = task.tell;
+  if (!tell) return [];
+  const off = Math.abs(toKnots(ship.u) - task.kn);
+  tell.near = off <= NEAR_KN ? tell.near + dt : 0;
+  tell.at = off <= AT_KN ? tell.at + dt : 0;
+  if (tell.near < NEAR_FOR && tell.at < AT_FOR) return [];
+  delete task.tell;
+  return [{ type: "SpeedMade", kn: task.kn, down: tell.down }];
+}
 
 /** Hold a speed of our own: the helm is left as it is. `keeper`: the sail work of the speed order before, which goes on. */
 export function holdSpeed(crew: CrewState, kn: number, limits: KeepLimits, keeper: SpeedKeeper | null = null): void {
@@ -227,7 +258,7 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
     }
   }
   if (crew.herCourse && !crew.manoeuvre) events.push(...stepMatchCourse(crew, crew.herCourse, ship, env));
-  if (crew.speed && cls && !crew.manoeuvre) events.push(...keepSpeed(crew.speed.keeper, crew, ship, cls, env, crew.speed.kn * KNOT, dt, crew.speed.limits));
+  if (crew.speed && cls && !crew.manoeuvre) events.push(...keepSpeed(crew.speed.keeper, crew, ship, cls, env, crew.speed.kn * KNOT, dt, crew.speed.limits), ...speedMade(crew.speed, ship, dt));
   if (crew.giveWay && !crew.manoeuvre) {
     const h = crew.helm.order;
     if (h.kind !== "course" || h.heading !== crew.giveWay.heading) setHelmOrder(crew.helm, { kind: "course", heading: crew.giveWay.heading });
