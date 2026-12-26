@@ -65,7 +65,8 @@ function plainly(flow: WeekFlow, said: string): { say: Said[] } | { told: string
     if (read && "thing" in read) {
       const { choice } = read.thing, id = Object.entries(st.council.plans).find(([k, { plan }]) => same(k.startsWith("plan-") ? planStands(flow.week, plan).today : plan.aims[0]!, choice))?.[0], act = id?.replace(/^plan-/, "take-");
       if (act) { const heard = { words: line, act }; if (f.own) return { say: [heard] }; const on = p.book.moments[p.at]!.says!.filter((s) => sayingsOf(p).some((y) => y.words === s.words)).findIndex((s) => s.act === "advise" || s.act === "again"); if (on >= 0) return { say: [on + 1, heard] }; }
-    } else if (read && (read.why ?? read.place.why)) return { told: (read.why ?? read.place.why)! };
+    } else if (read && "told" in read) return read;
+    else if (read && (read.why ?? read.place.why)) return { told: (read.why ?? read.place.why)! };
   }
   const part = typedSaying(p, line, true); return part && (f.says[part - 1]!.words.endsWith("?") || (!asks && !names.some((n) => low.replace(/[.!]$/, "") === n.toLowerCase()))) ? { say: [part] } : null;
 }

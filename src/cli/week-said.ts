@@ -10,8 +10,8 @@ import { dayName, firstLieutenantAway } from "../exercise/week-day.ts";
 import { patrolWords } from "../exercise/week-patrols.ts";
 import type { Week } from "../exercise/week.ts";
 
-/** What was meant: a place to be looked at on the chart, a thing to be done, or neither. `why`: what was asked cannot be done there, and why. */
-export type Said = { place: ChartPlace; why?: string } | { thing: Thing } | null;
+/** What was meant: a place to be looked at on the chart, a thing to be done, or neither. `why`: what was asked cannot be done there, and why. `told`: it cannot be done anywhere, and he named no place. */
+export type Said = { place: ChartPlace; why?: string } | { thing: Thing } | { told: string } | null;
 
 /** Words as they are compared: small letters, no accents, no points or hyphens, and no articles. */
 export function plain(s: string): string {
@@ -81,9 +81,10 @@ export function readWeek(chart: WeekChart, said: string, week: Week, strict = fa
   if (/\boffing\b|^keep sea$|^keep to sea$|^stay out$/.test(line)) return { thing: apart("offing")! };
   if (/^(ride out|anchor)\b/.test(line)) { const t = apart("anchorage"); return t ? { thing: t } : null; }
   const verb = VERBS.find(([, re]) => re.test(line))?.[0], p = placeIn(chart, line);
-  if (strict && (!verb || !p)) return null;
   if (!verb) return p && namesOf(p).some((n) => plain(n) === line) ? { place: p } : null;
   if (p && !p.reach) return { place: p };
+  if (!p && verb === "raid" && POST.test(line)) return { told: `${speaks(week)}: A lookout post, sir? It's a hut and a heap of furze, and they'd have cut another heap by the next night. If I'm to land men I'd sooner that it were for a battery.` };
+  if (strict && (!verb || !p)) return null;
   if (p && verb === "raid" && POST.test(line)) return { place: p, why: NOT_THERE.raid(p, line, week) };
   const things = (p ? p.things : all).filter((t) => t.choice.kind === verb);
   // Of several, the one named: the harbour, or the kind of vessel.

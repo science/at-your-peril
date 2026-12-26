@@ -65,6 +65,9 @@ describe("a vessel that cannot be cut out", () => {
     const w = week({ station: "saint-cast" }); reportDay(w, { kind: "look", district: "saint-cast", harbour: "saint-cast" } as never); const f = flow(w);
     expect(said(f, "cut out one of the coasters at Saint-Cast")).toMatch(/First lieutenant: .*coaster/); expect(said(flow(week({ station: "saint-quay" })), "cut out a Newfoundland ship at Binic")).toMatch(/not a sail in them/); expect(said(flow(), "cut out the lugger at Binic")).toMatch(/Nobody has looked into Binic/);
   });
+  it("nor is a lookout post, when he does not say which; and nothing is settled by it, on the chart or at the council", () => {
+    for (const f of [flow(), plans()]) { expect(said(f, "land a party tonight and burn the lookout post")).toMatch(/First lieutenant: A lookout post, sir\?.*furze.*battery/); expect(f.week.day).toBe(1); expect(f.week.plan).toBeUndefined(); }
+  });
   it("nor is a lookout post a thing to land for, and he says why", () => { expect(said(flow(week({ station: "saint-cast" })), "land a party tonight and burn the lookout post at Saint-Cast")).toMatch(/First lieutenant: .*furze.*no battery/); expect(said(flow(week({ station: "brehat" })), "burn the lookout post at bréhat")).toMatch(/furze.*battery's another matter/); });
 });
 

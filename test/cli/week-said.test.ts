@@ -15,6 +15,7 @@ function week(change: (w: Week) => void = () => {}): Week {
 function read(line: string, w = week()): string | null {
   const s = readWeek(weekChart(w), line, w);
   if (!s) return null;
+  if ("told" in s) return s.told;
   if ("place" in s) return `at ${s.place.id}${s.why ? `: ${s.why}` : ""}`;
   return Object.values(s.thing.choice).join(" ");
 }

@@ -300,6 +300,7 @@ export function weekLine(flow: WeekFlow, said: string): FlowResult {
   if (/^(go|go on|carry on|as (we )?settled|as before|the plan)\b/.test(line)) { const go = more.find((t) => t.choice); if (go) goOn(flow.week); return go ? ordered(flow, go.choice!) : { lines: ["(Nothing has been settled to go on with. Type council to call the officers.)"] }; }
   const read = readWeek(chart, line, flow.week);
   if (!read) return { lines: there ? [`(Choose 1 to ${there.things.length + 1}, or another place by its name.)`] : footer(chart, canCall(flow.week)) };
+  if ("told" in read) return { lines: ["", ...wrap(read.told), "", ...(there ? [`(Choose 1 to ${there.things.length + 1}, or another place by its name.)`] : footer(chart, canCall(flow.week)))] };
   return "place" in read ? lookAt(flow, read.place, read.why) : ordered(flow, read.thing.choice);
 }
 
