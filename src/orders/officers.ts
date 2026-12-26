@@ -970,7 +970,8 @@ export function wayAtLowering(world: World, boat: string, name: string, now = fa
   const me = ours(world), o = world.officers;
   const way = Math.abs(toKnots(me.ship.u));
   // Standing her off a danger, he does not offer to heave to: the boat waits for the way to come off (ce, after 75's note).
-  if (!o.enabled || way <= SAFE_WAY || me.crew.manoeuvre?.kind === "heave-to" || o.silenced.includes("way-on-for-boat") || standingOffDanger(me)) return false;
+  // At anchor it is the tide going by her, and heaving to is no help (a playtest, 2026-12-26).
+  if (!o.enabled || way <= SAFE_WAY || lyingFast(me) || me.crew.manoeuvre?.kind === "heave-to" || o.silenced.includes("way-on-for-boat") || standingOffDanger(me)) return false;
   o.inquiry = {
     ...ofKind("way-on-for-boat"), facts: { way: way.toFixed(2), name, lower: "yes", ...(now ? { now: "yes", boat } : {}) }, proposal: { kind: "heave-to" },
     at: world.t, matter: `lower ${boat}`, offered: true,

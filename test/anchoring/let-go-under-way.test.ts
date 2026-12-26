@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute } from "../../src/cli/session.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
+import { toKnots } from "../../src/core/units.ts";
 import { ours } from "../../src/orders/world.ts";
 
 function sailingIn(minutes: number, tacking = false) {
@@ -24,5 +25,13 @@ describe("an anchor let go under way", () => {
     let said = ""; for (let i = 0; i < 60; i++) said += `${p.say("wait 1")}\n`;
     expect(said).not.toMatch(/Hands (?:wear|about) ship|in irons|box-haul|not stay|tacks and sheets/); expect(said).toMatch(/Brought up, sir/);
     expect(tackleOf(p.v).some((a) => a.where === "down" && !a.dragging)).toBe(true); expect(Object.values(p.v.ship.sails).filter((x) => x.stage === "set")).toEqual([]);
+  });
+
+  it("at anchor in a tideway the boat is not to be helped by heaving to: the tide is named, and the risk is his to take", () => {
+    const p = sailingIn(30); p.say("drop anchor"); for (let i = 0; i < 60; i++) p.say("wait 1");
+    p.v.ship.u = 2.2 / toKnots(1);
+    const said = p.say("hoist out the cutter");
+    expect(said).toMatch(/The tide's running past us at .+: I'll lower her when it eases, or now, if you'll take the risk\. \(lower her now\)/);
+    expect(said).not.toMatch(/heave to|way on/); expect(p.s.clock.world.officers.inquiry?.kind).not.toBe("way-on-for-boat");
   });
 });

@@ -30,6 +30,7 @@ import { offerSurfCounsel, offerToLeaveNight, offerToWaitForLight, whyNotAnother
 import { showsLights } from "../orders/clarity.ts";
 import { leadOrder } from "../orders/lead.ts";
 import { deepSeaLead } from "../orders/deep-sea.ts";
+import { lyingFast } from "../orders/anchor-watch.ts";
 import { NOT_TONIGHT, offerToSignal, toldTomorrow } from "../orders/night-signal.ts";
 import { shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN } from "../orders/landing.ts";
@@ -405,7 +406,9 @@ function nextAnswer(world: World, id: string, tow: boolean): string[] {
 /** " We've three knots of way on, sir: I'll lower her when it is off the ship.", or nothing with little way on her (T187, 5). */
 function waitsForWay(world: World): string {
   const wayKn = Math.abs(toKnots(ours(world).ship.u));
-  return wayKn > SAFE_WAY ? ` We've ${knotsWords(wayKn)} of way on, sir: I'll lower her when it is off the ship.` : "";
+  if (wayKn <= SAFE_WAY) return "";
+  return lyingFast(ours(world)) ? ` The tide's running past us at ${knotsWords(wayKn)}, sir: I'll lower her when it eases, or now, if you'll take the risk. (lower her now)`
+    : ` We've ${knotsWords(wayKn)} of way on, sir: I'll lower her when it is off the ship.`;
 }
 
 /** The danger of hoisting as things are, said after the aye aye: the way on her or a sea running; null if there is none. */
