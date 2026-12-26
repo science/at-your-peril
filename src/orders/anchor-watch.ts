@@ -11,6 +11,7 @@
  * The master's own work (coming to, `v.comingTo`) and an anchor laid out or being worked are not watched: they
  * drag by design. The thresholds are ESTIMATES, measured on the frigate riding in sand (anchoring.md, "Decided here").
  */
+import { onSand } from "./channel-sand.ts";
 import { FATHOM, anchorName, type AnchorId } from "../ship/ground-tackle.ts";
 import { bottomAt, chartBottom, chartSays, depthAt, rocky } from "../coast/coast.ts";
 import { believedDepth, openToTheSea } from "./pilotage.ts";
@@ -94,6 +95,9 @@ function watchChecks(world: World, v: Vessel): Seen[] {
 function agroundChecks(world: World, v: Vessel): Seen[] {
   const g = v.ship.aground;
   if (!g) return [];
+  // In the pilot's channel it goes across to the deep water, and is offered only where it can serve (channel-sand.ts).
+  const sand = onSand(world);
+  if (sand && !(sand.lee && sand.lifts)) return [];
   const tackle = tackleOf(v);
   if (tackle.some((a) => a.where === "laying-out" || (a.where === "down" && a.lead))) return [];
   const ready = (id: AnchorId) => tackle.find((a) => a.id === id && a.bent && (a.where === "stowed" || a.where === "cock-billed") && !a.work);
@@ -105,8 +109,8 @@ function agroundChecks(world: World, v: Vessel): Seen[] {
     return [noticed("stream-offered", { due: g.since + AGROUND_OFFER_S, facts: { anchor: anchorName(unbent.id), unbent: "yes" }, matter: `bend:${unbent.id}`, proposal: { kind: "anchor", deck: { kind: "anchor", what: "bend", anchor: unbent.id } } })];
   }
   const ahead = g.at === "heel";
-  const deck = { kind: "anchor" as const, what: "kedge" as const, anchor: a.id, ...(ahead ? { ahead: true as const } : { astern: true as const }) };
-  return [noticed("stream-offered", { due: g.since + AGROUND_OFFER_S, facts: { anchor: anchorName(a.id), way: ahead ? "ahead" : "astern" }, matter: a.id, proposal: { kind: "anchor", deck } })];
+  const deck = { kind: "anchor" as const, what: "kedge" as const, anchor: a.id, ...(sand ? { toward: sand.clear } : ahead ? { ahead: true as const } : { astern: true as const }) };
+  return [noticed("stream-offered", { due: g.since + AGROUND_OFFER_S, facts: { anchor: anchorName(a.id), way: sand ? (sand.side === "east" ? "to the westward" : "to the eastward") : ahead ? "ahead" : "astern" }, matter: a.id, proposal: { kind: "anchor", deck } })];
 }
 
 /** In soundings: charted depth under this (m, 20 fathoms), the master would have the cables bent. ESTIMATE. */

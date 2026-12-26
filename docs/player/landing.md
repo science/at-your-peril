@@ -382,3 +382,18 @@ nobody aboard to ask but the master. Once you are over the bar, take the way off
 
 Or do without her, and go out by compass, north by west. It saves nothing but the wait, and nobody is
 feeling the way.
+
+**If she touches.** The sand is soft and does her no harm. What comes next depends on the bank and the tide, and the
+pilot says which it is.
+
+- **On the west side with the tide making** she lifts in a little while, and the wind blows her clear.
+- **On the east side with the tide making** she lifts too, but the wind walks her higher up the bank as the water
+  rises. The first lieutenant offers to carry out the stream anchor to the westward, across the channel. Say yes, and
+  when it is down, "heave her off". It takes about half an hour if she touched at half past four. After five
+  o'clock it is doubtful, for the tide has little more to give her.
+- **With the tide going, or too near its top,** nothing gets her off tonight. The boat can still land the passengers
+  from where she lies.
+
+**If the tide is lost,** on the sand or in the pool with the bar shut, the first lieutenant asks whether to see to her
+for the morning tide. A yes tells the night and ends the evening. The harder and the later she touched, the more it
+costs to get her off: her fresh water, both bowers carried over the sand, and digging.

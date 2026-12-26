@@ -208,7 +208,8 @@ written beside it, from the chart's soundings and the tide tables.
   come; the men hold the strain while you lighten her or wait for the flood.
 - Fast aground for a minute, the first lieutenant offers to carry out the stream anchor (or the
   kedge) the way she came on: astern if she touched with her bow or amidships, ahead if with her
-  stern. Say yes and it is done as `carry out the stream anchor astern`. If neither is bent, he
+  stern. Say yes and it is done as `carry out the stream anchor astern`. It can go any way you like:
+  `carry out the stream anchor to windward`, or `to the westward`, is the thing on a bank under your lee. If neither is bent, he
   offers first to have the stream's cable bent, and the offer to carry it out follows once it is.
 - Aground, it is laid out the way she went on unless you say otherwise. In sand the kedge and the
   stream often come home before a ship hard aground moves; a bower holds far better. Lightly aground,

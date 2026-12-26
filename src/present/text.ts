@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { tideLostWords } from "./sand-words.ts";
 import { pilotAway } from "../orders/channel.ts";
 import { jollyWords } from "./channel-words.ts";
 import { patrolWords } from "./patrol-words.ts";
@@ -1198,6 +1199,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
   "anchor-to-wait": "an anchorage to wait in", "buoy-offered": "buoying the cable",
+  "on-the-sand": "what the tide will do for her", "tide-lost": "lying on the sand till the morning tide",
   "surf-counsel": "the surf on the beach", "no-light": "no light seen from the shore", "no-word-ashore": "our friends on the beach", "lights-showing": "our lights showing", "stand-in-offered": "making for the place in your orders", "call-offered": "waiting for their light", "sail-for-stream": "more sail against the stream", "wrong-ship": "the ship your orders named", "guns-idle": "the guns idle under fire", "leave-the-night": "leaving the landing for another night", "battery-height": "a battery on a height", "battery-low": "a battery low or without works", "run-out": "running out the guns", "draw-shot": "another shot in the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "men-from-guns": "men for the pumps from the guns", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "cables-unbent": "the cables not bent in soundings", "slip-offered": "an enemy in sight at anchor", "spring-offered": "a battery bearing on her at anchor, or an enemy at anchor the broadside does not bear on", "riding-sail": "sail or helm ordered at anchor", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "leave-the-day": "the rest of the day left to the officers", "make-for-port": "making for the rendezvous, both escorts struck", "rake-coming": "being raked", "rake-officer": "an officer to the guns she will rake", "beyond-good-work": "firing beyond our guns' good work", "yaw-beyond": "yawing to fire beyond the guns' best work", "heel-against": "the heel against the guns", "fighting-sail": "the courses set as she closes an enemy",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
@@ -1311,7 +1313,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
       const ask = d.what === "veer" ? "Shall I veer to the long service?" : d.what === "let-go" ? `Shall I let go ${f.next ?? "another anchor"}?`
         : d.what === "bend" ? (d.anchor ? "Shall I have its cable bent, to carry it out?" : f.unbent === "yes" ? "Shall I have the cables bent, to let go while there's room?" : "Shall I have them bent?")
         : d.what === "come-to" && f.fathoms && f.ground !== "land" && f.ground !== "shoal" ? "Shall I let go the anchor?" : d.what === "come-to" ? "Shall I bring her to an anchor while there's room?" : d.what === "buoy" ? "Shall I buoy the cable, so we can slip it if she drags?" : d.what === "slip" ? (f.buoyed ? "The cable's buoyed: shall I slip it?" : "Shall I slip the cable and buoy it?") : d.what === "spring" ? "Shall I put a spring on the cable?"
-        : d.what === "kedge" ? `Shall I carry out ${f.anchor ?? "the stream anchor"} ${d.ahead ? "ahead" : "astern"}, the way she came on?` : "Shall I see to the anchors?";
+        : d.what === "kedge" ? `Shall I carry out ${f.anchor ?? "the stream anchor"} ${d.toward !== undefined ? `${f.way}, across the channel?` : `${d.ahead ? "ahead" : "astern"}, the way she came on?`}` : "Shall I see to the anchors?";
       return [ask, ask];
     }
     case "repel-boarders": { const ask = "Shall I call away the boarders and pikemen to repel them?"; return [ask, ask]; }
@@ -1319,6 +1321,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "deep-sea-lead": { const ask = f.hove ? "Shall I get a cast of the deep-sea lead?" : "Shall I heave her to for a cast of the deep-sea lead?"; return [ask, ask]; }
     case "sound-in": { const ask = "Shall I shorten sail and sound our way in?"; return [ask, ask]; }
     case "leadsman-out": return ["Shall I take him out? The anchor watch will feel for her dragging.", "Shall I take the leadsman out of the chains?"];
+    case "morning-tide": return ["Shall I see to it?", "Shall I see to it?"];
     case "guide": return ["Shall I send her?", "Shall I send the jolly boat?"];
     case "darken": { const ask = "Shall I darken ship?"; return [ask, ask]; }
     case "tell-tomorrow": { const ask = f.seen ? "Shall I show them two lights first, for tomorrow night?" : "Shall we lie here till it shows, and answer it with two lights, for tomorrow night?"; return [ask, ask]; }
@@ -1527,7 +1530,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       if (small) return high ? `${who} is firing ${shot} high, into our rigging, sir.` : `${cap(shot)}, sir: ${she} is sweeping our deck.`;
       return `${who} is firing ${shot} ${high ? "at our rigging" : "at our hull"}, sir.`;
     }
-    case "pilot-chart": case "pilots-ground": case "set-off-course": case "tide-against": case "off-the-line": case "pool-near": case "bar-water": return pilotWords(q.kind, f);
+    case "pilot-chart": case "pilots-ground": case "set-off-course": case "tide-against": case "off-the-line": case "pool-near": case "bar-water": case "on-the-sand": return pilotWords(q.kind, f);
     case "losing-water":
       return `We'll lose the water here before long, sir: on this falling tide she'll take the ground in ${aboutWords(Number(f.seconds))}.`;
     case "standing-into-danger":
@@ -1743,6 +1746,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end("She'll not answer her helm in this, sir.");
     case "sails-drawing":
       return end("The sails are doing the work now, sir.");
+    case "tide-lost": return tideLostWords(f);
     case "jolly-offered":
       return end("We'll have no marks to go out by, sir, in the dark. The pilot would go in the jolly boat with a pole and a dark lantern, and lie at the bar; and the friends have a lantern to leave on the white rock. With the one light ahead and the other astern, we'd have the line.");
     case "lights-open":

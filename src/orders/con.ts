@@ -56,8 +56,8 @@ export function conOf(world: World, v: Vessel = ours(world)): Con {
     // Hove to, he shifts no sail under "all she'll bear" (officers.ts): the order waits until she fills.
     : v.sailOrder?.spec.kind === "carry-sail" && v.sailOrder.status === "active" && crew.manoeuvre?.kind !== "heave-to" ? "carry-sail"
     // (Under bare poles with the sweeps out, he makes none: she is being rowed or turned by order.)
-    // A plan the captain named is the master's ceiling (T160): he keeps the sails under it, but not hove to, at anchor or aground.
-    : v === ours(world) && world.officers.carrying?.ceiling && crew.manoeuvre?.kind !== "heave-to" && !crew.moored && !v.ship.aground && !(world.officers.carrying.ceiling.name === "bare poles" && sweepsOut(v)) ? "plan"
+    // A plan the captain named is the master's ceiling (T160): he keeps the sails under it, but not hove to, at anchor or aground, nor in the seconds before she is known to float (she lifts and touches by turns).
+    : v === ours(world) && world.officers.carrying?.ceiling && crew.manoeuvre?.kind !== "heave-to" && !crew.moored && !v.ship.aground && v.clearSince === undefined && !(world.officers.carrying.ceiling.name === "bare poles" && sweepsOut(v)) ? "plan"
     : null;
   return { helm: helmWork ? "master" : "captain", sails: sailWork ? "master" : "captain", helmWork, sailWork };
 }

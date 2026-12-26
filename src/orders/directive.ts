@@ -285,6 +285,8 @@ export type DeckIntent =
   | {
     kind: "anchor"; what: AnchorWhat; anchor?: AnchorId; fathoms?: number; scope?: "long" | "short" | "more"; spring?: true;
     how?: "rig" | "heave" | "bear"; target?: string; astern?: true; ahead?: true;
+    /** An anchor laid out on a point of the compass (deg true), or up the wind. */
+    toward?: number; windward?: true;
   };
 
 /** What an anchoring order does. */

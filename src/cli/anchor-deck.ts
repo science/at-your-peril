@@ -4,6 +4,7 @@
  * veering, the spring's broadside); the first lieutenant has the hands (bending, the capstan, slipping, cutting, the
  * boats). The work itself is `src/orders/anchors.ts`.
  */
+import { setTowards } from "../orders/tide-set.ts";
 import { rocky, bottomAt, depthAt } from "../coast/coast.ts";
 import { norm360 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
@@ -271,16 +272,17 @@ function kedgeAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   if (!a) return `${LIEUTENANT}She has no ${id === "stream" ? "stream anchor" : id}, sir.`;
   // Astern or ahead as said; else off the way she went on when aground, and ahead when warping.
   const astern = o.astern || (!o.ahead && !!v.ship.aground);
-  const bearing = norm360(v.ship.heading + (astern ? 180 : 0));
-  const r = layOut(world, v, id, { bearing, distance: CABLE });
+  const compass = o.windward ? world.wind.meanDir : o.toward;
+  const bearing = compass ?? norm360(v.ship.heading + (astern ? 180 : 0)), way = compass === undefined ? (astern ? "astern" : "ahead") : setTowards(compass), where = { bearing, distance: CABLE, ...(compass === undefined ? {} : { way }) };
+  const r = layOut(world, v, id, where);
   // The launch carries every anchor out (anchoring.md, Decided here 23); without one, the kedge goes in the cutter.
   const boat = id === "kedge" && !v.cls.boats?.some((b) => b.heavy && b.vessel) ? "the cutter" : "the launch";
-  if (r.ok) return `${LIEUTENANT}Aye aye, sir: ${boat} will have ${anchorWords(id)} laid out a cable's length ${astern ? "astern" : "ahead"} in about ${minutesWords(r.seconds ?? 0)}.`;
+  if (r.ok) return `${LIEUTENANT}Aye aye, sir: ${boat} will have ${anchorWords(id)} laid out a cable's length ${way} in about ${minutesWords(r.seconds ?? 0)}.`;
   switch (r.why) {
     case "not bent": {
-      const b = bendAndLayOut(world, v, id, { bearing, distance: CABLE });
+      const b = bendAndLayOut(world, v, id, where);
       const rope = id === "stream" || id === "kedge" ? "hawser" : "cable";
-      if (b.ok) return `${LIEUTENANT}Aye aye, sir: its ${rope} bent first, ${minutesWords(b.seconds ?? 0)}; then ${boat} will carry ${anchorWords(id)} out a cable's length ${astern ? "astern" : "ahead"}.`;
+      if (b.ok) return `${LIEUTENANT}Aye aye, sir: its ${rope} bent first, ${minutesWords(b.seconds ?? 0)}; then ${boat} will carry ${anchorWords(id)} out a cable's length ${way}.`;
       return kedgeRefused(id, b.why);
     }
     default: return kedgeRefused(id, r.why);

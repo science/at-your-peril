@@ -283,6 +283,9 @@ export const FINDINGS = {
   "bar-water": { role: "pilot", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   // The master's, at anchor in the pilot's pool: her head to be turned to the way out.
   // And his of the way out by night (channel-lead.ts): the jolly boat suggested, once; and the two lights called each time they open.
+  // PC8 (channel-sand.ts): the pilot on what the tide will do for her on the sand; the first lieutenant, tonight's tide lost.
+  "on-the-sand": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  "tide-lost": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: { after: 1800, factor: 1, cap: 1800 } },
   "jolly-offered": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE },
   "lights-open": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45 },
   "turn-her-out": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause" },

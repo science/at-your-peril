@@ -1,0 +1,122 @@
+/**
+ * What goes wrong in the pilot's channel (docs/design/the-pilots-channel.md, PC8): she touches, or the bar shuts with her inside.
+ *
+ * The ground does what the ground does everywhere (ground.ts); here is what is to be made of it, and all of it was measured before
+ * it was written:
+ * - **The tide making, on the bank to windward,** she lifts and blows clear by herself.
+ * - **On the bank to leeward** she lifts too, but the wind walks her up it as the water rises. An anchor laid out across the channel and hove on
+ *   brings her off, if she touched early enough; neither the sweeps nor her sails do.
+ * - **The tide going, or too near its top to give her what she wants,** nothing brings her off tonight, and nobody is to say that anything will.
+ *
+ * The morning tide rises no higher than the evening's (she is neaped, if she went on at the top of it), so what it costs to get her off is
+ * worked from the water she wants at the top of it. The figures marked ESTIMATE are decided here.
+ */
+import { byTheLine } from "../coast/pilots-bay.ts";
+import { tideHeight, tideTurns } from "../coast/coast.ts";
+import { norm360 } from "../core/angles.ts";
+import { barWater, channelStage, pilotAway } from "./channel.ts";
+import { noticed } from "./findings.ts";
+import { onErrand } from "./landing.ts";
+import { riseOf, waterAboard } from "./lighten.ts";
+import type { Seen } from "./officers.ts";
+import { ours, type World } from "./world.ts";
+
+export interface OnSand {
+  /** The bank she is on, and the way to the deep water from it (deg true). */
+  side: "east" | "west";
+  clear: number;
+  /** The wind blows her on to it. */
+  lee: boolean;
+  /** Tonight's tide has yet to rise as much as she wants, and when it will have (game time, s). */
+  lifts: boolean;
+  at?: number;
+}
+
+/** How far ahead a tide is looked for (s): a tide and a little. */
+const A_TIDE = 13 * 3600;
+/** The wind so nearly along the bank blows her neither on nor off (the cosine). ESTIMATE. */
+const ALONG = 0.2;
+/** The pilot looks at it so long before he speaks, and the first lieutenant tries it so long before he gives the tide up (s). ESTIMATES. */
+const PILOT_LOOKS = 20, GIVES_UP = 120;
+/** The friends go home, and with them the last cause to wait before seeing to the ship (s after 08:00): ten o'clock. ESTIMATE. */
+const TOO_LATE = 14 * 3600;
+
+/** How she lies on the sand of the channel; null when she is afloat, or there is no channel. */
+export function onSand(world: World): OnSand | null {
+  const c = world.channel, v = ours(world), a = v.ship.aground;
+  if (!c || !a) return null;
+  const side = byTheLine(v.ship).off >= 0 ? "east" as const : "west" as const, clear = norm360(c.line + (side === "east" ? 90 : -90));
+  const lee = Math.cos(((world.wind.meanDir - clear) * Math.PI) / 180) > ALONG;
+  const high = tideTurns(world, world.t, A_TIDE).find((x) => x.kind === "high"), low = tideTurns(world, world.t, A_TIDE).find((x) => x.kind === "low");
+  const now = tideHeight(world, world.t, v.ship);
+  // The tide is making if its top comes before its bottom.
+  if (!high || (low && low.t < high.t) || high.height - now < a.lacking) return { side, clear, lee, lifts: false };
+  let t = world.t;
+  while (t < high.t && tideHeight(world, t, v.ship) - now < a.lacking) t += 60;
+  return { side, clear, lee, lifts: true, at: t };
+}
+
+/** The bar has shut with her inside it, tonight's tide being done; null with no channel, before the tide, and outside. */
+export function shutIn(world: World): { opens: number } | null {
+  const stage = channelStage(world), bar = barWater(world);
+  return stage && stage !== "offing" && bar && bar.from > world.t ? { opens: bar.from } : null;
+}
+
+/** The passengers' part of the night is over: landed and the boat back, or too late for it. */
+const landingDone = (world: World): boolean => (!!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land")) || world.t >= TOO_LATE;
+
+/** What the pilot says of the sand she is on, and the first lieutenant's question when the tide is lost. */
+export function sandChecks(world: World): Seen[] {
+  const sand = onSand(world), out: Seen[] = [];
+  if (sand && !pilotAway(world)) {
+    out.push(noticed("on-the-sand", {
+      grace: PILOT_LOOKS, proposal: null, matter: sand.lifts ? "lifts" : "stays",
+      facts: { ...(sand.lifts ? { at: String(Math.round(sand.at!)) } : {}), ...(sand.lee ? { lee: "yes" } : {}), toward: sand.side === "east" ? "west" : "east" },
+    }));
+  }
+  const shut = shutIn(world);
+  if (((sand && !sand.lifts) || shut) && landingDone(world)) {
+    out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "night", facts: { ...(sand && !shut ? { sand: "yes" } : {}) }, proposal: { kind: "morning-tide" } }));
+  }
+  return out;
+}
+
+export type Means = "water" | "bowers" | "dig" | "guns";
+export interface Morning {
+  /** The water she wants yet at the top of the morning tide (m): less than nothing, and the tide floats her by itself. */
+  wants: number;
+  means: Means[];
+  /** When she comes off (game time, s); null, not on that tide. */
+  off: number | null;
+  low: number;
+}
+/**
+ * What each does for her, in metres of water: both bowers dug in and every hand at the capstan; the sand dug from under her at low water by
+ * her whole company. Her water started is by her waterplane (lighten.ts). ESTIMATES: a bower alone brought her off some three inches short.
+ */
+const BOWERS = 0.1, DUG = 0.35;
+/** The tide should float her clear by so much (m). ESTIMATE. */
+const CLEAR = 0.05;
+
+/** The morning tide for her where she lies now: what must be done to have her off on it, the cheapest first, and when she comes off. */
+export function morningTide(world: World): Morning {
+  const v = ours(world), turns = tideTurns(world, world.t, 2 * A_TIDE), low = turns.find((x) => x.kind === "low")!, high = turns.find((x) => x.kind === "high" && x.t > low.t)!;
+  const now = tideHeight(world, world.t, v.ship), lacks = v.ship.aground?.lacking;
+  // Afloat in the pool: the bar is what she waits for.
+  if (lacks === undefined) return { wants: -1, means: [], off: barWater(world)!.from, low: low.t };
+  const wants = lacks + now - high.height + CLEAR, means: Means[] = [];
+  let left = wants;
+  for (const [what, gain] of [["water", riseOf(v.cls, waterAboard(v.cls))], ["bowers", BOWERS], ["dig", DUG]] as const) {
+    // The bowers are carried out with whatever else is done: it is they that move her.
+    if (left <= 0 && !(what === "bowers" && means.length)) continue;
+    means.push(what);
+    left -= gain;
+  }
+  if (left > 0) return { wants, means, off: null, low: low.t };
+  const enough = high.height + left;
+  let t = low.t;
+  while (t < high.t && tideHeight(world, t, v.ship) < enough) t += 60;
+  // Floated in the pool before there is water on the bar, she waits for that.
+  const bar = barWater(world);
+  return { wants, means, off: Math.max(t, bar && bar.from > world.t ? bar.from : 0), low: low.t };
+}

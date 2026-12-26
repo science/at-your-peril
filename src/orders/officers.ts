@@ -14,6 +14,7 @@
  * and his judgement of sail is the master's (judgement.ts). Later, each officer's attributes will
  * lower this in specific places (the crew RPG, roadmap.md).
  */
+import { sandChecks } from "./channel-sand.ts";
 import { struckLeftNear } from "./convoy.ts";
 import { lightNow } from "./clarity.ts";
 import { lightsShow } from "../weather/light.ts";
@@ -424,7 +425,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
   const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world), ...surfChecks(world), ...lightsChecks(world),
-    ...turnChecks(world), ...guideChecks(world), ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...callChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
+    ...turnChecks(world), ...guideChecks(world), ...sandChecks(world), ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...callChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;

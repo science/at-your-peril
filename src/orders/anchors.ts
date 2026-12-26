@@ -105,7 +105,7 @@ export interface AnchorState {
    * bearing and distance from her as seen (the chart's anchor; it stays put if she drags, as his pencil would). */
   pencilled?: Pt;
   /** T90: being bent to be laid out by boat (bendAndLayOut): where, as ordered; carried out when bent. */
-  layAfter?: { bearing: number; distance: number };
+  layAfter?: LaidWhere;
 }
 
 /**
@@ -120,6 +120,9 @@ export type AnchorWork =
   | { kind: "slip"; until: number }
   | LayOutWork
   | { kind: "recover"; until: number };
+
+/** Where an anchor is laid out: a true bearing and a distance (m) from her, and the way in words when it was ordered by the compass. */
+export interface LaidWhere { bearing: number; distance: number; way?: string }
 
 /**
  * Laying out by boat (A8a timed; A8b by the launch on the water). With `boat`, `until` is only the estimate: the
@@ -136,6 +139,8 @@ export interface LayOutWork {
   dropAt?: Pt;
   last?: Pt;
   from?: AnchorWhere;
+  /** The way it was laid, as it was ordered by the compass: "to the westward". */
+  way?: string;
 }
 
 /** Her anchors as they stand, made when first asked for (all stowed, unbent); none if her class has no ground tackle. */
@@ -633,7 +638,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.peak = 0;
     a.phase = 2 * Math.PI * rngOf(world, v).next();
     delete a.last;
-    return say("AnchorLaidOut", { side: w.lead === "stern" ? "astern" : "ahead", yards: Math.round(flat / YARD / 10) * 10 }, 2);
+    return say("AnchorLaidOut", { side: w.way ?? (w.lead === "stern" ? "astern" : "ahead"), yards: Math.round(flat / YARD / 10) * 10 }, 2);
   }
   if (w.kind === "slip") {
     if (world.t < w.until - 1e-9) return [];
@@ -1338,7 +1343,7 @@ function cannotLayOut(world: World, a: AnchorState, spec: { cable: { length: num
  * T90: lay an anchor out whose cable or hawser is not bent: bend it first, and the boat carries it out when it is
  * (stepWork). The seconds are the bending's; the carrying out is told when it starts.
  */
-export function bendAndLayOut(world: World, v: Vessel, id: AnchorId, where: { bearing: number; distance: number }): WorkAnswer<"no such anchor" | "already" | "not ready" | "too far" | "too much sea"> {
+export function bendAndLayOut(world: World, v: Vessel, id: AnchorId, where: LaidWhere): WorkAnswer<"no such anchor" | "already" | "not ready" | "too far" | "too much sea"> {
   const a = anchorOf(v, id), spec = specOf(v, id);
   if (!a || !spec) return { ok: false, why: "no such anchor" };
   if (a.bent) return { ok: false, why: "already" };
@@ -1346,7 +1351,7 @@ export function bendAndLayOut(world: World, v: Vessel, id: AnchorId, where: { be
   if (why) return { ok: false, why };
   const r = bendCable(world, v, id);
   if (!r.ok) return { ok: false, why: r.why === "in hand" ? "not ready" : r.why };
-  a.layAfter = { bearing: where.bearing, distance: where.distance };
+  a.layAfter = { ...where };
   return r;
 }
 
@@ -1403,7 +1408,7 @@ function launchLayOut(world: World, v: Vessel, a: AnchorState, w: LayOutWork): P
 }
 
 /** Lay an anchor out by boat, on a true bearing and at a distance (m) from her. */
-export function layOut(world: World, v: Vessel, id: AnchorId, where: { bearing: number; distance: number }): WorkAnswer<"no such anchor" | "not bent" | "not ready" | "too far" | "too much sea" | LaunchWhy> {
+export function layOut(world: World, v: Vessel, id: AnchorId, where: LaidWhere): WorkAnswer<"no such anchor" | "not bent" | "not ready" | "too far" | "too much sea" | LaunchWhy> {
   const a = anchorOf(v, id), spec = specOf(v, id);
   if (!a || !spec) return { ok: false, why: "no such anchor" };
   if (!a.bent) return { ok: false, why: "not bent" };
@@ -1419,13 +1424,13 @@ export function layOut(world: World, v: Vessel, id: AnchorId, where: { bearing: 
     const ready = launchReady(world, v, launch);
     if (!ready.ok) return ready;
     const seconds = Math.round(ready.seconds + CLEARING_S + where.distance / (bower ? LAY_OUT.slung.pull : LAY_OUT.launch.pull));
-    a.work = { kind: "lay-out", until: world.t + seconds, to, lead, boat: launch, from: a.where };
+    a.work = { kind: "lay-out", until: world.t + seconds, to, lead, boat: launch, from: a.where, ...(where.way ? { way: where.way } : {}) };
     a.where = "laying-out";
     return { ok: true, seconds };
   }
   const boat = id === "kedge" ? LAY_OUT.cutter : LAY_OUT.launch;
   const seconds = Math.round(boat.hoistS + where.distance / (bower ? LAY_OUT.slung.pull : boat.pull));
   a.where = "laying-out";
-  a.work = { kind: "lay-out", until: world.t + seconds, to, lead };
+  a.work = { kind: "lay-out", until: world.t + seconds, to, lead, ...(where.way ? { way: where.way } : {}) };
   return { ok: true, seconds };
 }

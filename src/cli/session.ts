@@ -2,6 +2,8 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { morningTide, onSand, shutIn } from "../orders/channel-sand.ts";
+import { nightOnSandEnd, nightOnSandWords } from "../present/sand-words.ts";
 import { luggerComing } from "../orders/patrol-watch.ts";
 import { comingWords } from "../present/patrol-words.ts";
 import { lanternsNow } from "../orders/cliff-watch.ts";
@@ -386,7 +388,7 @@ function onEvent(s: Session, e: GameEvent): void {
   // Daybreak with the work not done and the ship fast ashore: the night ends there (T218; it ran on for ever).
   if (e.type === "ServiceEnded" && ["not-landed", "boat-out", "left-ashore"].includes(String(e.data?.how)) && nightAground(s.clock.world)) s.pending.push(...nightOver(s));
   // The night's work done (T226, the user: "the mission should be completed basically?"): said, with what is left to do.
-  if (e.type === "ServiceEnded" && ["landed", "taken-off"].includes(String(e.data?.how))) s.pending.push("", channelStage(s.clock.world) === "pool" ? "(The passengers are landed, and it counts. She has still to be got out, before the bar shuts.)" : "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)");
+  if (e.type === "ServiceEnded" && ["landed", "taken-off"].includes(String(e.data?.how))) s.pending.push("", (channelStage(s.clock.world) ?? "offing") !== "offing" ? "(The passengers are landed, and it counts. She has still to be got out.)" : "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)");
   if (e.type === "RaidEnded") {
     // The raid level over (batteries.md, model 10): the letter to the admiral, and nothing more happens.
     const w = s.clock.world;
@@ -1205,6 +1207,8 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   }
   // Yes to his offer to take the leadsman out of the chains at anchor (the agent's UAT, 2026-12-19): the order on deck,
   // and not asked again while she rides there.
+  // Yes to making her ready for the ground in the pilot's channel (channel-sand.ts): the night told, and the evening over.
+  if (specs.length === 1 && specs[0]!.kind === "morning-tide") return nightOnSand(s);
   if (specs.length === 1 && specs[0]!.kind === "guide") return drain(s, carryOutDeck(world, { kind: "guide", want: specs[0]!.want }));
   if (specs.length === 1 && specs[0]!.kind === "darken") return drain(s, carryOutDeck(world, { kind: "lights", on: false }));
   if (specs.length === 1 && specs[0]!.kind === "leadsman-out") { leadAskedAt(ours(world)); return drain(s, carryOutDeck(world, { kind: "lead", what: "stop" })); }
@@ -1903,6 +1907,16 @@ function nightOver(s: Session): string[] {
   return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", `(The night is over: ${how}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}. Quit to leave it.)`]);
 }
 
+/** The tide lost in the pilot's channel, and the ship seen to (the-pilots-channel.md, PC8): the night told till she is off, and the evening over. */
+function nightOnSand(s: Session): string[] {
+  const world = s.clock.world, m = morningTide(world), landed = !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore");
+  const sand = !shutIn(world) || !!onSand(world) && channelStage(world) !== "pool";
+  closeInquiry(world);
+  s.dayEnded = true;
+  pause(s.clock);
+  return drain(s, [spoken("first-lieutenant", "Aye aye, sir. I'll see to it."), ...nightOnSandWords(m, { sand, aboard: !landed }).flatMap((x) => ["", x]), "", nightOnSandEnd(m, { landed })]);
+}
+
 /** Standing out to sea with the night's work not done (T187, 3): the first lieutenant says what is left. */
 function leftUndone(world: World): string[] {
   const boat = errandBoat(world), sv = world.service;
@@ -2283,7 +2297,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "hail-boat": return "Aye aye, sir.";
     case "signal-gun": return `A gun to ${spec.to}, aye aye, sir.`;
     case "deep-sea-lead": return "Aye aye, sir.";
-    case "leadsman-out": case "sound-in": case "darken": case "guide": return "Aye aye, sir.";
+    case "leadsman-out": case "sound-in": case "darken": case "guide": case "morning-tide": return "Aye aye, sir.";
     case "leave-the-day": case "go-for": return "Aye aye, sir.";
     case "make-for-port": case "risk-boat": case "wait-for-light": case "call-for-light": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";

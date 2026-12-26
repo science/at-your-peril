@@ -1,0 +1,143 @@
+/**
+ * What goes wrong in the pilot's channel (docs/design/the-pilots-channel.md, PC8): on the sand, on the bank to leeward and the bank to
+ * windward, with the tide making and with it going.
+ */
+import { describe, expect, it } from "vitest";
+import { pilotsLevel } from "../../src/cli/pilots-level.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { heaveTo, layOut, tackleOf } from "../../src/orders/anchors.ts";
+import { morningTide, onSand } from "../../src/orders/channel-sand.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { keptWorld } from "../support/kept.ts";
+
+const start = keptWorld(() => pilotsLevel(1));
+const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
+
+/** Standing on to one bank or the other, all her sails furled, with so much way on her (m/s), till she touches: at two knots gently, at four well up it. */
+function touched(h: number, m: number, side: "east" | "west", way = 1): World {
+  const w = start(), me = ours(w), by = side === "east" ? 1 : -1;
+  // On the weather bank she must be put well at it, or the wind takes her across to the other.
+  Object.assign(me.ship, onTheLine(-700, by * (side === "east" ? 55 : 62)), { heading: PILOTS_LINE - by * (side === "east" ? 15 : 50), u: way, v: 0 });
+  for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
+  w.t = at(h, m);
+  me.lights = "darkened";
+  for (let i = 0; i < 600 && !me.ship.aground; i++) stepWorld(w);
+  if (!me.ship.aground) throw new Error("she never touched");
+  for (let i = 0; i < 20; i++) stepWorld(w); // she runs on till the sand holds her
+  return w;
+}
+
+describe("hove on, aground in a tideway", () => {
+  it("she goes the way the cable pulls her, and is not carried over the sand by the stream", () => {
+    const w = touched(16, 36, "east"), me = ours(w);
+    expect(layOut(w, me, "best-bower", { bearing: PILOTS_LINE + 90, distance: 137 }).ok).toBe(true);
+    const bower = tackleOf(me).find((a) => a.id === "best-bower")!;
+    for (let i = 0; i < 4000 && bower.where !== "down"; i++) stepWorld(w);
+    const before = byTheLine(me.ship).off;
+    heaveTo(w, me, "best-bower", 40);
+    let farthest = before;
+    // Held till the flood has all but lifted her, and then hove off to the west.
+    for (let i = 0; i < 7200 && byTheLine(me.ship).off > before - 5; i++) { stepWorld(w); farthest = Math.max(farthest, byTheLine(me.ship).off); }
+    expect(farthest).toBeLessThan(before + 0.5);
+    expect(byTheLine(me.ship).off).toBeLessThanOrEqual(before - 5);
+    expect(w.t).toBeLessThan(at(17, 15));
+  }, 60_000);
+});
+
+const session = (w: World): Session => createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+const say = (s: Session, line: string) => execute(s, line).join("\n");
+const run = (s: Session, minutes: number, done: () => boolean = () => false) => { let said = ""; for (let i = 0; i < minutes && !done(); i++) said += `\n${say(s, "wait 1")}`; return said; };
+const ashore = (w: World): World => { w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore"; return w; };
+
+describe("what the tide will do for her, by the bank she is on", () => {
+  it("the east bank is to leeward and the west to windward; tonight's tide floats her early on, and not at the top of it", () => {
+    expect(onSand(touched(16, 36, "east"))).toMatchObject({ side: "east", lee: true, lifts: true });
+    expect(onSand(touched(16, 36, "west", 2))).toMatchObject({ side: "west", lee: false, lifts: true });
+    expect(onSand(touched(17, 37, "east", 2))).toMatchObject({ lifts: false });
+    expect(onSand(touched(18, 24, "east", 2))).toMatchObject({ lifts: false });
+    expect(onSand(start())).toBeNull();
+  });
+});
+
+describe("on the bank to leeward with the tide making", () => {
+  it("the pilot says that the wind holds her there, and the first lieutenant offers an anchor across the channel; a yes and a heave bring her off", () => {
+    const w = touched(16, 36, "east"), s = session(w);
+    let said = run(s, 3);
+    expect(said).toMatch(/Pilot: .*tide's making, Captain, and she'll lift at about .*wind.*westward/s);
+    expect(said).toMatch(/Ashby.*fast aground, sir\. Shall I carry out the stream anchor to the westward, across the channel\?/);
+    expect(say(s, "yes")).toMatch(/stream anchor laid out a cable's length to the westward/);
+    said = run(s, 25, () => tackleOf(ours(w)).find((a) => a.id === "stream")!.where === "down");
+    expect(said).toMatch(/stream anchor is laid out to the westward, sir/);
+    say(s, "heave her off");
+    run(s, 40, () => !ours(w).ship.aground && Math.abs(byTheLine(ours(w).ship).off) < 45);
+    expect(Math.abs(byTheLine(ours(w).ship).off)).toBeLessThan(45);
+    expect(w.t).toBeLessThan(at(17, 30));
+  }, 60_000);
+
+  it("the master does not take the sails and give them back each time she lifts and touches", () => {
+    const s = session(touched(16, 36, "east"));
+    const said = say(s, "take in all sail") + run(s, 45);
+    expect((said.match(/I have the sails/g) ?? []).length).toBeLessThanOrEqual(1);
+  }, 60_000);
+});
+
+describe("on the bank to windward with the tide making", () => {
+  it("the pilot says that she will blow clear, and nobody offers an anchor", () => {
+    const said = run(session(touched(16, 36, "west", 2)), 4);
+    expect(said).toMatch(/Pilot: .*lift.*wind/s);
+    expect(said).not.toMatch(/stream anchor/);
+  });
+});
+
+describe("the tide lost", () => {
+  it("on the sand with the ebb making nobody offers what cannot serve: the pilot says so, and the first lieutenant asks about the morning", () => {
+    const s = session(ashore(touched(18, 24, "east", 2)));
+    const said = run(s, 5);
+    expect(said).toMatch(/Pilot: .*not come off/s);
+    expect(said).not.toMatch(/Shall I carry out the stream anchor/);
+    expect(said).toMatch(/Ashby.*morning tide.*\?/s);
+    expect(say(s, "status")).toMatch(/till the morning tide/);
+  });
+
+  it("with the passengers aboard yet, their landing comes first", () => {
+    const s = session(touched(17, 37, "east", 2));
+    expect(run(s, 5)).not.toMatch(/morning tide.*\?/);
+    expect(say(s, "status")).toMatch(/land the passengers from where she lies/i);
+  });
+
+  it("shut in the pool, she is asked about too, and the aim does not send her out over a dry bar", () => {
+    const w = ashore(start()), me = ours(w);
+    Object.assign(me.ship, onTheLine(-40), { heading: PILOTS_LINE + 180, u: 0, v: 0 });
+    for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
+    me.lights = "darkened";
+    w.t = at(19, 50);
+    const s = session(w);
+    say(s, "let go the anchor");
+    const said = run(s, 12);
+    expect(said).toMatch(/Ashby.*bar's shut, sir.*\?/s);
+    expect(say(s, "status")).toMatch(/bar is shut/);
+    expect(say(s, "status")).not.toMatch(/Take her out by the channel/);
+  });
+});
+
+describe("the night on the sand, told", () => {
+  it("what it costs her is worked from the water she wants at the top of the morning tide", () => {
+    const early = morningTide(ashore(touched(18, 48, "east", 2))), top = morningTide(ashore(touched(18, 6, "east", 2)));
+    expect(early.wants).toBeLessThan(top.wants);
+    expect(early.means).toEqual(["water", "bowers"]);
+    expect(top.means).toEqual(["water", "bowers", "dig"]);
+    expect(top.off).toBeGreaterThan(at(29, 0));
+    expect(top.off!).toBeLessThan(at(31, 0));
+  });
+
+  it("a yes tells it, and ends the evening with what it cost", () => {
+    const w = ashore(touched(18, 48, "east", 2)), s = session(w);
+    run(s, 5);
+    const told = say(s, "yes");
+    expect(told).toMatch(/low water, at about a quarter past twelve, you/);
+    expect(told).toMatch(/lanterns/);
+    expect(told).toMatch(/\(The night is over: the passengers are ashore, and she came off on the morning tide.*water.*Quit to leave it\.\)/s);
+    expect(s.dayEnded).toBe(true);
+  });
+});

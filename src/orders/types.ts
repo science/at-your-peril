@@ -151,6 +151,8 @@ export type OrderSpec =
   | { kind: "darken" }
   /** The jolly boat sent down the pilot's channel with a dark lantern (channel-lead.ts): the master's suggestion. */
   | { kind: "guide"; want: "lie" | "lead" }
+  /** The ship made ready to lie on the sand, and got off on the morning tide (channel-sand.ts): the evening told to its end. */
+  | { kind: "morning-tide" }
   /** Two lights shown to the friends ashore, for tomorrow night, before this one is left (T225, night-signal.ts). */
   | { kind: "tell-tomorrow" }
   /** The landing left for another night (surf-counsel.ts): the master's question on a fair one. */

@@ -10916,6 +10916,49 @@
       ]
     },
     {
+      "id": "anchor-lay-out-westward",
+      "section": "deck",
+      "status": "active",
+      "canonical": "carry out the stream anchor to the westward",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "kedge",
+          "anchor": "stream",
+          "toward": 270
+        }
+      },
+      "lexicon": [
+        "carry out the stream anchor to the westward",
+        "lay out the stream anchor to the west",
+        "lay the stream anchor out to the west"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "anchor-lay-out-windward",
+      "section": "deck",
+      "status": "active",
+      "canonical": "carry out the stream anchor to windward",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "kedge",
+          "anchor": "stream",
+          "windward": true
+        }
+      },
+      "lexicon": [
+        "carry out the stream anchor to windward",
+        "lay out the stream anchor to windward"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "anchor-warp",
       "section": "deck",
       "status": "active",

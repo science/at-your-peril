@@ -799,6 +799,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "tell-tomorrow":
     case "darken":
     case "guide":
+    case "morning-tide":
     case "another-night":
     case "yaw-beyond":
     case "hail-boat":

@@ -74,7 +74,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "man-guns": return ["marines", "trimmers", "both", "work", "crews"].includes(i.from) && (i.side === undefined || ((i.from === "work" || i.from === "crews") && (i.side === "larboard" || i.side === "starboard")));
     case "tow": return i.what === "cast-off" || (i.what === "take" && typeof i.vessel === "string" && (mark(i.vessel) || known(i.vessel)));
     case "chasers": return i.port === "bow" || i.port === "stern" || i.port === "back";
-    case "anchor": return ANCHOR_WHATS.has(i.what) && (i.anchor === undefined || ANCHOR_IDS.has(i.anchor))
+    case "anchor": return ANCHOR_WHATS.has(i.what) && (i.toward === undefined || (typeof i.toward === "number" && i.toward >= 0 && i.toward < 360)) && (i.anchor === undefined || ANCHOR_IDS.has(i.anchor))
       && (i.fathoms === undefined || (i.fathoms > 0 && i.fathoms <= 200)) && (i.scope === undefined || ["long", "short", "more"].includes(i.scope))
       && (i.how === undefined || (i.what === "spring" && ["rig", "heave", "bear"].includes(i.how)))
       && (i.target === undefined || (i.how === "bear" && (mark(i.target) || known(i.target))));

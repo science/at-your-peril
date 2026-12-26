@@ -381,6 +381,13 @@ const CABLE_OF = `${AN}(?: anchor)?(?:(?:'s)? (?:cable|hawser))?`;
 /** What she is laid back on: "her cable", "the anchor". */
 const CABLE_WORDS = "(?:her |our |its |his )?(?:cable|anchor|anchor cable|best bower|main anchor|bower)";
 
+/** Where an anchor is laid out: "windward", "the westward", "north-west"; null when it is neither. */
+function laidToward(w: string): { windward: true } | { toward: number } | null {
+  if (/^(?:the )?windward$/.test(w)) return { windward: true };
+  const deg = parseCourse(w.replace(/^the /, "").replace(/wards?$/, ""));
+  return deg === null ? null : { toward: deg };
+}
+
 /** An anchor's words to its id: "the best bower", "the stream anchor", "the kedge"; "the bower" and "the main anchor" are the best. */
 function anchorNamed(w: string | undefined): AnchorId | undefined {
   if (!w) return undefined;
@@ -436,8 +443,10 @@ function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
     const name = r[1]!, id = HER.has(name) ? herVessel(ctx) ?? null : parseMark(name, ctx) ?? watchNames(ctx)[name] ?? null;
     return id ? anchorOrder("spring", { how: "bear", target: id }) : null;
   }
-  if ((r = m(`(?:carry out|lay out|carry) (?:${AN}|an anchor)(?: anchor)?(?: out)?(?: (astern|ahead))?`))) {
-    return anchorOrder("kedge", { anchor: anchorNamed(r[1]) ?? "stream", ...(r[2] ? { [r[2]]: true } : {}) });
+  if ((r = m(`(?:carry out|lay out|carry|lay) (?:${AN}|an anchor)(?: anchor)?(?: out)?(?: (astern|ahead)| (?:to|towards?) (.+))?`))) {
+    const way = r[3] === undefined ? {} : laidToward(r[3]);
+    if (!way) return null;
+    return anchorOrder("kedge", { anchor: anchorNamed(r[1]) ?? "stream", ...(r[2] ? { [r[2]]: true } : way) });
   }
   if (m("kedge (?:her |us )?off")) return anchorOrder("kedge", { anchor: "kedge" });
   if (m("warp (?:her |us )?ahead")) return anchorOrder("kedge", { anchor: "kedge", ahead: true });

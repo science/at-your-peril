@@ -508,6 +508,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "go-for": return spec.from || spec.lines ? `go for ${targetName(spec.name)}` : `engage ${targetName(spec.name)}`;
     case "leave-the-day": return "leave the rest of the day to the officers";
     case "darken": return "darken ship";
+    case "morning-tide": return "make her ready for the ground, and get her off on the morning tide";
     case "guide": return spec.want === "lie" ? "send the jolly boat to lie at the bar with a light" : "have the jolly boat lead us out";
     case "tell-tomorrow": return "show them two lights, for tomorrow night";
     case "wait-for-light": return "wait for their light";

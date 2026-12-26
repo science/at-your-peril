@@ -5,7 +5,9 @@
  * while nothing drives her harder than the friction holds, she does not move at all. She floats when
  * the tide makes up the water she lacks, or when her sails or a pull drive her off into deeper water
  * (the pulls are in the sailing step's forces already, so a kedge or a tow heaves her off by the same
- * rule). Rock struck with way on her holes her below the waterline; held on rock as the tide falls
+ * rule). While she is on the ground her way is kept over the ground, and not through the water as when she is afloat
+ * (sailing/step.ts): the stream runs past her and does not carry her (T241, PC8: hove on, she crept up a bank the way the
+ * stream set, whichever way the cable pulled). The stream's own push on a hull held in it is left out. Rock struck with way on her holes her below the waterline; held on rock as the tide falls
  * and taking much of her weight there, she bilges.
  *
  * ESTIMATES, all of them, until a source is found (the-coast.md, "Not verified"): the waterplane as
@@ -21,9 +23,12 @@ import { pullSum } from "./pulls.ts";
 import { draughtOf } from "./lighten.ts";
 import { rulingsOf } from "./rulings.ts";
 import { onLandingErrand } from "./landing.ts";
+import { streamAt } from "../coast/streams.ts";
 import type { GameEvent, Vessel, World } from "./world.ts";
 
 const G = 9.81;
+/** The world's step (s). */
+const STEP_S = 0.5;
 /**
  * The share of her lost buoyancy the ground bears at each point of her keel. Bearing amidships, all of it.
  * At an end (0.45 of her length from the middle) she trims about her centre of flotation as she is lifted,
@@ -62,6 +67,13 @@ export function borneOf(cls: ShipClass, lacking: number, at: KeelPoint = "midshi
   return Math.min(RHO_SEA * G * 0.75 * lwl * beam * lacking * SHARE[at], displacement * G);
 }
 
+/** Her way through the water turned into her way over the ground (`by` 1), or back again (-1). */
+function byTheStream(ship: ShipState, c: { east: number; north: number }, by: 1 | -1): void {
+  const h = (ship.heading * Math.PI) / 180, sin = Math.sin(h), cos = Math.cos(h);
+  ship.u += by * (c.north * cos + c.east * sin);
+  ship.v += by * (c.east * cos - c.north * sin);
+}
+
 /**
  * One step of the ground under her, after her sailing step: `prev` is where she lay before it. Returns
  * what is told: her touching ("Grounded"), floating ("Floated"), and her bilging ("Bilged").
@@ -70,17 +82,20 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
   if (!world.coast) return [];
   // A boat landing people is run up and shoved off by hand: the errand holds her, not the ground (night-and-boats.md, 7).
   if (onLandingErrand(v)) return [];
-  const ship = v.ship, cls = v.cls;
+  const ship = v.ship, cls = v.cls, stream = streamAt(world, prev);
+  // The sailing step carried her with the stream, which it cannot do on the ground.
+  if (ship.aground) { ship.x -= stream.east * STEP_S; ship.y -= stream.north * STEP_S; }
   const g = keelOnGround(world, ship, v.lightened ? { lwl: cls.hull.lwl, draught: draughtOf(v) } : cls.hull);
   if (!g) {
     // Clear of the ground: told only once she has stayed clear a while (T89: "she floats" and "she's taken the
     // ground" told in the same second, driven up a slope or lifting on the last of the flood).
-    if (ship.aground) { delete ship.aground; v.clearSince = world.t; }
+    if (ship.aground) { delete ship.aground; v.clearSince = world.t; byTheStream(ship, stream, -1); }
     if (v.clearSince === undefined || world.t - v.clearSince < FLOAT_TOLD) return [];
     delete v.clearSince;
     return [{ t: world.t, type: "Floated", significance: 2, data: {} }];
   }
   const events: GameEvent[] = [];
+  if (!ship.aground) byTheStream(ship, stream, 1);
   const borne = borneOf(cls, g.lacking, g.at);
   const speed = Math.hypot(ship.u, ship.v);
   if (!ship.aground) {
@@ -95,7 +110,7 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
 
   // The friction takes the way off her, by her mass and the water she carries with her.
   const mass = cls.hull.displacement * (1 + cls.hull.addedMassSurge);
-  const loss = (GROUND_FRICTION[g.bottom] * borne / mass) * 0.5; // dt 0.5 s
+  const loss = (GROUND_FRICTION[g.bottom] * borne / mass) * STEP_S;
   const after = Math.max(0, speed - loss);
   const driven = tel ? driveOn(ship, tel) : 0;
   if (after === 0 && driven <= GROUND_FRICTION[g.bottom] * borne) {

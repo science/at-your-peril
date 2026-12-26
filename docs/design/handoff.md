@@ -17,7 +17,7 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
-### The pilot's channel, PC1 to PC7 (T241, 2026-12-26)
+### The pilot's channel, PC1 to PC8 (T241, 2026-12-26)
 
 The level `pilots-channel` (`src/cli/pilots-level.ts`), by name only: the ship taken over the sands by a pilot's marks, her passengers landed, and out before the bar shuts. Plan and
 what play found: `the-pilots-channel.md`, "As built".
@@ -43,6 +43,8 @@ Tests that put the ship in the pool by hand leave the master's reckoning behind,
 
 The way out by night (PC7): `channel-lead.ts` keeps the jolly boat in `world.channel.guide` (no Vessel) and gives `channelLights`, drawn by the captain's frame and the god view; intent and order kind `guide`; findings `jolly-offered` and `lights-open`. `pilotAway` (channel.ts) must be asked wherever `world.pilot` speaks.
 Intent `guide` waits for the Jev re-record.
+
+On the sand (PC8): `channel-sand.ts` (`onSand`, `shutIn`, `morningTide`), findings `on-the-sand` and `tide-lost`, order kind `morning-tide`, which ends the evening. **For every level:** while a ship is aground `ship.u` and `ship.v` are over the ground, not through the water (`ground.ts`, `byTheStream`); the stream's own push on her there is left out. The kedge order takes `toward` (deg true) or `windward`.
 
 ### Mission 2 played with fresh eyes, and mended (2026-12-26)
 

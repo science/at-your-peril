@@ -3,6 +3,7 @@
  * not of the ship, and never "sir"; the fact first, then what he would do, and leaves it there
  * (docs/references/period-language.md, sections 1 to 3). Every line is invented.
  */
+import { onSandWords } from "./sand-words.ts";
 import { compassWords } from "../core/angles.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
@@ -65,6 +66,7 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
     // The nearer mark is the one to follow (the-pilots-channel.md): he says what he sees, and which way that sends her.
     case "off-the-line": return `They're opening, Captain: the rock's out to the ${f.go} of the mill. Follow the rock: more to the ${f.toward}.`;
     case "pool-near": return `The pool's ${rangeWords(Number(f.m) / 1852)} on, Captain. I'd have the sail off her now: let go with this way on her and the cable'll part, or she'll run through on to the beach.`;
+    case "on-the-sand": return onSandWords(f);
     case "bar-water":
       return f.from ? `There's not the water on the bar for her yet, Captain. I'd not cross it before ${aboutTimeWords(Number(f.from))}: lie off, or take the way off her.`
         : `Mind the bar, Captain. There's water on it for you till ${aboutTimeWords(Number(f.until))}, and after that you're here till morning.`;

@@ -182,6 +182,20 @@ A scripted captain who knew only the answers to "how do the lights stand?" took 
 never more than 71 metres off the line; **with the boat leading all twelve were out,** at about twelve minutes past, never more than 64 metres off. (Without her, a captain who knew the ship's true place got out on eleven.) The nights were begun at anchor in the pool.
 Under sail she has not been measured.
 
+**PC8 (2026-12-26).** `src/orders/channel-sand.ts`, its words and the night told `src/present/sand-words.ts`, tests `test/orders/channel-sand.test.ts`.
+
+- **The pilot's directions promised too much.** They said that a ship touching with the tide making would lift. She does, but on the east bank, which is the lee one, the wind walks her up the sand as the water rises, and she was
+  aground still at the top of the tide. The directions now say what to do on each bank.
+- **A fault in the engine was behind part of it** (`src/orders/ground.ts`, every level). A ship aground kept her way through the water, so whenever a cable's pull beat the friction she was carried along with the stream: hove on to the west, she crept east.
+  Her way is now kept over the ground while she is on it. Of the 29 levels in the golden check only `pilotage` changed, from the moment she touches.
+- **An anchor laid out across the channel brings her off,** hove on as soon as it is down. Touching at 16:37 she was back in the channel in 22 to 34 minutes (four runs); at 17:07 in two of four; at 17:37 and on the ebb, never. Neither the sweeps nor
+  her sails get her off the lee bank. On the weather bank she blows clear by herself. So the officers offer the anchor only on the lee bank with tide enough to come, and nobody offers anything on the ebb.
+- **An anchor can be ordered out by the compass or to windward,** in every level.
+- **The morning tide rises no higher than the evening's** (10.57 metres against 10.59), so a ship that goes on at the top of it does not float by herself. What it takes is worked from the water she wants: her fresh water started (0.21 m by her
+  waterplane), both bowers (0.1 m) and digging (0.35 m), the last two ESTIMATES.
+- **The night is a scene and ends the evening,** with what it cost. Two lanterns come out at low water and see her. What that does to the coast's alarm is for the career.
+- **Not built:** choosing in the night what to give up. The guns thrown over are not among the means, for nothing measured needed them.
+
 PC1 to PC4 make a game that can be played in the terminal. PC5 is what makes it the captain's own. The user is asked to play after PC5, and again after PC8.
 
 ## Not verified
