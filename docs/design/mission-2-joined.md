@@ -4,6 +4,8 @@ The user's direction (2026-12-17, interview item F, through the coordinator): jo
 into one mission in the career now, then grow the week inside it. The levels stay in the menu for
 practice.
 
+**Joining anything more to it:** first `all-on-the-page.md` (T242). What is joined must be playable from the deck page with no terminal.
+
 ## What the career plays, in order
 
 1. **Jersey's scenes** (T84, built): Jersey, the passengers, the council. Already on the path before

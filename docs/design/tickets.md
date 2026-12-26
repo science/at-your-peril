@@ -17,6 +17,12 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
+### T242. All on the page: the game played from the deck, with no terminal (the user's UAT, 2026-12-26) *Planned; to be built with the joining of the mini-games.*
+
+The user: "the orders are still coming in via terminal and not visible in the game anywhere (the orders tab doesn't show anything). I'll work from the terminal but when we starting integrating the components, the game will need to be fully playable in
+the deck view." Plan, with what is wrong now and the steps P1 to P7: `all-on-the-page.md`. **P1 to P4 come before the first mini-game is joined** to mission 2: the written orders as a paper, in the Orders tab and on the slate; a sheet for long readings; the menu and the career's
+questions on the page; one address that follows the game. P5 is what T213 left (the letter and the inn). **P6 is a rule for every mini-game: it is not joined until it can be played from the page alone.** P7 is mission 2 played through in the browser.
+
 ### T241. The pilot's channel: the ship herself taken into the cove (scenes-16) (the user, 2026-12-26)
 
 Plan and steps PC1 to PC9: `the-pilots-channel.md`. A level by name, `npm start pilots-channel`; the career untouched. The user, after

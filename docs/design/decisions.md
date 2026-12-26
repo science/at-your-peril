@@ -3,6 +3,11 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-26 (the game is to be played from the page; `all-on-the-page.md`, T242)
+
+- **When the mini-games are joined to the missions, the game must be fully playable in the deck view** (the user, from the pilot's channel's UAT, where the written orders could be found only in the terminal). It is mended as part of the joining, and not before.
+- **A mini-game is not joined until it can be played from the page alone** (decided here, from that). The terminal goes on playing everything, for the tests, the agents and the replays.
+
 ## 2026-12-26 (the ship taken into the cove by a pilot's marks; `the-pilots-channel.md`, T241)
 
 - **The *Pelican* goes in herself, by marks** (the user): the entry by two bearings, two marks held in line through the glass, and out in the dark on the top of the tide. A level by name; the career is
