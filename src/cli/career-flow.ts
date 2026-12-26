@@ -103,9 +103,17 @@ function playLines(f: CareerFlow, p: Play, did?: string): string[] {
   const fr = frameOf(p), told = [...(did ? [did] : []), ...(fr.answer ? [fr.answer.words] : []), ...fr.lines.map((l) => l.words)].flatMap((l) => ["", ...wrap(l)]);
   return fr.end ? told : [...told, ...choices("What do you say?", fr.says.map((s) => s.words), ...(fr.own ? [ownWords(f, fr.says.length)] : []))];
 }
+/** The numbers he may choose: "1 to 3", or "1" where there is the one. */
+const upTo = (n: number): string => (n === 1 ? "1" : `1 to ${n}`);
+/** A choice said in the very words printed for it is that choice, and nobody is asked to read it (a playtest, 2026-12-26). */
+export function choiceInItsWords(says: readonly { words: string }[], line: string): number | null {
+  const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim(), said = plain(line);
+  const i = said ? says.findIndex((x) => plain(x.words) === said) : -1;
+  return i < 0 ? null : i + 1;
+}
 /** Where he may say his own words: that he may, and who reads them; or, with nobody to read them, what is wanted. */
-const ownWords = (f: CareerFlow, n: number): string => wrap(f.own ? `(1 to ${n}, or say it in your own words, which are sent to Jev to be read; papers to read your papers.)`
-  : `(Choose 1 to ${n}; papers to read your papers. Your own words need a key for Jev: help letter.)`).join("\n");
+const ownWords = (f: CareerFlow, n: number): string => wrap(f.own ? `(${upTo(n)}, or say it in your own words, which are sent to Jev to be read; papers to read your papers.)`
+  : `(Choose ${upTo(n)}; papers to read your papers. Your own words need a key for Jev: help letter.)`).join("\n");
 
 /** The scene in paintings that is open just now, for its page (scene-server.ts); null, if none is. */
 export function bookOpen(f: CareerFlow): SceneAt | null {
@@ -291,8 +299,8 @@ function eveningOn(f: CareerFlow, e: Evening): FlowResult {
 /** The talk as it stands, and what he may type. */
 function talkLines(f: CareerFlow, s: TalkAt): string[] {
   const n = s.talk.offered.length;
-  return ["", ...asText(s), ...(s.talk.end ? [] : ["", ...wrap(f.own ? `(1 to ${n}, or say it in your own words, which are sent to Jev to be read; papers to read your papers.)`
-    : `(Choose 1 to ${n}; papers to read your papers. Your own words need a key for Jev: help letter.)`)])];
+  return ["", ...asText(s), ...(s.talk.end ? [] : ["", ...wrap(f.own ? `(${upTo(n)}, or say it in your own words, which are sent to Jev to be read; papers to read your papers.)`
+    : `(Choose ${upTo(n)}; papers to read your papers. Your own words need a key for Jev: help letter.)`)])];
 }
 
 /** The talk moved on by a line, and kept; once it is over its end is written into the career, and the next step begun. */
@@ -311,9 +319,11 @@ export async function flowSaid(f: CareerFlow, line: string, ask: Ask = askNobody
   const st = f.stage;
   if (st.kind === "talk" && !isPapers(f, line)) return talkOn(f, await step({ talk: f.career!.talk! }, line, ...(f.own ? [readerOf(ask)] : [])));
   if (st.kind === "scene" && st.play && f.own && !isPapers(f, line) && frameOf(st.play).own && line.trim() && !/^\s*\d+\s*$/.test(line)) {
+    const printed = choiceInItsWords(frameOf(st.play).says, line);
+    if (printed) return flowLine(f, String(printed));
     // Opened with a quotation mark, it is speech whatever it is: so a page sends it, and "quit" said to a man on the page does not leave the game.
     const heard = await readIn(st.play, line.trim().replace(/^"([\s\S]*?)"?$/, "$1"), ask, f.career!.seed ?? 0);
-    return heard ? { ...bookSaid(f, st, heard), kept: keptLine(heard) } : { lines: wrap(`(That could not be read just now, and nothing has been said. Say it again, or choose 1 to ${frameOf(st.play).says.length}.)`) };
+    return heard ? { ...bookSaid(f, st, heard), kept: keptLine(heard) } : { lines: wrap(`(That could not be read just now, and nothing has been said. Say it again, or choose ${upTo(frameOf(st.play).says.length)}.)`) };
   }
   const council = st.kind === "week" ? await councilHeard(st.flow, line, ask) : undefined;
   if (council !== undefined) return council === null ? { lines: wrap(UNREAD) } : { ...flowLine(f, council), kept: council };

@@ -48,7 +48,7 @@ import type { World } from "../orders/world.ts";
 import { isSpilled, presetSet, spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
-import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToSummon, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerMenFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, closeInquiry, askStrikeSpares, offerCloseToHail, offerColoursToSummon, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerMenFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistWhenIn, hoistOutNext, hoistOutToTow, crewToPut, prizeCrewFor, prizeMenOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
 import { awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
@@ -1730,6 +1730,8 @@ function showLightAnswer(world: World, count: number): string {
   const r = showLight(world, count);
   if (!r.shown) return "We've seen no light to answer, sir.";
   const n = numberWords(count);
+  // Two lights shown while the first lieutenant waits to hear whether to risk the boat: that is his answer (a playtest, 2026-12-26: he asked it again).
+  if (toldTomorrow(world) && world.officers.inquiry?.kind === "surf-counsel") closeInquiry(world);
   return `${n.charAt(0).toUpperCase()}${n.slice(1)} light${count === 1 ? "" : "s"} toward the shore, aye aye, sir${count === NOT_TONIGHT && world.service && world.service.how !== "take-off" ? ": not tonight, tomorrow" : ""}.${r.unseen ? ` ${unseenWords(r.unseen)}` : ""}`;
 }
 

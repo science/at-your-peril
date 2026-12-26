@@ -3,7 +3,7 @@
  * the officers give their judgement, and the first lieutenant asks his question, when the friends' light is all but due.
  */
 import { describe, expect, it } from "vitest";
-import { pickupLevel } from "../../src/cli/landing-level.ts";
+import { landingLevel, pickupLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 
@@ -41,5 +41,14 @@ describe("the surf at the pickup, seen before it matters", () => {
     w.sea.waveHeight = 2.4; expect(say("what would you advise?")).toMatch(/It's lower than it was when I first spoke of it/);
     w.sea.waveHeight = 0.5; const eased = say("wait 1");
     expect(eased).toMatch(/The sea's gone down, sir\. The cutter could be run in now/); expect(say("wait 1")).not.toMatch(/The sea's gone down/);
+  });
+
+  it("two lights shown toward the shore with his question open are the answer to it", () => {
+    const w = landingLevel(1, 28, "flood"), s = createSession(w, { scenario: "landing", seed: 1, autoPause: "off" }), l = w.lanterns![0]!, cove = w.shorePlaces!.find((p) => p.id === "cove")!;
+    ours(w).ship.x = cove.x; ours(w).ship.y = cove.y + 1500; w.sky = undefined; w.t = l.from + 1;
+    for (let i = 0; i < 40 && (w.officers.inquiry?.kind !== "surf-counsel" || l.watch?.reported === undefined); i++) execute(s, "wait 1");
+    expect(w.officers.inquiry?.kind).toBe("surf-counsel");
+    expect(execute(s, "show two lights").join("\n")).toMatch(/Two lights toward the shore, aye aye, sir: not tonight, tomorrow/);
+    expect(w.officers.inquiry).toBeNull(); execute(s, "wait 5"); expect((w.officers.inquiry as { kind: string } | null)?.kind).not.toBe("surf-counsel");
   });
 });

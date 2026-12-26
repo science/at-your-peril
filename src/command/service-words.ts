@@ -155,7 +155,9 @@ export function readStandIn(line: string, ctx: ParseContext): Intent | null {
 const HOLD = "(?:(?:stop|stay|lie|lie to|heave to|hold|remain|wait|hold on|keep)(?: (?:here|to|off|off here|where we are|off the cove|the ship|her|still))*(?: and)? )?";
 const UNTIL = "(?:wait|watch and wait|stand by|hold on|stay|stop|lie|lie to|heave to|remain)(?: (?:here|to|off|off here|where we are|off the cove))*";
 const WAIT_LIGHT = new RegExp(`^${LET_US}${HOLD}(?:${UNTIL} )?(?:for|until|till) (?:we (?:see|have|get|sight) |they (?:show|make|give|flash) )?(?:us )?(?:the |their |a |that )?(?:friends' )?${LIGHT}(?: (?:shows?|comes?|appears?|is shown|from (?:the )?shore|ashore|to show|to appear))?$`);
-const WAIT_DARK = new RegExp(`^${LET_US}(?:${UNTIL}) (?:for|until|till) (?:it'?s |it is |it gets |after )?(?:full |quite |fully )?(?:the )?(?:dark|darkness|nightfall|night|sunset|the dark)$`);
+/** "Keep the offing until dark": the master's own words of it. */
+const OFFING = "keep (?:(?:the|our|an|a good) )?offing|keep off(?: (?:the )?(?:land|coast|shore))?|keep out of sight";
+const WAIT_DARK = new RegExp(`^${LET_US}(?:${UNTIL}|${OFFING}) (?:for|until|till) (?:it'?s |it is |it gets |after )?(?:full |quite |fully )?(?:the )?(?:dark|darkness|dusk|nightfall|night|sunset|the dark)$`);
 const WAIT_DAY = new RegExp(`^${LET_US}(?:${UNTIL}) (?:for|until|till) (?:it'?s |it is |it gets )?(?:first )?(?:the )?(?:light|daylight|dawn|daybreak|day|morning|sunrise)$`);
 const WAIT_BOAT = new RegExp(`^${LET_US}(?:${UNTIL}) (?:for|until|till) (?:the |our )?(?:boat|cutter|launch|jolly boat|her|them|they|mr \\S+)(?: (?:to )?(?:come|comes|get|gets|is|are|be|return|returns)(?: (?:back|alongside|in))?)?$`);
 const WAIT_HOUR = new RegExp(`^${LET_US}(?:${UNTIL.replace("(?:wait|", "(?:")}|wait (?:here|to|off|where we are|off the cove)(?: (?:here|off the cove))*) (?:until|till) (.+)$`);
@@ -180,7 +182,7 @@ export function waitValues(said: string): Extract<Intent, { kind: "wait-for" }> 
   if (/\b(?:boat|cutter|launch|lisle)\b/.test(said)) return { kind: "wait-for", what: "boat" };
   if (/\b(?:daylight|dawn|daybreak|sunrise|morning|first light)\b/.test(said)) return { kind: "wait-for", what: "daylight" };
   if (/\b(?:lights?|lantern|signal|flash(?:es)?)\b/.test(said)) return { kind: "wait-for", what: "light" };
-  if (/\b(?:dark|darkness|nightfall|sunset)\b/.test(said)) return { kind: "wait-for", what: "dark" };
+  if (/\b(?:dark|darkness|dusk|nightfall|sunset)\b/.test(said)) return { kind: "wait-for", what: "dark" };
   const hour = /\b(?:until|till|at|to) ((?:(?:half past|a? ?quarter (?:past|to)) )?(?:\d{1,2}|\d{4}|noon|midnight)(?: o'?clock)?)\b/.exec(said)?.[1];
   return hour ? { kind: "wait-for", what: "hour", at: hour } : null;
 }

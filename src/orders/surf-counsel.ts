@@ -153,7 +153,8 @@ export function counselUnanswered(world: World): boolean {
   return !!sv?.surfTold && unanswered(world, sv);
 }
 
-const unanswered = (world: World, sv: Service): boolean => tooHard(world, sv) && !sv.risked;
+/** He has said to risk her, or has shown the friends two lights for tomorrow night: either is his answer. */
+const unanswered = (world: World, sv: Service): boolean => tooHard(world, sv) && !sv.risked && !toldTomorrow(world);
 
 /**
  * The boat ordered in on a night too rough for her, and the question not answered: he asks it first, and "risk it"

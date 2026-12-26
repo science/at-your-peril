@@ -235,6 +235,8 @@ export interface Session {
   /** What she lies to and waits for by the captain's order (T218): an officer's question on the way answered, the wait goes on. */
   waitingFor?: Extract<Intent, { kind: "wait-for" }>;
   waitUntil?: number;
+  /** What is to be done when it has come: "wait until dark, then make for the cove". */
+  waitThen?: Directive;
   /** The officers' names in this game and who has spoken yet (T49); null in a level that names none. Every line handed out is named here. */
   naming: Naming | null;
 }
@@ -824,10 +826,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       const called = world.officers.inquiry.kind === "call-offered" && answer === "yes";
       const said = answerOfficer(s, answer);
       if (called) return said; // the wait is begun, and goes on past a question on the way
-      if (!waiting || s.dayEnded || world.officers.inquiry || (answer === "yes" && helm && !WAITS_ON.has(helm.kind))) { delete s.waitingFor; return said; }
-      return [...said, ...waitFor(s, waiting, true)];
+      if (!waiting || s.dayEnded || world.officers.inquiry || (answer === "yes" && helm && !WAITS_ON.has(helm.kind))) { delete s.waitingFor; delete s.waitThen; return said; }
+      return [...said, ...thenDone(s, waiting, waitFor(s, waiting, true))];
     }
     delete s.waitingFor;
+    delete s.waitThen;
     // A question that lapsed before it was answered: the officer who asked says there is no need now.
     const lapsed = s.lastAsked && !world.officers.inquiry && !asked && world.t - s.lastAsked.t <= LAPSED_S ? s.lastAsked : null;
     if (lapsed && replyOffline(text)) {
@@ -980,7 +983,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     }
     const directive = others ?? reply.directive;
     // "Wait for the light" (T218): she lies to, and time runs on to it.
-    if (directive.intent.kind === "wait-for" && !directive.then) { note(s, { kind: "order" }); return [...deckSaid, ...waitFor(s, directive.intent)]; }
+    if (directive.intent.kind === "wait-for") {
+      note(s, { kind: "order" });
+      if (directive.then) s.waitThen = directive.then;
+      return [...deckSaid, ...thenDone(s, directive.intent, waitFor(s, directive.intent))];
+    }
     const compiled = compileDirective(world, directive);
     if ("error" in compiled) { note(s, { kind: "refused" }); return [...deckSaid, spoken(FIRST_LIEUTENANT_REFUSALS.has(compiled.error) ? "first-lieutenant" : "master", compiled.error)]; }
     if ("offered" in compiled) { note(s, { kind: "refused" }); return [...deckSaid, `${ROLE_NAMES[world.officers.inquiry!.role]}: ${inquiryWords(world.officers.inquiry!, world)}`]; }
@@ -1965,6 +1972,8 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean, qui
 /** The time named by "call me at ..." or "wait until ..." (J7 5), or null if the line is neither. */
 function callWords(cmd: string, rest: string[]): string | null {
   // "Wait until dark", "wait until we see the light" are orders to lie to and wait (T218), read by the parser.
+  // So too with an order to follow: "wait until half past five, then make for the cove".
+  if (cmd === "wait" && rest.slice(1).includes("then")) return null;
   if (cmd === "wait" && (rest[0] === "until" || rest[0] === "till") && rest.length > 1) return readWait(normalise([cmd, ...rest].join(" ")).text) ? null : rest.slice(1).join(" ");
   if (cmd === "call" && rest[0] === "me" && rest[1] === "at" && rest.length > 2) return rest.slice(2).join(" ");
   return null;
@@ -2011,10 +2020,44 @@ function waitFor(s: Session, w: Extract<Intent, { kind: "wait-for" }>, again = f
   // The hour come round while a question stood: the wait is over, not a day longer.
   if (w.what === "hour") { s.waitUntil ??= world.t + secondsUntil(world.t, w.at!)!; if (again && world.t >= s.waitUntil - 1) return out; return [...out, ...callAt(s, w.at!)]; }
   if (w.what === "boat") return [...out, ...compress(s, NEXT_LIMIT, true)];
-  const say = w.what === "light" ? "we'll lie here and watch for their light. I'll call you the moment it shows, or for anything in your night orders" : `we'll lie here till ${w.what === "dark" ? "it's dark" : "daylight"}`;
+  const say = w.what === "light" ? "we'll lie here and watch for their light. I'll call you the moment it shows, or for anything in your night orders" : `we'll lie here till ${w.what === "dark" ? "it's dark" : "daylight"}${thenWords(s)}`;
   if (!again) out.push(spoken("officer-of-the-watch", `Aye aye, sir: ${say}.`));
   const was = dark();
   return [...out, ...compress(s, w.what === "light" ? NEXT_LIMIT : 86_400, false, w.what === "light" ? "light" : true, w.what === "light" ? undefined : () => dark() !== was)];
+}
+
+/** Whether what was waited for has come. */
+function waitedOut(s: Session, w: Extract<Intent, { kind: "wait-for" }>): boolean {
+  const world = s.clock.world;
+  switch (w.what) {
+    case "dark": return !!world.sky?.dark;
+    case "daylight": return !world.sky?.dark;
+    case "light": return (world.lanterns ?? []).some((l) => l.watch?.reported !== undefined);
+    case "boat": return !errandBoat(world);
+    case "hour": return s.waitUntil !== undefined && world.t >= s.waitUntil - 1;
+  }
+}
+
+/** The rest of the line, as the officer of the watch says it over: ", and then make for the cove". */
+function thenWords(s: Session): string {
+  const c = s.waitThen && !deckActs(s.waitThen).acts.length ? compileDirective(s.clock.world, s.waitThen) : null;
+  return c && "specs" in c && c.specs.length ? `, and then ${c.specs.map((x) => describeOrder(x)).join(", then ")}` : "";
+}
+
+/** The order after the wait, carried out once what was waited for has come; broken off by a report, he is reminded of it; a question open, it is kept for the answer. */
+function thenDone(s: Session, w: Extract<Intent, { kind: "wait-for" }>, lines: string[]): string[] {
+  const d = s.waitThen, world = s.clock.world;
+  if (!d || (world.officers.inquiry && !waitedOut(s, w))) return lines;
+  const words = thenWords(s).replace(/^, and then /, "");
+  delete s.waitThen;
+  if (s.dayEnded) return lines;
+  if (!waitedOut(s, w)) return words ? [...lines, spoken("officer-of-the-watch", `You'd have had us ${words} after that, sir. Give the word when you're ready.`)] : lines;
+  const { acts, rest } = deckActs(d), out = acts.flatMap((a) => carryOutDeck(world, a));
+  const c = rest ? compileDirective(world, rest) : null;
+  if (c && "specs" in c) out.push(spoken(orderSpeaker(c.specs[0]!), issueAndAcknowledge(world, c.specs)));
+  else if (c && "error" in c) out.push(spoken("master", c.error));
+  resume(s.clock);
+  return [...lines, ...out];
 }
 
 /** An officer's proposals that leave her lying where she waits. */
