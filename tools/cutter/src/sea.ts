@@ -63,7 +63,7 @@ export function makeWater(sky: { low: THREE.Color; high: THREE.Color }): Water {
         // A wall of water stands dark against the sky behind it; its thin top lets a little of that sky through.
         vec3 c = mix(vec3(0.012, 0.022, 0.034), sky, 0.10 + 0.80 * grazing);
         c *= mix(1.0, 0.30, smoothstep(0.04, 0.32, length(slope)) * smoothstep(2.0, 7.0, far));
-        c *= mix(1.0, 0.62, smoothstep(0.45, 0.95, crest));
+        c *= mix(1.0, 0.50, smoothstep(0.35, 0.95, crest));
         float broken = noise(q * vec2(1.1, 1.5) + vec2(0.0, t * 0.25)) * 0.6 + noise(q * 4.1 - t * 0.3) * 0.4;
         float white = clamp(roller * (0.75 + 0.5 * broken), 0.0, 1.0);
         // About to break, it feathers along the top.
@@ -73,7 +73,7 @@ export function makeWater(sky: { low: THREE.Color; high: THREE.Color }): Water {
         white = max(white, smoothstep(2.0, -1.0, at.z) * smoothstep(0.03, 0.10, at.y) * 0.5 * broken);
         c = mix(c, vec3(0.50, 0.59, 0.63) * (0.62 + 0.45 * noise(q * 2.6 + vec2(t * 0.4, -t * 0.7))) * mix(0.75, 1.0, smoothstep(1.0, 8.0, far)), white);
         // What is far off goes into the dark.
-        c = mix(c, low * 0.8, smoothstep(70.0, 230.0, far) * (1.0 - 0.55 * white));
+        c = mix(c, low * 0.8, smoothstep(70.0, 230.0, far) * (1.0 - 0.55 * white) * (1.0 - 0.75 * smoothstep(0.3, 0.9, crest)));
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`,

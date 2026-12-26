@@ -98,6 +98,12 @@ describe("a sea coming up astern (The Lifeboat, 1855: 'running from a sea instea
     expect(lies(0.25, 20).over).toBeNull();
     expect(lies(0.25, 20).water).toBeLessThan(20);
   });
+  it("lays her on her bilge in water to a man's knee, however many come, and does not roll her over there: the sand is under her", () => {
+    const s = startSeas(Array.from({ length: 14 }, (_, i) => ({ at: i * 5, height: 1.25, angle: 0, heavy: true }))), b = launch(3, 0, Math.PI / 2);
+    b.water = 200;
+    for (let t = 0; t < 110; t += DT) { stepSeas(s, DT); stepBoat(b, s, { helm: 0, along: 0, hands: true }, DT); }
+    expect(b.over).not.toBe("rolled over");
+  });
   it("comes aboard over the square stern of a boat that lies for it, and less over the bow", () => {
     const lies = (heading: number): Boat => meets(1.0, { x: 62, heading }, () => ({ stroke: "oars", helm: 0 })).b;
     expect(lies(0).water).toBeGreaterThan(20);

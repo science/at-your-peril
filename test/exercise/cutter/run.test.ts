@@ -47,6 +47,11 @@ describe("a run with the cutter", () => {
     expect(r.finish).toBe("off");
     expect(["dry", "wet", "seen"]).toContain(reckon(r).degree);
   });
+  it("counts the big ones as they go by outside the break, and says when he sees nothing behind the last", () => {
+    const r = play("heavy", 3, "careful"), brand = r.said.filter((s) => s.who === "Brand").map((s) => s.words);
+    expect(brand).toContain("That's one, sir.");
+    expect(brand.some((w) => /nothing behind it/.test(w))).toBe(true);
+  });
   it("washes the bag out of the abbé's hand if a sea catches him, and leaves the officer to say what is to be done", () => {
     const r = aground(5);
     for (const id of ["count", "corlay"]) { give(r, "over"); expect(r.going!.id).toBe(id); until(r, (o) => o.going === null); }
@@ -71,7 +76,8 @@ describe("the scripted officers (scripts/cutter.ts prints them over many seeds)"
   const lost = (rs: Run[]): number => rs.filter((r) => r.boat.over).length, well = (rs: Run[]): number => rs.filter((r) => !r.boat.over && ashoreCount(r) === 4 && r.hurt.length === 0 && r.bag !== "lost" && r.seen === null).length;
   it("a careless one in a heavy sea comes to grief, and hardly ever does so in an easy one", () => {
     const heavy = all("heavy", "careless");
-    expect(lost(heavy)).toBeGreaterThanOrEqual(4);
+    expect(lost(heavy)).toBeGreaterThanOrEqual(3);
+    expect(heavy.filter((r) => r.boat.over || r.hurt.length > 0 || r.bag === "lost" || ashoreCount(r) < 4).length).toBeGreaterThanOrEqual(7);
     expect(well(heavy)).toBeLessThanOrEqual(1);
     expect(lost(all("easy", "careless"))).toBeLessThanOrEqual(1);
   });

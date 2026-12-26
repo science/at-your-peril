@@ -47,7 +47,7 @@ export interface Run {
   grounded: number | null; shoving: number; left: boolean;
   kedge: { x: number; y: number; length: number; end: 1 | -1; weighing: number } | null; kedges: number; cut: boolean;
   hurt: { how: string; t: number }[]; drowned: number; struck: { t: number; x: number }[];
-  blows: Blow[]; meeting: { n: number; blow: Blow; from: number; had: number }[]; called: number[];
+  blows: Blow[]; meeting: { n: number; blow: Blow; from: number; had: number }[]; called: number[]; /** The big ones Brand has counted by her in this set, and the last he counted. */ count: number; counted: number;
   track: { x: number; y: number; heading: number; t: number }[];
   said: Said[]; told: string[]; finish: Finish | null; /** `landing`: the most water in her while any of the passengers sat in it. */ worst: { slew: number; water: number; landing: number };
 }
@@ -69,7 +69,7 @@ export function startRun(sea: SeaName, seed: number): Run {
     noticed: 0, seen: null, nextShot: 0, helpers: false, hailed: null,
     passengers: PASSENGERS.map((p) => ({ ...p, ashore: false, knocked: false })), going: null,
     bag: "aboard", adrift: 0, fetching: null, soaked: false, grounded: null, shoving: 0, left: false,
-    kedge: null, kedges: 1, cut: false, hurt: [], drowned: 0, struck: [], blows: [], meeting: [], called: [], track: [], said: [], told: [], finish: null,
+    kedge: null, kedges: 1, cut: false, hurt: [], drowned: 0, struck: [], blows: [], meeting: [], called: [], count: 0, counted: -1, track: [], said: [], told: [], finish: null,
     worst: { slew: 0, water: 0, landing: 0 },
   };
   say(r, "Brand", "There's their two lights, sir, one above the other. In one, they lead us in clear of the rocks.");
@@ -177,7 +177,7 @@ export function stepRun(r: Run, input: Input, dt = STEP): void {
   r.worst.water = Math.max(r.worst.water, b.water);
   if (b.passengers > 0) r.worst.landing = Math.max(r.worst.landing, b.water);
   if (r.track.length === 0 || r.t - r.track.at(-1)!.t >= 1) r.track.push({ x: b.x, y: b.y, heading: b.heading, t: r.t });
-  theSeas(r); theRocks(r); thePatrol(r, dt); theStages(r); theLanding(r); theEnd(r);
+  theSeas(r); theCount(r); theRocks(r); thePatrol(r, dt); theStages(r); theLanding(r); theEnd(r);
 }
 
 /** The kedge's line: veered while she backs in, held while they lie on their oars, and hauled in with the oars when they pull to it. */
@@ -290,6 +290,23 @@ function thePatrol(r: Run, dt: number): void {
   }
 }
 
+const FAR = 110, TALLY = ["That's one, sir.", "Two.", "Three.", "Four.", "Five.", "Six."] as const;
+/** While they lie waiting, outside the break or inside of it, Brand counts the big ones as they go by, and says when he can see no other behind. A sea farther off than he can see may still be coming. */
+function theCount(r: Run): void {
+  const b = r.boat;
+  if (r.stage !== "break" && !(r.stage === "out" && b.x < r.outer * 0.75)) return;
+  for (const c of r.seas.crests) {
+    if (!c.heavy || c.n <= r.counted || c.x > b.x - 6) continue;
+    if (c.x < b.x - 30) { r.counted = c.n; continue; }
+    r.count = r.counted >= 0 && r.seas.crests.some((o) => o.n === c.n - 1 && !o.heavy) ? 1 : r.count + 1;
+    r.counted = c.n;
+    const more = r.seas.crests.some((o) => o.heavy && o.x > b.x && o.x < b.x + FAR), words = TALLY[Math.min(5, r.count - 1)]!;
+    // One by itself is not a set, and he has told them they come three or more together.
+    if (!more && r.count === 1) { say(r, "Brand", "That's one by itself, sir. I'd wait for a set of them."); continue; }
+    say(r, "Brand", more ? words : `${words.replace(", sir.", ".")} And I see nothing behind it, sir.`, !more);
+  }
+}
+
 function theStages(r: Run): void {
   const b = r.boat;
   if (r.stage === "lights" && r.t > 7) {
@@ -304,6 +321,7 @@ function theStages(r: Run): void {
     say(r, "Brand", "They come three, four or five big ones together, sir, and then a smooth. We'd best lie here and count them.");
   }
   if (r.stage === "break" && !r.left && b.x < r.outer + 10 && (b.stroke === "oars" || b.stroke === "back") && !bowToSea(b)) once(r, `down${Math.floor(r.t / 25)}`, "Brand", "They're setting us down into the break, sir. Shall we back her off a little?");
+  if (r.stage === "break" && !r.left && b.x > r.outer + 27 && b.vx > -0.4 && r.t > r.patrol.until) once(r, `far${Math.floor(r.t / 40)}`, "Brand", "We're a long way off, sir. We'd use up the half of a smooth before we were in it.");
   if (r.stage === "break" && b.x < r.outer - 2) { r.stage = "in"; once(r, "in", "Brand", bowToSea(b) ? "We're in it, sir. Back her down, and pull up to the big ones." : "We're in it, sir. Keep her stern square to them."); }
   if (r.stage === "in" && b.x > r.outer + 12 && r.grounded === null) r.stage = "break";
   if (r.stage === "out" && r.outer > 40 && b.x > r.outer * 0.42 && r.seas.crests.some((c) => c.heavy && !c.broken && c.x > b.x && c.x < b.x + 110)) once(r, "smooth", "Brand", "There's a set coming, sir. If we lie here inside of it, it spends itself before it comes to us. Then pull, in the smooth.");

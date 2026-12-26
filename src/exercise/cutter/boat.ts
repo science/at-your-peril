@@ -151,7 +151,9 @@ export function stepBoat(b: Boat, seas: Seas, d: Drive, dt: number): void {
   const slews = right - mid.right, trip = -0.38 * slews * Math.abs(slews) * (0.4 + 0.9 * mid.s.broken) * Math.min(1, Math.max(0.15, mid.s.up / 0.7));
   const list = Math.atan(mid.downRight) + trip, free = b.water / 1500;
   const from = b.heel, righting = from * (1 - Math.min(1.4, (from / (VANISHES * (1 - 0.35 * Math.min(1, free)))) ** 2)) * (1 - 0.35 * Math.min(1, free));
-  b.heeling += (9 * (list - righting) - 2 * b.heeling) * dt; b.heel += b.heeling * dt;
+  // In shoal water she lies over till her bilge is on the sand, and no further.
+  const bilge = depthOff(b.x) + mid.s.up < 0.7 ? 5 * Math.sign(b.heel) * Math.max(0, Math.abs(b.heel) - 0.45) : 0;
+  b.heeling += (9 * (list - righting - bilge) - 2 * b.heeling) * dt; b.heel += b.heeling * dt;
 
   // What comes aboard: over the end that faces the sea when it stands higher there than she has risen, and over the gunwale when she lies down to it.
   const low = 0.0002 * b.water;

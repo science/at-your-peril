@@ -23,6 +23,10 @@ function capsize(r: Run): { cause: string; another: string } {
   const w = worstBlow(r), out = r.left, deg = (d: number): string => (d > 70 ? "nearly beam-on" : d > 40 ? "half across it" : "a little across it");
   if (r.finish === "lost on the rocks") return { cause: "She was put upon the rocks three times, and the third opened her.", another: "Another time I should keep the two lights in one, and lay her head up against the set to do it." };
   if (!w) return { cause: "She filled under us by degrees.", another: "Another time I should have them bail sooner." };
+  if (r.stage === "done" && r.grounded !== null && !out) return {
+    cause: "She lay across the sea on the sand, where we had put her ashore, and they came in over her side one after another till she was full and could not be moved.",
+    another: "Another time I should have the men walk her round, end on, before anybody thought of the passengers.",
+  };
   const sea = `a sea of ${feetHigh(w.height)}`;
   if (!out && w.ran > 0.8 && w.seaward === "stern") {
     const pulled = w.stroke === "pull hard" || w.stroke === "give way";
