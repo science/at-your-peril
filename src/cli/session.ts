@@ -56,7 +56,7 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
 import { captainDown, holdLieutenant, RUNNER_S } from "../orders/wounded.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
-import { levelAim, noteCaptain, stepForNext } from "../orders/level-orders.ts";
+import { levelAim, noteCaptain, orderedPlace, stepForNext } from "../orders/level-orders.ts";
 import { orderBookOf, type Told } from "../orders/order-book.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
@@ -1995,6 +1995,8 @@ function callWords(cmd: string, rest: string[]): string | null {
   // "Wait until dark", "wait until we see the light" are orders to lie to and wait (T218), read by the parser.
   // So too with an order to follow: "wait until half past five, then make for the cove".
   if (cmd === "wait" && rest.slice(1).includes("then")) return null;
+  // "Wait until we are off the cove": a place to come to, and no hour.
+  if (cmd === "wait" && /^(?:until|till) (?:we|we're|she|she's) /.test(rest.join(" "))) return null;
   if (cmd === "wait" && (rest[0] === "until" || rest[0] === "till") && rest.length > 1) return readWait(normalise([cmd, ...rest].join(" ")).text) ? null : rest.slice(1).join(" ");
   if (cmd === "call" && rest[0] === "me" && rest[1] === "at" && rest.length > 2) return rest.slice(2).join(" ");
   return null;
@@ -2036,12 +2038,14 @@ function waitFor(s: Session, w: Extract<Intent, { kind: "wait-for" }>, again = f
   const out: string[] = [];
   if (!world.officers.inquiry || world.officers.inquiry.kind === "call-offered" || !questionCannotWait(world.officers.inquiry.kind)) closeInquiry(world);
   const m = v.crew.manoeuvre;
+  // On her way to the cove, where the light is to be seen, she goes on to it and waits there (a playtest, 2026-12-26: hove to two miles and a half off, she drifted out to five).
+  const to = w.what === "light" && !w.here && v.order?.status === "active" && v.order.spec.kind === "make-for" ? orderedPlace(world, v.order.spec.target) : null;
   // Hove to off the place already, she is the master's to keep there (keep-off.ts): an order to heave to would leave her to the stream.
-  if (m?.kind !== "heave-to" && !world.keepOff && !v.crew.moored && !v.ship.aground) out.push(spoken("master", issueAndAcknowledge(world, [{ kind: "heave-to" }])));
+  if (!to && m?.kind !== "heave-to" && !world.keepOff && !v.crew.moored && !v.ship.aground) out.push(spoken("master", issueAndAcknowledge(world, [{ kind: "heave-to" }])));
   // The hour come round while a question stood: the wait is over, not a day longer.
   if (w.what === "hour") { s.waitUntil ??= world.t + secondsUntil(world.t, w.at!)!; if (again && world.t >= s.waitUntil - 1) return out; return [...out, ...callAt(s, w.at!)]; }
   if (w.what === "boat") return [...out, ...compress(s, NEXT_LIMIT, true)];
-  const say = w.what === "light" ? "we'll lie here and watch for their light. I'll call you the moment it shows, or for anything in your night orders" : `we'll lie here till ${w.what === "dark" ? "it's dark" : "daylight"}${thenWords(s)}`;
+  const say = w.what === "light" ? `we'll ${to ? `go on for ${to.name}` : "lie here"}, and watch for their light. I'll call you the moment it shows, or for anything in your night orders` : `we'll lie here till ${w.what === "dark" ? "it's dark" : "daylight"}${thenWords(s)}`;
   if (!again) out.push(spoken("officer-of-the-watch", `Aye aye, sir: ${say}.`));
   const was = dark();
   return [...out, ...compress(s, w.what === "light" ? NEXT_LIMIT : 86_400, false, w.what === "light" ? "light" : true, w.what === "light" ? undefined : () => dark() !== was)];

@@ -56,7 +56,7 @@ export type Intent =
   /** "Take us in closer" (T218): nearer the place the orders name, by half what is left, as near as the master will lie. */
   | { kind: "stand-in" }
   /** "Wait for the light" (T218): she lies to, and time runs on to it; `at` with "hour", as said. */
-  | { kind: "wait-for"; what: "light" | "dark" | "daylight" | "boat" | "hour"; at?: string }
+  | { kind: "wait-for"; what: "light" | "dark" | "daylight" | "boat" | "hour"; at?: string; /** Said to wait where she is, and not on the way to the place where the light will show. */ here?: true }
   | { kind: "make-sail"; preset: string }
   /** "Make all sail she can carry": a standing order; the master keeps the sail he judges best set. */
   | { kind: "carry-sail" }

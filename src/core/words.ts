@@ -45,7 +45,7 @@ export function withinWords(m: number): string {
   if (m <= 2 * (NAUTICAL_MILE / 10)) return "a cable or two";
   const nm = m / NAUTICAL_MILE;
   if (nm <= 0.6) return "half a mile";
-  if (nm <= 1.2) return "a mile";
+  if (nm < 1.25) return "a mile";
   const h = Math.round(nm * 2) / 2, whole = Math.floor(h);
   if (h === 1.5) return "a mile and a half";
   return h > whole ? `${numberWords(whole)} and a half miles` : `${numberWords(whole)} miles`;

@@ -1633,6 +1633,13 @@ function readRepair(said: string): DeckIntent | null {
   return null;
 }
 
+/** On a night's service: the boat pulls with muffled oars whether it is said or not, and "for them" is what she is always sent for. */
+function plainBoat(said: string, ctx: ParseContext): string {
+  if (!ctx.service) return said;
+  const plain = said.replace(/ (?:(?:and )?(?:with )?(?:her |their )?(?:oars|rowlocks) muffled|(?:and )?with muffled oars|and muffle (?:her |their )?oars)$/, "");
+  return ctx.service === "take-off" ? plain.replace(/^(send (?:in )?(?:\w+ )?(?:cutter|launch|boat)(?: in| ashore)?) for (?:them|passengers|our people)$/, "$1") : plain;
+}
+
 /** An order on deck that accounts for every word of the clause, or null. */
 export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const asked = readMakeOf(text, ctx);
@@ -1640,7 +1647,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   // "What sail is she carrying?" is hers only with a vessel in hand (T82: it was answered of our cutter, the last sighted); else our own.
   const sail = readMakeOf(text, ctx, SAIL_OF_FRAMES, false);
   if (sail) return { kind: "make-of", vessel: sail, sail: true };
-  const words = wordsOf(text), said = words.join(" ");
+  const words = wordsOf(text), said = plainBoat(words.join(" "), ctx);
   const home = readMakePort(said, ctx) ?? readGlassAloft(said);
   if (home) return home;
   if (ANOTHER_NIGHT.some((f) => f.test(said))) return { kind: "another-night" };

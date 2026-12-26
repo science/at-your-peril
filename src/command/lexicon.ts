@@ -755,7 +755,7 @@ const FRAMES: Frame[] = [
     verb: "ask",
     phrases: ["what is the weather", "what's the weather", "what is the weather like", "what's the weather like", "how is the weather", "how's the weather", "what is the weather doing",
       "what's the weather doing", "what is the wind", "what's the wind", "what is the wind doing", "what's the wind doing", "where is the wind", "how is the wind", "how's the wind", "what wind have we", "is there a storm coming", "is a storm coming",
-      "which way does the wind blow", "which way is the wind", "which way is the wind blowing", "where is the wind blowing from", "what will the weather do", "what will the weather do tonight", "what is the weather going to do tonight", "will the weather hold"],
+      "which way does the wind blow", "which way is the wind", "which way is the wind blowing", "where is the wind blowing from", "what will the weather do", "what will the weather do tonight", "what is the weather going to do tonight", "what is the weather going to do", "what's the weather going to do", "what's the weather going to do tonight", "will the weather hold"],
     read: nothing({ kind: "ask", about: "weather" }),
   },
   {

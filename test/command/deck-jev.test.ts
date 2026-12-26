@@ -386,7 +386,7 @@ describe("a word in the line settles what Jev had wrong (the re-record of 2026-1
     ["what are the breakers doing", "ask_work", { kind: "ask", about: "surf" }],
     ["have those people on the beach made themselves known yet", "ask_party", { kind: "ask", about: "light" }],
     ["hail the hoy, tell her master to strike or we fire", "ask_struck", { kind: "hail-boat", vessel: "hoy", strike: true }],
-    ["bide here till that lantern shows itself", "wait_for", { kind: "wait-for", what: "light" }],
+    ["bide here till that lantern shows itself", "wait_for", { kind: "wait-for", what: "light", here: true }],
     ["we'll hang about for Mr Lisle and the cutter", "wait_for", { kind: "wait-for", what: "boat" }],
     ["run in the starboard side's guns", "run_in_guns", { kind: "guns", work: "run-in", side: "starboard" }],
     ["get a buoy on that cable", "buoy_cable", { kind: "anchor", what: "buoy" }],

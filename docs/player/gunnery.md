@@ -701,7 +701,8 @@ and if its sill goes under at the bottom of her roll it cannot be opened:
   starboard battery are in."
 - A gun already run out through a port that goes under is run in and the port shut. You are told
   once, when it begins.
-- When the port is clear again, the gun is run out again of its own accord.
+- When the port is clear again, the gun is run out again of its own accord. In gusts this may happen
+  many times: you are told that the guns are out when she has been steady for a minute and a half.
 
 Apollo's upper-deck port sills stand seven and a half feet (2.3 m) above the water, so they go
 under at about 21 degrees of heel and roll together: under a press of sail with the wind on the

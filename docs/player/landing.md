@@ -208,7 +208,8 @@ These are all understood, among others:
 - **To take her in:** `take us to the cove`, `take us closer`, `turn off the lights`, `stay here`. Told to go closer,
   the master stands in sounding as he goes, and stops where he thinks it no longer safe.
 - **To let time pass:** `wait for the light`, `wait until dark`, `wait for the boat`, `wait until eight o'clock`.
-  The ship lies to, and time runs on until it comes, or until something else wants your attention.
+  The ship lies to, and time runs on until it comes, or until something else wants your attention. Told to wait for
+  the light on her way to the cove, she goes on to the cove and waits there; `wait here for the light` stops her where she is.
 - **To do the business:** `answer the light`, `send the boat`. The boat is hoisted out if she is not in the water yet,
   and goes as soon as she is manned.
 - **To be gone:** `take us home`.

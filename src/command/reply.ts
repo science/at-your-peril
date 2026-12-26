@@ -80,7 +80,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
       && (i.target === undefined || (i.how === "bear" && (mark(i.target) || known(i.target))));
     case "lights": return typeof i.on === "boolean";
     case "wet-sails": return true;
-    case "wait-for": return ["light", "dark", "daylight", "boat", "hour"].includes(i.what) && (i.what === "hour" ? typeof i.at === "string" : i.at === undefined);
+    case "wait-for": return ["light", "dark", "daylight", "boat", "hour"].includes(i.what) && (i.what === "hour" ? typeof i.at === "string" : i.at === undefined) && (i.here === undefined || (i.here === true && i.what === "light"));
     case "lead": return ["keep", "both", "cast", "stop", "deep"].includes(i.what);
     case "night-signal": return ["make", "add", "cask", "slate", "who", "between"].includes(i.what) && (i.target === undefined || (i.what === "between" && (mark(i.target) || known(i.target)))) && (i.guns === undefined || (Number.isInteger(i.guns) && i.guns >= 1 && i.guns <= 9))
       && (i.call === undefined || i.call === "rocket" || i.call === "lanterns") && (i.means === undefined || ["hold", "starboard", "larboard", "bring-to"].includes(i.means));

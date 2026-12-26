@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { landingLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { landingStep } from "../../src/orders/landing-aims.ts";
+import { riskTheBoat } from "../../src/orders/surf-counsel.ts";
 import { ours } from "../../src/orders/world.ts";
 
 /** Darkened off the cove at five in the evening, too far off for their light ever to be seen, the questions of the night's work not put. */
@@ -33,6 +34,20 @@ describe("waiting for a light that does not come", () => {
     p.w.service!.tellTomorrow = true;
     p.w.t = p.light + 1600;
     expect(landingStep(p.w)).toMatchObject({ aim: "Watch for the friends' light, and show them two, for tomorrow night.", remind: expect.stringMatching(/No light yet from the shore, sir/), late: true });
+  });
+
+  it("the two lights agreed to before theirs is due, he is not asked again whether to go in or come back tomorrow (a playtest, 2026-12-26)", () => {
+    const p = farOff();
+    Object.assign(p.w.service!, { surfTold: true, tellTomorrow: true }); p.w.sea.waveHeight = 3;
+    p.w.t = p.light - 1200;
+    const step = landingStep(p.w)!;
+    expect(step.aim).toMatch(/^Close the cove, darkened/); // far off yet: the next thing to do, and no question
+    expect(step.remind ?? "").not.toMatch(/do we go in/);
+    // Risked after all, he shows them no two lights: the boat is going in.
+    const cove = p.w.shorePlaces!.find((x) => x.id === "cove")!, near = { x: cove.x, y: cove.y + 1500 };
+    Object.assign(ours(p.w).ship, near); Object.assign(p.w.reckoned!, near);
+    expect(landingStep(p.w)!.aim).toMatch(/watch for the friends' light, to show them two\.$/);
+    riskTheBoat(p.w); expect(p.w.service).toMatchObject({ risked: true }); expect(p.w.service!.tellTomorrow).toBeUndefined();
   });
 
   it("told again to come back tomorrow, with theirs overdue and not seen, he does not ask to lie there for it again: they are left without a word", () => {

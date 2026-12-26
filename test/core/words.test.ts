@@ -20,6 +20,8 @@ describe("the master's doubt in words (withinWords, shared with the deck page)",
     const { withinWords } = await import("../../src/core/words.ts");
     const NM = 1852;
     expect(withinWords(185)).toBe("a cable or two");
+    // No distance is "one miles" (a playtest, 2026-12-26).
+    for (let m = 0; m < 9000; m += 20) expect(withinWords(m)).not.toMatch(/one miles/);
     expect(withinWords(370)).toBe("a cable or two");
     expect(withinWords(0.5 * NM)).toBe("half a mile");
     expect(withinWords(1.1 * NM)).toBe("a mile");

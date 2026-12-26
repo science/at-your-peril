@@ -11650,6 +11650,27 @@
         "wait until they show the light",
         "wait for the signal"
       ],
+      "jev": [],
+      "model": [],
+      "service": "land"
+    },
+    {
+      "id": "wait-here-for-light",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait here for the light",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "light",
+          "here": true
+        }
+      },
+      "lexicon": [
+        "wait here for the light",
+        "stop here and wait for the light"
+      ],
       "jev": [
         "we'll sit here till that lantern shows itself"
       ],

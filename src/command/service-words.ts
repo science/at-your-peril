@@ -45,7 +45,7 @@ const LIGHT_ASKED = [
 /** Our people for the shore: where they are, who they are, who takes them, how long, and their gold. */
 const PARTY_ASKED = [
   new RegExp(`^(?:where|how|who|what)(?:'s| is| are| about|'re| of)? (?:the |our |their )?${PEOPLE}(?: (?:now|doing|getting on|at))?$`),
-  /^who(?:'s| is| are) (?:going|to go|to be landed|being landed|landing|we landing|they)(?: (?:ashore|in|in the boat|on shore|over the side))?$|^who(?:'s| is)? (?:aboard|on board) (?:to land|for the shore)$|^how many (?:are (?:they|there|going)(?: ashore)?|passengers(?: (?:are there|have we))?)$/,
+  /^who(?:'s| is| are) (?:going|to go|to be landed|being landed|landing|we landing|they)(?: (?:ashore|in|in the boat|on shore|over the side))?$|^who(?:'s| is)? (?:aboard|on board) (?:to land|for the shore)$|^how (?:did|have) (?:they|the passengers|our friends) (?:fare|fared|got? on|get on|done|do)(?: (?:ashore|on shore|in france))?$|^how many (?:are (?:they|there|going)(?: ashore)?|passengers(?: (?:are there|have we))?)$/,
   /^who(?:'s| is| will| shall)? (?:commands?|commanding|in command of|in charge of|takes?|taking|to take|has|be in|goes in|going in|steers?|leads?) (?:the |them |our )?(?:boat|cutter|launch|landing|landing party|in|ashore|passengers)(?: (?:in|ashore))?$/,
   new RegExp(`^(?:are|have|is|did|has) (?:the |our )?(?:${PEOPLE}|they|them|everyone) (?:gone |got |get |been |go |all )*(?:land|landed|ashore|on shore|safe|safely|away|down safe|there|aboard|on board|ready|in the boat|off)(?: (?:ashore|safely|safe|yet|all right|now))*$`),
   /^(?:how long|what time|when|how soon) (?:will|would|does|do|should|to|for)(?: it| the boat| the cutter| they| them| the passengers| the party)? ?(?:take|be)?(?: (?:it|them|the boat|the cutter|the passengers|us|mr \S+))? ?(?:to )?(?:get|reach|pull|row|land|go|be|come)(?: (?:them|in|ashore|there|back|to|the|shore|beach|cove|landed|on shore|to the boat))*$/,
@@ -113,7 +113,9 @@ const SURF_ASKED = [
 ];
 
 /** A question of the service, or null. */
-export function readServiceAsk(said: string, ctx: ParseContext): Intent | null {
+export function readServiceAsk(line: string, ctx: ParseContext): Intent | null {
+  // "Renouf, will the surf go down?": whoever it is asked of, it is answered by the man who knows.
+  const said = ctx.service ? line.replace(/^(?:renouf|pilot|master|lieutenant|mr \S+) (?=(?:will|would|is|are|what|what's|how|when|where|which|can|could|do|does) )/, "") : line;
   if (HOW_FAR_OUT.test(said)) return { kind: "ask", about: "bearing", of: ctx.marks.find((m) => m.place)?.id ?? "land" };
   if (ctx.service && any(BOAT_OUT, said) && !SAFE.test(said)) return { kind: "ask", about: "surf", of: "boat" };
   if (/^will (?:the )?(?:weather|wind) /.test(said) && any(SURF_ASKED, said)) return { kind: "ask", about: "weather" };
@@ -145,6 +147,9 @@ const STAND_IN = [
 /** "Take us to the cove": the place named among the level's own. */
 const TAKE_TO = new RegExp(`^${LET_US}(?:take|bring|get|sail|go|lay|run|carry|steer|head)(?: (?:us|her|the ship|ship))?(?: in)? (?:to|toward|towards|up to|over to|for|off|in to) (?:the )?(.+)$`);
 
+/** The passage he is on, told to go on with it: "keep on for the cove", "close the cove", "no, carry on to the cove", "wait until we are off the cove". */
+const GO_ON_TO = new RegExp(`^(?:no )?${LET_US}(?:(?:keep|carry|go|hold|press|stand|run|sail) on|keep going|continue|proceed|close|approach|(?:wait|carry on|go on|run on) (?:until|till) (?:we are|we're|we get|we come|she is|she's|she gets))(?: (?:to|toward|towards|for|with|up to|off|at|near|close to))? (?:the )?(.+)$`);
+
 const OFF_PLACE = new RegExp(`^${LET_US}(?:take|bring|get|sail|go|lay|run|carry|lie|lie to|heave to|stop|stand|stand in|hold|keep|put)(?: (?:us|her|the ship|ship))?(?: in)?(?: to| at)? (?=.* (?:off|from|of) )`);
 
 export function readStandIn(line: string, ctx: ParseContext): Intent | null {
@@ -158,7 +163,7 @@ export function readStandIn(line: string, ctx: ParseContext): Intent | null {
   if (any(STAND_IN, said)) return { kind: "stand-in" };
   // "Take us a mile off the cove", "lie a mile north of it": the point made for, and lain at.
   if (OFF_PLACE.test(said)) { const off = findOffPlace(said.replace(OFF_PLACE, ""), ctx); if (off && ctx.marks.find((m) => m.id === off.target)?.place) return { kind: "make-for", ...off }; }
-  const to = TAKE_TO.exec(said)?.[1];
+  const to = (TAKE_TO.exec(said) ?? GO_ON_TO.exec(said))?.[1];
   const place = to ? ctx.marks.find((m) => m.place && m.name.toLowerCase().replace(/^the /, "") === to) : undefined;
   return place ? { kind: "make-for", target: place.id } : null;
 }
@@ -173,11 +178,14 @@ const WAIT_DAY = new RegExp(`^${LET_US}(?:${UNTIL}) (?:for|until|till) (?:it'?s 
 const WAIT_BOAT = new RegExp(`^${LET_US}(?:${UNTIL}) (?:for|until|till) (?:the |our )?(?:boat|cutter|launch|jolly boat|her|them|they|mr \\S+)(?: (?:to )?(?:come|comes|get|gets|is|are|be|return|returns)(?: (?:back|alongside|in))?)?$`);
 const WAIT_HOUR = new RegExp(`^${LET_US}(?:${UNTIL.replace("(?:wait|", "(?:")}|wait (?:here|to|off|where we are|off the cove)(?: (?:here|off the cove))*) (?:until|till) (.+)$`);
 
+/** "Wait here", "stop and wait", "lie to till": where she is, though she were on her way to the place itself. */
+const hereToo = (said: string): { here?: true } => (/\b(?:here|stop|stay|sit|lie|lying|heave|hold|remain|anchor|still|where we are)\b/.test(said) ? { here: true } : {});
+
 /** "Wait for the light", "wait until dark", "wait here until half past five": the ship lies to, and time runs on to it. */
 export function readWait(said: string): Intent | null {
   if (/^first light$/.test(said)) return null;
   if (WAIT_DAY.test(said) && !/\b(?:for|until|till) (?:the )?light$/.test(said)) return { kind: "wait-for", what: "daylight" };
-  if (WAIT_LIGHT.test(said)) return { kind: "wait-for", what: "light" };
+  if (WAIT_LIGHT.test(said)) return { kind: "wait-for", what: "light", ...hereToo(said) };
   if (WAIT_DARK.test(said)) return { kind: "wait-for", what: "dark" };
   if (WAIT_BOAT.test(said)) return { kind: "wait-for", what: "boat" };
   const at = WAIT_HOUR.exec(said)?.[1];
@@ -192,7 +200,7 @@ export function waitValues(said: string): Extract<Intent, { kind: "wait-for" }> 
   if (read?.kind === "wait-for") return read;
   if (/\b(?:boat|cutter|launch|lisle)\b/.test(said)) return { kind: "wait-for", what: "boat" };
   if (/\b(?:daylight|dawn|daybreak|sunrise|morning|first light)\b/.test(said)) return { kind: "wait-for", what: "daylight" };
-  if (/\b(?:lights?|lantern|signal|flash(?:es)?)\b/.test(said)) return { kind: "wait-for", what: "light" };
+  if (/\b(?:lights?|lantern|signal|flash(?:es)?)\b/.test(said)) return { kind: "wait-for", what: "light", ...hereToo(said) };
   if (/\b(?:dark|darkness|dusk|nightfall|sunset)\b/.test(said)) return { kind: "wait-for", what: "dark" };
   const hour = /\b(?:until|till|at|to) ((?:(?:half past|a? ?quarter (?:past|to)) )?(?:\d{1,2}|\d{4}|noon|midnight)(?: o'?clock)?)\b/.exec(said)?.[1];
   return hour ? { kind: "wait-for", what: "hour", at: hour } : null;

@@ -120,7 +120,7 @@ export function landingStep(world: World): LevelStep | null {
   }
   // Lying off already, darkened and within two miles by the reckoning: nothing to remind him of until the light is due.
   if (lyingOff(world, cove)) {
-    return { aim: `Lie off the cove, darkened, until ${when}, and watch for the friends' light.` };
+    return { aim: `Lie off the cove, darkened, until ${when}, and watch for the friends' light${world.service?.tellTomorrow ? ", to show them two" : ""}.` };
   }
   return { aim: `Close the cove, darkened, by ${when}, when the friends' light should show.`, remind: `The cove bears ${where}, sir. We should be off it, darkened, by ${light.hour}, when their light should show.${closeItWords(world, cove)}` };
 }

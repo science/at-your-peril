@@ -1609,9 +1609,10 @@ The night's work, in the order it is done:
   turn off the lights           (darken ship)
   take us closer                nearer the land: he goes in as far as he thinks safe
   stay here                     (heave to), or drop anchor
-  wait for the light            time runs on until it shows; so too wait until dark, wait for
-                                the boat, wait until eight o'clock, and next; with the light
-                                seen, next first tells you the step to take
+  wait for the light            time runs on until it shows (on the way to the cove, he goes on to
+                                it; wait here for the light stops her); so too wait until dark,
+                                wait for the boat, wait until eight o'clock, and next; with the
+                                light seen, next first tells you the step to take
   answer the light              one light: the boat is coming
   show two lights               not tonight: look for us tomorrow (then come back tomorrow)
   send the boat                 the boat is hoisted out and goes in when she is manned: with the

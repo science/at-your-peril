@@ -150,7 +150,7 @@ export function lightsChecks(world: World): Seen[] {
 /** Whether the officers have spoken of a surf too rough for the boat, and the captain has not said to risk her. */
 export function counselUnanswered(world: World): boolean {
   const sv = nightsWork(world);
-  return !!sv?.surfTold && unanswered(world, sv);
+  return !!sv?.surfTold && !sv.tellTomorrow && unanswered(world, sv);
 }
 
 /** He has said to risk her, or has shown the friends two lights for tomorrow night: either is his answer. */
@@ -183,7 +183,9 @@ export function offerToWaitForLight(world: World, order: LandOrder | TakeOffOrde
 
 /** "Risk it": the boat may go in when she is ordered, and he does not ask again. */
 export function riskTheBoat(world: World): void {
-  if (world.service) world.service.risked = true;
+  if (!world.service) return;
+  world.service.risked = true;
+  delete world.service.tellTomorrow; // the boat goes in: no two lights for tomorrow
 }
 
 /** Whether the orders give another night after this one (T170): the pickup's last is the 9th of December. */

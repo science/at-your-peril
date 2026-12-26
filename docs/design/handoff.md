@@ -33,6 +33,9 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
   is the one that lands them (`boatBroughtOut`, in `shoreBoat`: the launch); at anchor the tide going by is no cause to heave to for a boat; two lights shown answer the surf question; the
   shoaling lead is not asked of again while she comes round on a course that takes her back; "which way is the deep water?" (`waterAlong`, `pilotage.ts`); a scene's printed choice typed out is that choice;
   the papers say "you" of the captain (`toCaptain`, `company.ts`), and only a regard of 4 "would follow you anywhere".
+- **A third newcomer's list:** "wait for the light" on the way to the cove goes on to it (`waitFor`, `session.ts`; `here` in the intent stops her); two lights agreed to are not asked of again
+  (`counselUnanswered`), and risking the boat ends that promise (`riskTheBoat`); at Gorey the guard's marching has the day and reason of the week's own log (`drewThemOff`, `service-close.ts`), and gold
+  lost in the surf is not told of as saved. Every level: ports put under by gusts are told once, and the guns out again after 90 s clear (`AWASH_STEADY`, `guns.ts`).
 - **A second night at the cove** is known for one (`CoveNight.again`; every pickup is): the pilot does not tell his chart over, nor does the master say that she lost Jersey.
 
 - **Built 2026-12-26 (called on deck, a prototype; `called-on-deck.md`):** the level `called-on-deck`, started by name; not in the menu, not in the career. Three French vessels come out from Binic to look at the sloop on a day of
