@@ -1,7 +1,8 @@
 /**
  * What the deck page's browser tests share: the built page, Playwright's calls as they use them, what the page shows of itself (`__deck`), and a page
- * opened with its errors kept. The tests are in four files of about equal time, so that several workers may share them (./scripts/test.sh deck):
- * e2e (on the quarterdeck), e2e-fog (into the fog, and below), e2e-chart (the chart table) and e2e-sights (what is seen, and studied).
+ * opened with its errors kept. The tests are in five files, so that several workers may share them (./scripts/test.sh deck): e2e (on the quarterdeck;
+ * the longest when the processor draws), e2e-fog (into the fog, and below), e2e-chart (the chart table), e2e-sights (what is seen, and studied) and
+ * e2e-scenes (the night, boats, the guns' crews, the holes). Each group starts a browser of its own, some 5 s: with the card that is most of the time.
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";

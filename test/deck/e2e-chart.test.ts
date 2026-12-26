@@ -1,7 +1,7 @@
 /**
  * The chart table in the browser: the eraser, the coast, the chart's tools and the Fix tool.
  * Slow, and needs Chromium and a built page, so it is skipped unless DECK_E2E=1. Run it with ./scripts/test.sh deck. DECK_SHOTS=<folder> saves a picture
- * at each step. What the four files share is in e2e-support.ts.
+ * at each step. What the five files share is in e2e-support.ts.
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";

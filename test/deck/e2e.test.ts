@@ -1,7 +1,7 @@
 /**
- * Browser smoke test of the captain's view against a real game (the-captains-view.md, CV7 to CV9): on the quarterdeck, the first of four files.
+ * Browser smoke test of the captain's view against a real game (the-captains-view.md, CV7 to CV9): on the quarterdeck, the first of five files.
  * Slow, and needs Chromium and a built page, so it is skipped unless DECK_E2E=1. Run it with ./scripts/test.sh deck. DECK_SHOTS=<folder> saves a picture
- * at each step. What the four files share is in e2e-support.ts.
+ * at each step. What the five files share is in e2e-support.ts.
  */
 import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
