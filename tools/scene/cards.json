@@ -1,5 +1,5 @@
 {
- "_": "The pictures of mission 2's opening (T219, docs/design/the-jersey-scenes.md): stand-in cards are drawn from this by cards.py until each is painted, and the host paints from it. No picture shows a hand (the user, 2026-12-24). The right-hand third of every picture is quiet, for the words lie over it. The pictures named breakfast-... are the officers' council's (T227, docs/design/the-council.md, \"For the host\"), in the same way.",
+ "_": "The pictures of mission 2's opening (T219, docs/design/the-jersey-scenes.md): stand-in cards are drawn from this by cards.py until each is painted, and the host paints from it. No picture shows a hand (the user, 2026-12-24). The right-hand third of every picture is quiet, for the words lie over it. The pictures named breakfast-... are the officers' council's (T227, docs/design/the-council.md, \"For the host\"), in the same way. Those named cutting-... are the night when the boats go in for a vessel (T227, src/exercise/cutting-words.ts).",
  "people": {
   "dauvergne": "Captain Philippe d'Auvergne, Prince de Bouillon, 42, a Jerseyman. A long clever face, clean shaven, dark brows, brown hair going grey and tied behind, lightly powdered; a good listener's stillness. A post captain's undress coat of 1796, plain dark blue with blue lapels and gilt buttons, a gold epaulette on each shoulder, white waistcoat, black stock. Civil, exact, tired about the eyes. He was a living man: an engraved portrait may be looked at for his likeness, and is not to be copied.",
   "count": "The Comte de Kerhallec, 68, a Breton landowner. White hair, his own, thin and tied; a big beaked nose and a high colour gone sallow with five years' poverty; heavy eyelids, humour in the mouth. A brown broadcloth coat cut for a stouter man, its velvet collar rubbed; a plain white neckcloth. No powder, no orders, nothing French to be seen on him.",
@@ -16,7 +16,8 @@
   "deck": "The quarterdeck of the brig-sloop Pelican at anchor in Gorey roads. Bulwarks inside dull red, pale planking, short black 32-pounder carronades on their slides, hammocks stowed in the nettings along the rail. Photograph the game's own model of her (moments.ts) for her shape. By night: the one light is a horn lantern standing on the deck, so that everything is lit from below, warm, and falls off to black by the height of a man's hat; a few lights of the town far off; no moon.",
   "cabin": "The captain's cabin of the Pelican, the room of the letter (the painting cabin-whole-none-lit). By night the deadlights are up over the stern windows, two candles and a hanging lamp; for the council, grey daylight from the stern windows.",
   "castle": "A room high in Mont Orgueil castle, Jersey: whitewashed rubble walls five feet thick, a deep window embrasure looking down on Gorey roads and the open sea to the east, a big stone hearth with a driftwood fire, a long oak table with a chart pinned flat on it, a camp desk with letters, a cot behind a screen. Late November, noon, thin white sunlight from the window at the left and the fire at the right.",
-  "breakfast": "The captain's cabin of the Pelican at eight on a December morning, the same room as the letter's (the painting cabin-morning-whole): low beams, a man cannot stand upright. A table made for two, five people round it on stools and sea-chests, knees touching. Cold grey daylight from the stern windows at the left, moving a little on the beams; one lamp still lit over the table, warm and weak. Bacon, a pewter coffee-pot, biscuit, and under all of it the chart of the bay. December 1796: the gilt buttons of a blue coat have an anchor on them and no crown."
+  "breakfast": "The captain's cabin of the Pelican at eight on a December morning, the same room as the letter's (the painting cabin-morning-whole): low beams, a man cannot stand upright. A table made for two, five people round it on stools and sea-chests, knees touching. Cold grey daylight from the stern windows at the left, moving a little on the beams; one lamp still lit over the table, warm and weak. Bacon, a pewter coffee-pot, biscuit, and under all of it the chart of the bay. December 1796: the gilt buttons of a blue coat have an anchor on them and no crown.",
+  "nightdeck": "The quarterdeck of the brig-sloop Pelican hove to at night off the coast of Brittany, December 1796, every light in her put out. Black water, a sky a very little paler than the land, no moon. The low land is a long dark shape. Nothing in the picture is brighter than a candle except where it is said."
  },
  "pictures": {
   "castle-room": {
@@ -442,6 +443,69 @@
    ],
    "seen": "Head and shoulders, very upright at the corner of the table nearest the door, as if to be able to leave, the grey light flat on his long face and two small windows shining in the spectacles on his forehead. Grave: his eyes on us and quite steady. He has been up all night, and he is giving a number.",
    "size": "2048x1152"
+  },
+  "cutting-cabin": {
+   "title": "Settling it",
+   "place": "cabin",
+   "who": [],
+   "seen": "The captain's cabin at four on a December afternoon, the light going in the stern windows and one lamp lit over the table. Three officers standing, bent under the beams, seen from behind and the side, faces turned down to the chart; cloaks and hats already on the locker, and a cutlass lying across them. Nobody looks at us. Quiet and businesslike.",
+   "size": "3840x2160"
+  },
+  "cutting-chart": {
+   "title": "The place on the chart",
+   "place": "cabin",
+   "who": [],
+   "seen": "Close, from above: one corner of the chart of the bay by lamplight, a rocky shore with a small harbour, soundings, a lead weight holding the paper down, a slate beside it with two or three figures of tide chalked on it, a watch lying open. Nobody is seen.",
+   "size": "3840x2160"
+  },
+  "cutting-away": {
+   "title": "The boats go",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "From the ship's rail looking down and out: three open boats full of seated men in dark blue, close together on black water, pulling away from us, only the nearest one plain. The oars are wrapped in canvas where they rest. A faint grey line of sea beyond, and the land.",
+   "size": "3840x2160"
+  },
+  "cutting-light": {
+   "title": "A light on the water",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "The dark shore a mile off over black water, and one small yellow light low down close to the water in front of it, with a short broken reflection. Everything else is almost nothing: the loom of the land, two or three roofs. The ship's rail at the bottom edge.",
+   "size": "3840x2160"
+  },
+  "cutting-shore": {
+   "title": "A window is lit",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "The same dark shore, nearer: a stone quay and a few low houses climbing behind it, all dark, and one small window lit high up among them. On the end of the quay, no larger than a grain, a dog standing.",
+   "size": "3840x2160"
+  },
+  "cutting-dark": {
+   "title": "Nothing to be seen",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "The ship's own side and rail in the foreground, one old man in a long coat leaning on it with his back to us, looking out at a dark in which the sea, the land and the sky can only just be told apart. No light anywhere.",
+   "size": "3840x2160"
+  },
+  "cutting-sails": {
+   "title": "A sail comes out",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "Out of the black shape of the land a two-masted lugger is coming away, one tall lugsail set and another half up, grey on black, with two boats close under her side. No flash, no lights. Quiet: the sight of a thing nobody was sure of.",
+   "size": "3840x2160"
+  },
+  "cutting-muskets": {
+   "title": "Muskets under the land",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "The dark shore a mile off with twenty or thirty small orange flashes of muskets in one place at the water's edge, lighting their own smoke from inside, and in front of it for a moment the masts of a small vessel. The light reaches the water halfway to us.",
+   "size": "3840x2160"
+  },
+  "cutting-back": {
+   "title": "The gangway",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "The ship's side at the gangway by one shaded lantern held low: the tops of the side ropes, wet planking, and below in the dark the shapes of men sitting close in a boat, their faces turned up, too dim to be known. One man's hat and shoulders just coming level with the deck.",
+   "size": "3840x2160"
   }
  }
 }

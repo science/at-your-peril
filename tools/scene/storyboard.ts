@@ -1,7 +1,7 @@
 /**
  * A storyboard of a scene in paintings, drawn from its book and nothing else (docs/design/the-lightbox.md, "The storyboard"):
  *   npx tsx tools/scene/storyboard.ts <book>... [--out <folder>]        castle, passengers, council, flagship, or any book of src/exercise/books; `all` for every one;
- *                                                                       or breakfast, the officers' council, on one of its mornings (council-trials.ts): breakfast=wounded
+ *                                                                       or breakfast, the officers' council, on one of its mornings (council-trials.ts): breakfast=wounded; or a night with the boats: cutting-out=sand
  * One HTML sheet for each, whole in itself: every moment in the order it is come to, each line a framed panel with its painting, or, where that is not made yet, with what is to be seen in it
  * (cards.json); beneath it what is told; then what the captain may say, how each is answered, what it does, and where it leads; and what else he may be taken to mean in his own words.
  */
@@ -49,7 +49,7 @@ export function whenWords(b: Book, w: When | undefined): string {
   if (from === 0 && by && w.least === 1 && w.most === undefined) return `once he has said ${by}`; if (from === 0 && by && w.most === 0 && w.least === undefined) return `until he has said ${by}`;
   // A count that one thing alone brings to just this is only the book's way of saying that he has said it (the officers' council, whose every act has its number).
   const { least, most } = w, just = least !== undefined && least === most && least > 0 && from === 0 ? Object.entries(b.acts).filter(([, a]) => a.changes?.some((c) => c.count === w.count && c.by === least)) : [];
-  if (just.length === 1 && up.length > 2) return `after \u201c${short(saidOf(b, just[0]![0]).replace(/^\(|\)$/g, ""), 60)}\u201d`;
+  if (just.length === 1 && up.length > 1) return `after \u201c${short(saidOf(b, just[0]![0]).replace(/^\(|\)$/g, ""), 60)}\u201d`;
   const no = b.counts[w.count]?.least ?? (from === 0 && !Object.values(b.acts).some((a) => a.changes?.some((c) => c.count === w.count && c.by < 0)) ? 0 : -Infinity);
   return `with \u201c${w.count}\u201d at ${least !== undefined && most !== undefined ? (least === most ? least : `${least} to ${most}`) : least !== undefined ? `${least} or more` : most === no ? most : `${most} or less`}`;
 }

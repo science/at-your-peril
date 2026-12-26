@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { spiritsOf } from "../../src/exercise/treatment.ts";
 import { acquaintance, newCareer, personIn, type Career } from "../../src/exercise/career.ts";
-import { raidEnded } from "../../src/exercise/service.ts";
+import { raidEnded, weekKept } from "../../src/exercise/service.ts";
 import { createWeek, type Week } from "../../src/exercise/week.ts";
 import { morningReport, partyStrength, raidPlayed, reportDay, morningChoices, type RaidPlayed } from "../../src/exercise/week-day.ts";
 import { LENT_MARINES } from "../../src/exercise/interlude.ts";
@@ -68,5 +68,13 @@ describe("men lost ashore, in the career", () => {
     // Not lent, the admiral has nothing to say to it.
     const own = inRaid(false);
     expect(acquaintance(raidEnded(own, LOST), "carrow")!.regard).toBe(acquaintance(own, "carrow")!.regard);
+  });
+});
+
+describe("an officer lost in the boats, cutting out a vessel (T227)", () => {
+  it("is gone from the career's people when the day is kept, once; and one who is only hurt is not", () => {
+    const c = newCareer("Thomas Hale"), w = createWeek(1); w.killed = 1; w.officers = [{ role: "first-lieutenant", fate: "killed" }, { role: "second-lieutenant", fate: "wounded", until: 5 }];
+    const kept = weekKept(weekKept(c, w), w), of = (role: string) => kept.people.find((p) => p.role === role)!;
+    expect(of("first-lieutenant").fate).toBe("killed"); expect(of("second-lieutenant").fate).toBeUndefined(); expect(kept.log.events.filter((e) => e.kind === "men-lost-ashore")).toMatchObject([{ who: ["first-lieutenant"] }]);
   });
 });

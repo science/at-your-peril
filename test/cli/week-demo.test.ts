@@ -33,7 +33,10 @@ describe("the week, the demo script", () => {
     expect(text(r)).toMatch(/We know of a privateer lugger at anchor in Saint-Quay/);
     // Day 3: cut her out, the boats in after dark.
     r = choose(flow, r.lines, /Saint-Quay,/, /Cut out the privateer lugger in Saint-Quay/);
-    expect(text(r)).toMatch(/We sent the boats into Saint-Quay after dark/);
+    expect(text(r)).toMatch(/what comes of it is left to chance/);
+    r = weekLine(flow, "2"); // left to them (played through in test/cli/night-flow.test.ts)
+    expect(text(r)).toMatch(/THE NIGHT/);
+    expect(text(r)).toMatch(/The boats .* the privateer in Saint-Quay at/);
     // Day 4: it blows onto the land; the master questions standing in, and she keeps the sea.
     expect(text(r)).toMatch(/It's blowing onto the land: I'd keep the sea today, sir\./);
     r = choose(flow, r.lines, /Saint-Brieuc,/, /Raid the battery on the Pointe du Roselier/);

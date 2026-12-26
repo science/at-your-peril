@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-26 (a vessel cut out by night, settled and seen; `the-council.md`, "The cutting-out")
+
+- **Left to chance, and said to be, outside the story; but how it is done is the captain's** (from the user's words on raids, T233). Four things are settled, each for a reason that an officer gives, and each has a price.
+- **The captain stays in his ship** (decided here): commanders did go, and Sir Sidney Smith was taken doing it that April. It keeps to what he can see, and nothing of what the French know is told him.
+- **What he sees in the night proves nothing.** The sign is drawn by whether the boats have been seen, and its words are the same either way.
+- **The tide decides more than anybody's courage** (decided here): in a harbour that dries she cannot be moved at low water, and the master says so beforehand.
+- **Of a plan with two parts the captain has settled the first** (the same diary): the second is offered when the first is done.
+
 ## 2026-12-26 (the patrol lugger, a prototype; `the-patrol-lugger.md`)
 
 - **A level of its own, and nothing in the career, until the user has played it** (the brief): what it changes is behind two fields of the world that only it sets.

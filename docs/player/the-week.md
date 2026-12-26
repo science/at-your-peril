@@ -68,7 +68,7 @@ right, stands better with you; a man whom you did not listen to, and who was rig
 - **Raid a battery.** A landing party goes in. It may carry the battery and blow it up, or be
   beaten off. Either way it costs men. You are always asked first how it is to be done: see below.
 - **Cut out a vessel** you have found by looking into her harbour: a privateer lugger at anchor, or a
-  gun-boat at her moorings. A convoy guarded by a corvette is offered too, but your orders forbid you
+  gun-boat at her moorings. You are asked first whether you will settle how it is done: see below. A convoy guarded by a corvette is offered too, but your orders forbid you
   to engage a ship of the corvette's force, and the officers will not try it.
 
 - **Stand for a place she cannot reach by dark.** She stands on all day and all night, out of sight of the land, and is off it
@@ -89,6 +89,23 @@ morning then offers, after the places, **Ride out the blow at anchor in the cove
 mostly holds; now and then she drags in the worst of it, or parts a cable and loses an anchor. In your
 career you sail that day yourself, as the anchorage level, with the day's wind (see
 [anchoring.md](anchoring.md)). If she is wrecked there, the day is offered to you again.
+
+## Cutting out a vessel: settle how it is done
+
+This cannot be played yet. The game says so, outside the story, and that what comes of it is left to chance. The way it is done is yours, though, and
+changes the odds. You may leave all of it to your officers, or have them down to the cabin and settle four things:
+
+- **Who leads.** The first lieutenant does it better; if he is hit, you have lost him for the pickup as well.
+- **The hour.** Early, the place is awake. Late, it is asleep; but the master gives the hours of the tide, and a vessel is brought out easily on the ebb and hardly on the
+  flood. In a harbour that dries, she sits on the sand at low water and cannot be moved at all.
+- **How far they pull.** From a mile the men come to her fresh, and you can see something of it and help. From three miles the ship is not seen, and the men are tired and may lose one another.
+- **What they do if she is awake:** board her all the same, come off at the first musket, or as their officer judges.
+
+You do not go with them. From the deck you will see something that may mean one thing or another, and you must decide: leave them to it, call them off with a blue light, or, from a mile, run in and
+fire on the battery, which helps boats that have been seen and ruins it for boats that have not. Then they come back, and you are told what it cost. An officer who is hit is off his duty for some days, or
+dead, for the rest of the service.
+
+In force 6 or more no boats are sent. Until the boats have gone, `leave` puts it all off, and the day is still to be settled.
 
 ## A raid: play it, or leave it to chance
 

@@ -1,0 +1,114 @@
+/**
+ * A vessel cut out by night with the boats (docs/design/the-council.md, "The cutting-out"): what is so on the night, what each thing that the captain settles does to the odds, and what comes of it. Nobody plays it yet: the week's
+ * dice decide, and they are thrown before he settles anything, so that the same night answers every plan that he could make. The words are in cutting-words.ts, as a book for the lightbox, which goes by this same table.
+ * The figures are ESTIMATES, set by the sources (docs/references/ships-company-research.md, 3) and not to make him win: of the actions there, those that came upon her unseen cost a few men or none, and those
+ * that were seen were carried about as often as not, at the cost of a third of the party.
+ */
+import { moonPhase, skyPlace } from "../core/sky.ts";
+import type { Rng } from "../core/rng.ts";
+import { place } from "../coast/places.ts";
+import { dayEpoch, type DayWeather } from "./week.ts";
+
+/** Who leads (the first of those who may, or the second), when she is boarded, how far off the boats are lowered, what they do if they are seen; and what he does himself when he sees something from the ship. */
+export interface NightPlan { who: 1 | 2; hour: Hour; pull: "near" | "far"; awake: "on" | "off" | "judge"; then: "leave" | "recall" | "guns" }
+export type Hour = "evening" | "middle" | "morning";
+export type Leader = "first-lieutenant" | "second-lieutenant" | "master's-mate";
+export const HOURS: Readonly<Record<Hour, number>> = { evening: 20, middle: 25, morning: 29 };
+
+/** How the water stands with her at an hour: running out, running in, turning, or gone from under her. */
+export type Water = "ebb" | "flood" | "slack" | "aground";
+export interface Night {
+  kind: "privateer" | "gun-boat"; harbour: string;
+  leaders: readonly [Leader, Leader];
+  /** Whether the battery over the place still stands. */
+  battery: boolean;
+  /** By the master's reckoning, hours after the noon before midnight as a clock of thirty hours has them: 20 is eight in the evening, 25 one in the morning. */
+  high: number; low: number; water: Record<Hour, Water>;
+  /** When the moon sets, if there is light enough in her to matter while the boats could be out. */
+  moon: number | null;
+  /** The chance in a hundred that they come up to her unseen, and that they carry her; and what the coast's watch adds to what it costs. Before anything is settled. */
+  quiet: number; hold: number; danger: number;
+  dice: { seen: number; carry: number; sign: number; wounds: number[]; deaths: number[]; leader: number };
+}
+
+/** Harbours that dry at low water (particular to this bay, where the tide rises thirty feet and more): a vessel in one sits on the sand. */
+const DRIES: readonly string[] = ["le-legue", "erquy", "dahouet", "binic"];
+/** How near high water there must be, in hours, for one to float there (ESTIMATE). */
+const AFLOAT = 3.5;
+
+/** High water at full and change in the bay, a little before six, and so much later for each day of the moon's age: the master's rule, fitted to the bay's own tide for this week (test/exercise/cutting-out.test.ts). */
+const FULL_AND_CHANGE = 17.8, LATER = 0.66, TIDE = 12.42;
+/** High water in the evening of a day of the week, by the clock. */
+export const highWater = (ms: number): number => FULL_AND_CHANGE + LATER * (moonPhase(ms).age % 14.77);
+
+function waterAt(high: number, t: number, dries: boolean): Water {
+  const since = ((t - high) % TIDE + TIDE) % TIDE, off = Math.min(since, TIDE - since);
+  if (dries && off > AFLOAT) return "aground";
+  return off < 0.6 || Math.abs(since - TIDE / 2) < 0.6 ? "slack" : since < TIDE / 2 ? "ebb" : "flood";
+}
+
+/** What is so on the night. `roused`: how far the coast is above its ordinary watch, 0 to 1, and `armed` the craft that keep it, neither of which the captain is told; `strength`: what is left of her company, as a share; `battery`: whether the guns over the place still stand. */
+export function nightOf(o: { kind: Night["kind"]; harbour: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number; battery: boolean }, rng: Rng): Night {
+  const eve = dayEpoch(o.day, o.first) + 12 * 3_600_000, high = highWater(eve), dries = DRIES.includes(o.harbour), at = place(o.harbour);
+  let moon: number | null = null;
+  if (moonPhase(eve).fraction > 0.1) for (let t = 18; t < 31; t += 0.25) if (skyPlace("moon", eve + (t - 20) * 3_600_000, at).altitude > 0) moon = t;
+  const die = (_what: string) => 1 + Math.floor(rng.next() * 100), times = (n: number, what: string) => Array.from({ length: n }, () => die(what));
+  return {
+    kind: o.kind, harbour: o.harbour, leaders: o.leaders, battery: o.battery, high, low: high + TIDE / 2, moon: moon !== null && moon >= 19.5 ? moon : null,
+    water: { evening: waterAt(high, HOURS.evening, dries), middle: waterAt(high, HOURS.middle, dries), morning: waterAt(high, HOURS.morning, dries) },
+    quiet: Math.round((o.kind === "privateer" ? 52 : 44) - 40 * o.roused - 10 * o.armed),
+    // On a roused coast there are soldiers put aboard of her. A light air will not take her out, and a strong breeze makes the pull and the boarding harder.
+    hold: Math.round((o.kind === "privateer" ? 72 : 68) * o.strength - 20 * o.roused) - (o.weather.force <= 1 ? 8 : o.weather.force >= 5 ? 6 : 0) + (o.battery ? 0 : 6),
+    danger: Math.round(20 * o.roused) + 4 * o.armed - (o.battery ? 0 : 6),
+    dice: { seen: die("they are seen"), carry: die("she is carried"), sign: die("what is seen from the ship"), wounds: times(6, "a man wounded"), deaths: times(3, "a man killed"), leader: die("the officer who leads") },
+  };
+}
+
+/** What a thing does to the odds: in a hundred, that they are not seen, and that they carry her. */
+export interface Odds { quiet: number; hold: number }
+export const byWho = (n: Night, who: 1 | 2): Odds => ({ "first-lieutenant": { quiet: 3, hold: 5 }, "second-lieutenant": { quiet: 0, hold: -3 }, "master's-mate": { quiet: -2, hold: -6 } })[n.leaders[who - 1]!];
+const BY_WATER: Readonly<Record<Water, number>> = { ebb: 6, slack: 0, flood: -10, aground: 0 };
+export const byHour = (n: Night, hour: Hour): Odds => ({ quiet: { evening: -14, middle: 4, morning: 9 }[hour] - (n.moon !== null && n.moon > HOURS[hour] - 0.5 ? 8 : 0), hold: BY_WATER[n.water[hour]] });
+export const BY_PULL: Readonly<Record<NightPlan["pull"], Odds>> = { near: { quiet: -5, hold: 0 }, far: { quiet: 9, hold: -10 } };
+/** Seen, she has her people up, and her nettings; with the ship firing on the shore the boats are the better for it, though not by as much as they lose if it is that which wakes her; and an officer who may judge for himself does not press a thing past reason. */
+export const SEEN = -32, UNDER_GUNS = 10, HIS_JUDGEMENT = -10;
+
+/** How it went. `quiet` and `fight`, she is carried, unseen or not; `found`, they were at her side when she woke, and were thrown off; `thrown`, seen on the way and beaten off; `aground`, she was on the sand; `off`, they came away at the first musket, as they were told; `called`, by his own signal. */
+export type Went = "quiet" | "fight" | "found" | "thrown" | "aground" | "off" | "called";
+export interface Came { went: Went; seen: boolean; wounded: number; killed: number; leader?: "wounded" | "killed" }
+
+const DANGER: Readonly<Record<Went, number>> = { quiet: 12, fight: 50, found: 45, thrown: 62, aground: 35, off: 22, called: 0 };
+/** What it costs, by how much was fired at them, in a hundred: each die that falls under it a man. */
+export function costOf(n: Night, danger: number): Pick<Came, "wounded" | "killed" | "leader"> {
+  const wounds = n.dice.wounds.filter((d) => d < danger).length, killed = n.dice.deaths.filter((d) => d < danger / 4).length, leader = n.dice.leader < danger / 20 ? "killed" : n.dice.leader < danger / 5 ? "wounded" : undefined;
+  return { wounded: wounds + (leader === "wounded" ? 1 : 0), killed: killed + (leader === "killed" ? 1 : 0), ...(leader ? { leader } : {}) };
+}
+/** Whether he who leads goes on when he may judge for himself: the second lieutenant always does. */
+export const willGoOn = (n: Night, p: Pick<NightPlan, "who" | "awake">): boolean => p.awake === "on" || (p.awake === "judge" && n.leaders[p.who - 1] === "second-lieutenant");
+export function dangerOf(n: Night, p: NightPlan, went: Went, seen: boolean): number {
+  if (went === "called") return seen ? 15 + n.danger : 0;
+  return DANGER[went] + n.danger + (seen && went !== "off" && !willGoOn(n, p) ? -18 : 0) + (seen && went !== "off" && p.hour === "morning" ? 10 : 0);
+}
+
+/** What comes of a plan on this night. */
+export function comes(n: Night, p: NightPlan): Came {
+  const who = byWho(n, p.who), hour = byHour(n, p.hour), pull = BY_PULL[p.pull];
+  const noticed = n.quiet + who.quiet + hour.quiet + pull.quiet < n.dice.seen, seen = noticed || p.then === "guns";
+  const hold = n.hold + who.hold + hour.hold + pull.hold + (seen ? SEEN : 0) + (p.then === "guns" ? UNDER_GUNS : 0) + (seen && !willGoOn(n, p) ? HIS_JUDGEMENT : 0);
+  const went: Went = p.then === "recall" ? "called" : seen && p.awake === "off" ? "off" : n.water[p.hour] === "aground" ? "aground" : hold >= n.dice.carry ? (seen ? "fight" : "quiet") : seen ? "thrown" : "found";
+  return { went, seen, ...costOf(n, dangerOf(n, p, went, seen)) };
+}
+
+/** What is seen from the ship before he must decide: a light on the water, a dog on the quay, or nothing when there should be something. It is likelier to be one or another by whether they have been seen, and it is proof of nothing. */
+export type Sign = "light" | "dog" | "nothing";
+export function signOf(n: Night, pull: NightPlan["pull"], seen: boolean): Sign {
+  const d = n.dice.sign;
+  if (pull === "far") return d <= (seen ? 55 : 25) ? "light" : "nothing";
+  return seen ? (d <= 45 ? "light" : d <= 80 ? "dog" : "nothing") : d <= 25 ? "light" : d <= 50 ? "dog" : "nothing";
+}
+
+/** What the first lieutenant would do, left to it: his own lead, the hour with the water under her and the fewest awake, a mile's pull, and his own judgement; nobody makes him a signal. */
+export function hisPlan(n: Night): NightPlan {
+  const best = (["evening", "middle", "morning"] as const).filter((h) => n.water[h] !== "aground").sort((a, b) => { const v = (h: Hour) => byHour(n, h).quiet / 3 + byHour(n, h).hold; return v(b) - v(a); })[0] ?? "evening";
+  return { who: 1, hour: best, pull: "near", awake: "judge", then: "leave" };
+}

@@ -33,10 +33,10 @@ const going = (week: Week, s: Stands) => ({ label: `${s.after ? "Go on to the ne
 /** He goes on with it at a word: what was only spoken of is settled by that. */
 export const goOn = (week: Week): void => agreeNext(week);
 
-/** What stands of the scene, in words, and what may be said. */
-function playLines(p: Play, own = false): string[] {
+/** What stands of the scene, in words, and what may be said. `held`: it is not to be broken off. */
+export function playLines(p: Play, own = false, held = false): string[] {
   const f = frameOf(p), told = [...(f.answer ? [f.answer.words] : []), ...f.lines.map((l) => l.words)].flatMap((l) => ["", ...wrap(l)]);
-  return f.end ? told : [...told, "", ...f.says.flatMap((s, i) => wrap(`${i + 1}. ${s.words}`, "     ", "  ")), "", ...wrap(f.own && own ? `(1 to ${f.says.length}, or say it in your own words, which are sent to Jev to be read; leave to break it off.)` : `(Choose 1 to ${f.says.length}; leave to break it off.)`)];
+  return f.end ? told : [...told, "", ...f.says.flatMap((s, i) => wrap(`${i + 1}. ${s.words}`, "     ", "  ")), "", ...wrap(f.own && own ? `(1 to ${f.says.length}, or say it in your own words, which are sent to Jev to be read; leave to break it off.)` : held ? (f.says.length > 1 ? `(Choose 1 to ${f.says.length}.)` : "(1 to go on.)") : `(Choose 1 to ${f.says.length}; leave to break it off.)`)];
 }
 
 /** The officers called. */
@@ -71,8 +71,9 @@ export async function councilHeard(flow: WeekFlow, line: string, ask: Ask): Prom
 /** What is said when they could not be read. */
 export const UNREAD = "(That could not be read just now, and nothing has been said. Say it again, or choose one by its number.)";
 
-/** The council for the page that plays scenes in paintings (scene-server.ts), made for this morning and so sent with it; null, if they are not sitting. */
+/** The council, or the night's boats (night-flow.ts), for the page that plays scenes in paintings (scene-server.ts), made for the occasion and so sent with it; null, if neither is open. */
 export function councilAt(flow: WeekFlow): SceneAt | null {
   const st = flow.sitting;
+  if (flow.boats) return { book: flow.boats.made.book.id, made: flow.boats.made.book, facts: {}, names: {}, said: [...flow.boats.said], next: "/scene/week.html" };
   return st ? { book: st.council.book.id, made: st.council.book, facts: {}, names: {}, said: [...st.said], ...(flow.own ? { own: true as const } : {}), next: "/scene/week.html" } : null;
 }

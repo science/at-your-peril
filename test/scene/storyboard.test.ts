@@ -23,6 +23,13 @@ describe("a storyboard", () => {
   });
 });
 
+describe("the boats, which are made for the night", () => {
+  it("are drawn from their book, each night by its name", () => {
+    for (const m of ["road", "sand", "corvette"]) { const b = bookNamed("cutting-out", { morning: m })!, sheet = bare(storyboard(b, pics)); expect(sheet).toMatch(/Sir Sidney Smith/); expect(sheet).not.toMatch(/undefined|\[object/); expect([...inOrder(b)].sort()).toEqual(Object.keys(b.moments).sort()); }
+    expect(bookNamed("cutting-out", { morning: "sand" })!.title).toBe("The boats at Le L\u00e9gu\u00e9"); expect(Object.keys(bookNamed("cutting-out", { morning: "corvette" })!.moments)).toContain("guarded");
+  });
+});
+
 describe("the officers' council, which is made each morning", () => {
   it("is drawn from its book like the rest, with what he has said in place of the numbers it goes by", () => {
     const b = bookNamed("breakfast", { morning: "wounded" })!, sheet = bare(storyboard(b, pics)); expect(sheet).toMatch(/after "What of Br\u00e9hat\?"/); expect(sheet).not.toMatch(/with "to" at/); expect(sheet).toMatch(/Or in his own words/);

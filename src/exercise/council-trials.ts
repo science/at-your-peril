@@ -1,12 +1,14 @@
 /**
  * Mornings on which to try the officers' council by itself (docs/design/the-council.md; T227), for its storyboard and for whoever paints it: `scene.html?book=breakfast&morning=wounded`. In the game it is made
- * from the week that is being played.
+ * from the week that is being played. And nights on which the boats go in for a vessel (cutting-words.ts): `scene.html?book=cutting-out&morning=road`.
  */
 import { BOOKS } from "./books/index.ts";
 import { companyOf } from "./council-facts.ts";
 import { councilClosed, councilOf } from "./council.ts";
 import { begin, say, sayingsOf, type Book, type Play } from "./lightbox.ts";
-import { raidPlayed, reportDay } from "./week-day.ts";
+import { cuttingOut } from "./cutting-words.ts";
+import { dayName, nightFor, raidPlayed, reportDay } from "./week-day.ts";
+import type { DistrictId } from "./week-bay.ts";
 import { createWeek, type Week } from "./week.ts";
 
 /** A week whose officers have sat once already, and settled on the first lieutenant's plan. */
@@ -22,7 +24,20 @@ const MORNINGS: Readonly<Record<string, { words: string; week: () => Week }>> = 
 };
 
 /** A book by its name: the council on one of these mornings, or one of those that are written (books/index.ts). */
-export const bookNamed = (id: string, facts: Readonly<Record<string, string | null | undefined>> = {}): Book | undefined => (id === "breakfast" ? councilTrial(facts.morning ?? null) : BOOKS[id]);
+export const bookNamed = (id: string, facts: Readonly<Record<string, string | null | undefined>> = {}): Book | undefined => (id === "breakfast" ? councilTrial(facts.morning ?? null) : id === "cutting-out" ? boatsTrial(facts.morning ?? null) : BOOKS[id]);
+
+/** Nights with the boats: a privateer in a road, a gun-boat where it dries, and a corvette come in before them. */
+const NIGHTS: Readonly<Record<string, { words: string; seed: number; day: number; kind: "privateer" | "gun-boat"; at: { district: DistrictId; harbour: string }; guarded?: true }>> = {
+  road: { words: "A privateer at Saint-Quay", seed: 302, day: 2, kind: "privateer", at: { district: "saint-quay", harbour: "saint-quay" } },
+  sand: { words: "A gun-boat at Le Légué", seed: 4, day: 5, kind: "gun-boat", at: { district: "saint-brieuc", harbour: "le-legue" } },
+  corvette: { words: "A corvette is there before them", seed: 2, day: 3, kind: "privateer", at: { district: "brehat", harbour: "brehat" }, guarded: true },
+};
+/** The boats on one of these nights; on the first, if none is named. */
+function boatsTrial(night: string | null): Book {
+  const ids = Object.keys(NIGHTS), id = night && NIGHTS[night] ? night : ids[0]!, { seed, day, kind, at, guarded } = NIGHTS[id]!, w = createWeek(seed); w.day = day; w.temptations = [{ id: "her", kind, ...at, known: 1, state: "there" }];
+  const { book } = cuttingOut(nightFor(w, { kind: "take", district: at.district, temptation: "her" }), companyOf(null, w), dayName(day), guarded ? { guarded } : {});
+  return { ...book, facts: { morning: [id, ...ids.filter((m) => m !== id)] }, trials: ids.map((m) => ({ words: NIGHTS[m]!.words, facts: { morning: m } })) };
+}
 
 /** The council on one of these mornings; on the first, if none is named. */
 export function councilTrial(morning: string | null): Book {

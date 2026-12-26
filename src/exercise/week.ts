@@ -8,6 +8,7 @@ import { Rng } from "../core/rng.ts";
 import { DISTRICTS, type DistrictId, type Station } from "./week-bay.ts";
 import { restingAttention, type Attention } from "./week-attention.ts";
 import type { PatrolKind } from "./week-patrols.ts";
+import type { NightPlan, Went } from "./cutting-out.ts";
 import type { Counsel, CouncilsHeld, Plan } from "./council-plans.ts";
 
 /** The days of a week from the landing on the 29th: the morning after it to the morning before the pickup's night. */
@@ -89,7 +90,9 @@ export interface DayLog {
   outcome: Outcome;
   words: string;
   /** Who led the party of a raid left to chance (T233), told so that no one takes it for one he played; absent when no party was sent. */
-  led?: "first-lieutenant" | "master's-mate";
+  led?: "first-lieutenant" | "second-lieutenant" | "master's-mate";
+  /** A vessel tried for with the boats: how it went, by what the captain settled, or, if he left it to them, by what they did (T227; older weeks have none). */
+  night?: { went: Went; plan: NightPlan; settled?: true };
   /** What of the enemy's was met there, as the evening's report told it (T227; older weeks have none). */
   met?: { patrols?: PatrolKind[]; corvette?: true };
 }

@@ -118,6 +118,24 @@ may be put forward. The likely next uses are the morning before the convoy fight
 - **Other choices for a morning with nothing in reach,** thought of and left as questions: a day given to exercising the guns (what would it do in this week?); a boat along the shore at dusk to look into a harbour that she cannot come up to; a coaster chased
   in the offing. The boat at dusk is the one worth building: it would learn something without rousing the coast, at the risk of her crew.
 
+## The cutting-out (T227, 2026-12-26)
+
+A player who knew nothing of the code cut out a privateer in this week and was told of it in one sentence, with no question asked. The user has said of raids: "I think we can engage in metagaming here: we can identify that you can
+choose to play the raid or leave it to chance of a random roll." So it is asked about as a raid is (T233), and then settled and seen.
+
+- **Settled in the cabin,** in the afternoon: who leads, the hour, how far the boats pull, and what they do if she is awake. Each thing moves two odds, that they come up to her unseen and that they carry her, and an officer says why before
+  he chooses. Nothing on the list is best in every way. The master's hours of the tide are real ones (the rule of full and change and the moon's age, within half an hour of the bay's own constants), and so is the moon.
+- **The captain does not go.** Sir Sidney Smith had gone himself, at Le Havre in April 1796, and was in the Temple. So he sees it from the quarterdeck, and is told the rest at the gangway (rule 9 of the narrator's guide).
+- **One decision in the middle,** upon a thing that proves nothing: a light on the water, a dog on the shore, or nothing at the hour when there should be something. Each comes on nights when they have been seen and on nights when they have
+  not, in the same words, and is only likelier for the one than for the other.
+- **The dice are thrown before he settles anything** (`nightOf`, on the week's own dice for the day), so the same night answers all of his 90 plans, and a test holds the scene to the table for each of them.
+- **The figures are estimates, and were not set to make him win.** At the coast's ordinary watch a privateer is carried about 6 times in 10 by a good plan, 4 in 10 by a poor one, and 3 in 10 if they are to come off at the first
+  musket, which costs half as many men. It was 55 in 100 whatever he did. The guns fired blindly do a little more harm than good; fired when there is reason to think that the boats have been seen, more good than harm.
+- **A raid that is left to chance could be told in the same way** (Bréhat's, first). It is not built: its table and its words would be its own, and `night-flow.ts` would serve it.
+
+Files: `src/exercise/cutting-out.ts` (what is so, the table, what comes of it), `cutting-words.ts` (the book), `src/cli/night-flow.ts` (in the week), `test/exercise/cutting-out.test.ts`, `test/cli/night-flow.test.ts`. By itself:
+`scene.html?book=cutting-out&morning=road` (or `sand`, `corvette`); its storyboard, `docs/review/storyboards/cutting-out.html`. Nine pictures, `cutting-...` in `tools/scene/cards.json`, are cards until they are painted.
+
 ## The people at the table
 
 For whoever makes the portraits. No two of them may be mistaken for each other by candlelight, half turned away, or as a dark shape against the stern windows; so each has an outline, a colouring and a way of sitting that nobody else has. The short form of each is in
@@ -179,6 +197,9 @@ no hands, 1796, the game's own chart and ship. Paint the Jersey pictures first, 
 - [ ] `breakfast-renouf-plain`, `breakfast-renouf-remembering`, `breakfast-renouf-amused`
 - [ ] `breakfast-rennie-plain`, `breakfast-rennie-grave`
 - [ ] Wide, `3840x2160`: `breakfast-table` (backs and shoulders only, so that it is true whoever has come), `breakfast-chart` (nobody; the coast from the game's chart), `breakfast-after` (the cabin empty)
+
+**The night with the boats** (T227, 2026-12-26), after these: nine, all wide, nobody's face plain in any of them: `cutting-cabin`, `cutting-chart`, `cutting-away`, `cutting-light`, `cutting-shore`, `cutting-dark`, `cutting-sails`, `cutting-muskets`, `cutting-back`.
+About $1.20 at 13 cents each. Seven are of the same ship, sea and shore in the dark, and two of the same cabin: photograph the game's own models once, and paint them together.
 
 **What it should cost,** at the ledger's prices: 17 at about 7 cents and 3 at about 13, $1.60; with a few done again, about $2. $9.63 of the $20 was spent by 2026-12-25, and the Jersey job is put at $3 to $4, so both fit.
 

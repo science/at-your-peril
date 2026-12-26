@@ -233,6 +233,9 @@ function lostAshore(c: Career, r: RaidPlayed | null, before: number, after: numb
 export function weekKept(c: Career, week: Week): Career {
   const out = structuredClone(c);
   counselJudged(out, week);
+  // An officer lost in the boats, cutting a vessel out, is gone from her people as one is who was lost in a raid.
+  const gone = (week.officers ?? []).filter((o) => o.fate !== "wounded").flatMap((o) => { const p = out.people.find((x) => x.role === o.role && !x.fate); if (!p) return []; p.fate = o.fate as "killed" | "taken"; return [o.role]; });
+  if (gone.length) happened(out, { when: SERVICE, kind: "men-lost-ashore", who: gone, facts: { marines: 0, seamen: 0 } });
   return { ...out, service: { ...c.service, week: structuredClone(week) } };
 }
 

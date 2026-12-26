@@ -4,9 +4,10 @@ import { describe, expect, it } from "vitest";
 import { BOOKS } from "../../src/exercise/books/index.ts";
 import { paintingsAt, type Book } from "../../src/exercise/lightbox.ts";
 import { councilOf } from "../../src/exercise/council.ts";
+import { cuttingOut } from "../../src/exercise/cutting-words.ts";
 import { companyOf } from "../../src/exercise/council-facts.ts";
 import { judged, proposals, settled } from "../../src/exercise/council-plans.ts";
-import { morningChoices, reportDay } from "../../src/exercise/week-day.ts";
+import { morningChoices, nightFor, reportDay } from "../../src/exercise/week-day.ts";
 import { createWeek, weekDays } from "../../src/exercise/week.ts";
 
 interface Cards { people: Record<string, string>; places: Record<string, string>; pictures: Record<string, { title: string; place: string; who: string[]; seen: string; size: string }> }
@@ -20,12 +21,19 @@ function atBreakfast(): string[] {
   return [...out];
 }
 
+/** Every picture that a night with the boats shows (T227), over many nights. */
+function byNight(): string[] {
+  const out = new Set<string>();
+  for (let s = 1; s <= 40; s++) { const w = createWeek(s); w.temptations = [{ id: "her", kind: "privateer", district: "saint-quay", harbour: "saint-quay", known: 1, state: "there" }]; for (const p of picturesOf(cuttingOut(nightFor(w, { kind: "take", district: "saint-quay", temptation: "her" }), companyOf(null, w), "tonight").book)) out.add(p); }
+  return [...out];
+}
+
 describe("the pictures of mission 2's opening, and of the officers' council", () => {
   it("are each in the list, with people and a place that are described, and each has its card or its painting", () => {
     for (const [name, p] of Object.entries(cards.pictures)) { expect(there.has(`${name}.webp`), name).toBe(true); expect(cards.places[p.place], name).toBeTruthy(); for (const w of p.who) expect(cards.people[w], `${name}: ${w}`).toBeTruthy(); }
   });
-  it("are all that the three scenes and the council show, and none that nothing shows", () => {
-    const shown = new Set([...["castle", "passengers", "council"].flatMap((b) => picturesOf(BOOKS[b]!)), ...atBreakfast()]);
+  it("are all that the three scenes, the council and the boats show, and none that nothing shows", () => {
+    const shown = new Set([...["castle", "passengers", "council"].flatMap((b) => picturesOf(BOOKS[b]!)), ...atBreakfast(), ...byNight()]);
     expect([...shown].sort()).toEqual(Object.keys(cards.pictures).sort());
   });
 });

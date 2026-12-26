@@ -1344,14 +1344,19 @@ What may be done:
   Show her off a district   seen by day; the smoke goes up and the alarm runs along the coast
   Look into a harbour       seen; learn what lies there, and some days what a fisherman says
   Raid a battery            a landing party after dark: the battery blown up, or beaten off
-  Cut out a vessel          once found by looking in: a privateer lugger or a gun-boat
+  Cut out a vessel          once found by looking in: a privateer lugger or a gun-boat; the boats
+                            go in by night, by the plan that you settle (below)
   Ride out the blow         on a westerly gale's morning: at anchor in the cove, under the land
   Stand for a place         one she cannot reach by dark: all day and all night, off it at daylight
 On a day blowing onto the land the master questions standing in: 1 to do it, 2 to keep the sea.
 Any raid asks first, outside the story, how it is to be done:
   1. Play it                by day or by night; in a career, the battery on the Cap d'Erquy only
   2. Leave it to chance     the first lieutenant leads it, the dice decide, told that evening
-In force 6 or more no boat can land: left to chance, they come back with nobody sent or hurt.
+Cutting out a vessel can't be played yet: it is left to chance, but how it is done is yours.
+  1. Settle it              who leads, the hour (mind the tide), how far they pull, and what they
+                            do if she is awake; then one thing to decide from the deck that night
+  2. Leave it to them       the first lieutenant does it in his own way
+In force 6 or more no boat can land, or cut a vessel out: nobody is sent, and nobody is hurt.
 The other days are left to the officers and reported that evening; in a career the blow at anchor
 is sailed by you, as a level. What the French know of you is never a number: it shows in
 fishermen's news (which may be wrong), smoke and patrol craft. A corvette from Saint-Malo comes
