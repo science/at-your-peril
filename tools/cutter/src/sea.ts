@@ -45,7 +45,11 @@ export function makeWater(sky: { low: THREE.Color; high: THREE.Color }): Water {
             roller = max(roller, b[i].z * smoothstep(0.35, 0.95, q) * (from < 0.6 ? 1.0 : exp(-(from - 0.6) * 0.8)));
           }
           // On the sand a sea that is done runs up as a thin sheet, all of it from its edge back to the water, and its edge is not straight.
-          if (a[i].x < 3.0 && from + 1.3 * along(p.x + a[i].x * 0.2) > 0.0) film = max(film, smoothstep(0.03, 0.14, a[i].y) * smoothstep(-13.9, -9.0, a[i].x) * exp(-max(0.0, from) / 7.0));
+          // It stops some way up, and drains from its upper edge down to the water, losing its white as it goes: when the crest is done with (14 m up) none of it is left.
+          if (a[i].x < 3.0) {
+            float u = clamp((-4.0 - a[i].x) / 10.0, 0.0, 1.0), edge = max(a[i].x, -4.0) - 10.0 * (u - 1.45 * u * u), in1 = p.z - edge + 1.3 * (1.0 - u) * along(p.x + edge * 0.2);
+            film = max(film, smoothstep(0.03, 0.14, a[i].y) * smoothstep(0.0, 0.5, in1) * mix(1.0, 0.3, smoothstep(0.1, 0.6, u)));
+          }
           // White water lies where a broken sea has been, and fades.
           if (from > 0.0) foam = max(foam, b[i].z * exp(-from / b[i].w));
         }

@@ -169,7 +169,10 @@ export function makeView(canvas: HTMLCanvasElement): View {
   const friends = [0, 1].map(() => { const m = man(0x30302c); m.root.visible = false; m.root.scale.set(1.15, 1.8, 1.15); scene.add(m.root); return m; });
   // Spray, thrown when a sea comes aboard.
   const DROPS = 260, drop = new Float32Array(DROPS * 3).fill(-99), fly = Array.from({ length: DROPS }, () => new THREE.Vector3()), sprayed = new THREE.BufferGeometry(); sprayed.setAttribute("position", new THREE.BufferAttribute(drop, 3));
-  const spray = new THREE.Points(sprayed, new THREE.PointsMaterial({ color: 0xb9c9d0, size: 0.05, map: dot(), transparent: true, opacity: 0.6, depthWrite: false })); spray.frustumCulled = false; scene.add(spray);
+  const wet = new THREE.PointsMaterial({ color: 0xb9c9d0, size: 0.05, map: dot(), transparent: true, opacity: 0.6, depthWrite: false });
+  // No drop is drawn within a yard of his eye, and none larger than twelve pixels in a picture of 1080 lines (`scale` is half the lines there are).
+  wet.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <logdepthbuf_vertex>", "gl_PointSize = min(gl_PointSize, scale * 0.0222); if (-mvPosition.z < 0.92) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n#include <logdepthbuf_vertex>"); };
+  const spray = new THREE.Points(sprayed, wet); spray.frustumCulled = false; scene.add(spray);
 
   // The kedge's line, from the end of her that faces the sea, sagging into the water when it is slack.
   const ROPE = 24, warp = new Float32Array(ROPE * 3), warped = new THREE.BufferGeometry(); warped.setAttribute("position", new THREE.BufferAttribute(warp, 3));

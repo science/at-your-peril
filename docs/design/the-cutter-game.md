@@ -97,6 +97,8 @@ The host ran it on 2026-12-26: sixty frames a second in both seas, no error, no 
 - **The patrol's lantern hung over the water.** He walks on the head now (20 m off the line of the beach, and not 44). He sees her about as often as before.
 - **The roar was cut off as a sea went by.** It dies away in two or three seconds, and there is some of it between 250 and 500 Hz, for small speakers.
 - **Every night opens in quiet water,** with no sea under her for the first few seconds. So a night's number no longer means the night it did.
+- **The mended game was run on the card again the same day** (an RTX 3070 Ti, 1920 by 1080, two whole careful runs): 59.8 and 59.9 frames a second, 99 frames in 100 within 16.8 ms, and no frame of 39,111 the same as the one before.
+  The sea is drawn over her gunwale 0.8 times a run in the moderate sea and 1.4 in the heavy, and but once in 44 when no water came aboard. Two small things left were mended after it, in the drawing only: drops of spray close to his eye, and the last of a spent sea on the sand.
 - The water in her stands as high as so much water would, with the thwarts above it; a spent sea runs up the sand as one sheet with a ragged edge; the white about a sunken rock is broken up.
 
 ## How it would join mission 2
@@ -131,7 +133,7 @@ The boat game and the lugger want each other. If the player takes the boat, the 
 
 - **No human being has played it.** The helm's feel, the pace and the difficulty for a real hand are unknown. The scripted officers know when a sea will reach them better than a man can.
 - **The sound has not been heard.** It is made by the page (surf, oars, the roar of a big one, wind) and gives no error. Its loudness has been measured as seas go by; nobody has listened to it.
-- The mendings of 2026-12-26 have been seen only in pictures drawn by software, not on the real card. Under about ten frames a second the game runs slower than the clock.
+- Under about ten frames a second the game runs slower than the clock.
 - The seas rise and whiten but do not curl over. The people are plain shapes. The friends stand in the water and do not carry anybody.
 - The kedge's line shows only when it leads astern or to the side; from the stern sheets a line over the bow is hidden by the boat.
 - No touch or gamepad controls, and the page itself has no test: the rules under it have. A script pressed its keys once in a real browser, through a whole run to the reckoning and round again, without a fault.
