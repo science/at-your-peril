@@ -557,6 +557,8 @@ export interface Service {
   ended?: ServiceEnd;
   /** The master has spoken of the surf on the beach (T178 part 2, surf-counsel.ts), and the captain has said to risk the boat in it. */
   surfTold?: true;
+  /** At the pickup, what the master sees of it hours before the boat can go in, told as that and not judged (T235). */
+  surfForetold?: true;
   risked?: true;
   /** The captain has said to send the boat in with no light seen (T187, 2; T218): the first lieutenant asks no more whether to wait. */
   lightAsked?: true;

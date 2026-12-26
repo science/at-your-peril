@@ -2951,11 +2951,12 @@ herself, and offer to cast her on the better tack, naming it and why (the land, 
 
 ### T235. At the pickup the surf is judged too soon (found in T224, 2026-12-25)
 
-The officers judge the surf by daylight, more than three hours before the boat could go in. They are to judge it when it matters, and to say what they expect if asked before. *Not started.*
+The officers judge the surf by daylight, more than three hours before the boat could go in. They are to judge it when it matters, and to say what they expect if asked before. **Built 2026-12-26:** until half an hour before the friends' light is due the master says once what he sees, whether a boat could go in as it
+is now, how many hours there are for it to change, and that he will look again (`surfForetold`, `tooSoon` in `src/orders/surf-counsel.ts`); then he judges it, and the first lieutenant asks. Remedy 4 of `docs/review/where-the-night-goes.md`.
 
 ### T236. Boats in heavy weather, beyond the raids (found in T233, 2026-12-25)
 
-A raid left to chance in force 6 sends nobody, for no boat could land. Cutting out a vessel uses boats too and has no such rule. *Not started; small.*
+A raid left to chance in force 6 sends nobody, for no boat could land. Cutting out a vessel uses boats too and had no such rule. **Built 2026-12-26:** the same force stops it, nobody sent and nobody hurt, and she lies there still (`reportDay`).
 
 ### T237. The scene page in the type check (found in T227, 2026-12-25)
 

@@ -96,6 +96,18 @@ describe("a day left to the officers", () => {
     expect(weekReport(w)[1]).toMatch(/, the first lieutenant leading\.$/);
   });
 
+  it("in as much wind, a privateer is not cut out: the boats are not sent, and nobody is hurt (T236)", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const w = westerly(seed), t = { id: "p1", kind: "privateer", district: "saint-quay", harbour: "saint-quay", known: 1, state: "there" } as Week["temptations"][number];
+      w.temptations.push(t); w.weather[0] = { from: 270, force: NO_LANDING_FORCE };
+      const r = reportDay(w, { kind: "take", district: "saint-quay", temptation: "p1" });
+      expect(r.outcome).toBe("withdrawn");
+      expect(r.words).toMatch(/too much sea for the boats/);
+      expect([w.wounded, w.killed, w.prizes.length, t.state]).toEqual([0, 0, 0, "there"]);
+      expect(weekReport(w)[1]).toMatch(/stood in for the privateer in .*, and came away/);
+    }
+  });
+
   it("in too much wind to land, a raid left to the officers comes back with nobody sent and nobody hurt, saying why (T233)", () => {
     for (let seed = 1; seed <= 30; seed++) {
       const w = westerly(seed);

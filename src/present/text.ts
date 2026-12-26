@@ -356,8 +356,15 @@ export const SURF_SHUT = "There's too much surf on that beach for any boat, sir,
 export const BLOW_HARD = "It's blowing hard for an open boat, sir: she may be stove as she's hoisted out, and I'd not swear she could pull back to us.";
 export const SURF_FAIR = "It's not good, sir, but it can be done: the cutter can be run in stern-first, and they'll get wet.";
 
-/** What the master sees, hears or feels of the surf on the beach, and the wind (T178 part 2, surf-counsel.ts). */
+/** What the master sees of the surf, hours before the boat could go in (T235): what it would be now, and that he will look again. */
 function surfSeenWords(d: Record<string, unknown>): string {
+  if (!d.before) return beachWords(d);
+  const h = Math.round(Number(d.before) / 3600), yet = h > 1 ? `there are ${numberWords(h)} hours` : "there's an hour";
+  return `${beachWords(d)} ${d.now === "no" ? `As it is now I'd not send a boat in, but ${yet} for it to go down before their light's due.` : `A boat could go in as it is now, but ${yet} yet before their light's due.`} I'll look again then.`;
+}
+
+/** What the master sees, hears or feels of the surf on the beach, and the wind (T178 part 2, surf-counsel.ts). */
+function beachWords(d: Record<string, unknown>): string {
   const wind = `the wind's ${d.blow} in the ${d.wind}`;
   // The pickup: the week's own weather, and no swell left by a gale that is going down.
   if (d.pickup && !d.rough) return `${d.how === "seen" ? "There's some surf on that beach" : d.how === "heard" ? "I can hear some surf on that beach" : "There's some swell running in to that beach"}, sir, and ${wind}.`;

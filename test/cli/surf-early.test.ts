@@ -1,0 +1,35 @@
+/**
+ * At the pickup the surf was judged by daylight, three hours before the boat could go in (T235; found in T224, 2026-12-25). The master says what he sees and that it may change;
+ * the officers give their judgement, and the first lieutenant asks his question, when the friends' light is all but due.
+ */
+import { describe, expect, it } from "vitest";
+import { pickupLevel } from "../../src/cli/landing-level.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
+import { ours, type World } from "../../src/orders/world.ts";
+
+/** The pickup, the ship a mile and a half off the cove at an hour before or after the light is due (s), with this much sea (m). */
+const off = (after: number, sea: number) => {
+  const w: World = pickupLevel(1, 6), s = createSession(w, { scenario: "pickup", seed: 1, autoPause: "off" }), cove = w.shorePlaces!.find((p) => p.id === "cove")!;
+  w.t = w.lanterns![0]!.from + after; w.sky = undefined;
+  ours(w).ship.x = cove.x; ours(w).ship.y = cove.y + 1500;
+  w.sea.waveHeight = sea;
+  return { w, said: execute(s, "wait 1").join("\n") };
+};
+
+describe("the surf at the pickup, seen before it matters", () => {
+  it("by daylight the master says what he sees and that he will look again; nobody judges it, and nothing is asked", () => {
+    const { w, said } = off(-3 * 3600, 3);
+    expect(said).toMatch(/As it is now I'd not send a boat in, but there are three hours for it to go down before their light's due\. I'll look again then\./);
+    expect(w.service!.surfTold).toBeUndefined(); expect(w.officers.inquiry?.kind).not.toBe("surf-counsel");
+    const fair = off(-3 * 3600, 0.5);
+    expect(fair.said).toMatch(/A boat could go in as it is now, but there are three hours yet before their light's due\. I'll look again then\./);
+    expect(fair.said).not.toMatch(/It's not good, sir, but it can be done/);
+  });
+
+  it("he says it once, and judges it when the light is all but due", () => {
+    const { w } = off(-3 * 3600, 0.5), s = createSession(w, { scenario: "pickup", seed: 1, autoPause: "off" });
+    expect(execute(s, "wait 1").join("\n")).not.toMatch(/three hours/);
+    w.t = w.lanterns![0]!.from - 20 * 60;
+    expect(execute(s, "wait 1").join("\n")).toMatch(/It's not good, sir, but it can be done/); expect(w.service!.surfTold).toBe(true);
+  });
+});

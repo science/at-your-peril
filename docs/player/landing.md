@@ -52,6 +52,10 @@ on the beach, sir: he'll run her in stern-first", or "There's a heavy swell runn
 surf on the beach to land, I fear, until it goes down." A swell goes down through the night when the
 wind is light, so a night too heavy at dusk may be fit to land by midnight.
 
+On the night of the pickup you may be off the cove hours before the friends show their light. The
+master then says what he sees of the surf, whether a boat could go in as it is, and how long there is
+for it to change. He judges it for the boat when the light is all but due.
+
 ## On the beach
 
 She runs up until her keel takes the sand. If she reaches the landing place still afloat (near high

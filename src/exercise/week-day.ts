@@ -191,6 +191,12 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
         outcome = "avoided";
         said = `The convoy lies in ${harbour} under the corvette's guns, sir. The orders forbid us to take on a ship of her force, and I'd not try for the coasters with her lying there.`;
       } else {
+        const wind = week.weather[week.day - 1]!.force;
+        // As a raid's (T236): the boats could not pull in, nor come off again.
+        if (wind >= NO_LANDING_FORCE) {
+          raise(att, d.id, "seen-by-day");
+          return endDay(week, choice, "reported", "withdrawn", `We stood in for ${harbour} before light, sir, but it blew a ${beaufortName(wind)}, and there was too much sea for the boats. We came away: nobody was sent, and nobody's hurt.`);
+        }
         const r = roused(week, d.id), armed = patrols.filter((p) => p !== "chasse-maree").length, what = t.kind === "privateer" ? "the privateer" : "the gun-boat";
         const carried = rng.chance(CUT_OUT[t.kind] * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed) * partyStrength(week), "week: the boats cut her out");
         let wounded = 0, killed = 0;
@@ -408,6 +414,7 @@ export function dayDone(log: DayLog, week: Week): string {
     return `tried ${name}, and was beaten off${who}`;
   }
   const t = week.temptations.find((x) => x.id === c.temptation)!, what = t.kind === "privateer" ? "the privateer" : "the gun-boat";
+  if (log.outcome === "withdrawn") return `stood in for ${what} in ${place(t.harbour).name}, and came away`;
   return log.outcome === "taken" ? `cut out ${what} in ${place(t.harbour).name}` : `tried for ${what} in ${place(t.harbour).name}, and came off without her`;
 }
 

@@ -87,12 +87,29 @@ export function surfNow(world: World): { seen: GameEvent; rough: boolean; shut: 
   return how ? { seen: masterSees(world, sv, how), rough: tooHard(world, sv), shut: world.sea.waveHeight > SURF_MOST } : "too far";
 }
 
+/** The surf is judged when their light is this near its hour (s): the sea has time to change before. ESTIMATE. */
+const JUDGE_BEFORE = 1800;
+
+/** At the pickup, before it is time to judge the surf (T235): the seconds yet to their light's hour. 0 when it is time, or the light is seen. */
+function tooSoon(world: World, sv: Service): number {
+  const lantern = world.lanterns?.[0];
+  if (sv.how !== "take-off" || !lantern || lastSeenLantern(world) || world.t >= lantern.from - JUDGE_BEFORE) return 0;
+  return lantern.from - world.t;
+}
+
 /** The master's word of the surf, once, as she closes the beach; and on a night the boat can be sent, the first lieutenant's. */
 export function watchSurf(world: World): GameEvent[] {
   const sv = nightsWork(world);
   if (!sv || sv.surfTold || !world.officers.enabled) return [];
   const how = surfKnown(world, sv);
   if (!how) return [];
+  const before = tooSoon(world, sv);
+  if (before) {
+    if (sv.surfForetold) return [];
+    sv.surfForetold = true;
+    const seen = masterSees(world, sv, how);
+    return [{ ...seen, data: { ...seen.data, before, now: tooHard(world, sv) ? "no" : "yes" } }];
+  }
   sv.surfTold = true;
   const said = [masterSees(world, sv, how)];
   if (!tooHard(world, sv)) said.push({ t: world.t, type: "SurfFair", significance: 1, data: {} });
