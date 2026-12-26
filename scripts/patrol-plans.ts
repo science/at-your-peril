@@ -56,7 +56,7 @@ function comesBack(h: Hand): void {
 const PLANS: Record<string, Plan> = {
   /** Lies at his anchor, dark, and does nothing whatever he is told. */
   nothing: land,
-  /** The same, lying half a mile closer in, had he chosen that berth before dark. */
+  /** The same, lying a third of a mile closer in, had he chosen that berth before dark. */
   "nothing, closer in": land,
   /** The same, but tells the boat by lantern when the lugger is about, and when she has gone. */
   "warns the boat": (h) => { land(h); warn(h); },
