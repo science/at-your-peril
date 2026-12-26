@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { landingLevel, pickupLevel } from "../../src/cli/landing-level.ts";
 import type { CoveNight } from "../../src/exercise/career.ts";
 import { chartDangers, chartSays, chartedDepth } from "../../src/coast/coast.ts";
+import { pencilledChart } from "../../src/coast/pilot-notes.ts";
 import { FIXTURE_POINTS, LEDGE } from "../../src/coast/fixture-bay.ts";
 import { streamAt } from "../../src/coast/streams.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
@@ -138,6 +139,17 @@ describe("what he says of his own accord", () => {
     };
     expect(lines()).toEqual(["master"]);
     expect(lines(WITH)).toEqual(["pilot"]);
+  });
+
+  it("the master heeds the pencil and not the print alone: a rock put in where the print has thirty fathoms", () => {
+    const rock = { id: "r", kind: "rock" as const, name: "a rock the chart has not", words: "rock, covers and uncovers", least: -1, at: [{ x: 0, y: 6000 }] };
+    const seen = (put: boolean) => {
+      const w = landing(1, WITH);
+      if (put) { w.pilot!.notes = [rock]; w.coast = { ...w.coast!, pencilled: pencilledChart(w.coast!, [rock])! }; }
+      standing(w, 0, 6300, 180);
+      return pilotageChecks(w).filter((f) => f.kind === "shoal-water").map((f) => f.role);
+    };
+    expect(seen(false)).toEqual([]); expect(seen(true)).toEqual(["pilot"]);
   });
 
   it("the stream setting her off the course steered: which way, and what to steer to make it good", () => {
