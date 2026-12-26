@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { importsOf, nearTests, within } from "../../scripts/near.ts";
+import { nearTests, within } from "../../scripts/near.ts";
 
 /** A small tree: a hub every test imports, a module two import, one reached through a shared file, one no test imports. */
-const TREE = new Map<string, string[]>(Object.entries({
+const TREE = new Map(Object.entries<string[]>({
   "src/hub.ts": [],
   "src/rare.ts": [],
   "src/shared-only.ts": [],
@@ -12,16 +12,11 @@ const TREE = new Map<string, string[]>(Object.entries({
   "test/a/two.test.ts": ["src/hub.ts", "src/rare.ts"],
   "test/b/three.test.ts": ["src/hub.ts", "test/support/ship.ts"],
   "test/b/four.test.ts": ["src/hub.ts"],
-}));
+}).map(([file, imports]) => [file, new Set(imports)]));
 const seconds = (f: string) => ({ "test/a/one.test.ts": 10, "test/a/two.test.ts": 2 })[f] ?? 1;
 const files = (changed: string[]) => nearTests(changed, TREE, seconds).map((n) => n.file);
 
 describe("the tests nearest to a change", () => {
-  it("reads what a file imports, by the path from the root", () => {
-    const text = 'import { a } from "../../src/core/a.ts";\nimport "./support.ts";\nexport * from "../b.ts";\nconst c = await import("../../src/c.ts");\nimport { it } from "vitest";';
-    expect(importsOf("test/x/y.test.ts", text)).toEqual(["src/core/a.ts", "test/x/support.ts", "test/b.ts", "src/c.ts"]);
-  });
-
   it("finds the tests that import a changed file, and those that reach it through a file tests share", () => {
     expect(files(["src/rare.ts"])).toEqual(["test/a/two.test.ts", "test/a/one.test.ts"]);
     expect(files(["src/shared-only.ts"])).toEqual(["test/b/three.test.ts"]);

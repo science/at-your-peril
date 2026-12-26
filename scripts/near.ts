@@ -13,11 +13,14 @@
  * fit the budget, by the times vitest keeps from the last runs (node_modules/.vite; those of a busy machine are long).
  * A test file changed itself is always run, beside the budget. The smoke set's files are left out, since `smoke` runs them before every
  * landing. What is left out for want of time is printed, the nearest first.
+ *
+ * The imports are read by affected.ts, which names every test a change can break, for staging: these are the few of them
+ * worth running by hand.
  */
-import { execFileSync } from "node:child_process";
 import { existsSync, globSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, normalize } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { changedFrom, graphOf, readTree } from "./affected.ts";
 
 /** A test file, how near the change it is (more is nearer; Infinity, changed itself), and its time (s). */
 export interface Near { file: string; near: number; seconds: number }
@@ -30,15 +33,8 @@ const BUDGET = 120, UNKNOWN = 2;
 export const isTest = (path: string): boolean => path.startsWith("test/") && path.endsWith(".test.ts");
 const isShared = (path: string): boolean => /^(?:test|scripts)\//.test(path) && !isTest(path);
 
-/** The files of the repository that a TypeScript file imports, by their paths from its root. */
-export function importsOf(path: string, text: string): string[] {
-  const out = new Set<string>();
-  for (const m of text.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g)) out.add(normalize(join(dirname(path), m[1]!)));
-  return [...out];
-}
-
 /** The tests that reach the changed files, the nearest for each second first. `imports`: each file of the tree and what it imports. */
-export function nearTests(changed: readonly string[], imports: ReadonlyMap<string, readonly string[]>, seconds: (file: string) => number): Near[] {
+export function nearTests(changed: readonly string[], imports: ReadonlyMap<string, ReadonlySet<string>>, seconds: (file: string) => number): Near[] {
   const importers = new Map<string, string[]>();
   for (const [file, of] of imports) for (const to of of) { const l = importers.get(to); if (l) l.push(file); else importers.set(to, [file]); }
   const near = new Map<string, number>();
@@ -83,13 +79,9 @@ function keptTimes(root: string): Map<string, number> {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = fileURLToPath(new URL("..", import.meta.url)), args = process.argv.slice(2);
-  const git = (...a: string[]) => execFileSync("git", a, { cwd: root, encoding: "utf8", maxBuffer: 1e8 }).split("\n").filter(Boolean);
   const asked = args.find((a) => !a.startsWith("--")), budget = asked === undefined ? BUDGET : Number(asked);
   if (!(budget > 0)) { console.error("usage: ./scripts/test.sh near [seconds of work] [--list]"); process.exit(2); }
-  const base = git("merge-base", "HEAD", "main")[0]!;
-  const changed = [...new Set([...git("diff", "--name-only", base), ...git("ls-files", "--others", "--exclude-standard")])];
-  const files = globSync("{src,test,scripts}/**/*.ts", { cwd: root });
-  const imports = new Map(files.map((f) => [f, importsOf(f, readFileSync(join(root, f), "utf8"))]));
+  const changed = changedFrom(root, "main"), imports = graphOf(readTree(root), (p) => existsSync(join(root, p)));
   const smoke = new Set(readFileSync(join(root, "test/smoke.txt"), "utf8").split("\n").map((l) => l.split("#")[0]!.trim()).filter(Boolean).flatMap((g) => globSync(g, { cwd: root })));
   const times = keptTimes(root);
   const near = nearTests(changed, imports, (f) => times.get(f) ?? UNKNOWN).filter((n) => n.near === Infinity || !smoke.has(n.file));

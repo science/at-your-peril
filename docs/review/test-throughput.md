@@ -423,9 +423,8 @@ the smoke set itself. Not whole folders, and not smoke by hand.
 
 ### Found in coord, not changed
 
-- **Landings wait in line to be smoke-tested.** coord lets two suites run at once on a machine, and a smoke check counts as
-  one. The staging suite holds one place for a quarter of an hour at a time, so every session's smoke check waits for the other.
-  Three landings were waiting for it that night, one for about ten minutes. The gate already counts memory and cores, so a smoke check
-  need not take a place.
+- **Landings waited in line to be smoke-tested.** coord lets two suites run at once on a machine, and a smoke check counts as
+  one, while the staging suite holds one place for a quarter of an hour. Three landings were waiting that night, one for about
+  ten minutes. Landing with `COORD_TEST_SLOTS=4` (CLAUDE.md, Running Tests) gets round it; not counting a smoke check would mend it.
 - **A batch is not type-checked before its suite.** Landing 393 failed 226 test files for one constant declared twice in
   `week-day.ts`, which each side had added cleanly. A type check of the staging tree first would say so in a minute.
