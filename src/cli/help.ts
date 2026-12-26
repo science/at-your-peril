@@ -1177,8 +1177,8 @@ ${more("towing.md")}`,
   heave on the spring         turns her side toward the wind
   bring her broadside to bear on the battery
                               the master works the spring until a broadside bears, and holds it
-  carry out the kedge         (or lay out the stream anchor, kedge her off): the launch rows it out a
-                              cable, ahead, astern, to windward or "to the westward"; then heave in
+  carry out the kedge         (or lay out the stream anchor, kedge her off): the launch rows it out
+                              a cable ahead, astern, to windward or "to the west"; then heave in
   how is she riding?          (or has the anchor bitten? how do I stop her jerking?)
 
 At anchor she swings to the wind and the tide. A long scope and good ground (sand, mud) hold best;
