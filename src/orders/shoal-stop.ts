@@ -9,6 +9,7 @@ import { issueOrder } from "./orders.ts";
 import { soundedIn, standBackHeading, wayBack } from "./pilotage.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { FATHOM } from "./lead.ts";
+import { standsClear } from "./keep-off.ts";
 import { orderedPlace } from "./level-orders.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type World } from "./world.ts";
@@ -30,6 +31,8 @@ export function shoalStop(world: World, events: GameEvent[]): GameEvent[] {
   if (!cast) return [];
   const place = orderedPlace(world, spec.target)!;
   soundedIn(world);
+  const keeps = world.keepOff;
   issueOrder(world, { kind: "steer", heading: standBackHeading(world, me, wayBack(world, me)) });
+  if (keeps) standsClear(world, keeps); // working back to her place: he goes on with it when he has sea room again
   return [{ t: world.t, type: "MasterStandsOff", significance: 3, data: { fathoms: cast.data!.fathoms, low: Math.max(0, Math.round((cast.data!.fathoms as number) - tide)), place: place.name } }];
 }

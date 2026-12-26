@@ -201,7 +201,7 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   if (e.type === "LostToSight") return "officer-of-the-watch";
   if (e.type === "CaptainCalled") return "officer-of-the-watch";
   if (e.type === "MasterStandsOff") return "master";
-  if (e.type === "ReckonedByLead" || e.type === "PlacedByBearing" || e.type === "SetNoticed") return "master";
+  if (e.type === "ReckonedByLead" || e.type === "PlacedByBearing" || e.type === "SetNoticed" || e.type === "WorksBack") return "master";
   if (e.type === "FixedByLand") return d.by === "pilot" ? "pilot" : "master";
   if (e.type === "SetHoveTo" || e.type === "SetStemsUs") return world.pilot ? "pilot" : "master"; // how the stream sets is his to say (T219)
   if (e.type === "LandSighted") return d.by === "masthead" ? "lookout" : "officer-of-the-watch";

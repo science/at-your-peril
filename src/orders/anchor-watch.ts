@@ -173,6 +173,9 @@ function boatToWaitFor(world: World): boolean {
   return (!!world.raidLevel && !world.raidLevel.ended) || world.ships.slice(1).some((x) => !!boatOfficerOf(x)) || (world.landingsDue?.length ?? 0) > 0;
 }
 
+/** So long after he has said that she gains nothing against the stream (s, ESTIMATE), he offers to anchor for it. */
+const TIDE_OFFER = 900;
+
 /**
  * Waiting for a boat off the coast (T178 part 3; the user, 2026-12-21). Hove to by order, in water his cable serves, on
  * ground that holds, clear to swing and out of the reach of a battery and of an enemy, the master offers to anchor. At
@@ -185,7 +188,9 @@ function waitChecks(world: World, v: Vessel): Seen[] {
   if (v.crew.manoeuvre?.kind !== "heave-to") delete o.hoveByOrder;
   if (!boatToWaitFor(world)) return [];
   const down = tackleOf(v).filter((a) => a.where === "down" && !a.lead);
-  if (!down.length && !o.hoveByOrder) return [];
+  // Or beating to a place and gaining nothing against the stream (tide-set.ts): to wait for the turn of it.
+  const tide = world.t - (world.tideSet?.stemAt ?? -Infinity) < TIDE_OFFER && (!!world.keepOff?.board || (v.order?.status === "active" && v.order.spec.kind === "make-for"));
+  if (!down.length && !o.hoveByOrder && !tide) return [];
   if (!o.waitLook || world.t - o.waitLook.t >= WAIT_LOOK) o.waitLook = { t: world.t, near: coastNear(world, v), open: openToTheSea(world, v) };
   const { near, open } = o.waitLook;
   if (down.length) {
@@ -202,7 +207,7 @@ function waitChecks(world: World, v: Vessel): Seen[] {
   if (!(depth > 0) || depth > MOST_WATER || depth * scope > cable) return [];
   const ground = chartBottom(world, v.ship);
   if (rocky(ground) || swingFoul(world, v, v.ship, scope)) return [];
-  const facts = { fathoms: String(Math.round(depth / FATHOM)), ground, ...(by === "chart" || noBottom ? { chart: "yes" } : {}), ...(open ? { open: "yes" } : {}) };
+  const facts = { fathoms: String(Math.round(depth / FATHOM)), ground, ...(by === "chart" || noBottom ? { chart: "yes" } : {}), ...(open ? { open: "yes" } : {}), ...(tide ? { tide: "yes" } : {}) };
   return [noticed("anchor-to-wait", { due: world.t, facts, matter: "an anchorage to wait in", proposal: { kind: "anchor", deck: { kind: "anchor", what: "come-to" } } })];
 }
 

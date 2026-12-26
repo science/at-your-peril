@@ -249,6 +249,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   }
   // Heave to again while she is heaving to, or hove to: she carries on as she is, not starting over.
   const heaving = crew.manoeuvre?.kind === "heave-to" ? crew.manoeuvre : null;
+  if (mine) delete world.keepOff; // sent elsewhere, or hove to by the captain's own word (keep-off.ts)
   if (spec.kind === "heave-to" && mine) world.officers.hoveByOrder = true; // the master may offer to anchor (T178, anchor-watch.ts)
   if (spec.kind === "heave-to" && heaving) {
     if (heaving.done) {

@@ -574,13 +574,15 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.by === "anchor") return `There's a stream running past us ${way}, sir, ${rate}.`;
       return `There's a stream setting us ${way}, sir, ${rate}.`;
     }
-    case "SetHoveTo": if (world.pilot) return pilotSetWords("SetHoveTo", d); return `She'll not lie here hove to, sir: the stream will carry us ${orderedDistanceWords(Number(d.kn))} ${setTowards(Number(d.toward))} in the hour.`;
+    case "SetHoveTo": if (world.pilot) return pilotSetWords("SetHoveTo", d); return `She'll not lie here hove to, sir: the stream will carry us ${orderedDistanceWords(Number(d.kn))} ${setTowards(Number(d.toward))} in the hour.${d.off ? ` I'll fill as she's set away, and work her up off ${d.off} again.` : ""}`;
+    // Hove to off the place he was sent to, and set off it: he keeps her there (keep-off.ts). Said the first time only.
+    case "WorksBack": return `We're set ${orderedDistanceWords(Number(d.off) / NAUTICAL_MILE)} ${setTowards(Number(d.toward))}, sir: I'll fill and work her up off ${d.name} again, and so keep her there.`;
     case "SetStemsUs": {
       const his = masterTides(world);
       if (world.pilot) return pilotSetWords("SetStemsUs", d, his?.[d.turns as "high" | "low"]);
       const when = his ? `, about ${aboutTimeWords(his[d.turns as "high" | "low"])}` : "";
       const turn = `it should turn at ${d.turns} water${when}, or somewhat after.`;
-      return `We gain nothing against this stream, sir, under this sail. ${d.more ? `She'd do better under more, or ${turn}` : turn.replace(/^i/, "I")}`;
+      return `${d.keep ? `I can't keep her up to ${d.keep} against this stream, sir, under this sail.` : "We gain nothing against this stream, sir, under this sail."} ${d.more ? `She'd do better under more, or ${turn}` : turn.replace(/^i/, "I")}`;
     }
     case "FixedByLand": {
       if (d.by === "pilot") return pilotFixWords(d);
@@ -1560,7 +1562,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end("We're in soundings, sir, and the cables are not bent.");
     case "anchor-to-wait":
       // The chart's figure, where the hand line has found no bottom or has not been hove, is said to be the chart's (T193).
-      return `Shall I let go the anchor, sir? ${f.chart ? `The chart gives ${fathomsSaid(Number(f.fathoms))}` : cap(fathomsSaid(Number(f.fathoms)))}${f.ground === "unknown" ? "" : `, ${f.ground}`}.`;
+      return `Shall I let go the anchor, sir${f.tide ? ", and wait for the stream to turn" : ""}? ${f.chart ? `The chart gives ${fathomsSaid(Number(f.fathoms))}` : cap(fathomsSaid(Number(f.fathoms)))}${f.ground === "unknown" ? "" : `, ${f.ground}`}.`;
     case "buoy-offered":
       return end("We're open to the sea here, sir, with the land under our lee.");
     case "slip-offered":

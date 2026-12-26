@@ -37,6 +37,7 @@ import { stepGround } from "./ground.ts";
 import { draughtOf, stepLightening, type Lightening } from "./lighten.ts";
 import { stepLead, type Cast, type Leadsmen, type Sounded } from "./lead.ts";
 import { stepDeepSea, type DeepSea } from "./deep-sea.ts";
+import { keepHerOff, keepOffFrom, worksBack, type KeepOff } from "./keep-off.ts";
 import type { Seen } from "./officers.ts";
 import { stepAnchors, swingRoom, type AnchorState, type ComingTo } from "./anchors.ts";
 import type { LayingBack } from "./lay-back.ts";
@@ -241,6 +242,8 @@ export interface World {
   tideSet?: SetWatch;
   /** A pilot for the coast, aboard (pilot-aboard.ts, T219); none, the master finds his own way in. */
   pilot?: PilotAboard;
+  /** Hove to off the place the captain sent her to: the master keeps her there against the stream (keep-off.ts). */
+  keepOff?: KeepOff;
   /** Lanterns ashore showing a signal, and what our watch has made of each (lanterns.ts, night-and-boats.md, model 5). */
   lanterns?: Lantern[];
   /** Close sight by night (night-sight.ts): the land behind a dark ship hides her, furled sails show less, the land shuts in a light. Set by the patrol lugger's level alone. */
@@ -794,7 +797,7 @@ export function stepWorld(world: World): GameEvent[] {
   // The master's reckoning of her own position: the run by log and compass, and a fix at the turn of the glass.
   if (!world.forecast) keepReckoning(world, events, DT);
   // A stream no directions give, found out by what stands still, told, and allowed for in the reckoning and the course (T224).
-  if (!world.forecast && (world.coast?.streamsUncharted || world.pilot)) events.push(...watchTheSet(world, DT));
+  if (!world.forecast && (world.coast?.streamsUncharted || world.pilot)) events.push(...watchTheSet(world, DT), ...keepHerOff(world));
   if (!world.forecast && world.coast?.streamsUncharted) { layByReckoning(world); markSearched(world); }
   // The chart: the master's glass, and the reports sent below while the captain is off the deck.
   if (!world.forecast) keepChart(world, events, DT);
@@ -1337,8 +1340,11 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       released = true;
       events.push({ t, type: "OrderStepDone", significance: 0, data: { ...data, next: v.queue.specs[0]!.kind, then: v.queue.specs[0] } });
     } else {
-      events.push({ t, type: "OrderCompleted", significance: 2, data });
+      // Worked back to her place by the master of himself (keep-off.ts): no news, and no call for orders.
+      const back = worksBack(world, o.id);
+      if (!back) events.push({ t, type: "OrderCompleted", significance: 2, data });
       if (place) {
+        keepOffFrom(world, place);
         stopSpeed(v);
         orderManoeuvre(v.crew, v.ship, envOf(world), "heave-to");
         world.officers.hoveByOrder = true; // hove to where the captain sent her: he may offer to anchor there too (T187, 6)

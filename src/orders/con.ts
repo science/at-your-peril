@@ -17,7 +17,7 @@ import { ours, type Vessel, type World } from "./world.ts";
 
 export type Holder = "captain" | "master";
 /** A piece of the master's work that holds the helm, the sails or both. */
-export type ConWork = "route" | "beat" | "alongside" | "station" | "her-course" | "her-speed" | "own-speed" | "carry-sail" | "plan" | "under-way" | "refit" | "anchoring";
+export type ConWork = "route" | "beat" | "alongside" | "station" | "her-course" | "her-speed" | "own-speed" | "carry-sail" | "plan" | "under-way" | "refit" | "anchoring" | "keep-off";
 export interface Con {
   helm: Holder;
   sails: Holder;
@@ -32,6 +32,8 @@ export function conOf(world: World, v: Vessel = ours(world)): Con {
   const alongside = crew.task?.kind === "alongside";
   // Hauling off to refit, the ship is his until she is refitted (T26).
   const refit = v.order?.spec.kind === "refit" && v.order.status === "active";
+  // Hove to off a place, and worked back to it as the stream sets her off (keep-off.ts): the ship is his until another order.
+  const keeping = v === ours(world) && !!world.keepOff?.holds;
   const helmWork: ConWork | null = refit ? "refit"
     : crew.underWay ? "under-way"
     // Bringing her to an anchor (anchoring.md, A5): the ship is his until she is brought up.
@@ -41,10 +43,12 @@ export function conOf(world: World, v: Vessel = ours(world)): Con {
     : crew.route ? "route"
     : crew.task?.kind === "beat" ? "beat"
     : crew.herCourse ? "her-course"
+    : keeping ? "keep-off"
     : null;
   const sailWork: ConWork | null = refit ? "refit"
     : crew.underWay ? "under-way"
     : v.comingTo || v.layingBack ? "anchoring"
+    : keeping ? "keep-off"
     : alongside ? "alongside"
     : crew.station ? (crew.station.conned ? "station" : "her-speed")
     : crew.speed ? "own-speed"
@@ -70,7 +74,7 @@ export function handsChanged(t: number, was: Con, now: Con, events: GameEvent[])
   if (sameHands(was, now)) return null;
   // A yaw and its return are told in the master's own words, who has the helm and when it comes back (the agent's UAT,
   // 2026-12-19: "The helm is yours, sir" in the middle of a yaw, stopping the game).
-  if (events.some((e) => e.type === "YawToFire" || e.type === "YawDone")) return null;
+  if (events.some((e) => e.type === "YawToFire" || e.type === "YawDone" || e.type === "WorksBack")) return null;
   const step = events.some((e) => e.type === "OrderStepDone");
   const gaveBack = (was.helm === "master" && now.helm === "captain") || (was.sails === "master" && now.sails === "captain");
   return { t, type: "HandsChanged", significance: !step && gaveBack ? 2 : 0, data: { was, now, ...(step ? { step: true } : {}) } };

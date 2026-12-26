@@ -1,0 +1,106 @@
+/**
+ * Hove to off the place he was sent to, in a stream that carries her away (the user's journals of mission 2: "make for the
+ * cove", and two hours later she lay four miles from it, the light never seen). He works her back to it, and says so once.
+ */
+import { describe, expect, it } from "vitest";
+import { landingLevel } from "../../src/cli/landing-level.ts";
+import { KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
+import { answerInquiry } from "../../src/orders/officers.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { reckonedOf } from "../../src/orders/dead-reckoning.ts";
+import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { anchorChecks } from "../../src/orders/anchor-watch.ts";
+import type { Inquiry } from "../../src/orders/officers.ts";
+import { intentions } from "../../src/present/con.ts";
+import { describeEvent, inquiryWords } from "../../src/present/text.ts";
+
+const HOUR = 3600;
+
+/** Off the cove at four in the afternoon, his reckoning right, a mile and a half to windward of where he would lie, the flood found. */
+function offTheCove(): World {
+  const w = landingLevel(4, 29), v = ours(w);
+  Object.assign(v.ship, { x: -2200, y: 3600 });
+  Object.assign(w.reckoned!, { x: -2200, y: 3600 });
+  w.reckoned!.doubt = { t: w.t, base: 600, run: 0, by: { kind: "start" } };
+  w.tideSet = { known: { t: w.t, east: 1.5 * KNOT, north: 0, by: "land", part: 1 }, first: 90 };
+  issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
+  return w;
+}
+
+/** Run on, every question of his answered no, and what was told. */
+function run(w: World, seconds: number, each?: (w: World) => void): GameEvent[] {
+  const said: GameEvent[] = [];
+  for (let i = 0; i < seconds * 2; i++) {
+    said.push(...stepWorld(w));
+    if (w.officers.inquiry) { const spec = answerInquiry(w, "no"); if (spec) issueOrder(w, spec); }
+    each?.(w);
+  }
+  return said;
+}
+
+const arrived = (w: World) => { const said: GameEvent[] = []; for (let i = 0; i < 2 * HOUR * 2 && !said.some((e) => e.type === "OrderCompleted"); i++) said.push(...run(w, 0.5)); return said; };
+
+describe("hove to off the cove, and the stream carrying her from it", () => {
+  it("he fills and works her back to her place, and says so once", () => {
+    const w = offTheCove();
+    expect(arrived(w).some((e) => e.type === "OrderCompleted")).toBe(true);
+    const at = { ...reckonedOf(w) };
+    let most = 0;
+    const said = run(w, 1.5 * HOUR, () => { const r = reckonedOf(w); most = Math.max(most, Math.hypot(r.x - at.x, r.y - at.y)); });
+    const told = said.filter((e) => e.type === "WorksBack" || e.type === "SetHoveTo");
+    expect(told).toHaveLength(1);
+    expect(said.filter((e) => e.type === "HandsChanged"), "the ship is his while he keeps her there").toEqual([]);
+    expect(describeEvent(told[0]!, w)).toMatch(/^Master: She'll not lie here hove to, sir: the stream will carry us .* to the \w+ward in the hour\. I'll fill as she's set away, and work her up off the cove again\.$/);
+    expect(said.filter((e) => e.type === "OrderCompleted" && e.data!.kind === "make-for"), "no call for orders each time she is back").toEqual([]);
+    expect(most).toBeLessThan(1.2 * NAUTICAL_MILE); // left to it, she would be two miles and more to leeward
+  });
+
+  it("left hove to by the captain's own order, or given another, she is let be", () => {
+    for (const spec of [{ kind: "heave-to" }, { kind: "steer", heading: 0 }] as const) {
+      const w = offTheCove();
+      arrived(w);
+      issueOrder(w, spec);
+      expect(run(w, 0.75 * HOUR).filter((e) => e.type === "WorksBack")).toEqual([]);
+      expect(w.keepOff).toBeUndefined();
+    }
+  });
+
+  it("their light in sight, he keeps her where she lies: there is a boat to hoist out", () => {
+    const w = offTheCove();
+    arrived(w);
+    const said = run(w, HOUR, () => { for (const l of w.lanterns ?? []) l.watch = { ...(l.watch ?? { group: 0, seen: 3, lit: false, told: true }), at: w.t, reported: w.t }; });
+    expect(said.filter((e) => e.type === "WorksBack")).toEqual([]);
+  });
+
+  it("in a stream too weak to speak of at first, he says it when he first works her back", () => {
+    const w = offTheCove();
+    arrived(w);
+    w.tideSet!.hoveTold = true;
+    delete w.keepOff!.told;
+    const said = run(w, 1.5 * HOUR).filter((e) => e.type === "WorksBack");
+    expect(said).toHaveLength(1);
+    expect(describeEvent(said[0]!, w)).toMatch(/^Master: We're set .* to the \w+ward, sir: I'll fill and work her up off the cove again, and so keep her there\.$/);
+  });
+
+  it("asked what he intends, he says he keeps her there", () => {
+    const w = offTheCove();
+    arrived(w);
+    run(w, 600);
+    expect(intentions(w)).toBe("Sir, I intend to keep her off the cove, and work her back as the stream sets her away.");
+  });
+});
+
+describe("making for the cove, and gaining nothing against the stream", () => {
+  it("where there is ground for it, he offers to anchor and wait for the turn of it", () => {
+    const w = landingLevel(4, 29);
+    Object.assign(ours(w).ship, { x: -450, y: 1500 });
+    Object.assign(w.reckoned!, { x: -450, y: 1500 });
+    w.tideSet = { known: { t: w.t, east: 1.5 * KNOT, north: 0, by: "land", part: 1 }, first: 90, stemTold: true, stemAt: w.t };
+    issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
+    const offer = () => anchorChecks(w).find((f) => f.kind === "anchor-to-wait");
+    expect(offer()?.facts).toMatchObject({ tide: "yes" });
+    expect(inquiryWords({ ...offer()!, facts: { fathoms: "22", ground: "sand", tide: "yes" } } as unknown as Inquiry, w)).toBe("Shall I let go the anchor, sir, and wait for the stream to turn? Twenty-two fathoms, sand.");
+    w.t += 3600; // said an hour ago, and refused or let pass
+    expect(offer()).toBeUndefined();
+  });
+});

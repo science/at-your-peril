@@ -52,6 +52,8 @@ export interface SetWatch {
   beat?: { order: number; least: number; at: number; last: number };
   /** He has said that she gains nothing against it. */
   stemTold?: true;
+  /** And when (game time): the master offers to anchor for it then, and not all night (anchor-watch.ts). */
+  stemAt?: number;
   /** The way it set when he first found it (deg true): that way it had been carrying her, unknown to him. */
   first?: number;
   /** Their light due and not seen: how far along the shore from the place she has been, by his reckoning (m; light-search.ts). */
@@ -164,17 +166,22 @@ export function watchTheSet(world: World, dt: number): GameEvent[] {
 }
 
 /** Somebody aboard knows how it sets: the master, having found it, or the pilot. */
-const knowsIt = (world: World, w: SetWatch): boolean => !!w.known || !!world.pilot;
+export const knowsTheSet = (world: World): boolean => !!world.tideSet?.known || !!world.pilot;
 
 /** Hove to by order in a stream he knows of that would carry her this far in the hour (kn), he says so, once a night. ESTIMATE. */
 const CARRIES_HER = 0.75;
+/** Whether a stream he knows of would carry her far enough in the hour to speak of it. */
+export const carriesHer = (world: World): boolean => knowsTheSet(world) && knots(setAllowed(world)) >= CARRIES_HER;
+
 function hoveToInIt(world: World, w: SetWatch): GameEvent[] {
   const v = ours(world);
-  if (w.hoveTold || !knowsIt(world, w) || !(world.officers.hoveByOrder || world.pilot) || v.crew.manoeuvre?.kind !== "heave-to" || v.crew.moored || v.comingTo) return [];
-  const a = setAllowed(world), kn = knots(a);
-  if (kn < CARRIES_HER) return [];
+  if (w.hoveTold || !(world.officers.hoveByOrder || world.pilot) || v.crew.manoeuvre?.kind !== "heave-to" || v.crew.moored || v.comingTo) return [];
+  if (!carriesHer(world)) return [];
+  // How it sets is the pilot's to say, where there is one, and what he will do about it the master's, as he does it (keep-off.ts).
+  const a = setAllowed(world), kn = knots(a), keeps = world.pilot ? undefined : world.keepOff;
   w.hoveTold = true;
-  return [{ t: world.t, type: "SetHoveTo", significance: 1, data: { kn, toward: toward(a) } }];
+  if (keeps) keeps.told = true;
+  return [{ t: world.t, type: "SetHoveTo", significance: 1, data: { kn, toward: toward(a), ...(keeps ? { off: keeps.spec.name } : {}) } }];
 }
 
 /** Making for a place against such a stream, no nearer by this much (m) in this long (s), a beat out and back: she gains nothing. ESTIMATES. */
@@ -184,7 +191,7 @@ const MENDED = 100;
 /** She beats to and fro and comes no nearer: he says so, once a night, and what would serve (the demo's night, seed 6: two hours of it, and not a word). */
 function gainsNothing(world: World, w: SetWatch): GameEvent[] {
   const v = ours(world), o = v.order, spec = o?.status === "active" ? o.spec : null, place = spec?.kind === "make-for" ? orderedPlace(world, spec.target) : null;
-  if (w.stemTold || !knowsIt(world, w) || !place || v.crew.moored) { delete w.beat; return []; }
+  if (w.stemTold || !knowsTheSet(world) || !place || v.crew.moored) { delete w.beat; return []; }
   const r = reckonedOf(world), a = setAllowed(world), to = { x: place.x - r.x, y: place.y - r.y }, far = Math.hypot(to.x, to.y);
   const against = -(a.east * to.x + a.north * to.y) / Math.max(1, far) / KNOT > 0 && knots(a) >= CARRIES_HER;
   if (!against || w.beat?.order !== o!.id) { w.beat = { order: o!.id, least: far, at: world.t, last: far }; return []; }
@@ -193,9 +200,15 @@ function gainsNothing(world: World, w: SetWatch): GameEvent[] {
   b.last = far;
   if (far < b.least - GAIN) { b.least = far; b.at = world.t; }
   if (world.t - b.at < NO_GAIN) return [];
-  w.stemTold = true;
+  return stemsUs(world);
+}
+
+/** He says, once a night, that he can do nothing against it, and what would serve: more sail, or the turn of it. `keep`: the place he cannot keep her off (keep-off.ts). */
+export function stemsUs(world: World, data: { keep?: string } = {}): GameEvent[] {
+  const v = ours(world);
+  Object.assign((world.tideSet ??= {}), { stemTold: true, stemAt: world.t });
   const plans = recommendSail(world), now = plans.plans.find((p) => p.preset === presetSet(v.ship, v.cls)), best = plans.plans.find((p) => p.preset === plans.preset);
-  return [{ t: world.t, type: "SetStemsUs", significance: 1, data: { turns: tideRun(world, r) >= 0 ? "high" : "low", ...(now && best && best.area > now.area ? { more: true } : {}) } }];
+  return [{ t: world.t, type: "SetStemsUs", significance: 1, data: { ...data, turns: tideRun(world, reckonedOf(world)) >= 0 ? "high" : "low", ...(now && best && best.area > now.area ? { more: true } : {}) } }];
 }
 
 /** Told once when it is worth it, and once more when it has turned. */
@@ -236,7 +249,7 @@ export function layByReckoning(world: World): void {
     route.legs = route.legs.map((l) => (l.kind === "reach" ? { ...l, point: by(l.point), ...(l.from ? { from: by(l.from) } : {}) } : l));
     if (me.order!.end) me.order!.end = by(me.order!.end);
   }
-  if (knowsIt(world, w)) me.crew.allowFor = setAllowed(world);
+  if (knowsTheSet(world)) me.crew.allowFor = setAllowed(world);
 }
 
 /** "about half a knot", "near a knot", "over a knot": a rate as he would say it, from the quarter knot. */
