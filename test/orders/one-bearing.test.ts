@@ -7,6 +7,8 @@ import { describe, expect, it } from "vitest";
 import { landingLevel } from "../../src/cli/landing-level.ts";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { doubtOf, knownPoint, reckonedOf } from "../../src/orders/dead-reckoning.ts";
+import { depthAt } from "../../src/coast/coast.ts";
+import { tackleOf } from "../../src/orders/anchors.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
@@ -33,6 +35,18 @@ describe("one bearing", () => {
   it("agreeing with his reckoning, it moves nothing and he says nothing", () => {
     const w = atNight(0), said = run(w, 120); expect(said.some((e) => e.type === "ShoreLight")).toBe(true);
     expect(said.filter((e) => e.type === "PlacedByBearing")).toEqual([]);
+  });
+
+  it("at anchor, the light seen all night moves her no more than once: a bearing's own error, and her swinging to her cable, are no news (found in T219, 2026-12-26)", () => {
+    for (const [seed, night] of [[1, 28], [3, 29]] as const) {
+      const w = landingLevel(seed, night), l = w.lanterns![0]!, s = ours(w).ship;
+      ours(w).lights = "darkened"; w.t = l.from - 3600; w.sky = undefined; Object.assign(s, { x: l.x - 600, y: l.y + 3400, u: 0, v: 0, r: 0 }); stepWorld(w);
+      const a = tackleOf(ours(w)).find((x) => x.id === "best-bower")!; for (const x of tackleOf(ours(w))) x.bent = true;
+      Object.assign(a, { where: "down", at: { x: s.x, y: s.y } }); a.out = 7 * depthAt(w, s);
+      const night5 = run(w, 5 * 3600);
+      expect(night5.filter((e) => e.type === "ShoreLight").length).toBeGreaterThan(4);
+      expect(night5.filter((e) => e.type === "PlacedByBearing").length, `seed ${seed}`).toBeLessThanOrEqual(1);
+    }
   });
 
   it("he is no surer of her along the line than he was", () => {

@@ -372,6 +372,15 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
 const BEARING_AGREES = CABLE;
 
 /**
+ * How nearly a bearing of a mark this far off (m) must agree with his reckoning to be no news (found in T219, 2026-12-26: at anchor he moved her a cable and
+ * back, four to eight times a night). Two bearings of one mark may differ by all that each is out by; and at anchor she swings to her cable, and lies where she did.
+ */
+function bearingAgrees(world: World, off: number): number {
+  const v = ours(world), swing = lyingFastHere(v) ? Math.max(0, ...(v.anchors ?? []).filter((a) => a.where === "down").map((a) => a.out)) : 0;
+  return Math.max(BEARING_AGREES, off * 2 * (BEARING_OUT + 0.5) * BEARING_READ) + swing;
+}
+
+/**
  * Her place by one bearing (T226, the user: "Master correcting from the lights is fine, and also from shore sightings"): she lies on the line drawn back from a mark he knows, on the bearing it was
  * seen on. He moves her square across to that line. How far along it she lies one bearing does not say, but that a light carries so far and no farther (`within`); so he is no surer of her than he was,
  * and if the line lies outside what he allowed, he had allowed too little. Told when it moves her.
@@ -384,7 +393,7 @@ export function placeByBearing(world: World, mark: { id: string; x: number; y: n
   const b = Math.round((Math.atan2(mark.x - s.x, mark.y - s.y) * 180) / Math.PI + BEARING_OUT * outBy(world, `bearing:${mark.id}`)), d = { x: Math.sin((b * Math.PI) / 180), y: Math.cos((b * Math.PI) / 180) };
   const off = Math.max(BEARING_AGREES, Math.min(within, (mark.x - r.x) * d.x + (mark.y - r.y) * d.y)); // how far off it he has her, along the line
   const dx = mark.x - off * d.x - r.x, dy = mark.y - off * d.y - r.y, moved = Math.hypot(dx, dy);
-  if (moved < BEARING_AGREES) return null;
+  if (moved < bearingAgrees(world, off)) return null;
   widenDoubt(world, moved);
   shiftReckoned(world, dx, dy);
   return { t: world.t, type: "PlacedByBearing", significance: 1, data: { how, mark: how === "light" ? mark.id : pointName(world, mark.id), bearing: (b + 360) % 360, dx, dy } };
