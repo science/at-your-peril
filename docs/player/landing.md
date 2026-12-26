@@ -172,6 +172,9 @@ A way to play it:
    on a clear night, less than their light does, and only toward where their light last bore. If
    the signal midshipman doubts it was seen he says why, and their light goes on showing: close them
    (`take us closer to the land`), or wait for it to show again, and answer once more.
+   A bearing does not say how far off the light is. If it comes in sight late, when the master has her well inside its reach of two
+   miles and a half, he says that he doubts his distance, and he may have her a mile too near. If it is then not seen for some twenty
+   minutes, the first lieutenant says that it is lost, where it last bore, and whether you should see it still: `take us closer to the land`.
    One light tells them the boat is coming. Two tell them "not tonight, tomorrow": `show two lights`, or `tell them
    tomorrow night`. They go home, and come down again the next night. Leave them with no word, or show one light and send
    no boat, and they wait on that beach until near daylight, showing their light to whoever passes. The first lieutenant

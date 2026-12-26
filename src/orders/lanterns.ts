@@ -8,6 +8,7 @@
 import { norm180 } from "../core/angles.ts";
 import { placeByBearing } from "./dead-reckoning.ts";
 import { LANTERN_RANGE, lightClarity, lightNow, POSTS, eyeOf } from "./clarity.ts";
+import { lostWords } from "./light-lost.ts";
 import { lightsShow } from "../weather/light.ts";
 import { hiddenHeight } from "../core/horizon.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
@@ -41,9 +42,9 @@ export interface Lantern {
   hushed?: number;
   /**
    * Our watch: the group being counted, the flashes seen in it, whether the light showed last step, the last count
-   * reported, the true bearing it was seen on then (deg) and when (game time).
+   * reported, the true bearing it was seen on then (deg) and when (game time); and lost to sight since, and told so (light-lost.ts).
    */
-  watch?: { group: number; seen: number; lit: boolean; reported?: number; bearing?: number; at?: number; toldAt?: number; told: boolean };
+  watch?: { group: number; seen: number; lit: boolean; reported?: number; bearing?: number; at?: number; toldAt?: number; told: boolean; lost?: true };
 }
 
 /** Seconds from one flash's start to the next's, how long each shows, and from one group's start to the next's. */
@@ -114,7 +115,7 @@ export function watchLanterns(world: World): GameEvent[] {
     w.at = world.t;
     const rel = norm180(w.bearing - ours(world).ship.heading);
     // Seen again, it is told each half hour and no oftener (a playtest heard it fifteen times), unless he counts it otherwise.
-    if (!again || changed || world.t - (w.toldAt ?? -Infinity) >= LIGHT_AGAIN - 1) { w.toldAt = world.t; events.push({ t: world.t, type: "ShoreLight", significance: again ? 1 : 2, data: { id: l.id, flashes: w.seen, rel, again } }); }
+    if (!again || changed || w.lost || world.t - (w.toldAt ?? -Infinity) >= LIGHT_AGAIN - 1) { w.toldAt = world.t; events.push({ t: world.t, type: "ShoreLight", significance: again && !w.lost ? 1 : 2, data: { id: l.id, flashes: w.seen, rel, again } }); }
     // Their signal read whole, it is the cove and no other place: the master puts her on its bearing (T226).
     const placed = l.party && w.seen === l.flashes ? placeByBearing(world, l, "light", LANTERN_RANGE) : null;
     if (placed) events.push(placed);
@@ -189,6 +190,7 @@ export function unseenWords(why: Unseen): string {
  */
 export function answerReminder(world: World): string {
   const l = lastSeenLantern(world);
+  if (l?.watch?.lost) return lostWords(world, l);
   if (l?.unseen?.why === "far") return "Their light's still showing, sir: they've not seen our answer. We must close them, and show it again. (take us closer to the land; then answer with one light)";
   return l?.unseen
     ? "Their light's still showing, sir: they've not seen our answer. We might close them and show it again. (answer with one light)"

@@ -57,6 +57,7 @@ import { sightOf } from "./sight.ts";
 import type { Visibility } from "../weather/visibility.ts";
 import { keepKnown, knownDue, type KnownBook } from "./known.ts";
 import { watchTheSky, type SkyWatch } from "./sky-watch.ts";
+import { watchLightsReach } from "./light-lost.ts";
 import { watchLanterns, type Lantern } from "./lanterns.ts";
 import type { PatrolNight } from "./patrol.ts";
 import { stepPatrolNight } from "./patrol-watch.ts";
@@ -807,7 +808,7 @@ export function stepWorld(world: World): GameEvent[] {
   // The light going and coming, and the moon in the dark (night-and-boats.md, model 3).
   if (!world.forecast) events.push(...watchTheSky(world));
   // The lantern signal from the shore: the flashes counted and the light reported (night-and-boats.md, model 5).
-  if (!world.forecast && world.lanterns) events.push(...watchLanterns(world));
+  if (!world.forecast && world.lanterns) { events.push(...watchLanterns(world)); events.push(...watchLightsReach(world, events)); }
   // A night with a patrol lugger about: the friends, and what our watch makes of her (the-patrol-lugger.md).
   if (!world.forecast && world.patrol) events.push(...stepPatrolNight(world));
   // The French fleet by night: the signals made, and what our watch makes of them (the-false-lights.md).

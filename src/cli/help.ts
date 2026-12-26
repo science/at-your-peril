@@ -1234,6 +1234,8 @@ watch counts them: "A light on the shore, sir, broad on the larboard bow. Three 
                               on. Answered, or once the party is ashore with them, the
                               lantern stops. Answered, the friends come down to the beach to
                               meet the party; unanswered, it is met about one time in three.
+                              Not seen for some twenty minutes, it is reported lost, with where
+                              it last bore: you may be farther off than you think.
 ${more("night.md")}`,
     examples: { orders: ["darken ship", "show lights", "answer with one light", "what is the moon?", "what time is moonrise?"] },
   },

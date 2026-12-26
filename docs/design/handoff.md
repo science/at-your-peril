@@ -80,6 +80,17 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
   `patrol-counsel.ts`: what each berth costs, told at the start, and what is left to do after an alarm, said only from what the deck can know. `patrol-shore.ts`: the watch-house (event `shore-alarm`), the alarm dying down after 90 minutes, the friends' second hour at two.
   **Found:** a lantern shown to the boat from the outer berth is seen by the lugger first, for she is between (the watch now says so). The boat's pickup is what undoes drawing her off. Slipping leaves her under bare poles, and "stand out to sea" sets no sail.
   Of 24 nights "nothing, further out" lands unseen on 16, the inner on 4 (22 when the level put her there).
+  Tests: `test/orders/night-sight.test.ts`, `patrol.test.ts`, `test/cli/patrol-demo.test.ts`.
+- **Built 2026-12-26 (what a light says by coming and going; the landing at seeds 6 and 8):**
+  **Raised and lost.** `src/orders/light-lost.ts`, stepped after `watchLanterns`. A light first seen after a signal of it was missed, or seen again after it was lost, with his reckoning under three quarters of
+  its reach from it in clear air: `DistanceDoubted`, his doubt widened to the light's reach (`widenDoubt`), her place left where it was. Unanswered and unseen for two signals and a minute, in the dark: `LightLost`
+  (`Lantern.watch.lost`), which stops the clock unless he is making for a place by order. `answerReminder` and `lightAnswer` then say that it is lost, where they had said "There's their light". Seen again, it is told at once and stops the clock.
+  `light-lost.ts` and `lanterns.ts` import each other: nothing at the top of either may be worked out from the other's constants (it comes out `NaN`).
+  **Seed 6, two faults.** `lineOfSoundings` looked no farther than two miles for water that fitted the casts, whatever his doubt (`LINE_REACH`, now four miles, and never past his doubt). And `makingFor` (`level-orders.ts`): the
+  master working her back to where he keeps her was taken for the captain's order to make for the cove, so nobody said that the light was overdue. The light is now seen ten minutes late there, and the passengers are landed.
+  **Not faults, left:** at seeds 11 and 12 the light is never seen. The night opens with his place a mile too near the land, and after high water he turns the stream an hour too soon (T224: he does not know its lag),
+  so that keeping her in her place he lets her go a mile or two to the eastward. Asked of the user in `docs/review/overnight-2026-12-25.md`.
+  Tests: `test/orders/light-lost.test.ts`, and additions to `lead-reckoning.test.ts` and `keep-off.test.ts`.
 - **Built 2026-12-26 (nothing to do till their light; "next" with the light seen; sail against the stream; `docs/review/where-the-night-goes.md`, remedy 3):**
   **The offer to call him.** `src/orders/call-offer.ts`, kind "call-offered", at the landing and the pickup: hove to off the cove (`lyingOff`) or brought up within a lantern's reach, nothing in hand,
   ten minutes and more to wait. He gives the hour, how long, the turn of the tide if it comes first, and what he would call him sooner for. Asked last: not while another question is open, or due within five

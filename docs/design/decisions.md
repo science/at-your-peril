@@ -41,6 +41,12 @@ settled questions.
 - **The boat looks for the ship where she left her** (decided here). It is what makes standing off cost something; today's landing lets her know by herself.
 - **No new intent.** The code to the boat is `show-light` with a count, and the answer to the lugger is `show-light` and the hail that was there already.
 
+## 2026-12-26 (what a light says by coming and going)
+
+- **The master doubts his distance and does not move her** when their light comes in sight late. It is likely that she is at the edge of its reach, but it may have been missed for another cause, and one sight of it is no fix.
+- **A light not seen for two of its signals is lost, and said to be.** One missed is nothing. Beating in for the cove she may lose it on every outward tack: it is told then without stopping the clock.
+- **The master looks as far as he doubts, up to four miles,** for water that fits his soundings. Two miles was a bound on the work and not on what he knows.
+
 ## 2026-12-26 (nothing to do till their light)
 
 - **It is asked last, and only when it is true:** not with another question open or coming within five minutes. He says what might come first, and no more than he would really call for: a strange sail, her dragging, or the stream beating him.

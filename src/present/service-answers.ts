@@ -59,7 +59,7 @@ export function lightAnswer(world: World): string {
   if (l.answered !== undefined) return "They showed it, sir, and they've seen our answer: they know we're here.";
   const flashes = `${numberWords(l.flashes)} flashes`, seen = l.watch?.reported !== undefined;
   if (seen) {
-    if (l.unseen) return answerReminder(world);
+    if (l.unseen || l.watch?.lost) return answerReminder(world);
     return `We've seen it, sir: ${flashes}, bearing ${compassWords(l.watch!.bearing!)} at ${aboutTimeWords(l.watch!.at!)}. We've not answered it yet. (answer with one light)`;
   }
   const place = servicePlace(world), from = eveningHour(l.from), due = world.t >= l.from;
