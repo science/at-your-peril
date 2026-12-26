@@ -47,7 +47,7 @@ import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
 import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToSummon, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerMenFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
-import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, crewToPut, prizeCrewFor, prizeMenOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
+import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistWhenIn, hoistOutNext, hoistOutToTow, crewToPut, prizeCrewFor, prizeMenOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
 import { awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
@@ -360,7 +360,10 @@ function hoistAnswer(world: World, way: "out" | "in" | "clear" | "secure", id: s
       case "not stowed": return way === "out" && !boatToSend(world) ? [boatsWhere(world), ...herBoatOffer(world)] : [`The ${name}'s in the water already, sir.`];
       case "not afloat": return [`The ${name}'s on the booms, sir.`];
       // Away from the ship: the first lieutenant offers to recall her (recalling-the-boat.md, R7).
-      case "not alongside": return [offerRecall(world, id, "not-alongside") ? lieutenantAsks(world) : `The ${name}'s not alongside, sir.`];
+      case "not alongside":
+        // On her way back already: the order is kept till she comes (the user's UAT, 2026-12-25).
+        if (hoistWhenIn(world, id)) return ["Hoist her in when she's alongside, aye aye, sir."];
+        return [offerRecall(world, id, "not-alongside") ? lieutenantAsks(world) : `The ${name}'s not alongside, sir.`];
       case "making sail": return [`The ${name}'s making sail to go away, sir: recall her first.`];
       case "rope taken": return [`The ${boatName(me.cls, me.boatRope!.vessel)} lies on the boat rope, sir: she must go away or come in first.`];
       case "blowing too hard": return ["It's blowing too hard to hoist a boat, sir: I'd not answer for her."];

@@ -23,7 +23,7 @@ import { aboutTimeWords } from "../core/clock.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
-import { aboard, boatWorkInHand, queueHoistOut, SAFE_WAY, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind, type SecureAnswer } from "../crew/boats.ts";
+import { aboard, boatWorkInHand, hookOnWhen, queueHoistOut, SAFE_WAY, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind, type SecureAnswer } from "../crew/boats.ts";
 import type { Weatherliness } from "../crew/master.ts";
 import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
@@ -367,6 +367,41 @@ export function hoistIn(world: World, id: string = FIRST_CUTTER): HoistAnswer {
   if (me.boats.boats[id]?.stage === "afloat" && !me.boats.work && boatInPlace(world) !== id) return { ok: false, why: "not alongside" };
   if (boatVessel(world, id)?.officer) return { ok: false, why: "making sail" }; // on her boat rope still, but going away
   return startHoistIn(me.boats, id, windKn(world), me.ship.crew);
+}
+
+/** A boat of ours on her way back to us: returning, recalled, on a landing's errand that ends in it, or being hauled up on the line. */
+function comingBack(world: World, id: string): boolean {
+  const o = boatOfficerOf(boatVessel(world, id));
+  return o?.duty === "returning" || o?.duty === "landing" || o?.recalled !== undefined || (ours(world).boatRope?.vessel === id && !!ours(world).boatRope!.to);
+}
+
+/**
+ * "Bring the cutter on board when she arrives" (the user's UAT, 2026-12-25): ordered while she is coming back, the hoisting
+ * in is kept till she lies alongside. Returns whether it was: a boat that is not coming must be recalled first.
+ */
+export function hoistWhenIn(world: World, id: string = FIRST_CUTTER): boolean {
+  if (!comingBack(world, id)) return false;
+  ours(world).boats.hoistWhenIn = id;
+  return true;
+}
+
+/**
+ * After each step: the boat ordered in when she should come lies alongside, her officer's report made, and the hands hook
+ * on, waiting for the way to come off the ship if there is any. Sent about something else, she is no longer to come in.
+ */
+export function hoistWaiting(world: World): Omit<GameEvent, "t">[] {
+  const me = ours(world), id = me.boats.hoistWhenIn;
+  if (!id || me.boats.work) return [];
+  const lies = boatInPlace(world) === id && !boatOfficerOf(boatVessel(world, id));
+  if (!lies) {
+    if (!comingBack(world, id) && boatInPlace(world) !== id) delete me.boats.hoistWhenIn;
+    return [];
+  }
+  if (world.landingsDue?.some((d) => d.boat === id)) return [];
+  delete me.boats.hoistWhenIn;
+  const r = hoistIn(world, id);
+  if (r.ok && Math.abs(toKnots(me.ship.u)) > SAFE_WAY) hookOnWhen(me.boats, "way-off");
+  return [{ type: "BoatHookingOn", significance: 1, data: { boat: id, name: boatName(me.cls, id), ...(r.ok ? {} : { refused: true }) } }];
 }
 
 /**

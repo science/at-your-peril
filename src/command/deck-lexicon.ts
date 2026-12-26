@@ -82,6 +82,9 @@ const CLEAR_AWAY_FRAMES = ["clear away *", "clear * away", "prepare to hoist out
   "ready * to go in water", "ready * for water", "ready * for lowering", "ready * to hoist out", "make * ready to go in water", "make ready * to go in water",
   "get * ready to go in water", "prepare * to go in water", "prepare * for lowering", "prepare * for hoisting out"];
 const SECURE_BOAT_FRAMES = ["secure *", "secure * again", "stand down *", "stand * down", "gripe * down", "gripe * down again", "gripe down *"];
+/** "Bring the cutter on board when she arrives" (the user's UAT, 2026-12-25): "aboard", and the tail that says when, which the first lieutenant knows. */
+const homeSaid = (said: string) => said.replace(/ (?:when|once|as soon as) (?:she|boat|it|cutter|launch|jolly boat)(?:'?s| is| has)? (?:arrives|arrived|comes|returns|returned|gets|back|alongside|here|come)(?: (?:back|in|alongside|here|to us|home))?$/, "")
+  .replace(/ on board$/, " aboard");
 const HOIST_IN_FRAMES = ["hoist in *", "hoist * in", "in *", "get * in", "get in *", "hoist * aboard", "hoist * inboard", "recover *", "take in *", "take * in", "take * aboard", "get * aboard", "get * back aboard", "bring * aboard"];
 /**
  * A boat towed astern (T36): hoisted out first if she is on the booms, veered astern if she is in the water. Read
@@ -1642,7 +1645,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const clear = boatIn(said, CLEAR_AWAY_FRAMES), secure = clear ? null : boatIn(said, SECURE_BOAT_FRAMES);
   if (clear) return { kind: "hoist", way: "clear", boat: clear };
   if (secure) return { kind: "hoist", way: "secure", boat: secure };
-  const out = boatIn(said, HOIST_OUT_FRAMES), inboard = out ? null : boatIn(said, HOIST_IN_FRAMES);
+  const out = boatIn(said, HOIST_OUT_FRAMES), inboard = out ? null : boatIn(homeSaid(said), HOIST_IN_FRAMES);
   if (out) return { kind: "hoist", way: "out", boat: out };
   if (inboard) return { kind: "hoist", way: "in", boat: inboard };
   const away = boatIn(said, AWAY_FRAMES), recall = away ? null : boatIn(said, RECALL_FRAMES);

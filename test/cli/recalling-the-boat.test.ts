@@ -178,6 +178,28 @@ describe("R7: the orders a captain reaches for", () => {
     expect(recallFlying(s)).toBe(true);
   });
 
+  it("hoist in the cutter while she is coming back: the order is kept, and carried out when she is alongside (the user's UAT, 2026-12-25)", () => {
+    const s = createSession(cutterLyingBy(-40, 90)), boats = () => ours(s.clock.world).boats;
+    say(s, "recall the cutter");
+    expect(say(s, "bring the cutter on board when she arrives")).toBe("First lieutenant: Hoist her in when she's alongside, aye aye, sir.");
+    expect(boats().work).toBeNull();
+    expect(until(s, /hooking on/, 30)).toMatch(/The cutter's alongside, sir[^]*We're hooking on to the cutter, sir, to hoist her in as you ordered\./);
+    expect(boats().hoistWhenIn).toBeUndefined();
+    expect(until(s, /cutter's (?:stowed|at her davits)/, 10)).toMatch(/cutter's (?:stowed|at her davits)/);
+  });
+
+  it("sent away again, she is not hoisted in by the old order when next she comes back", () => {
+    const s = createSession(cutterLyingBy(-40, 90)), boats = () => ours(s.clock.world).boats;
+    say(s, "recall the cutter");
+    say(s, "hoist in the cutter");
+    expect(boats().hoistWhenIn).toBe("first-cutter");
+    const officer = officerOf(s.clock.world)!;
+    officer.duty = "lying-to";
+    delete officer.recalled;
+    say(s, "wait 1");
+    expect(boats().hoistWhenIn).toBeUndefined();
+  });
+
   it("lay us alongside the cutter, and grapple the cutter: we don't lay our own boat aboard; within hail, shall I hail her", () => {
     for (const line of ["lay us alongside the cutter", "grapple the cutter"]) {
       const s = createSession(cutterLyingBy(0, 120));

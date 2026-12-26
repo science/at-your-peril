@@ -104,6 +104,8 @@ export interface BoatsState {
   towOut?: string | null;
   /** A boat to be hoisted out when the work in hand is done (T58: "tow the cutter and jolly boat behind us"); `tow` to be towed astern. */
   next?: { boat: string; tow?: true; at?: number } | null;
+  /** A boat coming back, to be hoisted in as soon as she lies alongside (orders/boats.ts, hoistWaiting). */
+  hoistWhenIn?: string;
 }
 
 interface StageSpec {

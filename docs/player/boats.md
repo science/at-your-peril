@@ -177,7 +177,7 @@ the booms were shot through. A boat in tow is ready to send in a minute or two.
 
 ## Hoisting in
 
-- `hoist in the cutter` (or `in cutter`, `get the cutter in`).
+- `hoist in the cutter` (or `in cutter`, `get the cutter in`, `bring the cutter on board when she arrives`).
 
 She must be lying alongside on her boat rope. Four stages: hook on (a minute), sway up (45
 seconds), sway in (a minute), and lower into the chocks (a minute and a half), where the gripes
@@ -400,7 +400,8 @@ waves breaking on her.
 order `hoist in the cutter` while she is away, the first lieutenant says "The cutter's not
 alongside, sir. Shall I make her recall?". To `lay us alongside the cutter` or `grapple the
 cutter` he says "We don't lay our own boat aboard, sir: she comes to us." and offers the same.
-`yes` makes the recall.
+`yes` makes the recall. If she is already on her way back, he keeps the order ("Hoist her in when
+she's alongside, aye aye, sir.") and hooks on as soon as she lies alongside.
 
 **A gentle touch is no foul.** From the moment you order the recall, a touch between the ship and
 the boat at a knot and a half or less is part of recovering her, even before she has read the

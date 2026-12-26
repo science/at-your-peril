@@ -2939,6 +2939,11 @@ The user: "I think we're ready to move onto the secret-landing mission and playt
 
 **The user's budgets, the same day:** $10 in all for Jev, $20 in all for generated pictures; worked within without asking, and reported after.
 
+### T239. "Bring the cutter on board when she arrives" (the user's playtest, 2026-12-25)
+
+**Built 2026-12-25.** "On board" was not read as "aboard", and the order given before she was alongside was refused. The words are read by the lexicon, with their tail ("when she arrives", "once she's alongside"). Ordered while she is on her way back, it is kept
+(`BoatsState.hoistWhenIn`, `hoistWaiting` in `src/orders/boats.ts`), and the hands hook on when she lies alongside and her officer has reported. A boat not on her way is still offered the recall. `test/cli/recalling-the-boat.test.ts`, R7.
+
 ### T234. Weighed, and lying head to wind: the master offers to cast her (found in T223 and T232, 2026-12-25)
 
 The anchor comes up and she lies head to wind under bare poles. A bare "weigh anchor", or sail ordered alone while she is in irons, brings no offer: she gathers sternway, or lies there, till a course is given. The master is to say that she will not pay off of

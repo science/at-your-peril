@@ -757,6 +757,10 @@ The page's alone (`tools/deck/src/chart-view.ts`, `chart.ts`); no order and noth
   she took the sky's colour with the sea behind her. In the older view `starlit` in `main.ts` sets her surfaces' own light. The water
   breaks at each blade on the pull (`splashOf`, `oars.ts`), by day too. A darkened ship is left as she was: she stands against the sky.
 
+### T239: a boat ordered in before she comes (2026-12-25)
+
+`hoistWhenIn` keeps "hoist in the cutter" while she is returning, on her errand, recalled or on the line; `hoistWaiting`, called each step after `watchLandings` in `world.ts`, carries it out. She sent about something else, it is dropped. New event `BoatHookingOn`.
+
 ### T233: a raid is played or left to chance, and never settled by choosing it (2026-12-25)
 
 - **The question** is `flow.asking` in `src/cli/week-flow.ts`: `raidWays` gives the ways offered (play, where `inHand` allows it; chance; back) and `raidAsked` the words, which are outside the story. `flow.playing` is the

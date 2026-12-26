@@ -713,8 +713,8 @@ In use: the cutter; if named, the jolly boat (slower, one prize crew) or the lau
                               booms six stages, eight minutes in a light breeze; from davits (the
                               sloop's boats) lowered and manned, three. Then "The cutter's in the
                               water, sir, manned and lying alongside under our lee", on her rope
-  hoist in the cutter         (or in cutter, get the cutter in), when she lies alongside. Four
-                              stages, four and a quarter minutes (to davits, two and a half)
+  hoist in the cutter         (or in cutter), when she lies alongside: four and a quarter minutes
+                              (to davits, two and a half). Coming back, she is hoisted in when here
   clear away the cutter       (or ready the cutter) cleared away, her crew mustered and armed, her
                               officer named: three minutes; out from the hook on, manned quickly.
                               secure: stood down. belay: hands stop; afloat, "shall I hoist her in?"

@@ -8632,7 +8632,15 @@
         "hoist her in",
         "hoist the boat in",
         "recover the boat",
-        "hoist her aboard"
+        "hoist her aboard",
+        "bring the cutter on board",
+        "get the cutter back on board",
+        "bring the cutter on board when she arrives",
+        "bring the boat aboard when she comes back",
+        "hoist in the cutter when she arrives",
+        "hoist her in when she comes alongside",
+        "hoist in the cutter once she's alongside",
+        "hoist her in as soon as she is back"
       ],
       "jev": [],
       "model": []

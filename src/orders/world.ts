@@ -24,7 +24,7 @@ import { ceaseFiring, gunnerySeen, stepFiring, type Shot } from "./firing.ts";
 import { stepYaw, type YawTask } from "./yaw.ts";
 import { stepYawFire } from "./yaw-fire.ts";
 import { stepShot, type Gunnery } from "./shot.ts";
-import { holdBoat, landWhenAlongside, stepBoatWork, type BoatRope } from "./boats.ts";
+import { hoistWaiting, holdBoat, landWhenAlongside, stepBoatWork, type BoatRope } from "./boats.ts";
 import { stepBacking, stepStopping, type Backing } from "./deck.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
 import { overTheSide, stepWrecks, type Wreck } from "./wreck.ts";
@@ -733,6 +733,7 @@ export function stepWorld(world: World): GameEvent[] {
   hailed.push(...holdBoat(world));
   hailed.push(...holdInTow(world));
   if (world.landingsDue?.length) hailed.push(...watchLandings(world)); // a boat back from the beach, alongside
+  if (ours(world).boats.hoistWhenIn) hailed.push(...hoistWaiting(world)); // and hoisted in, if that was ordered before she came
   hailed.push(...watchOverdue(world)); // a boat not back by the time her officer named (NB15)
   hailed.push(...teachNext(world));
   if (world.service) hailed.push(...watchService(world));
