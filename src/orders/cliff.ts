@@ -91,7 +91,7 @@ export interface CliffSand {
   warned?: number;
   /** Coming off with whoever is in her: since when. */
   off?: number;
-  why?: "called" | "seen" | "coming";
+  why?: "hailed" | "called" | "seen" | "coming";
   /** Whether his own signals have been made: that she is on the sand, and that all are out of her. */
   onSand?: number;
   allOut?: number;

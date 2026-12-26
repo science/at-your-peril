@@ -8,7 +8,7 @@
 import { errandBoat } from "../orders/landing.ts";
 import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
-import { lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
+import { hailBack, lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
 import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
 import { coloursExcused, escortsNotStruck, mayMakeForPort, summon } from "../orders/convoy.ts";
@@ -1765,6 +1765,7 @@ function nightLight(world: World, count: number): string | null {
  */
 function cliffLight(world: World, count: number): string | null {
   if (!errandBoat(world)) return null;
+  if (count === 1 && hailBack(world)) return "She's within hail, sir, and wants no light. I'll have the passengers back aboard.";
   if (!lightToShore(world, count)) return "We've seen no light ashore to show it toward, sir.";
   const n = numberWords(count), lights = `${n.charAt(0).toUpperCase()}${n.slice(1)} light${count === 1 ? "" : "s"} toward the shore, aye aye, sir`;
   return count === 1 ? `${lights}: come off.` : count === LIE_CLOSE ? `${lights}: danger, lie close.` : `${lights}, though the boat has no meaning for it.`;

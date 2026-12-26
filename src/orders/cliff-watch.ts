@@ -37,6 +37,8 @@ export interface CliffWatch {
   sandTold?: true;
   outTold?: true;
   shotsTold?: number;
+  /** Lanterns last seen to go down to the beach, or to go out near it (s). */
+  beach?: number;
   /** The first lieutenant has laid it before the captain, for this party. */
   asked?: Record<string, true>;
 }
@@ -125,7 +127,7 @@ function follow(world: World, w: CliffWatch, p: CliffParty, away: boolean, tell:
     return;
   }
   k.way = p.doing === "drawn" || p.doing === "down" ? k.way : Math.sign(p.to - p.x) || k.way;
-  if (p.doing === "down" && !k.passed) { k.passed = true; tell("going-down", true, data); return; }
+  if (p.doing === "down" && !k.passed) { k.passed = true; w.beach = t; tell("going-down", true, data); return; }
   if (!k.pace && t - k.since >= WATCHED && p.doing === "walking" && near) {
     k.pace = p.pace * (1 + PACE_OUT * (2 * new Rng(seedFor(world.rng, `cliff:judge:${p.id}:${Math.round(t)}`)).next() - 1));
     const mins = data.off / k.pace / 60;
@@ -150,6 +152,7 @@ function losing(world: World, w: CliffWatch, k: Followed, p: CliffParty, away: b
   if (t - g.t === GONE) {
     const far = !g.shut && !wouldSee(world, path(g.x + g.way * 5));
     tell(p.doing === "waiting" || p.doing === "gone" ? "in-doors" : far && !near ? "drawn-off" : g.shut ? "behind" : "gone-out", away && near && !far, { rel: relOf(world, here), off: Math.abs(g.x - WAY_DOWN), side: g.x < WAY_DOWN ? "west" : "east", coming: near });
+    if (near && !g.shut && !far) w.beach = t;
     if (away && near && !g.shut && !far) choices(world, w, p, Math.abs(g.x - WAY_DOWN) / (k.pace ?? PACE.officer) / 60, tell, true);
     return;
   }
@@ -174,10 +177,10 @@ function choices(world: World, w: CliffWatch, p: CliffParty, mins: number, tell:
   const n = world.cliff!, key = `${p.id}${dark ? ":dark" : ""}`;
   if ((w.asked ??= {})[key] || n.roused) return;
   w.asked[key] = true;
-  const party = world.shoreParties?.find((x) => x.id === world.service?.party), on = w.sandTold ? n.sand!.onSand! : undefined;
+  const boat = boatOfficerOf(errandBoat(world)), party = world.shoreParties?.find((x) => x.id === world.service?.party), on = w.sandTold ? n.sand!.onSand! : undefined;
   const out = on === undefined ? undefined : Math.min(party?.count ?? 4, Math.floor((world.t - on) / PER_HEAD.passengers));
   const side = p.x < WAY_DOWN ? "west" : "east", to = n.decoy.stage === "lying" && n.decoy.side === side ? 0 : n.decoy.stage === "alongside" || n.decoy.stage === "going" || n.decoy.stage === "lying" ? pullTo(world, { x: side === "west" ? -1300 : 1400, y: 650 }) / 60 : undefined;
-  tell("choices", true, { mins, side, dark, sand: offTheSand(world) / 60, ...(out !== undefined ? { out, of: party?.count ?? 4 } : {}), ...(w.outTold ? { allOut: true } : {}), ...(to !== undefined ? { decoy: to } : {}) }, "first-lieutenant");
+  tell("choices", true, { mins, side, dark, sand: offTheSand(world) / 60, ...(boat?.landing?.stage === "embarking" ? { loading: true } : {}), ...(out !== undefined ? { out, of: party?.count ?? 4 } : {}), ...(w.outTold ? { allOut: true } : {}), ...(to !== undefined ? { decoy: to } : {}) }, "first-lieutenant");
 }
 
 /** One of the night's parties, as the letter afterwards tells of it: who they were, when they came by, and whether they went down. */

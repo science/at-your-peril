@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { cliffLevel } from "../../src/cli/cliff-level.ts";
 import { drawCliff, lanternOf, PACE, WAY_DOWN, WEST_POST, type CliffParty } from "../../src/orders/cliff.ts";
 import { lightToShore, NOISY, sendDecoy } from "../../src/orders/cliff-boat.ts";
+import { errandBoat } from "../../src/orders/landing.ts";
+import { levelStep } from "../../src/orders/level-orders.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { landingLevel } from "../../src/cli/landing-level.ts";
@@ -95,6 +97,32 @@ describe("the boat on the sand", () => {
     expect(told(events)).toContain("shots");
     expect(["boat-taken", "part-landed", "not-landed"]).toContain(w.service!.ended);
     expect(w.cliff!.roused?.by).toBe("boat");
+  }, 120_000);
+});
+
+describe("before she goes in", () => {
+  it("called off while the passengers are still going down into her, she is told by word of mouth, and does not go", () => {
+    const w = cliffLevel(1);
+    w.cliff!.parties = [];
+    run(w, (x) => x.lanterns![0]!.watch?.reported !== undefined, 1);
+    const s = createSession(w, { scenario: "cliff-path", seed: 1, autoPause: "off" });
+    execute(s, "answer with one light");
+    execute(s, "land the passengers at the cove");
+    run(w, (x) => x.ships.some((v) => v.officer?.kind === "boat" && v.officer.landing?.stage === "embarking"), 0.5);
+    expect(execute(s, "call the boat off").join()).toMatch(/within hail/);
+    expect(w.cliff!.shown).toBeUndefined();
+    const from = w.t, events = run(w, (x) => errandBoat(x) === null, 1);
+    expect(events.find((e) => e.type === "LandingReported")?.data?.cut).toBe("hailed");
+    expect(w.t - from).toBeLessThan(600);
+    expect(w.shoreParties![0]).toMatchObject({ where: "ship", count: 4 });
+    expect(w.cliff!.sand?.onSand).toBeUndefined();
+  }, 120_000);
+  it("soldiers seen to go to the beach before the friends' light: he is told there will be no landing, and may give it up", () => {
+    const w = cliffLevel(1);
+    w.cliff!.parties = [party({ kind: "company", men: 30, lanterns: 3, x: -1000, y: -600, to: WAY_DOWN, pace: PACE.company })];
+    w.lanterns![0]!.from = w.t + 1800;
+    run(w, () => false, 2);
+    expect(levelStep(w)?.remind).toMatch(/driven off.*\(come back tomorrow\)/);
   }, 120_000);
 });
 

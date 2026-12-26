@@ -6,6 +6,8 @@ import type { World } from "./world.ts";
 
 /** Their light not shown again so long after she came off (s), they are not there, or cannot show it. ESTIMATE. */
 const NOT_SHOWN = 4500;
+/** Lanterns gone to the beach so long, and no light since (s): longer than the friends keep theirs covered for a round that looks in. ESTIMATE. */
+const NOBODY_THERE = 2400;
 
 export function cliffStep(world: World): LevelStep | null {
   const n = world.cliff, how = world.service?.ended;
@@ -22,6 +24,11 @@ export function cliffStep(world: World): LevelStep | null {
       aim: "Watch for the friends' light again, and send the boat in when they show it.",
       remind: long ? "They've not shown their light again, sir, and there may be soldiers on that beach still. Shall we give it up for tonight? (come back tomorrow)" : "No light yet from the shore, sir. I'd not send her in again until they show it.",
     };
+  }
+  // Lanterns gone down to the beach, or gone out by it, and no light from the friends since: the first lieutenant draws the conclusion.
+  const beach = n.watch?.beach;
+  if (light && beach !== undefined && world.t - beach > NOBODY_THERE && light.answered === undefined && (light.watch?.at ?? 0) < beach) {
+    return { aim: "Watch for the friends' light, or give it up for tonight.", remind: "We've seen no light from them since those lanterns went to the beach, sir. I think they've been driven off, and there'll be no landing tonight. Shall we give it up? (come back tomorrow)" };
   }
   return landingStep(world);
 }

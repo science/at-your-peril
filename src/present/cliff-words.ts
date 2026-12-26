@@ -51,11 +51,11 @@ function dueWords(d: Record<string, unknown>): string {
 function choicesWords(d: Record<string, unknown>): string {
   const out = d.out === undefined ? undefined : Number(d.out), of = Number(d.of), sand = minutes(Number(d.sand));
   const walk = `and whoever is put ashore now wants ${sand} more to be off the sand`;
-  const boat = d.allOut ? `They're all out of the cutter, ${walk}.`
+  const boat = d.loading ? "The passengers are still going down into the cutter, and we can keep her here till whoever it is has gone by. (call the boat off)" : d.allOut ? `They're all out of the cutter, ${walk}.`
     : out === undefined ? `The cutter's not on the sand yet, that we know of. Once she is she'll want twelve minutes to land the four of them, ${walk}.`
     : `By the clock ${out >= of ? "they should all be" : out === 0 ? "there's nobody" : `there ${out === 1 ? "is one" : `are ${numberWords(out)}`} of the ${numberWords(of)}`} out of the cutter, at three minutes for each, ${walk}.`;
   const decoy = d.decoy === undefined ? "" : Number(d.decoy) < 1 ? " The jolly boat's lying off the point, and would begin as soon as we showed her a light. (draw them off)" : ` The jolly boat would want ${minutes(Number(d.decoy))} to get to the ${d.side} point and begin. (draw them off)`;
-  return `${d.dark ? "I don't like that, sir. If they're coming on in the dark, they'll" : "Whoever it is, sir, they'll"} be over the beach in ${minutes(Number(d.mins))}. ${boat} One light calls her off, with whoever's in her; but it may be seen from the cliff. (show one light)${decoy} Or leave her to it.`;
+  return `${d.dark ? "I don't like that, sir. If they're coming on in the dark, they'll" : "Whoever it is, sir, they'll"} be over the beach in ${minutes(Number(d.mins))}. ${boat}${d.loading ? "" : " One light calls her off, with whoever's in her; but it may be seen from the cliff. (show one light)"}${decoy} Or ${d.loading ? "let her go in" : "leave her to it"}.`;
 }
 
 const list = (who: string[]): string => (who.length < 2 ? who.join("") : `${who.slice(0, -1).join(", ")} and ${who.at(-1)}`);
@@ -65,6 +65,7 @@ const people = (n: number) => `${numberWords(n)} of them`;
 export function cliffReport(d: Record<string, unknown>): string {
   const who = String(d.officer ?? "Her officer"), out = (d.out as string[] | undefined) ?? [], left = Number(d.count);
   const why = d.cut === "called" ? "saw our light, and came off" : d.cut === "coming" ? "saw men coming down on to the sand, and shoved off" : "was fired on from the shore, and shoved off";
+  if (d.cut === "hailed") return `The passengers are out of the ${d.name} again, sir, and she's alongside.`;
   const ashore = out.length ? `${cap(list(out))} ${out.length === 1 ? "is" : "are"} ashore, and ${d.cut === "called" ? "went up with their friends" : `${out.length === 1 ? "was" : "were"} making for the rocks when he last saw them`}; the other${left === 1 ? " is" : ` ${numberWords(left)} are`} here with us` : "Nobody was landed: he has brought them all back";
   return `The ${d.name}'s back, sir. ${who} ${why}. ${ashore}.${hurtWords(Number(d.hurt ?? 0))}`;
 }

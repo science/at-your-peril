@@ -87,7 +87,7 @@ export interface Landing {
   /** The coast roused by the patrol lugger with the party still in the boat: she brings it back (patrol-boat.ts). */
   alarmed?: true;
   /** Broken off with some still in her (cliff-boat.ts): why, and who was ashore by then. */
-  cut?: { why: "called" | "seen" | "coming"; out: string[] };
+  cut?: { why: "hailed" | "called" | "seen" | "coming"; out: string[] };
   /** She could not take the ground, and lay at the water's edge held on her oars while the party went over (NB19). */
   afloat?: true;
 }

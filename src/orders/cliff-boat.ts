@@ -155,6 +155,16 @@ export function stepDecoy(world: World): GameEvent[] {
   return [];
 }
 
+/** Called off while she is under our side, loading or just clear of it: she is told by word of mouth, and shows nobody a light. False if she is gone in. */
+export function hailBack(world: World): boolean {
+  const boat = errandBoat(world), o = boat?.officer?.kind === "boat" ? boat.officer : null, l = o?.landing;
+  if (!l || (l.stage !== "embarking" && l.stage !== "clearing")) return false;
+  const b = (world.cliff!.sand = { off: world.t, why: "hailed" as const });
+  l.stage = "standing-out";
+  cut(world, b, l, []);
+  return true;
+}
+
 /** Lights shown toward the shore: for the boat, and for whoever on the cliff is in the arc of them. False with no light seen there to aim at. */
 export function lightToShore(world: World, count: number): boolean {
   const aim = lastSeenLantern(world)?.watch?.bearing ?? (world.shorePlaces?.[0] ? bearingTo(ours(world).ship, world.shorePlaces[0]) : undefined);
