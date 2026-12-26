@@ -27,6 +27,8 @@ describe("the false lights, played", () => {
     expect(say(s, "send up a rocket and fire two guns")).toMatch(/A rocket, and two guns after it, aye aye, sir.*Seven rockets left/);
     expect(say(s, "make their signal to turn to starboard")).toMatch(/still making/);
     expect(say(s, "put a cask over with a lantern")).toMatch(/Two left/);
+    // Beyond him serves as well as between, and beyond is where the master most often puts her: he says so.
+    expect(say(s, "put us between them and their admiral")).toMatch(/In line with their admiral for as many of them as I can, this side of him or beyond, aye aye, sir\./);
     expect(say(s, "who would take us for the admiral")).toMatch(/First lieutenant|Mr/);
     on(s, /Our two guns, sir|Nothing from our two guns/);
     expect(snapshot(s.clock.world).ships.find((x) => x.name === "Widow")!.patrol).toMatch(/steering/);

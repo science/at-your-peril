@@ -66,7 +66,7 @@ export function nightSignalAnswer(world: World, o: NightSignal): string {
   if (o.what === "who") return `First lieutenant: ${whoWords(world)}`;
   if (o.what === "between") {
     const r = keepBetween(world, o.target);
-    return `Master: ${r.ok ? `Between ${r.name ? `the ${r.name}` : "as many of them as I can"} and their admiral, aye aye, sir. I'll work her in and keep her there.` : r.name ? `I can't see the ${r.name}, sir.` : "I can't do that, sir."}`;
+    return `Master: ${r.ok ? `${r.name ? `Between the ${r.name} and their admiral,` : "In line with their admiral for as many of them as I can, this side of him or beyond,"} aye aye, sir. I'll work her in and keep her there.` : r.name ? `I can't see the ${r.name}, sir.` : "I can't do that, sir."}`;
   }
   if (o.what === "cask") {
     const r = caskOver(world);

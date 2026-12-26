@@ -113,7 +113,8 @@ What is there now. None of it changes a rule, and the deck is given only what th
 - **The chart shows the place to signal from.** From each ship a wedge is shaded about her line to the admiral and on past him, as far as a light carries. In it a light of ours would pass for his. The wedges lie over one another, and the darkest patch is the place. It is worked
   from the pencil, so it is as old as the pencil; a ship not pencilled within five minutes of the admiral is left out of it.
 - **The chart also showed that "between" is the wrong word.** A light passes for his if it is on his bearing, and beyond him serves as well as between. The master, told to go between, takes whichever place he can come to soonest for the most ships. Over the first hour of eight nights (seeds 1 to 7 and 88),
-  65 times in a hundred that was *beyond* the admiral, though he still answers "Between as many of them as I can". That is a matter of the rules or of his words, and I have changed neither.
+  65 times in a hundred that was *beyond* the admiral, though he answered "Between as many of them as I can". He now says where he will put her: "In line with their admiral for as many of them as I can, this side of him or beyond".
+  Told to go between a ship named and her admiral, he does go between.
 - **The god view** marks each signal of the last minute with whose it was, and the casks. Its words are crowded with thirteen ships.
 
 **Can he tell from the deck and the chart alone what the text tells him?** The signals, who turned, what the numbers mean, and where to be: yes. How near the corvette is to finding us: only from the officer's words. Our own sails often hide the admiral from the

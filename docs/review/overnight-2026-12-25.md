@@ -64,8 +64,8 @@ Begin with "put us between them and their admiral" and `next`; go `below` for th
 1. **Is it worth building mission 3 on?** Recommended: yes, after you have played one night.
 2. **Should something new begin at about seven o'clock, when signals stop counting?** Recommended: yes, a straggler to take, as the reward of the first hour.
 3. **Should a frigate come to the sound of a fight with the corvette?** Recommended: yes. The reckless plan is too safe now.
-4. **Should the captain find the place himself, with the master only steering?** Recommended: no. Keep the order; the chart now shades the place. One thing to settle with it: told to go "between", the master is more often than not *beyond*
-   the admiral, where a light of ours is on the same bearing and serves as well. Recommended: let him say "in line with him", and not "between".
+4. **Should the captain find the place himself, with the master only steering?** Recommended: no. Keep the order; the chart now shades the place. The master now says that he puts her
+   "in line with their admiral, this side of him or beyond", for either serves.
 5. **Should the moon be the true one, half an hour after dusk, behind cloud?** Recommended: no. Keep the later moon, and say so in the mission's notes.
 6. **Should real two-deckers be built for it?** Recommended: not until the first answer is yes.
 
@@ -106,11 +106,9 @@ signal with her hand, asked for at supper and seen at the beach four nights late
 
 What is left is for you to decide:
 
-1. **Should a meeting in the week bring you on deck?** Three French vessels came out of Binic to look at the sloop, and it was told in a sentence. The player had wanted that fight all week. Recommended: yes,
-   once in the week at most: fight, run, or draw them off, played at sea.
-2. **Should a beat to windward be told more shortly?** Each tack prints four shouted lines, and ten tacks fill the page. Recommended: the first tack of a beat in full, and the others in one line.
-3. **Should the marines you ask of Sir Edmund be seen again?** They were given and never mentioned. Recommended: yes, in the raids.
-4. **Is it enough that the count tells you at Gorey what became of the gold?** The player wanted to know. He now says it in one paragraph, and it turns on your week: noise far from the cove emptied the road
+1. **Should a beat to windward be told more shortly?** Each tack prints four shouted lines, and ten tacks fill the page. Recommended: the first tack of a beat in full, and the others in one line.
+2. **Should the marines you ask of Sir Edmund be seen again?** They were given and never mentioned. Recommended: yes, in the raids.
+3. **Is it enough that the count tells you at Gorey what became of the gold?** The player wanted to know. He now says it in one paragraph, and it turns on your week: noise far from the cove emptied the road
    for them, no noise left the soldiers searching every cart, and noise at Erquy put soldiers over their heads. A talk with them on the way home, in your own words, would be the larger thing. Recommended: play it first.
 
 ### The Jersey scenes, with the captain's own words (on `main`)
