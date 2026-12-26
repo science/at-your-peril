@@ -123,6 +123,20 @@ export function comesOf(n: RaidNight, p: RaidPlan): RaidCame {
   return chased && clear + MATCH_LIT < d.clear ? { went: "cut", state: "spiked", ...rest, ...cost(hurt) } : { went: "done", state: "destroyed", ...rest, ...cost(hurt + 5) };
 }
 
+/**
+ * What came of the thing that he did himself from the deck, by the same night with the party let alone (a playtest, 2026-12-26: he sent in the twenty, and was never told what they had done). Of the twenty: they `won` it; they helped to bring off a party that was beaten (`carried`); they stopped those who would have
+ * followed it (`held`), or came off behind it, firing (`covered`); the two parties `mistook` each other; or it was over (`late`). Of the light: the way was `found` by it, or it `woke` the place, or it made no difference (`idle`). Of the rockets: they came `down`; or had `tried` it and were coming already; or had `strayed`.
+ */
+export type RaidDid = "won" | "carried" | "held" | "covered" | "mistook" | "late" | "found" | "woke" | "idle" | "down" | "tried" | "strayed";
+export function didOf(n: RaidNight, p: RaidPlan): RaidDid | null {
+  if (p.then === "wait") return null;
+  const c = comesOf(n, p), alone = comesOf(n, { ...p, then: "wait" });
+  if (p.then === "signal") return c.went === "called" ? "down" : c.went === "lost" ? "strayed" : "tried";
+  if (p.then === "light") return alone.went === "lost" ? "found" : c.seen && !alone.seen ? "woke" : "idle";
+  if (alone.went === "beaten") return c.went === "beaten" ? "carried" : "won";
+  return c.chased ? "covered" : alone.chased ? "held" : !c.fought && c.wounded + c.killed > alone.wounded + alone.killed ? "mistook" : "late";
+}
+
 /** What is seen from the ship before he must decide. `lights` and `quiet`: the party has shown that it has the place, and there are lights on the road, or there are none; `muskets`: there is firing, and then none, and nothing is shown; `nothing`: they should have been there, and nothing has been seen or heard. None is proof of anything. */
 export type RaidSign = "lights" | "quiet" | "muskets" | "nothing";
 export function signOf(n: RaidNight, p: Omit<RaidPlan, "then">): RaidSign {

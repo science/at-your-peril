@@ -85,7 +85,7 @@ describe("what is pencilled on it as it is learned", () => {
     reportDay(w, { kind: "look", district: "saint-quay", harbour: "binic" });
     const c = weekChart(w);
     expect(facts(c, "saint-quay")).toMatch(/Wednesday 30 November: We looked into Saint-Quay: a privateer lugger at anchor\./);
-    expect(facts(c, "saint-quay")).toMatch(/Thursday 1 December: We looked into Binic: fishing boats and a coaster or two in the harbour itself\. A chasse-marée lay outside it\./);
+    expect(facts(c, "saint-quay")).toMatch(/Thursday 1 December: We looked into Binic: fishing boats, and seven Newfoundland ships laid up on the sand [^.]*\. A chasse-marée lay outside it\./);
     expect(at(c, "saint-quay").unseen).toBeUndefined();
     expect(at(c, "saint-quay").things.map((t) => t.label)).toContain("Cut out the privateer lugger in Saint-Quay.");
     expect(at(c, "saint-quay").hoursWords).toBe("she lies off it now");

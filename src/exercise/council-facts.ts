@@ -9,9 +9,10 @@ import { Rng } from "../core/rng.ts";
 import { place } from "../coast/places.ts";
 import { DEFAULT_NAME, PELICAN_PEOPLE, type Career, type Person, type Role } from "./career.ts";
 import { DAY_HOURS, DISTRICTS, passage, passageHours, type DistrictId, type Station } from "./week-bay.ts";
+import { LENT_MARINES } from "./interlude.ts";
 import { COVE_DISTRICT } from "./week-attention.ts";
 import { weekChart, type WeekChart } from "./week-chart.ts";
-import { BATTERY_NAMES, dayName, NO_LANDING_FORCE, shelters, temptationWords } from "./week-day.ts";
+import { BATTERY_NAMES, dayName, GUARDS, NO_LANDING_FORCE, shelters, temptationWords } from "./week-day.ts";
 import { patrolWords } from "./week-patrols.ts";
 import { isLeeShore, weekDays, type DayWeather, type Known, type Temptation, type Week } from "./week.ts";
 
@@ -26,6 +27,8 @@ export interface Company {
   captain: string; ship: string; sitters: Sitter[];
   /** Officers who would be here: killed, taken, or on the surgeon's list. */
   away: { name: string; seat: Seat; fate: "killed" | "taken" | "wounded" }[];
+  /** What she has been lent or given for this service that goes in with the boats: the flagship's marines, a launch. */
+  lent?: { marines?: true; launch?: true };
 }
 
 /** Where a fact came from: the week's own sources, the captain's orders, the master's reckoning, the surgeon's list. */
@@ -33,7 +36,7 @@ export type Source = Known["how"] | "chart" | "seen" | "orders" | "reckoning" | 
 export interface CouncilFact {
   id: "weather" | "lee-shore" | "blow" | "no-landing" | "passage" | "wants" | "tonight" | "shoals"
     | "days" | "noise" | "from-the-cove" | "men" | "broken" | "beaten"
-    | "lies" | "quiet" | "unseen" | "soldiers" | "no-soldiers" | "craft" | "corvette"
+    | "lies" | "quiet" | "unseen" | "soldiers" | "no-soldiers" | "guard" | "craft" | "corvette"
     | "wounded" | "told" | "inside";
   by: Seat;
   about?: DistrictId;
@@ -58,6 +61,7 @@ export function companyOf(c: Career | null, week: Week): Company {
   };
   sit("order", order); sit("french", french); sit("master", people.find((p) => p.role === "master"));
   if (week.wounded > 0) sit("surgeon", people.find((p) => p.role === "surgeon"));
+  const marines = !!c?.fittings.includes(LENT_MARINES), launch = !!c?.fittings.includes("a launch"); if (marines || launch) out.lent = { ...(marines ? { marines } : {}), ...(launch ? { launch } : {}) };
   if (!c || c.service?.pilot === "smuggler") out.sitters.push({ seat: "pilot", name: "Renouf" });
   return out;
 }
@@ -103,7 +107,7 @@ const SHOALS: Readonly<Record<DistrictId, string>> = {
 /** What Renouf knows of each from the inside, after twenty years of running brandy into it. */
 const INSIDE: Readonly<Record<DistrictId, string>> = {
   brehat: "The men of the island are pilots and seamen, and will fight for nothing but the island.",
-  "saint-quay": "The Newfoundland ships are laid up at Binic for the winter, with a boy in each to mind her.",
+  "saint-quay": "The Newfoundland ships are laid up on the sand at Binic for the winter, without their sails, and with a boy in each to mind her.",
   "saint-brieuc": "Le Légué is a river, and can be walked across at low water; the soldiers are quartered at Saint-Brieuc, two miles up the road.",
   erquy: "The battery at Erquy was mended after the English landed in March, and has been awake since.",
   frehel: "Fort-la-Latte is an old castle on a rock, with a drawbridge and a wall as thick as a house.",
@@ -154,6 +158,8 @@ export function councilFacts(week: Week, company: Company, chart: WeekChart = we
       if (l.met.corvette) say({ id: "corvette", by: eyes, about, from: "seen", ...dated(l.day), words: `A corvette was off ${p.name}.` });
       if (l.met.patrols?.length) say({ id: "craft", by: eyes, about, what: patrolWords(l.met.patrols), from: "seen", ...dated(l.day), words: `${patrolWords(l.met.patrols)} off ${p.name}.` });
     }
+    const last = week.log.filter((l) => l.choice.kind === "look" && l.choice.district === p.id && l.saw !== undefined).at(-1);
+    if (last) say({ id: "guard", by: eyes, about, n: last.saw!, ...(last.saw ? { what: GUARDS[last.saw]! } : {}), from: "seen", ...dated(last.day), words: last.saw ? `${GUARDS[last.saw]!} turned out at ${p.name}.` : `No soldiers turned out at ${p.name}.` });
     if (here("pilot")) say({ id: "inside", by: "pilot", about, from: "pilot", words: INSIDE[p.id] });
   }
   for (const k of week.known) if (k.how === "fisherman") say({ id: k.about ? "soldiers" : "no-soldiers", by: eyes, ...(k.about ? { about: k.about } : {}), from: "fisherman", ...dated(k.day), words: k.text });

@@ -61,6 +61,7 @@ const speaks = (week: Week) => (firstLieutenantAway(week) ? "Master" : "First li
 /** Why no vessel can be cut out there, of the harbour that was named, by what the ship has seen of it. */
 function noneToTake(p: ChartPlace, line: string, week: Week): string {
   const harbours = p.marks.filter((m) => m.harbour), named = harbours.find((m) => has(line, m.name)) ?? (harbours.length === 1 ? harbours[0] : undefined), at = named?.name ?? p.name, says = speaks(week);
+  if (/\b(newfoundland|laid up)\b/.test(line)) return `${says}: The Newfoundland ships, sir? They're on the sand at Binic until the spring, with their topmasts down and not a sail in them. It would want a hundred horses.`;
   if (/\b(coasters?|fishing boats?|boats)\b/.test(line) && !/\bgun ?boat\b/.test(line)) return `${says}: A coaster, sir? She'd have firewood in her, or cider, and there'd be a widow in it before we'd done. She isn't worth the men.`;
   if (named && week.temptations.some((t) => t.harbour === named.id && t.state === "taken")) return `${says}: We've had her out of ${at} already, sir, and there was nothing else lying there.`;
   const looks = week.log.filter((l) => l.outcome === "looked" && l.choice.kind === "look" && (named ? l.choice.harbour === named.id : l.choice.district === p.id)), met = week.log.filter((l) => l.met?.patrols?.length && "district" in l.choice && l.choice.district === p.id && (!named || l.choice.kind !== "look" || l.choice.harbour === named.id)).at(-1);

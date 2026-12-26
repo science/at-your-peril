@@ -96,6 +96,8 @@ export interface DayLog {
   night?: { went: Went; plan: NightPlan; settled?: true };
   /** A raid left to chance on any battery but Erquy's: how it went, and by what plan, his or the officers' own (T227; older weeks have none). */
   raid?: { went: RaidWent; plan: RaidPlan; settled?: true };
+  /** How many turned out for her when she looked into a harbour: none, a guard, or a company (`GUARDS`, week-day.ts); by how awake the place truly was, so that a look is worth something. Absent on other days and in older weeks. */
+  saw?: 0 | 1 | 2;
   /** What of the enemy's was met there, as the evening's report told it (T227; older weeks have none). */
   met?: { patrols?: PatrolKind[]; corvette?: true };
 }

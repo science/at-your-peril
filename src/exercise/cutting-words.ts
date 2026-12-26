@@ -10,7 +10,7 @@ import { hoursWords } from "./week-chart.ts";
 import type { Company, Seat } from "./council-facts.ts";
 import type { Act, Book, Change, Line, Moment, Play, Saying, When } from "./lightbox.ts";
 import { is, pruned, toldOf, type Numbers } from "./night-book.ts";
-import { byHour, BY_PULL, byWho, comes, HIS_JUDGEMENT, HOURS, SEEN, signOf, UNDER_GUNS, willGoOn, type Hour, type Leader, type Night, type NightPlan, type Sign, type Went } from "./cutting-out.ts";
+import { byHour, BY_PULL, byWho, comes, didBoats, HIS_JUDGEMENT, HOURS, SEEN, signOf, UNDER_GUNS, willGoOn, type Hour, type Leader, type Night, type NightPlan, type Sign, type Went } from "./cutting-out.ts";
 
 /** Who may lead, the best man for it first: the lieutenants who are on their legs, and to make up two of them the master's mate. */
 export function leadersOf(company: Company): { post: Leader; name: string }[] {
@@ -119,6 +119,7 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
     shows: "cutting-away",
     lines: [
       ...(["evening", "middle", "morning"] as const).flatMap((h, i) => (["near", "far"] as const).map((p) => line(`It is ${leaves(h, p)}, and the ship is hove to ${p === "near" ? "a mile" : "three miles"} from the land without a light in her. ${cap(PARTY)} men go down into three boats, all in blue, with no white to be seen on any of them and the oars wrapped in canvas where they work. The word for tonight is Gorey, and the answer is Castle.`, undefined, all(is("hour", i + 1), is("pull", p === "near" ? 1 : 2))))),
+      ...(company.lent?.marines && !again ? [line(`Sir Edmund's marines are among them in borrowed jackets, for a red coat is seen farther than it is heard, and the sergeant has buttoned his to the neck to make the best of it.`)] : []),
       ...led((name) => `${cap(name)} is the last to go, and comes aft to you first, with an axe for the cable under his arm.`),
     ],
     says: ([1, 2] as const).flatMap((k): Saying[] => { const to = names[k - 1] === "the master's mate" ? "" : `, ${names[k - 1]}`; return [{ act: "luck", words: `Good luck to you${to}.`, when: is("who", k) }, { act: "back", words: `Bring them all back${to}.`, when: is("who", k) }]; }),
@@ -198,14 +199,20 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
       thrown: `"They were ready for us, sir," says ${him}. "They had their nettings up and soldiers along the shore, and we never had more than a dozen men over her side. I brought them off."`,
       aground: `"We had her, sir," says ${him}. "We had her deck for a quarter of an hour, and the cable cut, and she sat there on the sand as if she had been built on it. Then the soldiers came down, and I brought them off."`,
       off: `"They hailed, sir, and fired," says ${him}, "and we were still a cable's length from her. I came off, as you ordered."`,
-      called: c.seen ? `"We were seen, sir," says ${him}. "They had fired on us before we saw your light. I don't say that we'd have done it."` : `"All of them, sir," says ${him}, when he has got his breath. "They hadn't seen us. We were near enough to hear a man snoring aboard of her." ${name === "the master's mate" ? "He" : name} does not say anything more.`,
+      called: c.seen ? `"We were seen, sir," says ${him}. "They had hailed us twice from the shore, and somebody was running along it with a lantern, when your light went up. I don't say that we'd have done it."` : `"All of them, sir," says ${him}, when he has got his breath. "They hadn't seen us. We were near enough to hear a man snoring aboard of her." ${name === "the master's mate" ? "He" : name} does not say anything more.`,
     };
+    // What came of the ship's own guns, if he fired them.
+    const did = didBoats(n, p), guns = !did ? null : did === "woke" ? `"I ought to say, sir, that they'd seen nothing of us until the ship opened fire."`
+      : did === "won" ? (n.battery ? `"The battery was firing at you, sir, and not at us, and that's how it was done."` : `"They were all looking at the ship, sir, when we came over the bow."`)
+      : did === "drew" ? (n.battery ? `"You drew the battery off us, sir, and we had nothing from it the whole way in."` : `"Your broadside put their heads down, sir, just as we came alongside."`)
+      : did === "covered" ? `"Your guns were going by then, sir, and nobody on shore troubled himself about us as we came away."`
+      : n.battery ? `"The battery left us alone when you opened on it, sir, but it wasn't the battery that stopped us."` : `"Your broadside put their heads down, sir, and they were up again too soon."`;
     const some = (k: number, what: string) => `${cap(k === 1 ? "one man" : `${numberWords(k)} men`)} ${what}`;
     const rest = c.leader === "wounded" ? c.wounded - 1 : c.wounded, dead = c.leader === "killed" ? c.killed - 1 : c.killed;
     const cost = !rest && !dead ? (c.leader ? `"Nobody else is hurt, sir."` : went === "called" && !c.seen ? null : `"There's nobody hurt, sir, and I have called the list over twice."`)
       : `"${[...(dead ? [`${some(dead, "killed")}${c.leader === "killed" ? " besides" : ""}`] : []), ...(rest ? [some(rest, `wounded${c.leader === "wounded" && !dead ? " besides" : ""}`).replace(/^./, (l) => (dead ? l.toLowerCase() : l))] : [])].join(", and ")}, sir${went === "quiet" ? ". There was some work below, when she began to move and they found out who had her" : ""}."`;
     const last = went === "quiet" || went === "fight" ? `Ten men are put into her to take her to Jersey, and she is out of sight before the ${p.hour === "evening" ? "watch is changed" : "sun is up"}.` : went === "called" ? `"She lies there still, sir," says ${master}, "but they'll have seen your light, and I'd look for a better watch in her tomorrow."` : `"She lies there still, sir," says ${master}, "and she'll keep a better watch tomorrow."`;
-    return [comesUp ?? "", how[went], cost ?? "", last].filter(Boolean);
+    return [comesUp ?? "", how[went], guns ?? "", cost ?? "", last].filter(Boolean);
   }
 
   const END: Readonly<Record<string, When>> = { cancelled: is("stay", 1) };

@@ -100,6 +100,14 @@ export function comes(n: Night, p: NightPlan): Came {
   return { went, seen, ...costOf(n, dangerOf(n, p, went, seen)) };
 }
 
+/** What came of the ship's broadside, by the same night with the boats left to it: it `woke` a place that had not seen them; it `won` her for boats that would have been thrown off; it `drew` the fire from boats that would have had her in any case; it `covered` those who came off as they were told; or it was `useless`. Null, if he did not fire. */
+export type BoatsDid = "woke" | "won" | "drew" | "covered" | "useless";
+export function didBoats(n: Night, p: NightPlan): BoatsDid | null {
+  if (p.then !== "guns") return null;
+  const c = comes(n, p), alone = comes(n, { ...p, then: "leave" }), won = (x: Came) => x.went === "quiet" || x.went === "fight";
+  return !alone.seen ? "woke" : c.went === "off" ? "covered" : won(c) ? (won(alone) ? "drew" : "won") : "useless";
+}
+
 /** What is seen from the ship before he must decide: a light on the water, a dog on the quay, or nothing when there should be something. It is likelier to be one or another by whether they have been seen, and it is proof of nothing. */
 export type Sign = "light" | "dog" | "nothing";
 export function signOf(n: Night, pull: NightPlan["pull"], seen: boolean): Sign {

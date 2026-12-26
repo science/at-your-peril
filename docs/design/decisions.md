@@ -8,6 +8,9 @@ settled questions.
 - **An order in plain words is taken at the council without a key,** if it names its place and could be done today. Anything short of an order (a question, a doubt, a man's name) settles nothing.
 - **A line that nothing was made of is not kept.** What comes after it is read against the list that he was last shown.
 - **Only Erquy's raid is asked about outside the story** (from the player's diary; the user is told, since he asked on 2026-12-25 for the game to say what is left to chance). Of the others the first lieutenant asks, and the evening says who led when it was left to them. The help says that the dice decide.
+- **What the captain does from the deck is always told him afterwards,** with what came of it, even if that was nothing. It is found by asking the same night what would have happened without it, so it is never a guess.
+- **A look into a harbour shows how awake the place is,** in three grades (decided here). It is the one honest sight he can have of what the French know: seen by the ship, on a day, and not a number.
+- **What the flagship lent him goes in with the raid and changes no odds** (the coordinator's direction).
 
 ## 2026-12-26 (the captain's order stands, and she must get back to the cove; `the-council.md`, "A second player's diary")
 

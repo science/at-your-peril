@@ -67,8 +67,9 @@ right, stands better with you; a man whom you did not listen to, and who was rig
   a day, and the coast settles.
 - **Show her off a district.** She stands in by day and is seen, at the hour that the master gave for it. The signal post on the headland
   makes smoke, and the alarm runs along the coast.
-- **Look into a harbour.** She is seen too, but you learn what lies there. On some days the boats stop
-  a fisherman, who tells what he has seen of the soldiers.
+- **Look into a harbour.** She is seen too, but you learn what lies there, how many guns are in the battery beside it, and whether soldiers turn out on the shore:
+  none, a guard of thirty, or a company. What you saw is spoken of afterwards, at breakfast and when a raid on that place is settled. The master has his own soundings from then on,
+  and has no more to say against the rocks there. On some days the boats stop a fisherman, who tells what he has seen of the soldiers. He is not always right, and your own eyes are.
 - **Raid a battery.** A landing party goes in. It may carry the battery and blow it up, or be
   beaten off. Either way it costs men. The guns may also be only spiked, which silences them for a day. You are always asked first how it is to be done: see below.
 - **Cut out a vessel** you have found by looking into her harbour: a privateer lugger at anchor, or a
@@ -138,7 +139,9 @@ For Bréhat, Saint-Quay, the Pointe du Roselier and Fort-la-Latte you may have t
 - **What is done to the guns.** Spikes take five minutes, and the guns fire again in a day or so. To burst them and blow up the magazine takes forty minutes, in which soldiers may come; and it finishes the battery.
 
 You do not go with them. From the deck you will see something that may mean one thing or another, and must decide: let them alone, call them back with rockets, or send in the twenty men who are waiting in the last boat. If there is
-nothing to be seen at all, you may show a light for them to steer by, which others will see too.
+nothing to be seen at all, you may show a light for them to steer by, which others will see too. When they are back, you are told what came of what you did, even if it was nothing.
+
+If you were lent marines by the flagship, or took a launch at Plymouth, they go in with the party. They are counted among its men, and do not change the odds.
 
 Fort-la-Latte is a castle, and is far harder than the rest. A district that you have already roused is harder than a quiet one.
 

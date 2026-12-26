@@ -13,7 +13,7 @@ import { numberWords } from "../core/words.ts";
 import { place } from "../coast/places.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import { BATTERY_PLACES, COVE_AT, DAY_HOURS, DISTRICTS, districtOf, passage, passageLine, stationAt, type District, type DistrictId, type Passage, type Station } from "./week-bay.ts";
-import { BATTERY_NAMES, dayDone, dayName, morningChoices, morningReport, QUIET_HARBOUR, QUIET_WITHIN, temptationWords } from "./week-day.ts";
+import { BATTERY_NAMES, dayDone, dayName, GUARDS, morningChoices, morningReport, quietWords, temptationWords } from "./week-day.ts";
 import { patrolWords } from "./week-patrols.ts";
 import { weekDays, type Choice, type DayLog, type Week } from "./week.ts";
 
@@ -123,7 +123,7 @@ function lastSeen(week: Week, harbour: string): Mark["seen"] {
   const l = week.log.filter((x) => (x.choice.kind === "look" && x.choice.harbour === harbour && x.outcome === "looked") || (x.outcome === "taken" && tookIn(week, x) === harbour)).at(-1);
   if (!l) return undefined;
   const t = week.temptations.find((x) => x.harbour === harbour && x.known !== undefined), short = t && { privateer: "a privateer", "gun-boat": "a gun-boat", convoy: "a convoy, a corvette" }[t.kind];
-  return { words: l.outcome === "taken" ? `${short} cut out` : sawIn(week, l, harbour) === QUIET_HARBOUR ? "nothing armed" : short!, date: dayName(l.day, false, week.first) };
+  return { words: l.outcome === "taken" ? `${short} cut out` : !sawIn(week, l, harbour) ? "nothing armed" : short!, date: dayName(l.day, false, week.first) };
 }
 /** The harbour a vessel was cut out of on a day. */
 const tookIn = (week: Week, l: DayLog) => { const c = l.choice; return c.kind === "take" ? week.temptations.find((t) => t.id === c.temptation)?.harbour : undefined; };
@@ -156,18 +156,18 @@ function printed(d: District): string {
   return `${capital(on && parts.length === 2 ? parts.join(", and ") : listed(parts))}.`;
 }
 
-/** What was seen in a harbour on a day she looked into it: the vessel found there, unless she had been cut out by then. */
-function sawIn(week: Week, log: DayLog, harbour: string): string {
+/** What was seen in a harbour on a day she looked into it: the vessel found there, unless she had been cut out by then; undefined, if there was none. */
+function sawIn(week: Week, log: DayLog, harbour: string): string | undefined {
   const t = week.temptations.find((x) => x.harbour === harbour && x.known !== undefined && x.known <= log.day);
   const cutOut = t && week.log.some((l) => l.day < log.day && l.outcome === "taken" && l.choice.kind === "take" && l.choice.temptation === t.id);
-  return t && !cutOut ? temptationWords(t) : QUIET_HARBOUR;
+  return t && !cutOut ? temptationWords(t) : undefined;
 }
 
 /** A day's doings in a district, as the ship herself knows them. */
 function doneThere(week: Week, l: DayLog): string {
-  const c = l.choice, craftOut = !!l.met?.patrols?.length, saw = c.kind === "look" && l.outcome === "looked" ? `: ${craftOut && sawIn(week, l, c.harbour) === QUIET_HARBOUR ? QUIET_WITHIN : sawIn(week, l, c.harbour)}` : "";
+  const c = l.choice, craftOut = !!l.met?.patrols?.length, saw = c.kind === "look" && l.outcome === "looked" ? `: ${sawIn(week, l, c.harbour) ?? (week.log.some((x) => x.day < l.day && x.choice.kind === "look" && x.choice.harbour === c.harbour && x.outcome === "looked" && !sawIn(week, x, c.harbour)) ? `as it was before${craftOut ? "" : ", with nothing armed"}` : quietWords(c.harbour, craftOut))}` : "";
   const craft = l.met?.patrols?.length ? ` ${capital(patrolWords(l.met.patrols))} ${c.kind === "raid" ? "lay under the battery" : c.kind === "look" ? "lay outside it" : "came out"}.` : "";
-  return `We ${dayDone(l, week)}${saw}.${craft}`;
+  return `We ${dayDone(l, week)}${saw}.${craft}${l.saw ? ` ${capital(GUARDS[l.saw])} turned out on the shore.` : ""}`;
 }
 
 function knownOf(week: Week, d: District): Fact[] {

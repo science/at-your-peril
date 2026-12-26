@@ -198,6 +198,14 @@ A third newcomer played the week with nothing to read his own words. What he fou
 - **"Shall we be back at the cove in time?"** is answered by the master from his own reckoning, at any point of the council, and the choices stay as they were (`Moment.asides`; `backInTime`, `council-words.ts`). It is not among the things told to Jev, whose record would otherwise have to be asked for again.
 - **A vessel that cannot be cut out** is answered by the first lieutenant, of the harbour that was named: she was under sail and not at anchor, or nobody has looked, or it is a coaster (`noneToTake`, `week-said.ts`). So is a landing to burn a lookout post.
 - **"(Outside the story) It can't be played yet"** broke in as a raid began. For every night that is settled in the cabin the first lieutenant now asks, in the story. Erquy, which can be played or left to chance, asks outside it as before.
+- **What he did himself in the night is told him afterwards,** at the gangway and in the evening's report (`didOf`, `storming.ts`; `didBoats`, `cutting-out.ts`). The table is asked what the same night would have come to with the boats let alone, and the difference is what he is told: the twenty won the gate, or turned the soldiers back,
+  or came when it was over; the ship's guns woke the place, or drew the battery off the boats. The odds are as they were.
+- **The flagship's marines and the launch** (`Company.lent`) are seen going in, and the marines are heard of when they are back. They are among the seventy, and alter nothing.
+- **What a look is worth.** Each harbour has its own sentence (`LYING`, `week-day.ts`). The first look counts the guns and takes soundings. Every look says who turned out on the shore: nobody, thirty men or a company, by how far the district is truly roused (`turnedOut`, ESTIMATE), kept as `DayLog.saw`. It is used again: an officer objects
+  to a raid where a guard was seen; soldiers whom a fisherman spoke of are no longer held against a place where none were seen since; and whoever leads the raid says what was counted there, and on which day. No odds were changed for it.
+- **Renouf's sleeping boys** had led him to Binic for nothing. The ships are now to be seen there, aground until the spring with no sails bent, Renouf says so afterwards, and an order to cut one out is answered.
+- **Contradictions mended:** craft lying outside a harbour that "had nothing in it but fishing boats"; a raid "on the way home" on a place farther from the cove; "none of us looked" at a place that she had been off; a chasse-marée that "never knew that we were there" under two rockets; a shot fired on the boats that nobody had heard; no cover at the
+  boats when the twenty had covered them.
 
 ## The people at the table
 

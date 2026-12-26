@@ -149,7 +149,9 @@ export function objections(week: Week, company: Company, aim: Choice, by: Plan["
   say("no-landing", noisy && w.force >= NO_LANDING_FORCE, "master");
   say("forbidden", aim.kind === "take" && week.temptations.find((t) => t.id === aim.temptation)?.kind === "convoy", "order", "master");
   say("near-the-cove", !!d && !isFar(d), "order", "pilot", "master");
-  say("awake", noisy && (news("soldiers") || news("craft") || news("beaten") || news("corvette")), "french", "pilot", "order");
+  // The fisherman's soldiers are not held against a place where we have looked since, and seen none.
+  const guard = facts.find((f) => f.id === "guard" && f.about === d), word = facts.filter((f) => f.id === "soldiers" && f.about === d).at(-1), soldiers = !!word && !(guard && !guard.n && guard.day! >= word.day!);
+  say("awake", noisy && (soldiers || !!guard?.n || news("craft") || news("beaten") || news("corvette")), "french", "pilot", "order");
   say("late", !!d && days <= 2, "order", "master");
   say("hurt", noisy && week.wounded >= 2, "surgeon", "master");
   // Out of reach by dark, what is against it is the night, and not the hour at which she would get there.
