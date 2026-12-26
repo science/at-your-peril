@@ -1,0 +1,270 @@
+{
+ "_": "The pictures of mission 2's opening (T219, docs/design/the-jersey-scenes.md): stand-in cards are drawn from this by cards.py until each is painted, and the host paints from it. No picture shows a hand (the user, 2026-12-24). The right-hand third of every picture is quiet, for the words lie over it.",
+ "people": {
+  "dauvergne": "Captain Philippe d'Auvergne, Prince de Bouillon, 42, a Jerseyman. A long clever face, clean shaven, dark brows, brown hair going grey and tied behind, lightly powdered; a good listener's stillness. A post captain's undress coat of 1796, plain dark blue with blue lapels and gilt buttons, a gold epaulette on each shoulder, white waistcoat, black stock. Civil, exact, tired about the eyes. He was a living man: an engraved portrait may be looked at for his likeness, and is not to be copied.",
+  "count": "The Comte de Kerhallec, 68, a Breton landowner. White hair, his own, thin and tied; a big beaked nose and a high colour gone sallow with five years' poverty; heavy eyelids, humour in the mouth. A brown broadcloth coat cut for a stouter man, its velvet collar rubbed; a plain white neckcloth. No powder, no orders, nothing French to be seen on him.",
+  "armand": "The Chevalier Armand de Kerhallec, 25, his nephew. The family nose in a lean brown face; black hair cropped short in front and tied behind, black eyes, badly shaved. Very upright. A dark green riding coat, darned at the elbow, buttoned to the throat; no sword.",
+  "abbe": "Monsieur Le Moal, 50, a priest dressed as a small tradesman. Short, round-shouldered, grey stubble hair, a peasant's broad face, small attentive eyes, steel spectacles pushed up. A rusty black coat and grey stockings. A worn leather bag is always by him.",
+  "corlay": "Mademoiselle Jeanne Corlay, 27, a shipowner's daughter of Saint-Brieuc. A square brown face with a straight look, wind-burnt, freckled; dark red-brown hair pinned up anyhow under a hood; no beauty, and hard to look away from. A fisherman's brown wool cloak, tarred at the hem, over a plain dark blue gown.",
+  "renouf": "Jean Renouf, 50, a smuggler of Gorey. Broad and slow, a weathered red-brown face, small light eyes half shut, grey hair in a short tarred pigtail, a gold ring in his left ear. A blue pilot jacket, a red neckerchief, a waistcoat with odd buttons.",
+  "penhallow": "Mr Josiah Penhallow, the master: the man of the painting mem-master, the same face and the same coat.",
+  "ashby": "Mr Robert Ashby, first lieutenant: Epic's figure as built for the inn, the same face and the same coat; here with a boat cloak over it."
+ },
+ "places": {
+  "deck": "The quarterdeck of the brig-sloop Pelican at anchor in Gorey roads. Bulwarks inside dull red, pale planking, short black 32-pounder carronades on their slides, hammocks stowed in the nettings along the rail. Photograph the game's own model of her (moments.ts) for her shape. By night: the one light is a horn lantern standing on the deck, so that everything is lit from below, warm, and falls off to black by the height of a man's hat; a few lights of the town far off; no moon.",
+  "cabin": "The captain's cabin of the Pelican, the room of the letter (the painting cabin-whole-none-lit). By night the deadlights are up over the stern windows, two candles and a hanging lamp; for the council, grey daylight from the stern windows.",
+  "castle": "A room high in Mont Orgueil castle, Jersey: whitewashed rubble walls five feet thick, a deep window embrasure looking down on Gorey roads and the open sea to the east, a big stone hearth with a driftwood fire, a long oak table with a chart pinned flat on it, a camp desk with letters, a cot behind a screen. Late November, noon, thin white sunlight from the window at the left and the fire at the right."
+ },
+ "pictures": {
+  "castle-room": {
+   "title": "The room at the top of the castle",
+   "place": "castle",
+   "who": [
+    "dauvergne"
+   ],
+   "seen": "The whole room from the door, wide. He is rising from the far side of the table, small in it, with the window behind his shoulder and the sea and the anchored vessels bright in the window. The chart lies between him and us.",
+   "size": "3840x2160"
+  },
+  "dauvergne-plain": {
+   "title": "Captain d'Auvergne",
+   "place": "castle",
+   "who": [
+    "dauvergne"
+   ],
+   "seen": "Head and shoulders across the table, the window light on one side of his face and the fire on the other. He is listening, civil and attentive.",
+   "size": "2048x1152"
+  },
+  "dauvergne-chart": {
+   "title": "He turns the chart",
+   "place": "castle",
+   "who": [
+    "dauvergne"
+   ],
+   "seen": "From a little above: his head bent over the great chart of the Breton coast, which fills the lower half of the picture, the bay of Saint-Brieuc nearest us. No hands: his arms go out of the picture.",
+   "size": "2048x1152"
+  },
+  "dauvergne-weighing": {
+   "title": "He thinks it over",
+   "place": "castle",
+   "who": [
+    "dauvergne"
+   ],
+   "seen": "Close, three-quarters, looking away from us to the window, weighing how much to say. More window than fire.",
+   "size": "2048x1152"
+  },
+  "dauvergne-pleased": {
+   "title": "He is pleased",
+   "place": "castle",
+   "who": [
+    "dauvergne"
+   ],
+   "seen": "Close. He has looked up at us, and the corners of his eyes have gone; not quite a smile. The fire warms this one.",
+   "size": "2048x1152"
+  },
+  "dauvergne-cool": {
+   "title": "He is not pleased",
+   "place": "castle",
+   "who": [
+    "dauvergne"
+   ],
+   "seen": "Close, from slightly below. His face has shut. Cold window light, the fire out of the picture.",
+   "size": "2048x1152"
+  },
+  "castle-window": {
+   "title": "Gorey roads, from the castle",
+   "place": "castle",
+   "who": [],
+   "seen": "From inside the window embrasure, looking down: the walls dark on both sides, and far below the Pelican, a black and yellow brig-sloop, at anchor among two hoys, a lugger and a fishing boat; her boat waiting at the stairs. Nobody in the room.",
+   "size": "3840x2160"
+  },
+  "gangway-lantern": {
+   "title": "Lit from the shoes up",
+   "place": "deck",
+   "who": [
+    "ashby"
+   ],
+   "seen": "Wide, across the deck to the gangway. The lantern stands on the planks. Four people have just come over the side and stand in a loose row: shoes, stockings and the hems of cloaks bright, faces hardly to be made out. Mr Ashby at the left with his hat on, dark against the town's few lights.",
+   "size": "3840x2160"
+  },
+  "gangway-count": {
+   "title": "The old gentleman",
+   "place": "deck",
+   "who": [
+    "count"
+   ],
+   "seen": "Waist up, by the hammock netting, bareheaded, his white hair moved by the wind and lit from under; out of breath and very courteous.",
+   "size": "2048x1152"
+  },
+  "gangway-armand": {
+   "title": "The young man",
+   "place": "deck",
+   "who": [
+    "armand"
+   ],
+   "seen": "He stands behind a carronade, looking down along the barrel toward us, lit from below, the black gun big in the foreground.",
+   "size": "2048x1152"
+  },
+  "gangway-abbe": {
+   "title": "The small man in black",
+   "place": "deck",
+   "who": [
+    "abbe"
+   ],
+   "seen": "Waist up, half turned to somebody out of the picture, the bag held close against his chest inside his coat; the lantern catches his spectacles.",
+   "size": "2048x1152"
+  },
+  "gangway-corlay": {
+   "title": "The young woman",
+   "place": "deck",
+   "who": [
+    "corlay"
+   ],
+   "seen": "At the top of the side, just come aboard, looking back over her shoulder and down at the boat we cannot see; hood fallen back, the light from below on her jaw and cheek.",
+   "size": "2048x1152"
+  },
+  "supper-table": {
+   "title": "A cold supper at eleven",
+   "place": "cabin",
+   "who": [
+    "count",
+    "armand",
+    "abbe",
+    "corlay",
+    "ashby"
+   ],
+   "seen": "Wide, from the captain's own chair at the head of the table. Ham, bread, a cheese, decanter, two candles; the four of them and Mr Ashby round it, faces gold, the corners of the cabin black. The deadlights are shipped behind them. All hands below the table's edge or behind the candles.",
+   "size": "3840x2160"
+  },
+  "supper-count": {
+   "title": "The old gentleman talks",
+   "place": "cabin",
+   "who": [
+    "count"
+   ],
+   "seen": "Close across the candles. Amused, his eyelids low, telling something against himself.",
+   "size": "2048x1152"
+  },
+  "supper-armand": {
+   "title": "The nephew talks",
+   "place": "cabin",
+   "who": [
+    "armand"
+   ],
+   "seen": "Close. Chin up, a little too quick, proud of the regiment and ashamed of the fencing school.",
+   "size": "2048x1152"
+  },
+  "supper-abbe": {
+   "title": "Monsieur Le Moal talks",
+   "place": "cabin",
+   "who": [
+    "abbe"
+   ],
+   "seen": "Close, his spectacles down now with a candle in each glass; patient, looking a little beside us.",
+   "size": "2048x1152"
+  },
+  "supper-corlay": {
+   "title": "Mademoiselle Corlay talks",
+   "place": "cabin",
+   "who": [
+    "corlay"
+   ],
+   "seen": "Close, leaning into the light, hood off, very direct: she is asking us a practical question and means to have the answer.",
+   "size": "2048x1152"
+  },
+  "deck-morning": {
+   "title": "The quarterdeck, next morning",
+   "place": "deck",
+   "who": [
+    "armand",
+    "count"
+   ],
+   "seen": "By day, grey and bright, the castle on its rock over the rail. The nephew is coming aft to us; the uncle ten feet behind him with his hat held on against the wind. Water casks on deck beyond.",
+   "size": "3840x2160"
+  },
+  "deck-armand": {
+   "title": "He asks to stay",
+   "place": "deck",
+   "who": [
+    "armand"
+   ],
+   "seen": "By day, head and shoulders, the sea behind him. He is asking for the thing he most wants.",
+   "size": "2048x1152"
+  },
+  "deck-count": {
+   "title": "His uncle looks at us",
+   "place": "deck",
+   "who": [
+    "count"
+   ],
+   "seen": "By day, head and shoulders, past the blurred dark edge of his nephew's shoulder. He has heard it all, and leaves it to us.",
+   "size": "2048x1152"
+  },
+  "ashby-evening": {
+   "title": "Mr Ashby, on the quarterdeck",
+   "place": "deck",
+   "who": [
+    "ashby"
+   ],
+   "seen": "Dusk, the last yellow in the west behind him, his boat cloak on, his face in the light of the binnacle: puzzled and loyal and a little amused.",
+   "size": "2048x1152"
+  },
+  "deck-evening": {
+   "title": "The lights of the town",
+   "place": "deck",
+   "who": [],
+   "seen": "Dusk from the quarterdeck rail, nobody near: the castle black against the last light, a dozen small lights along the quay and their marks on the water.",
+   "size": "3840x2160"
+  },
+  "council-table": {
+   "title": "The chart on the cabin table",
+   "place": "cabin",
+   "who": [
+    "penhallow"
+   ],
+   "seen": "Wide, by day. The table covered by the chart, a book of sailing directions lying open on it, dividers, a lead with its line. The master stands over it on the far side with the stern windows behind him.",
+   "size": "3840x2160"
+  },
+  "council-master": {
+   "title": "Mr Penhallow",
+   "place": "cabin",
+   "who": [
+    "penhallow"
+   ],
+   "seen": "Close, by day, looking up from the chart: an honest man telling us what he does not know.",
+   "size": "2048x1152"
+  },
+  "council-renouf": {
+   "title": "Renouf",
+   "place": "cabin",
+   "who": [
+    "renouf"
+   ],
+   "seen": "Close, by day, his head back and his eyes half shut, taking the cabin's value. The earring catches the window.",
+   "size": "2048x1152"
+  },
+  "council-both": {
+   "title": "The pilot and the master",
+   "place": "cabin",
+   "who": [
+    "renouf",
+    "penhallow"
+   ],
+   "seen": "Both across the table from us, by day: Renouf bent over the chart in front, the master behind his shoulder, stiff, watching what is being done to it. No hands seen: the chart's rolled edge hides them.",
+   "size": "2048x1152"
+  },
+  "council-chart": {
+   "title": "The bay of Saint-Brieuc",
+   "place": "cabin",
+   "who": [],
+   "seen": "The chart alone, from straight above and close, engraved, on worn paper: the cape, the cove under it, soundings, small crosses for rocks, four of them newly put in with pencil. Grey daylight across it. Take the coast from the game's own chart (chart-view.ts), not from invention.",
+   "size": "2048x1152"
+  },
+  "council-sails": {
+   "title": "She stands out of Gorey",
+   "place": "deck",
+   "who": [],
+   "seen": "From the water, early morning: the Pelican under topsails and jib standing away from us, the castle on its rock behind her, the red ensign at her gaff, a line of pale light in the east. From the game's own model of her.",
+   "size": "3840x2160"
+  }
+ }
+}

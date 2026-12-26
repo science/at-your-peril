@@ -23,6 +23,7 @@ import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
 import { LONG_SCOPE, holdingOf, plannedScope, swingFoul, tackleOf, type AnchorState } from "./anchors.ts";
 import { noticed } from "./findings.ts";
+import { reckonedOf } from "./dead-reckoning.ts";
 import type { Seen } from "./officers.ts";
 import type { OrderSpec } from "./types.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -119,7 +120,8 @@ function cablesChecks(world: World, v: Vessel): Seen[] {
   if (!world.coast || v.ship.aground) return [];
   const bowers = tackleOf(v).filter((a) => a.id === "best-bower" || a.id === "small-bower");
   if (!bowers.length || bowers.some((a) => a.bent || a.work)) return [];
-  const depth = chartSays(world, v.ship);
+  // By the chart where he has her, which is what the slate shows (T220), and not where she truly is.
+  const depth = chartSays(world, reckonedOf(world));
   if (!(depth > 0 && depth < SOUNDINGS)) return [];
   return [noticed("cables-unbent", { due: world.t, facts: {}, proposal: { kind: "anchor", deck: { kind: "anchor", what: "bend" } } })];
 }

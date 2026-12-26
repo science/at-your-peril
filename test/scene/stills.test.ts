@@ -3,7 +3,7 @@ import { CLOSING, MEMORIES, PAPERS, ROOMS } from "../../tools/scene/src/letter/m
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ANSWERS, MOMENTS, type TalkState } from "../../src/exercise/talk-words.ts";
-import { ASHBY_ROOMS, ASHBY_STILLS, CARROW_ROOMS, CARROW_STILLS, ashbyStill, fresh, glassAt, isHim } from "../../tools/scene/src/stills.ts";
+import { ASHBY_ROOMS, ASHBY_STILLS, CARROW_ROOMS, CARROW_STILLS, ashbyStill, fresh, freshHere, glassAt, isHim } from "../../tools/scene/src/stills.ts";
 
 const he: TalkState = { letter: "named", trust: 1, killed: 0, ship: "Pelican" } as TalkState;
 const at = (id: keyof typeof MOMENTS, had: string[] = [], s: Partial<TalkState> = {}) => ashbyStill(MOMENTS[id].lines({ ...he, ...s }), had);
@@ -23,6 +23,12 @@ describe("the still for a moment", () => {
     for (const a of Object.values(ANSWERS)) { const one = ashbyStill([a(he)], []); expect(ashbyStill([a(he)], [one])).not.toBe(one); }
     expect(fresh(["a", "b"], ["a", "b"], ["a", "b", "c"])).toBe("c");
   });
+  it("in a scene with several places, takes another of the same place before one of anywhere else, and else keeps the one that is up (T219)", () => {
+    expect(freshHere(["count", "table"], ["table", "count"], ["table", "count", "abbe"])).toBe("abbe");
+    expect(freshHere(["count"], ["table", "count"], ["table", "count"])).toBe("count");
+    expect(freshHere(["count", "table"], ["table", "count"], ["table", "count"])).toBe("table");
+    expect(freshHere(["count"], ["gangway", "lantern"], ["count"])).toBe("count");
+  });
   it("has the inn without him for every way that the talk may end, and at dusk for those after which nothing is seen from the window", () => {
     for (const end of ["flag", "stay", "step", "hurt"]) expect(ASHBY_ROOMS).toContain(`inn-${end}`);
     for (const end of ["step", "hurt"]) expect(ASHBY_ROOMS).toContain(`inn-${end}-dusk`);
@@ -40,7 +46,8 @@ describe("the still for a moment", () => {
     // And each has its picture, and no picture is kept of one that is not.
     const rooms = Object.keys((JSON.parse(readFileSync("tools/scene/openings.json", "utf8")) as { pictures: object }).pictures).sort(), all = [...ASHBY_STILLS, ...CARROW_STILLS].sort();
     expect(Object.keys(shots).sort()).toEqual(all); expect(rooms).toEqual([...ASHBY_ROOMS, ...CARROW_ROOMS].sort());
-    // The letter's have their own rules (memories.test.ts).
-    expect(readdirSync("tools/scene/public/stills").sort()).toEqual([...all, ...rooms, ...MEMORIES, ...ROOMS, ...CLOSING, ...PAPERS].map((n) => `${n}.webp`).sort());
+    // The letter's have their own rules (memories.test.ts), and mission 2's opening its own list (cards.test.ts).
+    const cards = Object.keys((JSON.parse(readFileSync("tools/scene/cards.json", "utf8")) as { pictures: object }).pictures);
+    expect(readdirSync("tools/scene/public/stills").sort()).toEqual([...all, ...rooms, ...MEMORIES, ...ROOMS, ...CLOSING, ...PAPERS, ...cards].map((n) => `${n}.webp`).sort());
   });
 });

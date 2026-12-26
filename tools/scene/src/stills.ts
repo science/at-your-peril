@@ -15,6 +15,12 @@ export function fresh(want: readonly string[], had: readonly string[], all: read
   return want.find((n) => !lately.includes(n)) ?? [...all].filter((n) => !lately.includes(n)).sort((a, b) => had.lastIndexOf(a) - had.lastIndexOf(b))[0]!;
 }
 
+/** As `fresh`, but kept to the place where the scene is: another painting of this moment before one of anywhere else; and if there is none, the one that is up stays up. */
+export function freshHere(want: readonly string[], had: readonly string[], here: readonly string[]): string {
+  const lately = had.slice(-2), up = had.at(-1);
+  return want.find((n) => !lately.includes(n)) ?? here.find((n) => !lately.includes(n)) ?? want.find((n) => n !== up) ?? want[0]!;
+}
+
 /** What is told of him, before how he looks: the glass he turns, the window, the room. There are no pictures of hands (the user, 2026-12-24). */
 const TOLD: readonly (readonly [RegExp, readonly string[]])[] = [
   [/turns the glass|moves his glass|puts the glass|same ring|drinks about/, ["ashby-close-amused", "ashby-close-abashed"]],

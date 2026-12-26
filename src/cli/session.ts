@@ -66,6 +66,7 @@ import type { OrderSpec } from "../orders/types.ts";
 import type { Alert } from "../present/alerts.ts";
 export type { Alert } from "../present/alerts.ts";
 import { answerTo, castOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming, type Speaker } from "../present/speaker.ts";
+import { soundingLines } from "../present/soundings.ts";
 import { clockTime, damageReport, damageStatus, declinedAnswer, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
 import { targetName } from "../orders/firing.ts";
@@ -1725,6 +1726,7 @@ function status(s: Session): string[] {
   // Aground, she is not hove to whatever her yards say (T87).
   const ground = ours(s.clock.world).ship.aground;
   if (ground) lines.push(`Aground ${ground.at === "forefoot" ? "forward" : ground.at === "heel" ? "aft" : "amidships"}${ground.bottom === "unknown" ? "" : `, on ${ground.bottom}`}.`);
+  lines.push(...soundingLines(s.clock.world).map((l) => `${l}.`));
   // Laying her aboard, the stage he is at; alongside with the order done, he goes on keeping her there.
   const helm = !v.alongside ? v.order : v.order ? `${v.order} (${v.alongside.words})` : `keep ${v.alongside.name} alongside (${v.alongside.words})`;
   const orders = [helm, v.sailOrder].filter(Boolean).join("; ");

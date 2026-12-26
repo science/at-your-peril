@@ -60,14 +60,13 @@ describe("the career frame's demo", () => {
     expect(cabin).toContain("Lord Hatherleigh has written to me about you");
     expect(cabin).toContain("You shall have a sergeant's party");
 
-    // 5. Jersey (T84): d'Auvergne asked what if no signal comes; the passengers in the cabin, the chevalier put off,
-    //    the first lieutenant told all; the smuggler shipped as pilot; the dark of the moon.
-    for (const line of ["", "1", "1", "3", "1", "1", "1"]) say(line);
-    expect(said.join("\n")).toMatch(/THE RUN IN/);
+    // 5. Jersey (T84, T219): d'Auvergne asked for a pilot, who is taken; the passengers in the cabin, the chevalier put off,
+    //    the first lieutenant told all; the pilot and the master at the chart; the evening's high water.
+    let end: FlowResult = { lines: [] };
+    for (const line of ["", "1", "1", "1", "1", "1", "4", "1", "5", "4", "1", "1", "1"]) end = say(line);
+    expect(said.join("\n")).toMatch(/MONT ORGUEIL[\s\S]*THE PASSENGERS[\s\S]*THE CHART[\s\S]*weighs from Gorey roads/);
 
     // 6. The orders for Jersey were read before Jersey; mission 2 begins with its landing night (mission-2-joined.md).
-    let end: FlowResult = { lines: [] };
-    for (let i = 0; i < 5 && !end.then; i++) end = say("");
     expect(said.join("\n")).toMatch(/make good the hull and rigging .* to Jersey/s);
     expect(end.lines.join("\n")).toMatch(/A PARTICULAR SERVICE/);
     expect(end.then).toEqual({ level: "landing", service: true });

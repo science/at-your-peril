@@ -1,0 +1,65 @@
+# The Jersey scenes: mission 2's opening, in paintings
+
+T219 (the user, 2026-12-25): "This is perfect opportunity (while I play test) to build another scene, create these new characters, and move them through the scene via photo collage, as before with pub and
+admiral's cabin ... you'll need to prepare the work necessary for the graphics game, and use "insert cards" that will represent the rich graphics, but we'll generate those when we shut down dev-1 vm
+and give the ticket to the host OS agent with lots of ram when I go to sleep tonight!"
+
+**The scenes are built and are played now, with cards where the paintings will be. The second half of this file is the ticket for the host.**
+
+## What is built
+
+Three books for the lightbox (`the-lightbox.md`), in `src/exercise/books/`:
+
+- **`castle.ts`, Mont Orgueil.** Captain d'Auvergne receives him by how the first command went, and gives him the service: four people, the cove, three nights, the light. Then the captain asks what he will.
+  **The pilot is his to ask for** (the user): asked for, d'Auvergne thinks the better of him; not asked for, d'Auvergne offers one and thinks the worse; offered and refused, worse again. Asked for and then refused costs him
+  what asking had gained.
+- **`passengers.ts`, the passengers.** Four strangers come over the side by the light of a lantern on the deck, and nothing is told but what can be seen of them. They say who they are themselves, at supper, if he asks. Next
+  morning the nephew asks to stay in the ship and fight. The plain answer comes first: the captain has orders to land the whole party under his uncle's direction, and if his uncle wishes otherwise he must direct it.
+  Last, Mr Ashby asks what the gunroom is to be told.
+- **`council.ts`, the chart.** The hours of the tide are certain, and are said as certain: high water at six, low at midnight, high again at six. What only a pilot knows is how fast that beach dries, and where the rocks truly are.
+  The boat goes in on the evening's high water, or at one in the morning on the first of the new flood.
+
+**No word goes to the friends ashore.** They are on the beach from dusk until an hour before daylight on each of the three nights, because it was agreed weeks ago. Their light in the landing level shows from half past five on every
+night, whichever hour the captain chose.
+
+**The pictures** are listed once, in `tools/scene/cards.json`: what is seen, who is in it, where, and what each person looks like. `python3 tools/scene/cards.py` draws a plain card for each that is not painted. `cards.py --left` says
+which those are. A painting put in a card's place under the same name is all the page needs.
+
+## For the host: paint them
+
+**Who:** a session on the host, with dev-1 shut down (Unreal needs the memory; see `tools/scene/unreal/README.md`). **Where:** the main checkout, `~/dev/at-your-peril`, because the raw pictures and the ledger of money spent are
+only there, and `paint.ts` refuses to run anywhere else. **Money:** `paint.ts` stops by itself at $20 in all; $9.63 was spent by 2026-12-25. This job is 28 pictures, about $3 to $4 with some done again. Within the user's budget, no
+need to ask.
+
+**The method is the approved one and no other** (`the-stills.md`, "How a still is made"): the room rendered, the man taken in Unreal by the path tracer with each light apart, laid in and developed, then painted by `paint.ts`. The user
+of it: "this is the way". No free filter, and never a hand in the picture.
+
+**Do it in this order, and stop to look after each step:**
+
+1. **The faces.** Six people to make: `dauvergne`, `count`, `armand`, `abbe`, `corlay`, `renouf`. Their looks are in `cards.json` under `people`. Make each with `people.py` by mixing three of Epic's faces, as Mr Ashby and Sir Edmund
+   were made, then `rig.py` and `cine.py`. Count and nephew should look like uncle and nephew: give them one face in common in the mix. Mr Ashby is made already. Mr Penhallow is the man of the painting `mem-master`: make him to match it.
+2. **The clothes.** `coat/coat.py` cuts coats. D'Auvergne's is the officer's coat with lapels and two epaulettes. The count's, the nephew's, the abbé's and Renouf's are plain civil coats: the same block without lapels or lace.
+   Mademoiselle Corlay and Mr Ashby in the evening want a cloak, which has not been cut before. If a cloak will not hang well in an evening's work, frame her from the shoulders up and have the image model paint the cloak's collar and hood.
+3. **The places,** under `places` in `cards.json`. The cabin is made (`cabin-whole-none-lit`, `tools/scene/blender`). The deck is photographed from the game's own model of the ship. The castle room is new and simple: whitewashed walls, a deep window, a
+   hearth, a table with a chart.
+4. **The photographs, before any money is spent.** Put them side by side. Each person must be the same person in every picture of them. The image model paints faults as faithfully as the rest.
+5. **One painting of each person,** then look. Then the others, each given that first painting beside its photograph, so that the hand and the face stay the same.
+6. **The wide pictures** (`3840x2160` in the list): the room, the gangway, the supper table, the deck, the chart table, the anchorage, the ship sailing. About 13 cents each.
+7. **Into the game:** `tools/scene/stills.sh <name>...`, then `python3 tools/scene/cards.py --left` should say none.
+
+**If a person cannot be made in the time,** make one good portrait photograph of them by the first step, and give it to the image model as the likeness for all their pictures, with a render of the place for the light. That is second best, and say so in the
+handoff for each picture made that way.
+
+**Hold every picture to these:**
+
+- The right-hand third is quiet and dark, for the words lie over it.
+- No hands. They are below the frame, behind a table's edge, under a cloak, or behind the back.
+- 1796: no crowned buttons (1812), no crown or anchor on an epaulette, the union flag without Saint Patrick's cross (1801), and no tricolour anywhere.
+- The night at the gangway is lit by one lantern standing on the deck, from below. That is the scene, and it must not become an even glow.
+- D'Auvergne was a real man. An engraving of him may be looked at for his likeness; none is to be copied.
+- The chart and the coast in it come from the game's own chart, and the ship from the game's own model. Left to itself the image model gave a sloop four masts.
+
+**Try it:** `npm run scene`, then `scene.html?book=castle`, `?book=passengers` and `?book=council`; `tools/scene/shootscene.ts` plays a book with real keys and photographs each step. Then
+`./scripts/test.sh check test/scene test/exercise/books.test.ts`, commit the `.webp` files by path from a coord worktree, and `coord land`.
+
+**Tell the user in the morning:** which pictures are painted, which are still cards, what was spent, and which faces they should look at first.

@@ -2925,6 +2925,22 @@ The user: "I think we're ready to move onto the secret-landing mission and playt
 
 **The user's budgets, the same day:** $10 in all for Jev, $20 in all for generated pictures; worked within without asking, and reported after.
 
+### T219. The Jersey scenes in paintings, and mission 2's opening written again (the user's playtest, 2026-12-25)
+
+The user, playing it: the introductions tell and do not show; the words break our own rules; what cannot be known yet is declared; the nephew's request is not clear, and the obvious answer to it is missing; the captain should be able
+to ask for a pilot, and be thought the better of for it; six-hour tides are no mystery to seamen; and "word goes over the water to their friends" is ridiculous, for the passengers are the word.
+
+- **Built:** three books in the lightbox, with insert cards for the paintings; the friends' light from dusk on every night; rule 9 of `narrator-style-guide.md`. All of it is told in `the-jersey-scenes.md`.
+- **For the host tonight:** the 28 paintings, "For the host" in `the-jersey-scenes.md`. *Not started.*
+- **Being built:** what a pilot is worth at sea. The user: "we get better data on our charts and he will notice if we off course or too close to land in useful ways".
+- **Not built, offered to the user:** the captain's own words read by Jev in any scene of the lightbox. The nephew's request was the user's example.
+
+### T220. The soundings, and how far out her position may be (the user's playtest, 2026-12-25)
+
+- **Built: the soundings on the slate,** beside the log: the last cast and when, and the chart's depth where the master has her (`src/present/soundings.ts`); in `status` too.
+- **Being built: her position as a circle and not a point.** The user: "for sailing near shore, the estimated wrongness of our position should be shown, and it should vary from reading to reading, so our position remains uncertain: while giving a plausible
+  path through the water (not jumping around on the chart ...)". Hidden in the open sea.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's

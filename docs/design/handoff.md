@@ -595,6 +595,18 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T219 and T220: the Jersey scenes as books, the light from dusk, the soundings on the slate (2026-12-25, scenes-16 worktree)
+
+- **The scenes:** `src/exercise/books/castle.ts`, `passengers.ts`, `council.ts`; `src/exercise/jersey.ts` now holds only the people and three short scripts that name the books. A career has one book to a scene, because the career moves on when a
+  book ends: lines may come before it (Gorey), none after.
+- **New in the engine** (`lightbox.ts`): a fact may be read from `career.service` (`known`, `{ service, is }`); a name from the man in a post (`called`, `{ post }`); an act may be heard by somebody else than the scene's own person (`Act.with`: Mr Ashby in the
+  passengers' book); `paintingsAt`, the paintings of one moment, so that the page does not show the supper while they are on deck (`freshHere` in `stills.ts`).
+- **The cards:** `tools/scene/cards.json`, `cards.py`, `test/scene/cards.test.ts`, which holds the list to what the books show. A card is known from a painting by its size, 1600 by 900.
+- **Older saves:** one that had met d'Auvergne in the old scene and not the council is asked about the pilot there (`unsettled`).
+- **The light:** `LANDING_LIGHT` in `landing-level.ts`; `Lantern.looked`, when we are first there to see it, so that a level begun at eleven does not open with "we should have seen it by now".
+- **The soundings:** `src/present/soundings.ts`, on the captain's frame (`soundings`) and in `status`.
+- **Found:** the pilot chosen in the scene is still read by nothing at sea. T219's next piece.
+
 ### T218: mission 2 playable by a captain who knows nothing of the sea (2026-12-25, scenes-16 worktree)
 
 - **What was tried and found:** `docs/review/landing-words.md`.

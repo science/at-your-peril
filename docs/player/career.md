@@ -111,15 +111,17 @@ after the letters, in November:
 - **Jersey** (Mont Orgueil): Captain d'Auvergne, who runs the King's affairs on that coast, gives
   you the service: four people to land unseen in the bay of Saint-Brieuc, the cove, the lantern
   signals, the nights and the nights to fall back on. How your first command went colours how he
-  receives you. Nothing of it goes in the *Gazette*.
-- **The passengers** come aboard at night: an old count too well known on that coast, his nephew
-  who wants to see a fight, a priest, and a young woman who has made the crossing before. Where you
-  berth them, what you tell the nephew, and how much you tell your first lieutenant are remembered,
-  and will tell ashore.
-- **The council**: a Jersey smuggler as pilot, who knows the rocks and the patrols and talks in
-  taverns, or your master and the chart; and, the tides being springs, when the boat goes in: on the
-  flood near high water, in the last of the dusk (the level begins at four), or in the full dark of
-  the middle watch, whatever the tide (it begins at eleven).
+  receives you. Nothing of it goes in the *Gazette*. Ask him what you like before you go. He knows that coast and
+  you do not, and he notices what a captain thinks to ask for. This scene and the two after it are told in paintings,
+  as the flagship is, at the address the game prints.
+- **The passengers** come aboard at night, four people whom nobody has named to you. Talk to them at supper if you
+  want to know who they are: they will tell you more than anybody else will. Where you berth them, what you
+  tell the one who asks a favour of you, and how much you tell your first lieutenant are remembered, and will tell ashore.
+- **The council** at the chart, with your master, and with the pilot if you have one: when the boat goes in. The tides
+  are springs, and their hours are certain: high water about six, morning and evening, and low water about midnight. So
+  she goes in on the evening's high water, in the last of the dusk (the level begins at four), or at one in the
+  morning on the first of the new flood (it begins at eleven). Your passengers' friends are on the beach from dusk
+  until an hour before daylight in either case, on all three nights.
 
 ## A particular service (mission 2)
 

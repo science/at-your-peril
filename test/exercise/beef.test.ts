@@ -52,7 +52,7 @@ describe("the beef condemned", () => {
   });
 
   it("the passage to Jersey opens with the yard slow with the sloop", () => {
-    expect(summons(c)).toMatch(/The yard has been slow with the Pelican\. Mr Brockwell has friends in it/);
+    expect(summons(c)).toMatch(/The yard was slow with the Pelican\. Mr Brockwell has friends in it/);
   });
 });
 
@@ -76,7 +76,7 @@ describe("the beef let pass", () => {
   });
 
   it("the passage to Jersey opens with the yard quick", () => {
-    expect(summons(c)).toMatch(/The yard has been quick with the Pelican/);
+    expect(summons(c)).toMatch(/The yard was quick with the Pelican/);
   });
 });
 
@@ -86,7 +86,7 @@ describe("the yard's favour", () => {
     expect(c.spirits).toBe(0);
     expect(yardFavour(c, "plymouth")).toBe(0);
     expect(flat(c)).not.toMatch(/The yard at Plymouth Dock/);
-    expect(summons(atDockyard())).not.toMatch(/The yard has been/);
+    expect(summons(atDockyard())).not.toMatch(/The yard was/);
   });
 
   it("makes a refit there slower or quicker, and a request granted less or more often", () => {

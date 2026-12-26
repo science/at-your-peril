@@ -21,6 +21,8 @@ export interface Lantern {
   height: number;
   /** The game time its first group of flashes begins (s), and how many flashes each group has. */
   from: number;
+  /** When we are first there to look for it (s), if it was showing before that: it is called late from then. */
+  looked?: number;
   flashes: number;
   /** When it saw our answer (game time), and the lights it counted in it; until then it goes on flashing. */
   answered?: number;

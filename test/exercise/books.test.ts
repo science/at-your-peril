@@ -3,7 +3,8 @@ import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BOOKS } from "../../src/exercise/books/index.ts";
 import { newCareer } from "../../src/exercise/career.ts";
-import { begin, careerAfter, faultsOf, frameOf, say, sayingsOf, type Book, type Play } from "../../src/exercise/lightbox.ts";
+import { accountsTo } from "../../src/exercise/career-log.ts";
+import { begin, careerAfter, faultsOf, frameOf, howCome, say, sayingsOf, type Book, type Play } from "../../src/exercise/lightbox.ts";
 
 const PAINTINGS = new Set(readdirSync("tools/scene/public/stills").map((f) => f.replace(/\.webp$/, "")));
 /** Plays it by what each thing said does, and where none of those is offered, the first. */
@@ -81,5 +82,18 @@ describe("the talk with Sir Edmund", () => {
     const c = newCareer("James Darrow", "parson"), after = careerAfter(play(flagship, { day: "notable" }, ["waits", "owns", "credits", "little", "ship"]).p, c), was = c.ashore.find((a) => a.id === "carrow"), now = after.ashore.find((a) => a.id === "carrow");
     expect(after.fittings.join()).toMatch(/marines/); expect(after.ledger.some((l) => l.who === "carrow" && l.kind === "he-owes")).toBe(true); expect(after.people.find((p) => p.role === "first-lieutenant")!.regard).toBe(c.people.find((p) => p.role === "first-lieutenant")!.regard + 1);
     if (was) expect(now!.regard).toBe(was.regard + 1);
+  });
+});
+
+describe("how a scene is come to, from mission 2 on (T219)", () => {
+  const c = { ...newCareer("James Darrow", "parson"), service: { pilot: "smuggler" as const } };
+  const book: Book = { ...SMALL, facts: { ...SMALL.facts, pilot: ["none", "aboard"] }, names: { man: "Mr Dow", first: "Mr Brown" }, known: { pilot: [{ is: "aboard", when: { service: "pilot", is: "smuggler" } }] }, called: { first: { post: "first-lieutenant" } } };
+  it("reads what was arranged for the service, and names a man by the post he holds", () => {
+    const { facts, names } = howCome(book, c); expect(facts.pilot).toBe("aboard"); expect(names.first).toBe(c.people.find((p) => p.role === "first-lieutenant")!.short);
+    expect(howCome(book, newCareer("James Darrow", "parson")).facts.pilot).toBeUndefined();
+  });
+  it("what is said to somebody else is heard by him, and not by whom the scene is with", () => {
+    const aside: Book = { ...SMALL, acts: { ...SMALL.acts, bangs: { ...SMALL.acts.bangs!, with: "first-lieutenant" } } }, after = careerAfter(say(begin(aside), 2), newCareer("James Darrow", "parson")), said = after.log.events.find((e) => e.kind === "said")!;
+    expect(said.who).toEqual(["first-lieutenant"]); expect(accountsTo(after, "first-lieutenant", said.id)).toHaveLength(1); expect(accountsTo(after, "dow", said.id)).toHaveLength(0);
   });
 });

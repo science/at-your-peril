@@ -1688,7 +1688,7 @@ It counts as par: the par letter, and nothing better.
 Scenes between missions: pages and choices, typed as numbers. First Mr Ashby at the inn, the night
 you are home, with a favour to ask (your own words will do, with a key for Jev); the Admiral next
 morning (in paintings too, at the address the game prints); the letters, the dockyard's refit, and
-at Jersey the service: the passengers, a pilot or the chart, and the flood or the middle watch.
+at Jersey the service: a pilot if you ask for one, the passengers, and the tide the boat goes in on.
 Some choices trade one good for another: the contractor's bad beef condemned pleases your people
 and makes the yard at Plymouth slow for you; let pass, the other way about. The next mission, A
 particular service: the landing, the 28th or 29th of November (quit when it ends to go on); the
@@ -2031,9 +2031,9 @@ where it is, its shore at the tide, the sea breaking on rock.
   F8                          her pitch as it is, eased to a third, or steadied (the picture only)
   F6, F9, F1                  go below to the chart or up on deck; the sounds off and on; the keys
 
-Every order and command is typed in the order line, as at the terminal; everything the terminal
-says appears on the right, from the level's opening on, and a page opened late is told it all.
-The slate on the left: urgent alerts first (⚑), her head, the log, the wind, the sail, your orders.
+Orders and commands are typed in the order line; all that the terminal says appears on the right.
+The slate on the left: urgent alerts first (⚑), her head, the log, the wind, the sail, your
+orders; on a coast the last cast of the lead, and the chart's depth where the master has her.
 The ribbon: bearings, her head (gold bow), your course (coral caret) or the master's (pale blue, his
 word: full and by, station...), and a sail the masthead reports that the deck cannot see.
 The wind dial left of the binnacle shows her from above, bow up: the true wind's arrow, in red the

@@ -8,7 +8,7 @@ import { comesOutAt, dueAt, HOOKS, waiting } from "../../src/exercise/hooks.ts";
 import { SCENES } from "../../src/exercise/interlude.ts";
 import { letterSent } from "../../src/exercise/letter-log.ts";
 import type { LetterDay, LetterReading } from "../../src/exercise/letter-words.ts";
-import { beginIn, careerAfter, say, sayingsOf } from "../../src/exercise/lightbox.ts";
+import { beginIn, careerAfter, frameOf, say, sayingsOf } from "../../src/exercise/lightbox.ts";
 import type { SceneId } from "../../src/exercise/missions.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
 import { recordOutcome } from "../../src/exercise/standing.ts";
@@ -77,9 +77,10 @@ describe("the escort that got away", () => {
     const owned = answered(LAST, denied, /third paper/, 0); expect(regard(owned) - regard(denied)).toBe(-1); expect(faultsIn(owned)).toEqual([]);
   });
   it("is not known at Jersey by Captain d'Auvergne before Sir Edmund knows it", () => {
-    expect(words("jersey", { ...kept, seed: seedFor(false) })).not.toMatch(/let one of them go/);
-    expect(words("jersey", answered("dockyard", { ...kept, seed: seedFor(true) }, /from the Cambridge/, 2))).toMatch(/let one of them go/);
-    expect(words("jersey", visited(sent("owned"), ""))).toMatch(/let one of them go/);
+    const received = (c: Career) => { const p = beginIn(BOOKS.castle!, c); return [frameOf(p), frameOf(say(p, 1))].flatMap((f) => f.lines.map((l) => l.words)).join(" "); };
+    expect(received({ ...kept, seed: seedFor(false) })).not.toMatch(/let one of them go/);
+    expect(received(answered("dockyard", { ...kept, seed: seedFor(true) }, /from the Cambridge/, 2))).toMatch(/let one of them go/);
+    expect(received(visited(sent("owned"), ""))).toMatch(/let one of them go/);
   });
 });
 

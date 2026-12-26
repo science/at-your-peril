@@ -9,13 +9,13 @@ import { pickupEnded } from "../../src/exercise/service.ts";
 import { createWeek } from "../../src/exercise/week.ts";
 import { SCENES } from "../../src/exercise/interlude.ts";
 import { applyEffects, type Effect, type SceneScript } from "../../src/exercise/scenes.ts";
-import { PASSENGERS, RENOUF } from "../../src/exercise/jersey.ts";
+import { dauvergneAs, PASSENGERS, RENOUF } from "../../src/exercise/jersey.ts";
 import { papers } from "../../src/exercise/papers.ts";
 
 /** A career that met d'Auvergne and the passengers at Jersey, waiting at the pickup with a week done. */
 function atPickup(destroyed: string[], o: { prizes?: string[]; renouf?: boolean; killed?: number } = {}): Career {
   let c = newCareer("Thomas Hale");
-  const meetHim = SCENES.jersey(c).beats[1]!.choices![2]!.effects;
+  const meetHim: Effect[] = [{ meet: dauvergneAs(1) }];
   const met: Effect[] = [...meetHim, ...PASSENGERS.map((p) => ({ meet: p })), ...(o.renouf ? [{ meet: RENOUF }] : [])];
   c = applyEffects(c, met, "jersey");
   const week = createWeek(3);

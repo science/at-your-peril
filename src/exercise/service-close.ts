@@ -51,7 +51,7 @@ function farewells(c: Career): string[] {
   const w = weekDone(c), sv = c.service ?? {}, ship = c.ship.name, out: string[] = [];
   const count = regardOf(c, "kerhallec"), nephew = regardOf(c, "armand"), corlay = regardOf(c, "corlay");
   if (acquaintance(c, "kerhallec")) {
-    const berth = sv.berth === "cabin" ? " He slept a week in your cabin while you slept in a cot in the coach, and he says he will not forget it."
+    const berth = sv.berth === "cabin" ? " He slept a week in your cabin while you slept in a cot outside the door of it, and he says he will not forget it."
       : sv.berth === "cable-tier" ? " He does not speak of the cable tier, and does not need to." : "";
     out.push(count >= 1 ? `The count takes your hand at the gangway and holds it. "You have brought an old man home twice, sir: once to France, and once out of it."${berth}`
       : count < 0 ? `The count thanks you correctly, with a bow and no more.${berth}`
@@ -60,7 +60,8 @@ function farewells(c: Career): string[] {
   if (acquaintance(c, "armand")) {
     out.push(sv.nephew === "promised" ? (nephew >= 0 ? `The chevalier reminds you, half laughing, that you promised him a fight, and says he will hold you to the next one.` : `The chevalier reminds you that you promised him a fight, and does not laugh.`)
       : sv.nephew === "refused" ? (nephew >= 0 || count >= 1 ? `The chevalier has forgiven you: his uncle has spoken to him. He shakes your hand like an officer.` : `The chevalier bows stiffly and says nothing.`)
-      : sv.nephew === "put-off" ? `The chevalier tells you he waited all week for the boats.`
+      : sv.nephew === "referred" ? `The chevalier shakes hands with you, and says that his uncle was right about the man at Lamballe, who would not open his door until he heard them both.`
+      : sv.nephew === "put-off" ? `The chevalier reminds you that you were to see about the boats, and asks whether you have seen yet.`
       : `The chevalier thanks you for his passage.`);
   }
   if (acquaintance(c, "le-moal")) {

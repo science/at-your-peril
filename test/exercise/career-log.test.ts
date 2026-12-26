@@ -8,6 +8,7 @@ import { innOpened, innWritten } from "../../src/exercise/inn.ts";
 import { choose } from "../../src/exercise/talk.ts";
 import { acquaintance, CAREER_VERSION, migrateCareer, newCareer, personIn, type Background, type Career } from "../../src/exercise/career.ts";
 import { because, faultsIn, knownTo } from "../../src/exercise/career-log.ts";
+import { dauvergneAs } from "../../src/exercise/jersey.ts";
 import { SCENES } from "../../src/exercise/interlude.ts";
 import { isMission, type Outcome } from "../../src/exercise/missions.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
@@ -84,8 +85,7 @@ describe("the career's log", () => {
   });
 
   it("a man met who thinks something of the captain already has a cause of his own for it, apart from the choice", () => {
-    const c = recordOutcome(newCareer("Thomas Hale"), "first-command", "distinguished", {}), beat = SCENES.jersey(c).beats.find((b) => b.choices)!;
-    const d = applyEffects(c, beat.choices![0]!.effects, "jersey", { kind: "choice" });
+    const c = recordOutcome(newCareer("Thomas Hale"), "first-command", "distinguished", {}), d = applyEffects(c, [{ meet: dauvergneAs(1) }, { regard: "dauvergne", by: 1 }], "jersey", { kind: "choice" });
     expect(because(d, "dauvergne").map((x) => [x.by, x.event.kind])).toEqual([[1, "met"], [1, "choice"]]);
     expect(d.log.events.slice(-2).map((e) => e.kind)).toEqual(["met", "choice"]);
   });

@@ -232,9 +232,9 @@ bottom, and without it there is nothing to land them for: the service has failed
 night fit for the boat, the master says if he doubts you will get a better, and asks whether you mean it.
 
 High water at the cove is about half past six in the evening on the 29th, and three quarters of an hour
-earlier on the 28th. Your friends show their light at the hour settled at Jersey: from about half past
-five if you chose the flood, so that the boat can go in near the top of the tide, and from about eleven
-if you chose the middle watch. `npm start landing` plays the flood.
+earlier on the 28th. Your friends are on the beach from dusk on each of the three nights, and show their
+light from about half past five until an hour before daylight, whichever hour you chose at Jersey for
+the boat: that was agreed weeks ago, and no word can reach them. `npm start landing` plays the flood.
 
 In the god view (`npm start landing`) the night layer shows the light, the lantern on
 the shore, the water's edge and the surf on the cove's beach, and the cutter's errand as it goes

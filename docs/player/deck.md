@@ -262,7 +262,9 @@ the hands stand and work.
   The page remembers its size and whether it is folded.
 - **The slate**, on the left: what you are told. Urgent alerts first, marked ⚑ (a danger
   raised and standing, a question of danger or strain, the call for orders), until answered or
-  gone. Then her head by the compass, the speed by the log, the wind, her point of sailing and
+  gone. Then her head by the compass and the speed by the log. On a coast come the soundings: the last cast of
+  the lead, with the ground it brought up and how long ago, and the depth the chart gives where the master
+  has her. Where the two disagree by more than the tide, she is probably not where he thinks. Then the wind, her point of sailing and
   heel, the sail she carries, and the orders in force. Our boat in tow of another vessel is told
   in the words when it happens, and not kept on the slate.
 - **The binnacle**, above the order line: the compass card round her head, as the compass gives it.

@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-25 (T219, T220: the user's playtest of mission 2's opening)
+
+- **People are seen before they are known,** and say who they are themselves (the user). Rule 9 of the narrator's guide.
+- **A pilot is the captain's to ask for** (the user). Asked for, Captain d'Auvergne thinks the better of him; if d'Auvergne must offer one, the worse. Decided here: one step of regard for each, and one more off for refusing him.
+- **The nephew's request is his uncle's to settle, and the captain's first answer says so** (the user). Decided here: the uncle has him land with the rest, so the mission is the same four people whatever is answered.
+- **The hours of the tide are known to everybody aboard** (the user). Only the drying of that beach and the true places of its rocks are a pilot's knowledge.
+- **Nobody sends word to the friends ashore** (the user). They show their light from dusk until an hour before daylight on each night, whichever hour the boat goes in.
+- **The boat's second hour is one in the morning, on the young flood** (decided here), and not "whatever the tide": the master likes it less than the evening's high water and will do it.
+- **"In soundings" is by the chart where the master has her,** and not where she truly is (decided here): it is what the slate shows, and what he could know.
+- **A new scene is played with cards before it is painted** (the user): text first, then the expensive work.
+
 ## 2026-12-25 (T218: mission 2 for a captain who knows nothing of the sea)
 
 - **The first lieutenant's reminder ends with the order that does it,** in brackets, in words the game reads. A captain who asks "what do I do now?" and types that finishes both nights.

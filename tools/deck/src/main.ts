@@ -436,7 +436,7 @@ function showAlerts(): void {
     tab.classList.toggle("urgent", open.some((a) => a.urgent));
   }
   const now = feed.latest();
-  if (now) $("slate").textContent = slateLines(now.told, now.anchors?.slate, alerts).join("\n");
+  if (now) $("slate").textContent = slateLines(now.told, now.anchors?.slate, alerts, now.soundings).join("\n");
 }
 function buildWordsTabs(): void {
   const bar = $("log-tabs");
@@ -1668,7 +1668,7 @@ function boot(): void {
         const latest = feed.latest()!;
         showStation(latest.captain);
         chartPage.setTime(latest.t);
-        $("slate").textContent = slateLines(latest.told, latest.anchors?.slate, alerts).join("\n");
+        $("slate").textContent = slateLines(latest.told, latest.anchors?.slate, alerts, latest.soundings).join("\n");
         $("time").textContent = clockLine(latest.t, latestRate, latestPaused);
       }
     }

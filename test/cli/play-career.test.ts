@@ -14,7 +14,7 @@ import { careerDaySeed } from "../../src/cli/raid-level.ts";
 import { readCommandLog } from "../../src/cli/record.ts";
 import { createWeek } from "../../src/exercise/week.ts";
 import { newCareer } from "../../src/exercise/career.ts";
-import { dauvergne } from "../../src/exercise/jersey.ts";
+import { dauvergneAs } from "../../src/exercise/jersey.ts";
 
 const OPTS = { par: false } as const;
 
@@ -53,9 +53,8 @@ describe("the career at the command line (T78)", () => {
     // His orders put away; the Gazette, the agent's advance, a launch, the beef condemned, the topman's grog stopped; and Gorey.
     expect(await run("say", "hale", "", "", "2", "1", "2", "1", "2")).toMatch(/THE LETTERS[\s\S]*MR ASHBY GOES[\s\S]*THE DOCKYARD[\s\S]*GOREY/);
     // Jersey, the passengers and the council (T84), as in the demo.
-    expect(await run("say", "hale", "", "1", "1", "3", "1", "1", "1")).toMatch(/THE RUN IN/);
-    let end = "";
-    for (let i = 0; i < 5 && !/YOUR ORDERS/.test(end); i++) end = await run("say", "hale", "");
+    const end = await run("say", "hale", "", "1", "1", "1", "1", "1", "4", "1", "5", "4", "1", "1", "1");
+    expect(end).toMatch(/weighs from Gorey roads/);
     // Mission 2 begins with the landing night, played a move at a time (mission-2-joined.md).
     expect(end).toMatch(/YOUR ORDERS \(from Captain Philippe d'Auvergne/);
     expect(end).toMatch(/the night is written to it when it ends/);
@@ -119,7 +118,7 @@ describe("the career at the command line (T78)", () => {
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "flow.json"), "{}");
     const store = careerStore("hale", dir);
-    store.save({ ...c, path: ["a-particular-service"], ashore: [...c.ashore, dauvergne(c)], service: { pilot: "master", berth: "cabin", nephew: "put-off", told: "some" } });
+    store.save({ ...c, path: ["a-particular-service"], ashore: [...c.ashore, dauvergneAs(1)], service: { pilot: "master", berth: "cabin", nephew: "put-off", told: "some" } });
     expect(await run("say", "hale")).toMatch(/night of the 28th[\s\S]*YOUR ORDERS[\s\S]*the night is written to it when it ends/);
     // Left unfinished, the career waits at it, and opens at it again.
     expect(await run("move", "hale", "quit", "--no-picture")).toMatch(/left unfinished/);

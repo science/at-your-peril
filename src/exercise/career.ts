@@ -449,8 +449,8 @@ export interface Service {
   pilot?: "smuggler" | "master";
   /** Where the passengers berth: the captain's cabin, the gunroom, or the cable tier out of the people's sight. */
   berth?: "cabin" | "gunroom" | "cable-tier";
-  /** What the count's nephew was told of going in with the boats on a raid. */
-  nephew?: "promised" | "refused" | "put-off";
+  /** What the count's nephew was told, who asked to stay in the ship and go in with her boats: `referred`, to his uncle, who has the direction of the party (T219). */
+  nephew?: "promised" | "refused" | "put-off" | "referred";
   /** How much the captain told his first lieutenant. */
   told?: "all" | "some" | "none";
   /**

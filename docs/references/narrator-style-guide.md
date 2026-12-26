@@ -18,7 +18,7 @@ Our narration was counted beside three narrators of the century: speech, letters
 
 They turn a sentence as often as we do. What is ours alone is the chopping: small sentences, each with a finish of its own, so that the turns come one on top of another. That is what reads as a machine.
 
-## The eight rules
+## The nine rules
 
 ### 1. Join the facts
 
@@ -147,6 +147,21 @@ Marryat, *Frank Mildmay* (1829)
 **Where it is right:** for the day, the hour, the weather and the state of a thing ("It is Thursday, and the post goes at noon on Saturday"), and now and then for a plain verdict. The old writers do use it. By a rough count, short sentences of this
 shape are 6 in the hundred of ours, and between 0.3 and 3 in ten books of theirs; and they close about 10 in the hundred of our passages, and 3 or fewer of theirs.
 
+### 9. Tell only what the captain can see, or has been told
+
+The user found this one (2026-12-25), playing the passengers' coming aboard: four strangers came over the side and the narrator gave their names, their histories and their secrets. The captain has not met them. Rule 5's opinion
+is for a man he knows; a stranger is told by what a stranger shows. Leave the rest for the man to say himself, to somebody who asks him.
+
+- **Not:** She has made this crossing twice before.
+- **But:** She comes over the side with the ease of somebody who has done it many times, and looks to see where the boat is made fast.
+- **Not:** Half the coast between Paimpol and Saint-Brieuc has known his face for forty years.
+- **But:** (at supper, by himself) "There are five hundred people on that shore who would know me, Captain, and I owe money to a good many of them."
+- **Not:** the Chevalier, who held a lieutenancy in the old army, with a sword he has never drawn.
+- **But:** a young man, very upright, who looks along the barrel of the nearest carronade.
+
+Three signs that it has crept in: a clause beginning *who* that no eye could have seen; a neat contradiction hung on a person like a label ("a priest who would not take the oath"); a verdict on somebody who has not yet spoken.
+A person whom the captain has met already may be named at once.
+
 ## When to be short
 
 A short sentence tells when it comes after long ones, and is a fact. Two together are already a habit. The labels on things that are pointed at may be short, being labels.
@@ -168,6 +183,7 @@ Marryat, *Peter Simple* (1834)
 4. Is the player about to do something that matters, and has he been told why?
 5. Is there a modern word in it?
 6. Does the last sentence begin with *it*, *this*, *there* or *the rest*? Begin it with the person.
+7. How does the captain know this? If he has neither seen it nor been told it, take it out, or let somebody tell him.
 
 ## The books
 

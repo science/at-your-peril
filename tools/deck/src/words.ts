@@ -33,12 +33,14 @@ export function ladderOrder(c: { at: "deck" | "below"; to: "deck" | "below" | nu
 }
 
 /** The slate: what the captain is told of his own ship and his orders, line by line; his anchors' lines (A11) after. */
-export function slateLines(v: CaptainView, anchors: readonly string[] = [], alerts: readonly Alert[] = []): string[] {
+export function slateLines(v: CaptainView, anchors: readonly string[] = [], alerts: readonly Alert[] = [], soundings: readonly string[] = []): string[] {
   const lines = [
     // What cannot wait comes first, flagged (T145): an open question about danger, a danger, the call for orders.
     ...alerts.filter((a) => a.urgent).map((a) => `⚑ ${alertLine(a)}`),
     `Head ${v.headingName}`,
     `Log ${fmt(v.speedKn)} kn`,
+    // The last cast and the chart's depth, beside the log (T220, the user).
+    ...soundings,
     `Wind ${v.wind.dirName}, ${v.wind.forceName} (force ${v.wind.force}), ${v.wind.relative}`,
     `${capital(v.pointOfSail)}; heel ${Math.round(Math.abs(v.heelDeg))}°`,
     `Sail: ${v.sails}`,

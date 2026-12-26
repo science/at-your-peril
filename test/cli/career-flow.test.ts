@@ -129,13 +129,19 @@ describe("the interlude, played", () => {
     expect(r.text).toMatch(/witness punishment/);
     expect(store.now()!.fittings).toContain("a launch");
     expect(acquaintance(store.now()!, "brockwell")!.regard).toBeLessThan(0);
-    // Mission 2's opening scenes (T84): Mont Orgueil; asked what if no signal; the cable tier; the chevalier refused;
-    // the first lieutenant told all; the chart; the half moon.
-    expect(r.text).toContain("GOREY  (Mont Orgueil, Jersey, November 1796)");
-    r = type(flow, "", "1", "3", "2", "1", "2", "2");
-    expect(r.text).toContain("THE RUN IN");
+    // Mission 2's opening scenes (T84, T219): Mont Orgueil, and no pilot asked for, nor taken when he is offered; the cable
+    // tier; the chevalier refused; the first lieutenant told all; the chart; the boat to go in at one in the morning.
+    expect(r.text).toContain("GOREY  (Gorey roads, Jersey, November 1796)");
+    r = type(flow, "");
+    expect(r.text).toContain("MONT ORGUEIL  (Mont Orgueil, Jersey, the 24th of November 1796)");
+    r = type(flow, "1", "1", "1", "5", "2");
+    expect(r.text).toContain("THE PASSENGERS  (The Pelican, Gorey roads, November 1796)");
+    r = type(flow, "3", "5", "2", "1");
+    expect(r.text).toContain("THE CHART");
+    r = type(flow, "2", "2");
+    expect(r.text).toMatch(/weighs from Gorey roads/);
     expect(store.now()!.service).toEqual({ berth: "cable-tier", nephew: "refused", told: "all", pilot: "master", hour: "middle-watch" });
-    const end = toEnd(flow);
+    const end = r;
     expect(end.text).toMatch(/A PARTICULAR SERVICE/);
     expect(end.last.then).toEqual({ level: "landing", service: true });
     const c = store.now()!;

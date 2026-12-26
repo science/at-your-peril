@@ -3,8 +3,8 @@
  * (src/cli/scene-server.ts), where what is said is said in the career. What it does with each thing is in docs/design/the-lightbox.md.
  */
 import { BOOKS } from "../../../../src/exercise/books/index.ts";
-import { begin, frameOf, say, type Drawn, type Play } from "../../../../src/exercise/lightbox.ts";
-import { fresh } from "../stills.ts";
+import { begin, frameOf, paintingsAt, say, type Drawn, type Play } from "../../../../src/exercise/lightbox.ts";
+import { freshHere } from "../stills.ts";
 import { $, query, Stage } from "./stage.ts";
 
 const stage = new Stage(), { album } = stage, career = query.has("career");
@@ -14,8 +14,8 @@ const asked = async (): Promise<At | null> => { try { const r = await fetch("at"
 const at0 = career ? await asked() : null, book = BOOKS[at0?.book ?? query.get("book") ?? ""] ?? Object.values(BOOKS)[0]!, facts = at0?.facts ?? Object.fromEntries(Object.keys(book.facts).map((f) => [f, query.get(f)]));
 /** What has been said, by its numbers: from the game, if the scene was begun before the page was opened. */
 let said = at0?.said ?? [];
-/** Every painting that will do for some mood of it, for when those of one mood have all been up lately. */
-const all = [...new Set(Object.values(book.gallery).flat())], next = (want: readonly string[]) => fresh(want, album.had, all);
+/** Every painting of it; and the next to be shown, which is of the moment `at` if those asked for have all been up lately. */
+const all = [...new Set(Object.values(book.gallery).flat())], next = (want: readonly string[], at: string) => freshHere(want, album.had, paintingsAt(book, at));
 const from = (numbers: readonly number[]): Play => numbers.reduce(say, begin(book, facts, at0?.names));
 let play: Play = from(said);
 const NOT_NOW = "No scene is open in the game just now. When you come to one, the game says so, and this page plays it.", GOES_ON = "Go back to the terminal: the game goes on there.";
@@ -43,12 +43,12 @@ function caught(now: readonly number[]): void {
 if (at0) setInterval(() => void (async () => { if (sending || play.end || !$("choices").children.length) return; const now = await asked(); if (sending || play.end) return; if (now) caught(now.said); else closed(GOES_ON); })(), 1500);
 
 async function show(mine?: { words: string; told?: string }): Promise<void> {
-  const f = frameOf(play), cls = (l: Drawn) => (l.words.includes("\"") ? "" : "told"); $("choices").replaceChildren(); $("lines").replaceChildren(); stage.onward(null);
+  const f = frameOf(play), at = play.at, asked = play.said.at(-1)?.moment ?? at, cls = (l: Drawn) => (l.words.includes("\"") ? "" : "told"); $("choices").replaceChildren(); $("lines").replaceChildren(); stage.onward(null);
   if (mine) stage.line(mine.told ?? mine.words, mine.told ? "mine told" : "mine");
   // The answer first, and time to read it and see how he takes it, before he goes on.
-  if (f.answer) { if (f.answer.shows) void album.show(next(f.answer.shows)); await stage.wait(0.5); stage.line(f.answer.words, cls(f.answer)); await stage.wait(Stage.read(f.answer.words)); }
+  if (f.answer) { if (f.answer.shows) void album.show(next(f.answer.shows, asked)); await stage.wait(0.5); stage.line(f.answer.words, cls(f.answer)); await stage.wait(Stage.read(f.answer.words)); }
   for (const [i, l] of f.lines.entries()) {
-    if (l.shows) void album.show(next(l.shows), i ? 2.2 : undefined); else if (i === 0 && (f.answer || mine) && !f.end) void album.show(next(f.shows));
+    if (l.shows) void album.show(next(l.shows, at), i ? 2.2 : undefined); else if (i === 0 && (f.answer || mine) && !f.end) void album.show(next(f.shows, at));
     if (l.toward) { const { seconds, ...view } = l.toward; album.glide(view, seconds); }
     stage.line(l.words, cls(l)); await stage.wait(Stage.read(l.words) * 0.8);
   }

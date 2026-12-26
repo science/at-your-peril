@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { acquaintance, newCareer, personIn, type Career } from "../../src/exercise/career.ts";
 import { because, faultsIn, happened, knownTo, moveRegard, tell } from "../../src/exercise/career-log.ts";
 import { followedBy } from "../../src/exercise/following.ts";
+import { BOOKS } from "../../src/exercise/books/index.ts";
+import { howCome } from "../../src/exercise/lightbox.ts";
 import { SCENES } from "../../src/exercise/interlude.ts";
 import { papers } from "../../src/exercise/papers.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
@@ -56,8 +58,8 @@ describe("his going, in November", () => {
       const g0 = before(), g = applyEffects(g0, going(g0)!.choices![n]!.effects, "letters", { kind: "choice" }), lost = SCENES["gold-lost"](g).beats.flatMap((b) => b.lines).join(" ");
       expect(lost).toMatch(n ? /He says that Mr Lisle took the cutter in/ : /He says that he took the cutter in/);
       const c0 = before(), c = applyEffects(c0, going(c0)!.choices![n]!.effects, "letters", { kind: "choice" }); expect(faultsIn(c)).toEqual([]);
-      const told = (["dockyard", "jersey", "passengers", "council"] as const).map((id) => JSON.stringify(SCENES[id](c))).join("\n");
-      expect(told).not.toMatch(/Ashby/); expect(told).toMatch(/Mr Lisle/); expect(told).toContain(personIn(c, "first-lieutenant")!.short);
+      const told = [JSON.stringify(SCENES.dockyard(c)), ...["castle", "passengers", "council"].map((b) => JSON.stringify(howCome(BOOKS[b]!, c).names))].join("\n");
+      expect(told).not.toMatch(/Ashby/); expect(told).toContain(personIn(c, "first-lieutenant")!.short);
       expect(papers(c).join(" ").replace(/\s+/g, " ")).toMatch(/THE PEOPLE YOU KNOW.*Mr Robert Ashby/); expect(going(c)).toBeUndefined();
     }
   });

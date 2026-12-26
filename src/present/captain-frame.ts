@@ -23,6 +23,7 @@
  * nor has seen leaves the frame the same, byte for byte (test/present/captain-frame.test.ts).
  */
 // The world first: its modules load in the order the game itself loads them (signals before the officers who read them).
+import { soundingLines } from "./soundings.ts";
 import { holesSeenWithin } from "../orders/seen.ts";
 import { anchorsSeen, type AnchorsSeen } from "./anchors-seen.ts";
 import { landPlace, type LandPlace } from "./land.ts";
@@ -143,6 +144,8 @@ export interface PovFrame {
    * "within two miles", never worked from the truth (dead-reckoning.ts, `doubtOf`).
    */
   reckoned?: { lat: number; lon: number; doubt?: number };
+  /** On a coast: the last cast and when, and the chart's depth where the master has her, for the slate (soundings.ts, T220). */
+  soundings?: string[];
   /** Her anchors in use as the captain knows them: the slate's lines, and the cables and buoys the deck draws (A11). */
   anchors?: AnchorsSeen;
 }
@@ -303,6 +306,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null, ...(stationOf(world).moving ? { arrives: stationOf(world).moving!.arrives } : {}), ...(world.wounded ? { wounded: true as const } : {}) },
     ...nightOf(world, me),
     ...(world.coast ? { land: landPlace(world)!, reckoned: reckonedLatLon(world) } : {}),
+    ...(world.coast && soundingLines(world).length ? { soundings: soundingLines(world) } : {}),
     anchors: anchorsSeen(world, me),
   });
 }
