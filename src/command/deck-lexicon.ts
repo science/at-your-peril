@@ -2320,7 +2320,9 @@ function rallyGroup(said: string): string | undefined {
 
 /** The officer named, as the lexicon keeps him: "mr lisle", "midshipman", "gunner". */
 function rallyWho(said: string): string | undefined {
-  const mr = /\b(?:mr\.?|mister) ([a-z]+)\b/.exec(said) ?? /^([a-z]+)'s to\b/.exec(said);
+  const mr = /\b(?:mr\.?|mister) ([a-z]+)\b/.exec(said) ?? /^([a-z]+)'s to\b/.exec(said)
+    // "Lisle forward to the guns": his name alone, and no word for the men.
+    ?? /^(?!(?:men|hands|marines|trimmers|crews|guns|them|all|more|everyone|everybody|bring|come|go|run|move|right|further)\b)([a-z]+) (?:forward|aft) to\b/.exec(said);
   if (mr) return `mr ${mr[1]}`;
   if (/\b(?:midshipm[ae]n|mids?|young gentlem[ae]n)\b/.test(said)) return "midshipman";
   if (/\bsecond lieutenant\b/.test(said)) return "second lieutenant";

@@ -78,3 +78,16 @@ The narration of `src/exercise/service-close.ts` (Gorey and Mont Orgueil) and `g
 With Renouf aboard the officers have her place to a tenth or two of a mile, against half a mile to more than a mile without him, and he speaks two to six times a night. In the dark he is little help beyond half a mile of a point.
 
 1. **Should "The master has the ship" or "Give him the chart" change anything at sea?** It changes only the two men's regard now. Recommended: yes, a little: given the chart, he speaks first and the master follows him; not given it, he speaks when asked and for a danger.
+
+### Slow speeds (T222, on `main`)
+
+You were not impatient: the ship was at fault. The master slowed her by letting whole sails stop pulling, which left her out of balance, so that her head swung off with the wheel hard over, and once she went backwards. He now eases every sail by the same share. Asked for 4, 3 and 2 knots she is within half a knot in a minute and a half or so, and holds her course.
+
+### The patrol lugger (`npm start landing-patrol -- --seed 43`, by name only)
+
+A French lugger beats along the shore while you land the passengers. It makes the waiting tense, and by its own maker's account it was not yet a game when first landed: where the ship anchors settles the night, and the level chose that for you. Tonight that choice is being given to you, with its costs.
+
+1. **After an alarm, may you try again the next night,** with the coast watched harder? Recommended: yes.
+2. **In mission 2 itself, should the boat look for the ship where she left her,** and not know by magic where she has gone? Recommended: yes, with lights to call her.
+3. **When the lugger hails, do you give the French words yourself, and have them decide it?** Recommended: yes, after the first.
+4. **Should the lugger join mission 2 now?** Recommended: no, not before you have played one night of it.

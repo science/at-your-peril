@@ -35,7 +35,7 @@ const OPENERS = /^(very well|now then|right then|well then|right|(?:ok|okay|alri
 const REFUSED = /^\s*(?:no|nay)\s*(?:,\s*sir\s*)?[,;:.!]\s*(?=[a-z])/i;
 
 /** The rest of a line, after the officer told, that sends him to steady the men (T158). */
-const SENT_TO_STEADY = /^(?:go (?:and )?)?steady\b|^(?:go )?(?:for'?r?ard|foward|forward|aft)\b/i;
+const SENT_TO_STEADY = /^(?:go (?:and )?)?steady\b|^(?:go )?(?:up )?(?:for'?r?ard|foward|forward|aft)\b/i;
 
 export function normalise(line: string): Normalised {
   let s = line.trim().replace(REFUSED, "");

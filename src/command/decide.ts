@@ -264,6 +264,9 @@ function saidPlainly(verb: Verb, clause: string, ctx: ParseContext): Verb {
   if (verb === "ask_party" && has(/\bthemselves (?:known|seen)\b|\b(?:lantern|light|signal)\b/)) return "ask_light";
   if (verb === "engage" && has(/\b(?:ensign|colou?rs|flag) (?:stays?|shall stay|will stay)\b/)) return "rally_people";
   if (verb === "man_guns") { const r = rallyValues(clause, ctx); if (r.kind === "rally" && r.how === "officer" && "who" in r && r.who) return "rally_people"; }
+  // The re-record of 2026-12-26: the pilot named is the man asked, and a count of those struck is of our prizes.
+  if (QUESTION_VERBS.includes(verb) && has(/\b(?:pilot|renouf|(?:our|the) (?:smuggler|jerseyman))\b/)) return "ask_pilot";
+  if (verb === "ask_struck" && has(/\bhow many\b/)) return "ask_prizes";
   if (verb === "heave_to" && has(/^make \S+(?: \S+)? signal\b|^signal\b/)) return "signal_prizes";
   if (verb === "take_possession" && has(/\b(?:wait|lie|stand|hang about)\b/) && has(/\b(?:if|until|till) she strikes\b/)) return "signal_prizes";
   if (verb === "hoist_out_boat" && ctx.ours?.boats.length && has(FOLLOW_US)) return "signal_prizes";

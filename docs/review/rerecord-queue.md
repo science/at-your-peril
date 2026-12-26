@@ -23,14 +23,28 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
-### Asking the pilot (T219, 2026-12-25)
+Nothing.
+
+## Done
+
+### The re-record of 2026-12-26 (scenes-16 worktree)
+
+Jev's half alone, within the user's budget; it cost cents. Taught: `ask_pilot`, `lay_back`, `make_cable_fast`, `ask_snubbing`, and
+the wider `ask_anchor` and `ask_tide`. Scorecard: right 492, asked 62, asked wrongly 13, not made out 19, wrong none, after four
+corrections in code (`saidPlainly`, `rallyWho`, and "get Mr Lisle up forward" keeping his name, whose one line waits to be asked again).
+"are we stuck fast to the bottom yet?" was dropped: Jev takes it as being aground, which is as fair a reading.
+The letter's recording was kept as it was, for the reason given below.
+
+The items, as they were queued:
+
+#### Asking the pilot (T219, 2026-12-25)
 
 A verb `ask_pilot`: `{ kind: "ask", about: "pilot" }`: "Ask the pilot, Jean Renouf, what he says: where he thinks the ship is, how
 the tide sets here, what ground to look out for: 'what does the pilot say?', 'what does Renouf think?', 'where does the pilot put
 us?'." The lexicon reads the plain forms. Lines for its half of the fixture (group `ask-pilot`): "does our smuggler know where we
 are", "have a word with Renouf about these rocks", "is the Jerseyman happy with where we are".
 
-### T223, orders at anchor (2026-12-25)
+#### T223, orders at anchor (2026-12-25)
 
 No new kind of intent, but Jev should be taught:
 
@@ -46,7 +60,7 @@ No new kind of intent, but Jev should be taught:
 
 Until then Jev's nearest verbs for these are `ask_anchor` and `veer_cable`; the lexicon reads the plain forms offline.
 
-### How the tide sets (T224, 2026-12-25)
+#### How the tide sets (T224, 2026-12-25)
 
 No new intent: `{ kind: "ask", about: "tide" }` now answers both the tide's turns and, on a coast whose streams no directions
 give, how it sets as the master has found it. The lexicon reads the plain forms ("how is the tide setting?", "is there a current
@@ -54,8 +68,6 @@ here?", "are we being set along the shore?"). Jev's verb `ask_tide` (`src/comman
 low water is, whether the tide is making or ebbing, and which way and how fast the tide or current is setting the ship: 'when is
 high water?', 'how is the tide setting?', 'is there a current?'." Lines for its half of the fixture (group `ask-tide`): "is the
 water carrying us off", "why do we keep ending up east of where we want to be", "do we have to worry about currents tonight".
-
-## Done
 
 ### The re-record of 2026-12-25 (T218, scenes-16 worktree)
 
