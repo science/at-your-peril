@@ -1,0 +1,55 @@
+/**
+ * What the captain means when he speaks for himself in a scene of the lightbox (T219; the-lightbox.md, "In his own words"). The book says where he may, and what may be meant there
+ * (`Own`, lightbox.ts). Whoever is asked (Jev, `src/command/ask.ts`) says which of those it is, and how likely each is; the rules here turn that into a `Heard`, and the engine plays it.
+ * Pure but for the asking.
+ *
+ * The rule that everything here serves: a wrong guess is never carried out. The meaning is drawn from the likely ones by the odds given, on dice fixed by the career, the place and the
+ * words, and it is done only if it was surely meant. So the plainer he speaks the surer he is understood, a line that might be either of two things is mostly asked again, and the same words in
+ * the same career are always taken the same way.
+ */
+import { choice, yesNo, type Answers, type Ask } from "../core/questions.ts";
+import { Rng } from "../core/rng.ts";
+import { wordsSeed } from "../core/words.ts";
+import { frameOf, ownOf, type Heard, type Play } from "./lightbox.ts";
+
+/** As likely as this, and it is done; less likely than this, and it is not thought of (docs/review/jev-own-words). */
+export const SURE = 0.5, POSSIBLE = 0.2;
+/** Less sense than this in it, and it is not made out. */
+const SENSE = 0.2;
+/** The longest thing he may say (letters). */
+export const LONGEST = 600;
+
+/** What is asked about them, just now; null where he may not speak for himself. The wording was tried (docs/review/jev-own-words): a word changed is a new trial. */
+export function questionsOf(p: Play) {
+  const own = ownOf(p); if (!own) return null;
+  return {
+    meant: choice<string>("Read what has just been said to the captain, and what the captain answers. What does the captain chiefly mean by his answer?", {
+      ...Object.fromEntries(own.means.map((m) => [m.act, called(p, m.meant)])),
+      unforeseen: "Something that makes sense, but is none of the other things listed here.", nonsense: "Nothing that can be made out.",
+    }),
+    sense: yesNo("The captain's answer makes sense as something said in this conversation."),
+  };
+}
+export type Read = Answers<NonNullable<ReturnType<typeof questionsOf>>>;
+
+/** Everybody in it by his name, but the captain by the book's: the player may have given him his own, and that is sent to nobody. */
+const called = (p: Play, words: string): string => words.replace(/\{(\w+)\}/g, (all, n: string) => (n === "captain" ? p.book.names.captain : p.names[n]) ?? all);
+/** What is sent with the questions: the matter, what was said to him, and what he says. */
+export function aboutOf(p: Play, words: string): { the_matter: string; said_to_the_captain: string; captain_answers: string } {
+  const f = frameOf({ ...p, waits: undefined, names: { ...p.names, captain: p.book.names.captain ?? "" } });
+  return { the_matter: called(p, ownOf(p)?.matter ?? ""), said_to_the_captain: [...(f.answer && !p.waits ? [f.answer.words] : []), ...f.lines.map((l) => l.words)].join(" "), captain_answers: words };
+}
+
+/** The answers made into what he meant. */
+export function meantBy(p: Play, a: Read, seed: number): Omit<Heard, "words"> {
+  const likely = Object.entries(a.meant.probabilities).filter(([, x]) => x >= POSSIBLE); if (!likely.length || a.sense < SENSE) return { act: null };
+  const [it, odds] = likely[new Rng(seed).weighted(likely.map(([, x]) => x))]!, sure = ownOf(p)?.means.find((m) => m.act === it)?.sure ?? SURE;
+  return odds < sure || it === "nonsense" ? { act: null } : it === "unforeseen" ? { act: null, beside: true } : { act: it };
+}
+
+/** His own words read, by whoever is asked; null when nobody answers, and then what is written there still stands. `seed`: the career's. */
+export async function readIn(p: Play, words: string, ask: Ask, seed = 0): Promise<Heard | null> {
+  const text = words.replace(/\s+/g, " ").trim().slice(0, LONGEST), q = questionsOf(p); if (!q || !text) return null;
+  const a = await ask(aboutOf(p, text), q);
+  return a && { words: text, ...meantBy(p, a, wordsSeed(`${seed} ${p.book.id} ${p.at} ${text}`)) };
+}

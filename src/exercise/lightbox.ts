@@ -36,6 +36,18 @@ export interface Act {
 export interface Accounts { of: readonly string[]; how: How }
 /** Something the captain may say, or, in round brackets, do. `told`: how what he did is told afterwards. */
 export interface Saying { act: string; words: string; told?: string; when?: When }
+/** Something he may be taken to mean when he speaks for himself: what it does, how it is described to whoever reads him, and how sure that must be before it is done (own-words.ts, SURE, if it is not said). */
+export interface Meaning { act: string; meant: string; when?: When; sure?: number }
+/**
+ * A moment where the captain may say his own words (the-lightbox.md, "In his own words"). Whatever is written there to be said must be among the meanings, and there may be others that are
+ * reached in no other way. Said to him when it cannot be told what he means, and when it is sense but nothing that was foreseen: the first time, the second, and the last from then on. Neither
+ * grants anything or moves anybody.
+ */
+export interface Own { matter: string; means: readonly Meaning[]; unsure: readonly Line[]; beside: readonly Line[] }
+/** His own words, and what they were taken to mean: an act of the book, or nothing; `beside`, if they were sense and nobody foresaw them. */
+export interface Heard { words: string; act: string | null; beside?: true }
+/** One thing said in a scene: the number of what was written there, or his own words as they were read. So a scene is played again with nobody asked. */
+export type Said = number | Heard;
 export interface Moment {
   lines: readonly Line[];
   /** What is seen as it is told, until a line shows something else. */
@@ -43,6 +55,7 @@ export interface Moment {
   /** Kept count of as it is come to. */
   enters?: readonly Change[];
   says?: readonly Saying[];
+  own?: Own;
   /** The first of these that fits is what follows. A moment with nothing to say and nothing to follow is the end. */
   next?: readonly { to: string; when?: When }[];
 }
@@ -79,7 +92,9 @@ export interface Play {
   book: Book; names: Record<string, string>; facts: Record<string, string>; counts: Record<string, number>;
   at: string; passed: string[]; answer: Line | null; cut: boolean; end?: string;
   /** Everything he has said, with where, and what it does; and what the scene does by how it ended. */
-  said: { moment: string; act: string; words: string; effects: Effect[]; accounts?: Accounts; with?: string }[]; after: Effect[];
+  said: { moment: string; act: string; words: string; own?: true; effects: Effect[]; accounts?: Accounts; with?: string }[]; after: Effect[];
+  /** His own words came to nothing: only the answer to them is told, and the moment waits. And how often that has happened here, by how it was answered. */
+  waits?: true; missed?: Partial<Record<"unsure" | "beside", number>>;
 }
 
 const holds = (p: Pick<Play, "facts" | "counts">, w: When | undefined): boolean => {
@@ -100,7 +115,7 @@ const gained = (p: Play, from: readonly Consequence[] | undefined): Effect[] => 
 
 /** Come to a moment; and if it is the last, to how it ends. */
 function come(p: Play, at: string): Play {
-  const m = p.book.moments[at]!, now = { ...p, at, passed: [...p.passed, at] }, next = { ...now, counts: changed(now, m.enters) };
+  const m = p.book.moments[at]!, { waits: _w, missed, ...rest } = p, now: Play = { ...rest, ...(at === p.at && missed ? { missed } : {}), at, passed: [...p.passed, at] }, next = { ...now, counts: changed(now, m.enters) };
   if (m.says) return next;
   return { ...next, end: p.book.ends.find((e) => holds(next, e.when))!.id, after: gained(next, p.book.after) };
 }
@@ -136,9 +151,23 @@ export const beginIn = (book: Book, c: Career): Play => { const { facts, names }
 export const sayingsOf = (p: Play): Saying[] => (p.book.moments[p.at]!.says ?? []).filter((s) => holds(p, s.when)).map((s) => filled(p, s));
 
 /** He says the nth of what he may say, from 1. Anything else leaves it as it was. */
-export function say(p: Play, n: number): Play {
-  const s = sayingsOf(p)[n - 1]; if (!s) return p;
-  const act = p.book.acts[s.act]!, answer = act.answers.find((a) => holds(p, a.when)) ?? null, now: Play = { ...p, answer, counts: changed(p, act.changes), said: [...p.said, { moment: p.at, act: s.act, words: s.words, effects: gained(p, act.effects), ...(act.with ? { with: act.with } : {}), ...(act.accounts ? { accounts: act.accounts } : {}) }] };
+export function say(p: Play, n: number): Play { const s = sayingsOf(p)[n - 1]; return s ? said(p, s) : p; }
+
+/** Where the captain may speak for himself just now, and what he may be taken to mean there; null, if he may not. */
+export function ownOf(p: Play): Own | null { const own = p.end ? undefined : p.book.moments[p.at]!.own; return own ? { ...own, means: own.means.filter((m) => holds(p, m.when)) } : null; }
+
+/** He says his own words, which have been read. What was meant is done; if nobody could tell, or nobody foresaw it, he is answered and nothing else comes of it. */
+export function hear(p: Play, h: Heard): Play {
+  const own = ownOf(p); if (!own) return p;
+  if (h.act && own.means.some((m) => m.act === h.act)) return said(p, { act: h.act, words: h.words }, true);
+  const how = h.beside ? "beside" : "unsure", lines = own[how].filter((l) => holds(p, l.when)), n = p.missed?.[how] ?? 0;
+  return { ...p, answer: lines[Math.min(n, lines.length - 1)] ?? null, waits: true, missed: { ...p.missed, [how]: n + 1 } };
+}
+/** Everything that was said, said again. */
+export const play = (p: Play, all: readonly Said[]): Play => all.reduce<Play>((now, x) => (typeof x === "number" ? say(now, x) : hear(now, x)), p);
+
+function said(p: Play, s: Pick<Saying, "act" | "words">, own = false): Play {
+  const act = p.book.acts[s.act]!, answer = act.answers.find((a) => holds(p, a.when)) ?? null, now: Play = { ...p, answer, counts: changed(p, act.changes), said: [...p.said, { moment: p.at, act: s.act, words: s.words, ...(own ? { own: true as const } : {}), effects: gained(p, act.effects), ...(act.with ? { with: act.with } : {}), ...(act.accounts ? { accounts: act.accounts } : {}) }] };
   const to = p.book.moments[p.at]!.next!.find((x) => holds(now, x.when))!.to, { cut } = p.book;
   return cut && to !== cut.to && holds(now, cut.when) ? come({ ...now, cut: true }, cut.to) : come(now, to);
 }
@@ -147,7 +176,7 @@ export function say(p: Play, n: number): Play {
 export function paintingsAt(book: Book, at: string): string[] {
   const m = book.moments[at]; if (!m) return [];
   const of = (s: string | readonly string[] | undefined): readonly string[] => (s === undefined ? [] : typeof s === "string" ? book.gallery[s] ?? [s] : s);
-  return [...new Set([...of(m.shows), ...m.lines.flatMap((l) => of(l.shows)), ...(m.says ?? []).flatMap((s) => book.acts[s.act]!.answers.flatMap((l) => of(l.shows)))])];
+  return [...new Set([...of(m.shows), ...m.lines.flatMap((l) => of(l.shows)), ...[...new Set([...(m.says ?? []), ...(m.own?.means ?? [])].map((s) => s.act))].flatMap((a) => book.acts[a]!.answers.flatMap((l) => of(l.shows))), ...[...(m.own?.unsure ?? []), ...(m.own?.beside ?? [])].flatMap((l) => of(l.shows))])];
 }
 
 /** What is drawn. `shows` is always a list, the likeliest first: the page takes one that has not lately been up. */
@@ -157,19 +186,23 @@ export interface PlayFrame {
   /** The answer to what was said last, if there was one; then what is told and said in this moment. */
   answer?: Drawn; lines: Drawn[]; shows: readonly string[];
   says: { words: string; told?: string }[]; end?: string; leave: string;
+  /** He may say his own words here, if there is anybody to read them. */
+  own?: true;
   goals: { id: string; words: string; won: boolean }[];
 }
 export function frameOf(p: Play): PlayFrame {
   const { book } = p, m = book.moments[p.at]!, all = (s: string | readonly string[]): readonly string[] => (typeof s === "string" ? book.gallery[s] ?? [s] : s);
   const drawn = (l: Line): Drawn => ({ words: fill(p, l.words), ...(l.shows ? { shows: all(l.shows) } : {}), ...(l.toward ? { toward: l.toward } : {}) }), told = (ls: readonly Line[]) => ls.filter((l) => holds(p, l.when)).map(drawn);
+  if (p.waits) return { title: book.title, place: fill(p, book.place), at: p.at, ...(p.answer ? { answer: drawn(p.answer) } : {}), lines: [], shows: all(m.shows), says: sayingsOf(p).map(({ words, told: t }) => ({ words, ...(t ? { told: t } : {}) })), own: true, leave: book.leave, goals: goalsOf(p) };
   return { title: book.title, place: fill(p, book.place), at: p.at, ...(p.answer ? { answer: drawn(p.answer) } : {}), lines: [...(p.cut ? told(book.cut!.lines) : []), ...told(m.lines), ...(p.end ? told(book.ends.find((e) => e.id === p.end)!.lines) : [])],
-    shows: all(m.shows), says: sayingsOf(p).map(({ words, told: t }) => ({ words, ...(t ? { told: t } : {}) })), ...(p.end ? { end: p.end } : {}), leave: book.leave, goals: book.goals.map((g) => ({ id: g.id, words: fill(p, g.words), won: holds(p, g.when) })) };
+    shows: all(m.shows), says: sayingsOf(p).map(({ words, told: t }) => ({ words, ...(t ? { told: t } : {}) })), ...(p.end ? { end: p.end } : ownOf(p) ? { own: true as const } : {}), leave: book.leave, goals: goalsOf(p) };
 }
+const goalsOf = (p: Play) => p.book.goals.map((g) => ({ id: g.id, words: fill(p, g.words), won: holds(p, g.when) }));
 
 /** The career once it is over: each thing said in it an event of its own, heard by whom it was said to, and moving whom it moved; then how it ended. Nothing is, before then. */
 export function careerAfter(p: Play, c: Career): Career {
   if (!p.end) return c;
-  const what = [...p.said.map((s) => ({ kind: "said", choice: { moment: s.moment, taken: s.words }, facts: { act: s.act }, effects: s.effects, accounts: s.accounts, to: s.with ?? p.book.with })), { kind: "talk", facts: { end: p.end }, effects: p.after, accounts: undefined, to: p.book.with }];
+  const what = [...p.said.map((s) => ({ kind: "said", choice: { moment: s.moment, taken: s.words }, facts: { act: s.act, ...(s.own ? { own: true } : {}) }, effects: s.effects, accounts: s.accounts, to: s.with ?? p.book.with })), { kind: "talk", facts: { end: p.end }, effects: p.after, accounts: undefined, to: p.book.with }];
   return what.reduce((now, { effects, accounts, to, ...e }) => {
     const out = structuredClone(now), id = happened(out, { when: p.book.id, who: [to], ...e });
     tell(out, id, to, "saw");
@@ -190,6 +223,11 @@ export function faultsOf(book: Book, paintings: ReadonlySet<string>): string[] {
   for (const [id, m] of Object.entries(book.moments)) {
     paint(m.shows, id); for (const l of m.lines) line(l, id); for (const c of m.enters ?? []) change(c, id);
     for (const s of m.says ?? []) { line(s, id); if (!book.acts[s.act]) out.add(`${id}: nothing answers ${s.act}`); }
+    for (const o of m.own ? [m.own] : []) {
+      for (const x of o.means) { asks(x.when, id); if (!book.acts[x.act]) out.add(`${id}: nothing answers ${x.act}`); } for (const l of [...o.unsure, ...o.beside]) line(l, id); line({ words: o.matter }, id);
+      for (const s of m.says ?? []) if (!o.means.some((x) => x.act === s.act)) out.add(`${id}: ${s.act} is written there, and may not be said in other words`);
+      if (!o.unsure.length || o.unsure.at(-1)!.when) out.add(`${id}: he has nothing to say to what he cannot make out`); if (!o.beside.length || o.beside.at(-1)!.when) out.add(`${id}: he has nothing to say to what nobody foresaw`);
+    }
     for (const n of m.next ?? []) { asks(n.when, id); if (!book.moments[n.to]) out.add(`${id}: there is no moment ${n.to}`); }
   }
   for (const [id, a] of Object.entries(book.acts)) { for (const l of a.answers) line(l, id); for (const c of a.changes ?? []) change(c, id); for (const c of a.effects ?? []) asks(c.when, id); }
@@ -205,6 +243,7 @@ export function faultsOf(book: Book, paintings: ReadonlySet<string>): string[] {
     const m = book.moments[p.at]!, says = sayingsOf(p); if (!says.length) out.add(`${p.at}: there is nothing to say`); if (!frameOf(p).lines.length) out.add(`${p.at}: nothing is told`);
     (m.says ?? []).forEach((s, i) => { if (holds(p, s.when)) { been.sayings.add(`${p.at} ${i + 1}`); been.acts.add(s.act); if (!book.acts[s.act]!.answers.some((a) => holds(p, a.when))) out.add(`${p.at}: ${s.act} is not answered`); } });
     says.forEach((_, i) => { try { go(say(p, i + 1), deep + 1); } catch { out.add(`${p.at}: nothing follows its number ${i + 1}`); } });
+    for (const x of ownOf(p)?.means ?? []) { been.acts.add(x.act); if (!book.acts[x.act]!.answers.some((a) => holds(p, a.when))) out.add(`${p.at}: ${x.act} is not answered`); try { go(hear(p, { words: "-", act: x.act }), deep + 1); } catch { out.add(`${p.at}: nothing follows ${x.act}`); } }
   };
   const ways = Object.entries(book.facts).reduce<Record<string, string>[]>((all, [f, of]) => all.flatMap((w) => of.map((v) => ({ ...w, [f]: v }))), [{}]);
   for (const w of ways) try { go(begin(book, w), 0); } catch { out.add(`it cannot be begun with ${JSON.stringify(w)}`); }

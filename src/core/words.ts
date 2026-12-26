@@ -1,4 +1,11 @@
 import { NAUTICAL_MILE } from "./units.ts";
+/** A whole number fixed by the words, the same on every machine (FNV-1a): a seed for whatever is to come out alike each time they are said. */
+export function wordsSeed(words: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < words.length; i++) h = Math.imul(h ^ words.charCodeAt(i), 0x01000193) >>> 0;
+  return h;
+}
+
 /** Numbers in words, for the officers' speech: one place for every layer (ticket T30: "Three killed, sir, and 13 wounded"). */
 export const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
