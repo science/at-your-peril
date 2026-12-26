@@ -224,25 +224,28 @@ the cliff path (`cliff-path`), where you leave the boat, call her off, or draw t
 2. **Should each showing of the friends' light that you leave unanswered make soldiers likelier?** Recommended: yes. As it stands it is nearly always right to wait an hour before sending the boat, and it costs nothing.
 3. **Does calling the boat off with half of them landed count as landing them?** Recommended: no. Those landed go on, and the rest are landed tomorrow.
 
-### The pickup with the coast awake (`npm start pickup-watched`): tried, and dull
+### The pickup with the coast awake (`npm start pickup-watched`): tried twice, and no
 
 The officers say all week that noise near Erquy will be paid for at the pickup, and it never is. I built a night on which it is. Erquy's alarm sets how many rounds walk the cliff, whether soldiers sleep at the cove, and how soon more come after a shot. The four people hidden there
 put their light out for any of them, and you must judge why there is no light. Your career and the ordinary pickup are unchanged. (`docs/design/the-pickup-watched.md`)
 
-**It should not go into mission 2 as it stands.** I played six plans over the same 16 nights at four levels of alarm, and three nights by hand.
+**It should not go into mission 2.** I played six plans over the same 16 nights at four levels of alarm, twice.
 
-- **A roused coast makes the pickup later, and hardly more dangerous.** Two days after a raid on Erquy, 15 nights in 16 end with all four fetched if you send the boat at the first light and then do nothing. On a fully roused coast it is still 13. No cleverer plan did better by more than one night in 16.
-- **What the alarm costs is waiting.** On a coast well roused, half the nights end about two in the morning. On the one I played there was no light until twenty past five, and nothing to decide until then.
-- **I made one mistake that I have left in, so as not to tune after measuring:** the soldiers' sentry is too far from the water to see or hear the boat in the dark. The tide is a small one that night, and the beach is wide.
-- **It is not unfair.** What goes wrong can be seen coming, or is said beforehand.
+- **First, it was dull.** I had put the soldiers' sentry where he could never notice the boat. Two days after a raid on Erquy, 15 nights in 16 ended with all four fetched if you sent the boat at the first light and then did nothing. On a fully roused coast it was still 13.
+- **Then, with that mistake put right, it was unfair.** Twelve men keep two sentries, and one of them walks the water's edge. Now the same plan fetches all four on 11 nights in 16 two days after a raid, and on none on a fully roused coast. When there are soldiers at the cove, 1 night in 34 ends well, against 29 before.
+  You see their fire, but you are never told of the man on the sand, and cannot see him. The first lieutenant's advice, to wait until the fire is out, leads you to him.
+- **Neither time did it matter much which of the six plans was used.** The best of them was never more than two nights in 16 better than sending her and leaving her.
+- **What the alarm costs besides is waiting.** On the roused coast I played there was no light until twenty past five, and nothing to decide until then.
 
-What is good in it: a fire at the head of the beach that does not move, and no light, does tell you something. And at the middle level, timing the boat to land just after a round has gone by is a real sum. But a wrong answer costs nothing.
+Two things were not tried. One is the sensible plan, to see the fire and go away for the night. The other is that your friends might show no light while a man walks the sand, which would cost you the night and not the people.
+
+What is good in it: a fire at the head of the beach that does not move, and no light, does tell you something. And at the middle level, timing the boat to land just after a round has gone by is a real sum. But without soldiers at the cove a wrong answer costs nothing, and with them none of the six plans helped much.
 
 **Questions for you**
 
 1. **Should the pickup answer to what you did in the week?** Recommended: yes, since the officers say so every morning. Otherwise their words should be cut.
-2. **If so, by time or by danger?** Recommended: by time. On a roused coast their light comes late, the first lieutenant has told you why, and the wait is passed over in one step, so that it does not make a slow mission slower.
-   Danger needs two changes first, a sentry who walks the water's edge and a tide that can bring the boat close under him, and then another night's play.
+2. **If so, by time or by danger?** Recommended: by time, or else cut the officers' words. On a roused coast their light comes late, the first lieutenant has told you why, and the wait is passed over in one step, so that it does not make a slow mission slower.
+   Danger was tried both ways, and neither was a game.
 3. **Should the level be kept?** Recommended: keep it by name until you have answered 2.
 
 What the career would need is listed in the design page. The number itself is one line. The rest is not: the career knows only "all taken off" or "not", and this night can end with two of the four fetched and one taken.
