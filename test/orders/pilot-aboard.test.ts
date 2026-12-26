@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { landingLevel, pickupLevel } from "../../src/cli/landing-level.ts";
 import type { CoveNight } from "../../src/exercise/career.ts";
-import { chartDangers, chartSays, chartedDepth } from "../../src/coast/coast.ts";
+import { chartDangers, chartSays, chartSaysAtLeast, chartedDepth } from "../../src/coast/coast.ts";
 import { pencilledChart } from "../../src/coast/pilot-notes.ts";
 import { FIXTURE_POINTS, LEDGE } from "../../src/coast/fixture-bay.ts";
 import { streamAt } from "../../src/coast/streams.ts";
@@ -147,6 +147,7 @@ describe("what he says of his own accord", () => {
       const w = landing(1, WITH);
       if (put) { w.pilot!.notes = [rock]; w.coast = { ...w.coast!, pencilled: pencilledChart(w.coast!, [rock])! }; }
       standing(w, 0, 6300, 180);
+      const over = { x: 0, y: 6000 }; expect(chartSaysAtLeast(w, over)).toBeLessThanOrEqual(chartSays(w, over)); // the quick look, by the same paper
       return pilotageChecks(w).filter((f) => f.kind === "shoal-water").map((f) => f.role);
     };
     expect(seen(false)).toEqual([]); expect(seen(true)).toEqual(["pilot"]);

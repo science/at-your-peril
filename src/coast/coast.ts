@@ -291,7 +291,7 @@ export function chartSaysAtLeast(world: Coastal, pt: Pt): number {
   const coast = world.coast;
   if (!coast) return Infinity;
   if (chartNoteAt(world, pt)) return -Infinity;
-  const chart = coast.chart ?? coast;
+  const chart = paperOf(coast);
   return blockLeast(chart, inCoast(world, chart, pt));
 }
 
