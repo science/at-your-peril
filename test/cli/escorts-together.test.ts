@@ -46,16 +46,18 @@ const onQuarter = (w: World) => {
 };
 
 /** The first test plays this many games, and goes on to FEW_LOOKS looks at her station, at most this many seeds. */
-const GAMES = 3, FEW_LOOKS = 3, MOST = 8, FIRST = 1;
+const GAMES = 6, FEW_LOOKS = 3, MOST = 8, FIRST = 1;
 /** Between two long games, so that the test's worker can answer vitest: a minute's silence is counted an error. */
 const breathe = () => new Promise((r) => setImmediate(r));
 
 describe("the escorts together at sea (T71, E4)", () => {
-  it("the lugger takes the sloop's weather quarter, keeps by the brig, and lies on the quarter longer than as now (three games together)", async () => {
+  it("the lugger takes the sloop's weather quarter, keeps by the brig, and lies on the quarter longer than as now (six games together)", async () => {
     // T171 (the user, 2026-12-21): the weatherly one keeps to windward; before it her station was the quarter away from
     // the brig, and still is where neither quarter lies clearly to windward (consort-rules.test.ts). How long she lies in
     // a place is chance in any one game: played at one seed the test held at one seed of eight, and was moved to another
-    // at each change to how a ship sails. So three games are played each way and the minutes added up (T192).
+    // at each change to how a ship sails. So several games are played each way and the minutes added up (T192).
+    // Six since T222 (2026-12-26), three before: over seeds 1 to 32 she lies there 212 minutes together and 17 alone, but
+    // at seed 3 alone lies there six minutes by chance, and a sum of three games failed one time in thirty; of six, one in 250.
     // Her station with the wind clear on one side of the sloop comes up in about half the games: more are played till it has.
     const nearBrig = (w: World) => apart(ship(w, "furet"), ship(w, "vigilante")) <= 4 * CABLE;
     const together = { lee: 0, sides: 0, quarter: 0, near: 0 }, alone = { quarter: 0, near: 0 };
