@@ -145,9 +145,11 @@ export function give(r: Run, o: Order): void {
         if (r.going || r.fetching !== null) { once(r, `hold${r.t.toFixed(0)}`, "Brand", "There's one still in the water, sir!"); return; }
         const seaward = bowToSea(b) ? o === "give way" || o === "pull hard" : o === "back";
         if (!seaward || offSquare(b) > 0.8) { say(r, "Brand", offSquare(b) > 0.8 ? "She's across the sea, sir. We must have her end on before we shove." : "She lies the wrong way for that, sir. Turn her with the hands in the water, or back her off."); return; }
+        const left = nextOver(r);
+        if (left && once(r, "aboard", "Brand", `${left.name.charAt(0).toUpperCase()}${left.name.slice(1)}'s still aboard, sir. Do we take ${ashoreCount(r) === 3 ? (left.id === "corlay" ? "her" : "him") : "them"} off again?`)) return;
         r.left = true; r.shoving = 5; r.stage = "out";
         say(r, "you", "Shove off!", true);
-        if (ashoreCount(r) < 4) say(r, "the count", "Monsieur! You do not leave us in the boat?");
+        if (left) say(r, left.id === "corlay" ? "Mademoiselle Corlay" : left.id === "abbe" ? "the abbé" : left.id === "count" ? "the count" : "the chevalier", "Monsieur! I am not ashore!");
         order(b, o); return;
       }
       if (b.ordered === o) return;
@@ -294,7 +296,7 @@ const FAR = 110, TALLY = ["That's one, sir.", "Two.", "Three.", "Four.", "Five."
 /** While they lie waiting, outside the break or inside of it, Brand counts the big ones as they go by, and says when he can see no other behind. A sea farther off than he can see may still be coming. */
 function theCount(r: Run): void {
   const b = r.boat;
-  if (r.stage !== "break" && !(r.stage === "out" && b.x < r.outer * 0.75)) return;
+  if (r.stage !== "break" && !(r.stage === "out" && b.x < r.outer * 0.75)) { r.count = 0; return; }
   for (const c of r.seas.crests) {
     if (!c.heavy || c.n <= r.counted || c.x > b.x - 6) continue;
     if (c.x < b.x - 30) { r.counted = c.n; continue; }

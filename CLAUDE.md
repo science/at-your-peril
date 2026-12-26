@@ -211,6 +211,8 @@ entry there, and here change only the line it changes.
 - **Built 2026-12-22, the new naval view, by request only** (`the-naval-view.md`, T183, T194; the user: "can go to main"): the deck page drawn anew at
   `/deck/?view=new` (`&quality=low` for a weaker card; `tools/deck/src/fine/`): sky, sea, ship, people, smoke, harm and sound. The page's alone, nothing in the game changes;
   today's view is the default until the user says otherwise. `stepMan` in `figures.ts` is shared by both views.
+- **A prototype, 2026-12-25, waiting on the user's play: the cutter game** (`the-cutter-game.md`): the boat taken in through the surf in the first person, a page by itself (`npm run cutter`,
+  port 5190; rules in `src/exercise/cutter/`, scripted officers `npx tsx scripts/cutter.ts`). Nothing in the main game knows of it.
 - **Built 2026-12-18, words aboard** (`words-aboard.md`, T108): an order in a landsman's word ("two points to the
   left", "speed up", "stop") is carried out and answered in the sea's ("Two points to larboard, aye aye, sir."), the
   word of it once a game (`src/command/landsman.ts`, `src/cli/sea-words.ts`); "turn her round" asks tack or wear;

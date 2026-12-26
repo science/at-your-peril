@@ -76,7 +76,7 @@ function title(): void {
 function reckoning(r: Run): void {
   const k = reckon(r), min = Math.floor(r.t / 60), sec = Math.floor(r.t % 60);
   card(`<h1 class="${k.degree === "capsized" ? "bad" : ""}">${k.headline}</h1><div class="two"><div><p class="who">Mr Lisle, to the captain:</p>${k.account.map((p) => `<p>${p}</p>`).join("")}<p class="small">${SEA_STATES[r.sea.name].words}; ${min} minute${min === 1 ? "" : "s"} and ${sec} second${sec === 1 ? "" : "s"}. Night ${r.seed}.</p></div><canvas id="plan" width="460" height="640" aria-label="A plan of where she went"></canvas></div>
-  <div class="again"><button data-again="same"><b>The same night again</b><span>R</span></button><button data-again="new"><b>Another night, the same sea</b><span>N</span></button><button data-again="title"><b>Another sea</b><span>Esc</span></button></div>`, "end");
+  <div class="again"><button data-again="same"><b>The same night again</b><span>R</span></button><button data-again="break"><b>The same, from outside the break</b><span>B</span></button><button data-again="new"><b>Another night, the same sea</b><span>N</span></button><button data-again="title"><b>Another sea</b><span>Esc</span></button></div>`, "end");
   drawPlan(document.getElementById("plan") as HTMLCanvasElement, r);
 }
 
@@ -88,13 +88,18 @@ document.addEventListener("click", (e) => {
 });
 function again(how: string): void {
   if (!run || how === "title") { title(); return; }
-  begin(run.sea.name, how === "same" ? run.seed : newSeed());
+  begin(run.sea.name, how === "new" ? newSeed() : run.seed);
+  if (how !== "break") return;
+  // Brand has brought her in by the lights, as a careful man would, and gives her up to Mr Lisle where the seas are to be looked at.
+  auto = officer("careful", run.seed);
+  while (run.stage === "lights" && !run.finish) advance(run);
+  auto = null; helm = 0; log.push(`${run.t.toFixed(2)}:handover`);
 }
 
 function press(key: string): void {
   if (key === "m") { sound.mute(!sound.muted); return; }
   if (!run) return;
-  if (ended > 0 && run.finish && document.body.className === "resting") { if (key === "r") again("same"); if (key === "n") again("new"); if (key === "escape") title(); return; }
+  if (ended > 0 && run.finish && document.body.className === "resting") { if (key === "r") again("same"); if (key === "b") again("break"); if (key === "n") again("new"); if (key === "escape") title(); return; }
   if (key === "p") { paused = !paused; document.body.classList.toggle("paused", paused); return; }
   if (key === "r" && held.has("shift")) { again("same"); return; }
   const at = pending.findLast((o): o is Stroke => ["back", "oars", "give way", "pull hard"].includes(o)) ?? run.boat.ordered;

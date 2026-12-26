@@ -47,6 +47,17 @@ describe("a run with the cutter", () => {
     expect(r.finish).toBe("off");
     expect(["dry", "wet", "seen"]).toContain(reckon(r).degree);
   });
+  it("does not shove off with a passenger still in her till he has been told so and says it again", () => {
+    const r = aground(3);
+    for (let i = 0; i < 3; i++) { give(r, "over"); until(r, (o) => o.going === null); }
+    until(r, (o) => Math.cos(o.boat.heading) < -0.97, () => ({ helm: 1 }));
+    give(r, "give way");
+    expect(r.left).toBe(false);
+    expect(r.said.at(-1)!.words).toMatch(/chevalier's still aboard/);
+    give(r, "give way");
+    expect(r.left).toBe(true);
+    expect(r.said.at(-1)!.who).toBe("the chevalier");
+  });
   it("counts the big ones as they go by outside the break, and says when he sees nothing behind the last", () => {
     const r = play("heavy", 3, "careful"), brand = r.said.filter((s) => s.who === "Brand").map((s) => s.words);
     expect(brand).toContain("That's one, sir.");

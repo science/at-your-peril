@@ -74,6 +74,9 @@ were deliberately left out.
   how fast the drive comes off, evolution times from 1756 to 1869, when canvas that is let fly,
   shivering, clewed up or set splits, and backing and filling instead of furling; for
   `docs/design/working-the-sails.md` (researched 2026-12-05)
+- `landing-through-surf.md`: how a boat under oars is taken in through breaking seas and off again, what upsets her, bow first,
+  stern first and with an anchor outside, and where "bow on to the waves" holds (the RNLI's rules of 1855 and after, Knight's
+  *Modern Seamanship*); for the cutter game (researched 2026-12-25)
 - `ships-boats.md`: a frigate's boats about 1800 (the establishment, where they were stowed, when
   quarter davits came in), the 25 ft cutter in detail (Steel's dimensions and spar rules, a
   two-masted lug rig, estimated hull and sail figures for the model), her likely speed and

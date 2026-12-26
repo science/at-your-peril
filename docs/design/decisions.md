@@ -25,6 +25,11 @@ settled questions.
 - **Jev is sent the book's own name for the captain,** not the player's.
 - **A choice in a scene costs something, and what is learned in it is used** (decided here, from the brief): the berths, what Mr Ashby is told and the hour each please one and displease another.
 - **Renouf tries for twenty guineas that he is not owed** (decided here): it makes asking his price at the castle worth something.
+## 2026-12-25 (the cutter game, a prototype)
+
+- **A page by itself, joined to nothing,** till the user has played it and said whether it is fun (the user asked for a sketch).
+- **The boat is lost by the forces on her and never by a throw of the dice.** What the player is told, and which seas come, may be changed to make it fair; the water may not.
+- **The player is Mr Lisle, the second lieutenant,** not the captain. Decided here, for the user to overrule (`the-cutter-game.md`, question 3).
 
 ## 2026-12-25 (T225 to T227: the user's playtest of the landing and the week)
 

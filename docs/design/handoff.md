@@ -625,6 +625,13 @@ be quicker. Not tried.
 - **`leaveRaid`, `mayLeaveRaid`** (`orders/raid-ashore.ts`): the level over as `left` by the captain's word. `Session.raidLeft` is the question asked once. The career's stage `unfinished` (`career-flow.ts`) asks what to do with a raid left.
 - **`withinStress`** (`orders/judgement.ts`): the master's judgement under a lower limit of strain. `shiftSail` uses it, with `carrying.eased` after a complaint. `recommendSail` itself is as it was: his advice, keeping station and par are not touched.
 - **The raid's sea** in the career is `windSea` with `COVE_FETCH`, as the pickup's.
+### The cutter game, a prototype by itself (2026-12-25, worktree agent-a7527d3cf7ac9d099)
+
+- **What it is:** taking the cutter in through the surf in the first person, `npm run cutter` (port 5190). `docs/design/the-cutter-game.md` has the play, the figures, the judgement and the questions; `docs/references/landing-through-surf.md` the sources. **Nothing in the main game knows of it.**
+- **The rules:** `src/exercise/cutter/`. A capsize is nowhere written: `boat.ts` feels the water at her bow, middle and stern, and she broaches, rolls or fills by the sums. Chance is only for men hurt or drowned and a musket ball.
+- **The scripted officers:** `players.ts`, printed over many nights by `npx tsx scripts/cutter.ts`. Run it before and after any change to `seas.ts`, `boat.ts` or `run.ts`.
+- **A trap:** a sea must be set down in `Run.blows` before it has hold of her (`theSeas`, ten metres off). Set down as it struck, the account blamed the officer for lying beam-on when that same sea had laid her so.
+- **The page:** `tools/cutter/`. Any second of any night can be looked at by the address (`src/main.ts`, its head), and `shoot.ts` takes the pictures. The page has no test of its own.
 
 ### T225, T226: the two lights, "next" with work in hand, the night's work done (2026-12-25, scenes-16 worktree)
 
