@@ -71,6 +71,9 @@ export const LIMIT = 360;
 /** The lugger supports the brig within this of him (m; T171, the ticket's figure). */
 export const SUPPORT_RANGE = 4 * CABLE;
 
+/** On station: within this of the place ordered (m: half a cable). */
+export const ON_STATION = CABLE / 2;
+
 /** How a measure's games are played: the experiments, the company's temper, and `limit`, minutes a game where not LIMIT. */
 export interface GameOptions { luggerWhole?: boolean; calm?: boolean; nerve?: boolean; quality?: number; belief?: number; remedies?: boolean; armament?: SloopArmament; limit?: number }
 
@@ -102,6 +105,13 @@ export interface Game {
   signals: (number | null)[];
   /** The ships that ever had their sweeps out, and how many of the sloop's were shot away. */
   swept: string[]; sweepsBroken: number;
+  /** The sloop's guns dismounted at the end. */
+  gunsLost?: number;
+  /**
+   * How the master kept the station ordered on an escort (T222): the minutes she fought with it in force, of those the
+   * minutes she lay within ON_STATION of the place, and how often she was there and then was not.
+   */
+  station?: { on: number; of: number; left: number };
   /** With --nerve: our groups that ever flagged, and ever broke (breaking or broken), and the shocks she had. */
   nerve?: { flagged: number; broke: number; shocks: string[] };
   /** With --nerve: each escort's groups that ever broke (K4), and why each struck. */
@@ -189,12 +199,22 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
   if (o.quality || o.belief) ours(w).company = companyFor(ours(w).cls, { quality: o.quality ?? 0, belief: o.belief ?? 0 });
   const end = w.t + limit * 60, order: string[] = [];
   let firstGun: number | null = null, quarter = 0, raking = 0;
+  const station = { on: 0, of: 0, left: 0 };
+  let holding = false, wasOn = false;
   const support = { within: 0, of: 0 }, after = { windward: 0, leeward: 0 };
   const minute = () => {
     run("wait 1");
     const shot = w.convoy?.lastShot ?? Infinity, theirs = Math.min(...(w.convoy?.vessels.map((x) => x.firedAt ?? Infinity) ?? [Infinity]));
     if (firstGun === null && Math.min(shot, theirs) < Infinity) firstGun = Math.min(shot, theirs);
     for (const id of ["vigilante", "furet"]) if (beaten(w, id) && !order.includes(id)) order.push(id);
+    const task = holding ? ours(w).crew.station : null;
+    if (task?.view.point) {
+      const me = ours(w).ship, on = Math.hypot(me.x - task.view.point.x, me.y - task.view.point.y) <= ON_STATION;
+      station.of++;
+      if (on) station.on++;
+      else if (wasOn) station.left++;
+      wasOn = on;
+    } else wasOn = false;
     const near = supportNow(w), side = windwardNow(w);
     if (near) { support.of++; if (near === "within") support.within++; }
     if (side) after[side]++;
@@ -241,6 +261,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
       until(() => apart(w, id) < 600 || beaten(w, id), 120);
     }
     say(`keep station on the ${name}'s larboard beam, ${gap} off`);
+    holding = true;
     if (chain) {
       // Until our officers say a sail or a mast of hers is gone; then round, each gun as it has fired its chain.
       const from = heard.length;
@@ -249,6 +270,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
       if (w.officers.inquiry?.kind === "draw-shot") say("no");
     }
     until(() => beaten(w, id), 150);
+    holding = false;
   };
 
   if (o.calm) say("out sweeps");
@@ -288,6 +310,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
   return {
     plan, seed, damage, escorts, outcome: won ? "won" : lost ? "lost" : "unfinished", beaten: order, career: firstCommandOutcome(w),
     ...(!won && lost ? { lostBy: sloopBeaten(w) ?? "taken" } : {}),
+    gunsLost: ours(w).rulings?.dismounted.length ?? 0, station,
     ourMen: menOut(ours(w)), theirMen: { vigilante: menOut(brig), furet: menOut(furet) },
     merchants: merchantsAtEnd(w),
     fight: firstGun === null ? null : (w.t - firstGun) / 60, par: parMet(w), quarter, raking, signals, support, after,
@@ -324,7 +347,13 @@ export function gameLine(g: Game): string {
   const sw = g.swept.length ? `; swept: ${g.swept.join(", ")}${g.sweepsBroken ? ` (${g.sweepsBroken} of ours shot away)` : ""}` : "";
   const hv = g.hers ? `; hers: ${Object.entries(g.hers).map(([id, h]) => `${id} ${h.broke} broke${h.why ? `, struck (${h.why})` : ""}${h.down ? ", her captain down" : ""}${h.officer ? ", an officer to the rake" : ""}`).join("; ")}` : "";
   const nv = (g.nerve ? `; nerve: ${g.nerve.flagged} flagged, ${g.nerve.broke} broke${g.nerve.shocks.length ? ` (shocks ${g.nerve.shocks.join(", ")})` : ""}` : "") + hv;
-  return `  seed ${String(g.seed).padStart(2)}: ${(g.lostBy ? `${g.outcome} (${g.lostBy})` : g.outcome).padEnd(10)} beaten [${g.beaten.join(", ")}] our men ${g.ourMen}, brig ${g.theirMen.vigilante}, lugger ${g.theirMen.furet}; merchants taken ${g.merchants.taken}, struck ${g.merchants.struck}, escaped ${g.merchants.escaped}${g.merchants.ranAfter ? `, ran after striking ${g.merchants.ranAfter}` : ""}; fight ${g.fight === null ? "-" : `${g.fight.toFixed(0)} min`}${g.par ? "; par" : ""}; lugger on quarter ${g.quarter} min, raking ${g.raking} min${supportLine(g)}${sig}${sw}${nv}${hurt}; outcome ${g.career}`;
+  return `  seed ${String(g.seed).padStart(2)}: ${(g.lostBy ? `${g.outcome} (${g.lostBy})` : g.outcome).padEnd(10)} beaten [${g.beaten.join(", ")}] our men ${g.ourMen}, brig ${g.theirMen.vigilante}, lugger ${g.theirMen.furet}; merchants taken ${g.merchants.taken}, struck ${g.merchants.struck}, escaped ${g.merchants.escaped}${g.merchants.ranAfter ? `, ran after striking ${g.merchants.ranAfter}` : ""}; our guns lost ${g.gunsLost ?? 0}${g.station ? `; on station ${g.station.on} of ${g.station.of} min, left it ${g.station.left} times` : ""}; fight ${g.fight === null ? "-" : `${g.fight.toFixed(0)} min`}${g.par ? "; par" : ""}; lugger on quarter ${g.quarter} min, raking ${g.raking} min${supportLine(g)}${sig}${sw}${nv}${hurt}; outcome ${g.career}`;
+}
+
+/** The share of the minutes a station was in force that she lay on it, over the group, and how often in an hour she left it. */
+function stationShare(gs: Game[]): string {
+  const of = gs.reduce((t, g) => t + (g.station?.of ?? 0), 0), on = gs.reduce((t, g) => t + (g.station?.on ?? 0), 0), left = gs.reduce((t, g) => t + (g.station?.left ?? 0), 0);
+  return of ? `${Math.round((100 * on) / of)}% of ${of} min, left it ${f1((60 * left) / of)} times an hour` : "-";
 }
 
 /** A group summed: wins, losses, unfinished, our men, the fights' length, par, the lugger's work. */
@@ -341,7 +370,7 @@ export function summary(gs: Game[]): string {
   // Of the minutes the brig fought, over the group, not a mean of each game's share: a short fight weighs little.
   const of = gs.reduce((t, g) => t + g.support.of, 0), within = gs.reduce((t, g) => t + g.support.within, 0);
   const sup = `; lugger supporting ${of ? `${Math.round((100 * within) / of)}%` : "-"} of the brig's fighting; got away in ${gs.filter((g) => g.lugger === "away").length}`;
-  return `  swept in ${swept} of ${gs.length}${nv}${mv}; won ${won.length}, lost ${lost.length} (${lost.map((g) => g.seed).join(", ") || "none"}), unfinished ${gs.length - won.length - lost.length}; our men out mean ${f1(mean(gs.map((g) => g.ourMen)))}; won fights median ${f1(median(fights))} min, mean ${f1(mean(fights))}; par ${gs.filter((g) => g.par).length}; lugger beaten first in ${lugFirst} of the wins; lugger on quarter mean ${f1(mean(gs.map((g) => g.quarter)))} min (reached in ${gs.filter((g) => g.quarter > 0).length}), raking mean ${f1(mean(gs.map((g) => g.raking)))} min${sup}${hurt.length ? `; captain struck down in ${hurt.length} (won ${hurt.filter((g) => g.outcome === "won").length}, lost ${hurt.filter((g) => g.outcome === "lost").length})` : ""}; outcomes ${[...new Set(gs.map((g) => g.career))].sort().map((o) => `${o} ${gs.filter((g) => g.career === o).length}`).join(", ")}`;
+  return `  swept in ${swept} of ${gs.length}${nv}${mv}; won ${won.length}, lost ${lost.length} (${lost.map((g) => g.seed).join(", ") || "none"}), unfinished ${gs.length - won.length - lost.length}; our men out mean ${f1(mean(gs.map((g) => g.ourMen)))}; our guns lost mean ${f1(mean(gs.map((g) => g.gunsLost ?? 0)))}; on station ${stationShare(gs)}; won fights median ${f1(median(fights))} min, mean ${f1(mean(fights))}; par ${gs.filter((g) => g.par).length}; lugger beaten first in ${lugFirst} of the wins; lugger on quarter mean ${f1(mean(gs.map((g) => g.quarter)))} min (reached in ${gs.filter((g) => g.quarter > 0).length}), raking mean ${f1(mean(gs.map((g) => g.raking)))} min${sup}${hurt.length ? `; captain struck down in ${hurt.length} (won ${hurt.filter((g) => g.outcome === "won").length}, lost ${hurt.filter((g) => g.outcome === "lost").length})` : ""}; outcomes ${[...new Set(gs.map((g) => g.career))].sort().map((o) => `${o} ${gs.filter((g) => g.career === o).length}`).join(", ")}`;
 }
 
 /** One game of a measure, as it is handed to whichever process plays it. */
