@@ -61,8 +61,10 @@ export function councilOf(week: Week, company: Company): Council {
   const stood = (): Line[] => { if (!stands || (stands.why === "beaten" && week.log.at(-1)!.outcome === "beaten-off")) return []; // The first lieutenant has just said as much of yesterday.
     const s = W.standing(x, stands); return [{ words: s.words, shows: W.face(s.by, s.mood) }]; };
   moment("table", "breakfast-table", at("table", () => [...W.opening(x), ...stood()]), [...kept, ...ask, advise, leave], null);
-  act("bay", at("said bay", () => [W.beat(x)]));
-  moment("bay", "breakfast-chart", at("bay", () => [W.back(x)]), [...kept, ...ask, advise, leave], null);
+  // A line for each time he comes back to it: the same two were told every time (found in play, 2026-12-26).
+  const TIMES = 5, each = (f: () => Line) => Array.from({ length: TIMES }, (_, i): Line => ({ ...f(), when: { count: "asked", ...(i ? { least: i + 1 } : {}), ...(i < TIMES - 1 ? { most: i + 1 } : {}) } }));
+  act("bay", at("said bay", () => each(() => W.elsewhere(x))));
+  moment("bay", "breakfast-chart", at("bay", () => each(() => W.back(x))), [...kept, ...ask, advise, leave], null);
 
   // Each place: the master's hours, then whoever has the most to say of it, and the rest if they are asked, in any order.
   const seats = company.sitters.map((s) => s.seat).filter((s) => s !== "surgeon"), first: Seat = seats.includes("master") ? "master" : seats[0]!, after = (["french", "pilot", "order"] as const).filter((s) => s !== first && seats.includes(s));

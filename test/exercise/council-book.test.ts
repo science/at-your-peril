@@ -144,4 +144,14 @@ describe("the mornings to try it by", () => {
     expect(councilTrial(null).trials.map((t) => t.facts.morning)).toEqual(["first", "far", "wounded", "gale"]);
     expect(told("first")).toMatch(/made for two/); expect(told("far")).toMatch(/daylight/); expect(told("wounded")).toMatch(/Mr Rennie/); expect(told("gale")).toMatch(/cove/);
   });
+
+  it("going along the whole coast, place after place, he is not told one thing twice (found in play, 2026-12-26)", () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      // Every place asked of and every man asked about it, and back to the chart between.
+      const { told } = gone(held(createWeek(seed)), (p) => nth(p, /^(And you|What do you say)/) || nth(p, /elsewhere/) || nth(p, /^What of /) || nth(p, /That will do|obliged/) || 1);
+      const twice = told.filter((l, k) => l && told.indexOf(l) !== k);
+      expect(twice, `seed ${seed}`).toEqual([]);
+      expect(told.join(" ")).not.toMatch(/Nobody has looked into (.+?)[ ,].*Nobody has looked into \1\b/);
+    }
+  });
 });

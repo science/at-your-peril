@@ -65,3 +65,16 @@ The narration of `src/exercise/service-close.ts` (Gorey and Mont Orgueil) and `g
 - **Was:** "Mademoiselle Corlay says the boat was well handled, which from her is a good deal." **Is:** "Mademoiselle Corlay says that the boat was well handled, and that she has been in some that were not."
 - **Was:** "He sees you to the door himself, which is courtesy, and no more than courtesy." **Is:** "He sees you to the door himself, and wishes you a fair wind."
 - **Was:** "They have been a week ashore in France, and look it." **Is:** "They have spent a week ashore in France in the clothes that they landed in."
+
+### The officers' council (on `main`)
+
+`npm start the-week -- --seed 1`, then `council`; or press "Call the officers to council" on the chart's page. The storyboard is `docs/review/storyboards/breakfast.html`. Jev read 88 of 100 test lines as marked, and settled no plan by mistake; three of the marks were changed after the answers were seen, one of them (`"Do the last thing, the one he said"`, taken as the last speaker's plan) so that this last can be said.
+
+1. **Paint the 20 pictures** after the Jersey set, for about $2 of the $20? Recommended: yes, with most care for the master and the surgeon, who are the two most easily taken for each other.
+2. **A boat along the shore at dusk,** to look into a harbour on a morning with nothing in reach? Recommended: yes, after the pictures.
+
+### The Jersey pilot (on `main`)
+
+With Renouf aboard the officers have her place to a tenth or two of a mile, against half a mile to more than a mile without him, and he speaks two to six times a night. In the dark he is little help beyond half a mile of a point.
+
+1. **Should "The master has the ship" or "Give him the chart" change anything at sea?** It changes only the two men's regard now. Recommended: yes, a little: given the chart, he speaks first and the master follows him; not given it, he speaks when asked and for a danger.

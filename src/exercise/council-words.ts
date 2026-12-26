@@ -321,6 +321,9 @@ const PILOT: Readonly<Record<DistrictId, readonly string[]>> = {
   "saint-cast": ["When I was a boy the English landed ten thousand men there, Captain, and the most unlucky of them are there still. The people are proud of it. They would like to do it again.", "It is a good beach, Captain. I have used it. There is one house, and the woman in it is deaf when she is paid."],
 };
 
+/** A harbour nobody has looked into, in different words along the coast. */
+const UNSEEN: readonly ((h: string) => string)[] = [(h) => `We've not had a sight of ${h} yet, sir.`, (h) => `I can't tell you what's in ${h}, sir. I wish that I could.`, (h) => `Nobody has been to look at ${h}, sir.`];
+
 /** What a man has to say of a place: what he knows, and what he makes of it, a paragraph for each; none, if he has said it all. */
 export function onPlace(x: Ctx, seat: Seat, p: ChartPlace): Line[] {
   const name = nameOf(x, seat); if (!name) return [];
@@ -329,7 +332,7 @@ export function onPlace(x: Ctx, seat: Seat, p: ChartPlace): Line[] {
   if (seat === "master") { const ground = x.pick(`ground-${p.id}`, GROUND[p.id]), at = hours(x, p, name); return line(!ground ? at : at.endsWith(`"`) ? `${at.slice(0, -1)} ${ground}"` : `${at} "${ground}"`, name, p.reach ? "dividers" : "doubtful"); }
   if (seat === "french") {
     const known = learned(x, p, true), unseen = x.facts.filter((f) => f.id === "unseen" && f.about === p.id).map((f) => place(f.harbour!).name);
-    if (known.length) speak(known.join(" "), "telling"); else if (unseen.length) speak(x.pick(`unseen-${p.id}`, [`Nobody has looked into ${list(unseen)} yet, sir.`]), "eager");
+    if (known.length) speak(known.join(" "), "telling"); else if (unseen.length) speak(x.pick(`unseen-${p.id}`, [UNSEEN[x.chart.places.indexOf(p) % UNSEEN.length]!(list(unseen))]), "eager");
     speak(x.pick(`lieutenant-${p.id}`, LIEUTENANT[p.id]), "eager", [`says ${name}`, `${name} says`]);
   } else if (seat === "order") {
     const broken = about("broken"), beaten = about("beaten");
@@ -355,6 +358,13 @@ const BEATS = [
   "Knees are moved, by general consent, a little to the left.", "The mustard has reached the edge of the table, and is stopped there.",
 ];
 export const beat = (x: Ctx): Line => ({ words: x.turn("beat", BEATS), shows: "breakfast-chart" });
+
+/** What they do when he asks what else there is in the bay. Twelve, of which a morning is given five, so that no two mornings of the week begin with the same. */
+const ELSEWHERE = [
+  "The dividers are turned round, and held ready.", "All the heads go to the chart at once, and most of them come back.", "Two of them point, at opposite ends of it.", "A plate is taken off the western end, and a sleeve off the eastern.", "Everybody finds that he has been leaning upon somewhere else.",
+  "The teapot is lifted from Fréhel, and nobody can think where to put it.", "The ruler is laid along the coast, and rolls away as she rolls.", "They move up a little, so that you may have the whole of it in front of you.", "The corner of the chart is unrolled again, and a mug is stood upon it.", "The names are read out from one end to the other, and no two men say them alike.", "The lamp is unhooked, and held over the table by whoever has the longest arm.", "A thumb is found to have been covering eleven miles of France.",
+];
+export const elsewhere = (x: Ctx): Line => ({ words: x.turn("elsewhere", ELSEWHERE), shows: "breakfast-chart" });
 
 const BACK = [
   "They wait to hear what you will ask next.", "You look along the coast for another place.", "Cups are filled, and the chart is turned a little so that you may see it better.", "Two bells are struck on deck.", "Some of the breakfast has got into the bay of Saint-Brieuc, and is brushed out of it.", "The dividers go back into the middle of the bay.",
