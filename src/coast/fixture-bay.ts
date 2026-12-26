@@ -65,7 +65,7 @@ export function shoreProfile(s: number): number {
 }
 
 /** Where the shore line lies (m north) at an easting: 0 across the cove's head, OUTER_SHORE outside, a slope between. */
-function shoreLine(x: number): number {
+export function shoreLine(x: number): number {
   const a = Math.abs(x);
   if (a <= COVE_HALF) return 0;
   if (a >= COVE_HALF + 400) return OUTER_SHORE;

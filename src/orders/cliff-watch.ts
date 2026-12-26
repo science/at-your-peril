@@ -1,0 +1,188 @@
+/**
+ * What our people make of the lanterns on the cliff path, from the deck and the masthead (docs/design/the-cliff-path.md):
+ * where one is, for the path runs along the top of a shore that they have on the chart; how many there are; and, watched for
+ * five minutes, how fast they come. Whose they are they cannot tell. They say what they know that bears on it: whether the
+ * round is due, and whether a lantern that went behind the land has come out again when it should.
+ * Of the boat they know what her officer's flashes tell them, and the clock.
+ */
+import { norm180 } from "../core/angles.ts";
+import { bearingTo } from "../core/relative.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
+import { Rng } from "../core/rng.ts";
+import { eyeOf, lightClarity, POSTS } from "./clarity.ts";
+import { clearAt, groundAt, HAND_LANTERN, lanternOf, PACE, stepParties, WAY_DOWN, type CliffParty } from "./cliff.ts";
+import { aboardHer, flashSeen, pullTo, stepDecoy, working } from "./cliff-boat.ts";
+import { boatOfficerOf } from "./boat-officer.ts";
+import { errandBoat, PER_HEAD } from "./landing.ts";
+import { shoreLine } from "../coast/fixture-bay.ts";
+import { landShuts } from "./night-sight.ts";
+import { ours, seedFor, type GameEvent, type World } from "./world.ts";
+
+/** A lantern, or lanterns together, as our watch follows them. */
+interface Followed {
+  since: number;
+  x0: number;
+  told?: true;
+  /** The pace they judge (m/s), once they have watched it. */
+  pace?: number;
+  /** Gone from sight: when, where along the path, and which way it was going. */
+  gone?: { t: number; x: number; way: number; shut: boolean; overdue?: true; open?: number };
+  passed?: true;
+  way: number;
+}
+export interface CliffWatch {
+  follows: Record<string, Followed>;
+  /** The last lantern seen to pass the head of the beach: when, and which way (1 east). */
+  last?: { t: number; way: number };
+  sandTold?: true;
+  outTold?: true;
+  shotsTold?: number;
+  /** The first lieutenant has laid it before the captain, for this party. */
+  asked?: Record<string, true>;
+}
+
+/** Seen this long before they speak (s); watched this long before they judge the pace (s), out by as much as this share. ESTIMATES. */
+const SPEAKS = 20, WATCHED = 300, PACE_OUT = 0.15;
+/** Gone this long, a lantern is gone (s). In the open again by their reckoning this long, and not seen, it is overdue (s). */
+const GONE = 20, OVERDUE = 90;
+/** Musketry on the beach carries so far by night (m). */
+const SHOTS_HEARD = 1.5 * NAUTICAL_MILE;
+const SHOTS_AGAIN = 300;
+
+const path = (x: number) => ({ x, y: shoreLine(x) - 700 });
+const relOf = (world: World, p: { x: number; y: number }) => norm180(bearingTo(ours(world).ship, p) - ours(world).ship.heading);
+
+/** Whether our people would see a lantern there: from the deck or the masthead. */
+function wouldSee(world: World, p: { x: number; y: number }): boolean {
+  const me = ours(world), f = { ...p, range: HAND_LANTERN, height: groundAt(world, p) + 1.2 };
+  return POSTS.some((post) => lightClarity(world, { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, post) }, f) > 0);
+}
+/** Whether the land shuts in a lantern there from both. */
+const shutIn = (world: World, p: { x: number; y: number }): boolean => POSTS.every((post) => landShuts(world, { x: ours(world).ship.x, y: ours(world).ship.y, eye: eyeOf(ours(world), post) }, { ...p, height: groundAt(world, p) + 1.2 }));
+
+/** Each step of the night: the people ashore, the boats, and what is told on deck. */
+export function stepCliffNight(world: World): GameEvent[] {
+  const n = world.cliff!, boat = errandBoat(world), about = boat && boatOfficerOf(boat)?.landing ? boat : null, events: GameEvent[] = [];
+  if (!world.service?.ended) stepParties(world, about, working(about, n.sand));
+  if (n.boatTaken && about) loseBoat(world);
+  events.push(...stepDecoy(world));
+  if (Math.floor(world.t) !== world.t) return events;
+  hush(world);
+  events.push(...watchCliff(world));
+  return events;
+}
+
+/** The friends cover their light while they see a lantern on the path. */
+function hush(world: World): void {
+  for (const l of world.lanterns ?? []) {
+    const eye = { x: l.x, y: l.y, eye: l.height };
+    if (world.cliff!.parties.some((p) => { const f = lanternOf(world, p); return !!f && lightClarity(world, eye, f) > 0; })) l.hushed = Math.max(l.hushed ?? 0, world.t + 120);
+  }
+}
+
+/** The boat taken on the sand, and whoever was in her. */
+function loseBoat(world: World): void {
+  const b = errandBoat(world), o = boatOfficerOf(b);
+  if (!b || !o || o.wrecked !== undefined) return;
+  o.wrecked = o.wreckTold = world.t;
+  const party = world.shoreParties?.find((p) => p.where === "boat");
+  if (party) for (const who of party.names ?? []) world.cliff!.landed.push({ who, t: world.t, x: b.ship.x, y: b.ship.y, taken: true });
+}
+
+function watchCliff(world: World): GameEvent[] {
+  const n = world.cliff!, w = (n.watch ??= { follows: {} }), t = world.t, events: GameEvent[] = [];
+  const tell = (what: string, stop: boolean, data: Record<string, unknown> = {}, who = "officer-of-the-watch", significance: 1 | 2 | 3 = 2) => events.push({ t, type: "CliffNight", significance, data: { what, who, stop, ...data } });
+  const b = errandBoat(world), sand = n.sand, away = !!b && !!boatOfficerOf(b)?.landing;
+  // Her officer's flashes: on the sand, and the last of them out.
+  if (sand?.onSand !== undefined && !w.sandTold && t - sand.onSand < 5 && flashSeen(world)) { w.sandTold = true; tell("on-sand", false); }
+  if (sand?.allOut !== undefined && !w.outTold && t - sand.allOut < 5 && flashSeen(world)) { w.outTold = true; tell("all-out", true); }
+  if (n.shots !== undefined && n.shots !== w.shotsTold && t - n.shots < 5 && (w.shotsTold === undefined || n.shots - w.shotsTold > SHOTS_AGAIN) && Math.hypot(ours(world).ship.x, ours(world).ship.y + 400) < SHOTS_HEARD) { w.shotsTold = n.shots; tell("shots", true, {}, "officer-of-the-watch", 3); }
+  for (const p of n.parties) {
+    const f = lanternOf(world, p), seen = !!f && p.doing !== "gone" && wouldSee(world, p), k = w.follows[p.id];
+    if (seen) follow(world, w, p, away, tell);
+    else if (k) losing(world, w, k, p, away, tell);
+  }
+  return events;
+}
+
+type Tell = (what: string, stop: boolean, data?: Record<string, unknown>, who?: string, significance?: 1 | 2 | 3) => void;
+
+function follow(world: World, w: CliffWatch, p: CliffParty, away: boolean, tell: Tell): void {
+  const t = world.t, k = (w.follows[p.id] ??= { since: t, x0: p.x, way: Math.sign(p.to - p.x) || 1 });
+  if (k.gone) {
+    if (t - k.gone.t > 900) { delete w.follows[p.id]; return; }
+    if (t - k.gone.t > GONE) tell("again", away && k.gone.overdue === true, { rel: relOf(world, p), off: Math.abs(p.x) });
+    delete k.gone;
+  }
+  const near = coming(p, k), data = { rel: relOf(world, p), lanterns: p.lanterns, side: p.x < WAY_DOWN ? "west" : "east", off: Math.abs(p.x - WAY_DOWN), coming: near };
+  if (!k.told) {
+    if (t - k.since < SPEAKS) return;
+    k.told = true;
+    k.way = Math.sign(p.x - k.x0) || k.way;
+    tell(p.doing === "drawn" ? "running" : "lantern", away || near, { ...data, ...due(world, w, k.way), boat: away });
+    return;
+  }
+  k.way = p.doing === "drawn" || p.doing === "down" ? k.way : Math.sign(p.to - p.x) || k.way;
+  if (p.doing === "down" && !k.passed) { k.passed = true; tell("going-down", true, data); return; }
+  if (!k.pace && t - k.since >= WATCHED && p.doing === "walking" && near) {
+    k.pace = p.pace * (1 + PACE_OUT * (2 * new Rng(seedFor(world.rng, `cliff:judge:${p.id}:${Math.round(t)}`)).next() - 1));
+    const mins = data.off / k.pace / 60;
+    tell("pace", false, { ...data, mins, fast: k.pace > (PACE.round + PACE.officer) / 2 });
+    if (away) choices(world, w, p, mins, tell);
+  }
+  if (!k.passed && !near && Math.abs(p.x - WAY_DOWN) > 60 && t - k.since > 120 && Math.sign(k.x0 - WAY_DOWN) !== Math.sign(p.x - WAY_DOWN)) {
+    k.passed = true;
+    w.last = { t, way: k.way };
+    tell("passed", away, data);
+  }
+}
+/** Coming toward the way down to the beach. */
+const coming = (p: CliffParty, k: Followed): boolean => p.doing !== "drawn" && Math.sign(WAY_DOWN - p.x) === (Math.sign(p.x - k.x0) || k.way);
+
+/** The lantern not seen: gone, and whether the land is before it; then, by the pace they judged, whether it should have shown again. */
+function losing(world: World, w: CliffWatch, k: Followed, p: CliffParty, away: boolean, tell: Tell): void {
+  const t = world.t;
+  if (!k.told) { delete w.follows[p.id]; return; }
+  if (!k.gone) { k.gone = { t, x: p.x, way: k.way, shut: shutIn(world, p) }; return; }
+  const g = k.gone, here = path(g.x), near = Math.sign(WAY_DOWN - g.x) === g.way;
+  if (t - g.t === GONE) {
+    const far = !g.shut && !wouldSee(world, path(g.x + g.way * 5));
+    tell(p.doing === "waiting" || p.doing === "gone" ? "in-doors" : far && !near ? "drawn-off" : g.shut ? "behind" : "gone-out", away && near && !far, { rel: relOf(world, here), off: Math.abs(g.x - WAY_DOWN), side: g.x < WAY_DOWN ? "west" : "east", coming: near });
+    if (away && near && !g.shut && !far) choices(world, w, p, Math.abs(g.x - WAY_DOWN) / (k.pace ?? PACE.officer) / 60, tell, true);
+    return;
+  }
+  if (!g.shut || g.overdue || !near || !away || t - g.t < GONE) return;
+  const x = g.x + g.way * (k.pace ?? PACE.round) * (t - g.t);
+  if (Math.sign(WAY_DOWN - x) !== g.way) return;
+  if (!wouldSee(world, path(x))) { delete g.open; return; }
+  g.open ??= t;
+  if (t - g.open < OVERDUE) return;
+  g.overdue = true;
+  tell("overdue", true, { rel: relOf(world, path(x)), off: Math.abs(x - WAY_DOWN) });
+  choices(world, w, p, Math.abs(x - WAY_DOWN) / (k.pace ?? PACE.officer) / 60, tell, true);
+}
+
+/** What they know of the round that bears on it: when a lantern was last seen to pass, and which way it was going. */
+function due(world: World, w: CliffWatch, way: number): Record<string, unknown> {
+  return w.last ? { lastMins: (world.t - w.last.t) / 60, lastWay: w.last.way > 0 ? "east" : "west", way: way > 0 ? "east" : "west" } : { way: way > 0 ? "east" : "west" };
+}
+
+/** The first lieutenant lays it before the captain: how long they have, how the boat stands, and what may be done. What it is, he does not know, and says so. */
+function choices(world: World, w: CliffWatch, p: CliffParty, mins: number, tell: Tell, dark = false): void {
+  const n = world.cliff!, key = `${p.id}${dark ? ":dark" : ""}`;
+  if ((w.asked ??= {})[key] || n.roused) return;
+  w.asked[key] = true;
+  const party = world.shoreParties?.find((x) => x.id === world.service?.party), on = w.sandTold ? n.sand!.onSand! : undefined;
+  const out = on === undefined ? undefined : Math.min(party?.count ?? 4, Math.floor((world.t - on) / PER_HEAD.passengers));
+  const side = p.x < WAY_DOWN ? "west" : "east", to = n.decoy.stage === "lying" && n.decoy.side === side ? 0 : n.decoy.stage === "alongside" || n.decoy.stage === "going" || n.decoy.stage === "lying" ? pullTo(world, { x: side === "west" ? -1300 : 1400, y: 650 }) / 60 : undefined;
+  tell("choices", true, { mins, side, dark, ...(out !== undefined ? { out, of: party?.count ?? 4 } : {}), ...(w.outTold ? { allOut: true } : {}), ...(to !== undefined ? { decoy: to } : {}) }, "first-lieutenant");
+}
+
+/** How it stands with the four of them, for the end of the night: landed, taken, and still aboard. The truth. */
+export function reckoning(world: World): { landed: string[]; taken: string[]; aboard: string[]; roused: boolean } {
+  const n = world.cliff!, taken = n.landed.filter((x) => x.taken).map((x) => x.who), landed = n.landed.filter((x) => !x.taken).map((x) => x.who);
+  const party = world.shoreParties?.find((p) => p.id === world.service?.party);
+  return { landed, taken, aboard: party && party.where !== "ashore" ? (party.names ?? []).filter((x) => !n.landed.some((y) => y.who === x)) : [], roused: !!n.roused };
+}
+export { aboardHer, clearAt };
+void CABLE;
