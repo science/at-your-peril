@@ -153,8 +153,8 @@ export interface GunsState {
   rising?: boolean;
   /** Every gun's state, by its id in her class's armament. */
   state: Record<string, GunState>;
-  /** Guns held in because their ports are awash, by side, as last told to the captain. */
-  awash: Record<GunSide, number>;
+  /** A side whose ports were told awash, and when one was last held in by it: neither that nor "run out" is told again until she has steadied (AWASH_STEADY). */
+  awash: Partial<Record<GunSide, number>>;
   /** Her powder: the magazine, or an exercise's allowance; none in a ship without guns. */
   powder?: Powder;
   /** Men at each gun crew's station where fewer than the quarter bill's, by crew id. */
@@ -291,7 +291,7 @@ function freshGuns(v: Vessel): GunsState {
   // Housed loaded, as a ship kept her guns at sea, the charge gone stale (every-order-understood.md, section 3).
   for (const g of v.cls.armament ?? []) state[g.id] = { stage: "secured", want: "secured", load: false, shot: "round", loaded: { shot: "round", blank: false, fresh: false }, busy: null };
   const issued = MAGAZINE_ROUNDS * (v.cls.armament?.length ?? 0);
-  return { state, awash: { larboard: 0, starboard: 0 }, ...(issued > 0 ? { powder: { blank: false, issued, left: issued, told: null, magazine: true as const } } : {}) };
+  return { state, awash: {}, ...(issued > 0 ? { powder: { blank: false, issued, left: issued, told: null, magazine: true as const } } : {}) };
 }
 
 export function ensureGuns(v: Vessel): GunsState {
@@ -522,9 +522,13 @@ function order(world: World, v: Vessel, to: GunStage, side?: GunSide): GunsAnswe
     if (to === "run-out") s.load = true;
     if (to === "secured") s.load = false;
     delete st.told?.[g.side]; // a new order: its stage is told when reached
+    delete st.awash[g.side]; // and why, if the sea still holds them in
   }
   return { ok: true, seconds: estimate(world, v, st, guns) };
 }
+
+/** How long her ports must have stayed clear, after going under, before the guns are told run out again (s; ESTIMATE: two or three gusts). */
+const AWASH_STEADY = 90;
 
 /** "Cast loose your guns." */
 export function castLoose(world: World, side?: GunSide, v: Vessel = ours(world)): GunsAnswer {
@@ -783,7 +787,9 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
       }
       s.busy = null;
     }
-    if (s.stage === "run-out" && !s.chase && (awash(g) || maskedByWreck(v, g.side, g.x))) { s.stage = "cast-loose"; s.portOpen = false; delete st.told?.[g.side]; } // run in, the port shut: told again when out
+    const under = s.stage === "run-out" && !s.chase && awash(g);
+    // Run in, the port shut: told again when out; with the sea in it, once she has steadied.
+    if (under || (s.stage === "run-out" && !s.chase && maskedByWreck(v, g.side, g.x))) { s.stage = "cast-loose"; s.portOpen = false; if (!under) delete st.told?.[g.side]; }
   }
   const loading = new Set(arm.filter((g) => st.state[g.id]!.busy?.load).map((g) => crewOf(v, g)));
   const toLoad = new Map<string, GunSpec[]>();
@@ -813,6 +819,16 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
     if (st.powder) st.powder.left--;
   }
   const events: GameEvent[] = [...shifted];
+  // Her ports go under and clear again with every gust near the edge of it, and the guns are worked as they may be: the captain is told once,
+  // and that they are out when they have stayed so.
+  for (const side of ["larboard", "starboard"] as const) {
+    if (held[side]) {
+      if (st.awash[side] === undefined) events.push({ t, type: "PortsAwash", significance: 2, data: { side, guns: held[side] } });
+      st.awash[side] = t;
+    } else if (st.awash[side] !== undefined && t - st.awash[side]! >= AWASH_STEADY) {
+      delete st.awash[side]; delete st.told?.[side]; reached.add("run-out");
+    }
+  }
   // A side is reported once, when the last of its guns wanted so is done (any not held in by the sea).
   // A stage (`once`) is told once for each order: not again as the guns are run out after each round.
   const report = (type: string, wanted: (s: GunState, g: GunSpec) => boolean, done: (s: GunState) => boolean, extra: (guns: GunSpec[]) => Record<string, unknown> = () => ({}), once = false) => {
@@ -840,10 +856,6 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
       const shots = new Set(guns.map((g) => st.state[g.id]!.loaded!.shot));
       return { shot: shots.size === 1 ? [...shots][0]! : "mixed" };
     });
-  }
-  for (const side of ["larboard", "starboard"] as const) {
-    if (held[side] && !st.awash[side]) events.push({ t, type: "PortsAwash", significance: 2, data: { side, guns: held[side] } });
-    st.awash[side] = held[side];
   }
   const p = st.powder;
   if (p && p.left <= 0 && p.told !== "out") {

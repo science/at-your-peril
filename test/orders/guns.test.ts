@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { castLoose, gunsOf, loadWith, runOut, secureGuns, CAST_LOOSE_S, LOAD_S, RUN_OUT_S } from "../../src/orders/guns.ts";
 import { beatRetreat, beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
 /** A frigate at quarters and cleared for action, in a smooth sea. */
@@ -136,6 +137,33 @@ describe("working the great guns", () => {
       const events = sail(w, 120);
       expect(states(w, "starboard").every((s) => s === "run-out")).toBe(true);
       expect(events.some((e) => e.type === "GunsRunOut")).toBe(true);
+    });
+
+    it("in gusts that put them under each minute, says so once, and that they are out once she has steadied", () => {
+      const w = cleared();
+      sail(w, (runOut(w, "starboard") as { ok: true; seconds: number }).seconds + 1);
+      const gusty = [];
+      for (let minute = 0; minute < 10; minute++) gusty.push(...heeled(w, 28, 10), ...heeled(w, 8, 50));
+      expect(gusty.filter((e) => e.type === "PortsAwash")).toHaveLength(1);
+      expect(gusty.filter((e) => e.type === "GunsRunOut")).toHaveLength(0);
+      const steady = heeled(w, 8, 180);
+      expect(steady.filter((e) => e.type === "GunsRunOut")).toHaveLength(1);
+      // Under again after that, it is news again.
+      expect(heeled(w, 28, 10).filter((e) => e.type === "PortsAwash")).toHaveLength(1);
+    });
+
+    it("ordered out again while they are under, says again why they stay in", () => {
+      const w = cleared();
+      sail(w, (runOut(w, "starboard") as { ok: true; seconds: number }).seconds + 1);
+      heeled(w, 28, 10);
+      runOut(w, "starboard");
+      expect(heeled(w, 28, 10).filter((e) => e.type === "PortsAwash")).toHaveLength(1);
+    });
+
+    it("speaks of one gun as one", () => {
+      const said = (guns: number) => describeEvent({ t: 0, type: "PortsAwash", significance: 2, data: { side: "starboard", guns } } as never, cleared());
+      expect(said(1)).toMatch(/One gun of the starboard battery is in\./);
+      expect(said(3)).toMatch(/Three guns of the starboard battery are in\./);
     });
   });
 });

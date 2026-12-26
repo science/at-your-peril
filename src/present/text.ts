@@ -814,7 +814,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "ConvoyEnded": return null; // the session closes the day (cli/session.ts)
     case "AloftDown": return `${d.officer} has come down from the masthead ${d.why === "quarters" ? "to his guns" : `to take the ${d.boatName}`}, sir.`;
     case "GunsFiredOut": return `The ${d.side} guns are out of powder, sir: each has fired its last round.${Number(d.inOther) > 0 ? ` The ${d.other} guns have ${countWords(Number(d.inOther))} round${Number(d.inOther) === 1 ? "" : "s"} in them still.` : ""}`;
-    case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;
+    case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${Number(d.guns) === 1 ? "One gun" : `${cap(countWords(Number(d.guns)))} guns`} of the ${d.side} battery ${Number(d.guns) === 1 ? "is" : "are"} in.`;
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
     case "BoatHoistedOut": {
       // Hoisted out for a landing ordered meanwhile (NB16): she is away at once.
