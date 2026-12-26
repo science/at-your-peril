@@ -4,6 +4,7 @@
  * evening's report, the master's question on a lee-shore day, and the week's end.
  */
 import { describe, expect, it } from "vitest";
+import { playedInHand } from "../../src/exercise/service.ts";
 import { openWeek, weekLine, weekOpen } from "../../src/cli/week-flow.ts";
 
 const text = (ls: string[]) => ls.join("\n");
@@ -122,6 +123,20 @@ describe("the week at the terminal", () => {
     expect(flow.week.day).toBe(1);
   });
 
+  it("tells the sheet's page the same question of a raid, and takes its answers", () => {
+    const { flow } = westerly();
+    weekLine(flow, "raid fort-la-latte");
+    expect(weekOpen(flow)).toMatchObject({
+      key: "1 asking", question: { of: "Raid Fort-la-Latte.", words: expect.arrayContaining([expect.stringMatching(/can't be played/)]), answers: [expect.stringMatching(/^Leave it to chance/), expect.stringMatching(/^Back/)] }, says: ["1", "2"],
+    });
+    weekLine(flow, "2");
+    expect(weekOpen(flow)).toMatchObject({ key: "1" });
+    expect(weekOpen(flow)!.question).toBeUndefined();
+    weekLine(flow, "raid fort-la-latte");
+    weekLine(flow, "1");
+    expect(weekOpen(flow)).toMatchObject({ key: "2", evening: { note: expect.stringMatching(/left to chance/i), words: expect.stringMatching(/^First lieutenant: I /) } });
+  });
+
   it("ends on the seventh morning with the week's report, and goes back to the menu", () => {
     const { flow } = westerly();
     let r = weekLine(flow, OFFING);
@@ -134,5 +149,79 @@ describe("the week at the terminal", () => {
   it("quit leaves the week for the menu", () => {
     const { flow } = westerly();
     expect(weekLine(flow, "quit").then).toEqual({ menu: true });
+  });
+});
+
+// The user's playtest, 2026-12-25 (T233): credited with destroying Fort-la-Latte, and could not tell how. "We can engage in metagaming here: we can
+// identify that you can choose to play the raid or leave it to chance."
+describe("how a raid is to be done", () => {
+  const flat = (lines: string[]) => text(lines).replace(/\s+/g, " ");
+  const career = (inHand = true) => { const { flow } = westerly(); if (inHand) flow.inHand = playedInHand; flow.firstLieutenant = "Mr Ashby"; return flow; };
+
+  it("no raid on any battery is settled by choosing it: it asks first, outside the story", () => {
+    for (const where of ["brehat", "saint-quay", "saint-brieuc", "erquy", "fort-la-latte"]) for (const inHand of [true, false]) {
+      const flow = career(inHand);
+      const r = weekLine(flow, `raid ${where}`);
+      expect(flat(r.lines), where).toMatch(/Leave it to chance: your first lieutenant, Mr Ashby, leads it, the dice decide, and you hear of it this evening\./);
+      expect(flow.week.day, where).toBe(1);
+      expect(flow.play).toBeUndefined();
+    }
+  });
+
+  it("the battery on the Cap d'Erquy may be played, by day or by night; or left to chance", () => {
+    const flow = career(), asked = flat(weekLine(flow, "raid erquy").lines);
+    expect(asked).toMatch(/1\. Play it.* 2\. Leave it to chance.* 3\. Back to the chart of the bay/);
+    expect(flat(weekLine(flow, "1").lines)).toMatch(/by day or by night\?/);
+    expect(weekLine(flow, "2").then).toEqual({ level: "raid-night", service: true });
+    const chance = career();
+    weekLine(chance, "raid erquy");
+    const r = weekLine(chance, "2");
+    expect(r.then).toBeUndefined();
+    expect(chance.week.log[0]).toMatchObject({ how: "reported", choice: { kind: "raid", battery: "erquy" } });
+  });
+
+  it("back from by day or by night is the question before it, and from that the chart", () => {
+    const flow = career();
+    weekLine(flow, "raid erquy"); weekLine(flow, "play it");
+    expect(flat(weekLine(flow, "back").lines)).toMatch(/Leave it to chance/);
+    expect(flat(weekLine(flow, "back").lines)).toMatch(/1\. Bréhat/);
+    expect(flow.asking).toBeUndefined();
+  });
+
+  it("a battery that cannot be played yet says so, and offers only chance or going back", () => {
+    const flow = career(), asked = flat(weekLine(flow, "raid fort-la-latte").lines);
+    expect(asked).toMatch(/can't be played yet/);
+    expect(asked).toMatch(/1\. Leave it to chance.* 2\. Back to the chart of the bay/);
+    expect(flat(weekLine(flow, "play it").lines)).toMatch(/^\(1 to leave it to chance/);
+    expect(flow.week.day).toBe(1);
+  });
+
+  it("the evening says who led it, by name, and that it was left to chance", () => {
+    const flow = career();
+    weekLine(flow, "raid fort-la-latte");
+    const r = flat(weekLine(flow, "leave it to chance").lines);
+    expect(r).toMatch(/THE EVENING \(Left to chance: your first lieutenant, Mr Ashby, led the raid on Fort-la-Latte\. You were not ashore\.\) First lieutenant: I /);
+  });
+
+  it("with the first lieutenant hurt, the master's mate leads it", () => {
+    const flow = career();
+    flow.week.officers = [{ role: "first-lieutenant", fate: "wounded", until: 5 }];
+    expect(flat(weekLine(flow, "raid fort-la-latte").lines)).toMatch(/Leave it to chance: the master's mate leads it, with your first lieutenant away from his duty/);
+    expect(flat(weekLine(flow, "1").lines)).toMatch(/\(Left to chance: the master's mate led the raid on Fort-la-Latte\. You were not ashore\.\) Master: The master's mate /);
+  });
+
+  it("in force 6 the question warns that no boat can land, and left to chance nobody is sent", () => {
+    const flow = career();
+    flow.week.weather[0] = { from: 270, force: 6 };
+    expect(flat(weekLine(flow, "raid erquy").lines)).toMatch(/It blows a strong breeze, force 6\. In force 6 or more no boat can land a party on this coast/);
+    const r = flat(weekLine(flow, "2").lines);
+    expect(r).toMatch(/nobody was sent, and nobody's hurt/i);
+    expect(flow.week.log[0]).toMatchObject({ how: "reported", outcome: "withdrawn" });
+  });
+
+  it("in force 5 there is no such warning", () => {
+    const flow = career();
+    flow.week.weather[0] = { from: 270, force: 5 };
+    expect(flat(weekLine(flow, "raid erquy").lines)).not.toMatch(/no boat can land/);
   });
 });

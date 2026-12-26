@@ -668,6 +668,15 @@ be quicker. Not tried.
   she took the sky's colour with the sea behind her. In the older view `starlit` in `main.ts` sets her surfaces' own light. The water
   breaks at each blade on the pull (`splashOf`, `oars.ts`), by day too. A darkened ship is left as she was: she stands against the sky.
 
+### T233: a raid is played or left to chance, and never settled by choosing it (2026-12-25)
+
+- **The question** is `flow.asking` in `src/cli/week-flow.ts`: `raidWays` gives the ways offered (play, where `inHand` allows it; chance; back) and `raidAsked` the words, which are outside the story. `flow.playing` is the
+  second question, by day or by night. The chart's page asks the same through `weekOpen` (keys "1 asking", "1 playing"), and a raid on any battery comes to it, with or without a career.
+- **To make another battery playable,** `playedInHand` in `service.ts` is the only place that says which can be.
+- **Who led it:** `DayLog.led` ("first-lieutenant", or "master's-mate" with him away), only for a raid left to chance in which a party was landed. The evening's note (`chanceNote`) names him from the career's people (`WeekFlow.firstLieutenant`); the week's end and the chart say "the first lieutenant leading".
+- **The weather:** `NO_LANDING_FORCE` (6) in `week-day.ts`. A raid left to chance in it is "withdrawn", with no dice thrown; the coast there sees her by day, as when a played raid sends nobody. Cutting out a vessel, which is also done in the boats, is not held to it yet.
+- **`play.ts career`:** a flow kept before this (`places` not 2) is taken up from the career's save, since 1 and 2 after a raid mean other things now.
+
 ### T227, C1: the chart of the whole bay, and the week's choice by place (2026-12-25; plan `the-council.md`)
 
 - **The sheet's contents** are `weekChart(week)` in `src/exercise/week-chart.ts`, pure: the six places west to east (`ChartPlace`: its number, miles

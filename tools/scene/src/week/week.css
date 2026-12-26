@@ -34,3 +34,4 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 a { color: #f3e6ca; }
 
 #sheet.away { opacity: .35; }
+.evening .note { display: block; font-style: italic; }

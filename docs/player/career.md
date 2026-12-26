@@ -144,7 +144,9 @@ The mission is played in parts, in order:
    from the 28th, six from the 29th) off the coast before she goes back for the party, a choice each morning,
    told in the career's own pages (see [The week](the-week.md)). Each day is kept as it is done:
    `quit` leaves the week, and Your career takes it up again at the same morning.
-   - **The raid on Erquy's battery**, chosen at a morning, is yours to command: the first lieutenant
+   - **Any raid** asks first how it is to be done: play it, or leave it to chance, when the first
+     lieutenant leads it and you hear of it that evening.
+   - **The raid on Erquy's battery** is the one that can be played for now: the first lieutenant
      asks "by day or by night?", and the raid level is played (see [Coastal batteries and
      raids](batteries.md)), with the marines if the admiral lent them. When it ends (the party back
      aboard, or she stands off), `quit` goes on with the career: the evening's report tells what it

@@ -40,8 +40,8 @@ import { papers } from "../exercise/papers.ts";
 /** Where the career stands between calls. */
 interface CareerState {
   /** The career flow open at the prompts: the career as it stood when it opened (null: none yet), and the lines typed since. */
-  /** `places`: typed since the week's choice is by place (T227); a flow kept before then has the old list's numbers in it. */
-  flow?: { open: Career | null; lines: string[]; places?: true };
+  /** `places`: 2, typed since a raid asks how it is to be done (T233); true, since the week's choice is by place (T227). A flow kept before then has numbers in it that now mean something else. */
+  flow?: { open: Career | null; lines: string[]; places?: true | 2 };
   /** A day at sea under way: its game file, its level, the game time it began at, and whether it is written to the career. */
   /** `service`: a night of mission 2 (mission-2-joined.md), its end written to the career as it comes. */
   game?: { file: string; level: string; t0: number; written?: true; service?: true };
@@ -84,7 +84,7 @@ function rebuild(store: CareerStore, f: NonNullable<CareerState["flow"]>): { flo
 
 /** A flow kept in the middle of a week by the old list's numbers (before T227): the career's save has every day of it, and it is taken up from there. */
 function brought(f: NonNullable<CareerState["flow"]>, store: CareerStore): NonNullable<CareerState["flow"]> {
-  return f.places || f.open?.service?.part !== "week" ? f : { open: store.load() ?? f.open, lines: [], places: true };
+  return f.places === 2 || f.open?.service?.part !== "week" ? f : { open: store.load() ?? f.open, lines: [], places: 2 };
 }
 
 /** A day at sea begun: the game kept beside the career, its first lines, and how to play it. */
@@ -132,7 +132,7 @@ function follow(r: FlowResult, st: CareerState, dir: string, name: string, store
 /** The career opened from the levels: its prompt, as choosing Your career shows it. */
 function open(st: CareerState, store: CareerStore): { flow: CareerFlow } & FlowResult {
   const at = store.load();
-  st.flow = { open: at ? structuredClone(at) : null, lines: [], places: true };
+  st.flow = { open: at ? structuredClone(at) : null, lines: [], places: 2 };
   return openCareer(store, { own: true });
 }
 
@@ -202,7 +202,7 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
       out.push(`> ${line}`);
       const r = await flowSaid(flow, line, o.ask ?? askNobody);
       // The evening, or the talk at the inn, is kept in the career itself, with what was read of it: opened from there, and never asked about again.
-      if (flow.stage.kind === "evening" || flow.stage.kind === "talk") st.flow = { open: store.load(), lines: [], places: true };
+      if (flow.stage.kind === "evening" || flow.stage.kind === "talk") st.flow = { open: store.load(), lines: [], places: 2 };
       else st.flow!.lines.push(line);
       out.push(...follow(r, st, dir, name, store, seedFlag, draw, o));
       if (r.then) {

@@ -28,6 +28,7 @@ const day = (d: number) => page.waitForFunction(`week.at && week.at.chart.day ==
 await page.goto(`${server.url}scene/`); await page.waitForFunction("window.week && week.at"); await snap("morning");
 const p = await page.evaluate("week.sheet.numberAt('erquy')") as { px: number; py: number }, box = (await page.locator("#sheet").boundingBox())!;
 await page.mouse.click(box.x + p.px, box.y + p.py); await snap("erquy");
+await page.click("#here .do:has-text('Raid the battery')"); await page.waitForFunction("week.at && !!week.at.question"); await snap("how-the-raid-is-done"); await page.click("#here .do:has-text('Back to the chart')"); await page.waitForFunction("week.at && !week.at.question");
 await page.click("#here .do:has-text('Look into Erquy')"); await day(2); await snap("day-2");
 if (flow.week.log.length !== 1 || flow.week.day !== 2) bad.push("the game did not take what was pressed");
 raidPlayed(flow.week, { kind: "raid", district: "saint-brieuc", battery: "roselier" }, { ended: "back", state: "destroyed", killed: 0, wounded: 2, missing: 0 });

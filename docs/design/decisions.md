@@ -15,6 +15,12 @@ settled questions.
 - **A course she cannot lie is questioned in the middle of a tack too.**
 - **Our own boat hoisted in is rubbed off the chart,** and the masthead's "ago" counts from when a thing was last seen again (the user read a bearing to the cutter as her course).
 - **The master corrects her place by the bearing of the friends' light, and of any one mark on the shore** (the user: "fine, and also from shore sightings"). To be built.
+## 2026-12-25 (T233: a raid is played or left to chance)
+
+- **Choosing a raid asks, plainly and outside the story, whether it is to be played or left to chance** (the user, credited with destroying Fort-la-Latte and not knowing how: "I think we can engage in metagaming here: we can identify that you can choose to play the raid or leave it to chance of a random roll"). A battery that cannot be played yet says so.
+- **A raid left to chance is told as the first lieutenant's,** by name, that evening and at the week's end.
+- **In force 6 or more no boat lands** (`NO_LANDING_FORCE`): the question warns of it, and a raid left to chance comes back with nobody sent and nobody hurt.
+
 ## 2026-12-25 (T227, C1: the chart of the bay, and the week's choice by place)
 
 - **The week's choice is by place, then by what is done there** (the user, who was offered a dozen things at places he had never seen on a chart). The numbers keep their

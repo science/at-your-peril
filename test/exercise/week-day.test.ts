@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { createWeek, type Week } from "../../src/exercise/week.ts";
-import { morningChoices, morningReport, reportDay, weekReport, type Choice } from "../../src/exercise/week-day.ts";
+import { morningChoices, morningReport, NO_LANDING_FORCE, reportDay, weekReport, type Choice } from "../../src/exercise/week-day.ts";
 import { REST } from "../../src/exercise/week-attention.ts";
 
 const has = (cs: Choice[], c: Choice) => cs.some((x) => JSON.stringify(x) === JSON.stringify(c));
@@ -87,6 +87,27 @@ describe("a day left to the officers", () => {
     expect(quiet.destroyed).toBeLessThan(180);
     expect(roused.destroyed).toBeLessThan(quiet.destroyed);
     expect(roused.hurt).toBeGreaterThan(quiet.hurt);
+  });
+
+  it("a raid left to the officers says who led it (T233)", () => {
+    const w = westerly();
+    expect(reportDay(w, { kind: "raid", district: "saint-brieuc", battery: "roselier" }).words).toMatch(/^First lieutenant: I (landed with|took) the party/);
+    expect(w.log[0]!.led).toBe("first-lieutenant");
+    expect(weekReport(w)[1]).toMatch(/, the first lieutenant leading\.$/);
+  });
+
+  it("in too much wind to land, a raid left to the officers comes back with nobody sent and nobody hurt, saying why (T233)", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const w = westerly(seed);
+      w.weather[0] = { from: 270, force: NO_LANDING_FORCE };
+      const r = reportDay(w, { kind: "raid", district: "saint-brieuc", battery: "roselier" });
+      expect(r.outcome).toBe("withdrawn");
+      expect(r.words).toMatch(/too much sea/);
+      expect([w.wounded, w.killed, w.targets.roselier]).toEqual([0, 0, "standing"]);
+    }
+    const w = westerly();
+    w.weather[0] = { from: 270, force: NO_LANDING_FORCE - 1 };
+    expect(reportDay(w, { kind: "raid", district: "saint-brieuc", battery: "roselier" }).outcome).not.toBe("withdrawn");
   });
 
   it("is the same day again from the same week", () => {

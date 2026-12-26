@@ -61,7 +61,7 @@ function draw(): void {
   const { chart, question, evening, first } = at; $("sheet").classList.remove("away");
   $("date").textContent = chart.date; $("day").textContent = `The morning, day ${chart.day} of ${chart.days}. She goes back to the cove on ${chart.cove.pickup}.`;
   const said: HTMLElement[] = [];
-  if (evening) { const p = el("p", "", "evening"); p.append(el("span", `The evening of ${evening.date}`, "when"), evening.words); said.push(p); }
+  if (evening) { const p = el("p", "", "evening"); p.append(el("span", `The evening of ${evening.date}`, "when"), ...(evening.note ? [el("span", evening.note, "note")] : []), evening.words); said.push(p); }
   said.push(...chart.report.map((r) => el("p", r)), ...chart.told.map((f) => el("p", `${f.date}: ${f.words}`)));
   if (first) { const d = el("details"); d.append(el("summary", "What each kind of day is for"), el("p", first)); said.push(d); }
   $("told").replaceChildren(...said);

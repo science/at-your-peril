@@ -80,6 +80,8 @@ export interface DayLog {
   how: "reported" | "in-hand";
   outcome: Outcome;
   words: string;
+  /** Who led the party of a raid left to chance (T233), told so that no one takes it for one he played; absent when no party was sent. */
+  led?: "first-lieutenant" | "master's-mate";
   /** What of the enemy's was met there, as the evening's report told it (T227; older weeks have none). */
   met?: { patrols?: PatrolKind[]; corvette?: true };
 }

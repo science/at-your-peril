@@ -8,12 +8,13 @@
  * in the career played as a level (`inHand`). The seventh morning, the week's report.
  */
 import { numberWords } from "../core/words.ts";
+import { beaufortName } from "../weather/beaufort.ts";
 import { wrap } from "../exercise/intro.ts";
 import type { DistrictId } from "../exercise/week-bay.ts";
 import { choiceLabel, weekChart, type ChartPlace, type Fact, type WeekChart } from "../exercise/week-chart.ts";
 import { readWeek } from "./week-said.ts";
-import { createWeek, isLeeShore, weekDays, type Week } from "../exercise/week.ts";
-import { BATTERY_NAMES, dayName, morningReport, reportDay, weekReport, type Choice } from "../exercise/week-day.ts";
+import { createWeek, isLeeShore, weekDays, type DayLog, type Week } from "../exercise/week.ts";
+import { BATTERY_NAMES, dayName, firstLieutenantAway, morningReport, NO_LANDING_FORCE, reportDay, weekReport, type Choice } from "../exercise/week-day.ts";
 import type { FlowResult } from "./career-flow.ts";
 import type { InHand } from "../exercise/service.ts";
 
@@ -27,11 +28,16 @@ export interface WeekFlow {
   /** A choice the master has questioned, waiting on the captain's word. */
   questioned?: Choice;
   /**
-   * In the career (mission-2-joined.md, J3): which choices are played as a level, not left to the officers. Such a
-   * choice asks by day or by night (`asking`), and the answer is kept in `play` for the career to begin the level.
+   * In the career (mission-2-joined.md, J3): which choices can be played as a level, not left to the officers. What is
+   * to be played is kept in `play` for the career to begin the level.
    */
   inHand?: (c: Choice) => c is InHand;
+  /** The first lieutenant's name in the career ("Mr Ashby"), who leads the raids left to chance. */
+  firstLieutenant?: string | undefined;
+  /** A raid chosen, and the question how it is to be done waiting (T233): to be played, or left to chance. No raid is settled without it. */
   asking?: Extract<Choice, { kind: "raid" }>;
+  /** It is to be played: by day or by night is being asked. */
+  playing?: true;
   play?: { choice: InHand; night: boolean };
 }
 
@@ -92,8 +98,39 @@ function thereLines(p: ChartPlace, why?: string): string[] {
   ];
 }
 
-/** The question that waits on the captain's word before the day is begun, and its answers: the master's on a lee shore, or by day or by night. */
+/** Who leads a raid left to chance today. */
+const leads = (flow: WeekFlow) => (firstLieutenantAway(flow.week) ? "the master's mate leads it, with your first lieutenant away from his duty" : `your first lieutenant${flow.firstLieutenant ? `, ${flow.firstLieutenant},` : ""} leads it`);
+
+/** The ways a raid may be done (T233): played, where its battery can be; left to chance; or not at all. */
+function raidWays(flow: WeekFlow, c: Choice): { way: "play" | "chance" | "back"; label: string }[] {
+  return [
+    ...(flow.inHand?.(c) ? [{ way: "play" as const, label: "Play it yourself, by day or by night." }] : []),
+    { way: "chance", label: `Leave it to chance: ${leads(flow)}, the dice decide, and you hear of it this evening.` },
+    { way: "back", label: "Back to the chart of the bay." },
+  ];
+}
+
+/** Asked plainly, outside the story (the user, 2026-12-25: "I think we can engage in metagaming here"). */
+function raidAsked(flow: WeekFlow, c: Extract<Choice, { kind: "raid" }>): string[] {
+  const { force } = flow.week.weather[flow.week.day - 1]!, played = !!flow.inHand?.(c), erquy = BATTERY_NAMES.erquy!;
+  return [
+    `(Outside the story) How is the raid on ${BATTERY_NAMES[c.battery] ?? c.battery} to be done?`,
+    ...(played ? [] : [flow.inHand ? `It can't be played yet: only the raid on ${erquy} can.` : `It can't be played from the week by itself. In your career the raid on ${erquy} can.`]),
+    ...(force >= NO_LANDING_FORCE ? [`It blows a ${beaufortName(force)}, force ${force}. In force ${NO_LANDING_FORCE} or more no boat can land a party on this coast: left to chance, they come back with nobody sent and nobody hurt.${played ? " Play it, and you will find the same sea on the beach." : ""}`] : []),
+  ];
+}
+
+/** Before the evening's report of a raid left to chance: who led it, and that it was not one he played. */
+function chanceNote(flow: WeekFlow, l: DayLog): string | undefined {
+  if (l.choice.kind !== "raid" || l.how !== "reported") return undefined;
+  const raid = `the raid on ${BATTERY_NAMES[l.choice.battery] ?? l.choice.battery}`;
+  if (!l.led) return `(Left to chance: no party was landed, and ${raid} was not made.)`;
+  return `(Left to chance: ${l.led === "first-lieutenant" ? `your first lieutenant${flow.firstLieutenant ? `, ${flow.firstLieutenant},` : ""}` : "the master's mate"} led ${raid}. You were not ashore.)`;
+}
+
+/** The question that waits on the captain's word before the day is begun, and its answers: the master's on a lee shore, how a raid is to be done, or by day or by night. */
 function questionOf(flow: WeekFlow): { words: string[]; answers: string[] } | null {
+  if (flow.asking && !flow.playing) return { words: raidAsked(flow, flow.asking), answers: raidWays(flow, flow.asking).map((w) => w.label) };
   if (flow.asking) return {
     words: [`First lieutenant: ${capital(BATTERY_NAMES[flow.asking.battery] ?? flow.asking.battery)}, sir: by day or by night?`],
     answers: ["By day: the party lands in daylight under the guns, and sees what it is about.", "By night: the party lands in the dark, unseen if all goes well, and finds its way as it can."],
@@ -113,7 +150,7 @@ export interface WeekAt {
   /** `of`: the choice it is asked of. */
   question?: { of: string; words: string[]; answers: string[] };
   /** The day before, as it was reported in the evening. */
-  evening?: { date: string; words: string };
+  evening?: { date: string; words: string; note?: string };
   says: string[];
 }
 
@@ -121,10 +158,10 @@ export interface WeekAt {
 export function weekOpen(flow: WeekFlow): WeekAt | null {
   const { week } = flow;
   if (week.day > weekDays(week) || flow.play) return null;
-  const chart = weekChart(week), question = questionOf(flow), last = week.log.at(-1);
+  const chart = weekChart(week), question = questionOf(flow), last = week.log.at(-1), note = last && chanceNote(flow, last);
   return {
-    key: `${week.day}${flow.asking ? " asking" : flow.questioned ? " questioned" : ""}`, chart, ...(week.day === 1 ? { first: firstMorning(weekDays(week)) } : {}), ...(question ? { question: { of: choiceLabel(week, (flow.asking ?? flow.questioned)!), ...question } } : {}),
-    ...(last ? { evening: { date: dayName(last.day, false, week.first), words: last.words } } : {}),
+    key: `${week.day}${flow.playing ? " playing" : flow.asking ? " asking" : flow.questioned ? " questioned" : ""}`, chart, ...(week.day === 1 ? { first: firstMorning(weekDays(week)) } : {}), ...(question ? { question: { of: choiceLabel(week, (flow.asking ?? flow.questioned)!), ...question } } : {}),
+    ...(last ? { evening: { date: dayName(last.day, false, week.first), words: last.words, ...(note ? { note } : {}) } } : {}),
     says: question ? question.answers.map((_, i) => String(i + 1)) : [...chart.places.flatMap((p) => p.things), ...chart.apart].map((t) => t.label),
   };
 }
@@ -143,9 +180,10 @@ export function weekLines(week: Week): string[] {
 
 /** The day done as chosen: the evening's report, then the next morning or the week's end. */
 function doDay(flow: WeekFlow, c: Choice): FlowResult {
-  delete flow.questioned;
+  delete flow.questioned; delete flow.asking;
   const r = reportDay(flow.week, c);
-  const evening = ["", "THE EVENING", "", ...wrap(r.words)];
+  const note = chanceNote(flow, flow.week.log.at(-1)!);
+  const evening = ["", "THE EVENING", "", ...(note ? [...wrap(note), ""] : []), ...wrap(r.words)];
   if (flow.week.day <= weekDays(flow.week)) return { lines: [...evening, ...morningLines(flow.week)] };
   return { lines: [...evening, "", "THE WEEK'S END", "", ...paras(weekReport(flow.week)), ""], then: MENU };
 }
@@ -154,11 +192,18 @@ function doDay(flow: WeekFlow, c: Choice): FlowResult {
 export function weekLine(flow: WeekFlow, said: string): FlowResult {
   const line = said.trim().toLowerCase();
   if (line === "quit") return { lines: ["", "(The week is left where it stands.)"], then: MENU };
+  if (flow.asking && !flow.playing) {
+    const ways = raidWays(flow, flow.asking), way = /^\d+$/.test(line) ? ways[Number(line) - 1]?.way : /^play\b/.test(line) ? "play" : /^(leave|chance)\b/.test(line) ? "chance" : /^back\b/.test(line) ? "back" : undefined;
+    if (way === "chance") return doDay(flow, flow.asking);
+    if (way === "back") { delete flow.asking; return back(flow, weekChart(flow.week)); }
+    if (way === "play" && ways[0]!.way === "play") { flow.playing = true; return { lines: questionLines(questionOf(flow)!) }; }
+    return { lines: [ways.length === 3 ? "(1 to play it, 2 to leave it to chance, 3 or back for the chart.)" : "(1 to leave it to chance, 2 or back for the chart.)"] };
+  }
   if (flow.asking) {
     const c = flow.asking, night = /^(2|(by |at )?night|tonight)$/.test(line);
-    if (line === "back") { delete flow.asking; return back(flow, weekChart(flow.week)); }
-    if (!night && !/^(1|(by )?day)$/.test(line)) return { lines: ["(1 to go in by day, 2 to go in tonight; back for the chart.)"] };
-    delete flow.asking;
+    if (line === "back") { delete flow.playing; return { lines: questionLines(questionOf(flow)!) }; }
+    if (!night && !/^(1|(by )?day)$/.test(line)) return { lines: ["(1 to go in by day, 2 to go in tonight; back for the question before.)"] };
+    delete flow.asking; delete flow.playing;
     flow.play = { choice: c, night };
     return { lines: [], then: { level: night ? "raid-night" : "raid", service: true } };
   }
@@ -205,17 +250,18 @@ function ordered(flow: WeekFlow, c: Choice): FlowResult {
   return choose(flow, c);
 }
 
-/** A choice made: taken in hand and played as a level (asked by day or by night first), or left to the officers. */
+/** A choice made: a raid asks how it is to be done (T233); the blow at anchor is played as a level in the career; the rest are left to the officers. */
 function choose(flow: WeekFlow, c: Choice): FlowResult {
+  if (c.kind === "raid") {
+    delete flow.questioned;
+    flow.asking = c;
+    return { lines: questionLines(questionOf(flow)!) };
+  }
   if (!flow.inHand?.(c)) return doDay(flow, c);
   delete flow.questioned;
   // The blow ridden out at anchor (J4): no question, the level at once.
-  if (c.kind === "anchorage") {
-    flow.play = { choice: c, night: false };
-    return { lines: [], then: { level: "anchorage", service: true } };
-  }
-  flow.asking = c;
-  return { lines: questionLines(questionOf(flow)!) };
+  flow.play = { choice: c, night: false };
+  return { lines: [], then: { level: "anchorage", service: true } };
 }
 
 const capital = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;

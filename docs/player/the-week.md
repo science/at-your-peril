@@ -36,8 +36,8 @@ What may be done in a day:
   makes smoke, and the alarm runs along the coast.
 - **Look into a harbour.** She is seen too, but you learn what lies there. On some days the boats stop
   a fisherman, who tells what he has seen of the soldiers.
-- **Raid a battery.** A landing party goes in at dawn. It may carry the battery and blow it up, or be
-  beaten off. Either way it costs men.
+- **Raid a battery.** A landing party goes in. It may carry the battery and blow it up, or be
+  beaten off. Either way it costs men. You are always asked first how it is to be done: see below.
 - **Cut out a vessel** you have found by looking into her harbour: a privateer lugger at anchor, or a
   gun-boat at her moorings. A convoy guarded by a corvette is offered too, but your orders forbid you
   to engage a ship of the corvette's force, and the officers will not try it.
@@ -58,11 +58,24 @@ mostly holds; now and then she drags in the worst of it, or parts a cable and lo
 career you sail that day yourself, as the anchorage level, with the day's wind (see
 [anchoring.md](anchoring.md)). If she is wrecked there, the day is offered to you again.
 
+## A raid: play it, or leave it to chance
+
+Choosing a raid never settles it. The game asks you, outside the story, how it is to be done:
+
+- **Play it yourself**, by day or by night. She stands in, and you command the raid as a level. For now only the battery
+  on the Cap d'Erquy can be played, and only in your career. For any other battery the game says so.
+- **Leave it to chance.** Your first lieutenant leads the party, the dice decide, and you hear of it that evening. The
+  report says who led it, so that you can tell it from one you played.
+- **Go back** to the chart of the bay, and choose something else.
+
+**In force 6 or more no boat can land a party on this coast.** The question says so. Left to chance on such a day, they
+stand in, look at the sea on the shore, and come back with nobody sent and nobody hurt.
+
 ## Each evening
 
 A day left to your officers is reported that evening by the first lieutenant. The dice that decide it
-are the week's own, weighted by what the French know of you. In your career two days are sailed by you
-instead, as levels: the raid on the battery at Erquy, and riding out a westerly blow at anchor in the
+are the week's own, weighted by what the French know of you. In your career two kinds of day may be sailed by you
+instead, as levels: the raid on the battery at Erquy, if you choose to play it, and riding out a westerly blow at anchor in the
 cove. Their evening reports say what you did.
 
 What a day costs stays with the ship for the rest of the week. Men killed, or left ashore when a

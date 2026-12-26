@@ -102,7 +102,7 @@ describe("the career at the command line (T78)", () => {
     expect(await run("new", "pell")).toMatch(/4\. Erquy,/);
     const there = await run("say", "pell", "4");
     const k = there.match(/(\d+)\. Raid the battery on the Cap d'Erquy/)![1]!;
-    const out = await run("say", "pell", k, "2");
+    const out = await run("say", "pell", k, "1", "2");
     const c = store.load()!;
     expect(out).toMatch(/HMS Pelican/);
     expect(out).toMatch(/30 November 1796/);

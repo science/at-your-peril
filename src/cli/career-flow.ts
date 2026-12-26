@@ -6,7 +6,7 @@
  * that did not pass; a scene's pages and choices; a page for a mission not yet built; and an ended career's
  * choices. `papers` at any of its prompts shows the career page.
  */
-import { BACKGROUNDS, DEFAULT_NAME, newCareer, serviceDate, type Background, type Career } from "../exercise/career.ts";
+import { personIn, BACKGROUNDS, DEFAULT_NAME, newCareer, serviceDate, type Background, type Career } from "../exercise/career.ts";
 import { introPages, wrap } from "../exercise/intro.ts";
 import { MISSIONS, isMission, type MissionId } from "../exercise/missions.ts";
 import { applyEffects, type Beat } from "../exercise/scenes.ts";
@@ -161,7 +161,7 @@ function service(f: CareerFlow): FlowResult {
       ...choices("What now?", ["Play the night of the 28th again, from the evening.", "Let it stand: the service has failed."])] };
   }
   if (servicePart(c) === "week" && c.service?.week) {
-    const flow: WeekFlow = { week: structuredClone(c.service.week), inHand: playedInHand };
+    const flow: WeekFlow = { week: structuredClone(c.service.week), inHand: playedInHand, firstLieutenant: personIn(c, "first-lieutenant")?.short };
     f.stage = { kind: "week", flow };
     // The evening's report of a day played as a level, shown once.
     const evening = c.service.evening ? ["", "THE EVENING", "", ...wrap(c.service.evening)] : [];

@@ -1313,8 +1313,13 @@ What may be done:
 A place she cannot reach by the evening is listed with the master's reason. On a day blowing onto
 the land he questions standing in: 1 to stand in all the same, 2 to keep the sea.
 
-Each day is left to the officers and reported that evening; in a career the raid on Erquy and the
-blow at anchor are sailed by you, as levels. What the French know of you is never given as a
+Any raid asks first, outside the story, how it is to be done:
+  1. Play it                by day or by night; in a career, the battery on the Cap d'Erquy only
+  2. Leave it to chance     the first lieutenant leads it, the dice decide, told that evening
+In force 6 or more no boat can land: left to chance, they come back with nobody sent or hurt.
+
+The other days are left to the officers and reported that evening; in a career the blow at anchor
+is sailed by you, as a level. What the French know of you is never given as a
 number: it shows in fishermen's news, smoke and patrol craft. A corvette
 from Saint-Malo comes out when the coast is roused; the orders forbid engaging her.
 

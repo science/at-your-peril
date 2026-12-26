@@ -143,10 +143,11 @@ function choiceNumber(lines: string[], words: RegExp): string | null {
   const m = lines.join("\n").match(new RegExp(`(\\d)\\. ${words.source}`));
   return m ? m[1]! : null;
 }
-/** Erquy chosen on the chart, and the raid on its battery (T227). */
+/** Erquy chosen on the chart, the raid on its battery (T227), and to play it (T233). */
 function raidErquy(o: { flow: CareerFlow; lines: string[] }) {
   const there = flowLine(o.flow, choiceNumber(o.lines, /Erquy,/)!);
-  return flowLine(o.flow, choiceNumber(there.lines, /Raid the battery on the Cap d'Erquy/)!);
+  const how = flowLine(o.flow, choiceNumber(there.lines, /Raid the battery on the Cap d'Erquy/)!);
+  return flowLine(o.flow, choiceNumber(how.lines, /Play it/)!);
 }
 
 describe("the raid on Erquy from the week's morning (J3)", () => {
@@ -159,6 +160,15 @@ describe("the raid on Erquy from the week's morning (J3)", () => {
     const r = flowLine(o.flow, "2");
     expect(r.then).toEqual({ level: "raid-night", service: true });
     expect(careerStore("hale", dir).load()!.service!.pending).toMatchObject({ choice: { kind: "raid", battery: "erquy" }, night: true });
+  });
+
+  it("left to chance, the evening names the officer who led it, from the career's people (T233)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atWeek(dir);
+    const o = openCareer(careerStore("hale", dir)), ask = flowLine(o.flow, "raid erquy");
+    expect(ask.lines.join(" ")).toMatch(/Mr Ashby/);
+    expect(flowLine(o.flow, choiceNumber(ask.lines, /Leave it to chance/)!).lines.join(" ")).toMatch(/Left to chance: your first lieutenant, Mr Ashby, led/);
+    expect(careerStore("hale", dir).load()!.service!.week!.day).toBe(2);
   });
 
   it("its end comes back into the week: the evening's report, then the next morning", () => {
