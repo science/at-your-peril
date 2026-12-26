@@ -7,7 +7,7 @@ Written in the night of 2026-12-25, after the user said that the secret mission 
 - **The night is mostly standing in to the land.** In the landings and the pickup, 49 of 92 real minutes went on the passage from the start to the anchor. The errand, from the friends' light to the boat back, took 6.
 - **The exciting part takes seconds.** In the two games that sent the boat in, `next` carried the captain through most of the errand: 78 game minutes in 10 real seconds, then 78 in 9.
 - **There is seldom anything to decide.** 87 of the 104 minutes lie in 29 stretches of a minute or more in which nothing was asked, nothing went wrong and nothing ordered was finished.
-- **Build first:** the master offering, at the start, to take her in to the cove. It should cut about twenty minutes to about four. That makes the night short, not fun. The fun has to come from something that happens while the boat is away.
+- **Build first:** the master offering, at the start, to take her in to the cove. It should cut about twenty minutes to about four, once a fault it met in one seed of seven is mended. That makes the night short, not fun. The fun has to come from something that happens while the boat is away.
 - **The page is not slow.** It draws 60 frames a second at x1, x20 and x100.
 
 ## How it was measured
@@ -86,8 +86,9 @@ In the order I would build them.
 
 1. **The master offers to take her in.** At the start: "The cove bears south, sir, a little over three miles. Shall I make for it?" The captain may say yes, or sail her in themselves.
    - *Evidence:* "make for the cove" has been in the game since T93, and was not typed in any of the five games. The passage took 18, 19 and 12 minutes.
-   - *Size:* I played the second landing's seed that way, on tonight's code. It took 20 lines, nearly all `next` or `yes`, to bring her to anchor 1.8 miles off with the friends' light showing. At the captain's usual ten seconds for a `next`, that is 3 or 4 minutes. They took 22. This was one seed; the time is an estimate.
-   - *Cost:* small. The order, the pilotage and the questions on the way are built.
+   - *Size:* I played seven seeds of the landing that way on tonight's code, the second landing's among them, saying `yes` to every question and `next` otherwise. In six the friends' light was in sight 90 game minutes from the start, with her 1.6 to 2.4 miles off, after 14 to 21 lines. At the captain's usual ten seconds for a `next`, that is 3 or 4 minutes. They took 22. The time is an estimate.
+   - *Mend first:* in the seventh (seed 1) it failed. A stream of two knots set her to the eastward. The master hove her to, warned that it would carry her a mile in the hour, and left her to it. By dusk he reckoned her two and a half miles from the cove when she was over four and a half, and no light was seen. The first lieutenant does then ask to stand in closer, which I did not try. An offer that begins "shall I take her in?" must not end so: he should anchor her, or keep her up against the stream.
+   - *Cost:* small, but for that fault. The order, the pilotage and the questions on the way are built.
 2. **Something to decide while the boat is away.** The patrol lugger or the boat game, both in `the-cutter-game.md`.
    - *Evidence:* the errand is what the mission is about. It got 6 minutes of 92, and once the boat was sent the captain had nothing to decide until she was in sight again.
    - *Size:* the only one of the five that adds anything to play. The largest to build.
