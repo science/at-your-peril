@@ -1866,7 +1866,7 @@ const NEXT_AGAIN = 'I wait for your "yes", sir, to run on: she has nothing in ha
  * Run time compressed: "next" stops when an order completes, and when the order with a definite
  * end it was waiting for is done (a sequence reaching an open course); both stop on interrupts.
  */
-/** What does not stop the clock while the captain has asked to be called at a time: reminders, and the wind's reports. */
+/** What does not stop the clock while the captain has asked to be called at a time: reminders, and the wind's reports; but their light overdue does (T224: the stream carries her while she waits for it). */
 const QUIET_WHILE_CALLED = new Set(["LevelReminder", "WindShift", "WindRising", "WindFalling", "LandSighted"]);
 
 function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean, quiet?: true, till?: () => boolean): string[] {
@@ -1875,7 +1875,7 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean, qui
   s.lastReportT = s.clock.world.t;
   const world = s.clock.world;
   const until = till ?? (stopOnCompletion && objectiveInHand(world) ? () => !objectiveInHand(world) : stopOnCompletion && anchorInHand(world) ? () => !anchorInHand(world) : undefined);
-  const hush = quiet ? { quiet: (e: GameEvent) => QUIET_WHILE_CALLED.has(e.type) } : {};
+  const hush = quiet ? { quiet: (e: GameEvent) => QUIET_WHILE_CALLED.has(e.type) && !e.data?.late } : {};
   // Waiting for a boat, he is called as she is sighted again, and not only when she is alongside.
   // Weighing, he is called at each stage (T226, the user: "next" should take us to up and down): there he casts her, and makes sail.
   const call = stopOnCompletion ? { stopAt: (e: GameEvent) => (e.type === "SightedAgain" && e.data?.id === errandBoat(world)?.id) || e.type === "AnchorUpAndDown" || e.type === "AnchorAweigh" } : {};

@@ -45,7 +45,7 @@ export function closeItWords(world: World, cove: { x: number; y: number; name: s
 }
 
 /** This long past the hour of their light with nothing seen (s), she is too far off, or the cove is not where the master has it: two of its showings missed. */
-const LATE = 1500;
+export const LATE = 1500;
 
 /** What the first lieutenant makes of a light that is late (T218: anchored where it could not be seen, she waited for it all night). Null before that. */
 export function lateLight(world: World, from: number): string | null {
@@ -95,6 +95,9 @@ export function landingStep(world: World): LevelStep | null {
       remind: "There's not a boat left that will swim, sir: there's no landing tonight. Shall we stand off, and come back tomorrow? (come back tomorrow)",
     };
   }
+  // Two lights to be shown for tomorrow night, and theirs overdue: the surf is no matter now, and she may be lying where it cannot be seen (T224).
+  const owed = world.service?.tellTomorrow && !lastSeenLantern(world) ? world.lanterns?.[0] : undefined, unseen = owed && lateLight(world, owed.looked ?? owed.from);
+  if (unseen) return { aim: "Watch for the friends' light, and show them two, for tomorrow night.", remind: `No light yet from the shore, sir. The cove bears ${bearingWords(world, reckonedOf(world), cove)}: ${unseen}`, late: true };
   // The surf too rough for the boat, and his officers have said so (T178 part 2): the answer first. No reminder while the
   // question is open, for it stands at the prompt.
   if (counselUnanswered(world)) {

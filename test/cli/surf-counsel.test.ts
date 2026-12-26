@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { landingLevel, type LandingNight } from "../../src/cli/landing-level.ts";
 import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { landingStep } from "../../src/orders/landing-aims.ts";
 import { knownPoint } from "../../src/orders/dead-reckoning.ts";
@@ -101,6 +102,8 @@ describe("the officers' counsel on the 28th (T178 part 2)", () => {
     // He lies two miles off since T218: put in where she lay then, and he knowing it, she sets down on the shoal.
     Object.assign(ours(w).ship, { x: 0, y: 450 });
     knownPoint(w, 60, { kind: "fix" });
+    // Knowing her place he would now take her out again to where he means to lie (his route kept to his reckoning, T224): she lies here.
+    issueOrder(w, { kind: "heave-to" });
     expect(until("setting-down", 20), heard.join("\n")).toBe("setting-down");
     expect(ours(w).ship.aground).toBeFalsy();
     execute(s, "yes");

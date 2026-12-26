@@ -177,5 +177,5 @@ export function stepLevelOrders(world: World): GameEvent[] {
   if (world.t - since < Math.min(REMIND_MOST, (lo.toward && !step.late ? REMIND_AFTER_STEERED : REMIND_AFTER) * 2 ** (lo.reminded ?? 0))) return [];
   lo.remindedAt = world.t;
   lo.reminded = (lo.reminded ?? 0) + 1;
-  return [{ t: world.t, type: "LevelReminder", significance: 2, data: { level: lo.id, words: step.remind } }];
+  return [{ t: world.t, type: "LevelReminder", significance: 2, data: { level: lo.id, words: step.remind, ...(step.late ? { late: true } : {}) } }];
 }

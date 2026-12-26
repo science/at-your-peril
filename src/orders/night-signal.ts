@@ -9,7 +9,7 @@ import { LANTERN_RANGE } from "./clarity.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { ofKind } from "./findings.ts";
 import { onErrand } from "./landing.ts";
-import { lyingOff } from "./landing-aims.ts";
+import { LATE, lyingOff } from "./landing-aims.ts";
 import { lastSeenLantern, showLight } from "./lanterns.ts";
 import { landingToMake, leaveForTonight } from "./surf-counsel.ts";
 import { tackleOf } from "./anchors.ts";
@@ -32,8 +32,11 @@ export function owedWord(world: World): boolean {
 export function offerToSignal(world: World): boolean {
   const o = world.officers;
   if (!owedWord(world) || !o.enabled || o.silenced.includes("no-word-ashore")) return false;
-  const l = world.lanterns![0]!, h = eveningHour(l.from);
-  const facts: Record<string, string> = lastSeenLantern(world) ? { seen: "yes" } : world.t < l.from ? { due: `${h.hour} ${h.part}` } : {};
+  const l = world.lanterns![0]!, seen = lastSeenLantern(world);
+  // He has lain here for it already, and it is overdue: told again to leave the night he does not ask to lie here for it once more (T224).
+  if (world.service!.tellTomorrow && !seen && world.t >= l.from + LATE) { world.service!.unsignalled = true; return false; }
+  const h = eveningHour(l.from);
+  const facts: Record<string, string> = seen ? { seen: "yes" } : world.t < l.from ? { due: `${h.hour} ${h.part}` } : {};
   o.inquiry = { ...ofKind("no-word-ashore"), facts, proposal: { kind: "tell-tomorrow" }, at: world.t, matter: "our friends on the beach", offered: true };
   return true;
 }
