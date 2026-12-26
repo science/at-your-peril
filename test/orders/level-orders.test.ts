@@ -51,6 +51,19 @@ describe("the first lieutenant's reminder", () => {
     expect(reminders(run(w, REMIND_AFTER - 60))).toEqual([]);
   });
 
+  it("come up with where she thinks the cove is and their light late, he does not wait the hour: she may be lying off the wrong shore (T224)", async () => {
+    const w = landingLevel(6);
+    w.lanterns![0]!.from = w.t - 2 * 3600; // two hours late, and never to be seen from here
+    ours(w).ship.y += 12 * 1852;
+    ours(w).lights = "darkened";
+    const { issueOrder } = await import("../../src/orders/orders.ts");
+    issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
+    run(w, 60);
+    issueOrder(w, { kind: "heave-to" });
+    const said = reminders(run(w, REMIND_AFTER + 60));
+    expect(said.map((e) => describeEvent(e, w))).toEqual([expect.stringMatching(/No light yet from the shore, sir/)]);
+  });
+
   it("waits while she makes for a place by the captain's order", async () => {
     const { issueOrder } = await import("../../src/orders/orders.ts");
     const w = landingLevel(6);

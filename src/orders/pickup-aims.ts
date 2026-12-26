@@ -53,7 +53,8 @@ export function pickupStep(world: World): LevelStep | null {
   if (lastSeenLantern(world)) return { aim: "Answer their light, then send in for them.", remind: answerReminder(world) };
   const where = bearingWords(world, reckonedOf(world), cove);
   if (lantern && world.t >= lantern.from) {
-    return { aim: "Lie off the cove, darkened, and watch for their light.", remind: `No light yet from the shore, sir. The cove bears ${where}: ${lateLight(world, lantern.from) ?? `we should lie within a mile or two of it, darkened, and keep a sharp lookout.${closeItWords(world, cove)}`}` };
+    const late = lateLight(world, lantern.from);
+    return { aim: "Lie off the cove, darkened, and watch for their light.", remind: `No light yet from the shore, sir. The cove bears ${where}: ${late ?? `we should lie within a mile or two of it, darkened, and keep a sharp lookout.${closeItWords(world, cove)}`}`, ...(late ? { late: true as const } : {}) };
   }
   if (lyingOff(world, cove)) return { aim: "Lie off the cove, darkened, until eight in the evening, and watch for their light." };
   return { aim: "Close the cove, darkened, by eight in the evening, when their light should show.", remind: `The cove bears ${where}, sir. We should be off it, darkened, by eight o'clock, when their light should show.${closeItWords(world, cove)}` };

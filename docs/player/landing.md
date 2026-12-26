@@ -153,7 +153,7 @@ A way to play it:
    it has carried you. He finds it once he has something that stands still to judge by: the land in sight, a light on the shore,
    the lead on the bottom while she lies still, or her own anchor. Then he says so ("There's a stream setting us to the
    eastward, sir, about a knot and a half"), allows for it, and says when it has turned. `how is the tide setting?` has what he knows.
-   Hove to you go with it, a mile or more in an hour; to wait in one place, come to an anchor. If their light is late and you can lie
+   Hove to you go with it, a mile or more in an hour; to wait in one place, come to an anchor. Beating against it under topsails you may gain nothing, and the master says so: `make all plain sail`, or wait for the tide to turn. If their light is late and you can lie
    no closer, the first lieutenant offers to look for it along the shore.
 3. At half past five, or soon after you come within sight of it, the officer of the watch reports the light on the shore and counts its flashes. If
    it shows three, `answer with one light`. A lantern over the side carries about two and a half miles

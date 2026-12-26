@@ -112,7 +112,8 @@ export function landingStep(world: World): LevelStep | null {
   if (lastSeenLantern(world)) return { aim: "Answer the friends' light, then land the passengers.", remind: answerReminder(world) };
   const where = bearingWords(world, reckonedOf(world), cove), light = eveningHour(lantern?.from ?? 12 * 3600), when = `${light.hour} ${light.part}`;
   if (lantern && world.t >= lantern.from) {
-    return { aim: "Lie off the cove, darkened, and watch for the friends' light.", remind: `No light yet from the shore, sir. The cove bears ${where}: ${lateLight(world, lantern.looked ?? lantern.from) ?? `we should lie within a mile or two of it, darkened, and keep a sharp lookout.${closeItWords(world, cove)}`}` };
+    const late = lateLight(world, lantern.looked ?? lantern.from);
+    return { aim: "Lie off the cove, darkened, and watch for the friends' light.", remind: `No light yet from the shore, sir. The cove bears ${where}: ${late ?? `we should lie within a mile or two of it, darkened, and keep a sharp lookout.${closeItWords(world, cove)}`}`, ...(late ? { late: true as const } : {}) };
   }
   // Lying off already, darkened and within two miles by the reckoning: nothing to remind him of until the light is due.
   if (lyingOff(world, cove)) {

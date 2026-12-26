@@ -112,7 +112,7 @@ describe("making for the cove by his reckoning", () => {
     delete w.reckoned;
     delete w.landWatch;
     w.visibility = { clear: 300 }; // nothing seen of the land: he has only what he knows
-    if (known) { const s = streamAt(w, ours(w).ship); w.tideSet = { known: { t: w.t, east: s.east, north: s.north, by: "land" } }; }
+    if (known) { const s = streamAt(w, ours(w).ship); w.tideSet = { known: { t: w.t, east: s.east, north: s.north, by: "land", part: 1 } }; }
     issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
     for (let i = 0; i < HOUR && !stepWorld(w).some((e) => e.type === "Sounding"); i++); // till the lead begins to tell him more
     return ours(w).ship.x - reckonedOf(w).x;
@@ -174,6 +174,28 @@ describe("hove to in a stream he knows of", () => {
     hove(a);
     ours(a).crew.moored = true;
     expect(watch(a, 5, nothing)).toEqual([]);
+  });
+});
+
+describe("a look taken near slack water", () => {
+  it("tells him what runs now, and does not swell the next tide: that he reckons by what he saw when it ran hard", () => {
+    const w = at(8 * HOUR); // four o'clock, two hours before high water by his tables: the flood running hard
+    const land = (x: World) => { x.landWatch = { ...(x.landWatch ?? {}), lastSeen: x.t } as World["landWatch"]; };
+    watch(w, 30, land);
+    const hard = Math.abs(east(setAllowed(w)));
+    expect(hard).toBeGreaterThan(1);
+    // Brought up a little after five: his tables have the tide all but made, and the stream, which lags them, runs a knot yet.
+    w.t = 9.1 * HOUR;
+    delete w.landWatch;
+    ours(w).anchors = [{ id: "best-bower", where: "down", bitten: true }] as never;
+    watch(w, 10, () => {}, true);
+    expect(w.tideSet!.known!.by).toBe("anchor");
+    expect(east(setAllowed(w))).toBeCloseTo(east(streamAt(w, ours(w).ship)), 0);
+    // The strength of the ebb, nine to ten, runs a knot and a half. He had made it near three.
+    let most = 0;
+    for (let t = 11 * HOUR; t < 16 * HOUR; t += 600) most = Math.max(most, -east(setAllowed(w, t)));
+    expect(most).toBeGreaterThan(1.1);
+    expect(most).toBeLessThan(2);
   });
 });
 

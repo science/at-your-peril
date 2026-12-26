@@ -53,6 +53,8 @@ export interface LevelOrders {
 export interface LevelStep {
   aim: string;
   remind?: string;
+  /** Their light is overdue and the ship under no order to close the place: never put off to the hour, for the stream carries her while he waits (T224). */
+  late?: true;
 }
 
 /** Each level's step function, by its id: one line each. */
@@ -172,7 +174,7 @@ export function stepLevelOrders(world: World): GameEvent[] {
   }
   const since = Math.max(lo.quietSince ?? world.t, lo.remindedAt ?? -Infinity);
   // The same step again: twice as long each time, to two hours (T218: twenty-two times in one night).
-  if (world.t - since < Math.min(REMIND_MOST, (lo.toward ? REMIND_AFTER_STEERED : REMIND_AFTER) * 2 ** (lo.reminded ?? 0))) return [];
+  if (world.t - since < Math.min(REMIND_MOST, (lo.toward && !step.late ? REMIND_AFTER_STEERED : REMIND_AFTER) * 2 ** (lo.reminded ?? 0))) return [];
   lo.remindedAt = world.t;
   lo.reminded = (lo.reminded ?? 0) + 1;
   return [{ t: world.t, type: "LevelReminder", significance: 2, data: { level: lo.id, words: step.remind } }];

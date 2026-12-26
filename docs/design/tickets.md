@@ -3009,7 +3009,7 @@ The user, playing the landing on the deck page. The page's drawing only: nothing
 
 The user chose: "Realistic (Recommended): Runs along the shore, strongest at mid-tide, slack near high and low water, weaker close in. It swings you at anchor, pushes the cutter sideways, and puts the master's reckoning out. Renouf knows it; without him you find out."
 
-- **Built 2026-12-25:** the stream, the master finding it and allowing for it, his doubt made honest, the boat's officer laying off for it, the search along the shore for a light that is late, "how is the tide setting?" (handoff log, "T224").
+- **Built 2026-12-25:** the stream, the master finding it and allowing for it, his doubt made honest, the boat's officer laying off for it, the search along the shore for a light that is late, his word that she gains nothing beating against it, "how is the tide setting?" (handoff log, "T224").
 - **Left for Renouf's session:** what he says of it at sea, and giving the master his knowledge.
 - **Found, not mended:** the officers' counsel on the pickup's surf is given when she comes within two miles by daylight, by the surf there is then, three hours and more before the boat could go. In one run (night 8, seed 1, before the mends) that sent a captain home from a night that was fit by eight.
 

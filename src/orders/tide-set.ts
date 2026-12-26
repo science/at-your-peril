@@ -35,12 +35,14 @@ import { ours, seedFor, type World } from "./world.ts";
 export type Means = "anchor" | "land" | "light" | "lead";
 
 /** A stream as the master found it: when, and its set (m/s, as he judged it). */
-export interface SetKnown { t: number; east: number; north: number; by: Means }
+export interface SetKnown { t: number; east: number; north: number; by: Means; /** The tide ran as hard then, by his tables, as this share of its hardest that tide. */ part: number }
 
 export interface SetWatch {
   /** The look in hand: since when, by what, and what the water has carried her in it, with what he allowed (m). */
   look?: { since: number; by: Means; east: number; north: number; allowedEast: number; allowedNorth: number };
   known?: SetKnown;
+  /** The last he found with the tide running hard: what he reckons the next by. */
+  strong?: SetKnown;
   /** How far she lay from where he reckoned her at the last step (m): the measure of his error, kept to lay his course by it. */
   off?: Pt;
   /** He has said that she will not lie where she is hove to. */
@@ -70,8 +72,14 @@ const OUT: Record<Means, { rate: number; deg: number }> = {
 };
 /** Less than this is not worth the captain's ear (kn): ESTIMATE. */
 export const SET_WORTH_TELLING = 0.5;
-/** Found near slack water, a set tells little of the next: under this share of a spring tide's rate he does not scale it. */
-const SLACK_RUN = 0.3;
+/**
+ * Found near slack water, a set tells little of the next tide, for the stream lags the rise and he does not know by how much:
+ * a knot yet running as his tables have the tide all but made would be three on the ebb. Under this share of that tide's
+ * hardest he reckons the next by what he found when it ran hard. ESTIMATE.
+ */
+const RUNS_HARD = 0.7;
+/** Half a tide (s), over which he looks in his tables for its hardest. */
+const HALF_TIDE = 6.2 * 3600;
 /** Nor holds it as found for longer than this (s). */
 const HOLDS = 3600;
 /** With little way she lies over her lead (kn). */
@@ -90,10 +98,20 @@ export function setAllowed(world: World, t: number = world.t): Current {
   if (!world.coast.streamsUncharted) return streamByDirections(world, reckonedOf(world), t);
   const k = world.tideSet?.known;
   if (!k) return { east: 0, north: 0 };
-  const at = reckonedOf(world), then = tideRun(world, at, k.t);
-  if (Math.abs(then) < SLACK_RUN) return t - k.t <= HOLDS ? { east: k.east, north: k.north } : { east: 0, north: 0 };
-  const share = tideRun(world, at, t) / then;
-  return { east: k.east * share, north: k.north * share };
+  // As he found it, for the hour after; then scaled by the tables, from the last he found with the tide running hard.
+  const from = k.part >= RUNS_HARD ? k : world.tideSet?.strong;
+  if (from !== k && t - k.t <= HOLDS) return { east: k.east, north: k.north };
+  if (!from) return { east: 0, north: 0 };
+  const at = reckonedOf(world), share = tideRun(world, at, t) / tideRun(world, at, from.t);
+  return { east: from.east * share, north: from.north * share };
+}
+
+/** How hard the tide runs by his tables at a time, as a share of its hardest within half a tide either way. */
+function partOf(world: World, t: number): number {
+  const at = reckonedOf(world);
+  let most = 0;
+  for (let s = -HALF_TIDE; s <= HALF_TIDE; s += 1200) most = Math.max(most, Math.abs(tideRun(world, at, t + s)));
+  return most > 0 ? Math.abs(tideRun(world, at, t)) / most : 0;
 }
 
 /** What she has by her now that stands still, or null. */
@@ -133,7 +151,9 @@ export function watchTheSet(world: World, dt: number): GameEvent[] {
   // What it carried her while he looked goes into the reckoning now; at anchor it carried her nowhere.
   if (by !== "anchor") shiftReckoned(world, found.east * lasted - l.allowedEast, found.north * lasted - l.allowedNorth);
   setLearned(world, l.since);
-  w.known = { t: world.t - lasted / 2, east: found.east, north: found.north, by };
+  const when = world.t - lasted / 2;
+  w.known = { t: when, east: found.east, north: found.north, by, part: partOf(world, when) };
+  if (w.known.part >= RUNS_HARD) w.strong = w.known;
   if (knots(found) >= SET_WORTH_TELLING) w.first ??= toward(found);
   delete w.look;
   return [...said, ...told(world, w, found, by)];
