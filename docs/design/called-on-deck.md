@@ -7,7 +7,7 @@
 
     npm start called-on-deck
 
-It is started by name and is not in the level menu. `orders` in the game reads the orders again. `--seed N` plays the same day again; seed 47 is a good one.
+It is started by name and is not in the level menu. `orders` in the game reads the orders again. `--seed N` plays the same day again; seed 2 is the one to begin with: they come on and fight, and on it every plan of the script but running away and doing nothing took a vessel or drove one ashore. Seed 47 is a slower day.
 
 ## What it is
 
@@ -65,12 +65,14 @@ French colours with time gained on 6 days, French colours alone on 4 and followi
 
 ## Played by hand
 
-Four games with `play.ts`, reading only what is said on deck. But I had written the French captains, so I knew how they think. One was played through to its closing words, and that was on an earlier version.
+Six games with `play.ts`, reading only what is said on deck. But I had written the French captains, so I knew how they think. The first three were on earlier versions. The last two were played to their closing words.
 
 - **Seed 21.** Followed the master's advice, looking slack. They came five miles, and I held on too long: they put about, and I had nothing. It was thirty-eight minutes of waiting. The day now begins with them a mile and a half off and not two and a half, and the officers say how near they are.
 - **Seed 34.** French colours, and the people below. The brig made her signal and stopped nine cables off, and I felt the minutes go. When I hoisted our own they ran, and I followed them in under the Roselier. The day was then declared over while I was still engaging; that is mended.
-- **Seed 47.** The best. Drew them off, turned when the pilot called a shoal, was raked by the brig while I fought the lugger, saw the brig's fore course catch fire, and took the lugger with one man wounded. After it there was half an hour with nothing to do. The day now ends sooner when there is nothing left to catch.
+- **Seed 47, looking like a slack ship.** The best. Drew them off, turned when the pilot called a shoal, was raked by the brig while I fought the lugger, saw the brig's fore course catch fire, and took the lugger with one man wounded. After it there was half an hour with nothing to do. The day now ends sooner when there is nothing left to catch.
 - **Seed 62**, on the last version but for wording. French colours again; they ran, and parted, and I had to choose one. A half-hour's beat to windward after the brig followed. I stopped as she got in under the guns.
+- **Seed 47 again, as the master advised and nothing more.** I held on for five miles, as I had at seed 21, and they went home. An empty morning, 58 minutes long. It showed a fault: the day was declared over while the pilot had only turned her from the chase for a shoal. That is mended, with a test, and the measure run again: the figures above did not move, but for a minute or so in the length of one plan.
+- **Seed 2.** I turned on the brig as soon as she cleared for action, never changed my mark, and said yes to every officer. Forty-two minutes, both of them on me, raked across the stern, 23 men killed and wounded, and all three got home. The officer of the watch had told me at the eleventh minute that the lugger was the one to go for, and I had not listened. It was the most exciting of the six and I would play it again.
 
 I looked at the pictures of seed 47 from the deck and in the god view. The god view shows it all. From the deck, at the one moment I looked, the captain faces his own forecastle: the French are only labels at the edge until he turns his head.
 
@@ -88,7 +90,8 @@ What still drags:
 1. **A careful captain goes home whatever is done.** On 9 of the 16 days the leader was a careful man. Drawing them off gained nothing on 10 days of the 16; following the brig in gained something on 12. So there is an answer to him, at the cost of a battery's fire. But a player who does not find it has a thin morning.
 2. **Beating up after a brig that is going home** can take half an hour with nothing to say but `next`.
 3. **The guns in a fresh breeze.** Under all sail, the first lieutenant says the lee ports are under, then that the guns are run out, then that the ports are under, every minute. It is an old fault of every level (and he says "One guns"). I left it, since mending it changes the other levels.
-4. **"The lugger" is asked about each time:** the Bergeronnette, or the chasse-marée? Their names are understood at once.
+4. **The master's warnings in a close fight.** With two of them about her, he asks every minute whether to alter course so as not to be raked. Each is right, but it is a great many yeses. It is the same in every fight in the game.
+5. **"The lugger" is asked about each time:** the Bergeronnette, or the chasse-marée? Their names are understood at once.
 
 ## Stand-ins, and what I chose
 

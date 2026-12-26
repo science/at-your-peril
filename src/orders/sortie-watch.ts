@@ -184,8 +184,8 @@ function ends(world: World, theirs: string[], tell: Tell, out: GameEvent[]): voi
   const waiting = c.vessels.some((x) => x.state === "struck" && rangeTo(shipOf(world, x.id)!.ship, me.ship) < LEFT + NAUTICAL_MILE);
   const near = Math.min(...theirs.map((id) => rangeTo(shipOf(world, id)!.ship, me.ship)), Infinity);
   const allIn = theirs.every((id) => sortieShip(world, id)!.in);
-  // The captain after one of them and not left behind, the day is not over.
-  const o = me.order?.status === "active" ? me.order.spec : undefined, after = near <= LEFT && !!o && "target" in o && theirs.includes(String(o.target));
+  // The captain after one of them and not left behind, the day is not over; nor while the pilot has turned her from it for a shoal.
+  const o = s.ground?.spec ?? (me.order?.status === "active" ? me.order.spec : undefined), after = near <= LEFT && !!o && "target" in o && theirs.includes(String(o.target));
   if (s.mood === "home" && allIn && !waiting) {
     if (w.done === undefined) { w.done = world.t; if (!w.doneTold) tell("first-lieutenant", 3, { what: "all-in", left: theirs.length, stop: true }); w.doneTold = true; return; }
     if (after) return;

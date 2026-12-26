@@ -85,4 +85,18 @@ describe("the three of them", () => {
       for (let i = 0; i < 90 && !w.convoy!.ended; i++) { runOn(w, 60); for (const s of w.sortie!.ships) if (s.beaching === undefined) expect(shipOf(w, s.id)!.ship.aground, `${s.id} at seed ${seed}, ${w.t}`).toBeFalsy(); }
     }
   });
+  test("the day is not over while the pilot has only turned her from the chase for a shoal", () => {
+    const w = calledOnDeckLevel(1, WEST), s = w.sortie!, home = refugeOf(s, "roselier")!, me = ours(w);
+    s.mood = "home"; s.since = w.t - 9000; s.again = 1;
+    for (const x of s.ships) { x.in = true; Object.assign(shipOf(w, x.id)!.ship, { x: home.x, y: home.y, u: 0 }); }
+    Object.assign(me.ship, { x: home.x + 1.5 * NAUTICAL_MILE, y: home.y + 500 });
+    s.watch.done = w.t - 9000; s.watch.doneTold = true;
+    issueOrder(w, { kind: "steer", heading: 90 });
+    s.ground = { spec: { kind: "chase", target: "bergeronnette", name: "Bergeronnette", how: "pursue" }, own: me.order!.id, heading: 90, since: w.t };
+    runOn(w, 20);
+    expect(w.convoy!.ended).toBeNull();
+    issueOrder(w, { kind: "steer", heading: 60 }); // the captain has given her another course: he is after nobody
+    runOn(w, 20);
+    expect(w.convoy!.ended).toBeTruthy();
+  });
 });
