@@ -2963,6 +2963,11 @@ A raid left to chance in force 6 sends nobody, for no boat could land. Cutting o
 
 `./scripts/test.sh typecheck` does not read `tools/scene`, which has three older errors of typing. With TypeScript 7 it costs about a second. *Done, 2026-12-25.*
 
+### T240. The false lights, by themselves, to learn whether they are fun (the overnight review's question 2, 2026-12-26)
+
+Step 1 of mission 3 (`mission-3-sketch.md`, beat 6). **Built 2026-12-26 as a prototype,** `npm start false-lights`, in no menu and no career: `the-false-lights.md` has the rules, the measures, five nights played by hand and an honest account. The builder's judgement: fun for the first
+hour, flat after about seven o'clock. *Waits on the user's play,* and on the six questions at the end of the note.
+
 ### T238. The other batteries of the bay, to be played (the user's playtest, 2026-12-25)
 
 Only Erquy's can be played by hand; Fort-la-Latte, the Roselier, Bréhat and Saint-Quay are left to chance, and the game now says so. Each wants its ground, its battery and a way in. To be weighed after the cutter game is judged, for a landing taken in by hand

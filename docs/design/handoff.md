@@ -31,6 +31,18 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
 
 Not mended: Renouf pencils the same rocks each night, and "No fix since we lost Jersey" is said on a second night too.
 
+- **Built 2026-12-26 (the false lights, a prototype; `the-false-lights.md`, T240):** the level `false-lights`, started by name; not in the menu, not in the career. Everything
+  is behind `World.nightFleet`, which only `src/cli/false-lights-level.ts` sets.
+  **The fleet.** `src/orders/night-fleet.ts`: a commander of kind `night-ship` (`commandNightShip`), his belief of where his admiral is (`flag`), what he makes of a signal (`judge`, `ended`), and the signals themselves
+  (`makeSignal`, `stepSignals`). What is true of a signal's maker is kept for the measure alone, but for one seen made within four cables.
+  **The corvette.** `src/orders/night-hunter.ts`, kind `night-hunter`: enforcing, speaking, hunting, searching, chasing, hailing. In a fight `createCaptain` has her and her own mind waits in `Vessel.nightHunter` (`watchTheFight` gives her back).
+  **Our side.** `night-signals.ts`: `counterfeit`, `addGuns`, `caskOver`, and the master working her in between (`keepBetween`, `stepBetween`; any order for the helm ends it, `endsBetween` in `orders.ts`). `night-fleet-watch.ts`: the slate and what a number is learned to mean
+  (`sumUp`), who would be taken in (`wouldBelieve`), the corvette as seen, the end and its tally. Every line is one event, `FleetNight`, its words in `src/present/fleet-night-words.ts`; the answers to orders in `src/cli/night-signal-answers.ts`. One deck intent, `night-signal`, queued for Jev.
+  In that level the book's own Sighted and LostToSight are not told (`toldByNight`), "next" runs on past a course steadied on or sail set, and the first lieutenant does not offer to beat the retreat.
+  **Measured** by `npx tsx scripts/false-lights.ts [plan...] [--seeds 1-16] [-v]`, about 15 seconds a night; the step by `./scripts/test.sh bench false-lights`, about four times ordinary play.
+  **Found:** the class plan named "reefed topsails" sets the courses too, and drives a ship faster than "topsails"; for easy sail use "close-reefed topsails". A `FleetNight` event that is not to stop the clock must be of significance 1, or "next" stops for it.
+  A vessel given to `createCaptain` in a fight must be at quarters already, or she fires nothing for ten minutes.
+  Tests: `test/orders/night-fleet.test.ts`, `test/cli/false-lights-demo.test.ts`.
 - **Built 2026-12-26 (the patrol lugger, a prototype; `the-patrol-lugger.md`):** the level `landing-patrol`, started by name; not in the
   menu, not in the career. Everything is behind `World.patrol` and `World.closeSight`, which only that level sets: with neither, nothing
   is changed (golden check).

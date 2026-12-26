@@ -210,6 +210,8 @@ entry there, and here change only the line it changes.
   seen leaving the guns, boarders who will not cross.
 - **A prototype, 2026-12-26, the patrol lugger** (`the-patrol-lugger.md`): `npm start landing-patrol`, by name only: the landing with an armed
   lugger beating along the shore by night. Not in the career; the user decides.
+- **A prototype, 2026-12-26, the false lights** (`the-false-lights.md`, T240): `npm start false-lights`, by name only: a French fleet by night whose signals the
+  captain learns and counterfeits (mission 3's step 1). Not in the career; the user decides. Its plans: `npx tsx scripts/false-lights.ts`.
 - **Built 2026-12-22, the new naval view, by request only** (`the-naval-view.md`, T183, T194; the user: "can go to main"): the deck page drawn anew at
   `/deck/?view=new` (`&quality=low` for a weaker card; `tools/deck/src/fine/`): sky, sea, ship, people, smoke, harm and sound. The page's alone, nothing in the game changes;
   today's view is the default until the user says otherwise. `stepMan` in `figures.ts` is shared by both views.

@@ -10,6 +10,13 @@ settled questions.
 - **What he sees in the night proves nothing.** The sign is drawn by whether the boats have been seen, and its words are the same either way.
 - **The tide decides more than anybody's courage** (decided here): in a harbour that dries she cannot be moved at low water, and the master says so beforehand.
 - **Of a plan with two parts the captain has settled the first** (the same diary): the second is offered when the first is done.
+## 2026-12-26 (the false lights, a prototype; `the-false-lights.md`)
+
+- **A level of its own, and nothing in the career, until the user has played it** (the brief). It is behind one field of the world that only it sets.
+- **The officers tell what is seen, and never what is so.** The midshipman reads a number only from ships that altered with no other signal near it, never gives two numbers one meaning, and says so when he cannot tell which of two signals they are at. An early version learned a false number, which is false information from the captain's own people.
+- **The moon is the next night's** (decided here): the true one rises at twenty-five past six and would end it in half an hour.
+- **The fleet carries close-reefed topsails** (decided here, an estimate). Under more, the brig could hardly gain on it. The French captains' doubts and the corvette's hunting were not set toward any result; what was changed after measuring is listed in the note.
+- **The corvette comes alone.** It leaves the reckless plan safer than it should be; a frigate coming to the sound of a fight is a question for the user.
 
 ## 2026-12-26 (the patrol lugger, a prototype; `the-patrol-lugger.md`)
 
