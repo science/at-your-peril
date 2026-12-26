@@ -28,7 +28,7 @@ land, or goes out; and whether the round is due. Never whose they are. Of the bo
 
 **What he can do:** leave her; show one light, and she comes off with whoever is still in her; send the jolly boat along the shore to draw them away with a blue light and muskets; or show three lights, lie close.
 
-**What follows from the world:** one passenger over the bow every three minutes; each then has the sand to cross, 350 metres of it by half past eight, and is not safe till he is off it. The boat's officer lies
+**What follows from the world:** one passenger over the bow every three minutes; each then has the sand to cross, 144 metres of it at seven and 312 at nine, and is not safe till he is off it. The boat's officer lies
 close for any lantern near him, and shoves off if men come down (`src/orders/cliff-boat.ts`). The boat is seen by the game's one rule of sight. A company that sees her runs at her and fires. If nobody was landed the friends show their light again,
 unless soldiers have driven them off: so the light, or its absence, is news of the beach.
 
@@ -55,7 +55,10 @@ Eight plans over the same 24 nights (`npx tsx scripts/cliff-plans.ts --seeds 1-2
 **But the best plan of all is made before that: wait before sending her.** It costs nothing in this level but an hour of the clock, and it takes most of the danger away. It is not always right (it lost seeds 2 and 22, which a prompt captain won), but it is the plan that I would follow. I have not changed anything to
 prevent it. A cause that would do it honestly: soldiers come because somebody has *seen the friends' light*, so each showing that goes unanswered should add to the chance of them. At present the chance is the same however long it shows. That is a question for the user, below.
 
-**Drawing them off is too cheap here,** because this level does not count what a roused coast costs.
+**What waiting costs already.** The ebb is in the level and reaches it: a passenger put ashore at eight is off the sand in seven minutes, at nine in nearly nine, at midnight in nearly thirteen; and the boat, dried by it, is hauled down. An hour's wait therefore adds about two minutes to each passenger's danger, which is
+too little to outweigh what it avoids. After midnight the flood shortens the walk again. **What does not reach it:** the friends' light shows every ten minutes until it is answered, and nobody ashore counts how often. That cost would be a true one, and it is missing.
+
+**Drawing them off is too cheap here,** because this level does not count what a roused coast costs. The career has the means: the week keeps each district's alarm (`src/exercise/week-attention.ts`), and noise at Erquy, the cove's own district, counts against the pickup. If the level joined mission 2, that would be the price. It is not built.
 
 ## Played by hand
 

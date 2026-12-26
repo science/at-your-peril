@@ -36,6 +36,6 @@ Remember which way the last one went, and when.
 
 A light shown toward the beach may be seen from the cliff too. The round takes it for a fisherman's half the time, and goes down to look the other half.
 
-A passenger put ashore is not safe at once: there is the sand to cross, a furlong at seven o'clock and more every hour as the tide goes out. The first lieutenant tells you how long it will take.
+A passenger put ashore is not safe at once: there is the sand to cross, a hundred and fifty yards at seven o'clock and more every hour as the tide goes out, until about midnight. The first lieutenant tells you how long it will take.
 
 When it is over a letter from Jersey tells you who was on the cliff that night, and what became of your passengers.
