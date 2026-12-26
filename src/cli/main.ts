@@ -292,6 +292,8 @@ async function main(argv: string[]): Promise<void> {
       // A career level quit: the attempt counted, then the career's next step (the scenes, or the choice to play again or skip).
       const after = keeper?.quit();
       if (after === "written" || after === "counted") { if (!(await toCareer([""]))) showMenu(); }
+      // A day of the week left unfinished: the career asks what he will do, and does not end there (T229).
+      else if (after === "not-counted" && keeper?.service && (session.meta.scenario ?? "").startsWith("raid")) { if (!(await toCareer([""]))) showMenu(); }
       else if (after === "not-counted" && keeper?.service) showMenu(["", "(The night was left unfinished: the career waits at it.)", ""]);
       else showMenu(after === "not-counted" ? ["", "(Not counted as an attempt on the career: the day was not done, and less than half an hour of it was played.)", ""] : [""]);
     } else if (out.length) print(out, true);

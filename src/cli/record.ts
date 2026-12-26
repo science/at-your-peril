@@ -3,6 +3,7 @@
  * deterministic, so replaying the commands at their times reproduces the game exactly. Written
  * by `record <file>` in the REPL, replayed by `npm start -- --replay <file>`.
  */
+import type { CoveNight } from "../exercise/career.ts";
 import type { RaidDay } from "./raid-level.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
 import type { CoveDay } from "./landing-level.ts";
@@ -39,6 +40,8 @@ export interface CommandLogHeader {
   night?: number;
   /** When the landing's boat went in, as the career chose in the council (T170), when it was the middle watch. */
   hour?: "flood" | "middle-watch";
+  /** What the career brought to the cove (T225): the beach watched, the nephew dead. */
+  cove?: CoveNight;
   /** The marines lent for a raid played from the career (mission-2-joined.md, J3). */
   marines?: number;
   /** The anchorage played from the career's week (J4): the day's blow, and no stranger. */

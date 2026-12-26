@@ -6,6 +6,7 @@
  * The signal of the period: Biville, 1803 (docs/references/particular-service.md, section 3).
  */
 import { norm180 } from "../core/angles.ts";
+import { placeByBearing } from "./dead-reckoning.ts";
 import { LANTERN_RANGE, lightClarity, lightNow, POSTS, eyeOf } from "./clarity.ts";
 import { lightsShow } from "../weather/light.ts";
 import { hiddenHeight } from "../core/horizon.ts";
@@ -108,9 +109,16 @@ export function watchLanterns(world: World): GameEvent[] {
     w.at = world.t;
     const rel = norm180(w.bearing - ours(world).ship.heading);
     events.push({ t: world.t, type: "ShoreLight", significance: again ? 1 : 2, data: { id: l.id, flashes: w.seen, rel, again } });
+    // Their signal read whole, it is the cove and no other place: the master puts her on its bearing (T226).
+    const placed = l.party && w.seen === l.flashes ? placeByBearing(world, l, "light", LANTERN_RANGE) : null;
+    if (placed) events.push(placed);
   }
   return events;
 }
+
+/** The code: this many lights toward the shore. */
+export const NOT_TONIGHT = 2;
+export const toldTomorrow = (world: World): boolean => (world.lanterns ?? []).some((l) => l.answer === NOT_TONIGHT);
 
 /** The lantern our watch last saw, or null if none has been seen. */
 export function lastSeenLantern(world: World): Lantern | null {

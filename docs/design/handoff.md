@@ -620,12 +620,21 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T229, T230: the raid given up, the master's sail, "proceed 1.8 miles" (2026-12-25, scenes-16 worktree)
+
+- **`leaveRaid`, `mayLeaveRaid`** (`orders/raid-ashore.ts`): the level over as `left` by the captain's word. `Session.raidLeft` is the question asked once. The career's stage `unfinished` (`career-flow.ts`) asks what to do with a raid left.
+- **`withinStress`** (`orders/judgement.ts`): the master's judgement under a lower limit of strain. `shiftSail` uses it, with `carrying.eased` after a complaint. `recommendSail` itself is as it was: his advice, keeping station and par are not touched.
+- **The raid's sea** in the career is `windSea` with `COVE_FETCH`, as the pickup's.
+
 ### T225, T226: the two lights, "next" with work in hand, the night's work done (2026-12-25, scenes-16 worktree)
 
 - **`src/orders/night-signal.ts`** holds the two lights: `tellPlan` (the plan of the night, once, when she lies quiet off the cove before the light), `offerToSignal` (his question, kind `no-word-ashore`, when the landing is to be put off
   and nothing has been shown), `tellTomorrow` and `watchTomorrow` (the lights shown when theirs is next seen, and then the night left). `service.unsignalled` says nobody told them; nothing reads it yet.
 - **"Next"** (`src/cli/session.ts`): `anchorInHand` is any work at an anchor that ends of itself. It stops at `AnchorUpAndDown` and `AnchorAweigh`, then runs until the anchor is catted.
 - **Two names near each other in `session.ts`:** `errandDone` (landed, or taken off) and `nightDone` (over however it went, no boat away, afloat).
+- **The cost of no word:** `leftWaiting` (`exercise/service.ts`) writes it to the career; `coveNightOf` (`career.ts`) gives what the career brings to a night at the cove (`CoveNight`: `watched`, `nephewKilled`), carried to the level and
+  kept in a log's header as the hour is (`cove`). The pilot (T219) can go the same way. `soldiersComeDown` (`orders/landing.ts`) plays it, by the seed and not the world's chances.
+- **One bearing:** `placeByBearing` (`dead-reckoning.ts`), called by the lanterns' watch and by the quarter-hourly fix when no two marks will cross; event `PlacedByBearing`.
 - **A trap for tests:** a test that moves the ship by hand must move `world.reckoned` too. `knownPoint` alone does not, and the officers go by the master's reckoning.
 
 ### T224: the tide's stream at the cove (2026-12-25)

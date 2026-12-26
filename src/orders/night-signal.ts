@@ -10,18 +10,16 @@ import { reckonedOf } from "./dead-reckoning.ts";
 import { ofKind } from "./findings.ts";
 import { onErrand } from "./landing.ts";
 import { LATE, lyingOff } from "./landing-aims.ts";
-import { lastSeenLantern, showLight } from "./lanterns.ts";
+import { lastSeenLantern, NOT_TONIGHT, showLight, toldTomorrow } from "./lanterns.ts";
 import { landingToMake, leaveForTonight } from "./surf-counsel.ts";
 import { tackleOf } from "./anchors.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 import { eveningHour } from "../core/clock.ts";
 import { toKnots } from "../core/units.ts";
 
-/** The code: this many lights toward the shore. */
-export const NOT_TONIGHT = 2;
 
 /** Whether the friends ashore have seen our two lights, and gone home till tomorrow. */
-export const toldTomorrow = (world: World): boolean => (world.lanterns ?? []).some((l) => l.answer === NOT_TONIGHT);
+export { NOT_TONIGHT, toldTomorrow };
 
 /** Whether the friends would be left on the beach tonight with no word: a landing still to make, and not told tomorrow. */
 export function owedWord(world: World): boolean {

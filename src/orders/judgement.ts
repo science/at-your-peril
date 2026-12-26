@@ -161,6 +161,14 @@ export function judgeSail(
   return j;
 }
 
+/** The judgement again, for a master who will strain no spar past `most` of its rating: the fastest plan within it, else the easiest on her (T229). */
+export function withinStress(j: SailJudgement, most: number): SailJudgement {
+  if (j.maxStress <= most) return j;
+  const fit = j.plans.filter((p) => p.maxStress <= most), best = Math.max(...fit.map((p) => p.speedKn));
+  const p = fit.find((x) => x.speedKn >= best - SAME_SPEED_KN) ?? j.plans.reduce((a, b) => (b.maxStress < a.maxStress ? b : a));
+  return { ...j, preset: p.preset, speedKn: p.speedKn, maxStress: p.maxStress };
+}
+
 /**
  * A sea trial's sail terms, if it names a sail plan: the master keeps within it. A boarding names
  * only the sail the master's own run begins under (alongside-by-hand.md, A4): laying a vessel

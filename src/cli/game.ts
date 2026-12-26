@@ -12,7 +12,7 @@ import type { SloopArmament } from "../exercise/first-command.ts";
 import type { CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { doubtWords } from "../orders/dead-reckoning.ts";
-import { newCareer, PELICAN_PEOPLE, serviceDate, serviceHour, type Career } from "../exercise/career.ts";
+import { newCareer, PELICAN_PEOPLE, coveNightOf, serviceDate, serviceHour, type Career, type CoveNight } from "../exercise/career.ts";
 import { named } from "../present/speaker.ts";
 import { anchorageOptionsFor } from "../exercise/service.ts";
 import { GALE } from "./anchorage-level.ts";
@@ -71,6 +71,8 @@ export interface LevelOptions {
   night?: number;
   /** When the landing's boat goes in (T170), likewise. */
   hour?: "flood" | "middle-watch";
+  /** What the career brings to the cove, likewise (T225): the beach watched, the nephew dead. */
+  cove?: CoveNight;
   /** The marines lent for a raid, likewise. */
   marines?: number;
   /** The anchorage as a day of the week, likewise (J4): the day's blow, and no stranger. */
@@ -115,6 +117,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   // When the boat goes in, as the council chose (T170): kept in the header only when it is the middle watch.
   const hourRead = replay ? replay.header.hour : serviceStore ? serviceHour(serviceStore.load()) : o.hour;
   const hour = name === "landing" && hourRead === "middle-watch" ? hourRead : undefined;
+  const cove = replay ? replay.header.cove : serviceStore && (name === "landing" || name === "pickup") ? coveNightOf(serviceStore.load()) ?? undefined : o.cove;
   // The marines the admiral lent, for a raid from the career (J3), or from the log of one.
   const lent = serviceStore ? raidOptionsFor(serviceStore.load() ?? { fittings: [] }).marines : undefined;
   // The raid as the career's day (J6, finding 4): her name, the week's day, its wind and sea, and a seed of the
@@ -136,7 +139,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const anchorageDay: AnchorageDay | undefined = replay ? replay.header.anchorage : day ? { ship: day.ship, day: day.day, ...(day.first !== undefined ? { first: day.first } : {}) } : o.anchorage;
   const world = scenario.create(seed, {
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
-    ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(marines ? { marines } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
+    ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(cove ? { cove } : {}), ...(marines ? { marines } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
     ...(raidDay ? { raid: raidDay } : {}), ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
     ...(o.armament && !replay ? { armament: o.armament } : {}),
   });
@@ -187,7 +190,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (!world.people && ours(world).ship.name === "Pelican") world.people = PELICAN_PEOPLE.map(({ role, name, short, french }) => ({ role, name, short, ...(french ? { french } : {}) }));
   const session = createSession(world, {
     autoPause: o.autoPause, scenario: name, seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
-    ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(marines ? { marines } : {}),
+    ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(cove ? { cove } : {}), ...(marines ? { marines } : {}),
     ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}), ...(raidDay ? { raid: raidDay } : {}),
     ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
     ...(chartNotes?.length ? { chartNotes } : {}), ...(nextTaught ? { nextTaught: true as const } : {}),

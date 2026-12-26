@@ -163,7 +163,9 @@ A way to play it:
    One light tells them the boat is coming. Two tell them "not tonight, tomorrow": `show two lights`, or `tell them
    tomorrow night`. They go home, and come down again the next night. Leave them with no word, or show one light and send
    no boat, and they wait on that beach until near daylight, showing their light to whoever passes. The first lieutenant
-   offers to show the two lights before you leave; it is your doing if you say no.
+   offers to show the two lights before you leave; it is your doing if you say no. Left with no word they
+   wait in the open, with their light showing, till it is near day. You may find that beach less quiet on the
+   next night, and Captain d'Auvergne will hear of it.
    While you lie off the cove before the light is due he tells you what you are waiting for, once, and whether you should
    see it from where you are. `what are we waiting for?` and `can we see the light from here?` ask him again. `can we send
    the cutter out in this weather?` asks both whether she can be hoisted out where you lie and what is known of the surf.

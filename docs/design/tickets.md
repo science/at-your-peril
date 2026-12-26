@@ -2949,6 +2949,22 @@ to ask for a pilot, and be thought the better of for it; six-hour tides are no m
 - **Being built:** what a pilot is worth at sea. The user: "we get better data on our charts and he will notice if we off course or too close to land in useful ways".
 - **Not built, offered to the user:** the captain's own words read by Jev in any scene of the lightbox. The nephew's request was the user's example.
 
+### T230. "Proceed 1.8 miles" (the user's playtest, 2026-12-25)
+
+A distance with no course is an order to run on, as she is steering, for so far; the distance alone is the same order (`runOn`, `command/lexicon.ts`). Built.
+
+### T229. The raid that could not be left, and the lost topgallant mast (the user's playtest, 2026-12-25)
+
+The third day, a raid on Erquy in force 6 with no landing to be made. Four faults, mended: "stand out to sea" did not end it; quitting it left the career asking for the same raid for ever; the master under "all the sail she'll bear"
+set topgallants in force 6 aft, said he was afraid for the mast and took nothing in ("next" had no part in it: the same comes of waiting); and the sea took no account of the wind's coming off the land.
+
+- **Left:** in the morning's choices, an officer to say that the weather is against landing on that coast (the council, T227).
+
+### T228. The chart table's mouse, rule and pencil (the user's playtest, 2026-12-25)
+
+Handed to the deck session (at-your-peril-e9, worktree deck-faults): the sailing directions stay open until shut, one at a time; a right-drag moves the sheet and brings no menu; a rule from the ship as well as between two points; a
+pencil's grain on the lines; any line under the cursor highlighted under every tool, and a right click rubs it out.
+
 ### T227. The council in the cabin, and the chart of the whole bay (the user's playtest, 2026-12-25)
 
 Plan and the user's answers: `the-council.md`. C1 (the chart, the choice by place) handed out 2026-12-25; C2 to C6 follow.
@@ -2958,12 +2974,12 @@ Plan and the user's answers: `the-council.md`. C1 (the chart, the choice by plac
 - **Built.** `anchorInHand` and the stops at up and down and a-weigh, the end of the night told (`src/cli/session.ts`); `questionCourse` in the middle of a manoeuvre (`officers.ts`); the boat's marks rubbed out (`boats.ts`); `Known.again`.
 - **Found, small, not mended:** ordered to a course a few degrees inside the wind, he says "She'll not lie NW by W: NW by W is as near as she'll go" (300 with the wind north: both round to one point); and ordered in the middle of a tack to a
   course on the tack she is going to, he says he will wear her round, when finishing the tack would bring her there.
-- **To build:** the master fixes by one bearing: the friends' light, or a single mark on the shore (the user: yes).
+- **Built:** the master puts her on the line of one bearing: the friends' light, or a single mark on the shore (`placeByBearing`, `dead-reckoning.ts`; the user: yes).
 
 ### T225. The two lights, and the plan of the night told (the user's playtest, 2026-12-25)
 
 - **Built:** `src/orders/night-signal.ts`. He tells the captain the plan of the night once, lying quiet off the cove; two lights put the landing off to tomorrow; he offers them; "can we send the cutter out?" and "can we see the light from here?" are answered.
-- **To build, the cost of leaving with no signal** (the user, 2026-12-25: "Patrol, then a death"): the friends waited in the open and a patrol took one of them; the next night's beach is watched; the nephew may be killed covering the
+- **Built, the cost of leaving with no signal** (the user, 2026-12-25: "Patrol, then a death"): the friends waited in the open and a patrol took one of them; the next night's beach is watched; the nephew may be killed covering the
   landing (seeded, about one time in two, ESTIMATE), told by the boat's officer when he is back; Captain d'Auvergne thinks the worse of him. The mission can still succeed. `service.unsignalled` is kept for it. Hold it to the rule on false information.
 
 ### T220. The soundings, and how far out her position may be (the user's playtest, 2026-12-25)

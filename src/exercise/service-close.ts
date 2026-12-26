@@ -40,7 +40,7 @@ const officersLost = (officers: Career["people"]) => list(officers.map((p) => `$
 /** Where he last saw each passenger, by how they parted (Decided here 16). */
 function lastSeen(c: Career, how: "castle" | "ship" | "again"): Effect[] {
   const at = how === "castle" ? "going up to Mont Orgueil with you, Gorey, December 1796" : "going ashore at Gorey in the castle's boat, December 1796";
-  return PASSENGERS.filter((p) => acquaintance(c, p.id)).map((p) => ({
+  return PASSENGERS.filter((p) => acquaintance(c, p.id) && !(p.id === "armand" && c.service?.nephewKilled)).map((p) => ({
     last: p.id,
     words: how === "again" && p.id === "corlay" ? `at Gorey, December 1796, saying she would cross again in the ${c.ship.name}` : at,
   }));
@@ -57,14 +57,16 @@ function farewells(c: Career): string[] {
       : count < 0 ? `The count thanks you correctly, with a bow and no more.${berth}`
       : `The count thanks you for his passage, and means it.${berth}`);
   }
-  if (acquaintance(c, "armand")) {
+  if (sv.nephewKilled) out.push(`The count has his nephew's hat, which somebody picked up on the beach and brought to Lamballe. He does not say anything about the night of the 28th, and neither do you.`);
+  else if (acquaintance(c, "armand")) {
     out.push(sv.nephew === "promised" ? (nephew >= 0 ? `The chevalier reminds you, half laughing, that you promised him a fight, and says he will hold you to the next one.` : `The chevalier reminds you that you promised him a fight, and does not laugh.`)
       : sv.nephew === "refused" ? (nephew >= 0 || count >= 1 ? `The chevalier has forgiven you: his uncle has spoken to him. He shakes your hand like an officer.` : `The chevalier bows stiffly and says nothing.`)
       : sv.nephew === "referred" ? `The chevalier shakes hands with you, and says that his uncle was right about the man at Lamballe, who would not open his door until he heard them both.`
       : sv.nephew === "put-off" ? `The chevalier reminds you that you were to see about the boats, and asks whether you have seen yet.`
       : `The chevalier thanks you for his passage.`);
   }
-  if (acquaintance(c, "le-moal")) {
+  if (acquaintance(c, "le-moal") && sv.nephewKilled) out.push(`The abbé says that the chevalier was buried at Erquy, by a priest who had taken the oath, and that he does not suppose God looked into it.`);
+  else if (acquaintance(c, "le-moal")) {
     const named = w.officers.length ? `, and for ${list(w.officers.map((p) => p.name))}` : "";
     out.push(w.killed || w.officers.length
       ? `The abbé asks the number of the men lost, and is told ${numberWords(w.killed || w.officers.length)}. He says he will say a mass for them${named}, and you believe him.`
@@ -139,8 +141,10 @@ export function dauvergneLetter(c: Career): Letter {
     : `He kept the coast in a state of alarm for a week, and that is something; but nothing was struck that the French will miss.`;
   const warm = w.outcome === "distinguished";
   const opening = w.outcome === "empty" ? `my friends are returned to me by Captain ${captain} of the ${ship}, and for that I thank him. I had hoped for more of the week.`
-    : warm ? `my friends are safely returned to me by Captain ${captain} of the ${ship}, and I send you my warmest thanks for the loan of him, and those of persons who cannot sign their names to a letter.`
-    : `my friends are safely returned to me by Captain ${captain} of the ${ship}, and you have my thanks for him.`;
+    : warm ? `my friends are ${c.service?.nephewKilled ? "" : "safely "}returned to me by Captain ${captain} of the ${ship}, and I send you my warmest thanks for the loan of him, and those of persons who cannot sign their names to a letter.`
+    : `my friends are ${c.service?.nephewKilled ? "" : "safely "}returned to me by Captain ${captain} of the ${ship}, and you have my thanks for him.`;
+  // The count's nephew left on that beach (T225): the letter says so, and says why.
+  const dead = c.service?.nephewKilled ? " There were four of them, and three are come back. The count's nephew was killed upon the beach on the 29th, covering the landing. They had waited there the whole of the night before, with their light showing, for a boat that was not sent and a signal that was not made." : "";
   const ashore = w.nights.length ? ` The ${ship} was aground at the cove ${w.nights.length > 1 ? "on both nights" : w.nights[0] === "landing" ? "on the night of the landing" : "on the last night"}${w.rock ? ", and on the rocks" : ""}. A King's ship on that coast in daylight is a thing the French talk of, and I would rather they did not.` : "";
   const lost = [w.killed ? `${numberWords(w.killed)} of his men` : "", w.officers.length ? officersLost(w.officers) : ""].filter(Boolean);
   const cost = lost.length ? ` He lost ${lost.join(", and ")}; I am sorry for it, and they will be in my mind when I write to London.` : "";
@@ -149,7 +153,7 @@ export function dauvergneLetter(c: Career): Letter {
   const gold = c.service?.goldLost ? " You will wish to know, privately, that his boat capsized in the surf on the first night and the gold went to the bottom; my friends went in without it on the next." : "";
   return {
     date: "December 1796", from: "Captain d'Auvergne", to: "Admiral Sir Edmund Carrow",
-    lines: [`Sir, ${opening} ${deeds}${ashore}${cost}${gold}${close} You will understand that nothing of it goes in the Gazette: those who need to know, know. I am, sir, your most obedient servant, d'Auvergne.`],
+    lines: [`Sir, ${opening} ${deeds}${ashore}${cost}${dead}${gold}${close} You will understand that nothing of it goes in the Gazette: those who need to know, know. I am, sir, your most obedient servant, d'Auvergne.`],
   };
 }
 

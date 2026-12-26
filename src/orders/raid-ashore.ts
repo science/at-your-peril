@@ -204,12 +204,26 @@ export interface RaidLevel { battery: string; ended?: "back" | "lost" | "burnt" 
 /** Farther than this from the battery with no party out, she has left the bay (m). */
 const LEFT_M = 6 * 1852;
 
+/** Nobody ashore, sent or being told off for it: the raid may be given up. */
+const nobodySent = (world: World): boolean => (!world.raid || world.raid.stage === "over") && !world.raidDue && !world.council;
+
+/** Whether the captain may give the raid up by standing out to sea (T229): in the raid level, not ended, nobody sent. */
+export const mayLeaveRaid = (world: World): boolean => !!world.raidLevel && !world.raidLevel.ended && nobodySent(world);
+
+/** The raid given up by the captain's word (T229, the user: "stand out to sea" to end the mission): over, as if she had left the bay. */
+export function leaveRaid(world: World): GameEvent | null {
+  const l = world.raidLevel;
+  if (!l || !mayLeaveRaid(world)) return null;
+  l.ended = "left";
+  return { t: world.t, type: "RaidEnded", significance: 3, data: { how: "left", battery: l.battery, name: world.batteries?.find((x) => x.id === l.battery)?.name ?? l.battery } };
+}
+
 /** After each step of the raid level: it ends with the party back aboard, the ship burnt, or the ship gone. */
 export function watchRaidLevel(world: World): GameEvent[] {
   const l = world.raidLevel;
   if (!l || l.ended) return [];
   const me = ours(world), b = world.batteries?.find((x) => x.id === l.battery), r = world.raid;
-  const idle = (!r || r.stage === "over") && !world.raidDue && !world.council;
+  const idle = nobodySent(world);
   const how = me.burnt !== undefined ? "burnt" : r?.stage === "over" ? (r.lostAll ? "lost" : "back") : idle && b && Math.hypot(me.ship.x - b.x, me.ship.y - b.y) > LEFT_M ? "left" : null;
   if (!how) return [];
   l.ended = how;

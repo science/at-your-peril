@@ -24,8 +24,10 @@ export function servicePart(c: Career): "landing" | "week" | "pickup" {
  * The landing night ended (the landing level's `world.service.ended`): landed, the week begins, its seed drawn from
  * the night's; not landed by daylight, the night counts as an honest attempt and the career stays at it.
  */
-export function landingEnded(c: Career, ended: ServiceEnd, seed: number, stranded: Stranded | null = null, night: { goldLost?: boolean } = {}): Career {
+export function landingEnded(c: Career, ended: ServiceEnd, seed: number, stranded: Stranded | null = null, night: { goldLost?: boolean; unsignalled?: boolean; nephewKilled?: boolean } = {}): Career {
   const date = c.service?.landingNight ?? 28;
+  if (night.unsignalled && date === 28 && (ended === "refused" || ended === "not-landed") && !(stranded && !stranded.floats)) return leftWaiting(nightNotUsed(c, date, false, ended === "refused"));
+  if (night.nephewKilled) { c = structuredClone(c); c.service = { ...c.service, nephewKilled: true }; happened(c, { when: SERVICE, kind: "nephew-killed", facts: {} }); }
   if (ended === "capsized") return nightNotUsed(c, date, true);
   if (ended === "refused") return nightNotUsed(c, date, false, true);
   if (ended === "not-landed" || ended === "taken-off" || ended === "left-ashore") {
@@ -92,6 +94,19 @@ export interface Stranded {
   rock: boolean;
   floats: boolean;
   seen: boolean;
+}
+
+/** Captain d'Auvergne's opinion of a captain who left his friends on an open beach till daylight, and sent them no word (the user, 2026-12-25; the figure an ESTIMATE). */
+const LEFT_WAITING = -2;
+
+/**
+ * The 28th over, their light seen, and nobody told them to go home (T225): a patrol found them, and one of them is taken. What the captain is told of it is only what was seen from the ship; that the beach will be
+ * watched on the 29th he may gather for himself.
+ */
+function leftWaiting(c: Career): Career {
+  moveRegard(c, "dauvergne", LEFT_WAITING, happened(c, { when: SERVICE, kind: "friends-left-waiting", facts: { night: 28 } }), "heard");
+  c.service = { ...c.service, unsignalled: true, evening: `First lieutenant: They showed that light till past five, sir. Then the masthead saw other lanterns come along the top of the beach, a dozen of them, and heard a musket; and theirs went out. I don't like it. If they come down again tonight, they'll not be the only ones there.` };
+  return c;
 }
 
 /** The cove's district: a stranding there is seen from Erquy's posts. */

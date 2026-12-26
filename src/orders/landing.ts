@@ -19,7 +19,9 @@ import { rocky, depthAt, tideHeight } from "../coast/coast.ts";
 import { boatName, boatOfficerName, boatVessel } from "./boats.ts";
 import { roundVessels } from "./clear-way.ts";
 import { boatOfficerOf, obeyRecall, planFor, pull, pullOff, waterBetween, SIDE_CLEAR, type BoatOfficer, type Said } from "./boat-officer.ts";
-import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
+import { DT, ours, rngOf, seedFor, type Vessel, type World } from "./world.ts";
+import { Rng } from "../core/rng.ts";
+import { toldTomorrow } from "./lanterns.ts";
 import { clearTo } from "./clear-water.ts";
 import { toKnots } from "../core/units.ts";
 import { START_HOUR } from "../core/clock.ts";
@@ -392,8 +394,21 @@ function partyWork(world: World, boat: Vessel, l: Landing, party: ShoreParty): v
     const light = (world.lanterns ?? []).find((lt) => lt.party === party.id);
     if (light) party.met = light.answered !== undefined || rngOf(world, boat).next() < MET_UNANNOUNCED;
     for (const lt of world.lanterns ?? []) if (lt.party === party.id && lt.met === undefined) lt.met = world.t;
+    soldiersComeDown(world, party);
   }
   else { Object.assign(party, { where: "boat", boat: boat.id }); delete party.place; }
+}
+
+/** Soldiers sent to watch the beach come upon the landing this often, and the count's nephew is killed holding them off (T225, the user: "maybe the Chevalier is killed"; an ESTIMATE). */
+const PATROL_COMES = 1 / 2;
+
+/** On a beach that is watched (Service.watched): the soldiers go by, or come down on them as the last of them land. Nothing is drawn from the world's chances. */
+function soldiersComeDown(world: World, party: ShoreParty): void {
+  const sv = world.service;
+  if (!sv?.watched || sv.beach || party.id !== sv.party) return;
+  sv.beach = new Rng(seedFor(world.rng, "beach-patrol")).next() < PATROL_COMES ? "fight" : "passed";
+  if (sv.beach === "passed") return;
+  party.count -= 1; party.names = party.names?.filter((n) => n !== "his nephew");
 }
 
 /** A party landed without its friends' light answered is met on the beach this often (ESTIMATE, NB17). */
@@ -521,6 +536,7 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
       ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.capsized ? { capsized: true } : {}),
       ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}), ...(l.afloat ? { afloat: true } : {}),
       ...(l.how === "land" && l.done && !l.broughtOff && party?.met !== undefined ? { met: party.met } : {}),
+      ...(l.how === "land" && l.done && l.party === world.service?.party && world.service.beach ? { beach: world.service.beach } : {}),
     },
   };
 }
@@ -551,6 +567,10 @@ export interface Service {
   planTold?: true;
   unsignalled?: true;
   goldLost?: true;
+  /** The beach watched by soldiers tonight, the friends having been left there last night with no word (T225, the career's); and what came of it as the party landed. */
+  watched?: true;
+  beach?: "passed" | "fight";
+  shotsHeard?: true;
   /** The boat has been in for them and found too much surf to land (T218, the pickup): the captain may leave it for tomorrow, and he is not asked every few minutes to send her again. */
   tooRough?: true;
 }
@@ -576,6 +596,8 @@ export function watchService(world: World): Said[] {
   const sv = world.service;
   if (!sv || sv.ended) return [];
   if (world.sky?.dark) sv.dark = true;
+  // The soldiers on the beach (T225): heard from the deck when it happens, and explained when the boat is back.
+  if (sv.beach === "fight" && !sv.shotsHeard) { sv.shotsHeard = true; return [{ type: "ShotsOnBeach", significance: 2, data: {} }]; }
   const party = partyOf(world, sv.party);
   const out = world.ships.some((v) => boatOfficerOf(v)?.duty === "landing") || (world.landingsDue?.length ?? 0) > 0;
   // The pickup: it ends when they are aboard and no boat is still out, or at daybreak with them not taken off.
@@ -603,6 +625,8 @@ export function watchService(world: World): Said[] {
     // Ashore, with the boat not back (T87): not "still aboard".
     const how = party?.where === "ashore" && party.place === sv.place ? "boat-out" : "not-landed";
     sv.ended = how;
+    // Their light seen, and no word given them to go home (T225): they waited for a boat till it was near day.
+    if (how === "not-landed" && !toldTomorrow(world) && (world.lanterns ?? []).some((l) => l.party === sv.party && l.watch?.reported !== undefined)) sv.unsignalled = true;
     return [{ type: "ServiceEnded", significance: 2, data: { how, party: party?.name ?? "", ...(ours(world).ship.aground ? { fast: true } : {}) } }];
   }
   return [];

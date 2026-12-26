@@ -26,6 +26,8 @@ north.
     knotted)".
 - `steer ESE 9.3 cables`, `steer 330 for 2 miles`: a course for a set distance. When she has
   run it, the officer reports, and `next` stops there. A cable is a tenth of a nautical mile.
+- `proceed 1.8 miles`, `hold this course for 5 cables`, or the distance alone, `1.8 miles`: on as
+  she is steering, for so far. He names the course back to you, and reports when she has run it.
 - `two points to starboard`, `ten degrees to port`, `a point to larboard`: a turn from the
   heading she has now. "Port" and "larboard" both mean left.
 - `port 15`, `steer starboard 10`, `turn 10 degrees to starboard`: in a turn, a bare number is

@@ -161,6 +161,9 @@ masts and yards are strained, and in a strong gust something can carry away (bre
 lost). The master watches the strain and will ask to shorten sail ("She's over-pressed, sir,
 and I'm afraid of the spars.").
 
+When he has the sails himself ("all the sail she'll bear") he does not ask. He leaves something in
+hand for the gusts, and if a mast complains he takes sail in at once.
+
 He also notices when she could carry more and is losing speed for it, and asks whether to make
 more sail. See [Officers and their questions](officers.md).
 

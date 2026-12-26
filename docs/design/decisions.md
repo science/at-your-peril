@@ -11,6 +11,10 @@ settled questions.
 - **Two lights mean "not tonight, look for us tomorrow"** (the user asked for a code; two decided here, beside the one that means the boat is coming). Told at the castle and in the landing's orders. The first lieutenant offers to
   show them when the captain puts the landing off.
 - **"Next" waits for any work that will end of itself:** an anchor weighed, a cable veered, an anchor catted. Weighing, it stops at up and down (the user), at a-weigh, and when the anchor is catted.
+- **A raid may always be given up** (T229). "Stand out to sea" with nobody sent ends it, asked once so that a captain who only wants an offing does not lose his day. A raid left unfinished by quitting is a choice in the career, in again or
+  come away, and never a wall.
+- **The master carries no more than he would warn of** (T229). With the sails his, he strains no spar past 0.85 of its rating at the top of the force, the figure at which he warns the captain; and when a spar complains he shortens at once.
+- **A distance alone is an order** (T230): on, as she is steering, for so far.
 - **The night's work done is said to be done,** with the two ways to leave it.
 - **A course she cannot lie is questioned in the middle of a tack too.**
 - **Our own boat hoisted in is rubbed off the chart,** and the masthead's "ago" counts from when a thing was last seen again (the user read a bearing to the cutter as her course).
@@ -40,6 +44,11 @@ settled questions.
 - **"Make for the cove" is steered by his reckoning all the way.** The route used to be fixed where the order was given, so a stream could not carry her off it.
 - **A boat's officer lays off for the stream** when he pulls for the shore or for a ship at anchor. For a ship adrift he does not, because she goes with the water as he does.
 - **Their light late, and no standing closer, the first lieutenant offers to look for it along the shore,** first against the stream that carried her (decided here).
+- **The master corrects her place by the bearing of the friends' light, and of any one mark on the shore** (the user: "fine, and also from shore sightings"). Decided here: he moves her square across to the line and claims nothing
+  about how far along it she lies, so his doubt is not lessened; a line within a cable of his reckoning moves nothing. By day from the shore's points, where there are not two that cross well.
+- **Leaving the friends with no word costs** (the user: "Patrol, then a death"). Decided here, all ESTIMATES: two steps of Captain d'Auvergne's regard; soldiers on the beach the next night, and half the time they come down on the
+  landing and the count's nephew is killed holding them off, the other three away with their friends. The landing stands. The captain is told only what was seen from the ship, and what the boat's officer saw. A night run out
+  with their light seen and not answered is the same; if their light was never seen it costs nothing.
 
 ## 2026-12-25 (T219, T220: the user's playtest of mission 2's opening)
 

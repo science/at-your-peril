@@ -210,7 +210,7 @@ export function keepService(s: Session, store: CareerStore, seed: number, level 
     const c = store.load();
     // How she lies as the night ends (J7 1): aground, it costs the career, or the night is played again.
     const stranded = strandedAt(w);
-    if (c) store.save(broughtBack(level === "pickup" ? pickupEnded(c, ended, stranded) : landingEnded(c, ended, seed, stranded, { goldLost: !!w.service?.goldLost }), w));
+    if (c) store.save(broughtBack(level === "pickup" ? pickupEnded(c, ended, stranded) : landingEnded(c, ended, seed, stranded, { goldLost: !!w.service?.goldLost, unsignalled: !!w.service?.unsignalled, nephewKilled: w.service?.beach === "fight" }), w));
   });
   return { practice: false, service: true, quit: () => (written ? "written" : "not-counted") };
 }

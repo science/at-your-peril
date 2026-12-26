@@ -474,8 +474,21 @@ export interface Service {
   pickupNight?: 6 | 7 | 8 | 9;
   /** The boat capsized on the 28th (T170), the captain yet to choose: the night again, or on without the gold. */
   capsized?: true;
+  /** The friends left on the beach on the 28th with no word (T225): the beach is watched on the next night; and the count's nephew killed there, covering the landing. */
+  unsignalled?: true;
+  nephewKilled?: true;
   /** Gone on without the gold, lost when the boat capsized on the 28th (T170). */
   goldLost?: true;
+}
+
+/** What the career brings to a night at the cove (T225): the beach watched, because the friends were left there with no word; the count's nephew dead. */
+export interface CoveNight { watched?: true; nephewKilled?: true }
+
+/** That, for the night in hand; null if there is nothing out of the common. */
+export function coveNightOf(c?: Career | null): CoveNight | null {
+  const s = c?.service, landing = (s?.part ?? "landing") === "landing";
+  const out: CoveNight = { ...(landing && s?.unsignalled && s.landingNight !== 28 ? { watched: true as const } : {}), ...(!landing && s?.nephewKilled ? { nephewKilled: true as const } : {}) };
+  return Object.keys(out).length ? out : null;
 }
 
 /** The date of mission 2's night in hand (T170): the pickup's in December, else the landing's in November. */

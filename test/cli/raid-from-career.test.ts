@@ -11,7 +11,9 @@ import { createWeek, dayEpoch } from "../../src/exercise/week.ts";
 import { REST } from "../../src/exercise/week-attention.ts";
 import { ours } from "../../src/orders/world.ts";
 import { raidLetter } from "../../src/present/raid-words.ts";
-import { forceToKnots, probableWaveHeight } from "../../src/weather/beaufort.ts";
+import { forceToKnots } from "../../src/weather/beaufort.ts";
+import { windSea } from "../../src/weather/sea-state.ts";
+import { COVE_FETCH } from "../../src/cli/landing-level.ts";
 
 /** A career on the week's `day`, Erquy's attention at `erquy` (the ordinary watch if not given). */
 function inTheWeek(day: number, erquy = REST): Career {
@@ -28,7 +30,7 @@ describe("the raid played from the career", () => {
     const o = raidOptionsFor(c, { night: true });
     expect(o).toMatchObject({ night: true, ship: "Vesper", day: 2, orders: "service" });
     expect(o.wind).toEqual({ from: day.from, kn: forceToKnots(day.force) });
-    expect(o.waveHeight).toBeCloseTo(probableWaveHeight(forceToKnots(day.force)), 6);
+    expect(o.waveHeight).toBeCloseTo(windSea(forceToKnots(day.force), day.from, COVE_FETCH), 6);
     expect(o.roused).toBeUndefined();
 
     const w = raidLevel(1, o);

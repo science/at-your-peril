@@ -2,8 +2,10 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import type { CoveNight } from "../exercise/career.ts";
 import type { RaidDay } from "./raid-level.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
+import { leaveRaid, mayLeaveRaid } from "../orders/raid-ashore.ts";
 import { aboutTimeWords, secondsUntil } from "../core/clock.ts";
 import { ladderPhrase, ladderSecondsLeft } from "../core/ladder.ts";
 import type { CoveDay } from "./landing-level.ts";
@@ -181,7 +183,7 @@ export interface Session {
   /** What is being played, for viewers and recordings. */
   /** A day of the career: the captain writes his own letter when it is done (evening.ts), and the clerk's is not printed. */
   ownLetter?: true;
-  meta: { scenario: string | null; seed: number | null; station: string | null; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; nextTaught?: true };
+  meta: { scenario: string | null; seed: number | null; station: string | null; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; cove?: CoveNight; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; nextTaught?: true };
   /**
    * Every command from the start of the game, with its game time (the command log). An order
    * understood by a paid tier (Jev or the model) carries the reply, so a replay needs neither.
@@ -217,6 +219,8 @@ export interface Session {
   dayEnded: boolean;
   /** Told the boat is not back as he stood out with the night over (T218): ordered again, she is left. */
   boatLeft?: true;
+  /** Standing out to sea with a raid not begun, he has been asked whether to give it up (T229): the order again does. */
+  raidLeft?: true;
   /** Working up: save the progress now (cli/saves.ts sets it when there is a save to keep). */
   saveProgress: (() => void) | null;
   /** Whoever answers for the opposing captain, when a live provider is attached (captain-desk.ts); else the coded rules. */
@@ -300,11 +304,11 @@ function keepFirstWords(reply: Reply, open: string | undefined, kinds: readonly 
   return { ...reply, directive: { ...reply.directive, intent: { ...first, ...said } as Intent } };
 }
 
-export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; nextTaught?: true; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind } = {}): Session {
+export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; cove?: CoveNight; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; nextTaught?: true; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? "normal" });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
-    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null, ...(opts.damage ? { damage: opts.damage } : {}), ...(opts.escorts ? { escorts: opts.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}), ...(opts.night ? { night: opts.night } : {}), ...(opts.hour ? { hour: opts.hour } : {}), ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.blow ? { blow: opts.blow } : {}), ...(opts.stranger === false ? { stranger: false as const } : {}), ...(opts.raid ? { raid: opts.raid } : {}), ...(opts.pickup ? { pickup: opts.pickup } : {}), ...(opts.anchorage ? { anchorage: opts.anchorage } : {}), ...(opts.chartNotes?.length ? { chartNotes: opts.chartNotes } : {}), ...(opts.nextTaught ? { nextTaught: true as const } : {}) }, history: [], startAutoPause: clock.autoPause, record: null,
+    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null, ...(opts.damage ? { damage: opts.damage } : {}), ...(opts.escorts ? { escorts: opts.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}), ...(opts.night ? { night: opts.night } : {}), ...(opts.hour ? { hour: opts.hour } : {}), ...(opts.cove ? { cove: opts.cove } : {}), ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.blow ? { blow: opts.blow } : {}), ...(opts.stranger === false ? { stranger: false as const } : {}), ...(opts.raid ? { raid: opts.raid } : {}), ...(opts.pickup ? { pickup: opts.pickup } : {}), ...(opts.anchorage ? { anchorage: opts.anchorage } : {}), ...(opts.chartNotes?.length ? { chartNotes: opts.chartNotes } : {}), ...(opts.nextTaught ? { nextTaught: true as const } : {}) }, history: [], startAutoPause: clock.autoPause, record: null,
     providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false, askedBelay: null,
     journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null,
     startProgress: world.board ? structuredClone(world.board.progress) : null, dayEnded: false, saveProgress: null, desk: null, resume: null,
@@ -1027,6 +1031,14 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       s.boatLeft = true;
       return [...deckSaid, ...leftUndone(world).map((l) => `${l} Shall we leave her? (stand out to sea leaves her, and ends the night; next waits for her)`)];
     }
+    // The raid not begun, or given up (T229, the user): asked once, and the order again ends the night. Any order between, and he goes on with it.
+    const seaward = specs[0]!.kind === "steer" && !!specs[0]!.seaward, leaving = s.raidLeft;
+    delete s.raidLeft;
+    if (seaward && mayLeaveRaid(world)) {
+      if (leaving) { closeInquiry(world); s.pending.push(spoken("master", STAND_OUT)); endTheDayNow(s, leaveRaid(world)); return [...deckSaid, ...drain(s)]; }
+      s.raidLeft = true;
+      deckSaid.push(spoken("first-lieutenant", "We'll leave the battery for tonight, then, sir? (stand out to sea again gives it up, and ends the night; any other order goes on with it)"));
+    }
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && (nightDone(world) || (s.boatLeft && world.service?.ended))) return [...deckSaid, ...nightOver(s)];
     // An order of his own answers any question put to him; a bare compass letter is only a course, and leaves it open (T162).
     if (!/^[nsew]$/i.test(text.trim())) closeInquiry(world);
@@ -1504,6 +1516,7 @@ function gameHeader(s: Session): CommandLogHeader {
     ...(s.clock.world.skills ? { skills: { ...s.clock.world.skills } } : {}),
     ...(s.meta.night !== undefined ? { night: s.meta.night } : {}),
     ...(s.meta.hour !== undefined ? { hour: s.meta.hour } : {}),
+    ...(s.meta.cove ? { cove: s.meta.cove } : {}),
     ...(s.meta.marines ? { marines: s.meta.marines } : {}),
     ...(s.meta.blow ? { blow: s.meta.blow } : {}),
     ...(s.meta.stranger === false ? { stranger: false as const } : {}),

@@ -120,7 +120,7 @@ ORDERS: STEERING AND MANOEUVRING
 
 Courses (points, quarter points or degrees; a point alone, "N", is a course, even asked a question):
   steer SW by W               steer 225               steer NW by N ¼ N    ("set course 225" too)
-  steer ESE 9.3 cables        steer 330 for 2 miles   (she steers it, then the officer reports)
+  steer ESE 9.3 cables | steer 330 for 2 miles | proceed 1.8 miles   (as she heads; he reports)
   two points to starboard     ten degrees to port     (a turn from her present heading)
   port 15 | steer starboard 10                      (a bare number in a turn is degrees)
   luff a point | bear away two points               (toward the wind | away from it)
@@ -1544,7 +1544,7 @@ The raid level (npm start raid, or raid-night): the Albatross four miles north o
 in the village. Land at the cove under the cape (short climb, under the town battery's gun) or the
 strand below the town (out of the guns, but beside the village). Damage is real: the batteries'
 shot kills and wounds. It ends with the party back aboard or lost ashore, the ship lost, or the
-ship gone from the bay, and your letter to the admiral.
+raid given up ("stand out to sea", twice, with nobody sent), and your letter to the admiral.
 More: docs/player/batteries.md
 ```
 

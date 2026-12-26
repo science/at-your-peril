@@ -114,6 +114,11 @@ There are two places to land the party:
 - **The strand below the town:** Erquy's sand flat, out of every battery's guns. A twenty-minute climb, the village
   and its troops only eight minutes off once they are alarmed, and the flat dries far out on the ebb.
 
+Nothing obliges you to land. `stand out to sea` with nobody sent gives the raid up: the first lieutenant asks once
+whether you mean it, and the order again ends it. In the career the day is spent and the week goes on. In the career the
+sea is what the day's wind raises there: with the wind off the land it is far smoother under the cape than a wind of
+that force raises in the open bay.
+
 The beaches on the cape's north side have drying rock before them, and a boat cannot be got off them near low water.
 
 The party goes in the boat on the boat rope, whichever she is, and only as many as she carries: the first cutter

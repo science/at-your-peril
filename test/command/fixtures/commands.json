@@ -654,6 +654,37 @@
       "model": []
     },
     {
+      "id": "proceed-1.8-miles",
+      "section": "conning",
+      "status": "active",
+      "canonical": "proceed 1.8 miles",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "relative",
+            "deg": 0
+          },
+          "distanceNm": 1.8
+        }
+      },
+      "lexicon": [
+        "1.8 miles",
+        "Proceed for 1.8 miles",
+        "stand on for 1.8 miles",
+        "hold this course for 1.8 miles",
+        "carry on for 1.8 miles",
+        "go forward 1.8 miles",
+        "ahead 1.8 miles",
+        "sail on another 1.8 miles",
+        "continue 1.8 miles on this heading",
+        "steady as she goes for 1.8 miles"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "steer-330-2-miles",
       "section": "conning",
       "status": "active",

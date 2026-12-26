@@ -22,7 +22,8 @@ import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
 import type { Career } from "../exercise/career.ts";
 import { dayEpoch } from "../exercise/week.ts";
 import { REST } from "../exercise/week-attention.ts";
-import { forceToKnots, probableWaveHeight } from "../weather/beaufort.ts";
+import { forceToKnots } from "../weather/beaufort.ts";
+import { windSea } from "../weather/sea-state.ts";
 import { LENT_MARINES } from "../exercise/interlude.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { createWorld, ours, stepWorld, type World } from "../orders/world.ts";
@@ -34,7 +35,7 @@ import { placeAt } from "../coast/places.ts";
 import type { Coast } from "../coast/coast.ts";
 import { chartedDepth } from "../coast/coast.ts";
 import { loadCoast } from "./coast-file.ts";
-import { LOCAL_08 } from "./landing-level.ts";
+import { COVE_FETCH, LOCAL_08 } from "./landing-level.ts";
 
 /** Smith's day, 17 March 1796, and T77's night, the dark of the moon of 29 November. */
 const DAYS = { day: { month: 2, day: 17, start: 5 * 3600 }, night: { month: 10, day: 29, start: 10 * 3600 } } as const;
@@ -97,7 +98,7 @@ export function raidOptionsFor(c: Pick<Career, "fittings"> & Partial<Pick<Career
   const roused = (week.attention[ERQUY_DISTRICT] - REST) / (1 - REST) >= ROUSED_AT;
   return {
     ...out, ...(c.ship ? { ship: c.ship.name } : {}), day: week.day, ...(week.first !== undefined && week.first !== 30 ? { first: week.first } : {}), orders: "service",
-    wind: { from: weather.from, kn }, waveHeight: probableWaveHeight(kn), ...(roused ? { roused: true } : {}),
+    wind: { from: weather.from, kn }, waveHeight: windSea(kn, weather.from, COVE_FETCH), ...(roused ? { roused: true } : {}),
   };
 }
 
@@ -171,6 +172,8 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
   if (opts.roused) for (const b of world.batteries!) raiseAlarm(world, b, "roused");
   world.damage = "real"; // no umpires aboard: a King's ship against the enemy, as in the first command (the T90 UAT)
   world.aims = ["Take the battery on the cape: spike its guns, or destroy them", "Bring the party off"];
+  // On the career's day the sea goes on as the land lets it: the wind off the shore raises little there (T229).
+  if (opts.orders === "service") world.sea.fetch = COVE_FETCH;
   return world;
 }
 

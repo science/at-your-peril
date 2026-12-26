@@ -171,9 +171,9 @@ export function keepChart(world: World, events: GameEvent[], dt: number): void {
   // Moved by the lead (21's pickup at seed 3: the casts moved, the track and her place did not): pencilled where he now
   // has her, a fix if a line fixed her, the track begun again from where he had her.
   for (const e of events) {
-    if (e.type !== "ReckonedByLead" || (!e.data?.dx && !e.data?.dy)) continue;
+    if ((e.type !== "ReckonedByLead" && e.type !== "PlacedByBearing") || (!e.data?.dx && !e.data?.dy)) continue;
     const me = ours(world), at = reckonedOf(world), was = { x: at.x - Number(e.data.dx), y: at.y - Number(e.data.dy) };
-    add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by: "lead", kind: "position", x: at.x, y: at.y, fixed: !e.data.nearest, ...movedFrom(was, at), ...doubted(world) });
+    add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by: "lead", kind: "position", x: at.x, y: at.y, fixed: e.type === "ReckonedByLead" && !e.data.nearest, ...movedFrom(was, at), ...doubted(world) });
   }
   if (onDeck(world)) return;
   const book = ours(world).known?.list ?? {};

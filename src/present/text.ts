@@ -572,6 +572,10 @@ function eventWords(e: GameEvent, world: World): string | null {
       const [a, b] = d.marks as [string, string], dx = Number(d.dx ?? 0), dy = Number(d.dy ?? 0);
       return `I've ${a} and ${b} in plain sight, sir, and good bearings of both: I have her within ${withinWords(d.doubt as number)} now${dx || dy ? `, and I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart` : ""}.`;
     }
+    case "PlacedByBearing": {
+      const dx = Number(d.dx), dy = Number(d.dy), moved = `that puts her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} of where I had her, and I've moved her on the chart`;
+      return `${d.how === "light" ? "Their light" : cap(String(d.mark))} bears ${compassWords(Number(d.bearing))}, sir${d.how === "light" ? ", and there's but one place it can be" : ""}: ${moved}. How far off it we are, one bearing won't tell me.`;
+    }
     case "Sounding": return [leadCall(d.fathoms as number | null), d.bottom ? armingWords(d.bottom as Bottom) : ""].filter(Boolean).join(" ");
     case "LeadTooFast": return "Can't get bottom at this speed, sir.";
     case "LeadGoing": return "I've a man in the chains, sir.";
@@ -813,6 +817,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MoonRose": return `Moon's rising, sir, bearing ${compassWords(Number(d.bearing))}.`;
     case "MoonSet": return "The moon's set, sir.";
     // A boat back from the beach (night-and-boats.md, model 7): her officer's report, passed on deck.
+    case "ShotsOnBeach": return "Musketry on the beach, sir. I counted a dozen shots, and now there's nothing.";
     case "LandingReported": return d.party === RAIDERS_NAME ? null : landingWords(d); // the raid's leader reports for it
     // A boat of ours lost, or missed (NB15).
     case "BoatWrecked": return d.seen
@@ -2199,10 +2204,13 @@ function landingWords(d: Record<string, unknown>): string {
   else if (d.sternFirst) notes.push(`she ran in stern-first through ${surfWords(Number(d.surf))} of surf`);
   if (d.afloat) notes.push("she could not take the ground there, and lay at the water's edge on her oars");
   if (d.dryMinutes) notes.push(`she lay dry ${numberWords(Number(d.dryMinutes))} minutes on the ebb, and was hauled down after the water`);
+  // The beach watched (T225): what the boat's officer saw of it, and he was there.
+  if (d.beach === "fight") return `${boat} ${who} reports a party of soldiers came down on them as the last of the passengers went over the bow. The chevalier told his uncle to go, and stood in the path up from the beach with his pistols until the others were away among the rocks. ${who} saw him fall, sir, and he did not get up. The count, the priest and the young woman got clear with their friends, and the gold with them.`;
+  const quiet = d.beach === "passed" ? ` There were soldiers about: the boat lay in under the rocks with her oars in until they had gone along the top of the beach.` : "";
   // Met on the beach by their friends, or not (NB17).
   const met = d.met === true ? ", and their friends were on the beach to meet them" : "";
   const alone = d.met === false ? " No one was on the beach to meet them: they went up alone." : "";
-  return `${boat} ${who} reports ${how}${met}${notes.length ? `; ${notes.join("; ")}` : ""}.${alone}`;
+  return `${boat} ${who} reports ${how}${met}${notes.length ? `; ${notes.join("; ")}` : ""}.${alone}${quiet}`;
 }
 
 /** Surf in a seaman's words, in feet: "a foot or two", "three feet", "five feet". */

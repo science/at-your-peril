@@ -11,6 +11,7 @@
  * (night-and-boats.md, "Decided here" 13). Nothing French watches in this phase: the shore party is the only
  * observer ashore.
  */
+import type { CoveNight } from "../exercise/career.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { createWorld, ours, stepWorld, type World } from "../orders/world.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -127,7 +128,7 @@ function landfall(world: World, seed: number, level: string): void {
  * The landing level on the night named (T170): the 29th, the new moon, unless the 28th is named; begun at four for the
  * flood near high water, or at eleven for the middle watch, as the captain chose in the council.
  */
-export function landingLevel(seed = 1, night: LandingNight = 29, hour: LandingHour = "flood"): World {
+export function landingLevel(seed = 1, night: LandingNight = 29, hour: LandingHour = "flood", cove: CoveNight = {}): World {
   const n = LANDING_NIGHTS[night];
   const world = coveNight(seed, landingEpoch(night), swellFor(n.atEight, n.wind.kn), "landing", n.wind, HOUR_START[hour]);
   world.shoreParties = [{
@@ -136,7 +137,7 @@ export function landingLevel(seed = 1, night: LandingNight = 29, hour: LandingHo
   }];
   // The passengers' friends, at the head of the cove above the tide, show three flashes from dusk.
   world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: LANDING_LIGHT, ...(hour === "flood" ? {} : { looked: HOUR_START[hour] }), flashes: 3, party: "passengers" }];
-  world.service = { party: "passengers", place: "cove", ...(n.capsize !== undefined ? { capsize: n.capsize } : {}) };
+  world.service = { party: "passengers", place: "cove", ...(n.capsize !== undefined ? { capsize: n.capsize } : {}), ...(cove.watched ? { watched: true as const } : {}) };
   world.aims = ["Land the passengers at the cove before first light", "Keep the ship unseen"];
   world.levelOrders = landingOrders(world);
   return world;
@@ -172,14 +173,14 @@ export const COVE_FETCH: readonly FetchSector[] = [{ from: 75, to: 120, nm: 8 },
  * The pickup (mission-2-joined.md, J5; T170): the same cove on the 6th of December or a night after it, the passengers ashore
  * and showing their own light from eight, to be taken off by the boat before first light. Its night's swell is its own.
  */
-export function pickupLevel(seed = 1, night: PickupNight = 6, day: CoveDay = {}): World {
+export function pickupLevel(seed = 1, night: PickupNight = 6, day: CoveDay = {}, cove: CoveNight = {}): World {
   // From the career (J6) the week's last morning's wind, and the sea at least what it raises over the night's swell.
   const wind = day.wind, swell = landingSwell(seed + 7919);
   const world = coveNight(seed, pickupEpoch(night), wind ? Math.max(swell, windSea(wind.kn, wind.from, COVE_FETCH)) : swell, "pickup", wind);
   if (wind) world.sea.fetch = COVE_FETCH;
   world.shoreParties = [{
-    id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ashore", place: "cove",
-    names: ["the count", "his nephew", "the priest", "the young woman"],
+    id: "passengers", name: "the passengers", count: cove.nephewKilled ? 3 : 4, kind: "passengers", where: "ashore", place: "cove",
+    names: ["the count", ...(cove.nephewKilled ? [] : ["his nephew"]), "the priest", "the young woman"],
   }];
   world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: EIGHT, flashes: 3, party: "passengers" }];
   world.service = { party: "passengers", place: "cove", how: "take-off" };

@@ -23,7 +23,7 @@ import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
 import { numberWords } from "../present/brief.ts";
 import type { CareerStore } from "./saves.ts";
-import { dayInHand, inHandLevel, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
+import { dayInHand, inHandLevel, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
 import { weekDays } from "../exercise/week.ts";
 import { weekLine, weekLines, weekOpen, type WeekAt, type WeekFlow } from "./week-flow.ts";
@@ -50,6 +50,8 @@ type Stage =
   | { kind: "talk" }
   /** The boat capsized on the 28th (T170): the night again, or the service let fail (T175). */
   | { kind: "capsized" }
+  /** A day of the week taken in hand and left unfinished (T229): in again, or come away. */
+  | { kind: "unfinished" }
   | { kind: "done" };
 
 export interface CareerFlow {
@@ -149,9 +151,14 @@ function service(f: CareerFlow): FlowResult {
   // A day taken in hand and not yet played to its end: its level again (J3).
   const pending = c.service?.pending;
   if (pending) {
-    f.stage = { kind: "done" };
     const what = pending.choice.kind === "anchorage" ? "The blow, at anchor in the cove"
       : `${capital(BATTERY_NAMES[pending.choice.battery] ?? pending.choice.battery)}, ${pending.night ? "by night" : "by day"}`;
+    // A raid left unfinished (T229, the user: "there's no way to proceed forward"): he may come away from it, and the week goes on.
+    if (pending.choice.kind === "raid") {
+      f.stage = { kind: "unfinished" };
+      return { lines: [...title, ...wrap(`${what}: it was begun, and left.`), ...choices("What are your orders, sir?", [`Go in again, from the ${pending.night ? "evening" : "morning"}.`, "Come away: the day is spent, and nothing done."])] };
+    }
+    f.stage = { kind: "done" };
     return { lines: [...title, ...wrap(`${what}: the day is still to be played.`)], then: { level: inHandLevel(pending), service: true } };
   }
   // The boat capsized on the 28th (T170): the gold lost, and with it the service (T175); the night again, or let it stand.
@@ -346,6 +353,13 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
         return again(f, SERVICE);
       }
       keep(f, serviceFailed(c));
+      return proceed(f);
+    }
+    case "unfinished": {
+      const k = pick(said, 2), c = f.career!;
+      if (k === null) return { lines: ["(Choose 1 or 2.)"] };
+      if (k === 0) { f.stage = { kind: "done" }; return { lines: [], then: { level: inHandLevel(c.service!.pending!), service: true } }; }
+      keep(f, raidEnded(c, null));
       return proceed(f);
     }
     case "decide": {

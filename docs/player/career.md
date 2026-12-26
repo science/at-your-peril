@@ -151,6 +151,9 @@ The mission is played in parts, in order:
      raids](batteries.md)), with the marines if the admiral lent them. When it ends (the party back
      aboard, or she stands off), `quit` goes on with the career: the evening's report tells what it
      did to the battery and what it cost, and the next morning follows.
+     If the wind or the sea will not let a boat in, `stand out to sea` gives it up. The first
+     lieutenant asks once whether you mean it, and the order again ends the day. If you `quit` in the
+     middle, Your career asks whether you go in again or come away with the day spent.
 3. **The pickup**: after the week's report, on the 6th of December, a day before the half moon, at
    the same cove, and the three nights after if they are not taken off. The passengers show their
    light from about eight each night; answer it, hoist out the cutter and `take off

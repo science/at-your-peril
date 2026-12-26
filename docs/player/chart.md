@@ -212,6 +212,10 @@ better than what he had he tells you: "I've the west point and the east point in
 both: I have her within a cable or two now, and I've moved her a mile south by east on the chart." On a strange shore,
 such as the cove where the passengers land, he cannot tell one low point from another until she is within two miles.
 
+With one mark only, or with the friends' light on a night at the cove, he has a line she must be on and nothing to say how far along it.
+He moves her square across to the line, tells you so, and is no surer of her than he was: "Their light bears south by east, sir, and
+there's but one place it can be ... How far off it we are, one bearing won't tell me." The soundings may tell him that.
+
 Off a coast at night he finds her by the lead: a line of soundings that agrees with the chart in
 one stretch of it moves her there, and his doubt shrinks to that stretch (see the lead's page).
 

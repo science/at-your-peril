@@ -238,6 +238,8 @@ export function shiftReckoned(world: World, dx: number, dy: number): void {
   if (r) { r.x += dx; r.y += dy; }
   for (const c of ours(world).casts ?? []) if (c.reckoned) c.reckoned = { x: c.reckoned.x + dx, y: c.reckoned.y + dy };
   shiftHeld(world, dx, dy);
+  // Riding to an anchor, his mark for it goes with hers: it was laid off from where he had her.
+  for (const a of ours(world).anchors ?? []) if (a.pencilled && a.where === "down") a.pencilled = { x: a.pencilled.x + dx, y: a.pencilled.y + dy };
 }
 
 /** Where she was hove to short of a place in the orders, kept in the reckoning's frame, moved with it when it is put right. */
@@ -354,8 +356,35 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
         const dx = fix.x - from.x, dy = fix.y - from.y;
         events.push({ t: world.t, type: "FixedByLand", significance: 1, data: { marks: fix.marks.map((m) => pointName(world, m)), doubt: fix.doubt, ...(Math.hypot(dx, dy) > CABLE ? { dx, dy } : {}) } });
       }
+    } else if (world.coast) {
+      // One mark only, or two too nearly in line to cross: the nearest gives him a line to put her on (T226).
+      const near = pointsMadeOut(world).map((p) => ({ p, d: Math.hypot(p.x - s.x, p.y - s.y) })).sort((a, b) => a.d - b.d)[0];
+      const placed = near && placeByBearing(world, near.p, "mark");
+      if (placed) events.push(placed);
     }
   }
+}
+
+/** A bearing agreeing with his reckoning this nearly (m) moves nothing: he leaves her where she is. */
+const BEARING_AGREES = CABLE;
+
+/**
+ * Her place by one bearing (T226, the user: "Master correcting from the lights is fine, and also from shore sightings"): she lies on the line drawn back from a mark he knows, on the bearing it was
+ * seen on. He moves her square across to that line. How far along it she lies one bearing does not say, but that a light carries so far and no farther (`within`); so he is no surer of her than he was,
+ * and if the line lies outside what he allowed, he had allowed too little. Told when it moves her.
+ */
+export function placeByBearing(world: World, mark: { id: string; x: number; y: number }, how: "light" | "mark", within = Infinity): GameEvent | null {
+  const r = world.reckoned, s = ours(world).ship;
+  if (!world.coast || !r?.doubt) return null;
+  const range = Math.hypot(mark.x - s.x, mark.y - s.y);
+  if (range < BEARING_AGREES) return null;
+  const b = Math.round((Math.atan2(mark.x - s.x, mark.y - s.y) * 180) / Math.PI + BEARING_OUT * outBy(world, `bearing:${mark.id}`)), d = { x: Math.sin((b * Math.PI) / 180), y: Math.cos((b * Math.PI) / 180) };
+  const off = Math.max(BEARING_AGREES, Math.min(within, (mark.x - r.x) * d.x + (mark.y - r.y) * d.y)); // how far off it he has her, along the line
+  const dx = mark.x - off * d.x - r.x, dy = mark.y - off * d.y - r.y, moved = Math.hypot(dx, dy);
+  if (moved < BEARING_AGREES) return null;
+  widenDoubt(world, moved);
+  shiftReckoned(world, dx, dy);
+  return { t: world.t, type: "PlacedByBearing", significance: 1, data: { how, mark: how === "light" ? mark.id : pointName(world, mark.id), bearing: (b + 360) % 360, dx, dy } };
 }
 
 /** His reckoning starts again from a fix: she is where it puts her, what he keeps in its frame moved with her, his doubt the fix's. */

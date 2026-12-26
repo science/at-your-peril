@@ -54,7 +54,7 @@ import { reckoningSeed } from "./reckoning.ts";
 import { sailsInHand } from "../crew/sail-handling.ts";
 import type { Telemetry } from "../sailing/step.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
-import { designWindKn, judgeSail, presetWithin, recommendSail, sailTerms, spareWounded, steeredTwa, type SailCeiling, type SailJudgement } from "./judgement.ts";
+import { designWindKn, judgeSail, presetWithin, recommendSail, withinStress, sailTerms, spareWounded, steeredTwa, type SailCeiling, type SailJudgement } from "./judgement.ts";
 import { nameOfSails } from "../ship/groups.ts";
 import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
 import { lightsChecks, surfChecks, watchSurf } from "./surf-counsel.ts";
@@ -242,7 +242,11 @@ export interface Officers {
    * is then his ceiling (T160). When he last judged the sail (he judges again only after a material change); the plan
    * he last chose; the sails the captain has ordered singly, which he leaves as ordered.
    */
-  carrying: { judgedAt: number; ceiling?: SailCeiling; plan?: string; held?: string[] } | null;
+  carrying: {
+    judgedAt: number; ceiling?: SailCeiling; plan?: string; held?: string[];
+    /** A spar complained and he took sail in (T229): when, and the most of its rating he will strain any spar to until `until`. */
+    eased?: { at: number; until: number; stress: number };
+  } | null;
   /** The masts wounded and not fished when he last looked (T28): a change is new conditions for the sail. */
   wounded?: string;
   /** An enemy we chase beyond our guns (T185, chase.ts `watchLosing`): the least range yet (m) and when, and the range when the master said she can't be caught. */
@@ -288,6 +292,8 @@ const COURSE_CHANGE = 2 * POINT - 1e-6;
 const SMOOTHING = 20;
 /** Studding sails stop drawing with the apparent wind forward of this (deg); back abaft STUDDING_OFF to clear. */
 const STUDDING_ON = 95, STUDDING_OFF = 100;
+/** Sail taken in for a spar that complained: to this share of the strain, for this long (s); and if one complains again after this (s), again (ESTIMATES). */
+const EASED_TO = 0.6, EASED_FOR = 1800, EASE_AGAIN = 240;
 /** Pressed hard above this fraction of the busiest spar's rating; clear below PRESSED_OFF. */
 const PRESSED_ON = 0.85, PRESSED_OFF = 0.8;
 /** Near breaking: a level worse than pressed hard. */
@@ -388,7 +394,14 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const studdingForward = plan !== null && Math.abs(twa) < ABEAM
     && ours(world).cls.sails.some((x) => x.studding && plan[x.id]?.stage === "set");
   const settled = studdingForward ? !(m !== null && !m.done) && t >= o.conditionsAt + SETTLE : !busy && t >= o.changedAt + SETTLE;
-  if (carryingSail(world) && o.carrying && m?.kind !== "heave-to" && o.conditionsAt > o.carrying.judgedAt && settled) {
+  // A spar complains while he has the sails (T229, the user's topgallant mast): he takes sail in at once, whatever the hands are about, and
+  // does not only say that he is afraid for it.
+  const complains = Object.values(world.watch.overpressed).some(Boolean);
+  if (carryingSail(world) && o.carrying && complains && (m === null || m.done) && !(o.carrying.eased && t < o.carrying.eased.at + EASE_AGAIN)) {
+    const shift = shiftSail(world, { ease: true });
+    o.carrying.judgedAt = t;
+    if (shift && shift !== "later") said.push({ t, type: "SailShifted", significance: 1, data: { role: "master", ...shift, pointOfSail: pos } });
+  } else if (carryingSail(world) && o.carrying && m?.kind !== "heave-to" && o.conditionsAt > o.carrying.judgedAt && settled) {
     const shift = shiftSail(world, { studdingAfter: o.conditionsAt + STUDDING_SETTLE });
     if (shift !== "later") o.carrying.judgedAt = t;
     if (shift && shift !== "later") said.push({ t, type: "SailShifted", significance: 1, data: { role: "master", ...shift, pointOfSail: pos } });
@@ -517,12 +530,20 @@ export function startCarrying(world: World): void {
  * Set the master's judgement of sail, if it is not set already. Returns the change, or null; or "later" when it would
  * set studding sails before `studdingAfter` (T128: he does not send the topmen aloft with the booms for a short board).
  */
-function shiftSail(world: World, opts: { studdingAfter?: number } = {}): { from: string | null; to: string; smaller: boolean; spare?: string } | "later" | null {
-  const j = recommendSail(world);
+function shiftSail(world: World, opts: { studdingAfter?: number; ease?: true } = {}): { from: string | null; to: string; smaller: boolean; spare?: string } | "later" | null {
+  const free = recommendSail(world);
   // The plan the hands are making, if they are making one by name; else the plan she is under.
   const crew = ours(world).crew, cls = ours(world).cls, c = world.officers.carrying;
   // Under the captain's plan, from the plan he last chose: the sails the captain holds singly make her plan no preset.
   const from = c?.ceiling && c.plan ? c.plan : crew.sails.plan !== null && crew.sails.target !== null ? crew.sails.target : presetSet(ours(world).ship, cls);
+  // His table names less than she is under: he goes by it. If it called this plan safe and a spar complains for all that, he takes the
+  // table for too bold today, and eases her well under it for a while.
+  const now = free.plans.find((p) => p.preset === from), less = free.plans.find((p) => p.preset === free.preset)!;
+  if (opts.ease && c) c.eased = { at: world.t, ...(now && less.area < now.area ? { until: world.t, stress: Infinity } : { until: world.t + EASED_FOR, stress: EASED_TO * (now?.maxStress ?? free.maxStress) }) };
+  // He will not himself carry what he would warn the captain of (PRESSED_ON): his table is of a steady wind, and she has gusts, and
+  // is slow to gather way before the wind. A plan the captain named is carried as he named it, till a spar complains.
+  const most = c?.eased && world.t < c.eased.until ? c.eased.stress : c?.ceiling ? Infinity : PRESSED_ON;
+  const j = withinStress(free, most);
   if (from === j.preset) return null;
   const studding = (p: string | null) => p !== null && cls.sails.some((x) => x.studding && presetPlan(cls, p)[x.id]?.set);
   if (opts.studdingAfter !== undefined && world.t < opts.studdingAfter && studding(j.preset) && !studding(from)) return "later";
