@@ -133,9 +133,14 @@ You were not impatient: the ship was at fault. The master slowed her by letting 
 
 ### The patrol lugger (`npm start landing-patrol -- --seed 43`, by name only)
 
-A French lugger beats along the shore while you land the passengers. It makes the waiting tense, and by its own maker's account it was not yet a game when first landed: where the ship anchors settles the night, and the level chose that for you. Tonight that choice is being given to you, with its costs.
+A French lugger beats along the shore while you land the passengers. It begins at dusk, and you choose where to lie among three berths, the officers arguing for different ones. Play seed 43, and make for the middle berth.
 
-1. **After an alarm, may you try again the next night,** with the coast watched harder? Recommended: yes.
-2. **In mission 2 itself, should the boat look for the ship where she left her,** and not know by magic where she has gone? Recommended: yes, with lights to call her.
-3. **When the lugger hails, do you give the French words yourself, and have them decide it?** Recommended: yes, after the first.
-4. **Should the lugger join mission 2 now?** Recommended: no, not before you have played one night of it.
+By its maker's account the first half is now a game: choosing the berth, watching her pass, and crossing her road in the dark. On the best night by hand she challenged the ship and the count's French satisfied her. It asks 8 to 11 decisions of you in a night, where it asked
+4 to 7. Of 24 nights played by script, lying in the outer berth and doing nothing landed them unseen on 16, which is the trouble with it: the safest choice is the dullest. On the captain's page the night is very dark, and little shows but her lights.
+
+1. **Should the outer berth ask something of you,** by the boat's own story: her lantern seen on the beach, musketry heard, the tide leaving her dry? Recommended: yes. It is the same idea as the first of the three candidates above for the time the boat is away.
+2. **After an alarm, the next night instead of a second hour the same night?** Recommended: yes. The second hour is long and often comes to nothing.
+3. **A lantern set adrift on a cask, to draw her off without leaving your boat?** Recommended: yes, next. The false lights have the cask already.
+4. **In mission 2 itself, should the boat look for the ship where she left her,** and not know by magic where she has gone? Recommended: yes, with lights to call her.
+5. **When the lugger hails, do you give the French words yourself, and have them decide it?** Recommended: yes, after 1 and 2.
+6. **Should the lugger join mission 2 now?** Recommended: no, not before you have played one night of it.
