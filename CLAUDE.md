@@ -398,6 +398,9 @@ are fair game.
   names, which vitest does not do: hoist a closure out of a hot function if they weigh.
 - `./scripts/test.sh slow [pattern...]`: run the tests and list the folders, files and tests that
   take longest (`scripts/slow.ts`).
+- `./scripts/test.sh near [seconds] [--list]`: the tests nearest to what differs from main, up to so many seconds of
+  work (120): those that import the changed files, the rarest first, less the smoke set's, and any test changed itself
+  (`scripts/near.ts`). It says what it left out; `--list` runs nothing.
 - `./scripts/test.sh counts [pattern...]`: how many tests there are, in all and in each folder,
   without running them (`scripts/counts.ts`, two or three seconds).
 - `./scripts/test.sh command`: the order parser against the commands fixture, offline from
@@ -569,7 +572,7 @@ directly when it covers the case):
    save` before and `golden check` after.
 3. **Before landing:** your own tests and the smoke set, `./scripts/test.sh smoke` (the type check and the 42 files
    in `test/smoke.txt` that most often caught another session's breakage; about a minute;
-   `docs/review/smoke-set.md`). Run the test files your change touches, not whole folders: staging runs everything, and folders
+   `docs/review/smoke-set.md`). Run the test files your change touches (`./scripts/test.sh near` picks the nearest, up to two minutes of work), not whole folders: staging runs everything, and folders
    run by hand by several sessions were most of the machine's load (2026-12-25). Then `coord land -m "..."`. It runs the smoke set again, puts your branch on the `staging`
    branch and returns at once. coord runs the whole suite on staging in the background, under the machine-wide
    lock, for several landings at a time. When it is green, `main` moves up to it and your work has landed. Do not
