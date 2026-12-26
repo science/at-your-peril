@@ -12,6 +12,7 @@
  *
  * The times and strengths are the level's choice, for the demo (test/cli/anchoring-demo.test.ts), not a forecast.
  */
+import { shipPilot } from "../orders/pilot-aboard.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
@@ -79,9 +80,11 @@ export interface AnchorageOptions {
   day?: number;
   /** The week's first morning, in November (T170); absent, the 30th. */
   first?: number;
+  /** The Jersey pilot aboard (T219). */
+  pilot?: true;
 }
 /** The options that make the level the career's day, kept in a command log's header (`anchorage`). */
-export type AnchorageDay = Pick<AnchorageOptions, "ship" | "day" | "first">;
+export type AnchorageDay = Pick<AnchorageOptions, "ship" | "day" | "first" | "pilot">;
 
 export function anchorageLevel(seed = 1, opts: AnchorageOptions = {}): World {
   const from = opts.blow?.from ?? 270, galeKn = opts.blow?.kn ?? GALE.kn;
@@ -99,6 +102,7 @@ export function anchorageLevel(seed = 1, opts: AnchorageOptions = {}): World {
   scheduleWindChange(world.wind, { at: GALE.easesAt, over: GALE.easesOver, toSpeed: knots(GALE.after) });
   world.aims = ["Bring the ship to an anchor in the cove", "Keep her safe at her anchors"];
   world.levelOrders = anchorageOrders(world);
+  if (opts.pilot) shipPilot(world);
   if (opts.stranger === false) {
     // No stranger: the day ends at midnight all the same, by the convoy's clock with no vessel in it.
     world.convoy = { ...createConvoy([], STRANGER.offing, ANCHORAGE_ENDS), stranger: true };

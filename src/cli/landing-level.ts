@@ -11,6 +11,7 @@
  * (night-and-boats.md, "Decided here" 13). Nothing French watches in this phase: the shore party is the only
  * observer ashore.
  */
+import { shipPilot } from "../orders/pilot-aboard.ts";
 import type { CoveNight } from "../exercise/career.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { createWorld, ours, stepWorld, type World } from "../orders/world.ts";
@@ -130,7 +131,7 @@ function landfall(world: World, seed: number, level: string): void {
  */
 export function landingLevel(seed = 1, night: LandingNight = 29, hour: LandingHour = "flood", cove: CoveNight = {}): World {
   const n = LANDING_NIGHTS[night];
-  const world = coveNight(seed, landingEpoch(night), swellFor(n.atEight, n.wind.kn), "landing", n.wind, HOUR_START[hour]);
+  const world = coveNight(seed, landingEpoch(night), swellFor(n.atEight, n.wind.kn), "landing", n.wind, HOUR_START[hour], cove.pilot);
   world.shoreParties = [{
     id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ship",
     names: ["the count", "his nephew", "the priest", "the young woman"],
@@ -176,7 +177,7 @@ export const COVE_FETCH: readonly FetchSector[] = [{ from: 75, to: 120, nm: 8 },
 export function pickupLevel(seed = 1, night: PickupNight = 6, day: CoveDay = {}, cove: CoveNight = {}): World {
   // From the career (J6) the week's last morning's wind, and the sea at least what it raises over the night's swell.
   const wind = day.wind, swell = landingSwell(seed + 7919);
-  const world = coveNight(seed, pickupEpoch(night), wind ? Math.max(swell, windSea(wind.kn, wind.from, COVE_FETCH)) : swell, "pickup", wind);
+  const world = coveNight(seed, pickupEpoch(night), wind ? Math.max(swell, windSea(wind.kn, wind.from, COVE_FETCH)) : swell, "pickup", wind, LANDING_START, cove.pilot);
   if (wind) world.sea.fetch = COVE_FETCH;
   world.shoreParties = [{
     id: "passengers", name: "the passengers", count: cove.nephewKilled ? 3 : 4, kind: "passengers", where: "ashore", place: "cove",
@@ -208,7 +209,7 @@ function coveChart(bay: Coast): Coast {
 }
 
 /** The cove at four in the evening (or at `start`) of the day `epoch` names, she hove to three miles off with the swell given. */
-function coveNight(seed: number, epoch: number, swell: number, level: string, wind: { from: number; kn: number } = { from: 270, kn: WIND_KN }, start = LANDING_START): World {
+function coveNight(seed: number, epoch: number, swell: number, level: string, wind: { from: number; kn: number } = { from: 270, kn: WIND_KN }, start = LANDING_START, pilot?: true): World {
   const world = createWorld({
     // In the offing on the offshore tack (T178 part 1): hove to on the other she forereached onto the beach.
     cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: offshoreHeading(wind.from, COVE.seaward), speedKn: 3,
@@ -233,6 +234,7 @@ function coveNight(seed: number, epoch: number, swell: number, level: string, wi
   delete world.landWatch;
   world.officers = createOfficers(world);
   world.shorePlaces = [{ ...COVE }];
+  if (pilot) shipPilot(world); // before the orders are written, which give the cove's bearing by the reckoning (T219)
   return world;
 }
 

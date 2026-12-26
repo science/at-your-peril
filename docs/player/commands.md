@@ -1466,8 +1466,8 @@ Also found by: renouf, jean renouf, pilotage. The guide's page: [The pilot](land
 ```text
 THE PILOT
 
-In the career the captain may ask for a pilot at Jersey before mission 2. If he did, Jean Renouf, who
-has run brandy into that bay for twenty years, is aboard for the whole of it. The ship is still
+In the career the captain may ask for a pilot at Jersey before mission 2. If he did, Jean Renouf,
+who has run brandy into that bay for twenty years, is aboard for the whole of it. The ship is still
 yours, and the master still has her navigation. The pilot advises.
 
   what does the pilot say?      (or what does Renouf say?): how the cove bears and how sure he is of
@@ -1475,8 +1475,8 @@ yours, and the master still has her navigation. The pilot advises.
   how is the tide setting?      the master on high and low water, then the pilot on how it runs
 
 What he is worth:
-- The tide along that shore. It is in no book. He knows it, so the master allows for it from the start
-  and need not first find it out. His memory is a little out, in the rate and in the hour it turns.
+- The tide along that shore. It is in no book. He knows it, so the master allows for it from the
+  start and need not first find it out. His memory is a little out, in rate and in when it turns.
 - The marks. By day he knows the points from four miles off, where the master needs to be within two.
   In the dark he can tell a point against the sky, but only within about half a mile of it: lying a
   mile or two off at night he has no more to go by than you have.
@@ -1490,7 +1490,7 @@ He speaks without being asked, once for each matter:
   shoal water ahead, or the land under her lee       in the master's place, and what he would do
   ground of his that she is closing                  long before it is a danger
   the tide setting her off the course you steer      and the course to steer instead
-  the tide about to turn against you                 or the top of the tide near, and the sand to come
+  the tide about to turn against you                 or its top near, and how much sand will dry
   she will not lie here hove to                      or she is gaining nothing against the tide
 
 With no pilot the master finds the tide for himself in time, and everything can be done without one.

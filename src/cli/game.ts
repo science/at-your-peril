@@ -15,6 +15,7 @@ import { doubtWords } from "../orders/dead-reckoning.ts";
 import { newCareer, PELICAN_PEOPLE, coveNightOf, serviceDate, serviceHour, type Career, type CoveNight } from "../exercise/career.ts";
 import { named } from "../present/speaker.ts";
 import { anchorageOptionsFor } from "../exercise/service.ts";
+import { RENOUF } from "../exercise/jersey.ts";
 import { GALE } from "./anchorage-level.ts";
 import type { CaptainMind } from "./captain-desk.ts";
 import { trialOpening } from "../exercise/orders.ts";
@@ -136,7 +137,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const day = serviceStore && name === "anchorage" ? anchorageOptionsFor(serviceStore.load() ?? newCareer("")) : null;
   const blow = replay ? replay.header.blow : day ? { from: day.blow.from, kn: GALE.kn } : o.blow;
   const stranger = replay ? replay.header.stranger : day ? day.stranger : o.stranger;
-  const anchorageDay: AnchorageDay | undefined = replay ? replay.header.anchorage : day ? { ship: day.ship, day: day.day, ...(day.first !== undefined ? { first: day.first } : {}) } : o.anchorage;
+  const anchorageDay: AnchorageDay | undefined = replay ? replay.header.anchorage : day ? { ship: day.ship, day: day.day, ...(day.first !== undefined ? { first: day.first } : {}), ...(day.pilot ? { pilot: day.pilot } : {}) } : o.anchorage;
   const world = scenario.create(seed, {
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
     ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(cove ? { cove } : {}), ...(marines ? { marines } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
@@ -188,6 +189,8 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   // The Pelican's officers speak by name in every level she sails, as in the first command (T49; the agent's UAT,
   // 2026-12-19: "Mr Penhallow (Master)" in the first command, "Master" from the landing on, in the same career).
   if (!world.people && ours(world).ship.name === "Pelican") world.people = PELICAN_PEOPLE.map(({ role, name, short, french }) => ({ role, name, short, ...(french ? { french } : {}) }));
+  // And the pilot, where there is one aboard (T219).
+  if (world.pilot && world.people) world.people = [...world.people, { role: "pilot", name: RENOUF.name, short: RENOUF.short }];
   const session = createSession(world, {
     autoPause: o.autoPause, scenario: name, seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
     ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(cove ? { cove } : {}), ...(marines ? { marines } : {}),

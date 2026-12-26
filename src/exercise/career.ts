@@ -481,14 +481,19 @@ export interface Service {
   goldLost?: true;
 }
 
-/** What the career brings to a night at the cove (T225): the beach watched, because the friends were left there with no word; the count's nephew dead. */
-export interface CoveNight { watched?: true; nephewKilled?: true }
+/** What the career brings to a night at the cove (T225): the beach watched, because the friends were left there with no word; the count's nephew dead; and the Jersey pilot aboard (T219). */
+export interface CoveNight { watched?: true; nephewKilled?: true; pilot?: true }
 
 /** That, for the night in hand; null if there is nothing out of the common. */
 export function coveNightOf(c?: Career | null): CoveNight | null {
   const s = c?.service, landing = (s?.part ?? "landing") === "landing";
-  const out: CoveNight = { ...(landing && s?.unsignalled && s.landingNight !== 28 ? { watched: true as const } : {}), ...(!landing && s?.nephewKilled ? { nephewKilled: true as const } : {}) };
+  const out: CoveNight = { ...(landing && s?.unsignalled && s.landingNight !== 28 ? { watched: true as const } : {}), ...(!landing && s?.nephewKilled ? { nephewKilled: true as const } : {}), ...pilotOf(c) };
   return Object.keys(out).length ? out : null;
+}
+
+/** The Jersey pilot aboard for the whole of the service (T219): as options, nothing at all without him, so that a day with none is written as it always was. */
+export function pilotOf(c?: Pick<Career, "service"> | null): { pilot?: true } {
+  return c?.service?.pilot === "smuggler" ? { pilot: true } : {};
 }
 
 /** The date of mission 2's night in hand (T170): the pickup's in December, else the landing's in November. */

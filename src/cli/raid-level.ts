@@ -19,7 +19,8 @@ import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { raiseAlarm } from "../orders/battery-commander.ts";
 import { createAlarm } from "../orders/alarm.ts";
 import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
-import type { Career } from "../exercise/career.ts";
+import { pilotOf, type Career } from "../exercise/career.ts";
+import { shipPilot } from "../orders/pilot-aboard.ts";
 import { dayEpoch } from "../exercise/week.ts";
 import { REST } from "../exercise/week-attention.ts";
 import { forceToKnots } from "../weather/beaufort.ts";
@@ -54,6 +55,8 @@ export interface RaidLevelOptions {
   ship?: string; day?: number; orders?: "service";
   /** The week's first morning, in November (T170): the day's date counts from it; absent, the 30th. */
   first?: number;
+  /** The Jersey pilot aboard (T219). */
+  pilot?: true;
 }
 /** The options that make the level the career's day: kept in a command log's header (`raid`) so a replay is the same day. */
 export type RaidDay = Omit<RaidLevelOptions, "night" | "marines">;
@@ -98,7 +101,7 @@ export function raidOptionsFor(c: Pick<Career, "fittings"> & Partial<Pick<Career
   const roused = (week.attention[ERQUY_DISTRICT] - REST) / (1 - REST) >= ROUSED_AT;
   return {
     ...out, ...(c.ship ? { ship: c.ship.name } : {}), day: week.day, ...(week.first !== undefined && week.first !== 30 ? { first: week.first } : {}), orders: "service",
-    wind: { from: weather.from, kn }, waveHeight: windSea(kn, weather.from, COVE_FETCH), ...(roused ? { roused: true } : {}),
+    wind: { from: weather.from, kn }, waveHeight: windSea(kn, weather.from, COVE_FETCH), ...(roused ? { roused: true } : {}), ...pilotOf(c),
   };
 }
 
@@ -174,6 +177,7 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
   world.aims = ["Take the battery on the cape: spike its guns, or destroy them", "Bring the party off"];
   // On the career's day the sea goes on as the land lets it: the wind off the shore raises little there (T229).
   if (opts.orders === "service") world.sea.fetch = COVE_FETCH;
+  if (opts.pilot) shipPilot(world);
   return world;
 }
 

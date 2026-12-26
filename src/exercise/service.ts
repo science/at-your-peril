@@ -4,7 +4,7 @@
  * career out.
  */
 import { counselJudged } from "./council-regard.ts";
-import type { Career } from "./career.ts";
+import { pilotOf, type Career } from "./career.ts";
 import type { ServiceEnd } from "../orders/landing.ts";
 import { recordAttempt, recordOutcome } from "./standing.ts";
 import { createWeek, type Choice, type Week } from "./week.ts";
@@ -151,11 +151,11 @@ export function inHandLevel(p: NonNullable<NonNullable<Career["service"]>["pendi
 }
 
 /** The anchorage level's options for the day in hand: the day's wind for the blow, and no stranger (J4). */
-export function anchorageOptionsFor(c: Career): { blow: { from: number }; stranger: false; day: number; first?: number; ship: string } | null {
+export function anchorageOptionsFor(c: Career): { blow: { from: number }; stranger: false; day: number; first?: number; ship: string; pilot?: true } | null {
   const week = c.service?.week;
   if (c.service?.pending?.choice.kind !== "anchorage" || !week) return null;
   // The career's day (J6, agreed with ce): her name, and the week's day for its date.
-  return { blow: { from: week.weather[week.day - 1]!.from }, stranger: false, day: week.day, ...(week.first !== undefined && week.first !== 30 ? { first: week.first } : {}), ship: c.ship.name };
+  return { blow: { from: week.weather[week.day - 1]!.from }, stranger: false, day: week.day, ...(week.first !== undefined && week.first !== 30 ? { first: week.first } : {}), ship: c.ship.name, ...pilotOf(c) };
 }
 
 /**
