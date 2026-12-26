@@ -106,6 +106,8 @@ function setOff(world: World): Seen | null {
   if (u < KNOT) return null;
   const h = (helm.heading * Math.PI) / 180, good = towards({ east: u * Math.sin(h) + set.east, north: u * Math.cos(h) + set.north });
   if (Math.abs(norm180(good - helm.heading)) < OFF_COURSE) return null;
+  // Laid into it for his channel, by the captain or the master: she goes down the line, which is what he would have.
+  if (world.channel && Math.abs(norm180(good - world.channel.line)) < OFF_COURSE) return null;
   // The stream across her course faster than she goes, no heading makes it good.
   const steer = Math.abs(set.east * Math.cos(h) - set.north * Math.sin(h)) >= u ? null : headingToMake(helm.heading, u, set);
   const wind = world.wind.meanDir + world.wind.veer, lies = steer !== null && Math.abs(norm180(wind - steer)) >= v.crew.weatherliness.closeHauledTwa;

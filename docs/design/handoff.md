@@ -46,6 +46,8 @@ Intent `guide` waits for the Jev re-record.
 
 On the sand (PC8): `channel-sand.ts` (`onSand`, `shutIn`, `morningTide`), findings `on-the-sand` and `tide-lost`, order kind `morning-tide`, which ends the evening. **For every level:** while a ship is aground `ship.u` and `ship.v` are over the ground, not through the water (`ground.ts`, `byTheStream`); the stream's own push on her there is left out. The kedge order takes `toward` (deg true) or `windward`.
 
+"Make for" a place marked `through` (`LevelOrders.places`): no lee room kept, no stop by the lead, no heaving to; he steers that track with the set allowed for (`headingFor`, `tide-set.ts`). `Vessel.bumped` lengthens the wait before "she floats" is told. `pulling` (`anchors.ts`) reckons the set into a lay-out's time.
+
 ### Mission 2 played with fresh eyes, and mended (2026-12-26)
 
 An agent played the career's mission 2 through, knowing nothing. Mended from its diary:

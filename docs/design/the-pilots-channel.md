@@ -196,6 +196,16 @@ Under sail she has not been measured.
 - **The night is a scene and ends the evening,** with what it cost. Two lanterns come out at low water and see her. What that does to the coast's alarm is for the career.
 - **Not built:** choosing in the night what to give up. The guns thrown over are not among the means, for nothing measured needed them.
 
+**PC9 begun (2026-12-26): the whole evening played by typed orders alone.** A simple captain says "make for the entry", asks once a minute how the marks stand, and steers a point to either side of the course the master gave him.
+
+- **"Make for the entry" could not be used,** though the aim in `status` suggests it. The master hove her to about seven cables short for want of room under her lee, and the flood took her away. With that mended the lead stopped him, and after that he hove
+  to at the entry and was set on the shoal. A place in the orders may now be marked `through` (the track to go on by). He takes her right to it, does not heave to, and steers the track with the set allowed for.
+- **He is 35 to 270 metres out** (twelve nights), by his reckoning. Finding it by the pilot's bearings came within 150 along the line and 120 to the side in the acceptance test.
+- **Eight nights:** four came into the pool; one touched the weather bank and blew clear in seventeen minutes; three went on the lee bank between 16:20 and 16:22 and stayed there. Two of those three had come to the entry 160 and 235 metres down-tide.
+- **Going out, one night of the four that reached the pool went aground by each way** (the light at the bar, the jolly boat leading, the compass alone), always on the east bank. This captain corrects once a minute. The eye that corrects continually got out every time (PC7).
+- **Half an hour lost at the start loses the entry:** she is by then 760 metres down-tide of it, and cannot beat back against the flood. The pilot says so.
+- **Mended for every level:** a boat's time to lay an anchor out is promised with the known set reckoned (14 minutes had been promised, and it took 35); and a ship bumping on a bank is told afloat less and less readily, not every few minutes.
+
 PC1 to PC4 make a game that can be played in the terminal. PC5 is what makes it the captain's own. The user is asked to play after PC5, and again after PC8.
 
 ## Not verified

@@ -742,7 +742,7 @@ function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sa
       // A point given from the place ("a mile north of the cove"), or the place; and if it is a place in the written
       // orders, where he will heave her to: short of it, to windward, if its lee is not clear (leeRoomPoint).
       const at = madeForPoint(world, spec);
-      const point = isOurs(world, v) && world.coast && !world.objects.some((o) => o.id === spec.target) && placeTarget(world, spec.target)
+      const point = isOurs(world, v) && world.coast && !world.objects.some((o) => o.id === spec.target) && placeTarget(world, spec.target) && orderedPlace(world, spec.target)?.through === undefined
         ? leeRoomPoint(world, v, at, !spec.off && !!orderedPlace(world, spec.target)?.anchor) : at;
       if (!world.coast) return [{ kind: "reach", point, arrival: CABLE }];
       const way = shoalRoute(world, v, v.ship, point);

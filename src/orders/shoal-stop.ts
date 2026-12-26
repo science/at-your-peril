@@ -21,15 +21,19 @@ import { ours, type World } from "./world.ts";
  */
 export const STAND_OFF_FATHOMS = 5;
 
-/** After a step: if he is making for a place in the orders and the lead gives this or less, he heaves her to. */
+/**
+ * After a step: if he is making for a place in the orders and the lead gives this or less, he heaves her to. Not for a place
+ * she is to pass through, whose approach the pilot has given him.
+ */
 export function shoalStop(world: World, events: GameEvent[]): GameEvent[] {
   const me = ours(world), spec = me.order?.spec;
-  if (spec?.kind !== "make-for" || !orderedPlace(world, spec.target)) return [];
+  if (spec?.kind !== "make-for") return [];
+  const place = orderedPlace(world, spec.target);
+  if (!place || place.through !== undefined) return [];
   // The depth called, less the tide standing above chart datum now: what she would have at low water.
   const tide = tideHeight(world, world.t, me.ship) / FATHOM;
   const cast = events.find((e) => e.type === "Sounding" && typeof e.data?.fathoms === "number" && (e.data.fathoms as number) - tide <= STAND_OFF_FATHOMS);
   if (!cast) return [];
-  const place = orderedPlace(world, spec.target)!;
   soundedIn(world);
   const keeps = world.keepOff;
   issueOrder(world, { kind: "steer", heading: standBackHeading(world, me, wayBack(world, me)) });

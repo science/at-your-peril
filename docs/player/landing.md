@@ -364,6 +364,10 @@ up into the tide by as much as keeps the marks in one. She may not be able to po
 is there too. The master then offers the nearest course that she can lie. Answer him, for until you do
 she keeps the old course. Come to the entry from up-tide, and you have room to spare.
 
+**Or have the master find it.** "Make for the entry" has him take her there by his reckoning, and put her on the pilot's
+line with the tide allowed for. It is the least trouble and the least sure. His reckoning may be out by a cable or more,
+so ask how the marks stand at once, and go on asking.
+
 **At anchor in the pool.** Let go with little way on her, and darken ship. She swings head to wind, which is
 not the way out. The master offers to get the sweeps out and turn her head to north by west. Say yes: it
 takes ten minutes or more, and she must be pointing down the channel when the anchor leaves the ground.

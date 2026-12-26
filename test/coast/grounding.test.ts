@@ -98,6 +98,25 @@ describe("aground (the-coast.md, model 3; CS5)", () => {
     expect(grounding(sail(w, 60))).toEqual(["Floated"]);
   });
 
+  it("bumping up a bank, lifting and touching again, she is told afloat less and less readily, until she stays so", () => {
+    const w = standingFor(BANK.x, BANK.y);
+    sail(w, 180);
+    const lying = w.coast!, said: string[] = [];
+    const told = (events: ReturnType<typeof sail>) => said.push(...events.filter((e) => e.type === "Floated" || e.type === "Grounded").map((e) => e.type));
+    for (let i = 0; i < 8; i++) {
+      w.coast = tideAt(lying, APOLLO.hull.draught + 1);
+      told(sail(w, 30));
+      w.coast = lying;
+      told(sail(w, 60));
+    }
+    expect(said).toEqual(["Floated", "Grounded", "Floated", "Grounded"]);
+    // Off at last: told, though later.
+    w.coast = tideAt(lying, APOLLO.hull.draught + 1);
+    said.length = 0;
+    told(sail(w, 200));
+    expect(said).toEqual(["Floated"]);
+  });
+
   it("takes her full weight on the ground lying level, and needs more than the capstan to get her off (Decided here 7 and 11)", () => {
     // The sloop set down in the bank's flat middle, the tide leaving her 15 cm short along her whole keel.
     const lacking = 0.15, h = ALBATROSS.hull.draught - BANK.depth - lacking;

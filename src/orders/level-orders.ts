@@ -32,8 +32,10 @@ export interface LevelOrders {
   /**
    * The places they name, in the world's plane: framed with the ship in the god view at the start, and labelled. `anchor`:
    * she is to come to an anchor there, so the master, made for it, heaves to on it with less room to leeward (leeRoomPoint).
+   * `through`: she is to pass through it and not to lie there. He takes her right to it, whatever is under its lee, and
+   * puts her on this track (deg true), the set allowed for, for the captain to go on by.
    */
-  places?: (Pt & { id: string; name: string; anchor?: boolean })[];
+  places?: (Pt & { id: string; name: string; anchor?: boolean; through?: number })[];
   /** The orders look for a gale (the anchorage's "a westerly gale is looked for"): the master plans her swing for the long service. */
   galeLooked?: true;
   /**

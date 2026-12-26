@@ -29,6 +29,21 @@ function touched(h: number, m: number, side: "east" | "west", way = 1): World {
 }
 
 describe("hove on, aground in a tideway", () => {
+  it("the launch's time to lay the anchor out is promised with the set she must row against", () => {
+    const w = start(), me = ours(w);
+    Object.assign(me.ship, onTheLine(-1473, 150), { heading: PILOTS_LINE + 30, u: 0, v: 0 });
+    for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
+    w.t = at(16, 26);
+    stepWorld(w);
+    const out = layOut(w, me, "stream", { bearing: 270, distance: 180 });
+    if (!out.ok) throw new Error(out.why);
+    const from = w.t, stream = tackleOf(me).find((a) => a.id === "stream")!;
+    for (let i = 0; i < 8000 && stream.where !== "down"; i++) stepWorld(w);
+    expect(stream.where).toBe("down");
+    expect((w.t - from) / out.seconds!).toBeGreaterThan(0.75);
+    expect((w.t - from) / out.seconds!).toBeLessThan(1.35);
+  }, 60_000);
+
   it("she goes the way the cable pulls her, and is not carried over the sand by the stream", () => {
     const w = touched(16, 36, "east"), me = ours(w);
     expect(layOut(w, me, "best-bower", { bearing: PILOTS_LINE + 90, distance: 137 }).ok).toBe(true);

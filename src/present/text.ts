@@ -167,6 +167,7 @@ function orderDone(e: GameEvent, world: World): string | null {
     const cast = ours(world).casts?.at(-1), recent = cast && world.t - cast.t <= ARRIVAL_CAST_S ? cast : null;
     const lead = !recent ? null : recent.fathoms === null ? "no bottom with the hand line"
       : `${fathomWords(recent.fathoms).toLowerCase()}${recent.bottom && recent.bottom !== "unknown" ? `, ${recent.bottom}` : ""}`;
+    if (typeof d.through === "number") return `We're at ${String(d.name)} by my reckoning, sir${lead ? `: ${lead}` : ""}. I'll steer ${compassWords(Number(d.steer))}${compassWords(Number(d.steer)) === compassWords(d.through) ? "" : `, to go ${compassWords(d.through)} with this set`}, and you'll have the marks through the glass to tell you which side of the line she is.`;
     if (typeof d.short === "number") return `I'll heave her to here, sir, ${numberWords(d.short)} cables short of ${String(d.name)}: I'd not lie closer in this wind.${lead ? ` ${capital(lead)}.` : ""}`;
     return lead ? `We're at ${String(d.name)}, sir: ${lead}. I'll heave her to here.` : `We're at ${String(d.name)}, sir. I'll heave her to here.`;
   }

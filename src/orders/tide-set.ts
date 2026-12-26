@@ -18,7 +18,7 @@
  */
 import { compassWords, norm180, norm360, POINT } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
-import type { Pt } from "../core/relative.ts";
+import { headingToMake, type Pt } from "../core/relative.ts";
 import { NAUTICAL_MILE, CABLE, KNOT } from "../core/units.ts";
 import { knotsWords } from "../core/words.ts";
 import { streamAt, streamByDirections, tideRun } from "../coast/streams.ts";
@@ -94,6 +94,9 @@ const knots = (c: Current) => Math.hypot(c.east, c.north) / KNOT;
 
 /** Whether the master must find this coast's streams for himself: not with a pilot aboard, who tells him of them. */
 export const findsTheSet = (world: World): boolean => !!world.coast?.streamsUncharted && !world.forecast && !world.pilot;
+
+/** The heading (deg true) he gives her to go along `track` over the ground, the set he knows of allowed for at the way she has. */
+export const headingFor = (world: World, track: number): number => headingToMake(track, ours(world).ship.u, setAllowed(world));
 
 /** The stream the master allows for where he reckons her: as the pilot has it, if one is aboard; else the directions', or the one he has found, by his tables. */
 export function setAllowed(world: World, t: number = world.t): Current {

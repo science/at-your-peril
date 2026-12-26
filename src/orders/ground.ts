@@ -47,6 +47,13 @@ const HOLING_SPEED = 0.25;
 const HOLE_PER_MS = 0.06, HOLE_MOST = 0.3;
 /** Clear of the ground this long (s) before she is told afloat (ESTIMATE). */
 const FLOAT_TOLD = 10;
+/**
+ * Touching again within this long (s) of the last touch told is bumping on the same ground: each time doubles the wait before
+ * she is told afloat, up to the most (s). ESTIMATES. (Found in play: on a lee bank with the tide making she lifted and touched
+ * every few minutes, and each was told.)
+ */
+const BUMPING = 900, FLOAT_TOLD_MOST = 180;
+const floatTold = (v: Vessel): number => Math.min(FLOAT_TOLD_MOST, FLOAT_TOLD * 2 ** (v.bumped?.times ?? 0));
 /** Held on rock bearing more than this share of her weight, she bilges: a hole of this size (ESTIMATE). */
 const BILGE_SHARE = 0.5, BILGE_HOLE = 0.4;
 /**
@@ -90,7 +97,7 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
     // Clear of the ground: told only once she has stayed clear a while (T89: "she floats" and "she's taken the
     // ground" told in the same second, driven up a slope or lifting on the last of the flood).
     if (ship.aground) { delete ship.aground; v.clearSince = world.t; byTheStream(ship, stream, -1); }
-    if (v.clearSince === undefined || world.t - v.clearSince < FLOAT_TOLD) return [];
+    if (v.clearSince === undefined || world.t - v.clearSince < floatTold(v)) return [];
     delete v.clearSince;
     return [{ t: world.t, type: "Floated", significance: 2, data: {} }];
   }
@@ -101,7 +108,10 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
   if (!ship.aground) {
     // On again before she was told afloat: the same grounding, nothing new to tell.
     if (v.clearSince !== undefined) delete v.clearSince;
-    else events.push({ t: world.t, type: "Grounded", significance: 3, data: { at: g.at, bottom: g.bottom, speedKn: speed / 0.514444 } });
+    else {
+      v.bumped = { t: world.t, times: v.bumped && world.t - v.bumped.t < BUMPING ? v.bumped.times + 1 : 0 };
+      events.push({ t: world.t, type: "Grounded", significance: 3, data: { at: g.at, bottom: g.bottom, speedKn: speed / 0.514444 } });
+    }
     if (rocky(g.bottom) && speed > HOLING_SPEED) hole(world, v, Math.min(HOLE_MOST, HOLE_PER_MS * speed), "struck");
   }
   // Rewritten each step: what stays with her (when she took the ground, and when she bilged) is carried over.

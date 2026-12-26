@@ -27,6 +27,7 @@ import { noteLoss, type AnchorLoss } from "./anchor-loss.ts";
 import { boatOfficerOf, seaRisk } from "./boat-officer.ts";
 import { boatVessel, hoistOut, hoistOutNext } from "./boats.ts";
 import { boatWorkInHand } from "../crew/boats.ts";
+import { setAllowed } from "./tide-set.ts";
 import { startLayingOut } from "./laying-out.ts";
 import type { GameEvent, OrderSpec } from "./types.ts";
 import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
@@ -1407,6 +1408,16 @@ function launchLayOut(world: World, v: Vessel, a: AnchorState, w: LayOutWork): P
   return null;
 }
 
+/** The least way a laden boat is reckoned to make good against a stream (m/s, ESTIMATE): she edges along the ship's side and the shoal. */
+const LEAST_GOOD = 0.1;
+
+/** How long (s) a boat pulling at `pull` takes over `distance` on a bearing, with the set the master knows of. */
+function pulling(world: World, distance: number, bearing: number, pull: number): number {
+  const c = setAllowed(world), b = (bearing * Math.PI) / 180;
+  const along = c.east * Math.sin(b) + c.north * Math.cos(b), across = c.east * Math.cos(b) - c.north * Math.sin(b);
+  return distance / Math.max(LEAST_GOOD, Math.sqrt(Math.max(0, pull * pull - across * across)) + along);
+}
+
 /** Lay an anchor out by boat, on a true bearing and at a distance (m) from her. */
 export function layOut(world: World, v: Vessel, id: AnchorId, where: LaidWhere): WorkAnswer<"no such anchor" | "not bent" | "not ready" | "too far" | "too much sea" | LaunchWhy> {
   const a = anchorOf(v, id), spec = specOf(v, id);
@@ -1423,13 +1434,13 @@ export function layOut(world: World, v: Vessel, id: AnchorId, where: LaidWhere):
   if (launch) {
     const ready = launchReady(world, v, launch);
     if (!ready.ok) return ready;
-    const seconds = Math.round(ready.seconds + CLEARING_S + where.distance / (bower ? LAY_OUT.slung.pull : LAY_OUT.launch.pull));
+    const seconds = Math.round(ready.seconds + CLEARING_S + pulling(world, where.distance, where.bearing, bower ? LAY_OUT.slung.pull : LAY_OUT.launch.pull));
     a.work = { kind: "lay-out", until: world.t + seconds, to, lead, boat: launch, from: a.where, ...(where.way ? { way: where.way } : {}) };
     a.where = "laying-out";
     return { ok: true, seconds };
   }
   const boat = id === "kedge" ? LAY_OUT.cutter : LAY_OUT.launch;
-  const seconds = Math.round(boat.hoistS + where.distance / (bower ? LAY_OUT.slung.pull : boat.pull));
+  const seconds = Math.round(boat.hoistS + pulling(world, where.distance, where.bearing, bower ? LAY_OUT.slung.pull : boat.pull));
   a.where = "laying-out";
   a.work = { kind: "lay-out", until: world.t + seconds, to, lead, ...(where.way ? { way: where.way } : {}) };
   return { ok: true, seconds };

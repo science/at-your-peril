@@ -74,7 +74,7 @@ import { stepNightFleet } from "./night-fleet-watch.ts";
 import { watchTheLand, type LandWatch } from "./land-watch.ts";
 import { markSearched } from "./light-search.ts";
 import type { PilotAboard } from "./pilot-aboard.ts";
-import { layByReckoning, watchTheSet, type SetWatch } from "./tide-set.ts";
+import { headingFor, layByReckoning, watchTheSet, type SetWatch } from "./tide-set.ts";
 import { watchLandings, teachNext, watchService, type Landing, type Service, type ShoreParty } from "./landing.ts";
 import { watchOverdue, wreckBoat } from "./boat-lost.ts";
 import type { ShorePlace } from "../coast/beach.ts";
@@ -140,7 +140,7 @@ import { keepSpares } from "./spares.ts";
 import { closestApproaches, type Approach } from "./reckoning.ts";
 import { streamAt } from "../coast/streams.ts";
 import { stepAlarm, watchPosts, type AlarmState } from "./alarm.ts";
-import { placeTarget, stepLevelOrders, type LevelOrders } from "./level-orders.ts";
+import { orderedPlace, placeTarget, stepLevelOrders, type LevelOrders } from "./level-orders.ts";
 import { stepWounded, type Wound } from "./wounded.ts";
 
 export type { GameEvent, Order } from "./types.ts";
@@ -459,6 +459,8 @@ export interface Vessel {
   leadLook?: { t: number; least: number };
   /** When her keel came clear of the ground, while her floating is not yet told (ground.ts, FLOAT_TOLD). */
   clearSince?: number;
+  /** Her last touch that was told, and how many before it followed close on one another: she is bumping (ground.ts, BUMPING). */
+  bumped?: { t: number; times: number };
   /** The last cast of the lead, as the master has it (lead.ts). */
   sounded?: Sounded;
   /** A cast of the deep-sea lead asked for (deep-sea.ts). */
@@ -1362,6 +1364,8 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     if (place) {
       data.name = place.name;
       data.place = true;
+      const course = orderedPlace(world, place.target)?.through;
+      if (course !== undefined) Object.assign(data, { through: course, steer: headingFor(world, course) });
       // Short of it for want of room to leeward: the route's end moved off the place by leeRoomPoint (cables), not her
       // slack in coming up to it.
       const p = madeForPoint(world, place), stop = o.end, short = stop ? Math.hypot(stop.x - p.x, stop.y - p.y) / CABLE : 0;
@@ -1380,7 +1384,11 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       const back = worksBack(world, o.id);
       if (!back) events.push({ t, type: "OrderCompleted", significance: 2, data });
       if (v.anchorThere?.order === o.id) v.anchorThere.arrived = true;
-      if (place) {
+      const through = place && !v.queue ? orderedPlace(world, place.target)?.through : undefined;
+      if (through !== undefined) {
+        v.queue = { after: o.id, specs: [{ kind: "steer", heading: data.steer as number }] };
+        released = true;
+      } else if (place) {
         keepOffFrom(world, place);
         stopSpeed(v);
         orderManoeuvre(v.crew, v.ship, envOf(world), "heave-to");

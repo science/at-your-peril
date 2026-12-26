@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
-import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { byTheLine, onTheLine, PILOTS_ENTRY, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { barWater, channelStage } from "../../src/orders/channel.ts";
 import { pilotageChecks } from "../../src/orders/pilotage.ts";
 import { pilotChecks } from "../../src/orders/pilot-counsel.ts";
@@ -56,6 +56,25 @@ describe("the pilot in his channel", () => {
     const w = put(-2100, 0, at(15, 55));
     expect(kinds(w)).toContain("bar-water");
     expect(kinds(put(-2100, 0, at(16, 30)))).not.toContain("bar-water");
+  });
+});
+
+describe("made for the entry", () => {
+  it("he takes her to it, not seven cables short, and puts her head on the pilot's line without heaving to", () => {
+    const s = session(start()), me = () => ours(s.clock.world);
+    let said = say(s, "make for the entry");
+    for (let i = 0; i < 45 && !/We're at the entry/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+    expect(said).toMatch(/We're at the entry by my reckoning, sir.*south by west, to go south by east with this set.*marks/);
+    expect(said).not.toMatch(/short of the entry/);
+    // Within a cable of it, and his reckoning's error (23 to 291 metres when measured over eight nights).
+    expect(Math.hypot(me().ship.x - PILOTS_ENTRY.x, me().ship.y - PILOTS_ENTRY.y)).toBeLessThan(500);
+    said = say(s, "wait 2");
+    expect(me().crew.manoeuvre).toBeNull();
+    // The set allowed for: she goes down the line, and the pilot has nothing to put right.
+    const off = byTheLine(me().ship).off;
+    say(s, "wait 1");
+    expect(Math.abs(byTheLine(me().ship).off - off)).toBeLessThan(25);
+    expect(said).not.toMatch(/The tide sets|let go the anchor|keep her off|not lie here/);
   });
 });
 

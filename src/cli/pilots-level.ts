@@ -85,7 +85,7 @@ function pilotsOrders(world: World): LevelOrders {
     ],
     places: [
       { id: PILOTS_COVE.id, name: PILOTS_COVE.name, x: PILOTS_COVE.x, y: PILOTS_COVE.y },
-      { id: "entry", name: "the entry", x: PILOTS_ENTRY.x, y: PILOTS_ENTRY.y },
+      { id: "entry", name: "the entry", x: PILOTS_ENTRY.x, y: PILOTS_ENTRY.y, through: PILOTS_LINE },
       ...PILOTS_MARKS.map(({ id, name, x, y }) => ({ id, name, x, y })),
     ],
   };
