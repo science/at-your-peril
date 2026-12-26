@@ -41,6 +41,9 @@ They see by the same rules as you.
 When the lugger sees something she comes to look, and once she has made out a ship she puts out her own lights. What she loses she
 searches for, some ten minutes or a quarter of an hour. Then she lights up again and goes back to her beat.
 
+Your watch tells you when she turns back toward you, as soon as she is steady on her new course, if they have her in sight. Her range is their guess in
+the dark. With her coming at you, `what would you advise?` tells you what the master would do about her.
+
 The watch-house on the east point has a man who looks out to sea every few minutes. If he keeps a ship in sight for three minutes he
 fires a musket and lights a fire, and the coast is roused.
 

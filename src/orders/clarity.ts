@@ -16,7 +16,7 @@
  */
 import { byEye } from "../core/distance.ts";
 import { hiddenHeight } from "../core/horizon.ts";
-import { NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { heightsOf } from "../ship/heights.ts";
 import { LOST, USUAL_VISIBILITY, veil, veilClarity } from "../weather/visibility.ts";
 import { lightsShow, luxAt, nightRange, SMALL_AT_NIGHT } from "../weather/light.ts";
@@ -104,7 +104,8 @@ const HULL_OF_A_SMALL_THING = 2;
  * The range the deck judges a thing at (nm), by eye and the officer of the watch's glass
  * (the-captains-view.md, "Range by eye"): while it is seen and some of its hull shows over the
  * horizon, rounded the coarser the further off (`byEye`). Null when it is out of sight, or hull
- * down: her sails over the horizon and nothing of her below them to judge by.
+ * down: her sails over the horizon and nothing of her below them to judge by. The patrol lugger's, by night, is the
+ * guess our watch made when they sighted her, so that nobody aboard has another figure for her (the-patrol-lugger.md).
  */
 export function judgedRange(world: World, from: Vessel, id: string): number | null {
   const target = targetOf(world, id);
@@ -113,8 +114,12 @@ export function judgedRange(world: World, from: Vessel, id: string): number | nu
   const v = world.ships.find((x) => x.id === id);
   const hull = v ? heightsOf(v.cls).eye : Math.min(target.height, HULL_OF_A_SMALL_THING);
   if (s.clarity <= 0 || s.hidden >= hull) return null;
-  return byEye(Math.hypot(target.x - from.ship.x, target.y - from.ship.y) / NAUTICAL_MILE);
+  const m = Math.hypot(target.x - from.ship.x, target.y - from.ship.y), guess = id === world.patrol?.id && from === world.ships[0] ? world.patrol.watch?.sight?.guess : undefined;
+  return guess !== undefined ? byGuess(m * guess) : byEye(m / NAUTICAL_MILE);
 }
+
+/** A range by guess in the dark (nm): to the half mile over a mile and a quarter, to the cable under it. */
+export const byGuess = (m: number): number => (m >= 1.25 * NAUTICAL_MILE ? Math.round((2 * m) / NAUTICAL_MILE) / 2 : Math.max(1, Math.round(m / CABLE)) / 10);
 
 /** How high an observer at this post on this ship has his eye (m). */
 export function eyeOf(from: Vessel, post: Post): number {

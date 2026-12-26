@@ -76,6 +76,7 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
   `patrolDoing` names his phase for the god view (`ShipFrame.patrol`).
   **Our side.** `patrol-boat.ts`: the boat's officer by night (`BoatOfficer.night`, before his errand's own step), the friends covering their light
   (`Lantern.hushed`), the code of three lights and one, the answer to a hail. `patrol-watch.ts`: what our watch makes of her, `World.patrol.watch`.
+  After a newcomer's play (the paper, "A newcomer's four faults"): `turned`, `luggerComing` for the advice, `judgedRange` giving the watch's guess for her, `spokenByLugger` for the end; `test/orders/patrol-watch.test.ts`.
   `patrol-aims.ts`: the level's reminders. Every line is one event, `NightPatrol`, its words in `src/present/patrol-words.ts`.
   In that level the book's own Sighted, SightedAgain and LostToSight are not told of her or our boats (`toldByNight`, `known.ts`).
   **Measured** by `npx tsx scripts/patrol-plans.ts [plan...] [--seeds 1-24] [-v]`, 10 to 60 seconds a night.

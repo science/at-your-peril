@@ -134,6 +134,17 @@ One order at a time with `play.ts`, on seeds I had not measured. I wrote the lug
 
 I have not tuned anything to change these figures.
 
+## A newcomer's four faults, mended
+
+A fresh agent that had read only the help and the guide played seed 43 (told in the overnight notes, `docs/review/overnight-2026-12-25.md`). It would play her again. Four faults were found and mended, 2026-12-26, with none of her odds or times changed:
+
+1. **She turned back and nobody said so.** The watch spoke only when her bow came within 20 degrees of us. It now keeps the course she stands on (`sight.stood`), and when she has held a new one for a minute, 45 degrees or more from the old, and it brings her toward us or takes her away, that is told (`turned`). Toward us, it stops the clock. "Heading straight for us" now needs her head held on us for ten seconds.
+2. **The advice with her coming at us** (`luggerComing` in `patrol-watch.ts`, `comingWords` in `patrol-words.ts`), before anything else the master might advise, the ship aground excepted.
+3. **One range.** `judgedRange` (`clarity.ts`) gives our people the watch's guess for her, so the master, the page and the watch agree.
+4. **The end** says that she stopped us and took our answer, or challenged us and lost us, and not "landed unseen".
+
+The minute, the 45 degrees and the ten seconds are ESTIMATES of what a watch would want before he spoke. The dull last part of the night, once she is satisfied, is left for the user (question 1).
+
 ## Sources, and what was not found
 
 - John Wilkinson, *The Narrative of a Blockade-Runner* (1877, on 1863; [Gutenberg 21977](https://www.gutenberg.org/files/21977/21977-h/21977-h.htm)): blockaders "plainly visible to us", while his own ship was

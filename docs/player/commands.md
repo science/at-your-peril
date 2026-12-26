@@ -1387,7 +1387,7 @@ and be seen by nobody. Your career has nothing of it.
 
 You choose where she lies, and go in. Your officers say what each place costs, and do not agree.
   make for the outer berth  or the middle, or the inner; then come to an anchor
-  what would you advise?    the master on the berths again
+  what would you advise?    the master on the berths again; or, with her coming at you, on that
 The lugger sees a ship at anchor at four cables or less, one under sail at four to six by the sky,
 and a light for miles. The watch-house sees the same; its fire rouses the coast. She heaves to
 three cables off a ship she makes out, and shows the night's signal, which you have not got.

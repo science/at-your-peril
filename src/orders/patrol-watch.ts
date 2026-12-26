@@ -5,10 +5,12 @@
  * she does.
  */
 import { bearingTo } from "../core/relative.ts";
-import { norm180 } from "../core/angles.ts";
-import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
-import { eyeOf, LANTERN_RANGE, lightClarity, seeing, vesselTarget } from "./clarity.ts";
-import { friendsByNight, liesBetween, watchAshore } from "./patrol-boat.ts";
+import { norm180, norm360 } from "../core/angles.ts";
+import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
+import { byGuess, eyeOf, LANTERN_RANGE, lightClarity, seeing, vesselTarget } from "./clarity.ts";
+import { bestFrench, friendsByNight, liesBetween, watchAshore } from "./patrol-boat.ts";
+import { closestToWind } from "../crew/helmsman.ts";
+import { chartedDepth } from "../coast/coast.ts";
 import { errandBoat } from "./landing.ts";
 import { friendsAgain, stepWatchHouse } from "./patrol-shore.ts";
 import { stepPatrolCounsel } from "./patrol-counsel.ts";
@@ -16,13 +18,13 @@ import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
 import { knownOf } from "./known.ts";
 import { patrolOf, patrolVessel } from "./patrol.ts";
-import { ours, rngOf, type GameEvent, type World } from "./world.ts";
+import { ours, rngOf, type GameEvent, type Vessel, type World } from "./world.ts";
 
 export interface PatrolWatch {
   /** She has been told of once: what she is, and the first lieutenant's counsel. */
   told?: true;
   /** This sight of her: since when, what of her is seen, and the guess at her range as a share of the truth. */
-  sight?: { since: number; hull: boolean; /** No light on her when last seen. */ dark?: boolean; guess: number; reported?: true; heading: number; nearest: number; by?: true };
+  sight?: { since: number; hull: boolean; /** No light on her when last seen. */ dark?: boolean; guess: number; reported?: true; /** The course she was last said, or seen, to stand on steadily; and one she has since come to, and when. */ stood: number; turning?: { heading: number; since: number }; nearest: number; by?: true };
   /** Her lights gone out or shut in: since when. */
   gone?: number;
   /** How near they last said she would pass, and when. */
@@ -56,10 +58,12 @@ const JUDGE_WITHIN = 1500, JUDGE_AGAIN = 420, JUDGES_IN = 60;
 const GONE_AFTER = 20;
 /** She has altered: her head this far from where it was (deg), and toward us. */
 const ALTERED = 25;
+/** Her head is steady while it stays within this (deg); steady on us so long (s), she is coming at us. ESTIMATES. */
+const STEADY = 10, POINTS_AT = 10;
+/** She has turned back, or away: her new course so far from the old (deg), held as long as they take to judge how near she will pass. */
+const TURNED = 45;
 
 const relOf = (world: World, p: { x: number; y: number }) => norm180(bearingTo(ours(world).ship, p) - ours(world).ship.heading);
-/** A range by guess, in the words' own steps (nm): to the half mile over a mile, to the cable under it. */
-const guessed = (m: number) => (m >= 1.25 * NAUTICAL_MILE ? Math.round((2 * m) / NAUTICAL_MILE) / 2 : Math.max(1, Math.round(m / CABLE)) / 10);
 
 /** Each step of the night: the friends, the passengers ashore, and our watch on her (every second). */
 export function stepPatrolNight(world: World): GameEvent[] {
@@ -68,6 +72,60 @@ export function stepPatrolNight(world: World): GameEvent[] {
   friendsAgain(world);
   watchAshore(world);
   return [...stepWatchHouse(world), ...watchHer(world), ...stepPatrolCounsel(world)];
+}
+
+/** Her track by ours over the ground, the range by guess: how soon she is nearest (s), how near (m), and how far north of us then. */
+function trackOf(world: World, v: Vessel, guess: number): { soon: number; cpa: number; north: number } {
+  const me = ours(world), a = groundVelocity(v.ship, streamAt(world, v.ship)), b = groundVelocity(me.ship, streamAt(world, me.ship));
+  const x = (v.ship.x - me.ship.x) * guess, y = (v.ship.y - me.ship.y) * guess, e = a.east - b.east, no = a.north - b.north, sp2 = e * e + no * no;
+  const soon = sp2 > 0.1 ? -(x * e + y * no) / sp2 : -1;
+  return { soon, cpa: Math.hypot(x + e * Math.max(0, soon), y + no * Math.max(0, soon)), north: y + no * soon };
+}
+
+/** The lugger's business with us at this moment, for whoever is asked what he would advise: what our deck can see and hear. */
+export interface Coming {
+  how: "challenge" | "hail" | /** Dark, and coming at us: she has made us out. */ "seen" | /** Her lights up, and her road over us. */ "in-her-road" | /** She has had our answer. */ "knows-us";
+  /** Lying at an anchor; or stopped, or nearly. */
+  riding: boolean;
+  lying: boolean;
+  lights: boolean;
+  minutes: number;
+  range: number;
+  /** Who would answer her in French. */
+  french?: string;
+  /** Out of her road: a course that takes us clear on our own side of it, which we can lie and which has water (deg). */
+  course?: number;
+}
+
+/** She has her business with us now: a challenge or a hail not answered, or in sight and coming at us or close by us. Null otherwise. */
+export function luggerComing(world: World): Coming | null {
+  const n = world.patrol, v = patrolVessel(world), w = n?.watch, now = w?.sight;
+  if (!n || !v || n.roused || world.service?.ended) return null;
+  const me = ours(world), r = Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y), track = trackOf(world, v, now?.guess ?? 1), french = bestFrench(world)?.who;
+  const all = { riding: !!me.crew.moored, lying: !!me.crew.moored || me.ship.u < 2 * KNOT, lights: me.lights !== "darkened", minutes: Math.max(1, Math.round(track.soon / 60)), range: byGuess(r * (now?.guess ?? 1)), ...(french ? { french } : {}) };
+  if (n.challenge && !n.challenge.answer) return { how: n.challenge.how === "hail" ? "hail" : "challenge", ...all };
+  if (!now?.reported || w!.gone !== undefined || track.soon <= 0 || track.soon > JUDGE_WITHIN) return null;
+  const straight = Math.abs(norm180(bearingTo(v.ship, me.ship) - v.ship.heading)) < 20, band = bandOf(track.cpa);
+  if (!straight && band !== "aboard" && band !== "close") return null;
+  if (patrolOf(v)!.satisfied) return { how: "knows-us", ...all };
+  if (now.dark) return { how: "seen", ...all };
+  const course = outOfHerRoad(world, v);
+  return { how: "in-her-road", ...all, ...(course !== null ? { course } : {}) };
+}
+
+/** Water enough for so far ahead (m), by the chart, with this under her keel at the lowest (m). */
+const LOOK_AHEAD = [250, 500, 750, 1000], KEEL_ROOM = 2;
+/** Square off her track on the side of it where we lie, or as near that as the wind and the chart let us; null with no such course. */
+function outOfHerRoad(world: World, v: Vessel): number | null {
+  const me = ours(world), side = Math.sign(norm180(bearingTo(v.ship, me.ship) - v.ship.heading)) || 1;
+  const wind = world.wind.meanDir + world.wind.veer, close = closestToWind(me.crew.weatherliness.closeHauledTwa, { wind: { ...world.wind, dir: wind, speed: world.wind.meanSpeed } } as never);
+  const rad = Math.PI / 180, point = 11.25;
+  for (const off of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5]) {
+    const h = Math.round(norm360(v.ship.heading + side * 90 + off * point) / point) * point % 360;
+    if (Math.abs(norm180(h - wind)) < close) continue;
+    if (LOOK_AHEAD.every((m) => chartedDepth(world, { x: me.ship.x + m * Math.sin(h * rad), y: me.ship.y + m * Math.cos(h * rad) }) >= me.cls.hull.draught + KEEL_ROOM)) return h;
+  }
+  return null;
 }
 
 function watchHer(world: World): GameEvent[] {
@@ -95,20 +153,18 @@ function watchHer(world: World): GameEvent[] {
     return events;
   }
   delete w.gone;
-  const now = (w.sight ??= { since: t, hull, guess: rngOf(world, me).range(0.7, 1.35), heading: v.ship.heading, nearest: r });
+  const now = (w.sight ??= { since: t, hull, guess: rngOf(world, me).range(0.7, 1.35), stood: v.ship.heading, nearest: r });
   now.dark = !light;
   // Known by the lights the orders told of: her rig, her guns and whose she is are nothing new.
   k.made = { rig: t, character: t, force: t, colours: { nation: "french", t }, ...k.made };
   // Her track and ours over the ground, the range by guess.
-  const a = groundVelocity(v.ship, streamAt(world, v.ship)), b = groundVelocity(me.ship, streamAt(world, me.ship));
-  const x = (v.ship.x - me.ship.x) * now.guess, y = (v.ship.y - me.ship.y) * now.guess, e = a.east - b.east, no = a.north - b.north, sp2 = e * e + no * no;
-  const soon = sp2 > 0.1 ? -(x * e + y * no) / sp2 : -1, cpa = Math.hypot(x + e * Math.max(0, soon), y + no * Math.max(0, soon));
-  const rel = relOf(world, v.ship), range = guessed(r * now.guess);
+  const { soon, cpa, north } = trackOf(world, v, now.guess);
+  const rel = relOf(world, v.ship), range = byGuess(r * now.guess);
   const answered = patrolOf(v)?.satisfied ? { answered: true } : {}; // she bid us good night: our people heard it
   if (!now.reported) {
     if (t - now.since < MAKES_HER) return events;
     now.reported = true;
-    now.heading = v.ship.heading;
+    now.stood = v.ship.heading;
     if (n.roused) return events;
     const between = liesBetween(world, v.ship);
     tell(2, "officer-of-the-watch", { what: w.told ? "again" : "sighted", stop: true, rel, range, course: v.ship.heading, dark: !light, boat: !!errandBoat(world) && !(between && w.between), ...(between ? { between: true } : {}) });
@@ -118,13 +174,25 @@ function watchHer(world: World): GameEvent[] {
   }
   if (n.challenge) w.met = t;
   if (n.roused || n.challenge) return events;
-  if (w.met !== undefined && t - w.met < 1200) { now.heading = v.ship.heading; return events; } // she has done with us, and goes her way
+  if (w.met !== undefined && t - w.met < 1200) { now.stood = v.ship.heading; delete now.turning; return events; } // she has done with us, and goes her way
   if (now.hull !== hull) { now.hull = hull; if (hull && light === false) tell(2, "officer-of-the-watch", { what: "hull", stop: true, rel, range }); }
-  // She has come round toward us.
-  const toUs = Math.abs(norm180(bearingTo(v.ship, me.ship) - v.ship.heading));
-  if (Math.abs(norm180(v.ship.heading - now.heading)) >= ALTERED) {
-    if (toUs < 20 && v.ship.u > 0.7 && (w.altered === undefined || t - w.altered > 300)) { w.altered = t; tell(2, "officer-of-the-watch", { what: "altered", stop: true, rel, range }); w.passing = { band: bandOf(cpa), t }; }
-    now.heading = v.ship.heading;
+  // Her head: steady since when, and since when it has been on us. A bow that only sweeps past us as she turns is not coming at us.
+  const ways = bearingTo(v.ship, me.ship), offUs = Math.abs(norm180(ways - v.ship.heading)), changed = Math.abs(norm180(v.ship.heading - now.stood));
+  if (!now.turning || Math.abs(norm180(v.ship.heading - now.turning.heading)) >= STEADY) now.turning = { heading: v.ship.heading, since: t };
+  const steady = t - now.turning.since;
+  if (steady >= POINTS_AT && offUs < 20 && changed >= ALTERED && v.ship.u > 0.7) {
+    now.stood = v.ship.heading;
+    if (w.altered === undefined || t - w.altered > 300) { w.altered = t; tell(2, "officer-of-the-watch", { what: "altered", stop: true, rel, range }); w.passing = { band: bandOf(cpa), t }; }
+  }
+  // She has turned at her leg's end, or whenever her commander pleases: said once she is steady on her new course.
+  if (steady === JUDGES_IN) {
+    const before = Math.abs(norm180(ways - now.stood)) < 90, comes = offUs < 90;
+    now.stood = v.ship.heading;
+    if (changed >= TURNED && comes !== before) {
+      tell(comes ? 2 : 1, "officer-of-the-watch", { what: "turned", stop: comes && (!patrolOf(v)?.satisfied || !!errandBoat(world)), comes, rel, range, course: v.ship.heading });
+      delete w.passing; // how near she will pass is to be judged again
+      delete w.judging;
+    }
   }
   if (soon > 0 && soon < JUDGE_WITHIN) {
     const band = bandOf(cpa);
@@ -132,7 +200,7 @@ function watchHer(world: World): GameEvent[] {
     const nearer = !w.passing || BAND_ORDER.indexOf(band) < BAND_ORDER.indexOf(w.passing.band);
     if (t - w.judging.since >= JUDGES_IN && (nearer || (band !== w.passing!.band && t - w.passing!.t > JUDGE_AGAIN)) && !(w.altered !== undefined && t - w.altered < 120)) {
       w.passing = { band, t };
-      const seaward = y + no * soon > 0;
+      const seaward = north > 0;
       tell(band === "clear" ? 1 : 2, "first-lieutenant", { what: "passing", stop: band === "aboard" || band === "close", band, minutes: Math.max(1, Math.round(soon / 60)), side: seaward ? "seaward" : "inshore", lights: me.lights !== "darkened", riding: !!me.crew.moored, sails: vesselTarget(me).night?.bare === undefined, ...answered });
     }
   }
@@ -140,7 +208,7 @@ function watchHer(world: World): GameEvent[] {
   if (!now.by && r > now.nearest + 1.5 * CABLE && soon <= 0 && r > 2 * CABLE && now.nearest < 1.5 * NAUTICAL_MILE) {
     now.by = true;
     delete w.passing;
-    tell(2, "officer-of-the-watch", { what: "by", stop: false, rel, range, nearest: guessed(now.nearest * now.guess), ...(w.altered !== undefined && t - w.altered < 2400 ? { altered: true } : {}), ...answered });
+    tell(2, "officer-of-the-watch", { what: "by", stop: false, rel, range, nearest: byGuess(now.nearest * now.guess), ...(w.altered !== undefined && t - w.altered < 2400 ? { altered: true } : {}), ...answered });
   }
   if (now.by && soon > 60) delete now.by, now.nearest = r;
   return events;

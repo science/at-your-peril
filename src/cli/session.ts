@@ -2,6 +2,8 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { luggerComing } from "../orders/patrol-watch.ts";
+import { comingWords } from "../present/patrol-words.ts";
 import { lanternsNow } from "../orders/cliff-watch.ts";
 import { lanternsWords } from "../present/cliff-words.ts";
 import type { CoveNight } from "../exercise/career.ts";
@@ -2366,6 +2368,9 @@ function advice(s: Session): string {
   // Too close in to anchor on a lee shore (T100): that comes first, then whatever he would have her do to claw off.
   const lee = world.officers.findings.find((f) => f.kind === "lee-shore" && f.facts.close === "yes");
   const first = lee ? inquiryWords({ kind: lee.kind, facts: lee.facts, proposal: null }, world) : "";
+  // The lugger upon us comes before anything else he might advise (the-patrol-lugger.md).
+  const lugger = ours(world).ship.aground ? null : luggerComing(world);
+  if (lugger) return [first, comingWords(lugger)].filter(Boolean).join(" ");
   const q = adviseCaptain(world), boat = q?.kind === "surf-counsel" ? surfOpinion(world) : null;
   if (boat) return SURF_OPINION[boat]; // the question put is the first lieutenant's: asked, the master gives his own opinion of it
   if (q) { pause(s.clock); return [first, inquiryWords(q, world)].filter(Boolean).join(" "); }

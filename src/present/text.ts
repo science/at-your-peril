@@ -874,7 +874,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "ServiceEnded": return d.cliff ? cliffEndWords(d) : d.how === "landed" && d.roused
       ? `${cap(String(d.party))} are ashore, sir, and the boat is back; but the coast is up${d.overtaken ? ", and I don't like their chances with soldiers on that beach" : ". They had a fair start of the soldiers"}.`
       : d.how === "landed"
-      ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: ${d.lit ? "landed, with our lights showing to all the coast" : "landed unseen"}${d.met === false ? ", but no one met them on the beach" : ""}.`
+      ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: ${d.lit ? "landed, with our lights showing to all the coast" : d.spoken ? "landed, and the coast is quiet" : "landed unseen"}${d.met === false ? ", but no one met them on the beach" : ""}.${d.spoken === "answered" ? " The lugger stopped us, and took our answer." : d.spoken ? " The lugger challenged us, and lost us before she had an answer." : ""}`
       : d.how === "boat-out" ? `Day's breaking, sir. ${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, but the boat is not back.`
       // The pickup (mission-2-joined.md, J5).
       : d.how === "taken-off" ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are aboard, sir, and the boat is back: taken off.`

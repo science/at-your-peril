@@ -107,7 +107,7 @@ describe("the lugger seen dark, and lost again", () => {
     Object.assign(v.ship, { x: me.x + 3000 });
     const es = run(w, 60);
     expect(said(es, "lights-gone")).toBeUndefined();
-    expect(describeEvent(said(es, "lost-dark")!, w)).toMatch(/I've lost her again, sir, .*: she's dark still\./);
+    expect(describeEvent(said(es, "lost-dark")!, w)).toMatch(/I've lost her again, sir, .*\. She's showing no light\./);
   });
 });
 

@@ -2,11 +2,12 @@
  * What is said of the patrol lugger on deck (docs/design/the-patrol-lugger.md), for each `NightPatrol` event: in the
  * officers' voices (docs/references/period-language.md). The order that would do what an officer proposes is in brackets.
  */
-import { describeRelative } from "../core/angles.ts";
+import { compassWords, describeRelative } from "../core/angles.ts";
 import { numberWords } from "../core/words.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import type { BerthCost, NightFacts } from "../orders/patrol-counsel.ts";
+import type { Coming } from "../orders/patrol-watch.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -29,9 +30,10 @@ export function patrolWords(d: Record<string, unknown>): string {
     case "again": return d.dark ? `There she is again, sir, ${where}, and no light on her: ${range} off, and heading to ${toward(Number(d.course))}.` : `The lugger's lights again, sir, ${where}: ${range} off, by guess, and standing to ${toward(Number(d.course))}.${lantern(d)}`;
     case "hull": return `I can make out the lugger herself, sir, ${where}: she's dark, and no more than ${range} off.`;
     case "lights-gone": return d.near ? `The lugger's lights are gone, sir, ${where}. She has put them out, or the point has shut her in: I can't tell which.` : `I've lost the lugger's lights, sir. They were ${where}.`;
-    case "lost-dark": return `I've lost her again, sir, ${where}: she's dark still.`;
+    case "lost-dark": return `I've lost her again, sir, ${where}. She's showing no light.`;
     case "drawn-off": return `The lugger's lights are out of sight, sir, ${where}.`;
     case "altered": return `The lugger has altered, sir: she's heading straight for us, ${range} off.`;
+    case "turned": return `The lugger has turned${d.comes ? " back" : ""}, sir, ${where}: she's standing to ${toward(Number(d.course))}, and ${d.comes ? "coming our way" : "away from us"}. ${cap(range)} off, by guess.`;
     case "by": return `The lugger's gone by, sir, and is drawing away ${where}. She was ${guess(Number(d.nearest))} off at the nearest${d.altered ? `, and came our way for a time, ${d.answered ? "and went on" : "but I don't think she made us out"}.` : d.answered ? "." : ", and never altered: she has not seen us."}${d.answered ? " She has had our answer, and lets us be." : ""}`;
     case "passing": return passing(d);
     case "challenge": return `The lugger's hove to ${where}, sir, and showing a light, once and twice and once again. That's the night's signal, and we haven't the answer. Any light might bring her closer to ask; none, and she'll know us. (show two lights${d.riding ? "; or slip the cable" : ""}; or beat to quarters)`;
@@ -107,3 +109,20 @@ function leftToDo(d: Record<string, unknown>): string {
     : `There'll be no landing them tonight now, sir. We had best be out of sight of the land by daylight. (${go}; or come back tomorrow)`;
 }
 const hour = (t: number) => aboutTimeWords(t).replace(/^about /, "");
+
+/** "What would you advise?" with the lugger upon us: what he would do about her, and the order for it. */
+export function comingWords(c: Coming): string {
+  const lights = c.lights ? "Darken ship first, sir. " : "", when = c.minutes <= 2 ? "in a minute or two" : `in ${c.minutes < 8 ? numberWords(c.minutes) : `about ${numberWords(Math.round(c.minutes / 5) * 5)}`} minutes`;
+  const french = c.french ? `${c.french.replace(/^The /, "the ")}` : "";
+  switch (c.how) {
+    case "challenge": return `Show her two lights, sir. It won't be the right answer, but it will bring her within hail${french ? `, and ${french} may talk us by` : ""}. If we show nothing, or draw off, she'll know us for an enemy. (show two lights)`;
+    case "hail": return french ? `Let ${french} answer her, sir, and quickly. (hail her in French)` : "We've nobody aboard with the French to answer her, sir. I'd beat to quarters. (beat to quarters)";
+    case "seen": return `She has put out her lights and she's coming for us, sir: she has seen us, and if we run she'll know us for an enemy. I'd ${c.lying ? "lie as we are" : "heave to"}, like an honest trader, and be ready with an answer when she asks who we are.${c.lying ? "" : " (heave to)"}`;
+    case "knows-us": return `She'll be by us ${when}, sir. She has had our answer, and should let us be. I'd stand on, and show the boat no lantern while she's near.`;
+    case "in-her-road":
+      if (c.riding) return c.minutes >= SLIP_IN ? `${lights}She has her lights up, sir, so I don't think she has seen us, but she'll be on us ${when}. I'd slip, and get out of her road while there's time. (slip the cable)` : `${lights}There's no time to slip, sir: she'd see our canvas. I'd lie as we are, dark, and hope she goes by.`;
+      return `${lights}She has her lights up, sir, so I don't think she has seen us, but she'll be on us ${when}. ${c.course === undefined ? "There's no water, or no wind, to get out of her road by. I'd heave to, dark, and hope she goes by. (heave to)" : `I'd get out of her road, and let her go by. (steer ${compassWords(c.course)})`}`;
+  }
+}
+/** To slip, and be out of her road with sail set, he wants so many minutes. ESTIMATE. */
+const SLIP_IN = 5;

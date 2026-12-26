@@ -185,16 +185,21 @@ export function answerInLights(world: World): boolean {
 
 export type HailAnswer = { who: string; how: "fluent" | "poor" } | "none" | "not within hail" | "not hailed";
 
-/** Our answer to his hail in French, by whoever aboard speaks it best: the count, if he is still aboard, like the Frenchman he is. */
-export function answerHail(world: World): HailAnswer {
-  const n = world.patrol!, ch = n.challenge, me = ours(world);
-  if (!ch) return "not hailed";
-  if (ch.how !== "hail") return "not within hail";
-  const count = world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship");
+/** Whoever aboard speaks French best: the count, if he is still aboard, like the Frenchman he is. */
+export function bestFrench(world: World): { who: string; how: "fluent" | "poor" } | undefined {
+  const me = ours(world);
+  if (world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship")) return { who: "The count", how: "fluent" };
   const away = new Set((me.cls.boats ?? []).filter((b) => officerAway(world, b.id)).map((b) => boatOfficerName(me.cls, b.id)));
   const aboard = (world.people ?? []).filter((p) => p.french && !away.has(p.short));
-  const best = count ? { who: "The count", how: "fluent" as const }
-    : [...aboard].sort((a, b) => Number(b.french === "fluent") - Number(a.french === "fluent")).map((p) => ({ who: p.short, how: p.french! }))[0];
+  return [...aboard].sort((a, b) => Number(b.french === "fluent") - Number(a.french === "fluent")).map((p) => ({ who: p.short, how: p.french! }))[0];
+}
+
+/** Our answer to his hail in French, by whoever aboard speaks it best. */
+export function answerHail(world: World): HailAnswer {
+  const ch = world.patrol!.challenge;
+  if (!ch) return "not hailed";
+  if (ch.how !== "hail") return "not within hail";
+  const best = bestFrench(world);
   if (!best) return "none";
   const dice = new Rng(seedFor(world.rng, `patrol:hail:${Math.round(ch.t)}`));
   ch.answer = { t: world.t, good: dice.next() < SATISFIED[best.how] };

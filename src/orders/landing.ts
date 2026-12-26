@@ -12,6 +12,7 @@
  * In the dark nothing of this is seen from the ship while it happens: the report comes when the boat is alongside.
  * The boat is held on the beach by the errand, not by the ship's grounding (agreed with at-your-peril-21).
  */
+import { patrolOf, patrolVessel } from "./patrol.ts";
 import { cliffEnds } from "./cliff-watch.ts";
 import { norm180 } from "../core/angles.ts";
 import type { Pt } from "../core/shapes.ts";
@@ -606,6 +607,12 @@ export function teachNext(world: World): Said[] {
   return [{ type: "NextTaught", significance: 1, data: {} }];
 }
 
+/** On the patrol lugger's night, whether she challenged or hailed us and what came of it, as our deck saw it: they were not landed unseen. */
+function spokenByLugger(world: World): { spoken?: "answered" | "lost" } {
+  if (world.patrol?.watch?.met === undefined || world.patrol.roused) return {};
+  return { spoken: patrolOf(patrolVessel(world))?.satisfied ? "answered" : "lost" };
+}
+
 /**
  * After each step, in a level with a service: it ends when the party is ashore at the place and no boat is still out
  * on the errand ("landed unseen": nothing French watches in this phase), or at daybreak with the party not landed.
@@ -638,7 +645,7 @@ export function watchService(world: World): Said[] {
   }
   if (party?.where === "ashore" && party.place === sv.place && !out) {
     sv.ended = "landed";
-    return [{ type: "ServiceEnded", significance: 2, data: { how: "landed", party: party.name, ...(world.patrol?.roused ? { roused: true, overtaken: !!world.patrol.landed?.overtaken } : {}), ...(party.met !== undefined ? { met: party.met } : {}), ...(world.sky?.dark && ours(world).lights !== "darkened" ? { lit: true } : {}) } }];
+    return [{ type: "ServiceEnded", significance: 2, data: { how: "landed", party: party.name, ...(world.patrol?.roused ? { roused: true, overtaken: !!world.patrol.landed?.overtaken } : {}), ...spokenByLugger(world), ...(party.met !== undefined ? { met: party.met } : {}), ...(world.sky?.dark && ours(world).lights !== "darkened" ? { lit: true } : {}) } }];
   }
   if (sv.dark && world.sky && !world.sky.dark) {
     // Ashore, with the boat not back (T87): not "still aboard".
