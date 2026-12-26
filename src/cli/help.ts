@@ -1291,6 +1291,35 @@ ${more("lead.md")}`,
     examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "get a cast of the deep-sea lead", "what water have we?", "when is high water?", "how is the tide setting?", "what is the bottom here?", "are we aground?", "when will she float?", "what does she draw?", "take soundings of the water"] },
   },
   {
+    id: "cliff", title: "Lanterns on the cliff path", aliases: ["cliff path", "cliff-path", "lanterns on the cliff"],
+    summary: "a prototype: lanterns come along the cliff while your boat is on the sand",
+    guide: "cliff.md",
+    body: `LANTERNS ON THE CLIFF PATH
+
+npm start cliff-path   a prototype, started by name. The Pelican at anchor a mile off the cove at
+seven, dark, the passengers aboard. Their friends show a light at a quarter past; send the boat.
+Your career has nothing of it.
+
+People with lanterns come along the top of the cliff. You see them long before the boat does. Your
+watch tell you how many lanterns there are, how fast they come, and when one goes out, but not whose
+they are. The round goes by every night. An officer may. Soldiers go down on to the sand.
+
+  answer with one light; land the passengers at the cove
+  next                      runs on to the next thing seen
+  show one light            come off, with whoever is still in her (or: call the boat off)
+  show three lights         danger: everyone lies close till one light, or twenty-five minutes
+  leave her to it           carry on
+A light you show may be seen from the cliff, and bring the round down to look.
+  draw them off             the jolly boat to the point nearest the lanterns, to burn a blue light
+                            and fire muskets; twenty minutes and more to get there
+  send the jolly boat to the west point to wait for a light
+                            and then draw them off, and she begins at once
+The noise rouses the whole coast. Soldiers sent to the beach already do not always go to it.
+Afterwards a letter tells you who they were, and what became of your passengers.
+${more("cliff.md")}`,
+    examples: { orders: ["draw them off", "draw them off to the westward", "send the jolly boat to the west point to wait for a light", "call the boat off", "show one light", "show three lights"] },
+  },
+  {
     id: "patrol", title: "The patrol lugger", aliases: ["lugger patrol", "landing-patrol", "night patrol"],
     summary: "a prototype: the landing with an armed lugger beating along the shore by night",
     guide: "patrol.md",

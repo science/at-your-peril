@@ -47,6 +47,7 @@ Type help <topic> for any of these:
   anchor     come to an anchor, veer and heave in, weigh, slip or cut, a spring, kedging off
   night      how far things are seen at night; ships' lights; darken ship; lantern signals
   lead       the leadsman in the chains, his calls, and what water she is in
+  cliff      a prototype: lanterns come along the cliff while your boat is on the sand
   patrol     a prototype: the landing with an armed lugger beating along the shore by night
   week       six days on the coast between the landing and the pickup: a choice each morning
   landing    a boat sent to land people on a beach or take them off; the surf and the tide
@@ -1339,6 +1340,36 @@ tide's lowest in two hours, more for his doubt of her place; with no such way he
 
 The Breton chart is old French: rocks out or left off, the sheet half a mile out. Trust the lead.
 More: docs/player/lead.md
+```
+
+## help cliff: Lanterns on the cliff path
+
+Also found by: cliff path, cliff-path, lanterns on the cliff. The guide's page: [Lanterns on the cliff path](cliff.md).
+
+```text
+LANTERNS ON THE CLIFF PATH
+
+npm start cliff-path   a prototype, started by name. The Pelican at anchor a mile off the cove at
+seven, dark, the passengers aboard. Their friends show a light at a quarter past; send the boat.
+Your career has nothing of it.
+
+People with lanterns come along the top of the cliff. You see them long before the boat does. Your
+watch tell you how many lanterns there are, how fast they come, and when one goes out, but not whose
+they are. The round goes by every night. An officer may. Soldiers go down on to the sand.
+
+  answer with one light; land the passengers at the cove
+  next                      runs on to the next thing seen
+  show one light            come off, with whoever is still in her (or: call the boat off)
+  show three lights         danger: everyone lies close till one light, or twenty-five minutes
+  leave her to it           carry on
+A light you show may be seen from the cliff, and bring the round down to look.
+  draw them off             the jolly boat to the point nearest the lanterns, to burn a blue light
+                            and fire muskets; twenty minutes and more to get there
+  send the jolly boat to the west point to wait for a light
+                            and then draw them off, and she begins at once
+The noise rouses the whole coast. Soldiers sent to the beach already do not always go to it.
+Afterwards a letter tells you who they were, and what became of your passengers.
+More: docs/player/cliff.md
 ```
 
 ## help patrol: The patrol lugger

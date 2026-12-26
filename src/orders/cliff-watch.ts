@@ -10,7 +10,7 @@ import { bearingTo } from "../core/relative.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
 import { eyeOf, lightClarity, POSTS } from "./clarity.ts";
-import { clearAt, groundAt, HAND_LANTERN, lanternOf, PACE, stepParties, WAY_DOWN, type CliffParty } from "./cliff.ts";
+import { clearAt, offTheSand, groundAt, HAND_LANTERN, lanternOf, PACE, stepParties, WAY_DOWN, type CliffParty } from "./cliff.ts";
 import { flashSeen, pullTo, stepDecoy, working } from "./cliff-boat.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { errandBoat, PER_HEAD, type ServiceEnd } from "./landing.ts";
@@ -177,7 +177,7 @@ function choices(world: World, w: CliffWatch, p: CliffParty, mins: number, tell:
   const party = world.shoreParties?.find((x) => x.id === world.service?.party), on = w.sandTold ? n.sand!.onSand! : undefined;
   const out = on === undefined ? undefined : Math.min(party?.count ?? 4, Math.floor((world.t - on) / PER_HEAD.passengers));
   const side = p.x < WAY_DOWN ? "west" : "east", to = n.decoy.stage === "lying" && n.decoy.side === side ? 0 : n.decoy.stage === "alongside" || n.decoy.stage === "going" || n.decoy.stage === "lying" ? pullTo(world, { x: side === "west" ? -1300 : 1400, y: 650 }) / 60 : undefined;
-  tell("choices", true, { mins, side, dark, ...(out !== undefined ? { out, of: party?.count ?? 4 } : {}), ...(w.outTold ? { allOut: true } : {}), ...(to !== undefined ? { decoy: to } : {}) }, "first-lieutenant");
+  tell("choices", true, { mins, side, dark, sand: offTheSand(world) / 60, ...(out !== undefined ? { out, of: party?.count ?? 4 } : {}), ...(w.outTold ? { allOut: true } : {}), ...(to !== undefined ? { decoy: to } : {}) }, "first-lieutenant");
 }
 
 /** One of the night's parties, as the letter afterwards tells of it: who they were, when they came by, and whether they went down. */

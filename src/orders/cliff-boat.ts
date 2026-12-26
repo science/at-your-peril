@@ -103,11 +103,19 @@ function comeOff(world: World, boat: Vessel, o: BoatOfficer, b: CliffSand, onSan
   return false;
 }
 
+/** The friends wait so long before they show their light again (s). ESTIMATE. */
+const SHOWN_AGAIN = 1200;
 /** The errand broken off: what her officer will report; and the friends go up with whoever is ashore, and come down no more tonight. */
 function cut(world: World, b: CliffSand, l: NonNullable<BoatOfficer["landing"]>, out: string[]): void {
   l.gaveUp = true;
   l.cut = { why: b.why!, out };
-  if (out.length) for (const lt of world.lanterns ?? []) lt.met ??= world.t;
+  for (const lt of world.lanterns ?? []) {
+    if (out.length) { lt.met ??= world.t; continue; }
+    // Nobody landed: if they are still there they show their light again, as at first, when they see nobody about.
+    delete lt.answered; delete lt.answer; delete lt.watch;
+    lt.looked = world.t;
+    lt.hushed = Math.max(lt.hushed ?? 0, world.t + SHOWN_AGAIN);
+  }
 }
 
 /** How long the jolly boat is getting to her place off the point (s): four oars, not muffled. */

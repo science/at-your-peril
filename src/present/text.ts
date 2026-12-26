@@ -291,6 +291,8 @@ export function describeEvent(e: GameEvent, world: World): string | null {
   if (e.type === "LogHove") return !onDeck(world) && !world.wounded ? spoken("officer-of-the-watch", logWords(Number(e.data?.kn), !!e.data?.drift)) : null;
   // The captain arriving where he went is no one's report (the-chart-table.md, model 1).
   if (e.type === "CaptainArrived") return e.data?.at !== "below" ? "(On deck.)" : world.wounded ? "(In the cockpit, under the surgeon's hands. Your orders go up to the first lieutenant.)" : "(Below, at the chart table.)";
+  // The letter from Jersey after the night of the cliff path (the-cliff-path.md) is read, and spoken by nobody.
+  if (e.type === "CliffNight" && e.data?.what === "letter") return `(${cliffWords(e.data)})`;
   // The captain struck down (--nerve; wounded.ts): the first lieutenant takes the ship.
   // The first lieutenant fighting her with the captain below (wounded.ts): his enemy gone, the next, or none.
   if (e.type === "LieutenantEngages") {

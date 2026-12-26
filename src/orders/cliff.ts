@@ -226,6 +226,8 @@ function goDown(world: World, p: CliffParty): void {
   const d = dice(world, `taken:${Math.round(world.t)}`);
   for (const who of n.landed) if (!who.taken && world.t < clearAt(who) && d.next() < TAKEN) { who.taken = true; n.shots = world.t; }
 }
+/** From the water's edge now to the top of the beach and clear of it, on foot (s). */
+export const offTheSand = (world: World): number => Math.max(0, -50 * tideHeight(world, world.t, { x: 0, y: BEACH_HEAD }) - BEACH_HEAD) / UP_THE_SAND + CLEAR_AFTER;
 /** When a passenger is off the sand and away inland. */
 export const clearAt = (l: Landed): number => l.t + Math.max(0, l.y - BEACH_HEAD) / UP_THE_SAND + CLEAR_AFTER;
 

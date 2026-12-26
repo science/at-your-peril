@@ -51,7 +51,7 @@ describe("the boat on the sand", () => {
     expect(w.t - from).toBeGreaterThan(150);
     expect(w.t - from).toBeLessThan(210);
     const events = run(w, (x) => x.service!.ended !== undefined, 3);
-    expect(w.cliff!.landed.map((x) => x.who)).toEqual(["the count", "his nephew", "the priest", "the young woman"]);
+    expect(w.cliff!.landed.map((x) => x.who)).toEqual(["the young woman", "the count", "his nephew", "the priest"]);
     expect(w.service!.ended).toBe("landed");
     expect(told(events)).toContain("all-out");
   }, 120_000);
@@ -62,8 +62,20 @@ describe("the boat on the sand", () => {
     const events = run(w, (x) => x.service!.ended !== undefined, 3);
     expect(w.cliff!.landed).toHaveLength(2);
     expect(w.service!.ended).toBe("part-landed");
-    expect(w.shoreParties![0]).toMatchObject({ where: "ship", count: 2, names: ["the priest", "the young woman"] });
-    expect(events.find((e) => e.type === "LandingReported")!.data).toMatchObject({ cut: "called", out: ["the count", "his nephew"] });
+    expect(w.shoreParties![0]).toMatchObject({ where: "ship", count: 2, names: ["his nephew", "the priest"] });
+    expect(events.find((e) => e.type === "LandingReported")!.data).toMatchObject({ cut: "called", out: ["the young woman", "the count"] });
+  }, 120_000);
+  it("come off with nobody landed, the friends show their light again if nobody is about, and not with a company on the sand", () => {
+    for (const quiet of [true, false]) {
+      const w = onSand();
+      lightToShore(w, 1);
+      if (!quiet) w.cliff!.parties.push(party({ kind: "company", men: 30, dark: true, x: WAY_DOWN - 600, y: -700, to: WAY_DOWN, pace: PACE.company }));
+      run(w, (x) => x.shoreParties![0]!.where === "ship", 2);
+      expect(w.cliff!.landed).toHaveLength(0);
+      const events = run(w, () => false, 1);
+      expect(events.some((e) => e.type === "ShoreLight"), String(quiet)).toBe(quiet);
+      expect(events.map((e) => e.type)).not.toContain("DistanceDoubted");
+    }
   }, 120_000);
   it("stops work while a lantern is in her officer's sight, and goes on when it has been gone five minutes", () => {
     const w = onSand();

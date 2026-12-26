@@ -398,7 +398,8 @@ function partyWork(world: World, boat: Vessel, l: Landing, party: ShoreParty): v
     // Their friends' light (NB17, T89 item 3): answered, the friends came down to the beach and meet them; unanswered,
     // they did not, and the party is met only by chance. Either way the light is shown no more (T87).
     const light = (world.lanterns ?? []).find((lt) => lt.party === party.id);
-    if (light) party.met = light.answered !== undefined || rngOf(world, boat).next() < MET_UNANNOUNCED;
+    // Driven off by soldiers before she took the sand (cliff.ts), they meet nobody.
+    if (light) party.met = light.met !== undefined ? false : light.answered !== undefined || rngOf(world, boat).next() < MET_UNANNOUNCED;
     for (const lt of world.lanterns ?? []) if (lt.party === party.id && lt.met === undefined) lt.met = world.t;
     soldiersComeDown(world, party);
   }
