@@ -1,0 +1,25 @@
+# The night of 2026-12-25
+
+The user went to bed and asked for the night to be used. This is what they asked, who is doing it, and the questions kept for their interview.
+
+## What the user asked
+
+"Maybe you can keep the system busy with projects: moving forward the minigame on Jersey, the war council decision/advice system (with graphics, which implies generating more distinct character portraits for all the different officers and
+master). Starting to sketch mission 3. My main input for the secret mission is that it's boring to sail, which we kind of knew, but it's not fun and it should be fun. I'm wondering if need to consider another minigame: take the role of 1st
+or 2nd LT and control the cutter going into the bay. (...) Or do we need some other challenges for the ship while it is out at sea waiting for the cutter? Try a sketch of the minigame cutter landing idea, and see if it can work from a first
+person POV. Also, development seems so, so slow: are there optimizations for testing or development that you can find or at least start further profiling to see why everything is backed up and slow. (...) I'd say prioritize profiling and then
+decide if optimizing or game development is a better use of the evening. (...) you can use stub models to build out the scenes and photos: just a blank image with the text of what's going to be there (...). Do you best to work on this stuff
+throughout the night, accumulating questions/refinements for me in an interview sometime tomorrow. You don't need to pause until I notify you (no timed stop in the morning)."
+
+## The work
+
+- **Why development is slow.** Measured first, as asked; `decisions.md`, 2026-12-25, night. The coast's pilotage and the slowest tests are with an agent.
+- **The cutter in the surf, first person.** An agent; its judgement will be in `docs/design/the-cutter-game.md`.
+- **The officers' council** (T227, C2, C3, C5), with cards for the pictures. An agent.
+- **The Jersey scenes:** the captain's own words, and a storyboard sheet. An agent.
+- **Mission 3 sketched as storyboards.** An agent.
+- **The pilot at sea** (T219). Starts when the user's playtest fixes are on `main`.
+
+## For the interview
+
+Added to as the night goes on.
