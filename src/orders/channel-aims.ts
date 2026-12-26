@@ -2,7 +2,7 @@
 import { aboutTimeWords } from "../core/clock.ts";
 import { compassWords, halfPointWords } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { barWater, channelStage } from "./channel.ts";
+import { barLeft, barWater, channelStage } from "./channel.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { onErrand } from "./landing.ts";
@@ -10,6 +10,12 @@ import { ours, type World } from "./world.ts";
 
 /** This far to seaward of the pool (m) she is out, and clear of the sands. */
 const OUT = -2100;
+
+/** The aim with what is left of the tide after it, which everything in the pool is done against (PC6). */
+function withTide(world: World, step: LevelStep | null): LevelStep | null {
+  const left = barLeft(world);
+  return step && left ? { ...step, aim: `${step.aim} There is water on the bar for ${left} yet.` } : step;
+}
 
 export function channelStep(world: World): LevelStep | null {
   const c = world.channel;
@@ -20,11 +26,16 @@ export function channelStep(world: World): LevelStep | null {
     if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight." };
     if (me.ship.aground) return { aim: "She is on the sand, and the ebb is leaving her: get her off, or wait for the next tide." };
     return {
-      aim: `Take her out by the channel, ${out}, before the bar shuts at ${shuts}.`,
+      aim: `Take her out by the channel, ${out}, before the bar shuts at ${shuts}${barLeft(world) ? `, ${barLeft(world)} from now` : ""}.`,
       remind: `The passengers are ashore, sir, and the tide won't wait: there's water on the bar till ${shuts}, and none after it. Shall we get her out? (weigh anchor; and steer ${out} down the channel)`,
     };
   }
-  if (me.crew.moored || world.t >= (world.lanterns?.[0]?.from ?? Infinity)) return landingStep(world);
+  // At anchor in the pool with her lights showing: the landing's own aim would send her in to the cove, and she lies off it.
+  const light = world.lanterns?.[0]?.from;
+  if (me.crew.moored && stage === "pool" && me.lights !== "darkened" && light !== undefined && world.t < light) {
+    return withTide(world, { aim: `Darken ship, have her head turned to ${out}, and watch for the friends' light at ${aboutTimeWords(light)}.` });
+  }
+  if (me.crew.moored || world.t >= (world.lanterns?.[0]?.from ?? Infinity)) return withTide(world, landingStep(world));
   if (stage === "pool") return { aim: "Anchor in the pool, and turn her head out, before the friends' light.", remind: "She's in the pool, sir. Shall we let go the anchor? (let go the anchor)" };
   if (stage === "line") return { aim: `Keep the white rock and the mill in one, ${compassWords(c.line)}, till she is in the pool.` };
   return {

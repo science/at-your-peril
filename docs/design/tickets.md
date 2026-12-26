@@ -21,7 +21,7 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 Plan and steps PC1 to PC9: `the-pilots-channel.md`. A level by name, `npm start pilots-channel`; the career untouched. The user, after
 the talk over it: yes to the plan with four stages (the entry by two bearings and the sextant, the marks in line through the glass, the sextant for the anchorage, a light ahead and
-a light astern to go out), the sextant lent by Captain d'Auvergne. The user is asked to play after PC5 and again after PC8. PC1 to PC5 built 2026-12-26.
+a light astern to go out), the sextant lent by Captain d'Auvergne. The user is asked to play after PC5 and again after PC8. PC1 to PC6 built 2026-12-26.
 
 ### T223. Orders given while she rides to an anchor (a subagent of the scenes-16 session) (the user's UAT and interview, 2026-12-25) *Built 2026-12-25.*
 

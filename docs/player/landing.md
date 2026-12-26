@@ -364,4 +364,9 @@ up into the tide by as much as keeps the marks in one. She may not be able to po
 is there too. The master then offers the nearest course that she can lie. Answer him, for until you do
 she keeps the old course. Come to the entry from up-tide, and you have room to spare.
 
+**At anchor in the pool.** Let go with little way on her, and darken ship. She swings head to wind, which is
+not the way out. The master offers to get the sweeps out and turn her head to north by west. Say yes: it
+takes ten minutes or more, and she must be pointing down the channel when the anchor leaves the ground.
+The aim, in `status`, says how long there is water on the bar yet.
+
 The marks cannot be made out once the light goes. Going out you have none of this.

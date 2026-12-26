@@ -59,7 +59,7 @@ import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark 
 import { levelAim, makingFor, noteCaptain, orderedPlace, stepForNext } from "../orders/level-orders.ts";
 import { chartOnDeck } from "../orders/channel.ts";
 import { markOf, takeBearing } from "../orders/marks.ts";
-import { turnsAtAnchor } from "../orders/sweeps.ts";
+import { sweepsOut, turnsAtAnchor } from "../orders/sweeps.ts";
 import { orderBookOf, type Told } from "../orders/order-book.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
@@ -2357,7 +2357,8 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "sweeps": {
       // As the order on deck is answered, with what it costs the guns at quarters (the agent's UAT, 2026-12-19).
       const said = ours(world).sweeps?.said;
-      return said ? [said.master, ...(said.lieutenant ? [said.lieutenant] : [])].join(" ") : "Aye aye, sir.";
+      const turning = spec.turn !== undefined && sweepsOut(ours(world)) ? `I'll bring her head round to ${compassWords(spec.turn)}, and hold it there.` : "";
+      return said ? [said.master, turning, said.lieutenant ?? ""].filter(Boolean).join(" ") : "Aye aye, sir.";
     }
     case "repair": { const last = ours(world).repairs?.last; return last ? repairWords(last, spec) : "Aye aye, sir."; }
     case "colours": return !spec.then ? (spec.show === "own" ? "Hoist our colours! Aye aye, sir." : "Aye aye, sir.") : spec.show === "own" ? "Hoist our colours! Aye aye, sir, and fire as you ordered." : "Aye aye, sir. Fire!";

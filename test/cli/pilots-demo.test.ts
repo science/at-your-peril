@@ -11,7 +11,7 @@ import { streamAt } from "../../src/coast/streams.ts";
 import { barWater } from "../../src/orders/channel.ts";
 import { crossBearings } from "../../src/orders/departure.ts";
 import { parseCourse } from "../../src/command/compass.ts";
-import { norm360 } from "../../src/core/angles.ts";
+import { norm180, norm360 } from "../../src/core/angles.ts";
 import { ours } from "../../src/orders/world.ts";
 import { keptGame } from "../support/kept.ts";
 
@@ -105,6 +105,19 @@ describe("the pilot's channel, played", () => {
     expect(played.at).toBeLessThan(18.6);
     say(s, "wait 1");
     expect(s.clock.world.levelOrders!.aim).toMatch(/Take her out by the channel, north by west, before the bar shuts/);
+  }, 120_000);
+
+  it("at anchor in the pool nobody says that she is too far off, and the master's offer turns her head out at a yes", () => {
+    const { s, played } = inside();
+    expect(s.clock.world.levelOrders!.aim).toMatch(/^Darken ship/);
+    let said = played.said + say(s, "darken ship");
+    for (let i = 0; i < 20 && !/Shall I get the sweeps out, and turn her head to north by west/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+    expect(said).toMatch(/Shall I get the sweeps out, and turn her head to north by west/);
+    expect(said).not.toMatch(/too far off/);
+    expect(s.clock.world.levelOrders!.aim).not.toMatch(/Close the cove/);
+    expect(s.clock.world.levelOrders!.aim).toMatch(/water on the bar for about/);
+    say(s, "yes"); say(s, "wait 20");
+    expect(Math.abs(norm180(me(s).ship.heading - 348.75))).toBeLessThan(45);
   }, 120_000);
 
   it("and out over the bar in the dark with the tide still up", () => {

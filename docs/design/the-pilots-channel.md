@@ -160,6 +160,16 @@ What play changed:
   test ran out of time, drawing without a graphics card.
 - **The angle set and the meeting of the marks are the captain's to judge by eye.** The master's "tell me when" still serves for one who would rather be told.
 
+**The pilot's bearings (2026-12-26, found before the first play).** The written orders gave them to the nearest whole point: the spire "southeast by south", when it bears southeast half south. Ruled as written they met
+320 metres from the entry. Bearings of the marks are now said to the half point (`halfPointWords`, `src/core/angles.ts`), and a test rules the written ones and finds the entry. The chart's rule reads degrees too, in every level.
+
+**PC6 (2026-12-26).** `turnChecks` and `barLeft` in `src/orders/channel.ts`, the finding `turn-her-out`.
+
+- **The master offers to turn her,** three minutes after she has swung to her anchor with her head the wrong way. One yes gets the sweeps out and turns her (`turn` on the sweeps order). If they are out already he offers the turn alone.
+- **He does not advise the stream anchor,** which the design above has him do. It was tried in the pool against the best bower. Both were off the ground five minutes after "weigh anchor", and the stream came home before it held.
+  To advise it would be false. What makes her quick is the short cable, and he veers no more than thirteen or fourteen fathoms there as it is.
+- **The tide is told as time left,** in the aim at each stage in the pool and going out: "There is water on the bar for about two hours and three quarters yet."
+
 PC1 to PC4 make a game that can be played in the terminal. PC5 is what makes it the captain's own. The user is asked to play after PC5, and again after PC8.
 
 ## Not verified

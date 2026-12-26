@@ -1187,7 +1187,7 @@ const ARRIVAL_CAST_S = 180;
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
-  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "off-the-line": "the pilot's marks open", "pool-near": "the pool close ahead", "bar-water": "the water on the bar",
+  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "off-the-line": "the pilot's marks open", "pool-near": "the pool close ahead", "bar-water": "the water on the bar", "turn-her-out": "her head turned to the way out",
   "shoal-water": "shoal water ahead", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
@@ -1268,12 +1268,14 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
   const master = role === "first-lieutenant" ? "Shall the master" : null;
   switch (p.kind) {
     case "round": return master ? q(`${master} take her round ${p.name}, leaving it to ${p.side}`, `${master} round ${p.name} to ${p.side}`) : q(`Shall we take her round it, leaving it to ${p.side}`, `Shall we round ${p.name} to ${p.side}`);
-    case "steer": return f.back ? q("Shall we put her about and stand back the way we came") : f.alter ? q(`Shall we alter course ${f.alter}`) : q(`Shall we steer ${compassName(p.heading)}`);
+    case "steer": if (f.out) return q(`Shall I turn her head to ${compassWords(p.heading)}`);
+      return f.back ? q("Shall we put her about and stand back the way we came") : f.alter ? q(`Shall we alter course ${f.alter}`) : q(`Shall we steer ${compassName(p.heading)}`);
     case "sail-course": return q(`${master ?? "Shall we"} sail the rest of the course`);
     case "make-for": return p.target === "rendezvous" ? q("Shall we stand in for the rendezvous") : q(`${master ?? "Shall we"} make for ${p.name}`);
     case "bring-to": return q(`Shall we bring her to again by ${p.name}`);
     case "tack": return q("Shall we go about");
-    case "sweeps": return p.work === "in" ? ["Shall I lay in the sweeps?", "Shall I lay in the sweeps?"]
+    case "sweeps": if (p.turn !== undefined) return q(`Shall I get the sweeps out, and turn her head to ${compassWords(p.turn)}`);
+      return p.work === "in" ? ["Shall I lay in the sweeps?", "Shall I lay in the sweeps?"]
       : p.work === "relieve" ? ["Shall I relieve them with fresh hands?", "Shall I relieve them?"]
       : role === "first-lieutenant" ? ["Shall we sweep down on her? It will cost the after guns' crews.", "Shall we sweep down on her?"]
       : ["Shall I get the sweeps out?", "Shall I get the sweeps out?"];
@@ -1737,6 +1739,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end("She'll not answer her helm in this, sir.");
     case "sails-drawing":
       return end("The sails are doing the work now, sir.");
+    case "turn-her-out":
+      return end(`She lies with her head the wrong way for going out, sir, and it takes ten minutes and more to turn her. I'd sooner have it done than be about it when the ebb makes.`);
     case "out-ranged":
       return end(`The ${f.name} has the range of us, sir, and there's no wind to close her.`);
     case "sweeps-tiring":

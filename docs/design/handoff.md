@@ -17,7 +17,7 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
-### The pilot's channel, PC1 to PC5 (T241, 2026-12-26)
+### The pilot's channel, PC1 to PC6 (T241, 2026-12-26)
 
 The level `pilots-channel` (`src/cli/pilots-level.ts`), by name only: the ship taken over the sands by a pilot's marks, her passengers landed, and out before the bar shuts. Plan and
 what play found: `the-pilots-channel.md`, "As built".
@@ -37,6 +37,9 @@ what play found: `the-pilots-channel.md`, "As built".
 On the page (PC5): the frame's `landmarks` (`src/present/landmarks.ts`), present in this level alone, turns on the marks (`tools/deck/src/landmarks3d.ts`), the sextant (Alt+X, `sextant.ts`, `drawMirror` in `main.ts`,
 which draws the scene a second time and copies the right half over the first) and the chart on deck (Alt+C, `holdChart`; `chartOnDeck` in `channel.ts` lets `chart` and `erase` through). The glass held on a mark sends
 `study <mark>`; the server shows the master's words only when two bearings cross. Browser test: `test/deck/e2e-marks.test.ts`.
+
+At anchor (PC6): `turnChecks` (`channel.ts`, called from `officers.ts`) is the master's offer to turn her head out; a sweeps order may carry `turn`, a heading steered as soon as they are ordered out (`orders.ts`). `barLeft` is the tide's time in the aims.
+Tests that put the ship in the pool by hand leave the master's reckoning behind, so the landing's lines about distance are wrong in them and not in play.
 
 ### Mission 2 played with fresh eyes, and mended (2026-12-26)
 

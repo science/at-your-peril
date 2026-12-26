@@ -281,6 +281,8 @@ export const FINDINGS = {
   "off-the-line": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45 },
   "pool-near": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "bar-water": { role: "pilot", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  // The master's, at anchor in the pilot's pool: her head to be turned to the way out.
+  "turn-her-out": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause" },
 } as const satisfies Record<string, FindingSpec>;
 
 export type FindingKind = keyof typeof FINDINGS;

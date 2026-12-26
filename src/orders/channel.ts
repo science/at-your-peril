@@ -12,6 +12,7 @@
  * The figures marked ESTIMATE are decided here.
  */
 import { byTheLine, onTheLine, type Landmark } from "../coast/pilots-bay.ts";
+import { aboutWords } from "../core/words.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { isSet } from "../ship/ship.ts";
 import { onDeck } from "./cabin.ts";
@@ -20,6 +21,8 @@ import { draughtOf } from "./lighten.ts";
 import type { Sights } from "./marks.ts";
 import { noticed, type FindingKind } from "./findings.ts";
 import type { Seen } from "./officers.ts";
+import { sweepsOut } from "./sweeps.ts";
+import { norm180, norm360 } from "../core/angles.ts";
 import { ours, type World } from "./world.ts";
 
 export interface Channel {
@@ -87,6 +90,33 @@ export function knownGround(world: World, kind: FindingKind): boolean {
   if (channelStage(world) !== "offing") return true;
   const bar = barWater(world);
   return along >= APPROACH && along < MOUTH && Math.abs(off) <= 2 * WIDE && !!bar && world.t >= bar.from;
+}
+
+/** Her head this far (deg) from the way out at her anchor, she is to be turned; the sweeps hold her within three points of it. ESTIMATE. */
+const TO_TURN = 45;
+/** He lets her finish swinging to her anchor before he speaks of it (s). ESTIMATE. */
+const SWUNG = 180;
+
+/**
+ * The master's, at anchor in the pool (PC6): to have her head turned out by the sweeps while there is time, so that she is pointing
+ * down the channel when the anchor leaves the ground. None once she has been ordered round, or while she weighs or slips.
+ */
+export function turnChecks(world: World): Seen[] {
+  const c = world.channel, v = ours(world);
+  if (!c || !v.crew.moored || !v.cls.sweeps || v.ship.aground || channelStage(world) !== "pool") return [];
+  if ((v.anchors ?? []).some((a) => a.work?.kind === "heave" || a.work?.kind === "slip")) return [];
+  const out = norm360(c.line + 180), wide = (h: number) => Math.abs(norm180(h - out)) > TO_TURN, helm = v.crew.helm.order, manned = sweepsOut(v);
+  if (!wide(v.ship.heading) || (manned && helm.kind === "course" && !wide(helm.heading))) return [];
+  return [noticed("turn-her-out", {
+    grace: SWUNG, matter: manned ? "manned" : "in", facts: { out: String(out) },
+    proposal: manned ? { kind: "steer", heading: out } : { kind: "sweeps", work: "out", turn: out },
+  })];
+}
+
+/** How long there is water on the bar yet, in words: "about an hour and a half"; null before there is any, or after. */
+export function barLeft(world: World): string | null {
+  const b = barWater(world);
+  return b && world.t >= b.from && world.t < b.until ? aboutWords(b.until - world.t) : null;
 }
 
 /** What he would say of the line and the bar now. */

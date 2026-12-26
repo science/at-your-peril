@@ -91,3 +91,36 @@ describe("her head turned at her anchor", () => {
     expect(off()).toBeLessThan(12);
   }, 60_000);
 });
+
+describe("the master's advice at anchor in the pool (PC6)", () => {
+  const anchored = (): Session => {
+    const s = session(put(-40, 0, at(16, 40)));
+    say(s, "darken ship"); say(s, "let go the anchor"); say(s, "take in all sail");
+    return s;
+  };
+  const heard = (s: Session, re: RegExp, minutes = 25) => { let all = ""; for (let i = 0; i < minutes && !re.test(all); i++) all += `\n${say(s, "wait 1")}`; return all; };
+  const off = (s: Session) => Math.abs(norm180(ours(s.clock.world).ship.heading - 348.75));
+
+  it("offers to turn her head out by the sweeps, and one yes gets them out and turns her", () => {
+    const s = anchored(), said = heard(s, /turn her/);
+    expect(said).toMatch(/Penhallow \(Master\): .*sweeps.*north by west.*\?/);
+    expect(say(s, "yes")).toMatch(/[Ss]weeps.*north by west/s);
+    say(s, "wait 20");
+    expect(off(s)).toBeLessThan(45);
+    expect(ours(s.clock.world).crew.moored).toBeTruthy();
+  }, 60_000);
+
+  it("offers the turn alone when the sweeps are out already, and nothing once she is ordered round", () => {
+    const s = anchored();
+    say(s, "wait 1"); say(s, "out sweeps");
+    expect(heard(s, /turn her/)).toMatch(/Shall I turn her head to north by west, sir\?/);
+    say(s, "yes");
+    expect(heard(s, /turn her/, 12)).not.toMatch(/turn her/);
+  }, 60_000);
+
+  it("the aim tells what is left of the tide", () => {
+    const s = anchored();
+    say(s, "wait 5");
+    expect(levelStep(s.clock.world)!.aim).toMatch(/water on the bar for about three hours/);
+  }, 60_000);
+});
