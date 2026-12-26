@@ -39,6 +39,7 @@ The user's own decisions on it are in `the-council.md`, "Decided". These were de
 - **A place out of reach may be stood for through the night:** unseen, off it at daylight, and the wounded do not mend. Every place out of reach was a morning with no choice in it. This changes C1's "nothing is offered there". Not on the last day, and not with the wind on the land.
 - **A fisherman may say what is not so,** by the user's rule on false information: only of soldiers where there are none, three times in ten where the coast is quiet. It costs a day spent elsewhere at the most.
 - **Advice is judged once, by what came of the day it led to:** a man heeded and right is one step the better; a man who spoke against it, unheeded and right, one step the worse; a man who was wrong loses nothing. Once each way for each man in a week.
+- **The captain's own words are heard at the decision and nowhere else in the council,** and a plan is settled by them only when the reading is surer (0.9) than elsewhere (0.8): a plan costs a day of six. Short of that he is asked outright.
 
 ## 2026-12-25 (T219: what a Jersey pilot is worth at sea)
 

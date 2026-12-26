@@ -3,7 +3,7 @@
  * (src/cli/scene-server.ts), where what is said is said in the career. Where the book hears the captain's own words, and there is somebody to read them, there is a field for them (own.ts). What it does with each thing is in docs/design/the-lightbox.md.
  */
 import { BOOKS } from "../../../../src/exercise/books/index.ts";
-import { councilTrial } from "../../../../src/exercise/council-trials.ts";
+import { bookNamed } from "../../../../src/exercise/council-trials.ts";
 import { begin, frameOf, paintingsAt, play as playSaid, type Book, type Drawn, type Play, type Said } from "../../../../src/exercise/lightbox.ts";
 import { freshHere } from "../stills.ts";
 import { OwnWords } from "./own.ts";
@@ -13,7 +13,7 @@ const stage = new Stage(), { album } = stage, career = query.has("career");
 interface At { book: string; facts: Record<string, string>; names: Record<string, string>; said: Said[]; own?: true; made?: Book; next?: string }
 /** Where the game's scene stands; null, when none is open or the game is not there. */
 const asked = async (): Promise<At | null> => { try { const r = await fetch("at", { cache: "no-store" }); return r.ok ? ((await r.json()) as At) : null; } catch { return null; } };
-const at0 = career ? await asked() : null, book = at0?.made ?? (query.get("book") === "breakfast" ? councilTrial(query.get("morning")) : undefined) ?? BOOKS[at0?.book ?? query.get("book") ?? ""] ?? Object.values(BOOKS)[0]!, facts = at0?.facts ?? Object.fromEntries(Object.keys(book.facts).map((f) => [f, query.get(f)]));
+const at0 = career ? await asked() : null, book = at0?.made ?? bookNamed(at0?.book ?? query.get("book") ?? "", { morning: query.get("morning") }) ?? Object.values(BOOKS)[0]!, facts = at0?.facts ?? Object.fromEntries(Object.keys(book.facts).map((f) => [f, query.get(f)]));
 /** Somebody can read what he says for himself: the game says so, or, for a scene tried by itself, its server. */
 const reads = career ? !!at0?.own : await fetch("scene/read").then(async (r) => r.ok && ((await r.json()) as { own?: boolean }).own === true).catch(() => false);
 /** What has been said: from the game, if the scene was begun before the page was opened. */

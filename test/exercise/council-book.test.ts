@@ -10,7 +10,7 @@ import { planStands } from "../../src/exercise/council-plans.ts";
 import { councilTrial } from "../../src/exercise/council-trials.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { followedBy } from "../../src/exercise/following.ts";
-import { begin, faultsOf, frameOf, say, sayingsOf, type Play } from "../../src/exercise/lightbox.ts";
+import { begin, faultsOf, frameOf, hear, ownOf, say, sayingsOf, type Play } from "../../src/exercise/lightbox.ts";
 import { morningChoices, raidPlayed, reportDay } from "../../src/exercise/week-day.ts";
 import { createWeek, weekDays, type Week } from "../../src/exercise/week.ts";
 
@@ -109,6 +109,32 @@ describe("men lost", () => {
   it("and otherwise two weeks do not begin their second breakfast alike", () => {
     const second = (seed: number) => { const w = createWeek(seed); w.council = { held: 1, said: {} }; reportDay(w, { kind: "offing" }); return frameOf(begin(held(w).book)).lines[0]!.words; };
     expect(new Set([1, 2, 3, 4, 5].map(second)).size).toBe(5);
+  });
+});
+
+describe("the captain's own words", () => {
+  const at = (w: Week) => { const k = held(w); return { k, p: say(begin(k.book), nth(begin(k.book), /would you have/)) }; };
+  it("are heard where he gives his decision, and nowhere else", () => {
+    const { book } = held(createWeek(1)); expect(Object.keys(book.moments).filter((m) => book.moments[m]!.own).sort()).toEqual(["plans", "weighed", "weighing"]);
+  });
+  it("settle one of their plans, and it is his own words that are kept", () => {
+    const { k, p } = at(createWeek(1)), q = hear(p, { words: "Let it be as Mr Ashby says", act: "take-1" }); expect(q.end).toBe("plan-1"); expect(q.said.at(-1)!.words).toBe("Let it be as Mr Ashby says"); const w = createWeek(1); councilClosed(w, k, q); expect(w.plan!.by).toBe("order");
+  });
+  it("name anything else that the morning offers, which is answered before it is settled", () => {
+    const w = createWeek(1), { k, p } = at(w), firsts = k.plans, own = ownOf(p)!.means.filter((m) => /^own-/.test(m.act)); expect(own.length + 3).toBe(morningChoices(w).length); expect(firsts["plan-1"]).toBeDefined();
+    for (const m of own) { const q = hear(p, { words: "This, then", act: m.act }); expect(q.end).toBeUndefined(); expect(frameOf(q).answer!.words.length).toBeGreaterThan(5); const r = say(q, 1); expect(r.end).toBe(m.act); const u = createWeek(1); councilClosed(u, k, r); expect(u.plan!.by).toBe("captain"); }
+  });
+  it("may ask about any one of the plans, which is answered of that plan, and settles and moves nothing", () => {
+    for (const s of [1, 3, 7, 12]) { const w = createWeek(s), { k, p } = at(w); for (const i of [1, 2, 3].filter((n) => k.plans[`plan-${n}`])) {
+      const q = hear(p, { words: "And what of that?", act: `doubt-${i}` }), f = frameOf(q); expect(f.answer!.words.length).toBeGreaterThan(10); expect(p.book.moments.plans!.lines.map((l) => l.words)).not.toContain(f.answer!.words); expect(q.at).toBe("plans"); expect(q.end).toBeUndefined(); expect(frameOf(hear(q, { words: "And that?", act: `doubt-${i}` })).answer!.words).not.toBe(f.answer!.words);
+      expect(say(q, 1).end).toBe(say(p, 1).end);
+    } }
+  });
+  it("are asked about outright when they seem to settle something and it is not certain", () => {
+    const { p } = at(createWeek(1)); for (const m of ownOf(p)!.means) if (/^(take-|keep|leave)/.test(m.act)) expect(m.check!.words, m.act).toMatch(/\?/); else if (!/^doubt-/.test(m.act)) expect(m.sure, m.act).toBe(0.5);
+  });
+  it("go to whoever reads them without the captain's name", () => {
+    const c = { ...career(), name: "Thomas Quillfeather" }, w = createWeek(1), b = held(w, c).book; expect(JSON.stringify(b)).not.toMatch(/Quillfeather/);
   });
 });
 

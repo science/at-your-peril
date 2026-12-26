@@ -47,6 +47,9 @@ lieutenant; Renouf, if you shipped him as pilot at Jersey; and Mr Rennie, the su
   somebody objects. They do not want the same things: the first lieutenant wants noise a long way from the cove, the second lieutenant wants a fight,
   and the master wants his ship back.
 - **Settle one,** or say that you have something else in mind, or thank them and settle nothing.
+- **Or say it in your own words,** once the plans have been put: "we'll do as the master says", "look into Dahouët", "how many men
+  would that cost us, Mr Ashby?", "I'll think about it". They are sent to Jev, a service that reads them, so they need a key for it (see
+  [Orders](orders.md)); without one, choose by the numbers. If it is not certain that you have decided, you are asked.
 
 What you settle is a plan for the week. `go` goes on with it. On each later morning they tell you whether it still stands, must wait
 for the wind, or is off, and you may go on with it, call them again and change it, or do any other thing on the chart.

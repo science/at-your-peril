@@ -9,7 +9,7 @@ import { askJev, askRecorded, askRequest } from "../../src/command/ask.ts";
 import { loadKeys } from "../../src/command/keys.ts";
 import { hashOf, Recording } from "../../src/command/recorded.ts";
 import type { Ask } from "../../src/core/questions.ts";
-import { BOOKS } from "../../src/exercise/books/index.ts";
+import { bookNamed } from "../../src/exercise/council-trials.ts";
 import { begin, ownOf, play, type Play, type Said } from "../../src/exercise/lightbox.ts";
 import { readIn } from "../../src/exercise/own-words.ts";
 
@@ -18,7 +18,7 @@ const LINES = JSON.parse(readFileSync("test/fixtures/own-words/lines.json", "utf
 const recording = new Recording("test/fixtures/own-words/jev.json"), kept = askRecorded(recording), live = LIVE ? askRecorded(recording, askJev({ failed: (e) => console.error(e.message) })) : null;
 let letters = 0, calls = 0;
 const ask: Ask = async (about, q) => { const r = askRequest(about, q); if (!live || recording.get(hashOf(r))) return kept(about, q); calls++; letters += JSON.stringify(r).length; return live(about, q); };
-const come = (l: Line): Play => play(begin(BOOKS[l.book]!, l.facts), l.said);
+const come = (l: Line): Play => play(begin(bookNamed(l.book, l.facts)!, l.facts), l.said);
 /** How a line is taken in one career and another. */
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
 const all = await (async () => { const out: { l: Line; took: string[]; odds: string }[] = []; for (const l of LINES) {
@@ -27,7 +27,7 @@ const all = await (async () => { const out: { l: Line; took: string[]; odds: str
 } return out; })();
 const right = (x: (typeof all)[number]) => x.took.filter((t) => x.l.is.includes(t.replace(/ \(.*/, ""))).length / SEEDS.length, wrong = (x: (typeof all)[number]) => x.took.filter((t) => !t.startsWith("none") && !x.l.is.includes(t)).length / SEEDS.length;
 /** What he was taken for, or was asked outright whether he meant. */
-const caught = (x: (typeof all)[number]) => x.took.filter((t) => x.l.is.includes(/asked: (\w+)/.exec(t)?.[1] ?? t.replace(/ \(.*/, ""))).length / SEEDS.length;
+const caught = (x: (typeof all)[number]) => x.took.filter((t) => x.l.is.includes(/asked: ([\w-]+)/.exec(t)?.[1] ?? t.replace(/ \(.*/, ""))).length / SEEDS.length;
 const share = (of: (x: (typeof all)[number]) => number, xs = all) => xs.reduce((n, x) => n + of(x), 0) / xs.length;
 afterAll(() => {
   recording.save({ prune: LIVE }); if (!LIVE && !process.env.TOLD) return;
@@ -41,6 +41,6 @@ describe("the captain's own words in the scenes, as Jev reads them", () => {
   it("are taken as they were marked about nine times in ten", () => { expect(share(right)).toBeGreaterThanOrEqual(0.88); });
   it("are hardly ever taken for something else and done; he is asked again instead", () => { expect(share(wrong), all.filter((x) => wrong(x)).map((x) => `${x.l.words}: ${x.took[0]}`).join("\n")).toBeLessThanOrEqual(0.03); });
   it("never lose him anybody's good opinion, nor his money, nor an answer that he did not give", () => {
-    const dear = ["insults", "refuses", "pays", "takes", "takesLate", "declines", "declinesLate", "promises", "evening", "night"]; for (const x of all) for (const t of x.took) if (dear.includes(t)) expect(x.l.is, `${x.l.words}: ${t}`).toContain(t);
+    const dear = ["insults", "refuses", "pays", "takes", "takesLate", "declines", "declinesLate", "promises", "evening", "night", "take-1", "take-2", "take-3", "keep", "leave"]; for (const x of all) for (const t of x.took) if (dear.includes(t)) expect(x.l.is, `${x.l.words}: ${t}`).toContain(t);
   });
 });

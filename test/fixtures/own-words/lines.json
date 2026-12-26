@@ -3384,5 +3384,1465 @@
 "asksSecret"
 ],
 "words": "Does the Admiral know?"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"take-1"
+],
+"words": "We'll do as Mr Ashby says."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"take-1"
+],
+"words": "Make it so, Mr Ashby. Saint-Quay, and blow the battery up."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"take-1"
+],
+"words": "Attack the battery at Saint-Quay"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"take-1"
+],
+"words": "ashby's plan"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"take-2"
+],
+"words": "I like what Renouf says. Let us have a look into Saint-Quay before we put anybody ashore."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"take-2"
+],
+"words": "Go and see what's in Saint-Quay harbour"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"take-3"
+],
+"words": "Mr Lisle, you shall have your look at Binic."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"take-3"
+],
+"words": "ok lets go with lisle"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"own-4"
+],
+"words": "No, gentlemen. I want to know what lies in Le Légué."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"own-1"
+],
+"words": "We will begin at Bréhat, and take the battery there."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"own-14"
+],
+"words": "I mean to have Fort-la-Latte."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"own-15"
+],
+"words": "Parade her off Saint-Cast in full view, with the colours flying"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"own-6"
+],
+"words": "We'll lie in the offing today and keep out of sight."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"own-16"
+],
+"words": "saint cast. look in the harbor"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"own-12"
+],
+"words": "We'll raid the battery at Erquy."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"own"
+],
+"words": "I have another idea."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"own"
+],
+"words": "None of those will do. I've something better."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"doubt-1"
+],
+"words": "What's the risk in Ashby's plan?"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"against"
+],
+"words": "Which would you choose yourself, Mr Penhallow?"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"against"
+],
+"words": "And what is there against the other two?"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"bay"
+],
+"words": "Tell me more about Bréhat first."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"bay"
+],
+"words": "I want to hear about the rest of the bay before I say."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"leave"
+],
+"words": "Thank you, gentlemen. I'll think about it on deck."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"leave"
+],
+"words": "That's all. Dismissed."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"none"
+],
+"words": "Hm."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"none"
+],
+"words": "Yes."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"none"
+],
+"words": "Is there any more coffee?"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"none"
+],
+"words": "asdf jkl"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"none"
+],
+"words": "My compliments to the cook."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"take-3",
+"none"
+],
+"words": "Do the last thing, the one he said"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"take-2"
+],
+"words": "The men need rest. We'll do as the surgeon says."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"take-2"
+],
+"words": "Out to sea, then, and let Mr Rennie have his day."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"take-1"
+],
+"words": "Bréhat it is. We'll go in against the battery."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"take-3"
+],
+"words": "Renouf is right. Saint-Quay, and only to look."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"own-1"
+],
+"words": "We go back to Saint-Quay and finish what we started. I want that battery."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"own-5"
+],
+"words": "Bréhat, but only to be seen. I'll put nobody ashore."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"own-4"
+],
+"words": "Let's see what is in Binic."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"none",
+"doubt-1",
+"against"
+],
+"words": "How many of the wounded could fight?"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"leave"
+],
+"words": "I will not decide this now."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"own"
+],
+"words": "I don't care for any of it."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"bay"
+],
+"words": "What do we know of Saint-Cast?"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"none"
+],
+"words": "I'm sorry about the men, Mr Rennie."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"none",
+"against",
+"doubt-3"
+],
+"words": "Why?"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"keep"
+],
+"words": "We stick to what we settled."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"keep"
+],
+"words": "No change. The plan stands."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"take-2"
+],
+"words": "Stand for Bréhat tonight, Mr Penhallow, and show no lights."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"take-2"
+],
+"words": "We'll go with the master's plan"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"take-1"
+],
+"words": "Rest the men. We stay out here today."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"own-1"
+],
+"words": "Make for Saint-Quay in the dark, and we'll be there at dawn."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"own-4"
+],
+"words": "Saint-Cast by daylight tomorrow."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"take-3"
+],
+"words": "Le Légué. Get us there overnight."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"own"
+],
+"words": "I've a mind to do something else altogether."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"doubt-2"
+],
+"words": "Is it dangerous, sailing all night with no lights?"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"none"
+],
+"words": "It's cold in here."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"leave"
+],
+"words": "Leave me the chart, gentlemen, and go to your duties."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "gale"
+},
+"said": [
+8
+],
+"is": [
+"take-2"
+],
+"words": "Into the cove, Mr Penhallow, before it blows."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "gale"
+},
+"said": [
+8
+],
+"is": [
+"take-2"
+],
+"words": "We'll anchor and ride it out."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "gale"
+},
+"said": [
+8
+],
+"is": [
+"take-1"
+],
+"words": "I'd sooner have sea room. Keep her out here."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "gale"
+},
+"said": [
+8
+],
+"is": [
+"take-3"
+],
+"words": "Lisle, you'll have your way: Saint-Quay."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "gale"
+},
+"said": [
+8
+],
+"is": [
+"keep"
+],
+"words": "As we agreed yesterday."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "gale"
+},
+"said": [
+8
+],
+"is": [
+"own-3"
+],
+"words": "Bréhat. I want to see into it before the gale comes."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "gale"
+},
+"said": [
+8
+],
+"is": [
+"doubt-2"
+],
+"words": "Will the anchors hold in the cove?"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "gale"
+},
+"said": [
+8
+],
+"is": [
+"none",
+"doubt-2",
+"against"
+],
+"words": "How bad will it blow?"
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "gale"
+},
+"said": [
+8
+],
+"is": [
+"leave"
+],
+"words": "I'll give you my orders in an hour."
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"bay"
+],
+"words": "What is Fréhel like?",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"bay"
+],
+"words": "Has anybody been into Le Légué?",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"doubt-1"
+],
+"words": "How many men would you need for that, Mr Ashby?",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"doubt-1",
+"doubt-2",
+"against"
+],
+"words": "And if they are waiting for us?",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"take-1"
+],
+"words": "The first lieutenant has it right. That's what we'll do.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"take-2"
+],
+"words": "I'll go with the pilot.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"take-3"
+],
+"words": "The youngster's plan will do.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"own-11"
+],
+"words": "Dahouët. Nobody has said a word about it, and I want to see it.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"own-9"
+],
+"words": "Let them see us off Erquy, close in, at noon.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"own-2"
+],
+"words": "We'll burn the battery on the Roselier point.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"none"
+],
+"words": "You are all mad.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"none"
+],
+"words": "Pass the marmalade, Renouf.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"own"
+],
+"words": "I shall do it my own way.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"leave"
+],
+"words": "Let me sleep on it.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"none"
+],
+"words": "What day is it?",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"none"
+],
+"words": "No.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"take-2"
+],
+"words": "The surgeon has my vote.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"take-1"
+],
+"words": "Go for Bréhat, and let's be quick about it",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"own-15"
+],
+"words": "Show the flag at Saint-Cast and nothing more.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"bay"
+],
+"words": "Tell me about Binic.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"none"
+],
+"words": "Was it my fault, Mr Ashby?",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"take-2"
+],
+"words": "Do as the master proposes.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"take-1"
+],
+"words": "No, we rest today.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"own-2"
+],
+"words": "Head for Erquy overnight.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"keep"
+],
+"words": "I see no reason to change my mind since the last time.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"leave"
+],
+"words": "Nothing today. You may go.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "gale"
+},
+"said": [
+8
+],
+"is": [
+"take-2"
+],
+"words": "The cove, then. The master knows his business.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "gale"
+},
+"said": [
+8
+],
+"is": [
+"own-14"
+],
+"words": "Fréhel, right under the cape, where they can all see us.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "gale"
+},
+"said": [
+8
+],
+"is": [
+"doubt-2"
+],
+"words": "Is she safe there in a westerly?",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "gale"
+},
+"said": [
+8
+],
+"is": [
+"leave"
+],
+"words": "I shall come on deck and tell you.",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"doubt-3"
+],
+"words": "What do you expect to find in Binic, Mr Lisle?",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"doubt-2"
+],
+"words": "Can you trust what you heard, Renouf?",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "first"
+},
+"said": [
+7
+],
+"is": [
+"against"
+],
+"words": "Which is the safest of the three?",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"doubt-1"
+],
+"words": "How would you go about it, Mr Ashby?",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "wounded"
+},
+"said": [
+7
+],
+"is": [
+"doubt-2"
+],
+"words": "How many would you have back by tomorrow, Mr Rennie?",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"doubt-3"
+],
+"words": "Is there water enough for her off Le Légué?",
+"fresh": true
+},
+{
+"at": "the captain's decision at the council",
+"book": "breakfast",
+"facts": {
+"morning": "far"
+},
+"said": [
+8
+],
+"is": [
+"own-3"
+],
+"words": "I should like to be off Fréhel at first light.",
+"fresh": true
 }
 ]

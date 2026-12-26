@@ -103,11 +103,13 @@ may be put forward. The likely next uses are the morning before the convoy fight
   once each way in a week at the most. A plan taken from him that fails costs him nothing.
 - **The words "council of war" are not used,** and no line speaks of sharing the blame. What this plan says of that above was looked for and not found in a source.
 - **Length:** 300 to 720 words by the straight way through, 425 as a mean, over 40 seeds and all their mornings: two to four minutes. Hardly a line comes twice in one week.
+- **The captain's own words** are heard at one moment, where he gives his decision (moments `plans`, `weighed` and `weighing` are that one moment, before and after he has heard what is against the plans). He may take a man's plan by the man's name
+  or by the place, name any other day's work that the morning offers, ask one man about his plan, ask them all, ask for more of the bay, or settle nothing. A day's work that nobody proposed is met by an objection and must be said again, as it is by the numbers.
+  A plan is settled at 0.9 and not at the 0.8 of the other scenes: "Nothing today. You may go." was read at 0.85 as a plan to lie quiet. Between a half and that, he is asked outright. What it was measured at: `docs/review/jev-own-words/README.md`.
+- **Its storyboard:** `npx tsx tools/scene/storyboard.ts breakfast` (or `breakfast=far`, `wounded`, `gale`). The first morning's, as it was on 2026-12-25, is `docs/review/storyboards/breakfast.html`.
 
 **Not built.**
 
-- **The captain's own words,** which another piece of work is building for the lightbox. Two sayings in the book are made for it: "I have something else in mind" (moment `own`, whose list is every thing the morning offers) and "What of ...?" at the
-  table (one for each of the six places). A line read as a place goes to `at-<place>`; read as a day's work, to `own-<n>`.
 - **The pictures** (below). **C6,** mission 1's morning.
 - **Other choices for a morning with nothing in reach,** thought of and left as questions: a day given to exercising the guns (what would it do in this week?); a boat along the shore at dusk to look into a harbour that she cannot come up to; a coaster chased
   in the offing. The boat at dusk is the one worth building: it would learn something without rousing the coast, at the risk of her crew.

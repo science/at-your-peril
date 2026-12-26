@@ -1,6 +1,7 @@
 /**
  * A storyboard of a scene in paintings, drawn from its book and nothing else (docs/design/the-lightbox.md, "The storyboard"):
- *   npx tsx tools/scene/storyboard.ts <book>... [--out <folder>]        castle, passengers, council, flagship, or any book of src/exercise/books; `all` for every one
+ *   npx tsx tools/scene/storyboard.ts <book>... [--out <folder>]        castle, passengers, council, flagship, or any book of src/exercise/books; `all` for every one;
+ *                                                                       or breakfast, the officers' council, on one of its mornings (council-trials.ts): breakfast=wounded
  * One HTML sheet for each, whole in itself: every moment in the order it is come to, each line a framed panel with its painting, or, where that is not made yet, with what is to be seen in it
  * (cards.json); beneath it what is told; then what the captain may say, how each is answered, what it does, and where it leads; and what else he may be taken to mean in his own words.
  */
@@ -9,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BOOKS } from "../../src/exercise/books/index.ts";
+import { bookNamed } from "../../src/exercise/council-trials.ts";
 import { PASSENGERS, RENOUF } from "../../src/exercise/jersey.ts";
 import type { Act, Book, Change, Consequence, Line, When } from "../../src/exercise/lightbox.ts";
 import type { Effect } from "../../src/exercise/scenes.ts";
@@ -45,7 +47,10 @@ export function whenWords(b: Book, w: When | undefined): string {
   if ("all" in w) return w.all.map((x) => whenWords(b, x)).join(", and "); if ("any" in w) return w.any.map((x) => whenWords(b, x)).join(", or "); if ("not" in w) return `not (${whenWords(b, w.not)})`;
   const up = Object.entries(b.acts).filter(([, a]) => a.changes?.some((c) => c.count === w.count && c.by > 0)).map(([id]) => id), from = b.counts[w.count]?.from, by = up.length && up.length <= 2 ? up.map((a) => `\u201c${short(saidOf(b, a).replace(/^\(|\)$/g, ""), 40)}\u201d`).join(" or ") : "";
   if (from === 0 && by && w.least === 1 && w.most === undefined) return `once he has said ${by}`; if (from === 0 && by && w.most === 0 && w.least === undefined) return `until he has said ${by}`;
-  const { least, most } = w, no = b.counts[w.count]?.least ?? (from === 0 && !Object.values(b.acts).some((a) => a.changes?.some((c) => c.count === w.count && c.by < 0)) ? 0 : -Infinity);
+  // A count that one thing alone brings to just this is only the book's way of saying that he has said it (the officers' council, whose every act has its number).
+  const { least, most } = w, just = least !== undefined && least === most && least > 0 && from === 0 ? Object.entries(b.acts).filter(([, a]) => a.changes?.some((c) => c.count === w.count && c.by === least)) : [];
+  if (just.length === 1 && up.length > 2) return `after \u201c${short(saidOf(b, just[0]![0]).replace(/^\(|\)$/g, ""), 60)}\u201d`;
+  const no = b.counts[w.count]?.least ?? (from === 0 && !Object.values(b.acts).some((a) => a.changes?.some((c) => c.count === w.count && c.by < 0)) ? 0 : -Infinity);
   return `with \u201c${w.count}\u201d at ${least !== undefined && most !== undefined ? (least === most ? least : `${least} to ${most}`) : least !== undefined ? `${least} or more` : most === no ? most : `${most} or less`}`;
 }
 
@@ -56,7 +61,7 @@ const named = (b: Book, s: string) => s.replace(/\{(\w+)\}/g, (all, n: string) =
 /** The moments in the order they are come to. */
 export function inOrder(b: Book): string[] { const seen: string[] = [], go = (at: string) => { if (seen.includes(at)) return; seen.push(at); for (const n of b.moments[at]!.next ?? []) go(n.to); }; go(b.first); return [...seen, ...Object.keys(b.moments).filter((m) => !seen.includes(m))]; }
 
-const title = (id: string) => capital(id.replace(/([A-Z])/g, " $1").toLowerCase());
+const title = (id: string) => capital((/[ ,]/.test(id) ? id : id.replace(/([A-Z])/g, " $1").toLowerCase()).replace(/-/g, " "));
 const colour = (words: string) => (/["\u201c]/.test(words) ? "" : " told");
 
 function frame(b: Book, pics: Pictures, name: string | undefined, others = 0): string {
@@ -141,7 +146,7 @@ export function onDisk(): Pictures {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const args = process.argv.slice(2), at = args.indexOf("--out"), out = at < 0 ? join(HERE, "boards") : args.splice(at, 2)[1]!, want = args.includes("all") ? Object.keys(BOOKS) : args, bad = want.filter((w) => !Object.hasOwn(BOOKS, w));
+  const args = process.argv.slice(2), at = args.indexOf("--out"), out = at < 0 ? join(HERE, "boards") : args.splice(at, 2)[1]!, one = (w: string) => { const [id, morning] = w.split("="); return bookNamed(id!, { morning }); }, want = args.includes("all") ? Object.keys(BOOKS) : args, bad = want.filter((w) => !one(w));
   if (!want.length || bad.length) { console.error(`${bad.length ? `There is no book called ${bad.join(" or ")}. ` : ""}Name a book: ${Object.keys(BOOKS).join(", ")}, or all.`); process.exit(1); }
-  mkdirSync(out, { recursive: true }); const pics = onDisk(); for (const w of want) { const f = join(out, `${w}.html`); writeFileSync(f, storyboard(BOOKS[w]!, pics)); console.log(f); }
+  mkdirSync(out, { recursive: true }); const pics = onDisk(); for (const w of want) { const f = join(out, `${w}.html`); writeFileSync(f, storyboard(one(w)!, pics)); console.log(f); }
 }

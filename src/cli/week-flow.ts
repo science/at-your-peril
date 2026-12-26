@@ -18,7 +18,9 @@ import { BATTERY_NAMES, dayName, firstLieutenantAway, morningReport, NO_LANDING_
 import type { FlowResult } from "./career-flow.ts";
 import type { InHand } from "../exercise/service.ts";
 import type { Career } from "../exercise/career.ts";
-import { CALL, callCouncil, canCall, councilLine, settledToday, type Sitting } from "./council-flow.ts";
+import type { Ask } from "../core/questions.ts";
+import { CALL, callCouncil, canCall, councilHeard, councilLine, settledToday, UNREAD, type Sitting } from "./council-flow.ts";
+import type { SceneAt } from "./scene-server.ts";
 
 /** The level's name: `npm start the-week`. Not in the level menu yet, so that no level's number moves. */
 export const WEEK_LEVEL = "the-week";
@@ -45,6 +47,10 @@ export interface WeekFlow {
   career?: Career;
   /** The officers' council, while it sits (T227; council-flow.ts). */
   sitting?: Sitting;
+  /** The last council as it ended: for its page, which said the last thing in it. */
+  sat?: SceneAt;
+  /** Somebody can read what the captain says for himself (a key for Jev). */
+  own?: true;
 }
 
 const MENU: FlowResult["then"] = { menu: true };
@@ -207,11 +213,16 @@ function doDay(flow: WeekFlow, c: Choice): FlowResult {
   return { lines: [...evening, "", "THE WEEK'S END", "", ...paras(weekReport(flow.week)), ""], then: MENU };
 }
 
+/** A line, with the captain's own words at the council read first, by whoever is asked: for the week played by itself (the career does the same, career-flow.ts). */
+export async function weekSaid(flow: WeekFlow, line: string, ask: Ask): Promise<FlowResult> {
+  const heard = await councilHeard(flow, line, ask); return heard === null ? { lines: wrap(UNREAD) } : weekLine(flow, heard ?? line);
+}
+
 /** One line typed during the week. */
 export function weekLine(flow: WeekFlow, said: string): FlowResult {
   const line = said.trim().toLowerCase();
   if (line === "quit") return { lines: ["", "(The week is left where it stands.)"], then: MENU };
-  if (flow.sitting) { const r = councilLine(flow, line); return { lines: r.over ? [...r.lines, ...back(flow).lines] : r.lines }; }
+  if (flow.sitting) { const r = councilLine(flow, said); return { lines: r.over ? [...r.lines, ...back(flow).lines] : r.lines }; }
   if (flow.asking && !flow.playing) {
     const ways = raidWays(flow, flow.asking), way = /^\d+$/.test(line) ? ways[Number(line) - 1]?.way : /^play\b/.test(line) ? "play" : /^(leave|chance)\b/.test(line) ? "chance" : /^back\b/.test(line) ? "back" : undefined;
     if (way === "chance") return doDay(flow, flow.asking);

@@ -27,7 +27,7 @@ import type { CareerStore } from "./saves.ts";
 import { dayInHand, inHandLevel, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
 import { weekDays } from "../exercise/week.ts";
-import { councilAt } from "./council-flow.ts";
+import { councilAt, councilHeard, UNREAD } from "./council-flow.ts";
 import { weekLine, weekLines, weekOpen, type WeekAt, type WeekFlow } from "./week-flow.ts";
 
 /** What the flow hands back: lines to print, and whether a level now begins or the menu comes back. */
@@ -115,7 +115,7 @@ export function bookOpen(f: CareerFlow): SceneAt | null {
 }
 const bookAt = (f: CareerFlow, p: Play, said: readonly Said[]): SceneAt => ({ book: p.book.id, facts: p.facts, names: p.names, said: [...said], ...(f.own ? { own: true } : {}) });
 /** The scene that was played last, as it ended; null, if none has been since the career was opened. */
-export const bookEnded = (f: CareerFlow): SceneAt | null => f.played ?? null;
+export const bookEnded = (f: CareerFlow): SceneAt | null => (f.stage.kind === "week" ? f.stage.flow.sat : f.played) ?? null;
 
 /** The chart of the bay, if a morning of the week is open just now, for its page (scene-server.ts); null, if none is. */
 export const chartOpen = (f: CareerFlow): WeekAt | null => (f.stage.kind === "week" ? weekOpen(f.stage.flow) : null);
@@ -182,7 +182,7 @@ function service(f: CareerFlow): FlowResult {
       ...choices("What now?", ["Play the night of the 28th again, from the evening.", "Let it stand: the service has failed."])] };
   }
   if (servicePart(c) === "week" && c.service?.week) {
-    const flow: WeekFlow = { week: structuredClone(c.service.week), inHand: playedInHand, firstLieutenant: personIn(c, "first-lieutenant")?.short, career: c };
+    const flow: WeekFlow = { week: structuredClone(c.service.week), inHand: playedInHand, firstLieutenant: personIn(c, "first-lieutenant")?.short, career: c, ...(f.own ? { own: true as const } : {}) };
     f.stage = { kind: "week", flow };
     // The evening's report of a day played as a level, shown once.
     const evening = c.service.evening ? ["", "THE EVENING", "", ...wrap(c.service.evening)] : [];
@@ -315,6 +315,8 @@ export async function flowSaid(f: CareerFlow, line: string, ask: Ask = askNobody
     const heard = await readIn(st.play, line.trim().replace(/^"([\s\S]*?)"?$/, "$1"), ask, f.career!.seed ?? 0);
     return heard ? { ...bookSaid(f, st, heard), kept: keptLine(heard) } : { lines: wrap(`(That could not be read just now, and nothing has been said. Say it again, or choose 1 to ${frameOf(st.play).says.length}.)`) };
   }
+  const council = st.kind === "week" ? await councilHeard(st.flow, line, ask) : undefined;
+  if (council !== undefined) return council === null ? { lines: wrap(UNREAD) } : { ...flowLine(f, council), kept: council };
   if (st.kind !== "evening" || isPapers(f, line)) return flowLine(f, line);
   return eveningOn(f, await playEvening(st.evening, typed(st.evening, line), ask));
 }

@@ -1,6 +1,7 @@
 /** A scene's storyboard, drawn from its book (tools/scene/storyboard.ts; T219). */
 import { describe, expect, it } from "vitest";
 import { BOOKS } from "../../src/exercise/books/index.ts";
+import { bookNamed } from "../../src/exercise/council-trials.ts";
 import { effectWords, inOrder, storyboard, whenWords, type Pictures } from "../../tools/scene/storyboard.ts";
 
 const pics: Pictures = { cards: { "castle-room": { title: "The room at the top", who: ["dauvergne"], seen: "The whole room from the door." } }, people: { dauvergne: "Captain Philippe d'Auvergne, 42" }, painted: (n) => (n === "dauvergne-cool" ? "data:image/webp;base64,AAAA" : null) };
@@ -19,5 +20,11 @@ describe("a storyboard", () => {
     expect(effectWords({ regard: "dauvergne", by: -1 })).toBe("Captain d'Auvergne thinks worse of him (-1)"); expect(effectWords({ service: { hour: "middle-watch" } })).toBe("For the service: hour, middle watch"); expect(effectWords({ spent: 21 })).toBe("He is 21 pounds the poorer");
     expect(whenWords(BOOKS.castle!, { fact: "word", is: ["half", "prizes"] })).toBe("with one of them let go, or with a name for prizes"); expect(whenWords(BOOKS.passengers!, { count: "corlay", least: 1 })).toMatch(/^once he has said \u201cYou have been in and out/);
     expect(whenWords(BOOKS.castle!, { count: "asked", most: 0 })).toBe("with \u201casked\u201d at 0"); expect(bare(storyboard(BOOKS.castle!, pics))).toMatch(/And if the gold should be lost, sir\?<\/p><p class="when">Once only/);
+  });
+});
+
+describe("the officers' council, which is made each morning", () => {
+  it("is drawn from its book like the rest, with what he has said in place of the numbers it goes by", () => {
+    const b = bookNamed("breakfast", { morning: "wounded" })!, sheet = bare(storyboard(b, pics)); expect(sheet).toMatch(/after "What of Br\u00e9hat\?"/); expect(sheet).not.toMatch(/with "to" at/); expect(sheet).toMatch(/Or in his own words/);
   });
 });

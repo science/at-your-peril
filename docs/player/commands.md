@@ -1355,6 +1355,7 @@ master's hours to it in this wind, what the chart prints there and what has been
                             the day's choice given outright
   council                   call the officers to breakfast: each says what he knows and from whom,
                             two or three put plans to you, and you settle one, your own or none
+                            (by number, or with a key for Jev in your own words)
   go                        go on with what was settled; each morning they say if it still stands
 The game prints the address of the chart itself: press a place on it, then what is to be done.
 What may be done:

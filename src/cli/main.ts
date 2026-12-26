@@ -22,7 +22,7 @@ import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./sav
 import { bookEnded, bookOpen, chartOpen, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { sceneHandler, startSceneServer, type SceneServer } from "./scene-server.ts";
 import { councilAt } from "./council-flow.ts";
-import { openWeek, weekLine, weekOpen, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
+import { openWeek, weekSaid, weekOpen, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
 import { loadCoast } from "./coast-file.ts";
 import { chartCoastOf } from "../present/chart-coast.ts";
 import { freshenPages, gamePages, npmBuild, pagesLines } from "./page-age.ts";
@@ -131,7 +131,7 @@ async function main(argv: string[]): Promise<void> {
     return done;
   };
   /** The scene in paintings that the career has open, for its page: by the game's own pages, or, before any level has begun, by a server of its own at the same port. */
-  const scene = sceneHandler({ dir: SCENE_DIR, at: () => sceneNow(), ended: () => (flow ? bookEnded(flow) : null), say: (what) => fromPage(String(what), "from the scene's page"),
+  const scene = sceneHandler({ dir: SCENE_DIR, at: () => sceneNow(), ended: () => (week ? week.sat ?? null : flow ? bookEnded(flow) : null), say: (what) => fromPage(String(what), "from the scene's page"),
     week: { at: () => chartNow(), say: (line) => fromPage(line, "from the chart"), coast: () => chartCoastOf(loadCoast()) } });
   /** The scene that is open: the career's; or the officers' council, in the career's week or the week played by itself (T227). */
   const sceneNow = () => (week ? councilAt(week) : flow ? bookOpen(flow) : null);
@@ -192,7 +192,7 @@ async function main(argv: string[]): Promise<void> {
     if (name === WEEK_LEVEL) {
       const { seed, drawn } = gameSeed(args.seed);
       const opened = openWeek(seed);
-      week = opened.flow;
+      week = { ...opened.flow, ...(ask ? { own: true as const } : {}) };
       chartTold = false;
       rl.setPrompt("> ");
       print([...opened.lines, ...(drawn ? [seedLine(name, seed)] : []), ...(await sceneLines())]);
@@ -269,7 +269,7 @@ async function main(argv: string[]): Promise<void> {
       return;
     }
     if (week) {
-      const r = weekLine(week, line);
+      const r = await weekSaid(week, line, ask ?? askNobody);
       if (r.then) { week = null; showMenu([...r.lines, ""]); }
       else print([...r.lines, ...(await sceneLines())]);
       return;

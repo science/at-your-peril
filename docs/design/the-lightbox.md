@@ -73,7 +73,7 @@ says that there is no recorded answer, and it is asked again.
 
 `npx tsx tools/scene/storyboard.ts <book>` (or `all`) draws a book as one HTML sheet, whole in itself, in `tools/scene/boards/`. It takes everything from the book: each moment in the order it is come to, each line a framed panel with its painting, or with
 what is to be seen in it (`cards.json`) where that is not painted; what he may say, how he is answered, what it does and where it leads; and what else he may be taken to mean. Red is for when a thing is said, blue for the directions.
-A new scene can be looked at in it as soon as its book is written, before there is a card or a painting. The three Jersey scenes as they were on 2026-12-25 are in `docs/review/storyboards/`.
+A new scene can be looked at in it as soon as its book is written, before there is a card or a painting. The three Jersey scenes and the officers' council at breakfast, as they were on 2026-12-25, are in `docs/review/storyboards/`. A book that is made as the game goes is named with its trial: `breakfast=wounded`.
 
 ## To make a new scene
 

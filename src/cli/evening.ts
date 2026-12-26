@@ -22,6 +22,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { BOOKS } from "../exercise/books/index.ts";
+import { bookNamed } from "../exercise/council-trials.ts";
 import { newCareer } from "../exercise/career.ts";
 import { begin, frameOf, play, type Said } from "../exercise/lightbox.ts";
 import { LONGEST as SAID_MOST, readIn } from "../exercise/own-words.ts";
@@ -71,7 +72,7 @@ const LONGEST = OWN_WORDS_MOST + 1;
 /** The captain's own words in a scene tried by itself: the page says which book, how it was come to and what has been said, and is told how they were read. Null, if it is not a scene where he is heard. */
 async function readAlone(body: string, ask: Ask): Promise<{ code: number; body: unknown }> {
   try {
-    const { book, facts, said, words } = JSON.parse(body) as { book: string; facts: Record<string, string>; said: Said[]; words: string }, of = Object.hasOwn(BOOKS, book) ? BOOKS[book]! : null;
+    const { book, facts, said, words } = JSON.parse(body) as { book: string; facts: Record<string, string>; said: Said[]; words: string }, of = book === "breakfast" || Object.hasOwn(BOOKS, book) ? bookNamed(book, facts)! : null;
     if (!of || !Array.isArray(said) || said.length > 60 || typeof words !== "string" || !words.trim() || words.length > SAID_MOST) return { code: 400, body: null };
     const p = play(begin(of, facts), said); if (!frameOf(p).own) return { code: 400, body: null };
     const h = await readIn(p, words, ask); return { code: h ? 200 : 503, body: h };

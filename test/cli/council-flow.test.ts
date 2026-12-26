@@ -5,14 +5,15 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { bookOpen, chartOpen, flowLine, openCareer } from "../../src/cli/career-flow.ts";
+import type { Ask } from "../../src/core/questions.ts";
+import { bookEnded, bookOpen, chartOpen, flowLine, flowSaid, openCareer } from "../../src/cli/career-flow.ts";
 import { councilAt } from "../../src/cli/council-flow.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { sceneHandler, type SceneAt } from "../../src/cli/scene-server.ts";
-import { openWeek, weekLine, weekOpen, type WeekFlow } from "../../src/cli/week-flow.ts";
+import { openWeek, weekLine, weekOpen, weekSaid, type WeekFlow } from "../../src/cli/week-flow.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { createWeek } from "../../src/exercise/week.ts";
-import { begin, frameOf, say } from "../../src/exercise/lightbox.ts";
+import { begin, frameOf, play, say } from "../../src/exercise/lightbox.ts";
 
 const text = (ls: string[]) => ls.join(" ").replace(/\s+/g, " ");
 const week = (): WeekFlow => { const { flow } = openWeek(1); flow.week.weather = flow.week.weather.map(() => ({ from: 270, force: 4 })); return flow; };
@@ -68,6 +69,31 @@ describe("the council on its page", () => {
   it("closes with the last thing said, and the chart has what was settled on it", async () => {
     const f = week(), url = await serve(f); weekLine(f, "council"); weekLine(f, nth(f, /would you have/)); const last = (await (await post(`${url}/say`, { n: Number(nth(f, /^We'll do as/)), after: 1 })).json()) as SceneAt; expect(last.said).toHaveLength(2); expect(last.next).toBe("/scene/week.html");
     expect(await (await fetch(`${url}/`)).text()).toBe("week"); expect(weekOpen(f)!).toMatchObject({ key: "1 settled", settled: expect.stringMatching(/^Go on with what was settled/) });
+  });
+});
+
+describe("the captain's decision in his own words", () => {
+  /** Somebody who reads everything as one act, and says what he was sent. */
+  const reader = (act: string | null, sent: unknown[] = []): Ask => (async (about: unknown) => { sent.push(about); return act === null ? null : { meant: { choice: act, probabilities: { [act]: 0.95 } }, sense: 0.95 }; }) as unknown as Ask;
+  const asked = (own = true) => { const f = week(); if (own) f.own = true; weekLine(f, "council"); weekLine(f, nth(f, /would you have/)); return f; };
+  it("is read, done, and kept as it was said", async () => {
+    const f = asked(), r = await weekSaid(f, "Very well, Mr Ashby shall have his way", reader("take-1")); expect(text(r.lines)).toMatch(/Settled:/); expect(f.week.plan).toMatchObject({ by: "order" }); expect(f.sat!.said.at(-1)).toMatchObject({ words: "Very well, Mr Ashby shall have his way", act: "take-1" });
+  });
+  it("is asked for only with somebody to read it, and only there", async () => {
+    const f = asked(false), sent: unknown[] = []; expect(text((await weekSaid(f, "Do as he says", reader("take-1", sent))).lines)).toMatch(/Choose 1 to/); expect(sent).toHaveLength(0);
+    const g = week(); g.own = true; weekLine(g, "council"); await weekSaid(g, "Good morning", reader("take-1", sent)); expect(sent).toHaveLength(0);
+    expect(text(weekLine(asked(), "x").lines)).toMatch(/Choose 1 to/); const h = asked(); await weekSaid(h, "leave", reader("take-1", sent)); expect(sent).toHaveLength(0); expect(h.sitting).toBeUndefined();
+  });
+  it("changes nothing when it could not be read", async () => { const f = asked(), n = f.sitting!.said.length; expect(text((await weekSaid(f, "Do as he says", reader(null))).lines)).toMatch(/nothing has been said/); expect(f.sitting!.said).toHaveLength(n); });
+  it("is told to the page as it was read, the last of them too", async () => {
+    const f = asked(); expect(councilAt(f)).toMatchObject({ own: true }); await weekSaid(f, '"We go to Dahouet"', reader("own-3")); expect(councilAt(f)!.said.at(-1)).toMatchObject({ words: "We go to Dahouet", act: "own-3" });
+    const said = councilAt(f)!.said, made = councilAt(f)!.made!; expect(frameOf(play(begin(made), said))).toEqual(frameOf(f.sitting!.play));
+  });
+  it("is taken in the career, whose line of it may be typed again", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-council-")), store = careerStore("hale", dir); store.save({ ...newCareer("Thomas Hale"), path: ["a-particular-service"], service: { part: "week", week: createWeek(1), landed: "landed", pilot: "master" } } as Career);
+    const go = async (last: string, ask: Ask) => { const { flow } = openCareer(store, { own: true }); await flowSaid(flow, "council", ask); const st = flow.stage as { flow: WeekFlow }; await flowSaid(flow, nth(st.flow, /would you have/), ask); return { flow, r: await flowSaid(flow, last, ask) }; };
+    const one = await go("We'll do as Mr Lisle says", reader("take-2")); expect(one.r.kept).toMatch(/^~\{/); expect(bookEnded(one.flow)!.said).toHaveLength(2); const plan = store.load()!.service!.week!.plan;
+    const w = store.load()!; delete w.service!.week!.council; delete w.service!.week!.plan; delete w.service!.week!.counsel; store.save(w); const sent: unknown[] = []; await go(one.r.kept!, reader("leave", sent)); expect(sent).toHaveLength(0); expect(store.load()!.service!.week!.plan).toEqual(plan);
   });
 });
 

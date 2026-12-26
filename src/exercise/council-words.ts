@@ -9,7 +9,7 @@ import { numberWords } from "../core/words.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { Company, CouncilFact, Seat, Sitter } from "./council-facts.ts";
 import { isFar, type Objection, type Plan, type Stands } from "./council-plans.ts";
-import type { Line } from "./lightbox.ts";
+import type { Line, Own } from "./lightbox.ts";
 import { districtOf, passage, type DistrictId } from "./week-bay.ts";
 import { hoursWords, type ChartPlace, type WeekChart } from "./week-chart.ts";
 import { BATTERY_NAMES, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
@@ -432,6 +432,38 @@ export function against(x: Ctx, o: Objection, c: Choice): Line {
     case "men-on-a-beach": return seat === "master" ? s("doubtful", `"I can put them on the beach, sir, and I can take off those who come back to it," says ${n}. "That's the whole of what I can do for them."`, `"It's a long pull in the dark, sir," says ${n}, "and a longer one if they're hurried."`, `"I've nothing against it on the chart, sir," says ${n}. "The chart don't show muskets."`)
       : s("troubled", `"It will cost us something, ${sir}," says ${n}. "I could not tell you whom."`, `"I'd go myself, ${sir}, and I'd not say that it was safe," says ${n}.`, `"There are always more of them than we counted, ${sir}," says ${n}.`);
   }
+}
+
+const OFFICE: Readonly<Record<Seat, string>> = { order: "first lieutenant", french: "second lieutenant", master: "sailing master", surgeon: "surgeon", pilot: "pilot" };
+/** He is asked about his plan, and has said all that there is. */
+export const nothingMore = (p: Plan): Line => ({ words: `"You have heard the worst of it, ${p.by === "pilot" ? "Captain" : "sir"}," says ${p.name}.`, shows: face(p.name, "plain") });
+export const askedTwice = (p: Plan): Line => ({ words: `"I can only say it again, ${p.by === "pilot" ? "Captain" : "sir"}," says ${p.name}, and he does.`, shows: face(p.name, "plain") });
+/** A day's work told to somebody who has not seen the chart: what it is that is done. */
+const GLOSS: Partial<Record<Choice["kind"], string>> = { raid: "land men, attack it and blow it up", look: "see what ships lie in the harbour", show: "sail close by it in daylight, so as to be seen", offing: "stay away from the coast, and rest", stand: "sail there all day and all night, and arrive at daylight", anchorage: "anchor there until the gale is over", take: "attack her in the boats, and bring her away" };
+const deed = (week: Week, c: Choice): string => `${doing(week, c)}${GLOSS[c.kind] ? ` (${GLOSS[c.kind]})` : ""}`;
+/** Surer than this, and it is settled; between a half and this he is asked outright. Higher than elsewhere (own-words.ts, DECIDED): "Nothing today. You may go." was taken at 0.85 for a plan to lie quiet. */
+const SETTLED = 0.9;
+/**
+ * What the captain may be taken to mean where he gives his decision, if he says it in his own words (own-words.ts). A plan of theirs, the plan that stands, and settling nothing are the end of it, and so he is asked outright when
+ * it is not certain; anything else is answered, and he goes on.
+ */
+export function decision(x: Ctx, mine: readonly { plan: Plan; stands: Stands }[], wants: readonly Choice[]): Own {
+  const { week } = x, o = oneOf(x, "order", "master", "french"), left = weekDays(week) - week.day + 1, sir = (name: string) => (name === nameOf(x, "pilot") ? "Captain" : "sir"), told = (words: string, name: string, mood: string): Line => ({ words, shows: face(name, mood) });
+  return {
+    matter: `The captain of the King's sloop ${x.company.ship} is at breakfast with his officers, off the north coast of Brittany, in December 1796. There ${left === 1 ? "is one day" : `are ${plural(left, "day")}`} left before she goes back to a cove near Erquy to take off some passengers. He has asked his officers what the ship should do today. ${mine.map(({ plan }) => `${plan.name}, the ${OFFICE[plan.by as Seat]}, would ${doing(week, plan.aims[0]!)}.`).join(" ")} Now he gives his decision.`,
+    means: [
+      ...mine.map(({ plan: p, stands }, i) => { const it = doing(week, p.aims[0]!), now = doing(week, stands.today); return { act: `take-${i + 1}`, meant: `Agreeing with ${p.name}, or deciding on what ${p.name} proposed: to ${deed(week, p.aims[0]!)}${now === it ? "" : `. Today that means to ${deed(week, stands.today)}`}.`, sure: SETTLED, check: told(`"To ${now}, ${sir(p.name)}?" says ${p.name}. "Is that what we are to do?"`, p.name, "plain") }; }),
+      { act: "keep", meant: "Going on with the plan that was settled on an earlier morning.", sure: SETTLED, check: told(`"As we settled it before, sir?" says ${o.name}.`, o.name, "plain") },
+      ...wants.map((c, i) => ({ act: `own-${i + 1}`, meant: `Deciding on something that none of them proposed: to ${deed(week, c)}.`, sure: 0.5 })),
+      ...mine.map(({ plan: p }, i) => ({ act: `doubt-${i + 1}`, meant: `Asking a question about what ${p.name} proposed, to ${doing(week, p.aims[0]!)}: the danger, the cost, or how it would be done.`, sure: 0.5 })),
+      { act: "against", meant: "Asking what they all think of the plans together: what there is against them, or which is the best.", sure: 0.5 },
+      { act: "own", meant: "Saying that he has a plan of his own, or that he likes none of theirs, without saying what the ship is to do instead.", sure: 0.5 },
+      { act: "bay", meant: "Asking what is known of some place on the coast, or to be told more of it, before he decides.", sure: 0.5 },
+      { act: "leave", meant: "Settling nothing now: he will think about it by himself, or thanks them and sends them away.", sure: SETTLED, check: told(`"Then nothing is settled, sir?" says ${o.name}.`, o.name, "plain") },
+    ],
+    unsure: [told(`They look at one another, to see which of them has understood it. "I beg your pardon, sir," says ${o.name}. "What are we to do?"`, o.name, "plain"), told(`"I should like to be sure that I have it right, sir," says ${o.name}, "before I tell the people. What is it to be?"`, o.name, "counting")],
+    beside: [told(`Nobody disagrees with it. "And the ship, sir?" says ${o.name}, when he has given it time.`, o.name, "plain"), told(`"Very true, sir," says ${o.name}. "And what are we to do today?"`, o.name, "plain")],
+  };
 }
 
 // The captain's answers, and the end of it.

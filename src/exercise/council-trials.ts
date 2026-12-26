@@ -2,6 +2,7 @@
  * Mornings on which to try the officers' council by itself (docs/design/the-council.md; T227), for its storyboard and for whoever paints it: `scene.html?book=breakfast&morning=wounded`. In the game it is made
  * from the week that is being played.
  */
+import { BOOKS } from "./books/index.ts";
 import { companyOf } from "./council-facts.ts";
 import { councilClosed, councilOf } from "./council.ts";
 import { begin, say, sayingsOf, type Book, type Play } from "./lightbox.ts";
@@ -19,6 +20,9 @@ const MORNINGS: Readonly<Record<string, { words: string; week: () => Week }>> = 
   wounded: { words: "After a raid that failed", week: () => { const w = settledWeek(1), aim = w.plan!.aims[0]!; if (aim.kind === "raid") raidPlayed(w, aim, { ended: "back", state: "standing", killed: 1, wounded: 4, missing: 0 }); w.weather[1] = { from: 270, force: 4 }; return w; } },
   gale: { words: "A gale coming on", week: () => { const w = settledWeek(3); reportDay(w, { kind: "offing" }); w.weather[1] = { from: 280, force: 6, blow: true }; return w; } },
 };
+
+/** A book by its name: the council on one of these mornings, or one of those that are written (books/index.ts). */
+export const bookNamed = (id: string, facts: Readonly<Record<string, string | null | undefined>> = {}): Book | undefined => (id === "breakfast" ? councilTrial(facts.morning ?? null) : BOOKS[id]);
 
 /** The council on one of these mornings; on the first, if none is named. */
 export function councilTrial(morning: string | null): Book {

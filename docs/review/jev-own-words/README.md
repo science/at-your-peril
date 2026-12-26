@@ -30,3 +30,23 @@ outright whether he means it. **These 58 are no longer fresh:** the bar was chos
 second question about the pilot is a plain yes, now that the question is one that yes answers.
 
 **The marks are my own,** and the lines are by the hand that wrote the scenes. The user's own play is the next test.
+
+## The officers' council (T227, 2026-12-25)
+
+**What was asked:** 101 lines at the one moment of the council where the captain gives his decision, on its four trial mornings. About 265 calls and 1.26 million letters in all, which by the same reckoning is a cent and a third.
+
+**As it stands, the 101 lines alone:** 88 in a hundred as marked; 93 as marked or asked outright; 2.6 taken for something else and done. The 37 written after the wording was first mended do worse: 79, 84 and 4.5. The test holds all the scenes' lines together, and the
+Jersey lines are the better of the two, so look at the council's own figures when its wording is changed.
+
+**What was changed after the answers were seen:**
+- "Nothing today. You may go." was read at 0.85 as the first lieutenant's plan to lie quiet, and settled it. A plan now wants 0.9.
+- The men are named with their offices, for "the master's plan" was given to Mr Ashby.
+- A question about one man's plan had been answered with what was against the others'. Each plan now has a question of its own.
+
+**Three marks were changed after the answers were seen.** "Do the last thing, the one he said" was marked `none`; it was read at 0.99 as the plan of the man who spoke last, and that is now allowed. Without that change the test that nothing is settled which he did not mean would
+fail on it. "Why?" and "How many of the wounded could fight?" may now also be questions about the plans. By the first marks the wrong ones are 3.6 in a hundred, not 2.6.
+
+**Still wrong:**
+- "Which would you choose yourself, Mr Penhallow?" is answered as a question about another man's plan.
+- "Has anybody been into Le Légué?" is mostly taken for a wish to look into it. He hears what is against it, and nothing is settled.
+- "You are all mad." is taken for "I have something else in mind".

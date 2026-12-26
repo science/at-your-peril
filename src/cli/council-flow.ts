@@ -3,7 +3,9 @@
  * answers from, and put away at any time. What was settled is on the chart from then on, and gone on with at a word on any later morning.
  */
 import { wrap } from "../exercise/intro.ts";
-import { begin, frameOf, say, type Play } from "../exercise/lightbox.ts";
+import { begin, frameOf, play as playSaid, type Play, type Said } from "../exercise/lightbox.ts";
+import { heardIn, keptLine, readIn } from "../exercise/own-words.ts";
+import type { Ask } from "../core/questions.ts";
 import { companyOf } from "../exercise/council-facts.ts";
 import { planStands } from "../exercise/council-plans.ts";
 import { councilClosed, councilOf, type Council } from "../exercise/council.ts";
@@ -14,7 +16,7 @@ import type { SceneAt } from "./scene-server.ts";
 import type { WeekFlow } from "./week-flow.ts";
 
 /** The council as it is being held: the scene made for this morning, where it stands, and the numbers of what has been said. */
-export interface Sitting { council: Council; play: Play; said: number[] }
+export interface Sitting { council: Council; play: Play; said: Said[] }
 
 /** As it is offered on the chart (the user, 2026-12-25). */
 export const CALL = "Call the officers to council, to consider your options.";
@@ -29,9 +31,9 @@ export function settledToday(week: Week): { report: string; label?: string; choi
 const going = (week: Week, today: Choice) => ({ label: `Go on with what was settled: ${doing(week, today)}.`, choice: today });
 
 /** What stands of the scene, in words, and what may be said. */
-function playLines(p: Play): string[] {
+function playLines(p: Play, own = false): string[] {
   const f = frameOf(p), told = [...(f.answer ? [f.answer.words] : []), ...f.lines.map((l) => l.words)].flatMap((l) => ["", ...wrap(l)]);
-  return f.end ? told : [...told, "", ...f.says.flatMap((s, i) => wrap(`${i + 1}. ${s.words}`, "     ", "  ")), "", `(Choose 1 to ${f.says.length}; leave to break it off.)`];
+  return f.end ? told : [...told, "", ...f.says.flatMap((s, i) => wrap(`${i + 1}. ${s.words}`, "     ", "  ")), "", ...wrap(f.own && own ? `(1 to ${f.says.length}, or say it in your own words, which are sent to Jev to be read; leave to break it off.)` : `(Choose 1 to ${f.says.length}; leave to break it off.)`)];
 }
 
 /** The officers called. */
@@ -42,21 +44,32 @@ export function callCouncil(flow: WeekFlow): string[] {
 }
 
 /** One line typed while they sit. `over`: they have gone, and the chart is before him again. */
-export function councilLine(flow: WeekFlow, line: string): { lines: string[]; over?: true } {
-  const st = flow.sitting!, k = /^\d+$/.test(line) ? Number(line) : 0, n = frameOf(st.play).says.length;
+export function councilLine(flow: WeekFlow, said: string): { lines: string[]; over?: true } {
+  const st = flow.sitting!, heard = frameOf(st.play).own ? heardIn(said.trim()) : null, line = said.trim().toLowerCase(), k = /^\d+$/.test(line) ? Number(line) : 0, n = frameOf(st.play).says.length;
   if (/^(leave|back|chart|skip|break( it)? off)$/.test(line)) { delete flow.sitting; return { lines: ["", "(You break it off, and nothing is settled.)"], over: true }; }
-  if (k < 1 || k > n) return { lines: [`(Choose 1 to ${n}; leave to break it off.)`] };
-  st.play = say(st.play, k); st.said.push(k);
-  const lines = playLines(st.play);
+  if (!heard && (k < 1 || k > n)) return { lines: [`(Choose 1 to ${n}; leave to break it off.)`] };
+  const it = heard ?? k; st.play = playSaid(st.play, [it]); st.said.push(it);
+  const lines = playLines(st.play, flow.own);
   if (!st.play.end) return { lines };
   councilClosed(flow.week, st.council, st.play);
-  delete flow.sitting;
+  flow.sat = councilAt(flow)!; delete flow.sitting;
   const now = settledToday(flow.week);
   return { lines: [...lines, "", ...wrap(now?.choice ? `(Settled: ${doing(flow.week, now.choice)}. Type go for that, or chart for the chart of the bay: any other day's work may still be chosen.)` : "(Nothing is settled. The chart of the bay is before you: type chart to see it again.)")] };
 }
 
+/**
+ * The captain's own words, where he gives his decision, read before the line is taken: the line to be taken for them (own-words.ts, `keptLine`), which plays the council again with nobody asked; null, if they could not be read;
+ * and undefined for any other line, or where he is not heard. Opened with a quotation mark it is speech, whatever it is.
+ */
+export async function councilHeard(flow: WeekFlow, line: string, ask: Ask): Promise<string | null | undefined> {
+  const st = flow.sitting, it = line.trim(); if (!st || !flow.own || !frameOf(st.play).own || !it || heardIn(it) || /^(\d+|quit|leave|back|chart|skip|break( it)? off)$/i.test(it)) return undefined;
+  const heard = await readIn(st.play, it.replace(/^"([\s\S]*?)"?$/, "$1"), ask, flow.career?.seed ?? flow.week.seed); return heard && keptLine(heard);
+}
+/** What is said when they could not be read. */
+export const UNREAD = "(That could not be read just now, and nothing has been said. Say it again, or choose one by its number.)";
+
 /** The council for the page that plays scenes in paintings (scene-server.ts), made for this morning and so sent with it; null, if they are not sitting. */
 export function councilAt(flow: WeekFlow): SceneAt | null {
   const st = flow.sitting;
-  return st ? { book: st.council.book.id, made: st.council.book, facts: {}, names: {}, said: [...st.said], next: "/scene/week.html" } : null;
+  return st ? { book: st.council.book.id, made: st.council.book, facts: {}, names: {}, said: [...st.said], ...(flow.own ? { own: true as const } : {}), next: "/scene/week.html" } : null;
 }
