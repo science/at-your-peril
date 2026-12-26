@@ -2,6 +2,29 @@
 
 The user went to bed and asked for the night to be used. This is what they asked, who is doing it, and the questions kept for their interview.
 
+## Start here
+
+**Play these, in this order.** The first two decide most of what follows.
+
+1. The cutter in the surf: `npm run cutter`, then http://localhost:5190/. Two or three runs of "A swell after wind".
+2. The patrol lugger: `npm start landing-patrol -- --seed 43`, the middle berth.
+3. Mission 2 again from the inn, to the council's first morning: `npx tsx src/cli/career.ts service --save second`, then `npm start -- --save second`.
+4. The false lights: `npm start false-lights -- --seed 88`.
+5. Called on deck: `npm start called-on-deck -- --seed 2`.
+
+**Then these ten questions.** The rest, further down, can wait, or be left to my recommendation.
+
+1. Is the cutter game fun, and does the landing in mission 2 use it?
+2. Is the lugger fun, and does she come into mission 2? Two newcomers played three nights of her. Both say that she is the good part, and that there is still too much waiting.
+3. If so, do the lanterns on the cliff come on her night, when the watch has nothing else to do? (Recommended: yes. Alone they did not hold the newcomer who played them.)
+4. What may the captain see of the boat's fate, and do about it? (A second newcomer's one wish. Recommended: her lights and any firing seen from the deck, and two signals to her, lie close or come off, which the lugger's level has.)
+5. Does the week call you on deck, once, when French vessels come out? (Recommended: yes.)
+6. Does a raid on a battery stay settled with your officers and seen from the deck? (Recommended: yes. A third newcomer called it the best decision-making in the game.)
+7. Are the false lights worth building mission 3 on?
+8. The shape of mission 3: the night, the morning after, and one road of three? (Recommended.)
+9. How dark may mission 3 be?
+10. May the pictures be painted when `dev-1` can be shut down? The Jersey set ($3 to $4), the council's 20 ($2), the cutting-out's 9 ($1.20) and the raid's 10 ($1.30): $7.50 to $8.50, of the $10.37 left of your $20.
+
 ## What the user asked
 
 "Maybe you can keep the system busy with projects: moving forward the minigame on Jersey, the war council decision/advice system (with graphics, which implies generating more distinct character portraits for all the different officers and
@@ -18,7 +41,7 @@ throughout the night, accumulating questions/refinements for me in an interview 
 - **The officers' council** (T227, C2, C3, C5), with cards for the pictures. An agent.
 - **The Jersey scenes:** the captain's own words, and a storyboard sheet. An agent.
 - **Mission 3 sketched as storyboards.** Done: `docs/design/mission-3-sketch.md`, and `docs/design/mission-3/storyboard.html`, to be opened in a browser.
-- **The pilot at sea** (T219). Starts when the user's playtest fixes are on `main`.
+- **The pilot at sea** (T219). Done, and on `main`.
 
 ## Where to play it
 
@@ -32,6 +55,7 @@ Each piece by itself:
 - The cutter in the surf: `npm run cutter`, then http://localhost:5190/
 - The officers' council: `npm start the-week -- --seed 1`, then `council`
 - The patrol lugger: `npm start landing-patrol -- --seed 43`
+- Lanterns on the cliff path: `npm start cliff-path -- --seed 3`, then `--seed 2`. On both the answer matters, and it is not the same one
 - Called on deck, a meeting at sea in the week: `npm start called-on-deck -- --seed 2`
 - The false lights: `npm start false-lights -- --seed 88`, then http://localhost:5174/deck/
 
@@ -102,13 +126,19 @@ signal with her hand, asked for at supper and seen at the beach four nights late
 
 - **Mended:** the launch, chosen at Plymouth, could not land anyone. The master asked the same question three times in two minutes while she was already turning on his advice.
   "Keep the offing until dark, then make for the cove", his own words given back to him, was not understood. At anchor he asked whether to heave to. Mr Ashby asked again what two lights had just answered.
-- **With the council's agent:** the captain's own choice for the day was replaced by an officer's plan, and a day's report contradicted itself.
+- **Mended by the council's agent:** the captain's own choice for the day was replaced by an officer's plan, and a day's report contradicted itself.
+
+**A third newcomer** played it after that: four taken off, seven wounded, nobody killed. Every day of the week went as it was ordered. It called settling the raid with the officers the best decision-making in the game, and it knew at Gorey what
+its week had done for the passengers. It was bored by the evenings (four looks into harbours of five found fishing boats) and by the pickup, which had nothing to decide.
+
+- **Mended:** "wait for the light", said on the way to the cove, hove her to two miles and a half off, and she drifted out to five. Now she goes on to the cove and waits there. The first lieutenant asked again about two lights that he had agreed to show.
+  The count gave the wrong day and reason for the guard's marching off, and Captain d'Auvergne then took it back.
+- **With the council's agent:** the council moving on without saying so, what you order in the night not being told afterwards, and some contradictions.
 
 What is left is for you to decide:
 
 1. **Should a beat to windward be told more shortly?** Each tack prints four shouted lines, and ten tacks fill the page. Recommended: the first tack of a beat in full, and the others in one line.
-2. **Should the marines you ask of Sir Edmund be seen again?** They were given and never mentioned. Recommended: yes, in the raids.
-3. **Is it enough that the count tells you at Gorey what became of the gold?** The player wanted to know. He now says it in one paragraph, and it turns on your week: noise far from the cove emptied the road
+2. **Is it enough that the count tells you at Gorey what became of the gold?** The player wanted to know. He now says it in one paragraph, and it turns on your week: noise far from the cove emptied the road
    for them, no noise left the soldiers searching every cart, and noise at Erquy put soldiers over their heads. A talk with them on the way home, in your own words, would be the larger thing. Recommended: play it first.
 
 ### The Jersey scenes, with the captain's own words (on `main`)
@@ -151,8 +181,6 @@ Since then (2026-12-26) a vessel cut out, and a raid on any battery but Erquy's,
 
 3. **Should a raid that cannot be played be settled and seen as the cutting-out is?** Recommended: yes, and it is built, so that you can judge it by playing it: choose Bréhat, then "Raid", then "Settle with your officers". If you would sooner have it left to chance in a sentence, as Erquy's is, that is a small change back.
 4. **Paint the scenes' pictures in the same session as the council's 20?** Nine for the cutting-out (about $1.20) and ten for the raid (about $1.30), so about $4.50 in all with the council's. Recommended: yes. They share one ship, one cabin and one dark shore, and are cheaper to set up together.
-
-5. **When armed craft come out to look at her, should you be called on deck, and the meeting played?** A second newcomer looked into Binic, was told in the evening's report that a chasse-marée, a lugger and a gun-brig had come out and gone in again, and was annoyed: it was what he had wanted all week. Today it is one sentence.
    Recommended: yes, as a short level of its own by day, with the ships and commanders that the game has already; it is several days' work, and would also give the week something to play besides Erquy.
 
 ### The Jersey pilot (on `main`)
@@ -172,12 +200,32 @@ A French lugger beats along the shore while you land the passengers. It begins a
 By its maker's account the first half is now a game: choosing the berth, watching her pass, and crossing her road in the dark. On the best night by hand she challenged the ship and the count's French satisfied her. It asks 8 to 11 decisions of you in a night, where it asked
 4 to 7. Of 24 nights played by script, lying in the outer berth and doing nothing landed them unseen on 16, which is the trouble with it: the safest choice is the dullest. On the captain's page the night is very dark, and little shows but her lights.
 
-1. **Should the outer berth ask something of you,** by the boat's own story: her lantern seen on the beach, musketry heard, the tide leaving her dry? Recommended: yes. It is the same idea as the first of the three candidates above for the time the boat is away.
+1. **Should the outer berth ask something of you,** by the boat's own story: her lantern seen on the beach, musketry heard, the tide leaving her dry? Recommended: yes. It is the same idea as the first of the three candidates in `the-boat-away.md`. A newcomer in the inner berth was
+   bored as well, for nearly forty minutes, once the lugger had been satisfied: so it is not the outer berth alone.
 2. **After an alarm, the next night instead of a second hour the same night?** Recommended: yes. The second hour is long and often comes to nothing.
 3. **A lantern set adrift on a cask, to draw her off without leaving your boat?** Recommended: yes, next. The false lights have the cask already.
 4. **In mission 2 itself, should the boat look for the ship where she left her,** and not know by magic where she has gone? Recommended: yes, with lights to call her.
 5. **When the lugger hails, do you give the French words yourself, and have them decide it?** Recommended: yes, after 1 and 2.
 6. **Should the lugger join mission 2 now?** Recommended: no, not before you have played one night of it.
+
+### The two hours with the boat away (`docs/review/the-boat-away.md`)
+
+When a newcomer played the landing, the last two hours of its night held no decision. Besides the lugger and the cutter game there are three candidates, and the paper weighs them all. One is built, by name only: soldiers with lanterns on
+the cliff path (`cliff-path`), where you leave the boat, call her off, or draw them away. Newcomers have played it and the lugger, and they would play the lugger again and not the lanterns.
+
+1. **What next?** Recommended: the lugger before anything else, with the lanterns coming on her night, and then the boat's officer looking for the ship where he left her.
+2. **Should each showing of the friends' light that you leave unanswered make soldiers likelier?** Recommended: yes. As it stands it is nearly always right to wait an hour before sending the boat, and it costs nothing.
+3. **Does calling the boat off with half of them landed count as landing them?** Recommended: no. Those landed go on, and the rest are landed tomorrow.
+
+### The turn of the stream: may the master learn it?
+
+On two landings of the sixteen that I measured (seeds 11 and 12) the ship never sees the friends' light, and the captain is told only that it is late. There are two causes, and neither is a fault.
+The level opens with his place in doubt, and on these nights he has her more than a mile too near the land. So he stops where he thinks the light should be seen, and she is outside its reach of two miles and a half. Then the stream turns, and what
+he does about it is a thing that you chose (T224): he does not know how far its turn lags behind the tide. Off that shore it turns about an hour after high water. He says "at high water, or somewhat after", and reckons it from high water exactly. For some
+three hours after, he allows between half a knot and a knot too much, and she goes a mile or two to the eastward while he believes that he is keeping her where she was. I have left it so.
+
+1. **Should he allow the hour, as he says it?** Recommended: he should be able to find it, and not be given it: a second look at the stream near its turn, from an anchor or by the land, tells him the lag, and he allows it from then on.
+   A captain who anchors at the turn would then be rewarded for it. To give it him outright makes these nights easy, and the pilot (T219) worth less.
 
 ### Called on deck (`npm start called-on-deck -- --seed 2`, by name only)
 
@@ -188,4 +236,5 @@ fight. On more than half the days their captain is a careful man and goes home, 
 2. **Should the week choose a bold French captain more often than chance?** Recommended: not by changing him. Call the captain on deck only when they follow or fight, and tell the other days in a sentence, as now.
 3. **May men hurt, and men gone in prizes, make the boat's crew weaker on the night of the sixth?** Recommended: yes. It is what makes leaving them alone a real choice.
 4. **Should an officer propose the French colours?** They come out best on the average, and nobody mentions them. Recommended: leave it for you to find.
-5. **Shall I mend the first lieutenant's reports of the gun ports for every level?** Under all sail in a fresh breeze he says each minute that they are under water, and then that the guns are run out. Recommended: yes, as a piece by itself.
+
+The first lieutenant's reports of the gun ports, told every minute in a gusty breeze, are mended for every level: he says it once, and that the guns are out again when she has steadied.
