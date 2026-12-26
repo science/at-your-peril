@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { BERTHS, drawPatrolNight, patrolAtAnchor, patrolLevel } from "../../src/cli/patrol-level.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
 import { keptWorld } from "../support/kept.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { noteShown, patrolOf, patrolVessel } from "../../src/orders/patrol.ts";
@@ -96,6 +97,20 @@ describe("the lugger, satisfied, and a light from the ship she has spoken", () =
   });
 });
 
+describe("the lugger seen dark, and lost again", () => {
+  it("is not said to have put out lights she was not showing", () => {
+    const w = anchored(), v = patrolVessel(w)!, me = ours(w).ship;
+    v.lights = "darkened";
+    Object.assign(patrolOf(v)!, { phase: "searching", points: [], until: w.t + 3000, nextLook: w.t + 3000, satisfied: true });
+    Object.assign(v.ship, { x: me.x + 350, y: me.y + 100, heading: 90 });
+    run(w, 60);
+    Object.assign(v.ship, { x: me.x + 3000 });
+    const es = run(w, 60);
+    expect(said(es, "lights-gone")).toBeUndefined();
+    expect(describeEvent(said(es, "lost-dark")!, w)).toMatch(/I've lost her again, sir, .*: she's dark still\./);
+  });
+});
+
 describe("a lantern to the boat", () => {
   it("is not advised with the lugger between us and the cove, for she would see it first", () => {
     const w = anchored(), words = (d: Record<string, unknown>) => describeEvent({ t: w.t, type: "NightPatrol", significance: 2, data: { who: "officer-of-the-watch", what: "sighted", rel: 0, range: 1, course: 90, boat: true, ...d } }, w)!;
@@ -168,6 +183,22 @@ describe("the coast roused", () => {
     const w = roused(dark(clear())), es = run(w, 40, (x) => !!said(x, "left-to-do"));
     expect(describeEvent(said(es, "left-to-do")!, w)).toMatch(/no landing them while the coast's awake.*come in again for two o'clock in the morning.*\(stand out to sea\)/);
     expect(patrolStep(w)!.aim).toMatch(/Keep out of sight of it, and be off the cove again, dark, by two/);
+  });
+
+  it("with the boat away, he says what the deck can know of her, and no more", () => {
+    const riding = { t: 0, type: "NightPatrol", significance: 2 as const, data: { what: "left-to-do", who: "first-lieutenant", left: "aboard", riding: true, again: 18 * 3600 } };
+    expect(describeEvent(riding, clear())).toMatch(/\(slip the cable; set topsails; then stand out to sea\)$/); // she goes nowhere bare
+    const words = (left: string) => describeEvent({ t: 0, type: "NightPatrol", significance: 2, data: { what: "left-to-do", who: "first-lieutenant", left, name: "cutter" } }, clear())!;
+    // Whether the passengers were out of her is not known on deck till she comes back.
+    expect(words("in")).toMatch(/If he has not put them ashore he'll bring them back to where he left us; if he has, there'll be soldiers.*\(show one light\)/);
+    expect(words("off")).toMatch(/The cutter's off the beach, sir: it's only to find her before the lugger does.*\(show one light\)/);
+    const w = roused(dark(anchored()));
+    execute(createSession(w, { scenario: "landing-patrol", seed: 1, autoPause: "off" }), "land the passengers at the cove");
+    run(w, 400, () => w.ships.some((b) => b.officer?.kind === "boat"));
+    w.shoreParties![0]!.where = "boat";
+    delete w.patrol!.roused!.counselled;
+    w.patrol!.watch!.boatSeen = true;
+    expect(said(run(w, 5), "left-to-do")!.data!.left).toBe("off");
   });
 
   it("the lugger gives it up when she has seen nothing for an hour and a half, and asks no questions of a strange hull after", () => {

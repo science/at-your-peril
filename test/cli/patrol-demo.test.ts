@@ -3,7 +3,7 @@
  * the code of lights to the boat, the count's answer to her hail, and one night through to its end.
  */
 import { describe, expect, it } from "vitest";
-import { patrolAtAnchor } from "../../src/cli/patrol-level.ts";
+import { patrolAtAnchor, patrolLevel } from "../../src/cli/patrol-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { keptGame } from "../support/kept.ts";
 import { ours } from "../../src/orders/world.ts";
@@ -59,5 +59,21 @@ describe("the patrol lugger, played", () => {
     on(s, /She's hailing us in French/);
     expect(say(s, "hail her in French")).toMatch(/The count answers her: the brig Deux Frères, of Saint-Malo/);
     on(s, /She has taken it, sir|there go two rockets/);
+  });
+
+  // Seed 16 of the plan "nothing, further out" (scripts/patrol-plans.ts): a clear night.
+  it("from dusk: the berths asked again, the outer chosen, and the passengers landed unseen from it", () => {
+    const s = createSession(patrolLevel(16), { scenario: "landing-patrol", seed: 16, autoPause: "normal" }), w = s.clock.world;
+    on(s, /There are three berths on the chart, sir/);
+    expect(say(s, "what would you advise?")).toMatch(/I'd lie in the outer/);
+    expect(say(s, "make for the outer berth")).toMatch(/Make for the outer berth, aye aye, sir/);
+    on(s, /We're at the outer berth, sir/);
+    say(s, "come to an anchor");
+    if (!w.lanterns![0]!.watch?.reported) on(s, /Three flashes/);
+    say(s, "answer with one light");
+    expect(say(s, "land the passengers at the cove")).toMatch(/I'll hoist out the cutter/);
+    on(s, /landed unseen/i, 60);
+    expect(ours(w).crew.moored).toBeTruthy();
+    expect(w.patrol!.roused).toBeUndefined();
   });
 });

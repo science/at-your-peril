@@ -159,7 +159,10 @@ const PLANS: Record<string, Plan> = {
    * last seen, so the further from the cove it is put out the better, and she cannot make out a hull beyond six cables. Then
    * dark, square off his track ten minutes, and back to an anchor in the middle berth for the boat.
    */
-  "leads her off": (h) => {
+  "leads her off": (h) => PLANS["leads her off, from and to"]!(h),
+  /** The same with the boat put in from the outer berth and looked for there: a longer pull, and no road to cross with sail set. */
+  "leads her off, further out": (h) => { h.note.outer = 1; PLANS["leads her off, from and to"]!(h); },
+  "leads her off, from and to": (h) => {
     const w = h.s.clock.world, me = ours(w).ship, wind = w.wind.meanDir, arrived = h.told.some((e) => e.type === "OrderCompleted" && e.data!.kind === "make-for");
     land(h);
     if (heard(h, "boat-light") && (!h.note.lit || t(h) - h.note.lit > 600)) { h.say("show one light"); h.note.lit = t(h); }
@@ -174,7 +177,7 @@ const PLANS: Record<string, Plan> = {
       const off = [90, -90].map((d) => norm360(h.note.course! + d)).sort((x, y) => Math.abs(norm180(y - wind)) - Math.abs(norm180(x - wind)))[0]!; // square off, down the wind
       h.say("darken ship"); h.say(`steer ${Math.round(off)}`); h.note.dark = t(h);
     }
-    if ((h.note.dark && t(h) - h.note.dark > 600 || (free && t(h) - h.note.sent > 3000)) && !h.note.home) { h.say("make for the middle berth"); h.note.home = t(h); h.note.led ??= t(h); }
+    if ((h.note.dark && t(h) - h.note.dark > 600 || (free && t(h) - h.note.sent > 3000)) && !h.note.home) { h.say(`make for ${h.note.outer ? "the outer berth" : "the middle berth"}`); h.note.home = t(h); h.note.led ??= t(h); }
     if (h.note.home && arrived) { h.say("come to an anchor"); if (!about(h)) h.say("show one light"); }
   },
   /**
@@ -232,7 +235,7 @@ export function playNight(plan: string, seed: number, verbose = false): Night {
   return { seed, plan, end, landed, home, seen: n.shipSeen !== undefined, roused: !!n.roused, taken: !!n.taken, overtaken: !!n.landed?.overtaken, nearest: n.nearest ?? Infinity, hours: (w.t - from) / 3600, told, decide, longest: longest / 60, ...(alarm ? { alarm } : {}) };
 }
 
-export const PLAN_NAMES = [...Object.keys(PLANS), "nothing, closer in, again at two", "warns the boat, again at two", "warns the boat, further out, again at two"];
+export const PLAN_NAMES = [...Object.keys(PLANS).filter((p) => p !== "leads her off, from and to"), "nothing, closer in, again at two", "warns the boat, again at two", "warns the boat, further out, again at two"];
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2), at = args.indexOf("--seeds"), verbose = args.includes("-v");

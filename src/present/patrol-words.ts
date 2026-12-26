@@ -29,6 +29,7 @@ export function patrolWords(d: Record<string, unknown>): string {
     case "again": return d.dark ? `There she is again, sir, ${where}, and no light on her: ${range} off, and heading to ${toward(Number(d.course))}.` : `The lugger's lights again, sir, ${where}: ${range} off, by guess, and standing to ${toward(Number(d.course))}.${lantern(d)}`;
     case "hull": return `I can make out the lugger herself, sir, ${where}: she's dark, and no more than ${range} off.`;
     case "lights-gone": return d.near ? `The lugger's lights are gone, sir, ${where}. She has put them out, or the point has shut her in: I can't tell which.` : `I've lost the lugger's lights, sir. They were ${where}.`;
+    case "lost-dark": return `I've lost her again, sir, ${where}: she's dark still.`;
     case "drawn-off": return `The lugger's lights are out of sight, sir, ${where}.`;
     case "altered": return `The lugger has altered, sir: she's heading straight for us, ${range} off.`;
     case "by": return `The lugger's gone by, sir, and is drawing away ${where}. She was ${guess(Number(d.nearest))} off at the nearest${d.altered ? `, and came our way for a time, ${d.answered ? "and went on" : "but I don't think she made us out"}.` : d.answered ? "." : ", and never altered: she has not seen us."}${d.answered ? " She has had our answer, and lets us be." : ""}`;
@@ -98,9 +99,9 @@ export function boatsBerth(costs: BerthCost[], night: NightFacts): string {
 
 /** The alarm given: what is still open to the captain. */
 function leftToDo(d: Record<string, unknown>): string {
-  if (d.left === "laden") return `Mr Lisle will have seen that, sir. He'll not put them ashore into it: he'll bring them back to where he left us, and one light will show him the way. The lugger may see it as well. (show one light)`;
-  if (d.left === "ashore") return `They're ashore, sir, and it's the ${d.name} I'm thinking of now. There'll be soldiers on that beach in half an hour. One light will call her off. (show one light)`;
-  const go = d.riding ? "slip the cable; then stand out to sea" : "stand out to sea";
+  if (d.left === "in") return `Mr Lisle will have seen that, sir. If he has not put them ashore he'll bring them back to where he left us; if he has, there'll be soldiers on that beach in half an hour. One light will call him off, and the lugger may see it as well. (show one light)`;
+  if (d.left === "off") return `The ${d.name}'s off the beach, sir: it's only to find her before the lugger does. One light will show her where we are. (show one light)`;
+  const go = d.riding ? "slip the cable; set topsails; then stand out to sea" : "stand out to sea";
   return d.again !== undefined
     ? `There's no landing them while the coast's awake, sir. We could get out of sight of it, and come in again for ${hour(Number(d.again))}: if the beach is quiet by then their friends will show the light once more. (${go})`
     : `There'll be no landing them tonight now, sir. We had best be out of sight of the land by daylight. (${go}; or come back tomorrow)`;

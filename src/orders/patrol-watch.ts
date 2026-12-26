@@ -22,7 +22,7 @@ export interface PatrolWatch {
   /** She has been told of once: what she is, and the first lieutenant's counsel. */
   told?: true;
   /** This sight of her: since when, what of her is seen, and the guess at her range as a share of the truth. */
-  sight?: { since: number; hull: boolean; guess: number; reported?: true; heading: number; nearest: number; by?: true };
+  sight?: { since: number; hull: boolean; /** No light on her when last seen. */ dark?: boolean; guess: number; reported?: true; heading: number; nearest: number; by?: true };
   /** Her lights gone out or shut in: since when. */
   gone?: number;
   /** How near they last said she would pass, and when. */
@@ -36,8 +36,11 @@ export interface PatrolWatch {
   shiftTold?: true;
   /** She has hove to by us, challenged us or been satisfied by us: when. */
   met?: number;
-  /** Our boat seen coming off. */
+  /** Our boat seen coming off, or her lantern seen: she has left the beach. */
   boatSeen?: true;
+  boatLight?: true;
+  /** That she lies between us and the boat, and would see a lantern first, has been said. */
+  between?: true;
 }
 
 /** How near she will pass: on top of us, within a few cables, half a mile or so, or well clear. */
@@ -83,7 +86,8 @@ function watchHer(world: World): GameEvent[] {
         // Put out, or shut in by the land, or only drawn out of sight: they cannot tell the first two apart.
         const eye = { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "masthead") };
         const open = lightClarity(world, eye, { x: v.ship.x, y: v.ship.y, range: LANTERN_RANGE, height: eyeOf(v, "deck") }) > 0;
-        if (open || r < 0.8 * LANTERN_RANGE) tell(2, "officer-of-the-watch", { what: "lights-gone", stop: open, rel: relOf(world, v.ship), near: r < 1.2 * NAUTICAL_MILE });
+        if (w.sight.dark) tell(2, "officer-of-the-watch", { what: "lost-dark", stop: false, rel: relOf(world, v.ship) });
+        else if (open || r < 0.8 * LANTERN_RANGE) tell(2, "officer-of-the-watch", { what: "lights-gone", stop: open, rel: relOf(world, v.ship), near: r < 1.2 * NAUTICAL_MILE });
         else tell(1, "officer-of-the-watch", { what: "drawn-off", rel: relOf(world, v.ship) });
       }
     }
@@ -92,6 +96,7 @@ function watchHer(world: World): GameEvent[] {
   }
   delete w.gone;
   const now = (w.sight ??= { since: t, hull, guess: rngOf(world, me).range(0.7, 1.35), heading: v.ship.heading, nearest: r });
+  now.dark = !light;
   // Known by the lights the orders told of: her rig, her guns and whose she is are nothing new.
   k.made = { rig: t, character: t, force: t, colours: { nation: "french", t }, ...k.made };
   // Her track and ours over the ground, the range by guess.
@@ -105,7 +110,9 @@ function watchHer(world: World): GameEvent[] {
     now.reported = true;
     now.heading = v.ship.heading;
     if (n.roused) return events;
-    tell(2, "officer-of-the-watch", { what: w.told ? "again" : "sighted", stop: true, rel, range, course: v.ship.heading, dark: !light, boat: !!errandBoat(world), ...(liesBetween(world, v.ship) ? { between: true } : {}) });
+    const between = liesBetween(world, v.ship);
+    tell(2, "officer-of-the-watch", { what: w.told ? "again" : "sighted", stop: true, rel, range, course: v.ship.heading, dark: !light, boat: !!errandBoat(world) && !(between && w.between), ...(between ? { between: true } : {}) });
+    if (between && errandBoat(world)) w.between = true;
     w.told = true;
     if (soon <= 0 || soon > JUDGE_WITHIN) return events;
   }

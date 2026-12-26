@@ -133,6 +133,7 @@ export function boatByNight(world: World, boat: Vessel, o: BoatOfficer, said: Sa
     const light = { x: s.x, y: s.y, height: eyeOf(boat, "deck") };
     noteShown(world, { ...light, count: 1, from: "boat" });
     if (lightClarity(world, { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") }, { ...light, range: LANTERN_RANGE }) > 0) {
+      (world.patrol!.watch ??= {}).boatLight = true;
       said.push({ type: "NightPatrol", significance: 2, data: { what: "boat-light", who: "officer-of-the-watch", stop: true, rel: norm180(bearingTo(me.ship, s) - me.ship.heading), name: boat.ship.name } });
     }
   }
