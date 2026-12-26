@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { cliffLevel } from "../../src/cli/cliff-level.ts";
 import { drawCliff, lanternOf, PACE, WAY_DOWN, WEST_POST, type CliffParty } from "../../src/orders/cliff.ts";
 import { lightToShore, NOISY, sendDecoy } from "../../src/orders/cliff-boat.ts";
+import { captainFrame } from "../../src/present/captain-frame.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
 import { errandBoat } from "../../src/orders/landing.ts";
 import { levelStep } from "../../src/orders/level-orders.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
@@ -187,6 +189,17 @@ describe("the lights and the jolly boat", () => {
     expect(sendDecoy(w, undefined, false)).toBe("at once");
     expect(w.cliff!.decoy.stage).toBe("noise");
   }, 120_000);
+});
+
+describe("what the pages are given", () => {
+  it("the deck sees each lantern of a party as a light, and not whose it is; the god view marks who they are", () => {
+    const w = cliffLevel(1);
+    w.cliff!.parties = [party({ kind: "company", men: 30, lanterns: 3, x: -500, y: -700, to: WAY_DOWN })];
+    const f = captainFrame(w);
+    expect(f.lights?.filter((l) => l.kind === "lantern")).toHaveLength(3);
+    expect(f.lights!.map((l) => l.name)).toEqual(["a light", "a light", "a light"]);
+    expect(snapshot(w).lanterns!.map((l) => l.name).join()).toMatch(/a company, 30 men/);
+  });
 });
 
 describe("what the watch says", () => {
