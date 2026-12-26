@@ -340,6 +340,20 @@ when it comes to that. An angle by itself does not say where you are, only that 
 curve. So hold one mark on its bearing as you sail, and wait for the angle: then you are at one place
 and no other.
 
+**With your own eye.** On the deck page you can do all of this yourself:
+
+- **The glass.** Raise it with Tab and hold it on a mark for two seconds. The bearing appears under the
+  mark's name, and its line is ruled on the chart. If a mast hides the mark, cross the deck (Alt+A, Alt+D).
+  Two bearings must differ by at least 30 degrees to give a place, so the spire and the tree serve, and
+  the spire and the rock do not.
+- **The sextant.** Alt+X raises it, and lowers it again. The left half of the circle looks straight ahead.
+  The right half is seen in a mirror, and looks as many degrees to the right as the arm stands at. Look at
+  the left-hand mark of the two, and turn the arm with the mouse's wheel until the other stands beside it
+  (with Shift, by tenths). The figure above is the angle between them. Or set the angle first, with "set the
+  sextant to 84", and sail until the two marks meet.
+- **The chart.** Alt+C holds it up on deck, since the pilot has it there, and puts it back. All its tools
+  work as they do below.
+
 **A line.** Two marks, one behind the other, are in one only when you are on the line through them.
 "How do the marks stand?" says whether they are, and which way to go if they are not. Follow the nearer
 one: if it goes out to the right of the farther, go to the right. Call the way to the master, "a little

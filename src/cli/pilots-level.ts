@@ -7,6 +7,7 @@
  *
  * She begins with the master sure of his place, the land in sight and Jersey just left: there is no landfall error.
  */
+import { NAUTICAL_MILE } from "../core/units.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { createWorld, ours, type World } from "../orders/world.ts";
 import { estimateWeatherliness } from "../orders/orders.ts";
@@ -28,6 +29,8 @@ export const PILOTS_START = 7.75 * 3600;
 const LIGHT_FROM = 9.5 * 3600;
 /** A light breeze from the west, which serves both to go in and to come out. */
 const WIND = { from: 270, kn: 9 };
+/** A clear evening after rain: a ship is made out ten miles off. The mill on the ridge is four miles from where she begins, and nobody would try it in a haze. ESTIMATE. */
+const CLEAR = 10 * NAUTICAL_MILE;
 /** Where she begins, up the flood of the entry and to windward of it: she runs down to it. */
 const OFFING = { x: -3600, y: 6200 };
 /** The beach at the head of the bay, at the top of this tide. */
@@ -41,6 +44,7 @@ export function pilotsLevel(seed = 1): World {
   });
   const me = ours(world);
   Object.assign(me.ship, OFFING);
+  world.visibility = { clear: CLEAR };
   delete world.reckoned;
   delete world.landWatch;
   knownPoint(world, 185, { kind: "fix" });

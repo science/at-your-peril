@@ -14,6 +14,7 @@
 import { byTheLine, onTheLine, type Landmark } from "../coast/pilots-bay.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { isSet } from "../ship/ship.ts";
+import { onDeck } from "./cabin.ts";
 import { lightNow } from "./clarity.ts";
 import { draughtOf } from "./lighten.ts";
 import type { Sights } from "./marks.ts";
@@ -57,6 +58,9 @@ export function channelStage(world: World): ChannelStage | null {
 
 /** The marks on the land can be made out. */
 export const marksSeen = (world: World): boolean => lightNow(world) >= MARKS_LUX;
+
+/** The chart is on deck: with the pilot aboard in his channel it is kept by the binnacle, and the captain need not go below to it (the user, 2026-12-26). */
+export const chartOnDeck = (world: World): boolean => !!world.channel && !!world.pilot && onDeck(world);
 
 /** The hours there is water on the bar for her, on the tide nearest now (game time, s); null with no channel, or if there never is. */
 export function barWater(world: World): { from: number; until: number } | null {

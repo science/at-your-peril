@@ -1575,6 +1575,11 @@ marks must be plainly seen.
 Finding a place: sail with one mark held on its bearing. When the angle to the other comes to the
 figure you were given, you are there.
 
+On the deck page: hold the glass (Tab) on a mark for two seconds, and its bearing is taken. Alt+X
+raises the sextant. Its left half looks straight ahead, and its right half as many degrees to the
+right as its arm stands at: turn the arm with the mouse's wheel (Shift for tenths) until the two
+marks stand side by side, or type "set the sextant to 84". Alt+C holds the chart up on deck.
+
 Keeping to a line: two marks, one behind the other, are in one only while you are on the line. If
 the nearer goes out to the right, go to the right. Call it to the master:
   a little more to the west     three degrees

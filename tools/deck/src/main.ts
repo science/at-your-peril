@@ -57,6 +57,8 @@ import { Flights } from "./fine/flights.ts";
 import { Wreck } from "./fine/wreck.ts";
 import { bodyToScene, sailLook } from "./geometry.ts";
 import { buildMarkModel, floatOn } from "./marks3d.ts";
+import { landmarkGrid, LandmarksView } from "./landmarks3d.ts";
+import { angleSet, sextantWords, turnArm } from "./sextant.ts";
 import { AnchorGear } from "./anchors3d.ts";
 import { reportLines, type BenchReport, type Layer } from "./bench.ts";
 import { projected } from "./projected.ts";
@@ -99,6 +101,12 @@ renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
 /** The land on a coast (the-coast.md, CS11): sent once as a sheet, placed by each frame. */
 const landView = new LandView(scene);
+const landmarksView = new LandmarksView(scene);
+/** The sextant raised in place of the glass, its arm's angle (deg), and the chart held up on deck: in the pilot's channel alone (the-pilots-channel.md, PC5). */
+const sextant = { up: false, deg: 0 };
+let chartUp = false;
+/** A sextant's telescope is of less power than the captain's glass, and its field the wider. ESTIMATE. */
+const SEXTANT_GAIN = 4;
 const camera = new THREE.PerspectiveCamera(FOV, 1, 0.3, 120_000);
 camera.rotation.order = "YXZ";
 const hemi = new THREE.HemisphereLight(0xdfe9f2, 0x2a3a44, 1.6);
@@ -617,7 +625,8 @@ function drawFrame(f: PovFrame, wall: number): void {
   const k = swayFactor(steady);
   const sway = look.glass ? { y: k * (0.35 * Math.sin(wall * 1.1) + 0.04 * f.own.roll), p: k * 0.25 * Math.sin(wall * 1.7 + 1) } : { y: 0, p: 0 };
   camera.rotation.set((look.pitch + sway.p) * RAD, yawOf(f.own.heading) - (90 + look.yaw + sway.y) * RAD, 0);
-  const fov = look.glass ? FOV / GLASS_GAIN : FOV;
+  if (sextant.up && (!look.glass || !f.landmarks)) lowerSextant();
+  const fov = look.glass ? FOV / (sextant.up ? SEXTANT_GAIN : GLASS_GAIN) : FOV;
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   // Our sails seen through (T119, sail-fade.ts): inside the glass's field, or where his gaze has rested on sea they hide.
   const onDeck = f.captain?.at !== "below";
@@ -636,6 +645,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   nightShow.update(f, onDeck ? f.night : undefined, flashShow.at(wall), camera, window.innerHeight, (x, z) => sea.heightAt(x, z));
   anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, (x, z) => sea.heightAt(x, z));
   landView.place(f.land);
+  landmarksView.place(f.landmarks, fogColour);
   const dry = dryPlaces(eye, shape);
   dryNow = dry.length;
   sea.dry(dry);
@@ -688,6 +698,7 @@ function drawFine(f: PovFrame, toSun: THREE.Vector3, seen: number, fogginess: nu
   const smalls = new Map(f.things.map((t) => [t.id, smallOf(f, t)]));
   for (const [id, x] of vessels) { const small = smalls.get(id), clear = THREE.MathUtils.lerp(clearOf(id), 1, small?.lift ?? 0); if (x.shape === "sail") { v.unknown(x.model.root, x.model.shape.masts[0]!.tops.at(-1)!, clear); continue; } v.dress(x.model.root, false, clear, small); x.model.fade(1, fogColour); x.crew?.fade(1, fogColour); x.bow.mesh.visible = false; }
   for (const [id, x] of marks) { const small = smalls.get(id); v.dress(x.model.root, false, THREE.MathUtils.lerp(clearOf(id), 1, small?.lift ?? 0), small); x.model.fade(1, fogColour); }
+  for (const [id, root] of landmarksView.roots) { const m = f.landmarks?.find((x) => x.id === id); if (m) v.dress(root, false, shownAt(m.air, fogginess)); }
   v.land(landView.wide, landView.rocks, landView.sent, f.land, scene);
   // Their wakes are in the water's own foam.
   for (const w of [...wakes.values(), ...(ownWake ? [ownWake] : [])]) w.mesh.mesh.visible = false;
@@ -1069,6 +1080,13 @@ function drawLabels(f: PovFrame): void {
       const edge = { id: "charted", name: "Charted shore", words: far, dx: chartedNearest.dx, dy: chartedNearest.dy };
       place("charted", at[0], at[1] + 6, at[2], `The shore, as charted <small>${chartedWords(chartedDoubt)}</small>`, "ghost", 2e9, edge);
     }
+    // The pilot's marks, each with the bearing last taken of it.
+    for (const m of f.landmarks ?? []) {
+      const at = offsetToScene(m.dx, m.dy), words = m.taken ? `${String(m.taken.bearing).padStart(3, "0")}°, ${minutes(f.t - m.taken.t)} ago` : "";
+      // In the sextant's right half is the mirror's picture, which has its own names (drawSextant).
+      if (sextant.up && offView(trueBearing(m.dx, m.dy), centre) > 0) continue;
+      place(`landmark:${m.id}`, at[0], at[1] + m.top + 2, at[2], `${esc(capital(m.name))}${words ? ` <small>${words}</small>` : ""}`, "", Math.hypot(m.dx, m.dy), { id: `landmark:${m.id}`, name: capital(m.name), words, dx: m.dx, dy: m.dy });
+    }
     // Lights in the dark, named as the ship knows them, or "a light" (night.ts; knowledge, not sight).
     for (const l of lightLabels(f.lights ?? [], f.things)) {
       const at = offsetToScene(l.light.dx, l.light.dy), d = Math.hypot(l.light.dx, l.light.dy);
@@ -1136,7 +1154,7 @@ function stepHold(f: PovFrame, now: number): void {
   holdAt = now;
   const onDeck = !f.captain || (f.captain.at !== "below" && f.captain.to === null);
   let middle: string | null = null;
-  if (look.glass && onDeck) {
+  if (look.glass && onDeck && !sextant.up) {
     // Any part of her in the middle holds her (T129): her hull along her length, and her masts' height over the
     // middle of it, as points in the scene and in the picture.
     const scene = new Map<string, THREE.Vector3[]>();
@@ -1154,10 +1172,18 @@ function stepHold(f: PovFrame, now: number): void {
       scene.set(t.id, on);
       seenOf.push({ id: t.id, range: Math.hypot(t.dx, t.dy), pts });
     }
+    // The pilot's marks too: held, a mark's bearing is taken.
+    for (const m of f.landmarks ?? []) {
+      const on = landmarkGrid(m).map((g) => { const [x, y, z] = offsetToScene(g.dx, g.dy); return new THREE.Vector3(x, y + g.up, z); });
+      const pts = on.map((v) => projected(v.clone(), camera)).filter((q) => q.z <= 1).map((q) => ({ x: ((q.x + 1) / 2) * window.innerWidth, y: ((1 - q.y) / 2) * window.innerHeight }));
+      if (pts.length !== on.length) continue;
+      scene.set(m.id, on);
+      seenOf.push({ id: m.id, range: Math.hypot(m.dx, m.dy), pts });
+    }
     const held = centred(seenOf, window.innerWidth, window.innerHeight), seen = held?.id ?? null;
     // Hidden behind our own hull, a mast, a yard or the bowsprit, she is not studied (T117): rays from the eye to the
     // parts of her in the middle of the glass (the nearest few), every one struck short of her. Told once a hold.
-    const t = seen === null ? undefined : f.things.find((x) => x.id === seen);
+    const t = seen === null ? undefined : f.things.find((x) => x.id === seen) ?? f.landmarks?.find((x) => x.id === seen);
     const inMiddle = held ? held.inside.slice(0, HIDE_RAYS).map((i) => scene.get(held.id)![i]!) : [];
     const hidden = t && ownBlockers ? hiddenBehind(camera.position, inMiddle, ownBlockers) : null;
     if (hidden !== null) {
@@ -1168,7 +1194,7 @@ function stepHold(f: PovFrame, now: number): void {
     }
   } else toldHidden = null;
   // Her study gone from the frame while she is held (the game dropped it as she altered), the hold asks again (T126).
-  const studied = middle !== null && !!f.things.find((t) => t.id === middle)?.study;
+  const studied = middle !== null && (!!f.things.find((t) => t.id === middle)?.study || !!f.landmarks?.some((m) => m.id === middle));
   const her = middle === null ? undefined : f.things.find((t) => t.id === middle);
   const line = glassHold.update(dt, look.glass && onDeck, middle, buttonDown, studied, her ? Math.hypot(her.dx, her.dy) : undefined);
   // A hold completed shows what was made out of her afresh, even the same study with the clock stopped.
@@ -1518,9 +1544,19 @@ function wireInput(): void {
   $<HTMLFormElement>("cmd").addEventListener("submit", (e) => {
     e.preventDefault();
     const line = input.value.trim();
-    if (line) send(line);
+    // The sextant's arm is the page's own: "set the sextant to 84" goes no further (the-pilots-channel.md, PC5).
+    const arm = feed.latest()?.landmarks ? angleSet(line) : null;
+    if (arm !== null) { sextant.deg = arm; if (!sextant.up) raiseSextant(); showArm(); }
+    else if (line) send(line);
     input.value = "";
   });
+  // Its arm by the mouse's wheel: a degree, or with Shift a tenth.
+  canvas.addEventListener("wheel", (e) => {
+    if (!sextant.up) return;
+    e.preventDefault();
+    const d = e.deltaY || e.deltaX;
+    if (d) turnSextant((d < 0 ? 1 : -1) * (e.shiftKey ? 0.1 : 1));
+  }, { passive: false });
   let drag: { x: number; y: number } | null = null;
   let pressed: { x: number; y: number; moved: number } | null = null;
   // The quick-order wheel: the right button held on the picture opens it where the pointer is.
@@ -1603,6 +1639,10 @@ function wireInput(): void {
       if (chartPage.bringBack()) e.preventDefault();
       return;
     }
+    // The sextant raised or lowered, and the chart held up on deck, where the pilot's channel has them (the-pilots-channel.md, PC5).
+    if (e.altKey && e.code === "KeyX") { e.preventDefault(); if (sextant.up) lowerSextant(true); else raiseSextant(); return; }
+    if (e.altKey && e.code === "KeyC") { e.preventDefault(); holdChart(!chartUp); return; }
+    if (e.key === "Escape" && chartUp) { e.preventDefault(); holdChart(false); return; }
     if (e.key === "F2") { e.preventDefault(); look.ribbon = !look.ribbon; return; }
     if (e.key === "F3") { e.preventDefault(); look.names = !look.names; return; }
     // Alt+O folds the officers' words to the newest lines, or opens them again (panel.ts).
@@ -1666,6 +1706,11 @@ function pick(px: number, py: number): string | null {
       // "A strange sail" is "the strange sail" in an order.
       if (d < 36 && (!best || d < best.d)) best = { d, name: orderName(t) };
     }
+  }
+  for (const m of f.landmarks ?? []) for (const g of landmarkGrid(m)) {
+    const [x, y, z] = offsetToScene(g.dx, g.dy), p = projected(new THREE.Vector3(x, y + g.up, z), camera);
+    const d = p.z > 1 ? Infinity : Math.hypot(((p.x + 1) / 2) * window.innerWidth - px, ((1 - p.y) / 2) * window.innerHeight - py);
+    if (d < 24 && (!best || d < best.d)) best = { d, name: m.name };
   }
   return best?.name ?? null;
 }
@@ -1741,6 +1786,7 @@ function boot(): void {
     }
     showLadder(f);
     if (!$("chart").hidden && !$("below").hidden) chartPage.draw();
+    if (drawing && sextant.up) drawMirror(f!, Math.min(0.2, wall - drawnAt), wall);
     const renderAt = performance.now();
     if (drawing) bench?.beforeRender();
     if (fine) { if (drawing) fine.draw(scene, camera, Math.min(0.2, wall - drawnAt), wall); drawnAt = wall; }
@@ -1857,13 +1903,78 @@ const chartPage = new ChartPage($<HTMLCanvasElement>("chart"), $("chart-orders")
   send: (line) => send(line),
   fill: (line) => { const input = $<HTMLInputElement>("cmd-input"); input.value = line; input.focus(); },
 });
+/** The chart held up on deck, or put back by the binnacle: only where the pilot has it there. */
+function holdChart(up: boolean): void {
+  const f = feed.latest();
+  if (up && (!f?.landmarks || f.captain?.at === "below")) { addWords([f?.captain?.at === "below" ? "(You are at the chart.)" : "(The chart is below: F6.)"]); return; }
+  chartUp = up;
+  if (up && look.glass) { lowerSextant(); Object.assign(look, lowerGlass(look)); $("glass-ring").hidden = true; }
+  showStation(f?.captain);
+}
+
+function raiseSextant(): void {
+  const f = feed.latest();
+  if (!f?.landmarks || f.captain?.at === "below" || chartUp) { addWords(["(There is nothing here to use the sextant on.)"]); return; }
+  if (!look.glass) Object.assign(look, raiseGlass(look, camera.position.y));
+  sextant.up = true;
+  $("glass-ring").hidden = false;
+  $("sextant").hidden = $("sextant-arm").hidden = false;
+  showArm();
+}
+
+/** The sextant put down; with `glass`, the glass goes down with it, and the eye looks where it did. */
+function lowerSextant(glass = false): void {
+  sextant.up = false;
+  $("sextant").hidden = $("sextant-arm").hidden = true;
+  if (glass && look.glass) { Object.assign(look, lowerGlass(look)); $("glass-ring").hidden = true; }
+}
+
+function showArm(): void { $("sextant-deg").textContent = sextantWords(sextant.deg); }
+function turnSextant(by: number): void { sextant.deg = turnArm(sextant.deg, by); showArm(); }
+$("sextant-arm").querySelectorAll<HTMLButtonElement>("button[data-by]").forEach((b) => b.addEventListener("click", () => { turnSextant(Number(b.dataset.by)); $<HTMLInputElement>("cmd-input").focus(); }));
+
+/**
+ * The mirror's half: the same picture with the eye turned right by the arm's angle, drawn first and copied into the right half of
+ * the glass, which lies over the picture straight ahead. The ship's motion moves both alike, as it does in the instrument.
+ */
+function drawMirror(f: PovFrame, dt: number, wall: number): void {
+  const over = $<HTMLCanvasElement>("sextant"), view = renderer.domElement, w = window.innerWidth, h = window.innerHeight, dpr = view.width / w, r = 0.4 * h;
+  if (over.width !== view.width || over.height !== view.height) { over.width = view.width; over.height = view.height; }
+  const was = camera.rotation.y;
+  camera.rotation.y = was - sextant.deg * RAD;
+  camera.updateMatrixWorld(true);
+  if (fine) fine.draw(scene, camera, dt, wall); else renderer.render(scene, camera);
+  const g = over.getContext("2d")!;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, over.width, over.height);
+  g.save();
+  g.beginPath();
+  g.arc(over.width / 2, over.height / 2, r * dpr, -Math.PI / 2, Math.PI / 2);
+  g.closePath();
+  g.clip();
+  g.drawImage(view, 0, 0);
+  g.restore();
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.strokeStyle = "rgba(20, 16, 10, 0.55)"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(w / 2, h / 2 - r); g.lineTo(w / 2, h / 2 + r); g.stroke();
+  if (look.names) for (const m of f.landmarks ?? []) {
+    const [x, y, z] = offsetToScene(m.dx, m.dy), p = projected(new THREE.Vector3(x, y + m.top + 2, z), camera), px = ((p.x + 1) / 2) * w, py = ((1 - p.y) / 2) * h - 8;
+    if (p.z > 1 || px < w / 2 || Math.hypot(px - w / 2, py - h / 2) > r) continue;
+    g.font = "13px Georgia, serif"; g.textAlign = "left";
+    g.lineWidth = 3; g.strokeStyle = "rgba(0, 0, 0, 0.6)"; g.fillStyle = "#f4ecd8";
+    g.strokeText(capital(m.name), px + 4, py); g.fillText(capital(m.name), px + 4, py);
+  }
+  camera.rotation.y = was;
+  camera.updateMatrixWorld(true);
+}
 function showStation(c: PovFrame["captain"] | undefined): void {
   // Wounded (--nerve), he is in the cockpit: no chart there (the-captain-wounded.md).
-  const below = !!c && (c.at === "below" || c.to !== null), atTable = !!c && c.at === "below" && c.to === null && !c.wounded;
+  if (chartUp && (!feed.latest()?.landmarks || !c || c.at === "below" || c.to !== null)) chartUp = false;
+  const below = chartUp || (!!c && (c.at === "below" || c.to !== null)), atTable = chartUp || (!!c && c.at === "below" && c.to === null && !c.wounded);
   $("below").hidden = !below;
   if (!below && connected) $("conn").textContent = "on deck";
   document.body.classList.toggle("at-chart", atTable);
-  if (connected) $("conn").textContent = below ? "below" : "on deck";
+  if (connected) $("conn").textContent = chartUp ? "on deck, at the chart" : below ? "below" : "on deck";
   if (!below) return;
   $("chart").hidden = !atTable;
   $("chart-orders").hidden = !atTable;
@@ -1957,6 +2068,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   windDial: () => windDrawn,
   /** The glass study's plot as last drawn (plot.ts), or null when none is shown. */
   studyPlot: () => plotDrawn,
+  /** The sextant: whether it is up, and its arm's angle (deg). */
+  sextant: () => ({ ...sextant }),
   /** Her head and the course she steers as last marked on the ribbon (x in px; pinned −1, 0 or 1), and whether the ribbon is shown. */
   ribbon: () => ({ shown: !$("ribbon").hidden, ...ribbonDrawn, by: ribbonCourseBy }),
   /** The name a click at a point of the picture would put in the order line. */

@@ -147,6 +147,19 @@ What play changed:
 - **The entry was found by these alone** in the acceptance test: the spire held on its bearing and the angle waited for, to within 150 metres along the line and 120 to the side.
 - **Not yet taught to Jev.** The lexicon reads them; the wordings are in the re-record queue.
 
+**PC5 (2026-12-26).** On the page: `tools/deck/src/landmarks3d.ts` (the shapes), `sextant.ts` (its arm), and in `main.ts` the glass, the mirror's half and the chart held up. In the game:
+`src/present/landmarks.ts`, the frame's `landmarks`, sent in this level alone, which is also what tells the page that the sextant and the chart are on deck. The browser test is `test/deck/e2e-marks.test.ts`.
+
+- **A clear evening is set:** a ship is made out at ten miles. By the usual four miles the mill, one of the two leading marks, could hardly be seen from the entry. An evening after rain is as clear as that,
+  and no pilot would try the place in a haze.
+- **The spire is 60 metres above the sea at its top and the rock 27,** higher than first set (48 and 24), so that they are told apart through the glass from the entry.
+- **A mast hides a mark** as it hides a ship. From the starboard side the mainmast stands before the spire on the line in; from the larboard side it is clear.
+- **The glass takes a bearing quietly,** shown on the mark. When two cross, the master says so, since his reckoning moves. Bearings less than 30 degrees apart give no place.
+- **The sextant is the page's alone.** It draws the scene twice for each picture while it is up. Its power is four, against the glass's eight. ESTIMATE.
+- **The default view is the one to play it in.** In the new view (`?view=new`) the sextant's two halves are drawn, but the rock and the mill are faint against the dusk. The glass held on a mark is not proved there: the browser
+  test ran out of time, drawing without a graphics card.
+- **The angle set and the meeting of the marks are the captain's to judge by eye.** The master's "tell me when" still serves for one who would rather be told.
+
 PC1 to PC4 make a game that can be played in the terminal. PC5 is what makes it the captain's own. The user is asked to play after PC5, and again after PC8.
 
 ## Not verified

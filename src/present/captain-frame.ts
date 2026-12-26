@@ -27,6 +27,7 @@ import { soundingLines } from "./soundings.ts";
 import { holesSeenWithin } from "../orders/seen.ts";
 import { anchorsSeen, type AnchorsSeen } from "./anchors-seen.ts";
 import { landPlace, type LandPlace } from "./land.ts";
+import { landmarksSeen, type LandmarkSeen } from "./landmarks.ts";
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
 import { lyingFast } from "../orders/anchor-watch.ts";
 import { inIrons } from "../crew/under-way.ts";
@@ -139,6 +140,8 @@ export interface PovFrame {
   lightsSeen?: { id: string; name: string; bearing: number; ago: number; character: string }[];
   /** On a coast (the-coast.md, CS11): where the land sheet (sent once, present/land.ts) lies from her, and the tide's height. */
   land?: LandPlace;
+  /** The pilot's marks on the land that can be made out now (landmarks.ts): in his channel alone, where the sextant and the chart are on deck too; none in the dark. */
+  landmarks?: LandmarkSeen[];
   /**
    * On a coast: where the master reckons she is (lat, lon), for the page to lay off the charted shore from it (the
    * user's UAT, 2026-12-17: at night the coast is drawn as the captain knows it, from the chart and his reckoning).
@@ -310,6 +313,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null, ...(stationOf(world).moving ? { arrives: stationOf(world).moving!.arrives } : {}), ...(world.wounded ? { wounded: true as const } : {}) },
     ...nightOf(world, me),
     ...(world.coast ? { land: landPlace(world)!, reckoned: reckonedLatLon(world) } : {}),
+    ...(world.channel ? { landmarks: landmarksSeen(world)! } : {}),
     ...(world.coast && soundingLines(world).length ? { soundings: soundingLines(world) } : {}),
     anchors: anchorsSeen(world, me),
     ...(world.nightFleet && me === ours(world) ? { night: nightSeen(world)! } : {}),

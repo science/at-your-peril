@@ -17,7 +17,7 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
-### The pilot's channel, PC1 to PC4 (T241, 2026-12-26)
+### The pilot's channel, PC1 to PC5 (T241, 2026-12-26)
 
 The level `pilots-channel` (`src/cli/pilots-level.ts`), by name only: the ship taken over the sands by a pilot's marks, her passengers landed, and out before the bar shuts. Plan and
 what play found: `the-pilots-channel.md`, "As built".
@@ -33,6 +33,10 @@ what play found: `the-pilots-channel.md`, "As built".
 - **Come to the entry from the westward.** On seed 5 the wind hauled ahead as she came to it already down-tide of the line, and she could not point high enough to win back. The written orders now say so.
 - **Found and not mended: `raid-night` once came out differently** in the golden check (ended at 40600.5 s and not 40529.5), on this branch, with eight jobs running. Twenty-nine other runs of the same code agree
   with `main`, and so do thirty of `main`'s, alone, after another level and under the same load. The cause is not known; the printed lines of the odd run were not kept. If it comes again, run it with `-v`.
+
+On the page (PC5): the frame's `landmarks` (`src/present/landmarks.ts`), present in this level alone, turns on the marks (`tools/deck/src/landmarks3d.ts`), the sextant (Alt+X, `sextant.ts`, `drawMirror` in `main.ts`,
+which draws the scene a second time and copies the right half over the first) and the chart on deck (Alt+C, `holdChart`; `chartOnDeck` in `channel.ts` lets `chart` and `erase` through). The glass held on a mark sends
+`study <mark>`; the server shows the master's words only when two bearings cross. Browser test: `test/deck/e2e-marks.test.ts`.
 
 ### Mission 2 played with fresh eyes, and mended (2026-12-26)
 

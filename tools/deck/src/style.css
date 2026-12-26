@@ -118,6 +118,10 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
     linear-gradient(#10161c, #10161c) center / 3px 25px no-repeat, linear-gradient(#10161c, #10161c) center / 25px 3px no-repeat; }
 #glass-ring { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 0, transparent 38vh, rgba(0, 0, 0, 0.96) 40vh); }
 
+#sextant { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#sextant[hidden], #sextant-arm[hidden] { display: none; }
+#sextant-arm { position: fixed; left: 50%; top: 40px; transform: translateX(-50%); z-index: 1; padding: 6px 12px; background: var(--paper); color: var(--ink); border: 2px solid var(--brass); border-radius: 6px; font-family: Georgia, serif; }
+#sextant-deg { display: inline-block; min-width: 4.2em; text-align: center; font-size: 1.2em; }
 #wheel { position: fixed; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, transparent 0, transparent 26px, rgba(233, 225, 204, 0.9) 28px, rgba(233, 225, 204, 0.9) 148px, transparent 150px); border: 2px solid var(--brass); box-sizing: border-box; }
 #wheel span { position: absolute; transform: translate(-50%, -50%); font: 13px Georgia, serif; color: var(--ink); white-space: nowrap; padding: 3px 6px; border-radius: 4px; }
 #wheel span.on { background: var(--brass); color: #fff; }

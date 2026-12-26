@@ -12,6 +12,8 @@ import type { ChartCoast } from "../../src/present/chart-coast.ts";
 import type { LandSheet } from "../../src/present/land.ts";
 import { landingLevel } from "../../src/cli/landing-level.ts";
 import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
+import { pilotsLevel } from "../../src/cli/pilots-level.ts";
+import { PILOTS_ENTRY } from "../../src/coast/pilots-bay.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
 import type { ShipShape } from "../../src/ship/shape.ts";
 import { frigateAtSea } from "../orders/support.ts";
@@ -349,6 +351,23 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     await god.waitFor((m) => m.type === "log" && (m.lines as string[])[0] === "> steer S");
     expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 180 });
     god.ws.close();
+    deck.ws.close();
+  });
+
+  it("has the master say where two marks' bearings cross, taken by the glass, and sends the chart they are ruled on (the-pilots-channel.md, PC5)", async () => {
+    const w = pilotsLevel(1);
+    Object.assign(ours(w).ship, PILOTS_ENTRY, { heading: 168.75, u: 2, v: 0 });
+    w.t = 8.25 * 3600;
+    const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: false });
+    server = await startVizServer(s, { port: 0, liveHz: 20 });
+    const deck = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
+    await deck.waitFor((m) => m.type === "chart");
+    deck.ws.send(JSON.stringify({ type: "study", line: "study spire steady" }));
+    await deck.waitFor((m) => m.type === "chart" && (m.chart as ChartFrame).pencil.some((p) => p.kind === "bearing" && p.name === "ruined spire"));
+    expect(deck.msgs.filter((m) => m.type === "log" && !m.backlog)).toEqual([]);
+    deck.ws.send(JSON.stringify({ type: "study", line: "study tree steady" }));
+    const said = await deck.waitFor((m) => m.type === "log" && !m.backlog);
+    expect((said.lines as string[]).join(" ")).toMatch(/lone tree bears .* It crosses with the ruined spire/);
     deck.ws.close();
   });
 

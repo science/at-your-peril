@@ -660,7 +660,9 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
       pencilLine(g, a, b, m.id, [4, 2]);
       line(m.id, a, b);
       const t = at(alongBearing(m.from, m.bearing, Math.min(12, 160 / ppm)));
-      write(m.id, `${m.name}, ${String(Math.round(m.bearing) % 360).padStart(3, "0")}°, ${m.when}`, t.px + 6, t.py - 6);
+      // A mark on the land he took the bearing of: its line runs back from it to the ship, and the figure is the one he read.
+      const read = m.by === "glass" ? m.bearing + 180 : m.bearing;
+      write(m.id, `${m.name}, ${String(Math.round(read) % 360).padStart(3, "0")}°, ${m.when}`, t.px + 6, t.py - 6);
     }
   }
   // Her positions' times, last: folded where they bunch (foldTimes), each placed clear of the words already written.

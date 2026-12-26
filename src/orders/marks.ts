@@ -33,6 +33,9 @@ const IN_ONE = 0.3;
 /** Two readings of one angle must differ by this to say which way it goes (deg). */
 const MOVED = 0.5;
 
+/** How the master says that two bearings met: the deck page tells it, where a bearing alone is shown on the mark. */
+export const CROSSES = "It crosses with";
+
 const sights = (world: World): Sights => (world.channel!.sights ??= { bearings: {}, angles: {} });
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 const half = (d: number) => Math.round(d * 2) / 2;
@@ -61,7 +64,7 @@ export function takeBearing(world: World, m: Landmark): string {
     const by = { x: place.x - at.x, y: place.y - at.y }, shift = fixByMarks(world, place);
     // The bearings already taken go with the reckoning they were taken by.
     for (const k of Object.values(s.bearings)) { k.at.x += by.x; k.at.y += by.y; }
-    return `${said} It crosses with ${o.name}. ${shift}`;
+    return `${said} ${CROSSES} ${o.name}. ${shift}`;
   }
   return `${said} I've ruled it on the chart.`;
 }

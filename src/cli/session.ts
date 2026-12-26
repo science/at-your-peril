@@ -57,6 +57,8 @@ import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
 import { captainDown, holdLieutenant, RUNNER_S } from "../orders/wounded.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
 import { levelAim, makingFor, noteCaptain, orderedPlace, stepForNext } from "../orders/level-orders.ts";
+import { chartOnDeck } from "../orders/channel.ts";
+import { markOf, takeBearing } from "../orders/marks.ts";
 import { turnsAtAnchor } from "../orders/sweeps.ts";
 import { orderBookOf, type Told } from "../orders/order-book.ts";
 import { distanceWords } from "../core/distance.ts";
@@ -1647,6 +1649,9 @@ export function studyFromPage(s: Session, line: string): string[] {
 function studyCommand(s: Session, rest: string[]): string[] {
   const world = s.clock.world, words = new Set<string>(rest.filter((w) => w === "harm" || w === "steady"));
   const name = rest.filter((w) => !words.has(w)).join(" ").toLowerCase().replace(/^(?:the|a) /, "");
+  // One of the pilot's marks: its bearing is taken, once a hold (the-pilots-channel.md, PC5).
+  const mark = onDeck(world) ? markOf(world, name) : null;
+  if (mark) return words.has("harm") ? [] : [spoken("master", takeBearing(world, mark))];
   const id = studiedId(world, name) ?? name;
   const r = studyHer(world, id, { steady: words.has("steady"), harm: words.has("harm") });
   if (!r.ok) {
@@ -1726,7 +1731,7 @@ const rubbedOut = (n: number) => `(Rubbed out ${n} mark${n === 1 ? "" : "s"}.)`;
 function erase(s: Session, rub: Rub): string[] {
   const world = s.clock.world, c = stationOf(world);
   if (captainDown(world)) return [NO_CHART];
-  if (c.at !== "below" || c.moving) return ["(The chart is below. Go below to work on it.)"];
+  if ((c.at !== "below" || c.moving) && !chartOnDeck(world)) return ["(The chart is below. Go below to work on it.)"];
   if ("all" in rub) { const n = eraseAll(world); return [n ? rubbedOut(n) : "(There is no pencil on the chart.)"]; }
   if ("older" in rub) { const n = eraseOlderThan(world, rub.older); return [n ? rubbedOut(n) : "(Nothing on the chart is so old.)"]; }
   if ("mark" in rub) return [eraseMark(world, rub.mark) ? rubbedOut(1) : "(There is no such mark on the chart.)"];
@@ -1762,7 +1767,7 @@ function howTheyStand(world: World): string[] {
 function chartWords(s: Session): string[] {
   const world = s.clock.world, c = stationOf(world);
   if (captainDown(world)) return [NO_CHART];
-  if (c.at !== "below" || c.moving) return ["(The chart is below. Go below to work on it.)"];
+  if ((c.at !== "below" || c.moving) && !chartOnDeck(world)) return ["(The chart is below. Go below to work on it.)"];
   const marks = chartOf(world).marks, head = `The chart, ${clockTime(world.t)}.`;
   const lead = [...pilotsPencil(world), ...castsWords(world)];
   if (!marks.length) return [`${head} Nothing in pencil: only the printed buoys.`, ...lead];
@@ -1788,6 +1793,7 @@ function castsWords(world: World): string[] {
 function markWords(m: PencilMark, own: PencilMark | undefined): string {
   const name = m.name.charAt(0).toUpperCase() + m.name.slice(1);
   if (m.kind === "position") return `Her position, ${m.fixed ? "fixed by cross bearings" : "reckoned"}`;
+  if (m.kind === "bearing" && m.by === "glass") return `The ${m.name} bore ${String((Math.round(m.bearing) + 180) % 360).padStart(3, "0")}°`;
   if (m.kind === "bearing") return `${name} from the masthead, bearing ${String(Math.round(m.bearing) % 360).padStart(3, "0")}°`;
   const figure = m.course !== null && m.speedKn !== null ? `, steering ${compassName(m.course)} at ${Math.round(m.speedKn)} knots` : "";
   if (!own || own.kind !== "position") return `${name}${figure}`;

@@ -49,9 +49,9 @@ const fromEntry = (bearing: number, m: number): Pt => ({ x: PILOTS_ENTRY.x + m *
 export interface Landmark extends Pt { id: string; name: string; /** What it is, for the page to draw. */ kind: "spire" | "tree" | "rock" | "mill"; top: number }
 const mark = (id: string, name: string, kind: Landmark["kind"], p: Pt, top: number): Landmark => ({ id, name, kind, x: Math.round(p.x), y: Math.round(p.y), top });
 export const PILOTS_MARKS: readonly Landmark[] = [
-  mark("spire", "the ruined spire", "spire", fromEntry(ENTRY_BEARINGS.spire, 3200), 48),
+  mark("spire", "the ruined spire", "spire", fromEntry(ENTRY_BEARINGS.spire, 3200), 60),
   mark("tree", "the lone tree", "tree", fromEntry(ENTRY_BEARINGS.tree, 2690), 52),
-  mark("rock", "the white rock", "rock", onTheLine(610), 24),
+  mark("rock", "the white rock", "rock", onTheLine(610), 27),
   mark("mill", "the mill", "mill", onTheLine(2250), 62),
 ];
 
