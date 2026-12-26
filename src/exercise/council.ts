@@ -1,0 +1,137 @@
+/**
+ * The officers' council (docs/design/the-council.md, C3; T227): on a morning of the week the captain asks his officers to breakfast, and they tell him what they know, differ about it, and go away
+ * with something settled. It is made each morning as an ordinary book for the lightbox (lightbox.ts), out of what they know (council-facts.ts), what they would do (council-plans.ts) and how each of
+ * them says it (council-words.ts), so that the page, the terminal and the book test play it as they do any other. What it settles, and what has been said in it, are written in the week when it is over.
+ * Another mission would supply its own facts, plans and words, and have the same scene.
+ */
+import { councilFacts, type Company, type Seat, type Sitter } from "./council-facts.ts";
+import { objections, planStands, proposals, settled, type Plan } from "./council-plans.ts";
+import * as W from "./council-words.ts";
+import type { Book, Act, Line, Moment, Play, Saying, When } from "./lightbox.ts";
+import { weekChart } from "./week-chart.ts";
+import { morningChoices, type Choice } from "./week-day.ts";
+import type { Week } from "./week.ts";
+
+export interface Council {
+  book: Book;
+  /** For each way it may end with something settled: the plan, who is against it, and the thing said by which the captain heard that. */
+  plans: Record<string, { plan: Plan; against?: Sitter; heard?: string }>;
+  /** For each moment and each thing said, which ways of saying things are used up by it. */
+  uses: Record<string, string[]>;
+}
+
+/** The most choices of his own that the captain is offered at once. */
+const OWN = 6;
+
+/** What he may do that nobody has proposed: a raid, a look, a sight of her, each where it would tell, and to stay where he is. */
+function others(week: Week, plans: readonly Plan[]): Choice[] {
+  const firsts = plans.flatMap((p) => [p.aims[0]!, planStands(week, p).today]).map((c) => JSON.stringify(c)), free = morningChoices(week).filter((c) => !firsts.includes(JSON.stringify(c))), of = (k: Choice["kind"], n: number) => free.filter((c) => c.kind === k).slice(0, n);
+  return [...of("take", 1), ...of("raid", 2), ...of("look", 2), ...of("stand", 2), ...of("anchorage", 1), ...of("show", 1), ...of("offing", 1), ...of("show", 3).slice(1), ...of("raid", 5).slice(2)].slice(0, OWN);
+}
+
+export function councilOf(week: Week, company: Company): Council {
+  const chart = weekChart(week), facts = councilFacts(week, company, chart), said = week.council?.said ?? {}, built: Record<string, number> = {}, uses: Council["uses"] = {};
+  let noted: string[] = [];
+  const use = (id: string): void => { built[id] = (built[id] ?? 0) + 1; noted.push(id); }, tired = (id: string) => (said[id] ?? 0) * 10 + (built[id] ?? 0) * 15;
+  const x: W.Ctx = {
+    week, company, chart, facts,
+    pick: (key, ways) => { const i = ways.findIndex((_, k) => !tired(`${key}#${k}`)); if (i < 0) return undefined; use(`${key}#${i}`); return ways[i]; },
+    turn: (key, ways) => { const i = ways.map((_, k) => k).sort((a, b) => tired(`${key}#${a}`) - tired(`${key}#${b}`) || a - b)[0]!; use(`${key}#${i}`); return ways[i]!; },
+  };
+  /** What is written, noted under where it will be heard. */
+  const at = <T>(where: string, f: () => T): T => { noted = []; const out = f(); if (noted.length) uses[where] = [...(uses[where] ?? []), ...noted]; return out; };
+
+  // Every thing said has a number, which is what `to` counts while it is answered, so that each moment knows where to go on to; and it is nothing again on coming anywhere.
+  type Say = Saying & { to: string };
+  const moments: Record<string, Moment> = {}, acts: Record<string, Act> = {}, plans: Council["plans"] = {}, ends: string[] = ["nothing"], numbers: string[] = [];
+  const by = (id: string): number => { if (!numbers.includes(id)) numbers.push(id); return numbers.indexOf(id) + 1; }, did = (id: string): When => ({ count: "to", least: by(id), most: by(id) }), never = (count: string): When => ({ count, most: 0 });
+  const act = (id: string, answers: readonly Line[], ...changes: { count: string; by: number }[]): void => { acts[id] = { answers, changes: [{ count: "to", by: by(id) }, ...changes] }; };
+  const moment = (id: string, shows: string, lines: readonly Line[], says: readonly Say[], ...enters: { count: string; by: number }[]): void => {
+    moments[id] = { shows, lines, enters: [{ count: "to", by: -999 }, ...enters], says: says.map(({ to: _, ...s }) => s), next: says.flatMap((s) => (s.act === "advise" ? [{ to: "plans", when: { all: [did(s.act), never("heard")] } }, { to: "weighing", when: did(s.act) }] : [{ to: s.to, when: did(s.act) }])) };
+  };
+  const end = (id: string): { count: string; by: number } => { ends.push(id); return { count: "end", by: ends.length - 1 }; };
+
+  const stands = planStands(week), mine = proposals(week, company, facts);
+  const leave: Say = { act: "leave", words: "That will do, gentlemen. I am obliged to you.", to: "left" }, advise: Say = { act: "advise", words: "What would you have me do?", to: "plans" };
+  const kept: Say[] = stands && stands.state !== "broken" ? [{ act: "keep", words: stands.state === "wait" ? "We'll do as we settled, when the weather lets us." : "We'll go on as we settled.", to: "settled" }] : [];
+  const ask = chart.places.map((p): Say => ({ act: `ask-${p.id}`, words: `What of ${p.name}?`, when: never(p.id), to: `at-${p.id}` })), more: Say = { act: "bay", words: "And elsewhere in the bay?", when: { count: "asked", most: 5 }, to: "bay" };
+
+  // The breakfast begins, and the captain comes back to the chart between one place and another.
+  const stood = (): Line[] => { if (!stands) return []; const s = W.standing(x, stands); return [{ words: s.words, shows: W.face(s.by, s.mood) }]; };
+  moment("table", "breakfast-table", at("table", () => [...W.opening(x), ...stood()]), [...kept, ...ask, advise, leave]);
+  act("bay", at("said bay", () => [W.beat(x)]));
+  moment("bay", "breakfast-chart", at("bay", () => [W.back(x)]), [...kept, ...ask, advise, leave]);
+
+  // Each place: the master's hours, then whoever has the most to say of it, and the rest if they are asked, in any order.
+  const seats = company.sitters.map((s) => s.seat).filter((s) => s !== "surgeon"), first: Seat = seats.includes("master") ? "master" : seats[0]!, after = (["french", "pilot", "order"] as const).filter((s) => s !== first && seats.includes(s));
+  chart.places.forEach((p, i) => {
+    act(`ask-${p.id}`, at(`said ask-${p.id}`, () => W.onPlace(x, first, p).slice(0, 1)), { count: p.id, by: 1 }, { count: "asked", by: 1 });
+    const news = (s: Seat) => facts.some((f) => f.about === p.id && f.by === s && (["told", "broken", "beaten"].includes(f.id) || f.from === "seen" || f.from === "fisherman")), k = i % Math.max(1, after.length);
+    const order = [...new Set([...after.filter(news), ...after.slice(k), ...after.slice(0, k)])];
+    let speaks: Line[] = [], who: Seat | undefined;
+    for (const s of order) if (!speaks.length) { speaks = at(`at-${p.id}`, () => W.onPlace(x, s, p)); if (speaks.length) who = s; }
+    const rest = order.filter((s) => s !== who).flatMap((s) => { const id = `${p.id}-${s}`, lines = at(`said ${id}`, () => { const ls = W.onPlace(x, s, p); return ls.length === 1 ? [...ls, W.beat(x)] : ls; }); return lines.length ? [{ id, name: W.nameOf(x, s)!, lines }] : []; });
+    for (const r of rest) act(r.id, [r.lines[0]!]);
+    // Where he stands is who has been asked, and which of them spoke last.
+    const come = (asked: readonly string[], shows: string, lines: readonly Line[]): string => {
+      const last = asked.at(-1), id = last ? `at-${[...asked].sort().join("+")}, ${last}` : `at-${p.id}`;
+      if (!moments[id]) moment(id, shows, lines, [...rest.filter((r) => !asked.includes(r.id)).map((r, j): Say => ({ act: r.id, words: j ? `And you, ${r.name}?` : `What do you say, ${r.name}?`, to: come([...asked, r.id], W.face(r.name, "plain"), r.lines.slice(1)) })), more, advise, leave]);
+      return id;
+    };
+    come([], "breakfast-chart", speaks.length ? speaks : at(`at-${p.id}`, () => [W.beat(x)]));
+  });
+
+  // What each of them would do, what is said against it, and what the captain has in his own mind.
+  const spoken: string[] = [];
+  const contra = mine.map((plan, i): Line | undefined => {
+    const all = objections(week, company, plan.aims[0]!, plan.by, facts), o = all.find((y) => !spoken.includes(y.why)) ?? all[0], heard = i ? "said against" : "plans";
+    if (o) spoken.push(o.why);
+    plans[`plan-${i + 1}`] = { plan, ...(o ? { against: o.sitter, heard } : {}) };
+    return o && at(heard, () => W.against(x, o, plan.aims[0]!));
+  });
+  const [soonest, ...theirs] = contra, answers = [...theirs.filter((l): l is Line => !!l), ...at("weighed", () => [W.beat(x), W.beat(x)])];
+  const weigh: Say[] = [
+    ...kept, ...mine.map((plan, i): Say => ({ act: `take-${i + 1}`, words: W.takes(x, plan, planStands(week, plan)), to: "settled" })),
+    { act: "against", words: `And what is to be said against the other${mine.length > 2 ? "s" : ""}?`, when: never("con"), to: "weighed" }, { act: "own", words: "I have something else in mind.", to: "own" }, { ...more, words: "Let me hear more of the bay first." }, leave,
+  ];
+  act("advise", at("said advise", () => [W.plansLine(x)]));
+  moment("plans", "breakfast-table", [...at("plans", () => mine.map((plan) => W.planWords(x, plan, planStands(week, plan)))), ...(soonest ? [soonest] : [])], weigh, { count: "heard", by: 1 });
+  act("against", [answers[0]!], { count: "con", by: 1 });
+  moment("weighed", "breakfast-chart", [answers[1]!], weigh.filter((s) => s.act !== "against"));
+  moment("weighing", "breakfast-chart", [W.inShort(x, mine)], weigh);
+  mine.forEach((plan, i) => act(`take-${i + 1}`, at(`said take-${i + 1}`, () => [W.taken(x, plan)]), end(`plan-${i + 1}`)));
+  if (kept.length) act("keep", at("said keep", () => [W.keptLine(x)]), end("kept"));
+
+  const wants = others(week, mine), captain = company.captain, again: Say = { act: "again", words: "No. Let me think of yours again.", to: "weighing" };
+  act("own", at("said own", () => [W.waitingLine(x)]));
+  act("again", at("said again", () => [W.beat(x)]));
+  moment("own", "breakfast-chart", at("own", () => [W.ownLine(x)]), [...wants.map((c, i): Say => ({ act: `own-${i + 1}`, words: `We'll ${W.doing(week, c)}.`, to: `own-${i + 1}` })), again, leave]);
+  wants.forEach((c, i) => {
+    const [o] = objections(week, company, c, "captain", facts), id = `own-${i + 1}`, plan: Plan = { by: "captain", name: captain, aims: [c], day: week.day };
+    act(id, at(`said ${id}`, () => [o ? W.against(x, o, c) : W.beat(x)])); plans[id] = { plan, ...(o ? { against: o.sitter, heard: `said ${id}` } : {}) };
+    moment(id, "breakfast-table", at(id, () => [W.yours(x)]), [{ act: `do-${i + 1}`, words: "I have heard you, and that is what we'll do.", to: "settled" }, { ...again, words: "Then let me think of yours again." }, leave]);
+    act(`do-${i + 1}`, at(`said do-${i + 1}`, () => [W.taken(x, plan)]), end(id));
+  });
+  act("leave", at("said leave", () => [W.veryGood(x)]));
+  moments.settled = { shows: "breakfast-after", lines: at("settled", () => [W.settledLine(x)]) }; moments.left = { shows: "breakfast-after", lines: at("left", () => [W.leftLine(x)]) };
+
+  const book: Book = {
+    id: "breakfast", title: "The officers at breakfast", place: `The ${company.ship}'s cabin, ${chart.date}`, enter: "Sit down with them", leave: "Go on deck",
+    opens: "breakfast-table", with: "first-lieutenant", names: { captain, ship: company.ship }, gallery: {}, facts: {}, trials: [{ words: `The morning of ${chart.date}`, facts: {} }],
+    counts: { to: { from: 0, least: 0 }, asked: { from: 0 }, heard: { from: 0, most: 1 }, con: { from: 0 }, end: { from: 0 }, ...Object.fromEntries(chart.places.map((p) => [p.id, { from: 0 }])) },
+    first: "table", moments, acts, goals: [{ id: "plan", words: "A plan for the week.", when: { count: "end", least: 1 } }],
+    ends: ends.map((id, i) => ({ id, when: { count: "end", least: i, most: i }, lines: [] })), after: [],
+  };
+  return { book, plans, uses };
+}
+
+/** The council over: what was settled written in the week, with whoever the captain heard against it; and what was said, so that it is not said again. Nothing, if it was broken off. */
+export function councilClosed(week: Week, council: Council, p: Play): void {
+  if (!p.end) return;
+  const been = [...p.passed, ...p.said.map((s) => `said ${s.act}`)], held = (week.council ??= { held: 0, said: {} });
+  held.held++;
+  for (const where of new Set(been)) for (const id of council.uses[where] ?? []) held.said[id] = (held.said[id] ?? 0) + 1;
+  for (const c of week.counsel ?? []) if (c.came) c.told = true;
+  const it = council.plans[p.end];
+  if (it) settled(week, structuredClone(it.plan), it.against && it.heard && been.includes(it.heard) ? [it.against] : []);
+}

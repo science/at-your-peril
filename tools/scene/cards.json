@@ -1,19 +1,22 @@
 {
- "_": "The pictures of mission 2's opening (T219, docs/design/the-jersey-scenes.md): stand-in cards are drawn from this by cards.py until each is painted, and the host paints from it. No picture shows a hand (the user, 2026-12-24). The right-hand third of every picture is quiet, for the words lie over it.",
+ "_": "The pictures of mission 2's opening (T219, docs/design/the-jersey-scenes.md): stand-in cards are drawn from this by cards.py until each is painted, and the host paints from it. No picture shows a hand (the user, 2026-12-24). The right-hand third of every picture is quiet, for the words lie over it. The pictures named breakfast-... are the officers' council's (T227, docs/design/the-council.md, \"For the host\"), in the same way.",
  "people": {
   "dauvergne": "Captain Philippe d'Auvergne, Prince de Bouillon, 42, a Jerseyman. A long clever face, clean shaven, dark brows, brown hair going grey and tied behind, lightly powdered; a good listener's stillness. A post captain's undress coat of 1796, plain dark blue with blue lapels and gilt buttons, a gold epaulette on each shoulder, white waistcoat, black stock. Civil, exact, tired about the eyes. He was a living man: an engraved portrait may be looked at for his likeness, and is not to be copied.",
   "count": "The Comte de Kerhallec, 68, a Breton landowner. White hair, his own, thin and tied; a big beaked nose and a high colour gone sallow with five years' poverty; heavy eyelids, humour in the mouth. A brown broadcloth coat cut for a stouter man, its velvet collar rubbed; a plain white neckcloth. No powder, no orders, nothing French to be seen on him.",
   "armand": "The Chevalier Armand de Kerhallec, 25, his nephew. The family nose in a lean brown face; black hair cropped short in front and tied behind, black eyes, badly shaved. Very upright. A dark green riding coat, darned at the elbow, buttoned to the throat; no sword.",
   "abbe": "Monsieur Le Moal, 50, a priest dressed as a small tradesman. Short, round-shouldered, grey stubble hair, a peasant's broad face, small attentive eyes, steel spectacles pushed up. A rusty black coat and grey stockings. A worn leather bag is always by him.",
   "corlay": "Mademoiselle Jeanne Corlay, 27, a shipowner's daughter of Saint-Brieuc. A square brown face with a straight look, wind-burnt, freckled; dark red-brown hair pinned up anyhow under a hood; no beauty, and hard to look away from. A fisherman's brown wool cloak, tarred at the hem, over a plain dark blue gown.",
-  "renouf": "Jean Renouf, 50, a smuggler of Gorey. Broad and slow, a weathered red-brown face, small light eyes half shut, grey hair in a short tarred pigtail, a gold ring in his left ear. A blue pilot jacket, a red neckerchief, a waistcoat with odd buttons.",
-  "penhallow": "Mr Josiah Penhallow, the master: the man of the painting mem-master, the same face and the same coat.",
-  "ashby": "Mr Robert Ashby, first lieutenant: Epic's figure as built for the inn, the same face and the same coat; here with a boat cloak over it."
+  "renouf": "Jean Renouf, 50, a smuggler of Gorey. Broad and slow, the widest man at any table; a round weathered red-brown face, small light eyes half shut, a broken nose, grey stubble; grey hair in a short tarred pigtail, a gold ring in his left ear. A blue pilot jacket, a red neckerchief, a waistcoat with odd buttons.",
+  "penhallow": "Mr Josiah Penhallow, the master, near sixty: the man of the painting mem-master, the same face and the same coat. Short grey whiskers and thick grey hair, a big nose, skin like old rope, pale eyes creased by weather; a plain long dark blue coat, no lapels, no lace, a grey knitted waistcoat under it. Indoors without his round hat, and the band of it has left a mark on his forehead.",
+  "ashby": "Mr Robert Ashby, first lieutenant: Epic's figure as built for the inn, the same long oval face, clean shaven, brown hair parted and tied; blue coat with white lapels, white stock. Out of doors with a boat cloak over it; at the breakfast table without it.",
+  "lisle": "Mr Lisle, second lieutenant, 22: the man of the paintings mem-lisle-boat and mem-lisle-guns. Thin and fair, a narrow face with a long upper lip and a pointed chin, light eyebrows that hardly show, a fair skin burnt pink at the nose; straw-coloured hair, badly tied, coming down over one ear. A plain blue lieutenant's coat edged with white, the cuffs too short for him, no epaulette; a black stock tied in a hurry.",
+  "rennie": "Mr Rennie, the surgeon, 45, a Scotsman: the man of the painting mem-surgeon. Long dry sallow face, hollow cheeks, sandy hair going grey and cut short, sandy lashes, steel spectacles pushed up on his forehead. A black waistcoat buttoned wrong by one, a plain blue coat put on over it for the occasion, a clean white neckcloth, and his linen sleeves just turned down."
  },
  "places": {
   "deck": "The quarterdeck of the brig-sloop Pelican at anchor in Gorey roads. Bulwarks inside dull red, pale planking, short black 32-pounder carronades on their slides, hammocks stowed in the nettings along the rail. Photograph the game's own model of her (moments.ts) for her shape. By night: the one light is a horn lantern standing on the deck, so that everything is lit from below, warm, and falls off to black by the height of a man's hat; a few lights of the town far off; no moon.",
   "cabin": "The captain's cabin of the Pelican, the room of the letter (the painting cabin-whole-none-lit). By night the deadlights are up over the stern windows, two candles and a hanging lamp; for the council, grey daylight from the stern windows.",
-  "castle": "A room high in Mont Orgueil castle, Jersey: whitewashed rubble walls five feet thick, a deep window embrasure looking down on Gorey roads and the open sea to the east, a big stone hearth with a driftwood fire, a long oak table with a chart pinned flat on it, a camp desk with letters, a cot behind a screen. Late November, noon, thin white sunlight from the window at the left and the fire at the right."
+  "castle": "A room high in Mont Orgueil castle, Jersey: whitewashed rubble walls five feet thick, a deep window embrasure looking down on Gorey roads and the open sea to the east, a big stone hearth with a driftwood fire, a long oak table with a chart pinned flat on it, a camp desk with letters, a cot behind a screen. Late November, noon, thin white sunlight from the window at the left and the fire at the right.",
+  "breakfast": "The captain's cabin of the Pelican at eight on a December morning, the same room as the letter's (the painting cabin-morning-whole): low beams, a man cannot stand upright. A table made for two, five people round it on stools and sea-chests, knees touching. Cold grey daylight from the stern windows at the left, moving a little on the beams; one lamp still lit over the table, warm and weak. Bacon, a pewter coffee-pot, biscuit, and under all of it the chart of the bay. December 1796: a blue coat has plain gilt buttons, no crown and anchor."
  },
  "pictures": {
   "castle-room": {
@@ -265,6 +268,180 @@
    "who": [],
    "seen": "From the water, early morning: the Pelican under topsails and jib standing away from us, the castle on its rock behind her, the red ensign at her gaff, a line of pale light in the east. From the game's own model of her.",
    "size": "3840x2160"
+  },
+  "breakfast-table": {
+   "title": "The officers at breakfast",
+   "place": "breakfast",
+   "who": [],
+   "seen": "The whole cabin from the door, wide and low. Four backs and shoulders round the small table, dark against the grey stern windows, elbows overlapping; no face turned to us, so that it is true of any company. Steam going up from the cups through the light. Close, companionable, a little absurd.",
+   "size": "3840x2160"
+  },
+  "breakfast-chart": {
+   "title": "The bay under the breakfast",
+   "place": "breakfast",
+   "who": [],
+   "seen": "From above: the chart of the bay of Saint-Brieuc, Bréhat at the left and Saint-Cast at the right, with plates, a coffee-pot and an open pair of dividers standing on it, a ring of coffee north of Bréhat, crumbs in the bay. Grey daylight from the left. The coast is the game's own (chart-view.ts). Nobody is seen.",
+   "size": "3840x2160"
+  },
+  "breakfast-after": {
+   "title": "When they have gone",
+   "place": "breakfast",
+   "who": [],
+   "seen": "The same cabin empty: stools pushed back at all angles, a napkin on one, the chart half cleared and curling, one cup still steaming, the lamp just put out. Brighter daylight in the stern windows and the wake running away behind. Quiet; something has been decided.",
+   "size": "3840x2160"
+  },
+  "breakfast-ashby-plain": {
+   "title": "Mr Ashby",
+   "place": "breakfast",
+   "who": [
+    "ashby"
+   ],
+   "seen": "Head and shoulders across the table, the stern light on the left side of his face, the lamp faint on the other. He sits upright and still, his chair square to the table. Attentive and a little tired, looking straight at us as he makes his report.",
+   "size": "2048x1152"
+  },
+  "breakfast-ashby-counting": {
+   "title": "Mr Ashby counts the days",
+   "place": "breakfast",
+   "who": [
+    "ashby"
+   ],
+   "seen": "Head and shoulders across the table, the stern light on the left side of his face, the lamp faint on the other. He sits upright and still, his chair square to the table. His eyes are lowered to the chart and he is reckoning: the days, the men, the miles. Mouth closed, a line between the brows; in earnest, not anxious.",
+   "size": "2048x1152"
+  },
+  "breakfast-ashby-troubled": {
+   "title": "Mr Ashby does not like it",
+   "place": "breakfast",
+   "who": [
+    "ashby"
+   ],
+   "seen": "Head and shoulders across the table, the stern light on the left side of his face, the lamp faint on the other. He sits upright and still, his chair square to the table. Three-quarters, looking away from the chart to the window. He has thought of what it would cost in men, and will say it civilly. Troubled, and not afraid.",
+   "size": "2048x1152"
+  },
+  "breakfast-ashby-amused": {
+   "title": "Mr Ashby is amused",
+   "place": "breakfast",
+   "who": [
+    "ashby"
+   ],
+   "seen": "Head and shoulders across the table, the stern light on the left side of his face, the lamp faint on the other. He sits upright and still, his chair square to the table. The mouth held straight and the eyes giving him away: something has gone well, and he is about to be dry about it.",
+   "size": "2048x1152"
+  },
+  "breakfast-penhallow-plain": {
+   "title": "Mr Penhallow, the master",
+   "place": "breakfast",
+   "who": [
+    "penhallow"
+   ],
+   "seen": "Head and shoulders, seated a little back from the table with his chin down, the stern light raking across the creases of his face from the left. Stolid and patient, looking at us from under his brows, a man who has been asked for his opinion and has it ready.",
+   "size": "2048x1152"
+  },
+  "breakfast-penhallow-dividers": {
+   "title": "Mr Penhallow measures it off",
+   "place": "breakfast",
+   "who": [
+    "penhallow"
+   ],
+   "seen": "From a little above and to one side: his grey head bent over the chart, his face three-quarters in the window light, lips moving over a sum; the points of the dividers stand on the paper in front of him. Absorbed. His hands are below the picture.",
+   "size": "2048x1152"
+  },
+  "breakfast-penhallow-doubtful": {
+   "title": "The master, pensive but not afraid",
+   "place": "breakfast",
+   "who": [
+    "penhallow"
+   ],
+   "seen": "Head and shoulders, seated a little back from the table with his chin down, the stern light raking across the creases of his face from the left. Pensive but not afraid: head tilted, one eye narrower than the other, the mouth drawn down at one side. He is thinking of how she would get out again.",
+   "size": "2048x1152"
+  },
+  "breakfast-penhallow-weather": {
+   "title": "The master looks at the weather",
+   "place": "breakfast",
+   "who": [
+    "penhallow"
+   ],
+   "seen": "Profile, close: he has turned his head to the stern windows to look at the sky, spray still bright on his shoulders and in his whiskers, grey light full on the face. Grim and quite easy: it is only weather.",
+   "size": "2048x1152"
+  },
+  "breakfast-lisle-eager": {
+   "title": "Mr Lisle wants to go",
+   "place": "breakfast",
+   "who": [
+    "lisle"
+   ],
+   "seen": "Head and shoulders, leaning so far over the table that he is nearer to us than anybody else, the stern light full on his fair hair. Eager: chin up, lips parted, eyes bright, on the point of offering himself. His plate has not been touched.",
+   "size": "2048x1152"
+  },
+  "breakfast-lisle-telling": {
+   "title": "Mr Lisle tells what he heard",
+   "place": "breakfast",
+   "who": [
+    "lisle"
+   ],
+   "seen": "Head and shoulders, leaning so far over the table that he is nearer to us than anybody else, the stern light full on his fair hair. Telling something carefully and exactly, eyes a little to one side as he remembers the words he was given; older for the moment than twenty-two.",
+   "size": "2048x1152"
+  },
+  "breakfast-lisle-stubborn": {
+   "title": "Mr Lisle does not agree",
+   "place": "breakfast",
+   "who": [
+    "lisle"
+   ],
+   "seen": "Head and shoulders, sat back against the bulkhead for once, chin down, the lower lip out, looking at us from under light brows. Polite and entirely unconvinced.",
+   "size": "2048x1152"
+  },
+  "breakfast-lisle-crestfallen": {
+   "title": "Mr Lisle was wrong",
+   "place": "breakfast",
+   "who": [
+    "lisle"
+   ],
+   "seen": "Close, the head bent and turned from the window so that the light catches only the cheek and the ear, which are red. He is looking into his cup. Ashamed, and meaning to do better.",
+   "size": "2048x1152"
+  },
+  "breakfast-renouf-plain": {
+   "title": "Renouf, the pilot",
+   "place": "breakfast",
+   "who": [
+    "renouf"
+   ],
+   "seen": "Head and shoulders, square in the picture and filling it, arms folded out of sight under the table's edge, the lamp warm on his red-brown cheek and the grey window behind his ear. Placid, chewing, eyes half shut; he is watching the captain and not the chart.",
+   "size": "2048x1152"
+  },
+  "breakfast-renouf-remembering": {
+   "title": "Renouf remembers the place",
+   "place": "breakfast",
+   "who": [
+    "renouf"
+   ],
+   "seen": "Three-quarters, his head turned to the lamp and tipped back, eyes on the beams overhead: he is seeing a harbour as it looks from inside, at night, twenty years ago. Slow, private, not unhappy.",
+   "size": "2048x1152"
+  },
+  "breakfast-renouf-amused": {
+   "title": "Renouf is amused",
+   "place": "breakfast",
+   "who": [
+    "renouf"
+   ],
+   "seen": "Head and shoulders, square in the picture and filling it, arms folded out of sight under the table's edge, the lamp warm on his red-brown cheek and the grey window behind his ear. The small eyes have nearly disappeared and one cheek is creased: these gentlemen have said something that every child in Gorey knows.",
+   "size": "2048x1152"
+  },
+  "breakfast-rennie-plain": {
+   "title": "Mr Rennie, the surgeon",
+   "place": "breakfast",
+   "who": [
+    "rennie"
+   ],
+   "seen": "Head and shoulders, very upright at the corner of the table nearest the door, as if to be able to leave, the grey light flat on his long face and two small windows shining in the spectacles on his forehead. Dry and exact, one sandy eyebrow raised, waiting for the sailors to finish.",
+   "size": "2048x1152"
+  },
+  "breakfast-rennie-grave": {
+   "title": "Mr Rennie gives his list",
+   "place": "breakfast",
+   "who": [
+    "rennie"
+   ],
+   "seen": "Head and shoulders, very upright at the corner of the table nearest the door, as if to be able to leave, the grey light flat on his long face and two small windows shining in the spectacles on his forehead. Grave: his eyes on us and quite steady. He has been up all night, and he is giving a number.",
+   "size": "2048x1152"
   }
  }
 }

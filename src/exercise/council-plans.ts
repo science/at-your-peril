@@ -114,7 +114,7 @@ export function proposals(week: Week, company: Company, facts: readonly CouncilF
   return out.slice(0, 3);
 }
 
-export type Against = "no-landing" | "lee-shore" | "near-the-cove" | "awake" | "late" | "hurt" | "long-way" | "prize-crew" | "forbidden" | "wakes-them" | "nobody-looked" | "only-paint" | "a-day-lost" | "cable" | "men-on-a-beach" | "for-nothing";
+export type Against = "no-landing" | "lee-shore" | "near-the-cove" | "awake" | "late" | "hurt" | "long-way" | "prize-crew" | "forbidden" | "wakes-them" | "shoal-water" | "nobody-looked" | "only-paint" | "a-day-lost" | "cable" | "men-on-a-beach" | "for-nothing";
 export interface Objection { sitter: Sitter; why: Against }
 
 /** What may be said against a thing, the weightiest first, each by a man whose matter it is; never by him who proposed it. */
@@ -132,6 +132,7 @@ export function objections(week: Week, company: Company, aim: Choice, by: Plan["
   say("long-way", !!d && passageHours(week.station, d, w) > 6, "master", "order");
   say("prize-crew", aim.kind === "take", "order", "master");
   say("wakes-them", aim.kind === "look", "order", "pilot", "master");
+  say("shoal-water", (aim.kind === "look" || aim.kind === "raid") && d !== "frehel" && d !== "saint-cast", "master", "order");
   say("nobody-looked", aim.kind === "raid" && facts.some((f) => f.id === "unseen" && f.about === d), "pilot", "french");
   say("only-paint", aim.kind === "show", "french", "order", "pilot");
   say("cable", aim.kind === "anchorage", "order", "pilot");
