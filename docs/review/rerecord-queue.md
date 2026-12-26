@@ -1593,3 +1593,5 @@ and `rake` in `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until th
 
 **T225 (2026-12-25).** New wordings read by the lexicon, to be taught to Jev: "tell them tomorrow night", "show two lights", "not tonight, tell them tomorrow" (`TELL_TOMORROW`); "can we send the cutter out?", "is it safe for the boat?"
 (`BOAT_OUT`); "what should we do now?"; "can we see the light from here?".
+
+**The patrol lugger (2026-12-26), a prototype level, not in the career.** New wordings of `show-light` read by the lexicon, to be taught to Jev only if the lugger joins mission 2: "show three lights", "warn the boat", "tell the boat to lie close" (three: danger, lie close), "show one light to the boat" (one). No new intent.

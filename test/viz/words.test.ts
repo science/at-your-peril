@@ -156,3 +156,9 @@ describe("a struck vessel's own boat in the god view (T168)", () => {
     expect(herBoatText({ name: "the Furet's boat", stage: "pulling across", going: "oars" })).toBe("the Furet's boat: pulling across, under oars");
   });
 });
+
+describe("the patrol lugger in the god view (the-patrol-lugger.md)", () => {
+  it("what her commander is about, under her name", () => {
+    expect(vesselLines({ name: "Courlis", patrol: "going to look at a light; lit" }).map((l) => l.text)).toEqual(["Courlis", "going to look at a light; lit"]);
+  });
+});

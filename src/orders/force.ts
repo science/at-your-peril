@@ -19,7 +19,7 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { airClarity, USUAL_VISIBILITY } from "../weather/visibility.ts";
 import { GUN_KINDS, type GunSpec } from "../ship/guns.ts";
 import { seeing, vesselTarget } from "./clarity.ts";
-import { knownOf } from "./known.ts";
+import { knownOf, toldByNight } from "./known.ts";
 import { canMakeOut, kindWord, rigWord, stageWords, type Detail } from "./stages.ts";
 import { supposedWords } from "./character.ts";
 import type { Vessel, World } from "./world.ts";
@@ -40,6 +40,7 @@ const MEN_OF_WAR = new Set(["frigate", "brig-sloop", "gun-brig"]);
 export function forceWords(world: World, me: Vessel, target: Vessel): string | null {
   const cls = target.cls;
   if (cls.boat) return null;
+  if (toldByNight(world, target.id)) return "That's as much as I can make of her in the dark.";
   const made = knownOf(me, target.id)?.made;
   const sees = (d: Detail) => (["deck", "masthead"] as const).some((p) => canMakeOut(world, me, p, target, d));
   if (made?.rig === undefined && !sees("rig")) return null;

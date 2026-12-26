@@ -1288,6 +1288,37 @@ ${more("lead.md")}`,
     examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "get a cast of the deep-sea lead", "what water have we?", "when is high water?", "how is the tide setting?", "what is the bottom here?", "are we aground?", "when will she float?", "what does she draw?", "take soundings of the water"] },
   },
   {
+    id: "patrol", title: "The patrol lugger", aliases: ["lugger patrol", "landing-patrol", "night patrol"],
+    summary: "a prototype: the landing with an armed lugger beating along the shore by night",
+    guide: "patrol.md",
+    body: `THE PATROL LUGGER
+
+npm start landing-patrol   a prototype, started by name. The Pelican at an anchor off the cove at
+seven in the evening, dark, the passengers aboard; and an armed lugger that keeps the shore, her two
+lights showing. Land the passengers, get the boat back, and be seen by nobody. Your career has
+nothing of it.
+
+She sees what anyone sees by night: a ship at four or five cables with the land behind her, at
+six with the open sea behind her, further with sail set, and a light for miles. When she sees
+something she goes to look. A ship made out, she puts out her own lights, heaves to three cables
+off and shows the private signal of the night, which you have not got.
+  show two lights           any answer brings her within hail; none, and she gives the alarm
+  hail her in French        whoever speaks it best answers. The count may satisfy her; Mr Rennie
+                            seldom will
+The alarm is a gun, a blue light and two rockets. The friends go home, and the soldiers come down.
+
+Your boat will look for you where she left you. She has a code of lights with you:
+  show three lights         danger, lie close: she stays on the beach, or lies still where she is
+                            (or warn the boat)
+  show one light            come off; and here we are, if she is looking for you
+The lugger may see a light shown toward the shore too, if she is that way.
+
+  darken ship, show lights  a light will draw the lugger to you, if that is what you want
+  slip the cable            away in a minute; to weigh takes the best part of an hour
+${more("patrol.md")}`,
+    examples: { orders: ["show three lights", "warn the boat", "show one light", "slip the cable", "darken ship", "show lights"] },
+  },
+  {
     id: "week", title: "The week before the pickup", aliases: ["the-week", "morning", "offing", "temptations", "council", "breakfast"],
     summary: "six days on the coast between the landing and the pickup: a choice each morning",
     guide: "the-week.md",

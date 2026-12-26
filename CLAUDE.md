@@ -208,6 +208,8 @@ entry there, and here change only the line it changes.
   an officer to a group, the colours nailed, his example), built (ce); K4 the enemy's nerve (4b) built: the French
   crews' nerve from their drawn crews, a French captain counting men gone below as men lost (`strike.ts`), her people
   seen leaving the guns, boarders who will not cross.
+- **A prototype, 2026-12-26, the patrol lugger** (`the-patrol-lugger.md`): `npm start landing-patrol`, by name only: the landing with an armed
+  lugger beating along the shore by night. Not in the career; the user decides.
 - **Built 2026-12-22, the new naval view, by request only** (`the-naval-view.md`, T183, T194; the user: "can go to main"): the deck page drawn anew at
   `/deck/?view=new` (`&quality=low` for a weaker card; `tools/deck/src/fine/`): sky, sea, ship, people, smoke, harm and sound. The page's alone, nothing in the game changes;
   today's view is the default until the user says otherwise. `stepMan` in `figures.ts` is shared by both views.

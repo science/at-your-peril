@@ -56,6 +56,7 @@ import { struckState } from "./struck-known.ts";
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
 import { MUFFLED, stepLanding, type Landing } from "./landing.ts";
+import { boatByNight, type BoatNight } from "./patrol-boat.ts";
 import { stepLayingOut, type LayingOut } from "./laying-out.ts";
 import { clearTo } from "./clear-water.ts";
 import { SHOVE_MOST } from "./ground.ts";
@@ -189,6 +190,8 @@ export interface BoatOfficer extends Clearing {
   layingOut?: LayingOut;
   /** Landing people on a beach or taking them off (landing.ts, duty "landing"). */
   landing?: Landing;
+  /** What he has in his head of a night with a patrol about (patrol-boat.ts). */
+  night?: BoatNight;
   /** Her oars muffled: pulling a tenth slower, and quietly (landing.ts). */
   muffled?: boolean;
 }
@@ -1234,6 +1237,8 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   if (o.wrecked !== undefined) return []; // lost on the ground (NB15)
   const said = o.say.splice(0);
   const me = ours(world);
+  // A night with a patrol lugger about (patrol-boat.ts): lying close out of her way, or looking for the ship where he left her.
+  if (world.patrol && (o.duty === "landing" || o.duty === "returning") && !o.signalled && boatByNight(world, boat, o, said)) return said;
   // Landing people on a beach or taking them off (night-and-boats.md, model 7): the errand is hers alone.
   if (o.duty === "landing") { said.push(...stepLanding(world, boat, o)); return said; }
   // Laying out an anchor (Decided here 23): her errand alone, swamped or not (laying-out.ts).

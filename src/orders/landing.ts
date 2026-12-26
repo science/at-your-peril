@@ -83,6 +83,8 @@ export interface Landing {
   left?: true;
   /** Waiting: the party came down again and she has run in for it: taking it off now, the errand still a landing. */
   broughtOff?: true;
+  /** The coast roused by the patrol lugger with the party still in the boat: she brings it back (patrol-boat.ts). */
+  alarmed?: true;
   /** She could not take the ground, and lay at the water's edge held on her oars while the party went over (NB19). */
   afloat?: true;
 }
@@ -533,7 +535,7 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
     data: {
       boat: boatId, name: boatName(ours(world).cls, boatId), officer: boatOfficerName(ours(world).cls, boatId),
       how: l.how, count: party?.count ?? 0, party: party?.name ?? "", done: !!l.done, surf: l.surf ?? 0,
-      ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.capsized ? { capsized: true } : {}),
+      ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.capsized ? { capsized: true } : {}), ...(l.alarmed ? { alarmed: true } : {}),
       ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}), ...(l.afloat ? { afloat: true } : {}),
       ...(l.how === "land" && l.done && !l.broughtOff && party?.met !== undefined ? { met: party.met } : {}),
       ...(l.how === "land" && l.done && l.party === world.service?.party && world.service.beach ? { beach: world.service.beach } : {}),
@@ -621,7 +623,7 @@ export function watchService(world: World): Said[] {
   }
   if (party?.where === "ashore" && party.place === sv.place && !out) {
     sv.ended = "landed";
-    return [{ type: "ServiceEnded", significance: 2, data: { how: "landed", party: party.name, ...(party.met !== undefined ? { met: party.met } : {}), ...(world.sky?.dark && ours(world).lights !== "darkened" ? { lit: true } : {}) } }];
+    return [{ type: "ServiceEnded", significance: 2, data: { how: "landed", party: party.name, ...(world.patrol?.roused ? { roused: true, overtaken: !!world.patrol.landed?.overtaken } : {}), ...(party.met !== undefined ? { met: party.met } : {}), ...(world.sky?.dark && ours(world).lights !== "darkened" ? { lit: true } : {}) } }];
   }
   if (sv.dark && world.sky && !world.sky.dark) {
     // Ashore, with the boat not back (T87): not "still aboard".

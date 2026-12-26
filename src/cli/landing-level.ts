@@ -75,7 +75,7 @@ export function offshoreHeading(windFrom: number, seaward: number): number {
  * The places the orders name (T93), the marks a departure may be taken from: the cove, and the two rocky points at
  * its mouth, each at its end, where it meets its reef (the fixture bay's points).
  */
-const COVE_PLACES = [
+export const COVE_PLACES = [
   { id: COVE.id, name: COVE.name, x: COVE.x, y: COVE.y },
   { id: "west-point", name: "the west point", x: FIXTURE_POINTS.west.x, y: FIXTURE_POINTS.west.to },
   { id: "east-point", name: "the east point", x: FIXTURE_POINTS.east.x, y: FIXTURE_POINTS.east.to },

@@ -17,6 +17,21 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+- **Built 2026-12-26 (the patrol lugger, a prototype; `the-patrol-lugger.md`):** the level `landing-patrol`, started by name; not in the
+  menu, not in the career. Everything is behind `World.patrol` and `World.closeSight`, which only that level sets: with neither, nothing
+  is changed (golden check).
+  **Close sight.** `src/orders/night-sight.ts`: by night the land behind a dark ship hides her, bare poles and lying still show less, and the
+  land shuts in a light; hooked into `clarity.ts` by `Target.night`. Its shares are ESTIMATES.
+  **His mind.** `src/orders/patrol.ts`, a commander of kind `patrol` (`commandPatrol` from `commander.ts`), who works from his own ship's book;
+  `patrolDoing` names his phase for the god view (`ShipFrame.patrol`).
+  **Our side.** `patrol-boat.ts`: the boat's officer by night (`BoatOfficer.night`, before his errand's own step), the friends covering their light
+  (`Lantern.hushed`), the code of three lights and one, the answer to a hail. `patrol-watch.ts`: what our watch makes of her, `World.patrol.watch`.
+  `patrol-aims.ts`: the level's reminders. Every line is one event, `NightPatrol`, its words in `src/present/patrol-words.ts`.
+  In that level the book's own Sighted, SightedAgain and LostToSight are not told of her or our boats (`toldByNight`, `known.ts`).
+  **Measured** by `npx tsx scripts/patrol-plans.ts [plan...] [--seeds 1-24] [-v]`, 10 to 60 seconds a night.
+  **Found:** a boat goes back to where she left the ship only in this level; elsewhere she still knows where the ship has gone. In
+  `play.ts move`, "next" given as an order runs on twice, and a call for orders between the two runs is passed over: give the orders alone.
+  Tests: `test/orders/night-sight.test.ts`, `patrol.test.ts`, `test/cli/patrol-demo.test.ts`.
 - **Built 2026-12-25 (orders at anchor, T223):**
   **The question.** `questionAtAnchor` (`src/orders/officers.ts`) asks of every order in `SAILS_HER` and of a plan of sail, each time,
   even if "riding-sail" was silenced; `AnchorState.sailAsked` is gone. `ridingSailWords` (`src/present/text.ts`) words it from the

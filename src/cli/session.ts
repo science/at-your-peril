@@ -19,7 +19,7 @@ import { acceptYawBeyond } from "../orders/yaw-fire.ts";
 import { raidEndWords, raidLetter } from "../present/raid-words.ts";
 import { councilAnswer } from "./raid-deck.ts";
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
-import { knownOf, nameOf, spokenName } from "../orders/known.ts";
+import { knownOf, nameOf, spokenName, toldByNight } from "../orders/known.ts";
 import { studyHer } from "../orders/study.ts";
 import { questionCannotWait } from "../orders/stops.ts";
 import { directionsFor, masterOnDepths, readDirections, sourceWords } from "../coast/directions.ts";
@@ -1609,7 +1609,7 @@ function studyCommand(s: Session, rest: string[]): string[] {
   const who = nameOf(world, k), kn = f.speedKn, speed = kn < 0.25 ? "lying still" : `steering ${compassName(f.course)}, ${halfWords(kn)} knot${kn === 1 ? "" : "s"}`;
   const harm = r.harmTooFar ? "too far to make out her harm" : f.harm;
   // Her force counted already (T147, 13): the glass shows the captain no less than his officers made out.
-  const her = world.ships.find((v) => v.id === id)!, counted = k.made?.force !== undefined ? `${stageWords(her.cls, "force")}, by her ports counted; ` : "";
+  const her = world.ships.find((v) => v.id === id)!, counted = k.made?.force !== undefined && !toldByNight(world, id) ? `${stageWords(her.cls, "force")}, by her ports counted; ` : "";
   const read = r.nameRead ? [`You read her name on her stern: ${who.startsWith("the ") ? who : `the ${who}`}.`] : [];
   return [...read, `Through the glass, ${who.startsWith("a ") ? who : `the ${who.replace(/^the /, "")}`}: ${speed}; ${f.sails ?? `${counted}too far to make out her sails`}${harm ? `; ${harm}` : ""}.`];
 }

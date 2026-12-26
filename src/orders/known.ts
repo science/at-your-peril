@@ -155,6 +155,9 @@ export function knownDue(world: World, dt: number): boolean {
   return Math.floor(world.t / KNOWN_EVERY) !== Math.floor((world.t - dt) / KNOWN_EVERY);
 }
 
+/** With the patrol lugger about, her lights and our boat come and go in the dark: the watch on them tells it (patrol-watch.ts). */
+export const toldByNight = (world: World, id: string): boolean => !!world.patrol && (id === world.patrol.id || isOurBoat(world, id));
+
 /** Bring `v`'s book up to date; the reports, for our ship. */
 export function keepKnown(world: World, v: Vessel): GameEvent[] {
   const book = bookOf(v), events: GameEvent[] = [], first = book.t === -Infinity, ours = isOurs(world, v);
@@ -178,7 +181,7 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
         if (!noticed) continue;
         k = book.list[target.id] = record(world, v, target, kind, noticed, false);
         if (ours) giveTag(book, k);
-        if (ours) events.push(sightedEvent(world, v, target, noticed));
+        if (ours && k.id !== world.patrol?.id) events.push(sightedEvent(world, v, target, noticed));
       }
     }
     // The bearing she is named by, held (T157).
@@ -199,7 +202,7 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
       if (moving) k.seen = motionOf(world, moving);
       const ship = !k.named ? world.ships.find((x) => x.id === k!.id) : undefined;
       // Her name read on her stern (T27, T156): by the glass when she shows it us, or close aboard from any side.
-      const how = ship && seen.deck > 0 ? nameReadable(world, v, ship) : null;
+      const how = ship && seen.deck > 0 && !toldByNight(world, k.id) ? nameReadable(world, v, ship) : null;
       if (how) {
         const was = nameOf(world, k);
         k.named = true;
@@ -253,13 +256,13 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
       if (k.lostAt !== undefined) {
         delete k.lostAt;
         k.again = world.t;
-        if (ours) events.push({ t: world.t, type: "SightedAgain", significance: 1, data: { id: k.id, kind: k.kind, by, rel: relative(v, target), name: nameOf(world, k) } });
+        if (ours && !toldByNight(world, k.id)) events.push({ t: world.t, type: "SightedAgain", significance: 1, data: { id: k.id, kind: k.kind, by, rel: relative(v, target), name: nameOf(world, k) } });
       }
     } else if (was && k.lostAt === undefined) {
       const hid = hiddenBy(world, v, target);
       if (hid) {
         k.lostAt = world.t;
-        if (ours) events.push({ t: world.t, type: "LostToSight", significance: 1, data: { id: k.id, kind: k.kind, ...(hid === "dark" ? { dark: true } : { fog: true }), name: nameOf(world, k) } });
+        if (ours && !toldByNight(world, k.id)) events.push({ t: world.t, type: "LostToSight", significance: 1, data: { id: k.id, kind: k.kind, ...(hid === "dark" ? { dark: true } : { fog: true }), name: nameOf(world, k) } });
       }
     }
   }

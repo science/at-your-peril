@@ -138,6 +138,8 @@ function threatChecks(world: World, v: Vessel): Seen[] {
   const out: Seen[] = [];
   // Not in a blow of force 7 or more (anchoring.md, Decided here 25): no seaman slips to go out to an enemy on a lee
   // shore in a gale. The matter is the enemy: declined, he does not ask again because another anchor is the one down.
+  // With the patrol lugger about, lying quiet is as good a choice: the watch on her speaks of it (patrol-watch.ts).
+  if (world.patrol) return out;
   const enemy = toKnots(world.wind.meanSpeed) < SLIP_WIND_KN ? enemiesInSight(world, v, { madeOut: true })[0] : undefined;
   if (enemy) out.push(noticed("slip-offered", { due: world.t, facts: {}, matter: enemy.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "slip", anchor: down.id } } }));
   const b = down.spring || seaRisk(toKnots(world.wind.meanSpeed)) ? undefined : (world.batteries ?? []).find((x) => canServe(x) && Math.hypot(x.x - v.ship.x, x.y - v.ship.y) <= BATTERY_REACH && batteryBears(x, v.ship));

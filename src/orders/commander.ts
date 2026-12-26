@@ -23,10 +23,11 @@ import type { Env } from "../sailing/step.ts";
 import { boatOfficerOf, commandBoat, type BoatOfficer, type Said } from "./boat-officer.ts";
 import { commandShip, type Captain } from "./captain.ts";
 import { commandCoaster, type Coaster } from "./coaster.ts";
+import { commandPatrol, type Patrol } from "./patrol.ts";
 import type { Vessel, World } from "./world.ts";
 
-/** Whoever commands a ship that is not ours: a boat's officer, a ship's captain (captain.ts), or a coaster's master (coaster.ts). */
-export type Commander = BoatOfficer | Captain | Coaster;
+/** Whoever commands a ship that is not ours: a boat's officer, a ship's captain (captain.ts), a coaster's master (coaster.ts), or a night patrol's commander (patrol.ts). */
+export type Commander = BoatOfficer | Captain | Coaster | Patrol;
 
 /** One step of her commander's work, before she is stepped. What he says is for our captain (a boat's officer hails the ship). */
 export function command(world: World, v: Vessel, env: Env): Said[] {
@@ -36,6 +37,7 @@ export function command(world: World, v: Vessel, env: Env): Said[] {
     case "boat": return commandBoat(world, v, env);
     case "captain": return commandShip(world, v, env);
     case "coaster": commandCoaster(world, v); return [];
+    case "patrol": return commandPatrol(world, v);
   }
 }
 

@@ -56,6 +56,8 @@ import type { Visibility } from "../weather/visibility.ts";
 import { keepKnown, knownDue, type KnownBook } from "./known.ts";
 import { watchTheSky, type SkyWatch } from "./sky-watch.ts";
 import { watchLanterns, type Lantern } from "./lanterns.ts";
+import type { PatrolNight } from "./patrol.ts";
+import { stepPatrolNight } from "./patrol-watch.ts";
 import { watchTheLand, type LandWatch } from "./land-watch.ts";
 import { markSearched } from "./light-search.ts";
 import type { PilotAboard } from "./pilot-aboard.ts";
@@ -243,6 +245,8 @@ export interface World {
   lanterns?: Lantern[];
   /** Close sight by night (night-sight.ts): the land behind a dark ship hides her, furled sails show less, the land shuts in a light. Set by the patrol lugger's level alone. */
   closeSight?: true;
+  /** The patrol lugger's night (patrol.ts): what she, the friends ashore, our boat and our watch share of it. Her level alone. */
+  patrol?: PatrolNight;
   /** Places on the shore where boats land people (beach.ts; night-and-boats.md, model 7; T85 adds its own). */
   shorePlaces?: ShorePlace[];
   /** A raid on a battery (raid-ashore.ts, batteries.md model 8), and its ground: the climbs and the troops. */
@@ -781,6 +785,8 @@ export function stepWorld(world: World): GameEvent[] {
   if (!world.forecast) events.push(...watchTheSky(world));
   // The lantern signal from the shore: the flashes counted and the light reported (night-and-boats.md, model 5).
   if (!world.forecast && world.lanterns) events.push(...watchLanterns(world));
+  // A night with a patrol lugger about: the friends, and what our watch makes of her (the-patrol-lugger.md).
+  if (!world.forecast && world.patrol) events.push(...stepPatrolNight(world));
   // The land made out, and made out again after it was lost to sight (night-and-boats.md, NB12).
   if (!world.forecast && world.coast) events.push(...watchTheLand(world, DT));
   // The master's reckoning of her own position: the run by log and compass, and a fix at the turn of the glass.

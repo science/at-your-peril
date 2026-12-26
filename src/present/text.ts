@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { patrolWords } from "./patrol-words.ts";
 import { orderedDistanceWords } from "../orders/bearing-words.ts";
 import { PILOTS_MATTERS } from "../orders/findings.ts";
 import { pilotFixWords, pilotSetWords, pilotWords } from "./pilot-words.ts";
@@ -840,7 +841,10 @@ function eventWords(e: GameEvent, world: World): string | null {
     // The night orders (night-orders.ts): the officer of the watch sends down for the captain.
     case "CaptainCalled": return `My compliments, sir, and ${calledFor(d)}. Will you come on deck?`;
     case "BoatOverdue": return `The ${d.name} is overdue, sir. ${cap(String(d.officer))} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;
-    case "ServiceEnded": return d.how === "landed"
+    case "NightPatrol": return patrolWords(d);
+    case "ServiceEnded": return d.how === "landed" && d.roused
+      ? `${cap(String(d.party))} are ashore, sir, and the boat is back; but the coast is up${d.overtaken ? ", and I don't like their chances with soldiers on that beach" : ". They had a fair start of the soldiers"}.`
+      : d.how === "landed"
       ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: ${d.lit ? "landed, with our lights showing to all the coast" : "landed unseen"}${d.met === false ? ", but no one met them on the beach" : ""}.`
       : d.how === "boat-out" ? `Day's breaking, sir. ${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, but the boat is not back.`
       // The pickup (mission-2-joined.md, J5).
@@ -2215,6 +2219,7 @@ function landingWords(d: Record<string, unknown>): string {
   // Sent to take them off, she never had them: they are still ashore (the agent's UAT, 2026-12-19).
   // Capsized on the 28th (T170): everyone got out, the gold lost.
   if (d.capsized) return `${boat} She capsized in the surf: ${who} got everyone out and righted her, and has brought ${party} back, wet through, but the gold went to the bottom.`;
+  if (d.alarmed) return `${boat} ${who} saw the rockets, and brought ${party} off again: there were lanterns coming along the cliff.`;
   if (d.gaveUp) return `${boat} ${who} reports too much surf to land: ${surfWords(Number(d.surf))} on the beach. ${d.how === "land" ? `He has brought ${party} back.` : `He could not take ${party} off; they are still ashore.`}`;
   const how = d.broughtOff ? `${party} landed, and brought off again${all}` : d.how === "land" ? `${party} landed${all}` : `${party} taken off${all}`;
   const notes: string[] = [];

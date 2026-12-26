@@ -1020,6 +1020,8 @@ function boatChecks(world: World): Seen[] {
     const reads = bo.recalled !== undefined && inSight(world, me, boat) && legible(world, me, boat, GLASS).ok;
     // Neither officer asks while she lies to or stands away by our signal (T45): we stopped her to pass ahead of her.
     // Nor while the master stands her off a danger (the landing at seed 7: yes to each in turn, and she drifted ashore).
+    // By night with the patrol lugger about (patrol-watch.ts) nobody aboard knows she is coming off till she is seen.
+    if (world.patrol && !inSight(world, me, boat)) continue;
     if ((bo.duty === "returning" || reads) && !bo.standingOff && !bo.signalled && !lyingToForHer(world) && !standingOffDanger(me)) {
       out.push(noticed("boat-coming-back", { matter: `coming ${boat.id}`, due: (bo.recalled ?? bo.since) + COMING_BACK, facts: { name, ...heaveToSide(world) }, proposal: { kind: "heave-to" } }));
     }

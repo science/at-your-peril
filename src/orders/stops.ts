@@ -23,6 +23,8 @@ export function decidesNow(e: GameEvent): boolean {
   if (e.significance === 0) return false;
   if (DECIDE_NOW.has(e.type)) return true;
   const d = e.data ?? {};
+  // The patrol lugger (patrol-watch.ts): what of her he must decide on now.
+  if (e.type === "NightPatrol") return d.stop === true;
   // An order with an aim reached (a mark, a distance, a ship made for): what next is his to say. A settled order's
   // end (sail set, a tack done, a course steadied on) is routine, and told.
   if (e.type === "OrderCompleted") return !isRoutine(e);

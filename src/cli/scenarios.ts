@@ -1,4 +1,5 @@
 /** Scenario set-ups for the REPL and the demo. */
+import { patrolLevel } from "./patrol-level.ts";
 import type { CoveNight } from "../exercise/career.ts";
 import { BECALMED } from "../weather/beaufort.ts";
 import { raidDescribed, raidLevel, type RaidDay } from "./raid-level.ts";
@@ -128,6 +129,17 @@ export const SCENARIOS: Record<string, Scenario> = {
     // The night it is, of the four (T170), and by its moon.
     describeWorld: (w) => { const d = new Date(w.epoch!).getUTCDate(); return d === 6 ? SCENARIOS.pickup!.describe : SCENARIOS.pickup!.describe.replace("the 6th of December, a day before the half moon", `the ${d}th of December, ${d === 7 ? "the night of the half moon" : "the moon past her half"}`); },
     create: (seed?: number, o?: ScenarioOptions) => pickupLevel(seed ?? 1, pickupNightOf(o?.night), o?.pickup, o?.cove),
+  },
+  // The landing with a patrol lugger about (the-patrol-lugger.md): a prototype, started by name, so that no level's number moves.
+  "landing-patrol": {
+    title: "The landing with a patrol about: the ship's own night while her boat is in",
+    kind: "sailing",
+    hidden: true,
+    describe: "The landing, with a patrol about.\n"
+      + "HMS Pelican, 18, brig-sloop, at an anchor off the cove at seven in the evening, the 29th of November, no moon; darkened, her sails furled, "
+      + "the passengers aboard. An armed lugger keeps this shore by night. Land them, and be here, unseen, when the boat comes off. "
+      + "help patrol for the lugger and the lights.",
+    create: (seed?: number) => patrolLevel(seed ?? 1),
   },
   anchorage: {
     title: "The anchorage: to an anchor in a cove, and a gale",

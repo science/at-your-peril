@@ -6,7 +6,7 @@
 import { alertLine, byUrgency, type Alert } from "../../../src/present/alerts.ts";
 import type { AnchorFrame, ShipFrame } from "../../../src/inspect/frame.ts";
 
-type Words = Pick<ShipFrame, "name" | "tag" | "struck" | "colours" | "nation" | "convoy" | "prize" | "holding" | "going">;
+type Words = Pick<ShipFrame, "name" | "tag" | "struck" | "colours" | "nation" | "convoy" | "prize" | "holding" | "going" | "patrol">;
 const GOING: Record<NonNullable<ShipFrame["going"]>, string> = { sail: "under sail", oars: "under oars", lying: "lying on her oars" };
 
 /**
@@ -46,6 +46,8 @@ export function vesselLines(f: Partial<Words> & { name: string }): { text: strin
   }
   // A prize of ours: her prize master's orders (signalling-prizes.md).
   if (f.prize) lines.push({ text: f.prize.doing, color: FRIEND });
+  // The patrol lugger's commander (the-patrol-lugger.md).
+  if (f.patrol) lines.push({ text: f.patrol, color: ENEMY });
   // Her guns holding for a friend in the line (the-convoy-and-the-summons.md, 7).
   if (f.holding) lines.push({ text: `guns holding: ${f.holding.name} in the line`, color: HOLD });
   return lines;

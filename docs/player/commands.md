@@ -47,6 +47,7 @@ Type help <topic> for any of these:
   anchor     come to an anchor, veer and heave in, weigh, slip or cut, a spring, kedging off
   night      how far things are seen at night; ships' lights; darken ship; lantern signals
   lead       the leadsman in the chains, his calls, and what water she is in
+  patrol     a prototype: the landing with an armed lugger beating along the shore by night
   week       six days on the coast between the landing and the pickup: a choice each morning
   landing    a boat sent to land people on a beach or take them off; the surf and the tide
   cove       the landing level: finding the cove, and your officers' counsel on the surf
@@ -1335,6 +1336,38 @@ tide's lowest in two hours, more for his doubt of her place; with no such way he
 
 The Breton chart is old French: rocks out or left off, the sheet half a mile out. Trust the lead.
 More: docs/player/lead.md
+```
+
+## help patrol: The patrol lugger
+
+Also found by: lugger patrol, landing-patrol, night patrol. The guide's page: [The patrol lugger](patrol.md).
+
+```text
+THE PATROL LUGGER
+
+npm start landing-patrol   a prototype, started by name. The Pelican at an anchor off the cove at
+seven in the evening, dark, the passengers aboard; and an armed lugger that keeps the shore, her two
+lights showing. Land the passengers, get the boat back, and be seen by nobody. Your career has
+nothing of it.
+
+She sees what anyone sees by night: a ship at four or five cables with the land behind her, at
+six with the open sea behind her, further with sail set, and a light for miles. When she sees
+something she goes to look. A ship made out, she puts out her own lights, heaves to three cables
+off and shows the private signal of the night, which you have not got.
+  show two lights           any answer brings her within hail; none, and she gives the alarm
+  hail her in French        whoever speaks it best answers. The count may satisfy her; Mr Rennie
+                            seldom will
+The alarm is a gun, a blue light and two rockets. The friends go home, and the soldiers come down.
+
+Your boat will look for you where she left you. She has a code of lights with you:
+  show three lights         danger, lie close: she stays on the beach, or lies still where she is
+                            (or warn the boat)
+  show one light            come off; and here we are, if she is looking for you
+The lugger may see a light shown toward the shore too, if she is that way.
+
+  darken ship, show lights  a light will draw the lugger to you, if that is what you want
+  slip the cable            away in a minute; to weigh takes the best part of an hour
+More: docs/player/patrol.md
 ```
 
 ## help week: The week before the pickup

@@ -9,6 +9,7 @@ import type { Pt } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
 import { anchorageStep } from "./anchorage-aims.ts";
 import { landingStep } from "./landing-aims.ts";
+import { patrolStep } from "./patrol-aims.ts";
 import { pickupStep } from "./pickup-aims.ts";
 import { raidStep } from "./raid-aims.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
@@ -61,6 +62,7 @@ export interface LevelStep {
 const LEVEL_STEPS: Readonly<Record<string, (world: World) => LevelStep | null>> = {
   pickup: pickupStep,
   landing: landingStep,
+  "landing-patrol": patrolStep,
   anchorage: anchorageStep,
   raid: raidStep, "raid-night": raidStep,
 };

@@ -37,6 +37,8 @@ export interface Lantern {
   /** Whose friends show it (a ShoreParty's id), and when that party came ashore to them: then it is shown no more (T87). */
   party?: string;
   met?: number;
+  /** Covered by them till then (s), with an enemy's lights in sight (patrol-boat.ts). */
+  hushed?: number;
   /**
    * Our watch: the group being counted, the flashes seen in it, whether the light showed last step, the last count
    * reported, the true bearing it was seen on then (deg) and when (game time).
@@ -66,7 +68,7 @@ function groupAt(l: Lantern, t: number): { group: number; into: number } | null 
 /** Whether the lantern shows a light at game time `t`. Once answered, it begins no group after the answer. */
 export function lanternLit(l: Lantern, t: number): boolean {
   const g = groupAt(l, t);
-  if (!g) return false;
+  if (!g || (l.hushed !== undefined && t < l.hushed)) return false;
   const done = Math.min(l.answered ?? Infinity, l.met ?? Infinity);
   if (l.from + g.group * GROUP_EVERY > done) return false;
   const k = Math.floor(g.into / FLASH_GAP);
@@ -145,7 +147,8 @@ export function showLight(world: World, count: number): { shown: false } | { sho
     const more = l.answered !== undefined && l.met === undefined && count > (l.answer ?? 0);
     if (l.answered !== undefined && !more) continue;
     if (Math.abs(norm180(bearingFromUs(world, l) - aim)) > AIM_ARC) continue;
-    const seen = lightClarity(world, { x: l.x, y: l.y, eye: SHORE_EYE }, { x: me.x, y: me.y, range: LANTERN_RANGE, height: eye });
+    // By close sight (night-sight.ts) the land would shut in a man lower than his own lantern: he stands by it.
+    const seen = lightClarity(world, { x: l.x, y: l.y, eye: world.closeSight ? Math.max(SHORE_EYE, l.height) : SHORE_EYE }, { x: me.x, y: me.y, range: LANTERN_RANGE, height: eye });
     if (seen <= 0) continue;
     l.answered = world.t;
     l.answer = count;

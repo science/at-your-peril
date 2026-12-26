@@ -5766,7 +5766,9 @@
         "show one light towards the shore",
         "show a lantern to the beach",
         "show the answering light",
-        "make the answering light"
+        "make the answering light",
+        "show one light",
+        "show one light to the boat"
       ],
       "jev": [
         "give them one light back from the side, toward the beach"

@@ -5,6 +5,8 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { errandBoat } from "../orders/landing.ts";
+import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
 import { coloursExcused, escortsNotStruck, mayMakeForPort, summon } from "../orders/convoy.ts";
 import { takeDeparture } from "../orders/departure.ts";
@@ -1207,6 +1209,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   // A cheer is the nerve's rally only under --nerve at quarters; else the disguise's cheer, as to a friend (T147).
   if (order.kind === "rally" && order.how === "cheer" && !(world.nerve && ours(world).quarters)) return [orderDisguise(world, { kind: "disguise", how: "wave" })];
   if (order.kind === "rally") return [orderRally(world, order)];
+  if (order.kind === "disguise" && order.how === "hail-french" && world.patrol) return [nightHail(world)];
   if (order.kind === "disguise") return [orderDisguise(world, order)];
   if (order.kind === "sweeps") {
     const me = ours(world), said = orderSweeps(world, me, order.work);
@@ -1632,6 +1635,7 @@ function lightsAnswer(world: World, on: boolean): string {
   const me = ours(world);
   if (showsLights(me) === on) return on ? "Our lights are showing, sir." : "The ship is darkened, sir.";
   me.lights = on ? "shown" : "darkened";
+  if (on && world.patrol) answerInLights(world); // to her challenge, a light like any other
   return on ? "Show lights, aye aye, sir." : "Darken ship, aye aye, sir: every light out, and the binnacle screened.";
 }
 
@@ -1717,10 +1721,34 @@ function hauledUp(world: World, id: string): string | null {
 
 /** Answer the shore's lantern (night-and-boats.md, model 5): the signal midshipman shows lights toward where it was seen. */
 function showLightAnswer(world: World, count: number): string {
+  if (world.patrol) { const said = nightLight(world, count); if (said) return said; }
   const r = showLight(world, count);
   if (!r.shown) return "We've seen no light to answer, sir.";
   const n = numberWords(count);
   return `${n.charAt(0).toUpperCase()}${n.slice(1)} light${count === 1 ? "" : "s"} toward the shore, aye aye, sir${count === NOT_TONIGHT && world.service && world.service.how !== "take-off" ? ": not tonight, tomorrow" : ""}.${r.unseen ? ` ${unseenWords(r.unseen)}` : ""}`;
+}
+
+/**
+ * A light shown on a night with the patrol lugger about (the-patrol-lugger.md): in answer to her challenge; three, the
+ * boat to lie close; one, with the boat away, where we are. Null where it is the answer to the friends' light, as on any night.
+ */
+function nightLight(world: World, count: number): string | null {
+  const n = numberWords(count), lights = `${n.charAt(0).toUpperCase()}${n.slice(1)} light${count === 1 ? "" : "s"}`;
+  if (answerInLights(world)) return `${lights} toward the lugger, aye aye, sir. It's a guess, and I doubt it's the right one: she'll come and ask.`;
+  const away = !!errandBoat(world);
+  if (!away && count !== LIE_CLOSE) return null;
+  if (!warnBoat(world, count)) return "We've seen no light ashore to show it toward, sir.";
+  if (!away) return `${lights} toward the shore, aye aye, sir, but the boat's here with us.`;
+  return count === LIE_CLOSE ? `${lights} toward the shore, aye aye, sir: danger, lie close.` : count === 1 ? "One light toward the shore, aye aye, sir. If they see it, they'll know where we lie." : `${lights} toward the shore, aye aye, sir, though the boat has no meaning for it.`;
+}
+
+/** The lugger's hail answered in French by whoever aboard speaks it best. */
+function nightHail(world: World): string {
+  const r = answerHail(world);
+  if (r === "not hailed") return "There's no one hailing us, sir.";
+  if (r === "not within hail") return "She's not within hail, sir: it's a light she wants.";
+  if (r === "none") return "None of us has the French for it, sir, with Mr Lisle away in the boat.";
+  return r.how === "fluent" ? `Aye aye, sir. ${r.who} answers her: the brig Deux Frères, of Saint-Malo, with flour for Brest, waiting for the tide.` : `Aye aye, sir. ${r.who} answers her, in such French as he has: a brig of Saint-Malo, waiting for the tide.`;
 }
 
 function chasersAnswer(world: World, port: "bow" | "stern" | "back"): string {

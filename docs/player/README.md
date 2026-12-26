@@ -67,13 +67,14 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
    taking a battery from the land side.
 29. [The week before the pickup](the-week.md): six days on the coast, a choice each morning, and
    what the French come to know.
-30. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-31. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-32. [Words aboard](words-aboard.md): an order in a landsman's word is carried out, and answered in
+30. [The patrol lugger](patrol.md): a prototype level, the landing with an armed lugger about.
+31. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+32. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+33. [Words aboard](words-aboard.md): an order in a landsman's word is carried out, and answered in
    the sea's.
-33. [The people's nerve in action](nerve.md): with `--nerve`, gun crews flagging and breaking under
+34. [The people's nerve in action](nerve.md): with `--nerve`, gun crews flagging and breaking under
    fire, the first lieutenant's word of it, and "how are the people?".
-34. [Command reference](commands.md): the in-game help, every topic, word for word.
+35. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

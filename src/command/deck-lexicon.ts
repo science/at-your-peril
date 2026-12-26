@@ -642,8 +642,12 @@ const TELL_TOMORROW = [
   new RegExp(`^(?:signal|tell|flash|show|let|warn|answer)(?: to)?(?: (?:them|friends|our friends|shore|beach))?(?: know)?(?: that)?(?: (?:we|it)(?: ?'?ll| ?will| ?'?re| are| ?'?s| is)?(?: be)?(?: (?:come|coming|back|again|try|return))*)? ${TOMORROW_NIGHT}(?: (?:not tonight|tomorrow(?: night)?))?$`),
   /^(?:make|show|give)(?: them)? (?:the )?(?:signal|lights?|code) for (?:tomorrow(?: night)?|next night|another night)$/,
 ];
+/** Three lights, in the words of what they say to the boat: "warn the boat", "tell the boat to lie close". */
+const LIE_CLOSE = /^warn (?:the )?(?:boat|cutter|mr lisle)(?: (?:to )?(?:lie close|stay (?:there|ashore|where (?:she|he) is)|of (?:the )?lugger))?$|^(?:tell|signal)(?: to)? (?:the )?(?:boat|cutter|mr lisle) (?:to )?(?:lie close|there's danger|danger)$/;
 const SHOW_LIGHT = [
   /^(?:show|give|make|flash)(?: them)? (two|2)(?: lights?| lanterns?| flashes)?$/,
+  // The boat's code with the patrol lugger about (the-patrol-lugger.md): three, danger, lie close; one, come off.
+  /^(?:show|give|make|flash)(?: them| him| boat| cutter)? (one|two|three|1|2|3) (?:lights?|lanterns?|flashes)(?: (?:to|toward|towards) (?:the )?(?:boat|cutter|lugger|shore|beach|cove))?$/,
   /^answer (?:the |that |their |his )?(?:light|lantern|shore|flashes)(?: (?:with|by) (?:a |an |one |two |three |four |1 |2 |3 |4 )?(?:single )?(?:lights?|lanterns?))?$/,
   /^answer (?:it |them |him |the signal |that signal )?(?:with|by) (a|an|one|two|three|four|1|2|3|4|single) (?:single )?(?:lights?|lanterns?)$/,
   /^show (a|an|one|two|three|four|1|2|3|4|single) (?:single )?(?:lights?|lanterns?) (?:toward|towards|to) (?:the )?(?:shore|land|beach|light)$/,
@@ -655,6 +659,7 @@ const SHOW_LIGHT = [
 
 function readShowLight(said: string): DeckIntent | null {
   if (TELL_TOMORROW.some((f) => f.test(said))) return { kind: "show-light", count: 2 };
+  if (LIE_CLOSE.test(said)) return { kind: "show-light", count: 3 };
   for (const f of SHOW_LIGHT) {
     const m = f.exec(said);
     if (!m) continue;

@@ -3,6 +3,13 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-26 (the patrol lugger, a prototype; `the-patrol-lugger.md`)
+
+- **A level of its own, and nothing in the career, until the user has played it** (the brief): what it changes is behind two fields of the world that only it sets.
+- **The lugger's commander is not tuned.** His beat, his search and what he can see were set from what a seaman would do and by the rule of sight, before anything was measured, and were left when the figures came out against the captain.
+- **The boat looks for the ship where she left her** (decided here). It is what makes standing off cost something; today's landing lets her know by herself.
+- **No new intent.** The code to the boat is `show-light` with a count, and the answer to the lugger is `show-light` and the hail that was there already.
+
 ## 2026-12-25, night (why development is slow: the user's question)
 
 - **The queue was slower than the tests.** Over the last 40 landings a round of the suite took 8 minutes at the median, and the wait from one verdict to the next round 33: the runner held a batch for up to 30 minutes in the hope of three
