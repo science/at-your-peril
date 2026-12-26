@@ -18,7 +18,7 @@ import { pull, type BoatOfficer } from "./boat-officer.ts";
 import { boatVessel } from "./boats.ts";
 import { lanternOf, NOISE_HEARD, rouse, signalSeen, type CliffSand } from "./cliff.ts";
 import { errandBoat, PER_HEAD, PULL_PLAIN } from "./landing.ts";
-import { fetching } from "./cliff-pickup.ts";
+import { fetching, sentryBy } from "./cliff-pickup.ts";
 import { lastSeenLantern } from "./lanterns.ts";
 import { DT, ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
@@ -54,7 +54,7 @@ export function boatOnCliffNight(world: World, boat: Vessel, o: BoatOfficer): bo
   const lantern = n.parties.some((p) => { const f = lanternOf(world, p); return f && dist(p, s) < NEAR_HIM && lightClarity(world, eye, f) > 0; });
   if (n.parties.some((p) => p.sawBoat)) callOff(world, b, "seen");
   else if (n.parties.some((p) => p.doing === "down" && dist(p, s) < (p.dark ? MEN_SEEN : 4 * MEN_SEEN))) callOff(world, b, "coming");
-  if (lantern || b.warned !== undefined) { b.close ??= { since: world.t, last: world.t }; b.close.last = world.t; }
+  if (lantern || b.warned !== undefined || (n.pickup && sentryBy(world, s))) { b.close ??= { since: world.t, last: world.t }; b.close.last = world.t; }
   else if (b.close && world.t - b.close.last > PAST) delete b.close;
   if (n.pickup) return fetching(world, boat, o, b, onSand);
   if (b.off !== undefined) return comeOff(world, boat, o, b, onSand);

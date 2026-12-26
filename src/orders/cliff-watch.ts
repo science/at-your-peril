@@ -11,7 +11,7 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
 import { eyeOf, lightClarity, POSTS } from "./clarity.ts";
 import { clearAt, offTheSand, groundAt, HAND_LANTERN, lanternOf, PACE, stepParties, WAY_DOWN, type CliffParty } from "./cliff.ts";
-import { boatHome, downTheSand, fireOf, stepPickup, stepPickupWatch, type PickupNight } from "./cliff-pickup.ts";
+import { beachSentry, boatHome, downTheSand, fireOf, stepPickup, stepPickupWatch, type PickupNight } from "./cliff-pickup.ts";
 import { lastSeenLantern } from "./lanterns.ts";
 import { flashSeen, pullTo, stepDecoy, working } from "./cliff-boat.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
@@ -283,11 +283,12 @@ export function cliffLights(world: World): { x: number; y: number; height: numbe
 }
 /** For the god view: where each party is, its lantern filled while it shows, and the jolly boat when she is away. */
 export function cliffMarks(world: World): { id: string; name: string; x: number; y: number; lit: boolean; answered: boolean }[] {
-  const n = world.cliff!;
+  const n = world.cliff!, sentry = beachSentry(world);
   return [
     ...n.parties.filter((p) => p.doing !== "gone").map((p) => ({ id: p.id, name: `${{ round: "the round", officer: "an officer's round", company: "a company" }[p.kind]}, ${p.men} men, ${p.doing}`, x: p.x, y: p.y, lit: lanternOf(world, p) !== null, answered: false })),
     ...(n.pickup ? [{ id: "waiting", name: `${n.pickup.people.doing}: ${world.shoreParties?.[0]?.count ?? 0} to be fetched`, x: n.pickup.people.x, y: n.pickup.people.y, lit: false, answered: false }] : []),
     ...(n.pickup?.picket ? [{ id: "picket", name: `a picket of ${n.pickup.picket.men}`, x: n.pickup.picket.x, y: n.pickup.picket.y, lit: fireOf(world) !== null, answered: false }] : []),
+    ...(sentry ? [{ id: "beach-sentry", name: "the picket's sentry", x: sentry.x, y: sentry.y, lit: false, answered: false }] : []),
     ...(n.decoy.stage === "alongside" ? [] : [{ id: "jolly-boat", name: `the jolly boat, ${n.decoy.stage}`, x: n.decoy.x, y: n.decoy.y, lit: n.decoy.stage === "noise", answered: false }]),
   ];
 }

@@ -6,7 +6,8 @@ import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { lightToShore } from "../../src/orders/cliff-boat.ts";
 import { PACE, WEST_POST, type CliffParty } from "../../src/orders/cliff.ts";
 import { nextStepAdvice } from "../../src/present/advice.ts";
-import { fireOf, ROCKS } from "../../src/orders/cliff-pickup.ts";
+import { tideHeight } from "../../src/coast/coast.ts";
+import { beachSentry, beatAt, fireOf, ROCKS } from "../../src/orders/cliff-pickup.ts";
 import { coveWatch, UNEASY } from "../../src/orders/cove-watch.ts";
 import { errandBoat } from "../../src/orders/landing.ts";
 import { levelStep } from "../../src/orders/level-orders.ts";
@@ -72,7 +73,7 @@ describe("the watch at the cove, from the week's alarm", () => {
 describe("the people hidden at the cove", () => {
   it("show no light while men are awake at a fire at the head of the beach, and the ship sees the fire", () => {
     const w = alone();
-    w.cliff!.pickup!.picket = { x: -170, y: -690, men: 12, fireOut: w.t + 5400 };
+    w.cliff!.pickup!.picket = { x: -170, y: -690, men: 12, fireOut: w.t + 5400, beat: 0 };
     const events = run(w, seen, 5);
     expect(told(events)).toEqual(expect.arrayContaining(["fire", "fire-out"]));
     expect(seen(w)).toBe(true);
@@ -81,7 +82,7 @@ describe("the people hidden at the cove", () => {
   });
   it("are not said by the first lieutenant to be hindered by soldiers he cannot see", () => {
     const w = alone();
-    w.cliff!.pickup!.picket = { x: -170, y: -690, men: 12, fireOut: w.t + 5400 };
+    w.cliff!.pickup!.picket = { x: -170, y: -690, men: 12, fireOut: w.t + 5400, beat: 0 };
     run(w, () => false, 1);
     expect(levelStep(w)!.remind).toMatch(/fire/);
     expect(levelStep(w)!.remind).not.toMatch(/picket|sergeant|twelve/);
@@ -127,6 +128,36 @@ describe("with the boat on the sand", () => {
     const events = run(w, (x) => x.service!.ended !== undefined, 4), report = events.find((e) => e.type === "LandingReported")!;
     expect(report.data!.lay).toBe(1);
     expect(describeEvent(report, w)).toMatch(/lay still/);
+  });
+});
+
+describe("the sentry at the water's edge", () => {
+  const picketed = (w: World) => { w.cliff!.pickup!.picket = { x: -170, y: -690, men: 12, fireOut: w.t - 3600, beat: 0 }; return w; };
+  it("walks all the sand of the cove and back, at the edge of the tide", () => {
+    const w = picketed(alone()), xs: number[] = [];
+    for (let i = 0; i < 8; i++) {
+      run(w, () => false, 1 / 6);
+      const s = beachSentry(w)!, edge = -50 * tideHeight(w, w.t, s);
+      expect(Math.abs(s.y - edge)).toBeLessThan(15);
+      xs.push(s.x);
+    }
+    expect(Math.min(...xs)).toBeLessThan(-450);
+    expect(Math.max(...xs)).toBeGreaterThan(450);
+    expect(Math.max(...xs.map(Math.abs))).toBeLessThanOrEqual(700);
+  });
+  it("hears people at work at the boat when his walk brings him near, and rouses the picket", () => {
+    const w = onSand();
+    // He is a hundred and fifty metres off, and coming on.
+    { const b = beatAt(w, errandBoat(w)!.ship.x - 150); picketed(w).cliff!.pickup!.picket!.beat = b; }
+    run(w, (x) => !!x.cliff!.pickup!.picket!.roused || x.service!.ended !== undefined, 2);
+    expect(w.cliff!.pickup!.picket!.roused).toBe(true);
+    expect(w.cliff!.roused!.by).toBe("boat");
+  });
+  it("is lain still for within eighty metres, though he carries no lantern", () => {
+    const w = onSand();
+    { const b = beatAt(w, errandBoat(w)!.ship.x - 60); picketed(w).cliff!.pickup!.picket!.beat = b; }
+    run(w, () => false, 1 / 1200);
+    expect(w.cliff!.sand!.close).toBeDefined();
   });
 });
 

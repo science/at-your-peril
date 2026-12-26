@@ -53,6 +53,20 @@ Six plans over the same 16 nights at each of four alarms (`npx tsx scripts/picku
 **Why the picket does nothing.** I set the sentry to hear people at work within 200 metres, and he can see a working boat at about 185. That night is a neap tide, and the water's edge is never nearer to him than 300 metres. So in the dark he cannot
 notice the boat at all. Of the nights I looked into where shots were fired, he saw her on one, seed 9, when the day was coming. I did not see that when I set the figures, and I have not changed them since. He was also set in the wrong place: a sergeant told to hold a landing place would post his man at the water's edge.
 
+## The sentry put right
+
+Decided on 2026-12-26, before it was built or measured, as a mistake of fact: a sentry set to watch a beach must be able to notice a boat on it. No other figure is changed.
+
+- **How many.** The regulation of 1756 for the coast's militia gave a post four men to each sentry, and six where the post mattered, so that no man stood more than four hours (`docs/references/particular-service.md`, "The garde-côtes militia"). A picket of twelve therefore keeps **two
+  sentries at a time**. I had written one. SOURCED for the militia of 1756; that soldiers in 1796 did the same is an ESTIMATE.
+- **Where.** One stands over the sleeping men and the path up from the sand, as before: a picket surprised in its sleep is no use to anybody. The other is there to find a boat on the sand, so he is at **the water's edge**, and goes out and in with the tide. That people landing by night on this coast had to pass "les lignes de
+  sentinelles" is SOURCED (Lenotre, in the same place). No source was found for where on a beach such a man stood: ESTIMATE.
+- **How he walks.** He is one man and the cove has fourteen hundred metres of sand, on any of which a boat may land. So he walks all of it, from the rocks at one end to the rocks at the other and back, at the round's pace: about half an hour each way. ESTIMATE.
+- **When.** From the start, fire or no fire. He is away from it and it does not blind him.
+- **No lantern.** It would spoil his eyes, and show him to whoever he was looking for. So the ship cannot see him.
+- **What he notices:** exactly what the one sentry could: a boat he can make out by the rule of sight, one minute in three; people at work at a boat within 200 metres, one minute in six.
+- **What our people notice of him.** A man on the sand without a light is made out at 80 metres, as any soldier there is. Within that they do as they do for a lantern: the four lie flat, and the boat's officer lies still till he has gone by.
+
 ## Played by hand
 
 - **Seed 5, at 0.4.** Two rounds, no picket. I watched both go by and sent her in between. She was on the sand 78 minutes, and I did not know why. (They had lain flat twice for lanterns. Her officer now says so.) Mild interest, then a wait.

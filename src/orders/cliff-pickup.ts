@@ -22,7 +22,7 @@ import { coveWatch, ROUSED, UNEASY, type CoveWatch } from "./cove-watch.ts";
 import { DT, ours, seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 
 /** A sergeant and eleven men at the head of the beach, with a fire till they lie down to sleep. */
-export interface Picket extends Pt { men: number; /** When the fire is let die (s). */ fireOut: number; roused?: true; drawn?: number }
+export interface Picket extends Pt { men: number; /** When the fire is let die (s). */ fireOut: number; /** Where in his walk the sentry on the sand was at the game's beginning (m along it, there and back). */ beat: number; roused?: true; drawn?: number }
 
 /** The people to be fetched, together: `hidden` among the rocks, `coming` down the sand, `flat` on it, `at-boat`, or `back` to the rocks. */
 export interface Waiting extends Pt {
@@ -68,6 +68,10 @@ const DARES = 1200;
 const SAND = 0.9, NEAR_THEM = 500, FLAT_FOR = 120;
 /** Soldiers on the sand are made out so near without a light (m). At the boat within so far (m). */
 const MEN_SEEN = 80, AT_BOAT = 25;
+/** The sand of the cove, end to end (m east and west of its middle): the sentry on it walks it all, there and back. */
+const SAND_END = 700;
+/** So far up from the water he walks (m). */
+const ABOVE_WATER = 5;
 /** A sentry over a sleeping picket: once a minute he looks out over the beach, this often to any purpose; and hears people working at a boat within so far (m), this often. */
 const LOOKS = 1 / 3, HEARS = 200, HEARD = 1 / 6;
 /** The picket is under arms and running so long after its sentry calls (s). */
@@ -94,7 +98,7 @@ export function drawPickup(world: World, attention: number): { parties: CliffPar
     parties.push({ id: i ? `round-${i + 1}` : "round", kind: "round", men: watch.men, lanterns: 1, from: east ? WEST_POST : EAST_POST, to: east ? EAST_POST : WEST_POST, starts: world.t + d.range(0, 300), pace: PACE.round, doing: "walking", walked: true, rest: watch.rest, x, y: shoreLine(x) - 700 });
   }
   const picket = d.next() < watch.picket, fireOut = d.range(...FIRE_OUT);
-  return { parties, pickup: { attention, watch, ...(picket ? { picket: { ...hut(), men: PICKET_MEN, fireOut } } : {}), people: { ...ROCKS, doing: "hidden", saved: [], inBoat: [], taken: [], showings: 0 } } };
+  return { parties, pickup: { attention, watch, ...(picket ? { picket: { ...hut(), men: PICKET_MEN, fireOut, beat: dice(world, "beat").next() * 4 * SAND_END } } : {}), people: { ...ROCKS, doing: "hidden", saved: [], inBoat: [], taken: [], showings: 0 } } };
 }
 
 /** The picket's fire, as a light: while it burns, and they are by it. */
@@ -107,7 +111,7 @@ export function fireOf(world: World): (Pt & { height: number; range: number }) |
 export function stepPickup(world: World): void {
   const n = world.cliff!, k = n.pickup!, boat = errandBoat(world), l = boatOfficerOf(boat)?.landing;
   if (!world.service?.ended) {
-    if (Math.floor(world.t) === world.t) { theirLight(world, k); soldiersAfter(world, k); if (Math.round(world.t) % 60 === 0) sentry(world, k, l?.at ? boat : null); }
+    if (Math.floor(world.t) === world.t) { theirLight(world, k); soldiersAfter(world, k); if (Math.round(world.t) % 60 === 0) sentries(world, k, l?.at ? boat : null); }
     people(world, k, l?.at && !n.sand?.off ? boat : null);
   }
 }
@@ -143,13 +147,34 @@ function soldiersAfter(world: World, k: PickupNight): void {
   n.parties.push({ id: "after", kind: "company", men: COMPANY_MEN, lanterns: 3, from: WEST_POST, to: WAY_DOWN, starts: world.t, pace, doing: "walking", walked: true, x, y: shoreLine(x) - 700 });
 }
 
-/** The picket's sentry, once a minute. By the fire nobody sees into the dark. */
-function sentry(world: World, k: PickupNight, boat: Vessel | null): void {
-  const p = k.picket, n = world.cliff!;
-  if (!p || p.roused || !boat || world.t < p.fireOut) return;
-  const d = dice(world, `sentry:${Math.round(world.t)}`), t = vesselTarget(boat), busy = !n.sand?.close;
-  const sees = seeingFrom(world, { x: p.x, y: p.y, eye: 11 }, { ...t, night: { boat: true, still: !busy } }).hull > 0;
-  if (!(sees && d.next() < LOOKS) && !(busy && dist(p, boat.ship) < HEARS && d.next() < HEARD)) return;
+/**
+ * The sentry at the water's edge (the-pickup-watched.md, "The sentry put right"): where he is now, on his walk from one end
+ * of the sand to the other and back, following the tide. He carries no light. Null with no picket, or the picket roused.
+ */
+export function beachSentry(world: World): Pt | null {
+  const p = world.cliff?.pickup?.picket;
+  if (!p || p.roused) return null;
+  const s = (p.beat + PACE.round * world.t) % (4 * SAND_END), x = s < 2 * SAND_END ? s - SAND_END : 3 * SAND_END - s;
+  return { x, y: -50 * tideHeight(world, world.t, { x, y: BEACH_HEAD }) - ABOVE_WATER };
+}
+/** The walk that has him at an easting now, and going east (for tests). */
+export const beatAt = (world: World, x: number): number => (((x + SAND_END - PACE.round * world.t) % (4 * SAND_END)) + 4 * SAND_END) % (4 * SAND_END);
+/** Whether he is near enough to be made out by somebody on the sand. */
+export const sentryBy = (world: World, at: Pt): boolean => { const s = beachSentry(world); return s !== null && dist(s, at) < MEN_SEEN; };
+
+/** The picket's two sentries, once a minute: one over the sleeping men, whom the fire blinds while it burns, and one at the water's edge. */
+function sentries(world: World, k: PickupNight, boat: Vessel | null): void {
+  const p = k.picket;
+  if (!p || p.roused || !boat) return;
+  if (world.t >= p.fireOut) sentry(world, k, boat, { x: p.x, y: p.y, eye: 11 }, "sentry");
+  const s = beachSentry(world);
+  if (s) sentry(world, k, boat, { ...s, eye: 2 }, "beach");
+}
+/** One of them: he sees her, or hears people at work at her, and calls the picket out. */
+function sentry(world: World, k: PickupNight, boat: Vessel, at: Pt & { eye: number }, key: string): void {
+  const p = k.picket!, n = world.cliff!, d = dice(world, `${key}:${Math.round(world.t)}`), t = vesselTarget(boat), busy = !n.sand?.close;
+  const sees = seeingFrom(world, at, { ...t, night: { boat: true, still: !busy } }).hull > 0;
+  if (!(sees && d.next() < LOOKS) && !(busy && dist(at, boat.ship) < HEARS && d.next() < HEARD)) return;
   p.roused = true;
   n.shots = world.t;
   rouse(world, "boat");
@@ -169,7 +194,7 @@ function people(world: World, k: PickupNight, boat: Vessel | null): void {
     p.doing = "back";
   }
   if (p.doing === "back") { if (walk(ROCKS, down.length ? 2 * SAND : SAND)) p.doing = "hidden"; else if (boat && !down.length && !lantern) p.doing = "coming"; return; }
-  if (lantern) p.flatAt = world.t;
+  if (lantern || sentryBy(world, p)) p.flatAt = world.t;
   const quiet = !down.length && (p.flatAt === undefined || world.t - p.flatAt > FLAT_FOR);
   if (p.doing === "hidden") { if (boat && quiet && !(fireOf(world))) p.doing = "coming"; return; }
   if (!boat) { p.doing = "back"; return; }
