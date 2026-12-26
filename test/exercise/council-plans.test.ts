@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { companyOf } from "../../src/exercise/council-facts.ts";
-import { judged, objections, planStands, proposals, settled, type Plan } from "../../src/exercise/council-plans.ts";
+import { agreeNext, judged, objections, planStands, proposals, settled, type Plan } from "../../src/exercise/council-plans.ts";
 import { standsReport } from "../../src/exercise/council-words.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { endDay, morningChoices, raidPlayed, reportDay, type Choice } from "../../src/exercise/week-day.ts";
@@ -94,6 +94,15 @@ describe("a plan from morning to morning", () => {
     const v = westerly(1, [{ id: "convoy", kind: "convoy", district: "saint-quay", harbour: "saint-quay", state: "there" }]); v.plan = plan([look]); reportDay(v, look); expect(planStands(v)).toMatchObject({ state: "done" });
   });
   it("is too late on the last morning for anything that makes a noise", () => { const w = westerly(); w.plan = plan([BREHAT]); w.day = 6; expect(planStands(w)).toMatchObject({ state: "broken", why: "late", today: OFFING }); });
+  it("has a next thing in it that he was told of and never asked to agree to, which is offered him and is not called settled until he has said yes", () => {
+    const w = westerly(), look: Choice = { kind: "look", district: "saint-quay", harbour: "saint-quay" }; w.plan = plan([BREHAT, QUAY]); expect(planStands(w)!.after).toBeUndefined();
+    raidPlayed(w, BREHAT, { ended: "back", state: "destroyed", killed: 0, wounded: 0, missing: 0 }); const s = planStands(w)!; expect(s).toMatchObject({ after: true, next: QUAY });
+    expect(standsReport(w, s, "First lieutenant")).toBe("First lieutenant: What we settled is done, sir. I'd go in against the battery at Saint-Quay next, if you'd have it so."); expect(standsReport(w, s, "Master")).toMatch(/Mr Ashby would go in/);
+    agreeNext(w); expect(planStands(w)!.after).toBeUndefined(); expect(standsReport(w, planStands(w)!, "First lieutenant")).toMatch(/What we settled stands/);
+    const v = westerly(1, [{ ...PRIVATEER }]); v.plan = plan([look], { by: "french", name: "Mr Lisle", role: "second-lieutenant" }); reportDay(v, look); expect(planStands(v)).toMatchObject({ after: true, next: { kind: "take" } }); expect(standsReport(v, planStands(v)!, "First lieutenant")).toMatch(/is done, sir\. Mr Lisle would cut out the privateer lugger/);
+    const u = westerly(); u.plan = plan([BREHAT, QUAY]); raidPlayed(u, BREHAT, { ended: "back", state: "destroyed", killed: 0, wounded: 0, missing: 0 }); u.weather[1] = { from: 270, force: 6 }; expect(standsReport(u, planStands(u)!, "First lieutenant")).toMatch(/next, when the sea has gone down/);
+    raidPlayed(u, QUAY, { ended: "back", state: "standing", killed: 0, wounded: 0, missing: 0 }); expect(planStands(u), "what was not settled cannot be off").toMatchObject({ state: "done" });
+  });
   it("there is none before one is settled", () => { expect(planStands(westerly())).toBeNull(); });
 });
 

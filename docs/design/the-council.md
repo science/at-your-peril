@@ -102,6 +102,10 @@ may be put forward. The likely next uses are the morning before the convoy fight
 - **How it is judged:** a plan taken that came off, one step of regard for the man who put it forward. A plan taken that failed, one step to the man who spoke against it and was not listened to, the other way: he remembers it. Each man moves
   once each way in a week at the most. A plan taken from him that fails costs him nothing.
 - **The words "council of war" are not used,** and no line speaks of sharing the blame. What this plan says of that above was looked for and not found in a source.
+- **What comes after the first thing settled is only offered** (a player's diary, 2026-12-26). A man's plan may have a second part, and a harbour looked into may have a vessel in it. The captain agreed to the first thing and no more, so when it is done the morning's
+  report says so and tells him what the man would do next, "if you'd have it so" (`Stands.after`, `Plan.agreed`, `agreeNext`). It is settled when he says yes at the council, or presses it on the chart.
+- **Each man is of one mind from the coffee to the end of the bacon:** what they say as they sit down reads what they are about to propose (`Ctx.mine`). `test/exercise/council-book.test.ts`, "each man, from one end of a breakfast to the other", plays 24 weeks for it.
+- **The hour in the evening's report is the master's:** eight o'clock and the hours that he gave. A raid ordered at breakfast goes in after dark on the same day.
 - **Length:** 300 to 720 words by the straight way through, 425 as a mean, over 40 seeds and all their mornings: two to four minutes. Hardly a line comes twice in one week.
 - **The captain's own words** are heard at one moment, where he gives his decision (moments `plans`, `weighed` and `weighing` are that one moment, before and after he has heard what is against the plans). He may take a man's plan by the man's name
   or by the place, name any other day's work that the morning offers, ask one man about his plan, ask them all, ask for more of the bay, or settle nothing. A day's work that nobody proposed is met by an objection and must be said again, as it is by the numbers.

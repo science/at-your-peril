@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { createWeek, type Week } from "../../src/exercise/week.ts";
 import { morningChoices, morningReport, NO_LANDING_FORCE, reportDay, weekReport, type Choice } from "../../src/exercise/week-day.ts";
+import { passageHours } from "../../src/exercise/week-bay.ts";
 import { REST } from "../../src/exercise/week-attention.ts";
 
 const has = (cs: Choice[], c: Choice) => cs.some((x) => JSON.stringify(x) === JSON.stringify(c));
@@ -217,5 +218,15 @@ describe("the anchorage on a westerly blow's morning (J4)", () => {
     expect(w.station).toBe("offing");
     expect(w.day).toBe(2);
     expect(w.log[0]).toMatchObject({ how: "reported", choice: { kind: "anchorage" } });
+  });
+});
+
+describe("the hour of a thing (a player's diary, 2026-12-26: 'seven and a half hours', and then 'at noon'; a raid at dawn that was ordered at breakfast)", () => {
+  const w = (hours: (h: number) => boolean) => { for (let s = 1; s < 60; s++) { const x = createWeek(s); for (const f of [2, 3, 4, 5]) for (let from = 180; from <= 300; from += 5) { x.weather[0] = { from, force: f }; for (const c of morningChoices(x)) if ((c.kind === "look" || c.kind === "show") && hours(passageHours(x.station, c.district, x.weather[0]!))) return { x, c }; } } throw new Error("none"); };
+  it("is the hour at which the master would have her there", () => {
+    const near = w((h) => h > 4.8 && h < 5.2), far = w((h) => h > 7.3 && h < 7.7); expect(reportDay(near.x, near.c).words).toMatch(/at one o'clock in the afternoon/); expect(reportDay(far.x, far.c).words).toMatch(/with the last of the light, at half past three in the afternoon/);
+  });
+  it("is after dark for a raid, on the evening of the day that it was ordered", () => {
+    for (let s = 1; s <= 30; s++) { const x = createWeek(s), c = morningChoices(x).find((y) => y.kind === "raid"); if (c) { const said = reportDay(x, c).words; expect(said).not.toMatch(/dawn|first light|before light|noon/); if (!/corvette/.test(said)) expect(said).toMatch(/dark|dusk/); } }
   });
 });

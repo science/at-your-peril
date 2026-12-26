@@ -1341,9 +1341,9 @@ master's hours to it in this wind, what the chart prints there and what has been
 The game prints the address of the chart itself: press a place on it, then what is to be done.
 What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles
-  Show her off a district   seen at noon; the smoke goes up and the alarm runs along the coast
+  Show her off a district   seen by day; the smoke goes up and the alarm runs along the coast
   Look into a harbour       seen; learn what lies there, and some days what a fisherman says
-  Raid a battery            a landing party at dawn: the battery blown up, or beaten off
+  Raid a battery            a landing party after dark: the battery blown up, or beaten off
   Cut out a vessel          once found by looking in: a privateer lugger or a gun-boat
   Ride out the blow         on a westerly gale's morning: at anchor in the cove, under the land
   Stand for a place         one she cannot reach by dark: all day and all night, off it at daylight

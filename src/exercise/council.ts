@@ -5,7 +5,7 @@
  * Another mission would supply its own facts, plans and words, and have the same scene.
  */
 import { councilFacts, type Company, type Seat, type Sitter } from "./council-facts.ts";
-import { objections, planStands, proposals, settled, type Plan } from "./council-plans.ts";
+import { agreeNext, objections, planStands, proposals, settled, type Plan } from "./council-plans.ts";
 import * as W from "./council-words.ts";
 import type { Book, Act, Line, Moment, Play, Saying, When, Own } from "./lightbox.ts";
 import { weekChart } from "./week-chart.ts";
@@ -34,8 +34,9 @@ export function councilOf(week: Week, company: Company): Council {
   const chart = weekChart(week), facts = councilFacts(week, company, chart), said = week.council?.said ?? {}, built: Record<string, number> = {}, uses: Council["uses"] = {};
   let noted: string[] = [];
   const use = (id: string): void => { built[id] = (built[id] ?? 0) + 1; noted.push(id); }, tired = (id: string) => (said[id] ?? 0) * 10 + (built[id] ?? 0) * 15;
+  const stands = planStands(week), mine = proposals(week, company, facts);
   const x: W.Ctx = {
-    week, company, chart, facts,
+    week, company, chart, facts, mine,
     pick: (key, ways) => { const i = ways.findIndex((_, k) => !tired(`${key}#${k}`)); if (i < 0) return undefined; use(`${key}#${i}`); return ways[i]; },
     turn: (key, ways) => { const i = ways.map((_, k) => k).sort((a, b) => tired(`${key}#${a}`) - tired(`${key}#${b}`) || a - b)[0]!; use(`${key}#${i}`); return ways[i]!; },
   };
@@ -52,9 +53,8 @@ export function councilOf(week: Week, company: Company): Council {
   };
   const end = (id: string): { count: string; by: number } => { ends.push(id); return { count: "end", by: ends.length - 1 }; };
 
-  const stands = planStands(week), mine = proposals(week, company, facts);
   const leave: Say = { act: "leave", words: "That will do, gentlemen. I am obliged to you.", to: "left" }, advise: Say = { act: "advise", words: "What would you have me do?", to: "plans" };
-  const kept: Say[] = stands && stands.state !== "broken" && stands.state !== "done" ? [{ act: "keep", words: stands.state === "wait" ? "We'll do as we settled, when the weather lets us." : "We'll go on as we settled.", to: "settled" }] : [];
+  const kept: Say[] = stands && stands.state !== "broken" && stands.state !== "done" ? [{ act: "keep", words: W.agrees(week, stands), to: "settled" }] : [];
   const ask = chart.places.map((p): Say => ({ act: `ask-${p.id}`, words: `What of ${p.name}?`, when: never(p.id), to: `at-${p.id}` })), more: Say = { act: "bay", words: "And elsewhere in the bay?", when: { count: "asked", most: 5 }, to: "bay" };
 
   // The breakfast begins, and the captain comes back to the chart between one place and another.
@@ -86,10 +86,10 @@ export function councilOf(week: Week, company: Company): Council {
   });
 
   // What each of them would do, what is said against it, and what the captain has in his own mind.
-  const spoken: string[] = [];
+  const spoken: string[] = [], men: string[] = [];
   const contra = mine.map((plan, i): Line | undefined => {
-    const all = objections(week, company, plan.aims[0]!, plan.by, facts), o = all.find((y) => !spoken.includes(y.why)) ?? all[0], heard = i ? "said against" : "plans";
-    if (o) spoken.push(o.why);
+    const all = objections(week, company, plan.aims[0]!, plan.by, facts), o = all.find((y) => !spoken.includes(y.why) && !men.includes(y.sitter.name)) ?? all.find((y) => !spoken.includes(y.why)) ?? all[0], heard = i ? "said against" : "plans";
+    if (o) { spoken.push(o.why); if (i) men.push(o.sitter.name); }
     plans[`plan-${i + 1}`] = { plan, ...(o ? { against: o.sitter, heard } : {}) };
     return o && at(heard, () => W.against(x, o, plan.aims[0]!));
   });
@@ -105,7 +105,7 @@ export function councilOf(week: Week, company: Company): Council {
   ];
   act("advise", at("said advise", () => [W.plansLine(x)]));
   // Here he gives his decision, and here he may give it in his own words (the-lightbox.md, "In his own words"). A plan of his own that he names is answered before it is settled, as when he chooses it.
-  const wants = others(week, mine), hears = { beyond: [...wants.map((_, i): Say => ({ act: `own-${i + 1}`, words: "", to: `own-${i + 1}` })), ...mine.map((_, i): Say => ({ act: `doubt-${i + 1}`, words: "", to: "" }))], own: W.decision(x, mine.map((plan) => ({ plan, stands: planStands(week, plan) })), wants) };
+  const wants = others(week, mine), hears = { beyond: [...wants.map((_, i): Say => ({ act: `own-${i + 1}`, words: "", to: `own-${i + 1}` })), ...mine.map((_, i): Say => ({ act: `doubt-${i + 1}`, words: "", to: "" }))], own: W.decision(x, mine.map((plan) => ({ plan, stands: planStands(week, plan) })), wants, stands) };
   // The first plan is answered before the next is put, so that nobody can mistake what is being spoken against.
   const [opens, ...rest] = at("plans", () => mine.map((plan) => W.planWords(x, plan, planStands(week, plan))));
   moment("plans", "breakfast-table", [opens!, ...(soonest ? [soonest] : []), ...rest], weigh, hears, { count: "heard", by: 1 });
@@ -113,7 +113,7 @@ export function councilOf(week: Week, company: Company): Council {
   moment("weighed", "breakfast-chart", [answers[1]!], weigh.filter((s) => s.act !== "against"), hears);
   moment("weighing", "breakfast-chart", [W.inShort(x, mine)], weigh, hears);
   mine.forEach((plan, i) => act(`take-${i + 1}`, at(`said take-${i + 1}`, () => [W.taken(x, plan)]), end(`plan-${i + 1}`)));
-  if (kept.length) act("keep", at("said keep", () => [W.keptLine(x)]), end("kept"));
+  if (kept.length) act("keep", at("said keep", () => [W.keptLine(x, stands?.after)]), end("kept"));
 
   const captain = company.captain, again: Say = { act: "again", words: "No. Let me think of yours again.", to: "weighing" };
   act("own", at("said own", () => [W.waitingLine(x)]));
@@ -145,6 +145,7 @@ export function councilClosed(week: Week, council: Council, p: Play): void {
   held.held++; held.day = week.day; held.dead = week.killed;
   for (const where of new Set(been)) for (const id of council.uses[where] ?? []) held.said[id] = (held.said[id] ?? 0) + 1;
   for (const c of week.counsel ?? []) if (c.came) c.told = true;
+  if (p.end === "kept") agreeNext(week);
   const it = council.plans[p.end];
   if (it) settled(week, structuredClone(it.plan), it.against && it.heard && been.includes(it.heard) ? [it.against] : []);
 }

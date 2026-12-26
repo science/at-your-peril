@@ -19,7 +19,7 @@ import type { FlowResult } from "./career-flow.ts";
 import type { InHand } from "../exercise/service.ts";
 import type { Career } from "../exercise/career.ts";
 import type { Ask } from "../core/questions.ts";
-import { CALL, callCouncil, canCall, councilHeard, councilLine, settledToday, UNREAD, type Sitting } from "./council-flow.ts";
+import { CALL, callCouncil, canCall, councilHeard, councilLine, goOn, settledToday, UNREAD, type Sitting } from "./council-flow.ts";
 import type { SceneAt } from "./scene-server.ts";
 
 /** The level's name: `npm start the-week`. Not in the level menu yet, so that no level's number moves. */
@@ -61,7 +61,7 @@ const paras = (ps: string[]) => ps.flatMap((p, i) => [...(i ? [""] : []), ...wra
 /** What the choices mean, said on the first morning (T218: the test players could not tell showing her off from looking in). */
 const firstMorning = (days: number) => `First lieutenant: We have ${numberWords(days)} days before the pickup, sir, and what we do with them tells on it. `
   + "Lying in the offing, nobody sees us. Showing her off a place, we stand in by day to be seen, and the coast there is roused: well away from the cove it draws their eyes off it, and near the cove it brings them. "
-  + "Looking into a harbour, we go close enough to see what lies there. A raid lands a party at dawn to blow up a battery, and may cost us men.";
+  + "Looking into a harbour, we go close enough to see what lies there. A raid lands a party after dark to blow up a battery, and may cost us men.";
 
 /** The bay on the morning's chart, place by place: how it lies, the hours to it, what is printed there and the last thing learned. */
 function placeLines(p: ChartPlace): string[] {
@@ -255,9 +255,9 @@ export function weekLine(flow: WeekFlow, said: string): FlowResult {
   if (k >= 1 && k <= n) return lookAt(flow, chart.places[k - 1]!);
   if (k > n && k <= n + chart.apart.length) return ordered(flow, chart.apart[k - n - 1]!.choice);
   const more = councilThings(flow.week), extra = more[k - n - chart.apart.length - 1] ?? more.find((t) => plain(t.label) === plain(line));
-  if (extra?.choice) return ordered(flow, extra.choice);
+  if (extra?.choice) { goOn(flow.week); return ordered(flow, extra.choice); }
   if (extra || /\b(council|officers)\b/.test(line)) { delete flow.at; return { lines: canCall(flow.week) ? callCouncil(flow) : wrap("(The officers have gone to their duties. They can be called again tomorrow; and whatever was settled, you may choose any other thing on the chart.)") }; }
-  if (/^(go|go on|carry on|as (we )?settled|as before|the plan)\b/.test(line)) { const go = more.find((t) => t.choice); return go ? ordered(flow, go.choice!) : { lines: ["(Nothing has been settled to go on with. Type council to call the officers.)"] }; }
+  if (/^(go|go on|carry on|as (we )?settled|as before|the plan)\b/.test(line)) { const go = more.find((t) => t.choice); if (go) goOn(flow.week); return go ? ordered(flow, go.choice!) : { lines: ["(Nothing has been settled to go on with. Type council to call the officers.)"] }; }
   const read = readWeek(chart, line);
   if (!read) return { lines: there ? [`(Choose 1 to ${there.things.length + 1}, or another place by its name.)`] : footer(chart, canCall(flow.week)) };
   return "place" in read ? lookAt(flow, read.place, read.why) : ordered(flow, read.thing.choice);

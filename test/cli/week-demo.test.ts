@@ -26,14 +26,14 @@ describe("the week, the demo script", () => {
     expect(lines.join("\n")).toMatch(/Nothing yet from the shore/);
     // Day 1: show her off Bréhat, far to the west of the cove.
     let r = choose(flow, lines, /Bréhat,/, /Show her off Bréhat/);
-    expect(text(r)).toMatch(/We stood in off Bréhat at noon, sir, and were seen: the smoke went up/);
+    expect(text(r)).toMatch(/We stood in off Bréhat with the last of the light, at half past three in the afternoon, sir, and were seen: the smoke went up/);
     // Day 2: look into Saint-Quay roads: the privateer at anchor.
     r = choose(flow, r.lines, /Saint-Quay,/, /Look into Saint-Quay\./);
     expect(text(r)).toMatch(/a privateer lugger at anchor/);
     expect(text(r)).toMatch(/We know of a privateer lugger at anchor in Saint-Quay/);
-    // Day 3: cut her out, the boats in at first light.
+    // Day 3: cut her out, the boats in after dark.
     r = choose(flow, r.lines, /Saint-Quay,/, /Cut out the privateer lugger in Saint-Quay/);
-    expect(text(r)).toMatch(/We sent the boats into Saint-Quay at first light/);
+    expect(text(r)).toMatch(/We sent the boats into Saint-Quay after dark/);
     // Day 4: it blows onto the land; the master questions standing in, and she keeps the sea.
     expect(text(r)).toMatch(/It's blowing onto the land: I'd keep the sea today, sir\./);
     r = choose(flow, r.lines, /Saint-Brieuc,/, /Raid the battery on the Pointe du Roselier/);

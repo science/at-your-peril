@@ -66,6 +66,18 @@ describe("what is said in it", () => {
       }
     }
   });
+  it("nor is half of it: no turn of ten words together comes at two breakfasts", () => {
+    for (let s = 1; s <= 8; s++) {
+      const w = createWeek(s), c = career(), said = new Map<string, string>();
+      while (w.day <= weekDays(w)) {
+        const k = held(w, c), { p, told } = gone(k, usual), now = new Set<string>();
+        for (const l of told) { const ws = l.toLowerCase().replace(/[^a-z\u00c0-\u024f' ]/g, "").split(/\s+/); for (let i = 0; i + 10 <= ws.length; i++) now.add(ws.slice(i, i + 10).join(" ")); }
+        for (const t of now) { expect(said.get(t), `seed ${s}, day ${w.day}: ${t}`).toBeUndefined(); }
+        for (const t of now) said.set(t, `${w.day}`);
+        councilClosed(w, k, p); reportDay(w, planStands(w)?.today ?? { kind: "offing" });
+      }
+    }
+  });
   it("does not point out what is false: the same is said, though it be true", () => {
     mornings(6, (w, c, what) => { if (!w.known.some((k) => k.false)) return; const o = structuredClone(w); for (const k of o.known) delete k.false; expect(held(o, c), what).toEqual(held(w, c)); });
   });
@@ -98,6 +110,37 @@ describe("what comes of it", () => {
     const p = say(begin(k.book), n); expect(p.end).toBe("kept"); councilClosed(w, k, p); expect(w.plan).toEqual(plan); expect(w.counsel).toHaveLength(1);
   });
   it("left with nothing settled, a plan settled before is as it was", () => { const w = createWeek(1); settledBy(w, /^We'll do as Mr Ashby/); const plan = w.plan; reportDay(w, { kind: "offing" }); settledBy(w, /That will do/); expect(w.plan).toEqual(plan); });
+});
+
+describe("each man, from one end of a breakfast to the other (a player's diary, 2026-12-26)", () => {
+  /** Mornings with plans settled at them and gone on with, and the opening of each and its plans, by whoever speaks. */
+  const all = (f: (w: Week, opening: string[], plan: (seat: string) => { aims: { kind: string; district?: string; harbour?: string }[]; words: string } | undefined, k: Council, what: string) => void): void => {
+    for (let s = 1; s <= 24; s++) for (const take of [/^We'll do as/, /says, and look/]) { const w = createWeek(s), c = career(s % 3 ? "smuggler" : "master"); while (w.day <= weekDays(w)) {
+      const k = held(w, c), opening = frameOf(begin(k.book)).lines.map((l) => l.words), lines = k.book.moments.plans!.lines.map((l) => l.words), plans = Object.entries(k.plans).filter(([id]) => /^plan-/.test(id)).map(([, y]) => y.plan);
+      f(w, opening, (seat) => { const p = plans.find((y) => y.by === seat); return p && { aims: p.aims as never, words: lines.filter((l, i) => i !== 1 && l.includes(p.name)).join(" ") }; }, k, `seed ${s}, day ${w.day}`);
+      const { p } = gone(k, (x) => nth(x, take) || nth(x, /^We'll do as/) || nth(x, /What would you have me do/) || 1); councilClosed(w, k, p); reportDay(w, planStands(w)!.today);
+    } }
+  };
+  it("the second lieutenant would look into the harbour that he would give a month's pay to see, and no other", () => {
+    let seen = 0; all((_w, opening, plan, _k, what) => { const m = /Nobody has looked into ([^,]+), sir/.exec(opening.join(" ")); if (!m) return; seen++; const p = plan("french"); expect(p?.aims[0], what).toMatchObject({ kind: "look" }); expect(p!.words, what).toContain(m[1]!); }); expect(seen).toBeGreaterThan(3);
+  });
+  it("the first lieutenant does not advise them to lie quiet, and then a raid; nor call for an early noise on one of the last days", () => {
+    all((w, opening, plan, _k, what) => { const p = plan("order"); if (p?.aims[0]?.kind !== "raid") return; expect(opening.join(" "), what).not.toMatch(/go to sleep on it|She may lie quiet|sit on our hands|go home and be thanked|it should have been made already/); if (weekDays(w) - w.day < 2) expect(p.words, what).not.toMatch(/It must be early/); });
+  });
+  it("the master would stand through the night for the place that he has just offered", () => {
+    let seen = 0; all((w, opening, plan, _k, what) => { const m = /(?:I can be off|all day and all night,) ([A-Z][^ ,]+(?: [A-Z][^ ,]+)?)(?= at daylight| is under)/.exec(opening.join(" ")), p = plan("master"); if (!m || !p || !/night|daylight/.test(p.words)) return; seen++; expect(p.words, what).toContain(m[1]!); }); expect(seen).toBeGreaterThan(1);
+  });
+  it("nobody makes a danger of going to look where they went to look and came away", () => {
+    all((w, _o, _p, k, what) => { for (const d of new Set(w.log.filter((l) => l.outcome === "looked").map((l) => (l.choice as { district: string }).district))) { const at = k.book.moments[`at-${d}`]!; const aims = Object.entries(k.plans).filter(([, y]) => (y.plan.aims[0] as { district?: string }).district === d); for (const [id, y] of aims) if (y.against?.seat === "master") expect(JSON.stringify(k.book.acts[id] ?? k.book.moments.plans), `${what} ${at ? d : ""}`).not.toMatch(/printed before I was born|two men in the chains/); } });
+  });
+  it("the same man does not speak against both of the others, if there is another to do it", () => {
+    let twice = 0, n = 0; all((_w, _o, _p, k) => { const a = k.book.acts.against!.answers[0]!.words, b = k.book.moments.weighed!.lines[0]!.words, who = (t: string) => /(?:says|,) ((?:Mr )?[A-Z][a-z]+)/.exec(t.replace(/"[^"]*"/g, ""))?.[1]; if (who(a) && who(b)) { n++; if (who(a) === who(b)) twice++; } }); expect(n).toBeGreaterThan(20); expect(twice / n).toBeLessThan(0.1);
+  });
+  it("goes on to what a plan had next in it only as a thing that he has not yet agreed to", () => {
+    const w = createWeek(1), k0 = held(w); w.weather = w.weather.map(() => ({ from: 270, force: 4 })); councilClosed(w, k0, gone(k0, (x) => nth(x, /^We'll do as Mr Ashby/) || nth(x, /What would you/) || 1).p); const [a, b] = w.plan!.aims; expect(b!.kind).toBe("raid");
+    raidPlayed(w, a as never, { ended: "back", state: "destroyed", killed: 0, wounded: 0, missing: 0 }); const k = held(w), p = begin(k.book); expect(frameOf(p).lines.map((l) => l.words).join(" ")).toMatch(/What we settled is done/); expect(sayingsOf(p)[0]!.words).toMatch(/^Yes\. We'll go in against .* next\.$/); expect(sayingsOf(p).some((s) => /as we settled/.test(s.words))).toBe(false);
+    councilClosed(w, k, say(p, 1)); expect(planStands(w)!.after).toBeUndefined();
+  });
 });
 
 describe("men lost", () => {

@@ -61,7 +61,7 @@ right, stands better with you; a man whom you did not listen to, and who was rig
 
 - **Lie in the offing**, out of sight of the land. No one sees her. The wounded mend, one man in two
   a day, and the coast settles.
-- **Show her off a district.** She stands in at noon and is seen. The signal post on the headland
+- **Show her off a district.** She stands in by day and is seen, at the hour that the master gave for it. The signal post on the headland
   makes smoke, and the alarm runs along the coast.
 - **Look into a harbour.** She is seen too, but you learn what lies there. On some days the boats stop
   a fisherman, who tells what he has seen of the soldiers.

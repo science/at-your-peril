@@ -7,7 +7,7 @@ import { begin, frameOf, play as playSaid, type Play, type Said } from "../exerc
 import { heardIn, keptLine, readIn } from "../exercise/own-words.ts";
 import type { Ask } from "../core/questions.ts";
 import { companyOf } from "../exercise/council-facts.ts";
-import { planStands } from "../exercise/council-plans.ts";
+import { agreeNext, planStands, type Stands } from "../exercise/council-plans.ts";
 import { councilClosed, councilOf, type Council } from "../exercise/council.ts";
 import { doing, standsReport } from "../exercise/council-words.ts";
 import { firstLieutenantAway, type Choice } from "../exercise/week-day.ts";
@@ -25,10 +25,13 @@ export const canCall = (week: Week): boolean => week.council?.day !== week.day;
 
 /** What was settled, as it stands this morning: how the officers report it, and, unless it is off or all of it is done, the words by which it is gone on with, and what that comes to today. */
 export function settledToday(week: Week): { report: string; label?: string; choice?: Choice } | null {
-  const s = planStands(week); if (!s || s.plan.day === week.day) return s && s.state !== "broken" ? { report: "", ...going(week, s.today) } : null;
-  return { report: standsReport(week, s, firstLieutenantAway(week) ? "Master" : "First lieutenant"), ...(s.state === "broken" || s.state === "done" ? {} : going(week, s.today)) };
+  const s = planStands(week); if (!s || s.plan.day === week.day) return s && s.state !== "broken" ? { report: "", ...going(week, s) } : null;
+  return { report: standsReport(week, s, firstLieutenantAway(week) ? "Master" : "First lieutenant"), ...(s.state === "broken" || s.state === "done" ? {} : going(week, s)) };
 }
-const going = (week: Week, today: Choice) => ({ label: `Go on with what was settled: ${doing(week, today)}.`, choice: today });
+const going = (week: Week, s: Stands) => ({ label: `${s.after ? "Go on to the next thing" : "Go on with what was settled"}: ${doing(week, s.today)}.`, choice: s.today });
+
+/** He goes on with it at a word: what was only spoken of is settled by that. */
+export const goOn = (week: Week): void => agreeNext(week);
 
 /** What stands of the scene, in words, and what may be said. */
 function playLines(p: Play, own = false): string[] {

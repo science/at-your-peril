@@ -5,6 +5,7 @@
  */
 import { Rng } from "../core/rng.ts";
 import { compassWords } from "../core/angles.ts";
+import { aboutTimeWords } from "../core/clock.ts";
 import { numberWords } from "../core/words.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import { place } from "../coast/places.ts";
@@ -119,6 +120,14 @@ const PATROL_GUARDS = 0.25;
 /** What a raid costs: so many chances of a man wounded and of a man killed, each likelier where the coast is roused (ESTIMATES). */
 const WOUND_ROLLS = 4, KILL_ROLLS = 2;
 
+/** So long a passage brings her there as the light goes (the master's "with the last of the light", council-words.ts). */
+const LAST_LIGHT = 7;
+/** When she is off a place, the ship having begun at eight: by the master's hours, and never before nine. */
+function arrives(week: Week, d: DistrictId): { late: boolean; at: string } {
+  const h = passageHours(week.station, d, week.weather[week.day - 1]!), late = h >= LAST_LIGHT;
+  return { late, at: `${late ? "with the last of the light, " : ""}at ${aboutTimeWords(Math.max(1, Math.round(h * 2) / 2) * 3600)}` };
+}
+
 /** So many men, in words: "one man", "three men". */
 const men = (n: number) => (n === 1 ? "one man" : `${["no", "one", "two", "three", "four", "five", "six"][n] ?? n} men`);
 const capital = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
@@ -158,7 +167,7 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
     outcome = "quiet";
     said = `A quiet day in the offing, sir: nothing seen, and nothing saw us.${mended ? ` ${capital(men(mended))} back to duty from the surgeon's list.` : ""}`;
   } else {
-    const d = districtOf(choice.district), post = place(d.post).name, patrols = week.patrols[d.id] ?? [];
+    const d = districtOf(choice.district), post = place(d.post).name, patrols = week.patrols[d.id] ?? [], there = arrives(week, d.id);
     const corvette = week.corvette && week.corvette.from <= week.day && week.corvette.searching === d.id;
     if (corvette) {
       // Met by the officers, the corvette is kept away from: an even fight, and the orders forbid it (model 5).
@@ -170,21 +179,21 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
       raise(att, d.id, "seen-by-day");
       alarmAlong(att);
       outcome = "seen";
-      said = `We stood in off ${d.name} at noon, sir, and were seen: the smoke went up on ${post}, and along the coast after it. We hauled off before the light went.`;
+      said = `We stood in off ${d.name} ${there.at}, sir, and were seen: the smoke went up on ${post}, and along the coast after it. We hauled off ${there.late ? "as the light went" : "before the light went"}.`;
     } else if (choice.kind === "look") {
       const says = rng.chance(FISHERMAN, "week: a fisherman questioned") ? fishermansWord(week) : null;
       const untrue = !!says && !says.about && rng.chance(INVENTS, "week: he says what is not so"), fisherman = untrue ? invented(rng, choice.district) : says;
       if (fisherman) week.known.push({ day: week.day, how: "fisherman", ...fisherman, ...(untrue ? { false: true as const } : {}) });
-      const there = week.temptations.find((t) => t.harbour === choice.harbour && t.state === "there");
-      if (there && there.known === undefined) {
-        there.known = week.day;
-        week.known.push({ day: week.day, how: "looked", text: `${temptationWords(there)} in ${place(there.harbour).name}` });
+      const lying = week.temptations.find((t) => t.harbour === choice.harbour && t.state === "there");
+      if (lying && lying.known === undefined) {
+        lying.known = week.day;
+        week.known.push({ day: week.day, how: "looked", text: `${temptationWords(lying)} in ${place(lying.harbour).name}` });
       }
       raise(att, d.id, "seen-by-day");
       alarmAlong(att);
       outcome = "looked";
-      const lies = there ? `${temptationWords(there)}${there.known! < week.day ? ", still there" : ""}` : QUIET_HARBOUR;
-      said = `We looked into ${place(choice.harbour).name} at noon, sir: ${lies}. They saw us, and the smoke went up on ${post}.${fisherman ? ` ${fisherman.text}` : ""}`;
+      const lies = lying ? `${temptationWords(lying)}${lying.known! < week.day ? ", still there" : ""}` : QUIET_HARBOUR;
+      said = `We looked into ${place(choice.harbour).name} ${there.at}, sir: ${lies}. They saw us, and the smoke went up on ${post}.${fisherman ? ` ${fisherman.text}` : ""}`;
     } else if (choice.kind === "take") {
       const t = week.temptations.find((x) => x.id === choice.temptation)!, harbour = place(t.harbour).name;
       if (t.kind === "convoy") {
@@ -195,7 +204,7 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
         // As a raid's (T236): the boats could not pull in, nor come off again.
         if (wind >= NO_LANDING_FORCE) {
           raise(att, d.id, "seen-by-day");
-          return endDay(week, choice, "reported", "withdrawn", `We stood in for ${harbour} before light, sir, but it blew a ${beaufortName(wind)}, and there was too much sea for the boats. We came away: nobody was sent, and nobody's hurt.`);
+          return endDay(week, choice, "reported", "withdrawn", `We stood in for ${harbour} at dusk, sir, but it blew a ${beaufortName(wind)}, and there was too much sea for the boats. We came away: nobody was sent, and nobody's hurt.`);
         }
         const r = roused(week, d.id), armed = patrols.filter((p) => p !== "chasse-maree").length, what = t.kind === "privateer" ? "the privateer" : "the gun-boat";
         const carried = rng.chance(CUT_OUT[t.kind] * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed) * partyStrength(week), "week: the boats cut her out");
@@ -209,15 +218,15 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
         if (carried) { t.state = "taken"; week.prizes.push(t.id); }
         outcome = carried ? "taken" : "failed";
         said = carried
-          ? `We sent the boats into ${harbour} at first light, sir, and cut out ${what}: she's ours, with a prize crew in her. ${costWords(wounded, killed)}`
-          : `We sent the boats into ${harbour} at first light for ${what}, sir, but they were ready for us, and we came off without her. ${costWords(wounded, killed)}`;
+          ? `We sent the boats into ${harbour} after dark, sir, and cut out ${what}: she's ours, with a prize crew in her. ${costWords(wounded, killed)}`
+          : `We sent the boats into ${harbour} after dark for ${what}, sir, but they were ready for us, and we came off without her. ${costWords(wounded, killed)}`;
       }
     } else {
       const name = BATTERY_NAMES[choice.battery] ?? choice.battery, blows = week.weather[week.day - 1]!.force;
       // Too much wind to land (T233): he stands in, looks at the beach and comes away.
       if (blows >= NO_LANDING_FORCE) {
         raise(att, d.id, "seen-by-day");
-        return endDay(week, choice, "reported", "withdrawn", `We stood in for ${name} at dawn, sir, but it blew a ${beaufortName(blows)}, and there was too much sea on the shore for a boat to land. We came away: nobody was sent, and nobody's hurt.`);
+        return endDay(week, choice, "reported", "withdrawn", `We stood in for ${name} at dusk, sir, but it blew a ${beaufortName(blows)}, and there was too much sea on the shore for a boat to land. We came away: nobody was sent, and nobody's hurt.`);
       }
       led = firstLieutenantAway(week) ? "master's-mate" : "first-lieutenant";
       const he = led === "first-lieutenant" ? "I" : "The master's mate", r = roused(week, d.id);
@@ -233,8 +242,8 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
       if (carried) week.targets[choice.battery] = "destroyed";
       outcome = carried ? "destroyed" : "beaten-off";
       said = carried
-        ? `${he} took the party in under ${name} at dawn, sir, and we carried it: the guns spiked and the magazine blown. ${costWords(wounded, killed)}`
-        : `${he} took the party in to try ${name} at dawn, sir, and we were beaten off: they were awake and ready for us. ${costWords(wounded, killed)}`;
+        ? `${he} took the party in under ${name} after dark, sir, at seven in the evening, and we carried it: the guns spiked and the magazine blown. ${costWords(wounded, killed)}`
+        : `${he} took the party in to try ${name} after dark, sir, at seven in the evening, and we were beaten off: they were awake and ready for us. ${costWords(wounded, killed)}`;
       if (patrols.length) { met = { patrols: [...patrols] }; said += ` ${capital(patrolWords(patrols))} lay under the battery and gave the alarm.`; }
     }
     if (patrols.length && outcome !== "avoided" && choice.kind !== "raid" && choice.kind !== "take") {
