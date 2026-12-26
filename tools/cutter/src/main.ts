@@ -75,7 +75,7 @@ function title(): void {
 }
 function reckoning(r: Run): void {
   const k = reckon(r), min = Math.floor(r.t / 60), sec = Math.floor(r.t % 60);
-  card(`<h1 class="${k.degree === "capsized" ? "bad" : ""}">${k.headline}</h1><div class="two"><div><p class="who">Mr Lisle, to the captain:</p>${k.account.map((p) => `<p>${p}</p>`).join("")}<p class="small">${SEA_STATES[r.sea.name].words}; ${min} minutes and ${sec} seconds. Night ${r.seed}.</p></div><canvas id="plan" width="460" height="640" aria-label="A plan of where she went"></canvas></div>
+  card(`<h1 class="${k.degree === "capsized" ? "bad" : ""}">${k.headline}</h1><div class="two"><div><p class="who">Mr Lisle, to the captain:</p>${k.account.map((p) => `<p>${p}</p>`).join("")}<p class="small">${SEA_STATES[r.sea.name].words}; ${min} minute${min === 1 ? "" : "s"} and ${sec} second${sec === 1 ? "" : "s"}. Night ${r.seed}.</p></div><canvas id="plan" width="460" height="640" aria-label="A plan of where she went"></canvas></div>
   <div class="again"><button data-again="same"><b>The same night again</b><span>R</span></button><button data-again="new"><b>Another night, the same sea</b><span>N</span></button><button data-again="title"><b>Another sea</b><span>Esc</span></button></div>`, "end");
   drawPlan(document.getElementById("plan") as HTMLCanvasElement, r);
 }

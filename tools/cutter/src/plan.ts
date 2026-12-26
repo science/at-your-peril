@@ -8,8 +8,9 @@ export function drawPlan(canvas: HTMLCanvasElement, r: Run): void {
   g.fillStyle = "#4b4433"; g.fillRect(0, 0, W, py(0));
   const inner = g.createLinearGradient(0, py(0), 0, py(r.outer)); inner.addColorStop(0, "rgba(190,210,216,.34)"); inner.addColorStop(1, "rgba(190,210,216,.07)"); g.fillStyle = inner; g.fillRect(0, py(0), W, py(r.outer) - py(0));
   g.strokeStyle = "rgba(210,226,230,.6)"; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(0, py(r.outer)); g.lineTo(W, py(r.outer)); g.stroke(); g.setLineDash([]);
-  g.font = "italic 15px Fell, Georgia, serif"; g.fillStyle = "#c9d6da"; g.fillText("where the big seas break", 10, py(r.outer) + 17); g.fillStyle = "#d9ccb0"; g.fillText("the beach", 10, 22);
+  g.font = "italic 15px Fell, Georgia, serif"; g.fillStyle = "#d9ccb0"; g.fillText("the beach", 10, 22);
   for (const k of ROCKS) { g.fillStyle = "#05080a"; g.beginPath(); g.arc(px(k.y), py(k.x), k.r * scale, 0, 7); g.fill(); g.strokeStyle = "rgba(200,215,220,.35)"; g.stroke(); }
+  g.fillStyle = "#c9d6da"; g.shadowColor = "#05080a"; g.shadowBlur = 5; g.fillText("where the big seas break", 10, py(r.outer) + 17); g.shadowBlur = 0;
   g.fillStyle = "#ffb060"; g.beginPath(); g.arc(px(0), py(-13), 4, 0, 7); g.fill();
   const out = r.track.findIndex((p, i) => i > 20 && r.grounded !== null && p.t > r.grounded);
   const line = (from: number, to: number, colour: string): void => { g.strokeStyle = colour; g.lineWidth = 2; g.beginPath(); r.track.slice(from, to).forEach((p, i) => (i ? g.lineTo(px(p.y), py(p.x)) : g.moveTo(px(p.y), py(p.x)))); g.stroke(); };

@@ -29,7 +29,7 @@ export interface Said { t: number; who: Voice; words: string; /** An alarm: said
 export type PassengerId = "count" | "corlay" | "abbe" | "chevalier";
 export interface Passenger { id: PassengerId; name: string; ashore: boolean; knocked: boolean }
 
-/** A sea that went by her: how it found her, and what it did. `off`: how far she was from end on to it (deg). `ahead`: her way toward the beach (m/s). */
+/** A sea that went by her: how it found her, and what it did (`water`: what it put into her, kg). `off`: how far she was from end on to it (deg). `ahead`: her way toward the beach (m/s). */
 export interface Blow { t: number; x: number; y: number; height: number; broken: boolean; heavy: boolean; off: number; toward: number; stroke: Stroke; seaward: "bow" | "stern"; water: number; ran: number; slew: number; heel: number }
 
 export type Stage = "lights" | "break" | "in" | "ashore" | "out" | "done";
@@ -47,9 +47,9 @@ export interface Run {
   grounded: number | null; shoving: number; left: boolean;
   kedge: { x: number; y: number; length: number; end: 1 | -1; weighing: number } | null; kedges: number; cut: boolean;
   hurt: { how: string; t: number }[]; drowned: number; struck: { t: number; x: number }[];
-  blows: Blow[]; meeting: { n: number; blow: Blow; from: number }[]; called: number[];
+  blows: Blow[]; meeting: { n: number; blow: Blow; from: number; had: number }[]; called: number[];
   track: { x: number; y: number; heading: number; t: number }[];
-  said: Said[]; told: string[]; finish: Finish | null; worst: { slew: number; water: number };
+  said: Said[]; told: string[]; finish: Finish | null; /** `landing`: the most water in her while any of the passengers sat in it. */ worst: { slew: number; water: number; landing: number };
 }
 
 const DEG = 180 / Math.PI;
@@ -70,7 +70,7 @@ export function startRun(sea: SeaName, seed: number): Run {
     passengers: PASSENGERS.map((p) => ({ ...p, ashore: false, knocked: false })), going: null,
     bag: "aboard", adrift: 0, fetching: null, soaked: false, grounded: null, shoving: 0, left: false,
     kedge: null, kedges: 1, cut: false, hurt: [], drowned: 0, struck: [], blows: [], meeting: [], called: [], track: [], said: [], told: [], finish: null,
-    worst: { slew: 0, water: 0 },
+    worst: { slew: 0, water: 0, landing: 0 },
   };
   say(r, "Brand", "There's their two lights, sir, one above the other. In one, they lead us in clear of the rocks.");
   return r;
@@ -175,6 +175,7 @@ export function stepRun(r: Run, input: Input, dt = STEP): void {
   stepBoat(b, r.seas, { helm: input.helm, along: r.sea.along, ...(hands ? { hands } : {}), ...(r.shoving > 0 ? { shove: 0.75 } : {}), ...(line ? { line } : {}) }, dt);
   r.worst.slew = Math.max(r.worst.slew, r.stage === "in" || r.stage === "out" ? offSquare(b) : 0);
   r.worst.water = Math.max(r.worst.water, b.water);
+  if (b.passengers > 0) r.worst.landing = Math.max(r.worst.landing, b.water);
   if (r.track.length === 0 || r.t - r.track.at(-1)!.t >= 1) r.track.push({ x: b.x, y: b.y, heading: b.heading, t: r.t });
   theSeas(r); theRocks(r); thePatrol(r, dt); theStages(r); theLanding(r); theEnd(r);
 }
@@ -203,18 +204,22 @@ function theSeas(r: Run): void {
       const ahead = bowToSea(b), after = r.seas.crests.some((o) => o.n === c.n + 1 && o.heavy);
       say(r, ahead ? "bowman" : "stroke oar", c.broken || c.x < r.outer + 25 ? `${ahead ? "Big one ahead, sir" : "Big one astern, sir"}${after ? ", and another behind it" : ""}!` : ahead ? "Sea ahead, sir." : "Sea astern, sir.", true);
     }
-    if (wait < 0.8 && wait > -1 && !r.meeting.some((m) => m.n === c.n) && !r.blows.some((w) => Math.abs(w.t - r.t) < 1.5 && w.height === c.height)) {
-      const toward = -b.vx;
-      r.meeting.push({ n: c.n, from: r.t, blow: { t: r.t, x: b.x, y: b.y, height: c.height, broken: c.broken || c.height > 0.62 * depthOff(b.x), heavy: c.heavy, off: offSquare(b, -c.angle * 0.5) * DEG, toward, stroke: b.stroke, seaward: bowToSea(b) ? "bow" : "stern", water: b.water, ran: 0, slew: 0, heel: 0 } });
+    // How she lay, and what way she had, is set down before the sea has hold of her: what it does with her after is its own doing.
+    const gap = c.x + b.y * Math.tan(c.angle * 0.6) - b.x;
+    if (gap < 10 && gap > -1 && !r.meeting.some((m) => m.n === c.n)) {
+      r.meeting.push({ n: c.n, from: r.t, had: b.water, blow: { t: r.t, x: b.x, y: b.y, height: c.height, broken: c.broken || c.height > 0.62 * depthOff(b.x), heavy: c.heavy, off: offSquare(b, -c.angle * 0.5) * DEG, toward: -b.vx, stroke: b.stroke, seaward: bowToSea(b) ? "bow" : "stern", water: 0, ran: 0, slew: 0, heel: 0 } });
       if (r.meeting.length > 8) r.meeting.shift();
     }
   }
   for (const m of r.meeting) {
-    if (r.t - m.from > 12 || b.over && r.t - m.from > 12) continue;
-    m.blow.ran = Math.max(m.blow.ran, b.carried); m.blow.heel = Math.max(m.blow.heel, Math.abs(b.heel) * DEG);
-    m.blow.slew = Math.max(m.blow.slew, offSquare(b) * DEG);
-    if (m === r.meeting.at(-1)) m.blow.water = Math.max(m.blow.water, b.water);
-    if (r.t - m.from >= 4 && !r.blows.includes(m.blow)) { r.blows.push(m.blow); aftermath(r, m.blow); }
+    if (r.blows.includes(m.blow)) continue;
+    const c = r.seas.crests.find((o) => o.n === m.n), gone = !c || c.x + b.y * Math.tan(c.angle * 0.6) - b.x < -5 || r.t - m.from > 14, w = m.blow;
+    if (c) { w.height = Math.max(w.height, c.height); w.broken ||= c.broken; }
+    w.ran = Math.max(w.ran, b.carried); w.heel = Math.max(w.heel, Math.abs(b.heel) * DEG);
+    // On the sand the men turn her as they like, and no sea has done it.
+    if (r.stage !== "ashore" && r.shoving <= 0) w.slew = Math.max(w.slew, offSquare(b) * DEG);
+    w.water = Math.max(w.water, b.water - m.had);
+    if (gone) { r.blows.push(w); aftermath(r, w); }
   }
   if (b.carried > 0.5) once(r, `carried${r.meeting.at(-1)?.n}`, "Brand", offSquare(b) > 0.35 ? "She's broaching, sir! I can't hold her!" : "She's running with it, sir!", true);
 }

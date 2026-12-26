@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ashoreCount, give, LIGHTS, looking, side, startRun, STEP, stepRun, type Input, type Run } from "../../../src/exercise/cutter/run.ts";
 import { launch } from "../../../src/exercise/cutter/boat.ts";
 import { officer, type Officer } from "../../../src/exercise/cutter/players.ts";
-import { reckon } from "../../../src/exercise/cutter/report.ts";
+import { feetHigh, reckon } from "../../../src/exercise/cutter/report.ts";
 import type { SeaName } from "../../../src/exercise/cutter/seas.ts";
 
 const play = (sea: SeaName, seed: number, kind: Officer): Run => { const r = startRun(sea, seed), o = officer(kind, seed); while (!r.finish) stepRun(r, o(r)); return r; };
@@ -83,6 +83,31 @@ describe("the scripted officers (scripts/cutter.ts prints them over many seeds)"
       expect(heavy.filter((r) => ashoreCount(r) === 4 && !r.boat.over).length, kind).toBeGreaterThanOrEqual(8);
     }
   });
+  it("says how she lay before the sea had hold of her, and not how it left her", () => {
+    const r = play("heavy", 14, "careless");
+    expect(r.finish).toBe("over");
+    const told = reckon(r);
+    expect(told.cause).toMatch(/pulling hard for the beach/);
+    expect(told.cause).not.toMatch(/beam-on when/);
+    expect(told.another).toMatch(/back the oars/);
+  });
+  it("tells an officer who came off into a set to wait for the smooth", () => {
+    const r = play("heavy", 15, "careless");
+    expect(r.boat.over).toBe("filled"); expect(r.left).toBe(true);
+    expect(reckon(r).cause).toMatch(/middle of a set/);
+    expect(reckon(r).another).toMatch(/in the smooth/);
+  });
+  it("calls them wet for what wetted them, and not for water shipped when they had gone", () => {
+    const r = aground(3);
+    for (let i = 0; i < 4; i++) { give(r, "over"); until(r, (o) => o.going === null); }
+    r.passengers.forEach((p) => { p.knocked = false; }); r.soaked = false; r.finish = "off"; r.left = true;
+    r.worst.water = 800;
+    expect(reckon(r).degree).toBe("dry");
+    r.worst.landing = 400;
+    expect(reckon(r).degree).toBe("wet");
+    expect(reckon(r).account.join(" ")).not.toMatch(/dry above the knee/);
+  });
+  it("counts as an Englishman does", () => { expect(feetHigh(0.3)).toBe("one foot"); expect(feetHigh(1.5)).toBe("five feet"); });
   it("tells truly what did it", () => {
     for (const r of all("heavy", "careless")) {
       const told = reckon(r);

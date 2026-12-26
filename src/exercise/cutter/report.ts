@@ -10,7 +10,7 @@ const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eig
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const about = (v: number): string => COUNT[Math.max(0, Math.round(v / knots(1)))] ?? "ten";
 /** A height in feet, as it would be told. */
-export const feetHigh = (m: number): string => `${COUNT[Math.max(1, Math.round(m / 0.3048))]} feet`;
+export const feetHigh = (m: number): string => { const n = Math.max(1, Math.round(m / 0.3048)); return `${COUNT[n]} ${n === 1 ? "foot" : "feet"}`; };
 
 /** The sea that did the most harm before the end, or in the whole run. */
 export function worstBlow(r: Run): Blow | null {
@@ -36,6 +36,11 @@ function capsize(r: Run): { cause: string; another: string } {
     another: out ? "Another time I should have her bow square to the sea before we shoved off, and keep it there before I thought of speed." : "Another time I should look astern sooner, and have her end on to them before anything else.",
   };
   if (out && w.slew > 45) return { cause: `She had not way enough to go through ${sea}; it stopped her, carried her bow back, and laid her across the next of it.`, another: "Another time I should save the men's breath on the beach and have her pulling hard to meet it." };
+  const set = r.blows.concat(r.meeting.map((m) => m.blow)).filter((o, i, all) => o.heavy && r.t - o.t < 30 && all.indexOf(o) === i).length;
+  if (r.boat.over === "filled" && out && set > 1) return {
+    cause: `We came off into the middle of a set. ${cap(COUNT[Math.min(9, set)]!)} of them broke over the bow, one behind another, faster than we could bail, and the last filled her.`,
+    another: "Another time I should lie inside of the break till the set has spent itself, and go out through it in the smooth.",
+  };
   if (r.boat.over === "filled") return {
     cause: `She met them just where they break, and they came in over the ${w.seaward} faster than we could bail, till she was full to the thwarts.`,
     another: "Another time I should lie outside of the break or be well within it, and never stop her in the place where they fall.",
@@ -45,7 +50,7 @@ function capsize(r: Run): { cause: string; another: string } {
 
 export function reckon(r: Run): Reckoning {
   const landed = ashoreCount(r), over = r.finish === "over" || r.finish === "lost on the rocks", account: string[] = [], w = worstBlow(r);
-  const degree: Degree = over ? "capsized" : landed < 4 ? "not landed" : r.hurt.length > 0 || r.drowned > 0 ? "hurt" : r.bag === "lost" ? "bag lost" : r.seen !== null ? "seen" : r.passengers.some((p) => p.knocked) || r.soaked || r.worst.water > 260 ? "wet" : "dry";
+  const degree: Degree = over ? "capsized" : landed < 4 ? "not landed" : r.hurt.length > 0 || r.drowned > 0 ? "hurt" : r.bag === "lost" ? "bag lost" : r.seen !== null ? "seen" : r.passengers.some((p) => p.knocked) || r.soaked || r.worst.landing > 260 ? "wet" : "dry";
   const headline = { dry: "Landed dry, and nobody the wiser", wet: "Landed, and wet through", seen: "Landed, and seen", "bag lost": "Landed, and the bag lost", hurt: "Landed, and a man hurt", "not landed": landed === 0 ? "Not landed" : `Landed ${COUNT[landed]} of the four`, capsized: "The cutter lost" }[degree];
   let cause: string, another: string;
   if (over) {
@@ -58,13 +63,13 @@ export function reckon(r: Run): Reckoning {
     account.push(`${cause} The friends will show their lights again tomorrow, if nobody has asked them what they were about tonight.`);
   } else {
     const knocked = r.passengers.filter((p) => p.knocked).length;
-    cause = r.hurt.length ? `A man was ${r.hurt[0]!.how}.` : r.bag === "lost" ? "A sea took the abbé off his feet, and the bag out of his hand." : r.seen !== null ? "The man on the cliff saw our oars." : knocked ? `${cap(COUNT[knocked]!)} of them ${knocked === 1 ? "was" : "were"} knocked down in the shallows.` : r.worst.water > 260 && w ? `She shipped a deal of water from a sea of ${feetHigh(w.height)}.` : "Every sea that mattered went under her with her oars backed or her bow to it.";
-    account.push(landed === 4 ? `All four are ashore${knocked ? `, ${knocked === 4 ? "every one of them" : COUNT[knocked]} the wetter for being knocked down on the way` : ", and dry above the knee"}, and the friends had them away up the path before we had the oars out.` : `${landed ? cap(COUNT[landed]!) : "None"} of the four ${landed === 1 ? "is" : "are"} ashore, and I have brought the others back.`);
+    cause = r.hurt.length ? `A man was ${r.hurt[0]!.how}.` : r.bag === "lost" ? "A sea took the abbé off his feet, and the bag out of his hand." : r.seen !== null ? "The man on the cliff saw our oars." : knocked ? `${cap(COUNT[knocked]!)} of them ${knocked === 1 ? "was" : "were"} knocked down in the shallows.` : r.worst.landing > 260 && w ? `She shipped a deal of water from a sea of ${feetHigh(w.height)}.` : "Every sea that mattered went under her with her oars backed or her bow to it.";
+    account.push(landed === 4 ? `All four are ashore${knocked ? `, ${knocked === 4 ? "every one of them" : COUNT[knocked]} the wetter for being knocked down on the way` : r.worst.landing > 260 ? ", having sat to the waist in what we shipped coming in" : ", and dry above the knee"}, and the friends had them away up the path before we had the oars out.` : `${landed ? cap(COUNT[landed]!) : "None"} of the four ${landed === 1 ? "is" : "are"} ashore, and I have brought the others back.`);
     account.push(r.bag === "lost" ? "The abbé's bag is lost, with the letters in it, and I cannot say who may pick it up along the shore in the morning." : r.soaked ? "The abbé's bag went into the surf and was got out again, and he was drying the letters inside his shirt when I last saw him." : landed >= 3 ? "The abbé has his bag." : "The bag is still with us.");
     if (r.hurt.length) account.push(`${cap(COUNT[Math.min(14, r.hurt.length)]!)} hurt: ${r.hurt.map((h) => h.how).join("; ")}.`);
     if (r.seen !== null) account.push(`The man on the cliff made us out ${r.left && r.t - r.seen < 60 ? "as we were coming away" : "before we had done"} and gave the alarm, so that they will be looking along this shore for some days.`);
     if (r.cut || r.kedge) account.push("I left the kedge behind, and some fathoms of good line for them to find at low water.");
-    const how = { dry: "I should not wish to do it better.", wet: w && w.ran > 1.2 ? "Another time I should have the oars backed sooner, and let the sea go by." : "Another time I should send them over just after a sea has run up the sand, and not before one.", seen: "Another time they shall lie on their oars whenever the lantern stops, and be off the beach before it comes back.", "bag lost": "Another time the abbé goes over on the back of a sea, when the water is running out.", hurt: "Another time I should keep her end on to them, and nobody in the water on the shore side of her.", "not landed": "Another time I should have them over the side quicker.", capsized: "" }[degree];
+    const how = { dry: "I should not wish to do it better.", wet: !knocked && !r.soaked ? "Another time I should not stop her in the place where they fall, but lie outside of it or go on through." : "Another time I should send them over just after a sea has run up the sand, and not before one.", seen: "Another time they shall lie on their oars whenever the lantern stops, and be off the beach before it comes back.", "bag lost": "Another time the abbé goes over on the back of a sea, when the water is running out.", hurt: "Another time I should keep her end on to them, and nobody in the water on the shore side of her.", "not landed": "Another time I should have them over the side quicker.", capsized: "" }[degree];
     another = how;
   }
   if (r.struck.length && r.finish !== "lost on the rocks") account.push(`She struck ${r.struck.length === 1 ? "once" : "twice"} on the rocks, being out of the line of the lights, and the carpenter will want a day with her.`);
