@@ -31,6 +31,14 @@ settled questions.
 - **The fleet carries close-reefed topsails** (decided here, an estimate). Under more, the brig could hardly gain on it. The French captains' doubts and the corvette's hunting were not set toward any result; what was changed after measuring is listed in the note.
 - **The corvette comes alone.** It leaves the reckless plan safer than it should be; a frigate coming to the sound of a fight is a question for the user.
 
+## 2026-12-26 (lanterns on the cliff path, a prototype; `the-cliff-path.md`)
+
+- **A level of its own, and nothing in the career, until the user has played it** (the brief): it is behind one field of the world that only it sets.
+- **The captain is told what is seen, never whose it is.** The truth comes in a letter from Jersey when the night is over, so that he can learn to judge without being told at the time (decided here).
+- **The friends show their light again if the boat came off with nobody landed, unless soldiers have driven them off** (decided here). Their light, or its absence, is then the captain's news of the beach.
+- **If any were landed there is no second trip that night:** the friends take them inland and do not come back. Half landed is not landed (question 4 of the candidates, as recommended).
+- **The company sets out within the hour after the light.** An estimate, and a choice for the sake of play; the paper says what it was before. No figure was changed after the first night was played.
+
 ## 2026-12-26 (the patrol lugger, a prototype; `the-patrol-lugger.md`)
 
 - **A level of its own, and nothing in the career, until the user has played it** (the brief): what it changes is behind two fields of the world that only it sets.

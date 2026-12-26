@@ -59,6 +59,14 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
   **On the pages:** `src/present/night-seen.ts` (`PovFrame.night`, `ChartFrame.night`: only what our watch sees), `tools/deck/src/night-signals.ts` (which flash is shown when, by the player's clock, since "next" jumps the game's; the short slate; the chart's wedges), `night3d.ts`
   (the lights: the new view brightens points sevenfold, so each size of glow has a strength for each view), `Frame.nightSignals` in the god view. The feed now blends the lights known by name with their ships, in every level: before, with the clock run on, a ship was named twice.
   Tests: `test/orders/night-fleet.test.ts`, `test/cli/false-lights-demo.test.ts`, `test/present/night-seen.test.ts`, `test/deck/night-signals.test.ts`.
+  Tests: `test/orders/night-fleet.test.ts`, `test/cli/false-lights-demo.test.ts`.
+- **Built 2026-12-26 (lanterns on the cliff path, a prototype; `the-cliff-path.md`):** the level `cliff-path`, started by name; not in the menu, not in the career. Everything is behind `World.cliff`, which only that level sets, and it uses close sight (`night-sight.ts`).
+  **Ashore.** `src/orders/cliff.ts`: the round, an officer and a company drawn by `drawCliff`, their walk, what they see by `clarity.ts`, muskets. **Afloat.** `cliff-boat.ts`: the cutter's officer before his errand's own step (`boatOnCliffNight`, called in `boat-officer.ts`), the errand broken off (`Landing.cut`), the jolly boat's noise (`CliffNight.decoy`, a point and not a vessel).
+  **On deck.** `cliff-watch.ts`: each lantern followed as our watch sees it, the night's end in place of `watchService`'s (`cliffEnds`), the lights for the deck page (`cliffLights`) and the god view's marks (`cliffMarks`). Every line is one event, `CliffNight`, its words in `src/present/cliff-words.ts`. The deck intent `draw-off`, queued for Jev.
+  Shared with the lugger's level: `coveAtAnchor` and `settlePeople` in `patrol-level.ts`.
+  **Measured** by `npx tsx scripts/cliff-plans.ts [plan...] [--seeds 1-24] [-v] [--lines]`, about five seconds a night.
+  **Found:** a boat told to lie on her oars where she is drifts off with the stream unless `pull` is given a fixed point to keep to. A `^send (?:the )?jolly boat` pattern took "send the jolly boat to the Deux Frères" too; the smoke set caught it.
+  Tests: `test/orders/cliff.test.ts`, `test/cli/cliff-demo.test.ts`.
 - **Built 2026-12-26 (the patrol lugger, a prototype; `the-patrol-lugger.md`):** the level `landing-patrol`, started by name; not in the
   menu, not in the career. Everything is behind `World.patrol` and `World.closeSight`, which only that level sets: with neither, nothing
   is changed (golden check).
