@@ -74,6 +74,18 @@ describe("Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears
     expect(text(scene(c))).not.toEqual(warm);
   });
 
+  it("what became of the gold is told, by what the week did for them on the road", () => {
+    const told = (destroyed: string[], change: (c: Career) => void = () => {}) => { const c = pickupEnded(atPickup(destroyed), "taken-off"); change(c); return text(scene(c)); };
+    expect(told(["saint-quay"])).toMatch(/the count tells you .* the men at Lamballe were paid .* because the battery at Saint-Quay had been blown up/);
+    expect(told([])).toMatch(/most of it is in France still, under a hearthstone/);
+    expect(told([], (c) => { c.service!.week!.attention.brehat = 0.4; })).toMatch(/because there was an English sloop off Bréhat/);
+    // Noise at Erquy is noise over their heads.
+    expect(told(["erquy"])).toMatch(/hearthstone.*soldiers quartered at Erquy/); expect(told(["saint-quay"])).not.toMatch(/quartered at Erquy/);
+    // The count cold, or his nephew killed: Mademoiselle Corlay tells it.
+    expect(told(["saint-quay"], (c) => { c.ashore.find((a) => a.id === "kerhallec")!.regard = -1; })).toMatch(/Mademoiselle Corlay tells you what she would not/);
+    expect(told(["saint-quay"], (c) => { c.service!.nephewKilled = true; })).toMatch(/Mademoiselle Corlay tells you/);
+  });
+
   it("an officer lost is named by the abbé", () => {
     const c = pickupEnded(atPickup(["erquy"], { killed: 3 }), "taken-off");
     const lisle = c.people.find((p) => p.role === "second-lieutenant")!;

@@ -109,7 +109,8 @@ What is left is for you to decide:
    once in the week at most: fight, run, or draw them off, played at sea.
 2. **Should a beat to windward be told more shortly?** Each tack prints four shouted lines, and ten tacks fill the page. Recommended: the first tack of a beat in full, and the others in one line.
 3. **Should the marines you ask of Sir Edmund be seen again?** They were given and never mentioned. Recommended: yes, in the raids.
-4. **Should the passengers say what became of the gold,** once they are back aboard? The player wanted to talk with them on the way home. Recommended: yes, a short scene before Gorey.
+4. **Is it enough that the count tells you at Gorey what became of the gold?** The player wanted to know. He now says it in one paragraph, and it turns on your week: noise far from the cove emptied the road
+   for them, no noise left the soldiers searching every cart, and noise at Erquy put soldiers over their heads. A talk with them on the way home, in your own words, would be the larger thing. Recommended: play it first.
 
 ### The Jersey scenes, with the captain's own words (on `main`)
 

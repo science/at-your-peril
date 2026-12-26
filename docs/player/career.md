@@ -176,7 +176,8 @@ The mission is played in parts, in order:
    if that is after first light the shore sees her; on rock she is holed as well, and the week's first
    day goes to the carpenter. Either way Captain d'Auvergne thinks the less of it, and his letter
    says so. If the flood will not float her, the night is played again.
-4. **Back at Jersey**: the ship anchors in Gorey roads and the passengers go ashore. Each says
+4. **Back at Jersey**: the ship anchors in Gorey roads and the passengers go ashore. You are told what became
+   of the gold they carried, which turns on how the coast was stirred up in your week. Each says
    goodbye in their own way, by how they stand with you and by what the week did. The count
    remembers where you berthed him. The chevalier remembers what you told him about the boats. The
    abbé asks how many men were lost. Mademoiselle Corlay has something to say if she was ever

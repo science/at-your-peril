@@ -15,6 +15,8 @@ import { acquaintance, personIn, type Career, type Letter } from "./career.ts";
 import { paragraphs } from "./intro.ts";
 import { PASSENGERS } from "./jersey.ts";
 import type { Effect, SceneScript } from "./scenes.ts";
+import { COVE_DISTRICT, REST } from "./week-attention.ts";
+import { DISTRICTS } from "./week-bay.ts";
 import { BATTERY_NAMES, temptationWords } from "./week-day.ts";
 
 const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? "");
@@ -49,6 +51,31 @@ function lastSeen(c: Career, how: "castle" | "ship" | "again"): Effect[] {
 /** What came of Renouf's asking for his money at the council (books/council.ts, T219): whether this was said to him, and whether he is owed it. */
 const dealt = (c: Career, act: string) => c.log.events.some((e) => e.kind === "said" && e.facts?.act === act);
 const owedRenouf = (c: Career) => c.ledger.some((e) => e.who === "renouf" && e.kind === "he-owes");
+
+/** Above the ordinary watch by this much, a stretch of the coast has had the soldiers sent to it, and those near the cove are seen from it (ESTIMATES, as week-day.ts has them). */
+const DRAWN = 0.1, NEAR_THE_COVE = 0.3;
+
+/**
+ * What became of the errand and the gold (a playtest, 2026-12-26: "nothing about whether the gold got through", and no knowing whether the week's
+ * noise had helped them): told by the count, or by Mademoiselle Corlay where he is cold or has lost his nephew. Noise far from the cove
+ * emptied the road for them; none left the soldiers nothing to do but search it; noise at Erquy put soldiers over their heads on the last night.
+ */
+function errandTold(c: Career): string[] {
+  const week = c.service?.week;
+  const who = regardOf(c, "kerhallec") >= 0 && acquaintance(c, "kerhallec") && !c.service?.nephewKilled ? { name: "the count", he: "he" }
+    : acquaintance(c, "corlay") ? { name: "Mademoiselle Corlay", he: "she" } : null;
+  if (!week || !who) return [];
+  const blown = DISTRICTS.flatMap((d) => (d.id === COVE_DISTRICT ? [] : d.batteries)).find((b) => week.targets[b] === "destroyed");
+  const drawn = DISTRICTS.filter((d) => d.id !== COVE_DISTRICT).sort((a, b) => week.attention[b.id] - week.attention[a.id])[0]!;
+  const why = blown ? `because ${BATTERY_NAMES[blown] ?? blown} had been blown up` : week.attention[drawn.id] >= REST + DRAWN ? `because there was an English sloop off ${drawn.name}, and nobody could tell them where she would land` : null;
+  const near = week.targets.erquy === "destroyed" || week.attention[COVE_DISTRICT] >= NEAR_THE_COVE;
+  const opening = `While the boat is coming ${who.name} tells you what ${who.he} would not speak of with the French coast still in sight. The gold lay in a barn near the cove till they could find a road for it`;
+  return [
+    why ? `${opening}, and the men at Lamballe were paid before the week was out. "There is a guard kept on the bridge there, Captain, and they look into every cart," ${who.he} says. "They were marched off along the coast in the middle of the week, ${why}, and we took the gold over under a load of seaweed, and nobody looked into it but an old man who wanted to buy the seaweed."`
+      : `${opening}, and most of it is in France still, under a hearthstone. "The soldiers had nothing else to do this week than to look into carts, Captain," ${who.he} says. "We have paid a few of the men at Lamballe, a little at a time, and the others have another promise to put with the last one."`,
+    ...(near ? [`The last night was the worst of it, ${who.he} says, for there were soldiers quartered at Erquy, who walked the cliff with lanterns, and the ${c.service?.nephewKilled ? "three" : "four"} of them lay in a wet ditch from dark until they saw your light.`] : []),
+  ];
+}
 
 /** Each passenger's goodbye, by his regard and by the week (Decided here 16). */
 function farewells(c: Career): string[] {
@@ -107,7 +134,7 @@ export function serviceClose(c: Career): SceneScript {
     beats: [
       { title: "Gorey roads", lines: paragraphs(
           `The ${ship} comes to an anchor in Gorey roads under the castle in the grey of the morning, and a boat with no colours comes off for the passengers. They have spent a week ashore in France in the clothes that they landed in.`,
-          ...farewells(c)),
+          ...errandTold(c), ...farewells(c)),
         question: "How do you part with them?",
         choices: [
           { label: "Go up to the castle with them yourself.",
