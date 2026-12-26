@@ -47,8 +47,10 @@ describe("hove to short of the cove by the master's rule", () => {
     // T170's 29th: hove to at six points (T141) she forereaches about 0.6 knots (834 m in 45 minutes; a quarter of a
     // knot before), so three cables take her about half an hour.
     const held = { x: ours(w).ship.x, y: ours(w).ship.y };
-    expect(reminders(run(w, 25 * 60))).toEqual([]);
-    expect(Math.hypot(ours(w).ship.x - held.x, ours(w).ship.y - held.y)).toBeLessThan(3 * CABLE);
+    // How long depends on the stream (T224), so by the distance and not by the clock: a quarter of an hour at the least.
+    const off = () => Math.hypot(ours(w).ship.x - held.x, ours(w).ship.y - held.y), from = w.t;
+    while (off() < 2.8 * CABLE && w.t < from + 45 * 60) expect(reminders(run(w, 60))).toEqual([]);
+    expect(w.t - from).toBeGreaterThan(15 * 60);
   });
 
   it("drifted more than three cables from where she was hove to, the first lieutenant says where the cove bears again", () => {

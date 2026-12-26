@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { landingLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { ours } from "../../src/orders/world.ts";
-import { doubtOf, knownPoint, reckonedOf, shiftReckoned, widenDoubt } from "../../src/orders/dead-reckoning.ts";
+import { doubtOf, fixHer, reckonedOf, shiftReckoned, widenDoubt } from "../../src/orders/dead-reckoning.ts";
 import { depthAt } from "../../src/coast/coast.ts";
 import { FIXTURE_POINTS } from "../../src/coast/fixture-bay.ts";
 import { FATHOM } from "../../src/orders/lead.ts";
@@ -88,7 +88,8 @@ describe("the master unsure of her place, standing in", () => {
   });
 
   it("sure of her place, or slow enough for the lead, he does not ask", () => {
-    const sure = standIn("normal", (s) => knownPoint(world(s), CABLE, { kind: "fix" }));
+    // A fix, and not only his word for one: told he is sure while his reckoning is a mile out, one bearing of the point shows him wrong, and he is right to ask (T226).
+    const sure = standIn("normal", (s) => fixHer(world(s), { t: world(s).t, x: ours(world(s)).ship.x, y: ours(world(s)).ship.y, marks: ["a", "b"], doubt: CABLE }));
     expect(sure.said).not.toMatch(ASKS);
     const slow = createSession(landingLevel(10, 28), { scenario: "landing", seed: 10, autoPause: "normal" });
     say(slow, "make for the cove");
