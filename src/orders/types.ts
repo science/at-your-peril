@@ -144,6 +144,8 @@ export type OrderSpec =
   | { kind: "risk-boat"; order?: Extract<DeckIntent, { kind: "land" | "take-off" }> }
   /** The passengers ordered in with no light seen (T187, 2): the order waiting on whether to wait for it. */
   | { kind: "wait-for-light"; order: Extract<DeckIntent, { kind: "land" | "take-off" }> }
+  /** The captain called when the friends' light shows (call-offer.ts): the first lieutenant's offer, with nothing else in hand; carried out as "wait for the light". */
+  | { kind: "call-for-light" }
   /** Every light in the ship out (T218, surf-counsel.ts): the first lieutenant's offer, carried out as "darken ship". */
   | { kind: "darken" }
   /** Two lights shown to the friends ashore, for tomorrow night, before this one is left (T225, night-signal.ts). */

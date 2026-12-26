@@ -50,6 +50,9 @@ export interface LevelOrders {
   toward?: true;
   /** The captain has given an order for the helm since the level began: she is his, and the master does not offer to take her in (stand-in-offer.ts). */
   sent?: true;
+  /** He has asked to be called when their light shows, or said "wait for the light": he is not offered it again (call-offer.ts). What the offer says, and when it was worked out. */
+  called?: true;
+  call?: { t: number; facts: Record<string, string> };
   /** When the level began, and what the master made then of the way to the place. */
   began?: number;
   passage?: { seconds: number; far: number; foul: boolean };

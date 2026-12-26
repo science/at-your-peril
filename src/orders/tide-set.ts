@@ -16,10 +16,10 @@
  * What he finds is the truth over the look, out by what such a judgement is out (`OUT`), in the quarter knots and points he
  * would say it in. Nothing is drawn from the world's own chances. The figures marked ESTIMATE are decided here.
  */
-import { compassWords, norm360, POINT } from "../core/angles.ts";
+import { compassWords, norm180, norm360, POINT } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import type { Pt } from "../core/relative.ts";
-import { CABLE, KNOT } from "../core/units.ts";
+import { NAUTICAL_MILE, CABLE, KNOT } from "../core/units.ts";
 import { knotsWords } from "../core/words.ts";
 import { streamAt, streamByDirections, tideRun } from "../coast/streams.ts";
 import type { Current } from "../sea/effects.ts";
@@ -201,6 +201,23 @@ function gainsNothing(world: World, w: SetWatch): GameEvent[] {
   if (far < b.least - GAIN) { b.least = far; b.at = world.t; }
   if (world.t - b.at < NO_GAIN) return [];
   return stemsUs(world);
+}
+
+/** A stream this much against her on the way (kn), and this far still to go (m), more sail is worth asking for. ESTIMATES. */
+const AGAINST = 0.5, FAR_TO_GO = NAUTICAL_MILE;
+/** She stems it if she makes this much (kn) more toward the place than it sets her from it. ESTIMATE. */
+const HOLDS_MARGIN = 0.25;
+/** Making for a place, or being worked back to it, with a stream he knows of setting her from where she would be. */
+export function streamAgainst(world: World): { stems: (kn: number) => boolean } | null {
+  const v = ours(world), o = v.order, end = v.crew.route?.legs.at(-1);
+  if (!((o?.status === "active" && o.spec.kind === "make-for") || world.keepOff?.board) || !end || !("point" in end) || !carriesHer(world)) return null;
+  const r = reckonedOf(world), a = setAllowed(world), dx = end.point.x - r.x, dy = end.point.y - r.y, far = Math.hypot(dx, dy);
+  const against = -(a.east * dx + a.north * dy) / far / KNOT;
+  if (far <= FAR_TO_GO || against < AGAINST) return null;
+  // What she makes toward it at a speed through the water: all of it on a course she can lie, on a beat what she makes good.
+  const off = Math.abs(norm180((Math.atan2(dx, dy) * 180) / Math.PI - world.wind.meanDir)), { madeGoodTwa } = v.crew.weatherliness;
+  const share = off < madeGoodTwa ? Math.cos(rad(madeGoodTwa)) / Math.cos(rad(off)) : 1;
+  return { stems: (kn) => kn * share > against + HOLDS_MARGIN };
 }
 
 /** He says, once a night, that he can do nothing against it, and what would serve: more sail, or the turn of it. `keep`: the place he cannot keep her off (keep-off.ts). */

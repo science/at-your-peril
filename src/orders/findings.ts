@@ -55,6 +55,8 @@ export const FINDINGS = {
   // The master's: how she is sailing, and his judgement of the sail she should carry (judgement.ts).
   "studding-forward-of-beam": { role: "master", nature: "harm", about: "sail", closedBy: "conditions" },
   headed: { role: "master", nature: "harm", about: "sail", closedBy: "conditions" },
+  // A stream against her on the way to a place, and more sail would stem it (tide-set.ts, `streamAgainst`): asked darkened too.
+  "sail-for-stream": { role: "master", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
   // Told no, he does not offer it again while things stand: the matter is the plan, the wind's force and the captain's
   // orders, so a force more or less or a new order of his is a new matter (T89: offered all night at the landing).
   "could-carry-more": { role: "master", nature: "opportunity", about: "sail", closedBy: "conditions", reask: ONCE },
@@ -230,6 +232,8 @@ export const FINDINGS = {
   // The first lieutenant's (T218; surf-counsel.ts): dark, on a coast where she is not to be seen, and her lights showing.
   "lights-showing": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
   // The master's, at the start of a night off the cove (stand-in-offer.ts): shall he make for it? Once; an order for the helm answers it.
+  // Nothing to do but wait (call-offer.ts): once for each wait, whatever he is told.
+  "call-offered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
   "stand-in-offered": { role: "master", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
   "leave-the-night": { role: "master", nature: "objective", about: "boats", closedBy: "cause", stops: true },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },

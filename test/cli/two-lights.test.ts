@@ -85,7 +85,7 @@ describe("what we wait for (T225)", () => {
   it("lying off the cove, he tells the captain the plan of the night once: the hour, the code, and what to say", () => {
     const p = off(1.2, 1800); let said = "";
     p.say("heave to"); for (let i = 0; i < 12; i++) said += `${p.say("wait 1")}\n`;
-    const plan = /First lieutenant: Their light's due at half past five in the evening, sir, and we should see it from here\. One light from us, and they'll look for the boat; two, and they'll go home and look for us tomorrow night\. There's nothing to do till then but wait\. \(wait for the light\)/g;
+    const plan = /First lieutenant: Their light's due at half past five in the evening, sir, and we should see it from here\. One light from us, and they'll look for the boat; two, and they'll go home and look for us tomorrow night\.\n.*First lieutenant: There's nothing to do till their light, sir, .* Shall I call you when it shows\?/g;
     expect(said.match(plan) ?? [], said).toHaveLength(1);
   });
 

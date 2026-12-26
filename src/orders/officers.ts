@@ -74,7 +74,9 @@ import { colours, nationOf, NATION_NAMES, type Nation } from "./colours.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
 import { streamAt } from "../coast/streams.ts";
 import { anchorChecks, lyingFast } from "./anchor-watch.ts";
+import { streamAgainst } from "./tide-set.ts";
 import { standInChecks } from "./stand-in-offer.ts";
+import { callChecks } from "./call-offer.ts";
 import { offing, pilotageChecks, standingInUnsure } from "./pilotage.ts";
 import { pilotChecks } from "./pilot-counsel.ts";
 import { enemyFireChecks } from "./enemy-fire.ts";
@@ -420,7 +422,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
   const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world), ...surfChecks(world), ...lightsChecks(world),
-    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
+    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...callChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -464,8 +466,8 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     delete o.memory[o.inquiry.matter];
     o.inquiry = null;
   }
-  // His offer to take her in can wait on any danger, and is not put again after it (stand-in-offer.ts).
-  if (o.inquiry?.kind === "stand-in-offered" && comeDue("danger")) o.inquiry = null;
+  // His offer to take her in can wait on any danger, and is not put again after it (stand-in-offer.ts); so can the first lieutenant's to call him (call-offer.ts).
+  if ((o.inquiry?.kind === "stand-in-offered" || o.inquiry?.kind === "call-offered") && comeDue("danger")) o.inquiry = null;
   // Unsure of her place and not answered (T206), his question gives way to a nearer danger, and is not put again after it.
   if (o.inquiry?.kind === "sound-in" && comeDue("danger")) o.inquiry = null;
   // The surf's question gives way in its turn to a danger come due, as her setting down on the shoal while it stood open
@@ -490,8 +492,9 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     // The captain below wounded (--nerve): what an officer would propose is the first lieutenant's to decide, not put to him.
     .filter((f) => t >= f.dueAt && mayRaise(o, f, t, inAction) && !(world.wounded && f.proposal))
     .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature] || Number(FIGHT_FIRST.has(q.kind)) - Number(FIGHT_FIRST.has(p.kind)));
-  const f = due[0];
-  if (!f) return said;
+  // That there is nothing to do is said last, when no other question is due or soon will be (call-offer.ts).
+  const f = due.find((x) => x.kind !== "call-offered") ?? due[0];
+  if (!f || (f.kind === "call-offered" && o.findings.some((x) => x !== f && x.proposal && x.dueAt <= t + SOON && mayRaise(o, x, t, inAction)))) return said;
   const matter = matterOf(f);
   const before = o.memory[matter];
   o.memory[matter] = { kind: f.kind, nature: f.nature, raises: before?.accepted ? 1 : (before?.raises ?? 0) + 1, at: t, level: f.level ?? 0, goneSince: null };
@@ -1129,6 +1132,9 @@ function askedOnce(world: World, kind: FindingKind): void {
 /** Questions left open while the ship goes on, which give way to a matter of the fight. */
 const CAN_WAIT = new Set<FindingKind>(["spares-below", "spares-aloft", "prize-waiting", "cables-unbent"]);
 
+/** Another question due within this (s, ESTIMATE), it is not said yet that there is nothing to do. */
+const SOON = 300;
+
 /** Matters of the fight that go before others of their nature, and that those above give way to (T184). */
 const FIGHT_FIRST = new Set<FindingKind>(["wrong-ship", "guns-idle"]);
 
@@ -1540,9 +1546,18 @@ function checks(world: World, twa: number): Seen[] {
     }
   }
 
+  // But a stream he knows of is against her, and that is a reason of need: he asks for the sail that would stem it, darkened or not.
+  const stemming = current && !standingInUnsure(world) ? streamAgainst(world) : null;
+  if (stemming) {
+    const j = judge(), now = j.plans.find((p) => p.preset === current), rec = j.plans.find((p) => p.preset === j.preset)!;
+    if (now && j.preset !== current && rec.area > now.area && rec.speedKn - now.speedKn >= MORE_SAIL_GAIN) {
+      out.push(noticed("sail-for-stream", { due: world.t, matter: "more sail against the stream", facts: { ...facts, set: current!, proposed: j.preset, gainKn: (rec.speedKn - now.speedKn).toFixed(1), ...(stemming.stems(rec.speedKn * Math.min(1, toKnots(world.wind.meanSpeed) / j.designKn)) ? { stems: "yes" } : {}) }, proposal: proposal(j.preset) }));
+    }
+  }
+
   // Darkened, standing in to be unseen (21's play of the pickup night), the master does not press for more sail.
   // Nor standing in unsure of her place (T206).
-  if (current && ours(world).lights !== "darkened" && !standingInUnsure(world)) {
+  if (current && !stemming && ours(world).lights !== "darkened" && !standingInUnsure(world)) {
     const j = judge();
     const now = j.plans.find((p) => p.preset === current);
     const rec = j.plans.find((p) => p.preset === j.preset)!;

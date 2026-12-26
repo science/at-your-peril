@@ -510,6 +510,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "darken": return "darken ship";
     case "tell-tomorrow": return "show them two lights, for tomorrow night";
     case "wait-for-light": return "wait for their light";
+    case "call-for-light": return "call you when their light shows";
     case "risk-boat": return "risk the boat in the surf";
     case "another-night": return "leave it for tonight and come back tomorrow";
     case "make-for-port": return "make for the rendezvous and let the rest go";

@@ -795,6 +795,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       return [spoken("first-lieutenant", "Very good, sir."), ...(firstCommand ? ["(The day is left unfinished: the career waits at it.)"] : [])];
     }
     if (s.dayEnded) return afterTheDay(s, text, cmd, rest, arg);
+    // Asked whether he would be called when there is something to do, "next" says so (call-offer.ts).
+    if (world.officers.inquiry?.kind === "call-offered" && alone && cmd === "next" && !answered) return runLine(s, "yes", undefined, escalate);
     // `resume` at an officer's question asks it again (the user, 2026-12-17, T95, replacing T25's rule that it was a no):
     // only a no, or an order that answers or overrides it, declines it. The question stays open, the clock as it was.
     // Under normal auto-pause a question that can wait never stopped the clock (T115), so it does not hold it stopped
@@ -818,7 +820,9 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       note(s, { kind: "answer", answer, ...(answered ? {} : { tier: "lexicon" as const }) });
       // Asked on the way while she lies waiting for something (T218): answered, the wait goes on, unless the answer moves her.
       const waiting = s.waitingFor, helm = world.officers.inquiry.proposal;
+      const called = world.officers.inquiry.kind === "call-offered" && answer === "yes";
       const said = answerOfficer(s, answer);
+      if (called) return said; // the wait is begun, and goes on past a question on the way
       if (!waiting || s.dayEnded || world.officers.inquiry || (answer === "yes" && helm && !WAITS_ON.has(helm.kind))) { delete s.waitingFor; return said; }
       return [...said, ...waitFor(s, waiting, true)];
     }
@@ -1295,6 +1299,12 @@ const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Reco
     no: /^(?:no )?(?:send (?:her|them|it|the (?:boat|cutter|passengers))(?: in(?: now| all the same| anyway)?| now| all the same| anyway)|go in(?: now| anyway)?|(?:we'?ll|we will) not wait(?: for it)?|(?:don'?t|do not) wait(?: for it)?|in with (?:her|them)|land them(?: now| anyway)?)$/,
     when: () => true,
   },
+  "call-offered": {
+    say: ["call me", "no"],
+    yes: /^(?:yes )?(?:(?:do|please) )?(?:call me(?: then| when it shows| when you see it)?|wake me(?: then| when it shows)?|(?:we'?ll |let'?s )?wait(?: then| for (?:it|the light|their light)| till (?:it shows|then|we see it))?)$/,
+    no: /^(?:no )?(?:(?:don'?t|do not) call me|I'?ll (?:stay|be) on deck)$/i,
+    when: () => true,
+  },
   "way-on-for-boat": {
     say: ["heave to", "wait"],
     yes: /^(?:heave (?:her )?to(?: then| for (?:it|her|the boat))?|bring her to)$/,
@@ -1358,6 +1368,8 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
     const order = asked.proposal.kind === "risk-boat" ? asked.proposal.order : undefined;
     return drain(s, order ? carryOutDeck(world, order) : [spoken("first-lieutenant", "Aye aye, sir. I'll pick the cutter's crew myself, and we'll send her in when you give the word.")]);
   }
+  // Called when their light shows (call-offer.ts): it is "wait for the light", said for him.
+  if (asked?.kind === "call-offered" && answer === "yes") return waitFor(s, { kind: "wait-for", what: "light" });
   // The light not seen (T187, 2): to wait drops the order he gave; not to wait carries it out.
   if (asked?.kind === "no-light" && asked.proposal.kind === "wait-for-light") {
     if (answer === "no" && world.service) world.service.lightAsked = true;
@@ -1963,15 +1975,17 @@ function waitFor(s: Session, w: Extract<Intent, { kind: "wait-for" }>, again = f
     if (!lanterns.length || world.service?.ended || lanterns.some((l) => l.answered !== undefined || l.watch?.reported !== undefined)) return [spoken("first-lieutenant", lightAnswer(world))];
   }
   s.waitingFor = w;
+  if (w.what === "light" && world.levelOrders) world.levelOrders.called = true;
   if (!again) delete s.waitUntil;
   if (w.what === "dark" && dark()) return [spoken("officer-of-the-watch", "It's dark already, sir.")];
   if (w.what === "daylight" && !dark()) return [spoken("officer-of-the-watch", "It's daylight already, sir.")];
   if (w.what === "boat" && !errandBoat(world)) return [spoken("first-lieutenant", "We've no boat away, sir.")];
   if (w.what === "hour" && secondsUntil(world.t, w.at ?? "") === null) return callAt(s, w.at ?? "");
   const out: string[] = [];
-  if (!world.officers.inquiry || !questionCannotWait(world.officers.inquiry.kind)) closeInquiry(world);
+  if (!world.officers.inquiry || world.officers.inquiry.kind === "call-offered" || !questionCannotWait(world.officers.inquiry.kind)) closeInquiry(world);
   const m = v.crew.manoeuvre;
-  if (m?.kind !== "heave-to" && !v.crew.moored && !v.ship.aground) out.push(spoken("master", issueAndAcknowledge(world, [{ kind: "heave-to" }])));
+  // Hove to off the place already, she is the master's to keep there (keep-off.ts): an order to heave to would leave her to the stream.
+  if (m?.kind !== "heave-to" && !world.keepOff && !v.crew.moored && !v.ship.aground) out.push(spoken("master", issueAndAcknowledge(world, [{ kind: "heave-to" }])));
   // The hour come round while a question stood: the wait is over, not a day longer.
   if (w.what === "hour") { s.waitUntil ??= world.t + secondsUntil(world.t, w.at!)!; if (again && world.t >= s.waitUntil - 1) return out; return [...out, ...callAt(s, w.at!)]; }
   if (w.what === "boat") return [...out, ...compress(s, NEXT_LIMIT, true)];
@@ -2173,7 +2187,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "deep-sea-lead": return "Aye aye, sir.";
     case "leadsman-out": case "sound-in": case "darken": return "Aye aye, sir.";
     case "leave-the-day": case "go-for": return "Aye aye, sir.";
-    case "make-for-port": case "risk-boat": case "wait-for-light": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
+    case "make-for-port": case "risk-boat": case "wait-for-light": case "call-for-light": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";
