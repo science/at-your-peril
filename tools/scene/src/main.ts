@@ -83,6 +83,8 @@ const nameOf = (v: View) => (inInn() ? `inn-${v}${v === "wide" && table ? `-${ta
  */
 const { finished: MIXED, ashby: ASHBY, stills: STILLS } = lookOf(query), album = STILLS ? new Album("stills", $("room")) : null;
 /** Whether the painting that is up is one of the whole room, made from the talk's own eye: what is in it can be pointed at. */
+/** The album as it is now: the compiler cannot see that it is opened while a scene waits. */
+const albumNow = () => album;
 const roomUp = (): boolean => (ASHBY_ROOMS as readonly string[]).includes(album?.showing ?? "");
 interface From { at: [number, number, number]; yaw: number; pitch: number; fov: number; aspect: number }
 /** Where the wide ones were taken from (their plates are bands of a sphere); the near ones, from just where their plates were. */
@@ -503,7 +505,7 @@ function parting(): void {
   void (async () => {
     const read = Math.min(14, 2.5 + first.join(" ").length / 24), next = load(nameOf("wide"));
     for (let s = 0; s < read && !hurried; s += 0.25) await pause(0.25);
-    onward(null); await next; await dark(1, album?.showing ? 0 : 0.8); if (album) { const up = album.showing; album.hide(0.9); if (up) await pause(1); }
+    onward(null); await next; const a = albumNow(); await dark(1, a?.showing ? 0 : 0.8); if (a) { const up = a.showing; a.hide(0.9); if (up) await pause(1); }
     seated = false; from = null; now = undefined as unknown as Plate; await goTo("wide"); talk.said(last); fit(); await pause(0.3); await dark(0, 1.2);
     afterwards(end);
   })();

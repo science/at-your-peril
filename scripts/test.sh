@@ -208,7 +208,7 @@ quiet() {
   '
 }
 
-# The type check, of the game and of the two pages (the god view, the deck): all, whatever the first finds.
+# The type check, of the game and of its pages (the god view, the deck, the scene): all, whatever the first finds.
 # By TypeScript 7, whose checker is a native program (`typescript7` in package.json, beside the old one): 3.4 s cold
 # and 1.3 s with nothing changed, against 33 s and 7 s for TypeScript 5.9 on the same loaded machine, in half the memory
 # (decisions.md, 2026-12-25). Where it is not installed yet, the old one serves.
@@ -224,6 +224,7 @@ typecheck() {
   "$tsc" --noEmit --incremental --tsBuildInfoFile "$info/game$of.tsbuildinfo" || status=1
   "$tsc" -p tools/viz --incremental --tsBuildInfoFile "$info/viz$of.tsbuildinfo" || status=1
   "$tsc" -p tools/deck --incremental --tsBuildInfoFile "$info/deck$of.tsbuildinfo" || status=1
+  "$tsc" -p tools/scene --noEmit --incremental --tsBuildInfoFile "$info/scene$of.tsbuildinfo" || status=1
   if [ "$status" -eq 0 ]; then echo "Types: no errors"; else echo "Types: errors, above"; fi
   return "$status"
 }

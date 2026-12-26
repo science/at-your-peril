@@ -175,11 +175,12 @@ describe("check: one call for a red or green step", () => {
       expect(r.out).toMatch(/Test Files {2}1 passed \(1\)/);
       expect(r.out).toContain("Types: no errors");
       expect(r.last).toBe("test.sh: PASSED");
-      // The game and the two pages, each incremental with a record of its own kept in the checkout.
+      // The game and its three pages, each incremental with a record of its own kept in the checkout.
       expect(readFileSync(calls, "utf8").trim().split("\n")).toEqual([
         "--noEmit --incremental --tsBuildInfoFile .tsbuildinfo/game.tsbuildinfo",
         "-p tools/viz --incremental --tsBuildInfoFile .tsbuildinfo/viz.tsbuildinfo",
         "-p tools/deck --incremental --tsBuildInfoFile .tsbuildinfo/deck.tsbuildinfo",
+        "-p tools/scene --noEmit --incremental --tsBuildInfoFile .tsbuildinfo/scene.tsbuildinfo",
       ]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -229,7 +230,7 @@ describe("smoke: the type check and the files in the smoke list", () => {
       expect(r.status, r.out + r.err).toBe(0);
       expect(r.out).toMatch(/Test Files {2}2 passed \(2\)/);
       expect(r.out).toContain("Types: no errors");
-      expect(readFileSync(calls, "utf8").trim().split("\n")).toHaveLength(3);
+      expect(readFileSync(calls, "utf8").trim().split("\n")).toHaveLength(4);
       expect(r.last).toBe("test.sh: PASSED");
     });
   });

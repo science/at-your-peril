@@ -2954,7 +2954,7 @@ A raid left to chance in force 6 sends nobody, for no boat could land. Cutting o
 
 ### T237. The scene page in the type check (found in T227, 2026-12-25)
 
-`./scripts/test.sh typecheck` does not read `tools/scene`, which has three older errors of typing. With TypeScript 7 it would cost about a second. *Not started; small.*
+`./scripts/test.sh typecheck` does not read `tools/scene`, which has three older errors of typing. With TypeScript 7 it costs about a second. *Done, 2026-12-25.*
 
 ### T238. The other batteries of the bay, to be played (the user's playtest, 2026-12-25)
 
