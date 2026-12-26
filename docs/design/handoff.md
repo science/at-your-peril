@@ -32,7 +32,7 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
 Not mended: Renouf pencils the same rocks each night, and "No fix since we lost Jersey" is said on a second night too.
 
 - **Built 2026-12-26 (the false lights, a prototype; `the-false-lights.md`, T240):** the level `false-lights`, started by name; not in the menu, not in the career. Everything
-  is behind `World.nightFleet`, which only `src/cli/false-lights-level.ts` sets.
+  is behind `World.nightFleet`, which only `src/cli/false-lights-level.ts` sets: without it nothing is changed (golden check).
   **The fleet.** `src/orders/night-fleet.ts`: a commander of kind `night-ship` (`commandNightShip`), his belief of where his admiral is (`flag`), what he makes of a signal (`judge`, `ended`), and the signals themselves
   (`makeSignal`, `stepSignals`). What is true of a signal's maker is kept for the measure alone, but for one seen made within four cables.
   **The corvette.** `src/orders/night-hunter.ts`, kind `night-hunter`: enforcing, speaking, hunting, searching, chasing, hailing. In a fight `createCaptain` has her and her own mind waits in `Vessel.nightHunter` (`watchTheFight` gives her back).
