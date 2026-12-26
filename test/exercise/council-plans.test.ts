@@ -1,0 +1,115 @@
+/**
+ * The plans put forward at the council, what is said against them, how one stands from morning to morning, and who is proved right (docs/design/the-council.md, C3 and C5;
+ * Decided 3 and 4; T227).
+ */
+import { describe, expect, it } from "vitest";
+import { companyOf } from "../../src/exercise/council-facts.ts";
+import { judged, objections, planStands, proposals, settled, type Plan } from "../../src/exercise/council-plans.ts";
+import { newCareer, type Career } from "../../src/exercise/career.ts";
+import { endDay, morningChoices, raidPlayed, reportDay, type Choice } from "../../src/exercise/week-day.ts";
+import { createWeek, type Week } from "../../src/exercise/week.ts";
+
+function westerly(seed = 1, temptations: Week["temptations"] = []): Week {
+  const w = createWeek(seed); w.weather = w.weather.map(() => ({ from: 270, force: 4 })); w.temptations = temptations; return w;
+}
+const career = (pilot: "smuggler" | "master" = "master"): Career => ({ ...newCareer("James Darrow"), service: { pilot } });
+const at = (w: Week, c = career()) => proposals(w, companyOf(c, w));
+const BREHAT: Choice = { kind: "raid", district: "brehat", battery: "brehat" }, QUAY: Choice = { kind: "raid", district: "saint-quay", battery: "saint-quay" }, OFFING: Choice = { kind: "offing" };
+const PRIVATEER = { id: "privateer", kind: "privateer", district: "saint-quay", harbour: "saint-quay", state: "there" } as const;
+const plan = (aims: Choice[], o: Partial<Plan> = {}): Plan => ({ by: "order", name: "Mr Ashby", role: "first-lieutenant", aims, day: 1, ...o });
+
+describe("the plans put forward", () => {
+  it("are two or three, each another man's, and no two begin alike, on every morning of many weeks, whatever is done", () => {
+    for (let s = 1; s <= 60; s++) {
+      const w = createWeek(s), c = career(s % 2 ? "smuggler" : "master");
+      while (w.day <= 6) {
+        const ps = at(w, c), first = ps.map((p) => JSON.stringify(p.aims[0]));
+        expect(ps.length, `seed ${s}, day ${w.day}`).toBeGreaterThanOrEqual(2); expect(ps.length).toBeLessThanOrEqual(3);
+        expect(new Set(first).size, first.join()).toBe(ps.length); expect(new Set(ps.map((p) => p.by)).size).toBe(ps.length);
+        for (const p of ps) expect(morningChoices(w), `seed ${s}, day ${w.day}: ${JSON.stringify(p)}`).toContainEqual(planStands(w, p)!.today);
+        const cs = morningChoices(w); reportDay(w, cs[(s * 7 + w.day) % cs.length]!);
+      }
+    }
+  });
+  it("the first lieutenant's is a battery far from the cove, and the second's is to go and look", () => {
+    const ps = at(westerly());
+    expect(ps[0]).toMatchObject({ by: "order", aims: [{ kind: "raid", district: expect.stringMatching(/brehat|saint-quay/) }, { kind: "raid" }] });
+    expect(ps.find((p) => p.by === "french")!.aims[0]!.kind).toBe("look");
+  });
+  it("the pilot would go where he heard of a vessel, until somebody has looked", () => {
+    const w = westerly(1, [{ ...PRIVATEER }]), c = career("smuggler"), look = { kind: "look", district: "saint-quay", harbour: "saint-quay" } as const;
+    const his = Array.from({ length: 20 }, (_, i) => { const x = westerly(i + 1, [{ ...PRIVATEER }]); return at(x, c).find((p) => p.by === "pilot"); });
+    expect(his.some((p) => JSON.stringify(p?.aims[0]) === JSON.stringify(look))).toBe(true);
+    reportDay(w, look); expect(at(w, c).some((p) => p.by === "pilot" && JSON.stringify(p.aims[0]) === JSON.stringify(look))).toBe(false);
+    expect(at(w, c).find((p) => p.by === "french")!.aims[0]).toEqual({ kind: "take", district: "saint-quay", temptation: "privateer" });
+  });
+  it("with every place out of reach, the master would begin tonight, and the first lieutenant wait for the wind", () => {
+    const w = westerly(); w.weather[0] = { from: 187, force: 2 };
+    expect(morningChoices(w).every((c) => c.kind === "offing" || c.kind === "stand")).toBe(true);
+    const ps = at(w), master = ps.find((p) => p.by === "master")!, order = ps.find((p) => p.by === "order")!;
+    expect(planStands(w, master)).toMatchObject({ state: "wait", why: "far", today: { kind: "stand" } }); expect(order.aims[0]).toEqual(OFFING);
+  });
+  it("in a westerly gale the master would anchor, and with the wind on the land keep the sea; with many hurt the surgeon asks for a quiet day", () => {
+    const gale = westerly(); gale.weather[0] = { from: 270, force: 6, blow: true }; expect(at(gale).find((p) => p.by === "master")!.aims[0]).toEqual({ kind: "anchorage" });
+    const lee = westerly(); lee.weather[0] = { from: 0, force: 6, blow: true }; expect(at(lee).find((p) => p.by === "master")!.aims[0]).toEqual(OFFING);
+    const hurt = westerly(); hurt.wounded = 4; expect(at(hurt).find((p) => p.by === "surgeon")!.aims[0]).toEqual(OFFING);
+  });
+});
+
+describe("what is said against one", () => {
+  const first = (w: Week, aim: Choice, by: Plan["by"] = "captain") => objections(w, companyOf(career(), w), aim, by)[0];
+  it("is for a reason in the state, from the man whose matter it is, and never from him who proposed it", () => {
+    const w = westerly(); expect(first(w, { kind: "raid", district: "frehel", battery: "la-latte" })).toMatchObject({ why: "near-the-cove", sitter: { seat: "order" } });
+    expect(first(w, { kind: "show", district: "saint-cast" })).toMatchObject({ why: "only-paint", sitter: { seat: "french" } });
+    const rough = westerly(); rough.weather[0] = { from: 270, force: 6 }; expect(first(rough, QUAY)).toMatchObject({ why: "no-landing", sitter: { seat: "master" } });
+    for (let s = 1; s <= 40; s++) { const x = createWeek(s); for (const p of at(x)) { const os = objections(x, companyOf(career(), x), p.aims[0]!, p.by); expect(os.length, JSON.stringify(p)).toBeGreaterThan(0); expect(os.map((o) => o.sitter.seat)).not.toContain(p.by); } }
+  });
+});
+
+describe("a plan from morning to morning", () => {
+  it("stands while it can be done; waits on the wind; and goes on to its next part when the first is done", () => {
+    const w = westerly(); w.plan = plan([BREHAT, QUAY]);
+    expect(planStands(w)).toMatchObject({ state: "stands", today: BREHAT });
+    raidPlayed(w, BREHAT, { ended: "back", state: "destroyed", killed: 0, wounded: 0, missing: 0 }); expect(planStands(w)).toMatchObject({ state: "stands", today: QUAY });
+    w.weather[1] = { from: 0, force: 5 }; expect(planStands(w)).toMatchObject({ state: "wait", why: "lee-shore", today: OFFING });
+    w.weather[1] = { from: 270, force: 6 }; expect(planStands(w)).toMatchObject({ state: "wait", why: "no-landing" });
+    w.weather[1] = { from: 270, force: 4 }; raidPlayed(w, QUAY, { ended: "back", state: "destroyed", killed: 0, wounded: 0, missing: 0 }); expect(planStands(w)).toMatchObject({ state: "done", today: OFFING });
+  });
+  it("is off when they are beaten off, or the corvette is there; and in doubt when there is news of soldiers", () => {
+    const w = westerly(); w.plan = plan([BREHAT]); raidPlayed(w, BREHAT, { ended: "back", state: "standing", killed: 1, wounded: 1, missing: 0 }); expect(planStands(w)).toMatchObject({ state: "broken", why: "beaten" });
+    const v = westerly(); v.plan = plan([QUAY]); endDay(v, { kind: "show", district: "saint-quay" }, "reported", "avoided", "x", { corvette: true }); expect(planStands(v)).toMatchObject({ state: "broken", why: "corvette" });
+    const u = westerly(); u.plan = plan([QUAY]); u.day = 2; u.known.push({ day: 1, how: "fisherman", about: "saint-quay", text: "x" }); expect(planStands(u)).toMatchObject({ state: "doubt", why: "soldiers", today: QUAY });
+  });
+  it("to look into a harbour goes on to cutting out what is found there, and never a convoy under a corvette", () => {
+    const look: Choice = { kind: "look", district: "saint-quay", harbour: "saint-quay" }, w = westerly(1, [{ ...PRIVATEER }]); w.plan = plan([look]); reportDay(w, look);
+    expect(planStands(w)).toMatchObject({ state: "stands", today: { kind: "take", temptation: "privateer" } });
+    const v = westerly(1, [{ id: "convoy", kind: "convoy", district: "saint-quay", harbour: "saint-quay", state: "there" }]); v.plan = plan([look]); reportDay(v, look); expect(planStands(v)).toMatchObject({ state: "done" });
+  });
+  it("is too late on the last morning for anything that makes a noise", () => { const w = westerly(); w.plan = plan([BREHAT]); w.day = 6; expect(planStands(w)).toMatchObject({ state: "broken", why: "late", today: OFFING }); });
+  it("there is none before one is settled", () => { expect(planStands(westerly())).toBeNull(); });
+});
+
+describe("who is proved right", () => {
+  const sitter = { seat: "master", name: "Mr Penhallow", role: "master" } as const;
+  it("a man whose plan was taken and came off is trusted and proved right; hearing him and doing otherwise is nothing", () => {
+    const w = westerly(); settled(w, plan([BREHAT, QUAY]), [sitter]);
+    reportDay(w, OFFING); expect(judged(w)).toEqual([]);
+    raidPlayed(w, BREHAT, { ended: "back", state: "destroyed", killed: 0, wounded: 0, missing: 0 });
+    expect(judged(w)).toEqual([{ who: { seat: "order", name: "Mr Ashby", role: "first-lieutenant" }, heeded: true, right: true, day: 2, aim: BREHAT, outcome: "destroyed" }]);
+    expect(judged(w), "once").toEqual([]);
+  });
+  it("a man who spoke against it, and was not heeded, is proved right when it fails; and he who proposed it was wrong", () => {
+    const w = westerly(); settled(w, plan([BREHAT]), [sitter]); raidPlayed(w, BREHAT, { ended: "back", state: "standing", killed: 1, wounded: 0, missing: 0 });
+    expect(judged(w).map((j) => [j.who.name, j.heeded, j.right])).toEqual([["Mr Penhallow", false, true], ["Mr Ashby", true, false]]);
+    expect(w.counsel!.at(-1)!.came).toBe("wrong");
+  });
+  it("the captain's own plan, when it fails, proves right those who spoke against it", () => {
+    const w = westerly(); settled(w, { by: "captain", name: "Darrow", aims: [BREHAT], day: 1 }, [sitter]); raidPlayed(w, BREHAT, { ended: "back", state: "standing", killed: 0, wounded: 0, missing: 0 });
+    expect(judged(w).map((j) => j.who.name)).toEqual(["Mr Penhallow"]);
+  });
+  it("a look that finds nothing proves its man wrong, and one that finds a vessel, right", () => {
+    const look: Choice = { kind: "look", district: "saint-quay", harbour: "saint-quay" }, him = { by: "pilot", name: "Renouf" } as const;
+    const w = westerly(1, [{ ...PRIVATEER }]); settled(w, { ...him, aims: [look], day: 1 }, []); reportDay(w, look); expect(judged(w)[0]).toMatchObject({ who: { name: "Renouf" }, heeded: true, right: true });
+    const v = westerly(); settled(v, { ...him, aims: [look], day: 1 }, [sitter]); reportDay(v, look); expect(judged(v), "nobody is proved right by a quiet harbour").toEqual([expect.objectContaining({ who: expect.objectContaining({ name: "Renouf" }), right: false })]);
+  });
+});

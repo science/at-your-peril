@@ -8,6 +8,7 @@ import { Rng } from "../core/rng.ts";
 import { DISTRICTS, type DistrictId, type Station } from "./week-bay.ts";
 import { restingAttention, type Attention } from "./week-attention.ts";
 import type { PatrolKind } from "./week-patrols.ts";
+import type { Counsel, CouncilsHeld, Plan } from "./council-plans.ts";
 
 /** The days of a week from the landing on the 29th: the morning after it to the morning before the pickup's night. */
 export const WEEK_DAYS = 6;
@@ -126,6 +127,12 @@ export interface Week {
   temptations: Temptation[];
   known: Known[];
   prizes: string[];
+  /** The officers' council (T227; council-plans.ts): what was settled for the week, every plan that was and how it came out, and what has been said there. Absent until one is held. */
+  plan?: Plan;
+  counsel?: Counsel[];
+  council?: CouncilsHeld;
+  /** The last day by whose result those who advised it have been judged. */
+  judged?: number;
 }
 
 /** Where each kind of temptation may lie, by harbour (place ids); a gun-boat lies under a battery. */
