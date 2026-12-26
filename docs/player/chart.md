@@ -144,10 +144,15 @@ Above the chart is a small bar of tools:
 
 - **Move** (the usual): drag to move the sheet. The wheel zooms, whatever the tool, and a drag with
   the right (or middle) button moves the sheet under any tool, without ruling, rubbing out or
-  fixing anything.
-- **Rule:** drag from one point to another to lay off a leg in pencil. While you drag, a readout
-  gives its bearing by the compass and its distance ("ENE, 1.1 miles"). Holding Shift as you
-  drag does the same with any tool. A leg that starts on her latest plotted position puts its
+  fixing anything, even begun over your orders or the tools.
+- **Rule from the ship:** one end of the rule is held to her latest place pencilled on the chart, and
+  the other follows the pointer, with no button down. The readout gives the bearing and distance
+  from her, and when that place was pencilled ("ENE, 1.1 miles, from her place at 14:30"): she has
+  sailed on since. As the master pencils her on, the rule moves with her. A click pencils the
+  line, laid off from where she was pencilled then: it stays there, as a line on paper does.
+- **Rule, two points:** drag from one point to another to lay off a leg in pencil. While you drag, a
+  readout gives its bearing by the compass and its distance ("ENE, 1.1 miles"). Holding Shift as
+  you drag does the same with any tool. A leg that starts on her latest plotted position puts its
   order in the order line: "set a course ENE 1.1 miles", or "make for No. 2 buoy" when it ends on
   a buoy. Nothing is sent until you press Enter, so you can change it first. Your legs are your
   own scratch work: nobody aboard sees them, and they go when you rub them out or leave the page.
@@ -155,6 +160,9 @@ Above the chart is a small bar of tools:
   the eraser would take is drawn over in blue, and a click rubs it out. A vessel's course line goes
   with the vessel, and a piece of her track with the later of the two positions it joins. One of
   your legs is rubbed out the same way. The printed chart is never rubbed out.
+- **The right button:** whatever the tool, the pencil line or mark under the pointer is drawn over in
+  blue, and a click of the right button rubs it out. Ctrl+Z rules again the last of your own legs
+  rubbed out; the master's marks do not come back.
 - **Fix:** click where you judge her to be, by the coast, the soundings or a light. Her position, read
   off the chart's printed lines, goes in the order line ("our position is 48°41.5'N 2°28.3'W");
   press Enter and the master takes his departure from it, pencils it as a fix, and says how far

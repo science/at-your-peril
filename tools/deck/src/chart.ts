@@ -33,13 +33,15 @@ export function rosePanel(c: { heading?: number; log?: { kn: number; drift?: tru
 
 /**
  * What a press of a mouse button does on the chart (T166, the user's UAT): the right or middle button pans under every
- * tool and does no tool's work; the left does the tool's (erase, fix, rule, or rule with shift), and pans under Move.
+ * tool and does no tool's work; the left does the tool's (erase, fix, either rule, or the rule with shift), and pans under
+ * Move. A right press let go where it was pressed is a click (`isClick`): it rubs out the line lit under it (T228).
  */
-export function pressAction(button: number, tool: "move" | "rule" | "eraser" | "fix", shift: boolean): "pan" | "erase" | "fix" | "rule" | "none" {
+export function pressAction(button: number, tool: "move" | "rule" | "rule-ship" | "eraser" | "fix", shift: boolean): "pan" | "erase" | "fix" | "rule" | "rule-ship" | "none" {
   if (button === 1 || button === 2) return "pan";
   if (button !== 0) return "none";
   if (tool === "eraser") return "erase";
   if (tool === "fix") return "fix";
+  if (tool === "rule-ship" && !shift) return "rule-ship";
   return tool === "rule" || shift ? "rule" : "pan";
 }
 
@@ -383,4 +385,67 @@ export function hit(points: readonly { px: number; py: number }[], p: { px: numb
   let best = -1, bestD = radius;
   points.forEach((q, i) => { const d = Math.hypot(q.px - p.px, q.py - p.py); if (d <= bestD) { best = i; bestD = d; } });
   return best;
+}
+
+/** A press and its release within this of one another (px) are a click; farther, a drag (T228). */
+export const CLICK_SLOP = 4;
+
+/** Whether the pointer, which strayed at most `strayed` pixels from where it was pressed, clicked and did not drag. */
+export const isClick = (strayed: number): boolean => strayed <= CLICK_SLOP;
+
+/** Which set of sailing directions lies open after one is opened or shut by hand (T228): one at a time, or none. */
+export function openAfter(open: string | null, title: string, nowOpen: boolean): string | null {
+  return nowOpen ? title : open === title ? null : open;
+}
+
+/** One short piece of a pencil stroke (px): how heavy the lead lay there, from 0 to `WEIGHTS` - 1. */
+export interface GrainPiece { x0: number; y0: number; x1: number; y1: number; weight: number }
+/** How many weights of lead a stroke is drawn in: one path each, so a stroke costs a few calls and not one a piece. */
+export const WEIGHTS = 4;
+/** The length of a piece (px). */
+export const GRAIN = 3;
+/** How far a piece may lie off the ruled line (px): under half a pixel, so a bearing reads true. */
+const WAVER = 0.35;
+
+/** A number from 0 to 1 for a line's `seed` and its `k`th piece: the same every time it is asked. */
+function grainOf(seed: number, k: number): number {
+  let h = Math.imul(seed ^ Math.imul(k + 1, 0x9e3779b1), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/** A line's own seed, from its name. */
+export function seedOf(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/**
+ * A pencil line as the lead lays it on rough paper (T228): short pieces, heavier and lighter, with a bare place where it
+ * skipped. Its grain is its own by `seed` and counted from its beginning, so it is the same in every frame and moves
+ * with the sheet. Only the pieces within `w` by `h` are made: a bearing runs twelve miles, mostly off the screen.
+ * `dash`: so many pieces drawn and so many left out, for a broken line.
+ */
+export function pencilGrain(a: { px: number; py: number }, b: { px: number; py: number }, seed: number, w: number, h: number, dash?: readonly [number, number]): GrainPiece[] {
+  const dx = b.px - a.px, dy = b.py - a.py, len = Math.hypot(dx, dy);
+  if (!len) return [];
+  // The part of the line on the canvas, a little over (Liang and Barsky's clip).
+  let from = 0, to = 1;
+  const over = 8;
+  for (const [p, q] of [[-dx, a.px + over], [dx, w + over - a.px], [-dy, a.py + over], [dy, h + over - a.py]] as const) {
+    if (!p) { if (q < 0) return []; continue; }
+    if (p < 0) from = Math.max(from, q / p); else to = Math.min(to, q / p);
+  }
+  if (from >= to) return [];
+  const ux = dx / len, uy = dy / len, out: GrainPiece[] = [];
+  const off = (k: number) => (k <= 0 || k * GRAIN >= len ? 0 : (grainOf(seed ^ 0x5bd1e995, k) * 2 - 1) * WAVER);
+  for (let k = Math.floor((from * len) / GRAIN); k * GRAIN < to * len; k++) {
+    if (dash && k % (dash[0] + dash[1]) >= dash[0]) continue;
+    const lead = 0.6 * grainOf(seed, k) + 0.4 * grainOf(seed ^ 0x27d4eb2f, Math.floor(k / 9));
+    if (lead < 0.12 && k > 0) continue;
+    const s0 = k * GRAIN, s1 = Math.min(len, s0 + GRAIN), o0 = off(k), o1 = off(k + 1);
+    out.push({ x0: a.px + ux * s0 - uy * o0, y0: a.py + uy * s0 + ux * o0, x1: a.px + ux * s1 - uy * o1, y1: a.py + uy * s1 + ux * o1, weight: Math.min(WEIGHTS - 1, Math.floor(lead * WEIGHTS)) });
+  }
+  return out;
 }

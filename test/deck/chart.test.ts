@@ -3,7 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { doubtCircle, pressAction, rosePanel } from "../../tools/deck/src/chart.ts";
+import { doubtCircle, GRAIN, isClick, openAfter, pencilGrain, pressAction, rosePanel, seedOf, WEIGHTS } from "../../tools/deck/src/chart.ts";
 import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
@@ -326,5 +326,62 @@ describe("the buttons on the chart (T166, the user: 'right click should also mov
 describe("the circle about her place (T220)", () => {
   it("is as wide as he may be out, by the sheet's scale, and is not drawn where her mark would cover it", () => {
     expect(doubtCircle(3704, 60)).toBeCloseTo(120, 6); expect(doubtCircle(370, 60)).toBeCloseTo(11.99, 1); expect(doubtCircle(185, 40)).toBeNull();
+  });
+});
+
+describe("the chart table's UAT (T228)", () => {
+  it("the right button's click and its drag are told apart by how far the pointer strayed", () => {
+    expect(isClick(0)).toBe(true);
+    expect(isClick(3)).toBe(true);
+    expect(isClick(12)).toBe(false);
+  });
+
+  it("a press does the tool's work under either rule", () => {
+    expect(pressAction(0, "rule-ship", false)).toBe("rule-ship");
+    expect(pressAction(0, "rule-ship", true)).toBe("rule");
+    expect(pressAction(2, "rule-ship", false)).toBe("pan");
+  });
+
+  it("one set of sailing directions lies open at a time, until it is shut", () => {
+    expect(openAfter(null, "Cape Frehel", true)).toBe("Cape Frehel");
+    expect(openAfter("Cape Frehel", "Bréhat", true)).toBe("Bréhat");
+    // The first shutting because the second was opened does not shut the second.
+    expect(openAfter("Bréhat", "Cape Frehel", false)).toBe("Bréhat");
+    expect(openAfter("Bréhat", "Bréhat", false)).toBeNull();
+  });
+
+  describe("the pencil's grain", () => {
+    const a = { px: 100, py: 100 }, b = { px: 500, py: 300 };
+    it("is the same every time for the same line, and another line's is its own", () => {
+      expect(pencilGrain(a, b, seedOf("3"), 1400, 860)).toEqual(pencilGrain(a, b, seedOf("3"), 1400, 860));
+      expect(pencilGrain(a, b, seedOf("3"), 1400, 860)).not.toEqual(pencilGrain(a, b, seedOf("4"), 1400, 860));
+    });
+    it("moves with the sheet: no piece changes its weight as the line is dragged", () => {
+      const moved = pencilGrain({ px: 130, py: 90 }, { px: 530, py: 290 }, seedOf("3"), 1400, 860);
+      expect(moved.map((p) => p.weight)).toEqual(pencilGrain(a, b, seedOf("3"), 1400, 860).map((p) => p.weight));
+    });
+    it("lies within half a pixel of the ruled line, from end to end, so that a bearing is read true", () => {
+      const ps = pencilGrain(a, b, seedOf("3"), 1400, 860), len = Math.hypot(400, 200);
+      for (const p of ps) expect(Math.abs((p.x0 - 100) * 200 - (p.y0 - 100) * 400) / len).toBeLessThan(0.5);
+      expect(ps[0]!.x0).toBeCloseTo(100, 6);
+      expect(Math.hypot(ps.at(-1)!.x1 - 500, ps.at(-1)!.y1 - 300)).toBeLessThan(12);
+    });
+    it("is uneven, with bare places, and most of the line is there", () => {
+      const ps = pencilGrain(a, b, seedOf("3"), 1400, 860), all = Math.ceil(Math.hypot(400, 200) / GRAIN);
+      expect(new Set(ps.map((p) => p.weight)).size).toBe(WEIGHTS);
+      expect(ps.length).toBeLessThan(all);
+      expect(ps.length).toBeGreaterThan(all * 0.8);
+    });
+    it("draws a broken line two pieces in three", () => {
+      const all = pencilGrain(a, b, seedOf("3"), 1400, 860).length, broken = pencilGrain(a, b, seedOf("3"), 1400, 860, [2, 1]).length;
+      expect(broken).toBeGreaterThan(all * 0.55);
+      expect(broken).toBeLessThan(all * 0.78);
+    });
+    it("makes only what is on the screen of a line that runs far off it", () => {
+      const far = pencilGrain({ px: 700, py: 400 }, { px: 400_000, py: 90_000 }, 7, 1400, 860);
+      expect(far.length).toBeGreaterThan(50);
+      expect(far.length).toBeLessThan(400);
+      expect(pencilGrain({ px: -900, py: -900 }, { px: -100, py: -300 }, 7, 1400, 860)).toEqual([]);
+    });
   });
 });

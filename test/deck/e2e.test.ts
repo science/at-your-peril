@@ -39,7 +39,7 @@ interface Page {
   screenshot(opts: { path?: string; clip?: { x: number; y: number; width: number; height: number } }): Promise<Uint8Array>;
   keyboard: { press(key: string): Promise<void>; type(text: string): Promise<void> };
   inputValue(sel: string): Promise<string>;
-  mouse: { move(x: number, y: number): Promise<void>; down(opts?: { button?: "left" | "right" }): Promise<void>; up(opts?: { button?: "left" | "right" }): Promise<void>; click(x: number, y: number): Promise<void>; wheel(dx: number, dy: number): Promise<void> };
+  mouse: { move(x: number, y: number): Promise<void>; down(opts?: { button?: "left" | "right" }): Promise<void>; up(opts?: { button?: "left" | "right" }): Promise<void>; click(x: number, y: number, opts?: { button?: "left" | "right" }): Promise<void>; wheel(dx: number, dy: number): Promise<void> };
   click(sel: string): Promise<void>;
   /** Playwright's own: a page's WebSocket routed through the test, its messages seen and changed on the way. */
   routeWebSocket(url: RegExp, fn: (ws: RoutedSocket) => void): Promise<void>;
@@ -697,13 +697,13 @@ describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (t
 });
 
 describe.skipIf(!RUN)("the coast on the chart in the browser (the-coast.md, CS9)", () => {
-  let browser: Browser, page: Page, server: VizServer;
+  let browser: Browser, page: Page, server: VizServer, session: Session;
   const errors: string[] = [];
 
   beforeAll(async () => {
     if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
     // The raid, in the bay of Saint-Brieuc on its old French chart: the lead kept going a few minutes, then below.
-    const session = createSession(raidLevel(1), { scenario: "raid", seed: 1, autoPause: false });
+    session = createSession(raidLevel(1), { scenario: "raid", seed: 1, autoPause: false });
     execute(session, "keep the lead going");
     execute(session, "wait 4");
     execute(session, "go below");
@@ -715,6 +715,10 @@ describe.skipIf(!RUN)("the coast on the chart in the browser (the-coast.md, CS9)
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     await page.goto(`${server.url}deck/${VIEW}`);
+    await page.waitForFunction(() => {
+      const d = (window as unknown as { __deck?: { chart: () => { pencil: unknown[] } | null; chartDraws: number } }).__deck;
+      return !!d && (d.chart()?.pencil.length ?? 0) > 0 && d.chartDraws > 0;
+    }, undefined, { timeout: 30_000 });
   }, 60_000);
 
   afterAll(async () => {
@@ -746,6 +750,95 @@ describe.skipIf(!RUN)("the coast on the chart in the browser (the-coast.md, CS9)
       await page.waitForTimeout(400);
       await page.screenshot({ path: join(SHOTS, "11-chart-coast.png") });
     }
+    expect(errors).toEqual([]);
+  });
+
+  // The user's UAT of the chart table (T228), with the real mouse.
+  type C = { __deck: { chart: () => { pencil: { id: string; kind: string; t: number }[] }; chartTool(t: string): void; chartScreen(id: string): { px: number; py: number } | null; chartLegs: number; chartDraws: number } };
+  const blueInk = () => page.evaluate(() => {
+    const c = document.querySelector("#chart") as HTMLCanvasElement, d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 2]! > 150 && d[i + 2]! - d[i]! > 80) n++;
+    return n;
+  });
+  const herPlace = () => page.evaluate(() => { const d = (window as unknown as C).__deck, m = d.chart().pencil.filter((x) => x.kind === "position").sort((a, b) => b.t - a.t)[0]!; return { id: m.id, ...d.chartScreen(m.id)! }; });
+  const legs = () => page.evaluate(() => (window as unknown as C).__deck.chartLegs);
+  const rightDrag = async (x: number, y: number, dx: number, dy: number) => {
+    await page.mouse.move(x, y); await page.mouse.down({ button: "right" });
+    for (const k of [1, 2, 3, 4]) await page.mouse.move(x + (dx * k) / 4, y + (dy * k) / 4);
+    await page.mouse.up({ button: "right" });
+    await page.waitForTimeout(200);
+  };
+
+  it("a drag of the right button moves the sheet from anywhere at the table, and opens no menu (T228)", async () => {
+    await page.evaluate(() => { const w = window as unknown as { menus: string[] }; w.menus = []; window.addEventListener("contextmenu", (e) => { const id = (e.target as HTMLElement).closest("[id]")?.id ?? "?"; setTimeout(() => { if (!e.defaultPrevented) w.menus.push(id); }, 0); }, true); });
+    for (const on of ["#chart", "#chart-orders", "#chart-tools", "#clock"]) {
+      const at = await page.evaluate((s) => { const r = document.querySelector(s)!.getBoundingClientRect(); return s === "#chart" ? { x: 800, y: 300 } : { x: r.left + r.width / 2, y: r.top + Math.min(12, r.height / 2) }; }, on);
+      const was = await herPlace();
+      await rightDrag(at.x, at.y, 60, 40);
+      const now = await herPlace();
+      expect(Math.round(now.px - was.px), `${on}: the sheet dragged across`).toBe(60);
+      expect(Math.round(now.py - was.py), `${on}: and down`).toBe(40);
+      await rightDrag(800, 300, -60, -40);
+    }
+    expect(await page.evaluate(() => (window as unknown as { menus: string[] }).menus)).toEqual([]);
+    expect(await legs()).toBe(0);
+  });
+
+  it("keeps the set of sailing directions he is reading open, one at a time, until he shuts it (T228)", async () => {
+    const open = () => page.evaluate(() => [...document.querySelectorAll("#chart-orders details")].flatMap((d, i) => ((d as HTMLDetailsElement).open ? [i] : [])));
+    const press = async (i: number) => { await page.evaluate((k) => (document.querySelectorAll("#chart-orders details summary")[k] as HTMLElement).click(), i); await page.waitForTimeout(100); };
+    expect(await open()).toEqual([]);
+    await press(0);
+    expect(await open()).toEqual([0]);
+    const top = await page.evaluate(() => { const p = document.querySelector("#chart-orders")!; p.scrollTop = 40; return p.scrollTop; });
+    // The game goes on: the chart is sent again, with more in its orders and its pencil.
+    const was = (await herPlace()).id;
+    execute(session, "wait 35");
+    await page.waitForFunction((id) => (window as unknown as C).__deck.chart().pencil.some((m) => m.kind === "position" && Number(m.id) > Number(id)), was, { timeout: 15_000 });
+    await page.waitForTimeout(300);
+    expect(await open()).toEqual([0]);
+    expect(await page.evaluate(() => document.querySelector("#chart-orders")!.scrollTop)).toBe(top);
+    await press(1);
+    expect(await open()).toEqual([1]);
+    await press(1);
+    expect(await open()).toEqual([]);
+  });
+
+  it("rules from the ship to the pointer, lights a line under any tool, rubs it out by a right click, and rules it again on Ctrl+Z (T228)", async () => {
+    await page.click('#chart-tools button[data-tool="rule-ship"]');
+    const own = await herPlace(), far = { x: own.px + 190, y: own.py - 120 }, mid = { x: own.px + 95, y: own.py - 60 };
+    // No button down: the readout gives her bearing and distance to the pointer.
+    await page.mouse.move(far.x - 40, far.y); await page.mouse.move(far.x, far.y);
+    await page.waitForFunction(() => /^[NESW][A-Za-z ]*, .+ from her place at \d\d:\d\d$/.test(document.querySelector("#chart-readout")!.textContent ?? ""), undefined, { timeout: 5000 });
+    expect(await legs()).toBe(0);
+    await page.mouse.click(far.x, far.y);
+    expect(await legs()).toBe(1);
+    expect(await page.evaluate(() => (document.querySelector("#cmd-input") as HTMLInputElement).value)).toMatch(/^(set a course|make for) /);
+    if (SHOTS) { await page.waitForTimeout(400); await page.screenshot({ path: join(SHOTS, "11b-ruled-from-the-ship.png") }); }
+    // Under Move, the line lights beneath the pointer, and goes out off it.
+    await page.click('#chart-tools button[data-tool="move"]');
+    await page.mouse.move(mid.x, mid.y + 3); await page.waitForTimeout(250);
+    expect(await blueInk(), "lit under the pointer").toBeGreaterThan(200);
+    // A right drag begun on the line moves the sheet and rubs nothing out.
+    await rightDrag(mid.x, mid.y, 50, 30);
+    expect(await legs()).toBe(1);
+    await rightDrag(mid.x + 50, mid.y + 30, -50, -30);
+    // A right click on it rubs it out; one where nothing is lit does nothing.
+    await page.mouse.move(mid.x, mid.y + 2); await page.waitForTimeout(200);
+    await page.mouse.click(mid.x, mid.y + 2, { button: "right" });
+    expect(await legs()).toBe(0);
+    await page.keyboard.press("Control+z");
+    expect(await legs()).toBe(1);
+    // The rule between two points, as before.
+    await page.click('#chart-tools button[data-tool="rule"]');
+    await page.mouse.move(700, 600); await page.mouse.down(); for (const k of [1, 2, 3]) await page.mouse.move(700 + 40 * k, 600 + 10 * k); await page.mouse.up();
+    expect(await legs()).toBe(2);
+    // One of the master's marks goes by the right button too, by a command the game keeps.
+    const place = await herPlace();
+    await page.mouse.move(place.px + 1, place.py + 1); await page.waitForTimeout(200);
+    await page.mouse.click(place.px, place.py, { button: "right" });
+    await page.waitForFunction((id) => !(window as unknown as C).__deck.chart().pencil.some((m) => m.id === id), place.id, { timeout: 15_000 });
     expect(errors).toEqual([]);
   });
 });

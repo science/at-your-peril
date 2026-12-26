@@ -643,6 +643,24 @@ be quicker. Not tried.
   Only with `world.coast`. `FixedByLand` is the event; `pointsMadeOut` reads the "-point" places of the level's orders within `POINTS_TOLD`. A pencilled position carries `doubt` (m), and `chart-view.ts` draws the circle (`doubtCircle`).
   `world.reckoned.out` is the truth of his error: no page or officer may show it.
 - **Tests of the lead or of the master unsure** hide the cove's points (`pointsHidden` in `lead-reckoning.test.ts`, `nearerThanHeThinks` in `unsure-master.test.ts`): by day they fix her before the lead can.
+### T228: the chart table's tools (2026-12-25, deck-faults worktree)
+
+The page's alone (`tools/deck/src/chart-view.ts`, `chart.ts`); no order and nothing in the game changes.
+
+- **The directions shut themselves** because the panel beside the chart was built anew with every chart frame. It is built again only
+  when its words change (`panelKey`), and then with the open set (`openSet`, `openAfter`) and the scroll put back.
+- **The browser's menu** never opened on the sheet, where the right button has moved it since T166. It opened on what lies over the
+  sheet: the orders panel, the tools, the clock. At the table the right button is now the chart's over the whole page but the
+  order line, and the pan is begun by capturing the pointer to the canvas.
+- **A right click and a right drag** are told apart by how far the pointer strayed (`isClick`, 4 px): under that the sheet holds still. What
+  the click rubs out is what was lit at the press.
+- **The rule from the ship** is laid out afresh at each draw from her latest pencilled place (`fromShip`), so it moves as the master plots her
+  on and as the sheet is moved. It gives the time of that place, as she has sailed on since. Pencilled, a leg stays where it was laid.
+- **The pencil** (`pencilGrain`): pieces of 3 px in four weights, one path a weight, over a smudge and with crumbs of lead along
+  its edges, seeded by the line's name and counted from its beginning, so nothing shimmers as the sheet is dragged; within 0.35 px of the ruled line, so bearings read true; made only for what
+  is on the screen. The ruled legs have numbers of their own now, so that rubbing one out does not change the others' grain.
+- **What is lit** (`light`) is found again after every draw, as the sheet may have moved under a still pointer.
+
 ### T221: four drawing faults on the deck page (2026-12-25, deck-faults worktree)
 
 - **The charted shore** (`tools/deck/src/charted3d.ts`, `ChartedShore`; the numbers in `charted.ts`): a line and slanting pencil

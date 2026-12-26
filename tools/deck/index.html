@@ -23,9 +23,10 @@
     <canvas id="chart"></canvas>
     <div id="chart-orders"></div>
     <div id="chart-tools">
-      <button data-tool="move" class="on" title="Drag to move the sheet">Move</button>
-      <button data-tool="rule" title="Drag to lay off a leg (or shift-drag with any tool)">Rule</button>
-      <button data-tool="eraser" title="Click a pencil mark to rub it out">Eraser</button>
+      <button data-tool="move" class="on" title="Drag to move the sheet (or drag with the right button, whatever the tool)">Move</button>
+      <button data-tool="rule-ship" title="Bearing and distance from her place on the chart to the pointer; click to pencil the line">Rule from the ship</button>
+      <button data-tool="rule" title="Drag from one point to another (or shift-drag with any tool)">Rule, two points</button>
+      <button data-tool="eraser" title="Click a pencil mark to rub it out (or click it with the right button, whatever the tool)">Eraser</button>
       <button data-tool="fix" title="Click where she is: her position goes in the order line, for the master">Fix</button>
       <button data-action="fit" title="The whole sheet in view">Fit</button>
       <select id="chart-rubout" title="Rub out the pencil">
@@ -56,7 +57,7 @@
       <li><b>Hold the right button</b> on the picture: the wheel of common orders. Let go over one to give it, or in the middle for none.</li>
       <li>Rest your eye on one bearing a moment and the people in your way step aside (the guns' crews stay at their guns).</li>
       <li><i>go below</i> and <i>go on deck</i>, typed: down to the chart table in your cabin, where you see nothing of the sea, and back up.</li>
-      <li>At the chart: <b>drag</b> to move the sheet, the <b>wheel</b> to zoom. <i>erase older than 30 minutes</i>, <i>erase all</i>, typed, rub out the pencil.</li>
+      <li>At the chart: <b>drag</b> to move the sheet (with the <b>right button</b>, whatever the tool), the <b>wheel</b> to zoom. What is under the pointer is lit; a <b>right click</b> rubs it out, and <b>Ctrl+Z</b> rules again the last of your own lines rubbed out. <i>erase older than 30 minutes</i>, <i>erase all</i>, typed, rub out the pencil.</li>
       <li><b>F1</b> or <b>Esc</b>: this card.</li>
       <li>Every order and command of the game is typed in the order line: <i>steer for number one</i>, <i>x20</i>, <i>next</i>, <i>marks</i>.</li>
     </ul>

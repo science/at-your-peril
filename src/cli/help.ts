@@ -1988,7 +1988,7 @@ deck, and the orders you have given.
 THE CHART
   chart                       the pencil marks, each by its number and the time beside it
   erase <name>                rub out every mark of a vessel ("erase the strange sail")
-  erase mark <n>              rub out one mark
+  erase mark <n>              rub out one mark (in the captain's view, a right click on it)
   erase older than <time>     every mark older than that ("erase older than 30 minutes")
   erase all                   all the pencil; the printed buoys are ink
 Under the rose: her head by the tell-tale, the log as last hove (each heave is heard below) and the

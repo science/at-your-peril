@@ -2972,6 +2972,23 @@ Plan and the user's answers: `the-council.md`. C1 (the chart, the choice by plac
 - **Built: her position as a circle and not a point,** and the master telling of a fix by the land. The user: "for sailing near shore, the estimated wrongness of our position should be shown, and it should vary from reading to reading, so our position remains uncertain: while giving a plausible
   path through the water (not jumping around on the chart ...)". Hidden in the open sea.
 
+### T228. The chart table's tools (the user's UAT, 2026-12-25)
+
+*Built 2026-12-25 (worktree `deck-faults`), the page's alone; what was found is in the handoff log.* The user: "the 'sailing
+directions' on the chart are good but they don't stay open until closed ... If a different one is opened, the formerly opened
+should close, and all closed when the open one is manually shut. ... Right drag should not open a context window, but instead
+drag the map like 'Move' -- The rule should have two buttons maybe (or two modes) - one is to take a rule from the ship:
+distance and bearing locked to the ship. Another is what we have now ... I'd also like a bit of a charcoal pencil effect on the
+lines. Also lines should be easier to erase. Moving the cursor over any line should highlight it in all cases and right clicking
+while the line is highlighted to delete it."
+
+1. The directions stay open, one set at a time, at the place he was reading, until he shuts them.
+2. A drag of the right button moves the sheet from anywhere at the table, and no menu opens.
+3. "Rule from the ship": her latest pencilled place to the pointer, no button held; a click pencils the leg. "Rule, two points" as before.
+4. The pencilled lines have a pencil's grain. Her track stays in red ink, and the engraved chart as it was.
+5. The line or mark under the pointer is lit under every tool, and a right click rubs it out. Ctrl+Z rules again the last of his own
+   legs. **Not built:** bringing back a mark of the master's, which is the game's and needs an order of its own (`src/orders/chart.ts`).
+
 ### T221. Five drawing faults on the deck page (the user's UAT of the landing, 2026-12-25)
 
 The user, playing the landing on the deck page. The page's drawing only: nothing in the game changes. *Built 2026-12-25

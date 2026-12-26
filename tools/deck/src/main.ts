@@ -1546,6 +1546,11 @@ function wireInput(): void {
       return;
     }
     if (e.key === "F1" || (e.key === "Escape" && !$("keys").hidden)) { e.preventDefault(); $("keys").hidden = !$("keys").hidden; return; }
+    // At the chart Ctrl+Z rules again the last of his own legs rubbed out (T228); while he is typing an order it is the order line's.
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && document.body.classList.contains("at-chart") && (!typing || input.value === chartPage.filled)) {
+      if (chartPage.bringBack()) e.preventDefault();
+      return;
+    }
     if (e.key === "F2") { e.preventDefault(); look.ribbon = !look.ribbon; return; }
     if (e.key === "F3") { e.preventDefault(); look.names = !look.names; return; }
     // Alt+O folds the officers' words to the newest lines, or opens them again (panel.ts).
@@ -1830,7 +1835,7 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   /** Whether the moon is drawn now, and the sails' glow (night.ts). */
   get night() { return { moon: moonUp, glow: glowNow }; },
   get chartDraws() { return chartPage.draws; },
-  chartTool: (t: "move" | "rule" | "eraser") => chartPage.setTool(t),
+  chartTool: (t: "move" | "rule" | "rule-ship" | "eraser") => chartPage.setTool(t),
   chartScreen: (id: string) => chartPage.screenOf(id),
   get chartLegs() { return chartPage.legs.length; },
   words: () => [...words],
