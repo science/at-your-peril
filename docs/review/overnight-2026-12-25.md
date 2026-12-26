@@ -181,7 +181,13 @@ Since then (2026-12-26) a vessel cut out, and a raid on any battery but Erquy's,
 
 3. **Should a raid that cannot be played be settled and seen as the cutting-out is?** Recommended: yes, and it is built, so that you can judge it by playing it: choose Bréhat, then "Raid", then "Settle with your officers". If you would sooner have it left to chance in a sentence, as Erquy's is, that is a small change back.
 4. **Paint the scenes' pictures in the same session as the council's 20?** Nine for the cutting-out (about $1.20) and ten for the raid (about $1.30), so about $4.50 in all with the council's. Recommended: yes. They share one ship, one cabin and one dark shore, and are cheaper to set up together.
-   Recommended: yes, as a short level of its own by day, with the ships and commanders that the game has already; it is several days' work, and would also give the week something to play besides Erquy.
+5. **May the words "(Outside the story)" go from raids that cannot be played?** You asked that the game say what is left to chance, after you were credited with Fort-la-Latte and did not know why. A newcomer found that the words broke the
+   spell just as the raid began. They are gone now, for every battery but Erquy's and for the cutting-out: the first lieutenant asks whether you will settle it with him, or leave all of it to them and to whoever leads. If you leave it, the
+   evening says who led. Recommended: keep it so. Putting the words back is one line.
+6. **Should the flagship's marines be worth something in a raid settled in the cabin?** They and the launch are seen in it now, and change no odds. Recommended: yes, but small: a better chance of getting off without being followed.
+
+What you order from the deck in the night, such as sending in the twenty men, is now told you afterwards with what came of it, even when that was nothing. A look into a harbour also counts the battery's guns and says who turned out on the shore,
+and an officer uses it later when a raid there is talked of.
 
 ### The Jersey pilot (on `main`)
 
