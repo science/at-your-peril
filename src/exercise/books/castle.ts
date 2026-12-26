@@ -21,8 +21,8 @@ const RENOUF: readonly Line[] = [
 
 /** What he may be taken to say of the pilot, when he has been offered one: before he was asked, or after. */
 const OF_RENOUF = (takes: string, declines: string): Meaning[] => [
-  { act: takes, meant: "Saying that he will have the pilot, Renouf, whether gladly, grudgingly or on conditions." },
-  { act: declines, meant: "Refusing the pilot, Renouf: he will not have him, or will do without a pilot." },
+  { act: takes, meant: "Saying that he will have the pilot, Renouf, whether gladly, grudgingly or on conditions.", check: { words: `"Then you will have him?" says Captain d'Auvergne.`, shows: "weighing" } },
+  { act: declines, meant: "Refusing the pilot, Renouf: he will not have him, or will do without a pilot.", check: { words: `"You will do without him, then?" says Captain d'Auvergne.`, shows: "cool" } },
   { act: "asksTrust", meant: "Asking or doubting what sort of man Renouf is, without saying yet whether he will have him: whether he can be trusted, or will talk, or drinks." },
   { act: "asksFee", meant: "Asking what Renouf costs, or who is to pay him." },
   { act: "insults", meant: "Insulting, cursing or threatening Captain d'Auvergne." },
@@ -107,12 +107,13 @@ export const castle: Book = {
           { act: "asksFrench", meant: "Asking about the French on that coast: soldiers, guns, batteries, patrols, or how dangerous it is." },
           { act: "asksTide", meant: "Asking about the tide, the depth, the rocks, the beach, the surf or the weather there." },
           { act: "asksSignals", meant: "Asking to have the orders again: the signals, the lights, the dates, the hour or the place." },
+          { act: "asksSecret", meant: "Asking how secret it is: who else knows of it, or what he may tell his officers or his people." },
           { act: "asksHelp", meant: "Asking for more ships, boats, guns, soldiers or seamen, to make him stronger." },
           { act: "asksReturn", meant: "Asking what he himself is to have by it, or for something in return: promotion, a good word to the admiral, credit, a favour." },
           { act: "asksPay", meant: "Asking for money by name, for himself, his ship or his men: pay, expenses, prize money or some of the gold." },
-          { act: "refuses", meant: "Refusing the service, saying that he will not go, or that it ought not to be done." },
+          { act: "refuses", meant: "Refusing the service, saying that he will not go, or that it ought not to be done.", check: { words: `"Do I understand that you refuse it?" says Captain d'Auvergne, very quietly.`, shows: "cool" } },
           { act: "insults", meant: "Insulting, cursing or threatening Captain d'Auvergne." },
-          { act: "done", meant: "Saying that he has nothing more to ask: that he has his orders, is ready, or takes his leave." },
+          { act: "done", meant: "Saying that he has nothing more to ask: that he has his orders, is ready, or takes his leave.", check: { words: `"Then you have your orders, and nothing more to ask me?" he says.`, shows: "plain" } },
         ],
         unsure: [
           { words: `"I do not follow you," he says. "What is it that you want to know?"`, shows: "plain" },
@@ -166,6 +167,7 @@ export const castle: Book = {
     asksFrench: { stays: true, answers: [{ words: `"There are old men at the signal posts," he says, "who are paid in paper, and look at the sea when an officer is by. There are guns on the cliff at Erquy again, for they had one of them firing before our frigates were out of the bay. The soldiers lie at Lamballe and at Saint-Brieuc, half a night's march off, and somebody must first go and wake them. If nobody sees you, they are all of them asleep."`, shows: "chart" }], again: { words: `"There are enough," he says. "It is not a number that would help you."`, shows: "weighing" } },
     asksTide: { stays: true, answers: [{ words: `"I could read you the book," says Captain d'Auvergne, "and so can your master. Beyond that you must ask somebody who has stood upon that sand in the dark. The gentleman who drew this chart had not."`, shows: "chart", when: none("taken") }, { words: `"Ask Renouf," he says. "It is what you have him for."`, shows: "plain" }], again: { words: `"I am a Jerseyman, and I would not go in there upon what I know of it," he says.`, shows: "weighing" } },
     asksSignals: { stays: true, answers: [{ words: `"Three flashes, every ten minutes, from the head of the beach, below the cape at Erquy," he says. "One light from you, shaded; or two, if you cannot come that night. The twenty-eighth, the twenty-ninth, the thirtieth. And do not write it down."`, shows: "chart" }], again: { words: `He says it all to you once more, a little slower: three flashes, and you answer with one; two, if you cannot come; the twenty-eighth, the twenty-ninth and the thirtieth.`, shows: "chart" } },
+    asksSecret: { stays: true, answers: [{ words: `"Sir Edmund knows, and I, and the four of them," he says. "As for your own people, you must judge. If you tell them nothing they will make up something worse; and if you tell them all of it, it will be in every wineshop in this town by Sunday."`, shows: "weighing" }], again: { words: `"The fewer the better," says Captain d'Auvergne; "but I have never yet known it to be fewer than I thought."`, shows: "weighing" } },
     asksHelp: { stays: true, answers: [{ words: `"I have two hoys and a lugger," he says, "and the French know every one of them by the patches in her sails. No, you will be by yourself; and if you do it properly nobody will ever know that you were there to be helped."`, shows: "weighing" }], again: { words: `"There is nobody," says Captain d'Auvergne. "I should have sent him, and spared you the stairs."`, shows: "weighing" } },
     asksReturn: { stays: true, answers: [{ words: `"Ah," says Captain d'Auvergne, and glances at Sir Edmund's letter. "I had wondered when we should come to that. I have nothing here to give to anybody."`, shows: "cool", when: word("prizes") }, { words: `"I can give you nothing that you could show to anybody," he says. "But Sir Edmund asks me what I think of the officers whom he sends me, and I tell him. Bring me my four people back, and I shall have something to tell."`, shows: "plain" }], again: { words: `"When you come back," says Captain d'Auvergne.`, shows: "cool" } },
     asksPay: { stays: true, answers: [{ words: `"There is money for the pilots," he says, "and for anybody upon that coast who has to be paid to look the other way. There is none for captains. The King supposes that you have had yours."`, shows: "weighing" }], again: { words: `"No," he says; "but I admire you for asking twice."`, shows: "weighing" } },

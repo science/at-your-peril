@@ -1955,7 +1955,8 @@
 1
 ],
 "is": [
-"asksReturn"
+"asksReturn",
+"asksSecret"
 ],
 "words": "And will anybody ever know that I did it?",
 "fresh": true
@@ -3018,5 +3019,370 @@
 ],
 "words": "You may not.",
 "again": true
+},
+{
+"at": "Renouf's money, asked outright",
+"book": "council",
+"facts": {
+"pilot": "aboard"
+},
+"said": [
+1,
+{
+"words": "Forty when we are home, and not a farthing till then.",
+"act": null,
+"seems": "owes"
+}
+],
+"is": [
+"owes"
+],
+"words": "It is.",
+"again": true
+},
+{
+"at": "Renouf's money, asked outright",
+"book": "council",
+"facts": {
+"pilot": "aboard"
+},
+"said": [
+1,
+{
+"words": "Forty when we are home, and not a farthing till then.",
+"act": null,
+"seems": "owes"
+}
+],
+"is": [
+"owes"
+],
+"words": "yes",
+"again": true
+},
+{
+"at": "Renouf's money, asked outright",
+"book": "council",
+"facts": {
+"pilot": "aboard"
+},
+"said": [
+1,
+{
+"words": "Forty when we are home, and not a farthing till then.",
+"act": null,
+"seems": "owes"
+}
+],
+"is": [
+"kings",
+"none"
+],
+"words": "No, no. The King will pay you.",
+"again": true
+},
+{
+"at": "the hour, asked outright",
+"book": "council",
+"facts": {
+"pilot": "aboard"
+},
+"said": [
+1,
+1,
+{
+"words": "Let them all go to bed first.",
+"act": null,
+"seems": "night"
+}
+],
+"is": [
+"night"
+],
+"words": "Yes.",
+"again": true
+},
+{
+"at": "the hour, asked outright",
+"book": "council",
+"facts": {
+"pilot": "aboard"
+},
+"said": [
+1,
+1,
+{
+"words": "Let them all go to bed first.",
+"act": null,
+"seems": "night"
+}
+],
+"is": [
+"night"
+],
+"words": "That's it.",
+"again": true
+},
+{
+"at": "the hour, asked outright",
+"book": "council",
+"facts": {
+"pilot": "aboard"
+},
+"said": [
+1,
+1,
+{
+"words": "Let them all go to bed first.",
+"act": null,
+"seems": "night"
+}
+],
+"is": [
+"evening"
+],
+"words": "No, the evening.",
+"again": true
+},
+{
+"at": "the nephew, asked outright",
+"book": "passengers",
+"facts": {},
+"said": [
+1,
+5,
+{
+"words": "Perhaps not.",
+"act": null,
+"seems": "refuses"
+}
+],
+"is": [
+"refuses"
+],
+"words": "It is no.",
+"again": true
+},
+{
+"at": "the nephew, asked outright",
+"book": "passengers",
+"facts": {},
+"said": [
+1,
+5,
+{
+"words": "Perhaps not.",
+"act": null,
+"seems": "refuses"
+}
+],
+"is": [
+"refuses"
+],
+"words": "Yes, it is no.",
+"again": true
+},
+{
+"at": "the nephew, asked outright",
+"book": "passengers",
+"facts": {},
+"said": [
+1,
+5,
+{
+"words": "Perhaps not.",
+"act": null,
+"seems": "refuses"
+}
+],
+"is": [
+"promises"
+],
+"words": "No, no. You may stay.",
+"again": true
+},
+{
+"at": "the pilot, asked outright",
+"book": "castle",
+"facts": {
+"word": "well"
+},
+"said": [
+1,
+1,
+1,
+1,
+{
+"words": "Keep him.",
+"act": null,
+"seems": "declines"
+}
+],
+"is": [
+"declines"
+],
+"words": "Yes, I will.",
+"again": true
+},
+{
+"at": "the pilot, asked outright",
+"book": "castle",
+"facts": {
+"word": "well"
+},
+"said": [
+1,
+1,
+1,
+1,
+{
+"words": "Keep him.",
+"act": null,
+"seems": "declines"
+}
+],
+"is": [
+"takes"
+],
+"words": "No, I will have him.",
+"again": true
+},
+{
+"at": "the pilot, asked outright",
+"book": "castle",
+"facts": {
+"word": "well"
+},
+"said": [
+1,
+1,
+1,
+1,
+{
+"words": "Keep him.",
+"act": null,
+"seems": "declines"
+}
+],
+"is": [
+"asksTrust"
+],
+"words": "That depends. Can he keep his mouth shut?",
+"again": true
+},
+{
+"at": "the service, asked outright",
+"book": "castle",
+"facts": {
+"word": "well"
+},
+"said": [
+1,
+1,
+1,
+{
+"words": "I only meant that it is a bad business.",
+"act": null,
+"seems": "refuses"
+}
+],
+"is": [
+"done",
+"none"
+],
+"words": "No, sir. I will go.",
+"again": true
+},
+{
+"at": "the service, asked outright",
+"book": "castle",
+"facts": {
+"word": "well"
+},
+"said": [
+1,
+1,
+1,
+{
+"words": "I only meant that it is a bad business.",
+"act": null,
+"seems": "refuses"
+}
+],
+"is": [
+"refuses"
+],
+"words": "You do.",
+"again": true
+},
+{
+"at": "the service, asked outright",
+"book": "castle",
+"facts": {
+"word": "well"
+},
+"said": [
+1,
+1,
+1,
+{
+"words": "I only meant that it is a bad business.",
+"act": null,
+"seems": "refuses"
+}
+],
+"is": [
+"none"
+],
+"words": "Not at all.",
+"again": true
+},
+{
+"at": "the questions at the castle",
+"book": "castle",
+"facts": {
+"word": "well"
+},
+"said": [
+1,
+1,
+1
+],
+"is": [
+"asksSecret"
+],
+"words": "Who else knows about this?"
+},
+{
+"at": "the questions at the castle",
+"book": "castle",
+"facts": {
+"word": "well"
+},
+"said": [
+1,
+1,
+1
+],
+"is": [
+"asksSecret"
+],
+"words": "What am I to tell my first lieutenant?"
+},
+{
+"at": "the questions at the castle",
+"book": "castle",
+"facts": {
+"word": "well"
+},
+"said": [
+1,
+1,
+1
+],
+"is": [
+"asksSecret"
+],
+"words": "Does the Admiral know?"
 }
 ]

@@ -14,7 +14,7 @@ const GATE: Book = {
       says: [{ act: "asks", words: "The keys, {man}." }, { act: "leaves", words: "Another day, then." }],
       own: {
         matter: "{man} keeps the gate. Captain {captain} wants his keys.",
-        means: [{ act: "asks", meant: "Asking for the keys.", sure: 0.5 }, { act: "leaves", meant: "Going away without them." }, { act: "pays", meant: "Offering money for them.", when: { fact: "late", is: "yes" } }, { act: "swears", meant: "Insulting him." }, { act: "wonders", meant: "Asking why it is shut." }],
+        means: [{ act: "asks", meant: "Asking for the keys.", sure: 0.5 }, { act: "leaves", meant: "Going away without them.", check: { words: "\"You are going, then?\" says {man}." } }, { act: "pays", meant: "Offering money for them.", when: { fact: "late", is: "yes" } }, { act: "swears", meant: "Insulting him." }, { act: "wonders", meant: "Asking why it is shut." }],
         unsure: [{ words: "\"How do you mean?\" says {man}." }, { words: "\"The keys, or not?\"", shows: "frown" }], beside: [{ words: "\"I dare say,\" says {man}." }],
       },
       next: [{ to: "in", when: { count: "keys", least: 1 } }, { to: "out", when: { count: "price", least: 1 } }, { to: "gate", when: { count: "price", most: -1 } }, { to: "out" }],
@@ -42,6 +42,14 @@ describe("a moment that hears the captain's own words", () => {
     expect(f.answer!.words).toBe("\"How do you mean?\" says Mr Dow."); expect(f.lines).toEqual([]); expect(f.says).toHaveLength(2); expect(p.said).toEqual([]); expect(p.counts).toEqual({ keys: 0, price: 0 });
     p = hear(p, { words: "Eh", act: null }); expect(frameOf(p).answer).toEqual({ words: "\"The keys, or not?\"", shows: ["frown"] }); expect(frameOf(hear(p, { words: "Eh", act: null })).answer!.words).toMatch(/or not/);
     expect(frameOf(say(p, 1)).lines.map((l) => l.words)).toEqual(["He gives them."]);
+  });
+  it("asks him outright whether he means it, when he seems to have decided and it is not certain; and nothing is done until he has said", () => {
+    const p = hear(begin(GATE), { words: "I'll be off, maybe", act: null, seems: "leaves" }); expect(frameOf(p).answer!.words).toBe("\"You are going, then?\" says Mr Dow."); expect(p.said).toEqual([]); expect(p.checked).toBe("leaves");
+    expect(aboutOf(p, "Yes").said_to_the_captain).toBe("\"You are going, then?\" says Mr Dow."); expect(aboutOf(p, "Yes").earlier).toMatch(/Well, Captain Darrow/); expect(meantBy(p, answer({ leaves: 0.6 }), 1)).toEqual({ act: "leaves" }); expect(meantBy(p, answer({ asks: 0.45, leaves: 0.4 }), 1).act).toBeNull();
+    // It is that one thing that he was asked, and only just now.
+    expect(hear(p, { words: "Eh", act: null }).checked).toBeUndefined(); expect(say(p, 1).checked).toBeUndefined();
+    // With nothing to ask him outright in, he is asked as if he had not been made out.
+    expect(frameOf(hear(begin(GATE), { words: "Swine", act: null, seems: "swears" })).answer!.words).toMatch(/How do you mean/);
   });
   it("answers sense that nobody foresaw for what it was, and grants nothing by it", () => { const p = hear(begin(GATE), { words: "A cold night", act: null, beside: true }); expect(frameOf(p).answer!.words).toBe("\"I dare say,\" says Mr Dow."); expect(p.at).toBe("gate"); });
   it("is played again from what was said, by numbers and in words alike, with nobody asked", () => {
@@ -76,9 +84,9 @@ describe("how his own words are read", () => {
     expect(of({ asks: 0.9, leaves: 0.1 }).every((r) => r.act === "asks")).toBe(true); expect(of({ asks: 0.45, leaves: 0.35, swears: 0.2 }).every((r) => r.act === null)).toBe(true);
     const torn = of({ asks: 0.6, leaves: 0.4 }).map((r) => r.act); expect(new Set(torn)).toEqual(new Set(["asks", null])); const n = torn.filter((a) => a === "asks").length; expect(n).toBeGreaterThan(90); expect(n).toBeLessThan(150);
     // A question that he only answers may be taken more lightly than what moves anything.
-    expect(of({ wonders: 0.6, asks: 0.1 }).every((r) => r.act === null)).toBe(true); expect(meantBy(begin({ ...GATE, acts: { ...GATE.acts, wonders: { stays: true, answers: [{ words: "x" }] } } }), answer({ wonders: 0.6 }), 1).act).toBe("wonders"); expect(of({ leaves: 0.7 }).every((r) => r.act === null)).toBe(true); expect(of({ leaves: 0.85 }).every((r) => r.act === "leaves")).toBe(true);
+    expect(of({ wonders: 0.6, asks: 0.1 }).every((r) => r.act === null)).toBe(true); expect(meantBy(begin({ ...GATE, acts: { ...GATE.acts, wonders: { stays: true, answers: [{ words: "x" }] } } }), answer({ wonders: 0.6 }), 1).act).toBe("wonders"); expect(of({ leaves: 0.7 }).every((r) => r.act === null && r.seems === "leaves")).toBe(true); expect(of({ leaves: 0.85 }).every((r) => r.act === "leaves")).toBe(true);
     expect(of({ swears: 0.7, asks: 0.1 }).every((r) => r.act === null)).toBe(true); expect(of({ swears: 0.9 }).every((r) => r.act === "swears")).toBe(true);
-    expect(of({ unforeseen: 0.9 })[0]).toEqual({ act: null, beside: true }); expect(of({ unclear: 0.9 })[0]).toEqual({ act: null }); expect(of({ asks: 0.9 }, 0.05)[0]).toEqual({ act: null });
+    expect(of({ unforeseen: 0.9 })[0]).toEqual({ act: null, beside: true }); expect(of({ unforeseen: 0.4, asks: 0.1 })[0]).toEqual({ act: null, beside: true }); expect(of({ unclear: 0.9 })[0]).toEqual({ act: null }); expect(of({ asks: 0.9 }, 0.05)[0]).toEqual({ act: null });
   });
   it("reads the same words the same way in the same career", async () => {
     const torn = asked(answer({ asks: 0.6, leaves: 0.4 })), one = await readIn(p, "  My   keys ", torn, 7); expect(one).toMatchObject({ words: "My keys" }); for (let i = 0; i < 5; i++) expect(await readIn(p, "My keys", torn, 7)).toEqual(one);

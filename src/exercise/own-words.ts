@@ -4,7 +4,7 @@
  * Pure but for the asking.
  *
  * The rule that everything here serves: a wrong guess is never carried out. The meaning is drawn from the likely ones by the odds given, on dice fixed by the career, the place and the
- * words, and it is done only if it was surely meant. So the plainer he speaks the surer he is understood, a line that might be either of two things is mostly asked again, and the same words in
+ * words, and it is done only if it was surely meant. So the plainer he speaks the surer he is understood, what he seems to have decided he is asked outright, a line that might be either of two things is asked again, and the same words in
  * the same career are always taken the same way.
  */
 import { choice, yesNo, type Answers, type Ask } from "../core/questions.ts";
@@ -14,7 +14,7 @@ import { frameOf, ownOf, type Heard, type Play } from "./lightbox.ts";
 
 /** As likely as this, and it is done: a question, which is answered and there an end; and anything that decides something or moves somebody. Less likely than the last, and it is not thought of (docs/review/jev-own-words). */
 export const SURE = 0.5, DECIDED = 0.8, POSSIBLE = 0.2;
-const barOf = (p: Play, act: string): number => { const a = p.book.acts[act]; return ownOf(p)?.means.find((m) => m.act === act)?.sure ?? (a && !(a.stays && !a.effects) ? DECIDED : SURE); };
+const barOf = (p: Play, act: string): number => { if (p.checked === act) return SURE; const a = p.book.acts[act]; return ownOf(p)?.means.find((m) => m.act === act)?.sure ?? (a && !(a.stays && !a.effects) ? DECIDED : SURE); };
 /** Less sense than this in it, and it is not made out. */
 const SENSE = 0.2;
 /** The longest thing he may say (letters). */
@@ -36,23 +36,24 @@ export type Read = Answers<NonNullable<ReturnType<typeof questionsOf>>>;
 
 /** Everybody in it by his name, but the captain by the book's: the player may have given him his own, and that is sent to nobody. */
 const called = (p: Play, words: string): string => words.replace(/\{(\w+)\}/g, (all, n: string) => (n === "captain" ? p.book.names.captain : p.names[n]) ?? all);
-/** What is sent with the questions: the matter, what was said to him, and what he says. */
-export function aboutOf(p: Play, words: string): { the_matter: string; said_to_the_captain: string; captain_answers: string } {
-  const f = frameOf({ ...p, waits: undefined, names: { ...p.names, captain: p.book.names.captain ?? "" } }), told = f.lines.map((l) => l.words), last = f.answer ? [f.answer.words] : [];
-  return { the_matter: called(p, ownOf(p)?.matter ?? ""), said_to_the_captain: (p.waits ? [...told, ...last] : [...last, ...told]).join(" "), captain_answers: words };
+/** What is sent with the questions: the matter, what was said to him last, and what he says; and, if the moment has waited for him, what had been said before that. */
+export function aboutOf(p: Play, words: string): { the_matter: string; earlier?: string; said_to_the_captain: string; captain_answers: string } {
+  const f = frameOf({ ...p, waits: undefined, names: { ...p.names, captain: p.book.names.captain ?? "" } }), told = f.lines.map((l) => l.words).join(" "), last = f.answer?.words ?? "", matter = called(p, ownOf(p)?.matter ?? "");
+  return p.waits ? { the_matter: matter, earlier: told, said_to_the_captain: last, captain_answers: words } : { the_matter: matter, said_to_the_captain: [last, told].filter(Boolean).join(" "), captain_answers: words };
 }
 
 /** The answers made into what he meant. */
 export function meantBy(p: Play, a: Read, seed: number): Omit<Heard, "words"> {
   const likely = Object.entries(a.meant.probabilities).filter(([, x]) => x >= POSSIBLE); if (!likely.length || a.sense < SENSE) return { act: null };
   const [it, odds] = likely[new Rng(seed).weighted(likely.map(([, x]) => x))]!;
-  return odds < barOf(p, it) || it === "unclear" ? { act: null } : it === "unforeseen" ? { act: null, beside: true } : { act: it };
+  if (it === "unforeseen") return { act: null, beside: true };
+  return it === "unclear" || odds < SURE ? { act: null } : odds < barOf(p, it) ? { act: null, seems: it } : { act: it };
 }
 
 /** His own words read, by whoever is asked; null when nobody answers, and then what is written there still stands. `seed`: the career's. */
 export async function readIn(p: Play, words: string, ask: Ask, seed = 0): Promise<Heard | null> {
   const text = words.replace(/\s+/g, " ").trim().slice(0, LONGEST), q = questionsOf(p); if (!q || !text) return null;
-  const a = await ask(aboutOf(p, text), q);
+  const a = await ask({ ...aboutOf(p, text) }, q);
   return a && { words: text, ...meantBy(p, a, wordsSeed(`${seed} ${p.book.id} ${p.at} ${text}`)) };
 }
 
@@ -60,5 +61,5 @@ export async function readIn(p: Play, words: string, ask: Ask, seed = 0): Promis
 export const keptLine = (h: Heard): string => `~${JSON.stringify(h)}`;
 export function heardIn(line: string): Heard | null {
   if (!line.startsWith("~{")) return null;
-  try { const h = JSON.parse(line.slice(1)) as Partial<Heard>; return typeof h.words === "string" && (h.act === null || typeof h.act === "string") ? { words: h.words, act: h.act, ...(h.beside ? { beside: true } : {}) } : null; } catch { return null; }
+  try { const h = JSON.parse(line.slice(1)) as Partial<Heard>; return typeof h.words === "string" && (h.act === null || typeof h.act === "string") ? { words: h.words, act: h.act, ...(h.beside ? { beside: true } : {}), ...(typeof h.seems === "string" ? { seems: h.seems } : {}) } : null; } catch { return null; }
 }

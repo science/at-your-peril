@@ -60,12 +60,12 @@ export const council: Book = {
       own: {
         matter: `${MATTER} Renouf, a smuggler shipped as pilot, asks the captain for twenty guineas in the hand. The King is to pay him already, through Captain d'Auvergne, when they come home.`,
         means: [
-          { act: "kings", meant: "Refusing to pay him anything himself: no, or the King or Captain d'Auvergne pays him." },
-          { act: "owes", meant: "Promising to pay him later: when they are back, or when the work is done, or if he does it well." },
-          { act: "pays", meant: "Agreeing to pay him the twenty guineas now." },
+          { act: "kings", meant: "Refusing to pay him anything himself: no, or the King or Captain d'Auvergne pays him.", check: { words: `"You will give me nothing yourself?" says Renouf.`, shows: "council-renouf" } },
+          { act: "owes", meant: "Promising to pay him later: when they are back, or when the work is done, or if he does it well.", check: { words: `"Twenty of your own, when we are home," says Renouf. "Is that your word upon it?"`, shows: "council-renouf" } },
+          { act: "pays", meant: "Agreeing to pay him the twenty guineas now.", check: { words: `"You will give it me now?" says Renouf.`, shows: "council-renouf" } },
           { act: "haggles", meant: "Offering him less than twenty guineas, or something other than money, or asking him to take less." },
           { act: "asksFor", meant: "Asking him a question about it: what the money is for, why he wants it now, what the captain will get for it, or whether he is telling the truth." },
-          { act: "sendsAshore", meant: "Telling him to leave the ship, or that the captain will do without him." },
+          { act: "sendsAshore", meant: "Telling him to leave the ship, or that the captain will do without him.", check: { words: `"You are sending me on shore?" says Renouf.`, shows: "council-renouf" } },
           { act: "insults", meant: "Insulting, cursing or threatening him." },
         ],
         unsure: [{ words: `"Is that yes?" says Renouf.`, shows: "council-renouf" }, { words: `"Yes, or no, Captain," says Renouf. "I am a plain man."`, shows: "council-renouf" }],
@@ -86,8 +86,8 @@ export const council: Book = {
       own: {
         matter: `${MATTER} The master has told him that the boat may go in on the evening's high water, about six, or at one in the morning on the first of the new flood, and waits to hear which.`,
         means: [
-          { act: "evening", meant: "Choosing the evening: about six o'clock, at high water, as it grows dark." },
-          { act: "night", meant: "Choosing the night: about one in the morning, on the first of the new flood." },
+          { act: "evening", meant: "Choosing the evening: about six o'clock, at high water, as it grows dark.", check: { words: `"The evening, sir?" says {master}.`, shows: "council-master" } },
+          { act: "night", meant: "Choosing the night: about one in the morning, on the first of the new flood.", check: { words: `"One in the morning, sir?" says {master}.`, shows: "council-master" } },
           { act: "asksWhich", meant: "Asking what the master or the pilot advises, or which of the two he would choose himself." },
           { act: "asksDry", meant: "Asking about the low water: going in at midnight, how much sand there is, or what happens if the boat is late or left dry." },
           { act: "asksSurf", meant: "Asking about bad weather: what is to be done if the wind, the sea or the surf is too great that night." },

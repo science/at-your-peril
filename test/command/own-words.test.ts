@@ -22,15 +22,17 @@ const come = (l: Line): Play => play(begin(BOOKS[l.book]!, l.facts), l.said);
 /** How a line is taken in one career and another. */
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
 const all = await (async () => { const out: { l: Line; took: string[]; odds: string }[] = []; for (const l of LINES) {
-  const p = come(l), took: string[] = []; let odds = ""; for (const s of SEEDS) { const h = (await readIn(p, l.words, async (a, q) => { const r = await ask(a, q); const m = (r as unknown as { meant: { probabilities: Record<string, number> }; sense: number } | null); if (m) odds = `${Object.entries(m.meant.probabilities).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(", ")}; sense ${m.sense.toFixed(2)}`; return r; }, s))!; took.push(h.act ?? (h.beside ? "none (answered)" : "none")); }
+  const p = come(l), took: string[] = []; let odds = ""; for (const s of SEEDS) { const h = (await readIn(p, l.words, async (a, q) => { const r = await ask(a, q); const m = (r as unknown as { meant: { probabilities: Record<string, number> }; sense: number } | null); if (m) odds = `${Object.entries(m.meant.probabilities).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(", ")}; sense ${m.sense.toFixed(2)}`; return r; }, s))!; took.push(h.act ?? (h.beside ? "none (answered)" : h.seems ? `none (asked: ${h.seems})` : "none")); }
   out.push({ l, took, odds });
 } return out; })();
-const right = (x: (typeof all)[number]) => x.took.filter((t) => x.l.is.includes(t.replace(" (answered)", ""))).length / SEEDS.length, wrong = (x: (typeof all)[number]) => x.took.filter((t) => !t.startsWith("none") && !x.l.is.includes(t)).length / SEEDS.length;
+const right = (x: (typeof all)[number]) => x.took.filter((t) => x.l.is.includes(t.replace(/ \(.*/, ""))).length / SEEDS.length, wrong = (x: (typeof all)[number]) => x.took.filter((t) => !t.startsWith("none") && !x.l.is.includes(t)).length / SEEDS.length;
+/** What he was taken for, or was asked outright whether he meant. */
+const caught = (x: (typeof all)[number]) => x.took.filter((t) => x.l.is.includes(/asked: (\w+)/.exec(t)?.[1] ?? t.replace(/ \(.*/, ""))).length / SEEDS.length;
 const share = (of: (x: (typeof all)[number]) => number, xs = all) => xs.reduce((n, x) => n + of(x), 0) / xs.length;
 afterAll(() => {
   recording.save({ prune: LIVE }); if (!LIVE && !process.env.TOLD) return;
-  for (const x of all) if (right(x) < 1) console.log(`${wrong(x) ? "WRONG" : "asked again"} ${Math.round(100 * right(x))}% [${x.l.at}] ${x.l.words}\n    marked ${x.l.is.join("/")}; ${x.odds}`);
-  for (const [what, xs] of [["all", all], ["those the wording was mended on", all.filter((x) => !x.l.fresh && !x.l.again)], ["fresh", all.filter((x) => x.l.fresh)], ["when he is asked again", all.filter((x) => x.l.again)]] as const) console.log(`${what}, ${xs.length} lines: right ${(100 * share(right, xs)).toFixed(1)}%, a wrong thing done ${(100 * share(wrong, xs)).toFixed(1)}%`);
+  for (const x of all) if (right(x) < 1) console.log(`${wrong(x) ? "WRONG" : caught(x) === 1 ? "asked outright" : "asked again"} ${Math.round(100 * right(x))}% [${x.l.at}] ${x.l.words}\n    marked ${x.l.is.join("/")}; ${x.odds}`);
+  for (const [what, xs] of [["all", all], ["those the wording was mended on", all.filter((x) => !x.l.fresh && !x.l.again)], ["fresh", all.filter((x) => x.l.fresh)], ["when he is asked again", all.filter((x) => x.l.again)]] as const) console.log(`${what}, ${xs.length} lines: right ${(100 * share(right, xs)).toFixed(1)}%, right or asked outright ${(100 * share(caught, xs)).toFixed(1)}%, a wrong thing done ${(100 * share(wrong, xs)).toFixed(1)}%`);
   console.log(`${calls} calls, ${letters} letters sent`);
 });
 

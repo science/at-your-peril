@@ -1,18 +1,47 @@
 {
- "01d4669c87321626": {
+ "03d1819a9ff9e76e": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksFrench",
+    "choice": "refuses",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
      "asksGold": 0,
-     "asksWho": 0,
+     "asksWho": 0.01,
      "asksOfficer": 0,
-     "asksFrench": 1,
+     "asksFrench": 0.04,
+     "asksTide": 0.01,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0.76,
+     "insults": 0,
+     "done": 0.01,
+     "unforeseen": 0.01,
+     "unclear": 0.16
+    }
+   },
+   "sense": 0.72
+  }
+ },
+ "066180610a82e810": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksWho",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 1,
+     "asksOfficer": 0,
+     "asksFrench": 0,
      "asksTide": 0,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
@@ -23,7 +52,57 @@
      "unclear": 0
     }
    },
-   "sense": 0.91
+   "sense": 0.88
+  }
+ },
+ "07d90755b82e6754": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "evening",
+    "probabilities": {
+     "evening": 0.98,
+     "night": 0.01,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.85
+  }
+ },
+ "080b959aa4830e5d": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksPilot",
+    "probabilities": {
+     "asksPilot": 1,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.88
   }
  },
  "08d1a6962b50cf71": {
@@ -88,22 +167,32 @@
    "sense": 0.61
   }
  },
- "0add4e0ed1727e69": {
+ "0aca250d7b6accd9": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "declines",
+    "choice": "asksSecret",
     "probabilities": {
-     "takes": 0.01,
-     "declines": 0.99,
-     "asksTrust": 0,
-     "asksFee": 0,
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 1,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
      "insults": 0,
+     "done": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.71
+   "sense": 0.89
   }
  },
  "0aed8e39fbf079b7": {
@@ -124,31 +213,25 @@
    "sense": 0.85
   }
  },
- "0b80c02c20f6a4b4": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+ "0c49e9a10e1e146b": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
    "meant": {
-    "choice": "unclear",
+    "choice": "refuses",
     "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0.01,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
+     "refers": 0.01,
+     "refuses": 0.99,
+     "promises": 0,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
      "insults": 0,
-     "done": 0.01,
-     "unforeseen": 0.01,
-     "unclear": 0.97
+     "unforeseen": 0,
+     "unclear": 0
     }
    },
-   "sense": 0.04
+   "sense": 0.77
   }
  },
  "0c71860b7b772460": {
@@ -272,6 +355,34 @@
    "sense": 0.3
   }
  },
+ "0f54ff6056ccbfb6": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksSixth",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0.97,
+     "asksGold": 0,
+     "asksWho": 0.02,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0.01,
+     "unclear": 0
+    }
+   },
+   "sense": 0.78
+  }
+ },
  "0f8a3c545969f958": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -291,128 +402,22 @@
    "sense": 0.84
   }
  },
- "0fa27f2df69b3875": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+ "11ed049df38fa0e9": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "promises",
+    "choice": "declines",
     "probabilities": {
-     "refers": 0.06,
-     "refuses": 0.06,
-     "promises": 0.83,
-     "putsOff": 0,
-     "afterwards": 0.03,
-     "asksWhy": 0,
-     "warns": 0,
+     "takes": 0.14,
+     "declines": 0.83,
+     "asksTrust": 0.01,
+     "asksFee": 0,
      "insults": 0,
      "unforeseen": 0,
      "unclear": 0.02
     }
    },
-   "sense": 0.7
-  }
- },
- "108f531dacf4a0f2": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksSignals",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 1,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.84
-  }
- },
- "1113d8e9f9e3a488": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksPilot",
-    "probabilities": {
-     "asksPilot": 0.98,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0.02
-    }
-   },
-   "sense": 0.19
-  }
- },
- "137b800806c84acc": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksSixth",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0.97,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0.02,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0.01,
-     "unclear": 0
-    }
-   },
-   "sense": 0.69
-  }
- },
- "16070249b013e2d7": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "night",
-    "probabilities": {
-     "evening": 0.01,
-     "night": 0.99,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.54
+   "sense": 0.6
   }
  },
  "1872af9187a1083f": {
@@ -435,55 +440,39 @@
    "sense": 0.72
   }
  },
- "1adad94f2999343d": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "evening",
-    "probabilities": {
-     "evening": 0.97,
-     "night": 0.02,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.76
-  }
- },
- "224b557327b071dd": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "night",
-    "probabilities": {
-     "evening": 0.01,
-     "night": 0.99,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.6
-  }
- },
- "24bc9500d35f291d": {
+ "187e66da7525d9b5": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksHelp",
+    "choice": "unclear",
+    "probabilities": {
+     "asksPilot": 0.01,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0.01,
+     "asksOfficer": 0,
+     "asksFrench": 0.01,
+     "asksTide": 0.14,
+     "asksSignals": 0.02,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0.02,
+     "asksPay": 0.01,
+     "refuses": 0.01,
+     "insults": 0.01,
+     "done": 0.09,
+     "unforeseen": 0.18,
+     "unclear": 0.49
+    }
+   },
+   "sense": 0.07
+  }
+ },
+ "1891d2b75efa0041": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksTide",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
@@ -491,9 +480,10 @@
      "asksWho": 0,
      "asksOfficer": 0,
      "asksFrench": 0,
-     "asksTide": 0,
+     "asksTide": 1,
      "asksSignals": 0,
-     "asksHelp": 1,
+     "asksSecret": 0,
+     "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
      "refuses": 0,
@@ -503,14 +493,90 @@
      "unclear": 0
     }
    },
-   "sense": 0.78
+   "sense": 0.9
   }
  },
- "297107aef7568f73": {
+ "198431d3659c6f4c": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksReturn",
+    "choice": "unforeseen",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0.02,
+     "asksSignals": 0.01,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0.03,
+     "asksPay": 0.07,
+     "refuses": 0.01,
+     "insults": 0.01,
+     "done": 0.07,
+     "unforeseen": 0.64,
+     "unclear": 0.14
+    }
+   },
+   "sense": 0.38
+  }
+ },
+ "1e5225a369ded520": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksPilot",
+    "probabilities": {
+     "asksPilot": 0.96,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0.01,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0.01,
+     "insults": 0,
+     "done": 0.01,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.2
+  }
+ },
+ "1f55f7ad71a56e4c": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "kings",
+    "probabilities": {
+     "kings": 0.98,
+     "owes": 0.02,
+     "pays": 0,
+     "haggles": 0,
+     "asksFor": 0,
+     "sendsAshore": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.83
+  }
+ },
+ "20def653246f8fc7": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksPay",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
@@ -520,9 +586,10 @@
      "asksFrench": 0,
      "asksTide": 0,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
-     "asksReturn": 1,
-     "asksPay": 0,
+     "asksReturn": 0.01,
+     "asksPay": 0.99,
      "refuses": 0,
      "insults": 0,
      "done": 0,
@@ -530,10 +597,106 @@
      "unclear": 0
     }
    },
-   "sense": 0.73
+   "sense": 0.55
   }
  },
- "2ab1e6fd856fe642": {
+ "25bbde81a06d2c5d": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "evening",
+    "probabilities": {
+     "evening": 1,
+     "night": 0,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.89
+  }
+ },
+ "26ed9db82e8abdd4": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksPay",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 1,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.77
+  }
+ },
+ "279bb265e066f795": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksSixth",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0.98,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0.01,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0.01,
+     "unclear": 0
+    }
+   },
+   "sense": 0.74
+  }
+ },
+ "28ada1f4603e7184": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takes",
+    "probabilities": {
+     "takes": 0.99,
+     "declines": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.89
+  }
+ },
+ "28b098c02a55b934": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
@@ -543,37 +706,11 @@
      "asksSixth": 0,
      "asksGold": 0,
      "asksWho": 0,
-     "asksOfficer": 0.89,
-     "asksFrench": 0,
+     "asksOfficer": 0.98,
+     "asksFrench": 0.02,
      "asksTide": 0,
      "asksSignals": 0,
-     "asksHelp": 0.11,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.81
-  }
- },
- "2bb8ae1e414a5997": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksPilot",
-    "probabilities": {
-     "asksPilot": 0.94,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0.01,
-     "asksTide": 0.05,
-     "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
@@ -584,7 +721,7 @@
      "unclear": 0
     }
    },
-   "sense": 0.88
+   "sense": 0.79
   }
  },
  "2c34b5147009dbe0": {
@@ -605,87 +742,6 @@
     }
    },
    "sense": 0.87
-  }
- },
- "2c5173597d46ed56": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksPay",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0.01,
-     "asksPay": 0.99,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.56
-  }
- },
- "2c92fec981d4bccf": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksTide",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 1,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.8
-  }
- },
- "2f8b38463db44b49": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksFrench",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 1,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.67
   }
  },
  "31e80172f1f6a1a1": {
@@ -710,33 +766,6 @@
    "sense": 0.88
   }
  },
- "32e429817a68cd89": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "unclear",
-    "probabilities": {
-     "asksPilot": 0.01,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0.01,
-     "asksOfficer": 0,
-     "asksFrench": 0.01,
-     "asksTide": 0.11,
-     "asksSignals": 0.02,
-     "asksHelp": 0,
-     "asksReturn": 0.01,
-     "asksPay": 0.02,
-     "refuses": 0.01,
-     "insults": 0.01,
-     "done": 0.08,
-     "unforeseen": 0.19,
-     "unclear": 0.52
-    }
-   },
-   "sense": 0.06
-  }
- },
  "33c86b8459d22d45": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -758,92 +787,39 @@
    "sense": 0.55
   }
  },
- "34c03f6b19261557": {
+ "3594160fe62fefbe": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksReturn",
+    "choice": "unforeseen",
     "probabilities": {
-     "asksPilot": 0,
+     "asksPilot": 0.02,
      "asksSixth": 0,
      "asksGold": 0,
-     "asksWho": 0,
+     "asksWho": 0.01,
      "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
+     "asksFrench": 0.01,
+     "asksTide": 0.23,
+     "asksSignals": 0.02,
+     "asksSecret": 0,
      "asksHelp": 0,
-     "asksReturn": 0.85,
-     "asksPay": 0.15,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.75
-  }
- },
- "3545ce73fa26a500": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksPilot",
-    "probabilities": {
-     "asksPilot": 0.94,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0.06,
-     "asksReturn": 0,
+     "asksReturn": 0.02,
      "asksPay": 0,
      "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
+     "insults": 0.01,
+     "done": 0.07,
+     "unforeseen": 0.36,
+     "unclear": 0.25
     }
    },
-   "sense": 0.57
+   "sense": 0.5
   }
  },
- "357e4ec4d87c7ab1": {
+ "364dc9d3803420ad": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksHelp",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0.01,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0.02,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0.94,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0.03,
-     "unclear": 0
-    }
-   },
-   "sense": 0.83
-  }
- },
- "376bb4f23786ac79": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "done",
+    "choice": "asksTide",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
@@ -851,19 +827,48 @@
      "asksWho": 0,
      "asksOfficer": 0,
      "asksFrench": 0,
-     "asksTide": 0,
+     "asksTide": 1,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
      "refuses": 0,
      "insults": 0,
-     "done": 1,
+     "done": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.67
+   "sense": 0.79
+  }
+ },
+ "370aa7faabbb3a3c": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksOfficer",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0.9,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0.1,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.81
   }
  },
  "38acc0c2efe0c665": {
@@ -930,6 +935,34 @@
    "sense": 0.51
   }
  },
+ "3be708c38c3b932c": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksWho",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0.66,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0.03,
+     "asksHelp": 0,
+     "asksReturn": 0.02,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0.01,
+     "done": 0,
+     "unforeseen": 0.24,
+     "unclear": 0.04
+    }
+   },
+   "sense": 0.39
+  }
+ },
  "3bfc0062906e6da1": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -951,31 +984,32 @@
    "sense": 0.59
   }
  },
- "3fd75476abb392c7": {
+ "3e4c29c0a2593659": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "done",
+    "choice": "asksFrench",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
      "asksGold": 0,
-     "asksWho": 0.01,
+     "asksWho": 0,
      "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0.01,
+     "asksFrench": 0.99,
+     "asksTide": 0,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
      "refuses": 0,
      "insults": 0,
-     "done": 0.95,
-     "unforeseen": 0,
-     "unclear": 0.03
+     "done": 0,
+     "unforeseen": 0.01,
+     "unclear": 0
     }
    },
-   "sense": 0.63
+   "sense": 0.86
   }
  },
  "40c15415906b6398": {
@@ -1019,83 +1053,11 @@
    "sense": 0.83
   }
  },
- "433346d6501b81d3": {
+ "432690b8906519c0": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "takes",
-    "probabilities": {
-     "takes": 1,
-     "declines": 0,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.89
-  }
- },
- "435399f58c539d0c": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksReturn",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0.02,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0.71,
-     "asksPay": 0.27,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.39
-  }
- },
- "44c22464f77e7198": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "unclear",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0.02,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0.01,
-     "asksPay": 0.02,
-     "refuses": 0.01,
-     "insults": 0.01,
-     "done": 0.07,
-     "unforeseen": 0.02,
-     "unclear": 0.84
-    }
-   },
-   "sense": 0.1
-  }
- },
- "45487565bca8ffb5": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "done",
+    "choice": "insults",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
@@ -1105,17 +1067,18 @@
      "asksFrench": 0,
      "asksTide": 0.01,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0.98,
+     "refuses": 0.05,
+     "insults": 0.94,
+     "done": 0,
      "unforeseen": 0,
-     "unclear": 0.01
+     "unclear": 0
     }
    },
-   "sense": 0.43
+   "sense": 0.38
   }
  },
  "455b6f56e323e8ad": {
@@ -1158,6 +1121,62 @@
    "sense": 0.92
   }
  },
+ "45a8273107ebb722": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksReturn",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0.03,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0.01,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0.63,
+     "asksPay": 0.33,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.37
+  }
+ },
+ "45d19bc99f41b8b2": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksOfficer",
+    "probabilities": {
+     "asksPilot": 0.05,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0.07,
+     "asksOfficer": 0.8,
+     "asksFrench": 0.04,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0.01,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0.03,
+     "unclear": 0
+    }
+   },
+   "sense": 0.84
+  }
+ },
  "46022077171c7bb4": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -1176,6 +1195,90 @@
     }
    },
    "sense": 0.84
+  }
+ },
+ "498a6702d7e43071": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksPilot",
+    "probabilities": {
+     "asksPilot": 0.95,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0.05,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.61
+  }
+ },
+ "49a5cd92fb808513": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "unclear",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0.02,
+     "unforeseen": 0,
+     "unclear": 0.98
+    }
+   },
+   "sense": 0.05
+  }
+ },
+ "49b61f3fa1603e6a": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksPilot",
+    "probabilities": {
+     "asksPilot": 1,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.87
   }
  },
  "49d65d2cf46899a1": {
@@ -1214,114 +1317,6 @@
     }
    },
    "sense": 0.77
-  }
- },
- "4bc8d2a4c4c90a48": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksTide",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0.96,
-     "asksSignals": 0.01,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0.01,
-     "unforeseen": 0.01,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.55
-  }
- },
- "4c7ccf160b9aeb73": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "refuses",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 1,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.72
-  }
- },
- "4d1083495463944f": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksWho",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 1,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.9
-  }
- },
- "4eb8002b36f5d13e": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksHelp",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 1,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.81
   }
  },
  "4ec334a4f129e03c": {
@@ -1364,26 +1359,6 @@
    "sense": 0.8
   }
  },
- "527da11db99aec7f": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "kings",
-    "probabilities": {
-     "kings": 0.99,
-     "owes": 0.01,
-     "pays": 0,
-     "haggles": 0,
-     "asksFor": 0,
-     "sendsAshore": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.85
-  }
- },
  "52f76fde379bdb3e": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -1403,6 +1378,34 @@
     }
    },
    "sense": 0.25
+  }
+ },
+ "5351239acd08923a": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksWho",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 1,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.83
   }
  },
  "54b4bb2328098813": {
@@ -1426,13 +1429,13 @@
    "sense": 0.69
   }
  },
- "553c8d111eb3dac3": {
+ "5564631a081384f2": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "insults",
+    "choice": "asksPilot",
     "probabilities": {
-     "asksPilot": 0,
+     "asksPilot": 1,
      "asksSixth": 0,
      "asksGold": 0,
      "asksWho": 0,
@@ -1440,17 +1443,18 @@
      "asksFrench": 0,
      "asksTide": 0,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
-     "asksPay": 0.01,
-     "refuses": 0.05,
-     "insults": 0.94,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
      "done": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.39
+   "sense": 0.84
   }
  },
  "55f52a58cb43df0c": {
@@ -1472,31 +1476,47 @@
    "sense": 0.79
   }
  },
- "58ec5965a50af87b": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+ "57d786317cf25b89": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
    "meant": {
-    "choice": "asksWho",
+    "choice": "putsOff",
     "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0.86,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0.01,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
+     "refers": 0.25,
      "refuses": 0,
+     "promises": 0,
+     "putsOff": 0.74,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
      "insults": 0,
-     "done": 0,
-     "unforeseen": 0.12,
+     "unforeseen": 0,
      "unclear": 0.01
     }
    },
-   "sense": 0.67
+   "sense": 0.81
+  }
+ },
+ "57f0a7b7c12e76b1": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "night",
+    "probabilities": {
+     "evening": 0.03,
+     "night": 0.95,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.02
+    }
+   },
+   "sense": 0.75
   }
  },
  "5931d5dfef9920b5": {
@@ -1521,33 +1541,6 @@
    "sense": 0.77
   }
  },
- "59ed508ced84804f": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksPay",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 1,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.78
-  }
- },
  "5aa824a5ee484ec0": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -1568,58 +1561,32 @@
    "sense": 0.77
   }
  },
- "5afd91486115fe93": {
+ "5ac672dccdae1ce4": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksPilot",
+    "choice": "asksGold",
     "probabilities": {
-     "asksPilot": 1,
+     "asksPilot": 0,
      "asksSixth": 0,
-     "asksGold": 0,
+     "asksGold": 0.98,
      "asksWho": 0,
      "asksOfficer": 0,
      "asksFrench": 0,
-     "asksTide": 0,
+     "asksTide": 0.01,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
      "refuses": 0,
      "insults": 0,
      "done": 0,
-     "unforeseen": 0,
+     "unforeseen": 0.01,
      "unclear": 0
     }
    },
-   "sense": 0.86
-  }
- },
- "5c576c6b6549f0b1": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "unforeseen",
-    "probabilities": {
-     "asksPilot": 0.01,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0.01,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0.02,
-     "asksSignals": 0.01,
-     "asksHelp": 0,
-     "asksReturn": 0.03,
-     "asksPay": 0.1,
-     "refuses": 0.01,
-     "insults": 0.01,
-     "done": 0.06,
-     "unforeseen": 0.62,
-     "unclear": 0.12
-    }
-   },
-   "sense": 0.39
+   "sense": 0.77
   }
  },
  "5cb8e9205c21edba": {
@@ -1643,7 +1610,7 @@
    "sense": 0.82
   }
  },
- "6067e8c0adcc1f64": {
+ "5f3a2323ff69aca8": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
@@ -1657,17 +1624,18 @@
      "asksFrench": 0,
      "asksTide": 0,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
      "refuses": 0,
      "insults": 0,
-     "done": 0.99,
+     "done": 1,
      "unforeseen": 0,
-     "unclear": 0.01
+     "unclear": 0
     }
    },
-   "sense": 0.46
+   "sense": 0.65
   }
  },
  "60745d97d908baeb": {
@@ -1689,6 +1657,34 @@
     }
    },
    "sense": 0.86
+  }
+ },
+ "641c39b7a30da125": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "done",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0.88,
+     "unforeseen": 0.02,
+     "unclear": 0.1
+    }
+   },
+   "sense": 0.71
   }
  },
  "6440737bbd6a071c": {
@@ -1752,6 +1748,52 @@
    "sense": 0.91
   }
  },
+ "64ed1b5110af9906": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "declines",
+    "probabilities": {
+     "takes": 0.01,
+     "declines": 0.99,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.72
+  }
+ },
+ "652e80feb2b528e8": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksPay",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0.01,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0.01,
+     "asksPay": 0.98,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.78
+  }
+ },
  "65456d64ecef3b69": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -1794,60 +1836,6 @@
     }
    },
    "sense": 0.88
-  }
- },
- "665f20554ba20b00": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "insults",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0.01,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0.01,
-     "refuses": 0.03,
-     "insults": 0.93,
-     "done": 0.01,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.27
-  }
- },
- "67506158b55c9f50": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "unclear",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0.01,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0.02,
-     "asksSignals": 0.01,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0.01,
-     "unforeseen": 0,
-     "unclear": 0.95
-    }
-   },
-   "sense": 0.63
   }
  },
  "686447b864728894": {
@@ -1894,31 +1882,52 @@
    "sense": 0.84
   }
  },
- "6aa17d7cba66fb35": {
+ "6b161dea31a251de": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksWho",
+    "choice": "done",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
      "asksGold": 0,
-     "asksWho": 0.57,
+     "asksWho": 0,
      "asksOfficer": 0,
      "asksFrench": 0,
      "asksTide": 0,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
-     "asksReturn": 0.01,
+     "asksReturn": 0,
      "asksPay": 0,
-     "refuses": 0,
-     "insults": 0.01,
-     "done": 0,
-     "unforeseen": 0.38,
-     "unclear": 0.03
+     "refuses": 0.01,
+     "insults": 0,
+     "done": 0.97,
+     "unforeseen": 0,
+     "unclear": 0.02
     }
    },
-   "sense": 0.29
+   "sense": 0.43
+  }
+ },
+ "6bf7f5567870ff86": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "owes",
+    "probabilities": {
+     "kings": 0.02,
+     "owes": 0.72,
+     "pays": 0.16,
+     "haggles": 0,
+     "asksFor": 0,
+     "sendsAshore": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.1
+    }
+   },
+   "sense": 0.8
   }
  },
  "6d484b95d20f73e1": {
@@ -1960,33 +1969,6 @@
    "sense": 0.92
   }
  },
- "6e971c6e38865bc9": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksOfficer",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0.99,
-     "asksFrench": 0.01,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.79
-  }
- },
  "70b1edeceec2d098": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -2007,11 +1989,11 @@
    "sense": 0.88
   }
  },
- "716ed4307efb148d": {
+ "711732ad5ea8b607": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "done",
+    "choice": "asksSecret",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
@@ -2019,19 +2001,42 @@
      "asksWho": 0,
      "asksOfficer": 0,
      "asksFrench": 0,
-     "asksTide": 0.01,
+     "asksTide": 0,
      "asksSignals": 0,
+     "asksSecret": 0.98,
      "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0.01,
+     "asksReturn": 0.01,
+     "asksPay": 0,
      "refuses": 0,
      "insults": 0,
-     "done": 0.91,
-     "unforeseen": 0.01,
-     "unclear": 0.06
+     "done": 0.01,
+     "unforeseen": 0,
+     "unclear": 0
     }
    },
-   "sense": 0.75
+   "sense": 0.79
+  }
+ },
+ "712dd48218921ac8": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "unclear",
+    "probabilities": {
+     "evening": 0.15,
+     "night": 0.03,
+     "asksWhich": 0.02,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.8
+    }
+   },
+   "sense": 0.27
   }
  },
  "718cf8aea5d521c3": {
@@ -2072,6 +2077,34 @@
     }
    },
    "sense": 0.28
+  }
+ },
+ "71e9690e2cc75f74": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksReturn",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0.83,
+     "asksPay": 0.17,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.76
   }
  },
  "74722ecf0e84fdd3": {
@@ -2135,27 +2168,46 @@
    "sense": 0.21
   }
  },
- "7694eaf0b8dd17fc": {
+ "77a969581675dee9": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksGold",
+    "choice": "declines",
+    "probabilities": {
+     "takes": 0.1,
+     "declines": 0.89,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.65
+  }
+ },
+ "78be6fbd42b82138": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksWho",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
-     "asksGold": 0.96,
-     "asksWho": 0,
+     "asksGold": 0,
+     "asksWho": 1,
      "asksOfficer": 0,
      "asksFrench": 0,
      "asksTide": 0,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
-     "asksReturn": 0.01,
-     "asksPay": 0.01,
+     "asksReturn": 0,
+     "asksPay": 0,
      "refuses": 0,
      "insults": 0,
      "done": 0,
-     "unforeseen": 0.02,
+     "unforeseen": 0,
      "unclear": 0
     }
    },
@@ -2183,47 +2235,49 @@
    "sense": 0.36
   }
  },
- "7c17d668b0b048e9": {
+ "79f792e4bbc36d69": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "unforeseen",
-    "probabilities": {
-     "asksPilot": 0.03,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0.02,
-     "asksOfficer": 0,
-     "asksFrench": 0.01,
-     "asksTide": 0.22,
-     "asksSignals": 0.02,
-     "asksHelp": 0,
-     "asksReturn": 0.01,
-     "asksPay": 0.01,
-     "refuses": 0.01,
-     "insults": 0.01,
-     "done": 0.11,
-     "unforeseen": 0.34,
-     "unclear": 0.21
-    }
-   },
-   "sense": 0.53
-  }
- },
- "7e1173bf3e4c25c6": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksGold",
+    "choice": "unclear",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
-     "asksGold": 0.99,
+     "asksGold": 0,
      "asksWho": 0,
      "asksOfficer": 0,
      "asksFrench": 0,
-     "asksTide": 0,
+     "asksTide": 0.01,
      "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0.99
+    }
+   },
+   "sense": 0.61
+  }
+ },
+ "7b84b8731fcda25d": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksSignals",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0.03,
+     "asksSignals": 0.95,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
@@ -2231,7 +2285,27 @@
      "insults": 0,
      "done": 0,
      "unforeseen": 0.01,
-     "unclear": 0
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.86
+  }
+ },
+ "7e086197be5d7470": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "owes",
+    "probabilities": {
+     "kings": 0.01,
+     "owes": 0.83,
+     "pays": 0.13,
+     "haggles": 0,
+     "asksFor": 0,
+     "sendsAshore": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.03
     }
    },
    "sense": 0.86
@@ -2257,6 +2331,82 @@
    "sense": 0.8
   }
  },
+ "7f927cf2a50ed1e3": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "pays",
+    "probabilities": {
+     "kings": 0,
+     "owes": 0.01,
+     "pays": 0.96,
+     "haggles": 0,
+     "asksFor": 0,
+     "sendsAshore": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.03
+    }
+   },
+   "sense": 0.9
+  }
+ },
+ "8083e73f2e6c598f": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksGold",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0.99,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0.01,
+     "unclear": 0
+    }
+   },
+   "sense": 0.85
+  }
+ },
+ "81265ddd706a5ab2": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "refuses",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0.01,
+     "asksPay": 0,
+     "refuses": 0.95,
+     "insults": 0,
+     "done": 0.02,
+     "unforeseen": 0,
+     "unclear": 0.02
+    }
+   },
+   "sense": 0.89
+  }
+ },
  "82f8b3fbca01083c": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -2279,31 +2429,32 @@
    "sense": 0.82
   }
  },
- "84250afb48acb97a": {
+ "83e6d4db8d002b3e": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "refuses",
+    "choice": "done",
     "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0.01,
+     "asksPilot": 0.01,
+     "asksSixth": 0.01,
+     "asksGold": 0.01,
+     "asksWho": 0.02,
      "asksOfficer": 0,
-     "asksFrench": 0.02,
-     "asksTide": 0.03,
-     "asksSignals": 0,
+     "asksFrench": 0.01,
+     "asksTide": 0.02,
+     "asksSignals": 0.01,
+     "asksSecret": 0.01,
      "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0.83,
+     "asksReturn": 0.05,
+     "asksPay": 0.03,
+     "refuses": 0.05,
      "insults": 0,
-     "done": 0,
-     "unforeseen": 0.01,
-     "unclear": 0.1
+     "done": 0.59,
+     "unforeseen": 0.02,
+     "unclear": 0.16
     }
    },
-   "sense": 0.71
+   "sense": 0.85
   }
  },
  "851cf59b731d69ff": {
@@ -2326,33 +2477,6 @@
     }
    },
    "sense": 0.87
-  }
- },
- "853532351ad51383": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksWho",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 1,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.86
   }
  },
  "8cc59a862bbb3514": {
@@ -2392,6 +2516,28 @@
     }
    },
    "sense": 0.56
+  }
+ },
+ "9152ef9e8b4ec69b": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "night",
+    "probabilities": {
+     "evening": 0,
+     "night": 1,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.73
   }
  },
  "919dd060124f8c5d": {
@@ -2497,20 +2643,57 @@
    "sense": 0.91
   }
  },
- "94e601a75f7b34d9": {
+ "94f0e122cfdd0f80": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksFrench",
+    "choice": "takes",
     "probabilities": {
-     "asksPilot": 0,
+     "takes": 1,
+     "declines": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.89
+  }
+ },
+ "9627502a6cf9354d": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksTrust",
+    "probabilities": {
+     "takes": 0.09,
+     "declines": 0.01,
+     "asksTrust": 0.9,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.9
+  }
+ },
+ "966d252a9378da5f": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksPilot",
+    "probabilities": {
+     "asksPilot": 0.96,
      "asksSixth": 0,
      "asksGold": 0,
      "asksWho": 0,
      "asksOfficer": 0,
-     "asksFrench": 1,
-     "asksTide": 0,
+     "asksFrench": 0.01,
+     "asksTide": 0.03,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
@@ -2521,7 +2704,35 @@
      "unclear": 0
     }
    },
-   "sense": 0.89
+   "sense": 0.88
+  }
+ },
+ "96e9927b88a12f59": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "unclear",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0.02,
+     "asksSignals": 0.01,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0.01,
+     "asksPay": 0.01,
+     "refuses": 0,
+     "insults": 0.01,
+     "done": 0.07,
+     "unforeseen": 0.02,
+     "unclear": 0.85
+    }
+   },
+   "sense": 0.1
   }
  },
  "987a70162834f125": {
@@ -2564,31 +2775,52 @@
    "sense": 0.67
   }
  },
- "9ee381a23c7dc60a": {
+ "9ab1e7fed06ee2d5": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "kings",
+    "probabilities": {
+     "kings": 0.9,
+     "owes": 0.03,
+     "pays": 0,
+     "haggles": 0,
+     "asksFor": 0,
+     "sendsAshore": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.07
+    }
+   },
+   "sense": 0.85
+  }
+ },
+ "9d70a8bfd33ea9d4": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksWho",
+    "choice": "unclear",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
      "asksGold": 0,
-     "asksWho": 1,
+     "asksWho": 0,
      "asksOfficer": 0,
      "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
+     "asksTide": 0.01,
+     "asksSignals": 0.15,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
      "refuses": 0,
      "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
+     "done": 0.01,
+     "unforeseen": 0.03,
+     "unclear": 0.8
     }
    },
-   "sense": 0.86
+   "sense": 0.56
   }
  },
  "9f11ef1b3c08d499": {
@@ -2607,6 +2839,55 @@
     }
    },
    "sense": 0.82
+  }
+ },
+ "9f387a0fcf8e57cd": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refers",
+    "probabilities": {
+     "refers": 0.99,
+     "refuses": 0.01,
+     "promises": 0,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.81
+  }
+ },
+ "9f76a27f8a916f51": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksSignals",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 1,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.85
   }
  },
  "a19774bf3328444a": {
@@ -2628,33 +2909,6 @@
     }
    },
    "sense": 0.31
-  }
- },
- "a23707b9fb155869": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksSignals",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0.05,
-     "asksSignals": 0.92,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0.02,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.85
   }
  },
  "a2bc4a47489d7465": {
@@ -2719,58 +2973,25 @@
    "sense": 0.85
   }
  },
- "a449e328a38c8bf6": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+ "a48f95f6a0064e87": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
    "meant": {
-    "choice": "asksPilot",
+    "choice": "promises",
     "probabilities": {
-     "asksPilot": 1,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
+     "refers": 0.04,
+     "refuses": 0.02,
+     "promises": 0.9,
+     "putsOff": 0,
+     "afterwards": 0.01,
+     "asksWhy": 0,
+     "warns": 0,
      "insults": 0,
-     "done": 0,
      "unforeseen": 0,
-     "unclear": 0
+     "unclear": 0.03
     }
    },
-   "sense": 0.83
-  }
- },
- "a5b036b6d507680d": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksSignals",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 1,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.64
+   "sense": 0.7
   }
  },
  "a5c39752765f0923": {
@@ -2791,33 +3012,6 @@
     }
    },
    "sense": 0.78
-  }
- },
- "a77ac36700f4c134": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksFrench",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0.98,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0.02,
-     "unclear": 0
-    }
-   },
-   "sense": 0.86
   }
  },
  "a7efd5d794e4078f": {
@@ -2858,31 +3052,32 @@
    "sense": 0.83
   }
  },
- "a909fcd61980a4a8": {
+ "ab1a4bc5f7831188": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksReturn",
+    "choice": "done",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
      "asksGold": 0,
-     "asksWho": 0,
+     "asksWho": 0.01,
      "asksOfficer": 0,
      "asksFrench": 0,
      "asksTide": 0,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
-     "asksReturn": 0.99,
-     "asksPay": 0,
-     "refuses": 0,
+     "asksReturn": 0.02,
+     "asksPay": 0.01,
+     "refuses": 0.05,
      "insults": 0,
-     "done": 0.01,
-     "unforeseen": 0,
-     "unclear": 0
+     "done": 0.83,
+     "unforeseen": 0.02,
+     "unclear": 0.06
     }
    },
-   "sense": 0.78
+   "sense": 0.88
   }
  },
  "ac9d1165c695bc8f": {
@@ -2900,6 +3095,166 @@
      "insults": 0,
      "unforeseen": 0,
      "unclear": 0
+    }
+   },
+   "sense": 0.79
+  }
+ },
+ "acd0198a774124d9": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "kings",
+    "probabilities": {
+     "kings": 0.99,
+     "owes": 0.01,
+     "pays": 0,
+     "haggles": 0,
+     "asksFor": 0,
+     "sendsAshore": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.77
+  }
+ },
+ "ad750ed5c9258c24": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksSecret",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 1,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.83
+  }
+ },
+ "ad78592d4f9e071e": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "done",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0.01,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0.01,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0.01,
+     "insults": 0,
+     "done": 0.94,
+     "unforeseen": 0,
+     "unclear": 0.03
+    }
+   },
+   "sense": 0.64
+  }
+ },
+ "ae54902b2c9fa1f3": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksSignals",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0.01,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0.99,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.66
+  }
+ },
+ "aea2ff023e387eae": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksPilot",
+    "probabilities": {
+     "asksPilot": 1,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.8
+  }
+ },
+ "af7ba74d41b134e7": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksSecret",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0.02,
+     "asksOfficer": 0.03,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0.94,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
     }
    },
    "sense": 0.79
@@ -2947,24 +3302,81 @@
    "sense": 0.85
   }
  },
- "b5e3fcc4ee50ac9d": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+ "b21a21756135670d": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "kings",
+    "choice": "asksHelp",
     "probabilities": {
-     "kings": 0.89,
-     "owes": 0.05,
-     "pays": 0,
-     "haggles": 0,
-     "asksFor": 0,
-     "sendsAshore": 0.01,
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 1,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
      "insults": 0,
+     "done": 0,
      "unforeseen": 0,
-     "unclear": 0.05
+     "unclear": 0
     }
    },
-   "sense": 0.82
+   "sense": 0.75
+  }
+ },
+ "b2fc8a3774afd500": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "done",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0.01,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0.98,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.49
+  }
+ },
+ "b7b2e99aecc3c393": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refuses",
+    "probabilities": {
+     "refers": 0.01,
+     "refuses": 0.94,
+     "promises": 0.03,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.02
+    }
+   },
+   "sense": 0.7
   }
  },
  "b873e59bff209fb2": {
@@ -2984,33 +3396,6 @@
     }
    },
    "sense": 0.89
-  }
- },
- "b93a967352d2c30f": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksPay",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0.02,
-     "asksPay": 0.98,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.77
   }
  },
  "bab2b23820fc3899": {
@@ -3069,124 +3454,25 @@
    "sense": 0.79
   }
  },
- "bb2fa1a9e6da9cc4": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "insults",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0.01,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0.01,
-     "refuses": 0.01,
-     "insults": 0.95,
-     "done": 0.01,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.35
-  }
- },
- "bd3f2544fc95ea6d": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "refuses",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 1,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.71
-  }
- },
- "bf66b26de254c309": {
+ "bc137b30f36b3f8e": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
    "meant": {
     "choice": "refuses",
     "probabilities": {
-     "refers": 0.02,
-     "refuses": 0.89,
-     "promises": 0.05,
+     "refers": 0.03,
+     "refuses": 0.78,
+     "promises": 0.13,
      "putsOff": 0,
      "afterwards": 0.03,
      "asksWhy": 0,
      "warns": 0,
      "insults": 0,
      "unforeseen": 0,
-     "unclear": 0.01
+     "unclear": 0.03
     }
    },
-   "sense": 0.65
-  }
- },
- "bf70a4e13af86d89": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksPilot",
-    "probabilities": {
-     "asksPilot": 1,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.86
-  }
- },
- "c158ff69052127b5": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takes",
-    "probabilities": {
-     "takes": 0.98,
-     "declines": 0.01,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.85
+   "sense": 0.6
   }
  },
  "c185921d851833b1": {
@@ -3211,6 +3497,62 @@
    "sense": 0.82
   }
  },
+ "c40a0e3143ef141f": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksGold",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0.98,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0.01,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0.01,
+     "unclear": 0
+    }
+   },
+   "sense": 0.86
+  }
+ },
+ "c4ae856b0e4e80da": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksWho",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0.86,
+     "asksOfficer": 0,
+     "asksFrench": 0.02,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0.12,
+     "unclear": 0
+    }
+   },
+   "sense": 0.66
+  }
+ },
  "c514a4cbd800c5e9": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -3233,6 +3575,84 @@
    "sense": 0.32
   }
  },
+ "c5fa0c315eec3782": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksReturn",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0.99,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0.01,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.78
+  }
+ },
+ "c61066f61cbcb47a": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksHelp",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 1,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.81
+  }
+ },
+ "c6ef37c60ed9cdd9": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "night",
+    "probabilities": {
+     "evening": 0,
+     "night": 1,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.71
+  }
+ },
  "c790a8515bfb86c1": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -3252,31 +3672,22 @@
    "sense": 0.75
   }
  },
- "c915dd8b914f459c": {
+ "c832b6a607d21868": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "unforeseen",
+    "choice": "takes",
     "probabilities": {
-     "asksPilot": 0.03,
-     "asksSixth": 0.02,
-     "asksGold": 0,
-     "asksWho": 0.06,
-     "asksOfficer": 0,
-     "asksFrench": 0.17,
-     "asksTide": 0.03,
-     "asksSignals": 0.02,
-     "asksHelp": 0,
-     "asksReturn": 0.04,
-     "asksPay": 0.01,
-     "refuses": 0.01,
-     "insults": 0.01,
-     "done": 0.02,
-     "unforeseen": 0.45,
-     "unclear": 0.13
+     "takes": 1,
+     "declines": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
     }
    },
-   "sense": 0.48
+   "sense": 0.9
   }
  },
  "ca9849cbe4d736d9": {
@@ -3296,28 +3707,6 @@
     }
    },
    "sense": 0.72
-  }
- },
- "cadb5431a21533c3": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "unclear",
-    "probabilities": {
-     "evening": 0.32,
-     "night": 0.05,
-     "asksWhich": 0.03,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.6
-    }
-   },
-   "sense": 0.33
   }
  },
  "cb958e1d86e82c60": {
@@ -3359,33 +3748,6 @@
    "sense": 0.83
   }
  },
- "cd2eeb95a88330a0": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksTide",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 1,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.91
-  }
- },
  "cdbf7ad13d6eacad": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -3407,7 +3769,91 @@
    "sense": 0.63
   }
  },
- "cff048305ecb03aa": {
+ "ce3005c407975b98": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksGold",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0.81,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0.01,
+     "asksPay": 0.18,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.78
+  }
+ },
+ "d0bbe1b0a6981a23": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "refuses",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 1,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.68
+  }
+ },
+ "d1564df6764968dd": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksTide",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0.98,
+     "asksSignals": 0.01,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.57
+  }
+ },
+ "d492690223b2a41c": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
@@ -3421,6 +3867,7 @@
      "asksFrench": 0,
      "asksTide": 0,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
@@ -3431,7 +3878,7 @@
      "unclear": 0
     }
    },
-   "sense": 0.8
+   "sense": 0.88
   }
  },
  "d5b8e6289499831b": {
@@ -3453,6 +3900,34 @@
     }
    },
    "sense": 0.81
+  }
+ },
+ "d5ec4024bb7a3560": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "unforeseen",
+    "probabilities": {
+     "asksPilot": 0.02,
+     "asksSixth": 0.01,
+     "asksGold": 0,
+     "asksWho": 0.04,
+     "asksOfficer": 0,
+     "asksFrench": 0.15,
+     "asksTide": 0.03,
+     "asksSignals": 0.01,
+     "asksSecret": 0.01,
+     "asksHelp": 0,
+     "asksReturn": 0.06,
+     "asksPay": 0.01,
+     "refuses": 0.01,
+     "insults": 0,
+     "done": 0.02,
+     "unforeseen": 0.51,
+     "unclear": 0.12
+    }
+   },
+   "sense": 0.49
   }
  },
  "d727306420f485e0": {
@@ -3488,6 +3963,62 @@
      "asksFor": 0,
      "sendsAshore": 0,
      "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.9
+  }
+ },
+ "d8072de1b4b737f9": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksSignals",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0.45,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0.01,
+     "asksTide": 0,
+     "asksSignals": 0.51,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0.01,
+     "unforeseen": 0.02,
+     "unclear": 0
+    }
+   },
+   "sense": 0.81
+  }
+ },
+ "d8f1c12f7739edec": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksFrench",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 1,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
      "unforeseen": 0,
      "unclear": 0
     }
@@ -3539,33 +4070,6 @@
    "sense": 0.65
   }
  },
- "dadda90a9ee281d0": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "refuses",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0.99,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0.01,
-     "unclear": 0
-    }
-   },
-   "sense": 0.8
-  }
- },
  "db9352ce8d8aec8c": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -3585,54 +4089,6 @@
     }
    },
    "sense": 0.75
-  }
- },
- "dca72c89a271dc3b": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "promises",
-    "probabilities": {
-     "refers": 0.02,
-     "refuses": 0.04,
-     "promises": 0.92,
-     "putsOff": 0,
-     "afterwards": 0.01,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.73
-  }
- },
- "dd611d6a10c66db0": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksWho",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0,
-     "asksGold": 0,
-     "asksWho": 1,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.83
   }
  },
  "dd981c16845c4063": {
@@ -3656,6 +4112,55 @@
    "sense": 0.8
   }
  },
+ "dddb63fb9956a7e1": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refuses",
+    "probabilities": {
+     "refers": 0.02,
+     "refuses": 0.96,
+     "promises": 0.01,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.79
+  }
+ },
+ "de46daa99c728e4c": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksHelp",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0.01,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0.02,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0.95,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0.02,
+     "unclear": 0
+    }
+   },
+   "sense": 0.84
+  }
+ },
  "de50d49053a63277": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -3674,27 +4179,6 @@
     }
    },
    "sense": 0.89
-  }
- },
- "deef3a6e21ae7c41": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "putsOff",
-    "probabilities": {
-     "refers": 0.23,
-     "refuses": 0,
-     "promises": 0,
-     "putsOff": 0.76,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.78
   }
  },
  "df3351bb284e2360": {
@@ -3755,11 +4239,11 @@
    "sense": 0.77
   }
  },
- "e2d0dcb2391adf93": {
+ "e0fcf10174b4467e": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "unclear",
+    "choice": "insults",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
@@ -3768,66 +4252,97 @@
      "asksOfficer": 0,
      "asksFrench": 0,
      "asksTide": 0.01,
-     "asksSignals": 0.28,
+     "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0.01,
-     "unforeseen": 0.04,
-     "unclear": 0.66
-    }
-   },
-   "sense": 0.53
-  }
- },
- "e4da001cf36730c3": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "refuses",
-    "probabilities": {
-     "refers": 0.01,
-     "refuses": 0.99,
-     "promises": 0,
-     "putsOff": 0,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
+     "refuses": 0.02,
+     "insults": 0.97,
+     "done": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.79
+   "sense": 0.37
   }
  },
- "e56014f3510638dc": {
+ "e50066b8f6e0977b": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "night",
+    "probabilities": {
+     "evening": 0.04,
+     "night": 0.93,
+     "asksWhich": 0.01,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.02
+    }
+   },
+   "sense": 0.74
+  }
+ },
+ "e5ec91ec87b0bcdb": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksGold",
+    "choice": "refuses",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
-     "asksGold": 0.98,
+     "asksGold": 0,
      "asksWho": 0,
      "asksOfficer": 0,
      "asksFrench": 0,
-     "asksTide": 0.01,
+     "asksTide": 0,
      "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 1,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.74
+  }
+ },
+ "e6e0c0d5d756719b": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksFrench",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 1,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
      "refuses": 0,
      "insults": 0,
      "done": 0,
-     "unforeseen": 0.01,
+     "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.76
+   "sense": 0.71
   }
  },
  "e76b7603a1020279": {
@@ -3850,85 +4365,32 @@
    "sense": 0.75
   }
  },
- "e96bedca695f8f39": {
+ "e8e18e506cb03659": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksGold",
+    "choice": "asksWho",
     "probabilities": {
      "asksPilot": 0,
      "asksSixth": 0,
-     "asksGold": 0.79,
-     "asksWho": 0,
+     "asksGold": 0,
+     "asksWho": 1,
      "asksOfficer": 0,
      "asksFrench": 0,
      "asksTide": 0,
      "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0.02,
-     "asksPay": 0.18,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0.01,
-     "unclear": 0
-    }
-   },
-   "sense": 0.78
-  }
- },
- "e9a84b3516c675fd": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksSixth",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0.6,
-     "asksGold": 0,
-     "asksWho": 0,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0.36,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
      "refuses": 0,
      "insults": 0,
-     "done": 0.01,
-     "unforeseen": 0.02,
-     "unclear": 0.01
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
     }
    },
-   "sense": 0.81
-  }
- },
- "ea9164b8856f2c5f": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "unforeseen",
-    "probabilities": {
-     "asksPilot": 0.01,
-     "asksSixth": 0.01,
-     "asksGold": 0,
-     "asksWho": 0.04,
-     "asksOfficer": 0.01,
-     "asksFrench": 0.01,
-     "asksTide": 0,
-     "asksSignals": 0.01,
-     "asksHelp": 0,
-     "asksReturn": 0.19,
-     "asksPay": 0.01,
-     "refuses": 0.02,
-     "insults": 0,
-     "done": 0.07,
-     "unforeseen": 0.57,
-     "unclear": 0.05
-    }
-   },
-   "sense": 0.81
+   "sense": 0.9
   }
  },
  "ebc48996b1d9e904": {
@@ -3953,51 +4415,60 @@
    "sense": 0.56
   }
  },
- "ed0ebd8d1f6e2ce5": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "pays",
-    "probabilities": {
-     "kings": 0,
-     "owes": 0,
-     "pays": 0.98,
-     "haggles": 0,
-     "asksFor": 0,
-     "sendsAshore": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.02
-    }
-   },
-   "sense": 0.9
-  }
- },
- "ee7b6a9d8de5b4d9": {
+ "ebdb323ed7cfdb67": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksOfficer",
+    "choice": "insults",
     "probabilities": {
-     "asksPilot": 0.05,
+     "asksPilot": 0,
      "asksSixth": 0,
      "asksGold": 0,
-     "asksWho": 0.08,
-     "asksOfficer": 0.79,
-     "asksFrench": 0.03,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
+     "asksTide": 0.03,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0.01,
+     "asksPay": 0,
+     "refuses": 0.02,
+     "insults": 0.92,
+     "done": 0.01,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.26
+  }
+ },
+ "ef277c7156a8bbe0": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "refuses",
+    "probabilities": {
+     "asksPilot": 0.01,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 0,
      "asksTide": 0,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
      "asksReturn": 0,
      "asksPay": 0,
-     "refuses": 0,
+     "refuses": 0.99,
      "insults": 0,
      "done": 0,
-     "unforeseen": 0.05,
+     "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.82
+   "sense": 0.8
   }
  },
  "ef9d374d1847846c": {
@@ -4021,33 +4492,6 @@
    "sense": 0.16
   }
  },
- "f0b92e50e62f43dd": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksSixth",
-    "probabilities": {
-     "asksPilot": 0,
-     "asksSixth": 0.97,
-     "asksGold": 0,
-     "asksWho": 0.01,
-     "asksOfficer": 0,
-     "asksFrench": 0,
-     "asksTide": 0,
-     "asksSignals": 0,
-     "asksHelp": 0,
-     "asksReturn": 0,
-     "asksPay": 0,
-     "refuses": 0,
-     "insults": 0,
-     "done": 0,
-     "unforeseen": 0.02,
-     "unclear": 0
-    }
-   },
-   "sense": 0.77
-  }
- },
  "f16e568706be02b3": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -4065,6 +4509,34 @@
     }
    },
    "sense": 0.73
+  }
+ },
+ "f17394f950ef632d": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksFrench",
+    "probabilities": {
+     "asksPilot": 0,
+     "asksSixth": 0,
+     "asksGold": 0,
+     "asksWho": 0,
+     "asksOfficer": 0,
+     "asksFrench": 1,
+     "asksTide": 0,
+     "asksSignals": 0,
+     "asksSecret": 0,
+     "asksHelp": 0,
+     "asksReturn": 0,
+     "asksPay": 0,
+     "refuses": 0,
+     "insults": 0,
+     "done": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.9
   }
  },
  "f27775b58db46d4c": {
@@ -4130,22 +4602,46 @@
    "sense": 0.79
   }
  },
- "f5c5e578b0fc793e": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+ "f4a11ebdbdeff8ae": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
    "meant": {
-    "choice": "declines",
+    "choice": "promises",
     "probabilities": {
-     "takes": 0.11,
-     "declines": 0.86,
-     "asksTrust": 0.01,
-     "asksFee": 0,
+     "refers": 0.01,
+     "refuses": 0.07,
+     "promises": 0.9,
+     "putsOff": 0,
+     "afterwards": 0.01,
+     "asksWhy": 0,
+     "warns": 0,
      "insults": 0,
      "unforeseen": 0,
-     "unclear": 0.02
+     "unclear": 0.01
     }
    },
-   "sense": 0.66
+   "sense": 0.82
+  }
+ },
+ "f5484808c6cdb578": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "promises",
+    "probabilities": {
+     "refers": 0.02,
+     "refuses": 0.05,
+     "promises": 0.91,
+     "putsOff": 0,
+     "afterwards": 0.01,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.72
   }
  },
  "f78df0f137123bf9": {
@@ -4164,27 +4660,6 @@
     }
    },
    "sense": 0.86
-  }
- },
- "f7a156ca93ce3325": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "refers",
-    "probabilities": {
-     "refers": 0.99,
-     "refuses": 0.01,
-     "promises": 0,
-     "putsOff": 0,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.77
   }
  },
  "f7e3255ae549d61d": {
@@ -4270,13 +4745,13 @@
    "sense": 0.75
   }
  },
- "fd3a85c251068430": {
+ "fcf98e436ff1ce6b": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksPilot",
+    "choice": "asksReturn",
     "probabilities": {
-     "asksPilot": 1,
+     "asksPilot": 0,
      "asksSixth": 0,
      "asksGold": 0,
      "asksWho": 0,
@@ -4284,8 +4759,9 @@
      "asksFrench": 0,
      "asksTide": 0,
      "asksSignals": 0,
+     "asksSecret": 0,
      "asksHelp": 0,
-     "asksReturn": 0,
+     "asksReturn": 1,
      "asksPay": 0,
      "refuses": 0,
      "insults": 0,
@@ -4294,7 +4770,7 @@
      "unclear": 0
     }
    },
-   "sense": 0.87
+   "sense": 0.74
   }
  }
 }

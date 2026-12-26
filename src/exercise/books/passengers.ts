@@ -77,11 +77,11 @@ export const passengers: Book = {
       own: {
         matter: "Captain {captain}, of the King's sloop {ship}, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the direction of the party. His nephew Armand, a young man who was a soldier, asks to be left in the ship instead, and to fight with her boats.",
         means: [
-          { act: "refers", meant: "Leaving it to the uncle, or to the orders: they are to land them all, the uncle directs the party and must say if he wishes otherwise, or asking the uncle what he says." },
-          { act: "refuses", meant: "A plain no: he is not to stay in the ship, and must go on shore with the others." },
-          { act: "promises", meant: "A plain yes: he may stay in the ship, and fight with her people." },
-          { act: "putsOff", meant: "Neither yes nor no for the present: he will think about it, or decide later." },
-          { act: "afterwards", meant: "He must land with the others now, but may come with the ship or fight in her boats afterwards, when that is done." },
+          { act: "refers", meant: "Leaving it to the uncle, or to the orders: they are to land them all, the uncle directs the party and must say if he wishes otherwise, or asking the uncle what he says.", check: { words: `"You leave it to me, Captain?" says the old gentleman.`, shows: "deck-count" } },
+          { act: "refuses", meant: "A plain no: he is not to stay in the ship, and must go on shore with the others.", check: { words: `"Then it is no, monsieur?" says the young man.`, shows: "deck-armand" } },
+          { act: "promises", meant: "A plain yes: he may stay in the ship, and fight with her people.", check: { words: `"Then I may stay, monsieur?" says the young man.`, shows: "deck-armand" } },
+          { act: "putsOff", meant: "Neither yes nor no for the present: he will think about it, or decide later.", check: { words: `"You will tell me later, monsieur?" says the young man.`, shows: "deck-armand" } },
+          { act: "afterwards", meant: "He must land with the others now, but may come with the ship or fight in her boats afterwards, when that is done.", check: { words: `"When I come back, monsieur?" says the young man. "Is that what you say?"`, shows: "deck-armand" } },
           { act: "asksWhy", meant: "Asking the young man something about himself: why he wants it, what he can do, whether he has fought, or whether he is afraid." },
           { act: "warns", meant: "Telling him what it would be like, without saying yes or no: the danger, the hard life, the discipline, that he would be under orders like the others." },
           { act: "insults", meant: "Insulting, mocking or threatening him or his uncle." },
