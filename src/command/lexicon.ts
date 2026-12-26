@@ -199,7 +199,7 @@ const FRAMES: Frame[] = [
   ...fixedSail({
     "reefed topsails": ["reef topsails", "reef the topsails", "take a reef in the topsails"],
     "close-reefed topsails": ["close reef the topsails", "close reef topsails"],
-    "bare poles": ["take in all sail", "hand all sail"],
+    "bare poles": ["take in all sail", "hand all sail", "take in the sails", "take in all the sails", "take in our sails"],
     "all sail": ["crowd sail", "crowd on sail", "crowd all sail", "crowd on all sail", "studding sails", "set studding sails", "set the studding sails", "make sail studding sails",
       "studding sails alow and aloft", "set studding sails alow and aloft", "make all sail studding sails alow and aloft"],
   }),
@@ -722,7 +722,7 @@ const FRAMES: Frame[] = [
     verb: "ask",
     phrases: ["what does the pilot say", "what does the pilot think", "what does the pilot advise", "what does the pilot make of it", "ask the pilot", "ask the pilot where we are", "what would the pilot do",
       "where does the pilot put us", "where does the pilot think we are", "what does the pilot know", "what does the pilot say of the tide", "what do you say pilot", "what do you say, pilot",
-      "what does renouf say", "what does renouf think", "what does renouf advise", "ask renouf", "ask renouf where we are", "where does renouf put us", "renouf where are we", "pilot where are we", "renouf what do you think", "renouf what do you say", "renouf what would you do", "what would you do renouf", "what would renouf do", "ask renouf what he would do", "ask renouf what he thinks", "ask the pilot what he would do", "what do you say renouf", "what do you say, renouf", "what do you think, renouf"],
+      "what does renouf say", "what does renouf think", "what does renouf advise", "ask renouf", "ask renouf where we are", "where does renouf put us", "renouf where are we", "pilot where are we", "renouf what do you think", "renouf what do you say", "renouf what would you do", "what would you do renouf", "what would renouf do", "ask renouf what he would do", "ask renouf what he thinks", "ask renouf about the tide", "ask the pilot about the tide", "ask the pilot what he would do", "what do you say renouf", "what do you say, renouf", "what do you think, renouf"],
     read: nothing({ kind: "ask", about: "pilot" }),
   },
   {
@@ -781,7 +781,7 @@ const FRAMES: Frame[] = [
     verb: "ask",
     phrases: ["what is the bottom here", "what's the bottom here", "what is the bottom", "what's the bottom", "what bottom have we", "what bottom is it",
       "what bottom is there", "what is the ground here", "what's the ground here", "what ground is it", "what ground have we", "what is the holding ground",
-      "what's the holding ground", "is it good holding ground", "is this good holding ground", "what does the arming show", "what's on the arming",
+      "what's the holding ground", "is it good holding ground", "is this good holding ground", "can we anchor here", "could we anchor here", "is this a good place to anchor", "is it safe to anchor here", "may we anchor here", "will an anchor hold here", "what does the arming show", "what's on the arming",
       "what is on the arming", "what came up on the arming", "what is the nature of the bottom", "what kind of bottom", "what sort of bottom",
       "is the bottom sand", "is the bottom rock", "is it sand or rock"],
     read: nothing({ kind: "ask", about: "bottom" }),

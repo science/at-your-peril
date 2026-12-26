@@ -5,6 +5,7 @@
  */
 import type { ParseContext } from "./context.ts";
 import type { Intent } from "../orders/directive.ts";
+import { findOffPlace } from "./slots.ts";
 
 const any = (fs: readonly RegExp[], said: string) => fs.some((f) => f.test(said));
 
@@ -69,6 +70,7 @@ const BOAT_BACK = /^where(?:'s| is) mr lisle(?: now)?$|^(?:is|has) (?:the |our )
 
 /** Whether we are seen from the shore. */
 const HIDDEN_ASKED = [
+  /^how far (?:off|away|out)? ?(?:can|could|will|would) (?:they|the french|anyone|the battery|the (?:look ?outs?|soldiers)) (?:see|make out|spot) (?:us|the ship|her|a ship)(?: from .*)?$/,
   /^(?:are|is) (?:any )?(?:our |the )?(?:lights?|lanterns?) (?:on|out|lit|showing|still on|still lit|still showing)$|^are we (?:lit up|lit)$|^(?:when will it|will it) be dark(?: (?:soon|yet))?$/,
   new RegExp(`^(?:can|could|will|would|do|did|have) (?:they|anyone|anybody|someone|the french|the enemy|the shore|the battery|those ashore|people|the (?:look ?outs?|coast ?guard|soldiers|garrison)) (?:be able to )?(?:see|seen|make out|made out|spot|spotted|notice|noticed|sight|sighted) (?:us|the ship|our lights?|we)(?: (?:from|on|here|now|yet)(?: .*)?)?$`),
   new RegExp(`^(?:are|have|can|could|might|will) ${WE} (?:been |be )?(?:well )?(?:hidden|unseen|seen|visible|spotted|noticed|dark|darkened|invisible|sighted|watched|discovered)(?: (?:enough|yet|from .*|here|now|by .*))*$`),
@@ -143,6 +145,8 @@ const STAND_IN = [
 /** "Take us to the cove": the place named among the level's own. */
 const TAKE_TO = new RegExp(`^${LET_US}(?:take|bring|get|sail|go|lay|run|carry|steer|head)(?: (?:us|her|the ship|ship))?(?: in)? (?:to|toward|towards|up to|over to|for|off|in to) (?:the )?(.+)$`);
 
+const OFF_PLACE = new RegExp(`^${LET_US}(?:take|bring|get|sail|go|lay|run|carry|lie|lie to|heave to|stop|stand|stand in|hold|keep|put)(?: (?:us|her|the ship|ship))?(?: in)?(?: to| at)? (?=.* (?:off|from|of) )`);
+
 export function readStandIn(line: string, ctx: ParseContext): Intent | null {
   if (any(HOW_CLOSE, line)) return null; // "should we get closer?": asked, not ordered
   const said = line.replace(HURRY, "");
@@ -152,6 +156,8 @@ export function readStandIn(line: string, ctx: ParseContext): Intent | null {
   if (ctx.service && /^(?:go|sail|head|stand|come) in$/.test(said)) return { kind: "stand-in" };
   if (/^(?:stay|hold|remain|wait|hold position|hold our position|stay put|stay where we are|hold here|stop) ?(?:here|where we are|put|still)?$/.test(said) && ctx.service && said !== "wait" && said !== "hold") return { kind: "heave-to" };
   if (any(STAND_IN, said)) return { kind: "stand-in" };
+  // "Take us a mile off the cove", "lie a mile north of it": the point made for, and lain at.
+  if (OFF_PLACE.test(said)) { const off = findOffPlace(said.replace(OFF_PLACE, ""), ctx); if (off && ctx.marks.find((m) => m.id === off.target)?.place) return { kind: "make-for", ...off }; }
   const to = TAKE_TO.exec(said)?.[1];
   const place = to ? ctx.marks.find((m) => m.place && m.name.toLowerCase().replace(/^the /, "") === to) : undefined;
   return place ? { kind: "make-for", target: place.id } : null;

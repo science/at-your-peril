@@ -145,7 +145,7 @@ A way to play it:
    their light is due. `yes` sends her in, and `next` then carries you to whatever is worth your notice. `no`, or an order of your own
    for the helm, leaves her to you, and he does not ask again.
    `make for the cove` (any place your orders name may be made for) has him steer for it, by the
-   same reckoning; `stand in to a mile north of the cove` has him make for a point given from it, by a
+   same reckoning; `stand in to a mile north of the cove`, or `a mile off the cove` (to seaward), has him make for a point given from it, by a
    distance and a point of the compass: he takes her where he believes the cove to be, and sounds as she goes in. He keeps
    her clear of the points' reefs and the drying sand at any tide, even when high water covers them,
    so she stops off the cove's mouth rather than over its drying head. When the

@@ -94,7 +94,7 @@ it waited for the sea to go down and was rewarded. What it found, and what becam
   The pilot told his chart over again each night. Letters in the papers were cut off.
 - **Mended by the council's agent:** the officers contradicted themselves in the council, and the week's cutting-out was told in one sentence with no choice.
 - **Found in mending it:** "make for the cove, then anchor" lost the anchor, and she stood ten miles out to sea. Now it is kept until she is there, and "anchor
-  off the cove" says the same. "A mile off the cove" is still not understood without a direction.
+  off the cove" says the same. "A mile off the cove" is now a mile to seaward of it.
 
 **A second newcomer** played it after those mends, and finished: the passengers landed on the second night, four taken off on 6 December, and it would gladly play the next mission. It liked best Mlle Corlay's
 signal with her hand, asked for at supper and seen at the beach four nights later; clawing off a ledge at the pickup with five fathoms under her; and Renouf at the council.

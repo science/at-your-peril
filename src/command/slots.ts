@@ -401,6 +401,13 @@ export function readStationWords(text: string, ctx: ParseContext): StationWords 
  */
 export function findOffPlace(text: string, ctx: ParseContext): { target: string; off: { bearing: number; nm: number } } | null {
   const said = normalise(text).text, of = said.lastIndexOf(" of ");
+  // "A mile off the cove", "within two miles of the cove": no bearing given, it is to seaward (a playtest, 2026-12-26).
+  const out = /^(?:.* )?(?:about |within )?((?:\S+ ){1,6}?\S+) (?:off|from|of|out from|out of) (.+)$/.exec(said), from_ = out ? parseMark(out[2]!, ctx) : null;
+  const seaward = from_ ? ctx.marks.find((m) => m.id === from_)?.seaward : undefined;
+  if (out && seaward !== undefined) {
+    const words = said.slice(0, said.length - out[2]!.length).replace(/ (?:off|from|of|out from|out of) $/, "").split(" ");
+    for (let i = 0; i < words.length; i++) { const nm = parseDistance(words.slice(i).join(" ")); if (nm !== null && nm > 0) return { target: from_!, off: { bearing: seaward, nm } }; }
+  }
   if (of < 0) return null;
   const head = said.slice(0, of).split(" "), target = parseMark(said.slice(of + 4), ctx);
   if (!target) return null;

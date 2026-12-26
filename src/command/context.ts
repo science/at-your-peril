@@ -25,6 +25,8 @@ export interface MarkRef {
   unnamed?: true;
   /** A place ashore the level's orders name (T93): made for and asked after ("where is the cove?"), never a vessel. */
   place?: true;
+  /** The way the sea lies from a place on the shore (deg true): "a mile off the cove" is a mile that way. */
+  seaward?: number;
 }
 
 export interface ParseContext {
@@ -130,7 +132,8 @@ export function contextFor(world: World): ParseContext {
   for (const p of world.levelOrders?.places ?? []) {
     if (marks.some((m) => m.id === p.id) || claimed.has(nameKey(p.name))) continue;
     claimed.add(nameKey(p.name));
-    marks.push({ id: p.id, name: p.name, aliases: [], place: true });
+    const seaward = world.shorePlaces?.find((s) => s.id === p.id)?.seaward;
+    marks.push({ id: p.id, name: p.name, aliases: [], place: true, ...(seaward !== undefined ? { seaward } : {}) });
   }
   const quarry = ex?.kind === "board" && !ex.result && !ex.progress.taken && marks.some((m) => m.id === ex.boarding.vessel) ? ex.boarding.vessel : undefined;
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
