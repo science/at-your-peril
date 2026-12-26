@@ -3,8 +3,10 @@
  * the papers never show as numbers, printed whole.
  */
 import { describe, expect, it } from "vitest";
-import { inspectCareer, inspectLog } from "../../src/cli/career.ts";
-import { newCareer } from "../../src/exercise/career.ts";
+import { careerAtService, inspectCareer, inspectLog } from "../../src/cli/career.ts";
+import { flowLine, openCareer } from "../../src/cli/career-flow.ts";
+import { faultsIn } from "../../src/exercise/career-log.ts";
+import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
 import { recordOutcome } from "../../src/exercise/standing.ts";
 
@@ -77,5 +79,14 @@ describe("npx tsx src/cli/career.ts log (T214, E6)", () => {
     expect(inspectLog(c, "dauvergne").join("\n")).toMatch(/nobody called dauvergne.*carrow.*hatherleigh.*first-lieutenant/s);
     const bad = structuredClone(c); bad.people[0]!.regard += 1;
     expect(inspectLog(bad).join("\n")).toMatch(/FAULT: first-lieutenant/);
+  });
+});
+
+describe("npx tsx src/cli/career.ts service", () => {
+  it("begins a career that stands at the second mission, the first counted as par, and it is played on from there", () => {
+    const c = careerAtService("Thomas Hale");
+    expect(c.missions["first-command"]).toMatchObject({ attempts: 1, honest: true }); expect(c.path).toContain("a-particular-service"); expect(c.path).not.toContain("first-command"); expect(faultsIn(c)).toEqual([]);
+    let kept = c; const { flow, lines } = openCareer({ load: () => kept, save: (x: Career) => { kept = x; }, where: "" } as never);
+    expect(lines.join("\n")).toMatch(/Plymouth Dock/); expect(flowLine(flow, "1").lines.join("\n")).toMatch(/Ashby/);
   });
 });

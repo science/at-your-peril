@@ -20,6 +20,19 @@ throughout the night, accumulating questions/refinements for me in an interview 
 - **Mission 3 sketched as storyboards.** Done: `docs/design/mission-3-sketch.md`, and `docs/design/mission-3/storyboard.html`, to be opened in a browser.
 - **The pilot at sea** (T219). Starts when the user's playtest fixes are on `main`.
 
+## Where to play it
+
+Your own career has finished mission 2, so it will show you none of this. To begin again just before mission 2, in the inn at Plymouth Dock with Mr Ashby (the first mission counted as par):
+
+    npx tsx src/cli/career.ts service --save second
+    npm start -- --save second        (then "Your career")
+
+Each piece by itself:
+
+- The cutter in the surf: `npm run cutter`, then http://localhost:5190/
+- The officers' council: `npm start the-week -- --seed 1`, then `council`
+- The patrol lugger: `npm start landing-patrol -- --seed 43`
+
 ## For the interview
 
 Added to as the night goes on.

@@ -7,9 +7,13 @@
  *
  * `npx tsx src/cli/career.ts log [--who carrow] [--save name]` (T214, E6) prints the career's event log: every event in
  * order, with who was moved by it and how he knew of it; with --who, only what that person knows.
+ *
+ * `npx tsx src/cli/career.ts service --save <new name>` begins a career that stands at the second mission, the first counted
+ * as par by the game's own skip, so that the second may be played without the half hour of the first that a skip asks for.
  */
 import { waiting } from "../exercise/hooks.ts";
-import { BACKGROUNDS, type Career } from "../exercise/career.ts";
+import { BACKGROUNDS, newCareer, type Career } from "../exercise/career.ts";
+import { skipMission } from "../exercise/standing.ts";
 import { YARDS, yardFavour } from "../exercise/yards.ts";
 import { finishedMissions, spiritsOf, TREATMENT_HALVES } from "../exercise/treatment.ts";
 import { accountsTo, because, everybody, faultsIn, knownTo, type Account, type CareerEvent } from "../exercise/career-log.ts";
@@ -91,12 +95,25 @@ export function inspectLog(c: Career, who?: string): string[] {
   return out;
 }
 
+/** A career that stands at the second mission: the first tried once and skipped, which counts as par. */
+export function careerAtService(name: string): Career {
+  const c = newCareer(name);
+  return skipMission({ ...c, missions: { "first-command": { attempts: 1, honest: true } } }, "first-command");
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [cmd, ...rest] = process.argv.slice(2);
   const after = (flag: string, none?: string) => { const at = rest.indexOf(flag); return at >= 0 ? rest[at + 1] ?? "" : none; };
   const save = after("--save", "captain"), who = after("--who");
+  if (cmd === "service") {
+    const store = careerStore(save!);
+    if (!save || rest.indexOf("--save") < 0 || store.load()) { console.log(!save || rest.indexOf("--save") < 0 ? "Name the new career's save: career.ts service --save <name>" : `There is a career at ${store.where} already. Choose another name; nothing was changed.`); process.exit(1); }
+    store.save(careerAtService("James Darrow"));
+    console.log(`A career that stands at the second mission is kept at ${store.where}.\nPlay it: npm start -- --save ${save}, then Your career.`);
+    process.exit(0);
+  }
   if ((cmd !== "show" && cmd !== "log") || !save || who === "") {
-    console.log("Usage: npx tsx src/cli/career.ts show [--save name]\n       npx tsx src/cli/career.ts log [--who carrow] [--save name]");
+    console.log("Usage: npx tsx src/cli/career.ts show [--save name]\n       npx tsx src/cli/career.ts log [--who carrow] [--save name]\n       npx tsx src/cli/career.ts service --save <new name>");
     process.exit(1);
   }
   const store = careerStore(save);
