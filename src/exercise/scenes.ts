@@ -23,6 +23,8 @@ export type Effect =
   | { treatment: Omit<Treatment, "at"> }
   | { yard: Yard; by: number }
   | { money: Partial<Career["money"]> }
+  /** So many pounds spent: from what he has been paid, then from his own means, and what is left over a debt. */
+  | { spent: number }
   | { fitting: string }
   | { ledger: Omit<LedgerEntry, "when"> }
   | { letter: Letter }
@@ -87,6 +89,7 @@ export function applyEffects(c: Career, effects: readonly Effect[], when: string
     else if ("treatment" in e) out = treated(out, e.treatment);
     else if ("yard" in e) out.yards[e.yard] = (out.yards[e.yard] ?? 0) + e.by;
     else if ("money" in e) for (const [k, v] of Object.entries(e.money) as [keyof Career["money"], number][]) out.money[k] += v;
+    else if ("spent" in e) out.money = spent(out.money, e.spent);
     else if ("fitting" in e) { if (!out.fittings.includes(e.fitting)) out.fittings.push(e.fitting); }
     else if ("ledger" in e) out.ledger.push({ ...e.ledger, when });
     else if ("service" in e) out.service = { ...out.service, ...e.service };
@@ -101,6 +104,11 @@ export function applyEffects(c: Career, effects: readonly Effect[], when: string
     else out.letters.push(e.letter);
   }
   return out;
+}
+
+export function spent(m: Career["money"], pounds: number): Career["money"] {
+  const paid = Math.min(m.paid, pounds), own = Math.min(m.private, pounds - paid);
+  return { ...m, paid: m.paid - paid, private: m.private - own, debt: m.debt + pounds - paid - own };
 }
 
 /** Paragraphs wrapped to the terminal, a blank line between them. */

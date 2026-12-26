@@ -31,6 +31,10 @@ export interface Act {
   /** To whom it is said, who alone hears it, where that is not whom the scene is with. */
   with?: string;
   answers: readonly Line[]; changes?: readonly Change[]; effects?: readonly Consequence[]; accounts?: Accounts;
+  /** Said a second time in the scene, it is answered so, and moves nothing and nobody again. */
+  again?: Line;
+  /** A question that is answered where he stands: the moment waits, and nothing in it is told over again. */
+  stays?: true;
 }
 /** By saying it he gives whom the scene is with an account of every event of these kinds that he had left out to him, or denied. */
 export interface Accounts { of: readonly string[]; how: How }
@@ -93,7 +97,7 @@ export interface Play {
   at: string; passed: string[]; answer: Line | null; cut: boolean; end?: string;
   /** Everything he has said, with where, and what it does; and what the scene does by how it ended. */
   said: { moment: string; act: string; words: string; own?: true; effects: Effect[]; accounts?: Accounts; with?: string }[]; after: Effect[];
-  /** His own words came to nothing: only the answer to them is told, and the moment waits. And how often that has happened here, by how it was answered. */
+  /** What he said last has been answered, and the moment waits: it was a question, or his own words came to nothing. And how often they have here, by how he was answered. */
   waits?: true; missed?: Partial<Record<"unsure" | "beside", number>>;
 }
 
@@ -167,7 +171,9 @@ export function hear(p: Play, h: Heard): Play {
 export const play = (p: Play, all: readonly Said[]): Play => all.reduce<Play>((now, x) => (typeof x === "number" ? say(now, x) : hear(now, x)), p);
 
 function said(p: Play, s: Pick<Saying, "act" | "words">, own = false): Play {
-  const act = p.book.acts[s.act]!, answer = act.answers.find((a) => holds(p, a.when)) ?? null, now: Play = { ...p, answer, counts: changed(p, act.changes), said: [...p.said, { moment: p.at, act: s.act, words: s.words, ...(own ? { own: true as const } : {}), effects: gained(p, act.effects), ...(act.with ? { with: act.with } : {}), ...(act.accounts ? { accounts: act.accounts } : {}) }] };
+  const act = p.book.acts[s.act]!, over = act.again && p.said.some((x) => x.act === s.act) ? act.again : null, answer = over ?? act.answers.find((a) => holds(p, a.when)) ?? null;
+  const now: Play = { ...p, answer, counts: over ? p.counts : changed(p, act.changes), said: [...p.said, { moment: p.at, act: s.act, words: s.words, ...(own ? { own: true as const } : {}), effects: over ? [] : gained(p, act.effects), ...(act.with ? { with: act.with } : {}), ...(act.accounts && !over ? { accounts: act.accounts } : {}) }] };
+  if (act.stays) return { ...now, waits: true };
   const to = p.book.moments[p.at]!.next!.find((x) => holds(now, x.when))!.to, { cut } = p.book;
   return cut && to !== cut.to && holds(now, cut.when) ? come({ ...now, cut: true }, cut.to) : come(now, to);
 }
@@ -176,7 +182,7 @@ function said(p: Play, s: Pick<Saying, "act" | "words">, own = false): Play {
 export function paintingsAt(book: Book, at: string): string[] {
   const m = book.moments[at]; if (!m) return [];
   const of = (s: string | readonly string[] | undefined): readonly string[] => (s === undefined ? [] : typeof s === "string" ? book.gallery[s] ?? [s] : s);
-  return [...new Set([...of(m.shows), ...m.lines.flatMap((l) => of(l.shows)), ...[...new Set([...(m.says ?? []), ...(m.own?.means ?? [])].map((s) => s.act))].flatMap((a) => book.acts[a]!.answers.flatMap((l) => of(l.shows))), ...[...(m.own?.unsure ?? []), ...(m.own?.beside ?? [])].flatMap((l) => of(l.shows))])];
+  return [...new Set([...of(m.shows), ...m.lines.flatMap((l) => of(l.shows)), ...[...new Set([...(m.says ?? []), ...(m.own?.means ?? [])].map((s) => s.act))].flatMap((a) => [...book.acts[a]!.answers, ...(book.acts[a]!.again ? [book.acts[a]!.again!] : [])].flatMap((l) => of(l.shows))), ...[...(m.own?.unsure ?? []), ...(m.own?.beside ?? [])].flatMap((l) => of(l.shows))])];
 }
 
 /** What is drawn. `shows` is always a list, the likeliest first: the page takes one that has not lately been up. */
@@ -193,8 +199,7 @@ export interface PlayFrame {
 export function frameOf(p: Play): PlayFrame {
   const { book } = p, m = book.moments[p.at]!, all = (s: string | readonly string[]): readonly string[] => (typeof s === "string" ? book.gallery[s] ?? [s] : s);
   const drawn = (l: Line): Drawn => ({ words: fill(p, l.words), ...(l.shows ? { shows: all(l.shows) } : {}), ...(l.toward ? { toward: l.toward } : {}) }), told = (ls: readonly Line[]) => ls.filter((l) => holds(p, l.when)).map(drawn);
-  if (p.waits) return { title: book.title, place: fill(p, book.place), at: p.at, ...(p.answer ? { answer: drawn(p.answer) } : {}), lines: [], shows: all(m.shows), says: sayingsOf(p).map(({ words, told: t }) => ({ words, ...(t ? { told: t } : {}) })), own: true, leave: book.leave, goals: goalsOf(p) };
-  return { title: book.title, place: fill(p, book.place), at: p.at, ...(p.answer ? { answer: drawn(p.answer) } : {}), lines: [...(p.cut ? told(book.cut!.lines) : []), ...told(m.lines), ...(p.end ? told(book.ends.find((e) => e.id === p.end)!.lines) : [])],
+  return { title: book.title, place: fill(p, book.place), at: p.at, ...(p.answer ? { answer: drawn(p.answer) } : {}), lines: p.waits ? [] : [...(p.cut ? told(book.cut!.lines) : []), ...told(m.lines), ...(p.end ? told(book.ends.find((e) => e.id === p.end)!.lines) : [])],
     shows: all(m.shows), says: sayingsOf(p).map(({ words, told: t }) => ({ words, ...(t ? { told: t } : {}) })), ...(p.end ? { end: p.end } : ownOf(p) ? { own: true as const } : {}), leave: book.leave, goals: goalsOf(p) };
 }
 const goalsOf = (p: Play) => p.book.goals.map((g) => ({ id: g.id, words: fill(p, g.words), won: holds(p, g.when) }));
@@ -230,7 +235,7 @@ export function faultsOf(book: Book, paintings: ReadonlySet<string>): string[] {
     }
     for (const n of m.next ?? []) { asks(n.when, id); if (!book.moments[n.to]) out.add(`${id}: there is no moment ${n.to}`); }
   }
-  for (const [id, a] of Object.entries(book.acts)) { for (const l of a.answers) line(l, id); for (const c of a.changes ?? []) change(c, id); for (const c of a.effects ?? []) asks(c.when, id); }
+  for (const [id, a] of Object.entries(book.acts)) { for (const l of [...a.answers, ...(a.again ? [a.again] : [])]) line(l, id); for (const c of a.changes ?? []) change(c, id); for (const c of a.effects ?? []) asks(c.when, id); }
   for (const e of book.ends) { asks(e.when, e.id); for (const l of e.lines) line(l, e.id); } for (const x of [...book.goals, ...book.after]) asks(x.when, "id" in x ? x.id : "after"); if (book.cut) { asks(book.cut.when, "the cut"); for (const l of book.cut.lines) line(l, "the cut"); }
   for (const [f, ways] of Object.entries(book.known ?? {})) for (const w of ways) asks({ fact: f, is: w.is }, `${f} in the career`);
   for (const n of Object.keys(book.called ?? {})) if (!(n in book.names)) out.add(`the names: nobody is called {${n}}`);
@@ -240,7 +245,7 @@ export function faultsOf(book: Book, paintings: ReadonlySet<string>): string[] {
     const key = JSON.stringify([p.facts, p.counts, p.at, p.cut]); if (seen.has(key)) return; seen.add(key); been.moments.add(p.at);
     if (deep > 60) { out.add(`${p.at}: it goes round and round`); return; }
     if (p.end) { been.ends.add(p.end); for (const g of frameOf(p).goals) if (g.won) been.won.add(g.id); return; }
-    const m = book.moments[p.at]!, says = sayingsOf(p); if (!says.length) out.add(`${p.at}: there is nothing to say`); if (!frameOf(p).lines.length) out.add(`${p.at}: nothing is told`);
+    const m = book.moments[p.at]!, says = sayingsOf(p); if (!says.length) out.add(`${p.at}: there is nothing to say`); if (!p.waits && !frameOf(p).lines.length) out.add(`${p.at}: nothing is told`);
     (m.says ?? []).forEach((s, i) => { if (holds(p, s.when)) { been.sayings.add(`${p.at} ${i + 1}`); been.acts.add(s.act); if (!book.acts[s.act]!.answers.some((a) => holds(p, a.when))) out.add(`${p.at}: ${s.act} is not answered`); } });
     says.forEach((_, i) => { try { go(say(p, i + 1), deep + 1); } catch { out.add(`${p.at}: nothing follows its number ${i + 1}`); } });
     for (const x of ownOf(p)?.means ?? []) { been.acts.add(x.act); if (!book.acts[x.act]!.answers.some((a) => holds(p, a.when))) out.add(`${p.at}: ${x.act} is not answered`); try { go(hear(p, { words: "-", act: x.act }), deep + 1); } catch { out.add(`${p.at}: nothing follows ${x.act}`); } }

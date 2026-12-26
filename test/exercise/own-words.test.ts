@@ -14,14 +14,14 @@ const GATE: Book = {
       says: [{ act: "asks", words: "The keys, {man}." }, { act: "leaves", words: "Another day, then." }],
       own: {
         matter: "{man} keeps the gate. Captain {captain} wants his keys.",
-        means: [{ act: "asks", meant: "Asking for the keys." }, { act: "leaves", meant: "Going away without them." }, { act: "pays", meant: "Offering money for them.", when: { fact: "late", is: "yes" } }, { act: "swears", meant: "Insulting him.", sure: 0.8 }],
+        means: [{ act: "asks", meant: "Asking for the keys." }, { act: "leaves", meant: "Going away without them." }, { act: "pays", meant: "Offering money for them.", when: { fact: "late", is: "yes" } }, { act: "swears", meant: "Insulting him.", sure: 0.8 }, { act: "wonders", meant: "Asking why it is shut." }],
         unsure: [{ words: "\"How do you mean?\" says {man}." }, { words: "\"The keys, or not?\"", shows: "frown" }], beside: [{ words: "\"I dare say,\" says {man}." }],
       },
       next: [{ to: "in", when: { count: "keys", least: 1 } }, { to: "out", when: { count: "price", least: 1 } }, { to: "gate", when: { count: "price", most: -1 } }, { to: "out" }],
     },
     in: { shows: "gate", lines: [{ words: "He gives them." }] }, out: { shows: "gate", lines: [{ words: "The gate is shut." }] },
   },
-  acts: { asks: { answers: [{ words: "\"Here.\"" }], changes: [{ count: "keys", by: 1 }] }, leaves: { answers: [{ words: "He nods." }] }, pays: { answers: [{ words: "\"Thank you.\"" }], changes: [{ count: "keys", by: 1 }] }, swears: { answers: [{ words: "He shuts it." }], effects: [{ effect: { ledger: { who: "plymouth", kind: "grudge", cause: "you swore at {man}" } } }] } },
+  acts: { wonders: { stays: true, answers: [{ words: "\"Orders,\" says {man}." }], again: { words: "\"Orders, I said.\"" }, effects: [{ effect: { yard: "plymouth", by: -1 } }] }, asks: { answers: [{ words: "\"Here.\"" }], changes: [{ count: "keys", by: 1 }] }, leaves: { answers: [{ words: "He nods." }] }, pays: { answers: [{ words: "\"Thank you.\"" }], changes: [{ count: "keys", by: 1 }] }, swears: { answers: [{ words: "He shuts it." }], effects: [{ effect: { ledger: { who: "plymouth", kind: "grudge", cause: "you swore at {man}" } } }] } },
   goals: [], ends: [{ id: "over", lines: [] }], after: [],
 };
 const PICTURES = new Set(["gate", "frown"]);
@@ -47,6 +47,10 @@ describe("a moment that hears the captain's own words", () => {
   it("is played again from what was said, by numbers and in words alike, with nobody asked", () => {
     const p = replay(begin(GATE), [{ words: "Eh", act: null }, { words: "Out with them", act: "asks" }]); expect(p.end).toBe("over"); expect(replay(begin(GATE), [1]).end).toBe("over");
   });
+  it("answers a question where he stands, telling nothing over again; and asked the same again, says so and is moved by it no more", () => {
+    const once = hear(begin(GATE), { words: "Why is it shut?", act: "wonders" }), f = frameOf(once); expect(f.answer!.words).toBe("\"Orders,\" says Mr Dow."); expect(f.lines).toEqual([]); expect(f.says).toHaveLength(2); expect(f.own).toBe(true); expect(once.said[0]!.effects).toHaveLength(1);
+    const twice = hear(once, { words: "But why?", act: "wonders" }); expect(frameOf(twice).answer!.words).toBe("\"Orders, I said.\""); expect(twice.said[1]!.effects).toEqual([]); expect(frameOf(say(twice, 1)).lines).toHaveLength(1);
+  });
   it("leaves alone a moment that does not hear them", () => { const p = say(begin(GATE), 1); expect(hear(p, { words: "x", act: "asks" })).toBe(p); });
   it("tells the page that they may be said, where they may", () => { expect(frameOf(begin(GATE)).own).toBe(true); expect(frameOf(say(begin(GATE), 1)).own).toBeUndefined(); });
   it("writes them in the career's log as he said them", () => {
@@ -62,7 +66,7 @@ describe("a moment that hears the captain's own words", () => {
 describe("how his own words are read", () => {
   const p = begin(GATE), asked = (a: ReturnType<typeof answer> | null, seen: unknown[] = []): Ask => (async (about: unknown, q: unknown) => { seen.push([about, q]); return a; }) as unknown as Ask;
   it("asks which of the meanings of that moment it is, and leaves out what cannot be meant there", () => {
-    const q = questionsOf(p)!; expect(Object.keys(q.meant.criteria)).toEqual(["asks", "leaves", "swears", "unforeseen", "nonsense"]); expect(Object.keys(questionsOf(begin(GATE, { late: "yes" }))!.meant.criteria)).toContain("pays"); expect(questionsOf(say(p, 1))).toBeNull();
+    const q = questionsOf(p)!; expect(Object.keys(q.meant.criteria)).toEqual(["asks", "leaves", "swears", "wonders", "unforeseen", "nonsense"]); expect(Object.keys(questionsOf(begin(GATE, { late: "yes" }))!.meant.criteria)).toContain("pays"); expect(questionsOf(say(p, 1))).toBeNull();
   });
   it("sends the matter, what was said to him and what he says, and never the captain's own name from the career", () => {
     const about = aboutOf(begin(GATE, {}, { captain: "Hale", man: "Mr Finn" }), "My keys"); expect(about).toEqual({ the_matter: "Mr Finn keeps the gate. Captain Darrow wants his keys.", said_to_the_captain: "\"Well, Captain Darrow?\" says Mr Finn.", captain_answers: "My keys" });

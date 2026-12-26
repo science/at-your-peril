@@ -36,8 +36,8 @@ export type Read = Answers<NonNullable<ReturnType<typeof questionsOf>>>;
 const called = (p: Play, words: string): string => words.replace(/\{(\w+)\}/g, (all, n: string) => (n === "captain" ? p.book.names.captain : p.names[n]) ?? all);
 /** What is sent with the questions: the matter, what was said to him, and what he says. */
 export function aboutOf(p: Play, words: string): { the_matter: string; said_to_the_captain: string; captain_answers: string } {
-  const f = frameOf({ ...p, waits: undefined, names: { ...p.names, captain: p.book.names.captain ?? "" } });
-  return { the_matter: called(p, ownOf(p)?.matter ?? ""), said_to_the_captain: [...(f.answer && !p.waits ? [f.answer.words] : []), ...f.lines.map((l) => l.words)].join(" "), captain_answers: words };
+  const f = frameOf({ ...p, waits: undefined, names: { ...p.names, captain: p.book.names.captain ?? "" } }), told = f.lines.map((l) => l.words), last = f.answer ? [f.answer.words] : [];
+  return { the_matter: called(p, ownOf(p)?.matter ?? ""), said_to_the_captain: (p.waits ? [...told, ...last] : [...last, ...told]).join(" "), captain_answers: words };
 }
 
 /** The answers made into what he meant. */

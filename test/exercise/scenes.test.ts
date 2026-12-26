@@ -15,6 +15,10 @@ const after = (outcome: Outcome, bg: Background = "parson"): Career => recordOut
 const PASSING: Outcome[] = ["distinguished", "gazetted", "driven-off", "prize-hunter", "lost", "skipped"];
 
 describe("a choice's effects", () => {
+  it("spend what he has been paid first, then his own means, and are a debt after that", () => {
+    const c = newCareer("Thomas Hale"); c.money = { owed: 5, paid: 10, private: 6, debt: 0 };
+    expect(applyEffects(c, [{ spent: 21 }], "council").money).toEqual({ owed: 5, paid: 0, private: 0, debt: 5 });
+  });
   it("move regard with a person ashore, an officer, or all his people; meet a person once; money, a fitting, the ledger and a letter", () => {
     const c0 = newCareer("Thomas Hale");
     const brock = { id: "brockwell", name: "Mr Elias Brockwell", short: "Mr Brockwell", who: "a contractor", regard: 0 };
