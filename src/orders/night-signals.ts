@@ -106,20 +106,22 @@ function bestSpot(world: World): Pt | null {
 
 /** Where he is taking her: the point on the line from the ship named to her admiral, or the place from which most would be taken in. */
 function mark(world: World): Pt | null {
-  const n = world.nightFleet!, me = ours(world).ship, a = n.watch.admiral, v = n.between!.target ? followers(world).find((x) => x.id === n.between!.target) : undefined;
+  const n = world.nightFleet!, a = n.watch.admiral, v = n.between!.target ? followers(world).find((x) => x.id === n.between!.target) : undefined;
   if (v) return along(v.ship, bearingTo(v.ship, a), Math.min(AHEAD_OF_HER, 0.65 * rangeTo(v.ship, a)));
   if (n.between!.target) return null;
   // As many as may be: the place chosen, kept as it lies from their admiral, and chosen again every few minutes, or when it serves no longer.
   const b = n.between!, there = b.spot && { x: a.x + b.spot.x, y: a.y + b.spot.y };
   if (!b.spot || world.t - b.spot.t > CHOOSES_EVERY || wouldBelieve(world, there!).length === 0) {
-    const p = bestSpot(world) ?? there ?? me;
-    b.spot = { x: p.x - a.x, y: p.y - a.y, t: world.t };
+    // With none of them to be taken in from anywhere he can come to: astern of their admiral, where the fleet was last, to find them again.
+    const p = bestSpot(world), at = p ?? along(a, a.course + 180, NAUTICAL_MILE);
+    b.spot = { x: at.x - a.x, y: at.y - a.y, t: world.t };
+    b.lost = p === null;
   }
   return { x: a.x + b.spot.x, y: a.y + b.spot.y };
 }
 
 /** Each step: the master's helm for it. He says when she is there, and gives it up when the captain orders another course. */
-export function stepBetween(world: World): { what: "between-there" | "between-waits" | "between-lost"; name?: string; n?: number } | null {
+export function stepBetween(world: World): { what: "between-there" | "between-rejoin" | "between-waits" | "between-lost"; name?: string; n?: number } | null {
   const n = world.nightFleet!, b = n.between, me = ours(world);
   if (!b || n.ended) return null;
   if (world.t < b.next) return null;
@@ -129,6 +131,8 @@ export function stepBetween(world: World): { what: "between-there" | "between-wa
   // Laid off for the way the fleet is going: where the place will be when she comes to it.
   const with_ = b.target ? world.ships.find((v) => v.id === b.target)!.ship : null, course = with_ ? with_.heading : n.watch.admiral.course, speed = with_ ? with_.u : n.watch.admiral.speed;
   const off = rangeTo(me.ship, to), there = off < THERE;
+  const finding = !!b.lost && !b.finding && !there;
+  b.finding = !!b.lost;
   const order = (spec: OrderSpec) => { b.masters = true; issueOrder(world, spec); delete b.masters; };
   // Too far ahead of the place, on their way: he lies by and lets them come down to him, for to beat back to it would take longer.
   const early = !there && Math.abs(norm180(bearingTo(me.ship, to) - course)) > (b.lying ? 80 : 115) && off > (b.lying ? 0.6 : 1.4) * THERE;
@@ -146,7 +150,8 @@ export function stepBetween(world: World): { what: "between-there" | "between-wa
   delete b.lying;
   const plan = there ? "topsails" : off > 5 * CABLE || b.sail === undefined ? "plain sail" : null;
   if (plan && b.sail !== plan && !b.captains) { b.sail = plan; order({ kind: "make-sail", preset: plan }); }
-  if (there && !b.there) { b.there = true; return { what: "between-there", n: wouldBelieve(world, me.ship).length, ...(name ? { name } : {}) }; }
+  if (there && !b.there && !b.lost) { b.there = true; return { what: "between-there", n: wouldBelieve(world, me.ship).length, ...(name ? { name } : {}) }; }
   if (!there && off > 6 * CABLE) delete b.there;
+  if (finding) return { what: "between-rejoin" };
   return null;
 }

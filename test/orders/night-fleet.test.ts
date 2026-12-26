@@ -233,3 +233,18 @@ describe("the Pelican beaten", () => {
     expect(describeEvent(e!, w)).toMatch(/She has the better of us, sir: the wheel is gone/);
   });
 });
+
+describe("the fleet lost", () => {
+  it("is made for again by the master, where their admiral is reckoned to be, and he says so", () => {
+    const w = quiet(opening()), f = flagship(w).ship;
+    Object.assign(ours(w).ship, along(f, 135, 5 * 1852));
+    expect(keepBetween(w).ok).toBe(true);
+    const es = run(w, 60);
+    expect(es.some((e) => e.data?.what === "between-rejoin")).toBe(true);
+    const was = rangeTo(ours(w).ship, f);
+    run(w, 900);
+    expect(rangeTo(ours(w).ship, f)).toBeLessThan(was - 1000);
+    expect(ours(w).quarters).toBeTruthy();
+    expect(JSON.stringify(es)).not.toMatch(/stand-down/);
+  });
+});

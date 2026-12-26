@@ -85,7 +85,7 @@ export function stepNightFleet(world: World): GameEvent[] {
   if (Math.floor(world.t) !== world.t || n.ended) return events;
   keepAdmiral(world);
   const between = stepBetween(world);
-  if (between) tell(2, "master", { stop: between.what !== "between-waits", ...between });
+  if (between) tell(2, "master", { stop: between.what === "between-there" || between.what === "between-lost", ...between });
   for (const l of w.slate) if (!l.summed) follow(world, l, tell);
   tellShown(world, tell);
   if (world.t % 5 === 0) watchCorvette(world, tell);

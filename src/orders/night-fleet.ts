@@ -47,7 +47,7 @@ export interface NightFleet {
   casks: Cask[];
   casksLeft: number;
   /** The captain's order to lie between a ship named, or as many as may be, and their admiral: the course the master last steered for it, and whether he has said she is there. */
-  between?: { target?: string; heading?: number; sail?: string; there?: true; lying?: true; masters?: true; captains?: true; next: number; spot?: Pt & { t: number } };
+  between?: { target?: string; heading?: number; sail?: string; there?: true; lying?: true; masters?: true; captains?: true; lost?: boolean; finding?: boolean; next: number; spot?: Pt & { t: number } };
   /** The last blue light burnt for a stranger close aboard: where the stranger was, and when. */
   alarm?: Pt & { t: number; by: string };
   /** The game time the moon rises, which ends it. */

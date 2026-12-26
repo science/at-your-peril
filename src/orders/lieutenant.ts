@@ -253,6 +253,8 @@ function quartersChecks(world: World): Seen[] {
   const allowance = allowanceFired(world);
   if (allowance) fight.push(allowance);
   if (engaged(world) || world.grapple?.phase === "boarding" || enemyInSight(world) || batteryInReach(world)) return fight;
+  // Among an enemy fleet by night they stay at quarters, whether or not a light is in sight just now (night-fleet.ts).
+  if (world.nightFleet && !world.nightFleet.ended) return fight;
   // Still firing, the retreat waits until the guns have ceased.
   if (allowance?.proposal || fight.some((x) => x !== allowance)) return fight;
   const quarry = world.exercise?.kind === "board" && world.exercise.progress.taken ? world.objects.find((x) => x.id === (world.exercise as { boarding: { vessel: string } }).boarding.vessel) : null;

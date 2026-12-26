@@ -18,6 +18,7 @@ import { createHash } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { computePar } from "../src/exercise/par.ts";
 import { createTrial } from "../src/exercise/trials.ts";
+import { falseLightsLevel } from "../src/cli/false-lights-level.ts";
 import { issueOrder } from "../src/orders/orders.ts";
 import { ours, stepWorld, type World } from "../src/orders/world.ts";
 
@@ -37,6 +38,7 @@ export const BENCHES: Record<string, Bench> = {
   watched: { describe: "windward and leeward, the officers watching (their reckoning runs ahead)", seconds: 3600, world: () => onTheCourse("windward-leeward", true) },
   course: { describe: "windward and leeward, the master alone", seconds: 3600, world: () => onTheCourse("windward-leeward", false) },
   narrows: { describe: "the narrows, the master alone (the most buoys)", seconds: 1800, world: () => onTheCourse("narrows", false) },
+  "false-lights": { describe: "the false lights: our own ship and twelve French, each with her captain's mind (the most ships)", seconds: 1800, world: () => falseLightsLevel(1) },
 };
 
 export interface BenchResult { name: string; steps: number; ms: number; usPerStep: number; hash: string }

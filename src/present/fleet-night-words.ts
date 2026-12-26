@@ -80,6 +80,7 @@ export function fleetNightWords(d: Record<string, unknown>): string {
       return `${cap(ships(who))}, sir${one ? `, ${where}` : ""}: ${one ? "a second light, and a gun. She doesn't believe it, or she doesn't know whom to believe, and she is asking." : "second lights, and a gun from each. They don't believe it, or they don't know whom to believe, and they are asking."} (make their signal to hold their course)`;
     }
     case "between-there": return `She is ${d.name ? `between the ${d.name} and their admiral` : Number(d.n) > 1 ? `where ${numberWords(Number(d.n))} of them have us and him on much the same bearing` : "as well placed as I can put her, but none of them has us and him on one bearing from here"}, sir, and I'll keep her so.`;
+    case "between-rejoin": return "None of them would have us on his bearing from anywhere I can come to yet, sir. I'm steering for where the body of them should be, astern of their admiral.";
     case "between-waits": return "We're too far ahead of the place, sir, and it would take longer to beat back to it. I'm lying by to let them come down to us.";
     case "between-lost": return `I've lost the ${d.name}'s light, sir. We're steering as we were.`;
     case "alarm": return `The ${d.name} is burning a blue light, sir, ${where}, ${range} off. She has seen us, and doesn't like a ship with no light so near her: the corvette will have the place from that.`;
