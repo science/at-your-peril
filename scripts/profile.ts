@@ -37,6 +37,7 @@ import { fileURLToPath } from "node:url";
 import { SCENARIOS } from "../src/cli/scenarios.ts";
 import { throughGate } from "../src/core/gate.ts";
 import { createSession, execute, type Session } from "../src/cli/session.ts";
+import { stepWorld } from "../src/orders/world.ts";
 import { computePar } from "../src/exercise/par.ts";
 import { createTrial } from "../src/exercise/trials.ts";
 import { APOLLO } from "../src/ship/classes/apollo.ts";
@@ -91,6 +92,10 @@ export const CASES: Record<string, ProfileCase> = {
   "first-command": { describe: "the first command by the ruse, to both escorts beaten or the day's end, the umpires' damage", prepare: firstCommand("umpires") },
   "first-command-real": { describe: "the same in real damage", prepare: firstCommand("real") },
   "sham-fight": { describe: "the sham fight's demo script, to the Circe struck", prepare: shamFight },
+  landing: { describe: "the landing's first three hours, hove to off the coast into the dark: the master's pilotage and the watch on the land", prepare: () => {
+    const w = SCENARIOS.landing!.create(1), until = w.t + 3 * 3600;
+    return () => { while (w.t < until) stepWorld(w); };
+  } },
   ladder: { describe: "a sail-table ladder: the Apollo's plain sail spilled every way, beam reach, 12 kn of wind", prepare: () =>
     () => { measureLadder(APOLLO, "plain sail", 12, { twa: 90, fullKn: 9 }); } },
 };

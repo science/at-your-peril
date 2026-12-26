@@ -47,7 +47,7 @@ describe("the profile, read", () => {
     const { profile: p, ms } = await profile(() => { let x = 0; for (let i = 0; i < 1e6; i++) x += Math.sqrt(i); return x; });
     expect(p.nodes.length).toBeGreaterThan(1);
     expect(ms).toBeGreaterThan(0);
-    expect(Object.keys(CASES)).toEqual(["watched", "course", "narrows", "par", "first-command", "first-command-real", "sham-fight", "ladder"]);
+    expect(Object.keys(CASES)).toEqual(["watched", "course", "narrows", "par", "first-command", "first-command-real", "sham-fight", "landing", "ladder"]);
   });
 
   // T172 item 1: the case had its own copy of the demo script. T144 made the French strangers, the copy's orders were no

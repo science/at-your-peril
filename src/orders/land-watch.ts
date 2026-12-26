@@ -11,7 +11,7 @@
 import { compassWords, norm180, norm360 } from "../core/angles.ts";
 import { byEye, distanceWords } from "../core/distance.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
-import { depthAt } from "../coast/coast.ts";
+import { chartedAtLeast, depthAt, tideHeight } from "../coast/coast.ts";
 import { BAY_OF_SAINT_BRIEUC, PLACES, placeAt } from "../coast/places.ts";
 import type { Battery } from "./battery.ts";
 import { eyeOf, lightNow, POSTS, seeingFrom, type Post } from "./clarity.ts";
@@ -37,10 +37,11 @@ const TALLEST = 120;
 
 /** On one ray from `from`: where the land begins, and its highest ground behind (m above the water now), or null. */
 function landOnRay(world: World, from: { x: number; y: number }, deg: number, reach = RAY_REACH): { edge: number; top: { x: number; y: number; height: number } } | null {
-  const sx = Math.sin((deg * Math.PI) / 180), sy = Math.cos((deg * Math.PI) / 180);
+  const sx = Math.sin((deg * Math.PI) / 180), sy = Math.cos((deg * Math.PI) / 180), tide = tideHeight(world, world.t, from);
   for (let m = RAY_STEP; m <= reach; m += RAY_STEP) {
     const at = { x: from.x + sx * m, y: from.y + sy * m };
-    if (depthAt(world, at) >= 0) continue;
+    // Deep water is passed over by the least depth about it (coast.ts, chartedAtLeast): most of a ray is.
+    if (chartedAtLeast(world, at) + tide >= 0 || depthAt(world, at) >= 0) continue;
     let top = { ...at, height: -depthAt(world, at) };
     for (let k = m + RAY_STEP; k <= m + INLAND; k += RAY_STEP) {
       const p = { x: from.x + sx * k, y: from.y + sy * k }, h = -depthAt(world, p);

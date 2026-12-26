@@ -21,7 +21,7 @@ import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { PULL_PLAIN } from "./landing.ts";
 import { placeTarget } from "./level-orders.ts";
 import { POINT, norm180, norm360 } from "../core/angles.ts";
-import { chartDangers, chartSays, coastPoint, DEFAULT_EPOCH, tideHeight, tideTurns } from "../coast/coast.ts";
+import { chartDangers, chartSays, chartSaysAtLeast, coastPoint, DEFAULT_EPOCH, tideAtLeast, tideHeight, tideTurns } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { aboutTimeWords } from "../core/clock.ts";
@@ -61,12 +61,16 @@ export function chartDepth(world: World, pt: { x: number; y: number }): number {
   return chartSays(world, pt);
 }
 
+/** Where a cast speaks for: where he reckoned it taken, in his reckoned frame, else where it was. */
+const castAt = (c: Cast, reckoned: boolean): { x: number; y: number } => (reckoned ? (c.reckoned ?? c) : c);
+
 /** The nearest cast within a cable of a point, if any: in his reckoned frame, by where he reckoned each cast taken. */
-function castNear(v: Vessel, pt: { x: number; y: number }, reckoned = false): Cast | undefined {
+function castNear(casts: readonly Cast[] | undefined, pt: { x: number; y: number }, reckoned: boolean): Cast | undefined {
   let best: Cast | undefined, bd = CABLE;
-  for (const c of v.casts ?? []) {
-    const at = reckoned ? (c.reckoned ?? c) : c;
-    const d = Math.hypot(at.x - pt.x, at.y - pt.y);
+  if (casts) for (const c of casts) {
+    const at = castAt(c, reckoned), dx = at.x - pt.x, dy = at.y - pt.y;
+    if (Math.abs(dx) > bd || Math.abs(dy) > bd) continue; // further than the best: no need of the distance
+    const d = Math.hypot(dx, dy);
     if (d <= bd) { bd = d; best = c; }
   }
   return best;
@@ -78,27 +82,15 @@ function castNear(v: Vessel, pt: { x: number; y: number }, reckoned = false): Ca
  * line's length (`noBottom`).
  */
 export function believedDepth(world: World, v: Vessel, pt: { x: number; y: number }, t: number = world.t, reckoned = false): { depth: number; by: "chart" | "lead"; noBottom?: true } {
-  const tide = tideHeight(world, t, pt);
-  const charted = chartDepth(world, pt) + tide;
-  const cast = castNear(v, pt, reckoned);
-  if (!cast) return { depth: charted, by: "chart" };
-  const since = tide - tideHeight(world, cast.t, pt);
-  if (cast.fathoms === null) return { depth: Math.max(charted, LINE_FATHOMS * FATHOM + since), by: "lead", noBottom: true };
-  return { depth: cast.fathoms * FATHOM + since, by: "lead" };
+  return belief(world, pt, tideHeight(world, t, pt), castNear(v.casts, pt, reckoned));
 }
 
-/**
- * The water he believes at a point ahead of her: as `believedDepth`, but standing out (`outward`: the chart a cable
- * ahead deeper than where she is) a cast taken at her or behind her does not speak for it: that is water she is
- * leaving, not water she will meet (ce's play of the landing, 2026-12-18: "no more than three fathoms and a half ten
- * yards ahead", heading out from three and a half). Standing in, or along the ground, every cast counts as before.
- */
-function aheadDepth(world: World, v: Vessel, pt: { x: number; y: number }, t: number, reckoned: boolean, behind: ((c: { x: number; y: number }) => boolean) | null): { depth: number; by: "chart" | "lead" } {
-  const b = believedDepth(world, v, pt, t, reckoned);
-  if (b.by !== "lead" || !behind) return b;
-  const cast = castNear(v, pt, reckoned)!;
-  if (!behind(reckoned ? (cast.reckoned ?? cast) : cast)) return b;
-  return { depth: chartDepth(world, pt) + tideHeight(world, t, pt), by: "chart" };
+/** The water at a point with the tide so high (m), by the chart, or by the cast that speaks for it. */
+function belief(world: World, pt: { x: number; y: number }, tide: number, cast: Cast | undefined): { depth: number; by: "chart" | "lead"; noBottom?: true } {
+  if (!cast) return { depth: chartDepth(world, pt) + tide, by: "chart" };
+  const since = tide - tideHeight(world, cast.t, pt);
+  if (cast.fathoms === null) return { depth: Math.max(chartDepth(world, pt) + tide, LINE_FATHOMS * FATHOM + since), by: "lead", noBottom: true };
+  return { depth: cast.fathoms * FATHOM + since, by: "lead" };
 }
 
 /** The chart a cable ahead deeper than where she is by more than this (m): she is standing out (ESTIMATE). */
@@ -119,29 +111,55 @@ function shoalAhead(world: World, v: Vessel, heading: number, speed: number, loo
   const start = v.cls.hull.lwl / 2;
   const when = (d: number) => world.t + d / Math.max(speed, UNDER_WAY);
   let found: { distance: number; depth: number; by: "chart" | "lead" } | null = null;
-  // Standing out, the casts at her or behind her are set aside for the water ahead (aheadDepth).
-  const outward = chartDepth(world, { x: ox + ex * CABLE, y: oy + ny * CABLE }) > chartDepth(world, { x: ox, y: oy }) + DEEPER_AHEAD;
-  const behind = outward ? (c: { x: number; y: number }) => (c.x - ox) * ex + (c.y - oy) * ny < start : null;
+  const casts = castsBeside(v.casts, mine, { x: ox, y: oy }, ex, ny, start, reach);
+  const outward = !!v.casts?.length && chartDepth(world, { x: ox + ex * CABLE, y: oy + ny * CABLE }) > chartDepth(world, { x: ox, y: oy }) + DEEPER_AHEAD;
+  /**
+   * The water he believes at a point ahead of her: as `believedDepth`, but standing out (`outward`, the chart a cable
+   * ahead deeper than where she is), a cast taken at her or behind her does not speak for it: that is water she is
+   * leaving, not water she will meet (ce's play of the landing, 2026-12-18: "no more than three fathoms and a half ten
+   * yards ahead", heading out from three and a half). Standing in, or along the ground, every cast counts as before.
+   */
+  const ahead = (pt: { x: number; y: number }, tide: number, near: readonly Cast[]) => {
+    const cast = castNear(near, pt, mine), at = cast && castAt(cast, mine);
+    return belief(world, pt, tide, at && outward && (at.x - ox) * ex + (at.y - oy) * ny < start ? undefined : cast);
+  };
   // Too little water, or ground that dries at low water: a reef or a bank the tide covers is a danger at every tide (J6:
   // hove to beside the east point's reef, covered on that tide, the master wore her onto it).
   // With the lead telling him she is not where he reckons her (`leadOnly`), only what the lead gives is a shoal.
-  const shoal = (b: { depth: number; by: "chart" | "lead" }, pt: { x: number; y: number }, t: number) => (!look.leadOnly || b.by === "lead") && (b.depth < need || b.depth - tideHeight(world, t, pt) < 0);
+  const shoal = (b: { depth: number; by: "chart" | "lead" }, tide: number) => (!look.leadOnly || b.by === "lead") && (b.depth < need || b.depth - tide < 0);
+  // Charted this deep, with no cast to say otherwise, it is no shoal at any tide: most of a line is, and is passed over
+  // without the tide's height being reckoned for the moment she would be there (coast.ts, chartSaysAtLeast).
+  const plenty = Math.max(1, need - tideAtLeast(world) + 0.01);
   for (let d = start; d <= reach; d += SAMPLE) {
     const pt = { x: ox + ex * d, y: oy + ny * d };
-    const b = aheadDepth(world, v, pt, when(d), mine, behind);
-    if (shoal(b, pt, when(d))) { found = { distance: d, ...b }; break; }
+    const spoken = casts.length > 0 && castNear(casts, pt, mine) !== undefined;
+    if (!spoken && (look.leadOnly || chartSaysAtLeast(world, pt) >= plenty)) continue;
+    const tide = tideHeight(world, when(d), pt), b = ahead(pt, tide, casts);
+    if (shoal(b, tide)) { found = { distance: d, ...b }; break; }
   }
   // A charted rock smaller than the step between samples: tested where it lies, if her track passes over it.
+  if (look.leadOnly) return found;
   const here = coastPoint(world, { x: ox, y: oy }), half = v.cls.hull.beam / 2;
-  for (const r of look.leadOnly ? [] : chartDangers(world)) {
+  for (const r of chartDangers(world)) {
     const rx = r.x - here.x, ry = r.y - here.y, along = rx * ex + ry * ny;
     if (along < start || along > reach || (found && along >= found.distance)) continue;
     if (Math.abs(rx * ny - ry * ex) > r.radius + half) continue;
-    const at = { x: ox + rx, y: oy + ry }, b = aheadDepth(world, v, at, when(along), mine, behind);
-    if (shoal(b, at, when(along))) found = { distance: along, ...b };
+    const at = { x: ox + rx, y: oy + ry }, tide = tideHeight(world, when(along), at), b = ahead(at, tide, v.casts ?? []);
+    if (shoal(b, tide)) found = { distance: along, ...b };
   }
   return found;
 }
+
+/** Of his casts, in their order, those that may lie within a cable of some point on a line from (o) between two distances along it. */
+function castsBeside(casts: readonly Cast[] | undefined, reckoned: boolean, o: { x: number; y: number }, ex: number, ny: number, from: number, to: number): readonly Cast[] {
+  if (!casts?.length) return NO_CASTS;
+  const wide = CABLE + 1; // a metre over, so that no rounding leaves one out
+  return casts.filter((c) => {
+    const at = castAt(c, reckoned), dx = at.x - o.x, dy = at.y - o.y, along = dx * ex + dy * ny;
+    return along >= from - wide && along <= to + wide && Math.abs(dx * ny - dy * ex) <= wide;
+  });
+}
+const NO_CASTS: readonly Cast[] = [];
 
 /** He warns this long before she would reach the shoal, or at once if nearer (s). */
 const WARN_AHEAD = 120;
@@ -676,11 +694,16 @@ function leeShore(world: World, v: Vessel): Seen | null {
   if (v.crew.moored || v.comingTo || tackleOf(v).some((a) => a.where === "down")) { delete v.leeRoom; return null; }
   const notes = (v.leeRoom ??= []);
   if (!notes.length || world.t - notes[notes.length - 1]!.t >= LEE_NOTE - 1e-9) {
-    const place = judgedPlace(world, v), sea = seaRoom(world, v, place);
-    notes.push({
-      t: world.t, x: place.at.x, y: place.at.y, room: sea?.room ?? null, working: clawing(world, v),
-      ...(place.byLand ? { byLand: true as const } : {}), ...(sea?.land ? { land: true as const } : {}),
-    });
+    // Not working to windward, the note says so and no more: no window that holds it is judged, so her place by the land and
+    // the shore for two miles under her lee, the dearest look he takes, are not looked for (hove to all night, for nothing).
+    if (!clawing(world, v)) notes.push({ t: world.t, x: v.ship.x, y: v.ship.y, room: null, working: false });
+    else {
+      const place = judgedPlace(world, v), sea = seaRoom(world, v, place);
+      notes.push({
+        t: world.t, x: place.at.x, y: place.at.y, room: sea?.room ?? null, working: true,
+        ...(place.byLand ? { byLand: true as const } : {}), ...(sea?.land ? { land: true as const } : {}),
+      });
+    }
     while (notes.length && world.t - notes[0]!.t > LEE_WINDOW + 1e-9) notes.shift();
   }
   const first = notes[0]!, last = notes[notes.length - 1]!;

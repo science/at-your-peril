@@ -92,10 +92,12 @@ export interface TideConstants { z0: number; terms: Record<string, { H: number; 
  * Heights already worked out, by a port's constants and the moment: the master's search for a way among the shoals
  * asks the tide at the same moment for every square (one height over the whole bay), thousands of times a search,
  * and a boat finding her way home searched each step (mission 2's agent UAT, 2026-12-18: six minutes for half an
- * hour's game). Kept by the constants object, as a memo of a pure function must be; a few hundred moments at most.
+ * hour's game). Kept by the constants object, as a memo of a pure function must be; some thousands of moments at most:
+ * the master looks an hour ahead at five-minute steps every five seconds (losingWater, orders/pilotage.ts), and asks
+ * for each of those moments again five minutes later.
  */
 const HEIGHTS = new WeakMap<TideConstants, Map<number, number>>();
-const HEIGHTS_KEPT = 256;
+const HEIGHTS_KEPT = 4096;
 
 /** The height above datum (m) at a moment given as Unix milliseconds. */
 export function harmonicHeight(k: TideConstants, ms: number): number {
@@ -107,6 +109,28 @@ export function harmonicHeight(k: TideConstants, ms: number): number {
   if (kept.size >= HEIGHTS_KEPT) kept.clear();
   kept.set(ms, z);
   return z;
+}
+
+const LOWEST = new WeakMap<TideConstants, number>();
+
+/**
+ * A height (m above datum) no moment's tide is under: the mean level less every wave's whole height at once, each at
+ * the greatest its nodal factor comes to round the 18.6 years (with a hundredth over, since the node is tried by degrees).
+ */
+export function lowestHeight(k: TideConstants): number {
+  let low = LOWEST.get(k);
+  if (low === undefined) {
+    low = k.z0;
+    for (const c of CONSTITUENTS) {
+      const term = k.terms[c.name];
+      if (!term) continue;
+      let most = 0;
+      for (let N = 0; N < 360; N++) most = Math.max(most, Math.abs(c.nodal(N).f));
+      low -= 1.01 * most * Math.abs(term.H);
+    }
+    LOWEST.set(k, low);
+  }
+  return low;
 }
 
 function heightNow(k: TideConstants, ms: number): number {
