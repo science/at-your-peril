@@ -1700,11 +1700,10 @@ Then the pages and the first command. When its day ends, or you quit after half 
 The skip: a mission tried honestly once (to the day's end, or for half an hour) may be skipped.
 It counts as par: the par letter, and nothing better.
 
-Scenes between missions: pages and choices, typed as numbers. First Mr Ashby at the inn, the night
-you are home, with a favour to ask (your own words will do, with a key for Jev); the Admiral next
-morning (in paintings too, at the address the game prints); the letters, the dockyard's refit, and
-at Jersey the service: a pilot if you ask for one, the passengers, and the tide the boat goes in on.
-At the great moments there you may say your own words too, with a key for Jev; unsure of you, they ask.
+Scenes between missions: choices, typed as numbers; at the inn, and at the great moments at Jersey,
+your own words will do, with a key for Jev. Mr Ashby at the inn, with a favour to ask; the Admiral
+(in paintings too, at the address the game prints); the letters; the dockyard's refit; and Jersey:
+a pilot if you ask for one, the passengers, and the tide the boat goes in on.
 Some choices trade one good for another: the contractor's bad beef condemned pleases your people
 and makes the yard at Plymouth slow for you; let pass, the other way about. The next mission, A
 particular service: the landing, the 28th or 29th of November (quit when it ends to go on); the
