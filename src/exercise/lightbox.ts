@@ -40,7 +40,7 @@ export interface Act {
 export interface Accounts { of: readonly string[]; how: How }
 /** Something the captain may say, or, in round brackets, do. `told`: how what he did is told afterwards. */
 export interface Saying { act: string; words: string; told?: string; when?: When }
-/** Something he may be taken to mean when he speaks for himself: what it does, how it is described to whoever reads him, and how sure that must be before it is done (own-words.ts, SURE, if it is not said). */
+/** Something he may be taken to mean when he speaks for himself: what it does, how it is described to whoever reads him, and how sure that must be before it is done (own-words.ts, `barOf`, if it is not said). */
 export interface Meaning { act: string; meant: string; when?: When; sure?: number }
 /**
  * A moment where the captain may say his own words (the-lightbox.md, "In his own words"). Whatever is written there to be said must be among the meanings, and there may be others that are

@@ -28,7 +28,7 @@ const atCouncil = (own = true) => {
 };
 /** Somebody who takes anything with "never" in it for a plain refusal, and "one" for the night, and is sure of nothing else; and how often he was asked. */
 let askedOf: unknown[] = [];
-const reads: Ask = (async (about: { captain_answers: string }) => { askedOf.push(about); const w = about.captain_answers, act = /never/.test(w) ? "kings" : /\bone\b/.test(w) ? "night" : /gone/.test(w) ? null : "nonsense"; return act && { meant: { choice: act, probabilities: { [act]: 0.97 } }, sense: 0.9 }; }) as unknown as Ask;
+const reads: Ask = (async (about: { captain_answers: string }) => { askedOf.push(about); const w = about.captain_answers, act = /never/.test(w) ? "kings" : /\bone\b/.test(w) ? "night" : /gone/.test(w) ? null : "unclear"; return act && { meant: { choice: act, probabilities: { [act]: 0.97 } }, sense: 0.9 }; }) as unknown as Ask;
 
 describe("the captain's own words in a scene of the career (T219)", () => {
   it("are offered where they are heard, and only there", async () => {

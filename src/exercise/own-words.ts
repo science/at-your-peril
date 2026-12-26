@@ -12,8 +12,9 @@ import { Rng } from "../core/rng.ts";
 import { wordsSeed } from "../core/words.ts";
 import { frameOf, ownOf, type Heard, type Play } from "./lightbox.ts";
 
-/** As likely as this, and it is done; less likely than this, and it is not thought of (docs/review/jev-own-words). */
-export const SURE = 0.5, POSSIBLE = 0.2;
+/** As likely as this, and it is done: a question, which is answered and there an end; and anything that decides something or moves somebody. Less likely than the last, and it is not thought of (docs/review/jev-own-words). */
+export const SURE = 0.5, DECIDED = 0.8, POSSIBLE = 0.2;
+const barOf = (p: Play, act: string): number => { const a = p.book.acts[act]; return ownOf(p)?.means.find((m) => m.act === act)?.sure ?? (a && !(a.stays && !a.effects) ? DECIDED : SURE); };
 /** Less sense than this in it, and it is not made out. */
 const SENSE = 0.2;
 /** The longest thing he may say (letters). */
@@ -25,7 +26,8 @@ export function questionsOf(p: Play) {
   return {
     meant: choice<string>("Read what has just been said to the captain, and what the captain answers. What does the captain chiefly mean by his answer?", {
       ...Object.fromEntries(own.means.map((m) => [m.act, called(p, m.meant)])),
-      unforeseen: "Something that makes sense, but is none of the other things listed here.", nonsense: "Nothing that can be made out.",
+      unforeseen: "Something that makes sense, but is about another matter, and is none of the other things listed here.",
+      unclear: "Nothing certain: he only hesitates or makes a noise, or says a bare yes or no that does not settle which he means, or what he says has no sense in it.",
     }),
     sense: yesNo("The captain's answer makes sense as something said in this conversation."),
   };
@@ -43,8 +45,8 @@ export function aboutOf(p: Play, words: string): { the_matter: string; said_to_t
 /** The answers made into what he meant. */
 export function meantBy(p: Play, a: Read, seed: number): Omit<Heard, "words"> {
   const likely = Object.entries(a.meant.probabilities).filter(([, x]) => x >= POSSIBLE); if (!likely.length || a.sense < SENSE) return { act: null };
-  const [it, odds] = likely[new Rng(seed).weighted(likely.map(([, x]) => x))]!, sure = ownOf(p)?.means.find((m) => m.act === it)?.sure ?? SURE;
-  return odds < sure || it === "nonsense" ? { act: null } : it === "unforeseen" ? { act: null, beside: true } : { act: it };
+  const [it, odds] = likely[new Rng(seed).weighted(likely.map(([, x]) => x))]!;
+  return odds < barOf(p, it) || it === "unclear" ? { act: null } : it === "unforeseen" ? { act: null, beside: true } : { act: it };
 }
 
 /** His own words read, by whoever is asked; null when nobody answers, and then what is written there still stands. `seed`: the career's. */

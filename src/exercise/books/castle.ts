@@ -5,6 +5,7 @@
  * French have taken; every word is invented, and so is Renouf.
  */
 import { dauvergneAs } from "../jersey.ts";
+import { SURE } from "../own-words.ts";
 import type { Outcome } from "../missions.ts";
 import type { Book, Consequence, Known, Line, Meaning, When } from "../lightbox.ts";
 
@@ -20,11 +21,11 @@ const RENOUF: readonly Line[] = [
 
 /** What he may be taken to say of the pilot, when he has been offered one: before he was asked, or after. */
 const OF_RENOUF = (takes: string, declines: string): Meaning[] => [
-  { act: takes, meant: "Accepting the pilot, Renouf: yes, he will have him, whether gladly, grudgingly or on conditions." },
-  { act: declines, meant: "Refusing the pilot, Renouf: he does not want him, or will do without a pilot." },
-  { act: "asksTrust", meant: "Asking about Renouf, before he answers: whether he can be trusted, whether he will talk or drink, what sort of man he is." },
+  { act: takes, meant: "Saying that he will have the pilot, Renouf, whether gladly, grudgingly or on conditions." },
+  { act: declines, meant: "Refusing the pilot, Renouf: he will not have him, or will do without a pilot." },
+  { act: "asksTrust", meant: "Asking or doubting what sort of man Renouf is, without saying yet whether he will have him: whether he can be trusted, or will talk, or drinks." },
   { act: "asksFee", meant: "Asking what Renouf costs, or who is to pay him." },
-  { act: "insults", meant: "Insulting, cursing or threatening Captain d'Auvergne.", sure: 0.75 },
+  { act: "insults", meant: "Insulting, cursing or threatening Captain d'Auvergne." },
 ];
 const MATTER = "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain {captain}, of the sloop {ship}, a secret service: to land four people and some gold in a cove on the coast of Brittany, by night.";
 
@@ -96,21 +97,21 @@ export const castle: Book = {
       own: {
         matter: MATTER,
         means: [
-          { act: "asksPilot", meant: "Asking for a pilot, or for anybody who knows that bay and its rocks, to go in the ship.", when: none("pilot") },
-          { act: "hasPilot", meant: "Asking for a pilot, or for anybody who knows that bay and its rocks, to go in the ship.", when: some("taken") },
+          { act: "asksPilot", meant: "Asking for a pilot, or for any fisherman, smuggler or other man who knows that bay and its rocks, to go in the ship.", when: none("pilot"), sure: SURE },
+          { act: "hasPilot", meant: "Asking for a pilot, or for any fisherman, smuggler or other man who knows that bay and its rocks, to go in the ship.", when: some("taken") },
           { act: "thinksBetter", meant: "Saying that he will have the pilot after all, or asking for a pilot again.", when: both(some("settled"), none("taken")) },
-          { act: "asksSixth", meant: "Asking about fetching them back: what he is to do if they are not there on the sixth, or give no signal, or how long he is to wait." },
-          { act: "asksGold", meant: "Asking about the gold: how much there is, who has charge of it, or what is to be done if it is lost." },
-          { act: "asksWho", meant: "Asking about the four passengers: who they are, what they are called, whether they can be trusted, or what he ought to know of them." },
+          { act: "asksSixth", meant: "Asking about fetching them back: what he is to do if they are not there on the sixth, or give no signal, or how long he is to wait.", sure: SURE },
+          { act: "asksGold", meant: "Asking about the gold: how much there is, who has charge of it, or what is to be done if it is lost.", sure: SURE },
+          { act: "asksWho", meant: "Asking about the four passengers: who they are, what they are called, whether they can be trusted, or what he ought to know of them.", sure: SURE },
           { act: "asksOfficer", meant: "Asking whether his officer or his men may go on shore with the passengers, or stay with them." },
           { act: "asksFrench", meant: "Asking about the French on that coast: soldiers, guns, batteries, patrols, or how dangerous it is." },
           { act: "asksTide", meant: "Asking about the tide, the depth, the rocks, the beach, the surf or the weather there." },
           { act: "asksSignals", meant: "Asking to have the orders again: the signals, the lights, the dates, the hour or the place." },
-          { act: "asksHelp", meant: "Asking for more ships, boats, guns or men to help him." },
-          { act: "asksReturn", meant: "Asking for something for himself in return: promotion, a good word to the admiral, credit, a favour." },
-          { act: "asksPay", meant: "Asking for money for himself, his ship or his men: pay, expenses or prize money." },
-          { act: "refuses", meant: "Refusing the service, saying that he will not go, or that it ought not to be done.", sure: 0.6 },
-          { act: "insults", meant: "Insulting, cursing or threatening Captain d'Auvergne.", sure: 0.75 },
+          { act: "asksHelp", meant: "Asking for more ships, boats, guns, soldiers or seamen, to make him stronger." },
+          { act: "asksReturn", meant: "Asking what he himself is to have by it, or for something in return: promotion, a good word to the admiral, credit, a favour." },
+          { act: "asksPay", meant: "Asking for money by name, for himself, his ship or his men: pay, expenses, prize money or some of the gold." },
+          { act: "refuses", meant: "Refusing the service, saying that he will not go, or that it ought not to be done." },
+          { act: "insults", meant: "Insulting, cursing or threatening Captain d'Auvergne." },
           { act: "done", meant: "Saying that he has nothing more to ask: that he has his orders, is ready, or takes his leave." },
         ],
         unsure: [
@@ -130,7 +131,7 @@ export const castle: Book = {
       says: [{ act: "takes", words: "I shall be very glad of him, sir." }, { act: "declines", words: "Then I thank you, sir, but I had rather trust to my own master and the lead." }, { act: "asksFee", words: "What is he paid, sir?", when: none("fee") }],
       own: {
         matter: `${MATTER} Captain {captain} asked for a pilot, and is offered a smuggler named Renouf.`, means: OF_RENOUF("takes", "declines"),
-        unsure: [{ words: `"Is that to say that you will have him, or that you will not?" says Captain d'Auvergne.`, shows: "weighing" }], beside: [{ words: `"By all means," he says; "but I must send down to him before he has dined. Will you have him?"`, shows: "plain" }],
+        unsure: [{ words: `"Am I to understand that you will have him?" says Captain d'Auvergne.`, shows: "weighing" }], beside: [{ words: `"By all means," he says; "but I must send down to him before he has dined. Will you have him?"`, shows: "plain" }],
       },
       next: [{ to: "asks" }],
     },
@@ -139,7 +140,7 @@ export const castle: Book = {
       lines: [{ words: `He does not get up. "You have not asked me for a pilot," he says. "There are more rocks in that bay than there are upon this paper, and your master has never been in it. I had supposed that it would be the first thing you asked."`, shows: "dauvergne-cool" }, ...RENOUF],
       says: [{ act: "takesLate", words: "I ought to have asked, sir. I shall be glad of him." }, { act: "declinesLate", words: "I had thought of it, sir. My master will take her in by the lead." }, { act: "asksFee", words: "What is he paid, sir?", when: none("fee") }],
       own: {
-        matter: `${MATTER} Captain {captain} did not ask for a pilot, is reproached with it, and is offered a smuggler named Renouf.`, means: OF_RENOUF("takesLate", "declinesLate"),
+        matter: `${MATTER} Captain {captain} did not ask for a pilot, is reproached with it, and is offered a smuggler named Renouf.`, means: [...OF_RENOUF("takesLate", "declinesLate"), { act: "excusesAsking", meant: "Explaining or excusing why he had not asked for a pilot, without saying whether he will have this one." }],
         unsure: [{ words: `"I asked you nothing very difficult," says Captain d'Auvergne. "Will you have him?"`, shows: "cool" }], beside: [{ words: `"No doubt," he says. "I was speaking of a pilot."`, shows: "cool" }],
       },
       next: [{ to: "leave" }],
@@ -169,6 +170,7 @@ export const castle: Book = {
     asksReturn: { stays: true, answers: [{ words: `"Ah," says Captain d'Auvergne, and glances at Sir Edmund's letter. "I had wondered when we should come to that. I have nothing here to give to anybody."`, shows: "cool", when: word("prizes") }, { words: `"I can give you nothing that you could show to anybody," he says. "But Sir Edmund asks me what I think of the officers whom he sends me, and I tell him. Bring me my four people back, and I shall have something to tell."`, shows: "plain" }], again: { words: `"When you come back," says Captain d'Auvergne.`, shows: "cool" } },
     asksPay: { stays: true, answers: [{ words: `"There is money for the pilots," he says, "and for anybody upon that coast who has to be paid to look the other way. There is none for captains. The King supposes that you have had yours."`, shows: "weighing" }], again: { words: `"No," he says; "but I admire you for asking twice."`, shows: "weighing" } },
     asksTrust: { stays: true, answers: [{ words: `"With a cargo, entirely," he says. "With a secret, until he has dined. He does not know yet where he is going, and you will not tell him until he is aboard of you, and then you will not let him out of the ship."`, shows: "weighing" }], again: { words: `"I have trusted him for three years," says Captain d'Auvergne, "and I have never once told him so. Will you have him?"`, shows: "plain" } },
+    excusesAsking: { stays: true, answers: [{ words: `"I am sure that you had some reason," says Captain d'Auvergne, "and I dare say that the rocks will allow for it. Will you have him?"`, shows: "cool" }], again: { words: `"Yes, yes," he says. "Will you have him, or will you not?"`, shows: "cool" } },
     asksFee: { stays: true, changes: [{ count: "fee", by: 1 }], answers: [{ words: `"The King pays him, by me," he says, "forty guineas, when he comes back. He will tell you some other story about it, I expect, as soon as I am not by."`, shows: "plain" }], again: { words: `"Forty guineas, and they are not yours," says Captain d'Auvergne. "Will you have him?"`, shows: "plain" } },
     refuses: { stays: true, answers: [{ words: `He lets that lie upon the table for some time. "You may say so to Sir Edmund," he says, "who sent you, and your boat is at the stairs. But there are four people under this roof who have packed their bags, and yours is the only ship. I shall suppose that you asked me whether it was dangerous. It is."`, shows: "cool" }], again: { words: `"I heard you," says Captain d'Auvergne. "I am waiting to hear something else."`, shows: "cool" }, changes: [{ count: "thought", by: -1 }], effects: [regard(-1)] },
     insults: { stays: true, answers: [{ words: `He looks at you until you can hear the fire. "I shall suppose that I did not catch that," he says, "for I have nobody else to send."`, shows: "cool" }], again: { words: `"I am a little deaf on that side, Captain {captain}," he says, "but I can still write to Sir Edmund."`, shows: "cool" }, changes: [{ count: "thought", by: -2 }], effects: [regard(-2)] },
