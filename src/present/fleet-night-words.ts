@@ -71,7 +71,7 @@ function ended(d: Record<string, unknown>): string {
 export function fleetNightWords(d: Record<string, unknown>): string {
   const where = d.rel === undefined ? "" : describeRelative(Number(d.rel)), range = guess(Number(d.range ?? 1));
   switch (d.what) {
-    case "signal": return `Their admiral, sir, ${where}: ${callWords(d.call)}, and ${guns(Number(d.guns))}.${d.means ? ` That's ${MEANS[d.means as Meaning]}.` : d.first ? " I have it on the slate; we shall see what they do." : ""}`;
+    case "signal": return `Their admiral, sir, ${where}: ${callWords(d.call)}, and ${guns(Number(d.guns))}.${d.means ? ` That's ${MEANS[d.means as Meaning]}.` : d.first ? " I have it on the slate; we shall see what they do." : ""}${d.near ? " There are some would take one more from us for his, if we are quick. (fire another gun)" : ""}`;
     case "taken": return `She has taken it, sir! The ${d.name}, ${where}: she is altering to ${d.way}!`;
     case "answered": return `There's a second light aboard the ${d.name}, sir, ${where}. She answers us!`;
     case "summed": return summed(d);

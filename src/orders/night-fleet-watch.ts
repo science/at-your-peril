@@ -132,7 +132,7 @@ function follow(world: World, l: SlateLine, tell: Tell): void {
   if (!l.told && since >= COUNTED && !n.making.some((m) => m.by === (l.by === "ours" ? ours(world).id : n.flagship))) {
     l.told = true;
     const known = n.watch.learned[l.guns];
-    if (l.by === "admiral") tell(2, "signal-midshipman", { what: "signal", stop: true, rel: norm180(l.bearing - ours(world).ship.heading), call: l.call, guns: l.guns, ...(known && l.call ? { means: known } : {}), first: n.watch.slate.length === 1 });
+    if (l.by === "admiral") tell(2, "signal-midshipman", { what: "signal", stop: true, rel: norm180(l.bearing - ours(world).ship.heading), call: l.call, guns: l.guns, ...(known && l.call ? { means: known } : {}), first: n.watch.slate.length === 1, ...(l.call && wouldBelieve(world, ours(world).ship).length ? { near: true } : {}) });
   }
   for (const [id, was] of Object.entries(l.was)) {
     const v = world.ships.find((x) => x.id === id);

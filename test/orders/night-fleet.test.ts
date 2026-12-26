@@ -149,6 +149,14 @@ describe("what our own people make of it", () => {
     expect(describeEvent(es.find((e) => e.data!.what === "summed")!, w)).toMatch(/altered to starboard.*four points to starboard together/);
   });
 
+  it("says, where we lie between, that one gun more would be taken for his", () => {
+    const w = quiet(opening());
+    between(w, "widow", 0.45);
+    nightShipOf(flagship(w))!.plan = [{ at: w.t + 5, meaning: "larboard", call: "rocket" }];
+    const e = run(w, 90).find((x) => x.data?.what === "signal")!;
+    expect(describeEvent(e, w)).toMatch(/if we are quick\. \(fire another gun\)$/);
+  });
+
   it("does not claim for our signal what they may be doing for his", () => {
     const w = quiet(opening()), n = w.nightFleet!;
     nightShipOf(flagship(w))!.plan = [{ at: w.t + 5, meaning: "larboard", call: "rocket" }];

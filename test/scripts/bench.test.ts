@@ -15,7 +15,7 @@ describe("the step benchmark", () => {
   });
 
   it("has a case with the officers watching, one without, and one among many buoys", () => {
-    expect(Object.keys(BENCHES)).toEqual(["watched", "course", "narrows"]);
+    expect(Object.keys(BENCHES)).toEqual(["watched", "course", "narrows", "false-lights"]);
     for (const b of Object.values(BENCHES)) expect(b.seconds).toBeGreaterThanOrEqual(1800);
   });
 
