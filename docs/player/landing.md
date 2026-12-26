@@ -384,6 +384,10 @@ She can lead instead: "have the jolly boat lead us out". She keeps two hundred y
 only two and a half knots, and you must not run over her. Either way the pilot is in her, and there is
 nobody aboard to ask but the master. Once you are over the bar, take the way off and she comes alongside.
 
+Go out under the sweeps, with the sail off her, unless the wind is well abaft the beam. Under sail she can lie hardly
+higher than the channel runs, and if she is set to leeward of the line there is no bringing her back. Under the sweeps
+she goes where she is pointed. "What would you advise?" says which way she wants to go, and how.
+
 Or do without her, and go out by compass, north by west. It saves nothing but the wait, and nobody is
 feeling the way.
 

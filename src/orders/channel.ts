@@ -23,7 +23,7 @@ import { noticed, type FindingKind } from "./findings.ts";
 import type { Seen } from "./officers.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { norm180, norm360 } from "../core/angles.ts";
-import { ours, type World } from "./world.ts";
+import { ours, type Vessel, type World } from "./world.ts";
 
 export interface Channel {
   /** The line in (deg true). */
@@ -84,6 +84,23 @@ export const marksSeen = (world: World): boolean => lightNow(world) >= MARKS_LUX
 /** The chart is on deck: with the pilot aboard in his channel it is kept by the binnacle, and the captain need not go below to it (the user, 2026-12-26). */
 export const chartOnDeck = (world: World): boolean => !!world.channel && !!world.pilot && onDeck(world);
 
+/** Any sail set. */
+export const sailsSet = (v: Vessel): boolean => Object.values(v.ship.sails).some(isSet);
+
+/** In at the mouth or past it, but wide of the line: on the sand soon, on either hand, and only the marks will help her. */
+function wideOfIt(world: World): boolean {
+  const { along, off } = byTheLine(ours(world).ship);
+  return !!world.channel && along >= MOUTH && along < POOL_FROM && Math.abs(off) > WIDE && Math.abs(off) <= 2 * WIDE;
+}
+
+/** Under sail she could come so little (deg) to windward of the way out, that a set to leeward could not be won back. ESTIMATE. */
+const IN_HAND = 25;
+/** The way out wants the sweeps: she has them, and under sail could lie hardly any higher than the channel runs. */
+export function sweepsServe(world: World): boolean {
+  const c = world.channel, v = ours(world);
+  return !!c && !!v.cls.sweeps && Math.abs(norm180(world.wind.meanDir + world.wind.veer - (c.line + 180))) - v.crew.weatherliness.closeHauledTwa < IN_HAND;
+}
+
 /** The hours there is water on the bar for her, on the tide nearest now (game time, s); null with no channel, or if there never is. */
 export function barWater(world: World): { from: number; until: number } | null {
   const c = world.channel;
@@ -108,7 +125,7 @@ export function knownGround(world: World, kind: FindingKind): boolean {
   const { along, off } = byTheLine(ours(world).ship);
   if (channelStage(world) !== "offing") return true;
   const bar = barWater(world);
-  return along >= APPROACH && along < MOUTH && Math.abs(off) <= 2 * WIDE && !!bar && world.t >= bar.from;
+  return (wideOfIt(world) || (along >= APPROACH && along < MOUTH && Math.abs(off) <= 2 * WIDE)) && !!bar && world.t >= bar.from;
 }
 
 /** Her head this far (deg) from the way out at her anchor, she is to be turned; the sweeps hold her within three points of it. ESTIMATE. */
@@ -142,11 +159,11 @@ export function barLeft(world: World): string | null {
 export function channelChecks(world: World): Seen[] {
   if (!world.channel) return [];
   const stage = channelStage(world), { along, off } = byTheLine(ours(world).ship), out: Seen[] = [];
-  if (stage === "line" && marksSeen(world) && !ours(world).crew.moored && Math.abs(off) >= OPEN) {
+  if ((stage === "line" || wideOfIt(world)) && marksSeen(world) && !ours(world).crew.moored && Math.abs(off) >= OPEN) {
     const go = off > 0 ? "right" : "left";
     out.push(noticed("off-the-line", { grace: 0, matter: go, proposal: null, facts: { go, toward: off > 0 ? "west" : "east" } }));
   }
-  if (stage === "line" && world.t < barTop(world) && along >= -POOL_NEAR && ours(world).ship.u > TOO_MUCH_WAY && Object.values(ours(world).ship.sails).some(isSet)) {
+  if (stage === "line" && world.t < barTop(world) && along >= -POOL_NEAR && ours(world).ship.u > TOO_MUCH_WAY && sailsSet(ours(world))) {
     out.push(noticed("pool-near", { grace: 0, matter: "in", proposal: null, facts: { m: String(Math.round(-along)) } }));
   }
   const bar = barWater(world);

@@ -48,6 +48,8 @@ On the sand (PC8): `channel-sand.ts` (`onSand`, `shutIn`, `morningTide`), findin
 
 "Make for" a place marked `through` (`LevelOrders.places`): no lee room kept, no stop by the lead, no heaving to; he steers that track with the set allowed for (`headingFor`, `tide-set.ts`). `Vessel.bumped` lengthens the wait before "she floats" is told. `pulling` (`anchors.ts`) reckons the set into a lay-out's time.
 
+The order `lighten` (`lightenAnswer`, `src/cli/deck.ts`) reaches `lighten.ts` in every level but an exercise; it waits for the Jev re-record, as do `measure`'s `bar`, `pool` and `jolly-boat`. `channelAdvice` (`channel-words.ts`) answers "what would you advise?" on the way out; `sweepsServe` (`channel.ts`) says when the sweeps are wanted.
+
 ### Mission 2 played with fresh eyes, and mended (2026-12-26)
 
 An agent played the career's mission 2 through, knowing nothing. Mended from its diary:

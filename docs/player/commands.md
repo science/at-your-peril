@@ -433,7 +433,7 @@ More: docs/player/officers.md
 
 ## help trials: Sea trials
 
-Also found by: trial, buoys, marks, course, round, par, penalty, race. The guide's page: [Sea trials](sea-trials.md).
+Also found by: trial, buoys, course, round, par, penalty, race. The guide's page: [Sea trials](sea-trials.md).
 
 ```text
 SEA TRIALS
@@ -1246,8 +1246,8 @@ an enemy at anchor in gun-shot bears on her. A gale blown out, he offers to leav
 day to the officers: yes ends the level. The slate names her anchors; the chart, where.
 Hove to near the coast to wait for a boat, the master offers to anchor; in the open with the land
 under your lee, the first lieutenant would buoy the cable (yes does both).
-Aground, heave on the stream anchor or the kedge laid out; in sand they often come home, and a bower
-carried out by the launch (smooth water only) holds better. Hard aground: the flood, or lighten her.
+Aground, heave on the stream anchor or the kedge; in sand they often come home, and a bower (smooth
+water only) holds better. Hard aground: the flood; or "start the water", "heave 4 guns overboard".
 More: docs/player/anchoring.md
 ```
 
@@ -1633,9 +1633,9 @@ marks must be plainly seen.
   tell me when the spire and the tree are 84 degrees apart
                                 he watches it, and the clock stops when it comes to that
   how do the marks stand?       whether the rock and the mill are in one, or which way to go
+  is there water on the bar?    from when, until when; "how far is the pool?"
 
-Finding a place: sail with one mark held on its bearing. When the angle to the other comes to the
-figure you were given, you are there.
+Finding a place: sail with one mark held on its bearing until the angle to the other comes right.
 
 On the deck page: hold the glass (Tab) on a mark for two seconds, and its bearing is taken. Alt+X
 raises the sextant. Its left half looks straight ahead, and its right half as many degrees to the
@@ -1655,6 +1655,7 @@ By night the marks are not seen. At anchor in the pool, or with little way on:
                                 she keeps two hundred yards ahead, at two knots and a half
   how do the lights stand?      hers and the friends' astern: opposite each other, you are on the
                                 line; both to one side of you, go to that side
+With the wind abeam or ahead of it, go out under the sweeps: sail will not bring you up to windward.
 
 A tide across the line carries her off it though her head points straight along it. Point her up
 into the tide until the marks stay in one. If the master says that she will not lie so near

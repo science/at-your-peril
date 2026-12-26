@@ -201,7 +201,7 @@ const FRAMES: Frame[] = [
   ...fixedSail({
     "reefed topsails": ["reef topsails", "reef the topsails", "take a reef in the topsails"],
     "close-reefed topsails": ["close reef the topsails", "close reef topsails"],
-    "bare poles": ["take in all sail", "hand all sail", "take in the sails", "take in all the sails", "take in our sails"],
+    "bare poles": ["take in all sail", "hand all sail", "take in the sails", "take in all the sails", "take in our sails", "take the sail off her", "take the sails off her", "have the sail off her", "get the sail off her", "furl all sail", "furl all the sails"],
     "all sail": ["crowd sail", "crowd on sail", "crowd all sail", "crowd on all sail", "studding sails", "set studding sails", "set the studding sails", "make sail studding sails",
       "studding sails alow and aloft", "set studding sails alow and aloft", "make all sail studding sails alow and aloft"],
   }),

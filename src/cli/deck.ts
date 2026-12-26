@@ -10,7 +10,7 @@ import { errandBoat } from "../orders/landing.ts";
 import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
 import { lightsLie, recallGuide, sendGuide } from "../orders/channel-lead.ts";
-import { guideWords, lightsWords } from "../present/channel-words.ts";
+import { barWords, guideWords, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
 import { hailBack, lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
 import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
@@ -95,6 +95,8 @@ import { enemyOf } from "../orders/gun-reports.ts";
 import { anchorAnswer } from "./anchor-deck.ts";
 import { giveDiscretion } from "../orders/wounded.ts";
 import { orderRally } from "../orders/remedies.ts";
+import { marksSeen, pilotAway } from "../orders/channel.ts";
+import { gunsOverboard, riseOf, startWater, waterAboard } from "../orders/lighten.ts";
 import { markOf, marksStand, measureAngle, takeBearing, waitForAngle } from "../orders/marks.ts";
 import { orderDisguise, peopleBelow } from "../orders/disguise.ts";
 
@@ -1197,6 +1199,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "departure") return [takeDeparture(world, order.by)];
   if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
   if (order.kind === "draw-off") return [drawOffAnswer(world, order.side, order.ready)];
+  if (order.kind === "lighten") return [lightenAnswer(world, order)];
   if (order.kind === "guide") return [guideWords(order.want, sendGuide(world, order.want))];
   if (order.kind === "measure") return [measureAnswer(world, order)];
   if (order.kind === "land" && toldTomorrow(world)) return ["First lieutenant: We've told them tomorrow, sir, and they've gone up from the beach: there's nobody to land them to. (come back tomorrow)"];
@@ -1787,13 +1790,29 @@ function cliffLight(world: World, count: number): string | null {
 /** The marks on the land measured (marks.ts). A place that is no mark in sight is answered from the reckoning, as "where is it?" is. */
 function measureAnswer(world: World, o: Extract<DeckIntent, { kind: "measure" }>): string {
   // By night it is the two lights that he goes by (channel-lead.ts).
+  if (o.what === "bar") return barWords(world);
+  if (o.what === "pool") return poolWords(world);
+  if (o.what === "jolly-boat") return jollyWhere(world);
   const lights = o.what === "line" ? lightsLie(world) : null;
   if (lights) return lightsWords(lights);
+  // The boat gone to be one of them, and not there yet.
+  if (o.what === "line" && !marksSeen(world) && pilotAway(world)) return `The jolly boat isn't showing her light yet, sir. ${jollyWhere(world)}`;
   if (o.what === "line") return world.channel ? marksStand(world) : "I've no marks here to bring in line, sir.";
   const a = o.of ? markOf(world, o.of) : null, b = o.and ? markOf(world, o.and) : null;
   if (o.what === "bearing") return a ? takeBearing(world, a) : whereAnswer(world, o.of ?? "land");
   if (!a || !b) return "I must have two marks in sight to measure between, sir, and I haven't.";
   return o.what === "wait" ? waitForAngle(world, a, b, o.deg ?? 0) : measureAngle(world, a, b);
+}
+
+/** Her water started, or guns hove over the side, to have her float higher (lighten.ts). Neither can be got back, so with nothing named he says what may go, and with no number, asks it. */
+function lightenAnswer(world: World, o: Extract<DeckIntent, { kind: "lighten" }>): string {
+  const v = ours(world), started = !!v.lightened?.water, inches = Math.round(riseOf(v.cls, waterAboard(v.cls)) / 0.0254);
+  if (world.exercise) return "Not for an exercise, sir.";
+  if (!o.what) return `${started ? "The fresh water's going already, sir." : `Her fresh water may go over the side, sir, and she'd rise some ${numberWords(inches)} inches by it.`} Or we can heave guns over. (${started ? "" : "start the water; or "}heave four guns overboard)`;
+  if (o.what === "water") return startWater(world, v) ? `Start the water, aye aye, sir. She'll rise some ${numberWords(inches)} inches by it, and it wants about ${numberWords(Math.round((600 + waterAboard(v.cls) / (2000 / 60)) / 60))} minutes.` : "It's started already, sir.";
+  if (!o.count) return "How many, sir? (heave four guns overboard)";
+  const going = gunsOverboard(world, v, o.count).length;
+  return going ? `${numberWords(going).replace(/^./, (c) => c.toUpperCase())} gun${going === 1 ? "" : "s"} over the side, aye aye, sir, the heaviest first.` : "There are none left to go, sir.";
 }
 
 /** The jolly boat sent to draw off whoever is on the cliff: which way, how long she will be, and whether she waits for a light. */

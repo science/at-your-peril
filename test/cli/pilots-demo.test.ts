@@ -107,7 +107,7 @@ describe("the pilot's channel, played", () => {
     expect(played.said).not.toMatch(/night's work is done|ten hundred/);
     expect(played.said).toMatch(/She has still to be got out/);
     say(s, "wait 1");
-    expect(s.clock.world.levelOrders!.aim).toMatch(/Take her out by the channel, north by west, before the bar shuts/);
+    expect(s.clock.world.levelOrders!.aim).toMatch(/Take her out by the channel under the sweeps, north by west, before the bar shuts/);
   }, 120_000);
 
   it("at anchor in the pool nobody says that she is too far off, and the master's offer turns her head out at a yes", () => {

@@ -443,7 +443,7 @@ function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
     const name = r[1]!, id = HER.has(name) ? herVessel(ctx) ?? null : parseMark(name, ctx) ?? watchNames(ctx)[name] ?? null;
     return id ? anchorOrder("spring", { how: "bear", target: id }) : null;
   }
-  if ((r = m(`(?:carry out|lay out|carry|lay) (?:${AN}|an anchor)(?: anchor)?(?: out)?(?: (astern|ahead)| (?:to|towards?) (.+))?`))) {
+  if ((r = m(`(?:carry out|lay out|carry|lay) (?:(?:a )?${AN}|an anchor)(?: anchor)?(?: out)?(?: (astern|ahead)| (?:to|towards?) (.+))?`))) {
     const way = r[3] === undefined ? {} : laidToward(r[3]);
     if (!way) return null;
     return anchorOrder("kedge", { anchor: anchorNamed(r[1]) ?? "stream", ...(r[2] ? { [r[2]]: true } : way) });
@@ -716,8 +716,29 @@ function placeIn(words: string, ctx: ParseContext): string | null {
   const last = places.filter((m) => plain(m.name).split(" ").at(-1) === want.split(" ").at(-1) && want.split(" ").every((w) => w === MARK_WORDS[words] || plain(m.name).split(" ").includes(w)));
   return places.find((m) => plain(m.name) === want)?.id ?? (last.length === 1 ? last[0]!.id : null);
 }
+/** The bar, the pool and the jolly boat are the pilot's channel's, and asked after only where the orders name its entry. */
+const BAR_WATER = /^(?:(?:is there|have we|will there be|when is there|when will there be|how long is there|how much|what) (?:enough )?(?:water|depth)(?: is(?: there)?)?|how (?:deep|much) is(?: water)?|what is depth|what is water|is it deep enough) (?:on|over|at) (?:bar|entry|entrance)(?: (?:now|yet|for her|for us))?$/;
+const TO_POOL = /^(?:(?:how far(?: off)?|where)(?: is|'s) pool|(?:make|steer|stand in|head) for pool|(?:take|bring|carry|get) (?:us|her) (?:in|into|in to|up to|to) pool|(?:stand|go|sail) (?:in|into|in to|up to) pool|(?:come to an anchor|anchor) in pool)(?: now)?$/;
+const JOLLY_WHERE = /^(?:where(?: is|'s) (?:jolly[ -]?boat|pilot)|is (?:jolly[ -]?boat|pilot) (?:at|on) (?:bar|her station|the bar)(?: yet)?)(?: now)?$/;
+
+/** "Start the water", "heave four guns overboard", "lighten her" (lighten.ts). */
+const LIGHTEN = /^(?:lighten|lighten up) (?:her|ship|sloop|us)$/;
+const START_WATER = /^(?:start|pump out|pump over|pump|stave|throw over|heave over) (?:her |our |all )*(?:fresh |drinking )?(?:water|casks|water casks)(?: (?:over|over side|over the side|overboard|out|away))?$/;
+const GUNS_OVER = /^(?:heave|throw|hove|put|pitch|tip) (?:over )?(?:(\d+) )?(?:of )?(?:her |our )?guns?(?: (?:over|overboard|over side|over the side))$|^(?:heave|throw|pitch) (?:over|overboard) (?:(\d+) )?(?:of )?(?:her |our )?guns?$/;
+function readLighten(said: string): DeckIntent | null {
+  if (LIGHTEN.test(said)) return { kind: "lighten" };
+  if (START_WATER.test(said)) return { kind: "lighten", what: "water" };
+  const m = GUNS_OVER.exec(said), n = m && (m[1] ?? m[2]);
+  return m ? { kind: "lighten", what: "guns", ...(n ? { count: Number(n) } : {}) } : null;
+}
+
 function readMeasure(said: string, ctx: ParseContext): DeckIntent | null {
   if (MARKS_STAND.test(said)) return { kind: "measure", what: "line" };
+  if (ctx.marks.some((m) => m.place && m.id === "entry")) {
+    if (BAR_WATER.test(said)) return { kind: "measure", what: "bar" };
+    if (TO_POOL.test(said)) return { kind: "measure", what: "pool" };
+    if (JOLLY_WHERE.test(said)) return { kind: "measure", what: "jolly-boat" };
+  }
   for (const f of BEARING_OF) {
     const m = f.exec(said), of = m && placeIn(m[1]!, ctx);
     if (of) return { kind: "measure", what: "bearing", of };
@@ -1741,6 +1762,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (night) return night;
   const measured = readMeasure(said, ctx);
   if (measured) return measured;
+  const lighter = readLighten(said);
+  if (lighter) return lighter;
   const guided = readGuide(said);
   if (guided) return guided;
   const drawn = readDrawOff(said);

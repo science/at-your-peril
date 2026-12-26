@@ -22,6 +22,10 @@ const PLAYER = join(ROOT, "docs", "player");
 const trial = () => createSession(SCENARIOS["triangle"]!.create(1, { par: false }), { scenario: "triangle", seed: 1 });
 
 describe("help in the game", () => {
+  it("help marks is the marks on the land, and not the buoys of the trials", () => {
+    expect(findTopic("marks")!.body).toMatch(/STEERING BY MARKS ON THE LAND/);
+  });
+
   it("help gives a quick reference and lists every topic with how to ask for it", () => {
     const out = execute(trial(), "help").join("\n");
     expect(out).toBe(helpIndex());

@@ -60,6 +60,8 @@ import { captainDown, holdLieutenant, RUNNER_S } from "../orders/wounded.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
 import { levelAim, makingFor, noteCaptain, orderedPlace, stepForNext } from "../orders/level-orders.ts";
 import { channelStage, pilotAway, chartOnDeck } from "../orders/channel.ts";
+import { levelStep } from "../orders/level-orders.ts";
+import { channelAdvice } from "../present/channel-words.ts";
 import { markOf, takeBearing } from "../orders/marks.ts";
 import { sweepsOut, turnsAtAnchor } from "../orders/sweeps.ts";
 import { orderBookOf, type Told } from "../orders/order-book.ts";
@@ -1552,7 +1554,14 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     s.askedNext = true;
     // Typed again from habit, it is no answer (the rule of 2026-12-03), and he says what is (T187, 8).
     // The night's work done, there is nothing to wait for but the run out to sea (T226).
-    if (errandDone(world)) return [spoken("first-lieutenant", "The night's work is done, sir, and there's nothing here to wait for. Shall we stand out to sea? (stand out to sea; or quit)")];
+    // But in the pilot's channel she has still to be got out: the jolly boat waited for, or the next step told.
+    const inChannel = (channelStage(world) ?? "offing") !== "offing", jolly = world.channel?.guide?.stage;
+    if (errandDone(world) && inChannel && ours(world).crew.moored) {
+      if (jolly === "lowering" || jolly === "going") return compress(s, NEXT_LIMIT, true);
+      const step = levelStep(world)?.remind;
+      if (step) return [spoken("first-lieutenant", step)];
+    }
+    if (errandDone(world) && !inChannel) return [spoken("first-lieutenant", "The night's work is done, sir, and there's nothing here to wait for. Shall we stand out to sea? (stand out to sea; or quit)")];
     return [spoken("master", asked ? NEXT_AGAIN : nextQuestion(world))];
   }
   const call = callWords(cmd, rest);
@@ -2396,6 +2405,8 @@ function advice(s: Session): string {
   // Too close in to anchor on a lee shore (T100): that comes first, then whatever he would have her do to claw off.
   const lee = world.officers.findings.find((f) => f.kind === "lee-shore" && f.facts.close === "yes");
   const first = lee ? inquiryWords({ kind: lee.kind, facts: lee.facts, proposal: null }, world) : "";
+  const channel = channelAdvice(world);
+  if (channel) return channel;
   // The lugger upon us comes before anything else he might advise (the-patrol-lugger.md).
   const lugger = ours(world).ship.aground ? null : luggerComing(world);
   if (lugger) return [first, comingWords(lugger)].filter(Boolean).join(" ");

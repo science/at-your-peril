@@ -5,7 +5,7 @@
  * presentation cannot change what happens.
  */
 import { tideLostWords } from "./sand-words.ts";
-import { pilotAway } from "../orders/channel.ts";
+import { pilotAway, channelStage, sailsSet, sweepsServe } from "../orders/channel.ts";
 import { jollyWords } from "./channel-words.ts";
 import { patrolWords } from "./patrol-words.ts";
 import { sortieWords } from "./sortie-words.ts";
@@ -1779,7 +1779,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "spare-wanted":
       return end(`${cap(f.sails!)}${f.plural === "yes" ? " are" : "'s"} split, sir, and there's ${f.plural === "yes" ? "a spare of each" : "a spare"} in the sail room.`);
     case "cannot-lie":
-      return `She'll not lie ${compassName(Number(f.course))}, sir: ${f.ahead === "yes" ? "the wind's dead ahead" : "that's inside the wind"}. Full and by on the ${f.tack} tack, ${compassName(Number(f.nearest))}, is as near as she'll go. Shall I keep her so, sir?`;
+      return `She'll not lie ${compassName(Number(f.course))}, sir: ${f.ahead === "yes" ? "the wind's dead ahead" : "that's inside the wind"}. Full and by on the ${f.tack} tack, ${compassName(Number(f.nearest))}, is as near as she'll go${sweepsServe(world) && sailsSet(ours(world)) && (channelStage(world) ?? "offing") !== "offing" ? " under sail; with the sail off her and the sweeps manned she'd go where she's pointed" : ""}. Shall I keep her so, sir?`;
     case "aback-strain":
       return end(`The ${f.mast} will not stand ${f.over ? `her topsail${f.many ? "s" : ""}` : "it"} aback in this, sir.`);
   }

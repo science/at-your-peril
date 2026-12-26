@@ -1296,7 +1296,10 @@
         "strip her to bare poles",
         "under bare poles",
         "take in all sail",
-        "hand all sail"
+        "hand all sail",
+        "take the sail off her",
+        "have the sail off her",
+        "furl all sail"
       ],
       "jev": [
         "furl everything",
@@ -6738,6 +6741,85 @@
         "are the marks in line?",
         "are the rock and the mill in one?",
         "how do the marks look now?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "lighten-water",
+      "section": "deck",
+      "status": "active",
+      "canonical": "start the water",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lighten",
+          "what": "water"
+        }
+      },
+      "lexicon": [
+        "start the water",
+        "start the fresh water over the side",
+        "pump out the fresh water",
+        "start her water"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "lighten-guns",
+      "section": "deck",
+      "status": "active",
+      "canonical": "heave four guns overboard",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lighten",
+          "what": "guns",
+          "count": 4
+        }
+      },
+      "lexicon": [
+        "heave four guns overboard",
+        "throw four guns over the side",
+        "heave 4 of her guns overboard"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "lighten-guns-unsaid",
+      "section": "deck",
+      "status": "active",
+      "canonical": "throw the guns overboard",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lighten",
+          "what": "guns"
+        }
+      },
+      "lexicon": [
+        "throw the guns overboard",
+        "heave the guns over the side"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "lighten-her",
+      "section": "deck",
+      "status": "active",
+      "canonical": "lighten her",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lighten"
+        }
+      },
+      "lexicon": [
+        "lighten her",
+        "lighten the ship"
       ],
       "jev": [],
       "model": []

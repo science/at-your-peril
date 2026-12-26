@@ -214,6 +214,8 @@ written beside it, from the chart's soundings and the tide tables.
 - Aground, it is laid out the way she went on unless you say otherwise. In sand the kedge and the
   stream often come home before a ship hard aground moves; a bower holds far better. Lightly aground,
   a bower hove on gets her off; hard aground, she waits for the flood, or is lightened.
+- To lighten her, `start the water` pumps her fresh water over the side: the Albatross rises some eight inches by it, in
+  about half an hour. `Heave four guns overboard` sends the heaviest first. Neither comes back. `Lighten her` asks which.
 - Where she touched matters. On by the bow or the stern, she pivots about her middle and the ground
   takes about a quarter of what she has lost in buoyancy. Lying level, short of water from stem to
   stern, the ground takes all of it, about four times as much: an anchor alone will hardly stir her,

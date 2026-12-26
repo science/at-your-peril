@@ -9,6 +9,7 @@ settled questions.
   untouched until the user has played it.
 - **The sextant is Captain d'Auvergne's, lent for this** (the user).
 - **A course ordered at anchor with the sweeps manned turns her head** (decided here, from the user's advice that she be turned before the boat is back). In every level, not only this one.
+- **Lightening her is an order** (decided here): "start the water", "heave four guns overboard". Neither can be undone, so with nothing named, or no number of guns, the first lieutenant asks and does nothing.
 - **A ship aground is not carried by the stream** (decided here; a fault mended, in every level): her way is kept over the ground while she is on it.
 - **The officers offer nothing on the sand that was measured not to serve** (decided here). On the ebb the pilot says that she is there till morning.
 - **Under bare poles with the sweeps out, the master makes no sail of his own** (decided here). He did, as the anchor came up, and put her aback.

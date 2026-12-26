@@ -27,7 +27,7 @@ export interface OnSand {
   clear: number;
   /** The wind blows her on to it. */
   lee: boolean;
-  /** Tonight's tide has yet to rise as much as she wants, and when it will have (game time, s). */
+  /** Tonight's tide has yet to rise as much as she wants, and when it will have (game time, s): not known till she has done running up the sand. */
   lifts: boolean;
   at?: number;
 }
@@ -38,6 +38,8 @@ const A_TIDE = 13 * 3600;
 const ALONG = 0.2;
 /** The pilot looks at it so long before he speaks, and the first lieutenant tries it so long before he gives the tide up (s). ESTIMATES. */
 const PILOT_LOOKS = 20, GIVES_UP = 120;
+/** Slower than this (m/s) she has done running up it, and what she wants can be told; and the master's allowance over what she lacks (m; master-asks.ts). */
+const STOPPED = 0.1, SPARE = 0.1;
 /** The friends go home, and with them the last cause to wait before seeing to the ship (s after 08:00): ten o'clock. ESTIMATE. */
 const TOO_LATE = 14 * 3600;
 
@@ -51,8 +53,9 @@ export function onSand(world: World): OnSand | null {
   const now = tideHeight(world, world.t, v.ship);
   // The tide is making if its top comes before its bottom.
   if (!high || (low && low.t < high.t) || high.height - now < a.lacking) return { side, clear, lee, lifts: false };
+  if (Math.hypot(v.ship.u, v.ship.v) > STOPPED) return { side, clear, lee, lifts: true };
   let t = world.t;
-  while (t < high.t && tideHeight(world, t, v.ship) - now < a.lacking) t += 60;
+  while (t < high.t && tideHeight(world, t, v.ship) - now < a.lacking + SPARE) t += 60;
   return { side, clear, lee, lifts: true, at: t };
 }
 
@@ -68,10 +71,10 @@ const landingDone = (world: World): boolean => (!!world.shoreParties?.some((p) =
 /** What the pilot says of the sand she is on, and the first lieutenant's question when the tide is lost. */
 export function sandChecks(world: World): Seen[] {
   const sand = onSand(world), out: Seen[] = [];
-  if (sand && !pilotAway(world)) {
+  if (sand && (!sand.lifts || sand.at !== undefined) && !pilotAway(world)) {
     out.push(noticed("on-the-sand", {
       grace: PILOT_LOOKS, proposal: null, matter: sand.lifts ? "lifts" : "stays",
-      facts: { ...(sand.lifts ? { at: String(Math.round(sand.at!)) } : {}), ...(sand.lee ? { lee: "yes" } : {}), toward: sand.side === "east" ? "west" : "east" },
+      facts: { ...(sand.at !== undefined ? { at: String(Math.round(sand.at)), in: String(Math.round(sand.at - world.t)) } : {}), ...(sand.lee ? { lee: "yes" } : {}), toward: sand.side === "east" ? "west" : "east" },
     }));
   }
   const shut = shutIn(world);

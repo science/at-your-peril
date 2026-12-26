@@ -48,7 +48,7 @@ export function taskAnswer(world: World): string | null {
 function asDuty(aim: string): string {
   const done = /^Done: (.+?)\.(?: (.+))?$/.exec(aim);
   if (done) return `${cap(done[1]!)}, sir.${done[2] ? ` We're to ${low(done[2]).replace(/\.$/, "")}.` : ""}`;
-  if (/^(?:No|There|The|It)\b/.test(aim)) return aim.replace(/\.$/, ", sir.").replace(/^(.*?)\. (.*), sir\.$/, "$1, sir. $2.");
+  if (/^(?:No|There|The|It|She)\b/.test(aim)) return aim.replace(/\.$/, ", sir.").replace(/^(.*?)\. (.*), sir\.$/, "$1, sir. $2.");
   return `We're to ${low(aim).replace(/\.$/, "")}, sir.`;
 }
 

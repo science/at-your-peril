@@ -1,6 +1,64 @@
 /** What is said of the jolly boat in the pilot's channel, and of the two lights (channel-lead.ts; the-pilots-channel.md, PC7). By docs/references/period-language.md. Invented. */
 import { numberWords } from "../core/words.ts";
-import type { GuideAnswer } from "../orders/channel-lead.ts";
+import { compassWords, norm360, POINT } from "../core/angles.ts";
+import { aboutTimeWords } from "../core/clock.ts";
+import { byTheLine } from "../coast/pilots-bay.ts";
+import { barLeft, barWater, channelStage, pilotAway, sailsSet, sweepsServe } from "../orders/channel.ts";
+import { lightsLie, type GuideAnswer } from "../orders/channel-lead.ts";
+import { levelStep } from "../orders/level-orders.ts";
+import { ours, type World } from "../orders/world.ts";
+import { CABLE } from "../core/units.ts";
+
+/** Whoever answers for the channel: the pilot, or with him away in the jolly boat, the master. */
+const asked = (world: World, pilot: string, master: string): string => pilotAway(world) ? master : `Pilot: ${pilot}`;
+
+/** "Is there water on the bar?" */
+export function barWords(world: World): string {
+  const bar = barWater(world), left = barLeft(world);
+  if (!world.channel) return "There's no bar here that I know of, sir.";
+  if (!bar) return asked(world, "Not on this tide, Captain.", "Not on this tide, sir.");
+  if (left) return asked(world, `There is, Captain, and there will be for ${left} yet.`, `There is, sir, and there will be for ${left} yet.`);
+  const from = aboutTimeWords(bar.from), until = aboutTimeWords(bar.until);
+  return asked(world, `Not yet, Captain. She'll have enough from ${from} until ${until}.`, `Not now, sir. She'll have enough from ${from} until ${until}.`);
+}
+
+/** "How far is the pool?", "make for the pool": there is no course to be laid to it by a chart that shows sand there. */
+export function poolWords(world: World): string {
+  const c = world.channel;
+  if (!c) return "I know of no pool here, sir.";
+  if (channelStage(world) === "pool") return "We're in the pool now, sir. (let go the anchor)";
+  const cables = Math.max(1, Math.round(-byTheLine(ours(world).ship).along / CABLE)), far = `${numberWords(cables)} cable${cables === 1 ? "" : "s"}`;
+  return asked(world, `The pool's ${far} up from us, Captain, and your chart shows it as sand. There's no course to it but the line: ${compassWords(c.line)}, with the rock and the mill in one. (how do the marks stand?)`,
+    `The pool's ${far} up from us, sir, ${compassWords(c.line)} by the line, and the chart shows it as sand.`);
+}
+
+/** "Where is the jolly boat?" */
+export function jollyWhere(world: World): string {
+  const g = world.channel?.guide;
+  switch (g?.stage) {
+    case "lowering": return "They're lowering the jolly boat now, sir.";
+    case "going": return `The jolly boat's pulling down ${g.want === "lie" ? "to the bar" : "to her place ahead of us"}, sir, and she'll show her light when she's there.`;
+    case "lying": return "The jolly boat's lying at the bar, sir, and showing us her light.";
+    case "leading": return "The jolly boat's ahead of us, sir, and showing us her light.";
+    case "coming": return "The jolly boat's on her way back to us, sir.";
+    default: return "The jolly boat's aboard, sir.";
+  }
+}
+
+/** "What would you advise?", going out: which way she wants to go and how she is to be got there. Null where he has nothing of the channel to say. */
+export function channelAdvice(world: World): string | null {
+  const c = world.channel, v = ours(world);
+  if (!c || v.ship.aground || (channelStage(world) ?? "offing") === "offing" || !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) return null;
+  if (v.crew.moored) return levelStep(world)?.remind ?? null;
+  const out = c.line + 180, l = lightsLie(world), under = sweepsServe(world) && sailsSet(v);
+  const off = l && Math.abs(l.off) >= ON_THE_LINE ? l : null, up = off && Math.sin(((world.wind.meanDir - out) * Math.PI) / 180) * (off.toward === "west" ? -1 : 1) > 0;
+  // West of the way out is to the left of it: a point and a half toward the side she wants.
+  const steer = compassWords(norm360(out + (off ? (off.toward === "west" ? -1 : 1) * 1.5 * POINT : 0)));
+  if (off && under && up) return `She wants to go to the ${off.toward}, sir, and she'll lie no higher under sail. I'd have the sail off her, and bring her up to it with the sweeps. (take in all sail; out sweeps; steer ${steer})`;
+  if (off) return `She wants to go to the ${off.toward}, sir. I'd steer ${steer} till the lights come opposite.`;
+  return `I'd steer ${steer}, sir${l ? ", and keep the two lights opposite" : ""}${under ? ". She'd be safer under the sweeps: with sail on her she'll lie no higher than this if she's set to leeward" : ""}.`;
+}
+
 
 /** An event of hers, told. */
 export function jollyWords(what: string): string {

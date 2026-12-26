@@ -1,9 +1,11 @@
 /** The aims of the evening in the pilot's channel (docs/design/the-pilots-channel.md, PC2): the way in, the landing's own while she lies in the pool, and the way out before the bar shuts. */
-import { onSand, shutIn } from "./channel-sand.ts";
+import { onSand, shutIn, type OnSand } from "./channel-sand.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { compassWords, halfPointWords } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { barLeft, barWater, channelStage, OUT, pilotAway } from "./channel.ts";
+import { barLeft, barWater, channelStage, marksSeen, OUT, pilotAway, sweepsServe } from "./channel.ts";
+import { headingFor } from "./tide-set.ts";
+import { aboutWords } from "../core/words.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { onErrand } from "./landing.ts";
@@ -15,22 +17,25 @@ function withTide(world: World, step: LevelStep | null): LevelStep | null {
   return step && left ? { ...step, aim: `${step.aim} There is water on the bar for ${left} yet.` } : step;
 }
 
+/** She is on the sand and the tide will lift her: in how long, once it can be told. */
+const lifting = (world: World, sand: OnSand): string => sand.at === undefined ? "She is on the sand, with the tide making" : `She is on the sand, and should lift in about ${aboutWords(sand.at - world.t).replace(/^about /, "")}`;
+
 export function channelStep(world: World): LevelStep | null {
   const c = world.channel;
   if (!c) return null;
-  const me = ours(world), stage = channelStage(world), bar = barWater(world), out = compassWords(c.line + 180), shuts = bar ? aboutTimeWords(bar.until) : "", sand = onSand(world), shut = shutIn(world);
+  const me = ours(world), stage = channelStage(world), sweeps = sweepsServe(world), bar = barWater(world), out = compassWords(c.line + 180), shuts = bar ? aboutTimeWords(bar.until) : "", sand = onSand(world), shut = shutIn(world);
   const landed = world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land");
   if (landed) {
     if (byTheLine(me.ship).along <= OUT && pilotAway(world)) return { aim: "She is over the bar: take the way off her, and pick up the jolly boat.", remind: "The jolly boat's pulling after us, sir, with the pilot in her. Shall we heave to for her? (heave to)" };
     if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight." };
-    if (sand) return { aim: sand.lifts ? `She is on the sand, and should lift at about ${aboutTimeWords(sand.at!)}: get her off, and out before the bar shuts.` : "She is on the sand till the morning tide. Have her made ready for it, or do what you can for her." };
+    if (sand) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : "She is on the sand till the morning tide. The first lieutenant will see to her for it at your word." };
     if (shut) return { aim: `The bar is shut till ${aboutTimeWords(shut.opens)}: lie in the pool, and go out on the morning tide.` };
     return {
-      aim: `Take her out by the channel, ${out}, before the bar shuts at ${shuts}${barLeft(world) ? `, ${barLeft(world)} from now` : ""}.`,
-      remind: `The passengers are ashore, sir, and the tide won't wait: there's water on the bar till ${shuts}, and none after it. Shall we get her out? (weigh anchor; and steer ${out} down the channel)`,
+      aim: `Take her out by the channel${sweeps ? " under the sweeps" : ""}, ${out}, before the bar shuts at ${shuts}${barLeft(world) ? `, ${barLeft(world)} from now` : ""}.`,
+      remind: `The passengers are ashore, sir, and the tide won't wait: there's water on the bar till ${shuts}, and none after it. Shall we get her out? ${me.crew.moored ? "(weigh anchor; " : "("}${sweeps ? "keep the sail off her and the sweeps manned; " : ""}steer ${out} down the channel)`,
     };
   }
-  if (sand && !me.crew.moored) return { aim: sand.lifts ? `She is on the sand, and should lift at about ${aboutTimeWords(sand.at!)}: get her off, and go on up the channel.` : "She is on the sand till the morning tide: when the friends' light shows, land the passengers from where she lies." };
+  if (sand && !me.crew.moored) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and go on up the channel.` : "She is on the sand till the morning tide: when the friends' light shows, land the passengers from where she lies." };
   // At anchor in the pool with her lights showing: the landing's own aim would send her in to the cove, and she lies off it.
   const light = world.lanterns?.[0]?.from;
   if (me.crew.moored && stage === "pool" && me.lights !== "darkened" && light !== undefined && world.t < light) {
@@ -38,6 +43,14 @@ export function channelStep(world: World): LevelStep | null {
   }
   if (me.crew.moored || world.t >= (world.lanterns?.[0]?.from ?? Infinity)) return withTide(world, landingStep(world));
   if (stage === "pool") return { aim: "Anchor in the pool, and turn her head out, before the friends' light.", remind: "She's in the pool, sir. Shall we let go the anchor? (let go the anchor)" };
+  // The marks gone with the light, and she not yet in the pool: by the compass, the set allowed for, and the lead.
+  if (stage === "line" && !marksSeen(world)) {
+    const steer = compassWords(me.ship.u >= 1 ? headingFor(world, c.line) : c.line);
+    return {
+      aim: `The marks are gone with the light. Go on by the compass, ${compassWords(c.line)} over the ground, with the lead going, and anchor in the pool.`,
+      remind: `The marks are gone with the light, sir. She may go on by the compass, with a man in the chains: the deeper water is the channel. Shall we feel our way in? (steer ${steer}; let go the anchor in the pool)`,
+    };
+  }
   if (stage === "line") return { aim: `Keep the white rock and the mill in one, ${compassWords(c.line)}, till she is in the pool.` };
   return {
     aim: `Bring her to the entry, where the ruined spire bears ${halfPointWords(ENTRY_BEARINGS.spire)} and the lone tree ${halfPointWords(ENTRY_BEARINGS.tree)}, once there is water on the bar.`,

@@ -206,6 +206,18 @@ Under sail she has not been measured.
 - **Half an hour lost at the start loses the entry:** she is by then 760 metres down-tide of it, and cannot beat back against the flood. The pilot says so.
 - **Mended for every level:** a boat's time to lay an anchor out is promised with the known set reckoned (14 minutes had been promised, and it took 35); and a ship bumping on a bank is told afloat less and less readily, not every few minutes.
 
+**A newcomer's game (2026-12-26).** An agent that had read only the guide and the help played seed 21 offline. It found the entry by the spire and the sextant's angle alone, touched on the west bank, went in after dark by the compass and the lead, landed the passengers, and went
+aground going out. What it found, and what was done (tests `test/orders/channel-counsel.test.ts`, `test/coast/lighten-order.test.ts`):
+
+- **She was lost going out by setting her topsails.** They cast her head off to north-northeast, and under sail she could not lie high enough to come back. Every scripted captain had gone out under the sweeps, and never met it. The aim and the reminder now say "under the
+  sweeps" when the wind leaves her less than 25 degrees in hand (ESTIMATE), and "what would you advise?" says which way she wants to go, what to steer, and to have the sail off her. A captain who did only what that said got out on nine nights of nine, and on nine of nine having set his topsails first.
+- **The hour she would lift was worked out as she touched,** still running up the sand, and was gone by before it was read. It is told once she has stopped, as "in about" so long, by the master's own allowance.
+- **After dark she was told to keep two marks in one that nobody could see.** She is told to go on by the compass, with the set allowed for, and the lead.
+- **Wide of the line at the mouth the pilot asked to heave her to for the shoal.** He says which way the line is.
+- **"We must lighten her", said in every level with a coast, answered to no order.** `lighten` is a new one: "start the water", "heave four guns overboard".
+- **Asked for and now answered:** the water on the bar, the way to the pool, where the jolly boat is, and the officers' own "have the sail off her".
+- **Left:** a question the first lieutenant has asked can be lost under another order, until "next" brings it back; and the offers of more sail on the way in are a nuisance on an approach against the clock.
+
 PC1 to PC4 make a game that can be played in the terminal. PC5 is what makes it the captain's own. The user is asked to play after PC5, and again after PC8.
 
 ## Not verified
