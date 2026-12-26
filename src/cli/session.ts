@@ -82,7 +82,7 @@ import { BOAT_BLOW, leaveForTonight, mayComeAgain, riskTheBoat, surfNow, surfOpi
 import { adviseCaptain, answerQuestion, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
-import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
+import { interpretReply, isSpeakFreely, replyOffline, saidOver } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
 import { eventRecord, startRecord, stateRecord, STATE_EVERY, type JournalRecord } from "./journal-record.ts";
 import { helpFor, termAsked } from "./help.ts";
@@ -651,7 +651,7 @@ function placed(s: Session, text: string): boolean {
   if (s.askedBelay && readBelayAnswer(text, s.askedBelay)) return true;
   if (s.askedHoistIn && replyOffline(text)) return true;
   if (s.dayEnded) return true; // the day's end reads its own few words
-  if (world.officers.inquiry && replyOffline(text)) return true;
+  if (world.officers.inquiry && (replyOffline(text) || saidOver(inquiryWords(world.officers.inquiry, world), text))) return true;
   if (isSpeakFreely(text) || isCommand(s, cmd, rest, text.slice(cmd.length).trim(), s.askedNext)) return true;
   const it = interpretOffline(text, contextFor(world));
   // A vessel named that none answers to (T60) is not placed: a slip in her name is put right before he says he knows no such vessel.
@@ -815,7 +815,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     const lowered = answered ? null : lowerNow(s, text);
     if (lowered) return lowered;
     const answer = answered ?? (world.officers.inquiry ? choiceAnswer(world.officers.inquiry, text) : null)
-      ?? (world.officers.inquiry && !(asked && alone && YES_NO.includes(cmd)) ? replyOffline(text) : null);
+      ?? (world.officers.inquiry && !(asked && alone && YES_NO.includes(cmd)) ? replyOffline(text) ?? (saidOver(inquiryWords(world.officers.inquiry, world), text) ? "yes" : null) : null);
     if (answer && world.officers.inquiry) {
       const entry: CommandEntry = answered ? { t: world.t, line: text, answer } : { t: world.t, line: text };
       s.history.push(entry);
@@ -2374,6 +2374,9 @@ function advice(s: Session): string {
   const foes = weatherlyAdvice(world);
   if (foes) return foes;
   const con = conOf(world);
+  // The captain at the helm himself on the night's service: the next step toward it, and not only what sail he carries (a playtest, 2026-12-26).
+  const next = con.helm !== "master" && world.service && !world.service.ended ? nextStepAdvice(world) : null;
+  if (next) return next;
   if (con.helm === "master" || con.sails === "master") return intentions(world);
   // With the level's aim in hand (the raid, the anchorage), the next step toward it (T91).
   return nextStepAdvice(world) ?? "She's doing very well as she is, sir.";

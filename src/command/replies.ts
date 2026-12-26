@@ -80,6 +80,17 @@ export function replyOffline(text: string): ReplyKind | null {
   return ks.reduce((a, b) => (STRENGTH[b] > STRENGTH[a] ? b : a));
 }
 
+/**
+ * The question's own words given back as the answer: "Shall I make sail?", "yes, make sail" or "make sail" (a playtest,
+ * 2026-12-26: "What sail shall I make, sir?"). Not where the question offers a choice of two.
+ */
+export function saidOver(asked: string, text: string): boolean {
+  const q = /\bshall (?:i|we) ([^?.]+)\?(?: \([^)]*\))?\s*$/i.exec(asked)?.[1];
+  if (!q || /\bor\b/.test(q)) return false;
+  const bare = (t: string) => parts(t).filter((p) => p !== "sir").join(" ");
+  return bare(q) === bare(text).replace(/^(?:yes|aye|by all means|do)(?: and)? (?=\S)/, "").replace(/^and /, "");
+}
+
 /** The captain tells his officers they may speak freely again. */
 export const isSpeakFreely = (text: string): boolean => {
   const ps = parts(text);

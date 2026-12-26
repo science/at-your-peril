@@ -4,7 +4,7 @@
  * is confident, as the order parser does; the captain's meaning is not a matter of chance.
  */
 import { describe, expect, it } from "vitest";
-import { decideReply, interpretReply, REPLY_LABELS, replyOffline, replyRequest, isSpeakFreely, type ReplyLabel } from "../../src/command/replies.ts";
+import { decideReply, interpretReply, REPLY_LABELS, replyOffline, saidOver, replyRequest, isSpeakFreely, type ReplyLabel } from "../../src/command/replies.ts";
 import type { Classifier } from "../../src/command/jev.ts";
 
 const ASKED = "Shall we take her round it, leaving it to larboard, sir?";
@@ -99,5 +99,15 @@ describe("the captain's reply, with Jev", () => {
 
   it("with no Jev, words it cannot place are unclear", async () => {
     expect(await interpretReply("I've seen the buoy", ASKED, {})).toEqual({ label: "unclear", tier: null });
+  });
+});
+
+describe("the question's own words given back", () => {
+  const asked = "She'll make little against this stream under topsails, sir. Shall I make sail?";
+  it.each(["make sail", "Yes, make sail", "yes, and make sail", "Yes. Make sail, Mr Penhallow.", "aye, make sail"])("%s: a yes", (said) => { expect(saidOver(asked, said)).toBe(true); });
+  it.each(["make sail topsails", "no, make sail", "shorten sail", "yes"])("%s: not by this rule", (said) => { expect(saidOver(asked, said)).toBe(false); });
+  it("the order named after the question is no part of it, and a choice of two is no yes", () => {
+    expect(saidOver("Shall we stand out to sea before daylight? (stand out to sea)", "stand out to sea before daylight")).toBe(true);
+    expect(saidOver("Shall we risk it, or come back tomorrow?", "risk it, or come back tomorrow")).toBe(false);
   });
 });
