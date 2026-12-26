@@ -32,7 +32,7 @@ const reminders = (es: GameEvent[]) => es.filter((e) => e.type === "LevelReminde
  */
 const heldShort = keptWorld(() => {
   const w = landingLevel(2);
-  w.lanterns![0]!.from = 12 * 3600; // their light not yet due (at the dusk plan's half past five it would be, T206)
+  w.lanterns![0]!.from = 13 * 3600; // their light not yet due (at the dusk plan's half past five it would be, T206), nor within the hour after she is hove to at four minutes to eight
   ours(w).lights = "darkened";
   issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
   const es = until(w, (e) => e.type === "OrderCompleted" && e.data!.kind === "make-for", 4 * 3600);
@@ -44,7 +44,7 @@ const heldShort = keptWorld(() => {
 describe("hove to short of the cove by the master's rule", () => {
   it("is lying off: no reminder of where the cove bears while she lies within three cables of where she was hove to", () => {
     const w = heldShort();
-    expect(landingStep(w)!.aim).toMatch(/^Lie off the cove, darkened, until eight/);
+    expect(landingStep(w)!.aim).toMatch(/^Lie off the cove, darkened, until nine/);
     // T170's 29th: hove to at six points (T141) she forereaches about 0.6 knots (834 m in 45 minutes; a quarter of a
     // knot before), so three cables take her about half an hour.
     const held = { x: ours(w).ship.x, y: ours(w).ship.y };
