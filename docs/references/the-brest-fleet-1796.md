@@ -1,5 +1,9 @@
 # The Brest Fleet for Ireland, December 1796: Watching It Out and Carrying the News
 
+**Corrected on 2026-12-25** by the research for the third mission's sketch (`docs/design/mission-3-sketch.md`, section 7, with sources). Where the text below says otherwise, these hold: Pellew's lights after half past eight on the 16th
+were signals to Colpoys (Osler); the false rumour of Portugal is confirmed, and was put about on purpose (Tone); Commander Boyle of the *Kangaroo* did see the French in Bantry Bay; Colpoys was not yet Sir John, and Kingsmill was a
+vice-admiral.
+
 Researched 2026-12-18 to 19 for the game's third mission (`docs/design/the-fleet-is-out.md`). The sketch:
 the player's brig-sloop, which may know from the agents of mission 2 that the armament at Brest is about
 to sail, watches the port in December 1796. She sees a fleet far too strong for her come out, keeps touch

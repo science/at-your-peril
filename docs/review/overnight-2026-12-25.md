@@ -17,9 +17,17 @@ throughout the night, accumulating questions/refinements for me in an interview 
 - **The cutter in the surf, first person.** An agent; its judgement will be in `docs/design/the-cutter-game.md`.
 - **The officers' council** (T227, C2, C3, C5), with cards for the pictures. An agent.
 - **The Jersey scenes:** the captain's own words, and a storyboard sheet. An agent.
-- **Mission 3 sketched as storyboards.** An agent.
+- **Mission 3 sketched as storyboards.** Done: `docs/design/mission-3-sketch.md`, and `docs/design/mission-3/storyboard.html`, to be opened in a browser.
 - **The pilot at sea** (T219). Starts when the user's playtest fixes are on `main`.
 
 ## For the interview
 
 Added to as the night goes on.
+
+### Mission 3 (twelve questions, worded for the interview in section 8 of `mission-3-sketch.md`)
+
+Look at the storyboard's first screen before answering. The three that decide the most:
+
+1. **The shape.** The night, the morning after, and one road of three (recommended); one night only; or all the way to Ireland.
+2. **Build the false lights first, by themselves, to learn whether they are fun?** Recommended: yes.
+3. **How dark may it be?** His own false signals may have put the *Séduisant* on the rock with 1,300 people, and nobody ever knows; and an Irishman in French uniform hangs if the captain writes him down as Irish. Recommended: both.
