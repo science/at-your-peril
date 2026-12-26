@@ -55,6 +55,18 @@ describe("hove to off the cove, and the stream carrying her from it", () => {
     expect(most).toBeLessThan(1.2 * NAUTICAL_MILE); // left to it, she would be two miles and more to leeward
   });
 
+  it("with the pilot aboard, he says how the tide will take her and the master what he does about it", () => {
+    const w = landingLevel(4, 29, "flood", { pilot: true }), v = ours(w);
+    Object.assign(v.ship, { x: -2200, y: 3600 });
+    Object.assign(w.reckoned!, { x: -2200, y: 3600 });
+    issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
+    arrived(w);
+    const said = run(w, 1.5 * HOUR), told = said.filter((e) => e.type === "WorksBack");
+    expect(told).toHaveLength(1);
+    expect(describeEvent(told[0]!, w)).toMatch(/^Master: We're set .*: I'll fill and work her up off the cove again/);
+    for (const e of said.filter((e) => e.type === "SetHoveTo")) expect(describeEvent(e, w)).toMatch(/She'll not lie here, Captain/);
+  });
+
   it("left hove to by the captain's own order, or given another, she is let be", () => {
     for (const spec of [{ kind: "heave-to" }, { kind: "steer", heading: 0 }] as const) {
       const w = offTheCove();
