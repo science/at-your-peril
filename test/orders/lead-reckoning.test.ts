@@ -6,12 +6,13 @@
  * her there on the chart, and says so.
  */
 import { describe, expect, it } from "vitest";
-import { pickupLevel } from "../../src/cli/landing-level.ts";
+import { landingLevel, pickupLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { beginReckoning, doubtOf, reckonedOf } from "../../src/orders/dead-reckoning.ts";
 import { chartBottom, chartSays, depthAt, tideHeight } from "../../src/coast/coast.ts";
 import { FATHOM, keepCast, LINE_FATHOMS } from "../../src/orders/lead.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { chartOf } from "../../src/orders/chart.ts";
 
 const error = (w: World) => { const s = ours(w).ship, r = reckonedOf(w); return Math.hypot(s.x - r.x, s.y - r.y); };
@@ -145,3 +146,22 @@ describe("a line of no-bottom casts is no line (21's pickup at seed 3, played on
   });
 });
 
+describe("the soundings looked for as far off as he doubts her place (the landing at seed 6)", () => {
+  // He was unsure of her by two miles and three quarters; the deep-sea lead gave thirty-one fathoms where he had her in sixteen.
+  // The nearest water with that depth was two miles and a little off, and he looked no farther than two: he said nothing, and stood on.
+  it("a deep-sea cast that fits no water within two miles, but some within his doubt, moves her there, and he says so", () => {
+    const w = pointsHidden(landingLevel(6)), v = ours(w), s = createSession(w, { autoPause: "off" });
+    w.officers.enabled = false;
+    execute(s, "heave to"); execute(s, "wait 6");
+    beginReckoning(w);
+    Object.assign(w.reckoned!, { x: v.ship.x + 0.98 * NAUTICAL_MILE, y: v.ship.y - 2.1 * NAUTICAL_MILE });
+    w.reckoned!.doubt = { t: w.t, base: 2.8 * NAUTICAL_MILE, run: 0, by: { kind: "start" } };
+    v.casts = [];
+    const was = error(w);
+    execute(s, "keep the lead going");
+    const said = [execute(s, "get a cast of the deep-sea lead"), ...Array.from({ length: 12 }, () => execute(s, "wait 1"))].flat().join("\n");
+    expect(said).toMatch(/By the deep-sea lead, \S+ fathoms/);
+    expect(said).toMatch(/I've moved her .+ on the chart/);
+    expect(error(w)).toBeLessThan(was - 0.5 * NAUTICAL_MILE);
+  });
+});

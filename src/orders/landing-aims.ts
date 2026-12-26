@@ -13,7 +13,7 @@ import { answerReminder, lastSeenLantern } from "./lanterns.ts";
 import { ours, type World } from "./world.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { eveningHour } from "../core/clock.ts";
-import { orderedPlace, type LevelStep } from "./level-orders.ts";
+import { makingFor, orderedPlace, type LevelStep } from "./level-orders.ts";
 
 /** Within this of the cove (m), by the reckoning, she is lying off it, as the orders ask: two miles. */
 const LYING_OFF = 2 * NAUTICAL_MILE;
@@ -49,7 +49,7 @@ export const LATE = 1500;
 
 /** What the first lieutenant makes of a light that is late (T218: anchored where it could not be seen, she waited for it all night). Null before that. */
 export function lateLight(world: World, from: number): string | null {
-  if (world.t < from + LATE || ours(world).order?.spec.kind === "make-for") return null;
+  if (world.t < from + LATE || makingFor(world)) return null;
   return world.tideSet?.along?.say ?? "we should have seen it by now if we lay where we think. Shall we stand in closer? (take us closer to the land)";
 }
 

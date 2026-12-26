@@ -175,6 +175,12 @@ export function stepForNext(world: World): string | null {
   return remind;
 }
 
+/** She is making for a place by the captain's order: and not by the master's own, working her back to where he keeps her (keep-off.ts). */
+export function makingFor(world: World): boolean {
+  const o = ours(world).order;
+  return o?.spec.kind === "make-for" && o.status === "active" && !world.keepOff;
+}
+
 /** Each step: the aim of the moment kept, and the reminder given when it is due. */
 export function stepLevelOrders(world: World): GameEvent[] {
   const lo = world.levelOrders;
@@ -183,7 +189,7 @@ export function stepLevelOrders(world: World): GameEvent[] {
   if (step.aim !== lo.aim) { lo.aim = step.aim; lo.quietSince = world.t; delete lo.remindedAt; delete lo.reminded; if (!BEFORE_THE_LIGHT.test(lo.aim)) delete lo.toward; }
   // Making for a place by the captain's order is not standing idle: the reminder waits until she is there.
   const making = ours(world).order;
-  if (making?.spec.kind === "make-for" && making.status === "active") lo.quietSince = world.t;
+  if (makingFor(world)) lo.quietSince = world.t;
   // Nor is steering for one himself: a course within two points of a place in the orders, by the master's reckoning.
   // Only a course the captain ordered: the steer order is done once she is steady on it, and the helm keeps the
   // course; the course she starts the level on is not his (the anchorage begins heading for the anchorage).
@@ -196,7 +202,7 @@ export function stepLevelOrders(world: World): GameEvent[] {
     if (steersFor(world, helm.heading)) { lo.quietSince = world.t; lo.toward = true; }
     else if (steersFor(world, helm.heading, CLOSING) && ours(world).ship.u >= CLOSING_WAY) lo.quietSince = world.t;
   }
-  if (making?.spec.kind === "make-for" && making.status === "active") lo.toward = true;
+  if (makingFor(world)) lo.toward = true;
   if (!step.remind) {
     // Lying off with nothing to remind him of: once there, the reminder comes at most once an hour.
     if (/^Lie off/.test(step.aim)) lo.toward = true;

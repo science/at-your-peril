@@ -109,6 +109,18 @@ describe("hove to off the cove, and the stream carrying her from it", () => {
     expect(describeEvent(said[0]!, w)).toMatch(/^Master: We're set .* to the \w+ward, sir: I'll fill and work her up off the cove again, and so keep her there\.$/);
   });
 
+  it("the light overdue while he works her back, the first lieutenant says so, and what to do: his own orders are not the captain's (the newcomer's landing, seed 6)", () => {
+    const w = offTheCove();
+    arrived(w);
+    for (const l of w.lanterns!) { l.x = 1e6; l.y = 1e6; } // a light she cannot see from here
+    w.t = w.lanterns![0]!.from; w.sky = undefined; ours(w).lights = "darkened";
+    let worked = false;
+    const said = run(w, 2 * HOUR, () => { worked ||= !!w.keepOff?.board; }).filter((e) => e.type === "LevelReminder");
+    expect(worked).toBe(true);
+    expect(said.length).toBeGreaterThan(0);
+    expect(said.map((e) => describeEvent(e, w)).join("\n")).toMatch(/No light yet from the shore, sir\..*we should have seen it by now if we lay where we think\..*Shall we .+\? \((?:take us closer to the land|make for .+)\)/);
+  });
+
   it("asked what he intends, he says he keeps her there", () => {
     const w = offTheCove();
     arrived(w);

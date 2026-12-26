@@ -502,6 +502,8 @@ const LINE_SPAN = 3 * CABLE;
 const LINE_EVERY = 120;
 /** The grid he tries it on (m). */
 const LINE_STEP = 2 * CABLE;
+/** He looks no farther than this from where he has her (m), whatever his doubt: beyond it, the work of the search is not worth it. */
+const LINE_REACH = 4 * NAUTICAL_MILE;
 /** Casts and chart agree where they differ by less than this on average (m); the reckoning is out by more than LINE_OUT. */
 const LINE_AGREE = 1.5 * FATHOM;
 const LINE_OUT = 3 * FATHOM;
@@ -566,7 +568,8 @@ function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number;
   // His reckoning agreeing with the casts, only a line that fixes her closer than he has her moves her.
   const out = score(0, 0) > LINE_OUT;
   if (!out && !isLine) return null;
-  const reach = Math.min(doubtOf(world), 2 * NAUTICAL_MILE), n = Math.ceil(reach / LINE_STEP);
+  // As far off as he doubts her place, and no nearer: at two miles, he found nowhere for a cast that two and a quarter would have placed, and stood on (the landing at seed 6).
+  const reach = Math.min(doubtOf(world), LINE_REACH), n = Math.ceil(reach / LINE_STEP);
   const agree: { dx: number; dy: number; s: number }[] = [];
   for (let i = -n; i <= n; i++) {
     for (let j = -n; j <= n; j++) {
