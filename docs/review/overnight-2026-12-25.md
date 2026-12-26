@@ -36,3 +36,32 @@ Look at the storyboard's first screen before answering. The three that decide th
 
 From the journals of the user's own five games on the coast: about 81 of some 100 minutes were played at about real time, with the rate put up to x20 or x100 for short stretches only. The page itself is not slow (60 frames a second on the host's card, night
 scenes of the landing and the raid). So the fault is in what happens, and in how time is passed. `docs/review/where-the-night-goes.md` follows the minutes, and `docs/design/the-cutter-game.md` has the other half.
+
+### The Jersey scenes, with the captain's own words (on `main`)
+
+Storyboards to open in a browser: `docs/review/storyboards/castle.html`, `passengers.html`, `council.html`. Jev read 208 invented lines: 91% right, and no wrong reading decided anything or cost money.
+
+1. **Should an insult cost good opinion?** It costs two steps with d'Auvergne when Jev is 80% sure of it. Recommended: keep it.
+2. **Renouf asks for twenty guineas beforehand,** so that having asked his price at the castle is worth something. Recommended: keep it.
+3. **Which larger idea first?** What Mr Ashby was told changing how the landing goes (recommended; the scene already records it); the gold to be got across the sand; Renouf's opinion of the captain mattering at sea; the ten people at Lamballe who would not be
+   glad to see the count; or d'Auvergne's good word paid off at the close.
+
+### The cutter game (`npm run cutter`, then http://localhost:5190/)
+
+Play "A swell after wind" two or three times, then "A heavy swell". No human being has played it yet, nor heard its sound. The design note is `docs/design/the-cutter-game.md`.
+
+1. **Is it fun?** Above all the wait outside the break: exciting or dull? Judge it on the second or third run, once you know what a set of seas does.
+2. **Does it go into mission 2?** Recommended: yes for the landing, if you wished to play it a second time; asked as the raid is, "take her in yourself, or leave it to Mr Lisle", and never forced. The pickup next.
+3. **Whose eyes?** Recommended: Mr Lisle's. A captain does not leave his ship on a hostile coast at night, and the boat can then be lost without ending the career.
+4. **What does losing the cutter cost?** Recommended: the boat, the night, and the people the sea took, by name; the mission goes on by another night if there is one.
+5. **How much is the player told?** Brand counts the seas aloud. Recommended: in full on the first night, and less as Mr Lisle has done it oftener.
+6. **The landing force by boat ("level 3").** Recommended: let how the boats come in decide how many men arrive, how wet, and whether they are expected; and no fight on foot in the first person.
+7. **The ship meanwhile:** a patrol lugger along the shore. A prototype is being built tonight, as a level by itself.
+
+### Mission 2's closing scenes, told again
+
+The narration of `src/exercise/service-close.ts` (Gorey and Mont Orgueil) and `gold-lost.ts` (the boat capsized) is written again by the narrator's guide: what the captain sees, in whole sentences, and no clever turn at the end of each. What people say and write is as it was. Three of them:
+
+- **Was:** "Mademoiselle Corlay says the boat was well handled, which from her is a good deal." **Is:** "Mademoiselle Corlay says that the boat was well handled, and that she has been in some that were not."
+- **Was:** "He sees you to the door himself, which is courtesy, and no more than courtesy." **Is:** "He sees you to the door himself, and wishes you a fair wind."
+- **Was:** "They have been a week ashore in France, and look it." **Is:** "They have spent a week ashore in France in the clothes that they landed in."

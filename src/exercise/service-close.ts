@@ -55,16 +55,16 @@ function farewells(c: Career): string[] {
   const w = weekDone(c), sv = c.service ?? {}, ship = c.ship.name, out: string[] = [];
   const count = regardOf(c, "kerhallec"), nephew = regardOf(c, "armand"), corlay = regardOf(c, "corlay");
   if (acquaintance(c, "kerhallec")) {
-    const berth = sv.berth === "cabin" ? " He slept a week in your cabin while you slept in a cot outside the door of it, and he says he will not forget it."
-      : sv.berth === "cable-tier" ? " He does not speak of the cable tier, and does not need to." : "";
+    const berth = sv.berth === "cabin" ? " He had your cabin on the way over, while you slept in a cot outside the door of it, and he says that he will not forget it."
+      : sv.berth === "cable-tier" ? " His good coat smells still of the cable tier, where you berthed him." : "";
     out.push(count >= 1 ? `The count takes your hand at the gangway and holds it. "You have brought an old man home twice, sir: once to France, and once out of it."${berth}`
-      : count < 0 ? `The count thanks you correctly, with a bow and no more.${berth}`
-      : `The count thanks you for his passage, and means it.${berth}`);
+      : count < 0 ? `The count makes you a correct bow, and thanks you for his passage.${berth}`
+      : `The count thanks you for his passage, and asks you to thank the boat's crew for him.${berth}`);
   }
-  if (sv.nephewKilled) out.push(`The count has his nephew's hat, which somebody picked up on the beach and brought to Lamballe. He does not say anything about the night of the 28th, and neither do you.`);
+  if (sv.nephewKilled) out.push(`The count has his nephew's hat, which somebody picked up on the beach and brought to him at Lamballe, and he carries it in his hand down to the boat.`);
   else if (acquaintance(c, "armand")) {
-    out.push(sv.nephew === "promised" ? (nephew >= 0 ? `The chevalier reminds you, half laughing, that you promised him a fight, and says he will hold you to the next one.` : `The chevalier reminds you that you promised him a fight, and does not laugh.`)
-      : sv.nephew === "refused" ? (nephew >= 0 || count >= 1 ? `The chevalier has forgiven you: his uncle has spoken to him. He shakes your hand like an officer.` : `The chevalier bows stiffly and says nothing.`)
+    out.push(sv.nephew === "promised" ? (nephew >= 0 ? `The chevalier reminds you, half laughing, that you promised him a fight, and says he will hold you to the next one.` : `The chevalier reminds you that you promised him a fight, and that he has not had it.`)
+      : sv.nephew === "refused" ? (nephew >= 0 || count >= 1 ? `The chevalier has been spoken to by his uncle, and shakes your hand like an officer.` : `The chevalier bows to you, and goes down into the boat before his uncle.`)
       : sv.nephew === "referred" ? `The chevalier shakes hands with you, and says that his uncle was right about the man at Lamballe, who would not open his door until he heard them both.`
       : sv.nephew === "put-off" ? `The chevalier reminds you that you were to see about the boats, and asks whether you have seen yet.`
       : `The chevalier thanks you for his passage.`);
@@ -73,13 +73,13 @@ function farewells(c: Career): string[] {
   else if (acquaintance(c, "le-moal")) {
     const named = w.officers.length ? `, and for ${list(w.officers.map((p) => p.name))}` : "";
     out.push(w.killed || w.officers.length
-      ? `The abbé asks the number of the men lost, and is told ${numberWords(w.killed || w.officers.length)}. He says he will say a mass for them${named}, and you believe him.`
-      : `The abbé thanks God, and you, that nobody was lost.`);
+      ? `The abbé asks how many men were lost, and when he is told ${numberWords(w.killed || w.officers.length)} he writes it in the back of his breviary, and says that he will say a mass for them${named}.`
+      : `The abbé thanks God, and then you, that nobody was lost.`);
   }
   if (acquaintance(c, "corlay")) {
     out.push(w.nights.length ? `Mademoiselle Corlay says she has been aground in a fishing boat often enough, but never before in a King's ship.`
       : corlay >= 1 ? `Mademoiselle Corlay asks after the men who pulled the boat that took her off, by name where she knows them, and says it was well handled.`
-      : `Mademoiselle Corlay says the boat was well handled, which from her is a good deal.`);
+      : `Mademoiselle Corlay says that the boat was well handled, and that she has been in some that were not.`);
   }
   if (acquaintance(c, "renouf")) out.push(owedRenouf(c) ? `Renouf is waiting at the cabin door before the anchor is down, for the twenty guineas that you promised him in this road. You count them out to him, and he says that you may have him again whenever you like.`
     : dealt(c, "pays") ? `Renouf wants a glass, and to know whether the ${ship} will want him again. He says nothing about the twenty guineas that you gave him, and is going up to the castle for the King's forty.`
@@ -106,22 +106,22 @@ export function serviceClose(c: Career): SceneScript {
     id: "service-close", place: "Gorey, Jersey, December 1796",
     beats: [
       { title: "Gorey roads", lines: paragraphs(
-          `The ${ship} comes to an anchor in Gorey roads under the castle in the grey of the morning, and a boat with no colours comes off for the passengers. They have been a week ashore in France, and look it.`,
+          `The ${ship} comes to an anchor in Gorey roads under the castle in the grey of the morning, and a boat with no colours comes off for the passengers. They have spent a week ashore in France in the clothes that they landed in.`,
           ...farewells(c)),
         question: "How do you part with them?",
         choices: [
           { label: "Go up to the castle with them yourself.",
-            reply: paragraphs(`You climb to Mont Orgueil with the count on your arm and Mademoiselle Corlay a step behind, carrying her own bag, as she would.`),
+            reply: paragraphs(`You climb to Mont Orgueil with the count upon your arm, and Mademoiselle Corlay comes a step behind with her own bag, which she will not let anybody carry.`),
             effects: [{ regard: "kerhallec", by: 1 }, { regard: "corlay", by: 1 }, ...lastSeen(c, "castle"), ...renouf] },
           { label: "See them over the side, and stay with your ship.",
-            reply: paragraphs(`You see them into the boat and go below. ${first} has the ship cleaned and the people fed before the castle sends for you, and says nothing, which is his way of saying a good deal.`),
+            reply: paragraphs(`You see them into the boat and go below. By the time the castle sends for you ${first} has had the decks washed and the people fed, and is waiting for you at the gangway in his best coat.`),
             effects: [{ regard: "first-lieutenant", by: 1 }, ...lastSeen(c, "ship"), ...renouf] },
           { label: "Ask Mademoiselle Corlay whether she will cross again.",
-            reply: paragraphs(`"If I am asked," she says. "And if it is the ${ship}." She goes down into the boat without help.`),
+            reply: paragraphs(`"If I am asked," she says. "And if it is the ${ship}." She goes down into the boat without waiting for a hand.`),
             effects: [{ regard: "corlay", by: 1 }, { ledger: { who: "corlay", kind: "owes-him", cause: "you carried her over to the Breton coast and brought her off again" } }, ...lastSeen(c, "again"), ...renouf] },
         ] },
       { title: "Mont Orgueil", lines: paragraphs(
-          `Captain d'Auvergne receives you in the same room high in the castle, with the same chart on the table and a good many more pencil marks on it.`,
+          `Captain d'Auvergne receives you in the same room at the top of the castle, with the same chart on the table and a good many more pencil marks on it.`,
           dauvergneHears(c)),
         question: "What do you tell him of the week?",
         choices: [
@@ -177,11 +177,11 @@ export function carrowAnswer(c: Career): SceneScript {
             reply: paragraphs(pleased ? `You put it away with your commission, and do not read it again more than twice.` : `You put it away with your commission, at the bottom.`),
             effects: [{ letter }] },
           { label: "Answer Sir Edmund at once with your thanks, and keep his letter.",
-            reply: paragraphs(pleased ? `You write him a short letter, for Sir Edmund likes a short letter.` : `You write him a short letter. It does not make the week any longer.`),
+            reply: paragraphs(pleased ? `You write him a short letter, for Sir Edmund likes a short letter.` : `You write him a short letter, for you have little to add to what he knows.`),
             effects: [{ letter }, { regard: "carrow", by: pleased ? 1 : 0 }] },
           // The user (T233): to answer him and to leave nothing on paper are both right, and one does not shut out the other.
           { label: "Answer Sir Edmund at once with your thanks, tell him that his letter is burned, and burn it.",
-            reply: paragraphs(`You write him a short letter, and put his own into the stove in the cabin before the ink is dry on yours. You find that you remember most of it.`),
+            reply: paragraphs(`You write him a short letter, and when it is sealed you put his own into the cabin stove and see it burn.`),
             effects: [{ regard: "carrow", by: pleased ? 1 : 0 }, { regard: "dauvergne", by: 1 }] },
         ] },
       ...comesBack(c, "carrow-answer"),

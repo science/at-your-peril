@@ -91,7 +91,7 @@ describe("the career through the landing's nights (T170)", () => {
     const g = openCareer(store);
     const scene = flowLine(g.flow, "2").lines.join(" ");
     expect(scene).toMatch(/THE MORNING AFTER/);
-    expect(scene).toMatch(/there is no landing without the money/);
+    expect(scene).toMatch(/there can be no landing without the money/);
     expect(store.load()!.missions[SERVICE]!.outcome).toBe("failed");
 
     store.save(landingEnded(atLanding(29), "not-landed", 3, null));

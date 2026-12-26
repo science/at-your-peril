@@ -28,17 +28,17 @@ function passengersAboard(c: Career): string[] {
   const sv = c.service ?? {}, out: string[] = [];
   const count = regardOf(c, "kerhallec"), nephew = regardOf(c, "armand"), corlay = regardOf(c, "corlay");
   if (acquaintance(c, "kerhallec")) out.push(count >= 1
-    ? `The count is the first to speak to you. He has lost his hat and most of his voice, and he is very calm. "It was the sea, sir, and the sea does not ask anybody's leave. You got us out of it. I shall say so."`
+    ? `The count comes to you before the others, without his hat and with hardly any voice left, and very calm. "It was the sea, sir, and the sea does not ask anybody's leave. You got us out of it. I shall say so."`
     : count < 0
-      ? `The count sits wrapped in a boat cloak by the companion and does not look up when you come on deck. When he speaks, it is to the abbé, in French, and not about the sea.`
-      : `The count thanks you, gravely, for his life. He does not speak of anything else, and you understand that he is not going to.`);
+      ? `The count sits by the companion in a boat cloak, and does not look up when you come on deck, though he talks in French to the others the whole time that you are there.`
+      : `The count thanks you gravely for his life, and asks to be excused, and goes below to change his clothes.`);
   if (acquaintance(c, "armand")) out.push(sv.nephew === "promised" || nephew >= 1
-    ? `The chevalier is furious, and not with you: with the surf, with the boat, with the five years. He wants to go in again tonight, money or no money, and has to be told twice by his uncle that he will not.`
-    : `The chevalier is furious, and lets you see that it is with you. "A boat of the King's navy," he says, to nobody in particular, "and it could not land four people on a beach."`);
-  if (acquaintance(c, "le-moal")) out.push(`The Abbé Le Moal has said his office, wet through, in the lee of the boat on the booms, and asks the steward for nothing but a dry stock. He has seen worse things go to the bottom.`);
+    ? `The chevalier is furious with the surf, and with the boat, and with the five years that he has waited. He wants to go in again tonight, with the money or without it, and his uncle has to tell him twice that he will not.`
+    : `The chevalier is furious with you, and takes care that you shall hear it. "A boat of the King's navy," he says to his uncle, in English, "and it could not land four people on a beach."`);
+  if (acquaintance(c, "le-moal")) out.push(`The Abbé Le Moal has said his office in the lee of the boats on the booms, wet through as he was, and when the steward asks what he will take he asks for a dry stock.`);
   if (acquaintance(c, "corlay")) out.push(corlay >= 1
-    ? `Mademoiselle Corlay finds you at the taffrail. "You must not think it was nothing, Captain. There were men in Lamballe to be paid on Thursday, and they will not be. They have been paid in promises before, and the last time two of them went to the Republic with what they knew." She says it as a plain fact, and goes below.`
-    : `Mademoiselle Corlay says what the rest of them will not. The money was for men in Lamballe and Saint-Brieuc who were to be paid this week, and for the help the count came to buy. Without it, the count and his nephew are two more émigrés with letters, and the people who would have come down to the cove for gold will not come down for letters. "Land us now," she says, "and you land us to be taken."`);
+    ? `Mademoiselle Corlay finds you at the taffrail. "You must not think it was nothing, Captain. There were men in Lamballe to be paid on Thursday, and they will not be. They have been paid in promises before, and the last time two of them went to the Republic with what they knew." Then she goes below to see what can be dried.`
+    : `Mademoiselle Corlay tells you what the rest of them have not. The money was to pay men in Lamballe and Saint-Brieuc this week, and to buy the help that the count came for, and the people who would have come down to the cove for gold will not come down for letters. "Land us now," she says, "and you land us to be taken."`);
   return out;
 }
 
@@ -65,26 +65,26 @@ export function goldLost(c: Career): SceneScript {
     id: "gold-lost", place: "Off the Breton coast, and Gorey, the end of November 1796",
     beats: [
       { title: "The morning after", lines: paragraphs(
-          `The ${ship} lies hove to out of sight of the land in the grey of the morning, the cutter in again on the booms with half her gear lost and her people asleep where they dropped. The passengers are aboard again. The gold is at the bottom of the cove, in four fathoms and a heavy surf, and nobody will go down for it.`,
+          `The ${ship} lies hove to out of sight of the land in the grey of the morning, with the cutter in again on the booms, half her gear gone, and her crew asleep on the deck beside her. The passengers are aboard again. The gold lies at the bottom of the cove in four fathoms, under such a surf that no man could go down for it and live.`,
           ...passengersAboard(c),
-          `By the forenoon it is settled among them, as it was always going to be: there is no landing without the money. The friends ashore need it to pay their people and to buy the help the count came to rally; without it the passengers have nothing to work with, and putting them on the beach would risk their lives for nothing.`),
+          `By the forenoon they have settled it among them that there can be no landing without the money, for their friends ashore have people to pay with it and help to buy, and they would be risking their lives upon that beach for nothing.`),
         question: "What do you say to them?",
         choices: [
           { label: "That the boat was yours and the night was yours, and so is the fault.",
-            reply: paragraphs(`The count bows. "That is handsomely said, sir, and it will be repeated." Mademoiselle Corlay looks at you a moment longer than she needs to.`),
+            reply: paragraphs(`The count bows. "That is handsomely said, sir, and it will be repeated." Mademoiselle Corlay, beside him, nods.`),
             effects: [{ regard: "kerhallec", by: 1 }, { regard: "corlay", by: 1 }] },
           { label: "That the surf was beyond any boat, and nobody could have landed them.",
-            reply: paragraphs(`Nobody contradicts you. The chevalier says, in French, that the smugglers land on that beach every week of the winter, and his uncle tells him to be quiet.`),
+            reply: paragraphs(`The chevalier says in French that the smugglers land on that beach every week of the winter, and his uncle tells him to be quiet.`),
             effects: [{ regard: "armand", by: -1 }] },
           { label: "Nothing: you see them below, and give the course for Jersey.",
-            reply: paragraphs(`They go below. The abbé thanks you for the dry stock.`),
+            reply: paragraphs(`They go below, and the abbé thanks you for the dry stock as he passes.`),
             effects: [] },
         ] },
       { title: `${first ? capital(ashby) : "Your first lieutenant"}`, lines: paragraphs(
-          `In the afternoon watch ${ashby} comes aft and stands by you a while before he speaks. He says that ${first?.french === "fluent" ? "he" : frenchSpeaker(c)?.short ?? "her officer"} took the cutter in stern first as he was told, that she broached on the second sea, and that he got every soul out of her and every soul back aboard, the passengers first. He says it quietly, and only once.`,
-          `"I'd not want it thought the boat was badly handled, sir. It was the night." He does not say whose choice of night it was, and he does not need to.`) },
+          `In the afternoon watch ${ashby} comes aft, and stands by you a while before he tells you that ${first?.french === "fluent" ? "he" : frenchSpeaker(c)?.short ?? "her officer"} took the cutter in stern first as he was told, that she broached on the second sea, and that every soul was got out of her and back aboard, the passengers first.`,
+          `"I'd not want it thought the boat was badly handled, sir. It was the night." You gave the order to go in that night, as he very well knows.`) },
       { title: "Mont Orgueil", lines: paragraphs(
-          `Captain d'Auvergne receives you in the same room high in the castle, with the same chart on the table. He has already had the passengers' account; he lets you give yours to the end without a word.`,
+          `Captain d'Auvergne receives you in the same room at the top of the castle, with the same chart on the table. He has had the passengers' account already, but he hears yours to the end without a word.`,
           plain ? `"I asked you to go on the 28th, ${surname}, and you went. I am not going to pretend I did not." He looks at the chart. "But it was the only thing I asked you to bring them, and it is at the bottom of the cove."`
             : `"I gave you three nights, ${surname}." He does not raise his voice. "My friends will be a winter finding that money again, if they find it at all, and some of them will not wait. I shall write to Sir Edmund myself."`),
         question: "What do you say to him?",
@@ -93,23 +93,23 @@ export function goldLost(c: Career): SceneScript {
             reply: paragraphs(`"Yes," he says. "It is, and you will." Then, after a moment: "Thank you for bringing them back alive. I shall not forget that either."`),
             effects: [{ regard: "dauvergne", by: 1 }] },
           { label: "Ask him for another chance, when the money is found.",
-            reply: paragraphs(`"When the money is found, I shall find a ship to carry it." He does not say which.`),
+            reply: paragraphs(`"When the money is found, I shall find a ship to carry it," he says, and rings for the corporal to light you down.`),
             effects: [{ regard: "dauvergne", by: -1 }] },
           { label: "Nothing more: you take your leave.",
-            reply: paragraphs(`He sees you to the door himself, which is courtesy, and no more than courtesy.`),
+            reply: paragraphs(`He sees you to the door himself, and wishes you a fair wind.`),
             effects: [] },
         ] },
       { title: "Sir Edmund's letter", lines: paragraphs(
           `Captain d'Auvergne has written to Sir Edmund, as he said that he would, and a week later a packet comes for you from Plymouth, with one sheet in it in the admiral's own hand:`,
           ...letter.lines,
-          `There is nothing in the Gazette, and there will be nothing. The service will know, in the way the service knows things.`),
+          `The Gazette, when it reaches you, has nothing of the matter.`),
         question: "What do you do with it?",
         choices: [
           { label: "Keep it in your desk.",
-            reply: paragraphs(`It goes in the desk with your commission, and you do not take it out again.`),
+            reply: paragraphs(`You lock it in your desk with your commission.`),
             effects: [{ letter }] },
           { label: "Burn it, since he would have nothing of it known.",
-            reply: paragraphs(`It goes into the cabin stove. You find that you remember all of it.`),
+            reply: paragraphs(`You put it into the cabin stove, and hold the door open until it has burned through.`),
             effects: [{ regard: "carrow", by: 1 }] },
         ] },
       ...comesBack(c, "gold-lost"),

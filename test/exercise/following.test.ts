@@ -56,7 +56,7 @@ describe("his going, in November", () => {
   it("chosen, the dockyard and Jersey have the men who are aboard, and the one who speaks French is still found", () => {
     for (const n of [0, 1]) {
       const g0 = before(), g = applyEffects(g0, going(g0)!.choices![n]!.effects, "letters", { kind: "choice" }), lost = SCENES["gold-lost"](g).beats.flatMap((b) => b.lines).join(" ");
-      expect(lost).toMatch(n ? /He says that Mr Lisle took the cutter in/ : /He says that he took the cutter in/);
+      expect(lost).toMatch(n ? /before he tells you that Mr Lisle took the cutter in/ : /before he tells you that he took the cutter in/);
       const c0 = before(), c = applyEffects(c0, going(c0)!.choices![n]!.effects, "letters", { kind: "choice" }); expect(faultsIn(c)).toEqual([]);
       const told = [JSON.stringify(SCENES.dockyard(c)), ...["castle", "passengers", "council"].map((b) => JSON.stringify(howCome(BOOKS[b]!, c).names))].join("\n");
       expect(told).not.toMatch(/Ashby/); expect(told).toContain(personIn(c, "first-lieutenant")!.short);
