@@ -11,6 +11,7 @@ import { partyMen, partyOf } from "../../src/orders/parties.ts";
 import { sweepsMen, sweepsOut } from "../../src/orders/sweeps.ts";
 import { reachOf } from "../../src/orders/tactics.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { keptGame } from "../support/kept.ts";
 
 /** What was said, without who said it (the first command names its officers). */
 const words = (lines: string[]) => lines.map((l) => l.replace(/^[^:]*: /, ""));
@@ -118,6 +119,12 @@ describe("the sweeps, ordered on deck", () => {
   });
 });
 
+/** Fifty-five minutes at the sweeps, by the normal auto-pause: played once, and the two tests of the men tiring go on from there. */
+const nearlyTired = keptGame(() => createSession(calm(), { autoPause: "normal" }), (s) => {
+  execute(s, "out sweeps");
+  while (s.clock.world.t - ours(s.clock.world).sweeps!.fresh < 55 * 60) expect(execute(s, "wait 1").join("\n")).not.toContain("tiring");
+});
+
 describe("the officers offer the sweeps when they matter (S6)", () => {
   it("becalmed with no way on, the master asks to get the sweeps out; yes gets them out", () => {
     const w = calm(), s = createSession(w, { autoPause: "normal" });
@@ -151,8 +158,7 @@ describe("the officers offer the sweeps when they matter (S6)", () => {
   });
 
   it("the men tiring, he asks to relieve them though the sail is changed every minute", () => {
-    const w = calm(), s = createSession(w, { autoPause: "normal" });
-    execute(s, "out sweeps");
+    const { s } = nearlyTired(), w = s.clock.world;
     while (w.t - ours(w).sweeps!.fresh < 58 * 60) execute(s, "wait 1");
     let said = "";
     for (let i = 0; i < 12 && !said.includes("tiring"); i++) {
@@ -163,9 +169,8 @@ describe("the officers offer the sweeps when they matter (S6)", () => {
   });
 
   it("after an hour at the sweeps, the first lieutenant asks to relieve the men; yes sends fresh hands", () => {
-    const w = calm(), s = createSession(w, { autoPause: "normal" });
-    execute(s, "out sweeps");
-    expect(waitFor(s, "tiring", 75)).toContain("The men at the sweeps are tiring, sir. Shall I relieve them with fresh hands?");
+    const { s } = nearlyTired(), w = s.clock.world;
+    expect(waitFor(s, "tiring", 20)).toContain("The men at the sweeps are tiring, sir. Shall I relieve them with fresh hands?");
     expect(words(execute(s, "yes")).join(" ")).toContain("Fresh hands to the sweeps, aye aye, sir.");
     expect(w.t - ours(w).sweeps!.fresh).toBeLessThan(1);
   });

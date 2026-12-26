@@ -159,7 +159,7 @@ function castsBeside(casts: readonly Cast[] | undefined, reckoned: boolean, o: {
     return along >= from - wide && along <= to + wide && Math.abs(dx * ny - dy * ex) <= wide;
   });
 }
-const NO_CASTS: readonly Cast[] = [];
+const NO_CASTS: readonly Cast[] = Object.freeze([]);
 
 /** He warns this long before she would reach the shoal, or at once if nearer (s). */
 const WARN_AHEAD = 120;

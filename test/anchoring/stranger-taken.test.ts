@@ -8,9 +8,11 @@ import { execute } from "../../src/cli/session.ts";
 import { stepConvoy } from "../../src/orders/convoy.ts";
 import { colours } from "../../src/orders/colours.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
-import { anchored, down, fromKept, her, HOUR, keptAt, until } from "./stranger-support.ts";
+import { anchoredOnce, down, fromKept, her, HOUR, keptAt, until } from "./stranger-support.ts";
 import { CABLE } from "../../src/core/units.ts";
 
+/** The Pelican brought up in the cove, played once from 08:00: three tests go on from there. */
+const anchored = anchoredOnce();
 const stateOf = (s: ReturnType<typeof anchored>["s"]) => s.clock.world.convoy?.vessels.find((x) => x.id === "stranger")?.state;
 
 /** A gun of ours fired at her, and its shot fallen close aboard her. */

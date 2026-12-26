@@ -178,7 +178,7 @@ function gridDepth(coast: Coast, p: Pt): number {
 }
 
 const BUCKET = 200;
-const NONE: readonly Danger[] = [];
+const NONE: readonly Danger[] = Object.freeze([]);
 const buckets = new WeakMap<Coast, Map<number, Danger[]>>();
 
 /**

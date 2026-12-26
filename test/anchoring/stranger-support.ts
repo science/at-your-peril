@@ -7,6 +7,7 @@ import { keepSession, restoreSession } from "../../src/cli/keep.ts";
 import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import type { Vessel } from "../../src/orders/world.ts";
+import { keptGame } from "../support/kept.ts";
 
 export const HOUR = 3600;
 
@@ -24,15 +25,31 @@ export const down = (v: Vessel) => tackleOf(v).filter((a) => a.where === "down")
 
 /** The Pelican brought up in nine fathoms in the cove, as the demo does it, with the colours named hoisted. */
 export function anchored(colours?: string): { s: Session; log: string[] } {
-  const s = createSession(anchorageLevel(SEED), { scenario: "anchorage", seed: SEED, autoPause: "off" });
+  const s = atEight(), log = bringUp(s);
+  if (colours) log.push(...execute(s, colours));
+  return { s, log };
+}
+
+/** `anchored`, the bringing up played once and each call given its own copy: made in the test file that shares it. */
+export function anchoredOnce(): typeof anchored {
+  const kept = keptGame(atEight, bringUp);
+  return (colours) => {
+    const { s, played } = kept(), log = [...played];
+    if (colours) log.push(...execute(s, colours));
+    return { s, log };
+  };
+}
+
+const atEight = (): Session => createSession(anchorageLevel(SEED), { scenario: "anchorage", seed: SEED, autoPause: "off" });
+
+function bringUp(s: Session): string[] {
   const log: string[] = [];
   for (let i = 0; i < 5 && !log.some((l) => /Shall I have them bent\?/.test(l)); i++) log.push(...execute(s, "wait 1"));
   log.push(...execute(s, "yes"), ...execute(s, "anchor in nine fathoms"), ...execute(s, "wait 30"));
   // Riding out the gale as the demo does: veered to the long service, and the small bower let go.
   log.push(...execute(s, "veer to the long service"), ...execute(s, "wait 10"), ...execute(s, "let go the small bower"), ...execute(s, "wait 10"));
   if (down(me(s)).length !== 2) throw new Error(`not anchored:\n${log.slice(-20).join("\n")}`);
-  if (colours) log.push(...execute(s, colours));
-  return { s, log };
+  return log;
 }
 
 /** Run the game on to the clock time (s since 08:00), a quarter hour at a time, until `done` or the level is over. */
@@ -57,7 +74,7 @@ export function keptAt(s: Session): Buffer {
 
 /** A fresh session of the anchorage, set to a kept game. */
 export function fromKept(kept: Buffer): Session {
-  const s = createSession(anchorageLevel(SEED), { scenario: "anchorage", seed: SEED, autoPause: "off" });
+  const s = atEight();
   restoreSession(s, kept);
   return s;
 }

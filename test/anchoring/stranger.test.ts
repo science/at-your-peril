@@ -13,8 +13,11 @@ import { bearingTo } from "../../src/core/relative.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { stepWorld } from "../../src/orders/world.ts";
-import { anchored, apart, down, her, HOUR, me, until } from "./stranger-support.ts";
+import { anchoredOnce, apart, down, her, HOUR, me, until } from "./stranger-support.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
+
+/** The Pelican brought up in the cove, played once from 08:00: three tests go on from there. */
+const anchored = anchoredOnce();
 
 describe("the anchorage's stranger (Decided here 19)", () => {
   // The game played once to the moment she lies at anchor in the cove, kept, and each test that goes on from there
