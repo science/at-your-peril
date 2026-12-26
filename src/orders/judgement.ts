@@ -23,7 +23,7 @@ import { norm180, POINT } from "../core/angles.ts";
 import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { presetArea, presetNames, presetPlan } from "../ship/ship.ts";
 import type { ShipClass } from "../ship/types.ts";
-import { measurePlan, tabledLadder, tabledPlan } from "../trials/sail-table.ts";
+import { calmPlan, measurePlan, tabledLadder, tabledPlan } from "../trials/sail-table.ts";
 import { BEAUFORT, beaufortForce } from "../weather/beaufort.ts";
 import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
@@ -144,7 +144,7 @@ export function judgeSail(
 
   const plans = allowed
     .map((preset): PlanResult => {
-      const [speedKn, maxStress] = tabledPlan(cls, preset, force, twa) ?? measurePlan(cls, preset, twa, designKn);
+      const [speedKn, maxStress] = (force === 0 ? calmPlan(cls, preset, twa) : tabledPlan(cls, preset, force, twa)) ?? measurePlan(cls, preset, twa, designKn);
       return { preset, speedKn, maxStress, area: presetArea(cls, preset) };
     })
     .sort((a, b) => a.area - b.area);

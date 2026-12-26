@@ -33,6 +33,7 @@ import { SHIP_CLASSES } from "../ship/classes/index.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { BEAUFORT } from "../weather/beaufort.ts";
 import { measureSettled, measureSteady } from "./sea-trials.ts";
+import { CALM_TABLES } from "./sail-tables/calm.ts";
 import { SAIL_TABLES } from "./sail-tables/index.ts";
 import { decodeLadder, encodeLadder, measureStates, pickLadder, spillCombos, type LadderCell, type Spilled } from "./spill.ts";
 
@@ -52,6 +53,14 @@ export interface SailTable {
    */
   ladders: string[][][];
 }
+
+/**
+ * Every plan in force 0, on each point of sail: plans[twa index][preset index] = [speed kn, max stress]. Kept apart from
+ * the table and to the last figure, not to the third place: until 2026-12-25 the game sailed these trials itself, each
+ * time a becalmed ship's head swung half a point, and stood still for two to six seconds while it did. So the master's
+ * judgement in a calm is to the bit what it was. Read by `judgeSail` alone (`calmPlan`).
+ */
+export interface CalmTable { fingerprint: string; presets: string[]; twas: number[]; plans: [number, number][][] }
 
 /** Seconds of steady sailing per plan measured: enough for her speed to settle. */
 export const TRIAL_SECONDS = 300;
@@ -125,6 +134,13 @@ export function tabledPlan(cls: ShipClass, preset: string, force: number, twa: n
   return t.cells[f]![a]![p]!;
 }
 
+/** The plan in a flat calm (force 0) on this point of sail, as `measurePlan` gives it, if it is tabled for the class as she is. */
+export function calmPlan(cls: ShipClass, preset: string, twa: number): [number, number] | null {
+  const t = CALM_TABLES[cls.id];
+  if (!t || t.fingerprint !== currentFingerprint(cls)) return null;
+  return t.plans[t.twas.indexOf(twa)]?.[t.presets.indexOf(preset)] ?? null;
+}
+
 /**
  * The plan's ladder of spilled sails at the top of this force on this point of sail, fastest first
  * (every sail drawing), if there is a current table with one. Null otherwise.
@@ -167,8 +183,9 @@ export function cellTasks(cls: ShipClass, forces: readonly number[] = TABLE_FORC
   return forces.flatMap((force, f) => twas.map((twa, a) => ({ f, a, force, twa })));
 }
 
-/** One task's cells: every plan's speed and strain, as the table keeps them. */
+/** One task's cells: every plan's speed and strain, as the table keeps them; in force 0, as `measurePlan` gives them. */
 export function measureCellTask(cls: ShipClass, k: CellTask): [number, number][] {
+  if (k.force === 0) return Object.keys(cls.presets).map((p) => measurePlan(cls, p, k.twa, BEAUFORT[0]!.maxKn));
   return Object.keys(cls.presets).map((p) => quickPlan(cls, p, k.twa, BEAUFORT[k.force]!.maxKn).map(r3) as [number, number]);
 }
 
@@ -198,6 +215,13 @@ async function generateSailTableShared(cls: ShipClass, jobs: number, log: (s: st
     if (++done % 50 === 0 || done === tasks.length) log(`${cls.id}: ${done} of ${tasks.length} rows of the table of plans`);
   });
   return t;
+}
+
+/** A class's plans in a flat calm, the points of sail shared among `jobs` processes. */
+async function generateCalm(cls: ShipClass, jobs: number): Promise<CalmTable> {
+  const plans: [number, number][][] = [], tasks = cellTasks(cls, [0]);
+  await shareAmong(cls, "cell", tasks, jobs, (i, cells) => { plans[tasks[i]!.a] = cells as [number, number][]; });
+  return { fingerprint: classFingerprint(cls), presets: Object.keys(cls.presets), twas: TABLE_TWAS, plans };
 }
 
 /** The light airs, forces 1 and 2: where a plan is measured by the long trial (`trialFor`). */
@@ -296,6 +320,19 @@ function writeTable(t: SailTable, folder?: string): string {
   return file.pathname;
 }
 
+/** Write the calm's tables, every class's in one file. */
+function writeCalm(tables: Record<string, CalmTable>): void {
+  writeFileSync(new URL("./sail-tables/calm.ts", import.meta.url), [
+    "/** Every plan in a flat calm, by class id (src/trials/sail-table.ts writes this file: do not edit). */",
+    'import type { CalmTable } from "../sail-table.ts";',
+    "",
+    "export const CALM_TABLES: Record<string, CalmTable> = {",
+    ...Object.keys(tables).sort().map((id) => `  ${JSON.stringify(id)}: ${JSON.stringify(tables[id])},`),
+    "};",
+    "",
+  ].join("\n"));
+}
+
 /** The list of tables, one import a class, so that a class newly given a table is found. */
 function writeIndex(ids: string[]): void {
   const name = (id: string) => `${id.toUpperCase().replace(/[^A-Z0-9]/g, "_")}_TABLE`;
@@ -321,6 +358,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const args = process.argv.slice(2);
     const light = args.includes("--light");
     if (light) args.splice(args.indexOf("--light"), 1);
+    // The flat calm alone (force 0); a whole table or the light airs made again make it too.
+    const calm = args.includes("--calm");
+    if (calm) args.splice(args.indexOf("--calm"), 1);
     const out = args.includes("--out") ? args.splice(args.indexOf("--out"), 2)[1] : undefined;
     const named = args;
     const classes = SHIP_CLASSES.filter((c) => !named.length || named.includes(c.id));
@@ -329,10 +369,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // of plans and then the ladders. It takes as many workers as the machine has room for just now, up to
     // SAIL_TABLE_JOBS or all the processors but one, and as background work, which leaves room for the suite.
     const most = Math.max(1, Number(process.env.SAIL_TABLE_JOBS) || availableParallelism() - 1);
-    const label = `sail tables (${classes.map((c) => c.id).join(", ")}${light ? ", the light airs" : ""})`;
+    const label = `sail tables (${classes.map((c) => c.id).join(", ")}${light ? ", the light airs" : calm ? ", the calm" : ""})`;
     await throughGate({ mb: 400, cores: 0, workers: [1, most], mbEach: WORKER_MB, background: true, label });
     const jobs = grantedWorkers(most);
+    const calms = { ...CALM_TABLES };
     for (const cls of classes) {
+      if (!out) calms[cls.id] = await generateCalm(cls, jobs);
+      if (calm) continue;
       const began = Date.now();
       // Of a stale table the light airs alone cannot be made again: say so before the work, not after.
       if (light) lightAirsAgain(cls, SAIL_TABLES[cls.id]!, SAIL_TABLES[cls.id]!);
@@ -342,6 +385,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       console.log(`wrote ${writeTable(t, out)} in ${Math.round((Date.now() - began) / 1000)} s on ${jobs} worker${jobs === 1 ? "" : "s"}`);
     }
     // Every class that has a table file, the ones just written included.
-    if (!out) writeIndex([...new Set([...Object.keys(SAIL_TABLES), ...classes.map((c) => c.id)])].sort());
+    if (!out) writeCalm(calms);
+    if (!out && !calm) writeIndex([...new Set([...Object.keys(SAIL_TABLES), ...classes.map((c) => c.id)])].sort());
   }
 }

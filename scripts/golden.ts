@@ -9,7 +9,7 @@
  *   ./scripts/test.sh golden check    play them again; fail and say where a scenario differs
  *   ./scripts/test.sh golden          only print the hashes
  *
- * Beside the scenarios, two whole nights on the coast are played to their end (PLAYED below).
+ * Beside the scenarios, two whole nights on the coast are played to their end, and the first command in a flat calm (PLAYED below).
  * Scenario names after the mode play only those; `-v` prints every line; `--no-names` prints the officers by
  * their posts alone, as before they were named (T49), so a baseline saved before then checks the rest. The baseline
  * (`.golden/baseline.json`, gitignored) belongs to the checkout it was saved in. A hash that
@@ -23,6 +23,7 @@ import { SCENARIOS } from "../src/cli/scenarios.ts";
 import { createSession, execute } from "../src/cli/session.ts";
 import { snapshot } from "../src/inspect/frame.ts";
 import { perceive } from "../src/present/view.ts";
+import { flatCalm } from "../src/weather/wind.ts";
 import { doAsTold } from "./plain-captain.ts";
 
 /** One scenario played through: where the clock ended, the hash, and every line typed and printed. */
@@ -48,11 +49,14 @@ const SCRIPTS: Record<string, string[]> = {
 /**
  * Whole nights on the coast, beside the scenarios: the landing and the pickup played to their end by a captain who does
  * as his officers tell him (plain-captain.ts). The fixed orders above leave the master's pilotage, the lead, the boats
- * and the lantern mostly unplayed; these use all of them.
+ * and the lantern mostly unplayed; these use all of them. And a scenario in a flat calm, by orders of its own: under
+ * sweeps, where the master judges his sail by the calm's table (trials/sail-table.ts).
  */
-export const PLAYED: Record<string, { scenario: string; seed: number; night?: number }> = {
+export const PLAYED: Record<string, { scenario: string; seed: number; night?: number; calm?: string[] }> = {
   "landing-played": { scenario: "landing", seed: 1, night: 29 },
   "pickup-played": { scenario: "pickup", seed: 2 },
+  "first-command-calm": { scenario: "first-command", seed: 1, calm: ["make sail plain sail", "wait 10", "out sweeps", "wait 10", "steer W", "wait 5",
+    "steer SE", "wait 5", "make two knots", "wait 5", "beat to quarters", "wait 5", "close the Vigilante", "wait 20", "in sweeps", "wait 5", "status", "sails"] },
 };
 
 /** The frame is hashed on every twentieth half-second step, and on any step with an event. */
@@ -67,6 +71,7 @@ export function goldenRun(name: string, seed = 1, o: { names?: boolean; hash?: b
   if (!scenario) throw new Error(`No scenario "${name}". There are: ${[...Object.keys(SCENARIOS), ...Object.keys(PLAYED)].join(", ")}.`);
   if (played) seed = played.seed;
   const session = createSession(scenario.create(seed, { par: false, ...(played?.night ? { night: played.night } : {}) }), { scenario: played?.scenario ?? name, seed, ...(played?.night ? { night: played.night } : {}) });
+  if (played?.calm) flatCalm(session.clock.world);
   if (o.names === false) session.naming = null;
   const hash = createHash("sha1");
   // The frames hashed: what the golden check compares, and the costliest part of a run; a test of the printed lines alone leaves it out.
@@ -85,8 +90,8 @@ export function goldenRun(name: string, seed = 1, o: { names?: boolean; hash?: b
   };
   // A question from an officer would stop every wait after it: answer no, and go on.
   const answer = (printed: string[]): void => { if (printed.some((x) => x.startsWith("⚑") && x.includes("yes; no"))) type("no"); };
-  if (played) doAsTold(session, (line) => type(line).join("\n"));
-  else for (const line of SCRIPTS[name] ?? [...TRIAL, ...COMMON]) {
+  if (played && !played.calm) doAsTold(session, (line) => type(line).join("\n"));
+  else for (const line of played?.calm ?? SCRIPTS[name] ?? [...TRIAL, ...COMMON]) {
     const minutes = /^wait (\d+)$/.exec(line);
     if (!minutes) { answer(type(line)); continue; }
     // A wait is cut short by every report that stops the clock: wait again until the time is served.

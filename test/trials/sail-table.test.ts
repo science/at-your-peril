@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { BEAUFORT } from "../../src/weather/beaufort.ts";
-import { besideCells, classFingerprint, measurePlan, quickPlan, tabledLadder, tabledPlan, trialFor, wantsLadder, LIGHT_SECONDS, TRIAL_SECONDS } from "../../src/trials/sail-table.ts";
+import { besideCells, calmPlan, classFingerprint, measurePlan, quickPlan, tabledLadder, tabledPlan, trialFor, wantsLadder, LIGHT_SECONDS, TABLE_TWAS, TRIAL_SECONDS } from "../../src/trials/sail-table.ts";
 import { SAIL_TABLES } from "../../src/trials/sail-tables/index.ts";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
@@ -52,6 +52,20 @@ describe("the master's sail table", () => {
       expect(Math.abs(speed - liveSpeed)).toBeLessThan(0.1);
     });
   }
+
+  // The game sailed these itself, twelve plans of two hours for every half point her head swung, and stood still while it did.
+  it("holds every plan in a flat calm, for every class on every point of sail (npx tsx src/trials/sail-table.ts --calm)", () => {
+    for (const cls of SHIP_CLASSES) for (const twa of TABLE_TWAS) for (const preset of Object.keys(cls.presets)) {
+      expect(calmPlan(cls, preset, twa), `${cls.name}, ${preset}, ${twa}°`).toHaveLength(2);
+    }
+    expect(calmPlan({ ...APOLLO, presets: { ...APOLLO.presets, "new plan": [] } }, "all sail", 180)).toBeNull();
+  });
+
+  it("in a flat calm it is the trial's own answer, to the last figure, so the master judges as he did", () => {
+    for (const [cls, preset, twa] of [[ALBATROSS, "topsails", 67.5], [ALBATROSS, "all sail", 180], [CUTTER, "both lugs", 90], [APOLLO, "bare poles", 135]] as const) {
+      expect(calmPlan(cls, preset, twa), `${cls.name}, ${preset}`).toEqual(measurePlan(cls, preset, twa, BEAUFORT[0]!.maxKn));
+    }
+  });
 
   it("measures light airs by a long trial from little way, as a ship slows so slowly there (T136, part 1)", () => {
     expect(trialFor(BEAUFORT[1]!.maxKn)).toEqual({ seconds: LIGHT_SECONDS, initialKn: 0.5 });
