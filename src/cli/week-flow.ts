@@ -10,7 +10,7 @@
 import { numberWords } from "../core/words.ts";
 import { wrap } from "../exercise/intro.ts";
 import type { DistrictId } from "../exercise/week-bay.ts";
-import { weekChart, type ChartPlace, type Fact, type WeekChart } from "../exercise/week-chart.ts";
+import { choiceLabel, weekChart, type ChartPlace, type Fact, type WeekChart } from "../exercise/week-chart.ts";
 import { readWeek } from "./week-said.ts";
 import { createWeek, isLeeShore, weekDays, type Week } from "../exercise/week.ts";
 import { BATTERY_NAMES, dayName, morningReport, reportDay, weekReport, type Choice } from "../exercise/week-day.ts";
@@ -110,7 +110,8 @@ export interface WeekAt {
   chart: WeekChart;
   /** Said on the first morning: what each kind of day is for. */
   first?: string;
-  question?: { words: string[]; answers: string[] };
+  /** `of`: the choice it is asked of. */
+  question?: { of: string; words: string[]; answers: string[] };
   /** The day before, as it was reported in the evening. */
   evening?: { date: string; words: string };
   says: string[];
@@ -122,7 +123,7 @@ export function weekOpen(flow: WeekFlow): WeekAt | null {
   if (week.day > weekDays(week) || flow.play) return null;
   const chart = weekChart(week), question = questionOf(flow), last = week.log.at(-1);
   return {
-    key: `${week.day}${flow.asking ? " asking" : flow.questioned ? " questioned" : ""}`, chart, ...(week.day === 1 ? { first: firstMorning(weekDays(week)) } : {}), ...(question ? { question } : {}),
+    key: `${week.day}${flow.asking ? " asking" : flow.questioned ? " questioned" : ""}`, chart, ...(week.day === 1 ? { first: firstMorning(weekDays(week)) } : {}), ...(question ? { question: { of: choiceLabel(week, (flow.asking ?? flow.questioned)!), ...question } } : {}),
     ...(last ? { evening: { date: dayName(last.day, false, week.first), words: last.words } } : {}),
     says: question ? question.answers.map((_, i) => String(i + 1)) : [...chart.places.flatMap((p) => p.things), ...chart.apart].map((t) => t.label),
   };

@@ -22,6 +22,11 @@ learned of it, with the day.
 - **Type a place's number or its name** (`4`, or `erquy`) to see all that is known there and the few things that
   may be done there today, numbered. Type the number of the thing. `back` lays the whole chart out again.
 - **Or give the day's choice outright:** `raid erquy`, `look into binic`, `show her off bréhat`, `lie in the offing`.
+- **Or open the chart itself** at the address the game prints on the first morning (`/scene/week.html`, beside the deck's
+  page). It is the whole bay on one sheet, with the ship, the cove and the six places where they lie. Press a place, on the chart or in the
+  list beside it, to see what is known there; press a thing to do, and the game takes it as if you had typed it. What you
+  have learned is pencilled on the sheet: what lay in a harbour and on which day, a battery blown up struck through,
+  and in red where the ship has been. You may go from the page to the terminal and back as you like: each follows the other.
 
 What may be done in a day:
 

@@ -1302,6 +1302,7 @@ master's hours to it in this wind, what the chart prints there and what has been
   back                      the whole chart again
   raid erquy, look into binic, show her off brehat, lie in the offing
                             the day's choice given outright
+The game prints the address of the chart itself: press a place on it, then what is to be done.
 What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles
   Show her off a district   seen at noon; the smoke goes up and the alarm runs along the coast

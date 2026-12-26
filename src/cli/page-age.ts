@@ -12,10 +12,11 @@ export interface Page { name: string; sources: readonly string[]; dist: string; 
 
 /** The game's pages, the deck first (it is where the game is played), each built from its own source and the game's shared modules. */
 export function gamePages(root: string): Page[] {
+  // The scenes draw the bay's chart and the harbour's ships as the deck does, from the deck's own source.
   const shared = [join(root, "src", "core"), join(root, "src", "inspect"), join(root, "src", "present")];
   return [
     { name: "deck", sources: [join(root, "tools", "deck", "src"), join(root, "tools", "deck", "public"), ...shared], dist: join(root, "tools", "deck", "dist"), script: "deck:build" },
-    { name: "scenes", sources: [...["src", "public"].map((d) => join(root, "tools", "scene", d)), join(root, "src", "exercise"), shared[0]!], dist: join(root, "tools", "scene", "dist"), script: "scene:build" },
+    { name: "scenes", sources: [...["src", "public"].map((d) => join(root, "tools", "scene", d)), join(root, "src", "exercise"), join(root, "tools", "deck", "src"), shared[0]!, shared[2]!], dist: join(root, "tools", "scene", "dist"), script: "scene:build" },
     { name: "god view", sources: [join(root, "tools", "viz", "src"), ...shared], dist: join(root, "tools", "viz", "dist"), script: "viz:build" },
   ];
 }

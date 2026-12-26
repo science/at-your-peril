@@ -229,6 +229,14 @@ describe("printed names kept apart (J6's UAT: the raid's places at the cape writ
     expect(l.leader).toBe(true);
     expect(Math.hypot((l.box.x0 + l.box.x1) / 2 - dot.px, (l.box.y0 + l.box.y1) / 2 - dot.py)).toBeLessThan(120);
   });
+
+  it("on the sheet of the whole bay, tries the side asked for first, and never runs off the sheet (T227)", () => {
+    const within = { x0: 0, y0: 0, x1: 200, y1: 200 };
+    expect(placeLabel({ px: 100, py: 100 }, 80, 11, [], { first: ["below-left"], within }).box).toMatchObject({ x1: 91 });
+    const edge = placeLabel({ px: 180, py: 100 }, 80, 11, [], { within });
+    expect(edge.box.x1).toBeLessThanOrEqual(200);
+    expect(edge.x).toBeLessThan(100);
+  });
 });
 
 

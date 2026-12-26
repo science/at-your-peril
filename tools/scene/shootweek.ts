@@ -1,0 +1,41 @@
+/**
+ * The chart of the bay on its page (docs/design/the-council.md, C1), served as the game serves it and played with real presses, a picture kept of each step to be looked at:
+ *   npx tsx tools/scene/shootweek.ts <folder> [seed] [WxH]      (after npm run scene:build)
+ * It says BAD if anything written on the sheet lies over anything else, if the page fails, or if the game and the page part company.
+ */
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { chromium } from "playwright";
+import { startSceneServer, sceneHandler } from "../../src/cli/scene-server.ts";
+import { openWeek, weekLine, weekOpen } from "../../src/cli/week-flow.ts";
+import { raidPlayed } from "../../src/exercise/week-day.ts";
+import { loadCoast } from "../../src/cli/coast-file.ts";
+import { chartCoastOf } from "../../src/present/chart-coast.ts";
+
+const [out = "week", seed = "1", size = "1280x800"] = process.argv.slice(2), [width, height] = size.split("x").map(Number); mkdirSync(out, { recursive: true });
+const { flow } = openWeek(Number(seed)), bad: string[] = [];
+const server = await startSceneServer(0, sceneHandler({ dir: join(import.meta.dirname, "dist"), at: () => null, say: async () => {}, week: { at: () => weekOpen(flow), say: async (line) => { weekLine(flow, line); }, coast: () => chartCoastOf(loadCoast()) } }));
+const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: width!, height: height! } });
+page.on("pageerror", (e) => bad.push(String(e))); page.on("console", (m) => { if (m.type() === "error") bad.push(m.text()); });
+let n = 0;
+const snap = async (name: string) => {
+  await page.waitForTimeout(150); await page.screenshot({ path: `${out}/${n++}-${name}.png` });
+  bad.push(...(await page.evaluate(`(() => { const ls = week.sheet.labels, r = document.getElementById("sheet").getBoundingClientRect(), out = [];
+    ls.forEach((a, i) => { if (a.box.x0 < 14 || a.box.x1 > r.width - 14 || a.box.y0 < 14 || a.box.y1 > r.height - 14) out.push(a.words + " runs off the sheet");
+      ls.slice(i + 1).forEach((b) => { if (a.box.x0 < b.box.x1 && b.box.x0 < a.box.x1 && a.box.y0 < b.box.y1 && b.box.y0 < a.box.y1) out.push(a.words + " lies over " + b.words); }); }); return out; })()`) as string[]).map((b) => `${name}: ${b}`));
+};
+const day = (d: number) => page.waitForFunction(`week.at && week.at.chart.day === ${d}`, undefined, { timeout: 10000 });
+await page.goto(`${server.url}scene/`); await page.waitForFunction("window.week && week.at"); await snap("morning");
+const p = await page.evaluate("week.sheet.numberAt('erquy')") as { px: number; py: number }, box = (await page.locator("#sheet").boundingBox())!;
+await page.mouse.click(box.x + p.px, box.y + p.py); await snap("erquy");
+await page.click("#here .do:has-text('Look into Erquy')"); await day(2); await snap("day-2");
+if (flow.week.log.length !== 1 || flow.week.day !== 2) bad.push("the game did not take what was pressed");
+raidPlayed(flow.week, { kind: "raid", district: "saint-brieuc", battery: "roselier" }, { ended: "back", state: "destroyed", killed: 0, wounded: 2, missing: 0 });
+await day(3);
+weekLine(flow, "look into binic"); await day(4); // typed at the terminal: the page comes up to it
+await page.click("#places button:nth-child(2)"); await snap("day-4");
+flow.week.station = "saint-cast"; flow.week.weather[3] = { from: 270, force: 6 }; await page.waitForFunction("week.at && week.at.chart.places[0].reach === false"); await page.click("#places button:nth-child(1)"); await snap("out-of-reach");
+flow.week.weather[3] = { from: 0, force: 6, blow: true }; weekLine(flow, "raid erquy"); await page.waitForFunction("week.at && !!week.at.question"); await snap("the-master-asks");
+await page.click("#here .do:has-text('Keep the sea')"); await day(5); weekLine(flow, "lie in the offing"); weekLine(flow, "lie in the offing"); await page.waitForFunction("week.at === null"); await snap("put-away");
+bad.push(...(await page.evaluate("document.fonts.check('16px Fell') ? [] : ['the type is not the page\\'s own']") as string[]));
+await browser.close(); await server.close(); console.log(bad.length ? `BAD: ${bad.join("; ")}` : "all well"); process.exit(bad.length ? 1 : 0);

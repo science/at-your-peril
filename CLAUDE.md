@@ -368,7 +368,7 @@ are fair game.
 - `npm start` serves both pages (T112; `--no-viz` the terminal alone, `--viz <port>` another
   port): it prints the deck's address first (`Play: http://localhost:5174/deck/`), then the god
   view's (`http://localhost:5174`), and builds a page first that is older than its source or not
-  built (`src/cli/page-age.ts`). `npm run build` builds them all; `viz:build`, `deck:build` and `scene:build` one each. A career's scene in paintings is served at `/scene/` when the career comes to it (`the-lightbox.md`). `record <file>` in the REPL writes a command log that `--replay`
+  built (`src/cli/page-age.ts`). `npm run build` builds them all; `viz:build`, `deck:build` and `scene:build` one each. A career's scene in paintings is served at `/scene/` when the career comes to it (`the-lightbox.md`), and the chart of the bay on the mornings of mission 2's week (`/scene/week.html`, T227). `record <file>` in the REPL writes a command log that `--replay`
   re-runs exactly.
 - `npx tsx src/cli/help.ts --write`: regenerate `docs/player/commands.md` from the in-game help.
 - `./scripts/test.sh check <test file>...`: one red or green step, the type check and the tests

@@ -1,0 +1,36 @@
+/* The chart of the whole bay (docs/design/the-council.md, C1): the sheet on the table, and beside it what is said of it. */
+@font-face { font-family: Fell; src: url("/fonts/IMFeENrm28P.ttf"); }
+@font-face { font-family: Fell; font-style: italic; src: url("/fonts/IMFeENit28P.ttf"); }
+:root { --beside: clamp(340px, 31vw, 520px); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1c130c; color: #e9dcc2; font: clamp(16px, 9px + .55vw, 24px)/1.38 Fell, Georgia, serif; }
+#sheet { position: fixed; left: 14px; top: 14px; width: calc(100vw - var(--beside) - 28px); height: calc(100vh - 28px); box-shadow: 0 2px 18px rgba(0, 0, 0, .6); }
+#table { position: fixed; right: 0; top: 0; bottom: 0; width: var(--beside); padding: 1rem 1.3rem 1rem 1rem; overflow-y: auto; scrollbar-color: #6d5638 transparent; }
+h1 { margin: 0; font-weight: normal; font-size: 1.25em; line-height: 1.2; }
+h2 { margin: .1rem 0 .3rem; font-weight: normal; font-size: 1.2em; }
+p { margin: 0 0 .5rem; }
+#day { color: #b7a37f; font-style: italic; }
+#told .evening { color: #cdbb98; border-left: 2px solid rgba(201, 132, 58, .6); padding-left: .7rem; }
+#told .when { display: block; font-style: italic; color: #d3a869; }
+details { margin: 0 0 .6rem; }
+summary { cursor: pointer; font-style: italic; color: #d3a869; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+#places { display: grid; grid-template-columns: repeat(3, 1fr); gap: .2rem; margin: .5rem 0 .7rem; padding-top: .6rem; border-top: 1px solid rgba(233, 220, 194, .16); }
+#places button { padding: .15rem .3rem; font-size: .92em; text-align: left; border-bottom: 1px solid rgba(233, 220, 194, .18); white-space: nowrap; }
+#places button.far { color: #94846a; }
+#places button[aria-pressed="true"] { color: #fff6e0; border-color: #c9843a; background: rgba(201, 132, 58, .2); }
+#here ul { margin: 0 0 .6rem; padding: 0; list-style: none; }
+#here li { margin: 0 0 .35rem; padding-left: .8rem; border-left: 1px solid rgba(233, 220, 194, .2); }
+#here .from { font-style: italic; color: #d3a869; }
+#here .lies { font-style: italic; color: #cdbb98; }
+#here .why { color: #f3e6ca; }
+.do { display: block; width: 100%; text-align: left; padding: .3rem .8rem; border-left: 2px solid rgba(233, 220, 194, .2); line-height: 1.3; }
+.do:hover, .do:focus-visible, #places button:hover, #places button:focus-visible { color: #fff6e0; border-color: #c9843a; background: linear-gradient(90deg, rgba(201, 132, 58, .22), transparent); outline: none; }
+.do:disabled { opacity: .5; cursor: default; }
+#apart { margin-bottom: .7rem; padding-bottom: .7rem; border-bottom: 1px solid rgba(233, 220, 194, .16); }
+#apart:empty { display: none; }
+#notice { margin-top: .8rem; font-style: italic; color: #f3e6ca; }
+#notice:empty { display: none; }
+a { color: #f3e6ca; }
+
+#sheet.away { opacity: .35; }

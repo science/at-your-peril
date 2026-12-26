@@ -31,6 +31,8 @@ describe("the chart of the bay on the first morning", () => {
     const c = weekChart(westerly());
     expect(c.ship).toMatchObject({ at: stationAt("offing"), words: "in the offing" });
     expect(c.cove.pickup).toBe("the night of Tuesday 6 December");
+    expect(c.offing).toEqual(stationAt("offing"));
+    for (const p of c.places) expect(p.off).toEqual(stationAt(p.id));
   });
 
   it("gives the master's hours to each place in this morning's wind, and says when she must beat for it", () => {
@@ -123,6 +125,20 @@ describe("what is pencilled on it as it is learned", () => {
     const c = weekChart(w);
     expect(facts(c, "frehel")).toMatch(/We showed her off Fréhel\. A chasse-marée and a lugger came out\./);
     expect(facts(c, "erquy")).toMatch(/Thursday 1 December: We kept away from the corvette off Erquy\./);
+  });
+});
+
+describe("what is pencilled beside a harbour", () => {
+  const seen = (w: Week, id: string) => weekChart(w).places.flatMap((p) => p.marks).find((m) => m.id === id)!.seen;
+
+  it("the vessel seen there, or nothing armed, and the day; nothing beside a harbour not looked into", () => {
+    const w = westerly(1, [{ id: "gun-boat", kind: "gun-boat", district: "erquy", harbour: "erquy", state: "there" }]);
+    expect(seen(w, "erquy")).toBeUndefined();
+    reportDay(w, { kind: "look", district: "erquy", harbour: "erquy" });
+    reportDay(w, { kind: "look", district: "saint-quay", harbour: "binic" });
+    expect(seen(w, "erquy")).toEqual({ words: "a gun-boat", date: "Wednesday 30 November" });
+    expect(seen(w, "binic")).toEqual({ words: "nothing armed", date: "Thursday 1 December" });
+    expect(seen(w, "dahouet")).toBeUndefined();
   });
 });
 

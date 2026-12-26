@@ -19,11 +19,14 @@ import { gameSeed, npmKept, parseArgs, seedLine } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
-import { bookOpen, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
+import { bookOpen, chartOpen, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { sceneHandler, startSceneServer, type SceneServer } from "./scene-server.ts";
-import { openWeek, weekLine, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
+import { openWeek, weekLine, weekOpen, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
+import { loadCoast } from "./coast-file.ts";
+import { chartCoastOf } from "../present/chart-coast.ts";
 import { freshenPages, gamePages, npmBuild, pagesLines } from "./page-age.ts";
 import { papers } from "../exercise/papers.ts";
+import { wrap } from "../exercise/intro.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { CAREER_ENTRY, chooseLevel } from "./levels.ts";
 import { startLevel } from "./game.ts";
@@ -127,18 +130,26 @@ async function main(argv: string[]): Promise<void> {
     return done;
   };
   /** The scene in paintings that the career has open, for its page: by the game's own pages, or, before any level has begun, by a server of its own at the same port. */
-  const scene = sceneHandler({ dir: SCENE_DIR, at: () => (flow ? bookOpen(flow) : null), say: (n) => fromPage(String(n), "from the scene's page") });
+  const scene = sceneHandler({ dir: SCENE_DIR, at: () => (flow ? bookOpen(flow) : null), say: (n) => fromPage(String(n), "from the scene's page"),
+    week: { at: () => chartNow(), say: (line) => fromPage(line, "from the chart"), coast: () => chartCoastOf(loadCoast()) } });
+  /** The chart of the bay, when a morning of the week is open: the career's week, or the week played by itself. */
+  const chartNow = () => (week ? weekOpen(week) : flow ? chartOpen(flow) : null);
+  /** Whether it has been said where the chart may be seen: once each time the week is opened. */
+  let chartTold = false;
   let sceneAlone: SceneServer | null = null;
   /** Where the scene may be seen, said as it is come to. */
   const sceneLines = async (): Promise<string[]> => {
-    if (!args.viz || !flow || bookOpen(flow)?.said.length !== 0) return [];
+    const book = !!flow && bookOpen(flow)?.said.length === 0, chart = !!chartNow(), first = chart && !chartTold;
+    chartTold = chart;
+    if (!args.viz || !(book || first)) return [];
     try { if (!viz) sceneAlone ??= await startSceneServer(args.viz.port, scene); } catch { return []; }
+    if (first) return ["", ...wrap(`(The chart itself, to choose from there or here: ${viz?.url ?? sceneAlone!.url}scene/week.html)`)];
     return ["", `(In paintings, and played there or here: ${viz?.url ?? sceneAlone!.url}scene/)`];
   };
 
   /** What the career flow hands back: its lines printed, then the level it names begun, or the menu. */
   const follow = async (r: FlowResult): Promise<boolean> => {
-    if (r.then) flow = null;
+    if (r.then) { flow = null; chartTold = false; }
     if (r.then && "level" in r.then) {
       if (r.lines.length) print(r.lines);
       return begin(r.then.level, !!r.then.service, true);
@@ -179,8 +190,9 @@ async function main(argv: string[]): Promise<void> {
       const { seed, drawn } = gameSeed(args.seed);
       const opened = openWeek(seed);
       week = opened.flow;
+      chartTold = false;
       rl.setPrompt("> ");
-      print([...opened.lines, ...(drawn ? [seedLine(name, seed)] : [])]);
+      print([...opened.lines, ...(drawn ? [seedLine(name, seed)] : []), ...(await sceneLines())]);
       return true;
     }
     if (SCENARIOS[name]?.kind === "career" && !(firstLevel && log) && !practice(name)) return toCareer();

@@ -26,7 +26,7 @@ import type { CareerStore } from "./saves.ts";
 import { dayInHand, inHandLevel, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
 import { weekDays } from "../exercise/week.ts";
-import { weekLine, weekLines, type WeekFlow } from "./week-flow.ts";
+import { weekLine, weekLines, weekOpen, type WeekAt, type WeekFlow } from "./week-flow.ts";
 
 /** What the flow hands back: lines to print, and whether a level now begins or the menu comes back. */
 export interface FlowResult {
@@ -101,6 +101,9 @@ export function bookOpen(f: CareerFlow): SceneAt | null {
   const st = f.stage;
   return st.kind === "scene" && st.play && !st.play.end ? { book: st.play.book.id, facts: st.play.facts, names: st.play.names, said: [...st.said!] } : null;
 }
+
+/** The chart of the bay, if a morning of the week is open just now, for its page (scene-server.ts); null, if none is. */
+export const chartOpen = (f: CareerFlow): WeekAt | null => (f.stage.kind === "week" ? weekOpen(f.stage.flow) : null);
 
 /** The nth thing said in the book. When it is over it is written to the career, and the path moved on, so that it is never played twice; what is left of the scene is read. */
 function bookSaid(f: CareerFlow, st: Extract<Stage, { kind: "scene" }>, k: number): FlowResult {

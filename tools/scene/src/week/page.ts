@@ -1,0 +1,86 @@
+/**
+ * The chart of the whole bay on its own page (docs/design/the-council.md, C1): `week.html`, served by the game at /scene/week (src/cli/scene-server.ts) while
+ * a morning of the week is open. A place pressed shows what is known of it and what may be done there; a thing pressed is sent back to the game, which takes it
+ * as if it had been typed. The game holds the week: the page draws what it is told, and looks now and then whether something was typed at the terminal.
+ */
+import type { WeekAt } from "../../../../src/cli/week-flow.ts";
+import type { ChartPlace } from "../../../../src/exercise/week-chart.ts";
+import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
+import { Sheet } from "./sheet.ts";
+
+const $ = (id: string) => document.getElementById(id)!;
+function el(tag: string, words = "", cls = ""): HTMLElement { const e = document.createElement(tag); e.textContent = words; if (cls) e.className = cls; return e; }
+const AWAY = "The chart is put away. If the day is yours to sail, she is on deck; if not, the game goes on at the terminal.";
+
+let at: WeekAt | null = null, shown = "", chosen: string | null = null, sending = false;
+const sheet = new Sheet($("sheet") as HTMLCanvasElement, (id) => choose(id));
+
+/** A place pressed: opened, or put by if it was open, and all that may be done there brought into view. */
+function choose(id: string): void { chosen = id === chosen ? null : id; draw(); $("here").scrollIntoView({ block: "nearest" }); }
+
+/** Null when the chart is not open in the game; undefined when the game does not answer. */
+async function asked(): Promise<WeekAt | null | undefined> {
+  try { return (await (await fetch("week/at", { cache: "no-store" })).json()) as WeekAt | null; } catch { return undefined; }
+}
+
+/** What stands on the table now: a new morning puts the last one's place away. */
+function told(now: WeekAt | null): void {
+  const text = JSON.stringify(now);
+  if (text === shown) return;
+  if (now?.chart.day !== at?.chart.day) { chosen = null; $("table").scrollTop = 0; }
+  shown = text; at = now; $("notice").replaceChildren();
+  draw();
+}
+
+async function send(line: string): Promise<void> {
+  if (sending || !at) return;
+  sending = true; draw();
+  try {
+    const r = await fetch("week/say", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ line, after: at.key }) });
+    if (r.ok || r.status === 409) told((await r.json()) as WeekAt | null); else if (r.status === 404) told(null);
+  } catch { $("notice").textContent = "The game does not answer. If it is still running, press it again."; } finally { sending = false; draw(); }
+}
+/** Something that may be done, sent as `line`. */
+function thing(words: string, line: string): HTMLElement {
+  const b = el("button", words, "do") as HTMLButtonElement; b.disabled = sending; b.addEventListener("click", () => void send(line)); return b;
+}
+
+function placeWords(p: ChartPlace): HTMLElement[] {
+  const facts = el("ul");
+  for (const f of p.known) { const li = el("li"); li.append(el("span", f.date ? `${f.date}. ` : "By the chart. ", "from"), f.words); facts.append(li); }
+  if (p.unseen) facts.append(el("li", p.unseen));
+  return [el("h2", p.name), el("p", `${p.fromCove.words}: ${p.reach ? p.hoursWords : "out of reach today"}.`, "lies"), facts, ...(p.why ? [el("p", p.why, "why")] : []), ...p.things.map((t) => thing(t.label, t.label))];
+}
+
+function draw(): void {
+  if (!at) {
+    for (const id of ["told", "places", "here", "apart"]) $(id).replaceChildren();
+    const deck = el("a", "Go on deck.") as HTMLAnchorElement; deck.href = "/deck/";
+    $("notice").replaceChildren(`${AWAY} `, deck); $("sheet").classList.add("away"); return; // the last sheet stays on the table, faint
+  }
+  const { chart, question, evening, first } = at; $("sheet").classList.remove("away");
+  $("date").textContent = chart.date; $("day").textContent = `The morning, day ${chart.day} of ${chart.days}. She goes back to the cove on ${chart.cove.pickup}.`;
+  const said: HTMLElement[] = [];
+  if (evening) { const p = el("p", "", "evening"); p.append(el("span", `The evening of ${evening.date}`, "when"), evening.words); said.push(p); }
+  said.push(...chart.report.map((r) => el("p", r)), ...chart.told.map((f) => el("p", `${f.date}: ${f.words}`)));
+  if (first) { const d = el("details"); d.append(el("summary", "What each kind of day is for"), el("p", first)); said.push(d); }
+  $("told").replaceChildren(...said);
+  $("places").replaceChildren(...chart.places.map((p) => {
+    const b = el("button", `${p.n}. ${p.name}`, p.reach ? "" : "far"); b.setAttribute("aria-pressed", String(p.id === chosen)); b.addEventListener("click", () => choose(p.id)); return b;
+  }));
+  const p = chart.places.find((x) => x.id === chosen);
+  $("here").replaceChildren(...(question ? [el("h2", question.of), ...question.words.map((w) => el("p", w)), ...question.answers.map((a, i) => thing(a, String(i + 1)))]
+    : p ? placeWords(p) : [el("p", "What are your orders for the day, sir? Press a place, on the chart or here, to see what is known of it and what may be done there.")]));
+  $("apart").replaceChildren(...(question ? [] : chart.apart.map((t) => thing(t.label, t.label))));
+  sheet.show(chart, chosen);
+}
+
+async function open(): Promise<void> {
+  const coast = await fetch("week/coast"); if (coast.ok) sheet.coast = (await coast.json()) as ChartCoast;
+  await document.fonts.ready;
+  told((await asked()) ?? null); if (!at) draw();
+  setInterval(() => void (async () => { if (sending) return; const now = await asked(); if (!sending && now !== undefined) told(now); })(), 1500);
+}
+addEventListener("resize", () => sheet.draw());
+open().catch((e: unknown) => { $("notice").textContent = `It will not open: ${String(e)}`; console.error(e); });
+Object.assign(window, { week: { sheet, get at() { return at; } } });

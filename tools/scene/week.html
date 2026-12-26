@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>At Your Peril: the chart of the bay</title>
+<link rel="stylesheet" href="./src/week/week.css">
+</head>
+<body>
+<canvas id="sheet" aria-label="The chart of the bay of Saint-Brieuc"></canvas>
+<main id="table">
+  <header><h1 id="date"></h1><p id="day"></p></header>
+  <section id="told"></section>
+  <nav id="places" aria-label="The places on the chart, west to east"></nav>
+  <section id="apart"></section>
+  <section id="here" aria-live="polite"></section>
+  <p id="notice" role="status"></p>
+</main>
+<script type="module" src="./src/week/page.ts"></script>
+</body>
+</html>

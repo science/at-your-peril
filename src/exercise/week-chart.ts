@@ -30,7 +30,9 @@ export interface Fact {
 export interface Thing { choice: Choice; label: string }
 
 /** What the chart prints at one spot of a district: a lookout post, a battery, a harbour, or more than one of them. */
-export interface Mark { id: string; name: string; at: LatLon; post?: true; harbour?: true; battery?: string; destroyed?: true }
+export interface Mark { id: string; name: string; at: LatLon; post?: true; harbour?: true; battery?: string; destroyed?: true;
+  /** What was last seen in the harbour, short enough to pencil beside it, and its date. */
+  seen?: { words: string; date: string } }
 
 export interface Bearing { miles: number; bearing: number; words: string }
 
@@ -40,6 +42,8 @@ export interface ChartPlace {
   id: DistrictId;
   name: string;
   at: LatLon;
+  /** The station off it, where she would lie. */
+  off: LatLon;
   marks: Mark[];
   fromCove: Bearing;
   /** From where she lies to the station off it: what the hours are for. */
@@ -63,6 +67,7 @@ export interface WeekChart {
   /** What the master and the first lieutenant report at eight. */
   report: string[];
   ship: { at: LatLon; station: Station; words: string };
+  offing: LatLon;
   cove: { at: LatLon; pickup: string };
   places: ChartPlace[];
   /**
@@ -112,6 +117,16 @@ function bearingFrom(a: LatLon, b: LatLon, name: string): Bearing {
   return { miles: nm, bearing: course, words: miles < 1 ? `close to ${name}` : `${miles} mile${miles === 1 ? "" : "s"} ${compassWords(course)} of ${name}` };
 }
 
+/** What was last seen in a harbour, in a word or two: the vessel lying there, one we cut out, or nothing. */
+function lastSeen(week: Week, harbour: string): Mark["seen"] {
+  const l = week.log.filter((x) => (x.choice.kind === "look" && x.choice.harbour === harbour && x.outcome === "looked") || (x.outcome === "taken" && tookIn(week, x) === harbour)).at(-1);
+  if (!l) return undefined;
+  const t = week.temptations.find((x) => x.harbour === harbour && x.known !== undefined), short = t && { privateer: "a privateer", "gun-boat": "a gun-boat", convoy: "a convoy, a corvette" }[t.kind];
+  return { words: l.outcome === "taken" ? `${short} cut out` : sawIn(week, l, harbour) === QUIET_HARBOUR ? "nothing armed" : short!, date: dayName(l.day, false, week.first) };
+}
+/** The harbour a vessel was cut out of on a day. */
+const tookIn = (week: Week, l: DayLog) => { const c = l.choice; return c.kind === "take" ? week.temptations.find((t) => t.id === c.temptation)?.harbour : undefined; };
+
 function marksOf(week: Week, d: District): Mark[] {
   const out: Mark[] = [];
   const mark = (id: string): Mark => {
@@ -121,7 +136,7 @@ function marksOf(week: Week, d: District): Mark[] {
   };
   mark(d.post).post = true;
   for (const b of d.batteries) { const m = mark(BATTERY_PLACES[b]!); m.battery = b; if (week.targets[b] === "destroyed") m.destroyed = true; }
-  for (const h of d.harbours) mark(h).harbour = true;
+  for (const h of d.harbours) { const m = mark(h), seen = lastSeen(week, h); m.harbour = true; if (seen) m.seen = seen; }
   return out;
 }
 
@@ -175,7 +190,7 @@ export function weekChart(week: Week): WeekChart {
   const places = DISTRICTS.map((d, i): ChartPlace => {
     const p = passage(week.station, d.id, today), reach = p.hours <= DAY_HOURS, unseen = unseenOf(week, d), { lat, lon } = seatOf(d);
     return {
-      n: i + 1, id: d.id, name: d.name, at: { lat, lon }, marks: marksOf(week, d),
+      n: i + 1, id: d.id, name: d.name, at: { lat, lon }, off: stationAt(d.id), marks: marksOf(week, d),
       fromCove: bearingFrom(COVE_AT, { lat, lon }, "the cove"), fromShip: bearingFrom(here, stationAt(d.id), "the ship"),
       hours: p.hours, hoursWords: `${hoursWords(p.hours)}${p.beating ? ", beating to windward" : ""}`, reach, ...(reach ? {} : { why: whyNot(p) }),
       known: knownOf(week, d), ...(unseen ? { unseen } : {}),
@@ -187,6 +202,7 @@ export function weekChart(week: Week): WeekChart {
     wind: { from: today.from, force: today.force, words: `${compassWords(today.from)}, a ${beaufortName(today.force)}` },
     report: morningReport(week),
     ship: { at: here, station: week.station, words: week.station === "offing" ? "in the offing" : `off ${districtOf(week.station).name}` },
+    offing: stationAt("offing"),
     cove: { at: COVE_AT, pickup: `the night of ${dayName(weekDays(week) + 1, false, week.first)}` },
     places,
     apart: offered.filter((c) => !("district" in c)).map(thing),

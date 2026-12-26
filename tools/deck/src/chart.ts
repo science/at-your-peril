@@ -214,6 +214,10 @@ export function trackLegs<P extends { id: string; t: number; from?: unknown }>(p
 /** A name's box on the screen (px). */
 export interface LabelBox { x0: number; y0: number; x1: number; y1: number }
 
+/** Where a name may go beside its dot, in the order they are tried; level with it, right or left, only when asked for. */
+const SIDES = ["above-right", "below-right", "above-left", "below-left", "right", "left"] as const;
+export type LabelSide = (typeof SIDES)[number];
+
 /** Rings of places further from a dot tried for its name when none beside it is clear, each this far out (px). */
 const LABEL_RING = 14, LABEL_RINGS = 5;
 
@@ -223,16 +227,18 @@ const LABEL_RING = 14, LABEL_RINGS = 5;
  * four further off, a ring at a time (the raid by night at the chart: the names crowded at the cape were written over
  * one another and over the other dots, and it was not plain which dot was the cove), and then `leader`: the page draws
  * a line from the dot to the name. Nowhere clear, above right. Returns the text's left end, its baseline, and its box.
+ * On the sheet of the whole bay (T227) the names of the shore are tried on the land first (`first`, which of the four), and none may run off the sheet (`within`).
  */
-export function placeLabel(dot: { px: number; py: number }, width: number, height: number, placed: readonly LabelBox[]): { x: number; y: number; box: LabelBox; leader: boolean } {
-  const beside = [{ dx: 9, dy: -6 }, { dx: 9, dy: 6 + height }, { dx: -9 - width, dy: -6 }, { dx: -9 - width, dy: 6 + height }];
+export function placeLabel(dot: { px: number; py: number }, width: number, height: number, placed: readonly LabelBox[], o: { first?: readonly LabelSide[]; within?: LabelBox } = {}): { x: number; y: number; box: LabelBox; leader: boolean } {
+  const beside = [{ dx: 9, dy: -6 }, { dx: 9, dy: 6 + height }, { dx: -9 - width, dy: -6 }, { dx: -9 - width, dy: 6 + height }, { dx: 9, dy: 5 + height / 2 }, { dx: -9 - width, dy: 5 + height / 2 }];
+  const tried = [...new Set([...(o.first ?? []).map((s) => SIDES.indexOf(s)), 0, 1, 2, 3])].map((i) => beside[i]!), in_ = o.within;
   const at = (t: { dx: number; dy: number }, ring: number) => {
     const out = ring * LABEL_RING, x = dot.px + t.dx + Math.sign(t.dx) * out, y = dot.py + t.dy + (t.dy < 0 ? -out : out);
     return { x, y, box: { x0: x, y0: y - height, x1: x + width, y1: y + 2 }, leader: ring > 0 };
   };
-  const clear = (b: LabelBox) => !placed.some((p) => b.x0 < p.x1 && p.x0 < b.x1 && b.y0 < p.y1 && p.y0 < b.y1);
+  const clear = (b: LabelBox) => (!in_ || (b.x0 >= in_.x0 && b.x1 <= in_.x1 && b.y0 >= in_.y0 && b.y1 <= in_.y1)) && !placed.some((p) => b.x0 < p.x1 && p.x0 < b.x1 && b.y0 < p.y1 && p.y0 < b.y1);
   for (let ring = 0; ring <= LABEL_RINGS; ring++) {
-    const found = beside.map((t) => at(t, ring)).find((c) => clear(c.box));
+    const found = tried.map((t) => at(t, ring)).find((c) => clear(c.box));
     if (found) return found;
   }
   return at(beside[0]!, 0);

@@ -21,6 +21,7 @@ settled questions.
   places every morning: 1 to 6 west to east, 7 the offing. Decided here.
 - **A place out of reach stays on the chart, with the master's reason,** and nothing is offered there.
 - **A district is measured to the harbour it is named for** (Le Légué for Saint-Brieuc, the cape for Fréhel), and not to its lookout post, which for Saint-Quay is seven miles off. The hours are to the station off it. Decided here.
+- **The sheet is a page of the scenes, not of the deck** (`/scene/week.html`): there is no world at sea on these mornings for the deck to show. The page holds nothing: it sends back a line the game offers, and the game answers with where it stands. Decided here.
 - **The day's choice may be typed outright** ("raid erquy") and is read by a small reader of its own: it is the game's control, as the numbers were, and not an order at sea.
 
 ## 2026-12-25 (T219, T220: the user's playtest of mission 2's opening)

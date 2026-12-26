@@ -680,6 +680,13 @@ be quicker. Not tried.
   have neither, and load.
 - **The terminal** (`src/cli/week-flow.ts`): a place by number or name, then the thing; `back`; or the choice outright, read by `src/cli/week-said.ts` (the game's control,
   not the order parser). The numbers are fixed: 1 to 6 the places, 7 the offing, 8 the blow at anchor when it is offered. `weekOpen(flow)` says where it stands, for the page.
+- **The sheet on its page** (`tools/scene/week.html`, `tools/scene/src/week/`), served by the game at `/scene/week.html` while a morning is open, and `/scene/` goes to it. `src/cli/scene-server.ts`
+  gives `week/at` (`weekOpen`), `week/coast` and takes `week/say`: only a line `says` offers, only from a page that has this morning's `key`, one at a time. A line typed at the terminal
+  reaches the page within a second and a half. The game prints the address once each time the week opens (`sceneLines` in `main.ts`). `sheet.ts` places every name clear of the others before it inks any, and leaves out the soundings beneath them;
+  its `labels` are the boxes. `npx tsx tools/scene/shootweek.ts <folder> [seed] [WxH]` (after `npm run scene:build`) plays the page with real presses, keeps a picture of each step, and says BAD if two names overlap or one runs off the sheet: run it after a change to the sheet, and look at the pictures. Two of them are kept in `docs/design/week-chart/`.
+- **The drawing is the deck's own:** the graticule, coast, rose and scale moved from `tools/deck/src/chart-view.ts` to `tools/deck/src/chart-paper.ts`, and both draw with it. `placeLabel` takes the sides to try first and the edges to keep within.
+  The coast's grid ends at 48°55′N and 2°15′W, so the sheet is blank paper north of it, in the offing, as it says nothing of depths there.
+- **Not done:** `./scripts/test.sh` does not type-check `tools/scene`; `npx tsc -p tools/scene` has three errors of its own in `src/main.ts`, there before this.
 - **Careers of `play.ts career` kept in the middle of a week** had the old list's numbers in `flow.json`: they are taken up from the career's save (`brought` in `play-career.ts`).
 
 ### T218: mission 2 playable by a captain who knows nothing of the sea (2026-12-25, scenes-16 worktree)

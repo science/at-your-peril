@@ -1,0 +1,173 @@
+/**
+ * The sheet itself (docs/design/the-council.md, C1): the bay from Bréhat to Saint-Cast as the captain's chart prints it, by the drawing of the chart below decks
+ * (tools/deck/src/chart-paper.ts), and on it in ink what the chart gives at each place and in pencil what has been learned. Each place has its number where the
+ * ship would lie off it, with the master's hours; one she cannot reach today is grey. It is pressed there or at any of its marks.
+ */
+import type { ChartPlace, WeekChart } from "../../../../src/exercise/week-chart.ts";
+import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
+import type { ChartSheet } from "../../../../src/present/chart-frame.ts";
+import { dotBox, fit, leaderEnd, local, placeLabel, toScreen, type LabelBox, type LabelSide, type LatLon } from "../../../deck/src/chart.ts";
+import { drawCoast, drawGrid, drawRose, drawRoseWind, drawScale, INK, PAPER, PENCIL, SERIF, TRACK } from "../../../deck/src/chart-paper.ts";
+import { captionOf, dayShort, hoursShort, soundingsApart, trackNotes } from "./words.ts";
+
+/** Bréhat to Saint-Cast, and north to the offing, with land enough to the west to write on. */
+export const BAY: ChartSheet = { south: 48.49, north: 49.12, west: -3.15, east: -2.02 };
+/** West of this the land lies to the west of the shore, and the names are written there; elsewhere to the south of it. */
+const WEST_SHORE = -2.74;
+/** The two capes and the fort stand so close that each has its own side, the same every day. */
+const ON_LAND: Readonly<Record<string, LabelSide[]>> = { frehel: ["above-left"], "fort-la-latte": ["right"], "saint-cast": ["below-right"], "cap-erquy": ["above-left"] };
+/** And the numbers' names, where the names of the shore need the room. */
+const OFF_IT: Readonly<Record<string, LabelSide[]>> = { "saint-brieuc": ["above-left"], erquy: ["above-left"] };
+const FAR = "#9b907a", CHOSEN = "#b5651d";
+/** The number's circle, and how near a press must be to a place's number or one of its marks (px). */
+const CIRCLE = 13, PRESS = 26;
+
+type Px = { px: number; py: number };
+
+export class Sheet {
+  coast: ChartCoast | null = null;
+  /** What was written, and where (for the page's own test): no two may lie on one another. */
+  labels: { words: string; box: LabelBox }[] = [];
+  private chart: WeekChart | null = null;
+  private chosen: string | null = null;
+  /** The sheet's own edges, which nothing written runs over. */
+  private within: LabelBox = { x0: 0, y0: 0, x1: 0, y1: 0 };
+  /** What is drawn over the coast, in its order, once everything has its place. */
+  private later: (() => void)[] = [];
+  private hot: { id: string; at: Px }[] = [];
+
+  constructor(private readonly canvas: HTMLCanvasElement, press: (id: string) => void) {
+    const near = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect(), d = (h: Px) => Math.hypot(h.px - (e.clientX - r.left), h.py - (e.clientY - r.top));
+      return this.hot.filter((h) => d(h.at) <= PRESS).sort((a, b) => d(a.at) - d(b.at))[0]?.id;
+    };
+    canvas.addEventListener("pointermove", (e) => { canvas.style.cursor = near(e) ? "pointer" : "default"; });
+    canvas.addEventListener("click", (e) => { const id = near(e as PointerEvent); if (id) press(id); });
+  }
+
+  /** Where a place's number is drawn (the page's own test). */
+  numberAt(id: string): Px | undefined { return this.hot.find((h) => h.id === id)?.at; }
+
+  show(chart: WeekChart | null, chosen: string | null): void { this.chart = chart; this.chosen = chosen; this.draw(); }
+
+  draw(): void {
+    const c = this.canvas, dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight, g = c.getContext("2d")!;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = PAPER; g.fillRect(0, 0, w, h);
+    this.hot = []; this.labels = []; this.later = [];
+    const chart = this.chart;
+    if (!chart) return;
+    const v = fit(BAY, w, h, 22), at = (p: LatLon): Px => toScreen(v, w, h, local(BAY, p)), sw = at({ lat: BAY.south, lon: BAY.west }), ne = at({ lat: BAY.north, lon: BAY.east });
+    drawGrid(g, BAY, v, h, at, this.coast?.graticule ?? { dLat: 0, dLon: 0 });
+    g.save(); g.beginPath(); g.rect(sw.px, ne.py, ne.px - sw.px, sw.py - ne.py); g.clip();
+    this.within = { x0: sw.px + 42, y0: ne.py + 4, x1: ne.px - 4, y1: sw.py - 16 };
+    // Every dot, number and the ship first, so that nothing is written over them.
+    const placed: LabelBox[] = [...chart.places.flatMap((p) => p.marks.map((m) => dotBox(at(m.at)))), ...chart.places.map((p) => dotBox(at(p.off), CIRCLE + 1)), dotBox(at(chart.cove.at)), dotBox(shipAt(chart, at), 13),
+      { x0: sw.px, y0: ne.py, x1: sw.px + 270, y1: ne.py + 104 }, { x0: ne.px - 200, y0: ne.py, x1: ne.px, y1: ne.py + 142 }]; // the title and the rose
+    // What is the same every morning is placed first, so that it keeps its place from day to day; then what the days add.
+    for (const p of chart.places) this.number(g, p, at(p.off), placed);
+    this.cove(g, chart, at(chart.cove.at), placed);
+    for (const p of chart.places) for (const m of p.marks) this.mark(g, p, m, at(m.at), placed);
+    this.track(g, chart, at, placed);
+    this.later.push(() => drawShip(g, shipAt(chart, at)));
+    this.write(g, `She lies ${chart.ship.words}`, shipAt(chart, at), placed, { font: `italic 13px ${SERIF}`, colour: TRACK, off: 8 });
+    // The coast under it all, without the soundings that words would lie over.
+    if (this.coast) {
+      const clear = this.coast.soundings.filter((s) => { const p = at(s); return !placed.some((b) => p.px > b.x0 - 8 && p.px < b.x1 + 8 && p.py > b.y0 - 6 && p.py < b.y1 + 6); });
+      drawCoast(g, { ...this.coast, soundings: soundingsApart(clear, clear.map(at)), rocks: this.coast.rocks.filter((r) => !r.dries || v.pxPerMile > 60) }, at);
+    }
+    for (const ink of this.later) ink();
+    g.restore();
+    const x = ne.px - 62, y = ne.py + 74;
+    drawRose(g, x, y, 40); drawRoseWind(g, x, y, 40, chart.wind);
+    g.fillStyle = PENCIL; g.font = `italic 12px ${SERIF}`; g.textAlign = "right"; g.fillText(`Wind ${chart.wind.words}`, ne.px - 10, y + 60);
+    g.fillStyle = INK; g.textAlign = "left"; g.font = `italic 22px ${SERIF}`; g.fillText("The Bay of Saint-Brieuc", sw.px + 46, ne.py + 34);
+    g.font = `italic 12px ${SERIF}`; g.fillText("The hours are the master's, from where", sw.px + 46, ne.py + 52); g.fillText("she lies, in this morning's wind.", sw.px + 46, ne.py + 66);
+    drawScale(g, v.pxPerMile, sw.px + 46, ne.py + 92);
+  }
+
+  /** Words beside a point, clear of all that is written already, with a thin line to it if they had to go far. */
+  private write(g: CanvasRenderingContext2D, words: string, at: Px, placed: LabelBox[], o: { font: string; colour: string; off?: number; first?: LabelSide[]; under?: { words: string; font: string; colour: string; struck?: string }[] }): void {
+    g.save(); g.textAlign = "left"; g.textBaseline = "alphabetic"; g.lineJoin = "round";
+    const lines = [{ words, font: o.font, colour: o.colour }, ...(o.under ?? [])], size = 13;
+    const width = Math.max(...lines.map((l) => { g.font = l.font; return g.measureText(l.words).width; })), height = size * lines.length;
+    const l = placeLabel(at, width + (o.off ?? 0), height, placed, { ...(o.first ? { first: o.first } : {}), within: this.within }), x = l.x + (l.x > at.px ? (o.off ?? 0) : 0);
+    placed.push(l.box); this.labels.push({ words: lines.map((x) => x.words).join(" / "), box: l.box }); g.restore();
+    this.later.push(() => {
+      g.save(); g.textAlign = "left"; g.textBaseline = "alphabetic"; g.lineJoin = "round";
+      if (l.leader) { const e = leaderEnd(at, l.box); g.strokeStyle = o.colour; g.lineWidth = 0.7; g.beginPath(); g.moveTo(at.px, at.py); g.lineTo(e.px, e.py); g.stroke(); }
+      lines.forEach((line, i) => {
+        const y = l.y - height + size * (i + 1);
+        g.font = line.font; g.strokeStyle = PAPER; g.lineWidth = 3.5; g.strokeText(line.words, x, y); g.fillStyle = line.colour; g.fillText(line.words, x, y);
+        const struck = "struck" in line ? line.struck : undefined, from = struck ? line.words.indexOf(struck) : -1;
+        if (struck && from >= 0) { const a = x + g.measureText(line.words.slice(0, from)).width; g.strokeStyle = TRACK; g.lineWidth = 1.6; g.beginPath(); g.moveTo(a - 2, y - 3); g.lineTo(a + g.measureText(struck).width + 2, y - 4); g.stroke(); }
+    });
+    g.restore();
+    });
+  }
+
+  /** The place's number off the shore, its name and the hours to it. */
+  private number(g: CanvasRenderingContext2D, p: ChartPlace, at: Px, placed: LabelBox[]): void {
+    const colour = p.reach ? INK : FAR, chosen = p.id === this.chosen;
+    this.hot.push({ id: p.id, at });
+    this.later.push(() => {
+      g.save();
+      g.beginPath(); g.arc(at.px, at.py, CIRCLE, 0, 2 * Math.PI); g.fillStyle = chosen ? CHOSEN : PAPER; g.fill(); g.strokeStyle = chosen ? CHOSEN : colour; g.lineWidth = 1.6; g.stroke();
+      g.fillStyle = chosen ? PAPER : colour; g.font = `bold 15px ${SERIF}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(p.n), at.px, at.py + 1);
+      g.restore();
+    });
+    const news = p.known.filter((f) => f.from !== "chart" && f.from !== "seen").at(-1);
+    this.write(g, p.name.toUpperCase(), at, placed, { font: `bold 13px ${SERIF}`, colour, off: 8, ...(OFF_IT[p.id] ? { first: OFF_IT[p.id]! } : {}), under: [
+      { words: p.reach ? hoursShort(p.hours) : "too far", font: `italic 12px ${SERIF}`, colour },
+      ...(news ? [{ words: `soldiers, by a fisherman, ${dayShort(news.date!)}`, font: `italic 11px ${SERIF}`, colour: PENCIL }] : []),
+    ] });
+  }
+
+  /** What the chart prints at a spot, its name and what is there; and in pencil what was seen in it, and when. */
+  private mark(g: CanvasRenderingContext2D, p: ChartPlace, m: ChartPlace["marks"][number], at: Px, placed: LabelBox[]): void {
+    this.hot.push({ id: p.id, at });
+    this.later.push(() => {
+      g.save(); g.fillStyle = INK; g.beginPath();
+      if (m.battery) g.rect(at.px - 4, at.py - 4, 8, 8); else g.arc(at.px, at.py, 3.5, 0, 2 * Math.PI);
+      g.fill();
+      if (m.destroyed) { g.strokeStyle = TRACK; g.lineWidth = 2; g.beginPath(); g.moveTo(at.px - 8, at.py + 8); g.lineTo(at.px + 8, at.py - 8); g.stroke(); }
+      g.restore();
+    });
+    this.write(g, m.name.replace(/^the /, ""), at, placed, { font: `italic 13px ${SERIF}`, colour: INK, first: ON_LAND[m.id] ?? (m.at.lon < WEST_SHORE ? ["above-left", "below-left"] : ["below-right", "below-left"]), under: [
+      { words: captionOf(m), font: `11px ${SERIF}`, colour: INK, ...(m.destroyed ? { struck: "battery" } : {}) },
+      ...(m.seen ? [{ words: `${m.seen.words}, ${dayShort(m.seen.date)}`, font: `italic 11px ${SERIF}`, colour: PENCIL }] : []),
+    ] });
+  }
+
+  private cove(g: CanvasRenderingContext2D, chart: WeekChart, at: Px, placed: LabelBox[]): void {
+    this.later.push(() => {
+      g.save(); g.strokeStyle = TRACK; g.lineWidth = 2; g.beginPath();
+      g.moveTo(at.px - 5, at.py - 5); g.lineTo(at.px + 5, at.py + 5); g.moveTo(at.px - 5, at.py + 5); g.lineTo(at.px + 5, at.py - 5); g.stroke(); g.restore();
+    });
+    this.write(g, "The cove", at, placed, { font: `italic bold 13px ${SERIF}`, colour: TRACK, first: ["below-left"], under: [{ words: chart.cove.pickup.replace(/^the /, ""), font: `italic 11px ${SERIF}`, colour: TRACK }] });
+  }
+
+  /** Where she has lain each night, joined by a line, with the days. */
+  private track(g: CanvasRenderingContext2D, chart: WeekChart, at: (p: LatLon) => Px, placed: LabelBox[]): void {
+    if (!chart.track.length) return;
+    // Under the numbers, so first of all that is drawn over the coast.
+    this.later.unshift(() => {
+      g.save(); g.strokeStyle = TRACK; g.lineWidth = 1.4; g.setLineDash([6, 5]); g.beginPath();
+      [chart.offing, ...chart.track.map((t) => t.at)].forEach((p, i) => { const s = at(p); if (i) g.lineTo(s.px, s.py); else g.moveTo(s.px, s.py); });
+      g.stroke(); g.restore();
+    });
+    for (const t of trackNotes(chart.track)) this.write(g, t.words, at(t.at), placed, { font: `italic 11px ${SERIF}`, colour: TRACK, off: 8 });
+  }
+}
+
+/** She is drawn beside the number of the place she lies off, to seaward of it. */
+function shipAt(chart: WeekChart, at: (p: LatLon) => Px): Px { const p = at(chart.ship.at); return chart.ship.station === "offing" ? p : { px: p.px, py: p.py - 30 }; }
+
+/** A small ship under sail, in her track's red. */
+function drawShip(g: CanvasRenderingContext2D, at: Px): void {
+  g.save(); g.translate(at.px, at.py); g.strokeStyle = TRACK; g.fillStyle = TRACK; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(-11, 4); g.lineTo(11, 4); g.lineTo(8, 9); g.lineTo(-8, 9); g.closePath(); g.fill();
+  for (const x of [-4.5, 3.5]) { g.beginPath(); g.moveTo(x, 4); g.lineTo(x, -11); g.stroke(); for (const [y, w] of [[-2, 4], [-7, 3]] as const) g.fillRect(x - w, y - 2, 2 * w, 4); }
+  g.beginPath(); g.moveTo(8, 3); g.lineTo(14, 0); g.stroke();
+  g.restore();
+}

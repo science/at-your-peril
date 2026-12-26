@@ -87,8 +87,11 @@ export function soundingPoints(coast: Coast): { x: number; y: number }[] {
 
 /** The chart's coast for a world on a coast; null on the open sea. */
 export function chartCoast(world: World): ChartCoast | null {
-  const coast = world.coast;
-  if (!coast) return null;
+  return world.coast ? chartCoastOf(world.coast) : null;
+}
+
+/** What the captain's chart prints of a coast, with no world on it (the sheet of the whole bay, T227). */
+export function chartCoastOf(coast: Coast): ChartCoast {
   const chart: Coast = coast.chart ?? coast;
   const ll = (x: number, y: number): [number, number] => { const g = toLatLon(coast.origin, { x, y }); return [deg(g.lat), deg(g.lon)]; };
   const paper: Coastal = { origin: coast.origin, coast: chart, t: 0 };

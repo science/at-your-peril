@@ -71,6 +71,8 @@ describe("the pages built at start", () => {
       ["god view", "viz:build", "/r/tools/viz/dist"],
     ]);
     expect(pages[0]!.sources).toEqual(["/r/tools/deck/src", "/r/tools/deck/public", "/r/src/core", "/r/src/inspect", "/r/src/present"]);
+    // The scenes' pages draw the bay's chart with the deck's own drawing (T227).
+    expect(pages[1]!.sources).toEqual(expect.arrayContaining(["/r/tools/scene/src", "/r/src/exercise", "/r/tools/deck/src", "/r/src/present"]));
   });
 });
 
