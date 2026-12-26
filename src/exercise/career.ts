@@ -495,12 +495,12 @@ export interface Service {
 }
 
 /** What the career brings to a night at the cove (T225): the beach watched, because the friends were left there with no word; the count's nephew dead; and the Jersey pilot aboard (T219). */
-export interface CoveNight { watched?: true; nephewKilled?: true; pilot?: true }
+export interface CoveNight { watched?: true; nephewKilled?: true; pilot?: true; /** The landing put off from an earlier night: she has been off this coast already, and is not come from Jersey. */ again?: true }
 
 /** That, for the night in hand; null if there is nothing out of the common. */
 export function coveNightOf(c?: Career | null): CoveNight | null {
   const s = c?.service, landing = (s?.part ?? "landing") === "landing";
-  const out: CoveNight = { ...(landing && s?.unsignalled && s.landingNight !== 28 ? { watched: true as const } : {}), ...(!landing && s?.nephewKilled ? { nephewKilled: true as const } : {}), ...pilotOf(c) };
+  const out: CoveNight = { ...(landing && s?.unsignalled && s.landingNight !== 28 ? { watched: true as const } : {}), ...(!landing && s?.nephewKilled ? { nephewKilled: true as const } : {}), ...pilotOf(c), ...(landing && (s?.landingNight ?? 28) > 28 ? { again: true as const } : {}) };
   return Object.keys(out).length ? out : null;
 }
 

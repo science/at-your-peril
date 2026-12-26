@@ -29,6 +29,8 @@ import { ours, seedFor, type World } from "./world.ts";
 /** The pilot aboard: what he has pencilled, and what his memory of the streams is out by. */
 export interface PilotAboard {
   notes: PilotNote[];
+  /** The captain has been told on an earlier night what is pencilled on his chart of this place. */
+  charted?: true;
   /** A share of the stream's rate, and seconds in the hour of its turning. He does not know it. */
   out: { rate: number; turn: number };
   /** What he would say, at his last look (pilot-counsel.ts). */

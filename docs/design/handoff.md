@@ -28,8 +28,7 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
 - **The surf:** the master's own opinion when asked (`surfOpinion`), and the first lieutenant's word when it has gone down (`SurfEased`), once a night.
 - **The passengers** are told of at the ship's side (`PartyAway`, and a sentence in the boat's report). Their friends' light seen again is told each half hour.
 - **Land looked for does not stop the clock** (`standingIn`, `src/orders/land-watch.ts`). The papers give letters whole, and name together the officers of whom there is nothing to say.
-
-Not mended: Renouf pencils the same rocks each night, and "No fix since we lost Jersey" is said on a second night too.
+- **A second night at the cove** is known for one (`CoveNight.again`; every pickup is): the pilot does not tell his chart over, nor does the master say that she lost Jersey.
 
 - **Built 2026-12-26 (the false lights, a prototype; `the-false-lights.md`, T240):** the level `false-lights`, started by name; not in the menu, not in the career. Everything
   is behind `World.nightFleet`, which only `src/cli/false-lights-level.ts` sets: without it nothing is changed (golden check).

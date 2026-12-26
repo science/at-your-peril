@@ -17,14 +17,14 @@ const regard = (c: Career) => c.ashore.find((p) => p.id === "dauvergne")!.regard
 describe("the 28th, the friends left with no word", () => {
   it("the next night's beach is watched, and the morning tells only what was seen from the ship", () => {
     const c = landingEnded(jersey(), "refused", 1, null, { unsignalled: true });
-    expect(c.service).toMatchObject({ landingNight: 29, unsignalled: true }); expect(coveNightOf(c)).toEqual({ watched: true });
+    expect(c.service).toMatchObject({ landingNight: 29, unsignalled: true }); expect(coveNightOf(c)).toEqual({ watched: true, again: true });
     expect(c.service!.evening).toMatch(/other lanterns come along the top of the beach.*heard a musket/);
     expect(c.log.events.at(-1)).toMatchObject({ kind: "friends-left-waiting" });
     expect(c.missions[SERVICE]?.outcome).toBeUndefined(); expect(regard(c)).toBe(-2);
   });
 
   it("told tomorrow, nothing of the kind", () => {
-    const c = landingEnded(jersey(), "refused", 1, null, {}); expect(coveNightOf(c)).toBeNull(); expect(c.service!.unsignalled).toBeUndefined(); expect(regard(c)).toBe(regard(jersey()));
+    const c = landingEnded(jersey(), "refused", 1, null, {}); expect(coveNightOf(c)).toEqual({ again: true }); expect(c.service!.unsignalled).toBeUndefined(); expect(regard(c)).toBe(regard(jersey()));
   });
 
   it("by daylight with their light seen and unanswered, it is the same as leaving them", () => {

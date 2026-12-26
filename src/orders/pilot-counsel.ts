@@ -67,7 +67,7 @@ export function nearestOf(world: World, n: PilotNote, p: Pt): Pt {
 
 function chartPencilled(world: World): Seen | null {
   const notes = world.pilot!.notes;
-  if (!notes.length) return null;
+  if (!notes.length || world.pilot!.charted) return null;
   const count = (k: PilotNote["kind"]) => String(notes.filter((n) => n.kind === k).length);
   return noticed("pilot-chart", { grace: 60, matter: "his notes", proposal: null, facts: { cove: notes.some((n) => n.kind === "ledge") ? "yes" : "no", mended: world.coast!.pencilled ? "yes" : "no", put: count("rock"), gone: count("no-rock") } });
 }

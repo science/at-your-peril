@@ -139,6 +139,12 @@ export function landingLevel(seed = 1, night: LandingNight = 29, hour: LandingHo
   // The passengers' friends, at the head of the cove above the tide, show three flashes from dusk.
   world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: LANDING_LIGHT, ...(hour === "flood" ? {} : { looked: HOUR_START[hour] }), flashes: 3, party: "passengers" }];
   world.service = { party: "passengers", place: "cove", ...(n.capsize !== undefined ? { capsize: n.capsize } : {}), ...(cove.watched ? { watched: true as const } : {}) };
+  if (cove.again) {
+    // The second night and the third (a playtest, 2026-12-26: "No fix since we lost Jersey", and the pilot's chart told over, on both).
+    const by = world.reckoned?.doubt?.by;
+    if (by?.kind === "land") by.name = "the land";
+    if (world.pilot) world.pilot.charted = true;
+  }
   world.aims = ["Land the passengers at the cove before first light", "Keep the ship unseen"];
   world.levelOrders = landingOrders(world);
   return world;
@@ -185,6 +191,7 @@ export function pickupLevel(seed = 1, night: PickupNight = 6, day: CoveDay = {},
   }];
   world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: EIGHT, flashes: 3, party: "passengers" }];
   world.service = { party: "passengers", place: "cove", how: "take-off" };
+  if (world.pilot) world.pilot.charted = true; // he told him of it on the night of the landing
   world.aims = ["Take the passengers off at the cove before first light", "Keep the ship unseen"];
   world.levelOrders = pickupOrders(world);
   return world;
