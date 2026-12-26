@@ -166,19 +166,19 @@ describe.skipIf(!RUN)("the quarterdeck at night: what the ship knows, drawn (the
       const px = await Promise.all(pictures.map(async (b) => { const i = new Image(); i.src = `data:image/png;base64,${b}`; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d")!; g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; }));
       const d = (window as unknown as { __deck: { hitAt(x: number, y: number): { kind: string } | null } }).__deck, out = { ship: 0, shipChanged: 0, openChanged: 0 };
       const ship = (x: number, y: number) => d.hitAt(strip.x + x, strip.y + y)?.kind === "Mesh";
-      // Every point that changed is asked about, and one in four of the rest, to know the ship is there: each asking is a ray through the whole ship,
+      // Every point that changed is asked about, and one in two of the rest, to know the ship is there: each asking is a ray through the whole ship,
       // and all of them took half a minute.
       let n = 0;
       for (let y = 3; y < strip.height - 3; y += 3) for (let x = 3; x < strip.width - 3; x += 5) {
         const k = 4 * (y * strip.width + x), changed = Math.abs(px[0]![k]! - px[1]![k]!) + Math.abs(px[0]![k + 1]! - px[1]![k + 1]!) + Math.abs(px[0]![k + 2]! - px[1]![k + 2]!) > 24;
-        if (!changed && n++ % 4 !== 0) continue;
+        if (!changed && n++ % 2 !== 0) continue;
         // Well within her, not at her edge, where the picture is smoothed.
         const on = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].map(([a, b]) => ship(x + a!, y + b!));
         if (on.every(Boolean)) { out.ship++; if (changed) out.shipChanged++; } else if (!on.some(Boolean) && changed) out.openChanged++;
       }
       return out;
     }, { pictures, strip });
-    expect(seen.ship).toBeGreaterThan(25); // a hundred and more, one in four asked about
+    expect(seen.ship).toBeGreaterThan(25); // the lantern and what stands by it: some 45, one in two asked about
     expect(seen.openChanged).toBeGreaterThan(20);
     expect(seen.shipChanged).toBe(0);
     // Looking away from it: a marker at the edge, with how far off the chart and the reckoning put it.
