@@ -65,10 +65,11 @@ You see only what you could see from the deck, and nothing more.
   dashed), labelled "The shore, as charted": it is laid off from where the master reckons she is,
   so if his reckoning is out, so is the line. The real land may stay black. Where the master
   has an idea of how far out he may be (a cable or so after a good fix, more after a departure,
-  growing with every mile run since), the line stands in a soft pale band, the taller the more he
-  doubts, and the label says it: "The shore, as charted by the reckoning (± two miles)". The
-  tighter the fix, the sharper the line. The line, the band and the label are drawn over her own
-  hull, rail and sails, as all the names are, because this is what you know, not what you see.
+  growing with every mile run since), the line is hatched over with slanting pencil strokes, the
+  taller the more he doubts, and the label says it: "The shore, as charted by the reckoning (± two
+  miles)". The tighter the fix, the sharper the line. It is drawn, because this is what you know,
+  not what you see: the swell and the dark land do not hide it, but your own hull, rigging and
+  sails do, and so does any vessel in sight. The label, like all the names, is over everything.
   With the charted shore out of the picture (astern, say) a marker at the edge points to it, with
   how far off the chart and the reckoning put it; click it to look that way.
 - **The land.** On a coast (the landing, the raid) the land stands where it is: the foreshore
@@ -171,7 +172,7 @@ the hands stand and work.
   does. From either side of the quarterdeck you see the horizon ahead and on the beam over her
   rail and the hammocks in their nettings: where they would stand at your eye, you stand up a
   little (on the step by the rail, at most half a metre). Her sails may still hide the sea ahead;
-  the names, the markers and the charted shore are drawn over them. Rest your eye about a second
+  the names, the markers and the charted shore's label are drawn over them. Rest your eye about a second
   on sea that your own sails hide and they fade to about 40% where you look, as a captain moves
   his head to see past them; look away and they come back over half a second. Only the picture
   changes. The keys do nothing while you are below.
@@ -180,7 +181,8 @@ the hands stand and work.
   Your own ship's ensign and pennant are left out of the glass, as you would step round them, and
   her sails inside its round field are drawn about 35% opaque, so a ship behind them shows.
   With the glass down, a thin cross marks where it will centre when raised: on the horizon, on the
-  bearing you are looking along. It goes with the ribbon (F2), and is not drawn below.
+  bearing you are looking along. It is pale with a dark edge, to show on any sky or sail. It goes
+  with the ribbon (F2), and is not drawn below.
 - **Hold the left button** with the glass up to steady it. It settles over a couple of seconds and
   stays steady until about ten seconds after you pressed; then your arms tire and it sways again,
   though you still hold it. Let go and rest about half as long as you held it before it will

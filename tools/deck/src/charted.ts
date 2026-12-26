@@ -34,57 +34,66 @@ export function chartedSegments(segs: readonly number[], reckoned: LatLon, reach
   return { points, nearest };
 }
 
-/** How plainly the charted shore is drawn by the darkness (0 by day, up to `max` in the dark). */
+/**
+ * How plainly the charted shore is drawn by the darkness (0 by day, up to `max` in the dark). It comes in quickly to most of
+ * its strength: at dusk, on a bright sky, fainter strokes cannot be seen under a label that says they are there (T221).
+ */
 export function chartedOpacity(dark: number, max = 0.45): number {
-  return dark <= 0.3 ? 0 : Math.min(max, ((dark - 0.3) / 0.5) * max);
+  return dark <= 0.3 ? 0 : max * Math.min(1, ((dark - 0.3) / 0.05) * 0.85, 0.85 + ((dark - 0.35) / 0.45) * 0.15);
 }
 
 /**
- * How high the band stands (m) for each metre of the master's doubt. Laid flat on the sea, two miles of doubt four
- * miles off is a few pixels from a deck under three metres up; standing on the line it is a degree either side, and
- * a cable's doubt under a twentieth of a degree, a sharp line. (Decided here, 2026-12-18: the band's width on the sea
- * cannot be seen from the deck, so its height above and below the line shows his doubt.)
+ * How high the hatching stands (m) for each metre of the master's doubt. Laid flat on the sea, two miles of doubt four
+ * miles off is a few pixels from a deck under three metres up; standing on the line it is a degree high, and a cable's
+ * doubt a sixteenth of a degree, a sharp line. (Decided here, 2026-12-18: a width on the sea cannot be seen from the
+ * deck, so the height over the line shows his doubt. Up from the line only since T221: below it is the sea.)
  */
-export const BAND_RISE = 0.025;
+export const BAND_RISE = 0.04;
 
-/** The most the band stands above and below the line, as seen from her (deg): near the charted shore it is no wall. */
+/** The most the hatching stands above the line, as seen from her (deg): near the charted shore it is no wall. */
 export const BAND_ANGLE = 1.5;
 
 /**
- * The master's doubt drawn (finding 14, 2026-12-17): the charted shore as a soft band standing on the line where his
- * reckoning lays it, `doubt * BAND_RISE` above and below, opaque along the line and clear at its edges. Each segment
- * (two scene points, x y z) becomes two quads, line to the top edge and line to the bottom; each vertex has an alpha.
+ * The master's doubt drawn (finding 14, 2026-12-17): the charted shore hatched, as with a pencil, up from the line where
+ * his reckoning lays it, `doubt * BAND_RISE` high (charted3d.ts draws the strokes). Each segment (two scene points,
+ * x y z) becomes one quad; each vertex has `up`, 0 on the line and 1 at the top.
  */
-export function bandQuads(points: readonly number[], doubt: number): { positions: number[]; alphas: number[] } {
-  const positions: number[] = [], alphas: number[] = [];
-  if (!(doubt > 0)) return { positions, alphas };
+export function bandQuads(points: readonly number[], doubt: number): { positions: number[]; ups: number[] } {
+  const positions: number[] = [], ups: number[] = [];
+  if (!(doubt > 0)) return { positions, ups };
   const full = doubt * BAND_RISE, slope = Math.tan((BAND_ANGLE * Math.PI) / 180);
   // At each end, no higher than BAND_ANGLE as seen from her (the scene's origin).
   const riseAt = (x: number, z: number) => Math.min(full, Math.hypot(x, z) * slope);
   for (let i = 0; i + 5 < points.length; i += 6) {
     const ax = points[i]!, ay = points[i + 1]!, az = points[i + 2]!, bx = points[i + 3]!, by = points[i + 4]!, bz = points[i + 5]!;
     if (ax === bx && az === bz) continue;
-    const ra = riseAt(ax, az), rb = riseAt(bx, bz);
-    for (const s of [1, -1]) {
-      const a2 = [ax, ay + s * ra, az], b2 = [bx, by + s * rb, bz];
-      // Two triangles: line a, line b, edge b; line a, edge b, edge a.
-      positions.push(ax, ay, az, bx, by, bz, ...b2, ax, ay, az, ...b2, ...a2);
-      alphas.push(1, 1, 0, 1, 0, 0);
-    }
+    const a2 = [ax, ay + riseAt(ax, az), az], b2 = [bx, by + riseAt(bx, bz), bz];
+    // Two triangles: line a, line b, top b; line a, top b, top a.
+    positions.push(ax, ay, az, bx, by, bz, ...b2, ax, ay, az, ...b2, ...a2);
+    ups.push(0, 0, 1, 0, 1, 1);
   }
-  return { positions, alphas };
+  return { positions, ups };
 }
 
-/** How plain the thin line is beside the band (0 to 1): sharp for a fix within a cable or two, faint at two miles' doubt. */
+/**
+ * How far off (m) the charted shore is held to be in the picture's depth, though drawn exactly where it is seen (T221; the
+ * user's UAT, 2026-12-25: drawn over her rigging, it was taken for fog). It is knowledge and not sight, so neither the
+ * swell nor the dark land hides it (finding 15); but our own ship does, and any vessel in sight, being nearer than this.
+ */
+export function chartedReach(vessels: readonly number[]): number {
+  return Math.max(600, ...vessels.map((d) => d * 1.1 + 50));
+}
+
+/** How plain the thin line is beside the hatching (0 to 1): sharp for a fix within a cable or two, faint at two miles' doubt. */
 export function lineSharpness(doubt: number | undefined): number {
   if (doubt === undefined || doubt <= 300) return 1;
   return Math.max(0.3, 1 - (0.7 * (doubt - 300)) / (2 * 1852 - 300));
 }
 
-/** How plain the band is at its line (0 to 1): the wider his doubt, the thinner the band's colour, spread over more sea. */
+/** How plain the hatching is (0 to 1): the wider his doubt, the lighter the pencil. */
 export function bandStrength(doubt: number | undefined): number {
   if (doubt === undefined || doubt <= 0) return 0;
-  return Math.max(0.25, Math.min(0.6, 0.6 * Math.sqrt(926 / Math.max(926, doubt))));
+  return Math.max(0.6, Math.min(0.95, 0.95 * Math.sqrt(926 / Math.max(926, doubt))));
 }
 
 /**

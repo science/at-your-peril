@@ -2010,7 +2010,7 @@ Open the address printed after Play: as a level starts, http://localhost:5174/de
 your own quarterdeck. You see what you could see from there and nothing more: the sea curves away
 and hides a far ship's hull, fog fades things and walls them off, a sail nobody has made out is a
 grey shape; at night lights are yellow points named as the ship knows them (or "a light"), the
-shore as charted a pale line in a band as tall as the master's doubt. On a coast the land stands
+shore as charted a pencilled line, hatched as tall as the master's doubt. On a coast the land stands
 where it is, its shore at the tide, the sea breaking on rock.
 
   drag, or the arrow keys     look round, up and down (the arrows while the order line is empty)

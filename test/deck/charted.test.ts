@@ -2,7 +2,9 @@
  * The coast as the captain knows it, at night (tools/deck/src/charted.ts; the user's UAT, 2026-12-17).
  */
 import { describe, expect, it } from "vitest";
-import { BAND_ANGLE, BAND_RISE, bandQuads, bandStrength, chartedOpacity, chartedSegments, chartedWords, doubtWords, lineSharpness, CHARTED_LIFT } from "../../tools/deck/src/charted.ts";
+import { BAND_ANGLE, BAND_RISE, bandQuads, chartedReach,  bandStrength, chartedOpacity, chartedSegments, chartedWords, doubtWords, lineSharpness, CHARTED_LIFT } from "../../tools/deck/src/charted.ts";
+import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
+import { shapeOf } from "../../src/ship/shape.ts";
 import { toLatLon } from "../../src/core/geo.ts";
 
 const origin = { lat: 48.6, lon: -2.5 };
@@ -38,6 +40,9 @@ describe("the charted shore laid off from the reckoning", () => {
     expect(chartedOpacity(0.2)).toBe(0);
     expect(chartedOpacity(1)).toBeCloseTo(0.45);
     expect(chartedOpacity(0.6)).toBeGreaterThan(0);
+    // At dusk already plain enough to be made out on a bright sky (T221), and never plainer than later.
+    expect(chartedOpacity(0.36) / chartedOpacity(1)).toBeGreaterThan(0.8);
+    for (let d = 0; d < 1; d += 0.01) expect(chartedOpacity(d + 0.01)).toBeGreaterThanOrEqual(chartedOpacity(d) - 1e-12);
   });
 });
 
@@ -47,33 +52,33 @@ describe("the master's doubt drawn as a band (finding 14)", () => {
 
   // Lying flat, two miles of doubt at four miles off is a few pixels from a deck under three metres up (the
   // browser check, 2026-12-18): so the band stands on the charted line, BAND_RISE of a metre for each metre of doubt.
-  it("stands on the line as high as his doubt allows, above and below, opaque along the line and clear at its edges", () => {
-    const { positions, alphas } = bandQuads(seg, 1852);
-    expect(positions.length).toBe(2 * 6 * 3);
-    expect(alphas.length).toBe(2 * 6);
+  it("is hatched up from the line as high as his doubt allows, its foot on the line", () => {
+    const { positions, ups } = bandQuads(seg, 1852);
+    expect(positions.length).toBe(6 * 3);
+    expect(ups.length).toBe(6);
     const ys = positions.filter((_, i) => i % 3 === 1);
     expect(Math.max(...ys)).toBeCloseTo(1.5 + 1852 * BAND_RISE);
-    expect(Math.min(...ys)).toBeCloseTo(1.5 - 1852 * BAND_RISE);
-    // Every vertex on the line is opaque, every one at an edge clear.
-    for (let v = 0; v < alphas.length; v++) expect(alphas[v]).toBe(Math.abs(ys[v]! - 1.5) < 1e-9 ? 1 : 0);
+    expect(Math.min(...ys)).toBeCloseTo(1.5);
+    // 0 at the line and 1 at the top, by which the strokes are ended.
+    for (let v = 0; v < ups.length; v++) expect(ups[v]).toBe(Math.abs(ys[v]! - 1.5) < 1e-9 ? 0 : 1);
     // It stands over the line itself: no point off it across the sea.
     expect(new Set(positions.filter((_, i) => i % 3 === 2))).toEqual(new Set([-7408]));
   });
 
-  it("is narrower the tighter the fix, and none without his doubt", () => {
+  it("is lower the tighter the fix, and none without his doubt", () => {
     const height = (d: number) => { const y = bandQuads(seg, d).positions.filter((_, i) => i % 3 === 1); return Math.max(...y) - Math.min(...y); };
-    expect(height(185)).toBeCloseTo(370 * BAND_RISE);
-    expect(height(3704)).toBeCloseTo(7408 * BAND_RISE);
-    // A cable's doubt is under a twentieth of a degree high at four miles: the line stays sharp.
-    expect(Math.atan2(height(185) / 2, 4 * 1852) * 180 / Math.PI).toBeLessThan(0.05);
-    // Two miles' doubt is about a degree either side at four miles: plain to see.
-    expect(Math.atan2(height(3704) / 2, 4 * 1852) * 180 / Math.PI).toBeGreaterThan(0.6);
+    expect(height(185)).toBeCloseTo(185 * BAND_RISE);
+    expect(height(3704)).toBeCloseTo(3704 * BAND_RISE);
+    // A cable's doubt is a sixteenth of a degree high at four miles, a pixel: the line stays sharp.
+    expect(Math.atan2(height(185), 4 * 1852) * 180 / Math.PI).toBeLessThan(0.07);
+    // Two miles' doubt is over a degree at four miles: plain to see.
+    expect(Math.atan2(height(3704), 4 * 1852) * 180 / Math.PI).toBeGreaterThan(1);
     expect(bandQuads(seg, 0).positions).toEqual([]);
   });
 
   // The night playthrough (2026-12-18): seventy metres off the charted shore, three miles of doubt stood a white
-  // wall 117 m high across the picture. Near the line it stands no higher than BAND_ANGLE either side.
-  it("stands no higher than a degree and a half either side where the charted line is close", () => {
+  // wall 117 m high across the picture. Near the line it stands no higher than BAND_ANGLE.
+  it("stands no higher than a degree and a half where the charted line is close", () => {
     const near = [0, 1.5, -70, 20, 1.5, -70];
     const ys = bandQuads(near, 4670).positions.filter((_, i) => i % 3 === 1);
     const most = Math.hypot(20, 70) * Math.tan((BAND_ANGLE * Math.PI) / 180);
@@ -100,5 +105,16 @@ describe("the master's doubt drawn as a band (finding 14)", () => {
     expect(doubtWords(2220)).toBe("a mile");
     expect(doubtWords(2780)).toBe("a mile and a half");
     expect(doubtWords(4630)).toBe("two and a half miles");
+  });
+});
+
+// The user's UAT, 2026-12-25 (T221): it was drawn over her shrouds and sails and was taken for fog.
+describe("how far off the charted shore is held to be, so that what is nearer hides it", () => {
+  it("is beyond all of our own ship, from any of his places in her", () => {
+    for (const c of SHIP_CLASSES) expect(chartedReach([])).toBeGreaterThan(4 * shapeOf(c).hull.lwl);
+  });
+  it("is beyond every vessel in sight, so that it is not drawn across her either", () => {
+    expect(chartedReach([300, 2500])).toBeGreaterThan(2500);
+    expect(chartedReach([90])).toBe(chartedReach([]));
   });
 });

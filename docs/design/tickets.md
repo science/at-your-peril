@@ -2941,6 +2941,20 @@ to ask for a pilot, and be thought the better of for it; six-hour tides are no m
 - **Built: her position as a circle and not a point,** and the master telling of a fix by the land. The user: "for sailing near shore, the estimated wrongness of our position should be shown, and it should vary from reading to reading, so our position remains uncertain: while giving a plausible
   path through the water (not jumping around on the chart ...)". Hidden in the open sea.
 
+### T221. Four drawing faults on the deck page (the user's UAT of the landing, 2026-12-25)
+
+The user, playing the landing on the deck page. The page's drawing only: nothing in the game changes. *Built 2026-12-25
+(worktree `deck-faults`); what was found is in the handoff log.*
+
+1. "Shore fog but it overlays in front of the ship - so a clipping problem?" The charted shore's band of doubt. It lies
+   behind her hull, rigging and sails and any vessel in sight, and is pencil hatching, not a haze.
+2. "Cannon rendered as shiny when I believe cannon would be flat black iron (or blacked)?" Matt blacking.
+3. "Weird rectangular object pointing off the side of the ship ... not attached to anything else - there's one in the bow on
+   both sides." The catheads: timber, strapped to the rail, the tail on a post on the deck, a knee under it from her side,
+   the anchor hung from its head; every class.
+4. "The crosshairs for the telescope have disappeared somehow part way through playing this level." The cross was drawn all the
+   time, and could not be seen: a pale hairline on a dusk sky, on the sails and on the white band. It has a dark edge now.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's

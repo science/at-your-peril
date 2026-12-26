@@ -610,6 +610,24 @@ be quicker. Not tried.
   Only with `world.coast`. `FixedByLand` is the event; `pointsMadeOut` reads the "-point" places of the level's orders within `POINTS_TOLD`. A pencilled position carries `doubt` (m), and `chart-view.ts` draws the circle (`doubtCircle`).
   `world.reckoned.out` is the truth of his error: no page or officer may show it.
 - **Tests of the lead or of the master unsure** hide the cove's points (`pointsHidden` in `lead-reckoning.test.ts`, `nearerThanHeThinks` in `unsure-master.test.ts`): by day they fix her before the lead can.
+### T221: four drawing faults on the deck page (2026-12-25, deck-faults worktree)
+
+- **The charted shore** (`tools/deck/src/charted3d.ts`, `ChartedShore`; the numbers in `charted.ts`): a line and slanting pencil
+  strokes, pale with a dark edge, up from the line only (`bandQuads`, `BAND_RISE` 0.04). Each point is drawn along its own line of
+  sight but only `chartedReach` off (600 m, or beyond the farthest vessel in sight), with the depth test on: so our ship and other
+  vessels hide it, and the swell and the dark land do not, which was finding 15's point. In the new view its colour is divided by
+  the eye's opening (`uEyeNow`): drawn in the scene's own light, the old band grew brighter as the night grew darker. In the glass the strokes stand wider and
+  fainter, to be looked through; a light at night is drawn over them. They come in to most of their strength at first dark
+  (`chartedOpacity`), or they cannot be seen on a dusk sky under the label that names them.
+- **The guns:** `HOW.iron` in `fine/light.ts` is matt (roughness 0.9). Her stern lights had been made of "iron" for its shine, and are
+  "glass" now.
+- **The catheads:** `cathead()` in `fine/hull.ts` gives the places (tail, rail, head, post, knee, ring), tested for every class on both
+  sides in `test/deck/fine-hull.test.ts`. The old one left out the stem's rake (`f.rake`), so it stood abaft and inside of the rail.
+  The older view has never drawn catheads. Her hull is one surface, seen from both sides, so whatever is fixed outside it must stay
+  outside her raked breadth (`sideRaked`, by the smoothed outline she is drawn with) or it shows on deck: the rails of her head (`headRails`) had come through as pale wedges.
+- **The cross** (`#aim`): the user's journal played again with the page watching (seed 44253, both views) showed it never hidden
+  at any station, rate or hour: it was a one-pixel pale line at 0.7, lost on the dusk sky, the lit sails and the white band, and
+  under the names. It has a dark edge and stands over the names. The browser test measures it on white and on black.
 
 ### T218: mission 2 playable by a captain who knows nothing of the sea (2026-12-25, scenes-16 worktree)
 

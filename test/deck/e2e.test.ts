@@ -36,7 +36,7 @@ interface Page {
   textContent(sel: string): Promise<string | null>;
   fill(sel: string, text: string): Promise<void>;
   press(sel: string, key: string): Promise<void>;
-  screenshot(opts: { path: string }): Promise<unknown>;
+  screenshot(opts: { path?: string; clip?: { x: number; y: number; width: number; height: number } }): Promise<Uint8Array>;
   keyboard: { press(key: string): Promise<void>; type(text: string): Promise<void> };
   inputValue(sel: string): Promise<string>;
   mouse: { move(x: number, y: number): Promise<void>; down(opts?: { button?: "left" | "right" }): Promise<void>; up(opts?: { button?: "left" | "right" }): Promise<void>; click(x: number, y: number): Promise<void>; wheel(dx: number, dy: number): Promise<void> };
@@ -908,6 +908,32 @@ describe.skipIf(!RUN)("the quarterdeck at night: what the ship knows, drawn (the
     await page.waitForFunction(() => [...document.querySelectorAll("#labels .label")].some((l) => /^The shore, as charted by the reckoning/.test(l.textContent ?? "")), undefined, { timeout: 5000 });
     expect(await page.textContent("#labels")).toMatch(/by the reckoning \(± [^)]+\)/);
     if (SHOTS) await page.screenshot({ path: join(SHOTS, "15-charted-band.png") });
+    // It lies behind her (T221, the user's UAT, 2026-12-25: over the shrouds it was taken for fog): where our own ship is in the
+    // picture, near the horizon, the picture is the same with the charted shore and without; and elsewhere it is not.
+    const strip = { x: 100, y: 370, width: 1200, height: 60 };
+    const pictured = async (off: boolean) => {
+      await page.evaluate((o: boolean) => { (window as unknown as { __deck: { chartedOff: boolean } }).__deck.chartedOff = o; }, off);
+      await page.waitForTimeout(400);
+      return Buffer.from(await page.screenshot({ clip: strip })).toString("base64");
+    };
+    await page.evaluate(() => { document.getElementById("labels")!.style.visibility = "hidden"; });
+    const pictures = [await pictured(false), await pictured(true)];
+    await page.evaluate(() => { document.getElementById("labels")!.style.visibility = ""; (window as unknown as { __deck: { chartedOff: boolean } }).__deck.chartedOff = false; });
+    const seen = await page.evaluate(async ({ pictures, strip }: { pictures: string[]; strip: { x: number; y: number; width: number; height: number } }) => {
+      const px = await Promise.all(pictures.map(async (b) => { const i = new Image(); i.src = `data:image/png;base64,${b}`; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d")!; g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; }));
+      const d = (window as unknown as { __deck: { hitAt(x: number, y: number): { kind: string } | null } }).__deck, out = { ship: 0, shipChanged: 0, openChanged: 0 };
+      const ship = (x: number, y: number) => d.hitAt(strip.x + x, strip.y + y)?.kind === "Mesh";
+      for (let y = 3; y < strip.height - 3; y += 3) for (let x = 3; x < strip.width - 3; x += 5) {
+        const k = 4 * (y * strip.width + x), changed = Math.abs(px[0]![k]! - px[1]![k]!) + Math.abs(px[0]![k + 1]! - px[1]![k + 1]!) + Math.abs(px[0]![k + 2]! - px[1]![k + 2]!) > 24;
+        // Well within her, not at her edge, where the picture is smoothed.
+        const on = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].map(([a, b]) => ship(x + a!, y + b!));
+        if (on.every(Boolean)) { out.ship++; if (changed) out.shipChanged++; } else if (!on.some(Boolean) && changed) out.openChanged++;
+      }
+      return out;
+    }, { pictures, strip });
+    expect(seen.ship).toBeGreaterThan(100);
+    expect(seen.openChanged).toBeGreaterThan(20);
+    expect(seen.shipChanged).toBe(0);
     // Looking away from it: a marker at the edge, with how far off the chart and the reckoning put it.
     await page.evaluate((y: number) => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = y; }, ((toward + 360) % 360) - 180);
     await page.waitForFunction(() => [...document.querySelectorAll("#labels .label.edge")].some((l) => /Charted shore/.test(l.textContent ?? "")), undefined, { timeout: 5000 });
@@ -1017,6 +1043,14 @@ describe.skipIf(!RUN)("the glass held on a ship studies her (the user's UAT of t
     expect(at.x).toBeCloseTo(700, 0);
     expect(at.y).toBeGreaterThan(430); // the eye looks up: the horizon is below the centre
     if (SHOTS) await page.screenshot({ path: join(SHOTS, "18-aim.png") });
+    // It is made out on anything behind it, white or black (T221: at dusk a pale hairline was lost on the sky, the sails and the
+    // charted shore, and the user took it to have gone), and no name on the horizon covers it.
+    for (const ground of ["#ffffff", "#000000"]) {
+      await page.evaluate((c: string) => { const b = document.createElement("div"); b.id = "ground"; b.style.cssText = `position:fixed;inset:0;background:${c}`; document.getElementById("labels")!.append(b); }, ground);
+      const shot = Buffer.from(await page.screenshot({ clip: { x: Math.round(at.x) - 12, y: Math.round(at.y) - 12, width: 24, height: 24 } })).toString("base64");
+      const range = await page.evaluate(async (b: string) => { document.getElementById("ground")!.remove(); const i = new Image(); i.src = `data:image/png;base64,${b}`; await i.decode(); const c = document.createElement("canvas"); c.width = c.height = 24; const g = c.getContext("2d")!; g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, 24, 24).data; let lo = 255, hi = 0; for (let k = 0; k < d.length; k += 4) { const l = (d[k]! + d[k + 1]! + d[k + 2]!) / 3; lo = Math.min(lo, l); hi = Math.max(hi, l); } return hi - lo; }, shot);
+      expect(range, `on ${ground}`).toBeGreaterThan(120);
+    }
     await page.keyboard.press("Tab");
     await page.waitForTimeout(200);
     expect(await aim()).toBeNull();

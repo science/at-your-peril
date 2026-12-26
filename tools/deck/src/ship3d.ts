@@ -632,7 +632,7 @@ export function wheelPlace(shape: ShipShape): { x: number; z: number } {
 
 /** The hull of a decked ship, and all on her decks. */
 /** Her hull's form above the waterline's plan: the sheer of her rail, her tumblehome and the rake of her stem and counter. */
-function hullForm(h: ShipShape["hull"]) {
+export function hullForm(h: ShipShape["hull"]) {
   const L = h.lwl;
   const sheer = (x: number) => sheerAt(L, x); // rail.ts: the captain's eye is kept above it (eyeOverRail)
   // Tumblehome: widest a little above the water, drawn in toward the rail.

@@ -39,6 +39,55 @@ export const PORT = { half: 0.39, low: 0.40, high: 0.42 } as const;
 // The sine hash: its author is not known (smoke.ts).
 const chance = (i: number) => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
 
+/** A squared timber from one body point to another, `w` thick across and `h` up and down. */
+function beam(kit: Kit, stuff: Parameters<Kit["add"]>[0], w: number, h: number, a: P3, b: P3): void {
+  const x = new THREE.Vector3(b[0] - a[0], b[2] - a[2], b[1] - a[1]), l = x.length(); if (l < 1e-6) return;
+  x.divideScalar(l); const z = new THREE.Vector3().crossVectors(x, new THREE.Vector3(0, 1, 0)).normalize(), y = new THREE.Vector3().crossVectors(z, x);
+  const g = new THREE.BoxGeometry(l, h, w); g.applyMatrix4(new THREE.Matrix4().makeBasis(x, y, z).setPosition((a[0] + b[0]) / 2, (a[2] + b[2]) / 2, (a[1] + b[1]) / 2)); kit.add(stuff, g);
+}
+
+/** Her half breadth where, raked, she stands at `x` along her and `z` up (0 before her stem). */
+export function sideRaked(outline: readonly (readonly [number, number])[], f: Pick<Form, "tumble" | "rake">, x: number, z: number): number {
+  let q = x; for (let i = 0; i < 12; i++) q = x - f.rake(q, z);
+  return halfBreadthAt(outline, q) * f.tumble(z);
+}
+
+/** The two rails of her head on one side, from the bow to under the figure: each a line of body points, and half its thickness. */
+export function headRails(shape: ShipShape, outline: readonly (readonly [number, number])[], f: Pick<Form, "top" | "tumble" | "rake">, s: 1 | -1): { path: P3[]; half: number }[] {
+  const L = shape.hull.lwl, z = f.top - 0.35, from = 0.425 * L + 1.2, to = L / 2 + 0.075 * L * 0.9;
+  return ([[0.95, 1.03, 0.06], [0.70, 0.86, 0.05]] as const).map(([a, b, half]) => {
+    const start = sideRaked(outline, f, from, z * a) + half * 0.8;
+    return { half, path: Array.from({ length: 9 }, (_, i): P3 => {
+      const t = i / 8, x = from + (to - from) * t, up = z * (a + (b - a) * t) - Math.sin(t * Math.PI) * 0.22;
+      // It sweeps in toward the figure, but follows her bow where that is fuller: a rail inside her planking is seen on deck.
+      return [x, s * Math.max((start - 0.1) * (1 - t) ** 1.3 + 0.1, sideRaked(outline, f, x, up) + half * 1.3), up];
+    }) };
+  });
+}
+
+export interface Cathead { /** The rail's place along her that it crosses, before the stem's rake (m). */ plan: number; size: number; thick: number; /** From the rail to its head (m). */ reach: number; tail: P3; onRail: P3; head: P3; post: { foot: number; head: number }; /** Up from her side to its underside. */ knee: P3[]; /** Where the anchor's ring hangs. */ ring: P3 }
+/**
+ * The cathead (docs/references/anchors.md: "the beam at the bow", at which the bower hangs by its stopper): a squared timber lying on
+ * the rail at the bow (`outline` as she is drawn, which is fuller than the shape's own) and looking forward and out, its tail carried inboard to a post on the deck, a knee under it from her side.
+ * It had been a tarred bar with its end in the air (T221, the user's UAT, 2026-12-25).
+ */
+export function cathead(shape: ShipShape, outline: readonly (readonly [number, number])[], f: Pick<Form, "sheer" | "top" | "tumble" | "rake">, s: 1 | -1): Cathead {
+  // Where the bow begins to turn in, or as little forward of that as puts the post clear of the guns there.
+  const at = [0, 0.3, 0.6, 0.9, 1.2].map((on) => catheadAt(shape, outline, f, s, 0.425 * shape.hull.lwl - 0.3 + on));
+  return at.find((c) => shape.guns.every((g) => Math.abs(g.deck - c.post.foot) > 0.3 || Math.abs(g.x - c.tail[0]) > 0.55 || Math.abs(g.y - c.tail[1]) > g.length / 2 + 0.25)) ?? at[0]!;
+}
+function catheadAt(shape: ShipShape, outline: readonly (readonly [number, number])[], f: Pick<Form, "sheer" | "top" | "tumble" | "rake">, s: 1 | -1, plan: number): Cathead {
+  const h = shape.hull, size = Math.max(0.55, Math.min(1.2, h.lwl / 30)), thick = 0.24 * size, reach = 1.2 * size, inboard = 0.75 * size;
+  const half = (x: number) => halfBreadthAt(outline, x), z = f.top + f.sheer(plan) + 0.10, on: P3 = [plan + f.rake(plan, z), s * (half(plan) * f.tumble(z) - 0.05), z + thick / 2];
+  // Forward and out, and rising a little to its head.
+  const way = [0.52, s * 0.854, 0.17] as const, go = (t: number): P3 => [on[0] + way[0] * t, on[1] + way[1] * t, on[2] + way[2] * t];
+  const tail = go(-inboard), head = go(reach), deck = h.raised && tail[0] > h.raised.foreOf ? h.raised.deck : h.deck;
+  // The knee: from her side under the rail, curving out to the underside of the beam.
+  const kx = plan + 0.1 * size, kz = z - 0.75 * size, foot: P3 = [kx + f.rake(kx, kz), s * (half(kx) * f.tumble(kz) + thick * 0.45), kz], to = go(0.72 * reach), end: P3 = [to[0], to[1], to[2] - thick * 0.6], turn: P3 = [foot[0] + (end[0] - foot[0]) * 0.1, foot[1] + (end[1] - foot[1]) * 0.1, foot[2] + (end[2] - foot[2]) * 0.75];
+  const knee = Array.from({ length: 7 }, (_, i) => { const t = i / 6; return [0, 1, 2].map((q) => (1 - t) ** 2 * foot[q]! + 2 * t * (1 - t) * turn[q]! + t * t * end[q]!) as P3; });
+  return { plan, size, thick, reach, tail, onRail: on, head, post: { foot: deck, head: tail[2] - thick * 0.4 }, knee, ring: [head[0] - 0.10, head[1] - s * 0.10, head[2] - 0.85 * size] };
+}
+
 /** A section (out, up) carried along a path of body points; `up` and `out` may swell with the distance run. */
 export function sweep(path: readonly P3[], section: readonly (readonly [number, number])[], swell: (run: number, k: number) => [number, number] = () => [1, 1], closed = true): THREE.BufferGeometry {
   const pos: number[] = [], uv: number[] = [], idx: number[] = [], m = section.length;
@@ -154,20 +203,34 @@ export const hullMaker: HullMaker = {
       else { const g = new THREE.ExtrudeGeometry(knee, { depth: 0.22, bevelEnabled: false }); g.translate(0, 0, -0.11); kit.add("tar", g); }
       const carve = new THREE.SphereGeometry(0.2, 10, 8); carve.scale(0.8, 1.5, 0.75); if (!plain) kit.add("ochreYellow", carve, x + len * 0.98, 0, z * 1.1);
       const bx = 0.425 * L, by = halfBreadthAt(outline.map((p) => [p[0], p[1]] as [number, number]), bx) * f.tumble(z);
-      for (const s of [1, -1]) {
-        if (!plain) for (const [a, b, c] of [[0.95, 1.03, 0.06], [0.70, 0.86, 0.05]] as const) kit.add("ochreYellow", sweep(Array.from({ length: 9 }, (_, i) => { const t = i / 8, sag = Math.sin(t * Math.PI) * 0.22; return [bx + 1.2 + (x + len * 0.9 - bx - 1.2) * t, s * (by * 0.62 * (1 - t) ** 1.3 + 0.1), z * (a + (b - a) * t) - sag] as P3; }), board(c, -c, c, 0.02)));
-        // The cathead, and the anchor hung from it and lashed along the side.
-        const cx = bx - 0.3, out = by + 0.95; rod(kit, "tar", 0.13, [cx - 0.5, s * (by - 0.4), rail(cx) + 0.05], [cx + 0.35, s * out, rail(cx) + 0.32], 4);
-        const k = Math.min(1.2, L / 30), rz = f.bandLo - 0.05, ax = cx - 0.2, ex = ax - 3.1 * k, side = (q: number) => s * (halfBreadthAt(outline.map((p) => [p[0], p[1]] as [number, number]), q) + 0.32);
-        rod(kit, "iron", 0.075 * k, [ax, side(ax) + s * 0.25, rz + 0.55], [ex, side(ex), rz + 0.25], 8);
-        rod(kit, "darkWood", 0.11 * k, [ax - 0.1, side(ax) + s * 0.3, rz + 1.5 * k], [ax - 0.15, side(ax) + s * 0.1, rz - 0.6 * k], 6);
-        for (const e of [1, -1]) { const tip: P3 = [ex + 0.75 * k, side(ex) + s * 0.05, rz + 0.25 + e * 0.95 * k]; rod(kit, "iron", 0.07 * k, [ex, side(ex), rz + 0.25], tip, 6); box(kit, "iron", 0.42 * k, 0.05, 0.36 * k, tip[0] - 0.1, tip[1], tip[2] - 0.18 * k, 0); }
+      for (const s of [1, -1] as const) {
+        if (!plain) for (const r of headRails(shape, outline, f, s)) kit.add("ochreYellow", sweep(r.path, board(r.half, -r.half, r.half, 0.02)));
+        const c = cathead(shape, outline, f, s), w = c.thick;
+        // The cathead lies across the rail, strapped down to it, its tail bolted on the head of a post that stands on the deck.
+        const along = (t: number): P3 => [0, 1, 2].map((i) => c.onRail[i]! + ((c.head[i]! - c.tail[i]!) / Math.hypot(...c.head.map((v, k) => v - c.tail[k]!))) * t) as P3;
+        beam(kit, "wood", w, w, along(-0.75 * c.size - w * 0.55), c.head);
+        for (const t of [-0.10, 0.10]) beam(kit, "iron", w + 0.025, w + 0.025, along(t - 0.03), along(t + 0.03));
+        box(kit, "wood", w * 0.95, w * 0.95, c.post.head - c.post.foot, c.tail[0], c.tail[1], c.post.foot, Math.atan2(-(c.head[1] - c.tail[1]), c.head[0] - c.tail[0]));
+        // Its head: the sheaves' slots, and a painted cap on the end.
+        beam(kit, "ochreYellow", w * 0.8, w * 0.8, along(c.reach - 0.01), along(c.reach + 0.025));
+        // The knee that holds it up from her side.
+        for (let i = 1; i < c.knee.length; i++) beam(kit, "wood", w * 0.55, w * 0.6, c.knee[i - 1]!, c.knee[i]!);
+        // The anchor hung from its head by the stopper, through its ring, and its shank held up to her side by the painter.
+        const k = c.size, [ax, ay, az] = c.ring, ex = ax - 3.1 * k, side = (q: number) => s * (halfBreadthAt(outline.map((p) => [p[0], p[1]] as [number, number]), q) + 0.32), ez = f.bandLo + 0.20;
+        for (const o of [-0.045, 0.045]) rod(kit, "rope", 0.02, [c.head[0] - 0.08 + o, c.head[1] - s * 0.06, c.head[2] - w * 0.4], [ax + o * 0.6, ay, az + 0.02], 6);
+        { const ring = new THREE.TorusGeometry(0.12 * k, 0.022 * k, 8, 20); kit.add("iron", ring, ax, ay, az - 0.10 * k); }
+        const crown: P3 = [ex, side(ex), ez], top: P3 = [ax, ay, az - 0.20 * k];
+        rod(kit, "iron", 0.075 * k, top, crown, 8);
+        rod(kit, "darkWood", 0.11 * k, [ax - 0.12, ay + s * 0.10, az + 0.55 * k], [ax - 0.17, ay - s * 0.10, az - 1.35 * k], 6);
+        for (const e of [1, -1]) { const tip: P3 = [ex + 0.75 * k, side(ex) + s * 0.05, ez + e * 0.95 * k]; rod(kit, "iron", 0.07 * k, crown, tip, 6); box(kit, "iron", 0.42 * k, 0.05, 0.36 * k, tip[0] - 0.1, tip[1], tip[2] - 0.18 * k, 0); }
+        const px = ex + 0.5 * k, u = (px - ex) / (ax - ex), hook = at([px, s * halfBreadthAt(outline, px), 0], rail(px) + 0.02, 0.02);
+        for (const o of [-0.03, 0.03]) rod(kit, "rope", 0.018, [hook[0] + o, hook[1], hook[2]], [px + o, side(ex) + (ay - side(ex)) * u + s * 0.08, ez + (top[2] - ez) * u], 6);
       }
     }
     // Her stern lights, where there is height for a cabin above the water (a gun-brig's is lit from the deck), and the rudder.
     if (!h.raised) {
       const x = -L / 2, z = h.deck - 0.95, w = halfBreadthAt(outline.map((p) => [p[0], p[1]] as [number, number]), aft) * f.tumble(z) * 0.86, n = z < 0.95 ? 0 : Math.max(3, Math.round((2 * w) / 0.75));
-      for (let i = 0; i < n; i++) { const y = -w + ((i + 0.5) * 2 * w) / n, a = x + f.rake(x, z) - 0.03; box(kit, "iron", 0.05, 0.50, 0.68, a, y, z - 0.1); for (const k of [-0.29, 0, 0.29]) box(kit, "paint", 0.07, 0.05, 0.76, a - 0.02, y + k, z - 0.14); for (const u of [-0.14, 0.2, 0.56]) box(kit, "paint", 0.07, 0.6, 0.05, a - 0.02, y, z + u); }
+      for (let i = 0; i < n; i++) { const y = -w + ((i + 0.5) * 2 * w) / n, a = x + f.rake(x, z) - 0.03; box(kit, "glass", 0.05, 0.50, 0.68, a, y, z - 0.1); for (const k of [-0.29, 0, 0.29]) box(kit, "paint", 0.07, 0.05, 0.76, a - 0.02, y + k, z - 0.14); for (const u of [-0.14, 0.2, 0.56]) box(kit, "paint", 0.07, 0.6, 0.05, a - 0.02, y, z + u); }
       box(kit, "tar", 0.75, 0.2, 0.85 * h.draught + 1.1, x - 0.45, 0, -0.85 * h.draught);
     }
   },

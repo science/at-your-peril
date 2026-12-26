@@ -59,8 +59,8 @@ export const DAYLIGHT = /* glsl */ `
 
 export type Stuff = "wood" | "paint" | "deck" | "iron" | "brass" | "sail" | "cloth" | "people" | "tar" | "plain" | "side" | "bulwark" | "hammock" | "red" | "land" | "ground" | "folk" | "pane" | "lamp";
 /** Roughness, how much it shines (reflectance head on), metal or not, and how much light goes through it. */
-const HOW: Record<Stuff, [number, number, number, number]> = {
-  wood: [0.55, 0.04, 0, 0], paint: [0.42, 0.045, 0, 0], deck: [0.62, 0.035, 0, 0], iron: [0.45, 0.05, 0, 0], brass: [0.42, 0.55, 1, 0],
+export const HOW: Record<Stuff, [number, number, number, number]> = {
+  wood: [0.55, 0.04, 0, 0], paint: [0.42, 0.045, 0, 0], deck: [0.62, 0.035, 0, 0], iron: [0.9, 0.025, 0, 0], brass: [0.42, 0.55, 1, 0],
   land: [0.95, 0.03, 0, 0], ground: [0.95, 0.03, 0, 0], red: [0.45, 0.045, 0, 0], side: [0.46, 0.045, 0, 0], bulwark: [0.45, 0.045, 0, 0], hammock: [0.93, 0.012, 0, 0], pane: [0.12, 0.05, 0, 0], lamp: [0.7, 0.03, 0, 0],
   sail: [0.9, 0.02, 0, 0.42], cloth: [0.9, 0.02, 0, 0.35], people: [0.85, 0.03, 0, 0], folk: [0.88, 0.03, 0, 0], tar: [0.5, 0.04, 0, 0], plain: [0.7, 0.04, 0, 0],
 };
@@ -294,7 +294,7 @@ const WEAR: Partial<Record<Stuff, string>> = {
   // The coast of the Côtes du Nord: pink sandstone in beds where it is steep and by the water, heath on the capes, and inland small fields in thick hedges.
   land: `if (max(abs(vOwn.x - uRoom.x), abs(vOwn.z - uRoom.y)) < uRoom.z) discard;\n${GROUND}`,
   ground: GROUND,
-  iron: /* glsl */ `{ if (uGlass > 0.5 && uAirOf < 0.0 && distance(vAt, cameraPosition) < 14.0) discard; /* too near for the glass to be focused on: a blur wider than itself */ float g = f2s(vOwn.xz * 14.0 + vOwn.y * 11.0); diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * vec3(1.22, 1.0, 0.76), 0.85) * (0.8 + 0.4 * g); fineR = mix(0.42, 0.68, g); }` /* blacking, brown where it is worn: the sky puts blue enough on it */,
+  iron: /* glsl */ `{ if (uGlass > 0.5 && uAirOf < 0.0 && distance(vAt, cameraPosition) < 14.0) discard; /* too near for the glass to be focused on: a blur wider than itself */ float g = f2s(vOwn.xz * 14.0 + vOwn.y * 11.0); diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * vec3(1.16, 1.0, 0.82), 0.85) * (0.52 + 0.3 * g); fineR = min(1.0, fineR * (0.94 + 0.12 * g)); }` /* blacking, brown where it is worn, and matt (T221): the guns were lacquered with lamp black and tar, not polished */,
 };
 
 /** Sun, sky and haze on a surface; `thin` how much comes through from behind. */
