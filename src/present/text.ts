@@ -2257,6 +2257,7 @@ function madeOutWords(d: Record<string, unknown>): string {
 
 
 
+const times = (n: number): string => n === 1 ? "once" : n === 2 ? "twice" : `${numberWords(n)} times`;
 /** A boat officer's report of a landing or a taking off, as the first lieutenant passes it on deck (night-and-boats.md, 7). */
 function landingWords(d: Record<string, unknown>): string {
   const boat = `The ${d.name}'s back, sir.`, who = String(d.officer ?? "Her officer"), party = String(d.party), n = Number(d.count);
@@ -2282,7 +2283,8 @@ function landingWords(d: Record<string, unknown>): string {
     : d.how !== "land" ? " The old gentleman was the first up the side, sir. He's wet to the waist, and desires his compliments to you."
     : d.met === true ? ` The young woman went up the sand alone, and ${who} kept the others in the boat till she showed him her hand.` : "";
   const alone = d.met === false ? " No one was on the beach to meet them: they went up alone." : "";
-  return `${boat} ${who} reports ${how}${met}${notes.length ? `; ${notes.join("; ")}` : ""}.${people}${alone}${quiet}`;
+  const lay = d.lay ? ` They lay still on the sand ${times(Number(d.lay))} while a lantern went by, sir, and that is what kept him.` : "";
+  return `${boat} ${who} reports ${how}${met}${notes.length ? `; ${notes.join("; ")}` : ""}.${lay}${people}${alone}${quiet}`;
 }
 
 /** Surf in a seaman's words, in feet: "a foot or two", "three feet", "five feet". */

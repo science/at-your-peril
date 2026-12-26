@@ -3,6 +3,7 @@
  * officers resolved by the week's dice, weighted by the district's attention, and reported in the first
  * lieutenant's words that evening. The day taken in hand (an episode) comes with WK7; the temptations with WK8.
  */
+import { ROUSED, UNEASY } from "../orders/cove-watch.ts";
 import { Rng } from "../core/rng.ts";
 import { compassWords } from "../core/angles.ts";
 import { aboutTimeWords } from "../core/clock.ts";
@@ -564,8 +565,8 @@ export function dayDone(log: DayLog, week: Week): string {
   return log.outcome === "taken" ? `cut out ${what} in ${place(t.harbour).name}` : `tried for ${what} in ${place(t.harbour).name}, and came off without her`;
 }
 
-/** The attention about the cove above which more signs of it are seen (ESTIMATES). */
-const ERQUY_UNEASY = 0.3, ERQUY_ROUSED = 0.5;
+/** The attention about the cove above which more signs of it are seen (ESTIMATES): the pickup's own watch changes at the same figures. */
+const ERQUY_UNEASY = UNEASY, ERQUY_ROUSED = ROUSED;
 
 /**
  * The morning the week ends (model 1, "log"): each day in a line, what it cost, the prizes, and what has been seen

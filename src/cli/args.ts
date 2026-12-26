@@ -39,6 +39,15 @@ export interface Args {
   company?: { quality: number; belief: number };
   /** Our officers' skills by role for UAT (--skills surgeon=1,second-lieutenant=-1; K6a); absent unless given. */
   skills?: Record<string, number>;
+  /** Erquy's alarm as the week ends, 0 to 1 (--attention 0.2; the-pickup-watched.md): the level `pickup-watched` alone reads it. */
+  attention?: number;
+}
+
+/** "0.2": Erquy's alarm (--attention). */
+export function parseAttention(s: string | undefined): number {
+  const n = s?.trim() ? Number(s) : NaN;
+  if (!(n >= 0 && n <= 1)) throw new Error("--attention takes a number from 0 to 1 (0.2 is the ordinary watch)");
+  return n;
 }
 
 export const DEFAULT_VIZ_PORT = 5174;
@@ -83,6 +92,7 @@ export function parseArgs(argv: string[]): Args {
     }
     else if (a === "--calm") args.calm = true;
     else if (a === "--nerve") args.nerve = true;
+    else if (a === "--attention") args.attention = parseAttention(argv[++i]);
     else if (a === "--skills") args.skills = parseSkills(argv[++i] ?? "");
     else if (a === "--company") { const [q, b] = (argv[++i] ?? "").split(",").map(Number); if (Number.isFinite(q)) args.company = { quality: q!, belief: Number.isFinite(b) ? b! : 0 }; }
     else if (a === "--no-journal") args.journal = false;

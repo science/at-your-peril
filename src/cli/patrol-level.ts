@@ -103,12 +103,12 @@ export function patrolAtAnchor(seed = 1, berth: { x: number; y: number } = BERTH
 }
 
 /** The Pelican at an anchor at `berth`, dark and furled, just before seven, with nobody told of anything yet. */
-export function coveAtAnchor(seed: number, berth: { x: number; y: number }): World {
-  const world = nightWorld(seed, WIND, AT_ANCHOR - BEFORE, 0.35), me = ours(world);
+export function coveAtAnchor(seed: number, berth: { x: number; y: number }, on: { epoch?: number; at: number } = { at: AT_ANCHOR }): World {
+  const world = nightWorld(seed, WIND, on.at - BEFORE, 0.35, on.epoch), me = ours(world);
   me.ship.x = berth.x;
   me.ship.y = berth.y;
   comeTo(world, me, {});
-  while (world.t < AT_ANCHOR - 0.5) stepWorld(world);
+  while (world.t < on.at - 0.5) stepWorld(world);
   if (!me.crew.moored) throw new Error("the Pelican is not at her anchor");
   // Brought up some cables from where she let go, she and her anchor are put at the berth the orders suppose.
   const dx = berth.x - me.ship.x, dy = berth.y - me.ship.y;
@@ -118,12 +118,12 @@ export function coveAtAnchor(seed: number, berth: { x: number; y: number }): Wor
 }
 
 /** The bay, the Pelican in it under topsails with her cables bent, and nobody told of anything yet. */
-export function nightWorld(seed: number, wind: { from: number; kn: number }, t: number, waveHeight: number): World {
+export function nightWorld(seed: number, wind: { from: number; kn: number }, t: number, waveHeight: number, epoch = landingEpoch(29)): World {
   const bay = fixtureBay();
   const world = createWorld({
     cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 250, speedKn: 2, wind, seed, waveHeight,
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", wind.kn),
-    origin: FIXTURE_ORIGIN, coast: { ...bay, chart: periodChart(bay, COVE_CHART) }, t, epoch: landingEpoch(29),
+    origin: FIXTURE_ORIGIN, coast: { ...bay, chart: periodChart(bay, COVE_CHART) }, t, epoch,
   });
   world.sea.fetch = COVE_FETCH;
   world.closeSight = true;

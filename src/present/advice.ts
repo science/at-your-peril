@@ -7,6 +7,7 @@
  *   the anchorage bears south, about a mile." Without them, the nearest ground of five or six fathoms by the chart.
  */
 import { cliffStep } from "../orders/cliff-aims.ts";
+import { boatInAdvice } from "./cliff-words.ts";
 import { berthCosts, choosingBerth, nightFacts } from "../orders/patrol-counsel.ts";
 import { berthsWords, boatAwayAdvice } from "./patrol-words.ts";
 import { boatsHome } from "../orders/patrol-watch.ts";
@@ -111,6 +112,8 @@ function aimAdvice(world: World): string | null {
   if (choosingBerth(world)) return berthsWords(berthCosts(world), nightFacts(world));
   // Vessels come out to look at us: what might be done with them now.
   if (world.sortie) return sortieAdvice(world);
+  // The boat in, on a night with people on the cliff: whether to leave her or call her off, by what the deck can see.
+  if (world.cliff && !world.service?.ended && errandBoat(world)) return boatInAdvice(world);
   // The night of the cliff path: what the first lieutenant would do next is the advice, once the light is due.
   const next = world.cliff && !world.service?.ended && world.t >= (world.lanterns?.[0]?.from ?? 0) ? cliffStep(world)?.remind : undefined;
   if (next) return next;

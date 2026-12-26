@@ -18,6 +18,7 @@ import { pull, type BoatOfficer } from "./boat-officer.ts";
 import { boatVessel } from "./boats.ts";
 import { lanternOf, NOISE_HEARD, rouse, signalSeen, type CliffSand } from "./cliff.ts";
 import { errandBoat, PER_HEAD, PULL_PLAIN } from "./landing.ts";
+import { fetching } from "./cliff-pickup.ts";
 import { lastSeenLantern } from "./lanterns.ts";
 import { DT, ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
@@ -41,8 +42,8 @@ export function working(boat: Vessel | null, sand: CliffSand | undefined): boole
 /** The officer's mind on the night, before his errand's own step; true if it is all he does this step. */
 export function boatOnCliffNight(world: World, boat: Vessel, o: BoatOfficer): boolean {
   const n = world.cliff!, l = o.landing;
-  if (!l || l.how !== "land") return false;
-  if (l.stage === "embarking" || l.stage === "clearing") { delete n.sand; if (n.watch) { delete n.watch.sandTold; delete n.watch.outTold; } return false; } // a fresh trip
+  if (!l || (l.how !== "land" && !n.pickup)) return false;
+  if (l.stage === "embarking" || l.stage === "clearing") { delete n.sand; if (n.pickup) delete n.pickup.lay; if (n.watch) { delete n.watch.sandTold; delete n.watch.outTold; } return false; } // a fresh trip
   const b = (n.sand ??= {}), s = boat.ship, eye = { x: s.x, y: s.y, eye: eyeOf(boat, "deck") }, onSand = l.stage === "beached" || l.stage === "hauling" || l.stage === "waiting-flood";
   if (onSand && b.onSand === undefined) b.onSand = world.t;
   // What he sees: our lights, a lantern on the path, men on the sand, muskets.
@@ -55,6 +56,7 @@ export function boatOnCliffNight(world: World, boat: Vessel, o: BoatOfficer): bo
   else if (n.parties.some((p) => p.doing === "down" && dist(p, s) < (p.dark ? MEN_SEEN : 4 * MEN_SEEN))) callOff(world, b, "coming");
   if (lantern || b.warned !== undefined) { b.close ??= { since: world.t, last: world.t }; b.close.last = world.t; }
   else if (b.close && world.t - b.close.last > PAST) delete b.close;
+  if (n.pickup) return fetching(world, boat, o, b, onSand);
   if (b.off !== undefined) return comeOff(world, boat, o, b, onSand);
   if (l.done) {
     if (b.allOut === undefined) { b.allOut = world.t; stepAshore(world, boat, world.shoreParties!.find((p) => p.id === world.service!.party)!.names ?? [], Infinity); }

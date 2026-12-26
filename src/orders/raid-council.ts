@@ -57,6 +57,13 @@ export function nextDark(world: World): number | null {
   return null;
 }
 
+/** The first moment from now that it is day (game time), or null within a day. */
+export function nextDay(world: World): number | null {
+  const epoch = world.epoch ?? 0;
+  for (let t = world.t; t <= world.t + DARK_WITHIN; t += DARK_STEP) if (luxAt(world.origin, epoch + t * 1000) >= DAYLIGHT_LUX) return t;
+  return null;
+}
+
 /** The boat the party goes in: the one on the boat rope, else the first cutter. */
 function raidBoat(world: World): string {
   return ours(world).boatRope?.vessel ?? RAID_BOAT;

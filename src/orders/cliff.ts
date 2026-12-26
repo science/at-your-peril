@@ -23,6 +23,7 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
 import { eyeOf, lightClarity, seeingFrom, vesselTarget } from "./clarity.ts";
 import { AIM_ARC } from "./lanterns.ts";
+import { soldiersDown } from "./cliff-pickup.ts";
 import { DT, ours, seedFor, type Vessel, type World } from "./world.ts";
 
 export type PartyKind = "round" | "officer" | "company";
@@ -42,6 +43,8 @@ export interface CliffParty extends Pt {
    * `drawn`, gone to a noise along the shore; `gone`, done with for the night.
    */
   doing: "waiting" | "walking" | "to-beach" | "down" | "drawn" | "gone";
+  /** How long he rests at each end (s), where the night's watch sets it (cliff-pickup.ts). */
+  rest?: readonly [number, number];
   /** Whether he covers his lanterns as he nears the cove, and whether they are covered now. */
   covers?: true;
   dark?: true;
@@ -82,6 +85,8 @@ export interface CliffNight {
   boatTaken?: true;
   sand?: CliffSand;
   watch?: import("./cliff-watch.ts").CliffWatch;
+  /** The pickup on a roused coast: the boat fetches people off, and does not land them (cliff-pickup.ts). */
+  pickup?: import("./cliff-pickup.ts").PickupNight;
 }
 /** What the boat's officer has in his head on the beach (cliff-boat.ts). */
 export interface CliffSand {
@@ -192,7 +197,7 @@ function walk(world: World, p: CliffParty, boat: Vessel | null): void {
       if (p.covers && p.doing === "walking" && x >= COVERS) p.dark = true;
       if (x !== goal) return;
       if (p.doing === "to-beach" || (p.kind === "company" && p.doing === "walking")) goDown(world, p);
-      else if (p.doing === "walking" && p.kind === "round") { [p.from, p.to] = [p.to, p.from]; p.doing = "waiting"; p.starts = world.t + dice(world, `rest:${Math.round(world.t)}`).range(...RESTS); }
+      else if (p.doing === "walking" && p.kind === "round") { [p.from, p.to] = [p.to, p.from]; p.doing = "waiting"; p.starts = world.t + dice(world, `rest:${Math.round(world.t)}`).range(...(p.rest ?? RESTS)); }
       else if (p.doing === "walking") p.doing = "gone"; // into the watch-house for the night
       else if (p.doing === "drawn") {
         // Nothing there but the sea: he looks about, and goes back to what he was at.
@@ -220,6 +225,7 @@ function goDown(world: World, p: CliffParty): void {
   p.downAt = world.t;
   p.wentDown ??= world.t;
   const n = world.cliff!;
+  if (n.pickup) { if (p.kind === "company") soldiersDown(world); return; }
   // The friends cover their light and lie among the rocks while a round looks in; for a company they are gone for the night.
   for (const l of world.lanterns ?? []) if (p.kind === "company") l.met ??= world.t; else l.hushed = world.t + LOOKS_FOR + 600;
   if (p.kind !== "company") return;
@@ -266,7 +272,7 @@ function sees(world: World, p: CliffParty): void {
 }
 export function rouse(world: World, by: "boat" | "noise"): void {
   const n = world.cliff!;
-  n.roused ??= { t: world.t, by, soldiers: world.t + dice(world, `more:${Math.round(world.t)}`).range(...MORE_S) };
+  n.roused ??= { t: world.t, by, soldiers: world.t + dice(world, `more:${Math.round(world.t)}`).range(...(n.pickup?.watch.more ?? MORE_S)) };
 }
 
 /** Muskets at the boat while she is in sight of him; and the boat taken, if a company reaches her on the sand. */

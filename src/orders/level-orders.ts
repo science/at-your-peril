@@ -77,6 +77,7 @@ const LEVEL_STEPS: Readonly<Record<string, (world: World) => LevelStep | null>> 
   landing: landingStep,
   "landing-patrol": patrolStep,
   "cliff-path": cliffStep,
+  "pickup-watched": cliffStep,
   "false-lights": falseLightsStep,
   "called-on-deck": sortieStep,
   anchorage: anchorageStep,

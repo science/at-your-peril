@@ -1,6 +1,7 @@
 /** Scenario set-ups for the REPL and the demo. */
 import { patrolLevel } from "./patrol-level.ts";
 import { cliffLevel } from "./cliff-level.ts";
+import { pickupWatchedLevel } from "./pickup-watched-level.ts";
 import { falseLightsLevel } from "./false-lights-level.ts";
 import { calledOnDeckLevel } from "./called-on-deck-level.ts";
 import type { CoveNight } from "../exercise/career.ts";
@@ -154,6 +155,16 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "HMS Pelican, 18, brig-sloop, at an anchor a mile off the cove at seven in the evening, the 29th of November, no moon; darkened, the passengers aboard. "
       + "Land them; and while the boat is on the sand, watch the cliff, and leave her, call her off, or draw them away. help cliff for the signals.",
     create: (seed?: number) => cliffLevel(seed ?? 1),
+  },
+  // The pickup on a coast the week has roused (the-pickup-watched.md): a prototype, started by name; --attention sets Erquy's alarm.
+  "pickup-watched": {
+    title: "The pickup with the coast awake (a prototype)",
+    kind: "sailing",
+    hidden: true,
+    describe: "The pickup with the coast awake: a prototype, in no menu and no career.\n"
+      + "HMS Pelican, 18, brig-sloop, at an anchor a mile off the cove at a quarter to eight in the evening, the 6th of December, the moon near the half and setting before eleven; darkened. "
+      + "The four you landed are hidden at the cove. Fetch them off before first light. help cliff for the signals.",
+    create: (seed?: number, opts?: ScenarioOptions) => pickupWatchedLevel(seed ?? 1, opts?.pickup),
   },
   // Their night signals counterfeited (the-false-lights.md): a prototype for the third mission, started by name, in no menu and no career.
   "false-lights": {

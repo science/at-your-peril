@@ -167,7 +167,7 @@ export function pickupEpoch(night: PickupNight): number {
 }
 
 /** The cove's day from the career (J6; career-day.ts): the wind (from, deg; kn). Unset, the level's light westerly. */
-export interface CoveDay { wind?: { from: number; kn: number } }
+export interface CoveDay { wind?: { from: number; kn: number }; /** Erquy's alarm as the week ends, 0 to 1 (week-attention.ts): read by the prototype `pickup-watched` alone. */ attention?: number }
 
 /**
  * The open water off the cove by where the wind blows from (nautical miles; read off the chart of the bay of Saint-Brieuc

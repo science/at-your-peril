@@ -35,7 +35,7 @@ import type { CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { drawSeed, gameSeed, seedLine } from "./args.ts";
+import { drawSeed, gameSeed, parseAttention, seedLine } from "./args.ts";
 import { startLevel } from "./game.ts";
 import { COMMAND_LOG_VERSION, readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { execute, inquiryKey, interruptPrompt, type Session } from "./session.ts";
@@ -177,7 +177,7 @@ export function writeGame(log: CommandLog): string {
 export const readGame = readCommandLog;
 
 const USAGE = `Usage:
-  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real] [--escorts as-now|coordinated] [--calm] [--nerve] [--company q,b]
+  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real] [--escorts as-now|coordinated] [--calm] [--nerve] [--company q,b] [--attention 0..1]
   npx tsx src/cli/play.ts move <game> "<order>" ["<order>" ...] [--for <minutes>] [--no-picture]
   npx tsx src/cli/play.ts look <game>
   npx tsx src/cli/play.ts career new|say|move|look|papers|inspect <name> ...   (the career: play-career.ts)`;
@@ -212,6 +212,7 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     const nerve = args.includes("--nerve");
     if (nerve) args.splice(args.indexOf("--nerve"), 1);
     const companyArg = flag(args, "--company"), company = companyArg ? parseCompany(companyArg) : undefined;
+    const alarm = flag(args, "--attention"), attention = alarm === null ? undefined : parseAttention(alarm);
     const level = args[0];
     const fixed = given === null ? null : Number(given);
     if (!level || (fixed !== null && (!Number.isInteger(fixed) || fixed < 1))) return [USAGE];
@@ -219,7 +220,7 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     if (escorts !== null && escorts !== "as-now" && escorts !== "coordinated") return [USAGE];
     const { seed, drawn } = gameSeed(fixed, draw);
     const file = named ?? join(root, GAMES_DIR, `${level}-${seed}.jsonl`);
-    const g = newGame(level, seed, { ...(damage ? { damage } : {}), ...(escorts ? { escorts } : {}), ...(calm ? { calm: true as const } : {}), ...(nerve ? { nerve: true as const } : {}), ...(company ? { company } : {}) });
+    const g = newGame(level, seed, { ...(damage ? { damage } : {}), ...(escorts ? { escorts } : {}), ...(calm ? { calm: true as const } : {}), ...(nerve ? { nerve: true as const } : {}), ...(company ? { company } : {}), ...(attention !== undefined ? { pickup: { attention } } : {}) });
     save(file, g.log);
     return [...g.lines, "", ...(drawn ? [seedLine(level, seed)] : []), `Game saved to ${file}. Next: npx tsx src/cli/play.ts move ${file} "<order>"`];
   }
