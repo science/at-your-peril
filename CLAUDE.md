@@ -213,6 +213,9 @@ entry there, and here change only the line it changes.
 - **Built 2026-12-22, the new naval view, by request only** (`the-naval-view.md`, T183, T194; the user: "can go to main"): the deck page drawn anew at
   `/deck/?view=new` (`&quality=low` for a weaker card; `tools/deck/src/fine/`): sky, sea, ship, people, smoke, harm and sound. The page's alone, nothing in the game changes;
   today's view is the default until the user says otherwise. `stepMan` in `figures.ts` is shared by both views.
+- **Built 2026-12-26, the officers' council** (`the-council.md`, T227): on a morning of mission 2's week the officers put forward plans that differ, and one is settled (`src/exercise/council*.ts`); its 20 pictures are
+  cards with words, to be painted. **The Jersey pilot at sea** (T219, `src/orders/pilot-aboard.ts`). What was done that night and every question for the user: `docs/review/overnight-2026-12-25.md`.
+- **A sketch, waiting on the user's interview: mission 3** (`mission-3-sketch.md`, storyboard in `mission-3/`).
 - **A prototype, 2026-12-25, waiting on the user's play: the cutter game** (`the-cutter-game.md`): the boat taken in through the surf in the first person, a page by itself (`npm run cutter`,
   port 5190; rules in `src/exercise/cutter/`, scripted officers `npx tsx scripts/cutter.ts`). Nothing in the main game knows of it.
 - **Built 2026-12-18, words aboard** (`words-aboard.md`, T108): an order in a landsman's word ("two points to the
