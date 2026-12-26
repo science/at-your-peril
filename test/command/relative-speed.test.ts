@@ -68,8 +68,13 @@ describe("a speed of our own, offline", () => {
   ];
   for (const [line, kn] of own) it(`"${line}": ${kn} knots`, () => expect(parse(line)).toEqual({ status: "exact", intent: { kind: "keep-speed", kn } }));
 
+  it("a speed said alone is an order for it (T223, the user's play)", () => {
+    for (const [line, kn] of [["four knots", 4], ["4 knots", 4], ["1 knot speed", 1], ["a speed of three knots", 3]] as const) expect(parse(line), line).toMatchObject({ status: "exact", intent: { kind: "keep-speed", kn } });
+  });
+
   it("not a speed: a rate with no order, a knot too many, sail by name", () => {
-    expect(parse("four knots").status).not.toBe("exact");
+    expect(parse("half a knot more").status).not.toBe("exact");
+    expect(parse("forty knots").status).not.toBe("exact");
     expect(parse("make forty knots").status).not.toBe("exact");
     expect(parse("make topsails")).toMatchObject({ status: "exact", intent: { kind: "make-sail" } });
   });

@@ -2249,7 +2249,10 @@
         "hold four knots",
         "keep her at four knots",
         "slow to four knots",
-        "reduce speed to four knots"
+        "reduce speed to four knots",
+        "4 knots",
+        "four knots",
+        "4 knots speed"
       ],
       "jev": [
         "i want four knots out of her",
@@ -3682,7 +3685,31 @@
         "is the anchor holding?",
         "is she driving?",
         "how much cable have we out?",
-        "what scope have we?"
+        "what scope have we?",
+        "are we anchored firmly?",
+        "are we at anchor?",
+        "has it bitten?",
+        "has the anchor bitten?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-snubbing",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how do I stop her jerking?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "snubbing"
+        }
+      },
+      "lexicon": [
+        "how do I stop her jerking?",
+        "she's snubbing",
+        "how do we ease the cable?"
       ],
       "jev": [],
       "model": []
@@ -9981,6 +10008,70 @@
       "model": [
         "no time to weigh, slip it and buoy the end"
       ]
+    },
+    {
+      "id": "anchor-lay-back",
+      "section": "deck",
+      "status": "active",
+      "canonical": "lay her back on her cable",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "lay-back"
+        }
+      },
+      "lexicon": [
+        "lay her back on her cable",
+        "lay her back",
+        "back the main topsail and lay her back on the cable",
+        "back her down on the anchor",
+        "set the anchor",
+        "make the anchor bite"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "anchor-make-fast",
+      "section": "deck",
+      "status": "active",
+      "canonical": "make the cable fast",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "make-fast"
+        }
+      },
+      "lexicon": [
+        "make the cable fast",
+        "make fast the cable",
+        "stop veering",
+        "no more cable"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "anchor-make-fast-named",
+      "section": "deck",
+      "status": "active",
+      "canonical": "make fast the bower cable",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "make-fast",
+          "anchor": "best-bower"
+        }
+      },
+      "lexicon": [
+        "make fast the bower cable",
+        "make the best bower's cable fast"
+      ],
+      "jev": [],
+      "model": []
     },
     {
       "id": "anchor-buoy",

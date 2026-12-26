@@ -12,6 +12,7 @@ import {
   BEND_S, CAT_S, HAWSE_HEIGHT, HEAVE_RATE, LONG_SCOPE, LONG_SCOPE_KN, COMMON_SCOPE, bearOn, bendAndLayOut, bendCable, buoyCable, comeTo, cut, heaveSpring, heaveTo,
   hawseOf, layOut, letGo, recover, rigSpring, slip, tackleOf, veerTo, weigh, type AnchorState,
 } from "../orders/anchors.ts";
+import { layBack, lyingTo } from "../orders/lay-back.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { ours, type Vessel, type World } from "../orders/world.ts";
 import { FATHOM, type AnchorId, anchorName } from "../ship/ground-tackle.ts";
@@ -45,7 +46,7 @@ function chosen(v: Vessel, o: AnchorOrder, want: AnchorState["where"][]): Anchor
 }
 
 /** Carry out an anchoring order on deck, and the answer. */
-const TAKES_HER = new Set<AnchorOrder["what"]>(["come-to", "let-go", "weigh", "slip", "cut", "kedge"]);
+const TAKES_HER = new Set<AnchorOrder["what"]>(["lay-back", "come-to", "let-go", "weigh", "slip", "cut", "kedge"]);
 
 export function anchorAnswer(world: World, o: AnchorOrder): string[] {
   const v = ours(world);
@@ -67,6 +68,8 @@ export function anchorAnswer(world: World, o: AnchorOrder): string[] {
     case "spring": return [springAnswer(world, v, o)];
     case "kedge": return [kedgeAnswer(world, v, o)];
     case "recover": return [recoverAnswer(world, v, o)];
+    case "lay-back": return [layBackAnswer(world, v)];
+    case "make-fast": return [makeFastAnswer(world, v, o)];
   }
 }
 
@@ -169,6 +172,39 @@ function slipAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   }
   slip(world, v, a.id);
   return `${LIEUTENANT}Slip the cable, aye aye, sir: a buoy on the end, and she'll be free of it in a minute.`;
+}
+
+/** "Lay her back on her cable" (T223): what he will do, or why not. */
+function layBackAnswer(world: World, v: Vessel): string {
+  const r = layBack(world, v);
+  if (r.ok) {
+    const sail = r.sail ? "I'll back the topsails and give her a little sternway" : "There's wind enough to take her back without sail";
+    return `${MASTER}Aye aye, sir. ${sail}: the cable checked as it runs, so she comes to it without a jerk${r.sail ? ", and the sail in as the anchor bites" : ""}.`;
+  }
+  switch (r.why) {
+    case "not anchored": return notAnchored;
+    case "aground": return `${MASTER}She's aground, sir: she can't go back on it.`;
+    case "bitten": return `${MASTER}The anchor's bitten already, sir, and she's back on her cable.`;
+    case "already": return `${MASTER}I'm laying her back on it now, sir.`;
+    case "coming to": return `${MASTER}I'm bringing her to now, sir, and I'll see her back on it.`;
+    case "no wind": return `${MASTER}There's not wind enough to lay her back, sir. The cable may lie slack till there is: it does no harm.`;
+  }
+}
+
+/** Held with less than this many times the depth out, an anchor is likely to drag (he says so). */
+const LEAST_SCOPE = 3;
+
+/** "Make fast the bower cable" (T223): no more veered; it is held at the bitts with what is out. */
+function makeFastAnswer(world: World, v: Vessel, o: AnchorOrder): string {
+  const a = (o.anchor ? tackleOf(v).find((x) => x.id === o.anchor && x.where === "down") : lyingTo(v));
+  if (!a?.at) return tackleOf(v).some((x) => BOWERS.includes(x.id) && x.bent) ? `${MASTER}It's fast to the anchor already, sir, and ready to let go.` : notBent(v);
+  if (a.work?.kind === "heave" || a.work?.kind === "slip") return `${LIEUTENANT}They're at work on it now, sir.`;
+  const veering = a.work?.kind === "veer" || (v.layingBack && a.out < v.layingBack.to);
+  if (a.work?.kind === "veer") delete a.work;
+  if (v.layingBack) v.layingBack.to = a.out;
+  const depth = Math.max(0, depthAt(world, a.at));
+  const short = a.out < LEAST_SCOPE * depth ? ` That's short for ${fathomWords(depth)}: she may drag it.` : "";
+  return `${MASTER}${veering ? "Aye aye, sir: the cable's fast" : "It's fast already, sir"}, with ${fathomWords(a.out)} out.${short}`;
 }
 
 /** "Buoy the cable" (T178 part 3): the cable she rides by, or of the anchor she is being brought to. */

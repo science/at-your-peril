@@ -65,8 +65,12 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
 - `veer to sixty fathoms`, `veer to the long service` (seven times the depth), `give her more cable`.
   With two anchors down, name the one: `veer the small bower to sixty fathoms`, `give her more cable on
   the best bower`; with none named, the master veers the one she rides to.
-- `how is she riding?` (or `is she holding?`, `how much cable have we out?`): the master names the
+- `how is she riding?` (or `has the anchor bitten?`, `are we anchored firmly?`, `is she holding?`, `how much cable have we out?`): the master names the
   anchor, the depth and the ground, the cable veered, and whether she holds, rides hard or drives.
+- `make the cable fast` (or `make fast the bower cable`, `no more cable`): the master veers no more, and holds it
+  with what is out. If that is less than three times the depth, he says she may drag it.
+- **If she jerks at her cable,** give her more of it: `veer more cable`. A long cable hangs in a curve, and its weight
+  gives as she pitches, before it comes taut. Ask `how do I stop her jerking?` and the master says so.
 - `heave in to a short stay` (or `heave in to thirty fathoms`): at the capstan, about two fathoms a
   minute, slower against a strain.
 - Sand and mud hold best, shell and gravel less, rock worst. In a gale a single anchor may come
@@ -78,9 +82,14 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
 - At anchor or aground the officers say nothing of her sail or her course: she is not sailing. The
   status line and the officer of the watch's reports say "at anchor" while she rides to one, and
   "what water have we?" is answered at once with the depth where she lies.
-- Ordering sail or a course while she rides to an anchor, the master asks first: shall he weigh, or
-  is it more cable you want (then say `veer to the long service`)? Say `yes` and he weighs, and your
-  orders are given once she is free; say `no` and they are given as you ordered, the anchor still down.
+- **She can't be sailed while an anchor holds her.** Give her a speed or a course, or order `heave to`, `full and by` or
+  a place to make for, and the master says how she lies and offers to weigh first: "She's riding to her anchor, sir,
+  head to wind, and can't be sailed while it holds her. Shall I weigh first, and then steer west?" He says how long
+  it takes at the capstan. Say `yes` and he weighs, and your order is given once she is free. Say `no` and she lies as she is.
+  In haste, `slip the cable`: she is free in a minute, and your order is given then. He answers the same however often
+  you give the order.
+- What belongs to a ship at anchor is done with no question: `bare poles`, a sail set or taken in by name, `back the
+  main topsail`. Ordered a whole plan of sail (`set topsails`), he asks the same, and `no` sets it as she lies.
 - At anchor with an enemy in sight, the first lieutenant offers to slip the cable and buoy it, so
   she can get under way and come back for the anchor. He waits until the sail is made out an enemy,
   by her colours or her name: a strange sail on the horizon is not yet a reason to slip. He does
@@ -90,6 +99,23 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
   only in a sea a boat can live in, for a boat passes the spring.
 - Swinging right over the anchor with the cable slack (the turn of the tide in a calm), the cable may
   now and then take a turn round it. A foul anchor holds poorly and is slow to clear when weighed.
+
+### Making the anchor bite
+
+An anchor holds nothing when it is first let go. It bites when the ship has drifted back from it and drawn the cable
+taut along the ground, which drags the fluke in. `come to an anchor` sees to that for you. Let go by your own order, she
+drifts back by herself, and in a moderate breeze that may take twenty minutes. Until then the master says why, how long
+he thinks it will be, and how he will know: by the strain on the cable, and by bearings of the shore; or, with no land to
+be seen, by a lead left on the ground.
+
+- `lay her back on her cable`: he backs the topsails to give her a little sternway, lets the cable run freely at first
+  and then only as she pulls it, takes the sail in as the anchor bites, and eases her back to the end of her cable so
+  that she comes to it without a jerk. "Brought up in eighteen fathoms, sir, shell, with eighty-nine fathoms veered. She
+  lies head to wind, and the anchor holds." In a strong breeze (21 knots) he sets no sail for it: the wind is enough.
+- Order a slow speed (two knots or less) while the cable is slack, and he takes it that this is what you want, and offers it.
+- In a sixteen-knot breeze the anchor bit in five minutes, against twenty with her left alone, and she lay quiet in
+  eight, against twenty-nine, with no more strain on the cable. In a strong breeze she drives back fast enough by
+  herself: laying her back saves only a few minutes, and strains the cable somewhat more.
 
 ### Anchoring to wait for a boat
 

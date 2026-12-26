@@ -177,6 +177,7 @@ export const LANDSMAN_PLACES: readonly { id: string; said: RegExp; to: "below" |
   { id: "downstairs", said: /^(?:go )?(?:down ?stairs|down the stairs)$/, to: "below", word: "below", note: "We say below aboard ship, sir." },
   { id: "bedroom", said: /^(?:go )?to (?:my |the )?(?:bedroom|bed room|room|office|study)$|^go to bed$/, to: "below", word: "the cabin", note: "Your cabin, sir: we say below, to the cabin." },
   { id: "cabin", said: /^(?:go )?(?:to |into )?(?:my |the )?cabin$/, to: "below", word: "below" },
+  { id: "above", said: /^(?:(?:go|come) )?above$|^(?:go|come) up$|^(?:go|come) up on deck$/, to: "deck", word: "on deck" },
   { id: "upstairs", said: /^(?:go )?(?:up ?stairs|up the stairs)$/, to: "deck", word: "on deck", note: "We say on deck, sir." },
 ];
 

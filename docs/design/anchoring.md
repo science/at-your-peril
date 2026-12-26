@@ -701,6 +701,11 @@ Each step lands green; the game is unchanged by A0 and A1.
     - Golden unchanged, the landing and the pickup by night among them: no scenario's play loses ground on a lee shore
       for ten minutes.
 
+31. **Orders given at anchor, and laying her back** (T223, the user's UAT, 2026-12-25; replaces what T93 item 4 built, which asked
+    once and then obeyed). An order that would sail her is explained and answered with the offer to weigh, every time. While
+    the cable is slack the master will lay her back on it (`src/orders/lay-back.ts`). Shares and thresholds there are ESTIMATES.
+    Decisions in `decisions.md`, measurements in `handoff.md`, both under T223.
+
 ## The user's answers (2026-12-16)
 
 The six questions went to the main session for the interview; the answers are kept under T75 in

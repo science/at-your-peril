@@ -39,6 +39,7 @@ import { stepLead, type Cast, type Leadsmen, type Sounded } from "./lead.ts";
 import { stepDeepSea, type DeepSea } from "./deep-sea.ts";
 import type { Seen } from "./officers.ts";
 import { stepAnchors, swingRoom, type AnchorState, type ComingTo } from "./anchors.ts";
+import type { LayingBack } from "./lay-back.ts";
 import type { Expended } from "./expended.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { watchEnemyFire, type EnemyFire } from "./enemy-fire.ts";
@@ -382,6 +383,8 @@ export interface Vessel {
   sailsWetAt?: number;
   /** The master bringing her to an anchor (anchors.ts, comeTo): absent unless he is. */
   comingTo?: ComingTo;
+  /** The master laying her back on a slack cable till the anchor bites (lay-back.ts, T223): absent unless he is. */
+  layingBack?: LayingBack;
   /** "Buoy the cable" given before she was at anchor (T193): done when the next anchor is down (anchors.ts, stepAnchors). */
   buoyNext?: true;
   /** Orders to give once her anchors are a-weigh (anchors.ts, weighThen): "get her under way" given at anchor. */

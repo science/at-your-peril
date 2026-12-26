@@ -25,8 +25,10 @@ import { spillOf } from "../crew/speed-keeper.ts";
 import { describeOrder } from "../present/view.ts";
 import { interrupts, runTo } from "../time/controller.ts";
 import type { JournalRow } from "./journal.ts";
+import { startLevel } from "./game.ts";
+import type { CommandLogHeader } from "./record.ts";
 import { SCENARIOS } from "./scenarios.ts";
-import { createSession, execute, tick } from "./session.ts";
+import { createSession, execute, tick, type Session } from "./session.ts";
 
 export interface ReplayOptions {
   /** Seconds of game time between lines of state (default 30). */
@@ -47,6 +49,26 @@ export interface ReplayOptions {
   calm?: true;
   /** Played with the ship's company's nerve (--nerve; T111). */
   nerve?: true;
+  /** All the game was begun with (the start record's `game`, T223): the level is laid from it, the career's night and the rest. Older journals have none, and are laid from the four above. */
+  game?: CommandLogHeader;
+}
+
+/** The journal's level laid as it was begun: from its header as a command log's is (game.ts), or for older journals from the scenario and seed. */
+function layGame(name: string, seed: number, opts: ReplayOptions): Session {
+  if (opts.game) {
+    const r = startLevel(name, { seed, autoPause: "off", station: opts.game.station ?? null, save: null, replay: { header: opts.game, entries: [], end: null } });
+    if ("error" in r) throw new Error(r.error);
+    return r.session;
+  }
+  // As startLevel lays the game: the level, then its damage, escorts and calm.
+  const world = SCENARIOS[name]!.create(seed);
+  if (opts.damage) world.damage = opts.damage;
+  if (opts.escorts) setEscorts(world, opts.escorts);
+  if (opts.calm) flatCalm(world);
+  if (opts.nerve) world.nerve = true;
+  return createSession(world, {
+    autoPause: "off", scenario: name, seed, ...(opts.damage ? { damage: opts.damage } : {}), ...(world.escorts ? { escorts: world.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}),
+  });
 }
 
 export interface Replay {
@@ -67,18 +89,10 @@ export function replayJournal(rows: JournalRow[], opts: ReplayOptions = {}): Rep
   const scenario = first.scenario ? SCENARIOS[first.scenario] : undefined;
   if (!scenario) throw new Error(`The journal names no scenario this game has (${first.scenario ?? "none"}).`);
   const every = opts.every ?? 30, from = opts.from ?? 0;
-  // As startLevel (game.ts) lays the game: the level, then its damage, escorts and calm.
-  const world = scenario.create(first.seed ?? 1);
-  if (opts.damage) world.damage = opts.damage;
-  if (opts.escorts) setEscorts(world, opts.escorts);
-  if (opts.calm) flatCalm(world);
-  if (opts.nerve) world.nerve = true;
-  const s = createSession(world, {
-    autoPause: "off", scenario: first.scenario!, seed: first.seed ?? 1, ...(opts.damage ? { damage: opts.damage } : {}), ...(world.escorts ? { escorts: world.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}),
-  });
+  const s = layGame(first.scenario!, first.seed ?? 1, opts);
   const w = s.clock.world;
   const lines: string[] = [], stops: Replay["stops"] = [];
-  const under = [opts.damage ? `${opts.damage} damage` : null, opts.escorts ? (opts.escorts === "coordinated" ? "the escorts together" : "each escort alone") : null, opts.calm ? "a flat calm" : null, opts.nerve ? "the ship's company's nerve" : null].filter(Boolean);
+  const under = [opts.damage ? `${opts.damage} damage` : null, opts.escorts ? (opts.escorts === "coordinated" ? "the escorts together" : "each escort alone") : null, opts.calm ? "a flat calm" : null, opts.nerve ? "the ship's company's nerve" : null, opts.game?.night ? `the night of the ${opts.game.night}th` : null].filter(Boolean);
   if (under.length) lines.push(`(Played under ${under.join(", ")}, as the journal's game was.)`);
   const say = (text: string) => { if (w.t >= from - 1e-9) lines.push(text); };
   let next = Math.ceil(from / every) * every;

@@ -332,9 +332,11 @@ export const FOLLOW_ASTERN = 370.4;
 const OWN_SPEED = new RegExp(
   "^(?:(?:make|give|hold|keep|maintain|do|go|steady)(?: me)?(?: at| to)?|(?:bring|slow|ease|reduce|increase|work up|work)(?: speed)?(?: down| up)?(?: to)?)"
   + " (?:a speed of |speed of )?(\\d+(?:\\.\\d+)?) knots?(?: through the water| by the log)?$");
+/** The speed alone: "4 knots", "1 knot speed", "a speed of 3 knots" (T223, the user's play). */
+const BARE_SPEED = /^(?:(?:a )?speed (?:of |to )?)?(\d+(?:\.\d+)?) knots?(?: speed| of speed)?$/;
 /** A speed of our own, through the water: "make four knots", "hold her at 3.5 knots" ("her" and "us" are gone from the words by now). */
 export function readOwnSpeed(text: string): number | null {
-  const m = OWN_SPEED.exec(text);
+  const m = OWN_SPEED.exec(text) ?? BARE_SPEED.exec(text);
   if (!m) return null;
   const kn = Number(m[1]);
   return kn > 0 && kn <= 15 ? kn : null;

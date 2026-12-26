@@ -35,6 +35,17 @@ settled questions.
 - **Near the shore her position is a circle, and each reading is a little out** (the user). None in the open sea, where only the other ships matter. Decided here: each heave of the log is out by up to 3.5 in a hundred along her track and two degrees across it until the next heave, and each bearing by up to a degree beyond what it is read to. ESTIMATES, and always within the doubt he states.
 - **The master says so when the land gives him a good fix** (the user). Decided here: when he had been more than three cables unsure and the fix at least halves it. The cove's own two points serve by day within two miles, so the landfall is still a mile or two out when the level opens.
 - **A new scene is played with cards before it is painted** (the user): text first, then the expensive work.
+## 2026-12-25 (T223: orders given while she rides to an anchor; the user)
+
+- **At anchor, an order that would sail her is explained, and the master offers to weigh first** (the user: "Explain and offer to weigh (or buoy)"). A speed, a course, full and by, heave to and a place to make for all get the one answer, every time they are
+  given, and it cannot be silenced. Yes weighs, and then gives the order. **No leaves her at anchor** (decided here): the order is not carried out, for it was obeying it that set sail against the anchor in the user's game.
+- **Work that belongs at anchor is not questioned:** bare poles, one named sail set or taken in, a yard backed. A whole plan of sail is, and a no sets it (decided here).
+- **A slow speed on a slack cable means "draw it taut"** (the user: "a slow speed might be allowed and the master might offer to organize this for me (teaching the player the command to tell the master what to do)"). Two knots or less (decided here). He
+  offers `lay her back on her cable`, and names the order.
+- **Laying her back is done as Lever and Steel have it** (`docs/references/anchors.md`, 2.1): topsails aback for sternway, the cable run freely to three times the depth and then checked, the sail in as it bites, the last of the cable let out more and more slowly.
+  The physics of the anchor was not touched; the figures are in the handoff log.
+- **"Make fast the bower cable" stops the veering** and holds what is out (decided here).
+- **A journal's start record holds the whole command-log header,** so a replay lays the same night, not only the same level and seed.
 
 ## 2026-12-25 (T218: mission 2 for a captain who knows nothing of the sea)
 

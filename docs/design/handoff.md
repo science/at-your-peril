@@ -17,6 +17,28 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+- **Built 2026-12-25 (orders at anchor, T223):**
+  **The question.** `questionAtAnchor` (`src/orders/officers.ts`) asks of every order in `SAILS_HER` and of a plan of sail, each time,
+  even if "riding-sail" was silenced; `AnchorState.sailAsked` is gone. `ridingSailWords` (`src/present/text.ts`) words it from the
+  facts; `answerOfficer` (`src/cli/session.ts`) leaves her at anchor on anything but yes, except that a plan of sail is set. "Heave to"
+  while the anchor comes up now waits for it, like a course.
+  **Laying her back.** `src/orders/lay-back.ts`: `layBack`, `stepLayingBack` (stepped from `stepAnchors`), `Vessel.layingBack`; anchor work
+  `lay-back` in `anchor-deck.ts`; events `AnchorTakes`, `WontLieBack`, and `BroughtUp` with `lies`. He holds the cable himself, not by a
+  `veer` job, because a cable being veered does not count as holding. Any order for sail, weighing or slipping ends it.
+  `make-fast` ends a veer.
+  **Measured** (the user's own game to the anchor let go: 18 fathoms, veering to 89, wind 16 knots, the cable's strength 303 kN). Left
+  under bare poles: bites at 19.8 min, lies quiet at 29.0, greatest strain 10 kN. Hove to with the main topsail aback, the cable run out
+  freely: 5.4, 26.8, 49 kN. All aback, run out freely: 8.2, 8.7, 32 kN. **As built: 4.9, 8.1, 8 kN.** Checking the cable but not slowing the
+  last of it gave 25 kN, for she still had way on when it ended.
+  And over twenty games on the tests' sand (6 to 25 knots, two seeds, two headings; eight fathoms): she lies quiet in 4 to 14
+  minutes against 8 to 59. Up to 14 knots the strain is about what it is left alone (at most 60 kN against 72). **At 18 and 25 knots it is
+  greater, 68 to 115 kN against 68 to 86,** for she comes back faster; so in a strong breeze the gain is only a few minutes. In a
+  light air (6 knots) it is the topsails kept aback for ten minutes at the end of the cable that bed the anchor or show that
+  nothing will: taken in at once, she was not brought up in 45 minutes in half the games.
+  **The questions.** `notBitten` and `snubbingAnswer` (`src/orders/anchor-watch.ts`), `bitesIn` (`lay-back.ts`: the slack left over her drift).
+  **The journal.** `gameHeader` (`session.ts`) makes the command log's header and the start record's `game`; `layGame` (`journal-replay.ts`) lays
+  the game from it by `startLevel`. A journal without it is replayed as before, so the user's of this UAT still plays the 29th.
+  Tests: `test/anchoring/lay-back.test.ts`, `sail-at-anchor.test.ts`, `test/cli/journal-replay.test.ts`.
 - **Being built 2026-12-10 (the chart table, `the-chart-table.md`; worktree `captains-view`):**
   **CT2, the captain's station (built).** `src/orders/cabin.ts`: `CabinState` on `World.cabin`
   (left out, he is on deck and the world is as before), `stationOf`, `onDeck` (on deck and not on

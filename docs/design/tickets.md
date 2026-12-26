@@ -17,6 +17,20 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
+### T223. Orders given while she rides to an anchor (a subagent of the scenes-16 session) (the user's UAT and interview, 2026-12-25) *Built 2026-12-25.*
+
+In the landing (seed 44253, the night of the 28th) the user let go the main anchor, then ordered "1 knot", "heave to", "full and by"
+and "1 knot" again. The first was questioned and the rest obeyed, setting sail against the anchor. Asked what the master should do, the
+user: **"Explain and offer to weigh (or buoy). But I was trying to use sail to veer out more cable to bite the cable/anchor and to orient
+the ship to reduce jerk when the cable does bite, so a slow speed might be allowed and the master might offer to organize this for me
+(teaching the player the command to tell the master what to do)"**. An earlier complaint, that "course w" was refused, was withdrawn: the
+dial, which is bow-up, was misread, and is not to be changed.
+
+Built: (1) one answer to any order that would sail her, however often given; (2) "lay her back on her cable", and what eases a cable
+that jerks; (3) why the anchor has not bitten, and how long it may be; (4) "go above", "the main anchor", a bare "4 knots", "make fast
+the bower cable"; (5) the journal's start record keeps the career's night, for the replay. Details in the handoff log. Left: Jev's
+teaching, queued in `docs/review/rerecord-queue.md`.
+
 ### T112. One build and one start for both pages, the deck first (at-your-peril-75) (the user, 2026-12-19)
 
 The user: "we're committed to deck-view as the game mode until we prove it's not as fun as a elevated 3d

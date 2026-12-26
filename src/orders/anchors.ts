@@ -18,7 +18,8 @@ import { drawInOrder, drawParty, partyMen, partyOf, releaseParty } from "./parti
 import { atQuarters } from "./quarters.ts";
 import { belay, issueOrder, issueOrders } from "./orders.ts";
 import { orderHelm } from "../crew/master.ts";
-import { presetSet } from "../ship/ship.ts";
+import { isSet, presetSet } from "../ship/ship.ts";
+import { beaufortForce } from "../weather/beaufort.ts";
 import { toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { endOf } from "./tow.ts";
@@ -30,6 +31,7 @@ import { startLayingOut } from "./laying-out.ts";
 import type { GameEvent, OrderSpec } from "./types.ts";
 import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
+import { stepLayingBack } from "./lay-back.ts";
 
 /** Gravity (m/s²). */
 const G = 9.80665;
@@ -53,8 +55,6 @@ export interface AnchorState {
   at?: { x: number; y: number };
   /** Down and dragging: how far it has slid since it last held (m); the master's "driving" (anchor-watch.ts). */
   slid?: number;
-  /** Down: the master has asked before sail or helm was ordered while she lay to it (T93, item 4), not to ask again. */
-  sailAsked?: true;
   /** Down: the master has offered to take the captain's leadsman out of the chains (anchor-watch.ts), not to ask again. */
   leadAsked?: true;
   /** Down and dragging: where it lay when it began to slide since it last held (the god view's track, A11). */
@@ -293,7 +293,6 @@ export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGo
   delete a.slid;
   delete a.dragFrom;
   delete a.toldDrag;
-  delete a.sailAsked;
   a.tension = 0;
   a.mean = 0;
   a.watch = 0;
@@ -314,6 +313,7 @@ export function stepAnchors(world: World): GameEvent[] {
     // Another vessel's anchors are her people's matter: what they say is not told to our captain (Decided here 19).
     const out: GameEvent[] = v === world.ships[0] ? told : [];
     if (v.comingTo) out.push(...stepComingTo(world, v));
+    if (v.layingBack) out.push(...stepLayingBack(world, v));
     for (const a of v.anchors) if (a.work) out.push(...stepWork(world, v, a));
     const riding = v.buoyNext && v.anchors.find((a) => a.where === "down" && !a.lead);
     if (riding) { delete v.buoyNext; buoyCable(world, v, riding.id); }
@@ -390,7 +390,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     const sliding = SLIDING * hold;
     if (pull > sliding) {
       const step = Math.min(DRAG_MAX, DRAG_RATE * (pull / Math.max(sliding, 1) - 1)) * DT;
-      const counted = !a.work || (a.lead && a.work.kind === "heave");
+      const counted = (!a.work && v.layingBack?.anchor !== a.id) || (a.lead && a.work?.kind === "heave");
       if (counted && a.slid === undefined) a.dragFrom = { ...a.at! };
       a.at = { x: a.at!.x + (dx / flat) * step, y: a.at!.y + (dy / flat) * step };
       // Dragged along while its cable is veered or hove is the work, not driving: counted only when left to ride.
@@ -415,6 +415,8 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
       // Coming to, the master reports her brought up himself, with the depth and the ground. Biting again after
       // a slip too short to tell is not told either.
       if (first && v.comingTo?.anchor === a.id) v.comingTo.bitten = true;
+      // Laying her back on it, he says so as he takes the sail in (lay-back.ts).
+      else if (first && v.layingBack?.anchor === a.id) { /* told there */ }
       else if (ours && ((first && !upTold) || told)) events.push({ t: world.t, type: first ? "AnchorBitten" : "AnchorHolding", significance: first ? 1 : 2, data: { anchor: a.id, ...laidOf(a) } });
     }
   } else if (pull > hold) {
@@ -556,12 +558,24 @@ export function weighingNow(v: Vessel): boolean {
   return down.length > 0 && down.every((a) => a.work?.kind === "heave" && a.work.weigh);
 }
 
+/**
+ * She rode under bare poles, and what waited wants sail on her (T223: "heave to" at anchor, yes to weighing, and she lay
+ * hove to with none): topsails set to heave to under, or got under way first, as a passage is (orders.ts, withSail). Not
+ * in a gale, where the sail is the captain's to say.
+ */
+function sailFor(world: World, v: Vessel, specs: OrderSpec[]): OrderSpec[] {
+  const first = specs[0]?.kind;
+  if (v !== ours(world) || Object.values(v.ship.sails).some((x) => isSet(x)) || beaufortForce(toKnots(world.wind.meanSpeed)) >= 8) return specs;
+  if (first === "heave-to" && v.cls.presets.topsails) return [{ kind: "make-sail", preset: "topsails" }, ...specs];
+  return first === "steer" || first === "full-and-by" || first === "tack" || first === "wear" ? [{ kind: "under-way" }, ...specs] : specs;
+}
+
 /** Free of her last anchor, the orders that waited on it are given (weighThen; or a course ordered as the cable was slipped). */
 function giveWaiting(world: World, v: Vessel): boolean {
   if (!v.afterWeigh || tackleOf(v).some((x) => x.where === "down" && !x.lead)) return false;
   const specs = v.afterWeigh;
   delete v.afterWeigh;
-  issueOrders(world, specs, v);
+  issueOrders(world, sailFor(world, v, specs), v);
   return true;
 }
 

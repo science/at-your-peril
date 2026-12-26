@@ -56,6 +56,10 @@ function aims(world: World, con: Con, brief = false): string[] {
       : "bring her to an anchor here");
     return out;
   }
+  if (con.helmWork === "anchoring" && v.layingBack) {
+    out.push("lay her back on her cable till the anchor bites, and see her brought up");
+    return out;
+  }
   if (con.helmWork === "under-way" && crew.underWay) {
     out.push(underWayAim(world) ?? "get her under way");
     return out;

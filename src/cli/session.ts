@@ -23,7 +23,7 @@ import { questionCannotWait } from "../orders/stops.ts";
 import { directionsFor, masterOnDepths, readDirections, sourceWords } from "../coast/directions.ts";
 import { captainFrame } from "../present/captain-frame.ts";
 import { depthAnswer } from "../orders/lead.ts";
-import { leadAskedAt, ridingAnswer } from "../orders/anchor-watch.ts";
+import { leadAskedAt, ridingAnswer, snubbingAnswer } from "../orders/anchor-watch.ts";
 import { CAT_S, weighThen, weighingNow, tackleOf } from "../orders/anchors.ts";
 import { knotsWords, numberWords } from "../core/words.ts";
 import { soundHerIn, tideAnswer } from "../orders/pilotage.ts";
@@ -312,7 +312,7 @@ export function createSession(world: World, opts: { autoPause?: AutoPause | bool
   attach(s, clock);
   if (opts.captainMind) attachMind(s, opts.captainMind);
   if (s.journal) {
-    appendFileSync(s.journal.file, JSON.stringify(startRecord(world, s.meta.scenario, s.meta.seed, s.meta.calm)) + "\n");
+    appendFileSync(s.journal.file, JSON.stringify(startRecord(world, s.meta.scenario, s.meta.seed, s.meta.calm, s.meta.scenario ? gameHeader(s) : undefined)) + "\n");
     s.journal.nextState = world.t + STATE_EVERY;
   }
   return s;
@@ -987,6 +987,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "sail") return [...deckSaid, spoken("master", ourSailAnswer(world))];
       if (compiled.ask === "depth") return [...deckSaid, spoken("master", depthAnswer(world, ours(world)))];
       if (compiled.ask === "anchor") return [...deckSaid, spoken("master", ridingAnswer(world, ours(world)))];
+      if (compiled.ask === "snubbing") return [...deckSaid, spoken("master", snubbingAnswer(world, ours(world)))];
       if (compiled.ask === "tide") return [...deckSaid, spoken("master", tideAnswer(world))];
       if (compiled.ask === "bearing") return [...deckSaid, spoken("master", whereAnswer(world, compiled.of ?? "land"))];
       // The ground under her and the sky (T91): from the lead, the chart, his tables and his almanac.
@@ -1040,7 +1041,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       resume(s.clock);
       return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir. I'll weigh first: ${minutesSaid(weighing.seconds + CAT_S)} at the capstan, then get her under way.`)])];
     }
-    if (weighingNow(ours(world)) && !["heave-to", "make-sail", "handle-sail", "carry-sail", "shiver", "spill"].includes(specs[0]!.kind)) {
+    if (weighingNow(ours(world)) && !["make-sail", "handle-sail", "carry-sail", "shiver", "spill"].includes(specs[0]!.kind)) {
       const up = weighThen(world, ours(world), specs);
       resume(s.clock);
       if (up) return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir: ${specs.map((x) => describeOrder(x)).join(", then ")}, as soon as the anchor's up, in ${minutesSaid(up.seconds + CAT_S)}.`)])];
@@ -1114,7 +1115,14 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   const tow = specs.length === 1 && specs[0]!.kind === "tow" ? specs[0]! : null;
   if (tow?.kind === "tow") return drain(s, carryOutDeck(world, { kind: "tow", what: "take", vessel: tow.vessel }));
   // Yes to the master's offer to weigh before the sail or helm ordered at anchor (T93, item 4): the orders wait on it.
-  if (asked?.kind === "riding-sail" && answer === "yes" && asked.orders) {
+  if (asked?.kind === "riding-sail" && answer !== "yes") {
+    // Left at anchor: a plan of sail is set as she lies, if he would have it; nothing that would sail her is put in hand (T223).
+    const plans = (asked.orders ?? []).filter((x) => x.kind === "make-sail");
+    if (plans.length) return drain(s, [spoken("master", issueAndAcknowledge(world, plans))]);
+    return drain(s, [spoken("master", `Aye aye, sir. ${ours(world).layingBack ? "I'll go on laying her back." : "She'll lie to her anchor as she is."}`)]);
+  }
+  if (asked?.kind === "riding-sail" && asked.proposal.kind === "anchor" && asked.proposal.deck.what === "lay-back") return drain(s, carryOutDeck(world, asked.proposal.deck));
+  if (asked?.kind === "riding-sail" && asked.orders) {
     const weighing = weighThen(world, ours(world), asked.orders);
     const then = asked.orders.map((x) => describeOrder(x)).join(", then ");
     if (weighing) return drain(s, [spoken("master", `Aye aye, sir. I'll weigh first: ${minutesSaid(weighing.seconds + CAT_S)} at the capstan, then ${then}.`)]);
@@ -1480,16 +1488,9 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   return s.dev ? devCommand(s, cmd, rest, arg) : null;
 }
 
-/** `record <file>`: write the command log so far and keep it up; `record off` ends it. */
-function record(s: Session, file: string | null): string[] {
-  if (!file) {
-    if (!s.record) return ["Not recording."];
-    appendFileSync(s.record, JSON.stringify({ type: "end", t: s.clock.world.t }) + "\n");
-    const was = s.record;
-    s.record = null;
-    return [`Recording to ${was} ended.`];
-  }
-  const header: CommandLogHeader = {
+/** All this game was begun with, as a command log's header keeps it, and the journal's start record: enough to lay the same game again. */
+function gameHeader(s: Session): CommandLogHeader {
+  return {
     type: "commands", v: COMMAND_LOG_VERSION, scenario: s.meta.scenario ?? "demo", seed: s.meta.seed ?? 1, autoPause: s.startAutoPause,
     ...(s.meta.station ? { station: s.meta.station } : {}),
     ...(s.startProgress ? { progress: s.startProgress } : {}),
@@ -1512,7 +1513,18 @@ function record(s: Session, file: string | null): string[] {
     ...(s.meta.chartNotes ? { chartNotes: s.meta.chartNotes } : {}),
     ...(s.meta.nextTaught ? { nextTaught: true as const } : {}),
   };
-  writeFileSync(file, [header, ...s.history].map((r) => JSON.stringify(r)).join("\n") + "\n");
+}
+
+/** `record <file>`: write the command log so far and keep it up; `record off` ends it. */
+function record(s: Session, file: string | null): string[] {
+  if (!file) {
+    if (!s.record) return ["Not recording."];
+    appendFileSync(s.record, JSON.stringify({ type: "end", t: s.clock.world.t }) + "\n");
+    const was = s.record;
+    s.record = null;
+    return [`Recording to ${was} ended.`];
+  }
+  writeFileSync(file, [gameHeader(s), ...s.history].map((r) => JSON.stringify(r)).join("\n") + "\n");
   s.record = file;
   return [`Recording orders to ${file} (${s.history.length} so far). Replay with npm start -- --replay ${file}`];
 }

@@ -685,8 +685,20 @@ const FRAMES: Frame[] = [
     phrases: ["how is she riding", "how does she ride", "how is she lying", "is she holding", "is the anchor holding", "does the anchor hold",
       "does she hold", "is she driving", "is the anchor dragging", "is she dragging", "how much cable have we out", "how much cable is out",
       "how much cable have we veered", "how much cable", "what scope have we", "what scope", "what is the scope", "what's the scope",
-      "how is the cable", "how are we riding", "how do we ride"],
+      "how is the cable", "how are we riding", "how do we ride",
+      // Whether she is brought up yet (T223, the user's words).
+      "are we anchored firmly", "are we firmly anchored", "are we anchored", "are we at anchor", "is the anchor firm", "are we anchored yet",
+      "has it bitten", "has the anchor bitten", "has the anchor bit", "is the anchor biting", "is the anchor down", "has the anchor taken", "are we brought up",
+      "is she brought up", "is the cable taut", "is the cable slack", "why has it not bitten", "why hasn't it bitten", "why has the anchor not bitten", "why hasn't the anchor bitten"],
     read: nothing({ kind: "ask", about: "anchor" }),
+  },
+  {
+    // What eases a cable that snubs (T223): more of it.
+    verb: "ask",
+    phrases: ["how do i stop her jerking", "how do we stop her jerking", "how can i stop her jerking", "how do i stop the jerking", "how do we stop the cable jerking", "how do i stop the cable jerking",
+      "she's snubbing", "she is snubbing", "she's jerking at her cable", "she is jerking at her cable", "she's jerking at the cable", "the cable is jerking", "why is she jerking", "how can i ease the cable", "how do i ease the cable",
+      "how do we ease the cable", "how do we ease her at anchor", "how do i stop her snubbing", "how do we stop her snubbing", "what will ease the cable", "will more cable ease her"],
+    read: nothing({ kind: "ask", about: "snubbing" }),
   },
   {
     // The tide's turns (the-coast.md, CS7): the master's reckoning of high and low water.

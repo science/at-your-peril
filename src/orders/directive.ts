@@ -37,7 +37,7 @@ export type Course =
   | { kind: "wind"; deg: number };
 
 /** The questions answered at once ("ask"): who has the ship, the master's intentions and advice, the last signal, what the guns hold, the men lost. */
-export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail", "depth", "anchor", "tide", "bearing", "aground", "float", "moon", "bottom", "draught", "speed", "gun-range", "guns-bear", "guns-ready", "people", "quarters", "struck", "first", "surf", "task", "light", "party", "hidden", "arrival", "how-close", "hour", "weather"] as const;
+export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail", "depth", "anchor", "tide", "bearing", "aground", "float", "moon", "bottom", "draught", "speed", "gun-range", "guns-bear", "guns-ready", "people", "quarters", "struck", "first", "surf", "task", "light", "party", "hidden", "arrival", "how-close", "hour", "weather", "snubbing"] as const;
 export type AskAbout = (typeof ASK_ABOUT)[number];
 /** The work asked about (T61): a mast (a section, or any), the leak, the rigging, the sails, the pumps. */
 export interface AskJob { what: "mast" | "leak" | "rigging" | "sails" | "pumps"; section?: string }
@@ -263,7 +263,8 @@ export type DeckIntent =
    * The anchors (anchoring.md, "The orders, each through the parser"): bend the cables; come to an anchor here or
    * in `fathoms`, with a spring; let go; veer to `fathoms`, the long service or more; heave in to `fathoms` or a
    * short stay; weigh; slip; cut; a spring rigged, hove on, or a broadside brought to bear on `target`; an anchor
-   * laid out by boat (the kedge, the stream or a bower, `astern` or `ahead`); a slipped anchor recovered.
+   * laid out by boat (the kedge, the stream or a bower, `astern` or `ahead`); a slipped anchor recovered; the ship laid
+   * back on a slack cable till the anchor bites, or the cable made fast at what is out (T223).
    * `anchor`: the one named, else the one the work is about.
    */
   | {
@@ -272,7 +273,7 @@ export type DeckIntent =
   };
 
 /** What an anchoring order does. */
-export type AnchorWhat = "bend" | "come-to" | "let-go" | "veer" | "heave-in" | "weigh" | "slip" | "cut" | "buoy" | "spring" | "kedge" | "recover";
+export type AnchorWhat = "bend" | "come-to" | "let-go" | "veer" | "heave-in" | "weigh" | "slip" | "cut" | "buoy" | "spring" | "kedge" | "recover" | "lay-back" | "make-fast";
 
 export type DeckKind = DeckIntent["kind"];
 /**

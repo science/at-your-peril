@@ -602,7 +602,10 @@ function eventWords(e: GameEvent, world: World): string | null {
       const why = d.why === "rock" ? "there's rock inside her swing" : d.why === "drying" ? "she'd swing onto ground that dries at low water" : "she'd touch at low water within her swing";
       return `I'll bring her up ${Number(d.cables) === 1 ? "a cable" : `${numberWords(Number(d.cables))} cables`} ${d.out ? "further out" : "further over"}, sir: ${why} at this scope.`;
     }
-    case "BroughtUp": return `Brought up in ${fathomsSaid(Number(d.fathoms))}, sir, ${d.bottom === "unknown" ? "good holding ground by the arming" : d.bottom}, with ${fathomsSaid(Number(d.veered))} veered.`;
+    case "BroughtUp": return `Brought up in ${fathomsSaid(Number(d.fathoms))}, sir, ${d.bottom === "unknown" ? "good holding ground by the arming" : d.bottom}, with ${fathomsSaid(Number(d.veered))} veered.${d.lies ? ` She lies head to ${d.lies}, and the anchor holds.` : d.light ? " The wind's too light to bed the anchor, but the cable's laid out straight, and she lies quiet to it." : ""}`;
+    // Laying her back on her cable (lay-back.ts, T223).
+    case "AnchorTakes": return `The ${String(d.anchor).replace("-", " ")} has bitten, sir. I'll take the sail in${d.to ? `, and ease her back to ${fathomsSaid(Number(d.to))}` : ""}.`;
+    case "WontLieBack": return "She won't lie back on her cable, sir: there's not the wind to take her. It'll do no harm slack till there is.";
     case "SpringRigged": return `The spring is on the cable, sir, from the ${d.side} quarter.`;
     case "SpringBears": return `The ${d.broadside} broadside bears, sir.`;
     case "SpringParted": return `The spring has parted, sir!`;
@@ -1021,6 +1024,22 @@ export function duration(seconds: number): string {
 
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/**
+ * Sail or helm ordered at anchor (T93, item 4; T223): how she lies and why she cannot be sailed, and the offer to weigh
+ * first; or, a slow speed ordered on a slack cable, to lay her back on it. The orders he names are typed as given.
+ */
+function ridingSailWords(f: Record<string, string | undefined>, orders: OrderSpec[]): string {
+  if (f.back) return `The cable's slack yet, sir, and the anchor hasn't bitten. Shall I ${f.sail ? "back the topsails, and lay her back on it" : "let her drive back on it, and check the cable as it runs,"} till it bites? (lay her back on her cable; or, to sail her, weigh anchor)`;
+  const why = f.laying ? "I'm laying her back on her cable now, sir, and she'll soon be brought up."
+    : f.slack ? "The anchor's down, sir, and she can't be sailed with it on the ground: she'd only run round her cable and foul it."
+    : `She's riding to her anchor, sir${f.lies ? `, head to ${f.lies === "stream" ? "the stream" : "wind"}` : ""}, and can't be sailed while it holds her.`;
+  const then = orders.map((x) => (x.kind === "make-sail" ? `set ${x.preset}` : x.kind === "full-and-by" ? `sail ${describeOrder(x)}` : describeOrder(x))).join(", then ");
+  const n = Number(f.minutes), weigh = `Shall I weigh ${f.laying ? "instead" : "first"}, and then ${then}? That's ${countWords(n)} minute${n === 1 ? "" : "s"} at the capstan.`;
+  const or = [`slip the cable, ${f.buoyed ? "which is buoyed, to be free directly" : "and we'll buoy it, to be free in a minute"}`,
+    ...(f.slack && !f.laying ? ["lay her back on her cable, to make the anchor bite"] : f.slow && !f.slack ? ["veer more cable, if it's that you want"] : [])];
+  return `${why} ${weigh} (Or: ${or.join("; or ")}.)`;
+}
+
 const laidName = (id: unknown): string => anchorName(String(id) as AnchorId);
 
 /** The master sets her time against his own, in words: "Smartly done, sir." */
@@ -1501,7 +1520,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "slip-offered":
       return end("An enemy's in sight, sir, and we're riding at anchor.");
     case "riding-sail":
-      return "She's riding to her anchor, sir. Shall I weigh first? Or if it's more cable you want, I'll veer away and let her drop back.";
+      return ridingSailWords(f, world.officers.inquiry?.orders ?? []);
     case "spring-offered":
       return end(f.vessel ? `${cap(f.name ?? "she")} lies at anchor within gun-shot, sir, and our broadside won't bear on her.` : `${cap(f.name ?? "the battery")} bears on us, sir.`);
     case "battery-height":

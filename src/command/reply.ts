@@ -7,7 +7,7 @@ import { ASK_ABOUT, type DepartureBy, type Directive, type Intent, type IntentKi
 import type { ParseContext } from "./context.ts";
 import { BOAT_IDS } from "./deck-lexicon.ts";
 
-const ANCHOR_WHATS = new Set(["bend", "come-to", "let-go", "veer", "heave-in", "weigh", "slip", "cut", "buoy", "spring", "kedge", "recover"]);
+const ANCHOR_WHATS = new Set(["bend", "come-to", "let-go", "veer", "heave-in", "weigh", "slip", "cut", "buoy", "spring", "kedge", "recover", "lay-back", "make-fast"]);
 const ANCHOR_IDS = new Set(["best-bower", "small-bower", "sheet", "stream", "kedge"]);
 
 export type Reply =

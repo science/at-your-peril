@@ -1159,43 +1159,43 @@ ${more("towing.md")}`,
   anchor in nine fathoms      he stands on her heading until the lead gives it, then brings her to
   anchor with a spring        the same, with a spring led from the starboard quarter to the anchor
   let go the anchor           at once, where she is (or drop anchor, drop our best bower)
-  veer to sixty fathoms       (or veer to the long service, give her more cable)
+  lay her back on her cable   while it lies slack, just let go: the topsails backed for a little
+                              sternway, the cable checked as it runs, until the anchor bites
+  veer to sixty fathoms       (or veer to the long service, veer more cable: it rides easier)
+  make the cable fast         no more is veered: it is held with what is out
   heave in to a short stay    the capstan (or heave in to thirty fathoms)
   weigh anchor                (or up anchor): heave in, break it out, cat and fish it; with
                               none named, every anchor she rides to, the spring cast off;
                               "get her under way" at anchor weighs first
   buoy the cable              a buoy on its end beforehand, five minutes: then she can slip at once
   slip the cable              (or slip and buoy it): about a minute; the anchor stays, buoyed
-  cut the cable               (or cut and run): at once; the cable outboard is lost
+  cut the cable               (or cut and run): at once; the cable is lost
   recover the anchor          a slipped anchor, by its buoy: within two cables, no way on her
-  put a spring on the cable   at anchor, a boat takes a hawser out: about twenty minutes;
-                              not in a strong breeze or more, which a boat cannot live in
+  put a spring on the cable   a boat takes a hawser out: twenty minutes, not in a strong breeze
   heave on the spring         turns her side toward the wind
   bring her broadside to bear on the battery
                               the master works the spring until a broadside bears, and holds it
   carry out the kedge         (or lay out the stream anchor, kedge her off): the launch rows it out
                               a cable's length, its hawser bent first if need be; then heave in
-  how is she riding?          (or is she holding? how much cable have we out?): the master answers
+  how is she riding?          (or has the anchor bitten? how do I stop her jerking?)
 
-The master reports her brought up with the depth, the ground and the cable veered. At anchor she
-swings to the wind and the tide. A long scope and good ground (sand, mud) hold best; shell and
-gravel less; rock worst. A strong wind and a sea can drag her anchor ("She's driving, sir") or part
-the cable. Swinging over the anchor at the turn of the tide, the cable may now and then foul it.
-The master keeps the anchor watch: riding hard or driving, he offers to veer to the long service,
-or to let go another anchor. In soundings he asks to bend the cables; on rock he warns she will
-hold poorly; told to make sail or steer while she rides, he offers to weigh first. Losing ground
-on a lee shore, he offers to anchor while there is room to veer the cable; too close in, he says
-clawing off is the only course. At anchor (below force 7) the first lieutenant offers to slip once
-a sail is made out an enemy, and a spring when a battery or an enemy at anchor in gun-shot bears on
-her. A gale blown out, an hour down to force 4 with her holding, he offers to leave the rest of the
+At anchor she swings to the wind and the tide. A long scope and good ground (sand, mud) hold best;
+rock worst. A strong wind and a sea can drag her anchor ("She's driving, sir") or part the cable.
+An anchor let go holds nothing till she has drifted back and drawn its cable taut.
+At anchor she can't be sailed: given a speed or a course, heave to or full and by, he says so and
+offers to weigh first; a slow speed on a slack cable, he offers to lay her back on it.
+Riding hard or driving, he offers to veer to the long service, or let go another anchor. In
+soundings he asks to bend the cables; on rock he warns she will hold poorly. Losing ground
+on a lee shore, he offers to anchor while there is room to veer the cable. At anchor (below force 7)
+the first lieutenant offers to slip once a sail is made out an enemy, and a spring when a battery or
+an enemy at anchor in gun-shot bears on her. A gale blown out, he offers to leave the rest of the
 day to the officers: yes ends the level. The slate names her anchors; the chart, where.
-
 Hove to near the coast to wait for a boat, the master offers to anchor; in the open with the land
 under your lee, the first lieutenant would buoy the cable (yes does both).
 Aground, heave on the stream anchor or the kedge laid out; in sand they often come home, and a bower
 carried out by the launch (smooth water only) holds better. Hard aground: the flood, or lighten her.
 ${more("anchoring.md")}`,
-    examples: { orders: ["have the cables bent", "anchor in nine fathoms", "veer to the long service", "weigh anchor", "slip the cable", "carry out the kedge"] },
+    examples: { orders: ["have the cables bent", "anchor in nine fathoms", "lay her back on her cable", "veer to the long service", "make the cable fast", "weigh anchor", "slip the cable", "carry out the kedge"] },
   },
   {
     id: "night", title: "Night: the dark, the moon and lights", aliases: ["dark", "darkness", "moon", "lights", "darken", "lantern"],

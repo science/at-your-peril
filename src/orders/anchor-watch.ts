@@ -22,6 +22,8 @@ import { boatOfficerOf, seaRisk } from "./boat-officer.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
 import { LONG_SCOPE, holdingOf, plannedScope, swingFoul, tackleOf, type AnchorState } from "./anchors.ts";
+import { bitesIn } from "./lay-back.ts";
+import { landInSight } from "./land-watch.ts";
 import { noticed } from "./findings.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import type { Seen } from "./officers.ts";
@@ -61,7 +63,7 @@ function advice(world: World, v: Vessel, a: AnchorState): { proposal: OrderSpec 
 
 /** The master's anchor watch: each anchor down, riding hard or driving. */
 function watchChecks(world: World, v: Vessel): Seen[] {
-  if (v.comingTo) return [];
+  if (v.comingTo || v.layingBack) return [];
   const watched = tackleOf(v).filter((a) => a.where === "down" && !a.lead && !a.work && a.at);
   const driving = watched.find((a) => a.dragging && (a.slid ?? 0) > DRIVING_M);
   if (driving) {
@@ -232,6 +234,29 @@ export function leadAskedAt(v: Vessel): void {
 const fathomsIn = (m: number): string => { const n = Math.max(1, Math.round(m / FATHOM)); return `${numberWords(n)} fathom${n === 1 ? "" : "s"}`; };
 
 /**
+ * Why the anchor has not bitten, how long he thinks it will be, and how he will know (T223): by the strain on the cable and
+ * by bearings of the shore; with no land to be seen, by the lead left on the ground, whose line grows ahead if she drives
+ * (the drift lead, Steel p. 291; docs/references/anchors.md, 2.2).
+ */
+function notBitten(world: World, v: Vessel, a: AnchorState): string {
+  const why = "It has not bitten yet, sir: the cable's slack, and it bites only when she has drifted back and drawn it taut.";
+  const min = bitesIn(world, v, a) / 60;
+  const when = v.layingBack ? "I'm laying her back on it now." : min === Infinity ? "There's no wind or stream to take her back, so I can't say when."
+    : min > 45 ? "That may be an hour or more." : min < 5 ? "That should be a few minutes." : `That should be about ${numberWords(Math.round(min / 5) * 5)} minutes.`;
+  const tell = `I'll know by the strain on the cable, and by ${landInSight(world) ? "bearings of the shore" : "a lead on the ground, for there's no land to be seen to take a bearing of"}.`;
+  return `${why} ${when} ${tell}${v.layingBack || v.comingTo ? "" : " (lay her back on her cable, to have it sooner)"}`;
+}
+
+/** What eases a ship that snubs at her cable (T223): more of it, for its weight gives before it comes taut (Steel p. 299). */
+export function snubbingAnswer(world: World, v: Vessel): string {
+  const a = tackleOf(v).find((x) => x.where === "down" && !x.lead && x.at);
+  if (!a) return "We're not at anchor, sir.";
+  if (!a.bitten) return "It's slack yet, sir. Checked as it runs, it will come taut without a jerk. (lay her back on her cable)";
+  const scope = (a.out ?? 0) / Math.max(1, depthAt(world, a.at!));
+  return `More cable, sir: its weight hangs in a curve, and gives as she pitches before it comes taut. We have ${numberWords(Math.max(1, Math.round(scope)))} times the depth out. (veer more cable${scope < LONG_SCOPE - 0.5 ? ", or veer to the long service" : ""})`;
+}
+
+/**
  * "How is she riding?" (A10b): the anchor she rides to, the depth and ground where it lies, the cable veered, and
  * how it holds, as the master judges it (his anchor watch's measures). Not at anchor, he says so.
  */
@@ -246,7 +271,8 @@ export function ridingAnswer(world: World, v: Vessel): string {
   const where = `${anchorName(a.id).replace(/^t/, "T")} is down in ${fathomsIn(Math.max(0, depthAt(world, a.at!)))}${bottom === "unknown" ? "" : `, ${bottom}`}, with ${fathomsIn(a.out ?? 0)} veered.`;
   const how = a.dragging && (a.slid ?? 0) > DRIVING_M ? "She's driving, sir: the lead shows it."
     : !a.bitten && a.upTold ? "She lies quiet to it, sir: there's no strain on the cable."
-    : !a.bitten ? "It has not bitten yet, sir."
+    : !a.bitten && (a.work?.kind === "heave" || a.work?.kind === "slip") ? `It never bit, sir, and we're ${a.work.kind === "slip" ? "slipping the cable" : a.work.weigh ? "weighing it" : "heaving in"} now.`
+    : !a.bitten ? notBitten(world, v, a)
     : (a.watch ?? 0) > RIDING_HARD * holdingOf(world, v, a) ? "She's riding hard, sir."
     : "She holds, sir.";
   const others = tackle.filter((x) => x !== a && x.where === "down" && !x.lead);

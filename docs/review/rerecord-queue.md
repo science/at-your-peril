@@ -23,7 +23,21 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
-Nothing waits.
+### T223, orders at anchor (2026-12-25)
+
+No new kind of intent, but Jev should be taught:
+
+- a verb `lay_back`: `{ kind: "anchor", what: "lay-back" }`, the ship backed or dropped back on a slack cable till the anchor
+  bites. Lines: "use the sail to put a strain on the cable", "ease her back till the anchor takes hold", "get the anchor to dig in".
+- a verb `make_cable_fast`: `{ kind: "anchor", what: "make-fast" }`, no more cable veered, held at what is out. Lines: "that's
+  enough cable, hold it there", "tie off the anchor cable". `anchorValues` reads the anchor named.
+- a verb `ask_snubbing`: `{ kind: "ask", about: "snubbing" }`, how to stop her jerking at her cable. Lines: "why does she keep
+  pulling up short?", "what can we do about this jerking at the anchor?".
+- `ask_anchor`: say in its description that it is also whether the anchor has bitten or she is held firmly. Lines: "are we stuck
+  fast to the bottom yet?", "is the anchor doing its job?".
+- `keep_speed`: a speed said alone. Line: "about four knots".
+
+Until then Jev's nearest verbs for these are `ask_anchor` and `veer_cable`; the lexicon reads the plain forms offline.
 
 ## Done
 

@@ -32,7 +32,8 @@ import { untold } from "./damage.ts";
 import { couldLie, stoppedOnPurpose } from "./fuller.ts";
 import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
 import { boatName } from "./boats.ts";
-import { tackleOf } from "./anchors.ts";
+import { CAT_S, HEAVE_RATE, LONG_SCOPE_KN, tackleOf } from "./anchors.ts";
+import { cableSlack, LEAST_WIND_KN, lies } from "./lay-back.ts";
 import { GLASS, inSight, legible } from "./signals.ts";
 import { hookOnWhen, SAFE_WAY } from "../crew/boats.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
@@ -637,32 +638,41 @@ export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | nu
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
 }
 
-/** The orders that would have her sail or steer (T93, item 4): heaving to, bare poles and the sails taken in are not. */
-function sails(x: OrderSpec): boolean {
-  if (x.kind === "make-sail") return x.preset !== "bare poles";
-  if (x.kind === "handle-sail") return x.work === "set" || x.work === "shake-out";
-  return ["steer", "full-and-by", "tack", "wear", "make-for", "chase", "sail-course", "round", "beat-to", "keep-station", "lay-aboard", "fill", "keep-speed", "carry-sail"].includes(x.kind);
-}
+/** The orders that would sail her somewhere (T93, item 4; T223). Named sails set, taken in, filled or backed are work done at anchor. */
+const SAILS_HER: ReadonlySet<OrderSpec["kind"]> = new Set<OrderSpec["kind"]>(["steer", "full-and-by", "tack", "wear", "heave-to", "refit", "make-for", "chase", "sail-course", "round",
+  "beat-to", "bring-to", "keep-station", "match-course", "lay-aboard", "keep-speed", "carry-sail"]);
+const sails = (x: OrderSpec): boolean => (x.kind === "make-sail" ? x.preset !== "bare poles" : SAILS_HER.has(x.kind));
+
+/** A speed asked for at anchor of no more than this (kn) is a little way wanted on her, not a passage. ESTIMATE. */
+const SLOW_KN = 2;
 
 /** The anchors she rides to, none being weighed or its cable slipped: she is leaving those already. */
 const ridingTo = (v: Vessel) => tackleOf(v).filter((a) => a.where === "down" && !a.lead && !(a.work?.kind === "heave" && a.work.weigh) && a.work?.kind !== "slip");
 
 /**
  * Sail or helm ordered while she rides to an anchor (T93, item 4; the user's UAT: topsails set and a course steered
- * with the anchor down, and nobody said a word): the master says so and offers to weigh first, or to veer and let her
- * drop back if it is more cable the captain wants. Yes weighs, the orders waiting on it (`weighThen`); any other answer
- * gives them as ordered. Asked once for the anchors she lies to. Not aground, nor of an anchor laid out to heave on.
+ * with the anchor down, and nobody said a word): the master says so and offers to weigh first. Yes weighs, the orders
+ * waiting on it (`weighThen`); any other answer leaves her at anchor, but that sail ordered is set (session.ts). It is no
+ * warning but the answer to the order (T223, the user: "Explain and offer to weigh (or buoy)"), so it is the same however
+ * often the order is given, and is not silenced. A slow speed while her cable is slack is taken for the captain's wish to
+ * draw it taut (the user, the same day): he offers to lay her back on it. Not aground, nor of an anchor laid out to heave on.
  */
 function questionAtAnchor(world: World, first: OrderSpec, specs: OrderSpec[]): GameEvent | null {
   const o = world.officers, v = ours(world);
-  if (!o.enabled || o.silenced.includes("riding-sail") || v.ship.aground || !sails(first)) return null;
+  if (!o.enabled || v.ship.aground || !sails(first)) return null;
   const down = ridingTo(v);
   // Her cable being slipped already: the course or sail is given again the moment she is free (anchors.ts).
   if (!down.length && tackleOf(v).some((a) => a.work?.kind === "slip")) v.afterWeigh = specs;
-  if (!down.length || down.every((a) => a.sailAsked)) return null;
-  for (const a of down) a.sailAsked = true;
-  const his = ofKind("riding-sail"), facts = {};
-  const proposal: OrderSpec = { kind: "anchor", deck: { kind: "anchor", what: "weigh" } };
+  if (!down.length) return null;
+  const slack = down.every(cableSlack), slow = first.kind === "keep-speed" && first.kn <= SLOW_KN;
+  const back = slack && slow && !v.layingBack && !v.comingTo && toKnots(world.wind.meanSpeed) >= LEAST_WIND_KN;
+  const lie = lies(world, v);
+  const facts: Record<string, string> = back ? { back: "yes", ...(toKnots(world.wind.meanSpeed) < LONG_SCOPE_KN ? { sail: "yes" } : {}) } : {
+    minutes: String(Math.max(1, Math.round((Math.max(...down.map((a) => a.out)) / HEAVE_RATE + CAT_S) / 60))),
+    ...(v.layingBack ? { laying: "yes" } : {}), ...(slack ? { slack: "yes" } : {}), ...(lie ? { lies: lie } : {}), ...(slow ? { slow: "yes" } : {}),
+    ...(down.every((a) => a.buoyed) ? { buoyed: "yes" } : {}),
+  };
+  const his = ofKind("riding-sail"), proposal: OrderSpec = { kind: "anchor", deck: { kind: "anchor", what: back ? "lay-back" : "weigh" } };
   o.inquiry = { ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }), orders: specs };
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
 }

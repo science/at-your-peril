@@ -5,6 +5,11 @@
 import { describe, expect, it } from "vitest";
 import { replayArgs, type JournalRow } from "../../src/cli/journal.ts";
 import { replayJournal } from "../../src/cli/journal-replay.ts";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { startLevel } from "../../src/cli/game.ts";
+import { readRecords } from "../../src/cli/journal.ts";
 
 const row = (t: number, line: string, more: Partial<JournalRow> = {}): JournalRow =>
   ({ v: 1, wall: "2026-12-07T00:00:00.000Z", t, scenario: "hoy", seed: 1, line, kind: "order", tier: "lexicon", out: [], ...more });
@@ -63,6 +68,24 @@ describe("replaying a journal", () => {
     const r = replayJournal([fc(0, "raise french colours")], { every: 60, damage: "real", escorts: "coordinated" });
     expect(r.lines[0]).toBe("(Played under real damage, the escorts together, as the journal's game was.)");
     expect(replayJournal([fc(0, "raise french colours")], { every: 60 }).lines[0]).toMatch(/^\s+\[t=0\]/);
+  });
+
+  it("plays the night of the career's landing the journal was written on (T223)", () => {
+    const file = join(mkdtempSync(join(tmpdir(), "ayp-journal-")), "j.jsonl");
+    const r = startLevel("landing", { seed: 3, autoPause: "off", station: null, save: null, night: 28, journal: file, nextTaught: true });
+    if ("error" in r) throw new Error(r.error);
+    const start = readRecords(readFileSync(file, "utf8")).find((x) => x.rec === "start");
+    if (start?.rec !== "start") throw new Error("no start record");
+    expect(start.game).toMatchObject({ scenario: "landing", seed: 3, night: 28, nextTaught: true });
+    const rows = [row(0, "status", { scenario: "landing", seed: 3 })];
+    const winds: number[] = [];
+    const now = replayJournal(rows, { every: 60, extra: 60, game: start.game!, observe: (w) => { winds.push(w.wind.meanDir); return []; } });
+    expect(now.lines[0]).toContain("the night of the 28th");
+    expect(winds[0]).toBeCloseTo(r.session.clock.world.wind.meanDir, 6);
+    // A journal without it plays the level's own night, as before.
+    const old: number[] = [];
+    replayJournal(rows, { every: 60, extra: 60, observe: (w) => { old.push(w.wind.meanDir); return []; } });
+    expect(old[0]).not.toBeCloseTo(winds[0]!, 3);
   });
 
   it("refuses a command log, and a row with no game time, rather than spinning without end (T102)", () => {

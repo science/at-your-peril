@@ -369,16 +369,19 @@ function readTow(said: string, ctx: ParseContext): DeckIntent | null {
 
 /** What a captain may add to it: "buoy the cable, ready to slip", "... so we can slip it". */
 const READY_TO_SLIP = "(?: (?:and (?:have it |be )?)?(?:ready|so (?:that )?we can|in case we (?:must|have to)|to be ready)(?: to)? slip(?: it)?(?: if she drags)?)?";
-const AN = "(best bower|small bower|sheet anchor|sheet|stream anchor|stream|kedge anchor|kedge|bower)";
+const AN = "(main anchor|main|best bower|small bower|sheet anchor|sheet|stream anchor|stream|kedge anchor|kedge|bower)";
 const FATHOMS = "(\\d+(?:\\.\\d+)?) fathoms?";
 const ON_CABLE = "(?: on (?:cable|our cable|her cable))?";
 /** An anchor named, or its cable: "the small bower", "the best bower's cable" (the name captured). */
 const CABLE_OF = `${AN}(?: anchor)?(?:(?:'s)? (?:cable|hawser))?`;
 
-/** An anchor's words to its id: "the best bower", "the stream anchor", "the kedge"; "the bower" is the best. */
+/** What she is laid back on: "her cable", "the anchor". */
+const CABLE_WORDS = "(?:her |our |its |his )?(?:cable|anchor|anchor cable|best bower|main anchor|bower)";
+
+/** An anchor's words to its id: "the best bower", "the stream anchor", "the kedge"; "the bower" and "the main anchor" are the best. */
 function anchorNamed(w: string | undefined): AnchorId | undefined {
   if (!w) return undefined;
-  for (const [start, id] of [["best", "best-bower"], ["small", "small-bower"], ["sheet", "sheet"], ["stream", "stream"], ["kedge", "kedge"], ["bower", "best-bower"]] as const) {
+  for (const [start, id] of [["best", "best-bower"], ["small", "small-bower"], ["sheet", "sheet"], ["stream", "stream"], ["kedge", "kedge"], ["bower", "best-bower"], ["main", "best-bower"]] as const) {
     if (w.startsWith(start)) return id;
   }
   return undefined;
@@ -435,6 +438,9 @@ function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
   }
   if (m("kedge (?:her |us )?off")) return anchorOrder("kedge", { anchor: "kedge" });
   if (m("warp (?:her |us )?ahead")) return anchorOrder("kedge", { anchor: "kedge", ahead: true });
+  // Laid back on a slack cable till the anchor bites, and the cable held at what is out (T223).
+  if (m(`(?:back (?:the )?(?:main )?topsails? and )?(?:lay|drop|back|fall|let) (?:her |us |ship )?(?:down |fall )?back(?: down)?(?: on(?:to)? ${CABLE_WORDS})?|(?:back|drop|lay|bring) (?:her |us )?(?:down|up|back) on(?:to)? ${CABLE_WORDS}|(?:set|bed|bite) ${CABLE_WORDS}|(?:make|let) ${CABLE_WORDS} (?:bite|hold)|(?:draw|pull|bring) ${CABLE_WORDS} taut`)) return anchorOrder("lay-back");
+  if ((r = m(`(?:make fast|secure|belay|hold|stopper|snub) (?:our )?(?:cable|anchor cable|${AN}(?: anchor)?(?:'s)? cable)|(?:make|hold) (?:our )?(?:cable|${AN}(?: anchor)?(?:'s)? cable) fast|(?:stop veering|no more cable|veer no more)`))) return anchorOrder("make-fast", named(r[1] ?? r[2]));
   if (m("(?:recover|pick up) (?:anchor|cable|buoyed cable|buoy|slipped anchor|our anchor)")) return anchorOrder("recover");
   return null;
 }

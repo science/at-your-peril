@@ -78,6 +78,19 @@ describe("the officer answers a landsman's order in the sea's word (T108)", () =
     expect(execute(s, "go downstairs").at(-1)).not.toMatch(/We say/);
   });
 
+  it("go above, from below, is coming on deck (T223: it was taken for the weather gauge)", () => {
+    for (const line of ["go above", "above", "go up", "come up on deck"]) {
+      const s = atSea();
+      execute(s, "go below");
+      s.clock.world.t += 120;
+      const said = execute(s, line);
+      const t = atSea();
+      execute(t, "go below");
+      t.clock.world.t += 120;
+      expect(said, line).toEqual(execute(t, "go on deck"));
+    }
+  });
+
   it("the journal keeps the landsman's words, and its report lists them", async () => {
     const file = join(mkdtempSync(join(tmpdir(), "ayp-landsman-")), "j.jsonl");
     const s = createSession(frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5 }), { autoPause: "off", scenario: "test", seed: 1, journal: { file } });
