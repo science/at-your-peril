@@ -11,6 +11,9 @@ settled questions.
   every `check`, about 350 times a day. It found two faults of typing the old one had passed.
 - **The suite on staging goes first at the gate** (`gate.sh --first`). It asks for five cores at once, and runs of three and four workers counted as small jobs and passed it: it waited ten minutes that evening, and every landing with it.
   While it waits, others have only what is kept for checks. Test files named one by one are given no more workers than there are files.
+- **Staging runs the tests that a batch can have broken** (`scripts/affected.ts`): of 120 commits, 52 could reach only a tenth or two of the suite's work, and each ran all of it. Tests that read files or start programs always run; every test runs when it cannot tell
+  what a change bears on, and at least once in twelve hours. A smoke set that has passed on a tree is not run on it again.
+- **The host's idle threads are not free.** They are the other halves of the cores this machine is using. With both busy a test takes more than twice its time, so the way to go quicker is less work, and not more workers.
 - **The suite's own work is about 2,500 s; under load it costs 5,000 to 8,000,** for the cores are shared with the same tests run by hand. So the whole of an area is not run again before a landing: the tests that touch the change, the smoke
   set, and then staging, whose job the rest is.
 ## 2026-12-25 (T219: the captain's own words in the scenes)

@@ -596,6 +596,11 @@ touched (2026-12-09 to 18: 58 red suites, 116 of their 119 failing files not the
 officers and orders (`test/orders`, 18). The smoke set catches about half of these before landing; the suite on
 staging catches the rest, and ejects the landing that caused them.
 
+**Staging runs the tests a batch can have broken, and not all of them** (`./scripts/test.sh staged`, 2026-12-25): those whose
+imports reach a changed file, and those that read files or start programs; everything, when it cannot tell, and at least once in
+twelve hours. So a test must import what it depends on, or read it by itself; nothing in `src/` is to be found by a path made up
+at run time. And do not run the smoke set by hand before `coord land`, which runs it itself.
+
 **Read what the script prints as it comes; do not pipe it through `tail`, `grep` or `head`.** It
 is already short: no line for a test that passed, every failure in full, the summary, the type
 check's result, and on the last line `test.sh: PASSED` or `test.sh: FAILED (exit N)`. Filtered,

@@ -18,6 +18,7 @@
 #                                smoke set's. Before landing, with `smoke`, in place of whole folders
 #                                (scripts/near.ts); --list says which and runs nothing
 #   ./scripts/test.sh unit       unit tests only
+#   ./scripts/test.sh staged     typecheck + the tests that what differs from main can break (coord's runs on staging)
 #   ./scripts/test.sh typecheck  TypeScript type check only
 #   ./scripts/test.sh trials     sea-trial / calibration tests only
 #   ./scripts/test.sh viz        build the god-view page and run its browser smoke test
@@ -104,7 +105,7 @@ gate_needs() {
     if [ $# -eq 0 ]; then echo ""; elif [ $# -eq 1 ]; then echo " $first"; else echo " $first and $(( $# - 1 )) more"; fi
   }
   case "$mode" in
-    all) printf '%s\n' --first --mb 1024 --cores 1 --workers "$least-$most" --mb-each "$each" --label "the full suite" ;;
+    all | staged) printf '%s\n' --first --mb 1024 --cores 1 --workers "$least-$most" --mb-each "$each" --label "the full suite" ;;
     heap)
       if [ $# -le 1 ]; then printf '%s\n' --mb 384 --cores 1 --workers "$least-$most" --mb-each "$each" --label "the full suite, its heap measured"
       else printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each "$each" --label "heap$(rest "${@:2}")"; fi ;;
@@ -134,6 +135,17 @@ gate_needs() {
       else printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each "$each" --label "tests $1 and $(( $# - 1 )) more"; fi ;;
   esac
 }
+# The tree this checkout stands on, when nothing in it is uncommitted; else nothing, and it fails.
+clean_tree() {
+  [ -z "${SMOKE_LIST:-}" ] && [ -z "$(git status --porcelain 2> /dev/null || echo '?')" ] && git rev-parse 'HEAD^{tree}' 2> /dev/null
+}
+# The smoke set is run by hand and then again by `coord land`: 600 s of work each time. Passed on this very tree, it is
+# not run again. Before the gate, so that nothing waits for it.
+if [ "${1:-}" = "smoke" ] && [ $# -eq 1 ] && [ -f .tsbuildinfo/smoke-passed ] && tree="$(clean_tree)" && [ "$tree" = "$(cat .tsbuildinfo/smoke-passed)" ]; then
+  echo "The smoke set and the type check have passed on this very tree already ($(date -r .tsbuildinfo/smoke-passed '+%H:%M')): not run again."
+  echo "test.sh: PASSED"
+  exit 0
+fi
 if [ "${1:-}" = "--gate-needs" ]; then gate_needs "${@:2}"; exit; fi # for testing what each kind of run asks
 if [ "${1:-}" = "--gate-run" ]; then
   # A command run under the gate as a run of that kind would be: ./scripts/test.sh --gate-run <kind and its arguments> -- <command>
@@ -297,6 +309,25 @@ case "$mode" in
   all)
     together
     ;;
+  staged)
+    # The suite on staging: the tests that what is staged can break (scripts/affected.ts), and every test when it cannot
+    # tell, when nothing differs from main, or when the last whole run that passed is more than twelve hours old.
+    last="${LAST_WHOLE:-$(git rev-parse --path-format=absolute --git-common-dir)/ayp-last-whole-suite}"
+    picked="$(node scripts/affected.ts "${STAGED_ON:-main}")" || picked="all"
+    if [ -z "$picked" ]; then picked="all"; fi
+    if [ "$picked" != "all" ] && [ -z "$(find "$last" -mmin -720 2> /dev/null)" ]; then
+      echo "Every test: the last whole run that passed is more than twelve hours old, or there is none."
+      picked="all"
+    fi
+    if [ "$picked" = "all" ]; then
+      together
+      date > "$last"
+    else
+      mapfile -t files <<< "$picked"
+      echo "The ${#files[@]} test files that what is staged can break, of $(find test -name '*.test.ts' | wc -l), and the type check"
+      together "${files[@]}"
+    fi
+    ;;
   check)
     # No more workers than files named (at most 4): the gate is asked for that many (gate_needs).
     together "${@:2}"
@@ -309,6 +340,7 @@ case "$mode" in
     # suite and each other, and four took the list in about a minute (docs/review/smoke-set.md).
     echo "Smoke: ${#files[@]} test files from $list, and the type check"
     together "${@:2}" "${files[@]}"
+    if tree="$(clean_tree)" && [ $# -eq 1 ]; then mkdir -p .tsbuildinfo; printf '%s\n' "$tree" > .tsbuildinfo/smoke-passed; fi
     ;;
   files)
     present=()

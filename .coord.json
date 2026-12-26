@@ -1,6 +1,6 @@
 {
   "main": "main",
-  "test": "./scripts/test.sh",
+  "test": "./scripts/test.sh staged",
   "pipeline": "staging",
   "staging": "staging",
   "smoke": "./scripts/test.sh smoke",
