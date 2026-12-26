@@ -96,8 +96,7 @@ export function papers(c: Career): string[] {
   for (const l of [...c.letters].reverse()) {
     out.push(...wrap(`${l.date}, from ${l.from} to ${l.to}:`, "    ", "  "));
     if (l.whole) { for (const p of l.lines) out.push(...wrap(p, "    ", "    ")); continue; }
-    const body = l.lines.join(" ").replace(/\s+/g, " ").trim();
-    out.push(...wrap(body.length > 300 ? `${body.slice(0, 297).replace(/\s+\S*$/, "")} ...` : body, "    ", "    "));
+    out.push(...wrap(l.lines.join(" ").replace(/\s+/g, " ").trim(), "    ", "    "));
   }
   const m = c.money;
   out.push("", "ACCOUNTS");
@@ -120,7 +119,11 @@ export function papers(c: Career): string[] {
   out.push("", "YOUR OFFICERS AND PEOPLE");
   const why = told(c);
   out.push(...wrap(`${spiritsLine(spiritsOf(c))}${why ? ` ${moodWords(why)}.` : ""}`, "  ", "  "));
-  for (const p of c.people) {
+  // Those of whom there is nothing yet to say are named together, and not each with the same words.
+  const plain = c.people.filter((p) => officerLine(p.regard) === officerLine(0) && !c.ledger.some((e) => e.who === p.role));
+  const together = plain.length > 1 ? plain : [];
+  if (together.length) out.push(...wrap(`${together.map((p) => `${p.name}, ${ROLE(p.role)}`).join("; ")}: each serves you, and keeps his own counsel.`, "    ", "  "));
+  for (const p of c.people.filter((x) => !together.includes(x))) {
     const notes = c.ledger.filter((e) => e.who === p.role).map((e) => ledgerLine(e));
     out.push(...wrap(`${p.name}, ${ROLE(p.role)}: ${officerLine(p.regard)}. ${notes.join(" ")}`.trim(), "    ", "  "));
   }

@@ -252,6 +252,7 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       if (world.t < l.until!) break;
       Object.assign(party, { where: "boat", boat: boat.id });
       delete party.place;
+      if (party.id === world.service?.party && party.kind === "passengers") said.push({ type: "PartyAway", significance: 1, data: {} });
       me.boatRope = null;
       o.sheer = me.ship.heading + (Math.sign(norm180(bearing(me.ship, s) - me.ship.heading)) || 1) * (180 - 35);
       l.stage = "clearing";
@@ -537,6 +538,7 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
       how: l.how, count: party?.count ?? 0, party: party?.name ?? "", done: !!l.done, surf: l.surf ?? 0,
       ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.capsized ? { capsized: true } : {}), ...(l.alarmed ? { alarmed: true } : {}),
       ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}), ...(l.afloat ? { afloat: true } : {}),
+      ...(party?.kind === "passengers" && party.id === world.service?.party ? { passengers: true } : {}),
       ...(l.how === "land" && l.done && !l.broughtOff && party?.met !== undefined ? { met: party.met } : {}),
       ...(l.how === "land" && l.done && l.party === world.service?.party && world.service.beach ? { beach: world.service.beach } : {}),
     },
@@ -561,6 +563,9 @@ export interface Service {
   surfTold?: true;
   /** At the pickup, what the master sees of it hours before the boat can go in, told as that and not judged (T235). */
   surfForetold?: true;
+  /** The sea (m) when the officers first found it too much for the boat, and whether he has said since that it has eased (surf-counsel.ts). */
+  surfHard?: number;
+  surfEased?: true;
   risked?: true;
   /** The captain has said to send the boat in with no light seen (T187, 2; T218): the first lieutenant asks no more whether to wait. */
   lightAsked?: true;

@@ -77,7 +77,7 @@ import { targetName } from "../orders/firing.ts";
 import { awaitBriefed, goForRightShip, noteBriefed } from "../orders/wrong-ship.ts";
 import { offerToSignal, tellTomorrow } from "../orders/night-signal.ts";
 import { unseenWords } from "../orders/lanterns.ts";
-import { BOAT_BLOW, leaveForTonight, mayComeAgain, riskTheBoat, surfNow } from "../orders/surf-counsel.ts";
+import { BOAT_BLOW, leaveForTonight, mayComeAgain, riskTheBoat, surfNow, surfOpinion } from "../orders/surf-counsel.ts";
 import { adviseCaptain, answerQuestion, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
@@ -130,7 +130,7 @@ import { peopleAnswer } from "../orders/company.ts";
 import { lastPumps, pumpsWords, stopPumpsWords, wellAnswer } from "../orders/water.ts";
 import { repairWords } from "../orders/repairs.ts";
 import { workAnswer, workStatus } from "../orders/work.ts";
-import { bendWords, BLOW_HARD, SURF_FAIR, SURF_HARD, SURF_SHUT, sparesDownWords, sparesUpWords, stormWords } from "../present/text.ts";
+import { bendWords, BLOW_HARD, SURF_FAIR, SURF_OPINION, SURF_HARD, SURF_SHUT, sparesDownWords, sparesUpWords, stormWords } from "../present/text.ts";
 
 /** A span of time in the master's words: "twelve minutes". */
 const minutesSaid = (s: number): string => { const n = Math.max(1, Math.round(s / 60)); return `${numberWords(n)} minute${n === 1 ? "" : "s"}`; };
@@ -2285,7 +2285,8 @@ function advice(s: Session): string {
   // Too close in to anchor on a lee shore (T100): that comes first, then whatever he would have her do to claw off.
   const lee = world.officers.findings.find((f) => f.kind === "lee-shore" && f.facts.close === "yes");
   const first = lee ? inquiryWords({ kind: lee.kind, facts: lee.facts, proposal: null }, world) : "";
-  const q = adviseCaptain(world);
+  const q = adviseCaptain(world), boat = q?.kind === "surf-counsel" ? surfOpinion(world) : null;
+  if (boat) return SURF_OPINION[boat]; // the question put is the first lieutenant's: asked, the master gives his own opinion of it
   if (q) { pause(s.clock); return [first, inquiryWords(q, world)].filter(Boolean).join(" "); }
   if (first) return first;
   // Aground, he says how he means to get her off (T91), before anything he holds.

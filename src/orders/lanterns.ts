@@ -43,7 +43,7 @@ export interface Lantern {
    * Our watch: the group being counted, the flashes seen in it, whether the light showed last step, the last count
    * reported, the true bearing it was seen on then (deg) and when (game time).
    */
-  watch?: { group: number; seen: number; lit: boolean; reported?: number; bearing?: number; at?: number; told: boolean };
+  watch?: { group: number; seen: number; lit: boolean; reported?: number; bearing?: number; at?: number; toldAt?: number; told: boolean };
 }
 
 /** Seconds from one flash's start to the next's, how long each shows, and from one group's start to the next's. */
@@ -91,6 +91,9 @@ function bearingFromUs(world: World, p: { x: number; y: number }): number {
   return (Math.atan2(p.x - me.x, p.y - me.y) * 180) / Math.PI;
 }
 
+/** The same light seen again is told of this often (s). */
+const LIGHT_AGAIN = 1800;
+
 /** The watch on the shore's lanterns after a step: flashes counted, and each group seen reported when it ends. */
 export function watchLanterns(world: World): GameEvent[] {
   const events: GameEvent[] = [];
@@ -105,12 +108,13 @@ export function watchLanterns(world: World): GameEvent[] {
     w.lit = lit;
     if (w.told || w.seen === 0 || g.into < groupLength(l) + FLASH_GAP) continue;
     w.told = true;
-    const again = w.reported !== undefined;
+    const again = w.reported !== undefined, changed = w.reported !== w.seen;
     w.reported = w.seen;
     w.bearing = bearingFromUs(world, l);
     w.at = world.t;
     const rel = norm180(w.bearing - ours(world).ship.heading);
-    events.push({ t: world.t, type: "ShoreLight", significance: again ? 1 : 2, data: { id: l.id, flashes: w.seen, rel, again } });
+    // Seen again, it is told each half hour and no oftener (a playtest heard it fifteen times), unless he counts it otherwise.
+    if (!again || changed || world.t - (w.toldAt ?? -Infinity) >= LIGHT_AGAIN - 1) { w.toldAt = world.t; events.push({ t: world.t, type: "ShoreLight", significance: again ? 1 : 2, data: { id: l.id, flashes: w.seen, rel, again } }); }
     // Their signal read whole, it is the cove and no other place: the master puts her on its bearing (T226).
     const placed = l.party && w.seen === l.flashes ? placeByBearing(world, l, "light", LANTERN_RANGE) : null;
     if (placed) events.push(placed);

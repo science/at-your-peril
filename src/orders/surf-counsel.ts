@@ -100,7 +100,8 @@ function tooSoon(world: World, sv: Service): number {
 /** The master's word of the surf, once, as she closes the beach; and on a night the boat can be sent, the first lieutenant's. */
 export function watchSurf(world: World): GameEvent[] {
   const sv = nightsWork(world);
-  if (!sv || sv.surfTold || !world.officers.enabled) return [];
+  if (!sv || !world.officers.enabled) return [];
+  if (sv.surfTold) return surfEases(world, sv);
   const how = surfKnown(world, sv);
   if (!how) return [];
   const before = tooSoon(world, sv);
@@ -114,6 +115,23 @@ export function watchSurf(world: World): GameEvent[] {
   const said = [masterSees(world, sv, how)];
   if (!tooHard(world, sv)) said.push({ t: world.t, type: "SurfFair", significance: 1, data: {} });
   return said;
+}
+
+/** The boat was too much for the surf or the wind, and is so no longer: he says so, once, for the captain may be lying off waiting for it (a playtest, 2026-12-26: "nobody told me"). */
+function surfEases(world: World, sv: Service): GameEvent[] {
+  if (tooHard(world, sv)) { sv.surfHard ??= world.sea.waveHeight; return []; }
+  if (sv.surfHard === undefined || sv.surfEased || sv.risked || !surfKnown(world, sv) || world.ships.some((v) => boatOfficerOf(v)?.duty === "landing")) return [];
+  sv.surfEased = true;
+  return [{ t: world.t, type: "SurfEased", significance: 2, data: {} }];
+}
+
+/** What the master would do about the boat, asked with the first lieutenant's question open: his own opinion, and the sea's part in it. Null when it is not in question. */
+export function surfOpinion(world: World): "another night" | "going down" | "watch it" | "last night" | null {
+  const sv = nightsWork(world);
+  if (!sv || !counselUnanswered(world)) return null;
+  if (sv.how !== "take-off") return "another night";
+  if (sv.surfHard !== undefined && world.sea.waveHeight < 0.9 * sv.surfHard) return "going down";
+  return mayComeAgain(world) ? "watch it" : "last night";
 }
 
 /** The first lieutenant's question on a night too rough for the boat, until the captain has said to risk her. */

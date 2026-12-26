@@ -359,6 +359,16 @@ export const SURF_SHUT = "There's too much surf on that beach for any boat, sir,
 export const BLOW_HARD = "It's blowing hard for an open boat, sir: she may be stove as she's hoisted out, and I'd not swear she could pull back to us.";
 export const SURF_FAIR = "It's not good, sir, but it can be done: the cutter can be run in stern-first, and they'll get wet.";
 
+/** It has gone down enough for the boat since he said it was too much. */
+export const SURF_EASED = "The sea's gone down, sir. The cutter could be run in now, stern-first, though they'll get wet.";
+/** The master's own opinion, asked while the first lieutenant waits for the captain's word on the boat. */
+export const SURF_OPINION = {
+  "another night": "I'd not send her, sir. The orders give you another night, and if we lose the boat tonight we lose the passengers with her.",
+  "going down": "I'd wait, sir. It's lower than it was when I first spoke of it, and I'd lie off and let it go down further before I asked a boat's crew to go in.",
+  "watch it": "I'd not send her as it is, sir. I'd lie off and watch it while the night lasts, and come back tomorrow if it goes no lower.",
+  "last night": "There's no other night, sir, so I'd lie off as long as the dark lasts and give it every chance to go down. I'd send her at the last, and not before.",
+} as const;
+
 /** What the master sees of the surf, hours before the boat could go in (T235): what it would be now, and that he will look again. */
 function surfSeenWords(d: Record<string, unknown>): string {
   if (!d.before) return beachWords(d);
@@ -806,6 +816,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       return `The ${d.name}'s ${d.alongside ? "alongside" : "in the water"}, sir, and ${d.officer} is away to ${errand}${d.due !== undefined ? `: he looks to be back by ${aboutTimeWords(Number(d.due))}` : ""}.`;
     }
     case "SurfSeen": return surfSeenWords(d);
+    case "SurfEased": return SURF_EASED;
+    case "PartyAway": return "The passengers are in the boat, sir, and she's away. The old gentleman desires me to thank you for his passage. The young woman felt the oars all along, to see that they were muffled, before she'd sit down.";
     case "SurfFair": return SURF_FAIR;
     case "NightPlan": return `Their light's due at ${d.hour}, sir, and ${d.near ? "we should see it from here" : "we're too far off to be sure of it: within two miles would do"}. One light from us, and they'll look for the boat; two, and they'll go home and look for us tomorrow night.${d.soon ? " There's nothing to do till then but wait. (wait for the light)" : ""}`;
     case "ToldTomorrow": return d.told ? "Two lights shown, sir, and theirs has gone in: they'll look for us tomorrow night." : `Two lights shown, sir. ${unseenWords((d.why ?? "far") as Unseen)}`;
@@ -2247,14 +2259,17 @@ function landingWords(d: Record<string, unknown>): string {
   if (d.broached) notes.push("she broached in the surf and was bailed out");
   else if (d.sternFirst) notes.push(`she ran in stern-first through ${surfWords(Number(d.surf))} of surf`);
   if (d.afloat) notes.push("she could not take the ground there, and lay at the water's edge on her oars");
-  if (d.dryMinutes) notes.push(`she lay dry ${numberWords(Number(d.dryMinutes))} minutes on the ebb, and was hauled down after the water`);
+  if (d.dryMinutes) notes.push(`she lay dry ${Number(d.dryMinutes) === 1 ? "a minute" : `${numberWords(Number(d.dryMinutes))} minutes`} on the ebb, and was hauled down after the water`);
   // The beach watched (T225): what the boat's officer saw of it, and he was there.
   if (d.beach === "fight") return `${boat} ${who} reports a party of soldiers came down on them as the last of the passengers went over the bow. The chevalier told his uncle to go, and stood in the path up from the beach with his pistols until the others were away among the rocks. ${who} saw him fall, sir, and he did not get up. The count, the priest and the young woman got clear with their friends, and the gold with them.`;
   const quiet = d.beach === "passed" ? ` There were soldiers about: the boat lay in under the rocks with her oars in until they had gone along the top of the beach.` : "";
   // Met on the beach by their friends, or not (NB17).
   const met = d.met === true ? ", and their friends were on the beach to meet them" : "";
+  const people = !d.passengers || d.broughtOff ? ""
+    : d.how !== "land" ? " The old gentleman was the first up the side, sir. He's wet to the waist, and desires his compliments to you."
+    : d.met === true ? ` The young woman went up the sand alone, and ${who} kept the others in the boat till she showed him her hand.` : "";
   const alone = d.met === false ? " No one was on the beach to meet them: they went up alone." : "";
-  return `${boat} ${who} reports ${how}${met}${notes.length ? `; ${notes.join("; ")}` : ""}.${alone}${quiet}`;
+  return `${boat} ${who} reports ${how}${met}${notes.length ? `; ${notes.join("; ")}` : ""}.${people}${alone}${quiet}`;
 }
 
 /** Surf in a seaman's words, in feet: "a foot or two", "three feet", "five feet". */

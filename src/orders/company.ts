@@ -24,7 +24,10 @@ export function companyTemper(c: Company): Temper {
  * when the mission began (exercise/treatment.ts, `told`), "They still talk of the prizes taken off the Breton coast".
  */
 export function moodWords(m: { cause: string; by: number }): string {
-  return m.by > 0 ? `They still talk of ${m.cause}` : `They have not forgotten ${m.cause}`;
+  if (m.cause.startsWith("they ")) return `T${m.cause.slice(1)}`;
+  // A cause told as what somebody did ("he had the beef condemned") wants its "how"; one named as a thing does not.
+  const cause = /^(?:he |Mr \w+ |a man drunk on watch had )/.test(m.cause) ? `how ${m.cause}` : m.cause;
+  return m.by > 0 ? `They still talk of ${cause}` : `They have not forgotten ${cause}`;
 }
 
 /** How the first lieutenant stands with the captain (the career's regard), where it is known. Below this he keeps the mood to himself. */

@@ -90,11 +90,12 @@ describe("the watch on the shore", () => {
     expect(reports(day, 0.2 * HOUR)).toEqual([]);
   });
 
-  it("says once that the light is seen again in each group, not three times", () => {
+  it("told once, is told again each half hour and not at every group, so that a long wait does not repeat it (a playtest heard it fifteen times)", () => {
     const w = darkNight();
     lanternNorth(w, 1.5);
     const heard = reports(w, 0.4 * HOUR);
-    expect(heard).toHaveLength(3);
+    expect(heard).toHaveLength(1);
+    heard.push(...reports(w, 0.8 * HOUR)); expect(heard).toHaveLength(3);
     expect(heard[1]).toBe("Officer of the watch: The light again, sir: three flashes.");
   });
 });

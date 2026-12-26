@@ -32,4 +32,14 @@ describe("the surf at the pickup, seen before it matters", () => {
     w.t = w.lanterns![0]!.from - 20 * 60;
     expect(execute(s, "wait 1").join("\n")).toMatch(/It's not good, sir, but it can be done/); expect(w.service!.surfTold).toBe(true);
   });
+
+  it("too much for the boat, he is asked what he would do and gives his own opinion; what now is his word awaited; and when it has gone down the first lieutenant says so, once", () => {
+    const { w } = off(-10 * 60, 3), s = createSession(w, { scenario: "pickup", seed: 1, autoPause: "off" }), say = (l: string) => execute(s, l).join("\n");
+    say("wait 1"); expect(w.service!.surfTold).toBe(true);
+    expect(say("what would you advise?")).toMatch(/I'd not send her as it is, sir\. I'd lie off and watch it/);
+    expect(say("what now?")).toMatch(/We're waiting for your word, sir: whether to risk the boat, or come back tomorrow\./);
+    w.sea.waveHeight = 2.4; expect(say("what would you advise?")).toMatch(/It's lower than it was when I first spoke of it/);
+    w.sea.waveHeight = 0.5; const eased = say("wait 1");
+    expect(eased).toMatch(/The sea's gone down, sir\. The cutter could be run in now/); expect(say("wait 1")).not.toMatch(/The sea's gone down/);
+  });
 });

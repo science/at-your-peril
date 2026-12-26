@@ -82,6 +82,9 @@ export function landInSight(world: World): { nearest: number; edge: number; from
   return best && { ...best, from: norm360(heading + lo), to: norm360(heading + hi) };
 }
 
+/** She is making for a place on the shore by the captain's order. */
+const standingIn = (world: World): boolean => { const o = ours(world).order; return !!world.shorePlaces?.length && o?.status === "active" && o.spec.kind === "make-for"; };
+
 /** The watch on the land after a step: reported when made out, and again when made out after being lost to sight. */
 export function watchTheLand(world: World, dt: number): GameEvent[] {
   if (!world.coast || Math.floor(world.t / LOOK_EVERY) === Math.floor((world.t - dt) / LOOK_EVERY)) return [];
@@ -99,7 +102,7 @@ export function watchTheLand(world: World, dt: number): GameEvent[] {
   if (told) return [];
   const heading = ours(world).ship.heading;
   return [{
-    t: world.t, type: "LandSighted", significance: 2,
+    t: world.t, type: "LandSighted", significance: standingIn(world) ? 1 : 2, // looked for, it does not stop the clock
     data: { by: seen.by, rel: norm180(seen.nearest - heading), from: seen.from, to: seen.to, nm: seen.edge / NAUTICAL_MILE, again, dark: lightsShow(lightNow(world)) },
   }];
 }

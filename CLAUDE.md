@@ -608,8 +608,6 @@ staging catches the rest, and ejects the landing that caused them.
 imports reach a changed file, and those that read files or start programs; everything, when it cannot tell, and at least once in
 twelve hours. So a test must import what it depends on, or read it by itself; nothing in `src/` is to be found by a path made up
 at run time. And do not run the smoke set by hand before `coord land`, which runs it itself.
-Land with `COORD_TEST_SLOTS=4 coord land -m "..."`: coord counts a smoke check as a suite and lets two run at once, so that a
-check of one minute waited behind a suite of twenty; the gate already keeps the machine from being overloaded.
 
 **Read what the script prints as it comes; do not pipe it through `tail`, `grep` or `head`.** It
 is already short: no line for a test that passed, every failure in full, the summary, the type

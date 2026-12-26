@@ -35,6 +35,9 @@ export function taskAnswer(world: World): string | null {
   // The next step is an order he can give: that and no more.
   if (step?.remind && (/^Done:/.test(step.aim) || (world.lanterns?.[0]?.watch?.reported !== undefined && /\)$/.test(step.remind)))) return step.remind;
   if (step && /^Done:/.test(step.aim)) return asDuty(step.aim);
+  // The officers wait for his word: said so, and not as an order to himself ("We're to tell the first lieutenant", a playtest).
+  const word = step && /^Tell the first lieutenant (whether to .+)\.$/.exec(step.aim)?.[1];
+  if (word) return `We're waiting for your word, sir: ${word.replace(": it is", ", and it's")}.`;
   if (step) return `${whole ? `${whole} ` : ""}${step.remind ?? asDuty(step.aim)} (orders: the whole of them)`;
   return whole ? `${whole} (orders: the whole of them)` : null;
 }
@@ -128,7 +131,9 @@ export function howCloseAnswer(world: World): string {
   const at = reckonedOf(world), p = standInPoint(world, place, 0), d = Math.hypot(p.x - place.x, p.y - place.y);
   const now = `We're ${bearingWords(world, place, at).replace(/^(.*), about (.*)$/, "about $2 $1")} of it now.`;
   const near = d < CABLE ? `I can lay her within a cable of ${place.name}, sir, as the wind is.` : `With the wind here I'd lie no nearer ${place.name} than about ${numberWords(Math.round(d / CABLE))} cables, sir: ${nearWhy(world)}.`;
-  return `${near} ${now} (take us in closer)`;
+  const us = Math.hypot(at.x - place.x, at.y - place.y);
+  if (us < d - CABLE) return `${near} ${now} We're closer than I like. (stand off the land)`;
+  return us <= d + CABLE ? `${near} ${now} We're near enough, sir.` : `${near} ${now} (take us in closer)`;
 }
 
 /** Slower than this (kn) she is getting nowhere. */

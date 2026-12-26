@@ -245,6 +245,8 @@ with the weather a day older. On the ninth there is no tomorrow.
 Your officers give their counsel here too (see below): in a strong wind, or with more surf than a boat can land in, the
 first lieutenant asks before the boat goes whether to risk her or come back tomorrow. On the ninth he says there is no
 other night, and `no` then means to lie off and see if it goes down. A gale on all four nights can lose them.
+Asked `what would you advise?` with his question open, the master gives his own opinion. If you lie off and the sea goes
+down enough for the boat, the first lieutenant tells you so.
 
 If their light has not been seen by its hour, he may ask to stand in closer: `take us closer to the land`.
 

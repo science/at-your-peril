@@ -35,7 +35,7 @@ export function pickupStep(world: World): LevelStep | null {
     const again = mayComeAgain(world);
     return {
       aim: again ? "Tell the first lieutenant whether to risk the boat, or come back tomorrow." : "Tell the first lieutenant whether to risk the boat: it is the last night.",
-      ...(world.officers.inquiry?.kind === "surf-counsel" ? {} : { remind: `It's no easier for the boat, sir: ${again ? "do we send her, or come back tomorrow? (come back tomorrow; or take off the shore party)" : "and there's no other night. Do we send her? (take off the shore party)"}` }),
+      ...(world.officers.inquiry?.kind === "surf-counsel" ? {} : { remind: `It's no easier for the boat yet, sir, and I'll tell you when it is. ${again ? "Shall we wait, or send her as it is, or come back tomorrow? (come back tomorrow; or take off the shore party)" : "There's no other night. Shall we wait, or send her as it is? (take off the shore party)"}` }),
     };
   }
   const lantern = world.lanterns?.[0];
