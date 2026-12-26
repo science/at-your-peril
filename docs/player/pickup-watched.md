@@ -23,7 +23,7 @@ The first lieutenant tells you what he has seen of it from the ship as the night
 You know of the beach only what can be seen from the deck. Their light, or the want of it, is most of it.
 
 - **The light shows:** they think themselves alone.
-- **No light, and a fire at the head of the beach that does not move:** there are men awake there. Nobody will show a light from beside them. When the fire goes out they may have gone to sleep. Your friends wait to be sure.
+- **No light, and a fire at the head of the beach that does not move:** there are men awake there. Nobody will show a light from beside them. When the fire goes out most of them have gone to sleep, and your friends wait to be sure. But a post like that keeps sentries, one of them on the sand by the water, without a light. A boat has little chance there. There may be no pickup that night.
 - **No light, and no fire:** a lantern may be going by, for they cover their own light while one is in sight. Or something is wrong.
 
 They show it as seldom as they dare. On a coast that is watched somebody may see it and tell of it, so a light left unanswered is not free.

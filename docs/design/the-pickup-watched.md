@@ -3,7 +3,8 @@
 2026-12-26. All week in mission 2 the officers warn that noise near Erquy will be paid for at the pickup. It is not true: the pickup never looks at the week's alarm. This is a trial of making it true, with
 the people of [the cliff path](the-cliff-path.md). It is a level of its own. The career and the ordinary `pickup` are unchanged (the golden check). Whether any of it joins mission 2 is the user's decision.
 
-**The verdict, before the detail: it is dull, and it should not go into mission 2 as it stands.** A roused coast makes the pickup later, and hardly more dangerous. One part is worth having, and is in "What I would do".
+**The verdict, before the detail: it should not go into mission 2.** It was measured twice. As first built, a sentry who could never notice the boat made it dull: a roused coast made the pickup later, and hardly more dangerous. With the sentry put right, a night with soldiers at the cove
+is nearly always lost, whichever of the six plans is followed: that is unfair. Neither time did the captain's judgement decide much. One part is worth having, and is in "What I would do".
 
 ## How to start it
 
@@ -31,7 +32,7 @@ boat is on the sand and nobody is by, lie flat for a lantern, and get in one at 
 **What the captain is told.** The first lieutenant says what the week's signs come to, in words, as the night begins. The watch report the lanterns, a fire that does not move, and that it has gone out. The want of a light he must read for himself: the first lieutenant
 says "They may have somebody near them that we can't see", and no more. Who was there comes afterwards, from those fetched, or in a letter.
 
-## Measured
+## Measured first: a sentry who could not hear her
 
 Six plans over the same 16 nights at each of four alarms (`npx tsx scripts/pickup-plans.ts`), each acting only on what is told on deck. Nothing was changed in the figures for what this showed.
 
@@ -50,8 +51,8 @@ Six plans over the same 16 nights at each of four alarms (`npx tsx scripts/picku
 - **What the alarm costs is time.** At 0.6 the light first showed after midnight on 8 nights of the 16, and on one it never showed. While he waits there is nothing to decide.
 - **What goes wrong is mostly not his to mend.** Seed 6 at 0.4: the light was told of, a company came and all four were taken; calling her off for soldiers saved them. Seed 9 at 0.6: the light first showed at twenty past five in the morning, and the picket's sentry saw the boat in the first grey.
 
-**Why the picket does nothing.** I set the sentry to hear people at work within 200 metres, and he can see a working boat at about 185. That night is a neap tide, and the water's edge is never nearer to him than 300 metres. So in the dark he cannot
-notice the boat at all. Of the nights I looked into where shots were fired, he saw her on one, seed 9, when the day was coming. I did not see that when I set the figures, and I have not changed them since. He was also set in the wrong place: a sergeant told to hold a landing place would post his man at the water's edge.
+**Why the picket did nothing.** I set the sentry to hear people at work within 200 metres, and he could see a working boat at about 185. That night is a neap tide, and the water's edge is never nearer to him than 300 metres. So in the dark he could not
+notice the boat at all. Of the nights I looked into where shots were fired, he saw her on one, seed 9, when the day was coming.
 
 ## The sentry put right
 
@@ -67,13 +68,36 @@ Decided on 2026-12-26, before it was built or measured, as a mistake of fact: a 
 - **What he notices:** exactly what the one sentry could: a boat he can make out by the rule of sight, one minute in three; people at work at a boat within 200 metres, one minute in six.
 - **What our people notice of him.** A man on the sand without a light is made out at 80 metres, as any soldier there is. Within that they do as they do for a lantern: the four lie flat, and the boat's officer lies still till he has gone by.
 
+## Measured again: a sentry at the water's edge
+
+The same six plans, the same 16 nights, the same four alarms, once. Nothing was changed afterwards. **All four fetched, in nights out of 16,** at 0.2, 0.4, 0.6 and 0.8:
+
+- **Send her at the first light and leave her:** a sentry who could not hear her, 16, 15, 14, 13; a sentry at the water's edge, **16, 11, 3, 0**.
+- **Call her off for soldiers:** 16, 16, 14, 13; now **16, 12, 3, 0**.
+- **Send her only after a round has gone by:** 16, 15, 14, 14; now **16, 13, 4, 1**.
+- **Wait for the moon to set:** 16, 16, 14, 13; now **16, 12, 4, 1**.
+- **Draw them off, the jolly boat placed beforehand:** 16, 15, 14, 14; now **16, 11, 3, 0**.
+- **Call her off for any lantern:** 16, 16, 1, 0; now **16, 11, 1, 0**.
+
+**What was lost, leaving her,** over the 16 nights at each alarm: people taken, 0, 4, 1, 4 before, and 0, 16, 25, 32 now; boats taken with their crews, 0, 0, 0, 1 before, and 0, 0, 7, 9 now.
+
+- **A picket now decides the night.** Leaving her, there were 34 nights with a picket at the three higher alarms. All four were fetched on 29 of them before, and on 1 now. Without a picket it is as it was: 13 nights of 14, both times.
+- **The six plans still hardly differ.** At 0.4 the best is two nights in 16 better than the worst.
+- **It is unfair.** The captain can know that there are men at the cove, by their fire. He is never told of a man on the sand, and cannot see him, and hears of him only when the muskets begin. Worse, the first lieutenant says to wait until the fire is out, and with a picket there that
+  is advice to walk into it. I have left his words as they are, since nothing was to be changed after measuring; they would have to be changed if anything came of this.
+- **The sensible plan is none of the six:** see the fire, and do not send at all that night. I have not measured it. It would lose nobody and fetch nobody, and the night's one decision would be made in its first minute.
+- **One thing this rests on.** The four behave as they did before there was a man on the sand: they show their light twenty minutes after the fire is out, and he, looking out to sea, does not notice it. People who had lain there all evening would know of him, and might show no light at all. Then a
+  picket would cost the night and not the people. I have not tried it.
+
 ## Played by hand
 
 - **Seed 5, at 0.4.** Two rounds, no picket. I watched both go by and sent her in between. She was on the sand 78 minutes, and I did not know why. (They had lain flat twice for lanterns. Her officer now says so.) Mild interest, then a wait.
 - **Seed 9, at 0.6.** A picket. No light until 05:20. Nine hours of the clock with nothing to decide. **Dull.** I sent her in too late, and nobody warned me. (The first lieutenant does now.)
 - **Seed 3, at 0.4.** The best of them. The light at eight; one lantern by at 20:39, the next due at about 21:05, and forty minutes to pull in. Sent then, she took the sand after he had gone by. It was a real sum with a right answer. But the measure says that a wrong answer would have cost nothing.
 
-**Tense, dull or unfair?** Dull. It is not unfair: what goes wrong can be seen coming, or is said beforehand.
+These three were before the sentry was put right. Seeds 5 and 3 had no picket and are unchanged; seed 9 would now be more dangerous.
+
+**Tense, dull or unfair?** Without a picket, dull. With one, unfair, by the second measure; I have not played such a night by hand since.
 
 **Faults found by playing, and mended.** None of these touched the figures.
 
@@ -90,8 +114,8 @@ Decided on 2026-12-26, before it was built or measured, as a mistake of fact: a 
 1. **Do not put this level into mission 2.**
 2. **Make the officers' warning true in the cheapest honest way:** on a roused coast their light comes late, or not that night, and the first lieutenant has said why. It needs only the alarm passed in. But it adds waiting to a mission that is already too slow, so it should
    come with the wait passed over: "Call me when it shows", and the next thing he sees is the light, at one in the morning. This build does that in one `next` where nothing can be done.
-3. **If the beach is to be dangerous, two changes would do it,** and both are what a garrison would do: the picket's sentry walks the water's edge once the fire is out; and the pickup falls at any state of the tide, so that high water brings the boat close under the picket and low water hides her far out. Then *when* to send her has
-   an answer that can be worked out, and being wrong costs something. Both would have to be built and measured before anyone promised that it is better.
+3. **Not danger, on what is known now.** I had thought that a sentry at the water's edge would make a game of it. It has been tried, and it does not: it turns nights that could not be lost into nights that could not be won. For the danger to be a game the captain
+   would have to be able to learn of that man and do something about him: a report from the boat of a man on the sand, another landing place, or the tide's state chosen. None of that is built.
 
 ## What the career would need, if it joined
 
@@ -105,7 +129,7 @@ Decided on 2026-12-26, before it was built or measured, as a mistake of fact: a 
 ## Questions for the user
 
 1. **Should the pickup answer to the week at all?** Recommended: yes, since the officers say so every morning. Otherwise their words should be cut.
-2. **If so, by time or by danger?** Recommended: by time first (the light late, and why), with the wait passed over; danger only if the two changes above prove better when played.
+2. **If so, by time or by danger?** Recommended: by time (the light late, and why), with the wait passed over. Or cut the officers' words. Danger was tried both ways and neither was a game.
 3. **Should this level be kept?** Recommended: keep it by name until question 2 is settled, then keep it or take it out.
 
 ## What stands in for something
@@ -116,5 +140,5 @@ Decided on 2026-12-26, before it was built or measured, as a mistake of fact: a 
 
 ## Files
 
-`src/cli/pickup-watched-level.ts` (the level), `src/orders/cove-watch.ts` (the figures), `src/orders/cliff-pickup.ts` (the picket, the four, the boat fetching them), with `cliff.ts`, `cliff-boat.ts`, `cliff-watch.ts`, `cliff-aims.ts` and `src/present/cliff-words.ts`;
+`src/cli/pickup-watched-level.ts` (the level), `src/orders/cove-watch.ts` (the figures), `src/orders/cliff-pickup.ts` (the picket and its two sentries, the four, the boat fetching them), with `cliff.ts`, `cliff-boat.ts`, `cliff-watch.ts`, `cliff-aims.ts` and `src/present/cliff-words.ts`;
 `CliffNight.pickup`. Tests: `test/orders/cliff-pickup.test.ts`, `test/cli/pickup-watched.test.ts`. The plans: `npx tsx scripts/pickup-plans.ts [plan...] [--attention 0.4] [--seeds 1-16] [--lines] [-v]`.

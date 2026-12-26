@@ -195,7 +195,7 @@ costs anything. These are the defaults, for the coordinator to put to the user; 
    choices stay with the officers' dice.
 2. A spiked battery stands for the week: its guns are drilled out and served again within the day.
 3. The pickup is the same cove and the same four, on the seventh night; the wrong signal, a fifth person and
-   troops waiting (act 3) are not built (a prototype by name, `the-pickup-watched.md`, 2026-12-26: found dull, not joined).
+   troops waiting (act 3) are not built (a prototype by name, `the-pickup-watched.md`, 2026-12-26: found dull, then unfair, and not joined).
 4. Mission 2's outcome: one battery destroyed is par; two, or one with a prize, distinguished; none passes as
    empty.
 5. The week's blow is a westerly gale along the coast in about half the weeks that have one, and the anchorage is
