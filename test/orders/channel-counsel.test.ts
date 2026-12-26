@@ -7,7 +7,8 @@ import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
-import { channelChecks } from "../../src/orders/channel.ts";
+import { channelChecks, sailsSet } from "../../src/orders/channel.ts";
+import { norm180 } from "../../src/core/angles.ts";
 import { onSand } from "../../src/orders/channel-sand.ts";
 import { pilotageChecks } from "../../src/orders/pilotage.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
@@ -88,5 +89,44 @@ describe("what he may ask", () => {
   });
   it("where the pool is, and how to come to it", () => {
     for (const line of ["how far is the pool?", "make for the pool", "take us into the pool"]) expect(say(session(put(-1200, 0, at(16, 25), "in")), line), line).toMatch(/pool.*cables.*south by east/i);
+  });
+});
+
+describe("at her anchor in the pool", () => {
+  it("\"take in all sail\" is kept: the master sets no staysails of his own to steer by, and the sweeps can hold her head at anchor (2026-12-26: she sheered from south to north by them all the evening)", () => {
+    const w = put(-700, 0, at(16, 25), "in", 1.8), s = session(w), me = ours(w);
+    say(s, "take in all sail"); say(s, "wait 1"); say(s, "steer 169"); let said = say(s, "wait 4"); said += say(s, "steer 175") + say(s, "wait 4");
+    expect(said).not.toMatch(/Making sail/);
+    expect(sailsSet(me)).toBe(false);
+    // Taken on from there to the pool, where there is room for her to swing.
+    Object.assign(me.ship, onTheLine(-60, 0), { u: 0.3 });
+    say(s, "let go the anchor"); say(s, "wait 6"); say(s, "out sweeps"); say(s, "wait 4"); say(s, "steer north by west"); say(s, "wait 25");
+    expect(sailsSet(me)).toBe(false);
+    expect(Math.abs(norm180(me.ship.heading - 348.75))).toBeLessThan(45);
+  });
+
+  it("with any sail still on her, a course by the sweeps takes it in first", () => {
+    const w = put(-80, 0, at(16, 40), "in", 0.3), s = session(w), me = ours(w);
+    say(s, "take in all sail"); say(s, "let go the anchor"); say(s, "wait 4"); say(s, "set the staysails"); say(s, "wait 3");
+    expect(sailsSet(me)).toBe(true);
+    say(s, "out sweeps"); say(s, "wait 4"); say(s, "steer north by west"); say(s, "wait 3");
+    expect(sailsSet(me)).toBe(false);
+  });
+});
+
+describe("going about with the lead shoaling", () => {
+  /** Standing in on the starboard tack with the lead falling at every cast, as in the user's game of 2026-12-26. */
+  const shoaling = (tacking: boolean) => {
+    const w = put(-2700, 300, at(16, 0), "in", 3), me = ours(w), s = session(w);
+    me.ship.heading = 141;
+    if (tacking) { say(s, "tack"); for (let i = 0; i < 80 && me.crew.manoeuvre?.phase !== "helm's a-lee"; i++) stepWorld(w); }
+    const p = me.ship, from = (k: number) => ({ x: p.x - 60 * k * Math.sin(141 * Math.PI / 180), y: p.y - 60 * k * Math.cos(141 * Math.PI / 180) });
+    me.casts = [10.25, 9.75, 8.75, 6.75].map((fathoms, i) => ({ t: w.t - (3 - i) * 50, fathoms, ...from(3 - i) })) as typeof me.casts;
+    delete me.pilotSeen; // kept some seconds: looked at afresh
+    return pilotageChecks(w).map((f) => f.kind as string);
+  };
+  it("he asks to put her about when she stands on, and not when she is in stays by the captain's order already (the user's UAT, 2026-12-26)", () => {
+    expect(shoaling(false)).toContain("shoaling-fast");
+    expect(shoaling(true)).not.toContain("shoaling-fast");
   });
 });

@@ -8,6 +8,7 @@
  * The land is looked for along rays from the ship: on each, the first ground above the water now, and the highest
  * ground within a kilometre behind it (a cliff behind a beach), seen by the one rule of sight (`clarity.ts`).
  */
+import { ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
 import { compassWords, norm180, norm360 } from "../core/angles.ts";
 import { byEye, distanceWords } from "../core/distance.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
@@ -131,6 +132,7 @@ const LAND_WORDS = new Set(["land", "shore", "coast"]);
  * is the nearest by the chart from where he reckons her; the light is the bearing it was last seen on.
  */
 export function whereAnswer(world: World, of: string): string {
+  if (/^(?:the )?entry$/.test(of) && entryUnlaid(world)) return ENTRY_NOWHERE;
   const at = reckonedOf(world);
   if (of === "light" || of === "lantern") {
     const l = lastSeenLantern(world);

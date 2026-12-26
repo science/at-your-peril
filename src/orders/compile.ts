@@ -8,6 +8,7 @@ import { OFFING_NM, seawardCourse } from "./pilotage.ts";
 import { bearingWords, offWords } from "./bearing-words.ts";
 import { doubtMargin, reckonedOf } from "./dead-reckoning.ts";
 import { nearerPoint, STAND_IN_WHOLE } from "./light-search.ts";
+import { ENTRY, ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
 import { orderedPlace, servicePlace } from "./level-orders.ts";
 import { compassName, norm180, norm360 } from "../core/angles.ts";
 import { armedEnemy } from "./enemies.ts";
@@ -124,6 +125,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     }
     case "make-for":
     case "bring-to": {
+      if (i.target === ENTRY && entryUnlaid(world)) return ENTRY_NOWHERE;
       const name = named(i.target);
       if (!name) return unseen(i.target);
       // Making for a vessel under way is closing on her: steering for where she is now would never fetch her.
@@ -222,7 +224,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     case "ask": return QUESTION_IN_SEQUENCE;
     // The orders on deck are carried out at once by those who answer them (src/cli/deck.ts), never compiled into the sequence.
     case "quarters": case "guns": case "load": case "fire": case "aim": case "cease-fire": case "grapple": case "cast-off":
-    case "boarders": case "hoist": case "boat": case "signal": case "make-of": case "trim-sail": case "colours": case "pumps": case "signal-vessel": case "bend": case "chasers": case "tow": case "hail-boat": case "gun": case "repair": case "wreck": case "lights": case "wet-sails": case "lead": case "show-light": case "night-signal": case "draw-off": case "measure": case "guide": case "lighten":
+    case "boarders": case "hoist": case "boat": case "signal": case "make-of": case "trim-sail": case "colours": case "pumps": case "signal-vessel": case "bend": case "chasers": case "tow": case "hail-boat": case "gun": case "repair": case "wreck": case "lights": case "wet-sails": case "lead": case "show-light": case "night-signal": case "draw-off": case "measure": case "guide": case "lighten": case "lay-off":
     case "repel-boarders": case "anchor": case "land": case "take-off": case "storm": case "withdraw": case "departure": case "discretion": case "rally": case "disguise":
     case "man-guns": case "sweeps": case "yaw": case "make-port": case "another-night": case "glass-aloft":
       return "That's an order on deck, sir: give it on its own.";

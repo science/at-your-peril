@@ -223,10 +223,6 @@ the hands stand and work.
   no better. Not drawn for a ship hull down.
 - **Click** a ship, a boat or a buoy: its name goes into the order line where the caret is, so
   typing "steer for " and clicking the buoy puts the buoy's name after it.
-- **Hold the right button** on the picture: the wheel of common orders opens round the pointer
-  (tack, make more sail, bear away, shorten sail, heave to, beat to quarters, wear, and "what are
-  your intentions?"). Move onto one and let go to give it; let go in the middle for none. The
-  order is sent in its words, exactly as if you had typed it.
 - **F4**: the next filter on the officers' words (or click the bar above them).
 - **F6**: go below to the chart, or come up on deck again: the same as typing `go below` or `go on
   deck`, and kept in the game's log. A couple of seconds when no gun is being worked; with the guns
@@ -251,8 +247,9 @@ the hands stand and work.
   ends the game ("The game is ended").
 - **The officers' words**, on the right: everything the terminal says, from the level's opening
   on: what you typed, and every answer and report. A page opened late, or reloaded, is told it all.
-  The bar above them filters what is shown: **All**; **Orders**, your orders and the answers to
-  them; **Captain**, your orders alone; **Officers and crew**, everything said by anyone aboard;
+  The bar above them filters what is shown: **All**; **Orders**, in place of
+  the words, your written orders: what is asked of you just now, how each part stands, and the orders
+  in full; **Captain**, what you have ordered and the answers to it; **Officers and crew**, everything said by anyone aboard;
   **Ship**, the rest (the ship's state, the clock, the briefing); **Alerts** (⚑ when narrow), in
   place of the words, what is open and wants you: the question put to you, a danger raised and still
   standing, or the call for orders when the clock has stopped, each with its time, who raised it,

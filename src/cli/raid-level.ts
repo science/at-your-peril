@@ -195,6 +195,7 @@ function raidOrders(world: World, night: boolean, service = false): LevelOrders 
     id: night ? "raid-night" : "raid",
     // From the career's week (J6, finding 4): the service at Jersey's, whose batteries the week is to be rid of.
     from: service ? "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey" : "Commodore Sir Sidney Smith, in the Diamond, off Cape Fréhel",
+    heads: ["The service", "The batteries", "Where to land", "Colours, and bringing them off"],
     lines: [
       service
         ? `The batteries on the Cap d'Erquy, which bears ${bearingWords(world, reckonedOf(world), cape)} from you, command the bay where the service is carried on, and every vessel of ours that comes within it is fired upon. You are to put a party ashore to take the battery on the cape from the land side, and spike its guns, or destroy them if you can.`

@@ -65,11 +65,12 @@ describe("the filters on the officers' words", () => {
   const kinds = ["captain", "officer", "officer-reply", "ship", "ship-reply"] as const;
   const shown = (f: (typeof WORDS_FILTERS)[number]["id"]) => kinds.filter((k) => shownIn(f, k));
 
-  it("shows everything, the orders and their answers, the captain's own, the officers and crew, or the ship", () => {
+  it("shows everything, what the captain has said with the answers to it, the officers and crew, or the ship", () => {
     expect(WORDS_FILTERS.map((f) => f.id)).toEqual(["all", "orders", "captain", "officers", "ship", "alerts"]);
     expect(shown("all")).toEqual([...kinds]);
-    expect(shown("orders")).toEqual(["captain", "officer-reply", "ship-reply"]);
-    expect(shown("captain")).toEqual(["captain"]);
+    // His written orders are in the lines' place under "Orders" (the user's UAT, 2026-12-26).
+    expect(shown("orders")).toEqual([]);
+    expect(shown("captain")).toEqual(["captain", "officer-reply", "ship-reply"]);
     expect(shown("officers")).toEqual(["officer", "officer-reply"]);
     expect(shown("ship")).toEqual(["ship", "ship-reply"]);
   });

@@ -39,6 +39,7 @@ export function pickupWatchedLevel(seed = 1, day: CoveDay = {}): World {
   world.levelOrders = {
     id: "pickup-watched",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
+    heads: ["The service", "The people ashore", "The watch on the cliff", "Signals, and the nights after"],
     lines: [
       `You lie at an anchor off the coast of Brittany, and the cove bears ${bearingWords(world, reckonedOf(world), COVE)} of you. You are there to take off the four persons you landed, before first light. They are to be at the head of the cove from dusk, and will show three flashes from eight o'clock, every ten minutes. You will answer with a single light, and then send your boat.`,
       "They know that their light may be seen by others. If there is anyone near them they will put it out, or not show it, and show it again when they think themselves alone. They will come down to the boat when she is on the sand, and not before.",

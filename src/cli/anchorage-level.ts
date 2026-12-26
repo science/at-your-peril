@@ -160,6 +160,7 @@ function anchorageOrders(world: World): LevelOrders {
   return {
     id: "anchorage",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
+    heads: ["The cove", "The gale that is looked for", "The enemy's coasters", "The day's end"],
     lines: [
       `You are to stand in with His Majesty's sloop under your command to the cove on the coast of Brittany that now bears ${where} of you, and there come to an anchor in about nine fathoms, on the sand between the two rocky points. Your cables are to be bent before you come into soundings.`,
       "The glass is falling, and a westerly gale is looked for before noon. You will ride it out at your anchors, veering to the long service and letting go a second anchor as need be, and keep your ship off the rocks. You are not to put to sea while it blows.",

@@ -364,7 +364,19 @@ up into the tide by as much as keeps the marks in one. She may not be able to po
 is there too. The master then offers the nearest course that she can lie. Answer him, for until you do
 she keeps the old course. Come to the entry from up-tide, and you have room to spare.
 
-**Or have the master find it.** "Make for the entry" has him take her there by his reckoning, and put her on the pilot's
+**The entry is on no chart.** Lay it off yourself before you make for it. The pilot gives what two marks bear *from* the
+entry: the lone tree south-west, the ruined spire south-east by half south. You work from the land, so each line goes down
+the other way about: from the tree to the north-east, from the spire to the north-west by half north. Where the two cross is
+the entry. On the chart: take **Rule, two points**, press on the tree and drag out to sea. The words by the pointer give both
+ends of the line, the way it runs and what the tree bears from the far end. Do the same from the spire. The **Protractor**
+shows the angles where the lines cross; the pilot's own figure is 84 degrees. Then take **Mark the entry** and click on the
+crossing. The master looks it over: "I make it the same", or what each mark would bear from where you put it. You may mark it
+again as often as you like, and where you marked it is where he will take her.
+
+"Ask the master for help" has him tell you all this. "Lay off the entry for me" has him do it. With no chart before you, "mark
+the entry where the tree bears southwest and the spire bears 141" serves as well.
+
+**Have the master take her there.** "Make for the entry", once it is marked, has him take her there by his reckoning, and put her on the pilot's
 line with the tide allowed for. It is the least trouble and the least sure. His reckoning may be out by a cable or more,
 so ask how the marks stand at once, and go on asking.
 

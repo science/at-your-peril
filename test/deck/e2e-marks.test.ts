@@ -8,7 +8,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, type Session } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
-import { onTheLine, PILOTS_ENTRY, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { onTheLine, PILOTS_ENTRY, PILOTS_LINE, PILOTS_MARKS } from "../../src/coast/pilots-bay.ts";
+import { toLatLon } from "../../src/core/geo.ts";
 import { chartOf } from "../../src/orders/chart.ts";
 import { ours } from "../../src/orders/world.ts";
 import { deckBrowser, deckPage, PAGE, RUN, SHOTS, VIEW, type Browser, type DeckHandle, type Page } from "./e2e-support.ts";
@@ -43,6 +44,67 @@ describe.skipIf(!RUN)("the pilot's marks from the quarterdeck", () => {
 
   afterAll(async () => { await browser?.close(); await server?.close(); });
 
+  /** The entry worked out on the chart by a captain at the page (the user's UAT, 2026-12-26), the terminal never touched. */
+  it("has him rule from each mark, measure the angle, and mark the entry where the lines cross", async () => {
+    type C = { __deck: { chart(): { printed: { id: string; name: string; at: { lat: number; lon: number } }[] }; chartAt(at: { lat: number; lon: number }): { px: number; py: number } | null; chartTool(t: string): void; chartLegs: number; chartAngles(): number[] } };
+    const w = session.clock.world;
+    await page.keyboard.press("Alt+KeyC");
+    await page.waitForFunction(() => !(document.querySelector("#chart") as HTMLElement).hidden, undefined, { timeout: 20 * SLOW });
+    await page.click('#chart-tools button[data-action="fit"]');
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => (window as unknown as C).__deck.chart().printed.some((p) => p.id === "entry"))).toBe(false);
+    const at = (x: number, y: number) => page.evaluate((ll) => (window as unknown as C).__deck.chartAt(ll)!, toLatLon(w.origin, { x, y }));
+    const r = await page.evaluate(() => { const b = document.querySelector("#chart")!.getBoundingClientRect(); return { x: b.x, y: b.y }; });
+    const tool = (t: string) => page.click(`#chart-tools button[data-tool="${t}"]`);
+    const readout = () => page.evaluate(() => document.querySelector("#chart-readout")!.textContent);
+    const ends: { px: number; py: number }[] = [];
+    await tool("rule");
+    for (const [id, back] of [["tree", 45], ["spire", 320.6]] as const) {
+      const m = PILOTS_MARKS.find((x) => x.id === id)!, a = await at(m.x, m.y), far = 3900, b = await at(m.x + far * Math.sin(back * Math.PI / 180), m.y + far * Math.cos(back * Math.PI / 180));
+      await page.mouse.move(r.x + a.px, r.y + a.py); await page.mouse.down();
+      for (const k of [0.3, 0.7, 1]) await page.mouse.move(r.x + a.px + (b.px - a.px) * k, r.y + a.py + (b.py - a.py) * k);
+      expect(await readout()).toMatch(id === "tree" ? /^NE, 04[456]°.*\nFrom here the lone tree bears SW, 22[456]°$/ : /^NW ½ N, 32[012]°.*\nFrom here the ruined spire bears SE ½ S, 14[012]°$/);
+      if (id === "spire") await shot("m0-ruling-the-second-line");
+      await page.mouse.up();
+      ends.push({ px: a.px + (b.px - a.px) * 0.35, py: a.py + (b.py - a.py) * 0.35 });
+    }
+    expect(await page.evaluate(() => (window as unknown as C).__deck.chartLegs)).toBe(2);
+    // The protractor: pressed on one line and drawn to the other.
+    await tool("protractor");
+    await page.mouse.move(r.x + ends[0]!.px, r.y + ends[0]!.py); await page.mouse.down();
+    await page.mouse.move(r.x + (ends[0]!.px + ends[1]!.px) / 2, r.y + (ends[0]!.py + ends[1]!.py) / 2);
+    await page.mouse.move(r.x + ends[1]!.px, r.y + ends[1]!.py); await page.mouse.up();
+    await page.waitForTimeout(300);
+    const angles = await page.evaluate(() => (window as unknown as C).__deck.chartAngles());
+    expect(angles).toHaveLength(4);
+    for (const a of angles) expect(Math.min(Math.abs(a - 84), Math.abs(a - 96))).toBeLessThanOrEqual(1);
+    expect(await readout()).toMatch(/^8[345]° and 9[567]°$/);
+    await shot("m0b-the-protractor");
+    // Where they cross, marked near enough: it goes to the crossing.
+    await tool("mark");
+    const e = await at(PILOTS_ENTRY.x, PILOTS_ENTRY.y);
+    await page.mouse.move(r.x + e.px + 5, r.y + e.py - 4); await page.mouse.click(r.x + e.px + 5, r.y + e.py - 4);
+    await page.waitForFunction(() => (window as unknown as C).__deck.chart().printed.some((p) => p.id === "entry"), undefined, { timeout: 15 * SLOW });
+    const placed = w.levelOrders!.places!.find((p) => p.id === "entry")!;
+    expect(Math.hypot(placed.x - PILOTS_ENTRY.x, placed.y - PILOTS_ENTRY.y)).toBeLessThan(90);
+    await page.waitForTimeout(400);
+    await shot("m0c-the-entry-marked");
+    // His orders: folded in the cabin's panel, and whole in the Orders tab.
+    const heads = await page.evaluate(() => [...document.querySelectorAll("#chart-orders .written summary")].map((x) => x.textContent));
+    expect(heads).toEqual(w.levelOrders!.heads);
+    await page.click('#log-tabs button[data-filter="orders"]');
+    await page.waitForTimeout(300);
+    const whole = await page.evaluate(() => (document.querySelector("#written") as HTMLElement).innerText);
+    for (const p of w.levelOrders!.lines) expect(whole).toContain(p);
+    await shot("m0d-orders-at-the-chart");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => (document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 20 * SLOW });
+    await page.waitForTimeout(500);
+    await shot("m0e-orders-on-deck");
+    await page.click('#log-tabs button[data-filter="all"]');
+    expect(errors).toEqual([]);
+  }, 240 * SLOW); // drawn in software, with other suites beside it, over a minute
+
   it("shows the rock and the mill in one from the line", async () => {
     await lookTo(PILOTS_LINE);
     await page.waitForTimeout(500);
@@ -75,7 +137,7 @@ describe.skipIf(!RUN)("the pilot's marks from the quarterdeck", () => {
     await shot("m4-the-sextant");
     await page.keyboard.press("Alt+KeyX");
     expect((await arm()).up).toBe(false);
-  }, 90 * SLOW);
+  }, 240 * SLOW); // drawn in software, with other suites beside it, over a minute
 
   it("holds the chart up on deck, and puts it back", async () => {
     await page.keyboard.press("Alt+KeyC");

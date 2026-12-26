@@ -157,16 +157,26 @@ Above the chart is a small bar of tools:
   line, laid off from where she was pencilled then: it stays there, as a line on paper does.
 - **Rule, two points:** drag from one point to another to lay off a leg in pencil. While you drag, a
   readout gives its bearing by the compass and its distance ("ENE, 1.1 miles"). Holding Shift as
-  you drag does the same with any tool. A leg that starts on her latest plotted position puts its
+  you drag does the same with any tool. The readout gives the way back as well, or, begun on a mark, what
+  that mark bears from the pointer ("From here the lone tree bears SW, 225°"), and each end of the line drawn
+  is marked with the way it lies from the other. The rule goes to the exact place when the pointer is near a mark, or near
+  where two of your lines cross. A leg that starts on her latest plotted position puts its
   order in the order line: "set a course ENE 1.1 miles", or "make for No. 2 buoy" when it ends on
   a buoy. Nothing is sent until you press Enter, so you can change it first. Your legs are your
   own scratch work: nobody aboard sees them, and they go when you rub them out or leave the page.
+- **Protractor:** click one line and then another, or press on one and drag to the other. The four angles
+  where they cross are written there, and the two figures by the pointer. Lines that stop short of each
+  other are carried on, dotted, to where they would meet. It serves for your own lines, bearings and tracks.
+- **Mark the entry** (in a level that has a place for you to work out): click where two of your lines
+  cross, and the place is marked there.
 - **Eraser:** point at a pencil mark, any line drawn from it, or the words written beside it. What
   the eraser would take is drawn over in blue, and a click rubs it out. A vessel's course line goes
   with the vessel, and a piece of her track with the later of the two positions it joins. One of
-  your legs is rubbed out the same way. The printed chart is never rubbed out.
+  your legs is rubbed out the same way. Her own plotted places, in
+  red, are asked about first: "Delete location fix?" A second click deletes it. The printed chart is never rubbed out.
 - **The right button:** whatever the tool, the pencil line or mark under the pointer is drawn over in
-  blue, and a click of the right button rubs it out. Ctrl+Z rules again the last of your own legs
+  blue, and a click of the right button rubs it out. Her own places and track, in red, are not lit and not
+  taken: they want the eraser. Ctrl+Z rules again the last of your own legs
   rubbed out; the master's marks do not come back.
 - **Fix:** click where you judge her to be, by the coast, the soundings or a light. Her position, read
   off the chart's printed lines, goes in the order line ("our position is 48°41.5'N 2°28.3'W");
@@ -178,6 +188,11 @@ Above the chart is a small bar of tools:
   day; all the pencil; or only your own legs.
 
 Rubbing out from the page is the same as typing `erase ...`, and is kept in the game's record.
+
+## Your written orders
+
+In the captain's view they are folded beside the chart under your aims, a heading for each part: click one to read it,
+and it closes when you open another. They are whole under the **Orders** tab of the words, on deck as well.
 
 ## How your orders stand
 

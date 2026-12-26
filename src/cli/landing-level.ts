@@ -254,6 +254,7 @@ function landingOrders(world: World): LevelOrders {
   return {
     id: "landing",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
+    heads: ["The service", "The light, and the boat", "When they are landed"],
     lines: [
       `You are to proceed with His Majesty's sloop under your command to the cove on the coast of Brittany that now bears ${cove} of you, and there land the four persons embarked with you, and the gold they carry to our friends, unseen, before first light. The cove lies between two rocky points, the west point the lower, each with a reef running off its end; its beach is sand, and the ground off it sand and shell.`,
       `Their friends will come down to the cove on the nights of the 28th, the 29th and the 30th of November; this is the night of the ${new Date(world.epoch!).getUTCDate()}th. They will show a light from the head of the cove, in groups of three flashes, from about ${light.hour} ${light.part} until an hour before daylight. You will answer it with a single light toward the shore, and not before; then send the passengers in by your boat, on that signal and no other. If you cannot land them that night you will show two lights, and their friends will go up from the beach and look for you on the next. Until then you will keep your ship darkened.`,
@@ -271,6 +272,7 @@ function pickupOrders(world: World): LevelOrders {
   return {
     id: "pickup",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
+    heads: ["The service", "The light, and the boat", "When they are aboard"],
     lines: [
       `On the night of the ${night}th of December, a day before the half moon, you are to return to the same cove, which now bears ${cove} of you, and take off the persons embarked with you and landed there, with whatever they bring.${wait}`,
       "They will show a light from the head of the cove, in groups of three flashes, from about eight o'clock in the evening. You will answer it with a single light, and not before, and then send your boat. If no light is shown, or the wrong one, you are not to send in.",

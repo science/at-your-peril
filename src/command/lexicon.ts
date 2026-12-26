@@ -824,7 +824,8 @@ const FRAMES: Frame[] = [
     // What the master would advise (under-way.md, U6).
     verb: "ask",
     phrases: ["what would you advise", "what do you advise", "your advice", "what is your advice", "what would serve", "what will serve", "what do you recommend",
-      "what would you recommend", "what would you do", "what should we do", "what do you suggest", "what would you suggest", "advise me", "what do you think", "what do you think we should do"],
+      "what would you recommend", "what would you do", "what should we do", "what do you suggest", "what would you suggest", "advise me", "what do you think", "what do you think we should do",
+      "for help", "for advice", "what to do", "ask for help", "i need help", "ask for help from the master", "ask for the master's help", "get help from the master", "help from the master", "master help me", "help me master"],
     read: nothing({ kind: "ask", about: "advice" }),
   },
   {

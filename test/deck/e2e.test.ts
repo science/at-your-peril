@@ -189,7 +189,18 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(errors).toEqual([]);
   });
 
-  it("gives an order from the wheel: the right button held opens it, let go over an order to give it (first-person-view.md, P9)", async () => {
+  it("the right button held on the picture opens nothing (the user's UAT, 2026-12-26: the wheel put away till they ask for it)", async () => {
+    await page.mouse.move(700, 400);
+    await page.mouse.down({ button: "right" });
+    expect(await page.evaluate(() => (document.querySelector("#wheel") as HTMLElement).hidden)).toBe(true);
+    await page.mouse.move(640, 340);
+    await page.mouse.up({ button: "right" });
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => /> what are your intentions\?/.test(document.querySelector("#words")!.textContent ?? ""))).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  it.skip("gives an order from the wheel: the right button held opens it, let go over an order to give it (first-person-view.md, P9)", async () => {
     await page.mouse.move(700, 400);
     await page.mouse.down({ button: "right" });
     expect(await page.evaluate(() => !(document.querySelector("#wheel") as HTMLElement).hidden)).toBe(true);
@@ -225,7 +236,9 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     await page.click('#log-tabs button[data-filter="captain"]');
     const captain = await shown();
     expect(captain).toContain("> make for number one");
-    expect(captain.every((l) => l.startsWith("> "))).toBe(true);
+    // With the answers to it (the user's UAT, 2026-12-26: "Orders" is his written orders).
+    expect(captain.some((l) => !l.startsWith("> "))).toBe(true);
+    expect(captain.some((l) => /^\[\d\d:\d\d\] Leadsman/.test(l))).toBe(false);
     await page.click('#log-tabs button[data-filter="officers"]');
     const officers = await shown();
     expect(officers.some((l) => /^Master: Make for No\. 1 buoy/.test(l))).toBe(true);

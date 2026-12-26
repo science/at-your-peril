@@ -221,6 +221,7 @@ describe.skipIf(!RUN)("the captain's view in the browser: into the fog, and belo
     // The eraser: a click on her first plotted position rubs it out, by a command the game keeps.
     const first = await page.evaluate((id) => { const d = (window as unknown as D).__deck; d.chartTool("eraser"); return d.chartScreen(id)!; }, own.first);
     await page.mouse.move(first.px, first.py); await page.mouse.down(); await page.mouse.up();
+    await page.mouse.down(); await page.mouse.up(); // it asks at the first (the user's UAT, 2026-12-26)
     await page.waitForFunction((id) => !(window as unknown as D).__deck.chart().pencil.some((m) => m.id === id), own.first, { timeout: 5000 });
     // Rub out all the pencil, from the list.
     await page.evaluate(() => { const sel = document.querySelector("#chart-rubout") as HTMLSelectElement; sel.value = "erase all"; sel.dispatchEvent(new Event("change")); });

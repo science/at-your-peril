@@ -1636,6 +1636,9 @@ marks must be plainly seen.
   is there water on the bar?    from when, until when; "how far is the pool?"
 
 Finding a place: sail with one mark held on its bearing until the angle to the other comes right.
+Or lay it off on the chart: a line from each mark, the other way about, and it is where they cross.
+  ask the master for help       he says how the entry is laid off, line by line
+  lay off the entry for me      he does it; then "make for the entry"
 
 On the deck page: hold the glass (Tab) on a mark for two seconds, and its bearing is taken. Alt+X
 raises the sextant. Its left half looks straight ahead, and its right half as many degrees to the
@@ -2263,7 +2266,7 @@ deck, and the orders you have given.
 THE CHART
   chart                       the pencil marks, each by its number and the time beside it
   erase <name>                rub out every mark of a vessel ("erase the strange sail")
-  erase mark <n>              rub out one mark (in the captain's view, a right click on it)
+  erase mark <n>              rub out one (at the chart, a right click; a red fix, the eraser)
   erase older than <time>     every mark older than that ("erase older than 30 minutes")
   erase all                   all the pencil; the printed buoys are ink
 Under the rose: her head by the tell-tale, the log as last hove (each heave is heard below) and the
@@ -2313,10 +2316,9 @@ where it is, its shore at the tide, the sea breaking on rock.
   F2, F3                      the ribbon of bearings and the glass's aim mark; names, and the
                               markers at the edges for ships and marks out of the picture
   click a marker at the edge  her name goes into the order line, and the eye turns to her
-  F4, or the bar over words   filter: all, orders, captain, officers and crew, ship, alerts (open)
+  F4, or the bar over words   all; your written orders; what you said; officers; ship; alerts
   Alt+O, or ▾ by the bar      fold the words to the newest lines; drag an edge to size them
   click a ship, boat or buoy  its name goes into the order line, to finish the order with
-  hold the right button       the wheel of common orders: let go over one to give it
   F8                          her pitch as it is, eased to a third, or steadied (the picture only)
   F6, F9, F1                  go below to the chart or up on deck; the sounds off and on; the keys
 

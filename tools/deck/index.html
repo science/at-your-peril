@@ -20,7 +20,7 @@
   <div id="slate"></div>
   <div id="signals" hidden title="The midshipman's slate: click for every signal of the night, or for the last alone"></div>
   <div id="clock"><span id="conn">connecting…</span> <span id="time"></span></div>
-  <div id="log"><div id="log-bar"><button id="log-fold" type="button" title="Fold the words to the newest lines, or open them again (Alt+O)">▾</button><div id="log-tabs"></div></div><div id="words"></div><div id="alerts" hidden></div><div id="log-grip-w" title="Drag to make the words narrower or wider"></div><div id="log-grip-h" title="Drag to make the words shorter or taller"></div><div id="log-grip" title="Drag to size the words"></div></div>
+  <div id="log"><div id="log-bar"><button id="log-fold" type="button" title="Fold the words to the newest lines, or open them again (Alt+O)">▾</button><div id="log-tabs"></div></div><div id="words"></div><div id="written" hidden></div><div id="alerts" hidden></div><div id="log-grip-w" title="Drag to make the words narrower or wider"></div><div id="log-grip-h" title="Drag to make the words shorter or taller"></div><div id="log-grip" title="Drag to size the words"></div></div>
   <div id="binnacle"><div id="wind" title="The wind against her: bow up, the arrow from where the true wind comes; the red zone is the points she cannot sail; the two pale lines are where you look; the tick is north."><canvas id="wind-dial" width="76" height="76"></canvas><div id="wind-words"></div><div id="wind-rel"></div></div><canvas id="card" width="220" height="64"></canvas><div id="heading"></div><div id="plot" hidden title="The ship last studied through the glass, as you stood then: bow up; she in amber and you in white, each with her course by speed; the red line joins where each will be when nearest; the dashed blue line is the course to meet her at your speed."><canvas id="plot-dial" width="76" height="76"></canvas><div id="plot-name"></div><div id="plot-near"></div><div id="plot-meet"></div></div></div>
   <div id="below" hidden>
     <canvas id="chart"></canvas>
@@ -28,9 +28,11 @@
     <div id="chart-tools">
       <button data-tool="move" class="on" title="Drag to move the sheet (or drag with the right button, whatever the tool)">Move</button>
       <button data-tool="rule-ship" title="Bearing and distance from her place on the chart to the pointer; click to pencil the line">Rule from the ship</button>
-      <button data-tool="rule" title="Drag from one point to another (or shift-drag with any tool)">Rule, two points</button>
+      <button data-tool="rule" title="Press on one point and drag to another (or shift-drag with any tool): the bearing of each end from the other is written there">Rule, two points</button>
+      <button data-tool="protractor" title="Click one line and then another, or drag from one to the other: the four angles where they cross">Protractor</button>
       <button data-tool="eraser" title="Click a pencil mark to rub it out (or click it with the right button, whatever the tool)">Eraser</button>
       <button data-tool="fix" title="Click where she is: her position goes in the order line, for the master">Fix</button>
+      <button data-tool="mark" hidden title="Click where two of your lines cross: the place is marked there, and the master looks it over">Mark</button>
       <button data-action="fit" title="The whole sheet in view">Fit</button>
       <select id="chart-rubout" title="Rub out the pencil">
         <option value="">Rub out…</option>
@@ -58,10 +60,9 @@
       <li><b>Hold the left button</b> with the glass up: steady it, until your arms tire.</li>
       <li><b>F2</b>: the ribbon of bearings, and the thin cross where the glass will centre when raised. <b>F3</b>: names on what the ship knows, and the markers at the edges for ships and marks out of the picture, or out of the glass (click one to name it and look its way). <b>F4</b>: the next filter on the officers' words. <b>Alt+O</b>: fold the officers' words to the newest lines, or open them again (drag their left edge, foot or corner to size them). <b>F8</b>: her pitch shown as it is, eased, or steadied. <b>F6</b>: below to the chart, or up on deck again (a couple of seconds, longer with the guns cast loose). <b>F9</b>: the deck's sounds off and on.</li>
       <li><b>Click</b> a ship, a boat or a buoy: its name goes into the order line, to finish the order with.</li>
-      <li><b>Hold the right button</b> on the picture: the wheel of common orders. Let go over one to give it, or in the middle for none.</li>
       <li>Rest your eye on one bearing a moment and the people in your way step aside (the guns' crews stay at their guns).</li>
       <li><i>go below</i> and <i>go on deck</i>, typed: down to the chart table in your cabin, where you see nothing of the sea, and back up.</li>
-      <li>At the chart: <b>drag</b> to move the sheet (with the <b>right button</b>, whatever the tool), the <b>wheel</b> to zoom. What is under the pointer is lit; a <b>right click</b> rubs it out, and <b>Ctrl+Z</b> rules again the last of your own lines rubbed out. <i>erase older than 30 minutes</i>, <i>erase all</i>, typed, rub out the pencil.</li>
+      <li>At the chart: <b>drag</b> to move the sheet (with the <b>right button</b>, whatever the tool), the <b>wheel</b> to zoom. What is under the pointer is lit; a <b>right click</b> rubs out what is in pencil (her own plotted places only the <b>Eraser</b> takes, at a second click), and <b>Ctrl+Z</b> rules again the last of your own lines rubbed out. <i>erase older than 30 minutes</i>, <i>erase all</i>, typed, rub out the pencil.</li>
       <li><b>F1</b> or <b>Esc</b>: this card.</li>
       <li>Every order and command of the game is typed in the order line: <i>steer for number one</i>, <i>x20</i>, <i>next</i>, <i>marks</i>.</li>
     </ul>

@@ -29,6 +29,7 @@ export function cliffLevel(seed = 1): World {
   world.levelOrders = {
     id: "cliff-path",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
+    heads: ["The service", "The watch on the cliff", "If soldiers are sent", "The boat on the sand", "Drawing them off"],
     lines: [
       `You lie at an anchor off the coast of Brittany, and the cove bears ${bearingWords(world, reckonedOf(world), COVE)} of you. You are there to land the four persons embarked with you before first light. Their friends will show a light from the head of the cove, three flashes together, from a quarter past seven; answer it with one light, and send the boat. If she has to come off with nobody landed they will show it again, if the beach is quiet; do not send her in again without it. If soldiers come down to the beach they will go home, and not come back that night.`,
       "A path runs along the top of the cliff on both sides of the cove, and behind the beach. Four men with one lantern walk it every night, from a post to the westward to the watch-house on the east point and back again, and rest at each end. They have not been known to go down to the beach unless they saw something there. An officer goes along it now and then to see that they are awake: nobody can say on what night, and he has been known to cover his light.",

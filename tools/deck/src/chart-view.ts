@@ -5,11 +5,14 @@
  * it. Drag to pan, the wheel to zoom. The orders and how they stand are an HTML list beside it.
  *
  * The tools (CT8, T228): the rule from the ship (one end held to her latest pencilled place; a click pencils the leg),
- * the rule between two points (drag, or shift-drag under any tool), each with its bearing and distance read out, and a leg
+ * the rule between two points (drag, or shift-drag under any tool), each with its bearing and distance read out and both its ends named, the
+ * protractor (two lines clicked, or a drag from one to the other: the four angles where they cross), and a leg
  * from her place putting its order in the order line; the eraser (click a pencil mark to rub it out, by a command kept in
  * the log; or one of the page's own legs); and "rub out older than…", which sends the eraser's command. Under every tool
  * what is under the pointer is lit, a click of the right button rubs it out, and a drag with it moves the sheet.
  */
+import { anglesAt, crossingOf, crossings, lineAt, type Line, type Seg } from "./protractor.ts";
+import { folded, foldedOrders, ordersList } from "./orders-panel.ts";
 import { believedAt, inLineOf, marksTogether } from "./night-signals.ts";
 import { isClick, openAfter, pencilGrain, seedOf, WEIGHTS, type GrainPiece } from "./chart.ts";
 import { withinWords } from "../../../src/core/words.ts";
@@ -17,7 +20,7 @@ import { pencilName } from "./words.ts";
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { drawCoast, drawGrid, drawRose, drawRoseWind, drawScale, INK, PAPER, PENCIL, SERIF, TRACK } from "./chart-paper.ts";
-import { doubtCircle, pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, notesWritten, pilotWordsAt, trackLegs, fit, fromLocal, fromScreen, hit, nearest, legOf, legOrder, local, panBy, readout, regionMiles, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { distanceWords, endWords, type Leg, positionWords, ruleWords, type ChartTool, doubtCircle, pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, notesWritten, pilotWordsAt, trackLegs, fit, fromLocal, fromScreen, hit, nearest, legOf, legOrder, local, panBy, readout, regionMiles, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /** How far below her cross a position's time is written (px): its baseline 14 px down, as before the times were folded. */
 const TIME_DROP = 20;
@@ -28,11 +31,6 @@ const WARN = "#8a2b1a";
 const ORDERS_WIDTH = 370;
 /** A vessel's region of doubt is drawn once she has gone unseen this long (s). */
 const REGION_AFTER = 120;
-
-const STATE_MARK: Record<string, string> = { "not begun": "○", "in hand": "◐", done: "✓", failed: "✗", standing: "•" };
-const SECTION_TITLE: Record<string, string> = { board: "The Port Admiral's exercises", convoy: "The convoy", aims: "Your aims" };
-
-export type ChartTool = "move" | "rule" | "rule-ship" | "eraser" | "fix";
 
 /** What the page needs from the deck page: to send a command, and to put a line in the order line. */
 export interface ChartHooks { send(line: string): void; fill(line: string): void }
@@ -74,7 +72,12 @@ export class ChartPage {
   private now = 0;
   private dirty = true;
   private sheetKey = "";
-  private ruling: { a: LatLon; b: LatLon; fromOwn: boolean; toMark: string | null } | null = null;
+  private ruling: { a: LatLon; b: LatLon; fromOwn: boolean; fromMark: string | null; toMark: string | null } | null = null;
+  /** The protractor laid on one line, and then on another: by their keys, so that it stays with them as the sheet moves. */
+  private angle: { first: string; second: string | null } | null = null;
+  private measuring = false;
+  /** Where his lines cross: the rule and the mark go to the place itself when the pointer is near it. */
+  private crossAt: { px: number; py: number; at: LatLon }[] = [];
   /** Where things were drawn last, for the pointer: pencil marks and legs, her latest position, the printed marks. */
   private targets: Target[] = [];
   /** Where the pointer is on the canvas, or null when it is off it; and whether a button is held on the sheet. */
@@ -101,9 +104,11 @@ export class ChartPage {
       const p = local(e), act = pressAction(e.button, this.tool, e.shiftKey);
       if (act === "none") return;
       point(e);
-      if (act === "erase") { this.eraseLit(); return; }
+      if (act === "erase") { this.eraseLit(p); return; }
       // The order line keeps the focus it is given: the press's own default would take it back to the page.
       if (act === "fix") { e.preventDefault(); this.fixAt(p); return; }
+      if (act === "mark") { e.preventDefault(); this.markAt(p); return; }
+      if (act === "angle") { e.preventDefault(); canvas.setPointerCapture(e.pointerId); this.layProtractor(p); return; }
       if (e.button !== 0 || act === "rule-ship") e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
       this.busy = true;
@@ -135,9 +140,10 @@ export class ChartPage {
         return;
       }
       point(e);
-      if (this.tool === "rule-ship") this.dirty = true;
+      if (this.tool === "rule-ship" || this.tool === "protractor" || this.tool === "mark") this.dirty = true;
     });
     const done = (e: PointerEvent, kept: boolean) => {
+      if (this.measuring) { this.measuring = false; if (kept) this.turnProtractor(local(e)); return; }
       const was = drag, laying = this.laying;
       drag = null; this.laying = false; this.busy = false;
       if (this.ruling) { if (kept) this.endRule(); else { this.ruling = null; this.readoutEl.hidden = true; } }
@@ -148,7 +154,7 @@ export class ChartPage {
     };
     canvas.addEventListener("pointerup", (e) => done(e, true));
     canvas.addEventListener("pointercancel", (e) => done(e, false));
-    canvas.addEventListener("pointerleave", () => { if (this.busy) return; this.pointer = null; this.light(); if (this.tool === "rule-ship") { this.readoutEl.hidden = true; this.dirty = true; } });
+    canvas.addEventListener("pointerleave", () => { if (this.busy) return; this.pointer = null; this.light(); if (this.tool === "rule-ship" || this.tool === "protractor") { this.readoutEl.hidden = true; this.dirty = true; } });
     canvas.addEventListener("wheel", (e) => {
       if (!this.view) return;
       e.preventDefault();
@@ -172,10 +178,11 @@ export class ChartPage {
 
   setTool(t: ChartTool): void {
     this.tool = t;
+    this.angle = null; this.measuring = false; this.asked = null;
     this.readoutEl.hidden = true;
     this.dirty = true;
     for (const b of this.tools.querySelectorAll("button")) b.classList.toggle("on", b.dataset.tool === t);
-    this.canvas.style.cursor = t === "rule" || t === "rule-ship" || t === "fix" ? "crosshair" : t === "eraser" ? "cell" : "grab";
+    this.canvas.style.cursor = t === "rule" || t === "rule-ship" || t === "fix" || t === "mark" || t === "protractor" ? "crosshair" : t === "eraser" ? "cell" : "grab";
   }
 
   /** Where a pencil mark or printed mark was last drawn (the browser test). */
@@ -190,6 +197,38 @@ export class ChartPage {
     if (at) this.fill(positionOrder(at, this.coast?.graticule ?? { dLat: 0, dLon: 0 }));
   }
 
+  /** The Mark tool: the place he is to work out, marked where he clicks, or where two of his lines cross beside it. Sent at once: it may be marked again. */
+  private markAt(p: { px: number; py: number }): void {
+    const what = this.chart?.toMark, at = this.crossAt[hit(this.crossAt, p, 12)]?.at ?? this.sheetPoint(p);
+    if (what && at) this.hooks.send(`mark ${what} at ${positionWords(at, this.coast?.graticule ?? { dLat: 0, dLon: 0 })}`);
+  }
+
+  /** The protractor's press: on the first line, or on the second when the first was clicked before; off every line it is taken up. */
+  private layProtractor(p: { px: number; py: number }): void {
+    const line = lineAt(this.targets, p, ERASER_MARGIN), a = this.angle;
+    if (!line) this.angle = null;
+    else if (a && !a.second && a.first !== line.key) a.second = line.key;
+    else { this.angle = { first: line.key, second: null }; this.measuring = true; }
+    this.dirty = true;
+  }
+
+  /** The button let go: on another line, that is the second; on the first still, it was a click, and the next click is the second. */
+  private turnProtractor(p: { px: number; py: number }): void {
+    const line = lineAt(this.targets, p, ERASER_MARGIN);
+    if (this.angle && line && line.key !== this.angle.first) this.angle.second = line.key;
+    this.dirty = true;
+  }
+
+  /** For the browser test: the angles the protractor shows, to the degree. */
+  measured(): number[] { return this.shownAngles; }
+  private shownAngles: number[] = [];
+
+  /** Where on the sheet a place given by latitude and longitude lies on the canvas (the browser test). */
+  screenAt(at: LatLon): { px: number; py: number } | null {
+    const sheet = this.chart?.sheet, c = this.canvas;
+    return sheet && this.view ? toScreen(this.view, c.clientWidth, c.clientHeight, local(sheet, at)) : null;
+  }
+
   private sheetPoint(p: { px: number; py: number }): LatLon | null {
     const sheet = this.chart?.sheet, c = this.canvas;
     if (!sheet || !this.view) return null;
@@ -201,17 +240,25 @@ export class ChartPage {
   /** Light what is under the pointer, whatever the tool (T228): what the eraser, or a click of the right button, would take. */
   private light(): void {
     if (this.busy) return;
-    const t = this.pointer && nearest(this.targets, this.pointer, ERASER_MARGIN), key = t ? `${t.kind}:${t.id}` : null;
+    const t = this.pointer && nearest(this.tool === "eraser" ? this.targets : this.targets.filter((x) => !this.inInk(x)), this.pointer, ERASER_MARGIN), key = t ? `${t.kind}:${t.id}` : null;
     if (key === this.hover) return;
     this.hover = key; this.dirty = true;
+    if (this.asked && this.asked !== key) this.unask();
     if (this.tool === "eraser") this.canvas.style.cursor = t ? "pointer" : "cell";
   }
+
+  /** Her own plotted places and the track between them, in the master's red (the user's UAT, 2026-12-26): only the eraser takes one, and it asks first. */
+  private inInk(t: { kind: string; id: string }): boolean { return t.kind === "pencil" && this.chart?.pencil.find((m) => m.id === t.id)?.kind === "position"; }
+
+  /** The red mark the eraser has been put to once, and which a second click rubs out. */
+  private asked: string | null = null;
+  private unask(): void { this.asked = null; if (this.tool === "eraser") this.readoutEl.hidden = true; }
 
   /** The rule held to her latest pencilled place: the leg from there to the pointer, or to a printed mark near it. */
   private fromShip(): { a: LatLon; b: LatLon; when: string; toMark: string | null } | null {
     const own = this.ownAt, p = this.pointer;
     if (!own || !p) return null;
-    const mark = this.printedAt[hit(this.printedAt, p, 12)], b = mark?.at ?? this.sheetPoint(p);
+    const mark = this.printedAt[hit(this.printedAt, p, 12)], b = mark?.at ?? this.crossAt[hit(this.crossAt, p, 12)]?.at ?? this.sheetPoint(p);
     return b && { a: own.at, b, when: own.when, toMark: mark?.name ?? null };
   }
 
@@ -235,17 +282,17 @@ export class ChartPage {
   private startRule(p: { px: number; py: number }): void {
     const own = this.ownAt && hit([this.ownAt], p, 12) === 0 ? this.ownAt.at : null;
     const mark = this.printedAt[hit(this.printedAt, p, 12)];
-    const a = own ?? mark?.at ?? this.sheetPoint(p);
+    const a = own ?? mark?.at ?? this.crossAt[hit(this.crossAt, p, 12)]?.at ?? this.sheetPoint(p);
     if (!a) return;
-    this.ruling = { a, b: a, fromOwn: !!own, toMark: null };
+    this.ruling = { a, b: a, fromOwn: !!own, fromMark: own ? null : mark?.name ?? null, toMark: null };
   }
 
   private moveRule(p: { px: number; py: number }): void {
     const r = this.ruling!, mark = this.printedAt[hit(this.printedAt, p, 12)];
-    const b = mark?.at ?? this.sheetPoint(p);
+    const b = mark?.at ?? this.crossAt[hit(this.crossAt, p, 12)]?.at ?? this.sheetPoint(p);
     if (!b) return;
     r.b = b; r.toMark = mark?.name ?? null;
-    this.showReadout(p, readout(this.legOf(r.a, r.b)));
+    this.showReadout(p, ruleWords(this.legOf(r.a, r.b), r.fromMark).join("\n"));
     this.dirty = true;
   }
 
@@ -267,7 +314,13 @@ export class ChartPage {
   }
 
   /** The eraser, on what is lit: the mark, any line drawn from it, or its words (the user's UAT, 2026-12-18). */
-  private eraseLit(): void { if (this.hover) this.rubOut(this.hover); }
+  private eraseLit(p: { px: number; py: number }): void {
+    const key = this.hover, t = key && this.targets.find((x) => `${x.kind}:${x.id}` === key);
+    if (!key || !t) { this.unask(); return; }
+    if (this.inInk(t) && this.asked !== key) { this.asked = key; this.showReadout(p, "Delete location fix?\nClick again to delete it"); return; }
+    this.unask();
+    this.rubOut(key);
+  }
 
   /** Rub one thing out: a pencil mark in the world (a command, kept in the log); a leg of the page's own, here. */
   private rubOut(key: string): void {
@@ -301,16 +354,19 @@ export class ChartPage {
       else this.view = null;
     }
     // The panel is made again only when what it says has changed, and then with the set he was reading open at the same place.
-    const says = JSON.stringify([chart.orders, chart.directions ?? null]);
+    const says = JSON.stringify([chart.orders, chart.directions ?? null, chart.written?.from ?? null, chart.written?.parts ?? null]);
+    const mark = this.tools.querySelector<HTMLButtonElement>('button[data-tool="mark"]');
+    if (mark) { mark.hidden = !chart.toMark; if (chart.toMark) mark.textContent = `Mark ${chart.toMark}`; }
     if (says !== this.panelKey) {
       this.panelKey = says;
       const top = this.panel.scrollTop;
-      this.panel.replaceChildren(...ordersList(chart), ...directionsList(chart, (title, open) => {
+      const toggled = (title: string, open: boolean) => {
         const was = this.openSet;
         this.openSet = openAfter(was, title, open);
         this.showOpen();
         if (this.openSet && this.openSet !== was) [...this.panel.querySelectorAll("details")].find((d) => d.open)?.querySelector("summary")?.scrollIntoView({ block: "nearest" });
-      }));
+      };
+      this.panel.replaceChildren(...ordersList(chart), ...foldedOrders(chart, toggled), ...directionsList(chart, toggled));
       this.showOpen();
       this.panel.scrollTop = top;
     }
@@ -378,7 +434,10 @@ export class ChartPage {
     else if (this.tool === "rule-ship" && this.pointer && !own) this.showReadout(this.pointer, "Her place is not pencilled on the chart.");
     else if (this.tool === "rule-ship" && !this.ruling) this.readoutEl.hidden = true;
     const ruling = this.ruling ?? held;
-    for (const l of [...this.legs, ...(ruling ? [{ id: "ruling", ...ruling }] : [])]) drawLeg(g, at(l.a), at(l.b), readout(this.legOf(l.a, l.b)), `leg:${l.id}`);
+    for (const l of [...this.legs, ...(ruling ? [{ id: "ruling", ...ruling }] : [])]) drawLeg(g, at(l.a), at(l.b), this.legOf(l.a, l.b), `leg:${l.id}`);
+    this.crossAt = this.lineCrossings(sheet, drawn, at);
+    const near = this.pointer && (this.tool === "mark" || this.tool === "rule" || this.tool === "rule-ship") ? this.crossAt[hit(this.crossAt, this.pointer, 12)] : undefined;
+    if (near) { g.save(); g.strokeStyle = HOVER; g.lineWidth = 2; g.beginPath(); g.arc(near.px, near.py, 9, 0, 2 * Math.PI); g.stroke(); g.restore(); }
     g.restore();
     drawRose(g, w - 80, 150, 48);
     drawRoseWind(g, w - 80, 150, 48, chart.wind ?? null);
@@ -391,16 +450,89 @@ export class ChartPage {
       ...chart.pencil.map((m): Target => ({ kind: "pencil", id: m.id, ...at(m.kind === "bearing" ? m.from : m), ...drawn.get(m.id) })),
       ...this.legs.map((l): Target => { const a = at(l.a), b = at(l.b); return { kind: "leg", id: l.id, px: (a.px + b.px) / 2, py: (a.py + b.py) / 2, segs: [[a.px, a.py, b.px, b.py]] }; }),
     ];
+    this.drawProtractor(g);
     // The sheet may have moved under the pointer, or a mark gone: what is under it now.
     this.light(); this.dirty = false;
     // The item under the pointer, drawn over in blue chalk: its lines, a ring at its point, and its words.
     const lit = this.hover ? this.targets.find((t) => `${t.kind}:${t.id}` === this.hover) : undefined;
     if (lit) drawHover(g, lit);
   }
+
+  /** Where his own lines and the bearings pencilled cross one another. */
+  private lineCrossings(sheet: NonNullable<ChartFrame["sheet"]>, drawn: Drawn, at: (p: LatLon) => { px: number; py: number }): { px: number; py: number; at: LatLon }[] {
+    const c = this.canvas, segs: Seg[] = this.legs.map((l) => { const a = at(l.a), b = at(l.b); return [a.px, a.py, b.px, b.py] as const; });
+    for (const m of this.chart?.pencil ?? []) if (m.kind === "bearing") segs.push(...(drawn.get(m.id)?.segs ?? []));
+    return crossings(segs).map((p) => ({ ...p, at: fromLocal(sheet, fromScreen(this.view!, c.clientWidth, c.clientHeight, p)) }));
+  }
+
+  /** The protractor: a little one by the pointer, the lines it is laid on drawn over, and the four angles where they cross. */
+  private drawProtractor(g: CanvasRenderingContext2D): void {
+    this.shownAngles = [];
+    if (this.tool !== "protractor") return;
+    const p = this.pointer, find = (key: string | null): Line | null => {
+      if (!key) return null;
+      for (const t of this.targets) { const i = (t.segs ?? []).findIndex((_, k) => `${t.kind}:${t.id}:${k}` === key); if (i >= 0) return { key, seg: t.segs![i]! }; }
+      return null;
+    };
+    const first = find(this.angle?.first ?? null);
+    if (this.angle && !first) this.angle = null; // rubbed out
+    const under = p ? lineAt(this.targets, p, ERASER_MARGIN) : null, second = find(this.angle?.second ?? null) ?? (first && under && under.key !== first.key ? under : null);
+    g.save();
+    g.strokeStyle = HOVER; g.lineWidth = 2.5; g.lineCap = "round";
+    for (const l of [first, second]) if (l) { g.beginPath(); g.moveTo(l.seg[0], l.seg[1]); g.lineTo(l.seg[2], l.seg[3]); g.stroke(); }
+    let words = first ? "Now the other line" : "Click a line, then another; or drag from one to the other";
+    if (first && second) {
+      const at = crossingOf(first.seg, second.seg), angles = anglesAt(first.seg, second.seg).map((a) => ({ ...a, deg: Math.round(a.deg) }));
+      if (!at) words = "They run the same way: no angle between them";
+      else {
+        this.shownAngles = angles.map((a) => a.deg);
+        const [a, b] = [Math.min(...this.shownAngles), Math.max(...this.shownAngles)];
+        words = a === b ? "Square: 90° on every side" : `${a}° and ${b}°`;
+        drawAngles(g, at, [first.seg, second.seg], angles);
+      }
+    }
+    if (p) { drawLittleProtractor(g, p.px, p.py - 16); this.showReadout(p, words); }
+    g.restore();
+  }
+}
+
+/** The four angles about a crossing: each arc with its figure, and the lines produced to it where they stop short. */
+function drawAngles(g: CanvasRenderingContext2D, at: { px: number; py: number; on: boolean }, segs: readonly Seg[], angles: readonly { deg: number; towards: number }[]): void {
+  const rad = (d: number) => ((d - 90) * Math.PI) / 180;
+  g.save();
+  if (!at.on) {
+    g.lineWidth = 1; g.setLineDash([5, 5]);
+    for (const s of segs) { const end = Math.hypot(s[0] - at.px, s[1] - at.py) < Math.hypot(s[2] - at.px, s[3] - at.py) ? [s[0], s[1]] as const : [s[2], s[3]] as const; g.beginPath(); g.moveTo(end[0], end[1]); g.lineTo(at.px, at.py); g.stroke(); }
+    g.setLineDash([]);
+  }
+  g.font = `bold 13px ${SERIF}`; g.textAlign = "center"; g.textBaseline = "middle";
+  angles.forEach((a, i) => {
+    const r = i % 2 ? 26 : 32, half = a.deg / 2, out = r + 18 + (a.deg < 40 ? 16 : 0), mid = rad(a.towards);
+    g.strokeStyle = HOVER; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(at.px, at.py, r, rad(a.towards - half), rad(a.towards + half)); g.stroke();
+    const x = at.px + Math.cos(mid) * out, y = at.py + Math.sin(mid) * out;
+    g.strokeStyle = PAPER; g.lineWidth = 4; g.lineJoin = "round"; g.strokeText(`${a.deg}°`, x, y);
+    g.fillStyle = INK; g.fillText(`${a.deg}°`, x, y);
+  });
+  g.restore();
+}
+
+/** The brass protractor held over the pointer: a half circle with its divisions. */
+function drawLittleProtractor(g: CanvasRenderingContext2D, x: number, y: number): void {
+  const r = 13;
+  g.save();
+  g.strokeStyle = INK; g.fillStyle = "rgba(214, 178, 94, 0.55)"; g.lineWidth = 1.2; g.setLineDash([]);
+  g.beginPath(); g.arc(x, y, r, Math.PI, 2 * Math.PI); g.closePath(); g.fill(); g.stroke();
+  g.lineWidth = 0.8; g.beginPath();
+  for (let d = 30; d < 180; d += 30) { const a = Math.PI + (d * Math.PI) / 180; g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a) * (r - 4), y + Math.sin(a) * (r - 4)); }
+  g.stroke();
+  g.restore();
 }
 
 /** How heavy each weight of lead lies: its share of the line's darkness, and of its width. */
 const LEAD: readonly (readonly [number, number])[] = [[0.4, 0.75], [0.6, 0.95], [0.78, 1.15], [0.92, 1.35]];
+/** A leg is written at both ends when it is longer than this, the words so far in from each end (px). */
+const ENDS_FROM = 110, END_IN = 46;
 /** A pencil line's width (px), and how far to each side its rough edge lies. */
 const LEAD_WIDTH = 1.6, EDGE = 0.95;
 
@@ -428,13 +560,21 @@ function pencilLine(g: CanvasRenderingContext2D, a: { px: number; py: number }, 
   g.restore();
 }
 
-/** A leg laid off with the rule: a pencil line with its bearing and distance written along it. */
-function drawLeg(g: CanvasRenderingContext2D, a: { px: number; py: number }, b: { px: number; py: number }, words: string, id: string): void {
+/** A leg laid off with the rule: a pencil line with its distance along it and the bearing of each end from the other written there; on a short one, the bearing out alone. */
+function drawLeg(g: CanvasRenderingContext2D, a: { px: number; py: number }, b: { px: number; py: number }, leg: Leg, id: string): void {
   g.save();
   g.strokeStyle = PENCIL; g.fillStyle = PENCIL; g.font = `italic 12px ${SERIF}`;
   pencilLine(g, a, b, id);
   g.textAlign = "center";
-  g.fillText(words, (a.px + b.px) / 2, (a.py + b.py) / 2 - 6);
+  const len = Math.hypot(b.px - a.px, b.py - a.py), both = len > ENDS_FROM, rimmed = (words: string, x: number, y: number) => { g.save(); g.strokeStyle = PAPER; g.lineWidth = 3; g.lineJoin = "round"; g.strokeText(words, x, y); g.restore(); g.fillText(words, x, y); };
+  if (!both) rimmed(readout(leg), (a.px + b.px) / 2, (a.py + b.py) / 2 - 6);
+  else {
+    const ends = endWords(leg.bearing), u = { x: (b.px - a.px) / len, y: (b.py - a.py) / len };
+    rimmed(distanceWords(leg.miles), (a.px + b.px) / 2, (a.py + b.py) / 2 - 6);
+    const inward = Math.min(END_IN, len * 0.2);
+    rimmed(ends.from, a.px + u.x * inward, a.py + u.y * inward - 6);
+    rimmed(ends.to, b.px - u.x * inward, b.py - u.y * inward - 6);
+  }
   g.restore();
 }
 
@@ -572,8 +712,12 @@ function drawCourse(g: CanvasRenderingContext2D, chart: ChartFrame, at: (p: LatL
 }
 
 function drawPrinted(g: CanvasRenderingContext2D, m: ChartFrame["printed"][number], s: { px: number; py: number }, placed: readonly LabelBox[]): LabelBox {
-  g.fillStyle = INK; g.strokeStyle = INK; g.lineWidth = 1.5;
+  // A place he has marked for himself is in pencil: a ring with a dot in it, where his lines cross.
+  const own1 = m.kind === "marked", lead = own1 ? PENCIL : INK;
+  g.fillStyle = lead; g.strokeStyle = lead; g.lineWidth = 1.5;
+  if (own1) { g.beginPath(); g.arc(s.px, s.py, 7, 0, 2 * Math.PI); g.stroke(); }
   g.beginPath();
+  if (own1) g.arc(s.px, s.py, 2, 0, 2 * Math.PI); else
   if (m.kind === "can") g.rect(s.px - 4, s.py - 4, 8, 8);
   else if (m.kind === "nun") { g.moveTo(s.px, s.py - 6); g.lineTo(s.px + 5, s.py + 4); g.lineTo(s.px - 5, s.py + 4); g.closePath(); }
   else g.arc(s.px, s.py, 4, 0, 2 * Math.PI);
@@ -716,30 +860,6 @@ function drawRosePanel(g: CanvasRenderingContext2D, lines: readonly string[], ri
   g.restore();
 }
 
-/** The orders and how they stand, as a list beside the chart. */
-function ordersList(chart: ChartFrame): HTMLElement[] {
-  if (!chart.orders.length) { const p = document.createElement("p"); p.className = "none"; p.textContent = "No written orders."; return [p]; }
-  return chart.orders.map((s) => {
-    const box = document.createElement("section");
-    const head = document.createElement("h4");
-    head.textContent = SECTION_TITLE[s.key] ?? "Your orders";
-    const list = document.createElement("ul");
-    for (const p of s.parts) {
-      const li = document.createElement("li");
-      li.className = p.state.replace(" ", "-");
-      li.dataset.part = p.id;
-      const top = document.createElement("div");
-      top.textContent = `${STATE_MARK[p.state] ?? ""} ${p.words}${p.state === "standing" ? "" : `: ${p.state}`}${p.when ? `, ${p.when}` : ""}`;
-      li.append(top);
-      if (p.line) { const d = document.createElement("div"); d.className = "told"; d.textContent = p.line; li.append(d); }
-      for (const w of p.warnings) { const d = document.createElement("div"); d.className = "warning"; d.textContent = `${w.when}: ${w.line}`; li.append(d); }
-      list.append(li);
-    }
-    box.append(head, list);
-    return box;
-  });
-}
-
 /** The sailing directions for this coast (T104), under the orders: each set folded, its title and source showing. `toggled` is told of each opened or shut. */
 function directionsList(chart: ChartFrame, toggled: (title: string, open: boolean) => void): HTMLElement[] {
   if (!chart.directions?.length) return [];
@@ -748,15 +868,7 @@ function directionsList(chart: ChartFrame, toggled: (title: string, open: boolea
   const head = document.createElement("h4");
   head.textContent = "Sailing directions";
   box.append(head);
-  for (const d of chart.directions) {
-    const set = document.createElement("details");
-    set.dataset.title = d.title;
-    set.addEventListener("toggle", () => toggled(d.title, set.open));
-    const summary = document.createElement("summary");
-    summary.textContent = `${d.title} (${d.source})`;
-    set.append(summary, ...d.text.map((t) => { const p = document.createElement("p"); p.textContent = t; return p; }));
-    box.append(set);
-  }
+  for (const d of chart.directions) box.append(folded(d.title, `${d.title} (${d.source})`, d.text, toggled));
   return [box];
 }
 

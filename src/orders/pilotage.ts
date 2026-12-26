@@ -367,6 +367,8 @@ export function standBackHeading(world: World, v: Vessel, way = v.ship.heading +
 function shoalingFast(world: World, v: Vessel): Seen | null {
   if (Math.hypot(v.ship.u, v.ship.v) < UNDER_WAY) return null;
   if (v.order?.spec.kind === "heave-to" || v.crew.manoeuvre?.kind === "heave-to" || v.comingTo || v.crew.underWay) return null;
+  // In stays or wearing, she is being put about already (the user's UAT, 2026-12-26: asked in the middle of the tack he had ordered, his "no" seemed to have stopped it).
+  if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return null;
   const run = (v.casts ?? []).filter((c) => c.fathoms !== null).slice(-4);
   if (run.length < 4 || world.t - run[3]!.t > SHOALING_GAP) return null;
   for (let i = 1; i < 4; i++) {

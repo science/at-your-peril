@@ -70,6 +70,7 @@ describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (t
       await page.waitForTimeout(200);
       expect(await blue(), "the line under the pointer lit").toBeGreaterThan(20);
       await page.mouse.click(mid.px, mid.py + 3);
+      await page.mouse.click(mid.px, mid.py + 3); // one of her own places: it asks at the first (the user's UAT, 2026-12-26)
       await page.waitForFunction((id) => !(window as unknown as D).__deck.chart()!.pencil.some((m) => m.id === id), b.id, { timeout: 15_000 });
       expect((await positions()).some((p) => p.id === a.id), "the earlier position stays").toBe(true);
     }
@@ -87,13 +88,16 @@ describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (t
       return on.filter((x) => on.every((y) => y === x || Math.hypot(y.p!.px - x.p!.px, y.p!.py - x.p!.py) > 40)).map((x) => x.id);
     });
     expect(marks.length, "two marks on the screen").toBeGreaterThan(1);
+    // One of her own places asks at the first click, and goes at the second; any other mark goes at once.
+    const kinds = await page.evaluate((ids) => ids.map((id) => (window as unknown as D).__deck.chart()!.pencil.find((m) => m.id === id)!.kind), marks);
+    const rub = async (i: number, x: number, y: number) => { await page.mouse.click(x, y); if (kinds[i] === "position") await page.mouse.click(x, y); };
     // On the mark itself.
     const first = await page.evaluate((id) => (window as unknown as D).__deck.chartScreen(id)!, marks[0]!);
-    await page.mouse.click(first.px, first.py);
+    await rub(0, first.px, first.py);
     await page.waitForFunction((id) => !(window as unknown as D).__deck.chart()!.pencil.some((m) => m.id === id), marks[0]!, { timeout: 15_000 });
     // On the time written beside it, as a captain points at a mark.
     const second = await page.evaluate((id) => (window as unknown as D).__deck.chartScreen(id)!, marks[1]!);
-    await page.mouse.click(second.px + 24, second.py + 12);
+    await rub(1, second.px + 24, second.py + 12);
     await page.waitForFunction((id) => !(window as unknown as D).__deck.chart()!.pencil.some((m) => m.id === id), marks[1]!, { timeout: 15_000 });
     expect(errors).toEqual([]);
   });
@@ -234,10 +238,24 @@ describe.skipIf(!RUN)("the coast on the chart in the browser (the-coast.md, CS9)
     await page.click('#chart-tools button[data-tool="rule"]');
     await page.mouse.move(700, 600); await page.mouse.down(); for (const k of [1, 2, 3]) await page.mouse.move(700 + 40 * k, 600 + 10 * k); await page.mouse.up();
     expect(await legs()).toBe(2);
-    // One of the master's marks goes by the right button too, by a command the game keeps.
-    const place = await herPlace();
+    // One of her own plotted places, in red, is not lit under the pointer nor taken by the right button (the user's UAT, 2026-12-26).
+    const place = await herPlace(), still = () => page.evaluate((id) => (window as unknown as C).__deck.chart().pencil.some((m) => m.id === id), place.id);
+    await page.click('#chart-tools button[data-tool="move"]');
     await page.mouse.move(place.px + 1, place.py + 1); await page.waitForTimeout(200);
     await page.mouse.click(place.px, place.py, { button: "right" });
+    await page.waitForTimeout(600);
+    expect(await still()).toBe(true);
+    // The eraser asks first; off the mark, it forgets that it asked; and the second click on it takes it, by a command the game keeps.
+    const readout = () => page.evaluate(() => { const r = document.querySelector("#chart-readout") as HTMLElement; return r.hidden ? "" : r.textContent; });
+    await page.click('#chart-tools button[data-tool="eraser"]');
+    await page.mouse.move(place.px + 2, place.py); await page.mouse.click(place.px, place.py);
+    expect(await readout()).toMatch(/^Delete location fix\?/);
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "11c-delete-a-fix.png") });
+    await page.mouse.move(place.px + 5, place.py + 160); await page.waitForTimeout(150);
+    expect(await readout()).toBe("");
+    await page.mouse.click(place.px, place.py); await page.waitForTimeout(500);
+    expect(await still()).toBe(true);
+    await page.mouse.click(place.px, place.py);
     await page.waitForFunction((id) => !(window as unknown as C).__deck.chart().pencil.some((m) => m.id === id), place.id, { timeout: 15_000 });
     expect(errors).toEqual([]);
   });

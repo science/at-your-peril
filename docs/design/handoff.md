@@ -30,6 +30,8 @@ what play found: `the-pilots-channel.md`, "As built".
   chart; `fixByMarks` (`departure.ts`) sets the reckoning where two cross. "What does the cove bear?" of a place that is no mark is answered by account, in every level.
 - **Calls to the helm:** a course of `steer`, `{ kind: "toward", side, deg }`: "a little more to the west", in every level.
 - **At anchor with the sweeps manned, "steer north by west" turns her head** (`turnsAtAnchor`, `src/orders/sweeps.ts`), in every level.
+- **The entry laid off by the captain** (2026-12-26): `src/orders/channel-entry.ts`, words in `src/present/entry-words.ts`; the chart frame's `toMark` turns on the page's "Mark" tool. A test or a probe that wants the entry says "lay off the entry for me" first.
+- **The written orders on the page:** `src/present/written-orders.ts`, on the chart frame as `written`. A new level's `LevelOrders` wants a `heads` entry for each paragraph (`test/present/written-orders.test.ts`).
 - **Come to the entry from the westward.** On seed 5 the wind hauled ahead as she came to it already down-tide of the line, and she could not point high enough to win back. The written orders now say so.
 - **Found and not mended: `raid-night` once came out differently** in the golden check (ended at 40600.5 s and not 40529.5), on this branch, with eight jobs running. Twenty-nine other runs of the same code agree
   with `main`, and so do thirty of `main`'s, alone, after another level and under the same load. The cause is not known; the printed lines of the odd run were not kept. If it comes again, run it with `-v`.

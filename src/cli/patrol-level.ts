@@ -170,6 +170,7 @@ function patrolOrders(world: World, places: LevelOrders["places"]): LevelOrders 
   return {
     id: "landing-patrol",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
+    heads: ["The service", ...(dusk ? ["Where you may lie"] : []), "The lugger", "Signals to the boat", "If the coast is roused"],
     lines: [
       `You are off the coast of Brittany with His Majesty's sloop under your command, and the cove bears ${cove} of you. You are there to land the four persons embarked with you, and what they carry, before first light. Their friends will show a light from the head of the cove, in groups of three flashes, from ${dusk ? "a quarter to seven" : "a quarter past seven"}. Answer it with one light, and then send in your boat.`,
       ...(dusk ? ["Where you lie while the boat is in is left to you. The pilots of the island give three berths, all of them good holding, in sand or mud: the outer, a mile and three quarters off the shore; the middle, something over half a mile; and the inner, close under the points. A pilot is with you who has the streams of that shore by heart. The parish keeps a watch-house at the end of the east point, with a man out of doors to look to sea. He cannot look into the cove."] : []),

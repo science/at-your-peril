@@ -365,6 +365,10 @@ grow.
 ## Later realism (far down the road)
 
 Things the game assumes away for now, to be modelled once the rest is in place:
+- **Ask the user about the wheel of orders** (the user, 2026-12-26: "unclear if it's useful at all but don't bring it back until I
+  ask for it"). The right button held on the deck's picture opened a ring of eight common orders. It is put away behind
+  `WHEEL_SHOWN` in `tools/deck/src/main.ts`, and its test is skipped. Ask once, when the game is played from the page alone
+  (`all-on-the-page.md`), whether it is wanted; if not, take the code out.
 - **Prizes recaptured on their way in** (the user, 2026-12-11): a prize sent in under a prize crew of five
   may be retaken on her way, by her own people rising or by an enemy cruiser, as the period's records show
   often happened (`docs/references/prize-signals.md`, section 2). Today a prize sent to port always arrives

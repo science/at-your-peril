@@ -6807,6 +6807,67 @@
       "model": []
     },
     {
+      "id": "lay-off-master",
+      "section": "deck",
+      "status": "active",
+      "canonical": "lay off the entry for me",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lay-off",
+          "what": "master"
+        }
+      },
+      "lexicon": [
+        "lay off the entry for me",
+        "have the master lay off the entry"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "lay-off-how",
+      "section": "deck",
+      "status": "active",
+      "canonical": "how do I find the entry",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lay-off",
+          "what": "how"
+        }
+      },
+      "lexicon": [
+        "how do I find the entry",
+        "show me how to lay off the entry"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "lay-off-mark",
+      "section": "deck",
+      "status": "active",
+      "canonical": "mark the entry at 48°39.22'N 2°28.45'W",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lay-off",
+          "what": "mark",
+          "at": {
+            "kind": "position",
+            "lat": 48.653666666666666,
+            "lon": -2.4741666666666666
+          }
+        }
+      },
+      "lexicon": [
+        "mark the entry at 48°39.22'N 2°28.45'W"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "lighten-her",
       "section": "deck",
       "status": "active",

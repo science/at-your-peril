@@ -297,7 +297,11 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   if (sailAfter) makeSail(crew, ship, cls, sailAfter, toKnots(env.wind.speed));
   switch (spec.kind) {
     case "steer":
-      if (turnsAtAnchor(v, spec)) orderHelm(crew, { kind: "course", heading: spec.heading, ordered: spec.heading });
+      if (turnsAtAnchor(v, spec)) {
+        // Under any sail she sheers about her anchor, and the sweeps cannot hold her: it comes off first.
+        if (Object.values(ship.sails).some(isSet) && cls.presets["bare poles"]) makeSail(crew, ship, cls, "bare poles", toKnots(env.wind.speed));
+        orderHelm(crew, { kind: "course", heading: spec.heading, ordered: spec.heading });
+      }
       else orderHelmRound(crew, ship, env, { kind: "course", heading: spec.heading, ordered: spec.heading }, cls);
       break;
     case "full-and-by": {

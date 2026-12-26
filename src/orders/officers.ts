@@ -542,6 +542,9 @@ export function startCarrying(world: World): void {
  * set studding sails before `studdingAfter` (T128: he does not send the topmen aloft with the booms for a short board).
  */
 function shiftSail(world: World, opts: { studdingAfter?: number; ease?: true } = {}): { from: string | null; to: string; smaller: boolean; spare?: string } | "later" | null {
+  // No sail at all, by the captain's order: there is nothing under it for him to choose (2026-12-26: he set the storm staysails five minutes after "take in all sail").
+  const under = world.officers.carrying?.ceiling;
+  if (under && Object.keys(under.allowed).length === 0) return null;
   const free = recommendSail(world);
   // The plan the hands are making, if they are making one by name; else the plan she is under.
   const crew = ours(world).crew, cls = ours(world).cls, c = world.officers.carrying;

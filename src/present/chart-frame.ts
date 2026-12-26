@@ -20,8 +20,10 @@ import { stationOf, type Where } from "../orders/cabin.ts";
 import { directionsFor, readDirections, sourceWords } from "../coast/directions.ts";
 import { chartOf, type PencilBy } from "../orders/chart.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
-import { orderBookOf, type PartState } from "../orders/order-book.ts";
+import { writtenOrders, type WrittenOrders } from "./written-orders.ts";
+import { orderBookNow, type PartState } from "../orders/order-book.ts";
 import { ours, type World } from "../orders/world.ts";
+import { levelAim } from "../orders/level-orders.ts";
 import { tagShown } from "../orders/known.ts";
 import { struckLabel } from "../orders/struck-known.ts";
 import { clockTime, describeEvent } from "./text.ts";
@@ -54,6 +56,10 @@ export interface ChartFrame {
   course: { start: [string, string] | null; legs: (({ kind: "mark"; mark: string; side: string } | { kind: "gate"; ends: [string, string] }) & { passed: boolean })[]; finish: [string, string] | null } | null;
   /** The orders and how they stand, with the line that told each part. */
   orders: { key: string; parts: { id: string; words: string; state: PartState; t: number | null; when: string | null; line: string | null; warnings: { t: number; when: string; line: string }[] }[] }[];
+  /** The written orders whole, and what they ask of him just now (written-orders.ts): for the Orders tab and the cabin. */
+  written?: WrittenOrders & { aim?: string };
+  /** A place that he is to work out and mark for himself (channel-entry.ts): the page has a tool for it. */
+  toMark?: string;
   captain: { at: Where; to: Where | null };
   /** The casts of the lead, pencilled where the master reckoned she was, with the depth found (null: no bottom). */
   casts?: { lat: number; lon: number; fathoms: number | null; when: string; bottom: string | null }[];
@@ -110,7 +116,7 @@ const distance = (a: LatLon, b: LatLon) => Math.hypot((a.lat - b.lat) * 60 * NAU
 export function chartFrame(world: World): ChartFrame {
   // The places the level's orders name are on the chart in ink, as a chart names its coves and points (the landing at
   // the chart, found in play: the sheet held only where she had been, and the cove lay off it).
-  const places = (world.levelOrders?.places ?? []).map((p) => ({ id: p.id, name: p.name, kind: "place", ...at(world, p) }));
+  const places = (world.levelOrders?.places ?? []).map((p) => ({ id: p.id, name: p.name, kind: p.pencilled ? "marked" : "place", ...at(world, p) }));
   const named = [...world.objects.filter((o) => !o.motion).map((o) => ({ id: o.id, name: o.name, kind: o.kind, ...at(world, o) })), ...places];
   // On a real coast, the coast's own towns, harbours and capes near what the level names are printed too, as a chart of
   // the bay names them (J6's UAT: the raid's sheet held the cape's batteries alone, and Erquy and its bay were off it).
@@ -138,7 +144,7 @@ export function chartFrame(world: World): ChartFrame {
     ...(reach ? [at(world, { x: reach.minX, y: reach.minY }), at(world, { x: reach.maxX, y: reach.maxY })] : []),
     at(world, departure),
   ];
-  const book = orderBookOf(world);
+  const book = orderBookNow(world);
   const trial = book.find((s) => s.key.startsWith("trial:"))?.parts ?? [];
   const ex = world.exercise;
   const course = ex?.kind === "course"
@@ -159,6 +165,8 @@ export function chartFrame(world: World): ChartFrame {
   return {
     v: CHART_VERSION, sheet: sheetOf(points, world.coast ? COAST_MARGIN : MARGIN), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null },
     ...(casts.length ? { casts } : {}),
+    ...writtenOf(world),
+    ...(world.channel ? { toMark: "the entry" } : {}),
     ...notesOf(world),
     ...pilotOf(world),
     ...(c.at === "below" && !world.wounded ? { heading: (Math.round(ours(world).ship.heading / POINT) * POINT) % 360 } : {}),
@@ -168,6 +176,11 @@ export function chartFrame(world: World): ChartFrame {
     ...withDirections(world),
     ...(world.nightFleet && !world.nightFleet.ended ? { night: nightChart(world)! } : {}),
   };
+}
+
+function writtenOf(world: World): Pick<ChartFrame, "written"> {
+  const w = writtenOrders(world), aim = levelAim(world);
+  return w ? { written: { ...w, ...(aim ? { aim } : {}) } } : {};
 }
 
 /** The book's sets for the coast she is on, as the captain reads them (T104). */

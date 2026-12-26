@@ -222,6 +222,8 @@ export type DeckIntent =
   | { kind: "guide"; want: "lie" | "lead" }
   /** To float higher: her fresh water started, or so many guns hove overboard (lighten.ts); with nothing named, what may go is asked. */
   | { kind: "lighten"; what?: "water" | "guns"; count?: number }
+  /** The pilot's entry laid off on the chart (channel-entry.ts): marked by the captain at a point or by two bearings, laid off by the master, or how it is done. */
+  | { kind: "lay-off"; what: "mark" | "master" | "how"; at?: DepartureBy }
   | { kind: "draw-off"; side?: "east" | "west"; ready?: true }
   /**
    * The French fleet's night signals counterfeited (the-false-lights.md; the prototype level alone): a call and so many guns, or the signal
@@ -312,7 +314,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
-  "show-light": true, "night-signal": true, "draw-off": true, measure: true, guide: true, lighten: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
+  "show-light": true, "night-signal": true, "draw-off": true, measure: true, guide: true, lighten: true, "lay-off": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true, "another-night": true,
   "glass-aloft": true, "wet-sails": true,
 };

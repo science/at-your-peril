@@ -62,6 +62,7 @@ describe("the pilot in his channel", () => {
 describe("made for the entry", () => {
   it("he takes her to it, not seven cables short, and puts her head on the pilot's line without heaving to", () => {
     const s = session(start()), me = () => ours(s.clock.world);
+    say(s, "lay off the entry for me");
     let said = say(s, "make for the entry");
     for (let i = 0; i < 45 && !/We're at the entry/.test(said); i++) said += `\n${say(s, "wait 1")}`;
     expect(said).toMatch(/We're at the entry by my reckoning, sir.*south by west, to go south by east with this set.*marks/);

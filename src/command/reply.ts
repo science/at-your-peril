@@ -87,6 +87,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "draw-off": return (i.side === undefined || i.side === "east" || i.side === "west") && (i.ready === undefined || i.ready === true);
     case "guide": return i.want === "lie" || i.want === "lead";
     case "lighten": return (i.what === undefined || i.what === "water" || i.what === "guns") && (i.count === undefined || (Number.isInteger(i.count) && i.count > 0));
+    case "lay-off": return ["mark", "master", "how"].includes(i.what) && (i.at ? i.what === "mark" && departureValid(i.at, mark) : i.what !== "mark");
     case "measure": return ["bearing", "angle", "wait", "line", "bar", "pool", "jolly-boat"].includes(i.what) && [i.of, i.and].every((x) => x === undefined || mark(x)) && (i.deg === undefined || (i.deg > 0 && i.deg <= 180));
     case "show-light": return Number.isInteger(i.count) && i.count >= 1 && i.count <= 4;
     case "storm": return (i.battery === undefined || typeof i.battery === "string") && (i.work === undefined || i.work === "spike" || i.work === "destroy") && (i.place === undefined || typeof i.place === "string");

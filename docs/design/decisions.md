@@ -3,6 +3,16 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-26 (the chart's tools, from the user's game in the pilot's channel; `the-pilots-channel.md`, "The entry laid off")
+
+- **A place the captain is to find is not printed on his chart** (the user). He works it out with the rule and marks it. The master checks it aloud and never moves it.
+- **A ruled line names both its ends, and the chart has a protractor** (the user): two lines clicked, or a drag from one to the other, give the four angles.
+- **Her own plotted places go only by the eraser, at a second click,** after "Delete location fix?" (the user). The right button takes pencil alone.
+- **The Orders tab is the written orders; what the captain says, with the answers, is under Captain** (the user, for the orders; decided here, for where the old tab's lines went).
+- **The wheel of orders is put away until the user asks for it** (the user). `roadmap.md` has a line to ask.
+- **"Take in all sail" allows the master no sail at all** (decided here; a fault mended, in every level).
+- **Nothing is asked about shoaling water while she is tacking or wearing** (decided here, from the user's game).
+
 ## 2026-12-26 (the game is to be played from the page; `all-on-the-page.md`, T242)
 
 - **When the mini-games are joined to the missions, the game must be fully playable in the deck view** (the user, from the pilot's channel's UAT, where the written orders could be found only in the terminal). It is mended as part of the joining, and not before.

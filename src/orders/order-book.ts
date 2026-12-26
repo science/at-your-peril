@@ -47,6 +47,11 @@ export function orderBookOf(world: World): OrderSection[] {
   return world.orderBook ?? [];
 }
 
+/** The book as it stands, or as it will be begun: before the clock has run there is none kept yet, and the captain has his orders. */
+export function orderBookNow(world: World): OrderSection[] {
+  return world.orderBook ?? sync({ ...world, orderBook: [] });
+}
+
 const part = (id: string, words: string, state: PartState = "not begun"): OrderPart => ({ id, words, state, told: null, warnings: [] });
 
 /** A trial's parts, in the captain's words. The first is in hand from the start. */

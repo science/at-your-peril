@@ -121,6 +121,7 @@ function orders(world: World): LevelOrders {
   return {
     id: "called-on-deck",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
+    heads: ["The night of the sixth", "Until then", "Hazarding the ship", "About this level"],
     lines: [
       "You are to be off the cove below the Cap d'Erquy, dark, on the night of the 6th of December, to take off the passengers you landed there. Nothing that offers in the mean time is to be put before it.",
       "Until then you may show yourself upon any other part of that coast, and make what noise you please there. The troops go where the guns are heard, and every company drawn to the westward is one the less upon the cliffs at Erquy. Within hearing of the cove, which is five miles, you will be quiet.",

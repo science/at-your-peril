@@ -61,6 +61,7 @@ import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark 
 import { levelAim, makingFor, noteCaptain, orderedPlace, stepForNext } from "../orders/level-orders.ts";
 import { channelStage, pilotAway, chartOnDeck } from "../orders/channel.ts";
 import { levelStep } from "../orders/level-orders.ts";
+import { ordersText } from "../present/written-orders.ts";
 import { channelAdvice } from "../present/channel-words.ts";
 import { markOf, takeBearing } from "../orders/marks.ts";
 import { sweepsOut, turnsAtAnchor } from "../orders/sweeps.ts";
@@ -97,7 +98,7 @@ import { interpretReply, isSpeakFreely, replyOffline, saidOver } from "../comman
 import type { JournalRow } from "./journal.ts";
 import { eventRecord, startRecord, stateRecord, STATE_EVERY, type JournalRecord } from "./journal-record.ts";
 import { helpFor, termAsked } from "./help.ts";
-import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWords, stationPoint, trialOrders } from "../exercise/orders.ts";
+import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWords, stationPoint } from "../exercise/orders.ts";
 import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStation, PARTS, progressNow, trialInHand } from "../exercise/board.ts";
 import { bestResult, type NotDone } from "../exercise/result.ts";
 import { convoyStatus, firstCommandReport } from "../exercise/first-command.ts";
@@ -1511,8 +1512,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (cmd === "marks") return marks(s);
   if (cmd === "night" && rest.join(" ") === "orders") return [nightOrdersWords(world)];
   if (cmd === "orders") {
-    const lo = world.levelOrders;
-    const text = lo ? [`YOUR ORDERS (from ${lo.from})`, ...lo.lines] : world.exercise && (!world.board || trialInHand(world)) ? trialOrders(world) : boardOrders(world, world.board ? accomplishedTasks(world.board.progress) : []);
+    const text = ordersText(world);
     const written = text.flatMap((p, i) => (i ? ["", p] : [p])), standing = howTheyStand(world);
     if (!written.length && !standing.length) return [spoken("first-lieutenant", "There are no written orders, sir.")];
     return [...written, ...(written.length && standing.length ? [""] : []), ...standing];

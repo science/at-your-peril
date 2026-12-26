@@ -36,6 +36,7 @@ function eye(s: Session) {
 
 /** From the offing to an anchor in the pool. */
 const inside = keptGame(() => createSession(pilotsLevel(1), { scenario: "pilots-channel", seed: 1, autoPause: "off" }), (s) => {
+  say(s, "lay off the entry for me");
   const e = eye(s), entry = s.clock.world.levelOrders!.places!.find((p) => p.id === "entry")!;
   while (line(s).along < -2150 && hour(s) < 17) e.make(norm360((Math.atan2(entry.x - me(s).ship.x, entry.y - me(s).ship.y) * 180) / Math.PI), 1);
   let widest = 0, furled = false;
@@ -107,7 +108,7 @@ describe("the pilot's channel, played", () => {
     expect(played.said).not.toMatch(/night's work is done|ten hundred/);
     expect(played.said).toMatch(/She has still to be got out/);
     say(s, "wait 1");
-    expect(s.clock.world.levelOrders!.aim).toMatch(/Take her out by the channel under the sweeps, north by west, before the bar shuts/);
+    expect(s.clock.world.levelOrders!.aim).toMatch(/Take her out by the channel( under the sweeps)?, north by west, before the bar shuts/);
   }, 120_000);
 
   it("at anchor in the pool nobody says that she is too far off, and the master's offer turns her head out at a yes", () => {
@@ -127,7 +128,7 @@ describe("the pilot's channel, played", () => {
     const { s } = landed(), e = eye(s);
     let said = say(s, "weigh anchor");
     for (let i = 0; i < 14 && me(s).crew.moored; i++) said += say(s, "wait 1");
-    said += say(s, "set the topsails") + say(s, "wait 2") + say(s, "in sweeps");
+    said += say(s, "wait 1");
     for (let i = 0; i < 200 && line(s).along > -2150 && !me(s).ship.aground; i++) e.make(norm360(PILOTS_LINE + 180 - Math.max(-25, Math.min(25, line(s).off * 0.4))), 0.34);
     expect(`${said}${e.said()}`).not.toMatch(/taken the ground/);
     expect(line(s).along).toBeLessThan(-2100);

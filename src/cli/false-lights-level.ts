@@ -143,6 +143,7 @@ function nightOrders(_world: World): LevelOrders {
   return {
     id: "false-lights",
     from: "Captain Sir Edward Pellew, of the Indefatigable, by word of mouth at dusk",
+    heads: ["The French fleet", "Making their signals", "The corvette", "What may be ordered", "Rockets, powder and the slate"],
     lines: [
       "They are out of Brest, and coming down on us in the dark before this easterly wind: a flagship, ten sail that matter to you, and a corvette. Their admiral carries three lanterns, and steers for the present south-west. He turns the fleet, or holds it, by night signals: a rocket, or two lanterns hoisted together, and a number of guns after it. What the numbers mean we do not know. You will find out by watching what the ships do.",
       "A captain in the dark obeys the last plain signal that seems to come from where he thinks his admiral is. Make their signals back to them, from the right place, and send as many of them as you can the wrong way before the moon is up, at about twenty minutes to eight. Begin early: a ship that has turned out of the line wants the better part of an hour to be lost, and until then the corvette may fetch her back. One gun more, put in on the tail of a signal of his own, is a different number.",

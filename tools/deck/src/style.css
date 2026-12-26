@@ -45,6 +45,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #8fa5b5; }
 #chart-orders li.failed { color: #8a2b1a; }
 #chart-orders .told { margin-left: 1.2em; font-size: 12px; font-style: italic; color: #5a544a; }
 #chart-orders .warning { margin-left: 1.2em; font-size: 12px; color: #8a2b1a; }
+#chart-orders .written .from { margin: 0 0 4px; font-size: 12px; font-style: italic; }
+#chart-orders .written summary { cursor: pointer; margin: 0 0 4px; }
+#chart-orders .written p { margin: 0 0 6px 1.2em; font-size: 12.5px; }
 #chart-orders .directions summary { cursor: pointer; margin: 0 0 4px; }
 #chart-orders .directions p { margin: 0 0 6px 1.2em; font-size: 12px; }
 /* At the chart the officers' words move down to the lower right, clear of the sheet's top. */
@@ -54,7 +57,10 @@ body.at-chart #words { max-height: 24vh; }
 #chart-tools[hidden] { display: none; }
 #chart-tools button, #chart-tools select { padding: 3px 9px; font: 13px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }
 #chart-tools button.on { background: var(--ink); color: var(--paper); }
-#chart-readout { position: absolute; padding: 2px 7px; background: var(--paper); color: var(--ink); border: 1px solid var(--brass); border-radius: 3px; font: italic 13px Georgia, serif; pointer-events: none; }
+#chart-tools button { white-space: nowrap; }
+#chart-tools { width: max-content; }
+#chart-tools button[hidden] { display: none; }
+#chart-readout { white-space: pre; position: absolute; padding: 2px 7px; background: var(--paper); color: var(--ink); border: 1px solid var(--brass); border-radius: 3px; font: italic 13px Georgia, serif; pointer-events: none; }
 #chart-readout[hidden] { display: none; }
 #below-words { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-width: 460px; padding: 18px 24px; background: var(--paper); color: var(--ink); border: 2px solid var(--brass); border-radius: 6px; font: 16px/1.5 Georgia, serif; text-align: center; }
 /*
@@ -76,6 +82,15 @@ body.at-chart #words { max-height: 24vh; }
 #log.narrow #words { padding: 4px 6px; font-size: 12px; }
 /* The open alerts (T145): in the log's place under the Alerts filter, the urgent marked, each answer a button. */
 #alerts { max-height: var(--words-h, 220px); overflow-y: auto; padding: 6px 10px; background: rgba(28, 34, 38, 0.62); border-radius: 0 0 4px 4px; font-size: 13px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+#written { max-height: max(var(--words-h, 220px), 46vh); overflow-y: auto; padding: 6px 12px; background: rgba(28, 34, 38, 0.82); border-radius: 0 0 4px 4px; font: 13px/1.45 Georgia, serif; }
+body.at-chart #written { max-height: 24vh; }
+#written[hidden] { display: none; }
+#written h4 { margin: 8px 0 4px; font-size: 14px; color: var(--brass); }
+#written h4:first-child { margin-top: 0; }
+#written h5 { margin: 8px 0 2px; font-size: 13px; font-style: italic; font-weight: normal; color: var(--brass); }
+#written p { margin: 0 0 6px; }
+#written ul { margin: 0 0 6px; padding: 0; list-style: none; }
+#written .told, #written .warning { margin-left: 1.2em; font-size: 12px; font-style: italic; color: var(--dim); }
 #alerts .alert { margin: 0 0 8px; padding-left: 6px; border-left: 3px solid var(--dim); }
 #alerts .alert.urgent { border-left-color: #e0574a; }
 #alerts .alert p { margin: 0 0 4px; }

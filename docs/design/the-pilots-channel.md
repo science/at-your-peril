@@ -218,6 +218,18 @@ aground going out. What it found, and what was done (tests `test/orders/channel-
 - **Asked for and now answered:** the water on the bar, the way to the pool, where the jolly boat is, and the officers' own "have the sail off her".
 - **Left:** a question the first lieutenant has asked can be lost under another order, until "next" brings it back; and the offers of more sail on the way in are a nuisance on an approach against the clock.
 
+### The entry laid off, and what the user's game of 2026-12-26 found
+
+The user, playing: "the 'entry' location is marked on the chart, but I think that's something that should have to be worked out from markings on the chart". So:
+
+- **The entry is printed nowhere.** The captain rules a line from each mark, the other way about from the bearing the pilot gives, and marks where they cross (`src/orders/channel-entry.ts`, the intent `lay-off`). It is a place in the orders from then, in pencil.
+- **Marked wrong, the master says so and does not move it.** He gives what each mark would bear from there beside what the pilot gives. Within four degrees (ESTIMATE) he makes it the same. "Make for the entry" goes to where it was marked.
+- **"Ask the master for help"** gives the steps, with both ends of both lines named, as the user asked. "Lay off the entry for me" has him do it, for a player at the terminal, who has no rule.
+- **On the chart:** the rule names both its ends; it and the mark go to a crossing exactly; the Protractor gives the four angles (`tools/deck/src/protractor.ts`).
+- **He asked to put her about while she was in stays** by the captain's own order. The captain said "no", and thought that he had stopped the tack. He had not: it was a later "set a course" that took its place. The master asks nothing of the lead now while she is tacking or wearing.
+- **"Take in all sail" was not kept.** The master set the storm staysails some minutes later, in every level, because his table has no plan of no sail. In the pool she then sheered about her anchor all the evening, and the sweeps could not hold her head. Found by moving the entry half a metre, which turned the demo's evening
+  from out to aground. After the mend, over eight small changes to where she came in: her head held eight times of eight, and out under the sweeps eight of eight. With topsails set in the pool, against the master's word, four of eight went aground.
+
 PC1 to PC4 make a game that can be played in the terminal. PC5 is what makes it the captain's own. The user is asked to play after PC5, and again after PC8.
 
 ## Not verified

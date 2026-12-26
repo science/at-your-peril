@@ -11,6 +11,8 @@ import { compassName, halfPointName } from "../../../src/core/angles.ts";
 import type { ChartSheet } from "../../../src/present/chart-frame.ts";
 
 export interface LatLon { lat: number; lon: number }
+/** The tools above the chart. */
+export type ChartTool = "move" | "rule" | "rule-ship" | "protractor" | "eraser" | "fix" | "mark";
 /** Miles east and north of the sheet's middle. */
 export interface En { e: number; n: number }
 /** What the canvas shows: the point at its middle (miles from the sheet's middle) and its scale. */
@@ -36,11 +38,13 @@ export function rosePanel(c: { heading?: number; log?: { kn: number; drift?: tru
  * tool and does no tool's work; the left does the tool's (erase, fix, either rule, or the rule with shift), and pans under
  * Move. A right press let go where it was pressed is a click (`isClick`): it rubs out the line lit under it (T228).
  */
-export function pressAction(button: number, tool: "move" | "rule" | "rule-ship" | "eraser" | "fix", shift: boolean): "pan" | "erase" | "fix" | "rule" | "rule-ship" | "none" {
+export function pressAction(button: number, tool: ChartTool, shift: boolean): "pan" | "erase" | "fix" | "rule" | "rule-ship" | "angle" | "mark" | "none" {
   if (button === 1 || button === 2) return "pan";
   if (button !== 0) return "none";
   if (tool === "eraser") return "erase";
   if (tool === "fix") return "fix";
+  if (tool === "mark") return "mark";
+  if (tool === "protractor" && !shift) return "angle";
   if (tool === "rule-ship" && !shift) return "rule-ship";
   return tool === "rule" || shift ? "rule" : "pan";
 }
@@ -301,12 +305,17 @@ export function foldTimes<P extends { id: string; t: number; when: string; px: n
  * 48°41.5'N 2°28.3'W". The page draws at the truth and the printed lines are the sheet's error (`graticule`) off it,
  * so the figures read are the truth plus that; the master plots them back by the same lines (chartToTrue).
  */
-export function positionOrder(at: LatLon, graticule: { dLat: number; dLon: number }): string {
-  const dm = (deg: number, pos: string, neg: string) => {
-    const tenths = Math.round(Math.abs(deg) * 600), d = Math.floor(tenths / 600), m = (tenths % 600) / 10;
-    return `${d}°${m.toFixed(1)}'${deg < 0 ? neg : pos}`;
+export function positionOrder(at: LatLon, graticule: { dLat: number; dLon: number }): string { return `our position is ${read(at, graticule, 1)}`; }
+
+/** A point he marks where two lines cross: to the hundredth of a minute (some ten metres), as it is a place he has worked out. */
+export function positionWords(at: LatLon, graticule: { dLat: number; dLon: number }): string { return read(at, graticule, 2); }
+
+function read(at: LatLon, graticule: { dLat: number; dLon: number }, places: 1 | 2): string {
+  const parts = 10 ** places, dm = (deg: number, pos: string, neg: string) => {
+    const n = Math.round(Math.abs(deg) * 60 * parts), d = Math.floor(n / (60 * parts)), m = (n % (60 * parts)) / parts;
+    return `${d}°${m.toFixed(places)}'${deg < 0 ? neg : pos}`;
   };
-  return `our position is ${dm(at.lat + graticule.dLat, "N", "S")} ${dm(at.lon + graticule.dLon, "E", "W")}`;
+  return `${dm(at.lat + graticule.dLat, "N", "S")} ${dm(at.lon + graticule.dLon, "E", "W")}`;
 }
 
 export function castFigure(fathoms: number | null): string {
@@ -363,6 +372,20 @@ export function distanceWords(miles: number): string {
 /** The rule's readout, in points and in degrees: "NE by E, 056°, 1.2 miles". A pilot's bearing is ruled to the half point, and compared with one read in degrees. */
 export function readout(leg: Leg): string {
   return `${halfPointName(leg.bearing)}, ${String(Math.round(leg.bearing) % 360).padStart(3, "0")}°, ${distanceWords(leg.miles)}`;
+}
+
+const bearingWords = (deg: number) => `${halfPointName(deg)}, ${String(Math.round(deg) % 360).padStart(3, "0")}°`;
+
+/**
+ * A ruled line named at both its ends, each by the way it lies from the other (the user's UAT, 2026-12-26: "show both ends of the line
+ * while drawing"): ruled from a tree to the north-east, the tree's end reads SW, which is what the tree bears from anywhere along it.
+ */
+export function endWords(bearing: number): { from: string; to: string } { return { from: bearingWords((bearing + 180) % 360), to: bearingWords(bearing) }; }
+
+/** The readout beside the pointer while he rules between two points: the way out, and the way back, or what the mark he began on bears from here. */
+export function ruleWords(leg: Leg, fromMark: string | null): string[] {
+  const back = endWords(leg.bearing).from;
+  return [readout(leg), fromMark ? `From here ${fromMark} bears ${back}` : `Back: ${back}`];
 }
 
 /** The order a leg from her plotted position stands for: a mark to make for, or a course and distance. */

@@ -135,6 +135,8 @@ export function contextFor(world: World): ParseContext {
     const seaward = world.shorePlaces?.find((s) => s.id === p.id)?.seaward;
     marks.push({ id: p.id, name: p.name, aliases: [], place: true, ...(seaward !== undefined ? { seaward } : {}) });
   }
+  // The pilot's entry is named in his directions before it is on any chart (channel-entry.ts).
+  if (world.channel && !marks.some((m) => m.id === "entry")) marks.push({ id: "entry", name: "the entry", aliases: [], place: true });
   const quarry = ex?.kind === "board" && !ex.result && !ex.progress.taken && marks.some((m) => m.id === ex.boarding.vessel) ? ex.boarding.vessel : undefined;
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
   if (world.service) ctx.service = world.service.how ?? "land";

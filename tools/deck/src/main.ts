@@ -7,6 +7,8 @@
 import * as THREE from "three";
 import type { PovFrame, SeenThing, Ghost } from "../../../src/present/captain-frame.ts";
 import type { ShipShape } from "../../../src/ship/shape.ts";
+import type { ChartTool } from "./chart.ts";
+import { ordersPage } from "./orders-panel.ts";
 import { createFeed } from "./feed.ts";
 import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel, wheelPlace } from "./ship3d.ts";
@@ -349,7 +351,7 @@ function connect(): void {
       if (no) ladderNo = { words: no, until: performance.now() + LADDER_NO_MS };
     }
     else if (msg.type === "alerts") { alerts = msg.alerts as Alert[]; showAlerts(); }
-    else if (msg.type === "chart") chartPage.set(msg.chart as ChartFrame);
+    else if (msg.type === "chart") { chartPage.set(msg.chart as ChartFrame); showOrders(); }
     else if (msg.type === "chart-coast") { chartPage.setCoast(msg.coast as ChartCoast); chartedCoast = msg.coast as ChartCoast; chartedKey = ""; }
     else if (msg.type === "land") landView.set(msg.land as LandSheet);
     else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; clearWorld(); chartPage.setCoast(null); landView.set(null); chartedCoast = null; chartedKey = ""; }
@@ -379,7 +381,7 @@ function addWords(lines: string[], kinds?: string[]): void {
     box.appendChild(p);
   });
   while (box.childElementCount > 500) box.firstElementChild!.remove();
-  $("log").hidden = box.childElementCount === 0;
+  $("log").hidden = box.childElementCount === 0 && !chartPage.chart?.written;
   showWords();
 }
 
@@ -397,7 +399,8 @@ function setWordsFilter(f: WordsFilter): void {
 function showWords(): void {
   const box = $("words"), ps = [...box.querySelectorAll("p")];
   // The Alerts filter (T145): the open alerts in the log's place.
-  box.hidden = wordsFilter === "alerts";
+  box.hidden = wordsFilter === "alerts" || wordsFilter === "orders";
+  $("written").hidden = wordsFilter !== "orders";
   $("alerts").hidden = wordsFilter !== "alerts";
   const shown = ps.map((p) => shownIn(wordsFilter, p.dataset.kind));
   if (!panel.collapsed) ps.forEach((p, i) => { p.hidden = !shown[i]; });
@@ -406,6 +409,16 @@ function showWords(): void {
     ps.forEach((p, i) => { p.hidden = !keep.has(i); });
   }
   box.scrollTop = box.scrollHeight;
+}
+/** The Orders tab (the user's UAT, 2026-12-26): what is asked of him just now, and his written orders whole; made again only when they change, and he is left at the place where he was reading. */
+let ordersShown = "";
+function showOrders(): void {
+  const c = chartPage.chart, says = JSON.stringify([c?.orders ?? null, c?.written ?? null]);
+  if (says === ordersShown) return;
+  ordersShown = says;
+  const box = $("written"), top = box.scrollTop;
+  box.replaceChildren(...ordersPage(c));
+  box.scrollTop = top;
 }
 /** What is open and wants the captain (T145), as the server last sent it. */
 let alerts: Alert[] = [];
@@ -1561,6 +1574,8 @@ function wireInput(): void {
   let drag: { x: number; y: number } | null = null;
   let pressed: { x: number; y: number; moved: number } | null = null;
   // The quick-order wheel: the right button held on the picture opens it where the pointer is.
+  // Put away for now (the user's UAT, 2026-12-26: "don't bring it back until I ask for it"): the right button does nothing on the picture.
+  const WHEEL_SHOWN = false as boolean;
   const wheelEl = $("wheel");
   let wheel: { x: number; y: number; on: number | null } | null = null;
   const drawWheel = () => {
@@ -1580,6 +1595,7 @@ function wireInput(): void {
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   canvas.addEventListener("pointerdown", (e) => {
     sound.start();
+    if (e.button === 2 && !WHEEL_SHOWN) return;
     if (e.button === 2) {
       wheel = { x: e.clientX, y: e.clientY, on: null };
       canvas.setPointerCapture(e.pointerId);
@@ -2006,8 +2022,10 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   /** Whether the moon is drawn now, and the sails' glow (night.ts). */
   get night() { return { moon: moonUp, glow: glowNow }; },
   get chartDraws() { return chartPage.draws; },
-  chartTool: (t: "move" | "rule" | "rule-ship" | "eraser") => chartPage.setTool(t),
+  chartTool: (t: ChartTool) => chartPage.setTool(t),
   chartScreen: (id: string) => chartPage.screenOf(id),
+  chartAt: (at: { lat: number; lon: number }) => chartPage.screenAt(at),
+  chartAngles: () => chartPage.measured(),
   get chartLegs() { return chartPage.legs.length; },
   words: () => [...words],
   /** Where each of her people stands now (body x, y), and how long the captain's eye has rested. */

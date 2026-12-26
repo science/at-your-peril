@@ -102,15 +102,14 @@ export const WORDS_FILTERS = [
 ] as const;
 export type WordsFilter = (typeof WORDS_FILTERS)[number]["id"];
 
-/** Whether a line of this kind shows under this filter: "orders" is the captain's orders and the answers to them. */
+/** Whether a line of this kind shows under this filter: "captain" is what he has said and the answers to it; under "orders" are his written orders, in the lines' place (orders-panel.ts). */
 export function shownIn(filter: WordsFilter, kind: string | undefined): boolean {
   switch (filter) {
     case "all": return true;
-    case "orders": return kind === "captain" || kind === "officer-reply" || kind === "ship-reply";
-    case "captain": return kind === "captain";
+    case "captain": return kind === "captain" || kind === "officer-reply" || kind === "ship-reply";
     case "officers": return kind === "officer" || kind === "officer-reply";
     case "ship": return kind === "ship" || kind === "ship-reply";
-    case "alerts": return false;
+    case "orders": case "alerts": return false;
   }
 }
 

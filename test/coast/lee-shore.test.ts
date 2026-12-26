@@ -89,7 +89,7 @@ describe("a lee shore: the master's anchor, let go in time (T100)", () => {
 
   it("making for a place in the orders, he says how far off it the anchor leaves her, and the boats' pull (the coordinator's default 7, 2026-12-19)", () => {
     const w = offTheShore({ set: 1.5 }), v = w.ships[0]!;
-    w.levelOrders = { id: "test", from: "the admiral", lines: [], places: [{ id: "cove", name: "the cove", x: v.ship.x, y: v.ship.y + 7000 }] };
+    w.levelOrders = { id: "test", from: "the admiral", lines: [], heads: [], places: [{ id: "cove", name: "the cove", x: v.ship.x, y: v.ship.y + 7000 }] };
     issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
     const { q } = untilLeeShore(w, 1800);
     expect(q).toBeDefined();
