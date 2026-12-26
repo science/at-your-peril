@@ -1,0 +1,97 @@
+/**
+ * The pilot's words (T219): Jean Renouf of Jersey, a free trader of fifty, plain and short. He says "Captain", as a man who is
+ * not of the ship, and never "sir"; the fact first, then what he would do, and leaves it there
+ * (docs/references/period-language.md, sections 1 to 3). Every line is invented.
+ */
+import { compassWords } from "../core/angles.ts";
+import { aboutTimeWords } from "../core/clock.ts";
+import { byEye, rangeWords } from "../core/distance.ts";
+import { aboutWords, numberWords, withinWords } from "../core/words.ts";
+import { orderedDistanceWords } from "../orders/bearing-words.ts";
+import type { FindingKind } from "../orders/findings.ts";
+import type { OrderSpec } from "../orders/types.ts";
+import type { PilotNow } from "../orders/pilot-counsel.ts";
+import { fathomWords } from "../orders/lead.ts";
+import { rateWords, setTowards } from "../orders/tide-set.ts";
+
+type Facts = Record<string, string>;
+const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const away = (f: Facts) => `${rangeWords(byEye(Number(f.nm)))} ${compassWords(Number(f.bearing))} of us`;
+
+/** "a hundred", "a hundred and forty": past what `numberWords` says in words. */
+const hundreds = (n: number): string => (n < 100 ? numberWords(n) : `${n < 200 ? "a" : numberWords(Math.floor(n / 100))} hundred${n % 100 ? ` and ${numberWords(n % 100)}` : ""}`);
+
+/** What he would have done about a danger, put to the captain. */
+function hisAsk(p: OrderSpec | null | undefined, f: Facts): string {
+  if (!p) return "";
+  if (p.kind === "steer" && f.alter) return ` I'd come ${f.alter}. Shall we?`;
+  if (p.kind === "steer") return ` I'd steer ${compassWords(p.heading)}. Shall we?`;
+  if (p.kind === "heave-to") return " I'd heave her to. Shall we?";
+  if (p.kind === "under-way") return " I'd fill and stand off. Shall we?";
+  return " Shall we see to it?";
+}
+
+/** A finding as he says it: his own kinds, and those of the master's he speaks for (`PILOTS_MATTERS`). */
+export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | null): string {
+  switch (kind) {
+    case "shoal-water": {
+      const fm = Number(f.fathoms), water = fm <= 0 ? "it dries" : `no more than ${fathomWords(fm).toLowerCase()}`;
+      return `${f.known ? `That's ${f.known} ahead` : "Shoal water ahead"}, Captain: ${water}, and ${rangeWords(Number(f.metres) / 1852)} off.${hisAsk(proposal, f)}`;
+    }
+    case "setting-down":
+      return `She's setting down on ${f.ground === "land" ? "the land" : "the shoal"}, Captain, and she'll be on it in ${aboutWords(Number(f.seconds))}.${hisAsk(proposal, f)}`;
+    case "losing-water":
+      return `This water won't stay for you, Captain: she'll sit down here in ${aboutWords(Number(f.seconds))}.`;
+    case "pilot-chart": {
+      if (f.cove === "yes") return `I've pencilled your chart, Captain: the ledge off the west point${f.mended === "yes" ? ", which runs farther than he drew it" : ""}; the rock to the east, that covers at half tide; how far the beach dries; and the clear water up the middle.`;
+      const put = Number(f.put), gone = Number(f.gone), rocks = (n: number) => `${numberWords(n)} rock${n === 1 ? "" : "s"}`;
+      return `I've pencilled your chart, Captain: ${[put ? `${rocks(put)} put where ${put === 1 ? "it is" : "they are"}` : "", gone ? `${rocks(gone)} rubbed out that ${gone === 1 ? "is" : "are"} not there` : ""].filter(Boolean).join(", and ")}.`;
+    }
+    case "pilots-ground": {
+      const water = Number(f.fathoms) <= 0 ? (f.covered === "yes" ? "It's covered now, and you'll not see it" : "It shows now") : `There's ${fathomWords(Number(f.fathoms)).toLowerCase()} on it at low water, and nothing to see`;
+      return `${upper(f.name!)} is ${away(f)}, Captain, or near it. ${water}. I'd give it room.`;
+    }
+    case "set-off-course": {
+      const set = `The tide sets ${setTowards(Number(f.toward))} here, Captain, ${rateWords(Number(f.kn))}`;
+      const good = `steering ${compassWords(Number(f.course))} she'll go ${compassWords(Number(f.good))}`;
+      return `${set}: ${good}. ${f.steer ? `Steer ${compassWords(Number(f.steer))}, if you want to go ${compassWords(Number(f.course))}.` : "She can't lie high enough to stem it."}`;
+    }
+    case "tide-against":
+      if (f.sand) return `It's near the top of the tide, Captain. By ${aboutTimeWords(Number(f.by))} there'll be ${hundreds(Number(f.sand))} fathoms of wet sand ${f.off === "yes" ? "between them and the boat" : "to carry them over"}. I'd ${f.off === "yes" ? "have them off" : "put them in"} before the most of it goes.`;
+      return `The tide turns against you in ${aboutWords(Number(f.seconds))}, Captain, and then it sets ${setTowards(Number(f.toward))}, ${rateWords(Number(f.kn))}. You're ${aboutWords(Number(f.pull))} from ${f.place} as she goes: more sail, or anchor and wait for the next.`;
+    default: return "";
+  }
+}
+
+/** How the tide sets and till when, as he has it. */
+export function pilotTideWords(n: PilotNow): string {
+  if (n.set.kn < 0.25) return "There's no tide to speak of here now.";
+  return `The tide sets ${setTowards(n.set.toward)}, ${rateWords(n.set.kn)}${n.set.turns !== undefined ? `, till ${aboutTimeWords(n.set.turns)}` : ""}.`;
+}
+
+/** Hove to in a stream that carries her (tide-set.ts, `SetHoveTo`), or beating against one and gaining nothing (`SetStemsUs`). */
+export function pilotSetWords(type: "SetHoveTo" | "SetStemsUs", d: Record<string, unknown>, turnsAt?: number): string {
+  if (type === "SetHoveTo") return `She'll not lie here, Captain: the tide will take her ${orderedDistanceWords(Number(d.kn))} ${setTowards(Number(d.toward))} in the hour.`;
+  const wait = turnsAt === undefined ? "anchor, and wait for it to turn" : `anchor, and wait for it to turn, ${aboutTimeWords(turnsAt)}`;
+  return `You're gaining nothing against this tide, Captain. ${d.more ? `More sail, or ${wait}.` : `I'd ${wait}.`}`;
+}
+
+/** "What does the pilot say?": the place, the tide, the ground about her, in that order. */
+export function pilotNowWords(n: PilotNow): string {
+  const said: string[] = [];
+  const near = (p: { bearing: number; nm: number }) => `${rangeWords(byEye(p.nm))} ${compassWords(p.bearing)} of us`;
+  if (n.place) said.push(`${upper(n.place.name)}'s ${near(n.place)}, Captain. I'd not swear to it within ${withinWords(n.doubt)}.`);
+  else said.push(`I'd not swear to where she is within ${withinWords(n.doubt)}, Captain.`);
+  said.push(pilotTideWords(n));
+  if (n.ground) said.push(`Mind ${n.ground.name}: ${near(n.ground)}.`);
+  return said.join(" ");
+}
+
+/** The land or a rock made out in the dark, or one mark by day, and her place by it. */
+export function pilotFixWords(d: Record<string, unknown>): string {
+  const how = d.how === "breaks" ? "I can hear the sea on it" : d.how === "dark" ? "against the sky" : "plain enough", marks = d.marks as string[];
+  const dx = Number(d.dx ?? 0), dy = Number(d.dy ?? 0), nm = Math.hypot(dx, dy) / 1852;
+  const moved = nm > 0 ? ` That puts us ${rangeWords(nm)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} of where your master had her.` : "";
+  if (marks.length > 1) return `That's ${marks[0]}, Captain, against the sky, and that's ${marks[1]}. I'd put us within ${withinWords(Number(d.doubt))} by the two.${moved}`;
+  return `That's ${marks[0]}, Captain, ${how}, bearing ${compassWords(Number(d.bearing))}: ${rangeWords(byEye(Number(d.nm)))} off, or near it.${moved}`;
+}

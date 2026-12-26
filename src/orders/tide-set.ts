@@ -28,6 +28,7 @@ import { reckonedOf, setLearned, shiftReckoned } from "./dead-reckoning.ts";
 import { LOOK_EVERY } from "./land-watch.ts";
 import { recommendSail } from "./judgement.ts";
 import { orderedPlace } from "./level-orders.ts";
+import { pilotSet } from "./pilot-aboard.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type World } from "./world.ts";
 
@@ -89,12 +90,13 @@ const rad = (d: number) => (d * Math.PI) / 180;
 const toward = (c: Current) => norm360((Math.atan2(c.east, c.north) * 180) / Math.PI);
 const knots = (c: Current) => Math.hypot(c.east, c.north) / KNOT;
 
-/** Whether the master must find this coast's streams for himself. */
-export const findsTheSet = (world: World): boolean => !!world.coast?.streamsUncharted && !world.forecast;
+/** Whether the master must find this coast's streams for himself: not with a pilot aboard, who tells him of them. */
+export const findsTheSet = (world: World): boolean => !!world.coast?.streamsUncharted && !world.forecast && !world.pilot;
 
-/** The stream the master allows for where he reckons her: the directions', or the one he has found, by his tables. */
+/** The stream the master allows for where he reckons her: as the pilot has it, if one is aboard; else the directions', or the one he has found, by his tables. */
 export function setAllowed(world: World, t: number = world.t): Current {
   if (!world.coast) return { east: 0, north: 0 };
+  if (world.pilot) return pilotSet(world, reckonedOf(world), t);
   if (!world.coast.streamsUncharted) return streamByDirections(world, reckonedOf(world), t);
   const k = world.tideSet?.known;
   if (!k) return { east: 0, north: 0 };
@@ -138,6 +140,8 @@ function judged(world: World, true_: Current, by: Means): Current {
 
 /** After each step: he looks for a set by what stands still, allows for what he finds, and tells the captain of it once. */
 export function watchTheSet(world: World, dt: number): GameEvent[] {
+  // With a pilot aboard there is nothing to find; that she will not lie hove to in it, or gains nothing against it, he says himself.
+  if (world.pilot && dt > 0) { const w = (world.tideSet ??= {}); return [...hoveToInIt(world, w), ...gainsNothing(world, w)]; }
   if (!findsTheSet(world) || dt <= 0) return [];
   const w = (world.tideSet ??= {}), by = meansNow(world), said = [...hoveToInIt(world, w), ...gainsNothing(world, w)];
   if (!by) { delete w.look; return said; }
@@ -159,11 +163,14 @@ export function watchTheSet(world: World, dt: number): GameEvent[] {
   return [...said, ...told(world, w, found, by)];
 }
 
+/** Somebody aboard knows how it sets: the master, having found it, or the pilot. */
+const knowsIt = (world: World, w: SetWatch): boolean => !!w.known || !!world.pilot;
+
 /** Hove to by order in a stream he knows of that would carry her this far in the hour (kn), he says so, once a night. ESTIMATE. */
 const CARRIES_HER = 0.75;
 function hoveToInIt(world: World, w: SetWatch): GameEvent[] {
   const v = ours(world);
-  if (w.hoveTold || !w.known || !world.officers.hoveByOrder || v.crew.manoeuvre?.kind !== "heave-to" || v.crew.moored || v.comingTo) return [];
+  if (w.hoveTold || !knowsIt(world, w) || !(world.officers.hoveByOrder || world.pilot) || v.crew.manoeuvre?.kind !== "heave-to" || v.crew.moored || v.comingTo) return [];
   const a = setAllowed(world), kn = knots(a);
   if (kn < CARRIES_HER) return [];
   w.hoveTold = true;
@@ -177,7 +184,7 @@ const MENDED = 100;
 /** She beats to and fro and comes no nearer: he says so, once a night, and what would serve (the demo's night, seed 6: two hours of it, and not a word). */
 function gainsNothing(world: World, w: SetWatch): GameEvent[] {
   const v = ours(world), o = v.order, spec = o?.status === "active" ? o.spec : null, place = spec?.kind === "make-for" ? orderedPlace(world, spec.target) : null;
-  if (w.stemTold || !w.known || !place || v.crew.moored) { delete w.beat; return []; }
+  if (w.stemTold || !knowsIt(world, w) || !place || v.crew.moored) { delete w.beat; return []; }
   const r = reckonedOf(world), a = setAllowed(world), to = { x: place.x - r.x, y: place.y - r.y }, far = Math.hypot(to.x, to.y);
   const against = -(a.east * to.x + a.north * to.y) / Math.max(1, far) / KNOT > 0 && knots(a) >= CARRIES_HER;
   if (!against || w.beat?.order !== o!.id) { w.beat = { order: o!.id, least: far, at: world.t, last: far }; return []; }
@@ -218,7 +225,7 @@ export function layByReckoning(world: World): void {
     route.legs = route.legs.map((l) => (l.kind === "reach" ? { ...l, point: by(l.point), ...(l.from ? { from: by(l.from) } : {}) } : l));
     if (me.order!.end) me.order!.end = by(me.order!.end);
   }
-  if (w.known) me.crew.allowFor = setAllowed(world);
+  if (knowsIt(world, w)) me.crew.allowFor = setAllowed(world);
 }
 
 /** "about half a knot", "near a knot", "over a knot": a rate as he would say it, from the quarter knot. */

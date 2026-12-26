@@ -5,6 +5,8 @@
  * presentation cannot change what happens.
  */
 import { orderedDistanceWords } from "../orders/bearing-words.ts";
+import { PILOTS_MATTERS } from "../orders/findings.ts";
+import { pilotFixWords, pilotSetWords, pilotWords } from "./pilot-words.ts";
 import { rateWords, setTowards } from "../orders/tide-set.ts";
 import { masterTides } from "../orders/pilotage.ts";
 import { shotAwayWords, toQuartersWords, type SweepsOrder } from "../orders/sweeps.ts";
@@ -562,13 +564,16 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.by === "anchor") return `There's a stream running past us ${way}, sir, ${rate}.`;
       return `There's a stream setting us ${way}, sir, ${rate}.`;
     }
-    case "SetHoveTo": return `She'll not lie here hove to, sir: the stream will carry us ${orderedDistanceWords(Number(d.kn))} ${setTowards(Number(d.toward))} in the hour.`;
+    case "SetHoveTo": if (world.pilot) return pilotSetWords("SetHoveTo", d); return `She'll not lie here hove to, sir: the stream will carry us ${orderedDistanceWords(Number(d.kn))} ${setTowards(Number(d.toward))} in the hour.`;
     case "SetStemsUs": {
-      const his = masterTides(world), when = his ? `, about ${aboutTimeWords(his[d.turns as "high" | "low"])}` : "";
+      const his = masterTides(world);
+      if (world.pilot) return pilotSetWords("SetStemsUs", d, his?.[d.turns as "high" | "low"]);
+      const when = his ? `, about ${aboutTimeWords(his[d.turns as "high" | "low"])}` : "";
       const turn = `it should turn at ${d.turns} water${when}, or somewhat after.`;
       return `We gain nothing against this stream, sir, under this sail. ${d.more ? `She'd do better under more, or ${turn}` : turn.replace(/^i/, "I")}`;
     }
     case "FixedByLand": {
+      if (d.by === "pilot") return pilotFixWords(d);
       const [a, b] = d.marks as [string, string], dx = Number(d.dx ?? 0), dy = Number(d.dy ?? 0);
       return `I've ${a} and ${b} in plain sight, sir, and good bearings of both: I have her within ${withinWords(d.doubt as number)} now${dx || dy ? `, and I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart` : ""}.`;
     }
@@ -1139,6 +1144,7 @@ const ARRIVAL_CAST_S = 180;
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
+  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us",
   "shoal-water": "shoal water ahead", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
@@ -1419,6 +1425,8 @@ const STAYING_AGAINST: Record<string, string> = { way: ", with so little way on 
 
 export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: OrderSpec | null }, world: World): string {
   const f = q.facts, pos = f.pointOfSail as PointOfSail, proposed = f.proposed ?? "";
+  // With a pilot aboard his matters are said by him, in his own way (T219).
+  if (world.pilot && PILOTS_MATTERS.has(q.kind)) return pilotWords(q.kind, f, q.proposal);
   const [ask] = asks(q.proposal, f, roleOf(q.kind));
   const end = (said: string) => (ask ? `${said} ${ask}` : said);
   switch (q.kind) {
@@ -1468,6 +1476,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       if (small) return high ? `${who} is firing ${shot} high, into our rigging, sir.` : `${cap(shot)}, sir: ${she} is sweeping our deck.`;
       return `${who} is firing ${shot} ${high ? "at our rigging" : "at our hull"}, sir.`;
     }
+    case "pilot-chart": case "pilots-ground": case "set-off-course": case "tide-against": return pilotWords(q.kind, f);
     case "losing-water":
       return `We'll lose the water here before long, sir: on this falling tide she'll take the ground in ${aboutWords(Number(f.seconds))}.`;
     case "standing-into-danger":

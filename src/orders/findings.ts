@@ -16,7 +16,7 @@ import type { Seen } from "./officers.ts";
 
 /** Danger: a forecast contact. Objective: a threat to what the captain wants. */
 export type Nature = "danger" | "harm" | "objective" | "strain" | "opportunity";
-export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant" | "signal-midshipman" | "lookout";
+export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant" | "signal-midshipman" | "lookout" | "pilot";
 /** What a kind is about: the kinds about one thing are seen by the same checks and treated alike. */
 export type About = "sail" | "canvas" | "course" | "board" | "quarters" | "signals" | "handling" | "boats" | "convoy" | "pilotage";
 
@@ -265,9 +265,21 @@ export const FINDINGS = {
   // Losing ground on a lee shore (T100): with room to veer, he offers to bring her to an anchor; too close in for it
   // (a level worse, so said after a no), he says letting go won't hold her and clawing off is the only course.
   "lee-shore": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
+  // The pilot's, with one aboard (T219; pilot-counsel.ts), each said once: that he has pencilled the chart, the ground he
+  // knows that she draws near, the stream taking her off her course, and the tide about to turn against what she is doing.
+  "pilot-chart": { role: "pilot", nature: "opportunity", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  "pilots-ground": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  "set-off-course": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  "tide-against": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
 } as const satisfies Record<string, FindingSpec>;
 
 export type FindingKind = keyof typeof FINDINGS;
+
+/**
+ * The master's matters that a pilot aboard speaks of in his place (T219): the ground she stands or drives into, and the tide
+ * leaving her. The lead, the reckoning and the anchor stay the master's.
+ */
+export const PILOTS_MATTERS: ReadonlySet<FindingKind> = new Set<FindingKind>(["shoal-water", "setting-down", "losing-water"]);
 
 /** A kind's entry. */
 export function specOf(kind: FindingKind): FindingSpec {

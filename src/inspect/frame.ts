@@ -151,7 +151,7 @@ export interface Frame {
    * truth: where he reckons she is (m), and his last fix by cross bearings. Absent before the world
    * has stepped.
    */
-  reckoned?: { x: number; y: number; fix: { t: number; x: number; y: number; marks: [string, string] } | null };
+  reckoned?: { x: number; y: number; fix: { t: number; x: number; y: number; marks: string[] } | null };
   /**
    * The light of the sky (night-and-boats.md, model 10; NB9): its lux, a band for the page (day, twilight, moonlit
    * or dark), and the sun's and the moon's places, with how much of the moon is lit. Only in a level set on a real

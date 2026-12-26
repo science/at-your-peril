@@ -10,6 +10,7 @@
  * origin are sent, so the page cannot place anything the chart does not hold.
  */
 import { BOTTOM_LETTERS, type Bottom } from "../coast/coast.ts";
+import type { PilotNote } from "../coast/pilot-notes.ts";
 import { toLatLon, type LatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { POINT } from "../core/angles.ts";
@@ -61,6 +62,8 @@ export interface ChartFrame {
    * bottom at that depth. In the coast's latitude and longitude, where they were written: they do not move with the pencil.
    */
   notes?: { lat: number; lon: number; fathoms: number; deeper?: true; bottom: string | null; when: string }[];
+  /** What the pilot aboard has pencilled on it as his (T219; coast/pilot-notes.ts), at a point or along a line; none without him. */
+  pilot?: { id: string; kind: PilotNote["kind"]; words: string; at: LatLon[] }[];
   /** Her head by the tell-tale compass in the cabin, to the point (deg true): while he is below and not wounded (T153). */
   heading?: number;
   /** The log as the master last hove it (T153, the user's amendment: sung out, the cabin hears it): knots to a tenth, her drift if so; while he is below. */
@@ -154,6 +157,7 @@ export function chartFrame(world: World): ChartFrame {
     v: CHART_VERSION, sheet: sheetOf(points, world.coast ? COAST_MARGIN : MARGIN), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null },
     ...(casts.length ? { casts } : {}),
     ...notesOf(world),
+    ...pilotOf(world),
     ...(c.at === "below" && !world.wounded ? { heading: (Math.round(ours(world).ship.heading / POINT) * POINT) % 360 } : {}),
     ...(c.at === "below" && world.reckoned ? { log: { kn: world.reckoned.log.kn, ...(world.reckoned.log.drift ? { drift: true as const } : {}), when: clockTime(world.reckoned.log.t) } } : {}),
     ...(c.wind ? { wind: { from: c.wind.from, kn: c.wind.kn, force: c.wind.force, when: clockTime(c.wind.t) } } : {}),
@@ -166,6 +170,13 @@ export function chartFrame(world: World): ChartFrame {
 function withDirections(world: World): Pick<ChartFrame, "directions"> {
   const sets = world.coast ? directionsFor(world.coast.name) : [];
   return sets.length ? { directions: sets.map((d) => ({ title: d.title, source: sourceWords(d), text: readDirections(d) })) } : {};
+}
+
+/** The pilot's pencil on the chart, from the coast's origin. */
+function pilotOf(world: World): Pick<ChartFrame, "pilot"> {
+  const coast = world.coast, notes = world.pilot?.notes ?? [];
+  if (!coast || !notes.length) return {};
+  return { pilot: notes.map((n) => ({ id: n.id, kind: n.kind, words: n.words, at: n.at.map((p) => { const g = toLatLon(coast.origin, p); return { lat: deg(g.lat), lon: deg(g.lon) }; }) })) };
 }
 
 /** The captain's own soundings on the chart, from the coast's origin: none where nothing has been written. */

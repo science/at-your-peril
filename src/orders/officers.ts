@@ -75,6 +75,7 @@ import type { GunSide, ShotKind } from "../ship/guns.ts";
 import { streamAt } from "../coast/streams.ts";
 import { anchorChecks, lyingFast } from "./anchor-watch.ts";
 import { pilotageChecks, standingInUnsure } from "./pilotage.ts";
+import { pilotChecks } from "./pilot-counsel.ts";
 import { enemyFireChecks } from "./enemy-fire.ts";
 
 /** The kinds of finding, who speaks of each and what is at stake in it: one table, findings.ts. */
@@ -418,7 +419,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
   const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world), ...surfChecks(world), ...lightsChecks(world),
-    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...pilotageChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
+    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -503,12 +504,13 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
 /**
  * The captain asks the master what he would advise (under-way.md, U6). The question already put to
  * the captain stands, whoever put it; otherwise the master's own matter that matters most, asked now
- * without waiting out its grace, as though it had come due; otherwise null: he has nothing to advise.
+ * without waiting out its grace, as though it had come due; otherwise null: he has nothing to advise. (A pilot aboard, his
+ * matters are among them, and he answers for them.)
  */
 export function adviseCaptain(world: World): Inquiry | null {
   const o = world.officers, t = world.t;
   if (o.inquiry) return o.inquiry;
-  const f = o.findings.filter((x) => x.role === "master" && x.proposal).sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature])[0];
+  const f = o.findings.filter((x) => (x.role === "master" || x.role === "pilot") && x.proposal).sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature])[0];
   if (!f?.proposal) return null;
   const matter = matterOf(f), before = o.memory[matter];
   o.memory[matter] = { kind: f.kind, nature: f.nature, raises: (before?.raises ?? 0) + 1, at: t, level: f.level ?? 0, goneSince: null };

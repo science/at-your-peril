@@ -38,6 +38,7 @@ const LINE_FATHOMS = 20;
 import { clockWithSeconds } from "../core/clock.ts";
 import { springsRiseOf } from "../coast/streams.ts";
 import { findsTheSet, setAllowed } from "./tide-set.ts";
+import { JUDGED, PILOT_KNOWS_IT, PILOT_SET_KN, rocksShowing } from "./pilot-aboard.ts";
 import { withinWords } from "../core/words.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type Vessel, type World } from "./world.ts";
@@ -84,8 +85,8 @@ export interface Fix {
   t: number;
   x: number;
   y: number;
-  /** The two charted marks the bearings were taken of. */
-  marks: [string, string];
+  /** The two charted marks the bearings were taken of; or the one a pilot judged her place by. */
+  marks: string[];
   /** What he allows at it (m): a cable, or more where the marks are far or their bearings cut fine. */
   doubt: number;
 }
@@ -174,7 +175,7 @@ export const FIX_DOUBT = NAUTICAL_MILE / 10;
 export function doubtOf(world: World): number {
   const d = world.reckoned?.doubt;
   if (!d) return 0;
-  return d.base + DOUBT_OF_RUN * d.run + DOUBT_SET_KN * KNOT * Math.max(0, world.t - d.t - (d.held ?? 0)) + strangeSet(world, Math.max(d.t, d.setFrom ?? d.t));
+  return d.base + DOUBT_OF_RUN * d.run + (world.pilot ? PILOT_SET_KN : DOUBT_SET_KN) * KNOT * Math.max(0, world.t - d.t - (d.held ?? 0)) + strangeSet(world, Math.max(d.t, d.setFrom ?? d.t));
 }
 
 /**
@@ -354,11 +355,13 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
       fixHer(world, fix);
       if (world.coast && was > FIX_TOLD && fix.doubt < was / 2) {
         const dx = fix.x - from.x, dy = fix.y - from.y;
-        events.push({ t: world.t, type: "FixedByLand", significance: 1, data: { marks: fix.marks.map((m) => pointName(world, m)), doubt: fix.doubt, ...(Math.hypot(dx, dy) > CABLE ? { dx, dy } : {}) } });
+        events.push({ t: world.t, type: "FixedByLand", significance: 1, data: { marks: fix.marks.map((m) => pointName(world, m)), doubt: fix.doubt, ...(Math.hypot(dx, dy) > CABLE ? { dx, dy } : {}), ...(world.pilot && lightsShow(lightNow(world)) ? { by: "pilot", how: "dark" } : {}) } });
       }
     } else if (world.coast) {
+      const his = world.pilot ? fixByPilot(world) : []; // a pilot judges how far off it is as well (T219)
+      events.push(...his);
       // One mark only, or two too nearly in line to cross: the nearest gives him a line to put her on (T226).
-      const near = pointsMadeOut(world).map((p) => ({ p, d: Math.hypot(p.x - s.x, p.y - s.y) })).sort((a, b) => a.d - b.d)[0];
+      const near = (his.length ? [] : pointsMadeOut(world)).map((p) => ({ p, d: Math.hypot(p.x - s.x, p.y - s.y) })).sort((a, b) => a.d - b.d)[0];
       const placed = near && placeByBearing(world, near.p, "mark");
       if (placed) events.push(placed);
     }
@@ -385,6 +388,25 @@ export function placeByBearing(world: World, mark: { id: string; x: number; y: n
   widenDoubt(world, moved);
   shiftReckoned(world, dx, dy);
   return { t: world.t, type: "PlacedByBearing", significance: 1, data: { how, mark: how === "light" ? mark.id : pointName(world, mark.id), bearing: (b + 360) % 360, dx, dy } };
+}
+
+/**
+ * One mark is enough for a man who knows it (T219): the nearest he makes out, borne by the compass, and how far off it lies
+ * judged by eye to `JUDGED` of it. Only when that betters what they had; said when it betters it by half, as the master's is.
+ */
+function fixByPilot(world: World): GameEvent[] {
+  const s = ours(world).ship, r = world.reckoned!, was = doubtOf(world);
+  const near = [...pointsMadeOut(world), ...rocksShowing(world)].map((p) => ({ p, d: Math.hypot(p.x - s.x, p.y - s.y) })).sort((a, b) => a.d - b.d)[0];
+  if (!near || near.d < 1) return [];
+  const { p, d } = near, range = d * (1 + JUDGED * outBy(world, `judged:${p.id}`));
+  const doubt = Math.max(FIX_DOUBT, (range * JUDGED) / (1 - JUDGED)); // what he judged short may be so much the farther
+  if (doubt >= was) return [];
+  const b = Math.round((Math.atan2(p.x - s.x, p.y - s.y) * 180) / Math.PI + BEARING_OUT * outBy(world, `bearing:${p.id}`)), a = (b * Math.PI) / 180;
+  const x = p.x - range * Math.sin(a), y = p.y - range * Math.cos(a), dx = x - r.x, dy = y - r.y;
+  fixHer(world, { t: world.t, x, y, marks: [p.id], doubt });
+  if (was <= FIX_TOLD || doubt >= was / 2) return [];
+  const how = "breaks" in p && p.breaks ? "breaks" : lightsShow(lightNow(world)) ? "dark" : "day";
+  return [{ t: world.t, type: "FixedByLand", significance: 1, data: { by: "pilot", how, marks: [pointName(world, p.id)], bearing: (b + 360) % 360, nm: range / NAUTICAL_MILE, doubt, ...(Math.hypot(dx, dy) > CABLE ? { dx, dy } : {}) } }];
 }
 
 /** His reckoning starts again from a fix: she is where it puts her, what he keeps in its frame moved with her, his doubt the fix's. */
@@ -432,13 +454,13 @@ export function takeFix(world: World): Fix | null {
 /**
  * The bay's charted points (places.ts) the deck makes out plainly now, by day only (T103): a headland's signal post, a
  * fort, a town's tower, each standing on its ground, made out at all by the one rule of sight (as the land watch's). At night a dark shore gives no bearing to
- * fix by.
+ * fix by; but to a pilot who has it by heart (T219) one near enough to be made out against the sky is itself.
  */
 function pointsMadeOut(world: World): { id: string; x: number; y: number }[] {
-  if (!world.coast || lightsShow(lightNow(world))) return [];
+  if (!world.coast || (!world.pilot && lightsShow(lightNow(world)))) return [];
   const me = ours(world), eye = { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") };
   // At a cove that is on no chart of towns and towers, the points of land that his orders name (T220), when near enough to be told.
-  if (world.coast.name !== BAY_OF_SAINT_BRIEUC) return coastPoints(world).filter((p) => Math.hypot(p.x - eye.x, p.y - eye.y) <= POINTS_TOLD && seeingFrom(world, eye, { ...p, height: Math.max(0, -depthAt(world, p)) + POINT_STANDS }).hull > 0);
+  if (world.coast.name !== BAY_OF_SAINT_BRIEUC) return coastPoints(world).filter((p) => Math.hypot(p.x - eye.x, p.y - eye.y) <= (world.pilot ? PILOT_KNOWS_IT : POINTS_TOLD) && seeingFrom(world, eye, { ...p, height: Math.max(0, -depthAt(world, p)) + POINT_STANDS }).hull > 0);
   return PLACES.map((p) => ({ id: p.id, ...placeAt(world, p.id) })).filter((p) =>
     seeingFrom(world, eye, { ...p, height: Math.max(0, -depthAt(world, p)) + POINT_STANDS }).hull > 0);
 }
@@ -446,7 +468,7 @@ function pointsMadeOut(world: World): { id: string; x: number; y: number }[] {
 /** The points of land among the places the level's orders name: "the west point", "the east point". */
 const coastPoints = (world: World) => (world.levelOrders?.places ?? []).filter((p) => p.id.endsWith("-point"));
 /** A charted point as it is named aloud. */
-const pointName = (world: World, id: string) => coastPoints(world).find((p) => p.id === id)?.name ?? PLACES.find((p) => p.id === id)?.name ?? world.objects.find((o) => o.id === id)?.name ?? id;
+export const pointName = (world: World, id: string) => coastPoints(world).find((p) => p.id === id)?.name ?? world.pilot?.notes.find((n) => n.id === id)?.name ?? PLACES.find((p) => p.id === id)?.name ?? world.objects.find((o) => o.id === id)?.name ?? id;
 
 /** Where the lines drawn back from two marks, each on the bearing it was seen at, meet. */
 function crossing(m1: { x: number; y: number }, b1: number, m2: { x: number; y: number }, b2: number): { x: number; y: number } {

@@ -67,7 +67,12 @@ export interface Coast {
   streamsUncharted?: true;
   /** The captain's chart of it, with the period's errors (period-chart.ts); none, the survey is his chart. */
   chart?: PeriodChart;
+  /** That chart as a pilot has pencilled it (pilot-notes.ts, T219), which the master then goes by; the print is `chart` still. */
+  pencilled?: Coast;
 }
+
+/** What the master goes by for the ground: the chart as a pilot has pencilled it, else the chart as printed, else the survey. */
+const paperOf = (coast: Coast): Coast => coast.pencilled ?? coast.chart ?? coast;
 
 /**
  * The tide over a coast: a standard port's harmonic constants, and the differences that make it the bay's.
@@ -146,6 +151,12 @@ interface Pt { x: number; y: number }
 /** A world position in the coast's own plane, where its cells, dangers and stream zones lie. */
 export function coastPoint(world: Coastal, pt: Pt): Pt {
   return world.coast ? inCoast(world, world.coast, pt) : pt;
+}
+
+/** A point of the coast's own plane, as a world position. */
+export function worldPoint(world: Coastal, p: Pt): Pt {
+  const a = world.origin, b = world.coast?.origin;
+  return !b || (a.lat === b.lat && a.lon === b.lon) ? { x: p.x, y: p.y } : fromLatLon(a, toLatLon(b, p));
 }
 
 /** A world position in the coast's own plane. */
@@ -296,7 +307,7 @@ export function chartedDepth(world: Coastal, pt: Pt): number {
 export function chartSays(world: Coastal, pt: Pt): number {
   const coast = world.coast;
   if (!coast) return Infinity;
-  const chart = coast.chart ?? coast, note = chartNoteAt(world, pt);
+  const chart = paperOf(coast), note = chartNoteAt(world, pt);
   if (!note) return depthOn(world, chart, pt);
   // His own cast stands for the water about it; a rock the chart marks there still stands.
   const p = inCoast(world, chart, pt);
@@ -305,7 +316,7 @@ export function chartSays(world: Coastal, pt: Pt): number {
 
 /** The rocks the captain's chart shows, in the coast's plane: the period chart's, or the survey's. */
 export function chartDangers(world: Coastal): readonly Danger[] {
-  return world.coast ? (world.coast.chart ?? world.coast).dangers : [];
+  return world.coast ? paperOf(world.coast).dangers : [];
 }
 
 /** A grid's depth below datum at a world position, its dangers within. */
@@ -344,14 +355,14 @@ export function bottomNotation(kinds: readonly Bottom[]): string | null {
 export function chartBottoms(world: Coastal, pt: Pt): Bottom[] {
   const coast = world.coast, noted = chartNoteAt(world, pt)?.bottom;
   if (noted) return [noted];
-  return coast ? bottomsAt({ ...world, coast: coast.chart ?? coast }, pt) : ["unknown"];
+  return coast ? bottomsAt({ ...world, coast: paperOf(coast) }, pt) : ["unknown"];
 }
 
 /** The kind of bottom the captain's chart marks at a world position: the period chart's, or the survey's. */
 export function chartBottom(world: Coastal, pt: Pt): Bottom {
   const coast = world.coast, noted = chartNoteAt(world, pt)?.bottom;
   if (noted) return noted;
-  return coast ? bottomOn(world, coast.chart ?? coast, pt) : "unknown";
+  return coast ? bottomOn(world, paperOf(coast), pt) : "unknown";
 }
 
 /** A grid's bottom at a world position: a danger's where one lies, else the cell's. */

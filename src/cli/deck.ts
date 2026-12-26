@@ -36,7 +36,7 @@ import { COURSE_MILES, DEFAULT_PORT, hailPrize, KEEP_MILES, signalPrizes, type P
 import { enforce } from "../orders/rulings.ts";
 import { GUN_CREWS, gunsLeftWords, partyOf } from "../orders/parties.ts";
 import { manPumps, pumpsWords, stopPumps, stopPumpsWords } from "../orders/water.ts";
-import { reckonedOf, doubtWords } from "../orders/dead-reckoning.ts";
+import { reckonedOf, doubtWords, pointName } from "../orders/dead-reckoning.ts";
 import { colours, NATION_NAMES, nationOf, showColours, type ColoursOrder, type Nation } from "../orders/colours.ts";
 import { abackNeeds, back, fillAll, SHIVER_GROUPS, shiver, spill, stop, type BackGroup, type ShiverGroup } from "../orders/deck.ts";
 import { noTimeToShorten } from "../orders/reckoning.ts";
@@ -84,7 +84,6 @@ import { oneSlip } from "../command/slips.ts";
 import { reachOf } from "../orders/tactics.ts";
 import { enemyOf } from "../orders/gun-reports.ts";
 import { anchorAnswer } from "./anchor-deck.ts";
-import { PLACES } from "../coast/places.ts";
 import { giveDiscretion } from "../orders/wounded.ts";
 import { orderRally } from "../orders/remedies.ts";
 import { orderDisguise, peopleBelow } from "../orders/disguise.ts";
@@ -230,10 +229,8 @@ function positionFigures(world: World): string {
   const at = reckonedOf(world), r = world.reckoned;
   const g = toLatLon(world.origin, at);
   const head = `By account, sir, ${formatLat(g.lat)}, ${formatLon(g.lon)}`;
-  // A buoy or mark boat by its name, a point of the land by its own (a fix by the land, T103).
-  const markName = (id: string) => world.objects.find((o) => o.id === id)?.name ?? PLACES.find((p) => p.id === id)?.name ?? id;
   const from = r?.fix
-    ? { x: r.fix.x, y: r.fix.y, words: `the fix at ${clockTime(r.fix.t)} by cross bearings on ${list(r.fix.marks.map(markName))}`, at: "at the fix" }
+    ? { x: r.fix.x, y: r.fix.y, words: `the fix at ${clockTime(r.fix.t)} by ${r.fix.marks.length > 1 ? "cross bearings on" : "the pilot's eye, on"} ${list(r.fix.marks.map((id) => pointName(world, id)))}`, at: "at the fix" }
     : r?.departure ? { x: r.departure.x, y: r.departure.y, words: `our departure at ${clockTime(r.departure.t)}`, at: "at our departure" } : null;
   if (!from) return `${head}, at our departure.`;
   const dx = at.x - from.x, dy = at.y - from.y, miles = Math.hypot(dx, dy) / NAUTICAL_MILE;

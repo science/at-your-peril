@@ -42,7 +42,7 @@ function takingOffToMake(world: World): Service | null {
 }
 
 /** The night's work with the boat still to be done, landing or taking off. */
-const toMake = (world: World): Service | null => landingToMake(world) ?? takingOffToMake(world);
+export const nightsWork = (world: World): Service | null => landingToMake(world) ?? takingOffToMake(world);
 
 /** From this force of wind an open boat may not pull back to the ship from the beach, nor be hoisted out whole (T218). ESTIMATE. */
 export const BOAT_BLOW = 6;
@@ -89,7 +89,7 @@ export function surfNow(world: World): { seen: GameEvent; rough: boolean; shut: 
 
 /** The master's word of the surf, once, as she closes the beach; and on a night the boat can be sent, the first lieutenant's. */
 export function watchSurf(world: World): GameEvent[] {
-  const sv = toMake(world);
+  const sv = nightsWork(world);
   if (!sv || sv.surfTold || !world.officers.enabled) return [];
   const how = surfKnown(world, sv);
   if (!how) return [];
@@ -101,7 +101,7 @@ export function watchSurf(world: World): GameEvent[] {
 
 /** The first lieutenant's question on a night too rough for the boat, until the captain has said to risk her. */
 export function surfChecks(world: World): Seen[] {
-  const sv = toMake(world);
+  const sv = nightsWork(world);
   if (!sv?.surfTold || !unanswered(world, sv)) return [];
   return [noticed("surf-counsel", { due: world.t, facts: counselFacts(world, sv), matter: MATTER, proposal: { kind: "risk-boat" } })];
 }
@@ -114,7 +114,7 @@ export function lightsChecks(world: World): Seen[] {
 
 /** Whether the officers have spoken of a surf too rough for the boat, and the captain has not said to risk her. */
 export function counselUnanswered(world: World): boolean {
-  const sv = toMake(world);
+  const sv = nightsWork(world);
   return !!sv?.surfTold && unanswered(world, sv);
 }
 

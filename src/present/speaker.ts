@@ -14,7 +14,7 @@ export type Speaker = OfficerRole | "deck-lieutenant" | "umpire" | "boatswain" |
 
 export const SPEAKER_NAMES: Record<Speaker, string> = {
   master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant",
-  "signal-midshipman": "Signal midshipman", lookout: "Lookout",
+  "signal-midshipman": "Signal midshipman", lookout: "Lookout", pilot: "Pilot",
   "deck-lieutenant": "Lieutenant of the main deck", umpire: "Umpire", boatswain: "Boatswain", carpenter: "Carpenter", surgeon: "Surgeon", sailmaker: "Sailmaker", leadsman: "Leadsman",
 };
 
@@ -77,7 +77,7 @@ export function attributed(line: string): boolean {
 export const answerTo = (who: Speaker): string => `Answer the ${SPEAKER_NAMES[who].toLowerCase()}`;
 
 /** Whether a line is such a call: it is the officer's, though it does not begin with his name. */
-export const answering = (line: string): boolean => NAMES.some((n) => line.startsWith(`Answer the ${n.toLowerCase()}: `)) || /^Answer Mr [^:]+: /.test(line);
+export const answering = (line: string): boolean => NAMES.some((n) => line.startsWith(`Answer the ${n.toLowerCase()}: `)) || /^Answer (?!the )[A-Z][^:]*: /.test(line);
 
 /**
  * A line as the captain reads it, with its speaker named (T49): the first time an officer of the cast speaks in
@@ -200,7 +200,9 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   if (e.type === "LostToSight") return "officer-of-the-watch";
   if (e.type === "CaptainCalled") return "officer-of-the-watch";
   if (e.type === "MasterStandsOff") return "master";
-  if (e.type === "ReckonedByLead" || e.type === "FixedByLand" || e.type === "PlacedByBearing" || e.type === "SetNoticed" || e.type === "SetHoveTo" || e.type === "SetStemsUs") return "master";
+  if (e.type === "ReckonedByLead" || e.type === "PlacedByBearing" || e.type === "SetNoticed") return "master";
+  if (e.type === "FixedByLand") return d.by === "pilot" ? "pilot" : "master";
+  if (e.type === "SetHoveTo" || e.type === "SetStemsUs") return world.pilot ? "pilot" : "master"; // how the stream sets is his to say (T219)
   if (e.type === "LandSighted") return d.by === "masthead" ? "lookout" : "officer-of-the-watch";
   // The sky: the light going and coming, the moon rising and setting in the dark (night-and-boats.md, model 3).
   if (e.type === "LightFailing" || e.type === "DayBreaking" || e.type === "MoonRose" || e.type === "MoonSet" || e.type === "ShoreLight") return "officer-of-the-watch";

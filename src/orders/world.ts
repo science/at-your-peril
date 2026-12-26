@@ -58,6 +58,7 @@ import { watchTheSky, type SkyWatch } from "./sky-watch.ts";
 import { watchLanterns, type Lantern } from "./lanterns.ts";
 import { watchTheLand, type LandWatch } from "./land-watch.ts";
 import { markSearched } from "./light-search.ts";
+import type { PilotAboard } from "./pilot-aboard.ts";
 import { layByReckoning, watchTheSet, type SetWatch } from "./tide-set.ts";
 import { watchLandings, teachNext, watchService, type Landing, type Service, type ShoreParty } from "./landing.ts";
 import { watchOverdue, wreckBoat } from "./boat-lost.ts";
@@ -236,6 +237,8 @@ export interface World {
   landWatch?: LandWatch;
   /** On a coast whose streams no directions give: what the master has found out of the set for himself (tide-set.ts, T224). */
   tideSet?: SetWatch;
+  /** A pilot for the coast, aboard (pilot-aboard.ts, T219); none, the master finds his own way in. */
+  pilot?: PilotAboard;
   /** Lanterns ashore showing a signal, and what our watch has made of each (lanterns.ts, night-and-boats.md, model 5). */
   lanterns?: Lantern[];
   /** Places on the shore where boats land people (beach.ts; night-and-boats.md, model 7; T85 adds its own). */
@@ -781,7 +784,8 @@ export function stepWorld(world: World): GameEvent[] {
   // The master's reckoning of her own position: the run by log and compass, and a fix at the turn of the glass.
   if (!world.forecast) keepReckoning(world, events, DT);
   // A stream no directions give, found out by what stands still, told, and allowed for in the reckoning and the course (T224).
-  if (!world.forecast && world.coast?.streamsUncharted) { events.push(...watchTheSet(world, DT)); layByReckoning(world); markSearched(world); }
+  if (!world.forecast && (world.coast?.streamsUncharted || world.pilot)) events.push(...watchTheSet(world, DT));
+  if (!world.forecast && world.coast?.streamsUncharted) { layByReckoning(world); markSearched(world); }
   // The chart: the master's glass, and the reports sent below while the captain is off the deck.
   if (!world.forecast) keepChart(world, events, DT);
   const started = events.filter((e) => e.type === "ContactStarted");
