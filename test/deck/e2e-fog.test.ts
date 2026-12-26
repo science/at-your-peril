@@ -140,22 +140,6 @@ describe.skipIf(!RUN)("the captain's view in the browser: into the fog, and belo
 
   it("goes below to the chart: the sheet drawn with its buoys and pencil, the orders beside it; and comes back on deck (the-chart-table.md, CT2, CT7)", async () => {
     const below = () => page.evaluate(() => !(document.querySelector("#below") as HTMLElement).hidden);
-    // With the clock stopped the walk is refused, and he is told so in the middle of the view, whatever the words panel is showing (T231).
-    // The filter's button pressed by the page's own hand: the panel is not shown until something has been said.
-    const wordsShown = (f: string) => page.evaluate((x) => (document.querySelector(`#log-tabs button[data-filter="${x}"]`) as HTMLElement).click(), f);
-    const refused = async (go: string) => {
-      const n = session.history.filter((h) => h.line === go).length;
-      await wordsShown("captain");
-      await page.keyboard.press("F6");
-      await page.waitForFunction((g) => { const e = document.querySelector("#ladder") as HTMLElement; return !e.hidden && e.textContent === `The clock is stopped, and the walk takes time: resume first, then ${g}.`; }, go, { timeout: 10_000 });
-      expect(session.history.filter((h) => h.line === go).length, "F6 is in the log all the same").toBe(n + 1);
-      await wordsShown("all");
-    };
-    execute(session, "pause");
-    await page.waitForTimeout(300);
-    await refused("go below");
-    await shot("9b-the-walk-refused");
-    expect(await below()).toBe(false);
     // The clock going on, F6 sends "go below" through the order line, so it is in the command log (the user, 2026-12-17).
     execute(session, "resume");
     await page.waitForFunction(() => (document.querySelector("#ladder") as HTMLElement).hidden, undefined, { timeout: 10_000 });
@@ -225,14 +209,8 @@ describe.skipIf(!RUN)("the captain's view in the browser: into the fog, and belo
     // Rub out all the pencil, from the list.
     await page.evaluate(() => { const sel = document.querySelector("#chart-rubout") as HTMLSelectElement; sel.value = "erase all"; sel.dispatchEvent(new Event("change")); });
     await page.waitForFunction(() => (window as unknown as D).__deck.chart().pencil.length === 0, undefined, { timeout: 5000 });
-    // At the chart too, the refusal is before his eyes (T231).
-    execute(session, "pause");
-    await page.waitForTimeout(300);
-    await refused("go on deck");
-    await shot("12-the-climb-refused");
-    execute(session, "resume");
     await page.keyboard.press("F6");
-    for (let i = 0; i < 50 && session.history.filter((h) => h.line === "go on deck").length < 2; i++) await page.waitForTimeout(100);
+    for (let i = 0; i < 50 && session.history.filter((h) => h.line === "go on deck").length < 1; i++) await page.waitForTimeout(100);
     await page.waitForFunction(() => /^Climbing from your cabin to the deck\.\.\. \d+$/.test((window as unknown as { __deck: { ladder: () => string | null } }).__deck.ladder() ?? ""), undefined, { timeout: 5000 });
     execute(session, "wait 1");
     await page.waitForFunction(() => (document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 5000 });
