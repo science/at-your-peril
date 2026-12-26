@@ -990,6 +990,8 @@ function readLanding(said: string): DeckIntent | null {
   if (sent) { boat = BOAT_WORDS[sent[1]!] ?? "first-cutter"; said = said.slice(sent[0].length); }
   const load = LOAD_BOAT.exec(said);
   if (load) return { kind: "land", boat: BOAT_WORDS[load[1]!] ?? "first-cutter" };
+  // Who commands her goes by the boat (`boatOfficerName`), and the answer names him.
+  said = said.replace(/,? (?:with |and )?(?:mr|mister|lieutenant) \S+ (?:to command|to go in her|in command|commanding)(?: her)?$/, "");
   const inBoat = LANDING_IN.exec(said);
   if (inBoat) { boat = BOAT_WORDS[inBoat[1]!] ?? "first-cutter"; said = said.slice(0, inBoat.index); }
   const loaded = inBoat ? LOAD_PARTY.exec(said) : null;

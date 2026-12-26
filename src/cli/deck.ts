@@ -1664,7 +1664,8 @@ const backBy = (due: number | undefined) => (due === undefined ? "" : `, and loo
  */
 function landAnswer(world: World, how: "land" | "take-off", named: string, partyWords?: string, placeWords?: string): string {
   // The cutter stove, the boat that can go (pickup seed 6, measured): the order need not name her.
-  const boatId = named === FIRST_CUTTER && ours(world).boats.boats[FIRST_CUTTER]?.stage === "stove" ? shoreBoat(world) : named;
+  // So too with another brought out and the cutter still aboard: the cutter is what the order means when it names none.
+  const boatId = named === FIRST_CUTTER ? shoreBoat(world) : named;
   const cls = ours(world).cls, name = boatName(cls, boatId), places = world.shorePlaces ?? [];
   if (!places.length) return how === "land" ? "There's nowhere here to land them, sir." : "There's nobody ashore here to take off, sir.";
   const party = partyFor(world, how, partyWords);

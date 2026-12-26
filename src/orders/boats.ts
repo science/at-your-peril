@@ -31,7 +31,8 @@ import { bodyToWorld } from "../ship/outline.ts";
 import { isSet } from "../ship/ship.ts";
 import type { ShipClass } from "../ship/types.ts";
 import type { GameEvent } from "./types.ts";
-// world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
+// world.ts and anchors.ts import this module too; each uses the other only inside functions, so the cycle is safe.
+import { tackleOf } from "./anchors.ts";
 import { addVessel, DT, ours, removeVessel, type Vessel, type World } from "./world.ts";
 
 /** The boat sent away in working up, by her id in the ship's class. */
@@ -96,15 +97,23 @@ export function boatVessel(world: World, id: string = FIRST_CUTTER): Vessel | nu
 /**
  * The boat for a night's work at the cove: the cutter, unless she is stove; then a sound boat in use, one afloat first
  * (pickup seed 6, measured: stove hoisting out with way on, the order and the reminders went on naming her).
+ * Another boat brought out while the cutter is still aboard is the one he means to use (a playtest, 2026-12-26: the launch).
  */
 export function shoreBoat(world: World): string {
   const boats = ours(world).boats.boats;
-  if (boats[FIRST_CUTTER]?.stage !== "stove") return FIRST_CUTTER;
+  if (boats[FIRST_CUTTER]?.stage !== "stove") return (aboard(boats[FIRST_CUTTER]) && boatBroughtOut(world)) || FIRST_CUTTER;
   const sound = Object.entries(boats).filter(([, b]) => b && b.vessel && b.stage !== "stove").map(([id, b]) => ({ id, afloat: b!.stage === "afloat" }));
   // The launch last: she is kept for laying out the anchors (anchoring.md, Decided here 23).
   const cls = ours(world).cls, heavy = (id: string) => !!cls.boats?.find((b) => b.id === id)?.heavy;
   const rank = (b: { id: string; afloat: boolean }) => (b.afloat ? 0 : 1) + (heavy(b.id) ? 2 : 0);
   return sound.sort((a, b) => rank(a) - rank(b))[0]?.id ?? FIRST_CUTTER;
+}
+
+/** A boat hoisting out, or on the boat rope, and not wanted for an anchor or to be towed; null if there is none. */
+function boatBroughtOut(world: World): string | null {
+  const me = ours(world), b = me.boats, id = b.work?.kind === "hoist-out" ? b.work.boat : me.boatRope?.vessel;
+  if (!id || b.boats[id]?.stage === "stove" || b.towOut === id || tackleOf(me).some((a) => a.work?.kind === "lay-out")) return null;
+  return id;
 }
 
 /** No boat in use is left that will swim: all of them stove (T187, 5). */
