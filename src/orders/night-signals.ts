@@ -40,6 +40,7 @@ export function counterfeit(world: World, o: { call?: Call; guns?: number; means
   if (call === "rocket" && n.rockets <= 0) return { ok: false, why: "no rockets" };
   if (call === "rocket") n.rockets--;
   n.sent++;
+  n.lastSent = world.t;
   const last = makeSignal(world, ours(world).id, call, guns ?? 0, call ? READY_CALL : READY_GUN);
   const means = o.means ?? (call && guns ? n.watch.learned[guns] : undefined);
   // A turn that the wind will not let them make: how near they can come to it.
@@ -55,6 +56,7 @@ export function addGuns(world: World, guns: number): SignalAnswer {
   const l = n.watch.slate.at(-1);
   if (!l || l.guns === 0 && !l.call || world.t - l.lastGun > SIGNAL_ENDS - READY_GUN) return { ok: false, why: "nothing to add to" };
   if (l.by === "admiral") n.sent++;
+  n.lastSent = world.t;
   const last = makeSignal(world, ours(world).id, undefined, guns, READY_GUN), sum = l.guns + guns, means = l.call ? meaningOf(n, sum) && n.watch.learned[sum] : undefined;
   return { ok: true, guns, seconds: last - world.t, rockets: n.rockets, added: l.by === "admiral" ? "his" : "ours", ...(means ? { means } : {}) };
 }

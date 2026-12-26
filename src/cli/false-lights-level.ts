@@ -106,8 +106,8 @@ export function falseLightsLevel(seed = 1): World {
   };
   world.aims = ["Draw off as many of their ships as you can before the moon rises", "Keep clear of the corvette"];
   // At quarters since dusk, the guns loaded with powder and no shot in them that matters: what they fire tonight is noise.
-  beatToQuarters(world, me);
-  me.quarters!.readyAt = NIGHT_START;
+  // The corvette is as ready as we are: she is there to look for us.
+  for (const v of [me, hunter]) { beatToQuarters(world, v); v.quarters!.readyAt = NIGHT_START; }
   me.quarters!.reported = true;
   me.quarters!.sailAsked = true; // no fight is meant, and the master has his orders about sail
   me.ship.roused = Object.fromEntries(sparesBelow(me.cls, me.ship, undefined).map((id) => [id, true])); // sent up at dusk

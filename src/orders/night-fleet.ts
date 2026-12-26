@@ -55,6 +55,8 @@ export interface NightFleet {
   watch: NightWatch;
   /** For the measure: how many signals of ours, and how near the corvette came when she hunted us (m). */
   sent: number;
+  /** When we last made one. */
+  lastSent?: number;
   corvetteNearest?: number;
   ended?: { t: number; why: "moon" | "taken" };
 }

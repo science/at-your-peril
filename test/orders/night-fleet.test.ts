@@ -11,6 +11,7 @@ import { describeEvent } from "../../src/present/text.ts";
 import { lightNow } from "../../src/orders/clarity.ts";
 import { bearingTo, rangeTo } from "../../src/core/relative.ts";
 import { norm180 } from "../../src/core/angles.ts";
+import { casualtiesOf } from "../../src/orders/damage.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 
 const opening = keptWorld(() => falseLightsLevel(1));
@@ -204,5 +205,22 @@ describe("the master's word and the captain's", () => {
     expect(me.u).toBeLessThan(2);
     issueOrder(w, { kind: "steer", heading: 80 });
     expect(w.nightFleet!.between).toBeUndefined();
+  });
+});
+
+describe("the Pelican beaten", () => {
+  const helpless = (w: World) => { const r = casualtiesOf(ours(w)); r.wheel = { tackles: Infinity, repaired: Infinity }; r.cut = (["fore", "main"] as const).map((group) => ({ group, until: Infinity })) as never; };
+  it("is not taken for want of her wheel and braces, but for lying so under the corvette's guns", () => {
+    const w = quiet(opening());
+    helpless(w);
+    run(w, 5);
+    expect(w.nightFleet!.ended).toBeUndefined();
+    const v = corvette(w)!, c = hunterOf(v)!;
+    v.nightHunter = c; c.phase = "fighting"; c.since = w.t; c.seenAt = w.t;
+    w.nightFleet!.watch.helpless = w.t - 299;
+    Object.assign(v.ship, { x: ours(w).ship.x + 200, y: ours(w).ship.y });
+    helpless(w);
+    const e = run(w, 5).find((x) => x.data?.what === "ended");
+    expect(describeEvent(e!, w)).toMatch(/She has the better of us, sir: the wheel is gone/);
   });
 });

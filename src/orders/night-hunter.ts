@@ -71,7 +71,7 @@ const LOOK_S = 10;
  * cables about once in half a minute, at four and a half once in two or three, at five and a half once in five; and, once they have her, twice as good. ESTIMATES.
  */
 const FINDS = 2.2, HOLDS = 5;
-/** She fights so long (s) and no longer where it takes her from her charge, or so long wherever it is; and leaves us alone so long after. ESTIMATES. */
+/** She fights so long (s) and no longer where it takes her from her charge, or so long wherever it is, if her enemy has made no signal for a good while; and leaves us alone so long after. ESTIMATES. */
 const FIGHTS = [600, 900] as const, LEAVES_US = 900;
 /** She allows him so much of the fleet's own way since he made it. ESTIMATE. */
 const HE_GOES = 0.6;
@@ -324,7 +324,7 @@ export function watchTheFight(world: World): void {
   if (v.rulings?.beaten) return;
   if (makesUsOut(world, v)) { c.seenAt = world.t; c.last = { x: ours(world).ship.x, y: ours(world).ship.y, heading: ours(world).ship.heading, t: world.t }; }
   const lost = world.t - (c.seenAt ?? 0) > LOST_S, fought = world.t - c.since;
-  const recalled = fought > FIGHTS[1] || (fought > FIGHTS[0] && rangeTo(v.ship, flagship(world).ship) > 1.2 * NAUTICAL_MILE);
+  const recalled = (fought > FIGHTS[1] && world.t - (world.nightFleet!.lastSent ?? -Infinity) > FIGHTS[0]) || (fought > FIGHTS[0] && rangeTo(v.ship, flagship(world).ship) > 1.2 * NAUTICAL_MILE);
   if (!lost && !recalled) return;
   ceaseFiring(world, v);
   delete v.nightHunter;

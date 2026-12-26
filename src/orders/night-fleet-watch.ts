@@ -46,6 +46,8 @@ export interface NightWatch {
   believers?: { n: number; t: number };
   hunter: { seen?: true; dark?: true; lost?: number; band?: number; t?: number; phase?: string };
   moon: number;
+  /** Since when she has lain unmanageable under the corvette's guns. */
+  helpless?: number;
 }
 
 /** They wait so long after the last gun to be sure there are no more (s): short of the time the French allow. */
@@ -187,7 +189,7 @@ function tellShown(world: World, tell: Tell): void {
     if (!v || !weSee(world, v)) continue;
     const l = w.slate.at(-1);
     if (s.why === "alarm") tell(2, "officer-of-the-watch", { what: "alarm", stop: true, name: v.ship.name, rel: relOf(world, v.ship), range: guessed(rangeTo(ours(world).ship, v.ship)) });
-    else if (s.why === "leaves-us" || s.why === "lost-us") tell(2, "officer-of-the-watch", { what: s.why, stop: true, rel: relOf(world, v.ship), range: guessed(rangeTo(ours(world).ship, v.ship)) });
+    else if (s.why === "leaves-us" || s.why === "lost-us") { w.hunter.band = BANDS.filter((b) => rangeTo(ours(world).ship, v.ship) < b).length; w.hunter.t = world.t; tell(2, "officer-of-the-watch", { what: s.why, stop: true, rel: relOf(world, v.ship), range: guessed(rangeTo(ours(world).ship, v.ship)) }); }
     else if (s.why === "cask") tell(2, "officer-of-the-watch", { what: "cask-found", stop: true, rel: relOf(world, v.ship), range: guessed(rangeTo(ours(world).ship, v.ship)) });
     else if (s.why === "answers") { if (l && !l.saw.lights.includes(s.id)) l.saw.lights.push(s.id); if (l && !l.first && (l.by === "ours" || l.added)) { l.first = true; tell(2, "signal-midshipman", { what: "answered", name: v.ship.name, rel: relOf(world, v.ship) }); } }
     else { if (l && !l.saw.asked.includes(s.id)) l.saw.asked.push(s.id); (w.asking ??= []).push({ t: world.t, id: s.id }); }
@@ -278,15 +280,26 @@ function watchCorvette(world: World, tell: Tell): void {
   } else if (band < (h.band ?? 0)) h.band = band;
 }
 
+/** The wheel and the braces gone, she is lost only if the corvette lies close and at her for so long (s), so near (m). ESTIMATES. */
+const HELPLESS_S = 300, HELPLESS_NEAR = 3 * CABLE;
+/** Whether the Pelican is beaten, and by what: her men, her guns, the water, or lying helpless under the corvette's guns. */
+function beatenBy(world: World): string | null {
+  const me = ours(world), w = world.nightFleet!.watch, why = (me.rulings && beatenWhy(me)) || null, v = corvette(world);
+  const under = why === "unmanageable" && !!v && hunterOf(v)?.phase === "fighting" && rangeTo(v.ship, me.ship) < HELPLESS_NEAR;
+  if (!under) { delete w.helpless; return why === "unmanageable" ? null : why; }
+  w.helpless ??= world.t;
+  return world.t - w.helpless >= HELPLESS_S ? why : null;
+}
+
 const MOON_WARNS = [1500, 480];
 
 function moonAndEnd(world: World, tell: Tell): void {
   const n = world.nightFleet!, w = n.watch, left = n.moonrise - world.t;
   while (w.moon < MOON_WARNS.length && left <= MOON_WARNS[w.moon]!) { const at = MOON_WARNS[w.moon]!; w.moon++; if (left > at - 30) tell(2, "master", { what: "moon-soon", stop: true, minutes: Math.round(at / 60) }); }
-  const me = ours(world), taken = me.rulings && beatenWhy(me);
+  const taken = beatenBy(world);
   if (!taken && left > 0) return;
   n.ended = { t: world.t, why: taken ? "taken" : "moon" };
-  tell(3, taken ? "first-lieutenant" : "first-lieutenant", { what: "ended", stop: true, ...tally(world), why: n.ended.why });
+  tell(3, taken ? "first-lieutenant" : "first-lieutenant", { what: "ended", stop: true, ...tally(world), why: n.ended.why, ...(taken ? { by: taken } : {}) });
 }
 
 /** What the captain is about at each moment (level-orders.ts): no reminder, for the reports are thick enough. */
