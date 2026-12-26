@@ -28,7 +28,7 @@ export interface Boat {
   /** Her heel to starboard, and her bow's rise (rad). */
   heel: number; heeling: number; pitch: number; pitching: number;
   /** Her height with the seas (m). */
-  up: number; rising: number;
+  up: number; rising: number; /** The water she lay on at the last step: its height under her (m) and its slope along her (rad). */ level: number | null; trim: number;
   /** Water in her (kg), and people besides her crew. */
   water: number; passengers: number;
   stroke: Stroke; ordered: Stroke; since: number;
@@ -61,7 +61,7 @@ const VANISHES = 0.92;
 
 export function launch(x: number, y: number, heading: number): Boat {
   return {
-    x, y, vx: 0, vy: 0, heading, turning: 0, heel: 0, heeling: 0, pitch: 0, pitching: 0, up: 0, rising: 0, water: 0, passengers: 4,
+    x, y, vx: 0, vy: 0, heading, turning: 0, heel: 0, heeling: 0, pitch: 0, pitching: 0, up: 0, rising: 0, level: null, trim: 0, water: 0, passengers: 4,
     stroke: "oars", ordered: "oars", since: 0, breath: 1, carried: 0, fastest: 0, aground: false, overEnd: 0, overSide: 0, over: null,
   };
 }
@@ -144,10 +144,14 @@ export function stepBoat(b: Boat, seas: Seas, d: Drive, dt: number): void {
   b.carried = has ? b.carried + dt : 0;
   b.fastest = Math.max(b.fastest, over);
 
-  // Up and down, and her pitch, a little behind the water; her heel, which trips over her own keel when the sea drives her sideways.
+  // Up and down, and her pitch: a light boat goes up with the water under her, for what checks her motion is the water, which is itself rising.
+  // Not so the front of a broken sea: it is half air, and is on her before it bears her up (ESTIMATE); her heel, which trips over her own keel when the sea drives her sideways.
   const level = (bow.s.up + mid.s.up + stern.s.up) / 3, trim = Math.atan2(bow.s.up - stern.s.up, 2 * ARM);
-  b.rising += (30 * (level - b.up) - 8 * b.rising) * dt; b.up += b.rising * dt;
-  b.pitching += (24 * (trim - b.pitch) - 7 * b.pitching) * dt; b.pitch += b.pitching * dt;
+  const bears = b.level === null ? 0 : Math.max(0, 1 - 4 * Math.max(bow.s.broken, mid.s.broken, stern.s.broken)) / dt, lifts = bears * (level - (b.level ?? level)), tips = bears * (trim - b.trim);
+  if (b.level === null) { b.up = level; b.pitch = trim; }
+  b.level = level; b.trim = trim;
+  b.rising += (30 * (level - b.up) + 8 * (lifts - b.rising)) * dt; b.up += b.rising * dt;
+  b.pitching += (24 * (trim - b.pitch) + 7 * (tips - b.pitching)) * dt; b.pitch += b.pitching * dt;
   const slews = right - mid.right, trip = -0.38 * slews * Math.abs(slews) * (0.4 + 0.9 * mid.s.broken) * Math.min(1, Math.max(0.15, mid.s.up / 0.7));
   const list = Math.atan(mid.downRight) + trip, free = b.water / 1500;
   const from = b.heel, righting = from * (1 - Math.min(1.4, (from / (VANISHES * (1 - 0.35 * Math.min(1, free)))) ** 2)) * (1 - 0.35 * Math.min(1, free));

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { knots, toKnots } from "../../../src/core/units.ts";
 import { launch, order, speedAhead, stepBoat, type Boat, type Stroke } from "../../../src/exercise/cutter/boat.ts";
-import { startSeas, stepSeas, type Drawn, type Seas } from "../../../src/exercise/cutter/seas.ts";
+import { startSeas, stepSeas, surfaceAt, type Drawn, type Seas } from "../../../src/exercise/cutter/seas.ts";
 
 const DT = 1 / 30;
 const flat = (): Seas => startSeas([]);
@@ -58,6 +58,32 @@ describe("the cutter under oars", () => {
     const spent = b.breath;
     settle(b, s, "oars", 0, 20);
     expect(b.breath).toBeGreaterThan(spent + 0.2);
+  });
+});
+
+describe("how she lifts", () => {
+  const goes = (height: number, x: number, heading: number): { behind: number; b: Boat } => {
+    const s = startSeas(one(height)), b = launch(x, 0, heading);
+    let behind = 0;
+    for (let t = 0; t < 60 && !(s.crests[0] && s.crests[0].x < b.x - 14); t += DT) {
+      stepSeas(s, DT);
+      stepBoat(b, s, { helm: 0, along: 0 }, DT);
+      const at = [-2.6, 0, 2.6].map((d) => surfaceAt(s, b.x + d, 0).up);
+      behind = Math.max(behind, (at[0]! + at[1]! + at[2]!) / 3 - b.up);
+    }
+    return { behind, b };
+  };
+  it("goes up with the water under her when a steep sea comes that has not broken, and does not lag till it stands over her side", () => {
+    for (const heading of [0, Math.PI]) {
+      const { behind, b } = goes(1.2, 110, heading);
+      expect(behind).toBeLessThan(0.1);
+      expect(b.water).toBeLessThan(5);
+    }
+  });
+  it("is late in rising to the front of a broken one, which is half air, and so it comes aboard", () => {
+    const { behind, b } = goes(1.2, 62, 0);
+    expect(behind).toBeGreaterThan(2 * goes(1.2, 110, 0).behind);
+    expect(b.water).toBeGreaterThan(20);
   });
 });
 

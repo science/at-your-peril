@@ -30,7 +30,7 @@ export function makeSound(): Sound {
       noise = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
       const d = noise.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0;
       for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0527; d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.16; }
-      layer("wind", "bandpass", 320, 0.6, 0.7); layer("shore", "lowpass", 520, 0.3, 0.8); layer("astern", "lowpass", 130, 0.7, 0.55); layer("crash", "lowpass", 1500, 0.2, 1); layer("side", "bandpass", 900, 0.8, 1.1);
+      layer("wind", "bandpass", 320, 0.6, 0.7); layer("shore", "lowpass", 520, 0.3, 0.8); layer("astern", "lowpass", 130, 0.7, 0.55); layer("growl", "bandpass", 350, 0.9, 0.8); layer("crash", "lowpass", 1500, 0.2, 1); layer("side", "bandpass", 900, 0.8, 1.1);
     },
     mute(m) { muted = m; if (ctx) out.gain.setTargetAtTime(m ? 0 : 0.8, ctx.currentTime, 0.05); },
     hear(r, looking, caught) {
@@ -40,12 +40,15 @@ export function makeSound(): Sound {
       const across = (x: number, y: number): number => { const dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy) || 1; return (dx * Math.sin(face) + dy * Math.cos(face)) / d; };
       let shore = 0, sp = 0, astern = 0, ap = 0, crash = 0, cp = 0;
       for (const c of r.seas.crests) {
-        const d = c.x - b.x, inside = d < -3;
+        const d = c.x - b.x, inside = d < -3, gone = inside ? Math.exp((d + 3) / 4) : 1;
         if (c.broken && inside) { const g = (c.height ** 1.3 * 0.9) / (1 + Math.abs(d) / 26); shore += g; sp += g * across(c.x, 0); }
-        if (d > -3 && d < 60) { const g = Math.max(0, c.height - 0.3) * (1 - d / 60) ** 2; if (g > astern) { astern = g; ap = across(c.x, b.y); } if (c.broken) { const k = (c.height * 1.1) / (1 + Math.abs(d) / 7); if (k > crash) { crash = k; cp = across(c.x, b.y + 4); } } }
+        // It is loudest as it goes under her, and dies away toward the beach in a second or two.
+        if (d > -30 && d < 60) { const g = Math.max(0, c.height - 0.3) * (1 - Math.max(0, d) / 60) ** 2 * gone; if (g > astern) { astern = g; ap = across(c.x, b.y); } if (c.broken) { const k = (c.height * 1.1) / (1 + Math.abs(d) / 7) * gone; if (k > crash) { crash = k; cp = across(c.x, b.y + 4); } } }
       }
       set("wind", 0.045, 0.2); set("shore", Math.min(0.75, shore * 0.55), shore ? sp / shore : 0, 380 + 260 * Math.min(1, shore));
-      set("astern", Math.min(1.5, astern * 1.9), ap * 0.8, 90 + 110 * Math.min(1, astern)); set("crash", Math.min(0.95, crash * 0.75), cp * 0.6, 700 + 1500 * Math.min(1, crash));
+      set("astern", Math.min(1.5, astern * 1.9), ap * 0.8, 90 + 110 * Math.min(1, astern));
+      // The same sea a little higher up, for a small speaker that has nothing below two hundred.
+      set("growl", Math.min(0.75, astern * 0.95), ap * 0.8, 300 + 120 * Math.min(1, astern)); set("crash", Math.min(0.95, crash * 0.75), cp * 0.6, 700 + 1500 * Math.min(1, crash));
       set("side", Math.min(0.16, 0.05 * Math.hypot(b.vx, b.vy)), 0, 700 + 160 * Math.hypot(b.vx, b.vy));
       if (caught && !b.over) { const hard = b.stroke === "pull hard" ? 1.5 : 1; burst(0, 0.05, "bandpass", 420, 260, 0.35 * hard); burst(0.05, 0.5, "bandpass", 700, 1500, 0.15 * hard, -0.5); burst(0.07, 0.5, "bandpass", 760, 1400, 0.15 * hard, 0.5); burst(0.86, 0.045, "bandpass", 300, 210, 0.2); }
       if (b.water - water > 14) { burst(0, 0.9, "lowpass", 2600, 300, Math.min(0.9, 0.25 + (b.water - water) / 160)); water = b.water; } else if (b.water < water) water = b.water;

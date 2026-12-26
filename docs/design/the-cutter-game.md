@@ -46,11 +46,13 @@ end on, and never across.
 Six officers who play by rule, given what a man in the stern sheets could judge, a little late and a little wrong; a hundred nights of each sea. *Careless* pulls hard for the beach and stops for nothing. *Hasty* does not wait for a smooth, and backs late.
 *Careful* waits, backs in time and picks his moments. *Expert* is the careful one with a quicker eye. "Dry" is the best result: all four landed, nobody hurt, unseen, the bag safe.
 
-- **A low swell.** Careless: 1 cutter lost in the hundred, a man hurt on 32 nights, never dry. Everyone else: none lost, dry on 95 to 100.
-- **A swell after wind.** Careless: 7 lost, never dry. Hasty: 1 lost, dry on 73. Careful: none lost, dry on 97 bow first and 89 stern first; with the kedge, none lost, dry on 73.
-- **A heavy swell.** Careless: 43 lost, never dry. Hasty: 26 lost, dry on 9. Careful, bow first: 9 lost, dry on 58. Careful, stern first: 4 lost, dry on 58. Expert: 3 lost, dry on 55. With the kedge: 7 lost, dry on 20, and all four landed on only 73.
+- **A low swell.** Careless: 1 cutter lost in the hundred, a man hurt on 38 nights, never dry. Everyone else: none lost, dry on 94 to 100.
+- **A swell after wind.** Careless: 12 lost, never dry. Hasty: 3 lost, dry on 72. Careful: none lost, dry on 98 bow first and 85 stern first; with the kedge, none lost, dry on 77.
+- **A heavy swell.** Careless: 31 lost, never dry. Hasty: 26 lost, dry on 7. Careful, bow first: 2 lost, dry on 61. Careful, stern first: 5 lost, dry on 56. Expert: 1 lost, dry on 50. With the kedge: 5 lost, dry on 23, and all four landed on 90.
 
-So care tells, haste is punished in proportion to the sea, and bow first and stern first are both sound. The kedge is safe and slow: by this officer's way of using it he is generally seen by the returning patrol (70 nights in the heavy sea), and I
+These are the figures after the mending of 2026-12-26 ("Mended after the first run on a real card", below). Before it, in the heavy sea, the careless officer lost 43 and the careful one 9, bow first.
+
+So care tells, haste is punished in proportion to the sea, and bow first and stern first are both sound. The kedge is safe and slow: by this officer's way of using it he is generally seen by the returning patrol (66 nights in the heavy sea), and I
 have not found out whether a better hand would do better. A careful run lasts four to five and a half minutes, a careless one under three.
 
 Three things were changed because of these figures, and none of them is the force of the water on a boat afloat: the lulls were shortened (at first a careful officer met no big sea at all on the way in, so the game was never played; no source gives a number for them); men shoving off had been
@@ -79,9 +81,23 @@ Two boats lost and one broached, and each time I could say what I had done, and 
 What I doubt:
 
 - **The first minute is the weakest.** Keeping two lights in line is pleasant once. The lantern helps. By the fifth run it will be in the way, which is why B at the end begins again outside the break.
-- **There are twenty to thirty seconds together with little to do,** pulling in through the smooth when all has been done well.
+- **There are twenty to thirty seconds together with little to do,** pulling in through the smooth when all has been done well. I looked for a true thing for him to do there. The one in the sources is the boat's trim, the weights to the seaward end; but his passengers already sit aft, and to shift them forward they must climb through eight men
+  rowing, which no officer would order. So nothing was put in, and it is for the user to say whether it is a rest or a hole.
 - **The low swell is too kind** to be more than a lesson: even the hasty officer is dry on 99 nights.
 - **Brand may tell too much.** Counting the seas was the player's work till I found I could not do it from the pictures. On a real screen, moving, it may be plain to the eye.
+
+## Mended after the first run on a real card
+
+The host ran it on 2026-12-26: sixty frames a second in both seas, no error, no flicker. What it found, and what was done:
+
+- **Every second frame was the last one over again,** since the rules go at thirty steps a second. The picture is now drawn between the last two steps (`tools/cutter/src/between.ts`). The rules' step is as it was.
+- **A sea stood inside the boat, and once closed over his head.** Half of it was a fault in the forces. What checks a boat's rise is the water she moves through, and that water is itself rising; the rules checked her against a thing standing still, so that she was late for every sea. She now goes
+  up with a sea that has not broken. To the front of a broken one she is still late, because it is half air and strikes before it bears her up (ESTIMATE); so it is the broken ones that come aboard. The rest was the picture: her outline moves as one stiff thing and a short steep sea does not. The sea is now drawn no higher than her
+  gunwale within her and close about her, but while one is coming aboard.
+- **The patrol's lantern hung over the water.** He walks on the head now (20 m off the line of the beach, and not 44). He sees her about as often as before.
+- **The roar was cut off as a sea went by.** It dies away in two or three seconds, and there is some of it between 250 and 500 Hz, for small speakers.
+- **Every night opens in quiet water,** with no sea under her for the first few seconds. So a night's number no longer means the night it did.
+- The water in her stands as high as so much water would, with the thwarts above it; a spent sea runs up the sand as one sheet with a ragged edge; the white about a sunken rock is broken up.
 
 ## How it would join mission 2
 
@@ -114,8 +130,8 @@ The boat game and the lugger want each other. If the player takes the boat, the 
 ## What is not done
 
 - **No human being has played it.** The helm's feel, the pace and the difficulty for a real hand are unknown. The scripted officers know when a sea will reach them better than a man can.
-- **The sound has not been heard.** It is made by the page (surf, oars, the roar of a big one, wind) and gives no error; that is all I know of it.
-- **It has not been run on a real graphics card,** only drawn in software for the pictures. It is a light scene and should be quick. Under about ten frames a second the game runs slower than the clock.
+- **The sound has not been heard.** It is made by the page (surf, oars, the roar of a big one, wind) and gives no error. Its loudness has been measured as seas go by; nobody has listened to it.
+- The mendings of 2026-12-26 have been seen only in pictures drawn by software, not on the real card. Under about ten frames a second the game runs slower than the clock.
 - The seas rise and whiten but do not curl over. The people are plain shapes. The friends stand in the water and do not carry anybody.
 - The kedge's line shows only when it leads astern or to the side; from the stern sheets a line over the bow is hidden by the boat.
 - No touch or gamepad controls, and the page itself has no test: the rules under it have. A script pressed its keys once in a real browser, through a whole run to the reckoning and round again, without a fault.

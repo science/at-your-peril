@@ -5,7 +5,7 @@
  */
 import { Rng } from "../../core/rng.ts";
 import { CUTTER_BOAT, launch, order, speedAhead, stepBoat, type Boat, type Stroke } from "./boat.ts";
-import { breakLine, depthOff, drawSeas, SEA_STATES, startSeas, stepSeas, type Crest, type SeaName, type SeaState, type Seas } from "./seas.ts";
+import { breakLine, depthOff, drawSeas, SEA_STATES, startSeas, stepSeas, type Crest, type Drawn, type SeaName, type SeaState, type Seas } from "./seas.ts";
 
 /** The step the rules are played at (s). */
 export const STEP = 1 / 30;
@@ -57,11 +57,20 @@ const PASSENGERS: readonly { id: PassengerId; name: string }[] = [
   { id: "count", name: "the count" }, { id: "corlay", name: "Mademoiselle Corlay" }, { id: "abbe", name: "the abbé" }, { id: "chevalier", name: "the chevalier" },
 ];
 
+/** The seas of a night, let run on till there is quiet water where she begins: none under her, and none that comes to her in the first few seconds. */
+function quietAt(coming: readonly Drawn[], x: number): Seas {
+  for (let later = 0; ; later++) {
+    const s = startSeas(coming.map((d) => ({ ...d, at: d.at + later })));
+    if (!s.crests.some((c) => c.x > x - 22 && c.x < x + 22 + 4 * c.speed)) return s;
+  }
+}
+
 export function startRun(sea: SeaName, seed: number): Run {
-  const state = SEA_STATES[sea], rng = new Rng(seed), seas = startSeas(drawSeas(rng, state, 130));
+  const state = SEA_STATES[sea], rng = new Rng(seed), coming = drawSeas(rng, state, 130);
   const side = rng.next() < 0.5 ? -1 : 1, first = rng.range(17, 23), second = first + rng.range(23, 30);
   const outer = breakLine(state.set * 1.05), boat = launch(outer + 128, 0, 0);
   boat.y = side * rng.range(14, 20);
+  const seas = quietAt(coming, boat.x);
   boat.vx = -1.3; boat.stroke = boat.ordered = "give way";
   const r: Run = {
     seed, sea: state, t: 0, seas, boat, stage: "lights", rng, outer, inner: breakLine(state.lull),
@@ -93,7 +102,7 @@ export const looking = (r: Run): boolean => r.patrol.looks.some((l) => r.t >= l.
 export function lantern(r: Run): { x: number; y: number; up: number } | null {
   const p = r.patrol, on = (t0: number, y0: number, speed: number): { x: number; y: number; up: number } => {
     const stood = p.looks.reduce((s, l) => s + Math.max(0, Math.min(l.for, r.t - l.at)) * (l.at >= t0 ? 1 : 0), 0);
-    return { x: 44, y: y0 + speed * (r.t - t0 - stood), up: 25 };
+    return { x: 20, y: y0 + speed * (r.t - t0 - stood), up: 21 };
   };
   if (r.t >= p.back) { const l = on(p.back, -88, -1.1); return { ...l, y: Math.max(-170, l.y) }; }
   return r.t >= p.from && r.t < p.until ? on(p.from, -126, 0.75) : null;

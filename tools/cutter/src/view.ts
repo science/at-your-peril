@@ -32,6 +32,17 @@ function glow(size: number, colour: string): THREE.Sprite {
   return s;
 }
 
+/** Patches that drift, for water. */
+const GRAIN = "float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }";
+/** The white about a rock: thick in some places and wanting in others, and soft at both its edges. */
+function broth(from: { much: number; seed: number }): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { much: { value: from.much }, seed: { value: from.seed }, t: { value: 0 } },
+    vertexShader: "varying vec2 q; varying float far; void main() { q = uv * 2.0 - 1.0; vec4 p = modelViewMatrix * vec4(position, 1.0); far = -p.z; gl_Position = projectionMatrix * p; }",
+    fragmentShader: `uniform float much; uniform float seed; uniform float t; varying vec2 q; varying float far; ${GRAIN} void main() { float d = length(q) + 0.22 * (grain(q * 3.0 + seed) - 0.5), n = grain(q * 5.0 + seed + t * 0.12) * 0.6 + grain(q * 13.0 - t * 0.2) * 0.4; float a = smoothstep(0.30, 0.48, d) * smoothstep(0.92, 0.55, d) * smoothstep(0.62 - 0.4 * much, 0.85 - 0.3 * much, n) * much * exp(-far / 160.0); gl_FragColor = vec4(0.36, 0.43, 0.46, a);\n#include <colorspace_fragment>\n}`,
+  });
+}
+
 function dot(): THREE.CanvasTexture { const c = document.createElement("canvas"); c.width = c.height = 32; const g = c.getContext("2d")!, r = g.createRadialGradient(16, 16, 1, 16, 16, 15); r.addColorStop(0, "#fff"); r.addColorStop(1, "#fff0"); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); }
 
 /** A seated or standing man: a trunk that swings from the hips, a head with a paler face, and arms to a point. */
@@ -102,7 +113,7 @@ export function makeView(canvas: HTMLCanvasElement): View {
     for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(p, i), s = 0.75 + 0.5 * smooth(v.x * 2 + n * 9, v.z * 2 + v.y * 3); p.setXYZ(i, v.x * k.r * s, v.y * (k.dry ? 1.9 + 0.12 * k.r : 0.25) * s, v.z * k.r * s); }
     g.computeVertexNormals();
     const rock = new THREE.Mesh(g, stone); rock.position.set(k.y, k.dry ? 0.1 : -0.1, k.x); scene.add(rock);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(k.r * 0.7, k.r * 1.35, 40, 1), new THREE.MeshBasicMaterial({ color: 0x9fb2ba, transparent: true, opacity: 0.4, depthWrite: false, fog: true }));
+    const ring = new THREE.Mesh(new THREE.PlaneGeometry(k.r * 3.4, k.r * 3.4), broth({ much: 0.4, seed: n * 7.3 })); ring.renderOrder = 3;
     ring.rotation.x = -Math.PI / 2; ring.position.set(k.y, 0.2, k.x); scene.add(ring);
     return { ring, k };
   });
@@ -131,8 +142,14 @@ export function makeView(canvas: HTMLCanvasElement): View {
   const cover = new THREE.BufferGeometry(); cover.setAttribute("position", new THREE.Float32BufferAttribute(lid, 3)); cover.setIndex(shut);
   const unseen = new THREE.Mesh(cover, new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide })); unseen.renderOrder = 1; boat.add(unseen); water.mesh.renderOrder = 2;
   // The water in her, when there is any.
-  const bilge = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshBasicMaterial({ color: 0x101d27 })); bilge.rotation.x = -Math.PI / 2; bilge.scale.set(0.95, 3.5, 1); boat.add(bilge);
-  const swill = new THREE.Mesh(new THREE.RingGeometry(0.95, 1, 28), new THREE.MeshBasicMaterial({ color: 0x5c6d76 })); swill.rotation.x = -Math.PI / 2; swill.scale.copy(bilge.scale); boat.add(swill);
+  const pool: number[] = [], sheet: number[] = [];
+  for (let i = 0; i <= S; i++) { const q = -0.985 + (1.95 * i) / S; pool.push(-half(q), 0, -3.81 * q, half(q), 0, -3.81 * q); if (i < S) { const k = i * 2; sheet.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
+  const pooled = new THREE.BufferGeometry(); pooled.setAttribute("position", new THREE.Float32BufferAttribute(pool, 3)); pooled.setIndex(sheet);
+  const bilge = new THREE.Mesh(pooled, new THREE.ShaderMaterial({
+    side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
+    vertexShader: "varying vec2 q; void main() { q = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `uniform float t; varying vec2 q; ${GRAIN} void main() { float n = grain(q * vec2(2.6, 1.3) + vec2(sin(t * 0.9), t * 0.35)) * 0.6 + grain(q * 6.0 - t * 0.5) * 0.4; vec3 c = mix(vec3(0.010, 0.018, 0.026), vec3(0.055, 0.080, 0.105), smoothstep(0.42, 0.8, n)); gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}`,
+  })); boat.add(bilge);
 
   const rowers = Array.from({ length: 8 }, (_, i) => {
     const side = i % 2 ? 1 : -1, z = 1.35 - i * 0.58, m = man([0x3a4a62, 0x57524a, 0x44505c, 0x5e4c42][i % 4]!, [0x9a8672, 0x7d6a58, 0x937b66][i % 3]);
@@ -158,7 +175,7 @@ export function makeView(canvas: HTMLCanvasElement): View {
   const ROPE = 24, warp = new Float32Array(ROPE * 3), warped = new THREE.BufferGeometry(); warped.setAttribute("position", new THREE.BufferAttribute(warp, 3));
   const line = new THREE.Line(warped, new THREE.LineBasicMaterial({ color: 0xa8a08c })); line.frustumCulled = false; line.visible = false; scene.add(line);
 
-  let phase = 0, caught = false, lead = 0, lastWater = 0, nextDrop = 0;
+  let aboard = 0, drewWater = 0, phase = 0, caught = false, lead = 0, lastWater = 0, nextDrop = 0;
   const hand = new THREE.Vector3(), eye = new THREE.Vector3(), quat = new THREE.Quaternion();
   const resize = (): void => { const w = window.innerWidth, h = window.innerHeight; renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   resize();
@@ -166,12 +183,17 @@ export function makeView(canvas: HTMLCanvasElement): View {
     canvas, resize, stroke: () => ({ phase, caught }),
     draw(r, look, dt) {
       const b = r.boat, t = r.t;
-      water.update(r.seas, b.y, b.x, t);
-      boat.position.set(b.y, b.up - (b.over ? 0.5 : 0.0003 * b.water), b.x);
+      // A sea is drawn over her gunwale only while one is coming aboard of her.
+      const comes = dt > 0 ? Math.min(1, Math.max(0, b.water - drewWater) / dt / 250) : 0; drewWater = b.water;
+      aboard = Math.max(comes, aboard - 1.4 * dt);
+      const floats = b.up - (b.over ? 0.5 : 0.0003 * b.water);
+      water.update(r.seas, b.y, b.x, t, { x: b.y, z: b.x, up: floats, heading: b.heading, pitch: b.pitch, heel: b.heel, aboard, afloat: !b.over });
+      boat.position.set(b.y, floats, b.x);
       boat.rotation.set(b.pitch, -b.heading, -b.heel);
-      bilge.position.y = -0.2 + Math.min(0.62, b.water / 2400); swill.position.y = bilge.position.y + 0.01;
-      swill.visible = b.water > 60; bilge.visible = b.water > 20;
-      bilge.scale.x = 0.62 + 0.33 * Math.min(1, b.water / 700); swill.scale.x = bilge.scale.x;
+      // As high in her as that much water would stand, by the shape of her; it lies level, or nearly, however she lies.
+      const tons = b.water / 1000, high = b.over ? 0.25 : tons < 0.476 ? -0.34 + 0.12 * Math.sqrt(tons / 0.476) : -0.22 + 0.1 * (tons - 0.476);
+      bilge.visible = b.water > 20; bilge.position.y = high; bilge.scale.x = high < -0.22 ? 0.6 * (high + 0.34) / 0.12 : Math.min(0.95, 0.6 + 0.32 * (high + 0.22) / 0.395);
+      bilge.rotation.set(-b.pitch * 0.35, 0, b.heel * 0.6); (bilge.material as THREE.ShaderMaterial).uniforms["t"]!.value = t;
 
       // The stroke: caught, pulled through, and carried back; backed, the same turned about; held level when they lie on their oars.
       const rate = b.stroke === "pull hard" ? 1 / 1.75 : b.stroke === "give way" ? 1 / 2.35 : b.stroke === "back" ? 1 / 2.1 : 0, before = phase;
@@ -221,9 +243,9 @@ export function makeView(canvas: HTMLCanvasElement): View {
 
       const l = lantern(r);
       path.visible = l !== null;
-      if (l) { path.position.set(l.y, Math.max(l.up, land(l.y, l.x)) + 1.6, l.x); const stare = looking(r) || r.noticed > 0.8 || r.seen !== null; path.scale.setScalar((stare ? 0.11 + 0.012 * Math.sin(t * 9) : 0.045 + 0.006 * Math.sin(t * 5)) * (r.seen !== null ? 1.2 : 1)); }
+      if (l) { path.position.set(l.y, land(l.y, l.x) + 1.3, l.x); const stare = looking(r) || r.noticed > 0.8 || r.seen !== null; path.scale.setScalar((stare ? 0.11 + 0.012 * Math.sin(t * 9) : 0.045 + 0.006 * Math.sin(t * 5)) * (r.seen !== null ? 1.2 : 1)); }
       for (const g of [lower, upper]) g.scale.setScalar(g.userData["size"] * (1 + 0.07 * Math.sin(t * 7 + g.position.y)));
-      for (const { ring: o, k } of wash) { const s = surfaceAt(r.seas, k.x + k.r, k.y); (o.material as THREE.MeshBasicMaterial).opacity = 0.16 + 0.6 * Math.min(1, s.up * 1.3); o.scale.setScalar(1 + 0.25 * Math.min(1, s.up)); o.position.y = 0.12 + s.up * 0.7; }
+      for (const { ring: o, k } of wash) { const s = surfaceAt(r.seas, k.x + k.r, k.y); const u = o.material.uniforms; u["much"]!.value = 0.16 + 0.6 * Math.min(1, s.up * 1.3); u["t"]!.value = t; o.scale.setScalar(1 + 0.25 * Math.min(1, s.up)); o.position.y = 0.12 + s.up * 0.7; }
 
       // His eye: he sits high in the stern, and rides with her, a little steadier than she is.
       eye.set(-0.12, 1.32, 3.25).applyEuler(boat.rotation).add(boat.position);

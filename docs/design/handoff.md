@@ -664,7 +664,8 @@ openings". The game is unchanged (golden, 24 scenarios).
 - **The rules:** `src/exercise/cutter/`. A capsize is nowhere written: `boat.ts` feels the water at her bow, middle and stern, and she broaches, rolls or fills by the sums. Chance is only for men hurt or drowned and a musket ball.
 - **The scripted officers:** `players.ts`, printed over many nights by `npx tsx scripts/cutter.ts`. Run it before and after any change to `seas.ts`, `boat.ts` or `run.ts`.
 - **A trap:** a sea must be set down in `Run.blows` before it has hold of her (`theSeas`, ten metres off). Set down as it struck, the account blamed the officer for lying beam-on when that same sea had laid her so.
-- **The page:** `tools/cutter/`. Any second of any night can be looked at by the address (`src/main.ts`, its head), and `shoot.ts` takes the pictures. The page has no test of its own.
+- **The page:** `tools/cutter/`. Any second of any night can be looked at by the address (`src/main.ts`, its head), and `shoot.ts` takes the pictures. Only `between.ts` (what is drawn between two steps of the rules) has a test.
+- **Mended 2026-12-26, after a run on the host's card** (the design note, "Mended after the first run on a real card"): her rise and pitch are checked by the water's own motion and not by a thing standing still (`bears` in `boat.ts`; late only to a broken front), every night opens in quiet water (`quietAt`, `run.ts`), so a seed's night is not the one it was. In `sea.ts` the sea is drawn no higher than her gunwale about her (`her`, `lies`), and its copy of her outline must follow `half` and `sheer` in `view.ts`.
 
 ### T219: what a Jersey pilot is worth at sea (2026-12-25)
 

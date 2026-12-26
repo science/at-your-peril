@@ -31,7 +31,7 @@ function capsize(r: Run): { cause: string; another: string } {
   if (!out && w.ran > 0.8 && w.seaward === "stern") {
     const pulled = w.stroke === "pull hard" || w.stroke === "give way";
     return {
-      cause: `We were ${pulled ? `pulling ${w.stroke === "pull hard" ? "hard " : ""}for the beach, with ${about(w.toward)} knots on her,` : `still carrying ${about(w.toward)} knots toward the beach`} when ${sea} came up astern, and she went away with it instead of letting it by; with the water going along as fast as she did the steering oar had nothing to bite upon, her bow dug in, and she ${r.boat.over === "end over end" ? "went over it" : "slewed across the sea and went over"}.`,
+      cause: `We were ${pulled ? `pulling ${w.stroke === "pull hard" ? "hard " : ""}for the beach, with ${about(w.toward)} knots on her,` : `still carrying ${about(w.toward)} knots toward the beach`} when ${sea} came up astern, and she went away with it instead of letting it by; with the water going along as fast as she did the steering oar had nothing to bite upon, her bow dug in, and she ${r.boat.over === "end over end" ? "went over it" : r.boat.over === "filled" ? "lay in the break of it till she filled" : "slewed across the sea and went over"}.`,
       another: pulled ? "Another time I should back the oars while the sea was still thirty yards off, let it go under us, and then pull in on the back of it." : "Another time I should give the order to back sooner; she carries her way for four or five seconds after it.",
     };
   }

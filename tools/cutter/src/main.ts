@@ -11,6 +11,7 @@ import { officer, OFFICERS, type Officer } from "../../../src/exercise/cutter/pl
 import { reckon } from "../../../src/exercise/cutter/report.ts";
 import { SEA_STATES, stepSeas, surfaceAt, type SeaName } from "../../../src/exercise/cutter/seas.ts";
 import type { Stroke } from "../../../src/exercise/cutter/boat.ts";
+import { between, stand, type Stood } from "./between.ts";
 import { drawPlan } from "./plan.ts";
 import { makeSound } from "./sound.ts";
 import { makeView, showHelm } from "./view.ts";
@@ -19,13 +20,15 @@ const $ = (id: string): HTMLElement => document.getElementById(id)!;
 const view = makeView($("view") as HTMLCanvasElement), sound = makeSound();
 const query = new URLSearchParams(location.search);
 
+/** How the run stood a step before this one: the picture lies between the two. */
+let was: Stood | null = null;
 let run: Run | null = null, auto: ReturnType<typeof officer> | null = null, helm = 0, pending: Order[] = [], left = 0, last = 0, paused = false, ended = 0, hold = false, shownWords = -1, wordsAt = 0;
 const held = new Set<string>(), look = { astern: 0, yaw: 0, pitch: 0 }, aim = { yaw: 0, pitch: 0 };
 let asternWanted = false, log: string[] = [], script: { t: number; key: string }[] | null = null;
 
 const newSeed = (): number => 1 + Math.floor(Math.random() * 99999);
 function begin(sea: SeaName, seed: number): void {
-  run = startRun(sea, seed); auto = null; helm = 0; pending = []; left = 0; ended = 0; paused = false; shownWords = -1; asternWanted = false;
+  run = startRun(sea, seed); was = null; auto = null; helm = 0; pending = []; left = 0; ended = 0; paused = false; shownWords = -1; asternWanted = false;
   log = []; script = null; held.clear(); $("card").className = "gone"; document.body.className = "playing"; sound.start();
 }
 
@@ -147,12 +150,12 @@ function frame(now: number): void {
   if (!run) { idle(dt); return; }
   const r = run;
   if (!paused && !hold) {
-    for (left += dt; left >= STEP; left -= STEP) if (!r.finish) advance(r); else { ended += STEP; if (ended < 3.5) stepAfter(r); }
+    for (left += dt; left >= STEP; left -= STEP) { was = stand(r); if (!r.finish) advance(r); else { ended += STEP; if (ended < 3.5) stepAfter(r); } }
   }
   showHelm(helm);
   const back = held.has("q") || asternWanted || query.has("astern") ? 1 : 0;
   look.astern += (back - look.astern) * Math.min(1, dt * 9); look.yaw += (aim.yaw - look.yaw) * Math.min(1, dt * 8); look.pitch += (aim.pitch - look.pitch) * Math.min(1, dt * 8);
-  view.draw(r, look, paused || hold ? 0 : dt);
+  view.draw(between(was, r, left / STEP), look, paused || hold ? 0 : dt);
   sound.hear(r, look.astern, view.stroke().caught && !paused);
   paint(r);
   if (r.finish && ended > (r.boat.over ? 3.4 : 2.2) && document.body.className !== "resting") reckoning(r);
