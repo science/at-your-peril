@@ -25,6 +25,7 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
   `World.people` by `officersAre` (`src/orders/boats.ts`), which also gives the first cutter to the second lieutenant by a copy of her class. Kept in the log's
   header (`people`) only when they differ. Before it, Mr Ashby answered on deck every night after he had left her.
 - **An anchor let go under way** ends the order she was sailing by, any manoeuvre in hand and her sail (`anchorEndsSailing`, `src/orders/anchors.ts`).
+- **"Make for the cove, then anchor"**, "anchor off the cove": kept until she is there (`Vessel.anchorThere`, `anchorWhenThere`; `anchorOff` in `interpret.ts`).
 - **The surf:** the master's own opinion when asked (`surfOpinion`), and the first lieutenant's word when it has gone down (`SurfEased`), once a night.
 - **The passengers** are told of at the ship's side (`PartyAway`, and a sentence in the boat's report). Their friends' light seen again is told each half hour.
 - **Land looked for does not stop the clock** (`standingIn`, `src/orders/land-watch.ts`). The papers give letters whole, and name together the officers of whom there is nothing to say.

@@ -51,7 +51,11 @@ if the depth comes before the anchor is ready, lies hove to until it is.
   he stands on her heading with the lead going until it gives the depth.
 - `anchor with a spring`: as above, with a spring led from the starboard quarter to the anchor, so
   that her broadside can be turned once she lies to it.
-- `let go the anchor` (or `drop anchor`, `let go the small bower`, `drop our best bower`): at once, where she is. The master veers a common
+- `anchor off the cove` (or `make for the cove, then anchor`, `anchor off the cove in twelve fathoms`): the master takes
+  her there first, the cable bent on the way, and brings her to when she arrives. If the depth you named is not to be had
+  near where he lies, he says so and anchors where she is. Sent elsewhere on the way, she does not anchor.
+- `let go the anchor` (or `drop anchor`, `let go the small bower`, `drop our best bower`): at once, where she is; if she was being sailed
+  anywhere, that is ended, and the sail comes off her. The master veers a common
   scope after it. Never where she lies aground: she would strike on it.
 
 - Let go on rock and the master warns: "The bottom's rock here, sir: she'll hold poorly, and it will

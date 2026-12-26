@@ -818,6 +818,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "SurfSeen": return surfSeenWords(d);
     case "SurfEased": return SURF_EASED;
+    case "NoSuchBerth": return `There's no berth in ${numberWords(Number(d.asked))} fathoms near us that I'd trust, sir: I'll bring her to an anchor here.`;
     case "PartyAway": return "The passengers are in the boat, sir, and she's away. The old gentleman desires me to thank you for his passage. The young woman felt the oars all along, to see that they were muffled, before she'd sit down.";
     case "SurfFair": return SURF_FAIR;
     case "NightPlan": return `Their light's due at ${d.hour}, sir, and ${d.near ? "we should see it from here" : "we're too far off to be sure of it: within two miles would do"}. One light from us, and they'll look for the boat; two, and they'll go home and look for us tomorrow night.${d.soon ? " There's nothing to do till then but wait. (wait for the light)" : ""}`;

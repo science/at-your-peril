@@ -77,7 +77,8 @@ it waited for the sea to go down and was rewarded. What it found, and what becam
   Nobody would give an opinion on the surf, or say when it had gone down. The passengers went and came without a word. The same light was reported fifteen times.
   The pilot told his chart over again each night. Letters in the papers were cut off.
 - **Mended by the council's agent:** the officers contradicted themselves in the council, and the week's cutting-out was told in one sentence with no choice.
-- **Not mended:** "anchor a mile off the cove" is not one order; you must make for it, and then anchor.
+- **Found in mending it:** "make for the cove, then anchor" lost the anchor, and she stood ten miles out to sea. Now it is kept until she is there, and "anchor
+  off the cove" says the same. "A mile off the cove" is still not understood without a direction.
 
 ### The Jersey scenes, with the captain's own words (on `main`)
 

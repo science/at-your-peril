@@ -6,6 +6,7 @@
  * Event detectors (after each step) and order completion live here; issuing orders lives in
  * orders.ts.
  */
+import type { AnchorId } from "../ship/ground-tackle.ts";
 import { advancePitch } from "../sailing/pitch.ts";
 import { stepPrizes, type PrizeMaster } from "./prizes.ts";
 import type { Party } from "./parties.ts";
@@ -412,6 +413,8 @@ export interface Vessel {
   layingBack?: LayingBack;
   /** "Buoy the cable" given before she was at anchor (T193): done when the next anchor is down (anchors.ts, stepAnchors). */
   buoyNext?: true;
+  /** To be brought to an anchor where she has been sent, when the order that takes her there is done (`anchorWhenThere`, anchors.ts). */
+  anchorThere?: { order: number; arrived?: true; anchor?: AnchorId; depth?: number };
   /** Orders to give once her anchors are a-weigh (anchors.ts, weighThen): "get her under way" given at anchor. */
   afterWeigh?: OrderSpec[];
   /** When she was last free of the ground with no orders waiting on it (T234): the master asks to cast her. */
@@ -1354,6 +1357,7 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       // Worked back to her place by the master of himself (keep-off.ts): no news, and no call for orders.
       const back = worksBack(world, o.id);
       if (!back) events.push({ t, type: "OrderCompleted", significance: 2, data });
+      if (v.anchorThere?.order === o.id) v.anchorThere.arrived = true;
       if (place) {
         keepOffFrom(world, place);
         stopSpeed(v);

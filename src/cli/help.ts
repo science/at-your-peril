@@ -1158,6 +1158,7 @@ ${more("towing.md")}`,
   come to an anchor           (or anchor here): the master rounds her to where she is, lets go when
                               her way is off and veers 5 times the depth (7 in a strong breeze)
   anchor in nine fathoms      he stands on her heading until the lead gives it, then brings her to
+  anchor off the cove         (or make for the cove, then anchor): kept until she is there
   anchor with a spring        the same, with a spring led from the starboard quarter to the anchor
   let go the anchor           at once, where she is (or drop anchor, drop our best bower)
   lay her back on her cable   while it lies slack, just let go: the topsails backed for a little
@@ -1165,9 +1166,8 @@ ${more("towing.md")}`,
   veer to sixty fathoms       (or veer to the long service, veer more cable: it rides easier)
   make the cable fast         no more is veered: it is held with what is out
   heave in to a short stay    the capstan (or heave in to thirty fathoms)
-  weigh anchor                (or up anchor): heave in, break it out, cat and fish it; with
-                              none named, every anchor she rides to, the spring cast off;
-                              "get her under way" at anchor weighs first
+  weigh anchor                (or up anchor): heave in, break it out, cat and fish it; none named,
+                              every one she rides to; "get her under way" at anchor weighs first
   buoy the cable              a buoy on its end beforehand, five minutes: then she can slip at once
   slip the cable              (or slip and buoy it): about a minute; the anchor stays, buoyed
   cut the cable               (or cut and run): at once; the cable is lost

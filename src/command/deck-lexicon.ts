@@ -404,7 +404,7 @@ function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
     return anchorOrder("bend", named(r[1] ?? r[2] ?? r[3] ?? r[4]));
   }
   // Coming to: "anchor" or a depth must be said, for "come to" alone is the helm's.
-  if ((r = m(`(?:(?:come to|bring her to|bring to)(?: an)?(?: (anchor))?|(anchor))(?: here)?(?: in ${FATHOMS})?(?: (with) (?:a )?spring${ON_CABLE})?`)) && (r[1] || r[2] || r[3])) {
+  if ((r = m(`(?:(?:come to|bring her to|bring to)(?: an)?(?: (anchor))?|(anchor))(?: here| there)?(?: in ${FATHOMS})?(?: (with) (?:a )?spring${ON_CABLE})?`)) && (r[1] || r[2] || r[3])) {
     return anchorOrder("come-to", { ...(r[3] ? { fathoms: Number(r[3]) } : {}), ...(r[4] ? { spring: true } : {}) });
   }
   if ((r = m(`(?:let go|drop|let fall) (?:our )?(?:${AN}|anchor)(?: anchor)?(?: here| now)?`))) return anchorOrder("let-go", named(r[1]));

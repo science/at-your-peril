@@ -133,6 +133,14 @@ function normaliseIn(line: string, ctx: ParseContext): ReturnType<typeof plainWo
   return { ...n, text: tagsRead(n.text, ctx) };
 }
 
+/** "Anchor off the cove (in ten fathoms)": make for it, then anchor. Null where the words after it are no place to make for, or a distance off is named, which he has no order for. */
+function anchorOff(clause: string, ctx: ParseContext): string[] | null {
+  const m = /^(?:(?:come to|bring her to|let go|drop)(?: an| the)? )?anchor( in \S+ fathoms?)? (?:off|near|close to|at) (.+?)( in \S+ fathoms?)?$/.exec(clause);
+  if (!m) return null;
+  const go = `make for ${m[2]}`, read = parseClause(go, ctx);
+  return read.status === "exact" && read.intent.kind === "make-for" ? [go, `anchor${m[1] ?? m[3] ?? ""}`] : null;
+}
+
 function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretation {
   const n = normaliseIn(line, ctx), to = n.to;
   // A vessel named by her kind (T150 item 5): the one in sight, or the question which.
@@ -141,7 +149,7 @@ function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretatio
   if ("ask" in kind) return { text: n.text, clauses: [n.text], reply: { kind: "clarify", question: kind.ask, complete: kind.complete, ways: kind.ways }, unresolved: false, tier: "lexicon" };
   const text = kind.text;
   // A signal to a vessel is one order, whatever joins its steps ("steer west for three miles, then heave to").
-  const clauses = wholeSignalToVessel(text, ctx) ? [text] : splitClauses(text).flatMap((c) => ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? sailForCourse(c, ctx) ?? [c]);
+  const clauses = wholeSignalToVessel(text, ctx) ? [text] : splitClauses(text).flatMap((c) => anchorOff(c, ctx) ?? ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? sailForCourse(c, ctx) ?? [c]);
   const base = { text, clauses };
   if (clauses.length === 0) return { ...base, reply: { kind: "no-order", message: "Sir?" }, unresolved: false, tier: "lexicon" };
   const lexical = clauses.map((c) => parseClause(c, ctx));

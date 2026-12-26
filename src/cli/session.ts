@@ -26,7 +26,8 @@ import { directionsFor, masterOnDepths, readDirections, sourceWords } from "../c
 import { captainFrame } from "../present/captain-frame.ts";
 import { depthAnswer } from "../orders/lead.ts";
 import { leadAskedAt, ridingAnswer, snubbingAnswer } from "../orders/anchor-watch.ts";
-import { CAT_S, weighThen, weighingNow, tackleOf } from "../orders/anchors.ts";
+import { CAT_S, anchorWhenThere, weighThen, weighingNow, tackleOf } from "../orders/anchors.ts";
+import { FATHOM } from "../ship/ground-tackle.ts";
 import { knotsWords, numberWords } from "../core/words.ts";
 import { soundHerIn, tideAnswer } from "../orders/pilotage.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
@@ -928,6 +929,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     }
     // The orders on deck are carried out at once, alongside the orders in force, and answered by those who carry them
     // out (every-order-understood.md, O3); the rest of a sequence is compiled as before.
+    const there = anchoringThere(reply.directive);
+    if (there) reply.directive = there.directive;
     const { acts, rest: others } = deckActs(reply.directive);
     const deckSaid: string[] = [];
     // An order naming a briefed vessel no sail has been put to, taken to the likeliest (T144).
@@ -1070,7 +1073,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       resume(s.clock);
       if (up) return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir: ${specs.map((x) => describeOrder(x)).join(", then ")}, as soon as the anchor's up, in ${minutesSaid(up.seconds + CAT_S)}.`)])];
     }
-    const said = issueAndAcknowledge(world, specs);
+    const said = issueAndAcknowledge(world, specs) + (there ? anchorThereSaid(world, there.anchor) : "");
     resume(s.clock); // an order answers the call for orders
     const then = specs.slice(stepsTogether(specs)).map((x) => describeOrder(x)).join(", then ");
     const doubt = heard ? describeEvent(heard, world) : null;
@@ -1088,6 +1091,20 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
 /** An order on deck, read whole ("stop firing" is the guns', not a belay: the deck orders were read first before they joined the parser). */
 function readsAsDeck(s: Session, line: string): boolean {
   return readDeck(normalise(line).text, contextFor(s.clock.world)) !== null;
+}
+
+type AnchorDeck = Extract<DeckIntent, { kind: "anchor" }>;
+/** "Make for the cove, then anchor": the anchor is for the place she is sent to, and not for where she lies; taken out of the line, to be kept until she is there. */
+function anchoringThere(d: Directive): { directive: Directive; anchor: AnchorDeck } | null {
+  const next = d.then?.intent;
+  if (d.intent.kind !== "make-for" || d.then?.then || next?.kind !== "anchor" || (next.what !== "come-to" && next.what !== "let-go")) return null;
+  const { then: _, ...directive } = d;
+  return { directive, anchor: next };
+}
+function anchorThereSaid(world: World, o: AnchorDeck): string {
+  const r = anchorWhenThere(world, ours(world), { ...(o.fathoms !== undefined ? { depth: o.fathoms * FATHOM } : {}), ...(o.anchor ? { anchor: o.anchor } : {}) });
+  if (!r) return "";
+  return ` I'll bring her to an anchor ${o.fathoms !== undefined ? `in ${numberWords(o.fathoms)} fathoms ` : ""}when we're there${r.bending ? `, and we'll have the cable bent in ${minutesSaid(r.bending)}` : ""}.`;
 }
 
 /** A directive's orders on deck, carried out at once, and the rest of its sequence (none if nothing is left). */

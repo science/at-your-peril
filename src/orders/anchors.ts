@@ -312,6 +312,7 @@ export function stepAnchors(world: World): GameEvent[] {
     if (!v.anchors) continue;
     // Another vessel's anchors are her people's matter: what they say is not told to our captain (Decided here 19).
     const out: GameEvent[] = v === world.ships[0] ? told : [];
+    out.push(...anchorIfThere(world, v));
     if (v.comingTo) out.push(...stepComingTo(world, v));
     if (v.layingBack) out.push(...stepLayingBack(world, v));
     for (const a of v.anchors) if (a.work) out.push(...stepWork(world, v, a));
@@ -949,6 +950,29 @@ export function anchorEndsSailing(world: World, v: Vessel): boolean {
   orderHelm(c, { kind: "rudder", angle: 0 });
   if (v.cls.presets["bare poles"]) issueOrder(world, { kind: "make-sail", preset: "bare poles", own: true }, v);
   return true;
+}
+
+/** "Make for the cove, then anchor": kept until she is there, the cables bent on the way if they are not. Null if she is not under an order that takes her anywhere. */
+export function anchorWhenThere(world: World, v: Vessel, o: { depth?: number; anchor?: AnchorId }): { bending: number } | null {
+  const order = v.order;
+  if (order?.status !== "active" || order.spec.kind !== "make-for") return null;
+  v.anchorThere = { order: order.id, ...o };
+  const a = tackleOf(v).find((x) => x.id === o.anchor) ?? tackleOf(v)[0];
+  if (!a || a.bent || a.work) return { bending: 0 };
+  const r = bendCable(world, v, a.id);
+  return { bending: r.ok ? r.seconds ?? 0 : 0 };
+}
+
+/** She is where she was sent, and is brought to; or she has been given another order since, and is not. */
+function anchorIfThere(world: World, v: Vessel): GameEvent[] {
+  const t = v.anchorThere;
+  if (!t || (!t.arrived && v.order?.id === t.order)) return [];
+  delete v.anchorThere;
+  if (!t.arrived) return [];
+  // The depth he named is not to be had near where the master will lie: she is anchored there, and not left to drift about in search of it.
+  const berth = t.depth === undefined || berthFor(world, v, hawseOf(v), t.depth, plannedScope(world));
+  comeTo(world, v, { ...(berth && t.depth !== undefined ? { depth: t.depth } : {}), ...(t.anchor ? { anchor: t.anchor } : {}) });
+  return berth ? [] : [{ t: world.t, type: "NoSuchBerth", significance: 1, data: { asked: Math.round(t.depth! / FATHOM) } }];
 }
 
 function stepComingTo(world: World, v: Vessel): GameEvent[] {
