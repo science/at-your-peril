@@ -25,9 +25,12 @@ function until(w: World, done: (e: GameEvent) => boolean, most: number): GameEve
 const run = (w: World, s: number) => until(w, () => false, s);
 const reminders = (es: GameEvent[]) => es.filter((e) => e.type === "LevelReminder").map((e) => String(e.data!.words));
 
-/** The landing at seed 3, darkened, made for the cove: the master heaves her to short of it. */
+/**
+ * The landing at seed 2, darkened, made for the cove: the master heaves her to short of it, near slack water. (Seed 3 before T224:
+ * with the stream along the shore she beats against the flood there till eight.)
+ */
 function heldShort(): World {
-  const w = landingLevel(3);
+  const w = landingLevel(2);
   w.lanterns![0]!.from = 12 * 3600; // their light not yet due (at the dusk plan's half past five it would be, T206)
   ours(w).lights = "darkened";
   issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
@@ -43,9 +46,8 @@ describe("hove to short of the cove by the master's rule", () => {
     expect(landingStep(w)!.aim).toMatch(/^Lie off the cove, darkened, until eight/);
     // T170's 29th: hove to at six points (T141) she forereaches about 0.6 knots (834 m in 45 minutes; a quarter of a
     // knot before), so three cables take her about half an hour.
-    // The stream along the shore since T224 carries her three cables in some eighteen minutes: a quarter of an hour, then.
     const held = { x: ours(w).ship.x, y: ours(w).ship.y };
-    expect(reminders(run(w, 15 * 60))).toEqual([]);
+    expect(reminders(run(w, 25 * 60))).toEqual([]);
     expect(Math.hypot(ours(w).ship.x - held.x, ours(w).ship.y - held.y)).toBeLessThan(3 * CABLE);
   });
 

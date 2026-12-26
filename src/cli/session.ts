@@ -222,7 +222,7 @@ export interface Session {
   /** Whoever answers for the opposing captain, when a live provider is attached (captain-desk.ts); else the coded rules. */
   desk: Desk | null;
   /** A "next" stopped to wait for an answer: the game time still to run, taken up again once it comes. */
-  resume: { left: number; stopOnCompletion: boolean; quiet?: true } | null;
+  resume: { left: number; stopOnCompletion: boolean; quiet?: true | "light" } | null;
   /** What she lies to and waits for by the captain's order (T218): an officer's question on the way answered, the wait goes on. */
   waitingFor?: Extract<Intent, { kind: "wait-for" }>;
   waitUntil?: number;
@@ -1866,16 +1866,16 @@ const NEXT_AGAIN = 'I wait for your "yes", sir, to run on: she has nothing in ha
  * Run time compressed: "next" stops when an order completes, and when the order with a definite
  * end it was waiting for is done (a sequence reaching an open course); both stop on interrupts.
  */
-/** What does not stop the clock while the captain has asked to be called at a time: reminders, and the wind's reports; but their light overdue does (T224: the stream carries her while she waits for it). */
+/** What does not stop the clock while the captain has asked to be called at a time: reminders, and the wind's reports; but waiting for their light, its being overdue does (T224: the stream carries her while she waits). */
 const QUIET_WHILE_CALLED = new Set(["LevelReminder", "WindShift", "WindRising", "WindFalling", "LandSighted"]);
 
-function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean, quiet?: true, till?: () => boolean): string[] {
+function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean, quiet?: true | "light", till?: () => boolean): string[] {
   s.compressing = true;
   s.lastReport = perceive(s.clock.world);
   s.lastReportT = s.clock.world.t;
   const world = s.clock.world;
   const until = till ?? (stopOnCompletion && objectiveInHand(world) ? () => !objectiveInHand(world) : stopOnCompletion && anchorInHand(world) ? () => !anchorInHand(world) : undefined);
-  const hush = quiet ? { quiet: (e: GameEvent) => QUIET_WHILE_CALLED.has(e.type) && !e.data?.late } : {};
+  const hush = quiet ? { quiet: (e: GameEvent) => QUIET_WHILE_CALLED.has(e.type) && !(quiet === "light" && e.data?.late) } : {};
   // Waiting for a boat, he is called as she is sighted again, and not only when she is alongside.
   // Weighing, he is called at each stage (T226, the user: "next" should take us to up and down): there he casts her, and makes sail.
   const call = stopOnCompletion ? { stopAt: (e: GameEvent) => (e.type === "SightedAgain" && e.data?.id === errandBoat(world)?.id) || e.type === "AnchorUpAndDown" || e.type === "AnchorAweigh" } : {};
@@ -1944,7 +1944,7 @@ function waitFor(s: Session, w: Extract<Intent, { kind: "wait-for" }>, again = f
   const say = w.what === "light" ? "we'll lie here and watch for their light. I'll call you the moment it shows, or for anything in your night orders" : `we'll lie here till ${w.what === "dark" ? "it's dark" : "daylight"}`;
   if (!again) out.push(spoken("officer-of-the-watch", `Aye aye, sir: ${say}.`));
   const was = dark();
-  return [...out, ...compress(s, w.what === "light" ? NEXT_LIMIT : 86_400, false, true, w.what === "light" ? undefined : () => dark() !== was)];
+  return [...out, ...compress(s, w.what === "light" ? NEXT_LIMIT : 86_400, false, w.what === "light" ? "light" : true, w.what === "light" ? undefined : () => dark() !== was)];
 }
 
 /** An officer's proposals that leave her lying where she waits. */
