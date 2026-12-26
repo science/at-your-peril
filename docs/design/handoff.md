@@ -595,6 +595,14 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T225, T226: the two lights, "next" with work in hand, the night's work done (2026-12-25, scenes-16 worktree)
+
+- **`src/orders/night-signal.ts`** holds the two lights: `tellPlan` (the plan of the night, once, when she lies quiet off the cove before the light), `offerToSignal` (his question, kind `no-word-ashore`, when the landing is to be put off
+  and nothing has been shown), `tellTomorrow` and `watchTomorrow` (the lights shown when theirs is next seen, and then the night left). `service.unsignalled` says nobody told them; nothing reads it yet.
+- **"Next"** (`src/cli/session.ts`): `anchorInHand` is any work at an anchor that ends of itself. It stops at `AnchorUpAndDown` and `AnchorAweigh`, then runs until the anchor is catted.
+- **Two names near each other in `session.ts`:** `errandDone` (landed, or taken off) and `nightDone` (over however it went, no boat away, afloat).
+- **A trap for tests:** a test that moves the ship by hand must move `world.reckoned` too. `knownPoint` alone does not, and the officers go by the master's reckoning.
+
 ### T219 and T220: the Jersey scenes as books, the light from dusk, the soundings on the slate (2026-12-25, scenes-16 worktree)
 
 - **The scenes:** `src/exercise/books/castle.ts`, `passengers.ts`, `council.ts`; `src/exercise/jersey.ts` now holds only the people and three short scripts that name the books. A career has one book to a scene, because the career moves on when a

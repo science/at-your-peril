@@ -152,6 +152,13 @@ A way to play it:
    on a clear night, less than their light does, and only toward where their light last bore. If
    the signal midshipman doubts it was seen he says why, and their light goes on showing: close them,
    or wait for it to show again, and answer once more.
+   One light tells them the boat is coming. Two tell them "not tonight, tomorrow": `show two lights`, or `tell them
+   tomorrow night`. They go home, and come down again the next night. Leave them with no word, or show one light and send
+   no boat, and they wait on that beach until near daylight, showing their light to whoever passes. The first lieutenant
+   offers to show the two lights before you leave; it is your doing if you say no.
+   While you lie off the cove before the light is due he tells you what you are waiting for, once, and whether you should
+   see it from where you are. `what are we waiting for?` and `can we see the light from here?` ask him again. `can we send
+   the cutter out in this weather?` asks both whether she can be hoisted out where you lie and what is known of the surf.
 4. `hoist out the cutter`, and when she is in the water, `land the passengers at the cove` (or
    `send the passengers in to the cove in the cutter`). Ordered in with no light seen from the shore, the first
    lieutenant asks: "We've not had their light, sir. Shall we wait for it?" `wait for it` keeps them aboard;

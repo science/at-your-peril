@@ -104,7 +104,7 @@ export interface PovFrame {
   seeTo: number[];
   /** What is in sight from the deck, nearest first. */
   things: SeenThing[];
-  /** What the masthead reports that the deck cannot see: her bearing (deg true), and how long since she was first reported (s). */
+  /** What the masthead reports that the deck cannot see: her bearing (deg true), and how long she has been in sight, since first reported or since seen again (s). */
   reported: { id: string; name: string; bearing: number; ago: number; tag?: string; stage?: string }[];
   /** What was seen and is not now. */
   ghosts: Ghost[];
@@ -485,7 +485,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
   const seenIds = new Set(things.map((t) => t.id));
   for (const k of Object.values(me.known?.list ?? {}).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     if (seenIds.has(k.id)) continue;
-    if (k.masthead) { reported.push({ id: k.id, name: nameOf(world, k), bearing: k.last.bearing, ago: Math.max(0, world.t - k.first.t), ...tagged(k) }); continue; }
+    if (k.masthead) { reported.push({ id: k.id, name: nameOf(world, k), bearing: k.last.bearing, ago: Math.max(0, world.t - (k.again ?? k.first.t)), ...tagged(k) }); continue; }
     // A mark out of sight is still where the ship knows it, whatever hid it: fog, the dark, the distance or her own sails.
     ghosts.push(ghostOf(world, me, k));
   }

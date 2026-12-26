@@ -2935,6 +2935,21 @@ to ask for a pilot, and be thought the better of for it; six-hour tides are no m
 - **Being built:** what a pilot is worth at sea. The user: "we get better data on our charts and he will notice if we off course or too close to land in useful ways".
 - **Not built, offered to the user:** the captain's own words read by Jev in any scene of the lightbox. The nephew's request was the user's example.
 
+### T227. The council in the cabin, and the chart of the whole bay (the user's playtest, 2026-12-25)
+
+Plan and the user's answers: `the-council.md`. C1 (the chart, the choice by place) handed out 2026-12-25; C2 to C6 follow.
+
+### T226. "Next" with work in hand, the night's work done, a course given mid-tack, the cutter's marks (the user's playtest, 2026-12-25)
+
+- **Built.** `anchorInHand` and the stops at up and down and a-weigh, the end of the night told (`src/cli/session.ts`); `questionCourse` in the middle of a manoeuvre (`officers.ts`); the boat's marks rubbed out (`boats.ts`); `Known.again`.
+- **To build:** the master fixes by one bearing: the friends' light, or a single mark on the shore (the user: yes).
+
+### T225. The two lights, and the plan of the night told (the user's playtest, 2026-12-25)
+
+- **Built:** `src/orders/night-signal.ts`. He tells the captain the plan of the night once, lying quiet off the cove; two lights put the landing off to tomorrow; he offers them; "can we send the cutter out?" and "can we see the light from here?" are answered.
+- **To build, the cost of leaving with no signal** (the user, 2026-12-25: "Patrol, then a death"): the friends waited in the open and a patrol took one of them; the next night's beach is watched; the nephew may be killed covering the
+  landing (seeded, about one time in two, ESTIMATE), told by the boat's officer when he is back; Captain d'Auvergne thinks the worse of him. The mission can still succeed. `service.unsignalled` is kept for it. Hold it to the rule on false information.
+
 ### T220. The soundings, and how far out her position may be (the user's playtest, 2026-12-25)
 
 - **Built: the soundings on the slate,** beside the log: the last cast and when, and the chart's depth where the master has her (`src/present/soundings.ts`); in `status` too.

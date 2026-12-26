@@ -546,6 +546,10 @@ export interface Service {
   lightAsked?: true;
   /** The night's chance that a broach in the surf capsizes the boat (T170: the 28th, too rough), and whether it did, the gold lost. */
   capsize?: number;
+  /** Two lights to be shown as soon as the friends' own is seen (T225); the plan of the night told; and the friends left on the beach all night with no word. */
+  tellTomorrow?: true;
+  planTold?: true;
+  unsignalled?: true;
   goldLost?: true;
   /** The boat has been in for them and found too much surf to land (T218, the pickup): the captain may leave it for tomorrow, and he is not asked every few minutes to send her again. */
   tooRough?: true;

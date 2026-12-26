@@ -224,6 +224,8 @@ export const FINDINGS = {
   "wrong-ship": { role: "officer-of-the-watch", nature: "objective", about: "convoy", closedBy: "cause", reask: ONCE, stops: true },
   "guns-idle": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE, stops: true },
   "surf-counsel": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
+  // The first lieutenant's (T225; night-signal.ts): the night to be left, and the friends on the beach with no word of it.
+  "no-word-ashore": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", stops: true },
   "no-light": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
   // The first lieutenant's (T218; surf-counsel.ts): dark, on a coast where she is not to be seen, and her lights showing.
   "lights-showing": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },

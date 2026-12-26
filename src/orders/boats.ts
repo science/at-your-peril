@@ -12,6 +12,7 @@
  * - Stove against the side, she is lost for the day: hoisting out, no vessel ever appears;
  *   hoisting in, the vessel is gone.
  */
+import { eraseOf } from "./chart.ts";
 import { rangeTo } from "../core/relative.ts";
 import { boatOfficerOf, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
@@ -493,6 +494,9 @@ export function stepBoatWork(world: World): GameEvent[] {
   // errand a prize: armed); not at quarters, the watch's men are nobody's loss.
   for (const e of raw) {
     if (e.type === "BoatStowed" || e.type === "BoatStove") releaseParty(me, boatParty(e.boat));
+    // Hoisted in: where she was seen while she was away is of no more use, and the master rubs it off the chart (T226, the
+    // user: a line to the cutter stood there after she was aboard, and seemed to be a course of hers).
+    if (e.type === "BoatStowed" && me === ours(world)) eraseOf(world, e.boat);
     else if (e.type === "BoatManned") {
       if (!atQuarters(world, me) || me.boats.towOut === e.boat) releaseParty(me, boatParty(e.boat));
       else if (!workParty(me, boatParty(e.boat))) musterBoatCrew(world, e.boat, send?.boat === e.boat);

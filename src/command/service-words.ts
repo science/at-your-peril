@@ -22,10 +22,12 @@ const TASK = [
   /^(?:mission|job|task|service|work) (?:is )?(?:complete|completed|done|accomplished|over|finished)$|^(?:are|have) we (?:done|finished)(?: here)?$|^(?:is|was) (?:that|it) (?:it|all|over)$/,
   /^(?:why|what) are we (?:here|here for|doing here|doing)$|^remind me (?:of )?(?:what )?(?:my |our |the )?(?:orders|we are here for|what to do|we have to do)$/,
   /^i (?:do not|don't) know what to do$/,
+  /^what (?:should|must|shall|do) (?:we|i) (?:do|be doing)(?: (?:now|next|here|tonight|until then|till then))*$/,
 ];
 
 /** The friends' light: when, where, what it is, whether it has shown, and whether they have seen ours. */
 const LIGHT_ASKED = [
+  new RegExp(`^(?:can|could|will|would|shall|should) (?:we|you|the lookouts?) (?:be able to )?(?:see|make out|sight) (?:the |their |any |a )?${LIGHT} from (?:here|this far(?: out)?|where we (?:are|lie)|this distance)$`),
   /^(?:should|shall|must|do|can) (?:i|we) (?:answer|reply to|signal back to|flash back to|signal|reply|signal back|flash back|flash)(?: (?:them|it|now|yet|the light|their light|the signal|back))*$|^how (?:do|shall|should|can) (?:i|we) (?:answer|reply|signal)(?: (?:them|it|back|the light|to them))*$/,
   new RegExp(`^(?:when|what time|at what time|how soon|what hour)(?: will| do| does| should| shall| can| is| are| would)? (?:\\S+ ){0,4}${LIGHT}(?: (?:be )?(?:due|shown?|begin|start|come|on|lit|appear|expected|given|made))?$`),
   /^(?:when|what time|at what time)(?: will| do| should| are) (?:they|the friends|our friends)(?: going to)? (?:signal|show(?: (?:it|themselves|a light|their light|the light))?|flash|light it)(?: us)?$/,
@@ -88,6 +90,12 @@ const HOW_CLOSE = [
 const HOW_FAR_OUT = /^how far (?:out|off|away|off shore|offshore|off the shore|from shore)(?: (?:are|is) (?:we|she))?(?: (?:now|here))?$/;
 const SAFE = /^(?:is it|would it be|will it be) (?:too )?(?:safe|dangerous|risky|fit|possible)(?: enough)?(?: (?:to|for the boat to|for them to) (?:land|go in|go ashore|send (?:them|her|the (?:boat|cutter|passengers)) in|get ashore))?(?: (?:tonight|now|them|here|yet))*$|^can we land(?: (?:them|the passengers))?(?: (?:tonight|now|here|yet))*$/;
 
+/** Whether the boat can be sent, from the ship to the beach (T225): getting her into the water, and the surf at the other end. */
+const BOAT_OUT = [
+  /^(?:can|could|should|shall|may|will|would) (?:we|i|the boat|the cutter|she) (?:be )?(?:able to )?(?:safely )?(?:send|launch|put|hoist|lower|get|go|use|take|lowered|launched|hoisted)(?: out)?(?: (?:the |our |a )?(?:boats?|cutter))?(?: (?:out|in|off|away|ashore|into the water|in the water|to the (?:beach|shore|cove)))*(?: in (?:this|the|these|such) (?:weather|sea|seas|wind|swell|surf|waves))?(?: (?:tonight|now|yet|here|safely))*$/,
+  /^(?:is it|would it be) (?:too )?(?:safe|dangerous|risky|rough) (?:enough )?to (?:launch|lower|hoist out|send|put out|get out|use|hoist|put)(?: (?:the |our |a )?(?:boats?|cutter))(?: (?:out|in|in the water|into the water|tonight|now|here|ashore))*$/,
+];
+
 /** The sea on the beach, in the words of a captain who fears it: the master's and the first lieutenant's judgement of the surf. */
 const SURF_ASKED = [
   /^how (?:rough|bad|high|big|heavy) (?:is|are) (?:the )?(?:sea|seas|waves?|swell|surf|water)(?: (?:here|now|tonight|on the beach))?$/,
@@ -102,6 +110,7 @@ const SURF_ASKED = [
 /** A question of the service, or null. */
 export function readServiceAsk(said: string, ctx: ParseContext): Intent | null {
   if (HOW_FAR_OUT.test(said)) return { kind: "ask", about: "bearing", of: ctx.marks.find((m) => m.place)?.id ?? "land" };
+  if (ctx.service && any(BOAT_OUT, said) && !SAFE.test(said)) return { kind: "ask", about: "surf", of: "boat" };
   if (SAFE.test(said) || any(SURF_ASKED, said)) return { kind: "ask", about: "surf" };
   if (ctx.service && any(HOW_CLOSE, said)) return { kind: "ask", about: "how-close" };
   if (DEEP_ENOUGH.test(said)) return { kind: "ask", about: "depth" };

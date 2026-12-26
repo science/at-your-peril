@@ -1,0 +1,76 @@
+/**
+ * The word sent ashore when the boat is not to come tonight (T225; the user's UAT, 2026-12-25: "we'll need to signal to shore
+ * 'next night' via prearranged code"). The code agreed at Jersey: one light toward the shore, the boat is on its way; two, not
+ * tonight, look for us tomorrow. The friends who have had no word, or one light and no boat, wait on the beach all night, showing
+ * their own (`Service.unsignalled`), and what comes of that is the career's (exercise/service.ts). The first lieutenant offers the
+ * two lights before the night is left, and once more before it is too late.
+ */
+import { LANTERN_RANGE } from "./clarity.ts";
+import { reckonedOf } from "./dead-reckoning.ts";
+import { ofKind } from "./findings.ts";
+import { onErrand } from "./landing.ts";
+import { lyingOff } from "./landing-aims.ts";
+import { lastSeenLantern, showLight } from "./lanterns.ts";
+import { landingToMake, leaveForTonight } from "./surf-counsel.ts";
+import { tackleOf } from "./anchors.ts";
+import { ours, type GameEvent, type World } from "./world.ts";
+import { eveningHour } from "../core/clock.ts";
+import { toKnots } from "../core/units.ts";
+
+/** The code: this many lights toward the shore. */
+export const NOT_TONIGHT = 2;
+
+/** Whether the friends ashore have seen our two lights, and gone home till tomorrow. */
+export const toldTomorrow = (world: World): boolean => (world.lanterns ?? []).some((l) => l.answer === NOT_TONIGHT);
+
+/** Whether the friends would be left on the beach tonight with no word: a landing still to make, and not told tomorrow. */
+export function owedWord(world: World): boolean {
+  return !!landingToMake(world) && !!world.lanterns?.length && !toldTomorrow(world) && !world.service!.unsignalled && !onErrand(world, "land");
+}
+
+/** The first lieutenant's offer to show them two lights before the night is left: whether he asked. */
+export function offerToSignal(world: World): boolean {
+  const o = world.officers;
+  if (!owedWord(world) || !o.enabled || o.silenced.includes("no-word-ashore")) return false;
+  const l = world.lanterns![0]!, h = eveningHour(l.from);
+  const facts: Record<string, string> = lastSeenLantern(world) ? { seen: "yes" } : world.t < l.from ? { due: `${h.hour} ${h.part}` } : {};
+  o.inquiry = { ...ofKind("no-word-ashore"), facts, proposal: { kind: "tell-tomorrow" }, at: world.t, matter: "our friends on the beach", offered: true };
+  return true;
+}
+
+/** His offer taken: the lights shown now if theirs has been seen, else when it shows. What came of it. */
+export function tellTomorrow(world: World): "told" | "wait" | ReturnType<typeof showLight> {
+  if (!lastSeenLantern(world)) { world.service!.tellTomorrow = true; return "wait"; }
+  const r = showLight(world, NOT_TONIGHT);
+  if (toldTomorrow(world)) return "told";
+  world.service!.tellTomorrow = true; // tried again as their light shows again
+  return r;
+}
+
+/** Each step: the two lights the captain has agreed to, shown as theirs is seen; and the night left when they have been. */
+export function watchTomorrow(world: World): GameEvent[] {
+  const sv = world.service;
+  if (!sv?.tellTomorrow || sv.ended || lastSeenLantern(world)?.watch?.at !== world.t) return [];
+  const r = showLight(world, NOT_TONIGHT), told = toldTomorrow(world);
+  if (told) delete sv.tellTomorrow;
+  // He had given the night up already, and was waiting only for this: they are told, and she stands out.
+  const left = told ? leaveForTonight(world) : null;
+  return [{ t: world.t, type: "ToldTomorrow", significance: 2, data: { told, ...(r.shown && r.unseen ? { why: r.unseen } : {}) } }, ...(left ? [left] : [])];
+}
+
+/** Lying quiet off the cove with their light not yet due: the plan of the night, told once. */
+export function tellPlan(world: World): GameEvent[] {
+  const sv = landingToMake(world), l = world.lanterns?.[0], cove = world.shorePlaces?.find((p) => p.id === "cove"), me = ours(world);
+  if (!sv || sv.planTold || !l || !cove || !world.officers.enabled || world.t >= l.from) return [];
+  const anchored = tackleOf(me).some((a) => a.where === "down" && (a.bitten || a.upTold)), slow = Math.hypot(toKnots(me.ship.u), toKnots(me.ship.v)) < 1.5;
+  if (!anchored && !(slow && lyingOff(world, cove))) return [];
+  sv.planTold = true;
+  const h = eveningHour(l.from);
+  return [{ t: world.t, type: "NightPlan", significance: 1, data: { hour: `${h.hour} ${h.part}`, near: offThem(world) <= LANTERN_RANGE } }];
+}
+
+/** How far off the friends' light the master has her (m), by the cove he knows. */
+export function offThem(world: World): number {
+  const r = reckonedOf(world), p = world.shorePlaces?.find((q) => q.id === world.service?.place) ?? r;
+  return Math.hypot(p.x - r.x, p.y - r.y);
+}

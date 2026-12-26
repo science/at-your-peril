@@ -123,7 +123,7 @@ describe("the career at the command line (T78)", () => {
     // Left unfinished, the career waits at it, and opens at it again.
     expect(await run("move", "hale", "quit", "--no-picture")).toMatch(/left unfinished/);
     expect(await run("say", "hale")).toMatch(/YOUR ORDERS/);
-    expect(await run("move", "hale", "come back tomorrow", "--no-picture")).toMatch(/stand her out to sea[\s\S]*The night is written to your career/);
+    expect(await run("move", "hale", "come back tomorrow", "no", "--no-picture")).toMatch(/stand her out to sea[\s\S]*The night is written to your career/);
     expect(store.load()!.service).toMatchObject({ refused: true, landingNight: 29 });
     expect((await run("move", "hale", "quit", "--no-picture")).replace(/\s+/g, " ")).toMatch(/We were right to come away.*The night of the 29th of November.*YOUR ORDERS/);
   }, 600_000);

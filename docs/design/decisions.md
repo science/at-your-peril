@@ -3,6 +3,19 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-25 (T225 to T227: the user's playtest of the landing and the week)
+
+- **False information never costs the captain badly** (the user). A rule for the whole game, and a deliberate departure from history: "we never punish the captain badly with false information". A thing told him may be false, and it
+  comes with its source, so that he can weigh it. It may cost a day or a harder approach; not the ship, the mission, a named person's life or his standing by itself.
+- **Officers' council** (the user): offered wherever there is a strategic choice, never forced; overruling a man is judged by the result; it settles a plan for the week that any morning may change (`the-council.md`).
+- **Two lights mean "not tonight, look for us tomorrow"** (the user asked for a code; two decided here, beside the one that means the boat is coming). Told at the castle and in the landing's orders. The first lieutenant offers to
+  show them when the captain puts the landing off.
+- **"Next" waits for any work that will end of itself:** an anchor weighed, a cable veered, an anchor catted. Weighing, it stops at up and down (the user), at a-weigh, and when the anchor is catted.
+- **The night's work done is said to be done,** with the two ways to leave it.
+- **A course she cannot lie is questioned in the middle of a tack too.**
+- **Our own boat hoisted in is rubbed off the chart,** and the masthead's "ago" counts from when a thing was last seen again (the user read a bearing to the cutter as her course).
+- **The master corrects her place by the bearing of the friends' light, and of any one mark on the shore** (the user: "fine, and also from shore sightings"). To be built.
+
 ## 2026-12-25 (T219, T220: the user's playtest of mission 2's opening)
 
 - **People are seen before they are known,** and say who they are themselves (the user). Rule 9 of the narrator's guide.

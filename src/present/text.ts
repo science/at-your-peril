@@ -25,6 +25,7 @@ import { exerciseObjects, type Exercise } from "../exercise/exercise.ts";
 import { rangeWords } from "../core/distance.ts";
 import { compassName, compassWords, describeRelative, norm180, POINT } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
+import { unseenWords, type Unseen } from "../orders/lanterns.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import { CREDITABLE, type LeadMeasures } from "../exercise/result.ts";
 import { raidReportWords } from "./raid-words.ts";
@@ -764,6 +765,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "SurfSeen": return surfSeenWords(d);
     case "SurfFair": return SURF_FAIR;
+    case "NightPlan": return `Their light's due at ${d.hour}, sir, and ${d.near ? "we should see it from here" : "we're too far off to be sure of it: within two miles would do"}. One light from us, and they'll look for the boat; two, and they'll go home and look for us tomorrow night. There's nothing to do till then but wait. (wait for the light)`;
+    case "ToldTomorrow": return d.told ? "Two lights shown, sir, and theirs has gone in: they'll look for us tomorrow night." : `Two lights shown, sir. ${unseenWords((d.why ?? "far") as Unseen)}`;
     case "BoatSwamped": return `The ${d.name}'s swamped astern, sir, in this sea: we've had to cut her adrift.`;
     case "BoatSwampedAway": {
       const lost = Number(d.lost ?? 0);
@@ -809,6 +812,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       : d.how === "left-ashore" ? `Day's breaking, sir, and ${d.party} are still ashore. We must stand off before we're seen.`
       // The gold lost in the surf (T175): the night, and the service, are over.
       // Left for another night by the captain's word (T178 part 2).
+      : d.how === "refused" && d.unsignalled ? "We've left them on that beach with no word from us, sir. They'll be showing that light till near daylight."
+      : d.how === "refused" && d.told ? "They've had our two lights, sir, and gone up from the beach. We'll come back tomorrow."
       : d.how === "refused" ? (d.rough ? "We'll come back tomorrow, sir. Their friends will come down to the cove again, and I'd sooner try it with the sea gone down." : "We'll come back tomorrow, sir, and hope for no worse a night.")
       : d.how === "capsized" ? `Everyone's aboard again, sir, and the boat is in. Without the gold there is nothing to land them for.`
       : d.fast ? `Day's breaking, sir, with ${d.party} still aboard and the ship fast ashore. They'll see us from the cliffs.`
@@ -1099,7 +1104,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
   "anchor-to-wait": "an anchorage to wait in", "buoy-offered": "buoying the cable",
-  "surf-counsel": "the surf on the beach", "no-light": "no light seen from the shore", "lights-showing": "our lights showing", "wrong-ship": "the ship your orders named", "guns-idle": "the guns idle under fire", "leave-the-night": "leaving the landing for another night", "battery-height": "a battery on a height", "battery-low": "a battery low or without works", "run-out": "running out the guns", "draw-shot": "another shot in the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "men-from-guns": "men for the pumps from the guns", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "cables-unbent": "the cables not bent in soundings", "slip-offered": "an enemy in sight at anchor", "spring-offered": "a battery bearing on her at anchor, or an enemy at anchor the broadside does not bear on", "riding-sail": "sail or helm ordered at anchor", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "leave-the-day": "the rest of the day left to the officers", "make-for-port": "making for the rendezvous, both escorts struck", "rake-coming": "being raked", "rake-officer": "an officer to the guns she will rake", "beyond-good-work": "firing beyond our guns' good work", "yaw-beyond": "yawing to fire beyond the guns' best work", "heel-against": "the heel against the guns", "fighting-sail": "the courses set as she closes an enemy",
+  "surf-counsel": "the surf on the beach", "no-light": "no light seen from the shore", "no-word-ashore": "our friends on the beach", "lights-showing": "our lights showing", "wrong-ship": "the ship your orders named", "guns-idle": "the guns idle under fire", "leave-the-night": "leaving the landing for another night", "battery-height": "a battery on a height", "battery-low": "a battery low or without works", "run-out": "running out the guns", "draw-shot": "another shot in the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "men-from-guns": "men for the pumps from the guns", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "cables-unbent": "the cables not bent in soundings", "slip-offered": "an enemy in sight at anchor", "spring-offered": "a battery bearing on her at anchor, or an enemy at anchor the broadside does not bear on", "riding-sail": "sail or helm ordered at anchor", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "leave-the-day": "the rest of the day left to the officers", "make-for-port": "making for the rendezvous, both escorts struck", "rake-coming": "being raked", "rake-officer": "an officer to the guns she will rake", "beyond-good-work": "firing beyond our guns' good work", "yaw-beyond": "yawing to fire beyond the guns' best work", "heel-against": "the heel against the guns", "fighting-sail": "the courses set as she closes an enemy",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
@@ -1218,6 +1223,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "sound-in": { const ask = "Shall I shorten sail and sound our way in?"; return [ask, ask]; }
     case "leadsman-out": return ["Shall I take him out? The anchor watch will feel for her dragging.", "Shall I take the leadsman out of the chains?"];
     case "darken": { const ask = "Shall I darken ship?"; return [ask, ask]; }
+    case "tell-tomorrow": { const ask = f.seen ? "Shall I show them two lights first, for tomorrow night?" : "Shall we lie here till it shows, and answer it with two lights, for tomorrow night?"; return [ask, ask]; }
     case "wait-for-light": { const ask = "Shall we wait for it?"; return [ask, ask]; }
     case "risk-boat": { const ask = f.last ? "Shall we risk it?" : "Shall we risk it, or come back tomorrow?"; return [ask, ask]; }
     case "another-night": { const ask = "Shall we leave it for tonight all the same?"; return [ask, ask]; }
@@ -1525,6 +1531,9 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`${f.hard === "blow" ? BLOW_HARD : f.hard === "surf" ? SURF_SHUT : SURF_HARD}${f.last ? " But it's the last night they'll wait for us." : ""}`);
     case "lights-showing":
       return end("It's dark, sir, and we're showing our lights: they'll be seen from the shore for miles.");
+    case "no-word-ashore":
+      return end(f.seen ? "They'll wait on that beach all night for us, sir, if we go without a word."
+        : `${f.due ? `Their light's not due till ${f.due}` : "We've not had their light"}, sir, and they'll wait on that beach all night if we go without a word.`);
     case "no-light":
       return end("We've not had their light, sir.");
     case "leave-the-night":

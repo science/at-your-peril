@@ -1471,7 +1471,8 @@ The night's work, in the order it is done:
   stay here                     (heave to), or drop anchor
   wait for the light            time runs on until it shows; so too wait until dark, wait for
                                 the boat, wait until eight o'clock, and next
-  answer the light              one light shown to them, which their orders ask
+  answer the light              one light: the boat is coming
+  show two lights               not tonight: look for us tomorrow (then come back tomorrow)
   send the boat                 the boat is hoisted out and goes in when she is manned: with the
                                 passengers at the landing, for them at the pickup
   take us home                  out to sea, when the boat is back (stand out to sea)

@@ -27,6 +27,7 @@ import { offerSurfCounsel, offerToLeaveNight, offerToWaitForLight, whyNotAnother
 import { showsLights } from "../orders/clarity.ts";
 import { leadOrder } from "../orders/lead.ts";
 import { deepSeaLead } from "../orders/deep-sea.ts";
+import { NOT_TONIGHT, offerToSignal, toldTomorrow } from "../orders/night-signal.ts";
 import { shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN } from "../orders/landing.ts";
 import { POINT, norm360 } from "../core/angles.ts";
@@ -1059,7 +1060,7 @@ function anotherNightAnswer(world: World): string {
     case "taking off": return "They may show their light at any hour tonight, sir: if we've not got them off by daybreak, we'll come back tomorrow night.";
     case "landed": return "They're out of the ship already, sir.";
     case "boat away": return "The boat's away with them, sir: she must be recalled first.";
-    case null: return offerToLeaveNight(world) ? `Master: ${inquiryWords(world.officers.inquiry!, world)}` : `Master: ${STAND_OUT}`;
+    case null: return offerToLeaveNight(world) ? `Master: ${inquiryWords(world.officers.inquiry!, world)}` : offerToSignal(world) ? `First lieutenant: ${inquiryWords(world.officers.inquiry!, world)}` : `Master: ${STAND_OUT}`;
   }
 }
 
@@ -1174,6 +1175,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "lead") return [order.what === "deep" ? deepSeaLead(world, ours(world)) : leadOrder(world, ours(world), order.what)];
   if (order.kind === "departure") return [takeDeparture(world, order.by)];
   if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
+  if (order.kind === "land" && toldTomorrow(world)) return ["First lieutenant: We've told them tomorrow, sir, and they've gone up from the beach: there's nobody to land them to. (come back tomorrow)"];
   if (order.kind === "land" || order.kind === "take-off") {
     // The surf too rough for her, and his question not answered (T178 part 2): he asks before the boat is called away.
     const seen = offerSurfCounsel(world, order);
@@ -1718,7 +1720,7 @@ function showLightAnswer(world: World, count: number): string {
   const r = showLight(world, count);
   if (!r.shown) return "We've seen no light to answer, sir.";
   const n = numberWords(count);
-  return `${n.charAt(0).toUpperCase()}${n.slice(1)} light${count === 1 ? "" : "s"} toward the shore, aye aye, sir.${r.unseen ? ` ${unseenWords(r.unseen)}` : ""}`;
+  return `${n.charAt(0).toUpperCase()}${n.slice(1)} light${count === 1 ? "" : "s"} toward the shore, aye aye, sir${count === NOT_TONIGHT && world.service && world.service.how !== "take-off" ? ": not tonight, tomorrow" : ""}.${r.unseen ? ` ${unseenWords(r.unseen)}` : ""}`;
 }
 
 function chasersAnswer(world: World, port: "bow" | "stern" | "back"): string {

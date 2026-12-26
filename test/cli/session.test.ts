@@ -334,10 +334,10 @@ describe("orders the offline parser cannot place", () => {
   it("lines are taken in the order typed, even while one is with the model", async () => {
     const s = createSession(frigateAtSea(), { providers: { model: stub({ kind: "directive", directive: { intent: { kind: "tack" } } }) } });
     const a = submit(s, "put her about smartly like a good fellow");
-    const b = submit(s, "steer 330");
+    const b = submit(s, "steer 290");
     expect(await a).toEqual(["Master: Ready about, sir. Aye aye."]);
     expect(await b).toEqual(["Master: Aye aye, sir."]);
-    expect(s.history.map((h) => h.line)).toEqual(["put her about smartly like a good fellow", "steer 330"]);
+    expect(s.history.map((h) => h.line)).toEqual(["put her about smartly like a good fellow", "steer 290"]);
   });
 
   it("a failed call is reported, and the game goes on", async () => {

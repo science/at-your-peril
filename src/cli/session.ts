@@ -24,7 +24,7 @@ import { directionsFor, masterOnDepths, readDirections, sourceWords } from "../c
 import { captainFrame } from "../present/captain-frame.ts";
 import { depthAnswer } from "../orders/lead.ts";
 import { leadAskedAt, ridingAnswer } from "../orders/anchor-watch.ts";
-import { CAT_S, weighThen, weighingNow } from "../orders/anchors.ts";
+import { CAT_S, weighThen, weighingNow, tackleOf } from "../orders/anchors.ts";
 import { knotsWords, numberWords } from "../core/words.ts";
 import { soundHerIn, tideAnswer } from "../orders/pilotage.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
@@ -71,7 +71,9 @@ import { clockTime, damageReport, damageStatus, declinedAnswer, describeEvent, d
 import { figureWithOrder } from "../orders/tracked.ts";
 import { targetName } from "../orders/firing.ts";
 import { awaitBriefed, goForRightShip, noteBriefed } from "../orders/wrong-ship.ts";
-import { leaveForTonight, mayComeAgain, riskTheBoat, surfNow } from "../orders/surf-counsel.ts";
+import { offerToSignal, tellTomorrow } from "../orders/night-signal.ts";
+import { unseenWords } from "../orders/lanterns.ts";
+import { BOAT_BLOW, leaveForTonight, mayComeAgain, riskTheBoat, surfNow } from "../orders/surf-counsel.ts";
 import { adviseCaptain, answerQuestion, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
@@ -90,7 +92,7 @@ import { seaDescription } from "../weather/sea-state.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
 import { hookOnWhen } from "../crew/boats.ts";
-import { boatName, heldForWay } from "../orders/boats.ts";
+import { boatName, heldForWay, noBoatLeft, shoreBoat } from "../orders/boats.ts";
 import { agoWords, canvasOut, declinedWords, describeOrder, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
 import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
@@ -363,6 +365,8 @@ function onEvent(s: Session, e: GameEvent): void {
   }
   // Daybreak with the work not done and the ship fast ashore: the night ends there (T218; it ran on for ever).
   if (e.type === "ServiceEnded" && ["not-landed", "boat-out", "left-ashore"].includes(String(e.data?.how)) && nightAground(s.clock.world)) s.pending.push(...nightOver(s));
+  // The night's work done (T226, the user: "the mission should be completed basically?"): said, with what is left to do.
+  if (e.type === "ServiceEnded" && ["landed", "taken-off"].includes(String(e.data?.how))) s.pending.push("", "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)");
   if (e.type === "RaidEnded") {
     // The raid level over (batteries.md, model 10): the letter to the admiral, and nothing more happens.
     const w = s.clock.world;
@@ -508,7 +512,7 @@ export const interruptPrompt = (s: Session, printed: readonly string[] = s.pendi
     return `⚑ ${answerTo(q.role)}: ${answers}; or a new order`;
   }
   if (q) return `⚑ ${spoken(q.role, inquiryQuestion(q, s.clock.world))} (${answers}; or a new order)`;
-  return `⚑ ${SPEAKER_NAMES["officer-of-the-watch"]}: Your orders, sir? (resume${objectiveInHand(s.clock.world) || errandBoat(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
+  return `⚑ ${SPEAKER_NAMES["officer-of-the-watch"]}: Your orders, sir? (resume${objectiveInHand(s.clock.world) || errandBoat(s.clock.world) || anchorInHand(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
 };
 
 
@@ -953,7 +957,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
         else if (world.officers.inquiry.at === world.t && questionCannotWait(world.officers.inquiry.kind)) pause(s.clock);
         // "Come back tomorrow" on a night too rough for the boat: the night is over.
         if (acts.some((a) => a.kind === "another-night") && nightAground(world)) return nightOver(s);
-        if (acts.some((a) => a.kind === "another-night") && world.officers.inquiry?.kind !== "leave-the-night") endTheDayNow(s, leaveForTonight(world));
+        if (acts.some((a) => a.kind === "another-night") && world.officers.inquiry?.kind !== "leave-the-night" && world.officers.inquiry?.kind !== "no-word-ashore") endTheDayNow(s, leaveForTonight(world));
         return [...deckSaid, ...drain(s)];
       }
     }
@@ -997,7 +1001,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "guns-ready") return [...deckSaid, spoken("first-lieutenant", gunsReadyAnswer(world, compiled.side === "larboard" || compiled.side === "starboard" ? compiled.side : undefined))];
       if (compiled.ask === "hour") return [...deckSaid, spoken("officer-of-the-watch", `It's ${aboutTimeWords(world.t)}, sir.`)];
       if (compiled.ask === "weather") return [...deckSaid, spoken("master", weatherAnswer(world))];
-      if (compiled.ask === "surf") return [...deckSaid, ...surfAnswer(world)];
+      if (compiled.ask === "surf") return [...deckSaid, ...(compiled.of === "boat" ? cutterOut(world) : []), ...surfAnswer(world)];
       // The night's service (T218): what is asked of us, the light, the passengers, the shore's eyes, and how near and how soon.
       if (compiled.ask === "task") return [...deckSaid, taskAnswer(world) !== null ? spoken("first-lieutenant", taskAnswer(world)!) : spoken("master", advice(s))];
       if (compiled.ask === "light") return [...deckSaid, spoken("first-lieutenant", lightAnswer(world))];
@@ -1250,6 +1254,13 @@ const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Reco
     no: /^(?!(?:what|when|how|where|why|who|will|would|is|are|can|could|call|wait until)\b)(?:.*\b(?:tomorrow|another night|next night|not tonight|too (?:rough|dangerous|risky|great a risk|much (?:surf|sea|swell|risk)))\b.*|.*\b(?:not|never|no|don'?t|won'?t|can'?t|cannot|shan'?t|mustn'?t) (?:to |take |worth )?(?:the )?(?:risk|chance|risking)\b.*|(?:we'?ll |we will )?stand (?:off|out)(?: to sea)?(?: for tonight)?|(?:we'?ll )?(?:come|go) back(?: again)?|(?:we'?ll )?wait(?: a (?:day|night))?)$/,
     when: () => true,
   },
+  // "Shall I show them two lights first?": to speak of tomorrow is to say yes to it.
+  "no-word-ashore": {
+    say: ["show them two lights", "go without"],
+    yes: /^(?:yes )?(?:(?:show|give|make) (?:them )?(?:the )?two(?: lights?)?|(?:signal|tell|let) (?:them|the shore|the friends)(?: know)?(?: .*)?|(?:we'?ll )?(?:come back )?tomorrow(?: night)?|(?:we'?ll )?wait(?: for (?:it|the light|their light))?|do (?:so|it|that))$/,
+    no: /^(?:no )?(?:(?:go|leave|stand out|sail)(?: (?:now|them|to sea|at once))* (?:without(?: (?:a word|it|signalling|the signal))?)|leave them|no (?:lights?|signal)|(?:don'?t|do not) (?:signal|show)(?: .*)?|go without)$/,
+    when: () => true,
+  },
   "no-light": {
     say: ["wait for it", "send her in"],
     yes: /^(?:yes )?(?:we'?ll |we will |let'?s )?wait(?: then| for (?:it|them|their light|the light|the signal)| till (?:they show it|we see it|it shows))?$/,
@@ -1324,9 +1335,22 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
     if (answer === "no" && world.service) world.service.lightAsked = true;
     return drain(s, answer === "no" ? carryOutDeck(world, asked.proposal.order) : [spoken("first-lieutenant", "Aye aye, sir: we'll wait for their light.")]);
   }
+  // Before the night is left, two lights to the friends ashore (T225): no leaves them with no word, and it is kept that he was told.
+  if (asked?.kind === "no-word-ashore") {
+    if (answer !== "yes" && answer !== "no") return null;
+    const told = answer === "yes" ? tellTomorrow(world) : null;
+    if (told === "wait") return drain(s, [spoken("first-lieutenant", "Aye aye, sir: we'll wait for it, and I'll show them the two myself.")]);
+    if (told && told !== "told") return drain(s, [spoken("signal-midshipman", `Two lights toward the shore, sir. ${told.shown && told.unseen ? unseenWords(told.unseen) : ""}`.trim())]);
+    if (answer === "no") world.service!.unsignalled = true;
+    else s.pending.push(spoken("signal-midshipman", "Two lights toward the shore, aye aye, sir. Theirs has gone in."));
+    s.pending.push(spoken("master", STAND_OUT));
+    endTheDayNow(s, leaveForTonight(world));
+    return drain(s);
+  }
   if ((asked?.kind !== "surf-counsel" || answer !== "no") && (asked?.kind !== "leave-the-night" || answer !== "yes")) return null;
   // The last night they wait (T218): there is no tomorrow to come back on.
   if (asked.kind === "surf-counsel" && !mayComeAgain(world)) return drain(s, [spoken("first-lieutenant", "Aye aye, sir: we'll lie off, and see if it goes down. They'll not wait past daybreak.")]);
+  if (offerToSignal(world)) { pause(s.clock); return drain(s, [spoken("first-lieutenant", inquiryWords(world.officers.inquiry!, world))]); }
   s.pending.push(spoken("master", STAND_OUT));
   endTheDayNow(s, leaveForTonight(world));
   return drain(s);
@@ -1440,9 +1464,11 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   }
   if (cmd === "next") {
     // With a boat away on a landing, there is something to wait for, and no need to ask (T178 part 4).
-    if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || (world.service && !world.service.ended)) return compress(s, rest[0] !== undefined ? Number(rest[0]) * 60 : NEXT_LIMIT, true);
+    if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || anchorInHand(world) || (world.service && !world.service.ended)) return compress(s, rest[0] !== undefined ? Number(rest[0]) * 60 : NEXT_LIMIT, true);
     s.askedNext = true;
     // Typed again from habit, it is no answer (the rule of 2026-12-03), and he says what is (T187, 8).
+    // The night's work done, there is nothing to wait for but the run out to sea (T226).
+    if (errandDone(world)) return [spoken("first-lieutenant", "The night's work is done, sir, and there's nothing here to wait for. Shall we stand out to sea? (stand out to sea; or quit)")];
     return [spoken("master", asked ? NEXT_AGAIN : nextQuestion(world))];
   }
   const call = callWords(cmd, rest);
@@ -1789,6 +1815,13 @@ function weatherAnswer(world: World): string {
   return `The wind's ${compassWords(world.wind.meanDir)}, sir, a ${beaufortName(beaufortForce(kn))}, and the sea ${seaDescription(world.sea.waveHeight)}${glass}.`;
 }
 
+/** Whether the boat can be got into the water where she lies, by the same wind the hoisting out is risked in (T225): no question of the beach. */
+function cutterOut(world: World): string[] {
+  if (world.service?.how === "take-off" || noBoatLeft(world)) return [];
+  const name = boatName(ours(world).cls, shoreBoat(world));
+  return [spoken("first-lieutenant", beaufortForce(toKnots(world.wind.meanSpeed)) >= BOAT_BLOW ? `It blows too hard to hoist the ${name} out here, sir.` : `We can hoist the ${name} out safely enough here, sir: it's the surf on that beach I'd ask about.`)];
+}
+
 /** "How is the surf?" (T187, 4): what the master sees of it, and what the first lieutenant makes of it for the boat. */
 function surfAnswer(world: World): string[] {
   const now = surfNow(world);
@@ -1796,6 +1829,12 @@ function surfAnswer(world: World): string[] {
   if (now === "too far") return [spoken("master", "It's too far off to tell yet, sir: we must stand in nearer the beach to see it.")];
   return [describeEvent(now.seen, world)!, spoken("first-lieutenant", now.shut ? SURF_SHUT : now.rough ? (world.service?.how === "take-off" ? BLOW_HARD : SURF_HARD) : SURF_FAIR)];
 }
+
+/** Whether the night's service is done: her people landed, or taken off. */
+const errandDone = (world: World): boolean => world.service?.ended === "landed" || world.service?.ended === "taken-off";
+
+/** Work at one of our anchors that will end of itself (T226): a cable bent, veered or hove in, an anchor weighed, catted, laid out. */
+const anchorInHand = (world: World): boolean => tackleOf(ours(world)).some((a) => a.work);
 
 /**
  * A bare "next" with no definite end in sight: say so, and ask before running on. Run on, she
@@ -1823,10 +1862,11 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean, qui
   s.lastReport = perceive(s.clock.world);
   s.lastReportT = s.clock.world.t;
   const world = s.clock.world;
-  const until = till ?? (stopOnCompletion && objectiveInHand(world) ? () => !objectiveInHand(world) : undefined);
+  const until = till ?? (stopOnCompletion && objectiveInHand(world) ? () => !objectiveInHand(world) : stopOnCompletion && anchorInHand(world) ? () => !anchorInHand(world) : undefined);
   const hush = quiet ? { quiet: (e: GameEvent) => QUIET_WHILE_CALLED.has(e.type) } : {};
   // Waiting for a boat, he is called as she is sighted again, and not only when she is alongside.
-  const call = stopOnCompletion ? { stopAt: (e: GameEvent) => e.type === "SightedAgain" && e.data?.id === errandBoat(world)?.id } : {};
+  // Weighing, he is called at each stage (T226, the user: "next" should take us to up and down): there he casts her, and makes sail.
+  const call = stopOnCompletion ? { stopAt: (e: GameEvent) => (e.type === "SightedAgain" && e.data?.id === errandBoat(world)?.id) || e.type === "AnchorUpAndDown" || e.type === "AnchorAweigh" } : {};
   const r = runUntil(s.clock, until ? { maxSeconds, stopOnCompletion, until, ...hush, ...call } : { maxSeconds, stopOnCompletion, ...hush, ...call });
   s.compressing = false;
   if (r.reason === "waiting") {
@@ -2087,7 +2127,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "deep-sea-lead": return "Aye aye, sir.";
     case "leadsman-out": case "sound-in": case "darken": return "Aye aye, sir.";
     case "leave-the-day": case "go-for": return "Aye aye, sir.";
-    case "make-for-port": case "risk-boat": case "wait-for-light": case "another-night": return "Aye aye, sir.";
+    case "make-for-port": case "risk-boat": case "wait-for-light": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";

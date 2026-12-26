@@ -57,6 +57,7 @@ import { designWindKn, judgeSail, presetWithin, recommendSail, sailTerms, spareW
 import { nameOfSails } from "../ship/groups.ts";
 import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
 import { lightsChecks, surfChecks, watchSurf } from "./surf-counsel.ts";
+import { tellPlan, watchTomorrow } from "./night-signal.ts";
 import { idleGunsChecks, wrongShipChecks } from "./wrong-ship.ts";
 import { closingFoe, createLieutenant, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
 import { FIGHTING_SAIL_WAIT, HALF_MILE } from "./fighting-sail.ts";
@@ -377,7 +378,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const m = ours(world).crew.manoeuvre;
   if (ours(world).crew.sails.plan !== null || (m !== null && !m.done)) o.changedAt = t;
 
-  const said: GameEvent[] = [...sparesSentUp(world), ...reachReports(world), ...watchSurf(world)];
+  const said: GameEvent[] = [...sparesSentUp(world), ...reachReports(world), ...watchSurf(world), ...watchTomorrow(world), ...tellPlan(world)];
   // Under "all the sail she can carry" the master shifts sail himself, once something material has changed and the
   // sail work in hand is done. One plan he does not let the hands finish: studding sails going up with the wind come
   // forward of the beam (T128: they went on going up for five minutes after "full and by"); he judges again half a
@@ -673,8 +674,8 @@ function questionAtAnchor(world: World, first: OrderSpec, specs: OrderSpec[]): G
  */
 function questionCourse(world: World, first: Extract<OrderSpec, { kind: "steer" }>, specs: OrderSpec[]): GameEvent | null {
   const o = world.officers, v = ours(world);
+  // In the middle of a tack too (T226, the user's UAT): the wind is where it is, whatever the hands are about.
   if (!o.enabled || first.regardless || o.silenced.includes("cannot-lie")) return null;
-  if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return null;
   const close = v.crew.weatherliness.closeHauledTwa, wind = meanWindDir(world);
   const off = norm180(wind - first.heading);
   if (Math.abs(off) >= couldLie(v)) return null; // one she could lie he steers, with a warning if her sail asks for more (fuller.ts)

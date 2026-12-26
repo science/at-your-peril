@@ -1560,3 +1560,6 @@ groups `engage-hoy` and `engage`; "engage the enemy", "engage the hoy" and "atta
 the fire-as-they-bear groups, and "attack her" from the `no-order` traps (whose canonical is now "don't
 tack"). The Jev line "engage the hoy with the guns as they bear" stays as-they-bear. Listed with `gauge`
 and `rake` in `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
+
+**T225 (2026-12-25).** New wordings read by the lexicon, to be taught to Jev: "tell them tomorrow night", "show two lights", "not tonight, tell them tomorrow" (`TELL_TOMORROW`); "can we send the cutter out?", "is it safe for the boat?"
+(`BOAT_OUT`); "what should we do now?"; "can we see the light from here?".

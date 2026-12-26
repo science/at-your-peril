@@ -71,6 +71,7 @@ describe("no boat left that will swim (T187, 5)", () => {
     expect(step.aim).toBe("No boat is left that will swim: there is no landing tonight. Come back tomorrow.");
     expect(step.remind).toMatch(/There's not a boat left that will swim, sir: there's no landing tonight\. .*\(come back tomorrow\)/);
     say(s, "come back tomorrow");
+    say(s, "no"); // no word to the friends first (T225)
     expect(w.service!.ended).toBe("refused");
   });
 

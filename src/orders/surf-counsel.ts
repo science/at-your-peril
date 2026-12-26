@@ -17,6 +17,7 @@ import { partyFor, SURF_MOST, type Service } from "./landing.ts";
 import type { Seen } from "./officers.ts";
 import { showsLights } from "./clarity.ts";
 import { lastSeenLantern } from "./lanterns.ts";
+import { toldTomorrow } from "./night-signal.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 
 /** How near the beach its surf is seen by daylight, and heard in the dark (m). ESTIMATES. */
@@ -26,7 +27,7 @@ const MATTER = "the surf on the beach";
 type LandOrder = Extract<DeckIntent, { kind: "land" }>;
 
 /** The landing still to be made: the level's service in hand, and its party still in the ship. Null otherwise. */
-function landingToMake(world: World): Service | null {
+export function landingToMake(world: World): Service | null {
   const sv = world.service;
   if (!sv || sv.ended || sv.how === "take-off" || sv.goldLost) return null;
   return world.shoreParties?.find((p) => p.id === sv.party)?.where === "ship" ? sv : null;
@@ -44,7 +45,7 @@ function takingOffToMake(world: World): Service | null {
 const toMake = (world: World): Service | null => landingToMake(world) ?? takingOffToMake(world);
 
 /** From this force of wind an open boat may not pull back to the ship from the beach, nor be hoisted out whole (T218). ESTIMATE. */
-const BOAT_BLOW = 6;
+export const BOAT_BLOW = 6;
 const blowing = (world: World): boolean => beaufortForce(toKnots(world.wind.meanSpeed)) >= BOAT_BLOW;
 
 /** A night too hard for the boat: the landing's by its surf, as drawn; the pickup's by the wind and the sea there are. */
@@ -178,5 +179,5 @@ export function leaveForTonight(world: World): GameEvent | null {
   if (whyNotAnotherNight(world) !== null) return null;
   world.service!.ended = "refused";
   world.officers.inquiry = null;
-  return { t: world.t, type: "ServiceEnded", significance: 2, data: { how: "refused", party: "", rough: !!world.service!.tooRough || tooHard(world, world.service!) } };
+  return { t: world.t, type: "ServiceEnded", significance: 2, data: { how: "refused", party: "", ...(world.service!.unsignalled ? { unsignalled: true } : toldTomorrow(world) ? { told: true } : {}), rough: !!world.service!.tooRough || tooHard(world, world.service!) } };
 }

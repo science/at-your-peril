@@ -133,7 +133,9 @@ export function showLight(world: World, count: number): { shown: false } | { sho
   const me = ours(world).ship, eye = eyeOf(ours(world), "deck");
   let answered = false;
   for (const l of world.lanterns ?? []) {
-    if (l.answered !== undefined) continue;
+    // Two lights after one: they are watching for the boat, and see them (T225).
+    const more = l.answered !== undefined && l.met === undefined && count > (l.answer ?? 0);
+    if (l.answered !== undefined && !more) continue;
     if (Math.abs(norm180(bearingFromUs(world, l) - aim)) > AIM_ARC) continue;
     const seen = lightClarity(world, { x: l.x, y: l.y, eye: SHORE_EYE }, { x: me.x, y: me.y, range: LANTERN_RANGE, height: eye });
     if (seen <= 0) continue;
@@ -141,7 +143,7 @@ export function showLight(world: World, count: number): { shown: false } | { sho
     l.answer = count;
     answered = true;
   }
-  if (answered || last.answered !== undefined) return { shown: true };
+  if (answered || (last.answered !== undefined && (last.answer ?? 0) >= count)) return { shown: true };
   const why = unseenWhy(world, last, aim, eye);
   last.unseen = { t: world.t, why };
   return { shown: true, unseen: why };
@@ -174,5 +176,5 @@ export function answerReminder(world: World): string {
   const l = lastSeenLantern(world);
   return l?.unseen
     ? "Their light's still showing, sir: they've not seen our answer. We might close them and show it again. (answer with one light)"
-    : "There's their light from the shore, sir, and we've not answered it. (answer with one light)";
+    : "There's their light from the shore, sir, and we've not answered it. One light, and they'll look for the boat; two, and they'll look for us tomorrow night. (answer with one light; or show two lights)";
 }

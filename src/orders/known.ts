@@ -40,6 +40,8 @@ export interface Known {
   /** A vessel (a ship, or anything under way of her own) or a mark (a buoy, a moored boat). */
   kind: "vessel" | "mark";
   first: { t: number; by: Post };
+  /** Lost and seen again (T226): when she last came back in sight (s). */
+  again?: number;
   /**
    * When she was last seen, by whom, and where she lay then: in the world's frame (m) by the
    * master's reckoning of where the ship was (a charted mark, where it is charted), and as the
@@ -250,6 +252,7 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
       }
       if (k.lostAt !== undefined) {
         delete k.lostAt;
+        k.again = world.t;
         if (ours) events.push({ t: world.t, type: "SightedAgain", significance: 1, data: { id: k.id, kind: k.kind, by, rel: relative(v, target), name: nameOf(world, k) } });
       }
     } else if (was && k.lostAt === undefined) {
