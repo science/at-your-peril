@@ -15,6 +15,7 @@ import { fromLatLon } from "../core/geo.ts";
 import { norm360 } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { bearingTo } from "../core/relative.ts";
+import { sparesBelow } from "../crew/bending.ts";
 import { crewCompany } from "../crew/enemy-company.ts";
 import { PELICAN_PEOPLE } from "../exercise/career.ts";
 import { dayEpoch, MEAN_FROM, TWO_POINTS } from "../exercise/week.ts";
@@ -46,17 +47,17 @@ import { COVE_FETCH } from "./landing-level.ts";
 const DAY = 5, START = 3 * 3600, DUSK = 8.5 * 3600;
 /** Where she is when he is called: four miles to the eastward of the road of Binic, in eight fathoms (the coast's plane, m). */
 const AT = { x: -2500, y: -11000 };
-/** Their berths: water enough for the brig under each battery at the bottom of the tide. */
+/** Their berths, as far in under each battery as the brig will float this afternoon: the bay dries for a mile off Binic and half a mile off the Roselier, so the first is a mile from its guns and the second six cables. */
 export const REFUGES: readonly Refuge[] = [
-  { id: "binic", name: "Binic", battery: "binic", x: -10300, y: -11000 },
-  { id: "roselier", name: "the Pointe du Roselier", battery: "roselier", x: -4500, y: -14100 },
-  { id: "erquy", name: "Erquy", battery: "erquy-town", x: 11000, y: -8500 },
+  { id: "binic", name: "Binic", battery: "binic", x: -10700, y: -11000 },
+  { id: "roselier", name: "the Pointe du Roselier", battery: "roselier", x: -4500, y: -15200 },
+  { id: "erquy", name: "Erquy", battery: "erquy-town", x: 11700, y: -8200 },
 ];
 
 const FRENCH: readonly { id: string; name: string; cls: ShipClass; part: SortieShip["part"]; dx: number; dy: number }[] = [
-  { id: "sentinelle", name: "Sentinelle", cls: GUN_BRIG, part: "commodore", dx: 4700, dy: 0 },
-  { id: "bergeronnette", name: "Bergeronnette", cls: LUGGER, part: "consort", dx: 5100, dy: 300 },
-  { id: "deux-soeurs", name: "Deux Sœurs", cls: CHASSE_MAREE, part: "scout", dx: 4300, dy: -250 },
+  { id: "sentinelle", name: "Sentinelle", cls: GUN_BRIG, part: "commodore", dx: 5100, dy: 0 },
+  { id: "bergeronnette", name: "Bergeronnette", cls: LUGGER, part: "consort", dx: 5500, dy: 300 },
+  { id: "deux-soeurs", name: "Deux Sœurs", cls: CHASSE_MAREE, part: "scout", dx: 4700, dy: -250 },
 ];
 
 /** The day's wind, by the week's rule (week.ts): mostly between south-west and west, a quarter of the days round from there; force 3 to 5, for in less nobody would come out to look, and in more they would lie snug. */
@@ -76,6 +77,7 @@ export function calledOnDeckLevel(seed = 1, wind = drawWind(seed), coast: Coast 
   me.ship.x = AT.x; me.ship.y = AT.y; me.ship.heading = heading;
   issueOrder(world, { kind: "steer", heading });
   for (const a of tackleOf(me)) a.bent = true; // on this coast they are never unbent
+  me.ship.roused = Object.fromEntries(sparesBelow(me.cls, me.ship, me.crew.bending).map((id) => [id, true])); // and her spare topsails are kept in the tops
   world.people = PELICAN_PEOPLE.map(({ role, name, short, french }) => ({ role, name, short, ...(french ? { french } : {}) }));
   world.damage = "real"; // a King's ship against the enemy: no umpires (real-damage.md)
   world.sea.fetch = COVE_FETCH;

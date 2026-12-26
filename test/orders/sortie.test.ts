@@ -3,6 +3,8 @@ import { describe, expect, test } from "vitest";
 import { calledOnDeckLevel } from "../../src/cli/called-on-deck-level.ts";
 import { rangeTo } from "../../src/core/relative.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { showColours } from "../../src/orders/colours.ts";
+import { rulingsOf } from "../../src/orders/rulings.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { canCut, refugeOf, sailingTime, shipOf } from "../../src/orders/sortie.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
@@ -51,6 +53,28 @@ describe("the three of them", () => {
     w.sortie!.again = 1; // and they are not to come out again
     runOn(w, 3 * 3600, (x) => x.sortie!.ships.every((s) => s.in));
     expect(w.sortie!.ships.every((s) => s.in)).toBe(true);
+  });
+  test("under French colours the brig asks for an answer, and a careful captain comes no nearer till he has one", () => {
+    const w = calledOnDeckLevel(1, WEST);
+    w.sortie!.daring = 0.2;
+    showColours(ours(w), "french");
+    issueOrder(w, { kind: "heave-to" });
+    const events = runOn(w, 1500, (x) => x.convoy!.vessels[0]!.believes === "enemy");
+    expect(events.some((e) => e.type === "PrivateSignal")).toBe(true);
+    expect(w.convoy!.vessels[0]!.believes).toBe("enemy");
+    expect(rangeTo(shipOf(w, "sentinelle")!.ship, ours(w).ship)).toBeGreaterThan(0.7 * NAUTICAL_MILE);
+  });
+  test("beaten close in with his own shore, a captain runs her on the beach and does not strike", () => {
+    const w = calledOnDeckLevel(1, WEST), brig = shipOf(w, "sentinelle")!, x = w.sortie!.ships[0]!;
+    w.sortie!.mood = "home";
+    Object.assign(brig.ship, { x: -4500, y: -16300, u: 2 });
+    Object.assign(ours(w).ship, { x: -4500, y: -15700, u: 3 });
+    rulingsOf(brig).dismounted.push("a", "b", "c"); // three of her guns
+    const events = runOn(w, 1200, () => x.ashore !== undefined).concat(runOn(w, 30));
+    expect(x.ashore).toBeDefined();
+    expect(brig.ship.aground).toBeTruthy();
+    expect(w.convoy!.vessels[0]!.state).not.toBe("struck");
+    expect(said(events, "ashore")).toHaveLength(1);
   });
   test("never take the ground, whatever she does, unless they mean to", () => {
     for (const [seed, heading] of [[1, 90], [2, 60], [3, 120]] as const) {

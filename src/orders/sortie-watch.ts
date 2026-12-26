@@ -11,7 +11,7 @@ import { depthAt } from "../coast/coast.ts";
 import { colours } from "./colours.ts";
 import { mindTheGround } from "./sortie-pilot.ts";
 import { hasStruck } from "./strike.ts";
-import { canCut, inPlay, leaderOf, looksHurt, refugeOf, sailingTime, shipOf, sortieShip, stepSortieMinds, stillTheirs, type Mood } from "./sortie.ts";
+import { canCut, cutFromAll, inPlay, leaderOf, looksHurt, refugeOf, sailingTime, shipOf, sortieShip, stepSortieMinds, stillTheirs, type Mood } from "./sortie.ts";
 import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
 export interface SortieWatch {
@@ -48,6 +48,8 @@ export const GUNS_HEARD = 5 * NAUTICAL_MILE;
 const AGAIN_S = 420;
 /** They are left once the nearest of them is so far off (m), or so long after all is done (s). ESTIMATES. */
 const LEFT = 2 * NAUTICAL_MILE, DONE_S = 1200;
+/** Going home, past catching, with no gun fired for so long and nobody after them, they have been let go (s). ESTIMATE. */
+const QUIET_S = 900;
 
 type Tell = (who: string, significance: 2 | 3, data: Record<string, unknown>) => void;
 const relOf = (world: World, v: Vessel) => relativeBearing(ours(world).ship, v.ship);
@@ -60,7 +62,7 @@ export interface Seen { id: string; nm: number; rel: number; cut: { minutes: num
 export function cutOff(world: World, id: string): Seen["cut"] {
   const x = sortieShip(world, id)!, v = shipOf(world, id)!, s = world.sortie!;
   if (looksHurt(ours(world))) return null;
-  const c = canCut(world, v, ours(world), refugeOf(s, x.refuge) ?? refugeOf(s, s.from)!);
+  const to = refugeOf(s, x.refuge), c = to && s.mood === "home" ? canCut(world, v, ours(world), to) : cutFromAll(world, v, ours(world));
   // Under four cables short of her berth is no more than a hope.
   return c && c.off > 4 * CABLE ? { minutes: Math.round(c.s / 60), off: nm(c.off) } : null;
 }
@@ -182,14 +184,19 @@ function ends(world: World, theirs: string[], tell: Tell, out: GameEvent[]): voi
   const waiting = c.vessels.some((x) => x.state === "struck" && rangeTo(shipOf(world, x.id)!.ship, me.ship) < LEFT + NAUTICAL_MILE);
   const near = Math.min(...theirs.map((id) => rangeTo(shipOf(world, id)!.ship, me.ship)), Infinity);
   const allIn = theirs.every((id) => sortieShip(world, id)!.in);
+  // The captain after one of them and not left behind, the day is not over.
+  const o = me.order?.status === "active" ? me.order.spec : undefined, after = near <= LEFT && !!o && "target" in o && theirs.includes(String(o.target));
   if (s.mood === "home" && allIn && !waiting) {
     if (w.done === undefined) { w.done = world.t; if (!w.doneTold) tell("first-lieutenant", 3, { what: "all-in", left: theirs.length, stop: true }); w.doneTold = true; return; }
+    if (after) return;
     if (near > LEFT || !theirs.length || (world.t - w.done > DONE_S && world.t - (world.lastGun?.t ?? -Infinity) > DONE_S)) over(world, theirs.length ? "in" : "all", out);
     return;
   }
   delete w.done;
   // Left behind us, and going their own way.
-  if (!waiting && s.mood === "home" && near > LEFT + NAUTICAL_MILE && me.ship.u > KNOT && theirs.every((id) => !cutOff(world, id))) over(world, "left", out);
+  if (waiting || after || s.mood !== "home" || theirs.some((id) => cutOff(world, id))) return;
+  const quiet = world.t - Math.max(s.since, world.lastGun?.t ?? -Infinity);
+  if ((near > LEFT + NAUTICAL_MILE && me.ship.u > KNOT) || (near > NAUTICAL_MILE && quiet > QUIET_S)) over(world, "left", out);
 }
 
 /** The meeting done: the day's end, told by the session (cli/session.ts). */

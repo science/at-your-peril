@@ -17,12 +17,14 @@ export interface GroundMinded { spec: OrderSpec; own: number; heading: number; s
 
 /** So much under her keel, and a fathom (m); looked for so far ahead on her course (m). ESTIMATES. */
 const SPARE = 1.8, AHEAD = [150, 300, 450, 600, 750, 900];
+/** Turning her, he would sooner have so much (m), and not be calling the next shoal a minute after. ESTIMATE. */
+const EASY = 4;
 /** He stands clear at least so long before he goes after her again (s). ESTIMATE. */
 const CLEAR_S = 180;
 
-const clearOn = (world: World, heading: number): boolean => {
+const clearOn = (world: World, heading: number, spare = SPARE): boolean => {
   const me = ours(world), rad = (heading * Math.PI) / 180;
-  return AHEAD.every((m) => believedDepth(world, me, { x: me.ship.x + m * Math.sin(rad), y: me.ship.y + m * Math.cos(rad) }, world.t).depth > me.cls.hull.draught + SPARE);
+  return AHEAD.every((m) => believedDepth(world, me, { x: me.ship.x + m * Math.sin(rad), y: me.ship.y + m * Math.cos(rad) }, world.t).depth > me.cls.hull.draught + spare);
 };
 
 /** One look at the ground ahead of her, every five seconds. */
@@ -56,7 +58,7 @@ function turnClear(world: World, spec: OrderSpec, was?: GroundMinded): boolean {
   const other = norm360(wind + (norm180(now - wind) >= 0 ? -close : close));
   const beating = Math.abs(norm180(now - wind)) < close + 12;
   const tries = [...(beating ? [other] : []), ...[20, -20, 40, -40, 60, -60, 80, -80, 110, -110, 140, -140, 180].map((d) => norm360(now + d))];
-  const h = tries.find((x) => Math.abs(norm180(x - wind)) >= close - 1 && clearOn(world, x));
+  const lies = tries.filter((x) => Math.abs(norm180(x - wind)) >= close - 1), h = lies.find((x) => clearOn(world, x, EASY)) ?? lies.find((x) => clearOn(world, x));
   if (h === undefined) return false;
   const eye = norm180(wind - now), turn = norm180(h - now), through = Math.sign(eye) === Math.sign(turn) && Math.abs(eye) < Math.abs(turn);
   issueOrders(world, [...(through ? [{ kind: "tack" } as const] : []), { kind: "steer", heading: Math.round(h) }], me);

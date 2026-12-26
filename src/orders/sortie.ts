@@ -173,6 +173,12 @@ export function canCut(world: World, v: Vessel, us: Vessel, home: Refuge, eye = 
   return null;
 }
 
+/** Whether she could be cut off from every one of their batteries, and not only from her own port; as `canCut`, for the one she would be soonest under. */
+export function cutFromAll(world: World, v: Vessel, us: Vessel, eye = 1): { s: number; off: number } | null {
+  const all = world.sortie!.refuges.map((r) => ({ time: sailingTime(world, v, v.ship, r), cut: canCut(world, v, us, r, eye) }));
+  return all.every((x) => x.cut) ? all.sort((a, b) => a.time - b.time)[0]!.cut : null;
+}
+
 // --- Orders to his own vessels ----------------------------------------------------------------------------------------
 
 /** All the sail she can carry on the course she steers, as a seaman judges it. */
@@ -372,7 +378,7 @@ export function stepSortieMinds(world: World): void {
       else if (far > leashOf(world)) turnTo(world, "home", "far");
       else if (range > 3 * NAUTICAL_MILE && world.t - s.since > 900) turnTo(world, "home", "outsailed");
       // The careful one will have no vessel of his where the sloop could turn and catch her short of his guns.
-      else if (boldness(world) < 0.5 && s.ships.some((x) => { const v = shipOf(world, x.id)!; return stillTheirs(world, v) && !!canCut(world, v, us, home, eyeOf(world)); })) turnTo(world, "home", "cut");
+      else if (boldness(world) < 0.5 && s.ships.some((x) => { const v = shipOf(world, x.id)!; return stillTheirs(world, v) && !!cutFromAll(world, v, us, eyeOf(world)); })) turnTo(world, "home", "cut");
       break;
     }
     case "fighting": {
@@ -435,13 +441,13 @@ function sails(world: World, v: Vessel, x: SortieShip, lead: Vessel): void {
   firesAsTheyBear(world, v, x);
 }
 
-/** The nearest beach to run her on: the course and how far (m); null with none inside a mile. */
+/** The nearest beach to run her on: the course and how far (m); null with none inside a mile and a half. */
 function beachFor(world: World, v: Vessel): { heading: number; m: number } | null {
   const close = v.crew.weatherliness.closeHauledTwa;
   let best: { heading: number; m: number } | null = null;
   for (let h = 0; h < 360; h += 15) {
     if (Math.abs(norm180(h - world.wind.meanDir)) < close) continue;
-    for (let m = 100; m <= 1800; m += 100) {
+    for (let m = 100; m <= 2800; m += 100) {
       const p = { x: v.ship.x + m * Math.sin((h * Math.PI) / 180), y: v.ship.y + m * Math.cos((h * Math.PI) / 180) };
       if (depthAt(world, p) < v.cls.hull.draught - 0.5) { if (!best || m < best.m) best = { heading: h, m }; break; }
     }
@@ -449,13 +455,13 @@ function beachFor(world: World, v: Vessel): { heading: number; m: number } | nul
   return best;
 }
 /**
- * Beaten by the sloop under her own guns, she is not given up: her captain runs her on the beach below the battery and his
- * people go out of her over the bows, as pressed French coasting escorts did all through these wars. So a vessel that is safe in is never a prize for the asking.
+ * Going home and beaten, with a beach of his own within a mile and a half, her captain does not give her up: he runs her ashore, and his
+ * people go out of her over the bows, as pressed French coasting escorts did all through these wars. It is only out in the bay that he has nothing to do but strike.
  */
 function beaches(world: World, v: Vessel, x: SortieShip, range: number): boolean {
   if (x.ashore !== undefined) return true;
   if (x.beaching === undefined) {
-    if (range > 5 * CABLE || !underGuns(world, v)) return false;
+    if (range > 5 * CABLE) return false;
     const pressed = x.part === "scout" ? range < 2.5 * CABLE : brokenBy(v, x.temperament);
     if (!pressed || !beachFor(world, v)) return false;
     x.beaching = world.t;
@@ -479,11 +485,13 @@ function beaches(world: World, v: Vessel, x: SortieShip, range: number): boolean
 /** She makes for the nearest guns the sloop can't bar her from; caught by herself on the way, she turns and fights. */
 function goesHome(world: World, v: Vessel, x: SortieShip): void {
   const s = world.sortie!, us = ours(world), range = rangeTo(v.ship, us.ship);
+  // Under her battery she keeps by it, and does not follow the sloop out.
+  const berth = refugeOf(s, x.refuge), strayed = x.in && !!berth && rangeTo(v.ship, berth) > 1.5 * IN;
   // The sloop lying to is not after her; and she takes her chance of getting clear after so long of it.
   const pressed = us.ship.u > 1.2 * KNOT && (x.atBay === undefined ? range < AT_BAY && world.t - (x.slipped ?? -Infinity) > SLIPS_S : range < AWAY_AGAIN && world.t - x.atBay < BAY_S);
   if (x.atBay !== undefined && !pressed) x.slipped = world.t;
   if (beaches(world, v, x, range)) return;
-  if (x.part !== "scout" && pressed) {
+  if (x.part !== "scout" && pressed && !strayed) {
     x.atBay ??= world.t;
     giveToCaptain(world, v, x);
     return;
@@ -531,6 +539,6 @@ const DOING: Record<Mood, string> = { coming: "coming out to look", looking: "ly
 /** What she is about, for the god view. */
 export function sortieDoing(world: World, id: string): string {
   const s = world.sortie!, x = sortieShip(world, id)!, r = refugeOf(s, x.refuge);
-  const own = x.in ? `under the guns at ${r?.name}` : s.mood === "home" ? (x.atBay !== undefined ? "caught, and fighting" : `running for ${r?.name} (${s.why})`) : DOING[s.mood];
+  const own = !stillTheirs(world, shipOf(world, id)!) ? "struck" : x.ashore !== undefined ? "ashore, and her people out of her" : x.beaching !== undefined ? "running for the beach" : x.in ? `under the guns at ${r?.name}` : s.mood === "home" ? (x.atBay !== undefined ? "caught, and fighting" : `running for ${r?.name} (${s.why})`) : DOING[s.mood];
   return x.part === "commodore" ? `${own}; daring ${s.daring.toFixed(2)}, ${(s.leash / NAUTICAL_MILE).toFixed(1)} miles from home at the most` : own;
 }

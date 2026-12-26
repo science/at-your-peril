@@ -31,7 +31,7 @@ describe("called on deck, played", () => {
     say(s, /\((steer [^;)]*); set topsails\)/.exec(read)![1]!);
     say(s, "set topsails");
     on(s, /They've made sail after us/);
-    on(s, /before (she|they) could get back to/);
+    on(s, /before (she|they) could get under/);
     const close = on(s, /The level is over/, 200);
     expect(close).toMatch(/night of the sixth/);
   });

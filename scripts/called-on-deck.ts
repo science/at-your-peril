@@ -10,9 +10,12 @@ import { NAUTICAL_MILE, toKnots } from "../src/core/units.ts";
 import { rangeTo } from "../src/core/relative.ts";
 import { compassWords } from "../src/core/angles.ts";
 import { ours, type GameEvent } from "../src/orders/world.ts";
-import { shipOf, sortieShip } from "../src/orders/sortie.ts";
+import { shipOf, sortieDoing, sortieShip } from "../src/orders/sortie.ts";
 import { sortieOutcome, type CounselFacts, type Seen } from "../src/orders/sortie-watch.ts";
+import { depthAt } from "../src/coast/coast.ts";
+import { harmOf } from "../src/orders/captain.ts";
 import { runTo } from "../src/time/controller.ts";
+import { meetingReport } from "../src/present/sortie-words.ts";
 import { describeEvent } from "../src/present/text.ts";
 
 interface Hand { s: Session; told: GameEvent[]; note: Record<string, number | string | undefined>; say: (line: string) => void }
@@ -33,7 +36,8 @@ function after(h: Hand, id: string): void {
   const other = ["sentinelle", "bergeronnette"].find((x) => x !== id && !gone(x) && range(h, x) < 3 * 185);
   if (gone(id) && other) { after(h, other); return; }
   if (state(h, id) === "struck") { once(h, `sent ${id}`, () => { h.say("heave to"); h.say(`send the cutter to take possession of the ${NAME[id]}`); }); return; }
-  if (gone(id) || (heard(h, "all-in") && range(h, id) > 800)) { once(h, "leaves", () => { h.say("cease fire"); h.say("steer northeast"); h.say("make all sail"); }); return; }
+  if (heard(h, "all-in")) h.note.allIn = 1;
+  if (gone(id) || (h.note.allIn && !h.note.goesIn && range(h, id) > 800)) { once(h, "leaves", () => { h.say("cease fire"); h.say("steer northeast"); h.say("make all sail"); }); return; }
   if (h.note.leaves !== undefined) return;
   if (h.note.after !== id) { h.note.after = id; h.note.close = undefined; h.say("make all sail"); h.say(`make for the ${NAME[id]}`); }
   if (h.note.close === undefined && range(h, id) < 4 * 185) { h.note.close = 1; h.say(`engage the ${NAME[id]}`); h.say("run out the guns"); h.say(`fire at the ${NAME[id]} as they bear`); }
@@ -54,6 +58,8 @@ const PLANS: Record<string, Plan> = {
   runs: (h) => away(h, "plain sail"),
   /** Goes straight at the gun-brig, and whatever she does goes after her. */
   "goes at the brig": (h) => { once(h, "go", () => ready(h)); after(h, state(h, "sentinelle") === "taken" ? "bergeronnette" : "sentinelle"); },
+  /** The same, and follows her in under her battery if she gets there. */
+  "follows her in": (h) => { h.note.goesIn = 1; PLANS["goes at the brig"]!(h); },
   /** Off under easy sail; as soon as he is told one can be cut off, turns on her. */
   "draws them off": (h) => {
     away(h, "topsails");
@@ -104,8 +110,10 @@ for (const plan of plans) {
       if (h.told.some((e) => e.type === "Inquiry") && /Shoal water ahead|aground if/.test(h.told.map((e) => describeEvent(e, w) ?? "").join(" "))) h.say("yes");
       PLANS[plan]!(h);
       for (const e of h.told) { if (e.type === "SeaMeeting" && e.data!.stop) { stops++; quiet = Math.max(quiet, e.t - last); last = e.t; } if (v) { const t = describeEvent(e, w); if (t && e.significance >= 1 && !/Leadsman/.test(t)) console.log(`   [${((e.t - 10800) / 60).toFixed(0)}] ${t}`); } }
+      if (v && w.t % 120 < 30) console.log(`   [${((w.t - 10800) / 60).toFixed(0)}] ${w.sortie!.mood}: ${[ours(w), ...w.sortie!.ships.map((x) => shipOf(w, x.id)!)].map((x) => `${x.ship.name.slice(0, 5)} ${x.ship.x.toFixed(0)},${x.ship.y.toFixed(0)} ${toKnots(x.ship.u).toFixed(1)}kn ${depthAt(w, x.ship).toFixed(0)}m hurt ${harmOf(x).men}/${harmOf(x).guns} ${w.sortie!.ships.some((y) => y.id === x.id) ? sortieDoing(w, x.id).split(";")[0] : ""}`).join(" | ")}`);
       runTo(s.clock, w.t + 30);
     }
+    if (v) console.log(meetingReport(w).join("\n"));
     const o = sortieOutcome(w), so = w.sortie!;
     rows.push(`  ${String(seed).padStart(2)} wind ${String(w.wind.meanDir.toFixed(0)).padStart(3)} ${toKnots(w.wind.meanSpeed).toFixed(0).padStart(2)}kn daring ${so.daring.toFixed(2)} leash ${(so.leash / NAUTICAL_MILE).toFixed(1)}: ${((w.t - 10800) / 60).toFixed(0).padStart(3)} min, ${w.convoy!.ended}/${so.watch.over?.how ?? "-"} home:${so.why ?? "-"} taken [${[...o.taken, ...o.struck].map((x) => WORD[x]).join(", ")}] ashore [${o.ashore.map((x) => WORD[x]).join(", ")}] men ${o.men} spars ${o.masts.join("+") || 0} guns W${o.west} C${o.near} stops ${stops} quiet ${(quiet / 60).toFixed(0)}`);
   }
