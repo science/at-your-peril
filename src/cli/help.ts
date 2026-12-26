@@ -1423,7 +1423,7 @@ yours, and the master still has her navigation. The pilot advises.
 What he is worth:
 - The tide along that shore. It is in no book. He knows it, so the master allows for it from the
   start and need not first find it out. His memory is a little out, in rate and in when it turns.
-- The marks. By day he knows the points from four miles off, where the master needs to be within two.
+- The marks. By day he knows the points from four miles off, where the master needs to be in two.
   In the dark he can tell a point against the sky, but only within about half a mile of it: lying a
   mile or two off at night he has no more to go by than you have.
 - The chart. He pencils on it what the old French chart has wrong or leaves out: the ledge off the
