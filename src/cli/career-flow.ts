@@ -178,7 +178,7 @@ function service(f: CareerFlow): FlowResult {
   // The boat capsized on the 28th (T170): the gold lost, and with it the service (T175); the night again, or let it stand.
   if (c.service?.capsized) {
     f.stage = { kind: "capsized" };
-    return { lines: [...title, ...wrap("The cutter capsized in the surf on the night of the 28th. Mr Lisle got everyone out, and the passengers are aboard again, wet and silent; the gold is at the bottom of the cove. The friends ashore needed it to pay their people and to buy the help the passengers came to rally: without it there is nothing to land them for, and the service has failed."),
+    return { lines: [...title, ...wrap(`The cutter capsized in the surf on the night of the 28th. ${personIn(c, "second-lieutenant")?.short ?? "The midshipman in her"} got everyone out, and the passengers are aboard again, wet and silent; the gold is at the bottom of the cove. The friends ashore needed it to pay their people and to buy the help the passengers came to rally: without it there is nothing to land them for, and the service has failed.`),
       ...choices("What now?", ["Play the night of the 28th again, from the evening.", "Let it stand: the service has failed."])] };
   }
   if (servicePart(c) === "week" && c.service?.week) {

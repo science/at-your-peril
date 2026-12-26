@@ -303,7 +303,15 @@ export function crewToPut(men: number, need: number): { men: number; last: boole
 }
 
 /** Who commands the boat away, in the officers' words. */
-export const boatOfficerName = (cls: ShipClass, id: string): string => cls.boats?.find((x) => x.id === id)?.officer ?? "Mr Lisle";
+export const boatOfficerName = (cls: ShipClass, id: string): string => cls.boats?.find((x) => x.id === id)?.officer ?? LISLE;
+
+const LISLE = "Mr Lisle";
+/** Her officers as a career has them now: named so, and the first cutter given to the second lieutenant; with none aboard, to a midshipman. Before anything else is done in the level. */
+export function officersAre(world: World, people: NonNullable<World["people"]>): void {
+  const me = ours(world), second = people.find((p) => p.role === "second-lieutenant")?.short ?? "a midshipman";
+  world.people = people.map((p) => ({ ...p })); world.peopleChanged = true;
+  if (second !== LISLE && me.cls.boats) me.cls = { ...me.cls, boats: me.cls.boats.map((x) => (x.officer === LISLE ? { ...x, officer: second } : x)) };
+}
 
 /**
  * Whether a boat's officer is away from the ship (ticket T24): in her, afloat and off her boat rope, or gone from her
@@ -319,11 +327,11 @@ export function officersAway(world: World): Map<string, string> {
   return new Map((cls.boats ?? []).filter((b) => b.vessel && officerAway(world, b.id)).map((b) => [boatOfficerName(cls, b.id), boatName(cls, b.id)]));
 }
 
-/** Who leads a prize crew across from the ship herself (board-prize.ts): Mr Lisle, or, with him away in a boat, the next. */
+/** Who leads a prize crew across from the ship herself (board-prize.ts): the first cutter's officer, or, with him away in a boat, the next. */
 export function shipPrizeOfficer(world: World): string {
   const cls = ours(world).cls;
   const away = new Set((cls.boats ?? []).filter((b) => b.vessel && officerAway(world, b.id)).map((b) => boatOfficerName(cls, b.id)));
-  return ["Mr Lisle", "the master's mate", "a midshipman"].find((n) => !away.has(n))!;
+  return [boatOfficerName(cls, FIRST_CUTTER), "the master's mate", "a midshipman"].find((n) => !away.has(n)) ?? "the boatswain";
 }
 
 /** The boat he would send: `men` she has for prizes and `need`, the crew the vessel takes; `off` (m), when she is away from the ship. */

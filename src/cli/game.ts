@@ -12,7 +12,8 @@ import type { SloopArmament } from "../exercise/first-command.ts";
 import type { CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { doubtWords } from "../orders/dead-reckoning.ts";
-import { newCareer, PELICAN_PEOPLE, coveNightOf, serviceDate, serviceHour, type Career, type CoveNight } from "../exercise/career.ts";
+import { officersAre } from "../orders/boats.ts";
+import { newCareer, PELICAN_PEOPLE, coveNightOf, serviceDate, serviceHour, shipsOfficers, type Career, type CoveNight, type Officer } from "../exercise/career.ts";
 import { named } from "../present/speaker.ts";
 import { anchorageOptionsFor } from "../exercise/service.ts";
 import { RENOUF } from "../exercise/jersey.ts";
@@ -89,6 +90,8 @@ export interface LevelOptions {
   charts?: Record<string, ChartNote[]>;
   /** He has been taught how `next` waits for a boat (T178 part 4), likewise. */
   nextTaught?: true;
+  /** Her officers, where a career has changed them (shipsOfficers). */
+  people?: Officer[];
 }
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
@@ -189,6 +192,9 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   // The Pelican's officers speak by name in every level she sails, as in the first command (T49; the agent's UAT,
   // 2026-12-19: "Mr Penhallow (Master)" in the first command, "Master" from the landing on, in the same career).
   if (!world.people && ours(world).ship.name === "Pelican") world.people = PELICAN_PEOPLE.map(({ role, name, short, french }) => ({ role, name, short, ...(french ? { french } : {}) }));
+  // The career's own, once one of them has left her or been moved up (a playtest, 2026-12-26: Mr Ashby, gone out to the Mediterranean, still answered on deck).
+  const officers = replay ? replay.header.people : serviceStore ? shipsOfficers(serviceStore.load()) : o.people;
+  if (officers && ours(world).ship.name === "Pelican") officersAre(world, officers);
   // And the pilot, where there is one aboard (T219).
   if (world.pilot && world.people) world.people = [...world.people, { role: "pilot", name: RENOUF.name, short: RENOUF.short }];
   const session = createSession(world, {

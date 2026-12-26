@@ -243,6 +243,19 @@ export const PELICAN_PEOPLE: readonly Person[] = [
     regard: 0, character: "a quiet seaman of the forecastle who steered the last captain's gig and asks, without fuss, to steer this one's", follows: true },
 ];
 
+/** An officer as a level names him (World.people): by his post, with his French. */
+export type Officer = { role: string; name: string; short: string; french?: "fluent" | "poor" };
+const asOfficer = ({ role, name, short, french }: Person): Officer => ({ role, name, short, ...(french ? { french } : {}) });
+
+/**
+ * Who is aboard her now, by the career: nobody killed or taken ashore, and each in the post he has (following.ts). Undefined when they are the
+ * people she began with, whom a level names of itself.
+ */
+export function shipsOfficers(c: Career | null | undefined): Officer[] | undefined {
+  const now = c?.people.filter((p) => !p.fate).map(asOfficer), first = PELICAN_PEOPLE.map(asOfficer);
+  return now && JSON.stringify(now) !== JSON.stringify(first) ? now : undefined;
+}
+
 /** The commander-in-chief who gave him the first command: in every career. */
 const CARROW: Acquaintance = { id: "carrow", name: "Admiral Sir Edmund Carrow", short: "Sir Edmund", who: "Commander-in-Chief of the ships in the Channel Soundings", regard: 0 };
 

@@ -3,7 +3,7 @@
  * deterministic, so replaying the commands at their times reproduces the game exactly. Written
  * by `record <file>` in the REPL, replayed by `npm start -- --replay <file>`.
  */
-import type { CoveNight } from "../exercise/career.ts";
+import type { CoveNight, Officer } from "../exercise/career.ts";
 import type { RaidDay } from "./raid-level.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
 import type { CoveDay } from "./landing-level.ts";
@@ -56,6 +56,8 @@ export interface CommandLogHeader {
   chartNotes?: ChartNote[];
   /** He had been taught before how `next` waits for a boat (T178 part 4), so he is not told again. */
   nextTaught?: true;
+  /** Her officers, where the career has changed them (shipsOfficers). Absent, those she began with. */
+  people?: Officer[];
   stranger?: false;
   /** How the first command's escorts fight (--escorts; T71, T72). A log without it plays the default, together. */
   escorts?: "as-now" | "coordinated";

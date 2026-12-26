@@ -203,6 +203,8 @@ export interface World {
    * where the level names none (working up's Apollo): there the officers speak by their posts alone.
    */
   people?: { role: string; name: string; short: string; french?: "fluent" | "poor" }[];
+  /** `people` came from a career in which her officers have changed (shipsOfficers): kept in the command log's header. */
+  peopleChanged?: true;
   /** A copy of the world sailed ahead for a forecast (reckoning.ts): other ships' commanders give no new orders in it. */
   forecast?: boolean;
   /**

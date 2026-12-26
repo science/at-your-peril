@@ -9,7 +9,6 @@
  *
  * D'Auvergne is historical; the passengers and every word are invented, and the figures are ESTIMATES.
  */
-import { frenchSpeaker } from "./following.ts";
 import { comesBack } from "./hooks.ts";
 import { acquaintance, personIn, type Career, type Letter } from "./career.ts";
 import { paragraphs } from "./intro.ts";
@@ -81,7 +80,7 @@ export function goldLost(c: Career): SceneScript {
             effects: [] },
         ] },
       { title: `${first ? capital(ashby) : "Your first lieutenant"}`, lines: paragraphs(
-          `In the afternoon watch ${ashby} comes aft, and stands by you a while before he tells you that ${first?.french === "fluent" ? "he" : frenchSpeaker(c)?.short ?? "her officer"} took the cutter in stern first as he was told, that she broached on the second sea, and that every soul was got out of her and back aboard, the passengers first.`,
+          `In the afternoon watch ${ashby} comes aft, and stands by you a while before he tells you that ${personIn(c, "second-lieutenant")?.short ?? "the midshipman in her"} took the cutter in stern first as he was told, that she broached on the second sea, and that every soul was got out of her and back aboard, the passengers first.`,
           `"I'd not want it thought the boat was badly handled, sir. It was the night." You gave the order to go in that night, as he very well knows.`) },
       { title: "Mont Orgueil", lines: paragraphs(
           `Captain d'Auvergne receives you in the same room at the top of the castle, with the same chart on the table. He has had the passengers' account already, but he hears yours to the end without a word.`,

@@ -1547,6 +1547,7 @@ function gameHeader(s: Session): CommandLogHeader {
     ...(s.meta.anchorage ? { anchorage: s.meta.anchorage } : {}),
     ...(s.meta.chartNotes ? { chartNotes: s.meta.chartNotes } : {}),
     ...(s.meta.nextTaught ? { nextTaught: true as const } : {}),
+    ...(s.clock.world.peopleChanged && s.clock.world.people ? { people: s.clock.world.people.filter((p) => p.role !== "pilot") } : {}),
   };
 }
 

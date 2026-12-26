@@ -31,9 +31,6 @@ export function followedBy(c: Career, how: Follows): Career {
   return out;
 }
 
-/** The man who speaks French like a Frenchman, whichever post he has; or the second lieutenant. */
-export const frenchSpeaker = (c: Career): Person | undefined => c.people.find((p) => p.french === "fluent" && !p.fate) ?? personIn(c, SECOND);
-
 /** The morning he goes, in the first week of November, on his captain's word or on another's; and only while he is still aboard. */
 export function ashbyGoes(c: Career): Beat[] {
   const him = personIn(c, FIRST), lisle = personIn(c, SECOND)?.short ?? "the second lieutenant", ship = c.ship.name;
