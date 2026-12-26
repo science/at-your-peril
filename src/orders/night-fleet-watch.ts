@@ -99,7 +99,9 @@ function noteFlashes(world: World): void {
   const n = world.nightFleet!, w = n.watch, me = ours(world);
   for (const f of n.flashes) {
     if (f.t !== world.t) continue;
-    const us = f.by === me.id, last = w.slate.at(-1), open = last && world.t - Math.max(last.t, last.lastGun) <= 30 ? last : undefined;
+    const us = f.by === me.id, last = w.slate.at(-1), fresh = (l: SlateLine) => world.t - Math.max(l.t, l.lastGun) <= 30;
+    // Each gun to the signal it belongs to: his to his, ours to our own if we have begun one, or else to his, that it was put in on the tail of.
+    const recent = w.slate.slice(-3).reverse().filter(fresh), open = us ? recent.find((l) => l.by === "ours" && l.call) ?? recent[0] : recent.find((l) => l.by === "admiral");
     if (!us && !hears(world, f)) continue;
     if (f.what === "gun") {
       if (open && (us || f.by === n.flagship)) { open.guns++; open.lastGun = world.t; if (us && open.by === "admiral") { open.added++; delete open.summed; } continue; }

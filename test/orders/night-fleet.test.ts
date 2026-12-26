@@ -157,6 +157,15 @@ describe("what our own people make of it", () => {
     expect(describeEvent(e, w)).toMatch(/if we are quick\. \(fire another gun\)$/);
   });
 
+  it("keeps his guns and ours apart when both are signalling at once", () => {
+    const w = quiet(opening()), n = w.nightFleet!;
+    makeSignal(w, n.flagship, "rocket", 2);
+    run(w, 6);
+    counterfeit(w, { call: "rocket", guns: 4 });
+    run(w, 80);
+    expect(n.watch.slate.map((l) => [l.by, l.guns, l.added])).toEqual([["admiral", 2, 0], ["ours", 4, 0]]);
+  });
+
   it("does not claim for our signal what they may be doing for his", () => {
     const w = quiet(opening()), n = w.nightFleet!;
     nightShipOf(flagship(w))!.plan = [{ at: w.t + 5, meaning: "larboard", call: "rocket" }];

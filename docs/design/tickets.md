@@ -2965,7 +2965,7 @@ A raid left to chance in force 6 sends nobody, for no boat could land. Cutting o
 
 ### T240. The false lights, by themselves, to learn whether they are fun (the overnight review's question 2, 2026-12-26)
 
-Step 1 of mission 3 (`mission-3-sketch.md`, beat 6). **Built 2026-12-26 as a prototype,** `npm start false-lights`, in no menu and no career: `the-false-lights.md` has the rules, the measures, five nights played by hand and an honest account. The builder's judgement: fun for the first
+Step 1 of mission 3 (`mission-3-sketch.md`, beat 6). **Built 2026-12-26 as a prototype,** `npm start false-lights`, in no menu and no career: `the-false-lights.md` has the rules, the measures, six nights played by hand and an honest account. The builder's judgement: fun for the first
 hour, flat after about seven o'clock. *Waits on the user's play,* and on the six questions at the end of the note.
 
 ### T238. The other batteries of the bay, to be played (the user's playtest, 2026-12-25)

@@ -56,13 +56,14 @@ so trust the ratio more than the figures. At that rate an hour of the game takes
 
 ## Nights played by hand
 
-I played with `play.ts`, on seeds I had not measured, knowing only what is said on deck. But I had written the French captains, so I knew how they think. Five nights to the end, each followed by mending what was worst, and one (seed 57) to three minutes short of it. The first two were on earlier versions, in which the fleet carried more sail.
+I played with `play.ts`, on seeds I had not measured, knowing only what is said on deck. But I had written the French captains, so I knew how they think. Six nights to the end, each followed by mending what was worst, and one (seed 57) to three minutes short of it. The first two were on earlier versions, in which the fleet carried more sail.
 
 - **Seed 21.** Learned three signals by luck and gambles. Ran down the Candle in the dark. Four of ten.
 - **Seed 33.** Worked in, sent seven ships north with one rocket, left a cask, and heard the corvette find it. Seven of ten. The best of them.
 - **Seed 71.** Waited fifty minutes for a perfect place before signalling at all. The whole fleet was in company at the end. The orders now say to begin early.
 - **Seed 88.** One signal at 18:13 and a cask behind it; five ships went off together, and the corvette was busy with the cask till 18:29. Then I lost the fleet and had a dull half hour. Six of ten. The master now goes to find them again.
 - **Seed 102.** Lay by with no light, was seen by the Twins at two cables, and showed a light to look like one of them. The corvette passed six cables off, casting about. Four of ten.
+- **Seed 140.** With a light showing all night. Five ships turned at 18:40 and a sixth later. The corvette never came within a mile, and from seven o'clock there was nothing to do but wait for the moon. Six of ten.
 
 ## Is it fun?
 
