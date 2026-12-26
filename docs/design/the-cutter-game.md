@@ -115,10 +115,10 @@ The boat game and the lugger want each other. If the player takes the boat, the 
 
 - **No human being has played it.** The helm's feel, the pace and the difficulty for a real hand are unknown. The scripted officers know when a sea will reach them better than a man can.
 - **The sound has not been heard.** It is made by the page (surf, oars, the roar of a big one, wind) and gives no error; that is all I know of it.
-- **It has not been run on a real graphics card,** only drawn in software for the pictures. It is a light scene and should be quick.
+- **It has not been run on a real graphics card,** only drawn in software for the pictures. It is a light scene and should be quick. Under about ten frames a second the game runs slower than the clock.
 - The seas rise and whiten but do not curl over. The people are plain shapes. The friends stand in the water and do not carry anybody.
 - The kedge's line shows only when it leads astern or to the side; from the stern sheets a line over the bow is hidden by the boat.
-- No touch or gamepad controls, and the page itself has no test: the rules under it have.
+- No touch or gamepad controls, and the page itself has no test: the rules under it have. A script pressed its keys once in a real browser, through a whole run to the reckoning and round again, without a fault.
 
 ## Questions for the user
 
