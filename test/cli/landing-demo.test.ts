@@ -45,16 +45,20 @@ describe("the landing, the demo script", () => {
     expect(say(s, "make for the cove", log).join("\n")).toMatch(/Make for the cove, aye aye, sir/);
     waitFor(s, /Master: There's a stream setting us to the eastward, sir, .*\./, log, 15, 2);
     expect(say(s, "how is the tide setting?", log).join("\n")).toMatch(/Master: The tide's making, sir.* it sets to the eastward, sir, .*It should turn at high water, or somewhat after\./);
-    // 3. He sounds his way in, the captain saying yes to what he asks. Under her topsails she loses ground to the flood, and he
-    // asks to bring her to an anchor there, off the cove: hove to she would not lie.
-    const broughtUp = () => log.some((l) => /Brought up in/.test(l));
-    for (let i = 0; i < 60 && !broughtUp(); i++) say(s, w().officers.inquiry ? "yes" : "wait 2", log);
-    expect(broughtUp(), log.slice(-40).join("\n")).toBe(true);
+    // 3. Beating under her topsails she gains nothing against the flood, and he says so. The captain says yes to what the
+    // officers ask, and does what the first lieutenant advises, till the light on the shore shows: three flashes.
+    const light = /Officer of the watch: A light on the shore, sir, .*\. Three flashes\./, seen = () => log.some((l) => light.test(l));
+    for (let i = 0, last: string[] = []; i < 90 && !seen(); i++) {
+      const advice = last.join("\n").match(/First lieutenant: .*\(([a-z ]+)\)$/m)?.[1];
+      last = say(s, w().officers.inquiry ? "yes" : advice ?? "next 20", log);
+    }
+    expect(seen(), log.slice(-40).join("\n")).toBe(true);
+    // 4. The light of day went on the way in, and it was their hour (half past five, as was settled at Jersey, T206).
+    expect(log.join("\n")).toMatch(/Officer of the watch: The light's going, sir\./);
+    expect(w().t).toBeGreaterThan(9.5 * 3600);
+    // 5. Brought to an anchor there, if the master has not done it already: hove to she would not lie.
+    if (!ours(w()).crew.moored) { say(s, "come to an anchor", log); waitFor(s, /Brought up in/, log, 30, 2); }
     expect(Math.hypot(ours(w()).ship.x, ours(w()).ship.y)).toBeLessThan(2.5 * NAUTICAL_MILE);
-    // 4. The light goes.
-    waitFor(s, /Officer of the watch: The light's going, sir\./, log);
-    // 5. At half past five, as was settled at Jersey (T206), the light on the shore: three flashes.
-    waitFor(s, /Officer of the watch: A light on the shore, sir, .*\. Three flashes\./, log);
     // 6. Answered with one light.
     expect(say(s, "answer with one light", log).join("\n")).toMatch(/Signal midshipman: One light toward the shore, aye aye, sir\./);
     expect(w().lanterns![0]!.answered).toBeDefined();

@@ -229,3 +229,15 @@ describe("the cutter pulling in across the stream", () => {
     expect(off).toBeLessThan(CABLE);
   });
 });
+
+describe("beating to the cove against the flood, under her topsails and darkened", () => {
+  it("he says once that she gains nothing, that she wants more sail for it, and when it should turn", () => {
+    const w = landingLevel(6, 29);
+    ours(w).lights = "darkened"; // darkened, he is not to press for more sail (could-carry-more)
+    issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
+    const said: GameEvent[] = [];
+    for (let i = 0; i < 2 * 105 * 60; i++) said.push(...stepWorld(w).filter((e) => e.type === "SetStemsUs"));
+    expect(said).toHaveLength(1);
+    expect(describeEvent(said[0]!, w)).toMatch(/We gain nothing against this stream, sir, under this sail\. She'd do better under more, or it should turn at high water, about .*, or somewhat after\./);
+  });
+});

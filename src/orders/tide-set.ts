@@ -23,8 +23,10 @@ import { CABLE, KNOT } from "../core/units.ts";
 import { knotsWords } from "../core/words.ts";
 import { streamAt, streamByDirections, tideRun } from "../coast/streams.ts";
 import type { Current } from "../sea/effects.ts";
+import { presetSet } from "../ship/ship.ts";
 import { reckonedOf, setLearned, shiftReckoned } from "./dead-reckoning.ts";
 import { LOOK_EVERY } from "./land-watch.ts";
+import { recommendSail } from "./judgement.ts";
 import { orderedPlace } from "./level-orders.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type World } from "./world.ts";
@@ -43,6 +45,10 @@ export interface SetWatch {
   off?: Pt;
   /** He has said that she will not lie where she is hove to. */
   hoveTold?: true;
+  /** Making for a place against it: the least she has lain from the place by his reckoning (m), when, and at the last step. */
+  beat?: { order: number; least: number; at: number; last: number };
+  /** He has said that she gains nothing against it. */
+  stemTold?: true;
   /** The way it set when he first found it (deg true): that way it had been carrying her, unknown to him. */
   first?: number;
   /** Their light due and not seen: how far along the shore from the place she has been, by his reckoning (m; light-search.ts). */
@@ -115,7 +121,7 @@ function judged(world: World, true_: Current, by: Means): Current {
 /** After each step: he looks for a set by what stands still, allows for what he finds, and tells the captain of it once. */
 export function watchTheSet(world: World, dt: number): GameEvent[] {
   if (!findsTheSet(world) || dt <= 0) return [];
-  const w = (world.tideSet ??= {}), by = meansNow(world), said = hoveToInIt(world, w);
+  const w = (world.tideSet ??= {}), by = meansNow(world), said = [...hoveToInIt(world, w), ...gainsNothing(world, w)];
   if (!by) { delete w.look; return said; }
   if (w.look?.by !== by) w.look = { since: world.t, by, east: 0, north: 0, allowedEast: 0, allowedNorth: 0 };
   const l = w.look!, s = streamAt(world, ours(world).ship), a = setAllowed(world);
@@ -142,6 +148,27 @@ function hoveToInIt(world: World, w: SetWatch): GameEvent[] {
   if (kn < CARRIES_HER) return [];
   w.hoveTold = true;
   return [{ t: world.t, type: "SetHoveTo", significance: 1, data: { kn, toward: toward(a) } }];
+}
+
+/** Making for a place against such a stream, no nearer by this much (m) in this long (s), a beat out and back: she gains nothing. ESTIMATES. */
+const GAIN = 2 * CABLE, NO_GAIN = 2400;
+/** A reckoning mended by a fix moves this far at once (m): her least is moved with it. */
+const MENDED = 100;
+/** She beats to and fro and comes no nearer: he says so, once a night, and what would serve (the demo's night, seed 6: two hours of it, and not a word). */
+function gainsNothing(world: World, w: SetWatch): GameEvent[] {
+  const v = ours(world), o = v.order, spec = o?.status === "active" ? o.spec : null, place = spec?.kind === "make-for" ? orderedPlace(world, spec.target) : null;
+  if (w.stemTold || !w.known || !place || v.crew.moored) { delete w.beat; return []; }
+  const r = reckonedOf(world), a = setAllowed(world), to = { x: place.x - r.x, y: place.y - r.y }, far = Math.hypot(to.x, to.y);
+  const against = -(a.east * to.x + a.north * to.y) / Math.max(1, far) / KNOT > 0 && knots(a) >= CARRIES_HER;
+  if (!against || w.beat?.order !== o!.id) { w.beat = { order: o!.id, least: far, at: world.t, last: far }; return []; }
+  const b = w.beat;
+  if (Math.abs(far - b.last) > MENDED) b.least += far - b.last;
+  b.last = far;
+  if (far < b.least - GAIN) { b.least = far; b.at = world.t; }
+  if (world.t - b.at < NO_GAIN) return [];
+  w.stemTold = true;
+  const plans = recommendSail(world), now = plans.plans.find((p) => p.preset === presetSet(v.ship, v.cls)), best = plans.plans.find((p) => p.preset === plans.preset);
+  return [{ t: world.t, type: "SetStemsUs", significance: 1, data: { turns: tideRun(world, r) >= 0 ? "high" : "low", ...(now && best && best.area > now.area ? { more: true } : {}) } }];
 }
 
 /** Told once when it is worth it, and once more when it has turned. */

@@ -6,6 +6,7 @@
  */
 import { orderedDistanceWords } from "../orders/bearing-words.ts";
 import { rateWords, setTowards } from "../orders/tide-set.ts";
+import { masterTides } from "../orders/pilotage.ts";
 import { shotAwayWords, toQuartersWords, type SweepsOrder } from "../orders/sweeps.ts";
 import { RAIDERS_NAME } from "../orders/raid-ashore.ts";
 import { boatDistanceWords } from "../orders/boat-officer.ts";
@@ -562,6 +563,11 @@ function eventWords(e: GameEvent, world: World): string | null {
       return `There's a stream setting us ${way}, sir, ${rate}.`;
     }
     case "SetHoveTo": return `She'll not lie here hove to, sir: the stream will carry us ${orderedDistanceWords(Number(d.kn))} ${setTowards(Number(d.toward))} in the hour.`;
+    case "SetStemsUs": {
+      const his = masterTides(world), when = his ? `, about ${aboutTimeWords(his[d.turns as "high" | "low"])}` : "";
+      const turn = `it should turn at ${d.turns} water${when}, or somewhat after.`;
+      return `We gain nothing against this stream, sir, under this sail. ${d.more ? `She'd do better under more, or ${turn}` : turn.replace(/^i/, "I")}`;
+    }
     case "FixedByLand": {
       const [a, b] = d.marks as [string, string], dx = Number(d.dx ?? 0), dy = Number(d.dy ?? 0);
       return `I've ${a} and ${b} in plain sight, sir, and good bearings of both: I have her within ${withinWords(d.doubt as number)} now${dx || dy ? `, and I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart` : ""}.`;
