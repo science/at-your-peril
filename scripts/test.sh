@@ -110,8 +110,9 @@ gate_needs() {
     smoke) printf '%s\n' --mb 1024 --cores 1 --workers "2-${SMOKE_WORKERS:-4}" --mb-each "$each" --label "the smoke set" ;;
     typecheck) printf '%s\n' --mb 768 --cores 1 --label "the type check" ;;
     viz) printf '%s\n' --mb 2304 --cores 3 --label "the god view's browser test" ;;
-    deck) # A browser to each worker: one, unless DECK_WORKERS says more (the test worker on the host).
-      printf '%s\n' --mb $(( 2304 * ${DECK_WORKERS:-1} )) --cores $(( 3 * ${DECK_WORKERS:-1} )) --label "the deck's browser test" ;;
+    deck) # A browser to each worker: one, unless DECK_WORKERS says more (the test worker on the host). The card drawing, 1.5 GB at most (2026-12-25).
+      [ "${DECK_GPU:-}" = "1" ] && each=1536 || each=2304
+      printf '%s\n' --mb $(( each * ${DECK_WORKERS:-1} )) --cores $(( 3 * ${DECK_WORKERS:-1} )) --label "the deck's browser test" ;;
     escorts) ;; # asked for nothing here: the tool shares its games among workers and asks the gate itself (T173 part 4)
     golden | bench | profile | keeper | ways | stages | balance) printf '%s\n' --mb 640 --cores 1 --label "$mode$(rest "${@:2}")" ;;
     counts) printf '%s\n' --mb 384 --cores 1 --label "counts" ;;

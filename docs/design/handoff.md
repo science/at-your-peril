@@ -690,7 +690,7 @@ The page's alone (`tools/deck/src/chart-view.ts`, `chart.ts`); no order and noth
   seen and studied) and `e2e-scenes.test.ts` (the night, boats, the guns' crews, the holes; quitting), with `e2e-support.ts` shared. An entry here
   naming a test in `e2e.test.ts` may mean any of the five. Chromium's launch
   words are in `test/support/browser.ts` alone, for the god view's tests too: `DECK_GPU=1` has the graphics card draw, for a machine whose card is
-  free (the test worker on the host: 132 s there in place of 529, 2026-12-25), and `DECK_WORKERS=4` runs four files at once. The one test about the processor keeps the processor's words.
+  free (the test worker on the host: 90 s there in place of 529, 2026-12-25), and `DECK_WORKERS=4` runs four files at once. The one test about the processor keeps the processor's words.
 
 ### T221: four drawing faults on the deck page (2026-12-25, deck-faults worktree)
 
