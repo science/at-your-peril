@@ -8,7 +8,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, normalize, resolve, sep } from "node:path";
-import type { Said } from "../exercise/lightbox.ts";
+import type { Book, Said } from "../exercise/lightbox.ts";
 import { LONGEST } from "../exercise/own-words.ts";
 import type { ChartCoast } from "../present/chart-coast.ts";
 import type { WeekAt } from "./week-flow.ts";
@@ -28,8 +28,11 @@ export function sendFile(res: ServerResponse, root: string, asked: string): void
   res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-cache" }).end(readFileSync(file));
 }
 
-/** Where the career's scene stands: its book, how it was come to, and what has been said in it; `own`, if there is somebody to read the captain's own words. */
-export interface SceneAt { book: string; facts: Record<string, string>; names: Record<string, string>; said: Said[]; own?: true }
+/**
+ * Where the career's scene stands: its book, how it was come to, and what has been said in it; `own`, if there is somebody to read the captain's own words. `made`: a book made for the
+ * occasion, which the page has not got (the officers' council, T227); `next`: the page that is gone to when it is over, if not the terminal.
+ */
+export interface SceneAt { book: string; facts: Record<string, string>; names: Record<string, string>; said: Said[]; own?: true; made?: Book; next?: string }
 
 export interface SceneOptions {
   /** The built pages (tools/scene/dist). */

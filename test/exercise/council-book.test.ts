@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { councilClosed, councilOf, type Council } from "../../src/exercise/council.ts";
 import { companyOf } from "../../src/exercise/council-facts.ts";
 import { planStands } from "../../src/exercise/council-plans.ts";
+import { councilTrial } from "../../src/exercise/council-trials.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { followedBy } from "../../src/exercise/following.ts";
 import { begin, faultsOf, frameOf, say, sayingsOf, type Play } from "../../src/exercise/lightbox.ts";
@@ -97,4 +98,12 @@ describe("what comes of it", () => {
     const p = say(begin(k.book), n); expect(p.end).toBe("kept"); councilClosed(w, k, p); expect(w.plan).toEqual(plan); expect(w.counsel).toHaveLength(1);
   });
   it("left with nothing settled, a plan settled before is as it was", () => { const w = createWeek(1); settledBy(w, /^We'll do as Mr Ashby/); const plan = w.plan; reportDay(w, { kind: "offing" }); settledBy(w, /That will do/); expect(w.plan).toEqual(plan); });
+});
+
+describe("the mornings to try it by", () => {
+  it("are each a council, with the others to go to", () => {
+    const told = (m: string) => frameOf(begin(councilTrial(m))).lines.map((l) => l.words).join(" ");
+    expect(councilTrial(null).trials.map((t) => t.facts.morning)).toEqual(["first", "far", "wounded", "gale"]);
+    expect(told("first")).toMatch(/made for two/); expect(told("far")).toMatch(/daylight/); expect(told("wounded")).toMatch(/Mr Rennie/); expect(told("gale")).toMatch(/cove/);
+  });
 });

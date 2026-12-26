@@ -12,11 +12,13 @@ import { beaufortName } from "../weather/beaufort.ts";
 import { wrap } from "../exercise/intro.ts";
 import type { DistrictId } from "../exercise/week-bay.ts";
 import { choiceLabel, weekChart, type ChartPlace, type Fact, type WeekChart } from "../exercise/week-chart.ts";
-import { readWeek } from "./week-said.ts";
+import { plain, readWeek } from "./week-said.ts";
 import { createWeek, isLeeShore, weekDays, type DayLog, type Week } from "../exercise/week.ts";
 import { BATTERY_NAMES, dayName, firstLieutenantAway, morningReport, NO_LANDING_FORCE, reportDay, weekReport, type Choice } from "../exercise/week-day.ts";
 import type { FlowResult } from "./career-flow.ts";
 import type { InHand } from "../exercise/service.ts";
+import type { Career } from "../exercise/career.ts";
+import { CALL, callCouncil, canCall, councilLine, settledToday, type Sitting } from "./council-flow.ts";
 
 /** The level's name: `npm start the-week`. Not in the level menu yet, so that no level's number moves. */
 export const WEEK_LEVEL = "the-week";
@@ -39,6 +41,10 @@ export interface WeekFlow {
   /** It is to be played: by day or by night is being asked. */
   playing?: true;
   play?: { choice: InHand; night: boolean };
+  /** The career, whose officers they are that are called to council; without one, the Pelican's people as they were at first. */
+  career?: Career;
+  /** The officers' council, while it sits (T227; council-flow.ts). */
+  sitting?: Sitting;
 }
 
 const MENU: FlowResult["then"] = { menu: true };
@@ -60,25 +66,33 @@ function placeLines(p: ChartPlace): string[] {
   ];
 }
 
-const footer = (c: WeekChart) => {
+const footer = (c: WeekChart, call = false) => {
   const at = (kind: string) => c.places.length + 1 + c.apart.findIndex((t) => t.choice.kind === kind);
   const anchor = c.apart.some((t) => t.choice.kind === "anchorage") ? `, ${at("anchorage")} to ride out the blow` : "";
-  return wrap(`(A place, by its number or its name, or ${at("offing")} to lie in the offing${anchor}; quit to leave the week.)`);
+  return wrap(`(A place, by its number or its name, or ${at("offing")} to lie in the offing${anchor}${call ? "; council to call the officers" : ""}; quit to leave the week.)`);
 };
 
+/** What the officers' council puts on the chart (T227), after everything else there: that they may be called, and what they settled. */
+function councilThings(week: Week): { label: string; choice?: Choice }[] {
+  const s = settledToday(week);
+  return [...(canCall(week) ? [{ label: CALL }] : []), ...(s?.label ? [{ label: s.label, choice: s.choice! }] : [])];
+}
+
 /** The chart of the bay in words, and what is offered on it. What is apart from the places is numbered after them. */
-function chartLines(c: WeekChart): string[] {
+function chartLines(week: Week, c = weekChart(week)): string[] {
+  const more = councilThings(week).map((t) => t.label);
   return [
     ...paras([`The chart of the bay is on the table. She lies ${c.ship.words}; the cove is under the Cap d'Erquy, and she goes back to it on ${c.cove.pickup}. From west to east, the miles from the cove, and the master's hours from where she lies:`]),
-    "", ...c.places.flatMap(placeLines), "", ...(c.told.length ? [...c.told.flatMap((f) => wrap(`${f.date}: ${f.words}`)), ""] : []), ...c.apart.flatMap((t, i) => wrap(`${c.places.length + i + 1}. ${t.label}`, "     ", "  ")), "", ...footer(c),
+    "", ...c.places.flatMap(placeLines), "", ...(c.told.length ? [...c.told.flatMap((f) => wrap(`${f.date}: ${f.words}`)), ""] : []), ...[...c.apart.map((t) => t.label), ...more].flatMap((l, i) => wrap(`${c.places.length + i + 1}. ${l}`, "     ", "  ")), "", ...footer(c, canCall(week)),
   ];
 }
 
 function morningLines(week: Week): string[] {
+  const stands = settledToday(week)?.report;
   return [
     "", `THE MORNING OF ${dayName(week.day, true, week.first).toUpperCase()}  (day ${week.day} of ${weekDays(week)})`, "",
-    ...paras(morningReport(week)), ...(week.day === 1 ? ["", ...paras([firstMorning(weekDays(week))])] : []), "", "What are your orders for the day, sir?", "",
-    ...chartLines(weekChart(week)),
+    ...paras([...morningReport(week), ...(stands ? [stands] : [])]), ...(week.day === 1 ? ["", ...paras([firstMorning(weekDays(week))])] : []), "", "What are your orders for the day, sir?", "",
+    ...chartLines(week),
   ];
 }
 
@@ -151,6 +165,11 @@ export interface WeekAt {
   question?: { of: string; words: string[]; answers: string[] };
   /** The day before, as it was reported in the evening. */
   evening?: { date: string; words: string; note?: string };
+  /** The officers' council (T227): the words by which they are called; that they are sitting now, which is played on the scene's page; and what they settled, as it was reported this morning and as it is gone on with. */
+  council?: string;
+  sitting?: true;
+  stands?: string;
+  settled?: string;
   says: string[];
 }
 
@@ -158,11 +177,11 @@ export interface WeekAt {
 export function weekOpen(flow: WeekFlow): WeekAt | null {
   const { week } = flow;
   if (week.day > weekDays(week) || flow.play) return null;
-  const chart = weekChart(week), question = questionOf(flow), last = week.log.at(-1), note = last && chanceNote(flow, last);
+  const chart = weekChart(week), question = questionOf(flow), now = settledToday(week), more = councilThings(week).map((t) => t.label), sitting = !!flow.sitting, last = week.log.at(-1), note = last && chanceNote(flow, last);
   return {
-    key: `${week.day}${flow.playing ? " playing" : flow.asking ? " asking" : flow.questioned ? " questioned" : ""}`, chart, ...(week.day === 1 ? { first: firstMorning(weekDays(week)) } : {}), ...(question ? { question: { of: choiceLabel(week, (flow.asking ?? flow.questioned)!), ...question } } : {}),
+    key: `${week.day}${flow.playing ? " playing" : flow.asking ? " asking" : flow.questioned ? " questioned" : sitting ? " council" : now?.report === "" ? " settled" : ""}`, chart, ...(sitting ? { sitting } : {}), ...(canCall(week) && !sitting ? { council: CALL } : {}), ...(now?.report ? { stands: now.report } : {}), ...(now?.label && !sitting ? { settled: now.label } : {}), ...(week.day === 1 ? { first: firstMorning(weekDays(week)) } : {}), ...(question ? { question: { of: choiceLabel(week, (flow.asking ?? flow.questioned)!), ...question } } : {}),
     ...(last ? { evening: { date: dayName(last.day, false, week.first), words: last.words, ...(note ? { note } : {}) } } : {}),
-    says: question ? question.answers.map((_, i) => String(i + 1)) : [...chart.places.flatMap((p) => p.things), ...chart.apart].map((t) => t.label),
+    says: sitting ? [] : question ? question.answers.map((_, i) => String(i + 1)) : [...[...chart.places.flatMap((p) => p.things), ...chart.apart].map((t) => t.label), ...more],
   };
 }
 
@@ -192,10 +211,11 @@ function doDay(flow: WeekFlow, c: Choice): FlowResult {
 export function weekLine(flow: WeekFlow, said: string): FlowResult {
   const line = said.trim().toLowerCase();
   if (line === "quit") return { lines: ["", "(The week is left where it stands.)"], then: MENU };
+  if (flow.sitting) { const r = councilLine(flow, line); return { lines: r.over ? [...r.lines, ...back(flow).lines] : r.lines }; }
   if (flow.asking && !flow.playing) {
     const ways = raidWays(flow, flow.asking), way = /^\d+$/.test(line) ? ways[Number(line) - 1]?.way : /^play\b/.test(line) ? "play" : /^(leave|chance)\b/.test(line) ? "chance" : /^back\b/.test(line) ? "back" : undefined;
     if (way === "chance") return doDay(flow, flow.asking);
-    if (way === "back") { delete flow.asking; return back(flow, weekChart(flow.week)); }
+    if (way === "back") { delete flow.asking; return back(flow); }
     if (way === "play" && ways[0]!.way === "play") { flow.playing = true; return { lines: questionLines(questionOf(flow)!) }; }
     return { lines: [ways.length === 3 ? "(1 to play it, 2 to leave it to chance, 3 or back for the chart.)" : "(1 to leave it to chance, 2 or back for the chart.)"] };
   }
@@ -210,28 +230,32 @@ export function weekLine(flow: WeekFlow, said: string): FlowResult {
   if (flow.questioned) {
     if (line === "1") return choose(flow, flow.questioned);
     if (line === "2") return doDay(flow, { kind: "offing" });
-    if (line === "back") { delete flow.questioned; return back(flow, weekChart(flow.week)); }
+    if (line === "back") { delete flow.questioned; return back(flow); }
     return { lines: ["(1 to stand in all the same, 2 to keep the sea; back for the chart.)"] };
   }
   const chart = weekChart(flow.week), n = chart.places.length, k = /^\d+$/.test(line) ? Number(line) : 0;
   const there = flow.at && chart.places.find((p) => p.id === flow.at);
   if (there) {
     if (k >= 1 && k <= there.things.length) return ordered(flow, there.things[k - 1]!.choice);
-    if (k === there.things.length + 1) return back(flow, chart);
+    if (k === there.things.length + 1) return back(flow);
     if (k || /^\d/.test(line)) return { lines: [`(Choose 1 to ${there.things.length + 1}, or another place by its name.)`] };
   }
-  if (line === "back" || line === "chart") return back(flow, chart);
+  if (line === "back" || line === "chart") return back(flow);
   if (k >= 1 && k <= n) return lookAt(flow, chart.places[k - 1]!);
   if (k > n && k <= n + chart.apart.length) return ordered(flow, chart.apart[k - n - 1]!.choice);
+  const more = councilThings(flow.week), extra = more[k - n - chart.apart.length - 1] ?? more.find((t) => plain(t.label) === plain(line));
+  if (extra?.choice) return ordered(flow, extra.choice);
+  if (extra || /\b(council|officers)\b/.test(line)) { delete flow.at; return { lines: canCall(flow.week) ? callCouncil(flow) : wrap("(The officers have gone to their duties. They can be called again tomorrow; and whatever was settled, you may choose any other thing on the chart.)") }; }
+  if (/^(go|go on|carry on|as (we )?settled|as before|the plan)\b/.test(line)) { const go = more.find((t) => t.choice); return go ? ordered(flow, go.choice!) : { lines: ["(Nothing has been settled to go on with. Type council to call the officers.)"] }; }
   const read = readWeek(chart, line);
-  if (!read) return { lines: there ? [`(Choose 1 to ${there.things.length + 1}, or another place by its name.)`] : footer(chart) };
+  if (!read) return { lines: there ? [`(Choose 1 to ${there.things.length + 1}, or another place by its name.)`] : footer(chart, canCall(flow.week)) };
   return "place" in read ? lookAt(flow, read.place, read.why) : ordered(flow, read.thing.choice);
 }
 
 /** The whole chart again. */
-function back(flow: WeekFlow, chart: WeekChart): FlowResult {
+function back(flow: WeekFlow): FlowResult {
   delete flow.at;
-  return { lines: ["", ...chartLines(chart)] };
+  return { lines: ["", ...chartLines(flow.week)] };
 }
 
 /** A place looked at. One where nothing can be done is told of and not gone into: a number typed next is still a place's. */

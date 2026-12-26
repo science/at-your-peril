@@ -12,7 +12,7 @@ import { isFar, type Objection, type Plan, type Stands } from "./council-plans.t
 import type { Line } from "./lightbox.ts";
 import { districtOf, passage, type DistrictId } from "./week-bay.ts";
 import { hoursWords, type ChartPlace, type WeekChart } from "./week-chart.ts";
-import { BATTERY_NAMES, dayName, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
+import { BATTERY_NAMES, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
 import { isLeeShore, weekDays, type Week } from "./week.ts";
 
 /** The moods a man is painted in at the table (tools/scene/cards.json, "breakfast-..."). */
@@ -146,7 +146,6 @@ function firstMatter(x: Ctx): Line[] {
   return out;
 }
 
-const day = (l: { day: number }, x: Ctx) => dayName(l.day, false, x.week.first);
 /** What the first lieutenant has to say of the day before. */
 function yesterday(x: Ctx): Line[] {
   const { week } = x, l = week.log.at(-1), o = nameOf(x, "order"); if (!l || !o || l.day !== week.day - 1) return [];
@@ -172,9 +171,9 @@ function yesterday(x: Ctx): Line[] {
 /** Who was right, the last time that they were asked. */
 function judgedMatter(x: Ctx): Line[] {
   const c = [...(x.week.counsel ?? [])].reverse().find((y) => y.came && !y.told); if (!c) return [];
-  const him = x.company.sitters.find((s) => s.name === c.plan.name), against = x.company.sitters.find((s) => c.against.some((a) => a.name === s.name)), aim = c.plan.aims[0]!, was = day({ day: c.on! }, x);
+  const him = x.company.sitters.find((s) => s.name === c.plan.name), against = x.company.sitters.find((s) => c.against.some((a) => a.name === s.name)), aim = c.plan.aims[0]!;
   if (c.came === "right" && him) return line(x.pick("right", [`Nobody says that it was ${him.name}'s plan. He takes the second cup of coffee that he has declined on every other morning.`, `"I only said what anybody would have said," says ${him.name}, though nobody has spoken to him.`]), him.name, "amused");
-  if (c.came === "wrong" && aim.kind !== "look" && against) return line(x.pick("told-you", [`${against.name} spoke against it before ${short(was)}, and he does not mention that now. Everybody at the table can see that he is not mentioning it.`, `"I'll say nothing about ${short(was)}, sir," says ${against.name}; and he says nothing about it for some time.`]), against.name, "doubtful");
+  if (c.came === "wrong" && aim.kind !== "look" && against) return line(x.pick("told-you", [`${against.name} spoke against ${placeName(aim)}, and he does not mention that now. Everybody at the table can see that he is not mentioning it.`, `"I'll say nothing about ${placeName(aim)}, sir," says ${against.name}; and he says nothing about it for some time.`]), against.name, "doubtful");
   if (c.came === "wrong" && him) return line(x.pick("wrong", [`"I was wrong about ${placeName(aim)}, sir," says ${him.name}, before he has sat down. "I thought that I had better say it first."`, `"That's twice, sir," says ${him.name}. "You'd do as well to toss a guinea."`]), him.name, him.seat === "french" ? "crestfallen" : "troubled");
   return [];
 }
@@ -231,6 +230,18 @@ export function standing(x: Ctx, s: Stands): { words: string; by: string; mood: 
       : s.why === "late" ? by(o, "counting", "late", `"It's too late for ${name}, sir," says ${o}. "Whatever we wake today will be awake tomorrow night, when the boats go in."`)
       : by(o, "troubled", "beaten", `"I'd not go back to ${name}, sir," says ${o}. "They know us there now. What we settled wants settling again."`);
     case "done": return by(o, "plain", "done", `"We've done what we settled, sir," says ${o}. "I'd let them go to sleep on it, unless you've something more in mind."`, `"All that we settled is done, sir," says ${o}. "She may lie quiet until the boats go in, for anything I know to the contrary."`, `"There's nothing left upon the list, sir," says ${o}. "We may sit on our hands, or we may write another."`, `"We've kept to what we settled, sir, and come to the end of it," says ${o}.`, `"What we settled is done with, sir," says ${o}, "and it's a long time since I could say that of anything by breakfast."`, `"I've crossed off the last of it, sir," says ${o}. "The people think that we ought to go home and be thanked."`);
+  }
+}
+
+/** The same with the morning's report, in a line, whether or not they are called. */
+export function standsReport(week: Week, s: Stands, first: string): string {
+  const next = s.next ?? s.today, to = doing(week, next), name = placeName(next);
+  switch (s.state) {
+    case "stands": return `${first}: What we settled stands, sir: to ${to}.`;
+    case "doubt": return `${first}: What we settled stands, sir, to ${to}, if you make nothing of what the fisherman says about soldiers there.`;
+    case "wait": return s.why === "far" ? `Master: We settled on ${name}, sir, and I can't be off it before dark. Stood for all night, I could be, by daylight.` : `Master: ${name} must wait${s.why === "lee-shore" ? " until the wind goes round" : s.why === "no-landing" ? " until a boat can land there" : " for another wind"}, sir. What we settled is as good tomorrow.`;
+    case "broken": return `${first}: What we settled is off, sir. ${s.why === "late" ? `It's too late in the week for ${name}.` : s.why === "corvette" ? `The corvette has ${name}.` : `They are ready for us at ${name}.`}`;
+    case "done": return `${first}: We've done all that we settled, sir.`;
   }
 }
 

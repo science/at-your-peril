@@ -7,6 +7,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import { startSceneServer, sceneHandler } from "../../src/cli/scene-server.ts";
+import { councilAt } from "../../src/cli/council-flow.ts";
 import { openWeek, weekLine, weekOpen } from "../../src/cli/week-flow.ts";
 import { raidPlayed } from "../../src/exercise/week-day.ts";
 import { loadCoast } from "../../src/cli/coast-file.ts";
@@ -14,7 +15,7 @@ import { chartCoastOf } from "../../src/present/chart-coast.ts";
 
 const [out = "week", seed = "1", size = "1280x800"] = process.argv.slice(2), [width, height] = size.split("x").map(Number); mkdirSync(out, { recursive: true });
 const { flow } = openWeek(Number(seed)), bad: string[] = [];
-const server = await startSceneServer(0, sceneHandler({ dir: join(import.meta.dirname, "dist"), at: () => null, say: async () => {}, week: { at: () => weekOpen(flow), say: async (line) => { weekLine(flow, line); }, coast: () => chartCoastOf(loadCoast()) } }));
+const server = await startSceneServer(0, sceneHandler({ dir: join(import.meta.dirname, "dist"), at: () => councilAt(flow), say: async (k) => { weekLine(flow, String(k)); }, week: { at: () => weekOpen(flow), say: async (line) => { weekLine(flow, line); }, coast: () => chartCoastOf(loadCoast()) } }));
 const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: width!, height: height! } });
 page.on("pageerror", (e) => bad.push(String(e))); page.on("console", (m) => { if (m.type() === "error") bad.push(m.text()); });
 let n = 0;
@@ -24,8 +25,14 @@ const snap = async (name: string) => {
     ls.forEach((a, i) => { if (a.box.x0 < 14 || a.box.x1 > r.width - 14 || a.box.y0 < 14 || a.box.y1 > r.height - 14) out.push(a.words + " runs off the sheet");
       ls.slice(i + 1).forEach((b) => { if (a.box.x0 < b.box.x1 && b.box.x0 < a.box.x1 && a.box.y0 < b.box.y1 && b.box.y0 < a.box.y1) out.push(a.words + " lies over " + b.words); }); }); return out; })()`) as string[]).map((b) => `${name}: ${b}`));
 };
+const snapScene = async (name: string) => { await page.screenshot({ path: `${out}/${n++}-${name}.png` }); };
 const day = (d: number) => page.waitForFunction(`week.at && week.at.chart.day === ${d}`, undefined, { timeout: 10000 });
 await page.goto(`${server.url}scene/`); await page.waitForFunction("window.week && week.at"); await snap("morning");
+// The officers called from the chart: their scene on its own page, and back to the chart, with what was settled on it.
+await page.click("#apart .do:has-text('Call the officers')"); await page.waitForSelector("#begin:not([disabled])", { timeout: 40000 }); await snapScene("council"); await page.click("#begin");
+for (const press of ["2", "4", "1"]) { await page.waitForFunction("document.getElementById('choices').children.length > 0", undefined, { timeout: 90000 }); await page.waitForTimeout(1200); await snapScene("council-sits"); await page.keyboard.press(press); await page.waitForTimeout(300); }
+await page.waitForSelector("#on", { state: "visible", timeout: 90000 }); await snapScene("council-over"); await page.click("#on"); await page.waitForFunction("window.week && week.at"); await snap("settled");
+if (!flow.week.plan || !(await page.locator("#apart .do:has-text('Go on with what was settled')").count())) bad.push("nothing was settled");
 const p = await page.evaluate("week.sheet.numberAt('erquy')") as { px: number; py: number }, box = (await page.locator("#sheet").boundingBox())!;
 await page.mouse.click(box.x + p.px, box.y + p.py); await snap("erquy");
 await page.click("#here .do:has-text('Raid the battery')"); await page.waitForFunction("week.at && !!week.at.question"); await snap("how-the-raid-is-done"); await page.click("#here .do:has-text('Back to the chart')"); await page.waitForFunction("week.at && !week.at.question");

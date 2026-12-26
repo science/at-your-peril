@@ -72,7 +72,7 @@ export interface WeekChart {
   places: ChartPlace[];
   /**
    * What may be done that is not at a place: the offing, and the blow ridden out in the cove. "Call the officers to
-   * council" (the-council.md, Decided 2) belongs here, after these: they are numbered after the places.
+   * council" (the-council.md, Decided 2) comes after these, and is put there by the week's flow (src/cli/council-flow.ts).
    */
   apart: Thing[];
   /** What was told that names no place. */

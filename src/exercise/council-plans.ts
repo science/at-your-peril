@@ -13,8 +13,8 @@ import { isLeeShore, weekDays, type DayLog, type Outcome, type Week } from "./we
 export interface Plan { by: Seat | "captain"; name: string; role?: Sitter["role"]; aims: Choice[]; day: number }
 /** A plan settled at a council, and who spoke against it there; and, when it has been tried, how it came out. */
 export interface Counsel { plan: Plan; against: Sitter[]; came?: "right" | "wrong"; on?: number; told?: true }
-/** What the week keeps of its councils: how many mornings, and how often each thing has been said (council-words.ts), so that nobody says it twice. */
-export interface CouncilsHeld { held: number; said: Record<string, number> }
+/** What the week keeps of its councils: how many, the day of the last, and how often each thing has been said (council-words.ts), so that nobody says it twice. */
+export interface CouncilsHeld { held: number; day?: number; said: Record<string, number> }
 
 const same = (a: Choice, b: Choice) => JSON.stringify(a) === JSON.stringify(b);
 const apartOf = (d: DistrictId) => Math.abs(DISTRICTS.findIndex((x) => x.id === d) - DISTRICTS.findIndex((x) => x.id === COVE_DISTRICT));

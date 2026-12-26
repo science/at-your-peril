@@ -2,17 +2,30 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BOOKS } from "../../src/exercise/books/index.ts";
-import { paintingsAt } from "../../src/exercise/lightbox.ts";
+import { paintingsAt, type Book } from "../../src/exercise/lightbox.ts";
+import { councilOf } from "../../src/exercise/council.ts";
+import { companyOf } from "../../src/exercise/council-facts.ts";
+import { judged, proposals, settled } from "../../src/exercise/council-plans.ts";
+import { morningChoices, reportDay } from "../../src/exercise/week-day.ts";
+import { createWeek, weekDays } from "../../src/exercise/week.ts";
 
 interface Cards { people: Record<string, string>; places: Record<string, string>; pictures: Record<string, { title: string; place: string; who: string[]; seen: string; size: string }> }
 const cards = JSON.parse(readFileSync("tools/scene/cards.json", "utf8")) as Cards, there = new Set(readdirSync("tools/scene/public/stills"));
 
-describe("the pictures of mission 2's opening", () => {
+const picturesOf = (b: Book) => [b.opens, ...Object.values(b.gallery).flat(), ...Object.keys(b.moments).flatMap((m) => paintingsAt(b, m))];
+/** Every picture that the officers' council shows (T227), which is made each morning: over many weeks, with this man's plan taken or that one's. */
+function atBreakfast(): string[] {
+  const out = new Set<string>();
+  for (let s = 1; s <= 16; s++) { const w = createWeek(s); while (w.day <= weekDays(w)) { const co = companyOf(null, w), ps = proposals(w, co); for (const p of picturesOf(councilOf(w, co).book)) out.add(p); settled(w, ps[s % ps.length]!, []); const cs = morningChoices(w), aim = JSON.stringify(ps[s % ps.length]!.aims[0]); reportDay(w, cs.find((c) => JSON.stringify(c) === aim) ?? cs[0]!); judged(w); w.council = { held: 1, said: {} }; } }
+  return [...out];
+}
+
+describe("the pictures of mission 2's opening, and of the officers' council", () => {
   it("are each in the list, with people and a place that are described, and each has its card or its painting", () => {
     for (const [name, p] of Object.entries(cards.pictures)) { expect(there.has(`${name}.webp`), name).toBe(true); expect(cards.places[p.place], name).toBeTruthy(); for (const w of p.who) expect(cards.people[w], `${name}: ${w}`).toBeTruthy(); }
   });
-  it("are all that the three scenes show, and none that no scene shows", () => {
-    const shown = new Set(["castle", "passengers", "council"].flatMap((b) => [BOOKS[b]!.opens, ...Object.values(BOOKS[b]!.gallery).flat(), ...Object.keys(BOOKS[b]!.moments).flatMap((m) => paintingsAt(BOOKS[b]!, m))]));
+  it("are all that the three scenes and the council show, and none that nothing shows", () => {
+    const shown = new Set([...["castle", "passengers", "council"].flatMap((b) => picturesOf(BOOKS[b]!)), ...atBreakfast()]);
     expect([...shown].sort()).toEqual(Object.keys(cards.pictures).sort());
   });
 });

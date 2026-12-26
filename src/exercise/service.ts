@@ -3,6 +3,7 @@
  * landing night and then the week, and what each part's end writes into the career. Pure: the career in, the
  * career out.
  */
+import { counselJudged } from "./council-regard.ts";
 import type { Career } from "./career.ts";
 import type { ServiceEnd } from "../orders/landing.ts";
 import { recordAttempt, recordOutcome } from "./standing.ts";
@@ -169,8 +170,9 @@ export function anchorageEnded(c: Career, r: AnchoragePlayed): Career {
     return { ...structuredClone(c), service: { ...rest, evening: "Master: She drove ashore in the cove in the worst of the blow, sir, and bilged. (The day is to be played again.)" } };
   }
   const week = structuredClone(sv.week);
-  const { words } = anchoragePlayed(week, r);
-  return { ...structuredClone(c), service: { ...rest, week, evening: words } };
+  const { words } = anchoragePlayed(week, r), out: Career = { ...structuredClone(c), service: { ...rest, week, evening: words } };
+  counselJudged(out, week);
+  return out;
 }
 
 /** The raid played (J3): its result put into the week, the day ended, and the evening's report kept to be shown. */
@@ -181,6 +183,7 @@ export function raidEnded(c: Career, r: RaidPlayed | null): Career {
   const { words } = raidPlayed(week, sv.pending.choice, r);
   const { pending: _done, ...rest } = sv;
   const out: Career = { ...structuredClone(c), service: { ...rest, week, evening: words } };
+  counselJudged(out, week);
   lostAshore(out, r, before, week.killed);
   return heldBack(out, sv.week, r, words);
 }
@@ -226,9 +229,11 @@ function lostAshore(c: Career, r: RaidPlayed | null, before: number, after: numb
   if (before < SPIRITS_BREAK && after >= SPIRITS_BREAK) c.treatment = treated(c, { kind: "losses", cause: "the men lost on the Breton coast", by: -1 }).treatment;
 }
 
-/** The week as it stands after a day, kept in the career. */
+/** The week as it stands after a day, kept in the career; and what came of the officers' advice, judged once (T227), which is marked in the week given. */
 export function weekKept(c: Career, week: Week): Career {
-  return { ...structuredClone(c), service: { ...c.service, week: structuredClone(week) } };
+  const out = structuredClone(c);
+  counselJudged(out, week);
+  return { ...out, service: { ...c.service, week: structuredClone(week) } };
 }
 
 /** The six days done: the pickup night is next (J5). */

@@ -21,6 +21,7 @@ import { JOURNAL_DIR } from "./journal.ts";
 import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
 import { bookEnded, bookOpen, chartOpen, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { sceneHandler, startSceneServer, type SceneServer } from "./scene-server.ts";
+import { councilAt } from "./council-flow.ts";
 import { openWeek, weekLine, weekOpen, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
 import { loadCoast } from "./coast-file.ts";
 import { chartCoastOf } from "../present/chart-coast.ts";
@@ -130,8 +131,10 @@ async function main(argv: string[]): Promise<void> {
     return done;
   };
   /** The scene in paintings that the career has open, for its page: by the game's own pages, or, before any level has begun, by a server of its own at the same port. */
-  const scene = sceneHandler({ dir: SCENE_DIR, at: () => (flow ? bookOpen(flow) : null), ended: () => (flow ? bookEnded(flow) : null), say: (what) => fromPage(String(what), "from the scene's page"),
+  const scene = sceneHandler({ dir: SCENE_DIR, at: () => sceneNow(), ended: () => (flow ? bookEnded(flow) : null), say: (what) => fromPage(String(what), "from the scene's page"),
     week: { at: () => chartNow(), say: (line) => fromPage(line, "from the chart"), coast: () => chartCoastOf(loadCoast()) } });
+  /** The scene that is open: the career's; or the officers' council, in the career's week or the week played by itself (T227). */
+  const sceneNow = () => (week ? councilAt(week) : flow ? bookOpen(flow) : null);
   /** The chart of the bay, when a morning of the week is open: the career's week, or the week played by itself. */
   const chartNow = () => (week ? weekOpen(week) : flow ? chartOpen(flow) : null);
   /** Whether it has been said where the chart may be seen: once each time the week is opened. */
@@ -139,11 +142,11 @@ async function main(argv: string[]): Promise<void> {
   let sceneAlone: SceneServer | null = null;
   /** Where the scene may be seen, said as it is come to. */
   const sceneLines = async (): Promise<string[]> => {
-    const book = !!flow && bookOpen(flow)?.said.length === 0, chart = !!chartNow(), first = chart && !chartTold;
+    const book = sceneNow()?.said.length === 0, chart = !!chartNow(), first = chart && !chartTold;
     chartTold = chart;
     if (!args.viz || !(book || first)) return [];
     try { if (!viz) sceneAlone ??= await startSceneServer(args.viz.port, scene); } catch { return []; }
-    if (first) return ["", ...wrap(`(The chart itself, to choose from there or here: ${viz?.url ?? sceneAlone!.url}scene/week.html)`)];
+    if (first && !book) return ["", ...wrap(`(The chart itself, to choose from there or here: ${viz?.url ?? sceneAlone!.url}scene/week.html)`)];
     return ["", `(In paintings, and played there or here: ${viz?.url ?? sceneAlone!.url}scene/)`];
   };
 
@@ -268,7 +271,7 @@ async function main(argv: string[]): Promise<void> {
     if (week) {
       const r = weekLine(week, line);
       if (r.then) { week = null; showMenu([...r.lines, ""]); }
-      else print(r.lines);
+      else print([...r.lines, ...(await sceneLines())]);
       return;
     }
     if (!level) {

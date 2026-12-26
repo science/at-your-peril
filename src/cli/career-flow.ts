@@ -27,6 +27,7 @@ import type { CareerStore } from "./saves.ts";
 import { dayInHand, inHandLevel, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
 import { weekDays } from "../exercise/week.ts";
+import { councilAt } from "./council-flow.ts";
 import { weekLine, weekLines, weekOpen, type WeekAt, type WeekFlow } from "./week-flow.ts";
 
 /** What the flow hands back: lines to print, and whether a level now begins or the menu comes back. */
@@ -109,6 +110,7 @@ const ownWords = (f: CareerFlow, n: number): string => wrap(f.own ? `(1 to ${n},
 /** The scene in paintings that is open just now, for its page (scene-server.ts); null, if none is. */
 export function bookOpen(f: CareerFlow): SceneAt | null {
   const st = f.stage;
+  if (st.kind === "week") return councilAt(st.flow);
   return st.kind === "scene" && st.play && !st.play.end ? bookAt(f, st.play, st.said!) : null;
 }
 const bookAt = (f: CareerFlow, p: Play, said: readonly Said[]): SceneAt => ({ book: p.book.id, facts: p.facts, names: p.names, said: [...said], ...(f.own ? { own: true } : {}) });
@@ -180,7 +182,7 @@ function service(f: CareerFlow): FlowResult {
       ...choices("What now?", ["Play the night of the 28th again, from the evening.", "Let it stand: the service has failed."])] };
   }
   if (servicePart(c) === "week" && c.service?.week) {
-    const flow: WeekFlow = { week: structuredClone(c.service.week), inHand: playedInHand, firstLieutenant: personIn(c, "first-lieutenant")?.short };
+    const flow: WeekFlow = { week: structuredClone(c.service.week), inHand: playedInHand, firstLieutenant: personIn(c, "first-lieutenant")?.short, career: c };
     f.stage = { kind: "week", flow };
     // The evening's report of a day played as a level, shown once.
     const evening = c.service.evening ? ["", "THE EVENING", "", ...wrap(c.service.evening)] : [];

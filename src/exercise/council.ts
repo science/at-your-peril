@@ -53,11 +53,12 @@ export function councilOf(week: Week, company: Company): Council {
 
   const stands = planStands(week), mine = proposals(week, company, facts);
   const leave: Say = { act: "leave", words: "That will do, gentlemen. I am obliged to you.", to: "left" }, advise: Say = { act: "advise", words: "What would you have me do?", to: "plans" };
-  const kept: Say[] = stands && stands.state !== "broken" ? [{ act: "keep", words: stands.state === "wait" ? "We'll do as we settled, when the weather lets us." : "We'll go on as we settled.", to: "settled" }] : [];
+  const kept: Say[] = stands && stands.state !== "broken" && stands.state !== "done" ? [{ act: "keep", words: stands.state === "wait" ? "We'll do as we settled, when the weather lets us." : "We'll go on as we settled.", to: "settled" }] : [];
   const ask = chart.places.map((p): Say => ({ act: `ask-${p.id}`, words: `What of ${p.name}?`, when: never(p.id), to: `at-${p.id}` })), more: Say = { act: "bay", words: "And elsewhere in the bay?", when: { count: "asked", most: 5 }, to: "bay" };
 
   // The breakfast begins, and the captain comes back to the chart between one place and another.
-  const stood = (): Line[] => { if (!stands) return []; const s = W.standing(x, stands); return [{ words: s.words, shows: W.face(s.by, s.mood) }]; };
+  const stood = (): Line[] => { if (!stands || (stands.why === "beaten" && week.log.at(-1)!.outcome === "beaten-off")) return []; // The first lieutenant has just said as much of yesterday.
+    const s = W.standing(x, stands); return [{ words: s.words, shows: W.face(s.by, s.mood) }]; };
   moment("table", "breakfast-table", at("table", () => [...W.opening(x), ...stood()]), [...kept, ...ask, advise, leave]);
   act("bay", at("said bay", () => [W.beat(x)]));
   moment("bay", "breakfast-chart", at("bay", () => [W.back(x)]), [...kept, ...ask, advise, leave]);
@@ -95,7 +96,9 @@ export function councilOf(week: Week, company: Company): Council {
     { act: "against", words: `And what is to be said against the other${mine.length > 2 ? "s" : ""}?`, when: never("con"), to: "weighed" }, { act: "own", words: "I have something else in mind.", to: "own" }, { ...more, words: "Let me hear more of the bay first." }, leave,
   ];
   act("advise", at("said advise", () => [W.plansLine(x)]));
-  moment("plans", "breakfast-table", [...at("plans", () => mine.map((plan) => W.planWords(x, plan, planStands(week, plan)))), ...(soonest ? [soonest] : [])], weigh, { count: "heard", by: 1 });
+  // The first plan is answered before the next is put, so that nobody can mistake what is being spoken against.
+  const [opens, ...rest] = at("plans", () => mine.map((plan) => W.planWords(x, plan, planStands(week, plan))));
+  moment("plans", "breakfast-table", [opens!, ...(soonest ? [soonest] : []), ...rest], weigh, { count: "heard", by: 1 });
   act("against", [answers[0]!], { count: "con", by: 1 });
   moment("weighed", "breakfast-chart", [answers[1]!], weigh.filter((s) => s.act !== "against"));
   moment("weighing", "breakfast-chart", [W.inShort(x, mine)], weigh);
@@ -129,7 +132,7 @@ export function councilOf(week: Week, company: Company): Council {
 export function councilClosed(week: Week, council: Council, p: Play): void {
   if (!p.end) return;
   const been = [...p.passed, ...p.said.map((s) => `said ${s.act}`)], held = (week.council ??= { held: 0, said: {} });
-  held.held++;
+  held.held++; held.day = week.day;
   for (const where of new Set(been)) for (const id of council.uses[where] ?? []) held.said[id] = (held.said[id] ?? 0) + 1;
   for (const c of week.counsel ?? []) if (c.came) c.told = true;
   const it = council.plans[p.end];

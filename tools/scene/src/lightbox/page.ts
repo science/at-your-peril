@@ -3,16 +3,17 @@
  * (src/cli/scene-server.ts), where what is said is said in the career. Where the book hears the captain's own words, and there is somebody to read them, there is a field for them (own.ts). What it does with each thing is in docs/design/the-lightbox.md.
  */
 import { BOOKS } from "../../../../src/exercise/books/index.ts";
-import { begin, frameOf, paintingsAt, play as playSaid, type Drawn, type Play, type Said } from "../../../../src/exercise/lightbox.ts";
+import { councilTrial } from "../../../../src/exercise/council-trials.ts";
+import { begin, frameOf, paintingsAt, play as playSaid, type Book, type Drawn, type Play, type Said } from "../../../../src/exercise/lightbox.ts";
 import { freshHere } from "../stills.ts";
 import { OwnWords } from "./own.ts";
 import { $, query, Stage } from "./stage.ts";
 
 const stage = new Stage(), { album } = stage, career = query.has("career");
-interface At { book: string; facts: Record<string, string>; names: Record<string, string>; said: Said[]; own?: true }
+interface At { book: string; facts: Record<string, string>; names: Record<string, string>; said: Said[]; own?: true; made?: Book; next?: string }
 /** Where the game's scene stands; null, when none is open or the game is not there. */
 const asked = async (): Promise<At | null> => { try { const r = await fetch("at", { cache: "no-store" }); return r.ok ? ((await r.json()) as At) : null; } catch { return null; } };
-const at0 = career ? await asked() : null, book = BOOKS[at0?.book ?? query.get("book") ?? ""] ?? Object.values(BOOKS)[0]!, facts = at0?.facts ?? Object.fromEntries(Object.keys(book.facts).map((f) => [f, query.get(f)]));
+const at0 = career ? await asked() : null, book = at0?.made ?? (query.get("book") === "breakfast" ? councilTrial(query.get("morning")) : undefined) ?? BOOKS[at0?.book ?? query.get("book") ?? ""] ?? Object.values(BOOKS)[0]!, facts = at0?.facts ?? Object.fromEntries(Object.keys(book.facts).map((f) => [f, query.get(f)]));
 /** Somebody can read what he says for himself: the game says so, or, for a scene tried by itself, its server. */
 const reads = career ? !!at0?.own : await fetch("scene/read").then(async (r) => r.ok && ((await r.json()) as { own?: boolean }).own === true).catch(() => false);
 /** What has been said: from the game, if the scene was begun before the page was opened. */
@@ -23,6 +24,9 @@ const from = (all: readonly Said[]): Play => playSaid(begin(book, facts, at0?.na
 let play: Play = from(said);
 const NOT_NOW = "No scene is open in the game just now. When you come to one, the game says so, and this page plays it.", GOES_ON = "Go back to the terminal: the game goes on there.";
 const closed = (words: string) => { $("card").classList.remove("gone"); $("begin").hidden = true; $("days").replaceChildren(); $("notice").textContent = words; };
+
+/** The scene is over in the game: on to the page that follows it, or back to the terminal. */
+const over = () => { if (at0?.next) location.href = at0.next; else closed(GOES_ON); };
 
 /** The nth thing said, or his own words: here, or, in the career, by the game, which may have been told something else in the meantime. */
 let sending = false;
@@ -35,7 +39,7 @@ async function choose(it: number | string): Promise<void> {
   try {
     const r = await (career ? post("say", { ...(typeof it === "string" ? { words: it } : { n: it }), after: said.length }) : post("scene/read", { book: book.id, facts: play.facts, said, words: it }));
     if (r.status === 503) note("That could not be read just now, and nothing has been said. Say it again, or choose.");
-    else if (r.status === 404) closed(GOES_ON); else if (!career && r.ok) caught([...said, (await r.json()) as Said]); else if (r.ok || r.status === 409) caught(((await r.json()) as At).said);
+    else if (r.status === 404) over(); else if (!career && r.ok) caught([...said, (await r.json()) as Said]); else if (r.ok || r.status === 409) caught(((await r.json()) as At).said);
   } catch { note("The game does not answer. If it is still running, say it again."); }
   finally { sending = false; field.waits(false); }
 }
@@ -47,7 +51,7 @@ function caught(now: readonly Said[]): void {
   play = from(said); void show(mine);
 }
 /** Something may be typed at the terminal while the page waits: it is looked at now and then. The last thing said closes the scene there, and it is not known what it was. */
-if (at0) setInterval(() => void (async () => { if (sending || play.end || !$("choices").children.length) return; const now = await asked(); if (sending || play.end) return; if (now) caught(now.said); else closed(GOES_ON); })(), 1500);
+if (at0) setInterval(() => void (async () => { if (sending || play.end || !$("choices").children.length) return; const now = await asked(); if (sending || play.end) return; if (now) caught(now.said); else over(); })(), 1500);
 
 async function show(mine?: { words: string; told?: string }): Promise<void> {
   const f = frameOf(play), at = play.at, asked = play.waits ? at : play.said.at(-1)?.moment ?? at, cls = (l: Drawn) => (l.words.includes("\"") ? "" : "told"); $("choices").replaceChildren(); $("lines").replaceChildren(); stage.onward(null);
@@ -60,7 +64,7 @@ async function show(mine?: { words: string; told?: string }): Promise<void> {
     if (l.toward) { const { seconds, ...view } = l.toward; album.glide(view, seconds); }
     stage.line(l.words, cls(l)); await stage.wait(Stage.read(l.words) * 0.8);
   }
-  if (f.end) { stage.onward(f.leave, () => (career ? closed(GOES_ON) : location.reload())); return; }
+  if (f.end) { stage.onward(f.leave, () => (career ? over() : location.reload())); return; }
   $("choices").replaceChildren(...f.says.map((s, i) => stage.button(s.words, () => void choose(i + 1), i + 1)), ...(f.own && reads ? [field.fresh()] : []));
 }
 /** While a moment waits on him, what was told in it is put away, to be read again if he likes. */

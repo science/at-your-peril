@@ -28,6 +28,8 @@ function told(now: WeekAt | null): void {
   const text = JSON.stringify(now);
   if (text === shown) return;
   if (now?.chart.day !== at?.chart.day) { chosen = null; $("table").scrollTop = 0; }
+  // The officers are sitting: their council is a scene, and is played on the scenes' page.
+  if (now?.sitting) { location.href = "/scene/scene.html?career"; return; }
   shown = text; at = now; $("notice").replaceChildren();
   draw();
 }
@@ -62,7 +64,7 @@ function draw(): void {
   $("date").textContent = chart.date; $("day").textContent = `The morning, day ${chart.day} of ${chart.days}. She goes back to the cove on ${chart.cove.pickup}.`;
   const said: HTMLElement[] = [];
   if (evening) { const p = el("p", "", "evening"); p.append(el("span", `The evening of ${evening.date}`, "when"), ...(evening.note ? [el("span", evening.note, "note")] : []), evening.words); said.push(p); }
-  said.push(...chart.report.map((r) => el("p", r)), ...chart.told.map((f) => el("p", `${f.date}: ${f.words}`)));
+  said.push(...chart.report.map((r) => el("p", r)), ...(at.stands ? [el("p", at.stands)] : []), ...chart.told.map((f) => el("p", `${f.date}: ${f.words}`)));
   if (first) { const d = el("details"); d.append(el("summary", "What each kind of day is for"), el("p", first)); said.push(d); }
   $("told").replaceChildren(...said);
   $("places").replaceChildren(...chart.places.map((p) => {
@@ -71,7 +73,7 @@ function draw(): void {
   const p = chart.places.find((x) => x.id === chosen);
   $("here").replaceChildren(...(question ? [el("h2", question.of), ...question.words.map((w) => el("p", w)), ...question.answers.map((a, i) => thing(a, String(i + 1)))]
     : p ? placeWords(p) : [el("p", "What are your orders for the day, sir? Press a place, on the chart or here, to see what is known of it and what may be done there.")]));
-  $("apart").replaceChildren(...(question ? [] : chart.apart.map((t) => thing(t.label, t.label))));
+  $("apart").replaceChildren(...(question ? [] : [...(at.settled ? [at.settled] : []), ...(at.council ? [at.council] : []), ...chart.apart.map((t) => t.label)].map((l) => thing(l, l))));
   sheet.show(chart, chosen);
 }
 
