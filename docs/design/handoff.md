@@ -57,7 +57,13 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
   **Measured** by `npx tsx scripts/patrol-plans.ts [plan...] [--seeds 1-24] [-v]`, 10 to 60 seconds a night.
   **Found:** a boat goes back to where she left the ship only in this level; elsewhere she still knows where the ship has gone. In
   `play.ts move`, "next" given as an order runs on twice, and a call for orders between the two runs is passed over: give the orders alone.
-  Tests: `test/orders/night-sight.test.ts`, `patrol.test.ts`, `test/cli/patrol-demo.test.ts`.
+  Tests: `test/orders/night-sight.test.ts`, `patrol.test.ts`, `patrol-dusk.test.ts`, `test/cli/patrol-demo.test.ts`.
+  **From dusk (the same day, the coordinator's second brief).** `patrolLevel(seed)` now begins at 17:30, hove to three miles off, a Jersey pilot aboard (`shipPilot`: without him the master's reckoning, the bay's streams
+  being uncharted in this fixture, was a mile and more out and she never found a berth); `patrolAtAnchor(seed, berth)` is the first form, for tests. `drawPatrolNight`: the season's wind by the week's rule with the onshore nights kept, and
+  the sky; `World.overcast` cuts the starlight wherever light is read (`clarity.ts`, the captain's frame, the god view's), and only this level sets it.
+  `patrol-counsel.ts`: what each berth costs, told at the start, and what is left to do after an alarm, said only from what the deck can know. `patrol-shore.ts`: the watch-house (event `shore-alarm`), the alarm dying down after 90 minutes, the friends' second hour at two.
+  **Found:** a lantern shown to the boat from the outer berth is seen by the lugger first, for she is between (the watch now says so). The boat's pickup is what undoes drawing her off. Slipping leaves her under bare poles, and "stand out to sea" sets no sail.
+  Of 24 nights "nothing, further out" lands unseen on 16, the inner on 4 (22 when the level put her there).
 - **Built 2026-12-26 (nothing to do till their light; "next" with the light seen; sail against the stream; `docs/review/where-the-night-goes.md`, remedy 3):**
   **The offer to call him.** `src/orders/call-offer.ts`, kind "call-offered", at the landing and the pickup: hove to off the cove (`lyingOff`) or brought up within a lantern's reach, nothing in hand,
   ten minutes and more to wait. He gives the hour, how long, the turn of the tide if it comes first, and what he would call him sooner for. Asked last: not while another question is open, or due within five

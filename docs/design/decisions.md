@@ -22,6 +22,9 @@ settled questions.
 
 - **A level of its own, and nothing in the career, until the user has played it** (the brief): what it changes is behind two fields of the world that only it sets.
 - **The lugger's commander is not tuned.** His beat, his search and what he can see were set from what a seaman would do and by the rule of sight, before anything was measured, and were left when the figures came out against the captain.
+- **The captain chooses the berth and the officers disagree about it** (the second brief). The master speaks for the ship, the first lieutenant for the boat; neither is right on every night, and the figures are not told.
+- **No battery added, and no wind turned on to the shore to make a point:** the onshore nights are the season's own, about one in eight. What lying close costs is the way in, past a watch-house and across the lugger's road, and it was left as it came out.
+- **A fire on the shore ends the first hour, not the night:** the friends come down again at two, if no guard was left. Nobody tells the captain which. A second night is the user's to decide.
 - **The boat looks for the ship where she left her** (decided here). It is what makes standing off cost something; today's landing lets her know by herself.
 - **No new intent.** The code to the boat is `show-light` with a count, and the answer to the lugger is `show-light` and the hail that was there already.
 

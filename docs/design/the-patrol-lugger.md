@@ -50,7 +50,7 @@ decides (`src/orders/patrol-counsel.ts`). What they say is worked out from the c
 
 **What was added:**
 - **The night's wind,** drawn by the rule the week already has for the season: mostly westerly, one night in four round a quarter. The week leaves out the nights it blows on the shore. This level keeps them. They
-  are about one night in ten.
+  are about one night in eight.
 - **The sky,** covered on half the nights. That share is my estimate. A covered sky lets less starlight through: a ship under sail shows at four cables, against six under stars.
 - **A watch-house** on the east point. The parish coast guard is documented; that it stood there is my estimate. A man looks out every two to ten minutes, and rouses the coast if he keeps a ship in sight for three.
   He sees by the same rule as everyone.
