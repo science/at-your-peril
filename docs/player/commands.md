@@ -1762,6 +1762,7 @@ Scenes between missions: pages and choices, typed as numbers. First Mr Ashby at 
 you are home, with a favour to ask (your own words will do, with a key for Jev); the Admiral next
 morning (in paintings too, at the address the game prints); the letters, the dockyard's refit, and
 at Jersey the service: a pilot if you ask for one, the passengers, and the tide the boat goes in on.
+At the great moments there you may say your own words too, with a key for Jev; unsure of you, they ask.
 Some choices trade one good for another: the contractor's bad beef condemned pleases your people
 and makes the yard at Plymouth slow for you; let pass, the other way about. The next mission, A
 particular service: the landing, the 28th or 29th of November (quit when it ends to go on); the

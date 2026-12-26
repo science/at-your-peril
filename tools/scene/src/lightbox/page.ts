@@ -51,6 +51,7 @@ if (at0) setInterval(() => void (async () => { if (sending || play.end || !$("ch
 
 async function show(mine?: { words: string; told?: string }): Promise<void> {
   const f = frameOf(play), at = play.at, asked = play.waits ? at : play.said.at(-1)?.moment ?? at, cls = (l: Drawn) => (l.words.includes("\"") ? "" : "told"); $("choices").replaceChildren(); $("lines").replaceChildren(); stage.onward(null);
+  if (play.waits) $("lines").append(before());
   if (mine) stage.line(mine.told ?? mine.words, mine.told ? "mine told" : "mine");
   // The answer first, and time to read it and see how he takes it, before he goes on.
   if (f.answer) { if (f.answer.shows) void album.show(next(f.answer.shows, asked)); await stage.wait(0.5); stage.line(f.answer.words, cls(f.answer)); await stage.wait(Stage.read(f.answer.words)); }
@@ -61,6 +62,12 @@ async function show(mine?: { words: string; told?: string }): Promise<void> {
   }
   if (f.end) { stage.onward(f.leave, () => (career ? closed(GOES_ON) : location.reload())); return; }
   $("choices").replaceChildren(...f.says.map((s, i) => stage.button(s.words, () => void choose(i + 1), i + 1)), ...(f.own && reads ? [field.fresh()] : []));
+}
+/** While a moment waits on him, what was told in it is put away, to be read again if he likes. */
+function before(): HTMLElement {
+  const lines = frameOf({ ...play, waits: undefined }).lines.map((l) => { const p = stage.el("p", l.words, l.words.includes("\"") ? "" : "told"); p.hidden = true; return p; }), b = document.createElement("button"), all = document.createElement("div");
+  b.className = "again"; b.textContent = "What was said before"; b.setAttribute("aria-expanded", "false"); b.onclick = () => { const open = lines[0]!.hidden; for (const p of lines) p.hidden = !open; b.setAttribute("aria-expanded", String(open)); b.blur(); };
+  all.append(b, ...lines); return all;
 }
 $("room").addEventListener("click", () => stage.hurry());
 

@@ -2947,7 +2947,9 @@ to ask for a pilot, and be thought the better of for it; six-hour tides are no m
 - **Built:** three books in the lightbox, with insert cards for the paintings; the friends' light from dusk on every night; rule 9 of `narrator-style-guide.md`. All of it is told in `the-jersey-scenes.md`.
 - **For the host tonight:** the 28 paintings, "For the host" in `the-jersey-scenes.md`. *Not started.*
 - **Being built:** what a pilot is worth at sea. The user: "we get better data on our charts and he will notice if we off course or too close to land in useful ways".
-- **Not built, offered to the user:** the captain's own words read by Jev in any scene of the lightbox. The nephew's request was the user's example.
+- **Built 2026-12-25, the captain's own words** (the user: "In the key moments"): any scene of the lightbox may hear them (`the-lightbox.md`, "In his own words"), and six moments of these three do. Measured on 208 lines (`docs/review/jev-own-words`).
+- **Built 2026-12-25, the scenes a better game:** every choice costs something, and what is learned is used (`the-jersey-scenes.md`, "What each choice costs"); Renouf's twenty guineas.
+- **Built 2026-12-25, a storyboard of any scene,** drawn from its book (`tools/scene/storyboard.ts`).
 
 ### T233. The end of mission 2: whose letter he reads, and the raids he never made (the user's playtest, 2026-12-25)
 

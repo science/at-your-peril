@@ -112,7 +112,7 @@ after the letters, in November:
   you the service: four people to land unseen in the bay of Saint-Brieuc, the cove, the lantern
   signals, the nights and the nights to fall back on. How your first command went colours how he
   receives you. Nothing of it goes in the *Gazette*. Ask him what you like before you go. He knows that coast and
-  you do not, and he notices what a captain thinks to ask for. This scene and the two after it are told in paintings,
+  you do not, and he notices what a captain thinks to ask for. What you learn of your pilot here may save you money later. This scene and the two after it are told in paintings,
   as the flagship is, at the address the game prints.
 - **The passengers** come aboard at night, four people whom nobody has named to you. Talk to them at supper if you
   want to know who they are: they will tell you more than anybody else will. Where you berth them, what you
@@ -121,7 +121,12 @@ after the letters, in November:
   are springs, and their hours are certain: high water about six, morning and evening, and low water about midnight. So
   she goes in on the evening's high water, in the last of the dusk (the level begins at four), or at one in the
   morning on the first of the new flood (it begins at eleven). Your passengers' friends are on the beach from dusk
-  until an hour before daylight in either case, on all three nights.
+  until an hour before daylight in either case, on all three nights. If you have the pilot, he will ask you for his money first.
+
+**Your own words, in these scenes.** Where it matters you may say what you like in place of the numbers: at the castle, to the
+passenger who asks a favour, to the pilot about his money, and at the chart. Type it at the terminal, or in the line under the choices on
+the page. It is sent to Jev to be read, so it needs a key (type `help letter`). There is more to be asked than the numbers offer. If it is not
+certain what you mean, you will be asked, and nothing is done until you have said. Without a key the numbers serve, and nothing is lost by them.
 
 ## A particular service (mission 2)
 

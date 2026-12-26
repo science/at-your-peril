@@ -13,6 +13,15 @@ settled questions.
   While it waits, others have only what is kept for checks. Test files named one by one are given no more workers than there are files.
 - **The suite's own work is about 2,500 s; under load it costs 5,000 to 8,000,** for the cores are shared with the same tests run by hand. So the whole of an area is not run again before a landing: the tests that touch the change, the smoke
   set, and then staging, whose job the rest is.
+## 2026-12-25 (T219: the captain's own words in the scenes)
+
+- **They belong in the key moments** (the user), and not in every one. Six of the three Jersey scenes have them.
+- **A wrong guess is never carried out** (the brief). Decided here: what decides something wants four parts in five before it is done; between a half and that he is asked outright; anything less, and he is asked what he means. The bar was chosen after seeing the recorded answers.
+- **What nobody foresaw is answered honestly and grants nothing.** Unlike the inn, asking a third time does not make the likeliest thing happen.
+- **The draw is by the odds Jev gives, on dice fixed by the career, the place and the words** (decided here): the same words are always taken the same way, so nobody gains by saying a thing over again.
+- **Jev is sent the book's own name for the captain,** not the player's.
+- **A choice in a scene costs something, and what is learned in it is used** (decided here, from the brief): the berths, what Mr Ashby is told and the hour each please one and displease another.
+- **Renouf tries for twenty guineas that he is not owed** (decided here): it makes asking his price at the castle worth something.
 
 ## 2026-12-25 (T225 to T227: the user's playtest of the landing and the week)
 

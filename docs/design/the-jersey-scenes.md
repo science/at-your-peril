@@ -19,8 +19,25 @@ Three books for the lightbox (`the-lightbox.md`), in `src/exercise/books/`:
 - **`council.ts`, the chart.** The hours of the tide are certain, and are said as certain: high water at six, low at midnight, high again at six. What only a pilot knows is how fast that beach dries, and where the rocks truly are.
   The boat goes in on the evening's high water, or at one in the morning on the first of the new flood.
 
+**The captain may say his own words** in six moments (T219, `the-lightbox.md`, "In his own words"): what he asks at the castle, his answer about the pilot (asked for, or reproached with it), his answer to the nephew, Renouf's money, and the hour.
+What the user typed about the nephew, "if his uncle wants him to stay he must tell me so", is read as the first of the written answers. Several questions are answered only if he thinks to ask them: the French on that coast, the secrecy of it, what he is to have by it.
+
+**What each choice costs** (the play-through of 2026-12-25 found several that were no choice, and things learned that never mattered):
+- **Sir Edmund's reproach,** where there is one, may be owned to (d'Auvergne thinks the better of him) or excused (the worse).
+- **The berths:** the cabin pleases the count, and Mademoiselle Corlay thinks that it makes talk; the gunroom pleases the nephew and puts out Mr Ashby; the cable tier pleases Mademoiselle Corlay and not the count.
+- **Mr Ashby:** told everything, he puts a marine at the abbé's door, and the whole ship knows that there is something to guard. Told nothing, he is hurt, and the abbé is grateful.
+- **What Mademoiselle Corlay says of the oars** may be passed on to Mr Ashby, if she was asked. He acts on it, and is seen to before they sail.
+- **Renouf asks for twenty guineas beforehand.** The King pays him forty already. A captain who asked at the castle what he is paid is not taken in, and Renouf respects him; one who did not may refuse (Renouf thinks the worse of him), promise it (it is in the ledger, and
+  paid at Gorey when they are home), or pay it out of his own pocket.
+- **The hour** is the master's or the pilot's: the evening pleases Mr Penhallow; one in the morning pleases Renouf, and not him.
+- **The tide's stream along that shore** (T224) is in no book. Renouf tells the captain of it at the council, and to come to an anchor while he waits for the boat; without Renouf the master says that he does not know.
+
+**Not built, larger:** the landing level reading how much Mr Ashby was told; the gold as something that has to be got across the sand, and that may be got wrong; the ten people at Lamballe who would not be glad to see the count.
+
 **No word goes to the friends ashore.** They are on the beach from dusk until an hour before daylight on each of the three nights, because it was agreed weeks ago. Their light in the landing level shows from half past five on every
 night, whichever hour the captain chose.
+
+**A storyboard of each** is drawn from its book: `npx tsx tools/scene/storyboard.ts castle passengers council` (`the-lightbox.md`). As they were on 2026-12-25: `docs/review/storyboards/`.
 
 **The pictures** are listed once, in `tools/scene/cards.json`: what is seen, who is in it, where, and what each person looks like. `python3 tools/scene/cards.py` draws a plain card for each that is not painted. `cards.py --left` says
 which those are. A painting put in a card's place under the same name is all the page needs.

@@ -49,3 +49,6 @@ tools/slides/pictures/
 tools/slides/public/pictures/
 tools/slides/dist/
 tools/slides/shots/
+
+# Storyboards drawn from the scenes' books (tools/scene/storyboard.ts)
+tools/scene/boards/
