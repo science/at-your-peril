@@ -620,6 +620,24 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The coast's pilotage, the calm, the parser and the slowest tests made quicker (2026-12-25)
+
+The figures and what was left alone: `docs/review/test-throughput.md`, "The pilotage, the calm, the parser and the shared
+openings". The game is unchanged (golden, 24 scenarios).
+
+- **The least depth about a point.** `chartSaysAtLeast` and `tideAtLeast` (`src/coast/coast.ts`), `lowestHeight` (`tide.ts`): a
+  bound, never the depth itself. `shoalAhead`, `leeShore` (`pilotage.ts`) and `landOnRay` (`land-watch.ts`) use them to pass
+  over deep water. A new check along a line should ask the bound first. `test/coast/at-least.test.ts` holds it below the truth.
+- **The calm's table.** `calmPlan` (`src/trials/sail-table.ts`), read by `judgeSail` alone. `spareWounded` still finds no table
+  in force 0, as before. `npx tsx src/trials/sail-table.ts --calm [class...]` makes it alone; a whole table made again makes
+  it too. A stale one fails `test/trials/sail-table.test.ts`.
+- **The parser.** `parseClause` looks for a phrase in the line before it makes the pattern; `readMakeOf` puts the names into
+  plain words only where the frame round them fits.
+- **`test/support/kept.ts`**: `keptWorld`, `keptGame`. Make them in the test file that uses them, not in a shared one.
+- **Golden** plays `landing-played`, `pickup-played` (`scripts/plain-captain.ts`) and `first-command-calm`. **`near`**: `scripts/near.ts`.
+- **Found:** `profile()` (`scripts/profile.ts`) does not wait for an async function, so it stops at the first `await`. Give it
+  work that is not async.
+
 ### T229, T230: the raid given up, the master's sail, "proceed 1.8 miles" (2026-12-25, scenes-16 worktree)
 
 - **`leaveRaid`, `mayLeaveRaid`** (`orders/raid-ashore.ts`): the level over as `left` by the captain's word. `Session.raidLeft` is the question asked once. The career's stage `unfinished` (`career-flow.ts`) asks what to do with a raid left.

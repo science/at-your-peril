@@ -375,3 +375,57 @@ play harness, each worth ten to twenty seconds and harder to share without weake
   settles them, about 12 s); the captain's frame (each world built twice, about 10 s).
 - **The speakers' check** (56 s) builds the golden hash's frames, which it never reads (about 15 s).
 - **The play harness** (72 s): shorter moves for two of its three seeds (about 20 s).
+
+## The pilotage, the calm, the parser and the shared openings (2026-12-25)
+
+**The figures.** Eighteen test files, timed on main (a492c6ea) and on the branch at the same time, one worker each, on a
+busy machine: **1,015 s of tests before, 525 s after.** Every test and claim is there, 5,963 of them in both. By cause:
+
+- **The master's pilotage and the watch on the land** (`src/coast/coast.ts`, `src/orders/pilotage.ts`, `land-watch.ts`).
+  Each check asked the exact depth, with the tide, at every point of every line it looked along. It now asks first for the
+  least depth charted in the block of squares round the point, and passes over water that is deep at any tide. Three hours
+  hove to off the landing: 7.8 s before, 3.0 after (`./scripts/test.sh profile landing`, the median of three).
+- **The calm** (`src/trials/sail-tables/calm.ts`). The sail tables began at force 1. In force 0 the game sailed the trials
+  itself, twelve plans of two hours each, whenever her head swung half a point, and stood still for two to six seconds
+  while it did, for the player too. Thirty minutes under sweeps: 46.4 s before, 5.2 after. `test/cli/sweeps` 101 s to 26.
+- **The order parser** (`src/command/lexicon.ts`, `deck-lexicon.ts`): 17 ms a line before, 3.5 after. It built a pattern for
+  every phrase of every order, whatever the line held. The two files that read the whole fixture: 147 s to 25.
+- **The openings shared** (`test/support/kept.ts`). `keptWorld` and `keptGame` play an opening once and give each test its
+  own exact copy, the dice included. Used in captain-night (91 s to 9, with the pilotage), night-frame (43 to 10),
+  lying-off (40 to 8), unsure-master (26 to 12), wrong-ship (56 to 49), stranger (59 to 49), stranger-taken (52 to 47) and
+  cli/sweeps. The files not changed but helped by the pilotage: landing-nights 81 to 52, offing 40 to 25, landing 54 to 43.
+
+**That the game is the same.** The golden check agrees over 24 scenarios, three of them new: two whole nights on the coast
+played as the officers advise, and the first command in a flat calm. Old and new pilotage agree on 1,200 random worlds,
+the calm's judgements on 60, and the parser's replies on 7,667 readings.
+
+**Read and left alone.** These play the game their claims need, and their profiles are flat:
+
+- `raid-demo`'s smart way (eight whole raids, for a sum over four seeds) and `escorts-together` (six to sixteen fights, for a
+  sum over seeds). Fewer games would weaken the claim.
+- `escorts-shared` and `profile` play whole games because the fault each guards against showed only in one.
+- `lieutenant`: par is already worked out once for each trial and seed.
+- `career-level`: its two whole days begin from different careers.
+
+Splitting the longest files was considered and not done: the suite takes far longer than its longest file, so splitting would
+not end it sooner. A whole game of the first command was profiled again: no function takes a tenth of it.
+
+### `near`, and what to run before landing
+
+`./scripts/test.sh near` picks the tests that import what changed, the rarest first, up to 120 s of work. It was tried on the 21
+landings ejected for red tests (29 ejections in all; the other eight only followed another). It would have run a test that
+failed in 7 of them at 120 s, 8 at 240 s and 10 at 480 s. About 1.8 would be expected by chance at 120 s. The smoke set
+caught 1, which `near` caught too.
+
+About one landing in twenty is ejected for its tests. The folders of the changed modules hold a failing test in 15 of the 21,
+but cost 1,500 to 4,600 s of work for each landing. So: **the tests you changed, `near` once, then `coord land`**, which runs
+the smoke set itself. Not whole folders, and not smoke by hand.
+
+### Found in coord, not changed
+
+- **Landings wait in line to be smoke-tested.** coord lets two suites run at once on a machine, and a smoke check counts as
+  one. The staging suite holds one place for a quarter of an hour at a time, so every session's smoke check waits for the other.
+  Three landings were waiting for it that night, one for about ten minutes. The gate already counts memory and cores, so a smoke check
+  need not take a place.
+- **A batch is not type-checked before its suite.** Landing 393 failed 226 test files for one constant declared twice in
+  `week-day.ts`, which each side had added cleanly. A type check of the staging tree first would say so in a minute.

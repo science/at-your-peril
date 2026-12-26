@@ -441,7 +441,8 @@ are fair game.
   class whose hull, rig or sail plans change needs it again: `test/trials/sail-table.test.ts`
   fails on a stale or missing table. **A change to how a ship sails (the step, the trials) bumps
   `ENGINE_VERSION` in `src/trials/sail-table.ts` and regenerates every class in the same landing:**
-  the version is part of each table's fingerprint. `--out <folder>` writes a table there and not
+  the version is part of each table's fingerprint. `--calm` makes the flat calm's tables alone
+  (`sail-tables/calm.ts`; a whole table makes them too). `--out <folder>` writes a table there and not
   into the game, to compare (`npx tsx scripts/sail-table-diff.ts <a> <b>`).
 - `./scripts/test.sh ways [trial...] [--seeds 1-8]`: a trial sailed by the master the normal way
   (par) and by its smart way or a candidate, side by side (`scripts/ways.ts`,
