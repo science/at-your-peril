@@ -39,7 +39,8 @@ export function working(boat: Vessel | null, sand: CliffSand | undefined): boole
 /** The officer's mind on the night, before his errand's own step; true if it is all he does this step. */
 export function boatOnCliffNight(world: World, boat: Vessel, o: BoatOfficer): boolean {
   const n = world.cliff!, l = o.landing;
-  if (!l || l.how !== "land" || l.stage === "embarking" || l.stage === "clearing") return false;
+  if (!l || l.how !== "land") return false;
+  if (l.stage === "embarking" || l.stage === "clearing") { delete n.sand; if (n.watch) { delete n.watch.sandTold; delete n.watch.outTold; } return false; } // a fresh trip
   const b = (n.sand ??= {}), s = boat.ship, eye = { x: s.x, y: s.y, eye: eyeOf(boat, "deck") }, onSand = l.stage === "beached" || l.stage === "hauling" || l.stage === "waiting-flood";
   if (onSand && b.onSand === undefined) b.onSand = world.t;
   // What he sees: our lights, a lantern on the path, men on the sand, muskets.
@@ -85,17 +86,25 @@ function stepAshore(world: World, boat: Vessel, names: readonly string[], most: 
 function comeOff(world: World, boat: Vessel, o: BoatOfficer, b: CliffSand, onSand: boolean): boolean {
   const n = world.cliff!, l = o.landing!, party = world.shoreParties!.find((p) => p.id === world.service!.party)!;
   if (!l.done) {
-    if (!onSand) { if (l.stage !== "standing-out" && l.stage !== "shoving-off") { l.gaveUp = true; l.stage = "standing-out"; } return false; }
-    if (l.until !== undefined) l.until += DT; // nobody more goes over the bow
+    if (!onSand) { if (l.stage !== "standing-out" && l.stage !== "shoving-off") { l.stage = "standing-out"; cut(world, b, l, []); } return false; }
+    const out = n.landed.filter((x) => party.names!.includes(x.who));
+    if (out.length === party.count) return false; // the last is over the bow already
+    if (l.until !== undefined) l.until += DT; // nobody more goes
     const afloat = l.dry === undefined && depthAt(world, boat.ship) > boat.cls.hull.draught;
     if (world.t - b.off! < SHOVE_S || !afloat) return false;
-    const out = n.landed.filter((x) => party.names!.includes(x.who));
-    if (out.length === party.count) return false;
     if (out.length) { party.names = party.names!.filter((x) => !out.some((y) => y.who === x)); party.count = party.names.length; }
-    Object.assign(l, { gaveUp: true, stage: "shoving-off" });
+    l.stage = "shoving-off";
+    cut(world, b, l, out.map((x) => x.who));
     delete l.until;
   }
   return false;
+}
+
+/** The errand broken off: what her officer will report; and the friends go up with whoever is ashore, and come down no more tonight. */
+function cut(world: World, b: CliffSand, l: NonNullable<BoatOfficer["landing"]>, out: string[]): void {
+  l.gaveUp = true;
+  l.cut = { why: b.why!, out };
+  if (out.length) for (const lt of world.lanterns ?? []) lt.met ??= world.t;
 }
 
 /** How long the jolly boat is getting to her place off the point (s): four oars, not muffled. */

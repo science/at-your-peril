@@ -21,6 +21,7 @@ import { horizonDistance } from "../core/horizon.ts";
 import { eyeOf, momentOf, showsLights } from "../orders/clarity.ts";
 import { DAYLIGHT_LUX, lightsShow, skyLight } from "../weather/light.ts";
 import { lanternLit } from "../orders/lanterns.ts";
+import { cliffMarks } from "../orders/cliff-watch.ts";
 import { REACH as BATTERY_REACH } from "../orders/battery-commander.ts";
 import { marchFor } from "../orders/raid-ashore.ts";
 import type { Battery } from "../orders/battery.ts";
@@ -968,7 +969,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     ...(world.reckoned ? { reckoned: { x: world.reckoned.x, y: world.reckoned.y, fix: world.reckoned.fix } } : {}),
     ...(world.epoch !== undefined ? { sky: skyFrame(world) } : {}),
     ...(world.nightFleet ? { nightSignals: nightSignalsOf(world) } : {}),
-    ...(world.lanterns?.length ? { lanterns: world.lanterns.map((l) => ({ id: l.id, name: l.name, x: l.x, y: l.y, lit: lanternLit(l, world.t), answered: l.answered !== undefined })) } : {}),
+    ...(world.lanterns?.length ? { lanterns: [...world.lanterns.map((l) => ({ id: l.id, name: l.name, x: l.x, y: l.y, lit: lanternLit(l, world.t), answered: l.answered !== undefined })), ...(world.cliff ? cliffMarks(world) : [])] } : {}),
     ...(world.coast && world.shorePlaces?.length ? { beaches: beachFrames(world) } : {}),
     ...(world.coast ? { coast: coastFrame(world) } : {}),
     ...(world.batteries?.length ? { batteries: world.batteries.map((b) => batteryFrame(world, b)) } : {}),

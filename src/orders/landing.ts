@@ -12,6 +12,7 @@
  * In the dark nothing of this is seen from the ship while it happens: the report comes when the boat is alongside.
  * The boat is held on the beach by the errand, not by the ship's grounding (agreed with at-your-peril-21).
  */
+import { cliffEnds } from "./cliff-watch.ts";
 import { norm180 } from "../core/angles.ts";
 import type { Pt } from "../core/shapes.ts";
 import { breakerHeight, type ShorePlace } from "../coast/beach.ts";
@@ -85,6 +86,8 @@ export interface Landing {
   broughtOff?: true;
   /** The coast roused by the patrol lugger with the party still in the boat: she brings it back (patrol-boat.ts). */
   alarmed?: true;
+  /** Broken off with some still in her (cliff-boat.ts): why, and who was ashore by then. */
+  cut?: { why: "called" | "seen" | "coming"; out: string[] };
   /** She could not take the ground, and lay at the water's edge held on her oars while the party went over (NB19). */
   afloat?: true;
 }
@@ -536,7 +539,7 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
     data: {
       boat: boatId, name: boatName(ours(world).cls, boatId), officer: boatOfficerName(ours(world).cls, boatId),
       how: l.how, count: party?.count ?? 0, party: party?.name ?? "", done: !!l.done, surf: l.surf ?? 0,
-      ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.capsized ? { capsized: true } : {}), ...(l.alarmed ? { alarmed: true } : {}),
+      ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.capsized ? { capsized: true } : {}), ...(l.alarmed ? { alarmed: true } : {}), ...(l.cut ? { cut: l.cut.why, out: l.cut.out } : {}), ...(world.cliff?.hurt ? { hurt: world.cliff.hurt } : {}),
       ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}), ...(l.afloat ? { afloat: true } : {}),
       ...(party?.kind === "passengers" && party.id === world.service?.party ? { passengers: true } : {}),
       ...(l.how === "land" && l.done && !l.broughtOff && party?.met !== undefined ? { met: party.met } : {}),
@@ -546,7 +549,7 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
 }
 
 /** How a night's service ended; `refused`, the landing left for another night by the captain's word (surf-counsel.ts). */
-export type ServiceEnd = "landed" | "boat-out" | "not-landed" | "refused" | "taken-off" | "left-ashore" | "capsized";
+export type ServiceEnd = "part-landed" | "boat-taken" | "landed" | "boat-out" | "not-landed" | "refused" | "taken-off" | "left-ashore" | "capsized";
 
 /**
  * A level's particular service (the landing level): a party to be landed at a place before first light. `dark` is
@@ -605,6 +608,7 @@ export function watchService(world: World): Said[] {
   const sv = world.service;
   if (!sv || sv.ended) return [];
   if (world.sky?.dark) sv.dark = true;
+  if (world.cliff) return cliffEnds(world);
   // The soldiers on the beach (T225): heard from the deck when it happens, and explained when the boat is back.
   if (sv.beach === "fight" && !sv.shotsHeard) { sv.shotsHeard = true; return [{ type: "ShotsOnBeach", significance: 2, data: {} }]; }
   const party = partyOf(world, sv.party);

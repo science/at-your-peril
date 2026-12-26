@@ -1,0 +1,138 @@
+/** Lanterns on the cliff path (docs/design/the-cliff-path.md): the parties, the boat on the sand, the lights and the jolly boat. */
+import { describe, expect, it } from "vitest";
+import { cliffLevel } from "../../src/cli/cliff-level.ts";
+import { drawCliff, lanternOf, PACE, WAY_DOWN, WEST_POST, type CliffParty } from "../../src/orders/cliff.ts";
+import { lightToShore, NOISY, sendDecoy } from "../../src/orders/cliff-boat.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
+import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { landingLevel } from "../../src/cli/landing-level.ts";
+
+const party = (over: Partial<CliffParty>): CliffParty => ({ id: "p", kind: "round", men: 4, lanterns: 1, from: WEST_POST, to: 900, starts: 0, pace: PACE.round, doing: "walking", walked: true, x: WEST_POST, y: -400, ...over });
+function run(w: World, until: (w: World) => boolean, hours = 4): GameEvent[] {
+  const end = w.t + hours * 3600, all: GameEvent[] = [];
+  while (w.t < end && !until(w)) all.push(...stepWorld(w));
+  return all;
+}
+/** The boat put on the sand with the four in her, the night's own people sent home. */
+function onSand(seed = 1): World {
+  const w = cliffLevel(seed);
+  w.cliff!.parties = [];
+  run(w, (x) => x.lanterns![0]!.watch?.reported !== undefined, 1);
+  const s = createSession(w, { scenario: "cliff-path", seed, autoPause: "off" });
+  execute(s, "answer with one light");
+  execute(s, "land the passengers at the cove");
+  run(w, (x) => x.cliff!.sand?.onSand !== undefined, 3);
+  expect(w.cliff!.sand?.onSand).toBeDefined();
+  return w;
+}
+const told = (events: GameEvent[]) => events.filter((e) => e.type === "CliffNight").map((e) => e.data!.what);
+
+describe("the night's people", () => {
+  it("is the round every night, and on some an officer or a company, the same for the same seed", () => {
+    const nights = Array.from({ length: 60 }, (_, i) => drawCliff(cliffLevel(1 + (i % 6)), 40_000 + i));
+    expect(nights.every((n) => n[0]!.kind === "round")).toBe(true);
+    const seeds = Array.from({ length: 24 }, (_, i) => cliffLevel(i + 1).cliff!.parties.map((p) => p.kind).join());
+    expect(new Set(seeds).size).toBeGreaterThan(2);
+    expect(cliffLevel(3).cliff!.parties).toEqual(cliffLevel(3).cliff!.parties);
+  }, 120_000);
+  it("shows no lantern at a post, or when they have covered it", () => {
+    const w = cliffLevel(1);
+    expect(lanternOf(w, party({}))).not.toBeNull();
+    expect(lanternOf(w, party({ doing: "waiting" }))).toBeNull();
+    expect(lanternOf(w, party({ dark: true }))).toBeNull();
+  });
+  it("is on no other level", () => expect(landingLevel(1).cliff).toBeUndefined());
+});
+
+describe("the boat on the sand", () => {
+  it("lands them one at a time, and all four in some twelve minutes when nobody comes", () => {
+    const w = onSand(), from = w.t;
+    run(w, (x) => x.cliff!.landed.length === 1, 1);
+    expect(w.t - from).toBeGreaterThan(150);
+    expect(w.t - from).toBeLessThan(210);
+    const events = run(w, (x) => x.service!.ended !== undefined, 3);
+    expect(w.cliff!.landed.map((x) => x.who)).toEqual(["the count", "his nephew", "the priest", "the young woman"]);
+    expect(w.service!.ended).toBe("landed");
+    expect(told(events)).toContain("all-out");
+  }, 120_000);
+  it("comes off at one light with those still in her, and those landed go on with their friends", () => {
+    const w = onSand();
+    run(w, (x) => x.cliff!.landed.length === 2, 1);
+    lightToShore(w, 1);
+    const events = run(w, (x) => x.service!.ended !== undefined, 3);
+    expect(w.cliff!.landed).toHaveLength(2);
+    expect(w.service!.ended).toBe("part-landed");
+    expect(w.shoreParties![0]).toMatchObject({ where: "ship", count: 2, names: ["the priest", "the young woman"] });
+    expect(events.find((e) => e.type === "LandingReported")!.data).toMatchObject({ cut: "called", out: ["the count", "his nephew"] });
+  }, 120_000);
+  it("stops work while a lantern is in her officer's sight, and goes on when it has been gone five minutes", () => {
+    const w = onSand();
+    w.cliff!.parties.push(party({ x: -300, y: -700, to: 900 }));
+    run(w, (x) => x.cliff!.sand!.close !== undefined, 0.2);
+    const n = w.cliff!.landed.length;
+    run(w, (x) => x.cliff!.sand!.close === undefined, 1);
+    expect(w.cliff!.landed.length).toBe(n);
+    run(w, (x) => x.service!.ended !== undefined, 3);
+    expect(w.service!.ended).toBe("landed");
+    expect(w.cliff!.roused).toBeUndefined(); // a man on the path does not see a boat lying close on the sand
+  }, 120_000);
+  it("is caught, or driven off under fire, when a company comes down in the dark and nobody calls her off", () => {
+    const w = onSand();
+    w.cliff!.parties.push(party({ kind: "company", men: 30, dark: true, x: WAY_DOWN - 60, y: -700, to: WAY_DOWN, pace: PACE.company }));
+    const events = run(w, (x) => x.service!.ended !== undefined, 3);
+    expect(told(events)).toContain("shots");
+    expect(["boat-taken", "part-landed", "not-landed"]).toContain(w.service!.ended);
+    expect(w.cliff!.roused?.by).toBe("boat");
+  }, 120_000);
+});
+
+describe("the lights and the jolly boat", () => {
+  it("a light toward the beach may bring the round down to look", () => {
+    const down = Array.from({ length: 12 }, (_, i) => {
+      const w = cliffLevel(1);
+      w.cliff!.parties = [party({ id: `r${i}`, x: -400, y: -700 })];
+      lightToShore(w, 1);
+      stepWorld(w);
+      return w.cliff!.parties[0]!.doing;
+    });
+    expect(new Set(down)).toEqual(new Set(["walking", "to-beach"]));
+  }, 120_000);
+  it("goes to the point, makes her noise, rouses the coast, and draws the round to it; and they come back", () => {
+    const w = cliffLevel(1);
+    w.cliff!.parties = [party({ x: -500, y: -700 })];
+    expect(sendDecoy(w, "west", false)).toBe("away");
+    const events = run(w, (x) => x.cliff!.decoy.stage === "noise", 1);
+    expect(told(events)).toContain("noise");
+    expect(w.cliff!.roused?.by).toBe("noise");
+    run(w, (x) => x.cliff!.parties[0]!.doing !== "walking" && x.cliff!.parties[0]!.doing !== "waiting", 0.1);
+    expect(w.cliff!.parties[0]!.doing).toBe("drawn");
+    run(w, (x) => x.cliff!.parties[0]!.doing === "walking", 1);
+    expect(w.cliff!.parties[0]!.x).toBeCloseTo(NOISY.west.x, -2);
+  }, 120_000);
+  it("lies off the point till she is shown a light", () => {
+    const w = cliffLevel(1);
+    w.cliff!.parties = [];
+    sendDecoy(w, "east", true);
+    run(w, (x) => x.cliff!.decoy.stage === "lying", 1);
+    run(w, () => false, 0.2);
+    expect(w.cliff!.roused).toBeUndefined();
+    expect(sendDecoy(w, undefined, false)).toBe("at once");
+    expect(w.cliff!.decoy.stage).toBe("noise");
+  }, 120_000);
+});
+
+describe("what the watch says", () => {
+  it("tells a lantern when it shows, its pace, and its going out, and never whose it is", () => {
+    const w = onSand();
+    w.cliff!.parties.push(party({ id: "c", kind: "company", men: 30, lanterns: 2, covers: true, x: -1900, y: -400, to: WAY_DOWN, pace: PACE.company }));
+    const events = run(w, (x) => x.cliff!.sand?.off !== undefined || x.service!.ended !== undefined, 1);
+    expect(told(events).slice(0, 3)).toEqual(["lantern", "pace", "choices"]);
+    expect(told(events)).toContain("gone-out");
+    expect(JSON.stringify(events.filter((e) => e.type === "CliffNight" && e.data!.what !== "letter"))).not.toMatch(/company|officer's|thirty/);
+  }, 120_000);
+  it("ends with a letter that says who they were", () => {
+    const w = onSand();
+    const events = run(w, (x) => x.service!.ended !== undefined, 3);
+    expect(told(events)).toContain("letter");
+  }, 120_000);
+});

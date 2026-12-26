@@ -644,6 +644,8 @@ const TELL_TOMORROW = [
 ];
 /** Three lights, in the words of what they say to the boat: "warn the boat", "tell the boat to lie close". */
 const LIE_CLOSE = /^warn (?:the )?(?:boat|cutter|mr lisle)(?: (?:to )?(?:lie close|stay (?:there|ashore|where (?:she|he) is)|of (?:the )?lugger))?$|^(?:tell|signal)(?: to)? (?:the )?(?:boat|cutter|mr lisle) (?:to )?(?:lie close|there's danger|danger)$/;
+/** One light, in the words of what it says to the boat with lanterns on the cliff (the-cliff-path.md): "call the boat off". */
+const CALL_OFF = /^call (?:her|boat|cutter|mr lisle|them) off(?: with (?:a|1) light)?$|^call off (?:boat|cutter)$|^(?:tell|signal)(?: to)? (?:boat|cutter|mr lisle) (?:to )?(?:come off|come away|shove off|get off)$/;
 const SHOW_LIGHT = [
   /^(?:show|give|make|flash)(?: them)? (two|2)(?: lights?| lanterns?| flashes)?$/,
   // The boat's code with the patrol lugger about (the-patrol-lugger.md): three, danger, lie close; one, come off.
@@ -657,9 +659,27 @@ const SHOW_LIGHT = [
   /^(?:flash|signal|answer|reply)(?: to)?(?: (?:them|friends|our friends|shore))? back$|^flash (?:them|friends|our friends|shore)$|^(?:give|show|make) (?:them )?(?:our|an?) (?:light|answer|lantern|reply|signal|flash)(?: back)?(?: to (?:them|shore))?$/,
 ];
 
+/**
+ * The jolly boat sent along the shore to draw off whoever is on the cliff (the-cliff-path.md): "draw them off", "draw them away to
+ * the westward", "send the jolly boat to the west point to make a noise", "send the jolly boat to the west point to wait for a light".
+ */
+const TO_SIDE = "(?: (?:to|off|toward|towards|along (?:shore|coast) to|round to))? (?:the )?(east|west)(?:ward|ern)?(?: point| side)?";
+const DRAW_OFF = [
+  new RegExp(`^(?:draw|lead|lure|tempt|entice) (?:them|him|soldiers|lanterns|patrol|french|it)(?: (?:off|away))?(?:${TO_SIDE})?$`),
+  new RegExp(`^(?:make|create|cause|begin|start) (?:a |the )?(?:diversion|noise|distraction|false alarm|show)(?:${TO_SIDE})?$`),
+  new RegExp(`^send (?:the )?jolly[ -]?boat(?: (?:away|along (?:the )?(?:shore|coast)|in))?(?:${TO_SIDE})?(?: (?:and|to) .*)?$`),
+];
+const WAITS_THERE = /\b(?:wait|lie|ready|until|till|stand by)\b/;
+function readDrawOff(said: string): DeckIntent | null {
+  const m = DRAW_OFF.map((f) => f.exec(said)).find(Boolean);
+  if (!m) return null;
+  return { kind: "draw-off", ...(m[1] ? { side: m[1] as "east" | "west" } : {}), ...(WAITS_THERE.test(said) ? { ready: true } : {}) };
+}
+
 function readShowLight(said: string): DeckIntent | null {
   if (TELL_TOMORROW.some((f) => f.test(said))) return { kind: "show-light", count: 2 };
   if (LIE_CLOSE.test(said)) return { kind: "show-light", count: 3 };
+  if (CALL_OFF.test(said)) return { kind: "show-light", count: 1 };
   for (const f of SHOW_LIGHT) {
     const m = f.exec(said);
     if (!m) continue;
@@ -1659,6 +1679,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (departure) return departure;
   const night = readNightSignal(said, ctx);
   if (night) return night;
+  const drawn = readDrawOff(said);
+  if (drawn) return drawn;
   const shown = readShowLight(said);
   if (shown) return shown;
   const anchor = readAnchor(said, ctx);

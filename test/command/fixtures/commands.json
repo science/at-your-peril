@@ -6722,6 +6722,85 @@
       "model": []
     },
     {
+      "id": "draw-off",
+      "section": "deck",
+      "status": "active",
+      "canonical": "draw them off",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "draw-off"
+        }
+      },
+      "lexicon": [
+        "draw them off",
+        "lure the soldiers away",
+        "make a diversion"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "draw-off-west",
+      "section": "deck",
+      "status": "active",
+      "canonical": "draw them off to the westward",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "draw-off",
+          "side": "west"
+        }
+      },
+      "lexicon": [
+        "draw them off to the westward",
+        "send the jolly boat to the west point to make a noise",
+        "make a noise to the westward"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "draw-off-ready",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the jolly boat to the east point to wait for a light",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "draw-off",
+          "side": "east",
+          "ready": true
+        }
+      },
+      "lexicon": [
+        "send the jolly boat to the east point to wait for a light",
+        "send the jolly boat to the eastward, and lie there until we show a light"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "call-boat-off",
+      "section": "deck",
+      "status": "active",
+      "canonical": "call the boat off",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "show-light",
+          "count": 1
+        }
+      },
+      "lexicon": [
+        "call the boat off",
+        "call her off",
+        "signal the cutter to come off"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "glass-aloft",
       "section": "deck",
       "status": "active",

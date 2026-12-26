@@ -8,6 +8,8 @@
 import { errandBoat } from "../orders/landing.ts";
 import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
+import { lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
+import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
 import { coloursExcused, escortsNotStruck, mayMakeForPort, summon } from "../orders/convoy.ts";
 import { takeDeparture } from "../orders/departure.ts";
@@ -669,6 +671,8 @@ function boatAnswer(world: World, what: "away" | "recall" | "possess", id: strin
       case "hauling in": return [`The ${name}'s not alongside yet, sir: they're hauling her in.`];
     }
   }
+  // On the beach by night no recall is seen but the light agreed (the-cliff-path.md).
+  if (world.cliff && what === "recall" && errandBoat(world)?.id === id) return [cliffLight(world, 1)!];
   const r = recallBoat(world, id);
   // In tow astern of us (T36): hauled up alongside, now or when the way is off the ship.
   if (r.ok && r.hauled === "now") return [`Haul the ${name} up alongside, aye aye, sir.`];
@@ -1181,6 +1185,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "lead") return [order.what === "deep" ? deepSeaLead(world, ours(world)) : leadOrder(world, ours(world), order.what)];
   if (order.kind === "departure") return [takeDeparture(world, order.by)];
   if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
+  if (order.kind === "draw-off") return [drawOffAnswer(world, order.side, order.ready)];
   if (order.kind === "land" && toldTomorrow(world)) return ["First lieutenant: We've told them tomorrow, sir, and they've gone up from the beach: there's nobody to land them to. (come back tomorrow)"];
   if (order.kind === "land" || order.kind === "take-off") {
     // The surf too rough for her, and his question not answered (T178 part 2): he asks before the boat is called away.
@@ -1731,6 +1736,7 @@ function hauledUp(world: World, id: string): string | null {
 /** Answer the shore's lantern (night-and-boats.md, model 5): the signal midshipman shows lights toward where it was seen. */
 function showLightAnswer(world: World, count: number): string {
   if (world.patrol) { const said = nightLight(world, count); if (said) return said; }
+  if (world.cliff) { const said = cliffLight(world, count); if (said) return said; }
   const r = showLight(world, count);
   if (!r.shown) return "We've seen no light to answer, sir.";
   const n = numberWords(count);
@@ -1751,6 +1757,30 @@ function nightLight(world: World, count: number): string | null {
   if (!warnBoat(world, count)) return "We've seen no light ashore to show it toward, sir.";
   if (!away) return `${lights} toward the shore, aye aye, sir, but the boat's here with us.`;
   return count === LIE_CLOSE ? `${lights} toward the shore, aye aye, sir: danger, lie close.` : count === 1 ? "One light toward the shore, aye aye, sir. If they see it, they'll know where we lie." : `${lights} toward the shore, aye aye, sir, though the boat has no meaning for it.`;
+}
+
+/**
+ * A light shown with the boat away on the night of the cliff path (the-cliff-path.md): one, come off; three, lie close.
+ * Null where it is the answer to the friends' light, as on any night.
+ */
+function cliffLight(world: World, count: number): string | null {
+  if (!errandBoat(world)) return null;
+  if (!lightToShore(world, count)) return "We've seen no light ashore to show it toward, sir.";
+  const n = numberWords(count), lights = `${n.charAt(0).toUpperCase()}${n.slice(1)} light${count === 1 ? "" : "s"} toward the shore, aye aye, sir`;
+  return count === 1 ? `${lights}: come off.` : count === LIE_CLOSE ? `${lights}: danger, lie close.` : `${lights}, though the boat has no meaning for it.`;
+}
+
+/** The jolly boat sent to draw off whoever is on the cliff: which way, how long she will be, and whether she waits for a light. */
+function drawOffAnswer(world: World, side: "east" | "west" | undefined, ready: true | undefined): string {
+  if (!world.cliff) return "There's no one ashore to draw off, sir, that I know of.";
+  const c = world.cliff.decoy, lies = c.stage === "lying" || c.stage === "going", way = side ?? (lies ? c.side : sideOfLanterns(world));
+  if (!way) return "To which side of the cove, sir? (draw them off to the westward; or to the eastward)";
+  const mins = Math.max(1, Math.round(pullTo(world, NOISY[way]) / 60)), r = sendDecoy(world, way, !!ready);
+  if (r === "back") return "She has made her noise, sir, and she's on her way back to us.";
+  if (r === "at once") return "A light to the jolly boat, aye aye, sir: begin.";
+  const when = `She'll want ${numberWords(mins)} minute${mins === 1 ? "" : "s"} to get there`;
+  return ready ? `The jolly boat to the ${way} point, aye aye, sir, with a blue light and muskets. ${when}, and she'll lie there till we show her a light. (draw them off)`
+    : `The jolly boat to the ${way} point, aye aye, sir, with a blue light and muskets. ${when}, and she'll begin as soon as she does.`;
 }
 
 /** The lugger's hail answered in French by whoever aboard speaks it best. */

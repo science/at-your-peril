@@ -7,13 +7,13 @@
  */
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
-import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
 import { eyeOf, lightClarity, POSTS } from "./clarity.ts";
 import { clearAt, groundAt, HAND_LANTERN, lanternOf, PACE, stepParties, WAY_DOWN, type CliffParty } from "./cliff.ts";
-import { aboardHer, flashSeen, pullTo, stepDecoy, working } from "./cliff-boat.ts";
+import { flashSeen, pullTo, stepDecoy, working } from "./cliff-boat.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
-import { errandBoat, PER_HEAD } from "./landing.ts";
+import { errandBoat, PER_HEAD, type ServiceEnd } from "./landing.ts";
 import { shoreLine } from "../coast/fixture-bay.ts";
 import { landShuts } from "./night-sight.ts";
 import { ours, seedFor, type GameEvent, type World } from "./world.ts";
@@ -48,6 +48,8 @@ const GONE = 20, OVERDUE = 90;
 /** Musketry on the beach carries so far by night (m). */
 const SHOTS_HEARD = 1.5 * NAUTICAL_MILE;
 const SHOTS_AGAIN = 300;
+/** A blue light is seen so far (m; ESTIMATE). */
+const BLUE_LIGHT = 5 * NAUTICAL_MILE;
 
 const path = (x: number) => ({ x, y: shoreLine(x) - 700 });
 const relOf = (world: World, p: { x: number; y: number }) => norm180(bearingTo(ours(world).ship, p) - ours(world).ship.heading);
@@ -178,11 +180,51 @@ function choices(world: World, w: CliffWatch, p: CliffParty, mins: number, tell:
   tell("choices", true, { mins, side, dark, ...(out !== undefined ? { out, of: party?.count ?? 4 } : {}), ...(w.outTold ? { allOut: true } : {}), ...(to !== undefined ? { decoy: to } : {}) }, "first-lieutenant");
 }
 
-/** How it stands with the four of them, for the end of the night: landed, taken, and still aboard. The truth. */
-export function reckoning(world: World): { landed: string[]; taken: string[]; aboard: string[]; roused: boolean } {
-  const n = world.cliff!, taken = n.landed.filter((x) => x.taken).map((x) => x.who), landed = n.landed.filter((x) => !x.taken).map((x) => x.who);
-  const party = world.shoreParties?.find((p) => p.id === world.service?.party);
-  return { landed, taken, aboard: party && party.where !== "ashore" ? (party.names ?? []).filter((x) => !n.landed.some((y) => y.who === x)) : [], roused: !!n.roused };
+/** One of the night's parties, as the letter afterwards tells of it: who they were, when they came by, and whether they went down. */
+const told = (p: CliffParty) => ({ kind: p.kind, men: p.men, lanterns: p.lanterns, ...(p.covers ? { covers: true } : {}), ...(p.wentDown !== undefined ? { down: p.wentDown } : {}), ...(p.wasDrawn ? { drawn: true } : {}) });
+
+/**
+ * The night's end, in place of the landing's (`watchService`): the boat home, or taken, or the day come. What our people can
+ * know is said at once; what they could not, who walked the cliff and what became of those landed, comes in a letter after.
+ */
+export function cliffEnds(world: World): { type: string; significance: 1 | 2 | 3; data: Record<string, unknown> }[] {
+  const n = world.cliff!, sv = world.service!, party = world.shoreParties?.find((p) => p.id === sv.party), all = party?.names ?? [];
+  const out = world.ships.some((v) => boatOfficerOf(v)?.duty === "landing") || (world.landingsDue?.length ?? 0) > 0, day = !!sv.dark && !!world.sky && !world.sky.dark;
+  const ashore = n.landed.filter((x) => !x.taken || !n.boatTaken).map((x) => x.who);
+  let how: ServiceEnd | null = null;
+  if (n.boatTaken) { if (world.t - (n.shots ?? 0) > 120) how = "boat-taken"; }
+  else if (party?.where === "ashore" && !out) how = "landed";
+  else if (party?.where === "ship" && !out && n.landed.length) how = "part-landed";
+  else if (party?.where === "ship" && !out && n.roused && (n.roused.by === "boat" || world.t > n.roused.soldiers)) how = "not-landed";
+  else if (day) how = party?.where === "ashore" ? "boat-out" : n.landed.length ? "part-landed" : "not-landed";
+  if (!how) return [];
+  sv.ended = how;
+  const free = n.landed.filter((x) => !x.taken), late = free.filter((x) => n.roused && n.roused.soldiers < clearAt(x));
+  return [
+    { type: "ServiceEnded", significance: 2, data: { cliff: true, how, party: party?.name ?? "", ashore, aboard: party?.where === "ship" ? all.filter((x) => !ashore.includes(x)) : [], ...(n.roused ? { roused: n.roused.by } : {}), ...(day ? { day: true } : {}) } },
+    { type: "CliffNight", significance: 2, data: { what: "letter", who: "first-lieutenant", stop: true, free: free.filter((x) => !late.includes(x)).map((x) => x.who), hunted: late.map((x) => x.who), taken: n.landed.filter((x) => x.taken).map((x) => x.who), boatTaken: !!n.boatTaken, roused: n.roused?.by, parties: n.parties.filter((p) => p.walked).map(told) } },
+  ];
 }
-export { aboardHer, clearAt };
-void CABLE;
+
+/** Every light of the night that is not the friends': each lantern of a party, four metres apart, and the jolly boat's blue light. */
+export function cliffLights(world: World): { x: number; y: number; height: number; range: number }[] {
+  const n = world.cliff!, out: { x: number; y: number; height: number; range: number }[] = [];
+  for (const p of n.parties) { const f = lanternOf(world, p); if (f) for (let i = 0; i < p.lanterns; i++) out.push({ ...f, x: f.x + 4 * i }); }
+  if (n.decoy.stage === "noise") out.push({ x: n.decoy.x, y: n.decoy.y, height: 3, range: BLUE_LIGHT });
+  return out;
+}
+/** For the god view: where each party is, its lantern filled while it shows, and the jolly boat when she is away. */
+export function cliffMarks(world: World): { id: string; name: string; x: number; y: number; lit: boolean; answered: boolean }[] {
+  const n = world.cliff!;
+  return [
+    ...n.parties.filter((p) => p.doing !== "gone").map((p) => ({ id: p.id, name: `${{ round: "the round", officer: "an officer's round", company: "a company" }[p.kind]}, ${p.men} men, ${p.doing}`, x: p.x, y: p.y, lit: lanternOf(world, p) !== null, answered: false })),
+    ...(n.decoy.stage === "alongside" ? [] : [{ id: "jolly-boat", name: `the jolly boat, ${n.decoy.stage}`, x: n.decoy.x, y: n.decoy.y, lit: n.decoy.stage === "noise", answered: false }]),
+  ];
+}
+
+/** On which side of the beach our watch last had a lantern, coming; undefined with none followed. */
+export function sideOfLanterns(world: World): "east" | "west" | undefined {
+  const n = world.cliff!, near = n.parties.filter((p) => n.watch?.follows[p.id]?.told && !n.watch.follows[p.id]!.passed);
+  const k = near.map((p) => n.watch!.follows[p.id]!.gone?.x ?? p.x).sort((a, b) => Math.abs(a - WAY_DOWN) - Math.abs(b - WAY_DOWN))[0];
+  return k === undefined ? undefined : k < WAY_DOWN ? "west" : "east";
+}

@@ -57,6 +57,7 @@ import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.
 import { streamAt } from "../coast/streams.ts";
 import { MUFFLED, stepLanding, type Landing } from "./landing.ts";
 import { boatByNight, type BoatNight } from "./patrol-boat.ts";
+import { boatOnCliffNight } from "./cliff-boat.ts";
 import { stepLayingOut, type LayingOut } from "./laying-out.ts";
 import { clearTo } from "./clear-water.ts";
 import { SHOVE_MOST } from "./ground.ts";
@@ -1239,6 +1240,8 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   const me = ours(world);
   // A night with a patrol lugger about (patrol-boat.ts): lying close out of her way, or looking for the ship where he left her.
   if (world.patrol && (o.duty === "landing" || o.duty === "returning") && !o.signalled && boatByNight(world, boat, o, said)) return said;
+  // The night of the lanterns on the cliff path (cliff-boat.ts): lying close, or coming off with whoever is still in her.
+  if (world.cliff && o.duty === "landing" && !o.signalled && boatOnCliffNight(world, boat, o)) return said;
   // Landing people on a beach or taking them off (night-and-boats.md, model 7): the errand is hers alone.
   if (o.duty === "landing") { said.push(...stepLanding(world, boat, o)); return said; }
   // Laying out an anchor (Decided here 23): her errand alone, swamped or not (laying-out.ts).

@@ -6,6 +6,7 @@
  */
 import { patrolWords } from "./patrol-words.ts";
 import { sortieWords } from "./sortie-words.ts";
+import { cliffEndWords, cliffReport, cliffWords } from "./cliff-words.ts";
 import { fleetNightWords } from "./fleet-night-words.ts";
 import { orderedDistanceWords } from "../orders/bearing-words.ts";
 import { PILOTS_MATTERS } from "../orders/findings.ts";
@@ -866,8 +867,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatOverdue": return `The ${d.name} is overdue, sir. ${cap(String(d.officer))} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;
     case "NightPatrol": return patrolWords(d);
     case "SeaMeeting": return sortieWords(d, world);
+    case "CliffNight": return cliffWords(d);
     case "FleetNight": return fleetNightWords(d);
-    case "ServiceEnded": return d.how === "landed" && d.roused
+    case "ServiceEnded": return d.cliff ? cliffEndWords(d) : d.how === "landed" && d.roused
       ? `${cap(String(d.party))} are ashore, sir, and the boat is back; but the coast is up${d.overtaken ? ", and I don't like their chances with soldiers on that beach" : ". They had a fair start of the soldiers"}.`
       : d.how === "landed"
       ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: ${d.lit ? "landed, with our lights showing to all the coast" : "landed unseen"}${d.met === false ? ", but no one met them on the beach" : ""}.`
@@ -2257,6 +2259,7 @@ function madeOutWords(d: Record<string, unknown>): string {
 function landingWords(d: Record<string, unknown>): string {
   const boat = `The ${d.name}'s back, sir.`, who = String(d.officer ?? "Her officer"), party = String(d.party), n = Number(d.count);
   const all = n === 1 ? "" : n === 2 ? ", both of them" : `, all ${numberWords(n)}`;
+  if (d.cut) return cliffReport(d);
   // Sent to take them off, she never had them: they are still ashore (the agent's UAT, 2026-12-19).
   // Capsized on the 28th (T170): everyone got out, the gold lost.
   if (d.capsized) return `${boat} She capsized in the surf: ${who} got everyone out and righted her, and has brought ${party} back, wet through, but the gold went to the bottom.`;

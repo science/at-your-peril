@@ -60,6 +60,8 @@ import { watchTheSky, type SkyWatch } from "./sky-watch.ts";
 import { watchLightsReach } from "./light-lost.ts";
 import { watchLanterns, type Lantern } from "./lanterns.ts";
 import type { PatrolNight } from "./patrol.ts";
+import type { CliffNight } from "./cliff.ts";
+import { stepCliffNight } from "./cliff-watch.ts";
 import { stepPatrolNight } from "./patrol-watch.ts";
 import type { Sortie } from "./sortie.ts";
 import { stepSortie } from "./sortie-watch.ts";
@@ -261,6 +263,8 @@ export interface World {
   overcast?: true;
   /** The patrol lugger's night (patrol.ts): what she, the friends ashore, our boat and our watch share of it. Her level alone. */
   patrol?: PatrolNight;
+  /** The night of the lanterns on the cliff path (cliff.ts): who walks it, and what our boats and our watch do. Its level alone. */
+  cliff?: CliffNight;
   /** The French fleet standing out by night, its signals and what our people make of them (night-fleet.ts). The false lights' level alone. */
   nightFleet?: NightFleet;
   /** Vessels come out from under a battery by day to look at us (sortie.ts): what they are about, and what our officers have said of it. Its level alone. */
@@ -811,6 +815,8 @@ export function stepWorld(world: World): GameEvent[] {
   if (!world.forecast && world.lanterns) { events.push(...watchLanterns(world)); events.push(...watchLightsReach(world, events)); }
   // A night with a patrol lugger about: the friends, and what our watch makes of her (the-patrol-lugger.md).
   if (!world.forecast && world.patrol) events.push(...stepPatrolNight(world));
+  // The lanterns on the cliff path while the boat is in (the-cliff-path.md).
+  if (!world.forecast && world.cliff) events.push(...stepCliffNight(world));
   // The French fleet by night: the signals made, and what our watch makes of them (the-false-lights.md).
   if (!world.forecast && world.nightFleet) events.push(...stepNightFleet(world));
   // Vessels come out from under a battery to look at us (called-on-deck.md).

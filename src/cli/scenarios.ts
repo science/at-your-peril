@@ -1,5 +1,6 @@
 /** Scenario set-ups for the REPL and the demo. */
 import { patrolLevel } from "./patrol-level.ts";
+import { cliffLevel } from "./cliff-level.ts";
 import { falseLightsLevel } from "./false-lights-level.ts";
 import { calledOnDeckLevel } from "./called-on-deck-level.ts";
 import type { CoveNight } from "../exercise/career.ts";
@@ -143,6 +144,16 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "the passengers aboard. An armed lugger keeps this shore by night. Choose where the ship is to lie, land them, and be there, unseen, when the boat comes off. "
       + "help patrol for the lugger and the lights.",
     create: (seed?: number) => patrolLevel(seed ?? 1),
+  },
+  // Lanterns on the cliff path while the boat is on the sand (the-cliff-path.md): a prototype, started by name.
+  "cliff-path": {
+    title: "Lanterns on the cliff path: the captain's part while the boat is on the sand (a prototype)",
+    kind: "sailing",
+    hidden: true,
+    describe: "Lanterns on the cliff path: a prototype, in no menu and no career.\n"
+      + "HMS Pelican, 18, brig-sloop, at an anchor a mile off the cove at seven in the evening, the 29th of November, no moon; darkened, the passengers aboard. "
+      + "Land them; and while the boat is on the sand, watch the cliff, and leave her, call her off, or draw them away. help cliff for the signals.",
+    create: (seed?: number) => cliffLevel(seed ?? 1),
   },
   // Their night signals counterfeited (the-false-lights.md): a prototype for the third mission, started by name, in no menu and no career.
   "false-lights": {

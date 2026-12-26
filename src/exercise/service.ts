@@ -34,7 +34,7 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
   if (night.nephewKilled) { c = structuredClone(c); c.service = { ...c.service, nephewKilled: true }; happened(c, { when: SERVICE, kind: "nephew-killed", facts: {} }); }
   if (ended === "capsized") return nightNotUsed(c, date, true);
   if (ended === "refused") return nightNotUsed(c, date, false, true);
-  if (ended === "not-landed" || ended === "taken-off" || ended === "left-ashore") {
+  if (ended === "not-landed" || ended === "taken-off" || ended === "left-ashore" || ended === "part-landed" || ended === "boat-taken") { // the last two the cliff path's alone, not in the career
     if (stranded && !stranded.floats) return wrecked(c);
     return nightNotUsed(c, date, !!night.goldLost);
   }

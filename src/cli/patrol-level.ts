@@ -43,7 +43,8 @@ const OFFING = { west: { x: -3300, y: 5900 }, east: { x: -1000, y: 5900 } };
 /** The friends' light first shows at a quarter to seven, it being quite dark by six; and again at two if the coast was roused. */
 const LIGHT_FROM = 10.75 * 3600, SECOND = 18 * 3600;
 /** The first form of the level: at an anchor at seven, the light a quarter of an hour after. */
-const AT_ANCHOR = 11 * 3600, BEFORE = 2400;
+export const AT_ANCHOR = 11 * 3600;
+const BEFORE = 2400;
 const WIND = { from: 200, kn: 9 };
 /**
  * The berths the orders give her. The middle one is the first form's, a mile and a furlong off the beach; the inner a third of
@@ -93,6 +94,16 @@ export function patrolLevel(seed = 1, night: PatrolNightDrawn = drawPatrolNight(
 
 /** The night's first form: at an anchor at seven, dark and furled, at `berth`, a light wind off the land and the stars out. */
 export function patrolAtAnchor(seed = 1, berth: { x: number; y: number } = BERTHS[1]!): World {
+  const world = coveAtAnchor(seed, berth);
+  world.t = AT_ANCHOR;
+  settleNight(world, seed, AT_ANCHOR + 900);
+  world.service!.surfTold = true;
+  world.levelOrders = patrolOrders(world, COVE_PLACES);
+  return world;
+}
+
+/** The Pelican at an anchor at `berth`, dark and furled, just before seven, with nobody told of anything yet. */
+export function coveAtAnchor(seed: number, berth: { x: number; y: number }): World {
   const world = nightWorld(seed, WIND, AT_ANCHOR - BEFORE, 0.35), me = ours(world);
   me.ship.x = berth.x;
   me.ship.y = berth.y;
@@ -103,15 +114,11 @@ export function patrolAtAnchor(seed = 1, berth: { x: number; y: number } = BERTH
   const dx = berth.x - me.ship.x, dy = berth.y - me.ship.y;
   me.ship.x += dx; me.ship.y += dy;
   for (const a of tackleOf(me)) for (const p of [a.at, a.pencilled, a.buoy, a.dragFrom]) if (p) { p.x += dx; p.y += dy; }
-  world.t = AT_ANCHOR;
-  settleNight(world, seed, AT_ANCHOR + 900);
-  world.service!.surfTold = true;
-  world.levelOrders = patrolOrders(world, COVE_PLACES);
   return world;
 }
 
 /** The bay, the Pelican in it under topsails with her cables bent, and nobody told of anything yet. */
-function nightWorld(seed: number, wind: { from: number; kn: number }, t: number, waveHeight: number): World {
+export function nightWorld(seed: number, wind: { from: number; kn: number }, t: number, waveHeight: number): World {
   const bay = fixtureBay();
   const world = createWorld({
     cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 250, speedKn: 2, wind, seed, waveHeight,
@@ -127,7 +134,22 @@ function nightWorld(seed: number, wind: { from: number; kn: number }, t: number,
 
 /** The people, the friends' light, the service and the lugger, with the master sure of his place: the night begins. */
 function settleNight(world: World, seed: number, lightFrom: number): void {
-  const me = ours(world), kn = toKnots(world.wind.meanSpeed);
+  settlePeople(world, lightFrom);
+  const kn = toKnots(world.wind.meanSpeed);
+  const dice = new Rng(seedFor(new Rng(seed), "landing-patrol")), side = dice.next() < 0.5 ? 1 : -1, s = dice.range(BEGINS[0], BEGINS[1]) * NAUTICAL_MILE;
+  const lugger = addVessel(world, {
+    id: "patrol", cls: LUGGER, name: "Courlis", preset: "reefed lugs", heading: side === 1 ? 270 : 90, speedKn: 3.5,
+    x: BEAT.x + side * s, y: BEAT.y + dice.range(0.7, 1.2) * NAUTICAL_MILE, weatherliness: estimateWeatherliness(LUGGER, "plain sail", kn),
+  });
+  lugger.nation = "french";
+  showColours(lugger, "own");
+  makePatrol(world, lugger, BEAT, side);
+  world.officers = createOfficers(world);
+}
+
+/** The people, the friends' light and the service, with the master sure of his place. */
+export function settlePeople(world: World, lightFrom: number): void {
+  const me = ours(world);
   delete world.reckoned;
   delete world.landWatch;
   delete world.tideSet;
@@ -141,15 +163,6 @@ function settleNight(world: World, seed: number, lightFrom: number): void {
   world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: lightFrom, flashes: 3, party: "passengers" }];
   world.service = { party: "passengers", place: "cove" };
   world.aims = ["Land the passengers at the cove before first light", "Keep the ship and the boat unseen", "Bring the boat back"];
-  const dice = new Rng(seedFor(new Rng(seed), "landing-patrol")), side = dice.next() < 0.5 ? 1 : -1, s = dice.range(BEGINS[0], BEGINS[1]) * NAUTICAL_MILE;
-  const lugger = addVessel(world, {
-    id: "patrol", cls: LUGGER, name: "Courlis", preset: "reefed lugs", heading: side === 1 ? 270 : 90, speedKn: 3.5,
-    x: BEAT.x + side * s, y: BEAT.y + dice.range(0.7, 1.2) * NAUTICAL_MILE, weatherliness: estimateWeatherliness(LUGGER, "plain sail", kn),
-  });
-  lugger.nation = "french";
-  showColours(lugger, "own");
-  makePatrol(world, lugger, BEAT, side);
-  world.officers = createOfficers(world);
 }
 
 function patrolOrders(world: World, places: LevelOrders["places"]): LevelOrders {
