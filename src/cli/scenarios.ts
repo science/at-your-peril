@@ -114,8 +114,8 @@ export const SCENARIOS: Record<string, Scenario> = {
     kind: "sailing",
     describe: "The landing.\n"
       + "HMS Pelican, 18, brig-sloop, hove to off the coast at four in the evening, the sun about to set. Four passengers "
-      + "are aboard, to be landed unseen before first light; their friends will show a light on the shore. help night for "
-      + "darkening ship and the lantern signal, help landing for the boat, help cove for the night.",
+      + "are aboard, to be landed unseen before first light; their friends will show a light on the shore. help service "
+      + "says all of it in plain words, and what you may ask your officers.",
     describeWorld: (w) => w.sky?.dark || w.t > 12 * 3600 ? SCENARIOS.landing!.describe.replace("at four in the evening, the sun about to set", "at eleven at night, for the middle watch") : SCENARIOS.landing!.describe,
     create: (seed?: number, o?: ScenarioOptions) => landingLevel(seed ?? 1, landingNightOf(o?.night), o?.hour, o?.cove),
   },
@@ -126,7 +126,8 @@ export const SCENARIOS: Record<string, Scenario> = {
     hidden: true,
     describe: "The pickup.\n"
       + "HMS Pelican, 18, brig-sloop, hove to off the coast at four in the evening, the 6th of December, a day before the half moon. "
-      + "The passengers are ashore, to be taken off before first light; they will show a light. help night, help landing.",
+      + "The passengers are ashore, to be taken off before first light; they will show a light. help service says "
+      + "all of it in plain words, and what you may ask your officers.",
     // The night it is, of the four (T170), and by its moon.
     describeWorld: (w) => { const d = new Date(w.epoch!).getUTCDate(); return d === 6 ? SCENARIOS.pickup!.describe : SCENARIOS.pickup!.describe.replace("the 6th of December, a day before the half moon", `the ${d}th of December, ${d === 7 ? "the night of the half moon" : "the moon past her half"}`); },
     create: (seed?: number, o?: ScenarioOptions) => pickupLevel(seed ?? 1, pickupNightOf(o?.night), o?.pickup, o?.cove),

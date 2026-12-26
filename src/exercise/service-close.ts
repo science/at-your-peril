@@ -169,7 +169,7 @@ export function carrowAnswer(c: Career): SceneScript {
     id: "carrow-answer", place: "Gorey roads, December 1796",
     beats: [
       { title: "Sir Edmund's letter", lines: paragraphs(
-          `The cutter from Plymouth brings a packet for you under Admiral Sir Edmund Carrow's seal, and in it a single sheet in his own hand. Captain d'Auvergne has written to him of the week, as he told you that he would, and this is what Sir Edmund has made of it.`,
+          `The cutter from Plymouth brings a packet for you under Admiral Sir Edmund Carrow's seal, and in it a single sheet in his own hand. Captain d'Auvergne has written to him of the week, and this is what Sir Edmund has made of it.`,
           `"${letter.lines.join(" ")}"`),
         question: "What do you do with it?",
         choices: [
