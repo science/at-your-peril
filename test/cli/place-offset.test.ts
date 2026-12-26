@@ -25,14 +25,16 @@ describe("a point given from a named place", () => {
 
   it("the master makes for that point, where his reckoning puts the place, and says so", () => {
     const w = landingLevel(3), s = createSession(w, { autoPause: "off" });
-    // Just fixed, so the lee room he wants is not widened by his doubt (doubtMargin, J7 4) and the end is the point.
+    // Just fixed, so the lee room he wants is not widened by his doubt (doubtMargin, J7 4) and the end is the point. A mile off,
+    // by a true reckoning, there is not the room: he lies two cables farther out.
+    Object.assign(w.reckoned!, { x: ours(w).ship.x, y: ours(w).ship.y });
     w.reckoned!.doubt = { t: w.t, base: FIX_DOUBT, run: 0, by: { kind: "fix" } };
-    const said = execute(s, "stand in to a mile north of the cove");
-    expect(said.join("\n")).toMatch(/a mile north of the cove/);
+    const said = execute(s, "stand in to a mile and a half north of the cove");
+    expect(said.join("\n")).toMatch(/a mile and a half north of the cove/);
     const o = ours(w).order!.spec;
-    expect(o).toMatchObject({ kind: "make-for", target: "cove", name: "a mile north of the cove", off: { bearing: 0, nm: 1 } });
-    // Its end: a mile north of where he reckons the cove.
+    expect(o).toMatchObject({ kind: "make-for", target: "cove", name: "a mile and a half north of the cove", off: { bearing: 0, nm: 1.5 } });
+    // Its end: a mile and a half north of where he reckons the cove.
     const cove = placeTarget(w, "cove")!, end = ours(w).crew.route!.legs.at(-1)! as { point: { x: number; y: number } };
-    expect(Math.hypot(end.point.x - cove.x, end.point.y - (cove.y + 1852))).toBeLessThan(10);
+    expect(Math.hypot(end.point.x - cove.x, end.point.y - (cove.y + 1.5 * 1852))).toBeLessThan(10);
   });
 });

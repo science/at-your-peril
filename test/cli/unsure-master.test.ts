@@ -161,7 +161,7 @@ describe("the master unsure of her place, standing in", () => {
   });
 
   it("he does not ask while he is putting her about to stand off again", () => {
-    const s = createSession(landingLevel(5, 28, "middle-watch"), { scenario: "landing", seed: 5, autoPause: "off" }), w = world(s);
+    const s = createSession(landingLevel(2, 28), { scenario: "landing", seed: 2, autoPause: "off" }), w = world(s);
     w.officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more");
     nearerThanHeThinks(s); w.lanterns = []; // their light's bearing would tell him where she is (T226)
     say(s, "make for the cove");

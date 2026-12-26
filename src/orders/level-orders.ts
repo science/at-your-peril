@@ -48,6 +48,11 @@ export interface LevelOrders {
   reminded?: number;
   /** The captain has steered for a place in the orders, or she has lain off it, since the aim last changed: reminded hourly. */
   toward?: true;
+  /** The captain has given an order for the helm since the level began: she is his, and the master does not offer to take her in (stand-in-offer.ts). */
+  sent?: true;
+  /** When the level began, and what the master made then of the way to the place. */
+  began?: number;
+  passage?: { seconds: number; far: number; foul: boolean };
 }
 
 /** What a level's orders ask now: the aim, and the next step the first lieutenant reminds the captain of, if any. */

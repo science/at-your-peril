@@ -10,6 +10,13 @@ settled questions.
 - **The boat looks for the ship where she left her** (decided here). It is what makes standing off cost something; today's landing lets her know by herself.
 - **No new intent.** The code to the boat is `show-light` with a count, and the answer to the lugger is `show-light` and the hail that was there already.
 
+## 2026-12-26 (kept off the cove)
+
+- **"Make for the cove" means be off the cove, and not only get there** (decided here, from the brief: "he should not leave her to it"). Hove to at the end of it, the master keeps her there till another order. Hove to by the captain's own order, she is let
+  drift: the captain said heave to.
+- **He stands off and on,** which is what ships did off a coast at night, and never nearer the land than her place. Beating straight back, he stood in on the one tack till the lead stopped him, and then did it again.
+- **He does not see through his own error.** Where he would lie is worked out on the chart at his reckoned place. Fewer landings are on time for it than with the truth leaking in (9 of 16 against 13), and the night is honest.
+- **The offer comes with the land sighted,** in one stop and not two; an order for the helm answers it as well as "no" does.
 ## 2026-12-25, night (why development is slow: the user's question)
 
 - **The queue was slower than the tests.** Over the last 40 landings a round of the suite took 8 minutes at the median, and the wait from one verdict to the next round 33: the runner held a batch for up to 30 minutes in the hope of three

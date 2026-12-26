@@ -74,6 +74,7 @@ import { colours, nationOf, NATION_NAMES, type Nation } from "./colours.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
 import { streamAt } from "../coast/streams.ts";
 import { anchorChecks, lyingFast } from "./anchor-watch.ts";
+import { standInChecks } from "./stand-in-offer.ts";
 import { offing, pilotageChecks, standingInUnsure } from "./pilotage.ts";
 import { pilotChecks } from "./pilot-counsel.ts";
 import { enemyFireChecks } from "./enemy-fire.ts";
@@ -419,7 +420,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
   const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world), ...surfChecks(world), ...lightsChecks(world),
-    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
+    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -454,7 +455,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // Bending the cables can wait likewise: unanswered, it gives way to a danger come due, as shoal water ahead (the-coast.md, CS7).
   if (o.inquiry?.kind === "cables-unbent" && comeDue("danger")) o.inquiry = null;
   // And to the first lieutenant's counsel on the surf (T178 part 2), asked afresh once that is answered.
-  if (o.inquiry?.kind === "cables-unbent" && o.findings.some((f) => f.kind === "surf-counsel" && mayRaise(o, f, t, inAction))) {
+  if ((o.inquiry?.kind === "cables-unbent" || o.inquiry?.kind === "stand-in-offered") && o.findings.some((f) => f.kind === "surf-counsel" && mayRaise(o, f, t, inAction))) {
     delete o.memory[o.inquiry.matter];
     o.inquiry = null;
   }
@@ -463,6 +464,8 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     delete o.memory[o.inquiry.matter];
     o.inquiry = null;
   }
+  // His offer to take her in can wait on any danger, and is not put again after it (stand-in-offer.ts).
+  if (o.inquiry?.kind === "stand-in-offered" && comeDue("danger")) o.inquiry = null;
   // Unsure of her place and not answered (T206), his question gives way to a nearer danger, and is not put again after it.
   if (o.inquiry?.kind === "sound-in" && comeDue("danger")) o.inquiry = null;
   // The surf's question gives way in its turn to a danger come due, as her setting down on the shoal while it stood open
@@ -599,6 +602,8 @@ export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderS
     const proposal: OrderSpec = q.proposal.kind === "handle-sail" ? { ...q.proposal, byOfficer: true } : q.proposal;
     return [proposal, ...(q.orders?.slice(1) ?? [])];
   }
+  // Told no to making for the place, he leaves her to the captain, and the first lieutenant's reminder of it comes by the hour.
+  if (q.kind === "stand-in-offered" && world.levelOrders) world.levelOrders.toward = true;
   if (r && kind === "noted") r.noted = true;
   if (r && kind === "silence") r.silenced = true;
   if (kind === "silence-kind" && !o.silenced.includes(q.kind)) o.silenced.push(q.kind);

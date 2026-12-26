@@ -32,6 +32,22 @@ it once after the rebase, because where both sides changed the same lines both v
   **Found:** a boat goes back to where she left the ship only in this level; elsewhere she still knows where the ship has gone. In
   `play.ts move`, "next" given as an order runs on twice, and a call for orders between the two runs is passed over: give the orders alone.
   Tests: `test/orders/night-sight.test.ts`, `patrol.test.ts`, `test/cli/patrol-demo.test.ts`.
+- **Built 2026-12-26 (kept off the cove, and the master's offer to make for it; `docs/review/where-the-night-goes.md`, remedy 1):**
+  **The faults.** (1) Out by a mile or two when the level opens, his way was shifted by the whole of that error at the first step if "make for" was the first order of the
+  game (`wayLaid`, `src/orders/tide-set.ts`). (2) Set outside the channel of a leg he was beating up, `outOfChannel` put her about on one board and the open water's lane on the
+  other, on the spot, for hours (`stepRoute`, `src/crew/pilot.ts`: beyond the edge and standing back in, the lane does not count). (3) `leeRoomPoint` read the chart at her true
+  place; it reads it by his reckoning now, which is honest and makes some nights harder. (4) Hove to at the place, he left her to the stream.
+  **Keeping her there.** `src/orders/keep-off.ts`: `World.keepOff`, set as a "make for" a place in the orders ends (`updateOrders`), stepped after `watchTheSet`, so only on a coast
+  whose streams no directions give. Set three cables off he fills: straight back if she can fetch it, else a board off the land and a board in, about again a cable inside her place.
+  Stopped by the lead he stands off half a mile and goes on. Any order for the helm ends it (`issueOrder`). The con is his while it lasts (`ConWork` "keep-off"). Said once: `SetHoveTo` with
+  what he will do, or `WorksBack`; a mile off in spite of him, `SetStemsUs` with the place, and "anchor-to-wait" is offered for fifteen minutes after ("and wait for the stream to turn").
+  **The offer.** `src/orders/stand-in-offer.ts`, kind "stand-in-offered", at the landing's and the pickup's opening; `LevelOrders.sent` is set by the first order for the helm and ends it.
+  **Measured** (true distance from the cove at the hour of the light, "yes" to every question; 16 landings, 8 pickups): the paper has the figures before and after. The chief gain is not in
+  how many are on time but in the worst: five never saw the light, and now three.
+  **Tried and put back:** of places as near the cove as each other, the one soonest reached. She lay to at once on a wrong reckoning, with nothing learnt from the lead or the land on the
+  way, and three pickups in eight missed the light. **Not mended:** the three landings that still miss it are his reckoning's error (seeds 6, 11, 12), which the lead does not always put
+  right: in seed 6 the deep-sea lead gave 31 fathoms where he reckoned 18 and she was not moved on the chart.
+
 - **Built 2026-12-25 (orders at anchor, T223):**
   **The question.** `questionAtAnchor` (`src/orders/officers.ts`) asks of every order in `SAILS_HER` and of a plan of sail, each time,
   even if "riding-sail" was silenced; `AnchorState.sailAsked` is gone. `ridingSailWords` (`src/present/text.ts`) words it from the

@@ -522,6 +522,13 @@ const LEE_SEARCH = 4 * 1852;
  */
 const LEE_FAN = 60;
 
+/** How far she must sail to come to a point (m): straight there, or to and fro across the wind (blowing from `up`) if it lies too near the wind's eye to fetch. */
+export function sailedTo(v: Vessel, up: number, to: { x: number; y: number }, from: { x: number; y: number } = v.ship): number {
+  const dx = to.x - from.x, dy = to.y - from.y, far = Math.hypot(dx, dy), good = v.crew.weatherliness.madeGoodTwa;
+  const off = Math.abs(norm180((Math.atan2(dx, dy) * 180) / Math.PI - up)), cos = (deg: number) => Math.cos((deg * Math.PI) / 180);
+  return off < good ? (far * cos(off)) / cos(good) : far;
+}
+
 /**
  * Where the master will heave her to for a place in the written orders (J6; the coordinator, 2026-12-18): the place
  * itself if its lee, and her drift either side of it (LEE_FAN), is clear of shoal water for LEE_ROOM by his margin,
@@ -542,6 +549,8 @@ export function leeRoomPoint(world: World, v: Vessel, place: { x: number; y: num
   // Nearest first, a cable at a time, and within each ring the bearings nearest to windward first.
   const bearings = Array.from({ length: 16 }, (_, k) => norm360(up + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 22.5));
   for (let d = 0; d <= LEE_SEARCH; d += CABLE) {
+    // Not the one soonest reached of those as near: tried and measured (2026-12-26), she lay to at once on a wrong
+    // reckoning, with nothing learnt from the lead or the land on the way, and three pickup nights in eight missed the light.
     for (const b of d ? bearings : [up]) {
       const rad = (b * Math.PI) / 180, p = { x: place.x + Math.sin(rad) * d, y: place.y + Math.cos(rad) * d };
       if (clear(p)) return p;

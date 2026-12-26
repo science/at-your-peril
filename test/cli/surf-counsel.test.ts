@@ -215,6 +215,7 @@ describe("the captain asks how the surf is (T187, 4)", () => {
 
   it("his advice speaks of it: not to be made out yet, then what it is", () => {
     const p = play(29);
+    p.w.levelOrders!.sent = true; // his offer to make for the cove answered (stand-in-offer.ts)
     p.say("have the cables bent");
     ours(p.w).ship.y = 3 * NAUTICAL_MILE;
     expect(p.say("what would you advise?")).toMatch(/I can't tell the surf from here\.$/);

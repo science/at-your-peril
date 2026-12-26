@@ -1469,14 +1469,17 @@ again, and status gives your aim of the moment. Left twenty minutes with nothing
 the first lieutenant reminds you of the next step. It ends "landed unseen" when they are ashore
 and the boat is back. Hove to she goes ahead up to a knot: stand in, come to an anchor a mile off
 (have the cables bent first; heave to there and the master offers it) and send the boat in. The
-tide runs along that shore, east on the flood and west on the ebb, up to a knot and a half: hove to
-she is carried with it, at anchor she is not. The master tells you when he has found it. Ask
-the master "where is the cove?", or "make for the cove": he steers for it by his reckoning, which
-starts a mile or two out; at five fathoms at low water with no sight of it he stands back the way
-she came. Find her place by the lead, the land and the light, and give him it: "take a departure:
-the cove bears south, two miles", two bearings ("the west point bears SW, the east point SE") or
-"our position is 48 41.5 N 2 28.3 W". The watch reports the land when it is made out; at night,
-close in.
+tide runs along that shore, east on the flood and west on the ebb, up to a knot and a half: hove
+to she is carried with it, at anchor she is not. The master tells you when he has found it. As the
+night opens he offers to make for the cove, and says how long he wants for it: yes sends her in,
+no leaves her to you. You may say it yourself at any time ("make for the cove"), or ask "where is
+the cove?". He heaves her to off it, as near as he would lie, and keeps her there: set off by the
+stream he works her back, standing off and on, till you give another order. If he cannot, he says
+so and offers to anchor till the tide turns. He steers by his reckoning, which starts a mile or
+two out; at five fathoms at low water with no sight of it he stands back the way she came. Find
+her place by the lead, the land and the light, and give him it: "take a departure: the cove bears
+south, two miles", two bearings ("the west point bears SW, the east point SE") or "our position is
+48 41.5 N 2 28.3 W". The watch reports the land when it is made out; at night, close in.
 
 At the landing your officers say what they see of the surf as you stand in ("how is the surf?" asks
 them again). On a bad night the first lieutenant asks: "Shall we risk it, or come back tomorrow?"

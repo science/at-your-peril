@@ -141,6 +141,9 @@ A way to play it:
    made the coast after a passage from Jersey, and his reckoning may be a mile or two wrong, in any
    direction. Find the cove yourself, by the lead and the bottom it brings up, the land when it is
    made out, and the friends' light, and tell him where she is (see "Taking a departure" below).
+   **He offers it himself as the night opens**, there and at the pickup: where the cove bears, how long he would want to be off it, and when
+   their light is due. `yes` sends her in, and `next` then carries you to whatever is worth your notice. `no`, or an order of your own
+   for the helm, leaves her to you, and he does not ask again.
    `make for the cove` (any place your orders name may be made for) has him steer for it, by the
    same reckoning; `stand in to a mile north of the cove` has him make for a point given from it, by a
    distance and a point of the compass: he takes her where he believes the cove to be, and sounds as she goes in. He keeps
@@ -157,7 +160,10 @@ A way to play it:
    it has carried you. He finds it once he has something that stands still to judge by: the land in sight, a light on the shore,
    the lead on the bottom while she lies still, or her own anchor. Then he says so ("There's a stream setting us to the
    eastward, sir, about a knot and a half"), allows for it, and says when it has turned. `how is the tide setting?` has what he knows.
-   Hove to you go with it, a mile or more in an hour; to wait in one place, come to an anchor. Beating against it under topsails you may gain nothing, and the master says so: `make all plain sail`, or wait for the tide to turn. If their light is late and you can lie
+   Hove to by your own order you go with it, a mile or more in an hour; to wait in one place, come to an anchor. Hove to by the master at the end of
+   `make for the cove`, she is his to keep there: when she is set three cables off he fills and works her back, a board off the land and a board in, and
+   says so the first time. Any order of yours for the helm ends that. If the stream beats him he says that too, and offers to anchor till it turns.
+   Beating against it under topsails you may gain nothing, and the master says so: `make all plain sail`, or wait for the tide to turn. If their light is late and you can lie
    no closer, the first lieutenant offers to look for it along the shore.
 3. At half past five, or soon after you come within sight of it, the officer of the watch reports the light on the shore and counts its flashes. If
    it shows three, `answer with one light`. A lantern over the side carries about two and a half miles
