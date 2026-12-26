@@ -16,7 +16,7 @@ import type { GameEvent } from "../../src/orders/types.ts";
 const run = (w: World, s: number): GameEvent[] => { const out: GameEvent[] = []; for (const end = w.t + s; w.t < end - 1e-9;) out.push(...stepWorld(w)); return out; };
 /** At night off the cove, darkened, a mile and more from the light, the master's mark `east` m wrong. */
 function atNight(east: number): World {
-  const w = landingLevel(1, 28), l = w.lanterns![0]!, s = ours(w).ship;
+  const w = landingLevel(1, 28, "flood", { rough: true }), l = w.lanterns![0]!, s = ours(w).ship;
   ours(w).lights = "darkened"; w.t = l.from - 60; w.sky = undefined; s.x = l.x - 300; s.y = l.y + 2400; stepWorld(w);
   Object.assign(w.reckoned!, { x: s.x + east, y: s.y }); knownPoint(w, NAUTICAL_MILE, { kind: "start" }); w.reckoned!.lineAt = w.t + 1e6; delete ours(w).casts;
   return w;

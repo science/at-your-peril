@@ -4,7 +4,7 @@ import { landingLevel, pickupLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 
 const night = (level: "landing" | "pickup") => {
-  const s = createSession(level === "landing" ? landingLevel(1, 28, "flood", { pilot: true }) : pickupLevel(1), { scenario: level, seed: 1, autoPause: "off" });
+  const s = createSession(level === "landing" ? landingLevel(1, 28, "flood", { pilot: true, rough: true }) : pickupLevel(1), { scenario: level, seed: 1, autoPause: "off" });
   return (l: string) => execute(s, l).join("\n");
 };
 

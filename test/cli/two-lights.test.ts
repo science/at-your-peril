@@ -12,7 +12,7 @@ import { toldTomorrow } from "../../src/orders/night-signal.ts";
 
 /** Off the cove on the 28th at the hour their light first shows, `nm` north of it, darkened; the surf not what these test unless asked. */
 function off(nm = 1.2, before = 60) {
-  const s = createSession(landingLevel(1, 28), { scenario: "landing", seed: 1, autoPause: "normal" }), w = s.clock.world, me = ours(w).ship;
+  const s = createSession(landingLevel(1, 28, "flood", { rough: true }), { scenario: "landing", seed: 1, autoPause: "normal" }), w = s.clock.world, me = ours(w).ship;
   w.officers.silenced.push("cables-unbent", "could-carry-more", "sound-in", "anchor-to-wait", "setting-down");
   const say = (l: string) => execute(s, l).join("\n");
   say("darken ship"); w.service!.surfTold = true; w.service!.risked = true;
@@ -108,12 +108,12 @@ describe("what we wait for (T225)", () => {
   });
 
   it.each(["Can we send the cutter out in this weather?", "can we launch the cutter", "can the boat go in tonight", "is it safe to launch the cutter?"])("%s", (q) => {
-    const s = createSession(landingLevel(1, 28), { scenario: "landing", seed: 1, autoPause: "off" });
+    const s = createSession(landingLevel(1, 28, "flood", { rough: true }), { scenario: "landing", seed: 1, autoPause: "off" });
     expect(execute(s, q).join("\n")).toMatch(/First lieutenant: We can hoist the cutter out safely enough here, sir: it's the surf on that beach I'd ask about\.\nMaster: It's too far off to tell yet, sir/);
   });
 
   it("can we see the light from here? By where the master has her", () => {
-    const s = createSession(landingLevel(1, 28), { scenario: "landing", seed: 1, autoPause: "off" });
+    const s = createSession(landingLevel(1, 28, "flood", { rough: true }), { scenario: "landing", seed: 1, autoPause: "off" });
     expect(execute(s, "can we see the light from here?").join("\n")).toMatch(/It carries two miles and a half at most, and by the master's reckoning we're .+ miles off: we must be nearer\./);
   });
 });

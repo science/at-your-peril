@@ -34,15 +34,16 @@ const WIND_KN = 7;
 
 /**
  * The landing's nights (T170, the user's decisions; docs/design/the-jersey-nights.md): the 28th and the 29th of
- * November 1796, the friends ashore at the cove from the 28th. Designed, not drawn: the 28th too rough for the boat,
- * the wind fresh from the west-north-west and a surf near the most a boat runs through, in which a broach capsizes her
- * (`capsize`, the chance of it); the 29th, the new moon, feasible, not calm. (The 30th's gale is the career's.)
+ * November 1796, the friends ashore at the cove from the 28th. Designed, not drawn, and both the same: feasible, not calm.
+ * (The 30th's gale is the career's.) Until 2026-12-26 the 28th was too rough for the boat (`ROUGH`); the user: "we can toss
+ * out the 'too rough in the first night' part of the game - it's hard enough with the navigation".
  */
 export type LandingNight = 28 | 29;
-export const LANDING_NIGHTS: Record<LandingNight, { wind: { from: number; kn: number }; atEight: number; capsize?: number }> = {
-  28: { wind: { from: 292, kn: 16 }, atEight: 1.4, capsize: 0.7 },
-  29: { wind: { from: 270, kn: WIND_KN }, atEight: 0.7 },
-};
+type NightWeather = { wind: { from: number; kn: number }; atEight: number; capsize?: number };
+const FEASIBLE: NightWeather = { wind: { from: 270, kn: WIND_KN }, atEight: 0.7 };
+export const LANDING_NIGHTS: Record<LandingNight, NightWeather> = { 28: FEASIBLE, 29: FEASIBLE };
+/** A night too rough for the boat: a surf near the most she runs through, in which a broach capsizes her (`capsize`, the chance of it). No career has it. */
+const ROUGH: NightWeather = { wind: { from: 292, kn: 16 }, atEight: 1.4, capsize: 0.7 };
 /** A night as older saves and command logs name it (T84's "dark" or "half-moon"): the 29th, the one night then played. */
 export function landingNightOf(n: unknown): LandingNight {
   return n === 28 ? 28 : 29;
@@ -130,7 +131,7 @@ function landfall(world: World, seed: number, level: string): void {
  * flood near high water, or at eleven for the middle watch, as the captain chose in the council.
  */
 export function landingLevel(seed = 1, night: LandingNight = 29, hour: LandingHour = "flood", cove: CoveNight = {}): World {
-  const n = LANDING_NIGHTS[night];
+  const n = cove.rough ? ROUGH : LANDING_NIGHTS[night];
   const world = coveNight(seed, landingEpoch(night), swellFor(n.atEight, n.wind.kn), "landing", n.wind, HOUR_START[hour], cove.pilot);
   world.shoreParties = [{
     id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ship",

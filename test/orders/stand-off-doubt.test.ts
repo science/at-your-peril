@@ -12,7 +12,7 @@ import { COVE } from "../../src/cli/landing-level.ts";
 
 describe("standing off with the lead against the chart", () => {
   it("hove to heading north, the lead less than the chart: he fills away to the north, not about to the south-west", () => {
-    const w = landingLevel(1, 28), v = ours(w);
+    const w = landingLevel(1, 28, "flood", { rough: true }), v = ours(w);
     Object.assign(v.ship, { x: -900, y: 300, heading: 0, u: 1.5, v: 0, r: 0 });
     w.reckoned!.x = -1500; w.reckoned!.y = 1600; // his reckoning out by three-quarters of a mile
     issueOrder(w, { kind: "heave-to" });
@@ -30,7 +30,7 @@ describe("standing off with the lead against the chart", () => {
   }, 60_000);
 
   it("on the rough night he finds a place to lie with room to leeward, and does not make for the cove itself", () => {
-    const w = landingLevel(1, 28), p = leeRoomPoint(w, ours(w), COVE);
+    const w = landingLevel(1, 28, "flood", { rough: true }), p = leeRoomPoint(w, ours(w), COVE);
     expect(Math.hypot(p.x - COVE.x, p.y - COVE.y)).toBeGreaterThan(1852);
   });
 

@@ -1,5 +1,10 @@
 # The Jersey service's nights (T170)
 
+> **Changed 2026-12-26 (the user):** "we can toss out the 'too rough in the first night' part of the game - it's hard enough with the
+> navigation". The 28th has the 29th's weather, and the passengers may be landed on either. What follows about the 28th's surf, the
+> capsize and the gold lost is out of the game. Its code is kept for now behind `rough` (`CoveNight`), which no career sets and the tests
+> do: the officers' counsel on surf is the pickup's too. `roadmap.md`, "Tickets", has the taking out of what nothing else uses.
+
 The user's decisions are in `tickets.md`, T170. This note says how they are built, the choices the ticket left
 open (marked **default**), and the steps.
 

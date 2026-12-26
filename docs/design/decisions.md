@@ -3,6 +3,11 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-26 (the landing's first night made fair; `the-jersey-nights.md`)
+
+- **No night of the landing is too rough for the boat** (the user: "it's hard enough with the navigation"). The 28th has the 29th's wind and sea. The gale of the 30th stays: it ends the landing, and is told, not played.
+- **The pickup keeps its rough nights** (decided here; the user spoke of the first night): one in six, and `come back tomorrow`.
+
 ## 2026-12-26 (the chart's tools, from the user's game in the pilot's channel; `the-pilots-channel.md`, "The entry laid off")
 
 - **A place the captain is to find is not printed on his chart** (the user). He works it out with the rule and marks it. The master checks it aloud and never moves it.

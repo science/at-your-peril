@@ -270,12 +270,12 @@ the officers and ends the night, with her fast ashore. It ends of itself at dayb
 
 As you stand in, about two miles off by day or a mile off in the dark, or when the friends' light is seen, the
 master and the first lieutenant tell you what they make of the surf, the wind and the sea. They have both taken
-boats through surf. In the career the friends come down on more than one night, and the nights are not alike.
+boats through surf. At the landing the nights are fit for the boat. At the pickup they are not all so.
 
 Ask for it yourself at any time: `how is the surf?` (or `can we land in this surf?`, `how is the beach?`). They
 answer as they see it now, or "It's too far off to tell yet, sir". `what would you advise?` speaks of the surf too.
 
-On a night they do not like, the clock stops and the first lieutenant asks: "Shall we risk it, or come back
+On a night of the pickup that they do not like, the clock stops and the first lieutenant asks: "Shall we risk it, or come back
 tomorrow?"
 
 - **`come back tomorrow`** (or `no`, `not tonight`, `we'll try again tomorrow night`) stands her out to sea, and the
@@ -284,9 +284,6 @@ tomorrow?"
   she goes at once.
 
 Give another order and the question is dropped for the moment, but he asks it again before the boat leaves the ship.
-If a boat capsizes in the surf, her people and the passengers are got out, but the gold they carry goes to the
-bottom, and without it there is nothing to land them for: the service has failed.
-
 `come back tomorrow` may also be ordered without being asked, at any time before the passengers leave the ship. On a
 night fit for the boat, the master says if he doubts you will get a better, and asks whether you mean it.
 

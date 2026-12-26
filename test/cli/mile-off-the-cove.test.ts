@@ -4,7 +4,7 @@ import { landingLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { ours } from "../../src/orders/world.ts";
 
-const night = () => { const w = landingLevel(1, 28, "flood", { pilot: true }), s = createSession(w, { scenario: "landing", seed: 1, autoPause: "off" }); return { w, say: (l: string) => execute(s, l).join("\n") }; };
+const night = () => { const w = landingLevel(1, 28, "flood", { pilot: true, rough: true }), s = createSession(w, { scenario: "landing", seed: 1, autoPause: "off" }); return { w, say: (l: string) => execute(s, l).join("\n") }; };
 
 describe("a distance off a place", () => {
   it.each([["make for a mile off the cove", 1], ["take us a mile off the cove", 1], ["lie a mile and a half off the cove", 1.5], ["heave to two miles off the cove", 2], ["bring us within a mile of the cove", 1]])("%s", (line, nm) => {

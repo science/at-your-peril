@@ -16,7 +16,7 @@ import { describeEvent } from "../../src/present/text.ts";
 const run = (w: World, s: number): GameEvent[] => { const out: GameEvent[] = []; for (const end = w.t + s; w.t < end - 1e-9;) out.push(...stepWorld(w)); return out; };
 /** In the dark, `off` nm north of the light, the master having her `reckoned` nm off it; `since` s after its first signal was due. */
 function offTheLight(off: number, reckoned: number, since = -60): World {
-  const w = landingLevel(1, 28), l = w.lanterns![0]!, s = ours(w).ship;
+  const w = landingLevel(1, 28, "flood", { rough: true }), l = w.lanterns![0]!, s = ours(w).ship;
   ours(w).lights = "darkened"; w.officers.enabled = false; w.t = l.from + since; w.sky = undefined;
   s.x = l.x; s.y = l.y + off * NAUTICAL_MILE; stepWorld(w);
   Object.assign(w.reckoned!, { x: l.x, y: l.y + reckoned * NAUTICAL_MILE }); knownPoint(w, 2 * NAUTICAL_MILE, { kind: "start" });

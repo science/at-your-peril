@@ -44,7 +44,7 @@ describe("the surf at the pickup, seen before it matters", () => {
   });
 
   it("two lights shown toward the shore with his question open are the answer to it", () => {
-    const w = landingLevel(1, 28, "flood"), s = createSession(w, { scenario: "landing", seed: 1, autoPause: "off" }), l = w.lanterns![0]!, cove = w.shorePlaces!.find((p) => p.id === "cove")!;
+    const w = landingLevel(1, 28, "flood", { rough: true }), s = createSession(w, { scenario: "landing", seed: 1, autoPause: "off" }), l = w.lanterns![0]!, cove = w.shorePlaces!.find((p) => p.id === "cove")!;
     ours(w).ship.x = cove.x; ours(w).ship.y = cove.y + 1500; w.sky = undefined; w.t = l.from + 1;
     for (let i = 0; i < 40 && (w.officers.inquiry?.kind !== "surf-counsel" || l.watch?.reported === undefined); i++) execute(s, "wait 1");
     expect(w.officers.inquiry?.kind).toBe("surf-counsel");

@@ -36,7 +36,7 @@ describe("the council's choice: the flood or the dark (T170)", () => {
 
 describe("the landing's orders by its night (T170)", () => {
   it("name the friends' three nights and this one", () => {
-    const o = landingLevel(1, 28).levelOrders!.lines.join(" ");
+    const o = landingLevel(1, 28, "flood", { rough: true }).levelOrders!.lines.join(" ");
     expect(o).toMatch(/the nights of the 28th, the 29th and the 30th of November; this is the night of the 28th/);
     expect(o).toMatch(/on that signal and no other/);
   });

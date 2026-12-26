@@ -28,7 +28,7 @@ describe("the 28th, the friends left with no word", () => {
   });
 
   it("by daylight with their light seen and unanswered, it is the same as leaving them", () => {
-    const w = landingLevel(1, 28), s = createSession(w, { scenario: "landing", seed: 1, autoPause: "off" });
+    const w = landingLevel(1, 28, "flood", { rough: true }), s = createSession(w, { scenario: "landing", seed: 1, autoPause: "off" });
     w.lanterns![0]!.watch = { group: 1, seen: 3, lit: false, told: true, reported: 3 }; w.officers.enabled = false; w.service!.dark = true; ours(w).ship.y += 6000;
     w.t = 24 * 3600 - 600; w.sky = undefined; execute(s, "wait 1");
     expect(w.service).toMatchObject({ ended: "not-landed", unsignalled: true });

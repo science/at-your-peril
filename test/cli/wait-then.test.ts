@@ -7,7 +7,7 @@ import { landingLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { ours } from "../../src/orders/world.ts";
 
-const off = () => { const w = landingLevel(1, 28, "flood"), s = createSession(w, { scenario: "landing", seed: 1, autoPause: "off" }); return { w, v: ours(w), say: (l: string) => execute(s, l).join("\n") }; };
+const off = () => { const w = landingLevel(1, 28, "flood", { rough: true }), s = createSession(w, { scenario: "landing", seed: 1, autoPause: "off" }); return { w, v: ours(w), say: (l: string) => execute(s, l).join("\n") }; };
 /** Whatever he is asked on the way, he says no to, and the wait goes on. */
 const through = (p: ReturnType<typeof off>, line: string) => { let said = p.say(line); for (let i = 0; i < 12 && p.w.officers.inquiry; i++) said += `\n${p.say("no")}`; return said; };
 

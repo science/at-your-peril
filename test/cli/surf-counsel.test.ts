@@ -19,7 +19,7 @@ const MASTER_SEES = /Master: There's surf breaking white right across that beach
 interface Play { s: Session; w: World; say: (line: string) => string; said: () => string }
 
 function play(night: LandingNight): Play {
-  const s = createSession(landingLevel(1, night), { scenario: "landing", seed: 1, autoPause: "normal" });
+  const s = createSession(landingLevel(1, night, "flood", night === 28 ? { rough: true } : {}), { scenario: "landing", seed: 1, autoPause: "normal" });
   s.clock.world.service!.lightAsked = true; // his question of the friends' light (T187, 2) is not what these test
   s.clock.world.officers.silenced.push("no-word-ashore"); // nor his offer of two lights before the night is left (T225, two-lights.test.ts)
   const log: string[] = [];
@@ -90,7 +90,7 @@ describe("the officers' counsel on the 28th (T178 part 2)", () => {
   it("left unanswered, it gives way to the master's warning that she is setting down on the shoal, and is asked again after (T187, 7)", () => {
     // Measured: made for the cove with the clock running on, she was hove to closer in than he reckoned, and took the
     // ground eleven minutes later with this question still open and his warning never heard.
-    const s = createSession(landingLevel(2, 28), { scenario: "landing", seed: 2, autoPause: "off" }), w = s.clock.world, heard: string[] = [];
+    const s = createSession(landingLevel(2, 28, "flood", { rough: true }), { scenario: "landing", seed: 2, autoPause: "off" }), w = s.clock.world, heard: string[] = [];
     const until = (kind: string, minutes: number) => { for (let i = 0; i < minutes && w.officers.inquiry?.kind !== kind; i++) heard.push(...execute(s, "wait 1")); return w.officers.inquiry?.kind; };
     execute(s, "have the cables bent");
     execute(s, "keep the lead going");

@@ -511,6 +511,9 @@ RNG.
 
 ## Tickets: found and not yet mended
 
+- **Take out the landing's capsized night** (2026-12-26): since the 28th was made fair, nothing in a career reaches `Service.capsize`, `goldLost`, the ending `capsized`, or the scene `gold-lost`
+  (`src/exercise/gold-lost.ts`, `service.ts`, `career-flow.ts`, `landing.ts`). Take them out once the user has played the landing so, reading old saves that hold them.
+
 Bugs found in play, written up so a session can take one up without the conversation that found
 it. Each says what happens, how to see it, where the cause lies, and what "mended" means. When one
 is mended, move its summary to the handoff log and delete it here.

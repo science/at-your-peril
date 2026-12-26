@@ -9,7 +9,7 @@ const evening = (w: World) => { const s = createSession(w, { scenario: "landing"
 
 describe("the nights at the cove", () => {
   it("the first: he tells the captain what he has pencilled, and she comes from Jersey", () => {
-    const said = evening(landingLevel(1, 28, "flood", { pilot: true })); expect(said).toMatch(/I've pencilled your chart/); expect(said).toMatch(/lost Jersey/);
+    const said = evening(landingLevel(1, 28, "flood", { pilot: true, rough: true })); expect(said).toMatch(/I've pencilled your chart/); expect(said).toMatch(/lost Jersey/);
   });
   it("the next, and the pickup's: neither", () => {
     for (const w of [landingLevel(1, 29, "flood", { pilot: true, again: true }), pickupLevel(1, 6, {}, { pilot: true })]) {

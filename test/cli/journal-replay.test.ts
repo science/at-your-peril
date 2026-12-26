@@ -78,14 +78,14 @@ describe("replaying a journal", () => {
     if (start?.rec !== "start") throw new Error("no start record");
     expect(start.game).toMatchObject({ scenario: "landing", seed: 3, night: 28, nextTaught: true });
     const rows = [row(0, "status", { scenario: "landing", seed: 3 })];
-    const winds: number[] = [];
-    const now = replayJournal(rows, { every: 60, extra: 60, game: start.game!, observe: (w) => { winds.push(w.wind.meanDir); return []; } });
+    const days: number[] = []; // by the calendar: the two nights have one weather since 2026-12-26
+    const now = replayJournal(rows, { every: 60, extra: 60, game: start.game!, observe: (w) => { days.push(w.epoch!); return []; } });
     expect(now.lines[0]).toContain("the night of the 28th");
-    expect(winds[0]).toBeCloseTo(r.session.clock.world.wind.meanDir, 6);
+    expect(days[0]).toBe(r.session.clock.world.epoch);
     // A journal without it plays the level's own night, as before.
     const old: number[] = [];
-    replayJournal(rows, { every: 60, extra: 60, observe: (w) => { old.push(w.wind.meanDir); return []; } });
-    expect(old[0]).not.toBeCloseTo(winds[0]!, 3);
+    replayJournal(rows, { every: 60, extra: 60, observe: (w) => { old.push(w.epoch!); return []; } });
+    expect(old[0]).not.toBe(days[0]);
   });
 
   it("refuses a command log, and a row with no game time, rather than spinning without end (T102)", () => {

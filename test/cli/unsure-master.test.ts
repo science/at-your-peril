@@ -21,7 +21,7 @@ const ASKS = /Master: I'm not sure of our place, sir: I'd not swear to her withi
 
 /** The 28th, a fresh breeze: "make for the cove", until he asks or she has stood in forty minutes. What was said. */
 function standIn(autoPause: "normal" | "aggressive" = "normal", before?: (s: Session) => void): { s: Session; said: string } {
-  const s = createSession(landingLevel(10, 28), { scenario: "landing", seed: 10, autoPause });
+  const s = createSession(landingLevel(10, 28, "flood", { rough: true }), { scenario: "landing", seed: 10, autoPause });
   return { s, said: standInOn(s, before) };
 }
 function standInOn(s: Session, before?: (s: Session) => void): string {
@@ -33,7 +33,7 @@ function standInOn(s: Session, before?: (s: Session) => void): string {
 }
 
 /** The same by the normal auto-pause, his question asked: played once, and each test that goes on from there given its own copy. */
-const asked = keptGame(() => createSession(landingLevel(10, 28), { scenario: "landing", seed: 10, autoPause: "normal" }), (s) => standInOn(s));
+const asked = keptGame(() => createSession(landingLevel(10, 28, "flood", { rough: true }), { scenario: "landing", seed: 10, autoPause: "normal" }), (s) => standInOn(s));
 const stoodIn = (): { s: Session; said: string } => { const { s, played } = asked(); return { s, said: played }; };
 
 /**
@@ -105,7 +105,7 @@ describe("the master unsure of her place, standing in", () => {
     // A fix, and not only his word for one: told he is sure while his reckoning is a mile out, one bearing of the point shows him wrong, and he is right to ask (T226).
     const sure = standIn("normal", (s) => fixHer(world(s), { t: world(s).t, x: ours(world(s)).ship.x, y: ours(world(s)).ship.y, marks: ["a", "b"], doubt: CABLE }));
     expect(sure.said).not.toMatch(ASKS);
-    const slow = createSession(landingLevel(10, 28), { scenario: "landing", seed: 10, autoPause: "normal" });
+    const slow = createSession(landingLevel(10, 28, "flood", { rough: true }), { scenario: "landing", seed: 10, autoPause: "normal" });
     say(slow, "make for the cove");
     say(slow, "keep four knots");
     let said = "";
@@ -114,7 +114,7 @@ describe("the master unsure of her place, standing in", () => {
   });
 
   it("the clock running on, a lull that brings her under six knots does not take the question back", () => {
-    const s = createSession(landingLevel(2, 28), { scenario: "landing", seed: 2, autoPause: "off" });
+    const s = createSession(landingLevel(2, 28, "flood", { rough: true }), { scenario: "landing", seed: 2, autoPause: "off" });
     world(s).officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more");
     let said = say(s, "make for the cove");
     for (let i = 0; i < 20 && !ASKS.test(said); i++) said += `\n${say(s, "wait 1")}`;
@@ -124,7 +124,7 @@ describe("the master unsure of her place, standing in", () => {
   });
 
   it("left unanswered with the clock running, it gives way to a nearer danger: she is setting down on the shoal", () => {
-    const s = createSession(landingLevel(2, 28), { scenario: "landing", seed: 2, autoPause: "off" }), w = world(s);
+    const s = createSession(landingLevel(2, 28, "flood", { rough: true }), { scenario: "landing", seed: 2, autoPause: "off" }), w = world(s);
     w.officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more", "anchor-to-wait");
     nearerThanHeThinks(s);
     // Which question gives way is the matter here, and she must be brought to where the nearer danger is: in still water, as
@@ -142,7 +142,7 @@ describe("the master unsure of her place, standing in", () => {
 
   it("left unanswered as she runs in, it gives way to shoal water ahead", () => {
     // Conned by the captain: making for a place by order, the master lays his own way clear of the shoals.
-    const s = createSession(landingLevel(10, 28), { scenario: "landing", seed: 10, autoPause: "off" }), w = world(s);
+    const s = createSession(landingLevel(10, 28, "flood", { rough: true }), { scenario: "landing", seed: 10, autoPause: "off" }), w = world(s);
     w.officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more");
     say(s, "steer south");
     for (let i = 0; i < 20 && w.officers.inquiry?.kind !== "sound-in"; i++) say(s, "wait 1");
@@ -154,7 +154,7 @@ describe("the master unsure of her place, standing in", () => {
   });
 
   it("the lead having stopped her, the five knots are over with the way in: she stands back under what she carries, and he may ask again", () => {
-    const s = createSession(landingLevel(2, 28), { scenario: "landing", seed: 2, autoPause: "off" }), w = world(s);
+    const s = createSession(landingLevel(2, 28, "flood", { rough: true }), { scenario: "landing", seed: 2, autoPause: "off" }), w = world(s);
     w.officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more");
     nearerThanHeThinks(s); surerThanHeShouldBe(s);
     say(s, "make for the cove");
@@ -167,7 +167,7 @@ describe("the master unsure of her place, standing in", () => {
   });
 
   it("he does not ask while he is putting her about to stand off again", () => {
-    const s = createSession(landingLevel(2, 28), { scenario: "landing", seed: 2, autoPause: "off" }), w = world(s);
+    const s = createSession(landingLevel(2, 28, "flood", { rough: true }), { scenario: "landing", seed: 2, autoPause: "off" }), w = world(s);
     w.officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more");
     nearerThanHeThinks(s); surerThanHeShouldBe(s); w.lanterns = []; // their light's bearing would tell him where she is (T226)
     say(s, "make for the cove");
