@@ -18,6 +18,8 @@ describe("a choice's effects", () => {
   it("spend what he has been paid first, then his own means, and are a debt after that", () => {
     const c = newCareer("Thomas Hale"); c.money = { owed: 5, paid: 10, private: 6, debt: 0 };
     expect(applyEffects(c, [{ spent: 21 }], "council").money).toEqual({ owed: 5, paid: 0, private: 0, debt: 5 });
+    const owes = applyEffects(c, [{ ledger: { who: "renouf", kind: "he-owes", cause: "x" } }, { ledger: { who: "renouf", kind: "grudge", cause: "y" } }], "council");
+    expect(applyEffects(owes, [{ paid: "renouf", pounds: 16 }], "service-close")).toMatchObject({ money: { paid: 0, private: 0, debt: 0 }, ledger: [{ kind: "grudge" }] });
   });
   it("move regard with a person ashore, an officer, or all his people; meet a person once; money, a fitting, the ledger and a letter", () => {
     const c0 = newCareer("Thomas Hale");

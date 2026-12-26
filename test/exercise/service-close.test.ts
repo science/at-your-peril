@@ -174,3 +174,14 @@ describe("the gold lost in the surf (T170, the secret failure)", () => {
     expect(plain).not.toMatch(/the gold/);
   });
 });
+
+describe("Renouf's money (T219)", () => {
+  const close = (done: Effect[], act: string) => { const c = applyEffects(atPickup(["erquy"], { renouf: true }), done, "council"); c.money = { owed: 0, paid: 100, private: 0, debt: 0 }; c.log.events.push({ id: "e900", when: "council", kind: "said", facts: { act } } as unknown as Career["log"]["events"][number]); return { c, s: SCENES["service-close"]!(pickupEnded(c, "taken-off")) }; };
+  it("he is as he was dealt with at the council: paid beforehand, promised it, or told that the King pays him", () => {
+    expect(text(close([], "pays").s)).toMatch(/twenty guineas that you gave him/); expect(text(close([], "kings").s)).toMatch(/Renouf wants his money, and a glass/);
+  });
+  it("what he was promised he is paid, whichever way they are parted with, and it is owed no longer", () => {
+    const { c, s } = close([{ ledger: { who: "renouf", kind: "he-owes", cause: "you promised him" } }], "owes"); expect(text(s)).toMatch(/twenty guineas/);
+    for (const x of s.beats[0]!.choices!) { const after = applyEffects(c, x.effects, "service-close"); expect(after.money.paid).toBe(79); expect(after.ledger.filter((e) => e.who === "renouf")).toEqual([]); }
+  });
+});

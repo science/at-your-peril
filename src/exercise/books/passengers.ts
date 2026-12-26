@@ -1,7 +1,7 @@
 /**
  * The four passengers come aboard at Gorey (T219; docs/design/the-jersey-scenes.md), as a book for the lightbox. Captain d'Auvergne has given the captain no names (castle.ts), so he sees four
  * strangers by a lantern on the deck, and it is told only what can be seen of them; who they are they tell him themselves, at a cold supper, if he asks. Next morning the nephew asks to stay in
- * the ship and go in with her boats, and that evening the first lieutenant asks what he may tell the gunroom.
+ * the ship and go in with her boats, and is answered in the captain's own words if he has any (T219); and that evening the first lieutenant asks what he may tell the gunroom.
  * The narration follows docs/references/narrator-style-guide.md. All of them are invented, and nothing is taken from Patrick O'Brian.
  */
 import { PASSENGERS } from "../jersey.ts";
@@ -74,6 +74,26 @@ export const passengers: Book = {
         { act: "promises", words: "I could use you. There is a place for you in the boats, under my officers." },
         { act: "putsOff", words: "We shall see, monsieur, when the time comes." },
       ],
+      own: {
+        matter: "Captain {captain}, of the King's sloop {ship}, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the direction of the party. His nephew Armand, a young man who was a soldier, asks to be left in the ship instead, and to fight with her boats.",
+        means: [
+          { act: "refers", meant: "Leaving it to the uncle, or to the orders: they are to land them all, the uncle directs the party and must say if he wishes otherwise, or asking the uncle what he says." },
+          { act: "refuses", meant: "A plain no: he is not to stay in the ship, and must go on shore with the others." },
+          { act: "promises", meant: "A plain yes: he may stay in the ship, and fight with her people." },
+          { act: "putsOff", meant: "Neither yes nor no for the present: he will think about it, or decide later." },
+          { act: "afterwards", meant: "He must land with the others now, but may come with the ship or fight in her boats afterwards, when that is done." },
+          { act: "asksWhy", meant: "Asking the young man something about himself: why he wants it, what he can do, whether he has fought, or whether he is afraid." },
+          { act: "insults", meant: "Insulting, mocking or threatening him or his uncle.", sure: 0.7 },
+        ],
+        unsure: [
+          { words: `The young man looks at his uncle, and at you. "Forgive me, Captain," he says. "My English is a schoolmaster's. Do I stay, or do I go?"`, shows: "deck-armand" },
+          { words: `"He asks whether he is to stay in your ship, Captain," says the old gentleman, very civilly, as if it were the English that was at fault.`, shows: "deck-count" },
+        ],
+        beside: [
+          { words: `He hears you out, for he has been well brought up. "Yes, monsieur," he says. "And may I stay?"`, shows: "deck-armand" },
+          { words: `"That is very true," says the old gentleman, "and my nephew is still waiting for his answer."`, shows: "deck-count" },
+        ],
+      },
       next: [{ to: "gunroom" }],
     },
     gunroom: {
@@ -85,6 +105,7 @@ export const passengers: Book = {
       says: [
         { act: "tellsAll", words: "(Tell him all of it.)", told: "You tell him all of it: the cove, the three nights, the signals, the week along the coast, and what they carry." },
         { act: "tellsSome", words: "(Tell him the place and the night, and that there is more which you may not tell him.)", told: "You tell him the place and the night, and that there is more which you may not tell him." },
+        { act: "passesOn", words: "(Tell him the place and the night, and what Mademoiselle Corlay says of the last boat.)", told: "You tell him the place and the night, and what Mademoiselle Corlay says went wrong with the last boat.", when: { count: "corlay", least: 1 } },
         { act: "tellsNone", words: "They are passengers, {ashby}, and nobody need know more than that." },
       ],
       next: [{ to: "end" }],
@@ -92,9 +113,9 @@ export const passengers: Book = {
     end: { shows: "evening", lines: [{ words: "The boats are hoisted in, and the lights in the town go out one after another." }] },
   },
   acts: {
-    cabin: { answers: [{ words: "The old gentleman protests for as long as politeness requires of him, and looks thankful when he has done. You will sleep in a cot slung outside your own door; and your steward, who has the moving of your things, lets it be heard that he has served with captains who kept their cabins.", shows: "gangway-count" }], effects: [...meet, berth("cabin"), regard("kerhallec", 1)] },
-    gunroom: { answers: [{ words: "{ashby} gives up his cabin to the old gentleman, and the others shift as they can, and until these people are landed the gunroom will eat its dinner off its knees. But the lower deck will see little of them.", shows: "gangway-lantern" }], effects: [...meet, berth("gunroom"), regard("first-lieutenant", -1)] },
-    tier: { answers: [{ words: "The old gentleman says that he is obliged to you, as one says it to a landlord. The young woman says that it is drier than the last boat she came over in. Nobody will see them down there; and the people, who can see nothing, will talk of nothing else.", shows: "gangway-count" }], effects: [...meet, berth("cable-tier"), regard("kerhallec", -1)] },
+    cabin: { answers: [{ words: "The old gentleman protests for as long as politeness requires of him, and looks thankful when he has done. You will sleep in a cot slung outside your own door; and your steward, who has the moving of your things, lets it be heard that he has served with captains who kept their cabins. The young woman would as soon have been put where fewer people would hear of it.", shows: "gangway-count" }], effects: [...meet, berth("cabin"), regard("kerhallec", 1), regard("corlay", -1)] },
+    gunroom: { answers: [{ words: "{ashby} gives up his cabin to the old gentleman, and the others shift as they can, and until these people are landed the gunroom will eat its dinner off its knees. The young man is as pleased as if you had given him back his regiment, and by midnight he has been told about the convoy twice.", shows: "gangway-lantern" }], effects: [...meet, berth("gunroom"), regard("first-lieutenant", -1), regard("armand", 1)] },
+    tier: { answers: [{ words: "The old gentleman says that he is obliged to you, as one says it to a landlord. The young woman says that it is drier than the last boat she came over in. Nobody will see them down there; and the people, who can see nothing, will talk of nothing else.", shows: "gangway-count" }], effects: [...meet, berth("cable-tier"), regard("kerhallec", -1), regard("corlay", 1)] },
     asksCount: { answers: [{ words: `"I lived upon it until the year 1791, Captain. Between Paimpol and Lamballe there may be five hundred people who would know me if they met me in the road, and I believe that four hundred and ninety of them would be glad to." He helps himself to some more of the ham. "Mademoiselle Corlay would like me to think more about the other ten."`, shows: "supper-count" }], changes: asks("count") },
     asksArmand: { answers: [{ words: `"I was a lieutenant in the regiment of Penthièvre, at nineteen," says the nephew, "and for one year. After that there was no regiment. I have been five years in Jersey, Captain, teaching the sons of attorneys to fence."`, shows: "supper-armand" }], changes: asks("armand") },
     asksAbbe: { answers: [{ words: `"I had one, for eleven years," says Monsieur Le Moal. "Then they desired me to take an oath, and I could not take it, and there is another man there now. They write to me that he is a good man, and has mended the roof." He has his bag between his feet, and when he moves them it chinks; and you know where the gold is.`, shows: "supper-abbe" }], changes: asks("abbe") },
@@ -104,9 +125,13 @@ export const passengers: Book = {
     refuses: { answers: [{ words: "He turns red, and bows, and does not speak to you again that day. His uncle does, at dinner, about partridges, and fills your glass himself.", shows: "deck-armand" }], effects: [nephew("refused"), regard("armand", -1), regard("kerhallec", 1)] },
     promises: { answers: [{ words: `The young man thanks you with all his heart, and the old gentleman waits until he has done. "You are very good, Captain," he says. "But my nephew is mine to dispose of, and he lands with me." You have made the young man a present of what belonged to his uncle, and you will have to meet the two of them at dinner.`, shows: "deck-count" }], effects: [nephew("promised"), regard("armand", 1), regard("kerhallec", -1)] },
     putsOff: { answers: [{ words: "He takes it for a yes, and goes forward to look at the boats. His uncle says nothing to you; but that night you hear him through the bulkhead, telling the young man in French that he will land with the rest.", shows: "deck-armand" }], effects: [nephew("put-off")] },
-    tellsAll: { with: "first-lieutenant", answers: [{ words: `"Thank you, sir," he says, and considers it for a turn or two of the deck. "Then I should like to choose the boat's crew tonight, and see the oars muffled myself."` }], changes: [{ count: "open", by: 1 }], effects: [told("all"), regard("first-lieutenant", 1)] },
+    afterwards: { answers: [{ words: `He looks at his uncle, who has begun to smile. "It is a bargain, Armand," says the old gentleman. "You will take me to Lamballe, and bring me back; and then the Captain may see what he can do with you." The young man bows to you, and goes away counting upon his fingers, and you judge that he has got as far as the sixth of December.`, shows: "deck-count" }], changes: [{ count: "trust", by: 1 }], effects: [nephew("put-off"), regard("armand", 1)] },
+    asksWhy: { stays: true, answers: [{ words: `"Because I was a soldier for one year, monsieur," he says, "and a fencing master for five; and because my father was killed at Quiberon, and I was in Jersey that day, with a boy who could not keep his wrist up." The old gentleman looks at the sea.`, shows: "deck-armand" }], again: { words: `"I have told you, monsieur," he says. "I do not think that I can say it any better in English."`, shows: "deck-armand" } },
+    insults: { stays: true, answers: [{ words: `The young man goes quite white, and his hand goes to his side, where there has been no sword for five years. "Armand," says the old gentleman; and then, to you, "We are your guests, Captain, and shall not forget it. My nephew asked you a question."`, shows: "deck-count" }], again: { words: `Neither of them says anything. The hands at the water casks have stopped to listen.`, shows: "deck-count" }, effects: [regard("armand", -1), regard("kerhallec", -1)] },
+    tellsAll: { with: "first-lieutenant", answers: [{ words: `"Thank you, sir," he says, and considers it for a turn or two of the deck. "Then I should like to choose the boat's crew tonight, and see the oars muffled myself." When you go below there is a marine posted outside the abbé's door, which is very proper; and now there is nobody in the ship who does not know that the little priest has something worth guarding.` }], changes: [{ count: "open", by: 1 }], effects: [told("all"), regard("first-lieutenant", 1), regard("le-moal", -1)] },
+    passesOn: { with: "first-lieutenant", answers: [{ words: `"She heard the oars from the farm?" he says. "Then I will muffle them myself, sir; and I had better take a turn in the boat with her, by daylight, and learn what it is that she does with her hand."` }], changes: [{ count: "open", by: 1 }], effects: [told("some"), regard("first-lieutenant", 1)] },
     tellsSome: { with: "first-lieutenant", answers: [{ words: `"Aye aye, sir. That will do for the gunroom," he says; "and I will think of something for the boatswain."` }], effects: [told("some")] },
-    tellsNone: { with: "first-lieutenant", answers: [{ words: `"Aye aye, sir," he says, and goes forward to tell the boatswain that he knows nothing; which the boatswain, who has sailed with him for two years, will not believe.` }], effects: [told("none"), regard("first-lieutenant", -1)] },
+    tellsNone: { with: "first-lieutenant", answers: [{ words: `"Aye aye, sir," he says, and goes forward to tell the boatswain that he knows nothing; which the boatswain, who has sailed with him for two years, will not believe. The abbé, who was behind the mizzen mast with his breviary, takes off his hat to you as he goes below.` }], effects: [told("none"), regard("first-lieutenant", -1), regard("le-moal", 1)] },
   },
   goals: [
     { id: "corlay", words: "To know how the boat may go wrong.", when: { count: "corlay", least: 1 } }, { id: "uncle", words: "The old gentleman's trust.", when: { count: "trust", least: 1 } },

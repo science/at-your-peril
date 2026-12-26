@@ -25,6 +25,8 @@ export type Effect =
   | { money: Partial<Career["money"]> }
   /** So many pounds spent: from what he has been paid, then from his own means, and what is left over a debt. */
   | { spent: number }
+  /** What he owed to somebody by the ledger, paid him: so many pounds, and the entry struck out. */
+  | { paid: string; pounds: number }
   | { fitting: string }
   | { ledger: Omit<LedgerEntry, "when"> }
   | { letter: Letter }
@@ -90,6 +92,7 @@ export function applyEffects(c: Career, effects: readonly Effect[], when: string
     else if ("yard" in e) out.yards[e.yard] = (out.yards[e.yard] ?? 0) + e.by;
     else if ("money" in e) for (const [k, v] of Object.entries(e.money) as [keyof Career["money"], number][]) out.money[k] += v;
     else if ("spent" in e) out.money = spent(out.money, e.spent);
+    else if ("paid" in e) { out.money = spent(out.money, e.pounds); out.ledger = out.ledger.filter((x) => !(x.who === e.paid && x.kind === "he-owes")); }
     else if ("fitting" in e) { if (!out.fittings.includes(e.fitting)) out.fittings.push(e.fitting); }
     else if ("ledger" in e) out.ledger.push({ ...e.ledger, when });
     else if ("service" in e) out.service = { ...out.service, ...e.service };

@@ -46,6 +46,10 @@ function lastSeen(c: Career, how: "castle" | "ship" | "again"): Effect[] {
   }));
 }
 
+/** What came of Renouf's asking for his money at the council (books/council.ts, T219): whether this was said to him, and whether he is owed it. */
+const dealt = (c: Career, act: string) => c.log.events.some((e) => e.kind === "said" && e.facts?.act === act);
+const owedRenouf = (c: Career) => c.ledger.some((e) => e.who === "renouf" && e.kind === "he-owes");
+
 /** Each passenger's goodbye, by his regard and by the week (Decided here 16). */
 function farewells(c: Career): string[] {
   const w = weekDone(c), sv = c.service ?? {}, ship = c.ship.name, out: string[] = [];
@@ -77,7 +81,9 @@ function farewells(c: Career): string[] {
       : corlay >= 1 ? `Mademoiselle Corlay asks after the men who pulled the boat that took her off, by name where she knows them, and says it was well handled.`
       : `Mademoiselle Corlay says the boat was well handled, which from her is a good deal.`);
   }
-  if (acquaintance(c, "renouf")) out.push(`Renouf wants his money, and a glass, and to know whether the ${ship} will want him again.`);
+  if (acquaintance(c, "renouf")) out.push(owedRenouf(c) ? `Renouf is waiting at the cabin door before the anchor is down, for the twenty guineas that you promised him in this road. You count them out to him, and he says that you may have him again whenever you like.`
+    : dealt(c, "pays") ? `Renouf wants a glass, and to know whether the ${ship} will want him again. He says nothing about the twenty guineas that you gave him, and is going up to the castle for the King's forty.`
+    : `Renouf wants his money, and a glass, and to know whether the ${ship} will want him again.`);
   return out;
 }
 
@@ -93,7 +99,7 @@ function dauvergneHears(c: Career): string {
 /** Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears the week (Decided here 15 to 17). */
 export function serviceClose(c: Career): SceneScript {
   const ship = c.ship.name, first = personIn(c, "first-lieutenant")?.short ?? "your first lieutenant";
-  const d = regardOf(c, "dauvergne");
+  const d = regardOf(c, "dauvergne"), renouf: Effect[] = owedRenouf(c) ? [{ paid: "renouf", pounds: 21 }] : [];
   const w = weekDone(c);
   const hard = [w.nights.length ? `the ${w.rock ? "rock" : "ground"} she lay on` : "", w.killed || w.officers.length ? "the men lost" : ""].filter(Boolean);
   return {
@@ -106,13 +112,13 @@ export function serviceClose(c: Career): SceneScript {
         choices: [
           { label: "Go up to the castle with them yourself.",
             reply: paragraphs(`You climb to Mont Orgueil with the count on your arm and Mademoiselle Corlay a step behind, carrying her own bag, as she would.`),
-            effects: [{ regard: "kerhallec", by: 1 }, { regard: "corlay", by: 1 }, ...lastSeen(c, "castle")] },
+            effects: [{ regard: "kerhallec", by: 1 }, { regard: "corlay", by: 1 }, ...lastSeen(c, "castle"), ...renouf] },
           { label: "See them over the side, and stay with your ship.",
             reply: paragraphs(`You see them into the boat and go below. ${first} has the ship cleaned and the people fed before the castle sends for you, and says nothing, which is his way of saying a good deal.`),
-            effects: [{ regard: "first-lieutenant", by: 1 }, ...lastSeen(c, "ship")] },
+            effects: [{ regard: "first-lieutenant", by: 1 }, ...lastSeen(c, "ship"), ...renouf] },
           { label: "Ask Mademoiselle Corlay whether she will cross again.",
             reply: paragraphs(`"If I am asked," she says. "And if it is the ${ship}." She goes down into the boat without help.`),
-            effects: [{ regard: "corlay", by: 1 }, { ledger: { who: "corlay", kind: "owes-him", cause: "you carried her over to the Breton coast and brought her off again" } }, ...lastSeen(c, "again")] },
+            effects: [{ regard: "corlay", by: 1 }, { ledger: { who: "corlay", kind: "owes-him", cause: "you carried her over to the Breton coast and brought her off again" } }, ...lastSeen(c, "again"), ...renouf] },
         ] },
       { title: "Mont Orgueil", lines: paragraphs(
           `Captain d'Auvergne receives you in the same room high in the castle, with the same chart on the table and a good many more pencil marks on it.`,

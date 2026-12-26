@@ -42,7 +42,7 @@ export const castle: Book = {
     { words: "With a good word from Sir Edmund", facts: { word: "well" } }, { words: "With one of them let go", facts: { word: "half" } }, { words: "With something to prove", facts: { word: "proving" } },
     { words: "With a name for prizes", facts: { word: "prizes" } }, { words: "Lately a prisoner", facts: { word: "prisoner" } },
   ],
-  counts: { pilot: { from: 0, most: 1 }, settled: { from: 0, least: 0, most: 1 }, taken: { from: 0, most: 1 }, sixth: { from: 0, most: 1 }, gold: { from: 0, most: 1 }, who: { from: 0, most: 1 }, over: { from: 0, most: 1 }, asked: { from: 0, most: 1 }, thought: { from: 0, least: -3, most: 3 } },
+  counts: { pilot: { from: 0, most: 1 }, settled: { from: 0, least: 0, most: 1 }, taken: { from: 0, most: 1 }, sixth: { from: 0, most: 1 }, gold: { from: 0, most: 1 }, who: { from: 0, most: 1 }, over: { from: 0, most: 1 }, asked: { from: 0, most: 1 }, thought: { from: 0, least: -3, most: 3 }, fee: { from: 0, most: 1 } },
   first: "room",
   moments: {
     room: {
@@ -127,7 +127,7 @@ export const castle: Book = {
     },
     renouf: {
       shows: "weighing", lines: RENOUF,
-      says: [{ act: "takes", words: "I shall be very glad of him, sir." }, { act: "declines", words: "Then I thank you, sir, but I had rather trust to my own master and the lead." }],
+      says: [{ act: "takes", words: "I shall be very glad of him, sir." }, { act: "asksFee", words: "What is he paid, sir?", when: none("fee") }, { act: "declines", words: "Then I thank you, sir, but I had rather trust to my own master and the lead." }],
       own: {
         matter: `${MATTER} Captain {captain} asked for a pilot, and is offered a smuggler named Renouf.`, means: OF_RENOUF("takes", "declines"),
         unsure: [{ words: `"Is that to say that you will have him, or that you will not?" says Captain d'Auvergne.`, shows: "weighing" }], beside: [{ words: `"By all means," he says; "but I must send down to him before he has dined. Will you have him?"`, shows: "plain" }],
@@ -137,7 +137,7 @@ export const castle: Book = {
     unasked: {
       shows: "cool",
       lines: [{ words: `He does not get up. "You have not asked me for a pilot," he says. "There are more rocks in that bay than there are upon this paper, and your master has never been in it. I had supposed that it would be the first thing you asked."`, shows: "dauvergne-cool" }, ...RENOUF],
-      says: [{ act: "takesLate", words: "I ought to have asked, sir. I shall be glad of him." }, { act: "declinesLate", words: "I had thought of it, sir. My master will take her in by the lead." }],
+      says: [{ act: "takesLate", words: "I ought to have asked, sir. I shall be glad of him." }, { act: "asksFee", words: "What is he paid, sir?", when: none("fee") }, { act: "declinesLate", words: "I had thought of it, sir. My master will take her in by the lead." }],
       own: {
         matter: `${MATTER} Captain {captain} did not ask for a pilot, is reproached with it, and is offered a smuggler named Renouf.`, means: OF_RENOUF("takesLate", "declinesLate"),
         unsure: [{ words: `"I asked you nothing very difficult," says Captain d'Auvergne. "Will you have him?"`, shows: "cool" }], beside: [{ words: `"No doubt," he says. "I was speaking of a pilot."`, shows: "cool" }],
@@ -169,7 +169,7 @@ export const castle: Book = {
     asksReturn: { stays: true, answers: [{ words: `"Ah," says Captain d'Auvergne, and glances at Sir Edmund's letter. "I had wondered when we should come to that. I have nothing here to give to anybody."`, shows: "cool", when: word("prizes") }, { words: `"I can give you nothing that you could show to anybody," he says. "But Sir Edmund asks me what I think of the officers whom he sends me, and I tell him. Bring me my four people back, and I shall have something to tell."`, shows: "plain" }], again: { words: `"When you come back," says Captain d'Auvergne.`, shows: "cool" } },
     asksPay: { stays: true, answers: [{ words: `"There is money for the pilots," he says, "and for anybody upon that coast who has to be paid to look the other way. There is none for captains. The King supposes that you have had yours."`, shows: "weighing" }], again: { words: `"No," he says; "but I admire you for asking twice."`, shows: "weighing" } },
     asksTrust: { stays: true, answers: [{ words: `"With a cargo, entirely," he says. "With a secret, until he has dined. He does not know yet where he is going, and you will not tell him until he is aboard of you, and then you will not let him out of the ship."`, shows: "weighing" }], again: { words: `"I have trusted him for three years," says Captain d'Auvergne, "and I have never once told him so. Will you have him?"`, shows: "plain" } },
-    asksFee: { stays: true, answers: [{ words: `"The King pays him, by me," he says, "forty guineas, when he comes back. He will tell you some other story about it, I expect, as soon as I am not by."`, shows: "plain" }], again: { words: `"Forty guineas, and they are not yours," says Captain d'Auvergne. "Will you have him?"`, shows: "plain" } },
+    asksFee: { stays: true, changes: [{ count: "fee", by: 1 }], answers: [{ words: `"The King pays him, by me," he says, "forty guineas, when he comes back. He will tell you some other story about it, I expect, as soon as I am not by."`, shows: "plain" }], again: { words: `"Forty guineas, and they are not yours," says Captain d'Auvergne. "Will you have him?"`, shows: "plain" } },
     refuses: { stays: true, answers: [{ words: `He lets that lie upon the table for some time. "You may say so to Sir Edmund," he says, "who sent you, and your boat is at the stairs. But there are four people under this roof who have packed their bags, and yours is the only ship. I shall suppose that you asked me whether it was dangerous. It is."`, shows: "cool" }], again: { words: `"I heard you," says Captain d'Auvergne. "I am waiting to hear something else."`, shows: "cool" }, changes: [{ count: "thought", by: -1 }], effects: [regard(-1)] },
     insults: { stays: true, answers: [{ words: `He looks at you until you can hear the fire. "I shall suppose that I did not catch that," he says, "for I have nobody else to send."`, shows: "cool" }], again: { words: `"I am a little deaf on that side, Captain {captain}," he says, "but I can still write to Sir Edmund."`, shows: "cool" }, changes: [{ count: "thought", by: -2 }], effects: [regard(-2)] },
     done: { answers: [{ words: `"Very good," he says, and folds up Sir Edmund's letter.` }], changes: [{ count: "over", by: 1 }] },

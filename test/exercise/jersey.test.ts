@@ -96,6 +96,41 @@ describe("mission 2's opening scenes (T84, T219)", () => {
     expect(evening.service).toEqual({ pilot: "master", hour: "flood" }); expect(serviceHour(evening)).toBe("flood"); expect(acquaintance(evening, "renouf")).toBeFalsy();
   });
 
+  it("wherever they are berthed somebody is the better pleased and somebody the worse (T219)", () => {
+    const with_ = (berth: string) => { const { c } = playBook(after("gazetted"), "passengers", [berth, "goodnight", "putsOff", "tellsSome"]); return ["kerhallec", "armand", "corlay"].map((id) => regardOf(c, id)); };
+    expect(with_("cabin")).toEqual([1, 0, -1]); expect(with_("gunroom")).toEqual([0, 1, 0]); expect(with_("tier")).toEqual([-1, 0, 1]);
+  });
+
+  it("a reproach of Sir Edmund's may be owned to or excused, and he thinks the better or the worse of the captain for it (T219)", () => {
+    const as = (o: Outcome, act: string) => regardOf(playBook(after(o), "castle", [act, "asksPilot", "takes", "done"]).c, "dauvergne");
+    expect([as("driven-off", "owns"), as("driven-off", "ready"), as("driven-off", "excuses")]).toEqual([2, 1, 0]);
+    expect(sayingsOf(beginIn(BOOKS.castle!, after("gazetted"))).map((s) => s.act)).toEqual(["ready", "discreet"]);
+  });
+
+  it("what Mademoiselle Corlay says at supper may be passed on to the first lieutenant, and he acts on it before they sail (T219)", () => {
+    const from = { ...after("gazetted"), service: { pilot: "master" as const } }, heard = playBook(from, "passengers", ["cabin", "asksCorlay", "goodnight", "refers", "passesOn"]).c, deaf = playBook(from, "passengers", ["cabin", "goodnight", "refers", "passesOn"]).c;
+    expect(heard.service!.told).toBe("some"); expect(playBook(heard, "council", []).told).toMatch(/She held up her hand twice/); expect(playBook(deaf, "council", []).told).not.toMatch(/held up her hand/);
+    expect(playBook(playBook(from, "passengers", ["cabin", "goodnight", "refers", "tellsNone"]).c, "council", []).told).toMatch(/for the second time, whether there is any boat/);
+  });
+
+  it("Renouf asks for his money beforehand; the captain who asked what he was paid is not taken in, and the others pay for it in money or his good opinion (T219)", () => {
+    const from = after("gazetted"), knows = playBook(from, "castle", ["asksPilot", "asksFee", "takes", "done"]).c, not = playBook(from, "castle", ["asksPilot", "takes", "done"]).c;
+    const end = (c: Career, act: string) => { const x = playBook(c, "council", ["shares", act, "evening"]).c; return { regard: regardOf(x, "renouf"), spent: from.money.private + from.money.paid - from.money.debt - (x.money.private + x.money.paid - x.money.debt), owes: x.ledger.some((e) => e.who === "renouf") }; };
+    expect(end(knows, "kings")).toEqual({ regard: 1, spent: 0, owes: false }); expect(end(not, "kings")).toEqual({ regard: -1, spent: 0, owes: false });
+    expect(end(not, "pays")).toEqual({ regard: 1, spent: 21, owes: false }); expect(end(not, "owes")).toEqual({ regard: 0, spent: 0, owes: true });
+    expect(playBook({ ...from, service: { pilot: "master" } }, "council", []).told).not.toMatch(/twenty guineas/);
+  });
+
+  it("of the tide's stream along that shore, which is in no book, only the pilot can tell him (T224)", () => {
+    const at = (pilot: "smuggler" | "master") => playBook({ ...after("gazetted"), service: { pilot } }, "council", []).told;
+    expect(at("smuggler")).toMatch(/to the eastward until seven or so and to the westward after/); expect(at("master")).not.toMatch(/eastward/);
+  });
+
+  it("the hour is the master's or the pilot's, and cannot please both (T219)", () => {
+    const from = { ...after("gazetted"), service: { pilot: "smuggler" as const } }, of = (act: string) => { const { c } = playBook(from, "council", ["shares", "owes", act]); return [c.people.find((p) => p.role === "master")!.regard - from.people.find((p) => p.role === "master")!.regard, regardOf(c, "renouf")]; };
+    expect(of("evening")).toEqual([1, 0]); expect(of("night")).toEqual([-1, 1]);
+  });
+
   it("a career that was at Jersey before a pilot could be asked for is offered one at the council", () => {
     const { c, told } = playBook(after("gazetted"), "council", ["ships"]);
     expect(told).toMatch(/He is yours for the voyage, if you want him/); expect(c.service!.pilot).toBe("smuggler"); expect(told).toMatch(/a quarter of a mile of wet sand/);
