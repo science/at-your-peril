@@ -23,6 +23,13 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+### Asking the pilot (T219, 2026-12-25)
+
+A verb `ask_pilot`: `{ kind: "ask", about: "pilot" }`: "Ask the pilot, Jean Renouf, what he says: where he thinks the ship is, how
+the tide sets here, what ground to look out for: 'what does the pilot say?', 'what does Renouf think?', 'where does the pilot put
+us?'." The lexicon reads the plain forms. Lines for its half of the fixture (group `ask-pilot`): "does our smuggler know where we
+are", "have a word with Renouf about these rocks", "is the Jerseyman happy with where we are".
+
 ### T223, orders at anchor (2026-12-25)
 
 No new kind of intent, but Jev should be taught:

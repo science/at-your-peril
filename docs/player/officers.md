@@ -97,6 +97,11 @@ begins with the post alone.
   - too much way on the ship for a boat you recall: over two knots she will not come alongside,
     and he offers to heave to; while she stands by for it, he asks again after three minutes (see
     [The ship's boats](boats.md)).
+- **The pilot,** if there is one aboard (mission 2 of the career, asked for at Jersey): shoal water ahead, the ship setting
+  down on the land, and the tide about to leave her, which are the master's to say when there is none. The master does not say
+  them too. Of his own he speaks of ground he knows as she comes near it, of the tide setting her off the course you steer, and
+  of the tide about to turn. He says each once, and calls you "Captain". The lead, the reckoning and the anchors are still the
+  master's. See [The pilot](landing.md#the-pilot).
 - **The first lieutenant** (the captain's second in command): your aims. Whether she is making
   ground toward the mark, and whether she will finish inside the time allowed. With a vessel to
   board and the ship not at quarters, whether to beat to quarters; at quarters with nothing left

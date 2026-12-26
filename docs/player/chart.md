@@ -65,6 +65,10 @@ she knew it.
   had it on deck is a dashed pencil arrow flying in from the point it blew from, and under the rose
   "Wind NE, 14 kn, force 4" and "as last seen on deck, 09:40". The cabin cannot see the wind, so it
   does not change until you have been on deck and come down again.
+- **The pilot's notes,** if you took one at Jersey: rocks, a ledge, the edge of the ground that dries and the clear water
+  in, each with a word or two in his own upright hand. A printed rock he says is not there is struck out. They are what he
+  remembers, laid down to the nearest 25 metres or so. The print is as it was. `chart` reads them out. See
+  [The pilot](landing.md#the-pilot).
 - **Her positions** are a small circle where she was fixed by cross bearings, and a cross where
   she was only reckoned; her track joins them. Her track and positions are in red ink, so they
   stand apart from the vessels and bearings in grey pencil. A fix that puts her more than a cable

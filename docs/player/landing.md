@@ -149,7 +149,7 @@ A way to play it:
    on a dark night only close in, about a kilometre off, "a dark shore against the sky".
    **The tide runs along this shore:** to the east while it rises, to the west while it falls, strongest half way
    between, hardly at all in the cove itself. At the landing it runs up to a knot and a half, at the pickup about half that. No
-   sailing directions tell of it, so the master does not know it when the night begins, and his reckoning is out by whatever
+   sailing directions tell of it, so without a [pilot](#the-pilot) the master does not know it when the night begins, and his reckoning is out by whatever
    it has carried you. He finds it once he has something that stands still to judge by: the land in sight, a light on the shore,
    the lead on the bottom while she lies still, or her own anchor. Then he says so ("There's a stream setting us to the
    eastward, sir, about a knot and a half"), allows for it, and says when it has turned. `how is the tide setting?` has what he knows.
@@ -198,6 +198,29 @@ These are all understood, among others:
 - **To be gone:** `take us home`.
 
 If the ship shows lights within sight of the shore after dark, the first lieutenant asks: "Shall I darken ship?"
+
+### The pilot
+
+In the career you may ask for a pilot at Jersey, before the first night. If you did, Jean Renouf, who runs goods into that
+coast, is aboard for the landing, the week and the pickup. The ship is still yours and the master still navigates her; the
+pilot advises. Without him the master finds out in time most of what he knows, and the whole service can be done.
+
+- **The tide.** He knows how it runs along that shore, so the master allows for it from the start. He has it by memory: the
+  rate may be out by a seventh or so, and the turn by a quarter of an hour.
+- **The marks.** By day he knows the two points from four miles off (the master needs to be within two), and one of them is
+  enough for him to say where she is, if less exactly. In the dark he can tell a point against the sky, but only within
+  about half a mile. Lying a mile or two off at night, he has nothing to go by but the tide.
+- **The chart.** Within a few minutes of coming on deck he tells you that he has pencilled it: the ledge off the west point, which runs farther
+  out than it is printed; the rock under the eastern cliffs, which covers at half tide; how far the beach dries; and the
+  clear water up the middle. The master then steers by the pencil as well as the print. See [The chart in pencil](chart.md#the-chart-in-pencil).
+
+So the circle about her on the chart is smaller with him aboard. It is still a circle.
+
+He speaks when there is something to say, and once for each thing: shoal water ahead, or the land under her lee, and what he
+would do about it; ground of his that she is coming near; the tide setting her off the course you steer, and the course to
+steer instead; the tide about to turn against you, or the top of the tide near and how much sand there will be to cross in
+three hours. `what does the pilot say?` (or `what does Renouf say?`) asks him where she is, how the tide sets and till when,
+and what ground to look out for. `help pilot` has the same in short.
 
 ### The pickup
 

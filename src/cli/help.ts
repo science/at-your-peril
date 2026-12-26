@@ -1407,6 +1407,44 @@ ${more("landing.md")}`,
     examples: { orders: ["come back tomorrow", "where is the cove?", "where away is the land?", "take a departure: the cove bears south, two miles", "where is the west point?"] },
   },
   {
+    id: "pilot", title: "The pilot", aliases: ["renouf", "jean renouf", "pilotage"],
+    summary: "Jean Renouf of Jersey, if you asked for a pilot: what he knows, and what he will tell you",
+    guide: "landing.md",
+    body: `THE PILOT
+
+In the career the captain may ask for a pilot at Jersey before mission 2. If he did, Jean Renouf, who
+has run brandy into that bay for twenty years, is aboard for the whole of it. The ship is still
+yours, and the master still has her navigation. The pilot advises.
+
+  what does the pilot say?      (or what does Renouf say?): how the cove bears and how sure he is of
+                                it, how the tide sets and till when, and the ground to look out for
+  how is the tide setting?      the master on high and low water, then the pilot on how it runs
+
+What he is worth:
+- The tide along that shore. It is in no book. He knows it, so the master allows for it from the start
+  and need not first find it out. His memory is a little out, in the rate and in the hour it turns.
+- The marks. By day he knows the points from four miles off, where the master needs to be within two.
+  In the dark he can tell a point against the sky, but only within about half a mile of it: lying a
+  mile or two off at night he has no more to go by than you have.
+- The chart. He pencils on it what the old French chart has wrong or leaves out: the ledge off the
+  west point, a rock that covers at half tide, how far the beach dries, the clear water in. On the
+  chart below it is in his own upright hand, and "chart" reads it out. The print stays as it was.
+
+The circle about her on the chart is the smaller for all this.
+
+He speaks without being asked, once for each matter:
+  shoal water ahead, or the land under her lee       in the master's place, and what he would do
+  ground of his that she is closing                  long before it is a danger
+  the tide setting her off the course you steer      and the course to steer instead
+  the tide about to turn against you                 or the top of the tide near, and the sand to come
+  she will not lie here hove to                      or she is gaining nothing against the tide
+
+With no pilot the master finds the tide for himself in time, and everything can be done without one.
+Trust the lead, the land and their light, as you would have to anyhow.
+${more("landing.md")}`,
+    examples: { orders: ["what does the pilot say?", "what does Renouf say?", "ask the pilot", "how is the tide setting?"] },
+  },
+  {
     id: "service", title: "A night's service on the coast, in plain words", aliases: ["mission", "task", "pickup", "plain words", "lost"],
     summary: "the landing and the pickup in plain words: what to ask, and what to say",
     guide: "landing.md",
