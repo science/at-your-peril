@@ -68,7 +68,8 @@ The better way is to put the boat in, stand out with the lights showing for half
 Played by hand (seed 44) it worked: she followed the lights for three miles and more to the northward while the boat landed all four unmolested. What still goes wrong is the pickup. The boat's lantern and the ship's
 answer to it bring the lugger back.
 
-As a fixed plan it is still not a good one: see the figures. A person who watches her does better than the script.
+As a fixed plan it depends on where the boat is put in. From the middle berth it lands them unseen on 4 nights of 24, for the ship is mostly found on her way in or out. From the outer berth it is 10, with 5 more landed and the coast roused, and the captain has
+18 or 19 decisions to make in five hours. It is the best of the plans that do anything. It is still not as safe as lying at the outer berth and doing nothing (16).
 
 ## What is left when it goes wrong
 
@@ -96,16 +97,16 @@ her berth, and "after" is one that has to reach it.
 - **Stands off:** before 5 (3; 8). After 5 (15; 1).
 - **Draws her off, the old way:** before 0 (9; 14). After 1 (13; 4).
 - **Leads her off, the better way, middle berth:** new. 4 (15; 1).
-- **Leads her off, from the outer berth:** new. @LEAD@
+- **Leads her off, from the outer berth:** new. 10 (7; 2), and landed with the coast roused on 5 more.
 - **Warns the boat and brazens it out:** before 7 (13; 2). After 7 (14; 2).
 - **Waits and brazens it out:** before 7 (10; 5). After 5 (16; 3).
 - **Reads the night** (inner under cloud with the wind off the land, otherwise outer): new. 11 (8; 3).
-- **Comes in again at two,** middle berth, the boat warned: new. @AGAIN@
-- **Gives her the road** when told she will pass close on the way in, the boat warned: new. Middle @ROADM@. Inner @ROADI@.
+- **Comes in again at two,** middle berth, the boat warned: new. 6 (12; 4), against 3 without it.
+- **Gives her the road** when told she will pass close on the way in, the boat warned: new. Middle 3 (19; 0). Inner 4 (18; 0).
 
 The rest of the 24 landed with the coast roused, or landed without getting the boat back.
 
-**How busy the captain is.** Before, something asked for a decision 4 to 7 times in a night of one to two hours. Now it is 8 to 11 times in two to four hours. The longest quiet was about 20 minutes on the average. It is now
+**How busy the captain is.** Before, something asked for a decision 4 to 7 times in a night of one to two hours. Now it is 8 to 11 times in two to four hours, and 18 or 19 for leading her off from the outer berth. The longest quiet was about 20 minutes on the average. It is now
 about 25 from the middle and inner berths and 36 from the outer, and 89 at the worst.
 
 ## Four nights played by hand
