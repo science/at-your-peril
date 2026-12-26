@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-26 (a raid left to chance, settled and seen; `the-council.md`, "The raid left to chance")
+
+- **Every battery but Erquy's is settled and seen as the cutting-out is** (the coordinator, on this session's question). Erquy stays the captain's choice, played or left to chance.
+- **A raid turns on getting off, and not only on getting in** (decided here): the landing, the hour and the tide, who stays with the boats, and what is done to the guns. The odds are estimates with their reasons beside them, and a raid by the best plan now destroys a battery a little less often than before (54 in 100
+  against 60), because the soldiers may come while the powder is laid.
+- **Spiked guns count as a raid made, and not as a battery down** (decided here): Erquy's fired again the same night.
+- **A captain is credited for not landing in heavy weather whether he plays the raid or not** (the user's rule, T233, carried over).
+
 ## 2026-12-26 (a vessel cut out by night, settled and seen; `the-council.md`, "The cutting-out")
 
 - **Left to chance, and said to be, outside the story; but how it is done is the captain's** (from the user's words on raids, T233). Four things are settled, each for a reason that an officer gives, and each has a price.

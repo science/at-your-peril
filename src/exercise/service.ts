@@ -198,6 +198,10 @@ function heldBack(c: Career, week: Week, r: RaidPlayed | null, words: string): C
   const done = r && (r.ended !== "left" || r.state === "destroyed" || r.state === "spiked" || r.killed || r.missing || r.wounded);
   if (done || force < NO_LANDING_FORCE) return c;
   c.service = { ...c.service, evening: `${words} No boat could have landed on that beach today, and the people know that you kept them off it.` };
+  return credited(c, force);
+}
+/** The first lieutenant and the people think the better of him for it, once in the week. */
+function credited(c: Career, force: number): Career {
   if (c.treatment?.some((x) => x.cause === KEPT_OFF)) return c;
   const id = happened(c, { when: SERVICE, kind: "raid-held-back", facts: { force } });
   moveRegard(c, "first-lieutenant", 1, id, "saw");
@@ -236,7 +240,9 @@ export function weekKept(c: Career, week: Week): Career {
   // An officer lost in the boats, cutting a vessel out, is gone from her people as one is who was lost in a raid.
   const gone = (week.officers ?? []).filter((o) => o.fate !== "wounded").flatMap((o) => { const p = out.people.find((x) => x.role === o.role && !x.fate); if (!p) return []; p.fate = o.fate as "killed" | "taken"; return [o.role]; });
   if (gone.length) happened(out, { when: SERVICE, kind: "men-lost-ashore", who: gone, facts: { marines: 0, seamen: 0 } });
-  return { ...out, service: { ...c.service, week: structuredClone(week) } };
+  // A raid left to chance and given up for the sea on the beach is as much to his credit as one that he had in hand (T233).
+  const l = week.log.at(-1), force = l ? week.weather[l.day - 1]!.force : 0, kept = l?.choice.kind === "raid" && l.how === "reported" && l.outcome === "withdrawn" && !l.raid && force >= NO_LANDING_FORCE ? credited(out, force) : out;
+  return { ...kept, service: { ...c.service, week: structuredClone(week) } };
 }
 
 /** The six days done: the pickup night is next (J5). */

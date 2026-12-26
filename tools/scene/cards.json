@@ -1,5 +1,5 @@
 {
- "_": "The pictures of mission 2's opening (T219, docs/design/the-jersey-scenes.md): stand-in cards are drawn from this by cards.py until each is painted, and the host paints from it. No picture shows a hand (the user, 2026-12-24). The right-hand third of every picture is quiet, for the words lie over it. The pictures named breakfast-... are the officers' council's (T227, docs/design/the-council.md, \"For the host\"), in the same way. Those named cutting-... are the night when the boats go in for a vessel (T227, src/exercise/cutting-words.ts).",
+ "_": "The pictures of mission 2's opening (T219, docs/design/the-jersey-scenes.md): stand-in cards are drawn from this by cards.py until each is painted, and the host paints from it. No picture shows a hand (the user, 2026-12-24). The right-hand third of every picture is quiet, for the words lie over it. The pictures named breakfast-... are the officers' council's (T227, docs/design/the-council.md, \"For the host\"), in the same way. Those named cutting-... are the night when the boats go in for a vessel (T227, src/exercise/cutting-words.ts). Those named battery-... are the night of a raid that is left to chance (T227, src/exercise/storming-words.ts).",
  "people": {
   "dauvergne": "Captain Philippe d'Auvergne, Prince de Bouillon, 42, a Jerseyman. A long clever face, clean shaven, dark brows, brown hair going grey and tied behind, lightly powdered; a good listener's stillness. A post captain's undress coat of 1796, plain dark blue with blue lapels and gilt buttons, a gold epaulette on each shoulder, white waistcoat, black stock. Civil, exact, tired about the eyes. He was a living man: an engraved portrait may be looked at for his likeness, and is not to be copied.",
   "count": "The Comte de Kerhallec, 68, a Breton landowner. White hair, his own, thin and tied; a big beaked nose and a high colour gone sallow with five years' poverty; heavy eyelids, humour in the mouth. A brown broadcloth coat cut for a stouter man, its velvet collar rubbed; a plain white neckcloth. No powder, no orders, nothing French to be seen on him.",
@@ -505,6 +505,76 @@
    "place": "nightdeck",
    "who": [],
    "seen": "The ship's side at the gangway by one shaded lantern held low: the tops of the side ropes, wet planking, and below in the dark the shapes of men sitting close in a boat, their faces turned up, too dim to be known. One man's hat and shoulders just coming level with the deck.",
+   "size": "3840x2160"
+  },
+  "battery-chart": {
+   "title": "The two landing places",
+   "place": "cabin",
+   "who": [],
+   "seen": "From above and to one side: the chart of the bay by the last grey daylight from the stern windows, one stretch of rocky shore large in the middle of it with a small fort marked, an inkwell standing on a corner that wants to roll up, a sheet of paper beside it with a long column of names and a line ruled across it. Nobody is seen.",
+   "size": "3840x2160"
+  },
+  "battery-table": {
+   "title": "The gunner's bag",
+   "place": "cabin",
+   "who": [],
+   "seen": "Close, by lamplight on the green cloth of the cabin table: a canvas bag emptied out, two hammers, a dozen steel spikes as long as a finger, a coil of slow match. The chart is rolled up behind them. Nobody is seen.",
+   "size": "3840x2160"
+  },
+  "battery-away": {
+   "title": "Down into the boats",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "From the deck by night, looking along the ship's side away from the land: men in dark jackets going one at a time over the rail and down into boats, seen from behind, each with a strip of white canvas round the left arm. The white strips are the brightest thing in the picture.",
+   "size": "3840x2160"
+  },
+  "battery-lantern": {
+   "title": "Two lanterns on the wall",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "The dark shore a mile off: a low stone battery on a headland, hardly to be told from the rock, and on the wall of it two small lanterns, one above the other. Behind it the land is quite black. Their light does not reach the water.",
+   "size": "3840x2160"
+  },
+  "battery-road": {
+   "title": "Lights on the lane",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "The same shore and the same two lanterns on the wall, small. To the left of them and inland, five or six other lights, very small and yellow, one behind another, following the line of a lane that cannot be seen.",
+   "size": "3840x2160"
+  },
+  "battery-muskets": {
+   "title": "Firing at the battery",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "The battery on its headland a mile off, lit from behind by musketry, the wall black against its own smoke, and on the top of it the figures of men, no larger than pins.",
+   "size": "3840x2160"
+  },
+  "battery-dark": {
+   "title": "Nothing to be seen",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "The headland a mile off by starlight, one long black shape with the low line of a wall at the top of it, no light anywhere. The sea in front of it is a little paler than the land. In the near corner the ship's rail, and a night-glass lying on it.",
+   "size": "3840x2160"
+  },
+  "battery-fire": {
+   "title": "The magazine",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "The headland a mile off at the moment when the magazine goes: a red and yellow light standing up behind the broken line of the wall, stones in the air, the underside of the smoke lit, the sea red for half a mile, and two boats on it, black and very small.",
+   "size": "3840x2160"
+  },
+  "battery-beach": {
+   "title": "Down to the water",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "A narrow beach under a dark slope, half a mile off: small flashes of muskets at the foot of the slope, and at the edge of the water two boats putting off with men still climbing over their sides, all small, and no face to be made out.",
+   "size": "3840x2160"
+  },
+  "battery-back": {
+   "title": "The report",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "The ship's gangway from inside, by a lantern on the deck: wet boot-marks and sand on the planking, a canvas bag dropped in the middle of it with a hammer half out, and beyond the rail the heads and shoulders of men waiting below in a boat, each with the white strip on his arm. Nobody is near enough to be known.",
    "size": "3840x2160"
   }
  }

@@ -41,15 +41,16 @@ const FULL_AND_CHANGE = 17.8, LATER = 0.66, TIDE = 12.42;
 /** High water in the evening of a day of the week, by the clock. */
 export const highWater = (ms: number): number => FULL_AND_CHANGE + LATER * (moonPhase(ms).age % 14.77);
 
-function waterAt(high: number, t: number, dries: boolean): Water {
+/** What the tide is doing at an hour. `afloat`: how near high water a boat or a vessel floats there, in hours; null, where there is always water. */
+export function waterAt(high: number, t: number, afloat: number | null): Water {
   const since = ((t - high) % TIDE + TIDE) % TIDE, off = Math.min(since, TIDE - since);
-  if (dries && off > AFLOAT) return "aground";
+  if (afloat !== null && off > afloat) return "aground";
   return off < 0.6 || Math.abs(since - TIDE / 2) < 0.6 ? "slack" : since < TIDE / 2 ? "ebb" : "flood";
 }
 
 /** What is so on the night. `roused`: how far the coast is above its ordinary watch, 0 to 1, and `armed` the craft that keep it, neither of which the captain is told; `strength`: what is left of her company, as a share; `battery`: whether the guns over the place still stand. */
 export function nightOf(o: { kind: Night["kind"]; harbour: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number; battery: boolean }, rng: Rng): Night {
-  const eve = dayEpoch(o.day, o.first) + 12 * 3_600_000, high = highWater(eve), dries = DRIES.includes(o.harbour), at = place(o.harbour);
+  const eve = dayEpoch(o.day, o.first) + 12 * 3_600_000, high = highWater(eve), dries = DRIES.includes(o.harbour) ? AFLOAT : null, at = place(o.harbour);
   let moon: number | null = null;
   if (moonPhase(eve).fraction > 0.1) for (let t = 18; t < 31; t += 0.25) if (skyPlace("moon", eve + (t - 20) * 3_600_000, at).altitude > 0) moon = t;
   const die = (_what: string) => 1 + Math.floor(rng.next() * 100), times = (n: number, what: string) => Array.from({ length: n }, () => die(what));
@@ -79,7 +80,7 @@ export interface Came { went: Went; seen: boolean; wounded: number; killed: numb
 
 const DANGER: Readonly<Record<Went, number>> = { quiet: 12, fight: 50, found: 45, thrown: 62, aground: 35, off: 22, called: 0 };
 /** What it costs, by how much was fired at them, in a hundred: each die that falls under it a man. */
-export function costOf(n: Night, danger: number): Pick<Came, "wounded" | "killed" | "leader"> {
+export function costOf(n: { dice: Pick<Night["dice"], "wounds" | "deaths" | "leader"> }, danger: number): Pick<Came, "wounded" | "killed" | "leader"> {
   const wounds = n.dice.wounds.filter((d) => d < danger).length, killed = n.dice.deaths.filter((d) => d < danger / 4).length, leader = n.dice.leader < danger / 20 ? "killed" : n.dice.leader < danger / 5 ? "wounded" : undefined;
   return { wounded: wounds + (leader === "wounded" ? 1 : 0), killed: killed + (leader === "killed" ? 1 : 0), ...(leader ? { leader } : {}) };
 }

@@ -3025,8 +3025,8 @@ Plan and the user's answers: `the-council.md`.
 - **Built:** C1 (the chart, the choice by place); C2, C3 and C5 (what each man knows, the council at breakfast in the terminal and on the page, the plan for the week, how each man takes it), 2026-12-25; C4 as twenty cards; the captain's own words at the decision, read by Jev; its storyboard (`docs/review/storyboards/breakfast.html`).
 - **Built 2026-12-26, from the diary of a player who knew nothing of the code:** each man of one mind through a breakfast, the second part of a plan only offered, the hours in the evening's report the master's; and a vessel cut out by a plan that the captain settles, seen from the
   deck, with one thing to decide (`the-council.md`, "The cutting-out").
-- **To do:** the pictures painted on the host (`the-council.md`, "For the host: paint them", about $2, and nine of the night with the boats, about $1.20); C6, mission 1's morning.
-- **For the user:** whether a raid that cannot be played (Bréhat's) should be settled and seen as the cutting-out is (recommended: yes; the table and the words are its own, the rest is there).
+- **To do:** the pictures painted on the host (`the-council.md`, "For the host: paint them", about $2, nine of the night with the boats, about $1.20, and ten of a raid, about $1.30); C6, mission 1's morning.
+- **Built 2026-12-26:** a raid that cannot be played (every battery but Erquy's) settled and seen in the same way, on a table and in words of its own (`the-council.md`, "The raid left to chance").
 - **For the user:** whether a morning with nothing in reach should have one more choice, a boat along the shore at dusk to look into a harbour (recommended: yes, after the pictures).
 
 ### T226. "Next" with work in hand, the night's work done, a course given mid-tack, the cutter's marks (the user's playtest, 2026-12-25)

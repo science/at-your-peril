@@ -1354,9 +1354,12 @@ On a day blowing onto the land the master questions standing in: 1 to do it, 2 t
 Any raid asks first, outside the story, how it is to be done:
   1. Play it                by day or by night; in a career, the battery on the Cap d'Erquy only
   2. Leave it to chance     the first lieutenant leads it, the dice decide, told that evening
-Cutting out a vessel can't be played yet: it is left to chance, but how it is done is yours.
-  1. Settle it              who leads, the hour (mind the tide), how far they pull, and what they
-                            do if she is awake; then one thing to decide from the deck that night
+A raid on any other battery, or a vessel cut out, can't be played yet: what comes of it is left to
+chance, but how it is done is yours.
+  1. Settle it              a battery: where they land, the hour (mind the tide), who stays with
+                            the boats, and whether the guns are spiked or burst. A vessel: who
+                            leads, the hour, how far they pull, what they do if she is awake.
+                            Then there is one thing to decide from the deck that night
   2. Leave it to them       the first lieutenant does it in his own way
 In force 6 or more no boat can land, or cut a vessel out: nobody is sent, and nobody is hurt.
 The other days are left to the officers and reported that evening; in a career the blow at anchor

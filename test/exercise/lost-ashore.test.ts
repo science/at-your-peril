@@ -48,6 +48,25 @@ describe("men lost ashore, in the week", () => {
   });
 });
 
+describe("a raid given up for the sea on the beach", () => {
+  const blown = (force: number, battery = "brehat"): Career => {
+    const week = createWeek(3), c = newCareer("Thomas Hale"); week.weather[0] = { from: 260, force };
+    reportDay(week, { kind: "raid", district: battery === "erquy" ? "erquy" : "brehat", battery });
+    return weekKept({ ...c, path: ["a-particular-service"], service: { part: "week", landed: "landed", week } }, week);
+  };
+  const regard = (c: Career) => personIn(c, "first-lieutenant")!.regard, held = (c: Career) => c.log.events.filter((e) => e.kind === "raid-held-back").length;
+  it("is to his credit when it was left to chance, as it is when he had it in hand (T233)", () => {
+    const before = newCareer("Thomas Hale");
+    for (const where of ["brehat", "erquy"]) { const c = blown(6, where); expect(held(c), where).toBe(1); expect(regard(c), where).toBe(regard(before) + 1); expect(c.treatment).toHaveLength((before.treatment ?? []).length + 1); }
+  });
+  it("is so once in the week, and not in weather in which a boat could land", () => {
+    const c = blown(6), week = structuredClone(c.service!.week!); week.weather[1] = { from: 260, force: 7 };
+    reportDay(week, { kind: "raid", district: "brehat", battery: "brehat" });
+    expect(held(weekKept(c, week))).toBe(1);
+    expect(held(blown(4))).toBe(0);
+  });
+});
+
 describe("men lost ashore, in the career", () => {
   function inRaid(lent: boolean): Career {
     const c = newCareer("Thomas Hale");

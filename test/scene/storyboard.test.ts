@@ -28,6 +28,10 @@ describe("the boats, which are made for the night", () => {
     for (const m of ["road", "sand", "corvette"]) { const b = bookNamed("cutting-out", { morning: m })!, sheet = bare(storyboard(b, pics)); expect(sheet).toMatch(/Sir Sidney Smith/); expect(sheet).not.toMatch(/undefined|\[object/); expect([...inOrder(b)].sort()).toEqual(Object.keys(b.moments).sort()); }
     expect(bookNamed("cutting-out", { morning: "sand" })!.title).toBe("The boats at Le L\u00e9gu\u00e9"); expect(Object.keys(bookNamed("cutting-out", { morning: "corvette" })!.moments)).toContain("guarded");
   });
+  it("and so is a battery, each by its name", () => {
+    for (const m of ["brehat", "sands", "castle", "houses"]) { const b = bookNamed("battery", { morning: m })!, sheet = bare(storyboard(b, pics)); expect(sheet).toMatch(m === "castle" ? /drawbridge/ : /fifty to|Fifty to/); expect(sheet).not.toMatch(/undefined|\[object/); expect([...inOrder(b)].sort()).toEqual(Object.keys(b.moments).sort()); }
+    expect(bookNamed("battery", { morning: "castle" })!.title).toBe("The guns of Fort-la-Latte");
+  });
 });
 
 describe("the officers' council, which is made each morning", () => {

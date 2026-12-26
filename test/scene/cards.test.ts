@@ -5,9 +5,10 @@ import { BOOKS } from "../../src/exercise/books/index.ts";
 import { paintingsAt, type Book } from "../../src/exercise/lightbox.ts";
 import { councilOf } from "../../src/exercise/council.ts";
 import { cuttingOut } from "../../src/exercise/cutting-words.ts";
+import { storming } from "../../src/exercise/storming-words.ts";
 import { companyOf } from "../../src/exercise/council-facts.ts";
 import { judged, proposals, settled } from "../../src/exercise/council-plans.ts";
-import { morningChoices, nightFor, reportDay } from "../../src/exercise/week-day.ts";
+import { morningChoices, nightFor, raidNightFor, reportDay } from "../../src/exercise/week-day.ts";
 import { createWeek, weekDays } from "../../src/exercise/week.ts";
 
 interface Cards { people: Record<string, string>; places: Record<string, string>; pictures: Record<string, { title: string; place: string; who: string[]; seen: string; size: string }> }
@@ -24,7 +25,7 @@ function atBreakfast(): string[] {
 /** Every picture that a night with the boats shows (T227), over many nights. */
 function byNight(): string[] {
   const out = new Set<string>();
-  for (let s = 1; s <= 40; s++) { const w = createWeek(s); w.temptations = [{ id: "her", kind: "privateer", district: "saint-quay", harbour: "saint-quay", known: 1, state: "there" }]; for (const p of picturesOf(cuttingOut(nightFor(w, { kind: "take", district: "saint-quay", temptation: "her" }), companyOf(null, w), "tonight").book)) out.add(p); }
+  for (let s = 1; s <= 40; s++) { const w = createWeek(s); w.temptations = [{ id: "her", kind: "privateer", district: "saint-quay", harbour: "saint-quay", known: 1, state: "there" }]; for (const p of picturesOf(cuttingOut(nightFor(w, { kind: "take", district: "saint-quay", temptation: "her" }), companyOf(null, w), "tonight").book)) out.add(p); for (const p of picturesOf(storming(raidNightFor(w, { kind: "raid", district: "brehat", battery: "brehat" }), companyOf(null, w), "tonight").book)) out.add(p); }
   return [...out];
 }
 

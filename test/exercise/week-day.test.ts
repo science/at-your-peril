@@ -4,8 +4,9 @@
  */
 import { describe, expect, it } from "vitest";
 import { createWeek, type Week } from "../../src/exercise/week.ts";
-import { morningChoices, morningReport, NO_LANDING_FORCE, reportDay, weekReport, type Choice } from "../../src/exercise/week-day.ts";
+import { morningChoices, morningReport, NO_LANDING_FORCE, raidNightFor, reportDay, weekReport, type Choice } from "../../src/exercise/week-day.ts";
 import { passageHours } from "../../src/exercise/week-bay.ts";
+import { comesOf, hisRaid } from "../../src/exercise/storming.ts";
 import { REST } from "../../src/exercise/week-attention.ts";
 
 const has = (cs: Choice[], c: Choice) => cs.some((x) => JSON.stringify(x) === JSON.stringify(c));
@@ -90,9 +91,29 @@ describe("a day left to the officers", () => {
     expect(roused.hurt).toBeGreaterThan(quiet.hurt);
   });
 
+  it("a raid on any battery but Erquy's is what the night's table says, by his plan or by the officers' own (T227)", () => {
+    const at: Extract<Choice, { kind: "raid" }> = { kind: "raid", district: "brehat", battery: "brehat" }, went = new Set<string>();
+    for (let seed = 1; seed <= 120; seed++) {
+      const w = createWeek(seed); w.weather[0] = { from: 260, force: 3 }; w.station = "brehat"; delete w.corvette;
+      const n = raidNightFor(w, at), plan = seed % 2 ? hisRaid(n) : { beach: "near", hour: "early", stay: "many", work: "spike", then: "signal" } as const, c = comesOf(n, plan);
+      const r = reportDay(w, at, seed % 2 ? undefined : { raid: n, plan }), l = w.log[0]!;
+      went.add(`${c.went} ${c.state}`);
+      expect(l.raid, `${seed}`).toEqual({ went: c.went, plan, ...(seed % 2 ? {} : { settled: true }) });
+      expect(r.outcome).toBe(c.state === "destroyed" ? "destroyed" : c.state === "spiked" ? "spiked" : c.went === "beaten" ? "beaten-off" : "withdrawn");
+      expect(w.targets.brehat).toBe(c.state === "destroyed" ? "destroyed" : "standing");
+      expect(w.wounded).toBe(c.wounded); expect(w.killed).toBe(c.killed + c.missing);
+      expect(w.officers ?? []).toHaveLength(c.leader ? 1 : 0);
+      if (c.leader) expect(r.words).toMatch(/^Master: The first lieutenant took.* The first lieutenant is (dead|among the wounded)\./);
+      if (c.missing) expect(r.words).toMatch(/missing ashore/);
+      expect(r.words).not.toMatch(/undefined|dawn|noon/);
+      if (c.state === "standing" && !c.seen && !c.fought) expect(w.attention["saint-quay"], "nobody was woken along the coast").toBeLessThan(REST + 0.02); else expect(w.attention["saint-quay"]).toBeGreaterThan(REST + 0.02);
+    }
+    expect([...went].sort()).toEqual(expect.arrayContaining(["beaten standing", "called spiked", "called standing", "cut spiked", "done destroyed"]));
+  });
+
   it("a raid left to the officers says who led it (T233)", () => {
     const w = westerly();
-    expect(reportDay(w, { kind: "raid", district: "saint-brieuc", battery: "roselier" }).words).toMatch(/^First lieutenant: I (landed with|took) the party/);
+    expect(reportDay(w, { kind: "raid", district: "erquy", battery: "erquy" }).words).toMatch(/^First lieutenant: I (landed with|took) the party/);
     expect(w.log[0]!.led).toBe("first-lieutenant");
     expect(weekReport(w)[1]).toMatch(/, the first lieutenant leading\.$/);
   });

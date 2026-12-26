@@ -43,11 +43,13 @@ export interface Stands {
 }
 
 const OFFING: Choice = { kind: "offing" };
+/** Guns spiked by a raid that was left to chance: the noise has been made, and nobody would go back to the same place for the rest. */
+const spikedByNight = (l: DayLog): boolean => !!l.raid && l.outcome === "spiked";
 /** Whether a part of the plan has been done; a harbour looked into is followed by whatever armed vessel was found there. */
 function left(week: Week, plan: Plan): { next?: Choice; failed?: true } {
   const since = week.log.filter((l) => l.day >= plan.day), tried = (c: Choice, ...o: Outcome[]) => since.some((l) => same(l.choice, c) && (!o.length || o.includes(l.outcome)));
   for (const aim of plan.aims) {
-    if (aim.kind === "raid") { if (week.targets[aim.battery] !== "destroyed") return { next: aim, ...(tried(aim, "beaten-off") ? { failed: true as const } : {}) }; }
+    if (aim.kind === "raid") { if (week.targets[aim.battery] !== "destroyed" && !since.some((l) => same(l.choice, aim) && spikedByNight(l))) return { next: aim, ...(tried(aim, "beaten-off") ? { failed: true as const } : {}) }; }
     else if (aim.kind === "take") { if (week.temptations.find((t) => t.id === aim.temptation)?.state === "there") return { next: aim, ...(tried(aim, "failed", "avoided") ? { failed: true as const } : {}) }; }
     else if (aim.kind === "look") {
       if (!week.log.some((l) => same(l.choice, aim) && l.outcome === "looked")) return { next: aim };
@@ -93,7 +95,7 @@ function nearest<T extends { district: DistrictId }>(week: Week, xs: T[]): T[] {
 }
 type Raid = Extract<Choice, { kind: "raid" }>; type Look = Extract<Choice, { kind: "look" }>;
 /** The batteries still standing that nobody has yet been beaten off from. */
-const standing = (week: Week): Raid[] => DISTRICTS.flatMap((d) => d.batteries.map((battery): Raid => ({ kind: "raid", district: d.id, battery }))).filter((r) => week.targets[r.battery] === "standing" && !week.log.some((l) => same(l.choice, r) && l.outcome === "beaten-off"));
+const standing = (week: Week): Raid[] => DISTRICTS.flatMap((d) => d.batteries.map((battery): Raid => ({ kind: "raid", district: d.id, battery }))).filter((r) => week.targets[r.battery] === "standing" && !week.log.some((l) => same(l.choice, r) && (l.outcome === "beaten-off" || spikedByNight(l))));
 
 /** What the men at the table would do: two or three plans, each put forward by him who believes in it, and no two of them alike. */
 export function proposals(week: Week, company: Company, facts: readonly CouncilFact[] = councilFacts(week, company)): Plan[] {
@@ -171,7 +173,7 @@ const RIGHT: readonly Outcome[] = ["destroyed", "taken", "rode-it-out"], WRONG: 
 /** How a day came out for whoever advised it: a look is right if something was found. */
 function came(week: Week, l: DayLog): "right" | "wrong" | null {
   if (l.choice.kind === "look" && l.outcome === "looked") { const { harbour } = l.choice; return week.temptations.some((t) => t.harbour === harbour && t.known === l.day) ? "right" : "wrong"; }
-  if (l.choice.kind === "raid" && l.outcome === "withdrawn" && l.how === "reported") return "wrong";
+  if (l.choice.kind === "raid" && l.outcome === "withdrawn" && l.how === "reported" && !l.raid) return "wrong";
   return RIGHT.includes(l.outcome) ? "right" : WRONG.includes(l.outcome) ? "wrong" : null;
 }
 

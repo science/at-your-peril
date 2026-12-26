@@ -9,6 +9,7 @@ import { DISTRICTS, type DistrictId, type Station } from "./week-bay.ts";
 import { restingAttention, type Attention } from "./week-attention.ts";
 import type { PatrolKind } from "./week-patrols.ts";
 import type { NightPlan, Went } from "./cutting-out.ts";
+import type { RaidPlan, RaidWent } from "./storming.ts";
 import type { Counsel, CouncilsHeld, Plan } from "./council-plans.ts";
 
 /** The days of a week from the landing on the 29th: the morning after it to the morning before the pickup's night. */
@@ -93,6 +94,8 @@ export interface DayLog {
   led?: "first-lieutenant" | "second-lieutenant" | "master's-mate";
   /** A vessel tried for with the boats: how it went, by what the captain settled, or, if he left it to them, by what they did (T227; older weeks have none). */
   night?: { went: Went; plan: NightPlan; settled?: true };
+  /** A raid left to chance on any battery but Erquy's: how it went, and by what plan, his or the officers' own (T227; older weeks have none). */
+  raid?: { went: RaidWent; plan: RaidPlan; settled?: true };
   /** What of the enemy's was met there, as the evening's report told it (T227; older weeks have none). */
   met?: { patrols?: PatrolKind[]; corvette?: true };
 }

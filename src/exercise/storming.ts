@@ -1,0 +1,144 @@
+/**
+ * A battery taken by night from the land side, by a raid that is left to chance (docs/design/the-council.md, "The raid left to chance"): every battery of the bay but Erquy's, which can be played. What is so on the night, what each
+ * thing that the captain settles does to the odds, and what comes of it. As with a vessel cut out (cutting-out.ts), the dice are thrown before he settles anything, so that one night answers every plan; and the scene (storming-words.ts)
+ * asks this table what comes next, and has no reckoning of its own.
+ *
+ * It turns on other things than the boats do: where the party lands and how far it walks, what the tide has done to the boats by the time that it is back, who was left to mind them, and how long is spent upon the guns.
+ * The figures are ESTIMATES, set by the raids in docs/references/particular-service.md, 4, and not to make him win. Small parties by night mostly carried small batteries and lost few (Doëlan 1806, 24 men, no loss; the *Drake*'s thirty in
+ * 1804, one killed and two wounded); but those are the raids that were gazetted, so they are carried less often here. Where they were seen the cost was a man in five (Erquy, March 1796, by day). What went wrong was
+ * the coming off (Saint-Cast 1758; Cochrane's party in 1808, followed to the boats by cavalry) and the finding of the way (La Roberie's people, 1795).
+ */
+import { moonPhase, skyPlace } from "../core/sky.ts";
+import type { Rng } from "../core/rng.ts";
+import { place } from "../coast/places.ts";
+import { costOf, highWater, waterAt, type Leader, type Water } from "./cutting-out.ts";
+import { BATTERY_PLACES } from "./week-bay.ts";
+import { dayEpoch, type DayWeather } from "./week.ts";
+
+/** Which of the two landing places; when they land; how many are left with the boats; what is done to the guns; and what the captain does himself when he sees something from the ship. */
+export interface RaidPlan { beach: "near" | "far"; hour: LandingHour; stay: "few" | "many"; work: "spike" | "burst"; then: "wait" | "signal" | "more" | "light" }
+export type LandingHour = "early" | "midnight" | "late";
+/** On a clock of thirty hours, as in cutting-out.ts: seven in the evening, midnight, four in the morning. */
+export const LANDS: Readonly<Record<LandingHour, number>> = { early: 19, midnight: 24, late: 28 };
+
+/** The ground of each battery. `tide`: what the water does at its landing places: a stream among rocks, flats, sand for miles, or a ledge with deep water at it. */
+export interface Site {
+  tide: "race" | "flats" | "sand" | "ledge";
+  /** Hours on foot from each landing place to the guns. */
+  march: Record<"near" | "far", number>;
+  /** What the place does to the chances, in a hundred: not to be seen from the near beach, to carry it, and to be off before the soldiers come. */
+  quiet: number; hold: number; clear: number;
+  /** The landward way is worth this much more to a storming party here, and as much again before day (the castle: a wall on three sides, and a drawbridge that is let down before it is light). */
+  behind?: number;
+}
+/** ESTIMATES, by the chart and the notes: Bréhat's soldiers are on the island, and no more can come but by boat; Saint-Quay's landing is under the houses; the Pointe du Roselier had two 8-pounders, and the garrison of Saint-Brieuc is an hour and a half away; Fort-la-Latte is a castle, with sixty men. */
+export const SITES: Readonly<Record<string, Site>> = {
+  brehat: { tide: "race", march: { near: 0.2, far: 0.75 }, quiet: 0, hold: 0, clear: 4 },
+  "saint-quay": { tide: "flats", march: { near: 0.25, far: 1 }, quiet: -8, hold: 2, clear: 0 },
+  roselier: { tide: "sand", march: { near: 0.25, far: 0.75 }, quiet: 0, hold: 4, clear: -6 },
+  "la-latte": { tide: "ledge", march: { near: 0.3, far: 1.1 }, quiet: 0, hold: -46, clear: 6, behind: 14 },
+};
+/** Whether a raid on this battery is settled and seen in this way: Erquy's is not, for it can be played. */
+export const isStormed = (battery: string): boolean => battery in SITES;
+
+export interface RaidNight {
+  battery: string; site: Site; force: number;
+  leaders: readonly [Leader, Leader];
+  high: number; low: number;
+  /** When the moon sets, if there is light enough in her to matter. */
+  moon: number | null;
+  /** In a hundred: that they come up to it unseen, that they carry it, and that they are off again before anybody can stop them; and what the coast's watch adds to the cost. Before anything is settled. */
+  quiet: number; hold: number; clear: number; danger: number;
+  dice: { way: number; seen: number; carry: number; clear: number; work: number; sign: number; missing: number; wounds: number[]; deaths: number[]; leader: number };
+}
+
+/** What is so on the night; what is given is as in `nightOf` (cutting-out.ts). */
+export function raidNightOf(o: { battery: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number }, rng: Rng): RaidNight {
+  const site = SITES[o.battery]!, eve = dayEpoch(o.day, o.first) + 12 * 3_600_000, high = highWater(eve), at = place(BATTERY_PLACES[o.battery]!);
+  let moon: number | null = null;
+  if (moonPhase(eve).fraction > 0.1) for (let t = 18; t < 31; t += 0.25) if (skyPlace("moon", eve + (t - 20) * 3_600_000, at).altitude > 0) moon = t;
+  const die = (_what: string) => 1 + Math.floor(rng.next() * 100), times = (n: number, what: string) => Array.from({ length: n }, () => die(what));
+  return {
+    battery: o.battery, site, force: o.weather.force, leaders: o.leaders, high, low: high + 6.21, moon: moon !== null && moon >= 18.5 ? moon : null,
+    quiet: Math.round(60 - 40 * o.roused - 8 * o.armed), hold: Math.round(72 * o.strength - 20 * o.roused) - 4 * o.armed + site.hold - { "first-lieutenant": 0, "second-lieutenant": 5, "master's-mate": 10 }[o.leaders[0]],
+    clear: Math.round(86 - 26 * o.roused) + site.clear - (o.weather.force >= 5 ? 6 : 0), danger: Math.round(20 * o.roused) + 4 * o.armed,
+    dice: { way: die("the way is lost"), seen: die("they are seen"), carry: die("it is carried"), clear: die("they are off in time"), work: die("the spikes are in when they are called"), sign: die("what is seen from the ship"), missing: die("somebody is left behind"), wounds: times(8, "a man wounded"), deaths: times(4, "a man killed"), leader: die("the officer who leads") },
+  };
+}
+
+/** How long they are gone, from the boats to the boats: there and back, and the best part of an hour at the place. */
+export const ashore = (n: Pick<RaidNight, "site">, beach: RaidPlan["beach"]): number => 2 * n.site.march[beach] + 0.9;
+/** What the tide is doing when they come back to the boats. */
+export function waterOff(n: RaidNight, p: Pick<RaidPlan, "hour" | "beach">): Water {
+  const { tide } = n.site; return waterAt(n.high, LANDS[p.hour] + ashore(n, p.beach), tide === "sand" ? 3.5 : tide === "flats" ? 4.5 : null);
+}
+/** Whether it is getting light before they are off. */
+export const byDaylight = (n: RaidNight, p: Pick<RaidPlan, "hour" | "beach">): boolean => LANDS[p.hour] + ashore(n, p.beach) > 30;
+/** Whether there is a moon to walk by, and to be seen by. */
+export const moonUp = (n: RaidNight, hour: LandingHour): boolean => n.moon !== null && n.moon > LANDS[hour] + 0.25;
+
+const quietOf = (n: RaidNight, p: RaidPlan): number => n.quiet + (p.beach === "near" ? -10 + n.site.quiet : 8) + { early: -14, midnight: 4, late: 8 }[p.hour] - (moonUp(n, p.hour) ? (p.beach === "near" ? 8 : 3) : 0) - (p.stay === "few" ? 3 : 0);
+/** Ten more at the wall; and from behind there is a gate, and no guns look that way. Seen, they are waited for; and twenty more tell in a fight, though they come to it late, and are twenty more to be hit; or, where there is no fight, for two parties to mistake each other in the dark. */
+const SEEN = -30, TWENTY = 8;
+const holdOf = (n: RaidNight, p: RaidPlan): number => n.hold + (p.beach === "far" ? 6 + (n.site.behind ?? 0) * (p.hour === "late" ? 2 : 1) : 0) + (p.stay === "few" ? 6 : 0);
+/** What the water does to the coming off: left dry, the boats must be carried down to the sea; with the tide going, somebody must keep shoving them after it; and among rocks a hard stream is as bad one way as the other. */
+function boatsOf(n: RaidNight, p: RaidPlan): number {
+  const w = waterOff(n, p), few = p.stay === "few";
+  switch (n.site.tide) {
+    case "race": return w === "slack" ? 4 : -12;
+    case "ledge": return n.force >= 4 ? -8 : 0;
+    default: return w === "aground" ? (few ? -28 : -10) : w === "ebb" ? (few ? -14 : -2) : 0;
+  }
+}
+const clearOf = (n: RaidNight, p: RaidPlan, seen: boolean): number => n.clear + (seen ? -14 : 0) + (p.work === "burst" ? -18 : 0) + (p.beach === "far" ? -8 : 0) + boatsOf(n, p) + (byDaylight(n, p) ? -10 : 0) + (p.then === "more" ? 8 : 0) + (p.then === "signal" ? 26 : 0);
+/** By dark lanes to a place that none of them has seen but from the sea, this often in a hundred they never come to it; and seldom with a moon. */
+const LOST = 14, LOST_BY_MOON = 5;
+export const strays = (n: RaidNight, p: Pick<RaidPlan, "beach" | "hour">): boolean => p.beach === "far" && n.dice.way <= (moonUp(n, p.hour) ? LOST_BY_MOON : LOST);
+/** A light for them to steer by is a light for everybody. */
+const LIT = 20;
+/** The soldiers this much too late to stop the magazine, though not to follow them down to the boats. */
+const MATCH_LIT = 14;
+
+/** How it went. `lost`, they never found it; `beaten`, they found it and could not get in; `called`, they came down when he made the signal; `cut`, the soldiers came before the powder was laid; `done`, they did what they were sent to do. */
+export type RaidWent = "lost" | "beaten" | "called" | "cut" | "done";
+export interface RaidCame {
+  went: RaidWent; state: "standing" | "spiked" | "destroyed"; seen: boolean;
+  /** There was fighting for it; they were followed to the boats; a boat was left on the shore. */
+  fought: boolean; chased: boolean; boat?: true;
+  wounded: number; killed: number; missing: number; leader?: "wounded" | "killed";
+}
+
+/** What comes of a plan on this night. */
+export function comesOf(n: RaidNight, p: RaidPlan): RaidCame {
+  const d = n.dice, cost = (danger: number) => costOf(n, Math.max(0, danger)), few = p.stay === "few";
+  if (p.then !== "light" && strays(n, p)) { const chased = p.hour === "late" && d.clear > 70; return { went: "lost", state: "standing", seen: chased, fought: false, chased, missing: 0, ...cost(chased ? 15 + n.danger : 0) }; }
+  const seen = quietOf(n, p) - (p.then === "light" ? LIT : 0) < d.seen, first = holdOf(n, p) + (seen ? SEEN : 0) >= d.carry, fought = seen || !first;
+  const carried = first || (p.then === "more" && holdOf(n, p) + (seen ? SEEN : 0) + TWENTY >= d.carry), more = p.then === "more" ? 12 : 0;
+  if (!carried) return { went: "beaten", state: "standing", seen, fought, chased: false, missing: 0, ...cost(52 + n.danger + more - (p.then === "signal" ? 14 : 0)) };
+  const clear = clearOf(n, p, seen), chased = clear < d.clear, water = waterOff(n, p), dry = n.site.tide === "sand" || n.site.tide === "flats" ? water === "aground" || water === "ebb" : false;
+  const missing = chased && few && d.missing <= 50 ? 2 + (d.missing % 2) : 0, hurt = (fought ? 40 : 8) + n.danger + more + (chased ? (p.then === "more" ? 14 : 22) : 0);
+  const rest = { seen, fought, chased, missing, ...(chased && few && dry ? { boat: true as const } : {}) };
+  if (p.then === "signal") return { went: "called", state: d.work <= (p.work === "spike" ? 65 : 40) ? "spiked" : "standing", ...rest, ...cost(hurt - 6) };
+  if (p.work === "spike") return { went: "done", state: "spiked", ...rest, ...cost(hurt) };
+  return chased && clear + MATCH_LIT < d.clear ? { went: "cut", state: "spiked", ...rest, ...cost(hurt) } : { went: "done", state: "destroyed", ...rest, ...cost(hurt + 5) };
+}
+
+/** What is seen from the ship before he must decide. `lights` and `quiet`: the party has shown that it has the place, and there are lights on the road, or there are none; `muskets`: there is firing, and then none, and nothing is shown; `nothing`: they should have been there, and nothing has been seen or heard. None is proof of anything. */
+export type RaidSign = "lights" | "quiet" | "muskets" | "nothing";
+export function signOf(n: RaidNight, p: Omit<RaidPlan, "then">): RaidSign {
+  const plan: RaidPlan = { ...p, then: "wait" }, d = n.dice.sign; if (strays(n, plan)) return "nothing";
+  const c = comesOf(n, plan); if (c.fought) return "muskets";
+  // A long walk in the dark is often a longer one than was reckoned.
+  if (p.beach === "far" && d > 80) return "nothing";
+  return d <= (c.chased ? 60 : 25) ? "lights" : "quiet";
+}
+
+const BEACHES = ["near", "far"] as const, HOURS = ["early", "midnight", "late"] as const;
+/** Every plan that he can make on a night; with no night, those that he could make on any. */
+export const plansOf = (n: RaidNight | null): RaidPlan[] => BEACHES.flatMap((beach) => HOURS.flatMap((hour) => (["few", "many"] as const).flatMap((stay) => (["spike", "burst"] as const).flatMap((work) => { const p = { beach, hour, stay, work }; return (["wait", "signal", n && signOf(n, p) === "nothing" ? "light" : "more"] as const).map((then) => ({ ...p, then })); }))));
+
+/** What the first lieutenant would do, left to it: the guns burst, for that is what he was sent for, and otherwise what gives him the best chance of it by what anybody can see: the ground, the tide and the moon. */
+export function hisRaid(n: RaidNight): RaidPlan {
+  const worth = (p: RaidPlan) => quietOf(n, p) / 2 + holdOf(n, p) + clearOf(n, p, false) - (p.beach === "far" ? (moonUp(n, p.hour) ? LOST_BY_MOON : LOST) : 0);
+  return plansOf(null).filter((p) => p.work === "burst" && p.then === "wait").sort((a, b) => worth(b) - worth(a))[0]!;
+}

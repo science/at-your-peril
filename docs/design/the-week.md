@@ -361,7 +361,7 @@ control, like the working-up board's stations; the orders inside an episode go t
   Erquy, the privateer at Saint-Quay or Bréhat, the gun-boat under a battery). Looking into her harbour finds her
   (`known`, the day), and from the next morning the morning report names what is known and "take" is offered. A
   privateer or gun-boat is cut out by a plan that the captain settles, since 2026-12-26 (`the-council.md`, "The cutting-out"); before that, left to the officers (0.55 and 0.45 of the time at the ordinary watch, less where
-  roused and under armed patrols; a man more at risk than a raid) and kept in `Week.prizes`, or not; the convoy under
+  roused and under armed patrols; a man more at risk than a raid; a raid on any battery but Erquy's has a plan of its own in the same way, "The raid left to chance") and kept in `Week.prizes`, or not; the convoy under
   the corvette's guard the officers will not try, and the first lieutenant says the orders forbid it (taken in hand,
   against orders, with WK7). A fisherman is questioned on half the days she looks into a harbour: where the soldiers
   have gone, by the most roused district ("soldiers marched out of Saint-Brieuc yesterday, going west toward

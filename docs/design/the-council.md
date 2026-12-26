@@ -131,10 +131,45 @@ choose to play the raid or leave it to chance of a random roll." So it is asked 
 - **The dice are thrown before he settles anything** (`nightOf`, on the week's own dice for the day), so the same night answers all of his 90 plans, and a test holds the scene to the table for each of them.
 - **The figures are estimates, and were not set to make him win.** At the coast's ordinary watch a privateer is carried about 6 times in 10 by a good plan, 4 in 10 by a poor one, and 3 in 10 if they are to come off at the first
   musket, which costs half as many men. It was 55 in 100 whatever he did. The guns fired blindly do a little more harm than good; fired when there is reason to think that the boats have been seen, more good than harm.
-- **A raid that is left to chance could be told in the same way** (Bréhat's, first). It is not built: its table and its words would be its own, and `night-flow.ts` would serve it.
+- **A raid that is left to chance** is settled and seen in the same way: the next section.
 
 Files: `src/exercise/cutting-out.ts` (what is so, the table, what comes of it), `cutting-words.ts` (the book), `src/cli/night-flow.ts` (in the week), `test/exercise/cutting-out.test.ts`, `test/cli/night-flow.test.ts`. By itself:
 `scene.html?book=cutting-out&morning=road` (or `sand`, `corvette`); its storyboard, `docs/review/storyboards/cutting-out.html`. Nine pictures, `cutting-...` in `tools/scene/cards.json`, are cards until they are painted.
+
+## The raid left to chance (T227, 2026-12-26)
+
+Every battery but Erquy's: Bréhat, Saint-Quay, the Pointe du Roselier, Fort-la-Latte. Erquy is played, or left to chance and told in a sentence, as the captain chooses, and was not touched. What is shared with the cutting-out is the machinery: the dice thrown before anything is settled,
+the scene that asks the table, one thing to decide in the night. What there is to settle is a raid's own.
+
+- **Where they land.** Under the guns, a quarter of an hour's climb and often heard; or the far beach, seldom watched, with a walk of an hour or so in the dark, on which about one party in seven is lost and turns back.
+- **The hour, and the tide for getting off.** Seven, midnight or four. Each place has its own water: Bréhat a race that is quiet for half an hour at the turn; Saint-Quay flats, and the Roselier sands, on which the boats are left dry two hours each side of low water; Fort-la-Latte a ledge with
+  ten fathoms at its foot. At four the sentry is half asleep, and from the far beach they come off by daylight.
+- **Who stays with the boats.** Two boat-keepers and everybody else at the wall, or ten men and the other officer, who keep the boats afloat and cover the party as it comes down.
+- **The guns.** Spiked in five minutes and firing again in a day or so, as one of Erquy's did against Sir Sidney Smith; or burst, with a train to the magazine, which takes Cochrane's forty minutes, in which the soldiers may come.
+- **In the night:** two lanterns on the wall, and lights upon the road behind it, or no lights; or musketry and then nothing; or nothing at all, an hour late. Let them alone; call them back with rockets; send in the twenty who are waiting in the last boat; or, if there is nothing to be seen, show a light for them to
+  steer by. Each sign comes on good nights and on bad ones, in the same words.
+
+**The odds are estimates** (`storming.ts` has each with its reason), and were not set to make him win. By a good plan and by a poor one, both meaning to burst the guns, with nothing sent after them:
+
+- Bréhat, Saint-Quay and the Roselier, the coast at its ordinary watch: the battery is destroyed in 50 to 54 nights of 100 by the best plan, and in 25 to 33 by the worst. The party gets in on 57 to 69 of them whatever the plan: a poor plan loses the powder and the boats, and seldom the gate.
+  Two and a half to four men are hurt.
+- Fort-la-Latte: 34 by the best, and 8 by the worst.
+- The coast roused to twice its ordinary watch: 33 to 36 and 15 to 21; the castle 22 and 2.
+- Spikes only: the guns are silenced as often as the party gets in, with half as many followed to the boats, and nothing is destroyed.
+- The twenty sent in every time add about 12 nights in 100, and cost about one man more. The rockets sent up every time bring the party off with two fifths fewer hurt, and the battery standing three times in four.
+- Left to the first lieutenant altogether, it is done by the plan that he thinks best and with nobody sent after him, and it comes out as well as the best of these. It was 60 in 100 whatever anybody did, before this.
+
+**What comes of it for the week.** A battery destroyed is down, as before. One that is spiked is not down, but the noise has been made, which is what the raids are for, and the officers do not propose the same place again. A party that lost its way and was not seen wakes nobody. An officer who is hit is off his
+duty or gone, as in the cutting-out.
+
+**In force 6 or more nobody is landed,** and the captain has the credit of it (the user, T233), now also when the raid was left to chance; once in the week, as before. In force 5 the master says what he thinks of the beach, and the captain may give it up for the night in the cabin and choose another day's work.
+
+**No repeats.** Both kinds of night can fall in one week, and two raids oftener than not. A test holds that no sentence of more than three words is in both scenes, nor in a first raid and a second.
+
+Files: `src/exercise/storming.ts` (the table), `storming-words.ts` (the book), `night-book.ts` (what the two kinds of night share), `src/cli/night-flow.ts`, `test/exercise/storming.test.ts`, `test/cli/night-flow.test.ts`. By itself: `scene.html?book=battery&morning=brehat` (or `sands`, `castle`, `houses`); its storyboard,
+`docs/review/storyboards/battery.html`. Ten pictures, `battery-...` in `tools/scene/cards.json`, are cards until they are painted.
+
+**Not done:** the captain's own words are not heard in either of these scenes, only the numbered ones.
 
 ## The people at the table
 
@@ -200,6 +235,9 @@ no hands, 1796, the game's own chart and ship. Paint the Jersey pictures first, 
 
 **The night with the boats** (T227, 2026-12-26), after these: nine, all wide, nobody's face plain in any of them: `cutting-cabin`, `cutting-chart`, `cutting-away`, `cutting-light`, `cutting-shore`, `cutting-dark`, `cutting-sails`, `cutting-muskets`, `cutting-back`.
 About $1.20 at 13 cents each. Seven are of the same ship, sea and shore in the dark, and two of the same cabin: photograph the game's own models once, and paint them together.
+
+**The raid** (T227, 2026-12-26), with those and by the same models: ten, all wide, no face plain: `battery-chart`, `battery-table`, `battery-away`, `battery-lantern`, `battery-road`, `battery-muskets`, `battery-dark`, `battery-fire`, `battery-beach`, `battery-back`. About $1.30. Four of them
+(`-lantern`, `-road`, `-muskets`, `-dark`) are one headland from one place, and must be painted from one photograph. The headland must not be any one of the four places, for it stands for all of them.
 
 **What it should cost,** at the ledger's prices: 17 at about 7 cents and 3 at about 13, $1.60; with a few done again, about $2. $9.63 of the $20 was spent by 2026-12-25, and the Jersey job is put at $3 to $4, so both fit.
 

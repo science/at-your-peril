@@ -140,3 +140,13 @@ describe("a place that she cannot reach by dark", () => {
     expect(seen).toBeGreaterThan(5);
   });
 });
+
+describe("a raid left to chance on the night's own table (T227)", () => {
+  const how = { beach: "near", hour: "midnight", stay: "few", work: "spike", then: "wait" } as const;
+  const after = (outcome: "spiked" | "withdrawn", went: "done" | "lost" | "called") => { const w = westerly(); settled(w, plan([BREHAT, QUAY]), []); endDay(w, BREHAT, "reported", outcome, "", undefined, "first-lieutenant", { raid: { went, plan: how } }); return w; };
+  it("the guns once spiked, the plan goes on to its next part, and nobody proposes the same place again", () => {
+    const w = after("spiked", "done"); expect(planStands(w)).toMatchObject({ after: true, next: QUAY });
+    expect(proposals(w, companyOf(null, w)).flatMap((p) => p.aims)).not.toContainEqual(BREHAT);
+  });
+  it("a party that lost its way, or was called off, is nobody's bad advice", () => { for (const went of ["lost", "called"] as const) expect(judged(after("withdrawn", went)), went).toEqual([]); });
+});

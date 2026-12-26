@@ -66,7 +66,7 @@ right, stands better with you; a man whom you did not listen to, and who was rig
 - **Look into a harbour.** She is seen too, but you learn what lies there. On some days the boats stop
   a fisherman, who tells what he has seen of the soldiers.
 - **Raid a battery.** A landing party goes in. It may carry the battery and blow it up, or be
-  beaten off. Either way it costs men. You are always asked first how it is to be done: see below.
+  beaten off. Either way it costs men. The guns may also be only spiked, which silences them for a day. You are always asked first how it is to be done: see below.
 - **Cut out a vessel** you have found by looking into her harbour: a privateer lugger at anchor, or a
   gun-boat at her moorings. You are asked first whether you will settle how it is done: see below. A convoy guarded by a corvette is offered too, but your orders forbid you
   to engage a ship of the corvette's force, and the officers will not try it.
@@ -115,10 +115,30 @@ Choosing a raid never settles it. The game asks you, outside the story, how it i
   on the Cap d'Erquy can be played, and only in your career. For any other battery the game says so.
 - **Leave it to chance.** Your first lieutenant leads the party, the dice decide, and you hear of it that evening. The
   report says who led it, so that you can tell it from one you played.
+- **Settle how it is done,** on any battery but Erquy's. What comes of it is still left to chance, but the plan is yours and changes the odds: see below.
 - **Go back** to the chart of the bay, and choose something else.
 
 **In force 6 or more no boat can land a party on this coast.** The question says so. Left to chance on such a day, they
-stand in, look at the sea on the shore, and come back with nobody sent and nobody hurt.
+stand in, look at the sea on the shore, and come back with nobody sent and nobody hurt. Your people think the better of you for it, once in the week, whether you were playing the raid or
+had left it to chance.
+
+### Settling a raid that you cannot play
+
+For Bréhat, Saint-Quay, the Pointe du Roselier and Fort-la-Latte you may have the officers down to the cabin in the afternoon and settle four things. The ground is different at each, and they tell you of it:
+
+- **Where they land.** Close under the guns is quick, and is often heard. The far beach is seldom watched, but the walk in the dark takes an hour or more, and a party can lose its way.
+- **The hour.** At seven the place is awake; at four it is asleep, but from the far beach it may be light before they are back. The master gives the tide, which matters most for getting off. At Saint-Quay and at the
+  Roselier the sands dry, and boats left at low water are on dry land. At Bréhat the stream runs hard except about the turn. Under Fort-la-Latte there is always water.
+- **Who stays with the boats.** Ten men and an officer on the beach keep the boats afloat and cover the party as it comes down, and are missed at the wall.
+- **What is done to the guns.** Spikes take five minutes, and the guns fire again in a day or so. To burst them and blow up the magazine takes forty minutes, in which soldiers may come; and it finishes the battery.
+
+You do not go with them. From the deck you will see something that may mean one thing or another, and must decide: let them alone, call them back with rockets, or send in the twenty men who are waiting in the last boat. If there is
+nothing to be seen at all, you may show a light for them to steer by, which others will see too.
+
+Fort-la-Latte is a castle, and is far harder than the rest. A district that you have already roused is harder than a quiet one.
+
+If you change your mind in the cabin, or `leave` before the party has gone, nobody is landed and the day is still to be settled. If both of your lieutenants are hurt or lost there is nobody to settle it with, and the master's
+mate leads the party in his own way.
 
 ## Each evening
 

@@ -116,6 +116,11 @@ The narration of `src/exercise/service-close.ts` (Gorey and Mont Orgueil) and `g
 1. **Paint the 20 pictures** after the Jersey set, for about $2 of the $20? Recommended: yes, with most care for the master and the surgeon, who are the two most easily taken for each other.
 2. **A boat along the shore at dusk,** to look into a harbour on a morning with nothing in reach? Recommended: yes, after the pictures.
 
+Since then (2026-12-26) a vessel cut out, and a raid on any battery but Erquy's, are settled with the officers and then seen from the deck. What comes of them is still left to chance. The storyboards are `cutting-out.html` and `battery.html` in the same folder.
+
+3. **Should a raid that cannot be played be settled and seen as the cutting-out is?** Recommended: yes, and it is built, so that you can judge it by playing it: choose Bréhat, then "Raid", then "Settle with your officers". If you would sooner have it left to chance in a sentence, as Erquy's is, that is a small change back.
+4. **Paint the scenes' pictures in the same session as the council's 20?** Nine for the cutting-out (about $1.20) and ten for the raid (about $1.30), so about $4.50 in all with the council's. Recommended: yes. They share one ship, one cabin and one dark shore, and are cheaper to set up together.
+
 ### The Jersey pilot (on `main`)
 
 With Renouf aboard the officers have her place to a tenth or two of a mile, against half a mile to more than a mile without him, and he speaks two to six times a night. In the dark he is little help beyond half a mile of a point.

@@ -74,6 +74,6 @@ export const UNREAD = "(That could not be read just now, and nothing has been sa
 /** The council, or the night's boats (night-flow.ts), for the page that plays scenes in paintings (scene-server.ts), made for the occasion and so sent with it; null, if neither is open. */
 export function councilAt(flow: WeekFlow): SceneAt | null {
   const st = flow.sitting;
-  if (flow.boats) return { book: flow.boats.made.book.id, made: flow.boats.made.book, facts: {}, names: {}, said: [...flow.boats.said], next: "/scene/week.html" };
+  if (flow.boats) return { book: flow.boats.book.id, made: flow.boats.book, facts: {}, names: {}, said: [...flow.boats.said], next: "/scene/week.html" };
   return st ? { book: st.council.book.id, made: st.council.book, facts: {}, names: {}, said: [...st.said], ...(flow.own ? { own: true as const } : {}), next: "/scene/week.html" } : null;
 }

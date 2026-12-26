@@ -7,7 +7,8 @@ import { aboutTimeWords } from "../core/clock.ts";
 import { numberWords } from "../core/words.ts";
 import { place } from "../coast/places.ts";
 import type { Company, Seat } from "./council-facts.ts";
-import { begin, say, sayingsOf, type Act, type Book, type Change, type Line, type Moment, type Play, type Saying, type When } from "./lightbox.ts";
+import type { Act, Book, Change, Line, Moment, Play, Saying, When } from "./lightbox.ts";
+import { is, pruned, toldOf, type Numbers } from "./night-book.ts";
 import { byHour, BY_PULL, byWho, comes, HIS_JUDGEMENT, HOURS, SEEN, signOf, UNDER_GUNS, willGoOn, type Hour, type Leader, type Night, type NightPlan, type Sign, type Went } from "./cutting-out.ts";
 
 /** Who may lead, the best man for it first: the lieutenants who are on their legs, and to make up two of them the master's mate. */
@@ -16,9 +17,9 @@ export function leadersOf(company: Company): { post: Leader; name: string }[] {
   return [...all, ...(all.length < 2 ? [{ post: "master's-mate" as const, name: "the master's mate" }] : [])].slice(0, 2);
 }
 
-const cap = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
+export const cap = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
 /** An hour of the night's clock in words, to the quarter: "half past seven in the evening"; and the hour alone. */
-const clock = (t: number) => aboutTimeWords((((t - 8) % 24) + 24) % 24 * 3600), hourOf = (t: number) => clock(t).replace(/ in the \w+$/, "");
+export const clock = (t: number) => aboutTimeWords((((t - 8) % 24) + 24) % 24 * 3600), hourOf = (t: number) => clock(t).replace(/ in the \w+$/, "");
 const HOUR_AT: Readonly<Record<Hour, string>> = { evening: "eight o'clock", middle: "one in the morning", morning: "five in the morning" };
 /** Her people away in the boats. */
 const PARTY = "forty";
@@ -30,7 +31,7 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
   const seat = (s: Seat) => company.sitters.find((x) => x.seat === s)?.name, [one, two] = leadersOf(company).map((l) => l.name) as [string, string], names = [one, two] as const;
   const master = seat("master") ?? "the quartermaster", pilot = seat("pilot"), where = place(n.harbour).name, she = n.kind === "privateer" ? "the privateer" : "the gun-boat", first = n.leaders[0] === "first-lieutenant" ? one : undefined;
   const dries = Object.values(n.water).includes("aground");
-  const is = (count: string, ...v: number[]): When => ({ count, least: Math.min(...v), most: Math.max(...v) }), all = (...w: (When | undefined)[]): When => ({ all: w.filter((x): x is When => !!x) }), no = (w: When): When => ({ not: w });
+  const all = (...w: (When | undefined)[]): When => ({ all: w.filter((x): x is When => !!x) }), no = (w: When): When => ({ not: w });
   const line = (words: string, shows?: string, when?: When): Line => ({ words, ...(shows ? { shows } : {}), ...(when ? { when } : {}) });
   /** The same line for whichever of the two has the boats. */
   const led = (f: (name: string, k: 1 | 2) => string, shows?: string, when?: When): Line[] => ([1, 2] as const).map((k) => line(f(names[k - 1]!, k), shows, all(is("who", k), when)));
@@ -181,19 +182,7 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
     act(`ask-${went}`, told(went, (s) => s.slice(0, 1)).map((l) => ({ ...l, shows: "cutting-back" })));
     moments[`told-${went}`] = { shows: "cutting-back", lines: told(went, (s) => s.slice(1)) };
   }
-  function told(went: Went, of: (story: string[]) => string[]): Line[] {
-    const here = PLANS.filter((p) => comes(n, p).went === went), groups = new Map<string, NightPlan[]>();
-    for (const p of here) for (const [i, words] of of(story(p)).entries()) { const key = `${i}\n${words}`; groups.set(key, [...(groups.get(key) ?? []), p]); }
-    return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([key, plans]) => { const when = only(plans, here); return line(key.slice(2), undefined, when); });
-  }
-  /** Which plans these are, of those that come to where they are told, in as few words as will do: what makes no difference is left out. */
-  function only(plans: readonly NightPlan[], of: readonly NightPlan[]): When | undefined {
-    let keys = Object.keys(NUMBER) as (keyof NightPlan)[]; const as = (p: NightPlan, ks: readonly (keyof NightPlan)[]) => ks.map((k) => p[k]).join(" ");
-    for (const k of [...keys]) { const less = keys.filter((x) => x !== k), mine = new Set(plans.map((p) => as(p, less))); if (of.every((p) => plans.includes(p) || !mine.has(as(p, less)))) keys = less; }
-    if (!keys.length) return undefined;
-    const ways = [...new Map(plans.map((p) => [as(p, keys), p])).values()].map((p) => all(...keys.map((k) => is(k, NUMBER[k][p[k] as never] as number))));
-    return ways.length > 1 ? { any: ways } : ways[0];
-  }
+  function told(went: Went, of: (story: string[]) => string[]): Line[] { return toldOf(NUMBER, PLANS.filter((p) => comes(n, p).went === went), (p) => of(story(p))); }
   /** What he is told at the gangway, in two or three speeches. */
   function story(p: NightPlan): string[] {
     const c = comes(n, p), name = names[p.who - 1]!, him = c.leader === "killed" ? "the boatswain" : name, W = n.water[p.hour], { went } = c;
@@ -225,23 +214,14 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
     first: "who", moments, acts, goals: [],
     ends: [...Object.entries(END).map(([id, when]) => ({ id, when, lines: [] })), { id: "settled", when: { count: "then", least: 1 }, lines: [] }, { id: "guarded", lines: [] }], after: [],
   };
-  return { book: gone(book), night: n, names };
+  return { book: pruned(book), night: n, names };
 }
 
 /** How each thing that he may settle is kept count of; and every plan there is. */
-const NUMBER = { who: { 1: 1, 2: 2 }, hour: { evening: 1, middle: 2, morning: 3 }, pull: { near: 1, far: 2 }, awake: { on: 1, off: 2, judge: 3 }, then: { leave: 1, recall: 2, guns: 3 } } as const;
+const NUMBER = { who: { 1: 1, 2: 2 }, hour: { evening: 1, middle: 2, morning: 3 }, pull: { near: 1, far: 2 }, awake: { on: 1, off: 2, judge: 3 }, then: { leave: 1, recall: 2, guns: 3 } } as const satisfies Numbers<NightPlan>;
 export const PLANS: readonly NightPlan[] = ([1, 2] as const).flatMap((who) => (["evening", "middle", "morning"] as const).flatMap((hour) => (["near", "far"] as const).flatMap((pull) => (["on", "off", "judge"] as const).flatMap((awake) => (["leave", "recall", "guns"] as const).filter((then) => pull === "near" || then !== "guns").map((then) => ({ who, hour, pull, awake, then }))))));
 /** The acts by which a plan is made in the scene. */
 export const actsOf = (p: NightPlan): string[] => [`who-${p.who}`, `at-${p.hour}`, `from-${p.pull}`, `awake-${p.awake}`, "luck", { leave: "leave-them", recall: "call-them", guns: "guns" }[p.then]];
-
-/** The book with nothing in it that this night cannot come to: the dice are thrown, and some things will not happen whatever he does. */
-function gone(book: Book): Book {
-  const been = new Set<string>(), offered = new Set<string>(), acted = new Set<string>(), ended = new Set<string>(), go = (p: Play): void => { been.add(p.at); if (p.end) { ended.add(p.end); return; } sayingsOf(p).forEach((s, i) => { acted.add(s.act); offered.add(`${p.at} ${s.words}`); go(say(p, i + 1)); }); };
-  go(begin(book));
-  const kept = <T>(x: Readonly<Record<string, T>>, of: ReadonlySet<string>) => Object.fromEntries(Object.entries(x).filter(([k]) => of.has(k)));
-  const moments = Object.fromEntries(Object.entries(kept(book.moments, been)).map(([k, m]) => [k, m.next ? { ...m, says: m.says!.filter((s) => offered.has(`${k} ${s.words}`)), next: m.next.filter((x) => been.has(x.to)) } : m]));
-  return { ...book, moments, acts: kept(book.acts, acted), ends: book.ends.filter((e) => ended.has(e.id)) };
-}
 
 /** What he settled and did, read from the scene when it is over; null, if the boats never went. */
 export function planOf(p: Play): NightPlan | null {

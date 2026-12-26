@@ -1,7 +1,7 @@
 /**
  * A storyboard of a scene in paintings, drawn from its book and nothing else (docs/design/the-lightbox.md, "The storyboard"):
  *   npx tsx tools/scene/storyboard.ts <book>... [--out <folder>]        castle, passengers, council, flagship, or any book of src/exercise/books; `all` for every one;
- *                                                                       or breakfast, the officers' council, on one of its mornings (council-trials.ts): breakfast=wounded; or a night with the boats: cutting-out=sand
+ *                                                                       or breakfast, the officers' council, on one of its mornings (council-trials.ts): breakfast=wounded; or a night with the boats: cutting-out=sand, battery=castle
  * One HTML sheet for each, whole in itself: every moment in the order it is come to, each line a framed panel with its painting, or, where that is not made yet, with what is to be seen in it
  * (cards.json); beneath it what is told; then what the captain may say, how each is answered, what it does, and where it leads; and what else he may be taken to mean in his own words.
  */
