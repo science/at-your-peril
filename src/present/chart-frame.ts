@@ -26,6 +26,7 @@ import { tagShown } from "../orders/known.ts";
 import { struckLabel } from "../orders/struck-known.ts";
 import { clockTime, describeEvent } from "./text.ts";
 import { chartAnchors, type ChartAnchor } from "./chart-anchors.ts";
+import { nightChart, type NightChart } from "./night-seen.ts";
 
 const withAnchors = (world: World): { anchors?: ChartAnchor[] } => { const a = chartAnchors(world); return a ? { anchors: a } : {}; };
 
@@ -72,6 +73,8 @@ export interface ChartFrame {
   wind?: { from: number; kn: number; force: number; when: string };
   /** Her anchors in use, pencilled by the master's reckoning, with the swinging circle and its least water (A11). */
   anchors?: ChartAnchor[];
+  /** Among the French fleet by night (the-false-lights.md): who could be taken in, and from where, for the first lieutenant's shading. In that level alone. */
+  night?: NightChart;
   /** The sailing directions for this coast, from the book in the cabin (T104): none where it says nothing of the coast. */
   directions?: { title: string; source: string; text: string[] }[];
 }
@@ -163,6 +166,7 @@ export function chartFrame(world: World): ChartFrame {
     ...(c.wind ? { wind: { from: c.wind.from, kn: c.wind.kn, force: c.wind.force, when: clockTime(c.wind.t) } } : {}),
     ...withAnchors(world),
     ...withDirections(world),
+    ...(world.nightFleet && !world.nightFleet.ended ? { night: nightChart(world)! } : {}),
   };
 }
 

@@ -14,7 +14,7 @@ import {
 import type { Place, PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
 import { anchorShare, anchorText, coloursText, herBoatText, lowWaterText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
-import { errandText, lanternLook, skyText, tideText, SKY_COLOR } from "./night.ts";
+import { errandText, lanternLook, signalMarks, skyText, tideText, SKY_COLOR } from "./night.ts";
 import { agroundText, bottomErrorText, coastText, errorLook } from "./coast.ts";
 import { arcPoints, batteryText, raidText, BATTERY_COLOR } from "./batteries.ts";
 import type { BottomError, ChartError } from "../../../src/inspect/coast-grid.ts";
@@ -263,6 +263,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.events) drawEvents(s.world, c, d.events);
   if (L.night !== false) drawBeaches(s, c, frame);
   if (L.night !== false) drawLanterns(s, c, frame);
+  if (L.night !== false && frame.nightSignals) drawNightSignals(s, c, frame.nightSignals);
   drawHerBoats(s, c, frame);
   if (L.batteries !== false) drawBatteries(s, c, frame);
   if (L.course) drawPlaces(s, c, d.places ?? []);
@@ -477,6 +478,16 @@ function drawHerBoats(s: Scene, c: Camera, frame: Frame): void {
       .lineTo(p.x - fx * len * 0.6 - sx * half, p.y - fy * len * 0.6 - sy * half).closePath().fill(COLORS.hullEdge);
     label(s, herBoatText(b), p.x + 10, p.y - 6, COLORS.hullEdge, 10);
   }
+}
+
+/** The false lights: each ship's signal of the last minute as one mark and its words, fading as it ages; and our casks. */
+function drawNightSignals(s: Scene, c: Camera, n: NonNullable<Frame["nightSignals"]>): void {
+  for (const g of signalMarks(n.flashes)) {
+    const p = worldToScreen(c, g);
+    s.overlay.circle(p.x, p.y, 16).stroke({ width: 2.5, color: g.color, alpha: g.alpha }).circle(p.x, p.y, 4).fill({ color: g.color, alpha: g.alpha });
+    label(s, g.words, p.x + 20, p.y - 20, g.color, 11);
+  }
+  for (const k of n.casks) { const p = worldToScreen(c, k); s.overlay.rect(p.x - 4, p.y - 4, 8, 8).fill(0xffd36a); label(s, "our cask", p.x + 8, p.y - 6, 0xffd36a, 10); }
 }
 
 /** The lanterns ashore: a filled point while one shows, a ring between its flashes; green once answered (NB9). */

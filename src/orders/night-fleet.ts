@@ -105,7 +105,7 @@ export const TELLS_ADMIRAL = NAUTICAL_MILE, LANTERN_SIGNAL = 1.25 * NAUTICAL_MIL
 /** A rocket is seen so far off, and a gun heard (m). ESTIMATES. */
 export const ROCKET_SEEN = 6 * NAUTICAL_MILE, GUN_HEARD = 6 * NAUTICAL_MILE;
 /** A gun's flash shows its bearing so far off (m); beyond it there is only the sound. ESTIMATE. */
-const FLASH_SEEN = 3 * NAUTICAL_MILE;
+export const FLASH_SEEN = 3 * NAUTICAL_MILE;
 /** Guns follow the call after this, and one another at this (s). */
 export const FIRST_GUN = 10, GUN_EVERY = 8;
 /** No gun for so long (s), and the signal is ended. ESTIMATE. */

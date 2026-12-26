@@ -76,9 +76,18 @@ export function blend(a: PovFrame, b: PovFrame, s: number): PovFrame {
       })) as PovFrame["own"]["trim"],
     },
     things: blendThings(a, b, s),
+    ...(b.lights ? { lights: blendLights(a, b, s) } : {}),
     // The land (the-coast.md, CS11) moves with her as the things do: its place blended where both frames have it.
     ...(a.land && b.land ? { land: { dx: mix(a.land.dx, b.land.dx, s), dy: mix(a.land.dy, b.land.dy, s), tide: mix(a.land.tide, b.land.tide, s) } } : {}),
   };
+}
+
+/** The lights known by name, where their ships are drawn: else, with the game's time run on, a ship was in one place and her light in another, and she was named twice. */
+function blendLights(a: PovFrame, b: PovFrame, s: number): NonNullable<PovFrame["lights"]> {
+  return b.lights!.map((lb) => {
+    const la = lb.id === undefined ? undefined : a.lights?.find((x) => x.id === lb.id);
+    return la ? { ...lb, dx: mix(la.dx, lb.dx, s), dy: mix(la.dy, lb.dy, s) } : lb;
+  });
 }
 
 function blendThings(a: PovFrame, b: PovFrame, s: number): SeenThing[] {

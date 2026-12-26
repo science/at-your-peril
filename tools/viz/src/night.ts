@@ -39,3 +39,14 @@ export function errandText(e: NonNullable<ShipFrame["errand"]>): string {
 export function lanternLook(l: Pick<LanternFrame, "lit" | "answered">): { fill: boolean; color: number } {
   return { fill: l.lit, color: l.answered ? 0x9ec5a8 : 0xffd36a };
 }
+
+/** The signals of the last minute, a mark for each ship's: its call and its guns together, the place of the last of them, fading with its age (the-false-lights.md). */
+export function signalMarks(flashes: NonNullable<Frame["nightSignals"]>["flashes"]): { x: number; y: number; words: string; color: number; alpha: number }[] {
+  const by = new Map<string, typeof flashes>();
+  for (const f of flashes) by.set(f.by, [...(by.get(f.by) ?? []), f]);
+  return [...by].map(([name, all]) => {
+    const last = all.reduce((a, b) => (b.age < a.age ? b : a)), guns = all.filter((f) => f.what === "gun").length, calls = all.filter((f) => f.what !== "gun").map((f) => f.what);
+    const words = `${name}: ${[...calls, ...(guns ? [`${guns} gun${guns === 1 ? "" : "s"}`] : [])].join(", ")}`;
+    return { x: last.x, y: last.y, words, color: calls.includes("blue light") ? 0x8fc4ff : 0xffb35a, alpha: Math.max(0.25, 1 - last.age / 70) };
+  });
+}

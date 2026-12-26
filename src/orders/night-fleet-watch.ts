@@ -215,13 +215,17 @@ function tellShown(world: World, tell: Tell): void {
   delete w.spoken;
 }
 
+/** Nearer a ship than this (cables), her people would see what we are by the flash. */
+export const TOO_NEAR = 4.5;
+/** Beyond this (m) he does not reckon on her seeing it. */
+export const TOO_FAR = 3 * NAUTICAL_MILE;
 /** The ships in sight that would have a light at `at` and their admiral on one bearing, near enough, and cannot tell his lights. */
 export function wouldBelieve(world: World, at: Pt): Vessel[] {
   const a = world.nightFleet!.watch.admiral;
   return followers(world).filter((v) => {
     if (!weSee(world, v) || v.ship.u < 0.8) return false; // lying by, she waits for no course
     const d = rangeTo(v.ship, a), near = rangeTo(v.ship, at);
-    return d > TELLS_ADMIRAL && near > 4.5 * CABLE && near < 3 * NAUTICAL_MILE && Math.abs(norm180(bearingTo(v.ship, at) - bearingTo(v.ship, a))) <= ALLOWS;
+    return d > TELLS_ADMIRAL && near > TOO_NEAR * CABLE && near < TOO_FAR && Math.abs(norm180(bearingTo(v.ship, at) - bearingTo(v.ship, a))) <= ALLOWS;
   });
 }
 

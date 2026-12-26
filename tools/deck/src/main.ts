@@ -26,6 +26,8 @@ import { calmed, calmTarget, duskOf, easeToward, motionStep, steadySway, swaySiz
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { alertLine, byUrgency, type Alert } from "../../../src/present/alerts.ts";
+import { createShow, didWords, ourSignalAt, slateOf } from "./night-signals.ts";
+import { NightShow } from "./night3d.ts";
 import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, ladderRefusal, ladderWords, markName, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
@@ -116,6 +118,12 @@ scene.add(hemi, sun, sun.target);
 const nightLights = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0xffd36a, size: 4, sizeAttenuation: false, fog: false, transparent: true }));
 nightLights.frustumCulled = false; nightLights.renderOrder = CHARTED_ORDER + 0.1;
 scene.add(nightLights);
+/** The false lights (night3d.ts): the signals of a fleet by night, and when each is shown (night-signals.ts). */
+const nightShow = new NightShow(scene, NEW_VIEW ? 7 : 1), flashShow = createShow();
+/** When the page began (ms): the captain's own clock. */
+const pageStart = performance.now();
+/** Whether the midshipman's slate is opened to the whole night's signals. */
+let nightSlateOpen = false, nightT = -1;
 /**
  * The coast as the captain knows it, faint on the sea at night (charted.ts): the chart's shore and drying edge, laid
  * off from where the master reckons she is. Worked again when the reckoning has moved or a second has passed.
@@ -298,6 +306,7 @@ function connect(): void {
       // He comes on deck on the weather side of the quarterdeck.
       if (!stationChosen) { look.station = weatherSide(frame.wind.apparentAngle); stationChosen = true; }
       feed.push(frame, msg.rate as number, msg.paused as boolean);
+      noteNight(frame);
       // A ball newly in flight is a gun fired where it first appears: heard when its sound has crossed the water.
       const fresh: { dx: number; dy: number }[] = [];
       for (const sh of frame.shot) {
@@ -532,7 +541,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   sun.position.copy(toSun).multiplyScalar(120);
   sun.intensity = 1.9 * (f.sky ? sunStrength(f.sky.sun.altitude) : 1);
   hemi.intensity = 1.6 * (0.03 + 0.97 * day);
-  const lit = f.lights ?? [];
+  const lit = f.night ? (f.lights ?? []).filter((l) => l.kind !== "ship") : (f.lights ?? []);
   nightLights.geometry.setAttribute("position", new THREE.Float32BufferAttribute(lit.flatMap((l) => { const p = offsetToScene(l.dx, l.dy); return [p[0], p[1] + l.height, p[2]]; }), 3));
   nightLights.visible = lit.length > 0;
   drawCharted(f, dark);
@@ -624,6 +633,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   own.seeThrough(lastHole);
 
   drawThings(f, wall);
+  nightShow.update(f, onDeck ? f.night : undefined, flashShow.at(wall), camera, window.innerHeight, (x, z) => sea.heightAt(x, z));
   anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, (x, z) => sea.heightAt(x, z));
   landView.place(f.land);
   const dry = dryPlaces(eye, shape);
@@ -641,6 +651,28 @@ function drawFrame(f: PovFrame, wall: number): void {
   }
   const toward = (f.wind.from + 180) * RAD, density = fogDensity(seen);
   puffs.update(f.t, f.wind.speed, { x: Math.sin(toward), z: -Math.cos(toward) }, (dx, dy) => offsetToScene(dx - run.east, dy - run.north), (d) => Math.exp(-((density * d) ** 2)));
+}
+
+/** What of the French signals has come in this frame: to be shown in its turn, and each gun heard when it is. */
+function noteNight(f: PovFrame): void {
+  if (!f.night) return;
+  const wall = (performance.now() - pageStart) / 1000, added = flashShow.note(f.night.flashes, wall, f.t < nightT - 1);
+  nightT = f.t;
+  for (const s of added) if (s.what === "gun") {
+    const d = Math.max(12, Math.hypot(s.dx, s.dy));
+    setTimeout(() => sound.gun(s.key, d, 4, aboutHer(s, f.own.heading)), Math.max(0, (s.at - wall) * 1000));
+  }
+}
+
+/** The midshipman's slate of their signals: a few lines, and the whole of it when it is clicked. */
+function drawNightSlate(f: PovFrame): void {
+  const el = $("signals"), below = !!f.captain && f.captain.at === "below";
+  el.hidden = !f.night;
+  if (!f.night) return;
+  el.classList.toggle("open", nightSlateOpen); el.classList.toggle("at-chart", below);
+  const html = `<b>Their signals</b> <span class="more">${nightSlateOpen ? "less" : "all of them"}</span>${slateOf(f.night.slate, f.t, nightSlateOpen).map((l) => `<p>${esc(l)}</p>`).join("")}`;
+  if (el.innerHTML !== html) el.innerHTML = html;
+  el.style.top = below ? "" : `${$("slate").getBoundingClientRect().bottom + 6}px`;
 }
 
 /** The wind along a deck, for the clothes of the people on it. */
@@ -1025,9 +1057,10 @@ function drawLabels(f: PovFrame): void {
       const at = offsetToScene(t.dx, t.dy), range = t.alongside ? `alongside to ${t.alongside}` : t.range === null ? "hull down" : rangeWords(t.range);
       const top = markHeight(t);
       // Every thing the ship knows, vessel or mark, is marked at the edge when out of the picture or the glass.
-      const edge = { id: t.id, name: markName(t), words: range, dx: t.dx, dy: t.dy, ...(t.stage !== undefined ? { stage: t.stage } : {}) };
+      const did = f.night?.did[t.id], inLine = !!f.night?.inLine.includes(t.id);
+      const edge = { id: t.id, name: markName(t), words: did ? `${range}, ${didWords(did)}` : range, dx: t.dx, dy: t.dy, ...(t.stage !== undefined ? { stage: t.stage } : {}) };
       const mark = nameAt(t, top, w, h);
-      place(t.id, mark.x, mark.y, mark.z, `${esc(markName(t))} <small>${range}</small>${studyHtml(t)}`, "", Math.hypot(t.dx, t.dy), edge);
+      place(t.id, mark.x, mark.y, mark.z, `${esc(markName(t))} <small>${range}</small>${did ? `<span class="did">${didWords(did)}</span>` : ""}${inLine ? `<span class="in-line" title="She has us and their admiral on much the same bearing">in line with him</span>` : ""}${studyHtml(t)}`, "", Math.hypot(t.dx, t.dy), edge);
     }
     // The charted shore at night, where it is nearest her by the chart and the reckoning (charted.ts).
     if (chartedShown && chartedNearest) {
@@ -1041,6 +1074,16 @@ function drawLabels(f: PovFrame): void {
       const at = offsetToScene(l.light.dx, l.light.dy), d = Math.hypot(l.light.dx, l.light.dy);
       const edge = l.light.id ? { id: l.light.id, name: capital(l.name), words: l.words || "a light", dx: l.light.dx, dy: l.light.dy } : undefined;
       place(l.key, at[0], at[1] + l.light.height + 3, at[2], `${esc(capital(l.name))}${l.words ? ` <small>${l.words}</small>` : ""}`, "light", d, edge);
+    }
+    // The signals: each by its name while it shows and a little after, and at the edge when it is out of the picture.
+    for (const s of f.night ? flashShow.named((performance.now() - pageStart) / 1000) : []) {
+      // Above its light, whatever the distance: the words must not hide what they name.
+      const o = s.of === "ours" ? ourSignalAt(f) : s, d = Math.hypot(o.dx, o.dy), at = offsetToScene(o.dx, o.dy), high = (s.what === "rocket" ? 96 : s.what === "lanterns" ? 25 : 8) + (s.heard ? 0.02 : 0.085) * d * (look.glass ? 1 / GLASS_GAIN : 1);
+      place(`flash:${s.key}`, at[0], at[1] + high, at[2], esc(s.words), "signal", 0, { id: `flash:${s.key}`, name: s.words, words: s.of === "admiral" ? "their admiral" : "", dx: o.dx, dy: o.dy });
+    }
+    for (const k of f.night?.casks ?? []) {
+      const at = offsetToScene(k.dx, k.dy);
+      place(`cask:${k.id}`, at[0], at[1] + 6, at[2], "Our cask", "light", Math.hypot(k.dx, k.dy), { id: `cask:${k.id}`, name: "Our cask", words: "", dx: k.dx, dy: k.dy });
     }
     // A shore light between its flashes: on the horizon where the watch reported it (the coordinator, 2026-12-18).
     for (const s of f.lightsSeen ?? []) {
@@ -1162,7 +1205,7 @@ function studyHtml(t: SeenThing): string {
 }
 
 /** The panels over the picture that the edge markers keep clear of. */
-const PANELS = ["slate", "log", "clock", "binnacle", "wind", "plot", "cmd"];
+const PANELS = ["slate", "signals", "log", "clock", "binnacle", "wind", "plot", "cmd"];
 /** The panels' boxes on the screen as drawn (px), for the names and the markers to keep off. */
 function panelBoxes(): { x: number; y: number; w: number; h: number }[] {
   return PANELS.map((id) => $(id).getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
@@ -1204,6 +1247,13 @@ function turnToMarker(el: HTMLDivElement): void {
   if (seen) {
     look.yaw = ((seen.bearing - f.own.heading + 540) % 360) - 180;
     if (!look.glass) look.pitch = -2;
+    return;
+  }
+  // A signal, or our cask: the eye turns to it, and to a rocket's height; nothing to name.
+  const signal = flashShow.all().find((s) => `flash:${s.key}` === el.dataset.id), flash = signal ? (signal.of === "ours" ? ourSignalAt(f) : signal) : f.night?.casks.find((k) => `cask:${k.id}` === el.dataset.id);
+  if (flash) {
+    look.yaw = relativeBearing(flash.dx, flash.dy, f.own.heading);
+    if (!look.glass) look.pitch = 2;
     return;
   }
   const t = el.dataset.ghost ? f.ghosts.find((g) => g.id === el.dataset.id) : f.things.find((x) => x.id === el.dataset.id);
@@ -1661,7 +1711,7 @@ function boot(): void {
   status();
   connect();
   let lastSlate = 0, drawnAt = 0;
-  const start = performance.now();
+  const start = pageStart;
   renderer.setAnimationLoop(() => {
     const now = performance.now();
     const wall = (now - start) / 1000;
@@ -1686,6 +1736,7 @@ function boot(): void {
         chartPage.setTime(latest.t);
         $("slate").textContent = slateLines(latest.told, latest.anchors?.slate, alerts, latest.soundings).join("\n");
         $("time").textContent = clockLine(latest.t, latestRate, latestPaused);
+        drawNightSlate(latest);
       }
     }
     showLadder(f);
@@ -1697,6 +1748,7 @@ function boot(): void {
     if (drawing) bench?.afterRender(now, renderAt, performance.now());
     renders++;
   });
+  $("signals").addEventListener("click", () => { nightSlateOpen = !nightSlateOpen; const f = feed.latest(); if (f) drawNightSlate(f); });
   // The graphics bench, asked for in the address: ?bench, ?bench=quick, &only=glass,layers.
   const q = new URLSearchParams(location.search);
   if (q.has("bench")) {

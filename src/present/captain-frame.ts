@@ -41,6 +41,7 @@ import { skyLight } from "../weather/light.ts";
 import { numberWords } from "./brief.ts";
 import { skyPlace } from "../core/sky.ts";
 import { lanternLit } from "../orders/lanterns.ts";
+import { nightSeen, type NightSeen } from "./night-seen.ts";
 import { knownByName, nameOf, tagShown, type Known } from "../orders/known.ts";
 
 /** Her letter for a page (T150), while it is shown; and her stage (T157). */
@@ -146,6 +147,8 @@ export interface PovFrame {
   reckoned?: { lat: number; lon: number; doubt?: number };
   /** On a coast: the last cast and when, and the chart's depth where the master has her, for the slate (soundings.ts, T220). */
   soundings?: string[];
+  /** Among the French fleet by night (the-false-lights.md): the signals as the deck sees them, and the midshipman's slate. In that level alone. */
+  night?: NightSeen;
   /** Her anchors in use as the captain knows them: the slate's lines, and the cables and buoys the deck draws (A11). */
   anchors?: AnchorsSeen;
 }
@@ -308,6 +311,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     ...(world.coast ? { land: landPlace(world)!, reckoned: reckonedLatLon(world) } : {}),
     ...(world.coast && soundingLines(world).length ? { soundings: soundingLines(world) } : {}),
     anchors: anchorsSeen(world, me),
+    ...(world.nightFleet && me === ours(world) ? { night: nightSeen(world)! } : {}),
   });
 }
 

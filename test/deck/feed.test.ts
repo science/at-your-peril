@@ -23,6 +23,12 @@ describe("the deck page's feed: drawing between frames (the-captains-view.md, CV
     expect(tm.dx).toBeCloseTo((ta.dx + tb.dx) / 2, 9);
   });
 
+  it("blends a light known by name with the ship that carries it, so that she is not named twice", () => {
+    const light = (dx: number, id?: string) => ({ kind: "ship" as const, dx, dy: 0, height: 9, clarity: 1, name: "the Candle", ...(id ? { id } : {}) });
+    const mid = blend({ ...a, lights: [light(0, "candle"), light(50)] }, { ...b, lights: [light(400, "candle"), light(90)] }, 0.5);
+    expect(mid.lights!.map((l) => l.dx)).toEqual([200, 90]);
+  });
+
   it("blends the land's place between two frames on a coast (the-coast.md, CS11)", () => {
     const land = (dx: number, dy: number, tide: number) => ({ ...a, land: { dx, dy, tide } });
     const mid = blend(land(-1000, 200, 2), { ...land(-1010, 180, 2.1), t: a.t + 2 }, 0.5);

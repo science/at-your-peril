@@ -163,6 +163,8 @@ export interface Frame {
   sky?: SkyFrame;
   /** The lanterns ashore (model 5): where each is, whether it shows now, and whether it has been answered. Absent with none. */
   lanterns?: LanternFrame[];
+  /** The false lights (the-false-lights.md): the calls, guns and blue lights of the last minute, each with whose it was, and our casks. Absent but in that level. */
+  nightSignals?: { flashes: { x: number; y: number; what: string; by: string; age: number }[]; casks: { x: number; y: number }[] };
   /** Each landing place's beach now (model 6): the water's edge and the surf line across it. Absent with none. */
   beaches?: BeachFrame[];
   /**
@@ -913,6 +915,18 @@ export interface SpillFrame { rung: number; of: number; pending: boolean; sails?
 
 const MAST_ORDER: MastId[] = ["bowsprit", "fore", "main", "mizzen"];
 
+/** The signals of the last minute on the false lights' night, and our casks, as they are. */
+function nightSignalsOf(world: World): NonNullable<Frame["nightSignals"]> {
+  const n = world.nightFleet!, a = n.alarm, name = (id: string) => world.ships.find((v) => v.id === id)?.ship.name ?? id, by = a && world.ships.find((v) => v.id === a.by);
+  return {
+    flashes: [
+      ...n.flashes.filter((f) => world.t - f.t <= 60).map((f) => ({ x: f.x, y: f.y, what: f.what, by: name(f.by), age: world.t - f.t })),
+      ...(a && by && world.t - a.t <= 60 ? [{ x: by.ship.x, y: by.ship.y, what: "blue light", by: by.ship.name, age: world.t - a.t }] : []),
+    ],
+    casks: n.casks.map((k) => ({ x: k.x, y: k.y })),
+  };
+}
+
 export function snapshot(world: World, events: GameEvent[] = []): Frame {
   const env = envOf(world);
   return {
@@ -952,6 +966,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     ...beliefFrame(world),
     ...(world.reckoned ? { reckoned: { x: world.reckoned.x, y: world.reckoned.y, fix: world.reckoned.fix } } : {}),
     ...(world.epoch !== undefined ? { sky: skyFrame(world) } : {}),
+    ...(world.nightFleet ? { nightSignals: nightSignalsOf(world) } : {}),
     ...(world.lanterns?.length ? { lanterns: world.lanterns.map((l) => ({ id: l.id, name: l.name, x: l.x, y: l.y, lit: lanternLit(l, world.t), answered: l.answered !== undefined })) } : {}),
     ...(world.coast && world.shorePlaces?.length ? { beaches: beachFrames(world) } : {}),
     ...(world.coast ? { coast: coastFrame(world) } : {}),
