@@ -10,6 +10,7 @@ import { norm180 } from "../core/angles.ts";
 import { anchorageStep } from "./anchorage-aims.ts";
 import { landingStep } from "./landing-aims.ts";
 import { patrolStep } from "./patrol-aims.ts";
+import { channelStep } from "./channel-aims.ts";
 import { cliffStep } from "./cliff-aims.ts";
 import { pickupStep } from "./pickup-aims.ts";
 import { raidStep } from "./raid-aims.ts";
@@ -80,6 +81,7 @@ const LEVEL_STEPS: Readonly<Record<string, (world: World) => LevelStep | null>> 
   "pickup-watched": cliffStep,
   "false-lights": falseLightsStep,
   "called-on-deck": sortieStep,
+  "pilots-channel": channelStep,
   anchorage: anchorageStep,
   raid: raidStep, "raid-night": raidStep,
 };

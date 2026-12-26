@@ -18,12 +18,12 @@ const mark = (id: string) => PILOTS_MARKS.find((m) => m.id === id)!;
 const least = (t: number, off = 0) => Math.min(...Array.from({ length: 90 }, (_, i) => depthAt(w, onTheLine(-2100 + i * 24, off), t)));
 
 describe("the channel by the tide of the 29th of November", () => {
-  it("has water for her from about twenty past four to about half past seven, and not before or after", () => {
+  it("has water for her from about a quarter past four to about eight, and not before or after", () => {
     expect(least(at(16))).toBeLessThan(DRAUGHT);
     expect(least(at(16, 20))).toBeGreaterThan(DRAUGHT);
     expect(least(at(18, 5))).toBeGreaterThan(DRAUGHT + 1.5);
     expect(least(at(19, 30))).toBeGreaterThan(DRAUGHT);
-    expect(least(at(20))).toBeLessThan(DRAUGHT);
+    expect(least(at(20, 15))).toBeLessThan(DRAUGHT);
   });
 
   it("is narrow: water for her fifty metres off the line, and none at ninety, even at the top of the tide", () => {
@@ -79,7 +79,7 @@ describe("the marks", () => {
   });
 
   it("stand on dry land", () => {
-    for (const m of PILOTS_MARKS) expect(chartedDepth(w, m)).toBeLessThan(-11);
+    for (const m of PILOTS_MARKS) expect(chartedDepth(w, m)).toBeLessThan(-12);
   });
 });
 

@@ -25,9 +25,9 @@ Nothing in the `landing` level or in the career changes. Whether it takes the la
 
 ## The evening, stage by stage
 
-It is the 29th of November 1796, with the wind westerly, seven knots. The hours are the game's own tide and sun for that day.
+It is the 29th of November 1796, with the wind westerly, nine knots. The hours are the game's own tide and sun for that day.
 
-1. **Finding the entry (from half past three).** The captain rules the pilot's two bearings on the chart: the spire of a ruined church on the
+1. **Finding the entry (from a quarter to four).** The captain rules the pilot's two bearings on the chart: the spire of a ruined church on the
    east side, and a lone tree on a hill to the west. They cross at the entry. The difference between the two bearings is the angle to set on
    the sextant. He runs in with one of them held on its bearing, and when the other's image touches it, she is there.
 2. **Running in (about twenty past four).** Two more marks, a white rock at the head of the beach and a mill on the ridge behind it, are held
@@ -35,15 +35,15 @@ It is the 29th of November 1796, with the wind westerly, seven knots. The hours 
    to stay on it. The captain calls "more to the west" or "more to the east" to the master. The rule for him: **follow the nearer mark.** If the
    rock slides to the right of the mill, go to the right.
 3. **Anchoring (by a quarter to five).** The line does not say how far in she is. The sextant does. The angle between the line and the spire
-   opens as she closes the shore, and at 67 degrees she is in the pool. The marks can no longer be made out after about a quarter to five.
+   opens as she closes the shore, and at 64 degrees she is in the pool. The marks can no longer be made out after about a quarter to five.
 4. **Waiting (to about six).** She is turned to point out, by the sweeps. She rides to a light anchor on a short cable. The friends' light shows
    at half past five. The passengers are in the boat before that. The pull is a quarter of a mile.
 5. **Going out (a quarter past six to seven).** In the dark, at the top of the tide, with the stream slack. The jolly boat has gone ahead with a
    pole and a dark lantern, and lies in the channel. The friends' light is astern and the boat's is ahead. When the two are opposite each other
    she is on the line. If both lie to starboard, steer to starboard.
 
-**What presses him is the tide.** The *Pelican* draws 3.3 metres. The bar at the channel's mouth dries 5.5 metres at low water. There is water
-enough on it for her from about twenty past four until about twenty to eight, and for nobody after that until the next morning's tide.
+**What presses him is the tide.** The *Pelican* draws 3.3 metres. The bar at the channel's mouth dries 5.3 metres at low water. There is water
+enough on it for her from about a quarter past four until about a quarter to eight, and for nobody after that until the next morning's tide.
 
 ## The ground
 
@@ -53,13 +53,13 @@ longitude, as the cove is. In the game's plane, metres, x to the east and y to t
 - **The sands.** The whole head of the bay dries, eight metres above low water, out to about y = 2,000. At the top of this tide there are two and a half metres on
   them. A boat goes over them. The *Pelican* cannot.
 - **The channel,** cut through the sands by the stream that comes down at the head of the cove. It runs in a straight line, S by E going in (168¾ degrees). It is
-  about 160 metres wide between its edges, with soft sand sides sloping 1 in 15. Its floor dries five metres.
-- **The bar** at its mouth, drying 5.5 metres.
-- **The pool** at its inner end, about 300 metres across, half a metre deeper than the channel.
+  about 180 metres wide between its edges, with soft sand sides sloping 1 in 15. Its floor dries five metres.
+- **The bar** at its mouth, drying 5.3 metres.
+- **The pool** at its inner end, about 240 metres across, half a metre deeper than the channel.
 - **The beach** beyond it, steep-to, with the high-water line a quarter of a mile from the pool.
 - **The chart** has the sands, and has no channel. A channel cut through sand by a stream moves with the winters. No surveyor's chart had it, and the pilots did.
 
-**The marks:** the ruined spire (1,700, 200), the lone tree (-2,300, 500), the white rock (119, -48), the mill (439, -1,657).
+**The marks:** the ruined spire (1,620, 136), the lone tree (-2,312, 708), the white rock (119, -48), the mill (439, -1,657).
 
 **What the marks show her.** At the bar, 40 metres off the line opens the rock and the mill by about half a degree. That is nearly four degrees through the glass of
 eight powers. At the pool the same 40 metres opens them by nearly three degrees. So the line is hard to hold at first and easier as she goes in.
@@ -102,9 +102,9 @@ Each is built test-first, and landed when green.
 
 - **PC1. The ground and the marks.** The bay, its chart, its streams, the four marks. A test walks the line at the hours above: water enough for her in the channel, and not a hundred and
   thirty metres to either side.
-- **PC2. The level.** The ship in the offing at half past three, the pilot's directions in the written orders, the aims stage by stage. A test takes her in, lands the passengers and brings
+- **PC2. The level.** The ship in the offing at a quarter to four, the pilot's directions in the written orders, the aims stage by stage. A test takes her in, lands the passengers and brings
   her out, by typed orders alone.
-- **PC3. Marks seen and measured.** "What does the spire bear?", "what is the angle between the spire and the tree?", "how do the marks stand?", "tell me when they are 83 degrees apart". Each is
+- **PC3. Marks seen and measured.** "What does the spire bear?", "what is the angle between the spire and the tree?", "how do the marks stand?", "tell me when they are 84 degrees apart". Each is
   refused when the mark cannot be made out. A bearing taken is ruled on the chart, and two of them crossed give a place.
 - **PC4. Calls to the master.** "More to the west", "a little more east", "steady so": small changes of course under the captain's eye, answered shortly.
 - **PC5. On the page.** The marks drawn in plain shapes. The glass held on one for two seconds takes its bearing. The sextant's split view. The chart on deck.
@@ -113,10 +113,32 @@ Each is built test-first, and landed when green.
 - **PC8. What goes wrong.** Touching on the flood and on the ebb. The tide lost. The night on the sand, as a scene.
 - **PC9. Help, the guide and measures.** Fixed plans over many seeds, so that it is known how often each way in and out comes off. A newcomer's play.
 
+## As built
+
+**PC1 and PC2 (2026-12-26).** `npm start pilots-channel`. The ground is `src/coast/pilots-bay.ts`, the level `src/cli/pilots-level.ts`, the pilot's matters in the
+channel `src/orders/channel.ts` and the aims `src/orders/channel-aims.ts`. The acceptance test is `test/cli/pilots-demo.test.ts`: the whole evening by typed orders.
+
+A scripted captain, who steers by how far the marks are open and does what the master and the pilot tell him, played nine nights (seeds 1 to 9) each way:
+
+- **Going in:** eight of nine were in the pool by 16:38, never more than 55 metres off the line. Seed 5 was put on the east side of the bar. Why is not yet known.
+- **Going out by the sweeps alone:** all eight were clear at about seven, three quarters of an hour before the bar shuts.
+- **Going out with the topsails set as soon as she had way:** seven of the eight were clear at about twenty to seven. One was set down on the east bank. So sail is twenty minutes
+  quicker and has less room for a mistake.
+
+What play changed:
+
+- **She must be turned before she weighs.** Riding head to wind, she fell off the wrong way each time it was tried and went on the sand. A course ordered at anchor with the sweeps manned now turns her
+  head to it and holds it there (`turnsAtAnchor`, `src/orders/sweeps.ts`). The wind on her side keeps her up to three points short of it until the cable comes in.
+- **Under bare poles with the sweeps out the master makes no sail of his own** (`src/orders/con.ts`). He set staysails as the anchor came up, and she went aback on to the sand.
+- **The pilot says when to take the sail off her,** four cables short of the pool (`pool-near`). Letting go at four knots parted the cable.
+- **She cannot always lie the course that would hold her against the flood.** The master offers the nearest that she can lie, and the captain must answer him: left unanswered, she is on the
+  east bank in four minutes.
+
 PC1 to PC4 make a game that can be played in the terminal. PC5 is what makes it the captain's own. The user is asked to play after PC5, and again after PC8.
 
 ## Not verified
 
 - **The sands, the channel and the tide's streams in it** are invented for this place. Channels of this kind are on that coast: the bay of Saint-Brieuc dries for miles. The width and the slopes are ESTIMATES.
-- **Whether a brig-sloop can be turned by her sweeps in such a pool** with seven knots of wind blowing. The game's figure of three minutes for a quarter turn is for a calm.
+- **Whether a brig-sloop could be turned by her sweeps in such a pool** with nine knots of wind blowing. In the game it takes about ten minutes, against three in a calm.
+- **Why seed 5 touches the bar** with a captain who does as he is told: gusts, his script, or too little warning.
 - **How well a sextant serves in the last of the light.** Its mirrors lose some of it. The rule in the game will be that a mark must be plainly seen, not only made out.

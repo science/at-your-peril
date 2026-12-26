@@ -275,7 +275,8 @@ either, for no water passes it. The sweeps are then the only way to move her or 
   lay in the sweeps           in two minutes; the men go back ("in sweeps", "rest the men")
   relieve the men at the sweeps  fresh men in their place ("fresh hands to the sweeps")
 The helm still says where she is to head: with the sweeps out, the men on one side pull and the
-others back, and she turns on the spot, a quarter of the compass in about three minutes.
+others back, and she turns on the spot, a quarter of the compass in about three minutes. At anchor
+too: with the sweeps manned, "steer north" turns her head to it, ready to weigh; a wind slows it.
 
 They help in a light air and do nothing once the sails draw: past 4 knots they no longer push
 her, and the master will not get them out. Nor in a sea of a metre and a half.

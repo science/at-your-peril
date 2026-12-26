@@ -277,6 +277,10 @@ export const FINDINGS = {
   "pilots-ground": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "set-off-course": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "tide-against": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  // In his own channel (channel.ts): the marks open, each time they have been closed and open again; the bar before its water, and as it goes.
+  "off-the-line": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45 },
+  "pool-near": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  "bar-water": { role: "pilot", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
 } as const satisfies Record<string, FindingSpec>;
 
 export type FindingKind = keyof typeof FINDINGS;

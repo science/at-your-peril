@@ -530,7 +530,9 @@ long guns, and was lost when her sweeps were shot away.
 
 **Turning.** With the sweeps out, the helm still says where she is to head. The men on one side
 pull and those on the other back their sweeps, and she turns on the spot: a quarter of the compass
-in about three minutes.
+in about three minutes. It serves at anchor too: with the sweeps manned, "steer north"
+turns her head to north and holds it there, so that she is pointing the way you mean to go when the
+anchor comes up. A wind makes it slower, and may keep her a little short of the course until then.
 
 **Light air.** The sweeps help in a light air and do nothing once the sails draw: a blade pushes
 only while it moves aft faster than she moves ahead, and past 4 knots it does not. The master will

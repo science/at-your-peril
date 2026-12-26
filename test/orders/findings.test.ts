@@ -24,7 +24,7 @@ const KINDS: FindingKind[] = [
   "prize-waiting", "give-up-chase", "convoy-lost", "leave-the-day", "wrong-ship", "guns-idle", "surf-counsel", "no-word-ashore", "no-light", "lights-showing", "call-offered", "stand-in-offered", "leave-the-night", "make-for-port", "repel-offered", "battery-height", "battery-low",
   "riding-hard", "anchor-driving", "stream-offered", "cables-unbent", "slip-offered", "spring-offered", "anchor-to-wait", "buoy-offered", "leadsman-at-anchor", "riding-sail",
   "shoal-water", "less-than-chart", "no-bottom-where-chart", "shoaling-fast", "losing-water", "setting-down", "sound-in", "lee-shore", "enemy-shot",
-  "pilot-chart", "pilots-ground", "set-off-course", "tide-against",
+  "pilot-chart", "pilots-ground", "set-off-course", "tide-against", "off-the-line", "pool-near", "bar-water",
 ];
 
 /** The master's judgement of sail: a question of these kinds no longer fits once the course, the wind or the sail has changed. */
@@ -97,6 +97,7 @@ const ROLES: Record<FindingKind, OfficerRole> = {
   "setting-down": "master",
   "lee-shore": "master", // new with T100
   "pilot-chart": "pilot", "pilots-ground": "pilot", "set-off-course": "pilot", "tide-against": "pilot", // new with T219
+  "off-the-line": "pilot", "pool-near": "pilot", "bar-water": "pilot", // T241
   "enemy-shot": "first-lieutenant", // new with T106
   "battery-height": "first-lieutenant", "battery-low": "master", // new with T85
 };
@@ -137,6 +138,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "setting-down": "danger",
   "lee-shore": "danger",
   "pilot-chart": "opportunity", "pilots-ground": "strain", "set-off-course": "strain", "tide-against": "strain", // T219
+  "off-the-line": "strain", "pool-near": "strain", "bar-water": "danger", // T241
   "enemy-shot": "harm",
   "battery-height": "danger", "battery-low": "opportunity", // new with T85
 };
@@ -166,7 +168,7 @@ describe("the table of the kinds of finding", () => {
     expect(kindsAbout("boats")).toEqual(["way-on-for-boat", "boat-waiting", "boat-coming-back", "her-boat-offered", "close-to-hail", "surf-counsel", "no-word-ashore", "no-light", "lights-showing", "call-offered", "leave-the-night", "hook-on-with-way"]);
     // Every kind is about one thing, so the lists together are all of them.
     expect(kindsAbout("convoy")).toEqual(["prize-waiting", "give-up-chase", "convoy-lost", "leave-the-day", "make-for-port", "wrong-ship"]);
-    expect(kindsAbout("pilotage")).toEqual(["sail-for-stream", "stand-in-offered", "shoal-water", "less-than-chart", "no-bottom-where-chart", "shoaling-fast", "losing-water", "setting-down", "sound-in", "lee-shore", "pilot-chart", "pilots-ground", "set-off-course", "tide-against"]);
+    expect(kindsAbout("pilotage")).toEqual(["sail-for-stream", "stand-in-offered", "shoal-water", "less-than-chart", "no-bottom-where-chart", "shoaling-fast", "losing-water", "setting-down", "sound-in", "lee-shore", "pilot-chart", "pilots-ground", "set-off-course", "tide-against", "off-the-line", "pool-near", "bar-water"]);
     expect((["sail", "canvas", "course", "board", "quarters", "signals", "handling", "boats", "convoy", "pilotage"] as const).flatMap(kindsAbout).sort()).toEqual([...KINDS].sort());
   });
 
@@ -194,7 +196,8 @@ describe("the table of the kinds of finding", () => {
     // Nothing to do till the light, and more sail against the stream: once a night (call-offer.ts, tide-set.ts).
     expect(spec("call-offered").forget).toBe(Infinity);
     expect(spec("sail-for-stream").forget).toBe(Infinity);
-    for (const k of KINDS.filter((x) => spec(x).role === "pilot")) expect(spec(k), k).toMatchObject({ forget: Infinity, reask: { after: Infinity } }); // said once (T219)
+    expect(spec("off-the-line").forget).toBe(45); // the marks open again once closed are to be said again (T241)
+    for (const k of KINDS.filter((x) => spec(x).role === "pilot" && x !== "off-the-line")) expect(spec(k), k).toMatchObject({ forget: Infinity, reask: { after: Infinity } }); // said once (T219)
     for (const k of KINDS.filter((x) => spec(x).role !== "pilot" && x !== "time-at-risk" && x !== "less-than-chart" && x !== "no-bottom-where-chart" && x !== "sound-in" && x !== "call-offered" && x !== "sail-for-stream")) expect(spec(k).forget, k).toBeUndefined();
     expect(REASK.objective.forget).toBe(300);
   });

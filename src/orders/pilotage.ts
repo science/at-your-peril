@@ -32,6 +32,7 @@ export { keepCast, type Cast };
 import { draughtOf } from "./lighten.ts";
 import { noticed, PILOTS_MATTERS } from "./findings.ts";
 import { landInSight } from "./land-watch.ts";
+import { knownGround } from "./channel.ts";
 import { BEND_S, plannedScope, tackleOf, type AnchorState } from "./anchors.ts";
 import type { Seen } from "./officers.ts";
 import { findsTheSet, tideSetAnswer } from "./tide-set.ts";
@@ -826,7 +827,7 @@ export function pilotageChecks(world: World): Seen[] {
   if (!world.coast || v.ship.aground) return [];
   const kept = v.pilotSeen;
   if (kept && world.t - kept.at < LOOK_EVERY) return kept.seen;
-  const seen = [shoalWater(world, v), shoalingFast(world, v), lessThanChart(world, v), notWhereReckoned(world, v), losingWater(world, v), settingDown(world, v), leeShore(world, v), soundIn(world, v)].filter((s): s is Seen => s !== null)
+  const seen = [shoalWater(world, v), shoalingFast(world, v), lessThanChart(world, v), notWhereReckoned(world, v), losingWater(world, v), settingDown(world, v), leeShore(world, v), soundIn(world, v)].filter((s): s is Seen => s !== null && !knownGround(world, s.kind))
     .map((s) => (world.pilot && PILOTS_MATTERS.has(s.kind) ? { ...s, role: "pilot" as const } : s));
   v.pilotSeen = { at: world.t, seen };
   return seen;

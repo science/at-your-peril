@@ -1,0 +1,90 @@
+/**
+ * The evening in the pilot's channel played through the REPL as a player would type it (docs/design/the-pilots-channel.md,
+ * PC2): in by the marks before the light goes, the passengers landed at the top of the tide, and out before the bar shuts.
+ * The eye at the marks is the test's own: it steers by how far they are open, as a captain at the glass would.
+ */
+import { describe, expect, it } from "vitest";
+import { pilotsLevel } from "../../src/cli/pilots-level.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { byTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { streamAt } from "../../src/coast/streams.ts";
+import { barWater } from "../../src/orders/channel.ts";
+import { norm360 } from "../../src/core/angles.ts";
+import { ours } from "../../src/orders/world.ts";
+import { keptGame } from "../support/kept.ts";
+
+const say = (s: Session, line: string) => execute(s, line).join("\n");
+const me = (s: Session) => ours(s.clock.world);
+const line = (s: Session) => byTheLine(me(s).ship);
+const hour = (s: Session) => 8 + s.clock.world.t / 3600;
+
+/** A course for the track wanted, laid into the stream as the pilot would have it, ordered when it has changed by three degrees. */
+function eye(s: Session) {
+  let last = -99, said = "";
+  return {
+    make: (track: number, minutes: number) => {
+      const w = s.clock.world, st = streamAt(w, me(s).ship), a = (track * Math.PI) / 180, across = st.east * Math.cos(a) - st.north * Math.sin(a);
+      const h = Math.round(norm360(track - (Math.asin(Math.max(-0.9, Math.min(0.9, across / Math.max(1, me(s).ship.u)))) * 180) / Math.PI));
+      if (Math.abs(h - last) >= 3) { said += say(s, `steer ${h}`); last = h; }
+      said += `\n${say(s, `wait ${minutes}`)}`;
+    },
+    said: () => said,
+  };
+}
+
+/** From the offing to an anchor in the pool. */
+const inside = keptGame(() => createSession(pilotsLevel(1), { scenario: "pilots-channel", seed: 1, autoPause: "off" }), (s) => {
+  const e = eye(s), entry = s.clock.world.levelOrders!.places!.find((p) => p.id === "entry")!;
+  while (line(s).along < -2150 && hour(s) < 17) e.make(norm360((Math.atan2(entry.x - me(s).ship.x, entry.y - me(s).ship.y) * 180) / Math.PI), 1);
+  let widest = 0, furled = false;
+  while (line(s).along < -90 && hour(s) < 17.5) {
+    if (line(s).along > -1700) widest = Math.max(widest, Math.abs(line(s).off));
+    // The pilot's word: the sail off her short of the pool, and the anchor let go with little way on.
+    if (!furled && /have the sail off her now/.test(e.said())) { furled = true; say(s, "take in all sail"); }
+    e.make(PILOTS_LINE + Math.max(-25, Math.min(25, line(s).off * 0.4)), 0.34);
+  }
+  const at = hour(s), said = e.said() + say(s, "let go the anchor") + say(s, "wait 5");
+  return { said, widest, at };
+});
+
+/** The passengers landed, the boat in, and her head brought round to the way out. */
+const landed = keptGame(() => inside().s, (s) => {
+  let said = say(s, "darken ship") + say(s, "hoist out the cutter");
+  for (let i = 0; i < 90 && !/A light on the shore/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+  said += say(s, "answer with one light") + say(s, "land the passengers at the cove") + say(s, "out sweeps") + say(s, "wait 4") + say(s, "steer north by west");
+  for (let i = 0; i < 90 && !/The cutter's back/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+  said += say(s, "hoist in the cutter") + say(s, "wait 4");
+  return { said, at: hour(s) };
+});
+
+describe("the pilot's channel, played", () => {
+  it("in by the marks before the light goes, with no shoal cried and the ground never touched", () => {
+    const { s, played } = inside();
+    expect(played.said).not.toMatch(/taken the ground|Shoal water ahead|setting down/);
+    expect(played.widest).toBeLessThan(40);
+    expect(played.at).toBeLessThan(16.75);
+    expect(line(s).along).toBeGreaterThan(-170);
+    expect(me(s).ship.aground).toBeFalsy();
+  }, 120_000);
+
+  it("the passengers are landed and the boat is back within the hour, and she is told to be gone before the bar shuts", () => {
+    const { s, played } = landed();
+    expect(played.said).toMatch(/passengers landed, all four/);
+    expect(played.said).toMatch(/turn her head to N by W/);
+    expect(played.at).toBeLessThan(18.6);
+    say(s, "wait 1");
+    expect(s.clock.world.levelOrders!.aim).toMatch(/Take her out by the channel, north by west, before the bar shuts/);
+  }, 120_000);
+
+  it("and out over the bar in the dark with the tide still up", () => {
+    const { s } = landed(), e = eye(s);
+    let said = say(s, "weigh anchor");
+    for (let i = 0; i < 14 && me(s).crew.moored; i++) said += say(s, "wait 1");
+    said += say(s, "set the topsails") + say(s, "wait 2") + say(s, "in sweeps");
+    for (let i = 0; i < 200 && line(s).along > -2150 && !me(s).ship.aground; i++) e.make(norm360(PILOTS_LINE + 180 - Math.max(-25, Math.min(25, line(s).off * 0.4))), 0.34);
+    expect(`${said}${e.said()}`).not.toMatch(/taken the ground/);
+    expect(line(s).along).toBeLessThan(-2100);
+    expect(s.clock.world.t).toBeLessThan(barWater(s.clock.world)?.until ?? Infinity);
+    expect(s.clock.world.levelOrders!.aim).toMatch(/clear of the sands/);
+  }, 120_000);
+});

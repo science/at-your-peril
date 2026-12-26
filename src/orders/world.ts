@@ -60,6 +60,7 @@ import { watchTheSky, type SkyWatch } from "./sky-watch.ts";
 import { watchLightsReach } from "./light-lost.ts";
 import { watchLanterns, type Lantern } from "./lanterns.ts";
 import type { PatrolNight } from "./patrol.ts";
+import type { Channel } from "./channel.ts";
 import type { CliffNight } from "./cliff.ts";
 import { stepCliffNight } from "./cliff-watch.ts";
 import { stepPatrolNight } from "./patrol-watch.ts";
@@ -263,6 +264,8 @@ export interface World {
   overcast?: true;
   /** The patrol lugger's night (patrol.ts): what she, the friends ashore, our boat and our watch share of it. Her level alone. */
   patrol?: PatrolNight;
+  /** The pilot's channel (channel.ts): its line, its marks and its bar. Its level alone. */
+  channel?: Channel;
   /** The night of the lanterns on the cliff path (cliff.ts): who walks it, and what our boats and our watch do. Its level alone. */
   cliff?: CliffNight;
   /** The French fleet standing out by night, its signals and what our people make of them (night-fleet.ts). The false lights' level alone. */

@@ -5,7 +5,7 @@
  * In the coast's plane, metres, x east and y north:
  * - **the sands** dry eight metres over the whole head of the bay, out to `SANDS.edge`, and fall away to seaward from there;
  * - **the channel**, cut through them by the stream that comes down at the head of the cove: straight, S by E going in, its
- *   floor drying five metres, its sides soft sand at 1 in 15, with a bar across its mouth drying five and a half;
+ *   floor drying five metres, its sides soft sand at 1 in 15, with a bar across its mouth drying a foot more;
  * - **the pool** at its inner end, half a metre deeper;
  * - **the beach** above it, steep-to, its high-water line a quarter of a mile from the pool;
  * - **the land** either side, coming further north, and rising behind to the ridge.
@@ -39,25 +39,31 @@ export function byTheLine(p: Pt): { along: number; off: number } {
   return { along: dx * U.x + dy * U.y, off: -dx * U.y + dy * U.x };
 }
 
-/** The start of the line, in deep water: where the pilot's two bearings cross. */
+/** The start of the line, in deep water: where the pilot's two bearings cross, the spire SE ½ S and the tree SW. */
 export const PILOTS_ENTRY: Pt = onTheLine(-2100);
+export const ENTRY_BEARINGS = { spire: 140.625, tree: 225 } as const;
+/** So far from the entry on a bearing (deg true). */
+const fromEntry = (bearing: number, m: number): Pt => ({ x: PILOTS_ENTRY.x + m * Math.sin((bearing * Math.PI) / 180), y: PILOTS_ENTRY.y + m * Math.cos((bearing * Math.PI) / 180) });
 
 /** A thing on the land that shows from the sea and is on the chart: where it stands, and how high its top is above low water (m). */
 export interface Landmark extends Pt { id: string; name: string; /** What it is, for the page to draw. */ kind: "spire" | "tree" | "rock" | "mill"; top: number }
 const mark = (id: string, name: string, kind: Landmark["kind"], p: Pt, top: number): Landmark => ({ id, name, kind, x: Math.round(p.x), y: Math.round(p.y), top });
 export const PILOTS_MARKS: readonly Landmark[] = [
-  mark("spire", "the ruined spire", "spire", { x: 1700, y: 200 }, 48),
-  mark("tree", "the lone tree", "tree", { x: -2300, y: 500 }, 52),
+  mark("spire", "the ruined spire", "spire", fromEntry(ENTRY_BEARINGS.spire, 3200), 48),
+  mark("tree", "the lone tree", "tree", fromEntry(ENTRY_BEARINGS.tree, 2690), 52),
   mark("rock", "the white rock", "rock", onTheLine(610), 24),
   mark("mill", "the mill", "mill", onTheLine(2250), 62),
 ];
+
+/** The bar's height above low water (m) and where it lies on the line, for the pilot's hours. */
+export const PILOTS_BAR = { dries: 5.3, along: -1500 };
 
 /** The sands: how much they dry (m), where their seaward face begins, and how far it runs down to low water (m). */
 const SANDS = { dries: 8, edge: 1900, face: 500 };
 /** The channel: its floor's height (m, drying), half its floor's width, its sides' slope, and where it begins, inside the pool. */
 const CHANNEL = { dries: 5, half: 45, slope: 15 };
 /** The bar across its mouth, where the stream drops its sand: its top's height (m, drying), where it lies, and how far it falls away either side. */
-const BAR = { dries: 5.5, along: -1500, half: 200 };
+const BAR = { ...PILOTS_BAR, half: 200 };
 const POOL = { dries: 4.5, radius: 120 };
 /** The beach: where the sands meet it, and its slope up to the head of it. */
 const BEACH = { foot: 150, slope: 15, top: 13 };

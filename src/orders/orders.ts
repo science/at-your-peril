@@ -3,6 +3,7 @@
  * A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
+import { turnsAtAnchor } from "./sweeps.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { fireSignalGun } from "./signal-gun.ts";
 import { orderRally } from "./remedies.ts";
@@ -293,7 +294,8 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   if (sailAfter) makeSail(crew, ship, cls, sailAfter, toKnots(env.wind.speed));
   switch (spec.kind) {
     case "steer":
-      orderHelmRound(crew, ship, env, { kind: "course", heading: spec.heading, ordered: spec.heading }, cls);
+      if (turnsAtAnchor(v, spec)) orderHelm(crew, { kind: "course", heading: spec.heading, ordered: spec.heading });
+      else orderHelmRound(crew, ship, env, { kind: "course", heading: spec.heading, ordered: spec.heading }, cls);
       break;
     case "full-and-by": {
       const s = spec.tack === "starboard" ? 1 : spec.tack === "larboard" ? -1 : side;
@@ -674,7 +676,7 @@ function underWayOnto(world: World, specs: OrderSpec[], v: Vessel): OrderSpec[] 
   if (first?.kind === "under-way" && first.heading === undefined && first.tack === undefined && second?.kind === "steer" && second.distanceNm === undefined && lies(second.heading)) {
     return [{ kind: "under-way", heading: second.heading }, ...rest];
   }
-  if (first?.kind === "steer" && first.distanceNm === undefined && isOurs(world, v) && lies(first.heading) && stalled(v, env)) {
+  if (first?.kind === "steer" && first.distanceNm === undefined && isOurs(world, v) && !turnsAtAnchor(v, first) && lies(first.heading) && stalled(v, env)) {
     return [{ kind: "under-way", heading: first.heading }, ...specs.slice(1)];
   }
   return specs;

@@ -1,0 +1,104 @@
+/**
+ * The pilot's channel (docs/design/the-pilots-channel.md, PC2; `World.channel`, set by the level `pilots-channel` alone): the
+ * stages of the evening, the hours there is water on the bar, and what the pilot says in it. He goes by the marks as he sees
+ * them from the deck, so here, and only here, he knows where she is by the truth and not by the reckoning; and in the dark,
+ * when they cannot be seen, he says nothing of the line.
+ *
+ * In his own channel the chart's shoals are no news to him: shoal water on the bow, and her setting down on it, are not said
+ * while she is in it or standing for it with water on the bar. What he says in their place:
+ * - `off-the-line`: the marks have opened, and which way to go to close them. He leaves the captain to see it first;
+ * - `pool-near`: she nears the pool with sail still on her, and would part her cable or run through it;
+ * - `bar-water`: she stands for the bar before there is water on it, or lies inside with the water going.
+ * The figures marked ESTIMATE are decided here.
+ */
+import { byTheLine, onTheLine, type Landmark } from "../coast/pilots-bay.ts";
+import { tideHeight } from "../coast/coast.ts";
+import { isSet } from "../ship/ship.ts";
+import { lightNow } from "./clarity.ts";
+import { draughtOf } from "./lighten.ts";
+import { noticed, type FindingKind } from "./findings.ts";
+import type { Seen } from "./officers.ts";
+import { ours, type World } from "./world.ts";
+
+export interface Channel {
+  /** The line in (deg true). */
+  line: number;
+  marks: readonly Landmark[];
+  bar: { dries: number; along: number };
+}
+
+export type ChannelStage = "offing" | "line" | "pool";
+
+/** She is on the line's ground from here to seaward of the bar to the head of the pool (m along it), so far to either side (m). */
+const MOUTH = -1950, POOL_FROM = -170, HEAD = 300, WIDE = 150;
+/** Standing for it, from this far out (m). */
+const APPROACH = -3000;
+/** The marks open by so much ground (m to one side), he speaks of it. ESTIMATE: half the water she has on that side at half past four. */
+const OPEN = 28;
+/** The pool so near (m), and so much way on her (m/s): she would run through it. ESTIMATES: four cables, two and a half knots. */
+const POOL_NEAR = 750, TOO_MUCH_WAY = 1.3;
+/** He wants this much under her keel on the bar (m). ESTIMATE: a foot. */
+const TO_SPARE = 0.3;
+/** He speaks of the bar's shutting when it is this near (s). ESTIMATE. */
+const SHUTS_WITHIN = 2700;
+/** The marks are made out on the land down to this light (lux; the sun six degrees down gives about three). ESTIMATE. */
+const MARKS_LUX = 4;
+
+/** Where she is in the evening's work, by where she lies; null with no channel. */
+export function channelStage(world: World): ChannelStage | null {
+  if (!world.channel) return null;
+  const { along, off } = byTheLine(ours(world).ship);
+  if (along >= POOL_FROM && along <= HEAD && Math.abs(off) <= WIDE + 50) return "pool";
+  return along >= MOUTH && along < POOL_FROM && Math.abs(off) <= WIDE ? "line" : "offing";
+}
+
+/** The marks on the land can be made out. */
+export const marksSeen = (world: World): boolean => lightNow(world) >= MARKS_LUX;
+
+/** The hours there is water on the bar for her, on the tide nearest now (game time, s); null with no channel, or if there never is. */
+export function barWater(world: World): { from: number; until: number } | null {
+  const c = world.channel;
+  if (!c) return null;
+  const top = onTheLine(c.bar.along), wants = c.bar.dries + draughtOf(ours(world)) + TO_SPARE, on = (t: number) => tideHeight(world, t, top) >= wants;
+  let t = world.t;
+  if (!on(t)) for (const end = t + 13 * 3600; !on(t); t += 60) if (t > end) return null;
+  let from = t, until = t;
+  while (on(from - 60)) from -= 60;
+  while (on(until + 60)) until += 60;
+  return { from, until };
+}
+
+/** The middle of those hours, near the top of the tide: before it she is going in, and after it coming out. */
+const barTop = (world: World): number => { const b = barWater(world); return b ? (b.from + b.until) / 2 : 0; };
+
+/** The matters of the chart's ground that are none of his in the channel. */
+const HIS_GROUND: ReadonlySet<FindingKind> = new Set<FindingKind>(["shoal-water", "setting-down", "shoaling-fast", "less-than-chart"]);
+/** Whether a finding of the ground is no news on the channel's own ground (pilotage.ts). */
+export function knownGround(world: World, kind: FindingKind): boolean {
+  if (!world.channel || !HIS_GROUND.has(kind)) return false;
+  const { along, off } = byTheLine(ours(world).ship);
+  if (channelStage(world) !== "offing") return true;
+  const bar = barWater(world);
+  return along >= APPROACH && along < MOUTH && Math.abs(off) <= 2 * WIDE && !!bar && world.t >= bar.from;
+}
+
+/** What he would say of the line and the bar now. */
+export function channelChecks(world: World): Seen[] {
+  if (!world.channel) return [];
+  const stage = channelStage(world), { along, off } = byTheLine(ours(world).ship), out: Seen[] = [];
+  if (stage === "line" && marksSeen(world) && !ours(world).crew.moored && Math.abs(off) >= OPEN) {
+    const go = off > 0 ? "right" : "left";
+    out.push(noticed("off-the-line", { grace: 0, matter: go, proposal: null, facts: { go, toward: off > 0 ? "west" : "east" } }));
+  }
+  if (stage === "line" && world.t < barTop(world) && along >= -POOL_NEAR && ours(world).ship.u > TOO_MUCH_WAY && Object.values(ours(world).ship.sails).some(isSet)) {
+    out.push(noticed("pool-near", { grace: 0, matter: "in", proposal: null, facts: { m: String(Math.round(-along)) } }));
+  }
+  const bar = barWater(world);
+  if (bar && stage === "offing" && along >= APPROACH && along < MOUTH && Math.abs(off) <= 4 * WIDE && world.t < bar.from && ours(world).ship.u > 0.5) {
+    out.push(noticed("bar-water", { grace: 0, matter: "wants", proposal: null, facts: { from: String(Math.round(bar.from)) } }));
+  }
+  if (bar && stage !== "offing" && world.t >= bar.from && bar.until - world.t <= SHUTS_WITHIN) {
+    out.push(noticed("bar-water", { grace: 0, matter: "going", proposal: null, facts: { until: String(Math.round(bar.until)) } }));
+  }
+  return out;
+}

@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-26 (the ship taken into the cove by a pilot's marks; `the-pilots-channel.md`, T241)
+
+- **The *Pelican* goes in herself, by marks** (the user): the entry by two bearings, two marks held in line through the glass, and out in the dark on the top of the tide. A level by name; the career is
+  untouched until the user has played it.
+- **The sextant is Captain d'Auvergne's, lent for this** (the user).
+- **A course ordered at anchor with the sweeps manned turns her head** (decided here, from the user's advice that she be turned before the boat is back). In every level, not only this one.
+- **Under bare poles with the sweeps out, the master makes no sail of his own** (decided here). He did, as the anchor came up, and put her aback.
+
 ## 2026-12-26 (the council reads plain orders, and a night that is settled is asked about in the story; `the-council.md`, "A third player's diary")
 
 - **An order in plain words is taken at the council without a key,** if it names its place and could be done today. Anything short of an order (a question, a doubt, a man's name) settles nothing.

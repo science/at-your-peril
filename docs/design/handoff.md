@@ -17,6 +17,18 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### The pilot's channel, PC1 and PC2 (T241, 2026-12-26)
+
+The level `pilots-channel` (`src/cli/pilots-level.ts`), by name only: the ship taken over the sands by a pilot's marks, her passengers landed, and out before the bar shuts. Plan and
+what play found: `the-pilots-channel.md`, "As built".
+
+- **The ground:** `src/coast/pilots-bay.ts`. `byTheLine(p)` gives how far along the line of the marks a place is and how far off it; `onTheLine(along, off)` the reverse.
+- **What the pilot says there:** `src/orders/channel.ts`, on `World.channel`, which only this level has. Three kinds of finding, `off-the-line`, `pool-near` and `bar-water`; words in `pilot-words.ts`.
+  `barWater(world)` is the hours the bar has water for her. `knownGround` keeps the chart's warnings quiet over ground that the pilot knows.
+- **The aims by stages:** `src/orders/channel-aims.ts`.
+- **At anchor with the sweeps manned, "steer north by west" turns her head** (`turnsAtAnchor`, `src/orders/sweeps.ts`), in every level.
+- **Found and not mended:** seed 5 is put on the bar's east side by a scripted captain who does as he is told.
+
 ### Mission 2 played with fresh eyes, and mended (2026-12-26)
 
 An agent played the career's mission 2 through, knowing nothing. Mended from its diary:

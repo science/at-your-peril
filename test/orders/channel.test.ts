@@ -1,0 +1,93 @@
+/**
+ * The pilot's channel, the pilot and the master in it (docs/design/the-pilots-channel.md, PC2): what he says of the marks and
+ * the bar in place of the chart's shoals, her head turned at her anchor by the sweeps, and the aims of the evening.
+ */
+import { describe, expect, it } from "vitest";
+import { pilotsLevel } from "../../src/cli/pilots-level.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { barWater, channelStage } from "../../src/orders/channel.ts";
+import { pilotageChecks } from "../../src/orders/pilotage.ts";
+import { pilotChecks } from "../../src/orders/pilot-counsel.ts";
+import { levelStep } from "../../src/orders/level-orders.ts";
+import { ours, type World } from "../../src/orders/world.ts";
+import { keptWorld } from "../support/kept.ts";
+import { norm180 } from "../../src/core/angles.ts";
+
+const start = keptWorld(() => pilotsLevel(1));
+const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
+const session = (w: World): Session => createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+const say = (s: Session, line: string) => execute(s, line).join("\n");
+/** She stands on the line, or `off` metres to the east of it, going in. */
+function put(along: number, off = 0, t = at(16, 25)): World {
+  const w = start(), me = ours(w);
+  Object.assign(me.ship, onTheLine(along, off), { heading: PILOTS_LINE + 12, u: 2, v: 0 });
+  w.t = t;
+  return w;
+}
+const kinds = (w: World) => [...pilotageChecks(w), ...pilotChecks(w)].map((f) => f.kind);
+
+describe("the pilot in his channel", () => {
+  it("does not cry shoal water there, nor on the way to it, with water on the bar", () => {
+    for (const m of [-2050, -1500, -1000, -300]) expect(kinds(put(m))).not.toEqual(expect.arrayContaining(["shoal-water"]));
+    expect(kinds(put(-1000))).not.toContain("setting-down");
+  });
+
+  it("says which way when the marks have opened, and nothing while she is near the line", () => {
+    expect(kinds(put(-1000, 10))).not.toContain("off-the-line");
+    const east = [...pilotChecks(put(-1000, 40))].find((f) => f.kind === "off-the-line")!;
+    expect(east.facts.go).toBe("right");
+    expect([...pilotChecks(put(-1000, -40))].find((f) => f.kind === "off-the-line")!.facts.go).toBe("left");
+  });
+
+  it("cannot tell the marks after dark", () => {
+    expect(kinds(put(-1000, 40, at(18, 30)))).not.toContain("off-the-line");
+  });
+
+  it("gives the hours of the bar: from about a quarter past four to about a quarter to eight", () => {
+    const b = barWater(start())!;
+    expect(b.from).toBeGreaterThan(at(16, 5));
+    expect(b.from).toBeLessThan(at(16, 25));
+    expect(b.until).toBeGreaterThan(at(19, 30));
+    expect(b.until).toBeLessThan(at(19, 55));
+  });
+
+  it("warns her off the bar while it wants water", () => {
+    const w = put(-2100, 0, at(15, 55));
+    expect(kinds(w)).toContain("bar-water");
+    expect(kinds(put(-2100, 0, at(16, 30)))).not.toContain("bar-water");
+  });
+});
+
+describe("the evening's stages", () => {
+  it("go from the entry to the line, the pool, and the way out", () => {
+    expect(channelStage(start())).toBe("offing");
+    expect(channelStage(put(-1000))).toBe("line");
+    expect(channelStage(put(0))).toBe("pool");
+    expect(levelStep(start())!.aim).toMatch(/entry/);
+    expect(levelStep(put(-1000))!.aim).toMatch(/white rock.*mill/);
+    expect(levelStep(put(0))!.aim).toMatch(/[Aa]nchor/);
+  });
+});
+
+describe("her head turned at her anchor", () => {
+  it("by a course ordered with the sweeps manned, and held there; without them the master still refuses it", () => {
+    const w = put(-40, 0, at(16, 40)), s = session(w);
+    say(s, "let go the anchor"); say(s, "take in all sail"); say(s, "wait 8");
+    expect(ours(s.clock.world).crew.moored).toBeTruthy();
+    expect(say(s, "steer north by west")).toMatch(/can't be sailed/);
+    say(s, "out sweeps"); say(s, "wait 4");
+    expect(say(s, "steer north by west")).toMatch(/turn her head/);
+    const me = () => ours(s.clock.world), off = () => Math.abs(norm180(me().ship.heading - 348.75));
+    say(s, "wait 15");
+    // The wind blows on her side as she rides, and the sweeps hold her within three points of it.
+    for (let i = 0; i < 5; i++) { say(s, "wait 1"); expect(off()).toBeLessThan(34); }
+    expect(me().crew.moored).toBeTruthy();
+    // The cable coming in, she comes to it, and she is pointing out when the anchor leaves the ground, with no sail set.
+    say(s, "weigh anchor");
+    for (let i = 0; i < 12 && me().crew.moored; i++) say(s, "wait 1");
+    expect(me().crew.moored).toBeFalsy();
+    say(s, "wait 1");
+    expect(off()).toBeLessThan(12);
+  }, 60_000);
+});

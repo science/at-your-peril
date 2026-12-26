@@ -68,7 +68,7 @@ import { createMidshipman, signalChecks, type MidshipmanState } from "./midshipm
 import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
 import { atQuarters, enemiesInSight } from "./quarters.ts";
-import { FATIGUE_AFTER, SAILS_DRAWING_KN, sweepsOut } from "./sweeps.ts";
+import { FATIGUE_AFTER, SAILS_DRAWING_KN, sweepsOut, turnsAtAnchor } from "./sweeps.ts";
 import { wantedOut } from "./firing.ts";
 import { colours, nationOf, NATION_NAMES, type Nation } from "./colours.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
@@ -649,6 +649,7 @@ function stayingAgainst(world: World): "way" | "sea" | "light" | "" {
 
 export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | null {
   const o = world.officers, first = specs[0], v = ours(world);
+  if (specs.length === 1 && turnsAtAnchor(v, first)) return null; // the sweeps turn her where she lies
   const riding = first ? questionAtAnchor(world, first, specs) : null;
   if (riding) return riding;
   if (first?.kind === "steer") return questionCourse(world, first, specs);
@@ -736,7 +737,7 @@ function questionCourse(world: World, first: Extract<OrderSpec, { kind: "steer" 
  */
 export function takeNearest(world: World, specs: OrderSpec[]): OrderSpec[] {
   const o = world.officers, v = ours(world), first = specs[0];
-  if (first?.kind !== "steer" || first.distanceNm !== undefined || first.regardless || !o.enabled || o.silenced.includes("cannot-lie")) return specs;
+  if (first?.kind !== "steer" || first.distanceNm !== undefined || first.regardless || !o.enabled || o.silenced.includes("cannot-lie") || turnsAtAnchor(v, first)) return specs;
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return specs;
   const close = v.crew.weatherliness.closeHauledTwa, wind = meanWindDir(world);
   const off = norm180(wind - first.heading);

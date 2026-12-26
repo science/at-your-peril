@@ -1,6 +1,7 @@
 /** Scenario set-ups for the REPL and the demo. */
 import { patrolLevel } from "./patrol-level.ts";
 import { cliffLevel } from "./cliff-level.ts";
+import { pilotsLevel } from "./pilots-level.ts";
 import { pickupWatchedLevel } from "./pickup-watched-level.ts";
 import { falseLightsLevel } from "./false-lights-level.ts";
 import { calledOnDeckLevel } from "./called-on-deck-level.ts";
@@ -145,6 +146,16 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "the passengers aboard. An armed lugger keeps this shore by night. Choose where the ship is to lie, land them, and be there, unseen, when the boat comes off. "
       + "help patrol for the lugger and the lights.",
     create: (seed?: number) => patrolLevel(seed ?? 1),
+  },
+  // The ship herself taken into the cove by a pilot's marks (the-pilots-channel.md): a level by name, in no menu and no career.
+  "pilots-channel": {
+    title: "The pilot's channel: the ship taken in over the sands by marks (being built)",
+    kind: "sailing",
+    hidden: true,
+    describe: "The pilot's channel: being built, in no menu and no career.\n"
+      + "HMS Pelican, 18, brig-sloop, under topsails off a bay whose head is all sand, at a quarter to four in the afternoon, the 29th of November; a light westerly, the flood making, an hour of light left. "
+      + "The passengers and a Jersey pilot are aboard. Take her in by his marks, land them, and have her out before the ebb. orders has his directions.",
+    create: (seed?: number) => pilotsLevel(seed ?? 1),
   },
   // Lanterns on the cliff path while the boat is on the sand (the-cliff-path.md): a prototype, started by name.
   "cliff-path": {

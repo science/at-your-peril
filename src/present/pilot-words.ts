@@ -59,6 +59,12 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
     case "tide-against":
       if (f.sand) return `It's near the top of the tide, Captain. By ${aboutTimeWords(Number(f.by))} there'll be ${hundreds(Number(f.sand))} fathoms of wet sand ${f.off === "yes" ? "between them and the boat" : "to carry them over"}. I'd ${f.off === "yes" ? "have them off" : "put them in"} before the most of it goes.`;
       return `The tide turns against you in ${aboutWords(Number(f.seconds))}, Captain, and then it sets ${setTowards(Number(f.toward))}, ${rateWords(Number(f.kn))}. You're ${aboutWords(Number(f.pull))} from ${f.place} as she goes: more sail, or anchor and wait for the next.`;
+    // The nearer mark is the one to follow (the-pilots-channel.md): he says what he sees, and which way that sends her.
+    case "off-the-line": return `They're opening, Captain: the rock's out to the ${f.go} of the mill. Follow the rock: more to the ${f.toward}.`;
+    case "pool-near": return `The pool's ${rangeWords(Number(f.m) / 1852)} on, Captain. I'd have the sail off her now: let go with this way on her and the cable'll part, or she'll run through on to the beach.`;
+    case "bar-water":
+      return f.from ? `There's not the water on the bar for her yet, Captain. I'd not cross it before ${aboutTimeWords(Number(f.from))}: lie off, or take the way off her.`
+        : `Mind the bar, Captain. There's water on it for you till ${aboutTimeWords(Number(f.until))}, and after that you're here till morning.`;
     default: return "";
   }
 }

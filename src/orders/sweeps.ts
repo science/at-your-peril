@@ -28,7 +28,7 @@ import { drawParty, drawSurplus, gunsLeftWords, partyMen, partyOf, type Filled, 
 import { addPull } from "./pulls.ts";
 import { BECALMED } from "../weather/beaufort.ts";
 import { atQuarters } from "./quarters.ts";
-import type { GameEvent } from "./types.ts";
+import type { GameEvent, OrderSpec } from "./types.ts";
 import { envOf, ours, type Vessel, type World } from "./world.ts";
 
 /** At this speed through the water (kn) a sweep's blade no longer pushes her. ESTIMATE (sweeps.md). */
@@ -100,6 +100,13 @@ export function sweepsMen(v: Vessel, manned: SweepsAt["manned"] = "all"): number
 
 /** Her sweeps are out, or going out, and not being laid in. */
 export const sweepsOut = (v: Vessel): boolean => !!v.sweeps && v.sweeps.laidIn === undefined;
+
+/**
+ * At an anchor under bare poles with her sweeps manned, a course ordered turns her head and holds it there, and does not sail
+ * her (the-pilots-channel.md; the user, 2026-12-26: "using the sweeps to turn the ship facing out").
+ */
+export const turnsAtAnchor = (v: Vessel, spec: OrderSpec | undefined): boolean =>
+  !!v.crew.moored && sweepsOut(v) && spec?.kind === "steer" && spec.distanceNm === undefined && !spec.seaward && !(v.anchors ?? []).some((a) => a.work?.kind === "slip");
 
 /** Her sweeps are pulling now. */
 export const sweepsPulling = (world: World, v: Vessel): boolean => sweepsOut(v) && world.t >= v.sweeps!.ready;

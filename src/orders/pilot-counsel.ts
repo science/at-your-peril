@@ -24,6 +24,7 @@ import { waterEdge } from "../coast/beach.ts";
 import { tideHeight, worldPoint } from "../coast/coast.ts";
 import type { PilotNote } from "../coast/pilot-notes.ts";
 import type { Current } from "../sea/effects.ts";
+import { channelChecks, channelStage } from "./channel.ts";
 import { doubtMargin, doubtOf, reckonedOf } from "./dead-reckoning.ts";
 import { noticed } from "./findings.ts";
 import { orderedPlace } from "./level-orders.ts";
@@ -148,7 +149,8 @@ export function pilotChecks(world: World): Seen[] {
   if (p.seen && world.t - p.seen.at < LOOK) return p.seen.found;
   // Shoal water on the bow, or the land under her lee, is said by itself: not the same ground twice over.
   const danger = ours(world).pilotSeen?.seen.some((f) => f.kind === "shoal-water" || f.kind === "setting-down");
-  const found = [chartPencilled(world), danger ? null : nearHisGround(world), setOff(world), turningAgainst(world) ?? beachGrowing(world)].filter((f): f is Seen => f !== null);
+  const stageIn = channelStage(world) === "line" || channelStage(world) === "pool"; // on the line the marks say it better
+  const found = [chartPencilled(world), danger ? null : nearHisGround(world), stageIn ? null : setOff(world), turningAgainst(world) ?? beachGrowing(world), ...channelChecks(world)].filter((f): f is Seen => f !== null);
   p.seen = { at: world.t, found };
   return found;
 }
