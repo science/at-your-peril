@@ -17,7 +17,8 @@ import { asText, chosen, step, type TalkAt } from "./talk.ts";
 import { askNobody, type Ask } from "../core/questions.ts";
 import { SCENES } from "../exercise/interlude.ts";
 import { BOOKS } from "../exercise/books/index.ts";
-import { beginIn, careerAfter, frameOf, say, type Play } from "../exercise/lightbox.ts";
+import { beginIn, careerAfter, frameOf, play as playSaid, type Play, type Said } from "../exercise/lightbox.ts";
+import { heardIn, keptLine, readIn } from "../exercise/own-words.ts";
 import type { SceneAt } from "./scene-server.ts";
 import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
@@ -33,6 +34,8 @@ export interface FlowResult {
   lines: string[];
   /** A level begun; `service`, as a part of mission 2, its end written into the career (mission-2-joined.md). */
   then?: { level: string; service?: true } | { menu: true };
+  /** The line as it is to be kept, if the flow may be come to again by its lines (play-career.ts): his own words in a scene, with how they were read. */
+  kept?: string;
 }
 
 type Stage =
@@ -41,8 +44,8 @@ type Stage =
   | { kind: "pages"; level: string; page: number }
   | { kind: "decide"; mission: MissionId }
   | { kind: "ended" }
-  /** `play`: the book that the beat is played from, as far as it has gone, with the numbers of what was said. `over`: the path has been moved on past this scene already. */
-  | { kind: "scene"; beat: number; beats: Beat[]; place: string; play?: Play; said?: number[]; over?: true }
+  /** `play`: the book that the beat is played from, as far as it has gone, with what was said. `over`: the path has been moved on past this scene already. */
+  | { kind: "scene"; beat: number; beats: Beat[]; place: string; play?: Play; said?: Said[]; over?: true }
   | { kind: "week"; flow: WeekFlow }
   /** The evening after the first command: his letter to the admiral, and the answer (evening.ts; T200, W4). */
   | { kind: "evening"; evening: Evening }
@@ -60,6 +63,8 @@ export interface CareerFlow {
   stage: Stage;
   /** Somebody can read what the captain writes himself (a key for Jev): else his letter is written from the clerk's wordings. */
   own?: boolean;
+  /** The book that was played last, as it stood when it was over: for its page, which said the last thing in it. */
+  played?: SceneAt;
 }
 
 const NEXT = "(Enter for the next page; skip to go to sea; papers to read your papers.)";
@@ -93,27 +98,34 @@ function pageLines(f: CareerFlow, st: Extract<Stage, { kind: "pages" }>): string
 }
 
 /** A book as it stands, in words: what he did, if it is told; the answer; what is told and said; and what he may say, or, at the end, nothing more. */
-function playLines(p: Play, did?: string): string[] {
+function playLines(f: CareerFlow, p: Play, did?: string): string[] {
   const fr = frameOf(p), told = [...(did ? [did] : []), ...(fr.answer ? [fr.answer.words] : []), ...fr.lines.map((l) => l.words)].flatMap((l) => ["", ...wrap(l)]);
-  return fr.end ? told : [...told, ...choices("What do you say?", fr.says.map((s) => s.words))];
+  return fr.end ? told : [...told, ...choices("What do you say?", fr.says.map((s) => s.words), ...(fr.own ? [ownWords(f, fr.says.length)] : []))];
 }
+/** Where he may say his own words: that he may, and who reads them; or, with nobody to read them, what is wanted. */
+const ownWords = (f: CareerFlow, n: number): string => wrap(f.own ? `(1 to ${n}, or say it in your own words, which are sent to Jev to be read; papers to read your papers.)`
+  : `(Choose 1 to ${n}; papers to read your papers. Your own words need a key for Jev: help letter.)`).join("\n");
 
 /** The scene in paintings that is open just now, for its page (scene-server.ts); null, if none is. */
 export function bookOpen(f: CareerFlow): SceneAt | null {
   const st = f.stage;
-  return st.kind === "scene" && st.play && !st.play.end ? { book: st.play.book.id, facts: st.play.facts, names: st.play.names, said: [...st.said!] } : null;
+  return st.kind === "scene" && st.play && !st.play.end ? bookAt(f, st.play, st.said!) : null;
 }
+const bookAt = (f: CareerFlow, p: Play, said: readonly Said[]): SceneAt => ({ book: p.book.id, facts: p.facts, names: p.names, said: [...said], ...(f.own ? { own: true } : {}) });
+/** The scene that was played last, as it ended; null, if none has been since the career was opened. */
+export const bookEnded = (f: CareerFlow): SceneAt | null => f.played ?? null;
 
 /** The chart of the bay, if a morning of the week is open just now, for its page (scene-server.ts); null, if none is. */
 export const chartOpen = (f: CareerFlow): WeekAt | null => (f.stage.kind === "week" ? weekOpen(f.stage.flow) : null);
 
-/** The nth thing said in the book. When it is over it is written to the career, and the path moved on, so that it is never played twice; what is left of the scene is read. */
-function bookSaid(f: CareerFlow, st: Extract<Stage, { kind: "scene" }>, k: number): FlowResult {
-  const was = st.play!, told = frameOf(was).says[k]!.told, b = st.beats[st.beat]!;
-  st.play = say(was, k + 1);
-  st.said = [...st.said!, k + 1];
-  const lines = playLines(st.play, told);
+/** One thing said in the book, by its number or in his own words as they were read. When it is over it is written to the career, and the path moved on, so that it is never played twice; what is left of the scene is read. */
+function bookSaid(f: CareerFlow, st: Extract<Stage, { kind: "scene" }>, it: Said): FlowResult {
+  const was = st.play!, told = typeof it === "number" ? frameOf(was).says[it - 1]!.told : undefined, b = st.beats[st.beat]!;
+  st.play = playSaid(was, [it]);
+  st.said = [...st.said!, it];
+  const lines = playLines(f, st.play, told);
   if (!st.play.end) return { lines };
+  f.played = bookAt(f, st.play, st.said);
   const c = careerAfter(st.play, f.career!);
   keep(f, { ...(b.effects ? applyEffects(c, b.effects, c.path[0]!, { kind: "orders" }) : c), path: c.path.slice(1) });
   st.over = true;
@@ -128,7 +140,7 @@ function beatBegun(f: CareerFlow, st: Extract<Stage, { kind: "scene" }>): string
   if (!book) return beatLines(st);
   st.play = beginIn(BOOKS[book]!, f.career!);
   st.said = [];
-  return ["", `${st.play.book.title.toUpperCase()}  (${frameOf(st.play).place})`, ...playLines(st.play)];
+  return ["", `${st.play.book.title.toUpperCase()}  (${frameOf(st.play).place})`, ...playLines(f, st.play)];
 }
 
 function beatLines(st: Extract<Stage, { kind: "scene" }>): string[] {
@@ -296,6 +308,11 @@ function talkOn(f: CareerFlow, s: TalkAt): FlowResult {
 export async function flowSaid(f: CareerFlow, line: string, ask: Ask = askNobody): Promise<FlowResult> {
   const st = f.stage;
   if (st.kind === "talk" && !isPapers(f, line)) return talkOn(f, await step({ talk: f.career!.talk! }, line, ...(f.own ? [readerOf(ask)] : [])));
+  if (st.kind === "scene" && st.play && f.own && !isPapers(f, line) && frameOf(st.play).own && line.trim() && !/^\s*\d+\s*$/.test(line)) {
+    // Opened with a quotation mark, it is speech whatever it is: so a page sends it, and "quit" said to a man on the page does not leave the game.
+    const heard = await readIn(st.play, line.trim().replace(/^"([\s\S]*?)"?$/, "$1"), ask, f.career!.seed ?? 0);
+    return heard ? { ...bookSaid(f, st, heard), kept: keptLine(heard) } : { lines: wrap(`(That could not be read just now, and nothing has been said. Say it again, or choose 1 to ${frameOf(st.play).says.length}.)`) };
+  }
   if (st.kind !== "evening" || isPapers(f, line)) return flowLine(f, line);
   return eveningOn(f, await playEvening(st.evening, typed(st.evening, line), ask));
 }
@@ -386,8 +403,8 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
     case "scene": {
       const b = st.beats[st.beat]!;
       if (st.play) {
-        const n = frameOf(st.play).says.length, k = pick(said, n);
-        return k === null ? { lines: [`(Choose 1 to ${n}.)`] } : bookSaid(f, st, k);
+        const { says: { length: n }, own } = frameOf(st.play), k = pick(said, n), heard = own ? heardIn(said) : null;
+        return heard ? bookSaid(f, st, heard) : k === null ? { lines: [own && !f.own && said && !/^\d+$/.test(said) ? ownWords(f, n) : `(Choose 1 to ${n}.)`] } : bookSaid(f, st, k + 1);
       }
       let reply: string[] = [];
       if (b.choices) {

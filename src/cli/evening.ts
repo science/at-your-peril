@@ -11,6 +11,8 @@
  * The page at ?talk=named is the talk with Mr Ashby at the inn (talk.ts), after a letter of that kind; the captain's own words
  * are read there as they are in the letter.
  *
+ * The pages at /scene.html?book=castle are the scenes in paintings, each by itself, from their books; what the captain says there in his own words is read at /scene/read.
+ *
  * The page is sent `eveningFrame` and the plain text, and sends back only lines a player could type; the evening itself is
  * kept here. Nothing is saved: the career is a fresh one, thrown away when it ends.
  */
@@ -19,7 +21,10 @@ import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
+import { BOOKS } from "../exercise/books/index.ts";
 import { newCareer } from "../exercise/career.ts";
+import { begin, frameOf, play, type Said } from "../exercise/lightbox.ts";
+import { LONGEST as SAID_MOST, readIn } from "../exercise/own-words.ts";
 import { asText, frameLine, letterFrom, openTalk, step } from "./talk.ts";
 import { sendFile } from "./scene-server.ts";
 import { dayOf, eveningFrame, eveningText, playEvening, startEvening, typed, type Evening } from "../exercise/evening.ts";
@@ -63,6 +68,16 @@ const aTalk = (t: ReturnType<typeof openTalk>, ask: Ask | null): Open => ({ fram
 const LONGEST = OWN_WORDS_MOST + 1;
 
 
+/** The captain's own words in a scene tried by itself: the page says which book, how it was come to and what has been said, and is told how they were read. Null, if it is not a scene where he is heard. */
+async function readAlone(body: string, ask: Ask): Promise<{ code: number; body: unknown }> {
+  try {
+    const { book, facts, said, words } = JSON.parse(body) as { book: string; facts: Record<string, string>; said: Said[]; words: string }, of = Object.hasOwn(BOOKS, book) ? BOOKS[book]! : null;
+    if (!of || !Array.isArray(said) || said.length > 60 || typeof words !== "string" || !words.trim() || words.length > SAID_MOST) return { code: 400, body: null };
+    const p = play(begin(of, facts), said); if (!frameOf(p).own) return { code: 400, body: null };
+    const h = await readIn(p, words, ask); return { code: h ? 200 : 503, body: h };
+  } catch { return { code: 400, body: null }; }
+}
+
 /** With nobody to read them he is not asked for his own words in a talk. A letter may be changed all the same: it is read by the clerk's wording nearest to it. */
 const aloud = (f: Record<string, unknown>, ask: Ask | null) => (ask ? f : { ...f, own: false });
 /** The page and its evenings and talks. Each page opened has its own, and its lines are taken one after another. `ask`: who reads what he writes and says himself. */
@@ -78,6 +93,11 @@ export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null
       open.set(id, Promise.resolve(talk === null ? anEvening(eveningOf(day), ask ?? askNobody) : aTalk(openTalk(["--letter", letterFrom(talk) ? talk : "named"]), ask)));
       if (open.size > 50) open.delete(open.keys().next().value!);
       return void reply(id).then((r) => send(200, "application/json", r));
+    }
+    if (url.pathname === "/scene/read") {
+      if (req.method !== "POST") return send(200, "application/json", JSON.stringify({ own: !!ask }));
+      let body = ""; req.setEncoding("utf8"); req.on("data", (d: string) => { if (body.length < 60_000) body += d; });
+      req.on("end", () => void readAlone(body, ask ?? askNobody).then((r) => send(r.code, "application/json", JSON.stringify(r.body)))); return;
     }
     if (url.pathname === "/evening/say" && req.method === "POST") {
       const id = url.searchParams.get("id") ?? "";

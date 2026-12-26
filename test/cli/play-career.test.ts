@@ -13,7 +13,7 @@ import { careerStore } from "../../src/cli/saves.ts";
 import { careerDaySeed } from "../../src/cli/raid-level.ts";
 import { readCommandLog } from "../../src/cli/record.ts";
 import { createWeek } from "../../src/exercise/week.ts";
-import { newCareer } from "../../src/exercise/career.ts";
+import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { dauvergneAs } from "../../src/exercise/jersey.ts";
 
 const OPTS = { par: false } as const;
@@ -53,7 +53,7 @@ describe("the career at the command line (T78)", () => {
     // His orders put away; the Gazette, the agent's advance, a launch, the beef condemned, the topman's grog stopped; and Gorey.
     expect(await run("say", "hale", "", "", "2", "1", "2", "1", "2")).toMatch(/THE LETTERS[\s\S]*MR ASHBY GOES[\s\S]*THE DOCKYARD[\s\S]*GOREY/);
     // Jersey, the passengers and the council (T84), as in the demo.
-    const end = await run("say", "hale", "", "1", "1", "1", "1", "1", "4", "1", "5", "4", "1", "1", "1");
+    const end = await run("say", "hale", "", "1", "1", "1", "1", "1", "4", "1", "5", "4", "1", "1", "1", "1");
     expect(end).toMatch(/weighs from Gorey roads/);
     // Mission 2 begins with the landing night, played a move at a time (mission-2-joined.md).
     expect(end).toMatch(/YOUR ORDERS \(from Captain Philippe d'Auvergne/);
@@ -143,4 +143,15 @@ describe("the career at the command line (T78)", () => {
     expect(store.load()!.service).toMatchObject({ refused: true, landingNight: 29 });
     expect((await run("move", "hale", "quit", "--no-picture")).replace(/\s+/g, " ")).toMatch(/They showed that light till past five, sir\..*The night of the 29th of November.*YOUR ORDERS/);
   }, 600_000);
+
+  it("what he said in his own words in a scene is kept as it was read, and is not asked about again at the next call (T219)", async () => {
+    const root = mkdtempSync(join(tmpdir(), "ayp-play-words-")), dir = join(root, "games", "career-hale"); let asked = 0;
+    const ask = (async () => { asked++; return { meant: { choice: "kings", probabilities: { kings: 0.95 } }, sense: 0.9 }; }) as never;
+    const run = async (...argv: string[]) => (await careerMain(argv, root, () => 1, { ...OPTS, ask })).join("\n");
+    await run("new", "hale"); await run("say", "hale", "2", "Thomas Hale");
+    const store = careerStore("hale", dir), open = { ...store.load()!, path: ["council", "a-particular-service"], service: { pilot: "smuggler" } } as Career; writeFileSync(join(dir, "flow.json"), JSON.stringify({ flow: { open, lines: [], places: 2 } }));
+    expect(await run("say", "hale", "1", "I never pay a man twice")).toMatch(/Now for the tide/); expect(asked).toBe(1);
+    expect(await run("look", "hale")).toMatch(/Now for the tide/); expect(await run("say", "hale", "1")).toMatch(/weighs from Gorey roads/); expect(asked).toBe(1);
+    expect(store.load()!.log.events.some((e) => e.choice?.taken === "I never pay a man twice")).toBe(true);
+  });
 });

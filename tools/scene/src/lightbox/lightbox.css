@@ -5,6 +5,10 @@
 #lines p { animation: come .55s ease-out both; }
 #lines .mine { color: #b7a37f; border-left: 2px solid rgba(201, 132, 58, .6); padding-left: .7rem; margin-bottom: .7rem; }
 #choices button { animation: come .5s ease-out both; }
+/* His own words, while they are being read. */
+#own.reading { color: #b7a37f; border-color: #c9843a; animation: reading 1.4s ease-in-out infinite alternate; }
+@keyframes reading { to { opacity: .55; } }
+#choices .note { font-size: .84em; opacity: .85; }
 @keyframes come { from { opacity: 0; } }
 body.quick * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { #lines p, #choices button { animation: none; } }

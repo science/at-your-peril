@@ -63,7 +63,7 @@ describe("the career frame's demo", () => {
     // 5. Jersey (T84, T219): d'Auvergne asked for a pilot, who is taken; the passengers in the cabin, the chevalier put off,
     //    the first lieutenant told all; the pilot and the master at the chart; the evening's high water.
     let end: FlowResult = { lines: [] };
-    for (const line of ["", "1", "1", "1", "1", "1", "4", "1", "5", "4", "1", "1", "1"]) end = say(line);
+    for (const line of ["", "1", "1", "1", "1", "1", "4", "1", "5", "4", "1", "1", "1", "1"]) end = say(line);
     expect(said.join("\n")).toMatch(/MONT ORGUEIL[\s\S]*THE PASSENGERS[\s\S]*THE CHART[\s\S]*weighs from Gorey roads/);
 
     // 6. The orders for Jersey were read before Jersey; mission 2 begins with its landing night (mission-2-joined.md).

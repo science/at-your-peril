@@ -1,13 +1,15 @@
 /**
  * The scenes in paintings, served by the game at /scene/ (the-lightbox.md, T213): the page itself, where the career's scene stands, and what is said there. The
  * scene is the career's own (career-flow.ts): the page is told what has been said, plays the same book to the same place, and sends back the number of what is
- * said next, which is taken as if it had been typed. So it may be begun in the terminal and gone on with on the page, or the other way about.
+ * said next, which is taken as if it had been typed; or, where the captain is heard there, his own words (T219). So it may be begun in the terminal and gone on with on the page, or the other way about.
  * The chart of the whole bay, from which a day of the week is chosen, is served beside them at /scene/week in the same way (the-council.md, C1).
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, normalize, resolve, sep } from "node:path";
+import type { Said } from "../exercise/lightbox.ts";
+import { LONGEST } from "../exercise/own-words.ts";
 import type { ChartCoast } from "../present/chart-coast.ts";
 import type { WeekAt } from "./week-flow.ts";
 
@@ -26,16 +28,18 @@ export function sendFile(res: ServerResponse, root: string, asked: string): void
   res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-cache" }).end(readFileSync(file));
 }
 
-/** Where the career's scene stands: its book, how it was come to, and the numbers of what has been said in it. */
-export interface SceneAt { book: string; facts: Record<string, string>; names: Record<string, string>; said: number[] }
+/** Where the career's scene stands: its book, how it was come to, and what has been said in it; `own`, if there is somebody to read the captain's own words. */
+export interface SceneAt { book: string; facts: Record<string, string>; names: Record<string, string>; said: Said[]; own?: true }
 
 export interface SceneOptions {
   /** The built pages (tools/scene/dist). */
   dir: string;
   /** The scene open in the career just now; null, if none is. */
   at: () => SceneAt | null;
-  /** The nth thing that may be said, from 1, said as if it were typed; done when the career has taken it. */
-  say: (n: number) => Promise<void>;
+  /** The nth thing that may be said, from 1, or his own words between quotation marks, said as if it were typed; done when the career has taken it. */
+  say: (what: number | string) => Promise<void>;
+  /** The scene played last, as it was when it was over: what the last words in it were taken to mean. */
+  ended?: () => SceneAt | null;
   /** The chart of the bay on a morning of the week (the-council.md, C1), at /scene/week. */
   week?: WeekOptions;
 }
@@ -49,11 +53,10 @@ export interface WeekOptions {
 }
 
 /** What a page has sent, whatever it is. */
-function read(body: string): { n?: unknown; after?: unknown; line?: unknown } {
-  try { return (JSON.parse(body) as { n?: unknown; after?: unknown; line?: unknown } | null) ?? {}; } catch { return {}; }
-}
-/** The longest thing a page has to send. */
-const MOST = 200;
+interface Sent { n?: unknown; after?: unknown; line?: unknown; words?: unknown }
+function read(body: string): Sent { try { return (JSON.parse(body) as Sent | null) ?? {}; } catch { return {}; } }
+/** The longest thing a page has to send: what the captain says, in any letters, and a little about it. */
+const MOST = 6 * LONGEST + 200;
 
 /** Answers what is asked for under /scene/; false for anything else, which is somebody else's to answer. */
 export function sceneHandler(o: SceneOptions): (req: IncomingMessage, res: ServerResponse) => boolean {
@@ -61,13 +64,15 @@ export function sceneHandler(o: SceneOptions): (req: IncomingMessage, res: Serve
   let last: Promise<unknown> = Promise.resolve();
   const json = (res: ServerResponse, code: number, body: unknown) => void res.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(body));
   const take = async (body: string, res: ServerResponse): Promise<void> => {
-    const { n, after } = read(body), now = o.at();
-    if (!Number.isInteger(n) || !Number.isInteger(after) || (n as number) < 1 || (n as number) > 9) return json(res, 400, { error: "not a thing that can be said" });
+    const { n, after, words } = read(body), now = o.at(), own = typeof words === "string" ? words.replace(/\s+/g, " ").trim() : "";
+    if (!Number.isInteger(after) || (words === undefined ? !Number.isInteger(n) || (n as number) < 1 || (n as number) > 9 : !own || own.length > LONGEST)) return json(res, 400, { error: "not a thing that can be said" });
     if (!now) return json(res, 404, { error: "no scene is open" });
     if (after !== now.said.length) return json(res, 409, now);
-    await o.say(n as number);
-    const then = o.at(), said = [...now.said, n as number];
+    if (own && !now.own) return json(res, 400, { error: "there is nobody to read his own words" });
+    await o.say(own ? `"${own}"` : n as number);
+    const then = o.at(), last = o.ended?.(), said = last?.book === now.book && last.said.length === now.said.length + 1 ? last.said : own ? now.said : [...now.said, n as number];
     // A number that is not offered changes nothing. The last thing said closes the scene.
+    if (own && then && then.said.length === now.said.length) return json(res, 503, { error: "his own words could not be read" });
     if (then && then.said.length === now.said.length) return json(res, 400, { error: "that is not offered here" });
     json(res, 200, then ?? { ...now, said });
   };
@@ -84,7 +89,7 @@ export function sceneHandler(o: SceneOptions): (req: IncomingMessage, res: Serve
   };
   const posted = (req: IncomingMessage, res: ServerResponse, taken: (body: string, res: ServerResponse) => Promise<void>): void => {
     let body = "";
-    req.on("data", (d: Buffer) => { if (body.length <= MOST) body += d.toString("utf8"); });
+    req.setEncoding("utf8"); req.on("data", (d: string) => { if (body.length <= MOST) body += d; });
     req.on("end", () => { last = last.then(() => taken(body, res)).catch(() => { if (!res.headersSent) json(res, 500, { error: "that could not be taken" }); }); });
   };
   let coast: ChartCoast | null = null;

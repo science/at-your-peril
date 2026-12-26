@@ -53,3 +53,10 @@ export async function readIn(p: Play, words: string, ask: Ask, seed = 0): Promis
   const a = await ask(aboutOf(p, text), q);
   return a && { words: text, ...meantBy(p, a, wordsSeed(`${seed} ${p.book.id} ${p.at} ${text}`)) };
 }
+
+/** His own words as they were read, made a line that can be kept and typed again; and that line taken back, or null if it is anything else. */
+export const keptLine = (h: Heard): string => `~${JSON.stringify(h)}`;
+export function heardIn(line: string): Heard | null {
+  if (!line.startsWith("~{")) return null;
+  try { const h = JSON.parse(line.slice(1)) as Partial<Heard>; return typeof h.words === "string" && (h.act === null || typeof h.act === "string") ? { words: h.words, act: h.act, ...(h.beside ? { beside: true } : {}) } : null; } catch { return null; }
+}

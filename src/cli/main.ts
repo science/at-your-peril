@@ -19,7 +19,7 @@ import { gameSeed, npmKept, parseArgs, seedLine } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
-import { bookOpen, chartOpen, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
+import { bookEnded, bookOpen, chartOpen, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { sceneHandler, startSceneServer, type SceneServer } from "./scene-server.ts";
 import { openWeek, weekLine, weekOpen, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
 import { loadCoast } from "./coast-file.ts";
@@ -106,7 +106,7 @@ async function main(argv: string[]): Promise<void> {
 
   /** His papers, at the menu (the-career-frame.md, "The papers"). */
   /** Who reads what the captain writes himself, in his letters: Jev, with a key; nobody without. */
-  const ask = !args.offline && loadKeys().typesafe ? askJev({ failed: (e) => console.error(`(Jev did not answer: ${e.message}. Your letter goes as you wrote it, and is read by the clerk's nearest wording.)`) }) : null;
+  const ask = !args.offline && loadKeys().typesafe ? askJev({ failed: (e) => console.error(`(Jev did not answer: ${e.message}. A letter goes as you wrote it, and is read by the clerk's nearest wording; anything else you may say again, or choose from what is offered.)`) }) : null;
 
   const papersAtMenu = (): string[] => {
     try {
@@ -130,7 +130,7 @@ async function main(argv: string[]): Promise<void> {
     return done;
   };
   /** The scene in paintings that the career has open, for its page: by the game's own pages, or, before any level has begun, by a server of its own at the same port. */
-  const scene = sceneHandler({ dir: SCENE_DIR, at: () => (flow ? bookOpen(flow) : null), say: (n) => fromPage(String(n), "from the scene's page"),
+  const scene = sceneHandler({ dir: SCENE_DIR, at: () => (flow ? bookOpen(flow) : null), ended: () => (flow ? bookEnded(flow) : null), say: (what) => fromPage(String(what), "from the scene's page"),
     week: { at: () => chartNow(), say: (line) => fromPage(line, "from the chart"), coast: () => chartCoastOf(loadCoast()) } });
   /** The chart of the bay, when a morning of the week is open: the career's week, or the week played by itself. */
   const chartNow = () => (week ? weekOpen(week) : flow ? chartOpen(flow) : null);

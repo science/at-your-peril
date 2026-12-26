@@ -73,3 +73,12 @@ it("asks no more often than it is allowed to", async () => {
   expect(await ask({}, {})).toBeNull();
   expect(await askNobody({}, {})).toBeNull();
 });
+it("reads the captain's own words in a scene that is tried by itself, and says whether it can (T219)", async () => {
+  const reader = (async () => ({ meant: { choice: "refuses", probabilities: { refuses: 0.95 } }, sense: 0.9 })) as unknown as Ask, one = eveningServer(undefined, reader), none = eveningServer();
+  const where = async (s: typeof one) => { await new Promise<void>((r) => s.listen(0, "127.0.0.1", r)); return `http://127.0.0.1:${(s.address() as AddressInfo).port}/scene/read`; }, a = await where(one), b = await where(none);
+  const ask = (url: string, body: unknown) => fetch(url, { method: "POST", body: JSON.stringify(body) }), at = { book: "passengers", facts: {}, said: [1, 5], words: "You will do as your uncle bids you, sir." };
+  expect(await (await fetch(a)).json()).toEqual({ own: true }); expect(await (await fetch(b)).json()).toEqual({ own: false });
+  expect(await (await ask(a, at)).json()).toEqual({ words: at.words, act: "refuses" });
+  expect((await ask(b, at)).status).toBe(503); for (const bad of [{ ...at, book: "nothing" }, { ...at, said: "x" }, { ...at, words: 3 }, { ...at, said: [1] }, { ...at, words: "" }]) expect((await ask(a, bad)).status, JSON.stringify(bad)).toBe(400);
+  one.close(); none.close();
+});

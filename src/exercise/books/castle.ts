@@ -127,7 +127,7 @@ export const castle: Book = {
     },
     renouf: {
       shows: "weighing", lines: RENOUF,
-      says: [{ act: "takes", words: "I shall be very glad of him, sir." }, { act: "asksFee", words: "What is he paid, sir?", when: none("fee") }, { act: "declines", words: "Then I thank you, sir, but I had rather trust to my own master and the lead." }],
+      says: [{ act: "takes", words: "I shall be very glad of him, sir." }, { act: "declines", words: "Then I thank you, sir, but I had rather trust to my own master and the lead." }, { act: "asksFee", words: "What is he paid, sir?", when: none("fee") }],
       own: {
         matter: `${MATTER} Captain {captain} asked for a pilot, and is offered a smuggler named Renouf.`, means: OF_RENOUF("takes", "declines"),
         unsure: [{ words: `"Is that to say that you will have him, or that you will not?" says Captain d'Auvergne.`, shows: "weighing" }], beside: [{ words: `"By all means," he says; "but I must send down to him before he has dined. Will you have him?"`, shows: "plain" }],
@@ -137,7 +137,7 @@ export const castle: Book = {
     unasked: {
       shows: "cool",
       lines: [{ words: `He does not get up. "You have not asked me for a pilot," he says. "There are more rocks in that bay than there are upon this paper, and your master has never been in it. I had supposed that it would be the first thing you asked."`, shows: "dauvergne-cool" }, ...RENOUF],
-      says: [{ act: "takesLate", words: "I ought to have asked, sir. I shall be glad of him." }, { act: "asksFee", words: "What is he paid, sir?", when: none("fee") }, { act: "declinesLate", words: "I had thought of it, sir. My master will take her in by the lead." }],
+      says: [{ act: "takesLate", words: "I ought to have asked, sir. I shall be glad of him." }, { act: "declinesLate", words: "I had thought of it, sir. My master will take her in by the lead." }, { act: "asksFee", words: "What is he paid, sir?", when: none("fee") }],
       own: {
         matter: `${MATTER} Captain {captain} did not ask for a pilot, is reproached with it, and is offered a smuggler named Renouf.`, means: OF_RENOUF("takesLate", "declinesLate"),
         unsure: [{ words: `"I asked you nothing very difficult," says Captain d'Auvergne. "Will you have him?"`, shows: "cool" }], beside: [{ words: `"No doubt," he says. "I was speaking of a pilot."`, shows: "cool" }],
