@@ -11,6 +11,7 @@ import { coveWatch, UNEASY } from "../../src/orders/cove-watch.ts";
 import { errandBoat } from "../../src/orders/landing.ts";
 import { levelStep } from "../../src/orders/level-orders.ts";
 import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { cliffWords } from "../../src/present/cliff-words.ts";
 import { describeEvent } from "../../src/present/text.ts";
 
 function run(w: World, until: (w: World) => boolean, hours = 4): GameEvent[] {
@@ -129,6 +130,14 @@ describe("with the boat on the sand", () => {
   });
 });
 
+describe("the letter afterwards", () => {
+  const letter = (over: Record<string, unknown>) => cliffWords({ what: "letter", pickup: true, saved: [], left: [], taken: [], watch: { rounds: 3 }, picket: { men: 12, woke: false }, ...over });
+  it("has the picket sleep through a quiet night, and not through muskets", () => {
+    expect(letter({})).toMatch(/slept through it/);
+    expect(letter({ roused: "boat" })).not.toMatch(/slept through it/);
+  });
+});
+
 describe("near daylight", () => {
   /** Their light shown first at a quarter past six, and the boat sent for it. */
   const late = () => { const w = alone(); w.lanterns![0]!.from = 22.25 * 3600; run(w, seen, 12); return w; };
@@ -180,6 +189,17 @@ describe("the boat fetching them", () => {
     run(w, (x) => x.service!.ended !== undefined, 4);
     expect(p.saved).toHaveLength(4);
     expect(new Set(p.saved).size).toBe(4);
+  });
+  it("home with some and the rest taken, the night is over, and those in her are counted as fetched", () => {
+    const w = onSand(), p = w.cliff!.pickup!.people, party = w.shoreParties![0]!;
+    run(w, () => p.inBoat.length === 2, 1);
+    lightToShore(w, 1);
+    run(w, (x) => x.cliff!.sand?.off !== undefined && boatOfficerOf(errandBoat(x))?.landing?.cut !== undefined, 1);
+    p.taken = party.names!; party.names = []; party.count = 0;
+    const events = run(w, (x) => x.service!.ended !== undefined, 2);
+    expect(w.service!.ended).toBe("taken-off");
+    expect(events.find((e) => e.type === "ServiceEnded")!.data!.saved).toHaveLength(p.saved.length);
+    expect(p.saved.length).toBeGreaterThanOrEqual(2);
   });
   it("is given up, and nobody taken in, when it is called off before they are down to her", () => {
     const w = onSand();

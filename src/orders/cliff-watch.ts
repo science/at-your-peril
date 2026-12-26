@@ -255,6 +255,8 @@ const DAY_WAITED = 3 * 3600;
 function pickupEnds(world: World, k: PickupNight): { type: string; significance: 1 | 2 | 3; data: Record<string, unknown> }[] {
   const n = world.cliff!, sv = world.service!, party = world.shoreParties!.find((p) => p.id === sv.party)!, p = k.people, day = !!sv.dark && !!world.sky && !world.sky.dark;
   const out = world.ships.some((v) => boatOfficerOf(v)?.duty === "landing") || (world.landingsDue?.length ?? 0) > 0;
+  // The boat home: those in her are counted before anything is decided.
+  if (!out && !n.boatTaken) boatHome(world);
   let how: ServiceEnd | null = null;
   if (n.boatTaken) { if (world.t - (n.shots ?? 0) > 120) how = "boat-taken"; }
   else if (!out && (party.where === "ship" || (party.count === 0 && p.saved.length > 0))) how = "taken-off";
@@ -262,7 +264,6 @@ function pickupEnds(world: World, k: PickupNight): { type: string; significance:
   // Day with the boat in: the night is not over till she is back, or so long gone that nobody looks for her.
   else if (day && (!out || world.t - (k.day ??= world.t) > DAY_WAITED)) how = "left-ashore";
   if (!how) return [];
-  if (!out) boatHome(world);
   sv.ended = how;
   const left = (party.where === "ashore" ? party.names ?? [] : []).filter((x) => !p.taken.includes(x)), taken = n.boatTaken ? [...p.taken, ...p.inBoat] : [...p.taken];
   return [

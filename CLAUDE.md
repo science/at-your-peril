@@ -211,6 +211,7 @@ entry there, and here change only the line it changes.
 - **A prototype, 2026-12-26, the patrol lugger** (`the-patrol-lugger.md`): `npm start landing-patrol`, by name only: the landing with an armed
   lugger beating along the shore by night, begun at dusk with the captain choosing where she lies. Not in the career; the user decides.
 - **A prototype, 2026-12-26, lanterns on the cliff path** (`the-cliff-path.md`): `npm start cliff-path`, by name only: who comes along the cliff while the boat is on the sand, and whether to leave her, call her off or draw them away. Not in the career; the user decides. Its plans: `npx tsx scripts/cliff-plans.ts`.
+- **A prototype, 2026-12-26, the pickup on a roused coast** (`the-pickup-watched.md`): `npm start pickup-watched [-- --attention 0.4]`, by name only: Erquy's alarm sets who is about the cove. Found dull; not in the career; the user decides. Its plans: `npx tsx scripts/pickup-plans.ts`.
 - **A prototype, 2026-12-26, the false lights** (`the-false-lights.md`, T240): `npm start false-lights`, by name only: a French fleet by night whose signals the
   captain learns and counterfeits (mission 3's step 1). Not in the career; the user decides. Its plans: `npx tsx scripts/false-lights.ts`.
 - **A prototype, 2026-12-26, called on deck** (`called-on-deck.md`): `npm start called-on-deck`, by name only: three French vessels come out to look at the sloop on a day of mission 2's week. Not in the career; the user decides. Its plans: `npx tsx scripts/called-on-deck.ts`.

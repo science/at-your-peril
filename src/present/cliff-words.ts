@@ -130,7 +130,7 @@ function pickupEnd(d: Record<string, unknown>): string {
 function pickupLetter(d: Record<string, unknown>): string {
   const saved = d.saved as string[], left = d.left as string[], taken = d.taken as string[], picket = d.picket as { men: number; woke: boolean } | undefined, rounds = (d.watch as { rounds: number }).rounds, out: string[] = [];
   out.push(rounds === 1 ? "There was nobody on the path that night but the coast's own round, four men with a lantern." : `There were ${numberWords(rounds)} rounds on the path that night, one behind another.`);
-  if (picket) out.push(`A sergeant and eleven men had been put to sleep at the head of the beach, by the path down, with a fire. While it burned nobody could show a light.${picket.woke ? " It was their sentry who saw the boat, or heard her." : " They slept through it, and their sentry saw nothing."}`);
+  if (picket) out.push(`A sergeant and eleven men had been put to sleep at the head of the beach, by the path down, with a fire. While it burned nobody could show a light.${picket.woke ? " It was their sentry who saw the boat, or heard her." : d.roused === "boat" ? " Their sentry saw nothing until the firing began." : " They slept through it, and their sentry saw nothing."}`);
   if (d.sent) out.push("Somebody had seen the light from the cove and told of it, and thirty men were sent there.");
   if (left.length) out.push(`${cap(list(left))} got away inland again, and ${left.length === 1 ? "lies" : "lie"} hidden.`);
   if (taken.length) out.push(`${cap(list(taken))} ${taken.length === 1 ? "was" : "were"} taken.`);
