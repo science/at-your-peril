@@ -32,6 +32,7 @@ Each piece by itself:
 - The cutter in the surf: `npm run cutter`, then http://localhost:5190/
 - The officers' council: `npm start the-week -- --seed 1`, then `council`
 - The patrol lugger: `npm start landing-patrol -- --seed 43`
+- The false lights: `npm start false-lights -- --seed 88`, then http://localhost:5174/deck/
 
 ## For the interview
 
@@ -51,6 +52,21 @@ Look at the storyboard's first screen before answering. The three that decide th
 1. **The shape.** The night, the morning after, and one road of three (recommended); one night only; or all the way to Ireland.
 2. **Build the false lights first, by themselves, to learn whether they are fun?** Recommended: yes.
 3. **How dark may it be?** His own false signals may have put the *Séduisant* on the rock with 1,300 people, and nobody ever knows; and an Irishman in French uniform hangs if the captain writes him down as Irish. Recommended: both.
+
+### The false lights (`npm start false-lights -- --seed 88`, then http://localhost:5174/deck/)
+
+You are alone at night among a French fleet that steers by its admiral's rockets, lanterns and guns, and you learn his signals by watching what his ships do after them. Then you make them yourself, falsely, and draw off as many ships as you can before the moon rises
+or their corvette finds you.
+
+Begin with "put us between them and their admiral" and `next`; go `below` for the chart, where the darkest shading is the place to signal from. The design note is `docs/design/the-false-lights.md`. I think the first hour is fun and the last half hour flat.
+
+1. **Is it worth building mission 3 on?** Recommended: yes, after you have played one night.
+2. **Should something new begin at about seven o'clock, when signals stop counting?** Recommended: yes, a straggler to take, as the reward of the first hour.
+3. **Should a frigate come to the sound of a fight with the corvette?** Recommended: yes. The reckless plan is too safe now.
+4. **Should the captain find the place himself, with the master only steering?** Recommended: no. Keep the order; the chart now shades the place. One thing to settle with it: told to go "between", the master is more often than not *beyond*
+   the admiral, where a light of ours is on the same bearing and serves as well. Recommended: let him say "in line with him", and not "between".
+5. **Should the moon be the true one, half an hour after dusk, behind cloud?** Recommended: no. Keep the later moon, and say so in the mission's notes.
+6. **Should real two-deckers be built for it?** Recommended: not until the first answer is yes.
 
 ### Why mission 2 is dull to sail
 

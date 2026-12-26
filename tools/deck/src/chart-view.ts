@@ -10,7 +10,7 @@
  * the log; or one of the page's own legs); and "rub out older than…", which sends the eraser's command. Under every tool
  * what is under the pointer is lit, a click of the right button rubs it out, and a drag with it moves the sheet.
  */
-import { believedAt, inLineOf } from "./night-signals.ts";
+import { believedAt, inLineOf, marksTogether } from "./night-signals.ts";
 import { isClick, openAfter, pencilGrain, seedOf, WEIGHTS, type GrainPiece } from "./chart.ts";
 import { withinWords } from "../../../src/core/words.ts";
 import { pencilName } from "./words.ts";
@@ -504,19 +504,19 @@ function drawCasts(g: CanvasRenderingContext2D, casts: NonNullable<ChartFrame["c
 
 /**
  * Among the French fleet by night (the-false-lights.md, "On the pages"): the first lieutenant's shading. From each ship that cannot
- * tell her admiral's lanterns, the wedge about the line to him in which a light of ours would pass for his: the more of them
+ * tell her admiral's lanterns, the wedge about the line to him, and on past him, in which a light of ours would pass for his: the more of them
  * lie over one another, the darker, and there is the place to signal from. Worked from the pencil, and as old as it is.
  */
 function drawNightChart(g: CanvasRenderingContext2D, chart: ChartFrame, night: NonNullable<ChartFrame["night"]>, at: (p: LatLon) => { px: number; py: number }, sheet: NonNullable<ChartFrame["sheet"]>, ppm: number): void {
   const miles: Record<string, { x: number; y: number }> = {}, points: Record<string, { px: number; py: number }> = {};
-  for (const m of [...chart.pencil].sort((a, b) => a.t - b.t)) if (m.kind === "vessel") { const p = local(sheet, m); miles[m.of] = { x: p.e, y: p.n }; points[m.of] = at(m); }
+  for (const m of marksTogether(chart.pencil, night.admiral)) { const p = local(sheet, m); miles[m.of] = { x: p.e, y: p.n }; points[m.of] = at(m); }
   const him = points[night.admiral];
   if (!him) return;
   g.save();
   const rad = (d: number) => ((d - 90) * Math.PI) / 180;
   for (const w of believedAt(night, miles)) {
     const s = points[w.id]!;
-    g.fillStyle = "rgba(38, 92, 70, 0.13)";
+    g.fillStyle = "rgba(38, 92, 70, 0.11)";
     g.beginPath(); g.arc(s.px, s.py, w.to * ppm, rad(w.bearing - w.half), rad(w.bearing + w.half)); g.arc(s.px, s.py, w.from * ppm, rad(w.bearing + w.half), rad(w.bearing - w.half), true); g.closePath(); g.fill();
     g.strokeStyle = "rgba(38, 92, 70, 0.55)"; g.lineWidth = 0.8; g.setLineDash([5, 4]);
     g.beginPath(); g.moveTo(s.px, s.py); g.lineTo(him.px, him.py); g.stroke();
@@ -535,12 +535,12 @@ function drawNightChart(g: CanvasRenderingContext2D, chart: ChartFrame, night: N
 /** What the shading is, and who would be taken in from our own place, written off the sheet at the table's edge. */
 function drawNightWords(g: CanvasRenderingContext2D, chart: ChartFrame, night: NonNullable<ChartFrame["night"]>, sheet: NonNullable<ChartFrame["sheet"]>, h: number): void {
   const miles: Record<string, { x: number; y: number }> = {};
-  for (const m of [...chart.pencil].sort((a, b) => a.t - b.t)) if (m.kind === "vessel") { const p = local(sheet, m); miles[m.of] = { x: p.e, y: p.n }; }
+  for (const m of marksTogether(chart.pencil, night.admiral)) { const p = local(sheet, m); miles[m.of] = { x: p.e, y: p.n }; }
   if (!miles[night.admiral]) return;
   g.save(); g.fillStyle = PENCIL; g.font = `italic 13px ${SERIF}`; g.textAlign = "left"; g.lineJoin = "round";
   const own = chart.pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position").sort((a, b) => a.t - b.t).at(-1), here = own ? local(sheet, own) : null;
   const n = here ? inLineOf(night, miles, { x: here.e, y: here.n }).map((id) => chart.pencil.find((m) => m.of === id)?.name.replace(/^the /, "") ?? id) : [];
-  const words = ["Shaded: there, a light of ours would pass with some of them for", "their admiral's. The darker, the more of them.", n.length ? `As pencilled, from our place: ${n.join(", ")}.` : "As pencilled, from our place: none of them."];
+  const words = ["Shaded: there, a light of ours would pass with some of them for", "their admiral's, beyond him as well as between. The darker, the more.", n.length ? `As pencilled, from our place: ${n.join(", ")}.` : "As pencilled, from our place: none of them."];
   g.strokeStyle = PAPER; g.lineWidth = 3; words.forEach((l, i) => { g.strokeText(l, 20, h - 150 + 16 * i); g.fillText(l, 20, h - 150 + 16 * i); });
   g.restore();
 }

@@ -121,17 +121,28 @@ const bearing = (a: Mile, b: Mile) => ((Math.atan2(b.x - a.x, b.y - a.y) * 180) 
 const far = (a: Mile, b: Mile) => Math.hypot(a.x - b.x, a.y - b.y);
 const NM = 1852;
 
-/** The ships on the chart that could be taken in, each with the wedge from her toward her admiral in which a light would pass for his (nm, deg). */
+/** The ships on the chart that could be taken in, each with the wedge about her line to her admiral, and on past him, in which a light would pass for his (nm, deg). */
 export function believedAt(n: Rule, at: Record<string, Mile | undefined>): { id: string; bearing: number; half: number; from: number; to: number }[] {
   const a = at[n.admiral];
   if (!a) return [];
   return n.ships.flatMap((id) => {
     const p = at[id], d = p ? far(p, a) : 0;
-    return p && d > n.tells ? [{ id, bearing: bearing(p, a), half: n.allows, from: n.near / NM, to: Math.min(d, n.reach) }] : [];
+    return p && d > n.tells ? [{ id, bearing: bearing(p, a), half: n.allows, from: n.near / NM, to: n.reach }] : [];
   });
 }
 
 /** Which of them would take a light at `p` for his. */
 export function inLineOf(n: Rule, at: Record<string, Mile | undefined>, p: Mile): string[] {
   return believedAt(n, at).filter((w) => { const s = at[w.id]!, d = far(s, p), off = Math.abs(((bearing(s, p) - w.bearing + 540) % 360) - 180); return d > w.from && d < n.reach && off <= w.half; }).map((w) => w.id);
+}
+
+/** Pencil marks this far apart (s) are not of one moment. */
+const TOGETHER = 5 * 60;
+/** The last mark of each ship, of those pencilled at about the time of her admiral's; none without his. */
+export function marksTogether<M extends { kind: string; of: string; t: number }>(pencil: readonly M[], admiral: string): Extract<M, { kind: "vessel" }>[] {
+  type V = Extract<M, { kind: "vessel" }>;
+  const last = new Map<string, V>(), vessel = (m: M): m is V => m.kind === "vessel";
+  for (const m of pencil) if (vessel(m) && m.t >= (last.get(m.of)?.t ?? -Infinity)) last.set(m.of, m);
+  const him = last.get(admiral);
+  return him ? [...last.values()].filter((m) => Math.abs(m.t - him.t) <= TOGETHER) : [];
 }

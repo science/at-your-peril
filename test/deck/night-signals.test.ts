@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FlashSeen, NightSeen } from "../../src/present/night-seen.ts";
-import { believedAt, createShow, didWords, inLineOf, lampPlaces, rocketAt, slateOf, SHOWN_FOR } from "../../tools/deck/src/night-signals.ts";
+import { believedAt, createShow, marksTogether, didWords, inLineOf, lampPlaces, rocketAt, slateOf, SHOWN_FOR } from "../../tools/deck/src/night-signals.ts";
 
 const flash = (what: FlashSeen["what"], t: number, o: Partial<FlashSeen> = {}): FlashSeen => ({ what, t, dx: 1000, dy: 0, of: "admiral", ...o });
 
@@ -125,12 +125,21 @@ describe("the false lights on the pages: who could be taken in, from the chart's
     expect(inLineOf(night, { ...at, a: { x: 0, y: 0.9 } }, { x: 0, y: 0.4 })).toEqual([]);
   });
 
-  it("shades from each such ship a wedge about the line to him, from clear of her as far as he is", () => {
+  it("shades from each such ship a wedge about the line to him, from clear of her, past him, as far as a light carries: beyond him it is on his bearing as well as between", () => {
     const w = believedAt(night, at);
     expect(w.map((x) => x.id)).toEqual(["a"]);
     expect(w[0]!.bearing).toBeCloseTo(180, 6);
     expect(w[0]!.half).toBe(18);
     expect(w[0]!.from).toBeCloseTo(830 / 1852, 6);
-    expect(w[0]!.to).toBeCloseTo(2, 6);
+    expect(w[0]!.to).toBe(night.reach);
+  });
+});
+
+describe("the chart's shading and old pencil", () => {
+  it("takes the last mark of each ship, and only those pencilled at about the time of her admiral's: a line to where he is from where she was is a line to nowhere", () => {
+    const m = (of: string, t: number) => ({ kind: "vessel" as const, of, t });
+    const marks = [m("adm", 100), m("near", 100), m("lost", 100), m("adm", 1600), m("near", 1500), { kind: "position" as const, of: "own", t: 1600 }];
+    expect(marksTogether(marks, "adm").map((x) => [x.of, x.t])).toEqual([["adm", 1600], ["near", 1500]]);
+    expect(marksTogether([m("near", 5)], "adm")).toEqual([]);
   });
 });

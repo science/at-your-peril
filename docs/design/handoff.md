@@ -46,7 +46,9 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
   **Measured** by `npx tsx scripts/false-lights.ts [plan...] [--seeds 1-16] [-v]`, about 15 seconds a night; the step by `./scripts/test.sh bench false-lights`, about four times ordinary play.
   **Found:** the class plan named "reefed topsails" sets the courses too, and drives a ship faster than "topsails"; for easy sail use "close-reefed topsails". A `FleetNight` event that is not to stop the clock must be of significance 1, or "next" stops for it.
   A vessel given to `createCaptain` in a fight must be at quarters already, or she fires nothing for ten minutes.
-  Tests: `test/orders/night-fleet.test.ts`, `test/cli/false-lights-demo.test.ts`.
+  **On the pages:** `src/present/night-seen.ts` (`PovFrame.night`, `ChartFrame.night`: only what our watch sees), `tools/deck/src/night-signals.ts` (which flash is shown when, by the player's clock, since "next" jumps the game's; the short slate; the chart's wedges), `night3d.ts`
+  (the lights: the new view brightens points sevenfold, so each size of glow has a strength for each view), `Frame.nightSignals` in the god view. The feed now blends the lights known by name with their ships, in every level: before, with the clock run on, a ship was named twice.
+  Tests: `test/orders/night-fleet.test.ts`, `test/cli/false-lights-demo.test.ts`, `test/present/night-seen.test.ts`, `test/deck/night-signals.test.ts`.
 - **Built 2026-12-26 (the patrol lugger, a prototype; `the-patrol-lugger.md`):** the level `landing-patrol`, started by name; not in the
   menu, not in the career. Everything is behind `World.patrol` and `World.closeSight`, which only that level sets: with neither, nothing
   is changed (golden check).
