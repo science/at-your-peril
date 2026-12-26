@@ -86,8 +86,8 @@ describe("the rule and the pencil (the-chart-table.md, model 7, CT8)", () => {
     const leg = legOf({ e: 0, n: 0 }, { e: 1, n: 1 });
     expect(leg.bearing).toBeCloseTo(45, 9);
     expect(leg.miles).toBeCloseTo(Math.SQRT2, 9);
-    expect(readout(leg)).toBe("NE, 1.4 miles");
-    expect(readout(legOf({ e: 0, n: 0 }, { e: 0, n: -0.62 }))).toBe("S, 6 cables");
+    expect(readout(leg)).toBe("NE, 045°, 1.4 miles");
+    expect(readout(legOf({ e: 0, n: 0 }, { e: 0, n: -0.62 }))).toBe("S, 180°, 6 cables");
   });
 
   it("says a distance as the officers do: cables under a mile, miles to the tenth beyond", () => {

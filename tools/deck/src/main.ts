@@ -57,6 +57,7 @@ import { Flights } from "./fine/flights.ts";
 import { Wreck } from "./fine/wreck.ts";
 import { bodyToScene, sailLook } from "./geometry.ts";
 import { buildMarkModel, floatOn } from "./marks3d.ts";
+import { halfPointName } from "../../../src/core/angles.ts";
 import { landmarkGrid, LandmarksView } from "./landmarks3d.ts";
 import { angleSet, sextantWords, turnArm } from "./sextant.ts";
 import { AnchorGear } from "./anchors3d.ts";
@@ -1082,7 +1083,7 @@ function drawLabels(f: PovFrame): void {
     }
     // The pilot's marks, each with the bearing last taken of it.
     for (const m of f.landmarks ?? []) {
-      const at = offsetToScene(m.dx, m.dy), words = m.taken ? `${String(m.taken.bearing).padStart(3, "0")}°, ${minutes(f.t - m.taken.t)} ago` : "";
+      const at = offsetToScene(m.dx, m.dy), words = m.taken ? `${halfPointName(m.taken.bearing)}, ${String(m.taken.bearing).padStart(3, "0")}°, ${minutes(f.t - m.taken.t)} ago` : "";
       // In the sextant's right half is the mirror's picture, which has its own names (drawSextant).
       if (sextant.up && offView(trueBearing(m.dx, m.dy), centre) > 0) continue;
       place(`landmark:${m.id}`, at[0], at[1] + m.top + 2, at[2], `${esc(capital(m.name))}${words ? ` <small>${words}</small>` : ""}`, "", Math.hypot(m.dx, m.dy), { id: `landmark:${m.id}`, name: capital(m.name), words, dx: m.dx, dy: m.dy });

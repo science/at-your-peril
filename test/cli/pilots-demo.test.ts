@@ -6,9 +6,11 @@
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
-import { byTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { byTheLine, PILOTS_ENTRY, PILOTS_LINE, PILOTS_MARKS } from "../../src/coast/pilots-bay.ts";
 import { streamAt } from "../../src/coast/streams.ts";
 import { barWater } from "../../src/orders/channel.ts";
+import { crossBearings } from "../../src/orders/departure.ts";
+import { parseCourse } from "../../src/command/compass.ts";
 import { norm360 } from "../../src/core/angles.ts";
 import { ours } from "../../src/orders/world.ts";
 import { keptGame } from "../support/kept.ts";
@@ -55,6 +57,15 @@ const landed = keptGame(() => inside().s, (s) => {
   for (let i = 0; i < 90 && !/The cutter's back/.test(said); i++) said += `\n${say(s, "wait 1")}`;
   said += say(s, "hoist in the cutter") + say(s, "wait 4");
   return { said, at: hour(s) };
+});
+
+describe("the pilot's directions as they are written", () => {
+  it("bring a captain who rules them on the chart to within a cable of the entry", () => {
+    const text = pilotsLevel(1).levelOrders!.lines.join(" "), m = /ruined spire to bear ([a-z ]+?) and the lone tree ([a-z ]+?), and you are at the entry/.exec(text)!;
+    const mark = (id: string) => PILOTS_MARKS.find((x) => x.id === id)!;
+    const at = crossBearings(mark("spire"), parseCourse(m[1]!)!, mark("tree"), parseCourse(m[2]!)!)!;
+    expect(Math.hypot(at.x - PILOTS_ENTRY.x, at.y - PILOTS_ENTRY.y)).toBeLessThan(185);
+  });
 });
 
 /** The entry found as the written orders say: the spire held on its bearing, and the sextant's angle waited for. */

@@ -59,7 +59,7 @@ describe.skipIf(!RUN)("the pilot's marks from the quarterdeck", () => {
     await page.waitForFunction(() => /is in the way/.test((window as unknown as { __deck: Deck }).__deck.words().join("\n")), undefined, { timeout: 20 * SLOW });
     expect(taken()).toBe(false);
     await page.evaluate(() => { (window as unknown as { __deck: Deck }).__deck.look.station = 0; });
-    await page.waitForFunction(() => /ruined spire\s*141°/i.test(document.getElementById("labels")!.innerText), undefined, { timeout: 20 * SLOW });
+    await page.waitForFunction(() => /ruined spire\s*SE ½ S, 141°/i.test(document.getElementById("labels")!.innerText), undefined, { timeout: 20 * SLOW });
     await shot("m3-the-spire-taken");
     expect(taken()).toBe(true);
   }, 60 * SLOW);

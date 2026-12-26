@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
+import { halfPointName, halfPointWords,
   angleDiff, compassName, compassWords, degToPoints, describeRelative, norm360, norm180, pointsToDeg,
   relativeBearing,
 } from "../../src/core/angles.ts";
@@ -93,5 +93,18 @@ describe("compassWords (T53)", () => {
     expect(compassWords(56.25)).toBe("northeast by east");
     expect(compassWords(213.75)).toBe("southwest by south");
     expect(compassWords(11.25)).toBe("north by east");
+  });
+});
+
+describe("half points", () => {
+  it("names a bearing to the nearest half point, as a pilot's directions give it", () => {
+    expect([140.6, 5.6, 39.4, 50.6, 84.4, 219.4, 275.6, 354.4, 174.4].map(halfPointName)).toEqual(["SE ½ S", "N ½ E", "NE ½ N", "NE ½ E", "E ½ N", "SW ½ S", "W ½ N", "N ½ W", "S ½ E"]);
+    expect([16.9, 28.1, 61.9, 73.1].map(halfPointName)).toEqual(["N by E ½ E", "NNE ½ E", "NE by E ½ E", "ENE ½ E"]);
+    expect([0, 225, 146.25, 168.75].map(halfPointName)).toEqual(["N", "SW", "SE by S", "S by E"]);
+  });
+  it("says it in words", () => {
+    expect(halfPointWords(140.6)).toBe("southeast half south");
+    expect(halfPointWords(225)).toBe("southwest");
+    expect(halfPointWords(61.9)).toBe("northeast by east half east");
   });
 });

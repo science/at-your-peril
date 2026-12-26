@@ -20,7 +20,7 @@ import { ENTRY_BEARINGS, PILOTS_BAR, PILOTS_ENTRY, PILOTS_LINE, PILOTS_MARKS, PI
 import { PELICAN_PEOPLE } from "../exercise/career.ts";
 import { barWater } from "../orders/channel.ts";
 import { aboutTimeWords } from "../core/clock.ts";
-import { compassWords, norm180 } from "../core/angles.ts";
+import { compassWords, halfPointWords, norm180 } from "../core/angles.ts";
 import { landingEpoch } from "./landing-level.ts";
 
 /** A quarter to four in the afternoon (s after 08:00): the tide two hours and a half from its top, the sun half an hour from setting. */
@@ -70,7 +70,7 @@ export function pilotsLevel(seed = 1): World {
  * 2026-12-26: "from the Jersey Captain who says it will likely prove useful in navigating a tricky course to shore").
  */
 function pilotsOrders(world: World): LevelOrders {
-  const spire = compassWords(ENTRY_BEARINGS.spire), tree = compassWords(ENTRY_BEARINGS.tree), line = compassWords(PILOTS_LINE), out = compassWords(PILOTS_LINE + 180);
+  const spire = halfPointWords(ENTRY_BEARINGS.spire), tree = halfPointWords(ENTRY_BEARINGS.tree), line = compassWords(PILOTS_LINE), out = compassWords(PILOTS_LINE + 180);
   const bar = barWater(world)!, from = aboutTimeWords(bar.from), until = aboutTimeWords(bar.until);
   const angle = (a: string, b: string, p: { x: number; y: number }) => { const at = (id: string) => { const m = PILOTS_MARKS.find((x) => x.id === id)!; return (Math.atan2(m.x - p.x, m.y - p.y) * 180) / Math.PI; }; return Math.round(Math.abs(norm180(at(a) - at(b)))); };
   return {

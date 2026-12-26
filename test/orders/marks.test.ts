@@ -22,6 +22,7 @@ describe("a mark's bearing taken", () => {
     const s = session(put(PILOTS_ENTRY));
     for (const line of ["what does the spire bear?", "take a bearing of the ruined spire", "how does the spire bear?", "take the bearing of the church"]) expect(say(s, line), line).toMatch(/ruined spire bears .*14[01] degrees/);
     expect(lines(s.clock.world).length).toBe(1); // the last of each mark, and not a sheaf of them
+    expect(say(s, "how does the spire bear?")).toMatch(/southeast half south, 141 degrees/);
     expect(say(s, "take a bearing of the tree")).toMatch(/lone tree bears .*225 degrees/);
   });
 
@@ -29,6 +30,7 @@ describe("a mark's bearing taken", () => {
     const w = put(PILOTS_ENTRY), s = session(w);
     Object.assign(w.reckoned ??= { x: 0, y: 0 } as never, { x: PILOTS_ENTRY.x - 700, y: PILOTS_ENTRY.y + 300 });
     expect(say(s, "take a bearing of the spire")).not.toMatch(/cross/);
+    expect(say(s, "how does the spire bear?")).toMatch(/southeast half south, 141 degrees/);
     expect(say(s, "take a bearing of the tree")).toMatch(/cross/);
     const r = reckonedOf(s.clock.world);
     expect(Math.hypot(r.x - PILOTS_ENTRY.x, r.y - PILOTS_ENTRY.y)).toBeLessThan(60);

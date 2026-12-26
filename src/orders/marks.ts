@@ -8,7 +8,7 @@
  * on by the ship's run since, and the master sets his reckoning where they cross.
  */
 import { bearingTo } from "../core/relative.ts";
-import { compassWords, norm180 } from "../core/angles.ts";
+import { halfPointWords, norm180 } from "../core/angles.ts";
 import type { Landmark } from "../coast/pilots-bay.ts";
 import { ruleBearing } from "./chart.ts";
 import { marksSeen } from "./channel.ts";
@@ -54,7 +54,7 @@ export function takeBearing(world: World, m: Landmark): string {
   const bearing = Math.round(trueBearing(world, m)) % 360, s = sights(world), at = reckonedOf(world);
   s.bearings[m.id] = { t: world.t, bearing, at: { x: at.x, y: at.y } };
   ruleBearing(world, m, bearing);
-  const said = `${cap(m.name)} bears ${compassWords(bearing)}, ${degrees(bearing)}, sir.`;
+  const said = `${cap(m.name)} bears ${halfPointWords(bearing)}, ${degrees(bearing)}, sir.`;
   const others = world.channel!.marks.filter((o) => o.id !== m.id && s.bearings[o.id] && world.t - s.bearings[o.id]!.t <= SERVES)
     .sort((a, b) => s.bearings[b.id]!.t - s.bearings[a.id]!.t);
   for (const o of others) {

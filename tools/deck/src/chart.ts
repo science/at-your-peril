@@ -7,7 +7,7 @@
  * minute of longitude a mile times the cosine of the sheet's middle latitude, north up.
  */
 import { spread } from "../../../src/core/regions.ts";
-import { compassName } from "../../../src/core/angles.ts";
+import { compassName, halfPointName } from "../../../src/core/angles.ts";
 import type { ChartSheet } from "../../../src/present/chart-frame.ts";
 
 export interface LatLon { lat: number; lon: number }
@@ -360,9 +360,9 @@ export function distanceWords(miles: number): string {
   return m === 1 ? "1 mile" : `${m % 1 ? m.toFixed(1) : m} miles`;
 }
 
-/** The rule's readout: "NE by E, 1.2 miles". */
+/** The rule's readout, in points and in degrees: "NE by E, 056°, 1.2 miles". A pilot's bearing is ruled to the half point, and compared with one read in degrees. */
 export function readout(leg: Leg): string {
-  return `${compassName(leg.bearing)}, ${distanceWords(leg.miles)}`;
+  return `${halfPointName(leg.bearing)}, ${String(Math.round(leg.bearing) % 360).padStart(3, "0")}°, ${distanceWords(leg.miles)}`;
 }
 
 /** The order a leg from her plotted position stands for: a mark to make for, or a course and distance. */

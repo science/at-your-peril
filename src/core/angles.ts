@@ -50,6 +50,24 @@ export function compassWords(deg: number): string {
   return name.length === 3 ? `${word[name[0]!]}-${word[name[1]!]}${word[name[2]!]}` : name.split("").map((c) => word[c]).join("");
 }
 
+/** The half points of a quadrant, from the meridian (north or south, M) towards east or west (P). */
+const HALF_POINTS = ["M ½ P", "M by P ½ P", "MMP ½ P", "MP ½ M", "MP ½ P", "MP by P ½ P", "PMP ½ P", "P ½ M"] as const;
+
+/** Name of the nearest half point: "SE ½ S". For a bearing to be steered or looked along, where a whole point is too coarse. */
+export function halfPointName(deg: number): string {
+  const half = Math.round(norm360(deg) / (POINT / 2)) % 64;
+  if (half % 2 === 0) return POINT_NAMES[half / 2]!;
+  const north = half < 16 || half > 48, east = half < 32, off = half < 16 ? half : half < 32 ? 32 - half : half < 48 ? half - 32 : 64 - half;
+  return HALF_POINTS[(off - 1) / 2]!.replace(/M/g, north ? "N" : "S").replace(/P/g, east ? "E" : "W");
+}
+
+/** "southeast half south": the nearest half point as it is said. */
+export function halfPointWords(deg: number): string {
+  const [point, by] = halfPointName(deg).split(" ½ ") as [string, string?];
+  const whole = compassWords(POINT_NAMES.indexOf(point as (typeof POINT_NAMES)[number]) * POINT);
+  return by ? `${whole} half ${{ N: "north", S: "south", E: "east", W: "west" }[by]}` : whole;
+}
+
 /** Degrees for a compass point name ("SE by E", or as charts write it, "SEbE"; any case) or a number of degrees; null if neither. */
 export function parseCompass(text: string): number | null {
   const t = text.trim().toLowerCase();

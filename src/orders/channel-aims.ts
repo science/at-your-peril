@@ -1,6 +1,6 @@
 /** The aims of the evening in the pilot's channel (docs/design/the-pilots-channel.md, PC2): the way in, the landing's own while she lies in the pool, and the way out before the bar shuts. */
 import { aboutTimeWords } from "../core/clock.ts";
-import { compassWords } from "../core/angles.ts";
+import { compassWords, halfPointWords } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
 import { barWater, channelStage } from "./channel.ts";
 import { landingStep } from "./landing-aims.ts";
@@ -28,7 +28,7 @@ export function channelStep(world: World): LevelStep | null {
   if (stage === "pool") return { aim: "Anchor in the pool, and turn her head out, before the friends' light.", remind: "She's in the pool, sir. Shall we let go the anchor? (let go the anchor)" };
   if (stage === "line") return { aim: `Keep the white rock and the mill in one, ${compassWords(c.line)}, till she is in the pool.` };
   return {
-    aim: `Bring her to the entry, where the ruined spire bears ${compassWords(ENTRY_BEARINGS.spire)} and the lone tree ${compassWords(ENTRY_BEARINGS.tree)}, once there is water on the bar.`,
-    remind: `The entry's where the spire bears ${compassWords(ENTRY_BEARINGS.spire)}, sir, and the tree ${compassWords(ENTRY_BEARINGS.tree)}, and we've the light till about a quarter to five. Shall we stand in for it? (make for the entry)`,
+    aim: `Bring her to the entry, where the ruined spire bears ${halfPointWords(ENTRY_BEARINGS.spire)} and the lone tree ${halfPointWords(ENTRY_BEARINGS.tree)}, once there is water on the bar.`,
+    remind: `The entry's where the spire bears ${halfPointWords(ENTRY_BEARINGS.spire)}, sir, and the tree ${halfPointWords(ENTRY_BEARINGS.tree)}, and we've the light till about a quarter to five. Shall we stand in for it? (make for the entry)`,
   };
 }
