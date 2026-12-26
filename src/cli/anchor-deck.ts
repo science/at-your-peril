@@ -11,6 +11,7 @@ import { numberWords } from "../core/words.ts";
 import {
   BEND_S, CAT_S, HAWSE_HEIGHT, HEAVE_RATE, LONG_SCOPE, LONG_SCOPE_KN, COMMON_SCOPE, bearOn, bendAndLayOut, bendCable, buoyCable, comeTo, cut, heaveSpring, heaveTo,
   hawseOf, layOut, letGo, recover, rigSpring, slip, tackleOf, veerTo, weigh, type AnchorState,
+  anchorEndsSailing,
 } from "../orders/anchors.ts";
 import { layBack, lyingTo } from "../orders/lay-back.ts";
 import type { DeckIntent } from "../orders/directive.ts";
@@ -117,7 +118,8 @@ function letGoAnswer(world: World, v: Vessel, o: AnchorOrder): string {
     return `${LIEUTENANT}She has no such anchor, sir.`;
   }
   veerTo(world, v, a.id, Math.round((serviceFor(world) * depth) / FATHOM) * FATHOM);
-  return `${MASTER}Let go, sir. ${capital(anchorWords(a.id))} is down in ${fathomWords(depth)}: I'll veer to ${fathomWords(serviceFor(world) * depth)}.${badGround(world, v)}`;
+  const sail = anchorEndsSailing(world, v) ? ` And I'll get the sail off her.` : "";
+  return `${MASTER}Let go, sir. ${capital(anchorWords(a.id))} is down in ${fathomWords(depth)}: I'll veer to ${fathomWords(serviceFor(world) * depth)}.${sail}${badGround(world, v)}`;
 }
 
 /** The master's warning of foul ground where she lets go (A9b): rock holds poorly and chafes the cable. */

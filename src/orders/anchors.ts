@@ -16,7 +16,7 @@ import { FATHOM, cableStrength, type AnchorId, type AnchorSpec } from "../ship/g
 import { addPull, dropPulls } from "./pulls.ts";
 import { drawInOrder, drawParty, partyMen, partyOf, releaseParty } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
-import { belay, issueOrder, issueOrders } from "./orders.ts";
+import { belay, issueOrder, issueOrders, stopAlongside, stopSpeed, stopStation } from "./orders.ts";
 import { orderHelm } from "../crew/master.ts";
 import { isSet, presetSet } from "../ship/ship.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
@@ -931,6 +931,24 @@ export function comeTo(world: World, v: Vessel, o: { depth?: number; anchor?: An
   if (berth) toBerth(world, v, v.comingTo, berth);
   else if (v.comingTo.phase === "rounding-to") issueOrder(world, { kind: "heave-to" }, v);
   return { ok: true };
+}
+
+/**
+ * An anchor let go while she is sailed somewhere ends that (a playtest, 2026-12-26: he went on making for the cove at the end of her cable, and wore her and box-hauled her there): her course, a
+ * manoeuvre in hand and whatever he was keeping are done with, and the sail comes off her. False if she was not being sailed: hove to, she lies as the captain has her.
+ */
+export function anchorEndsSailing(world: World, v: Vessel): boolean {
+  const c = v.crew, m = c.manoeuvre, turning = !!m && !m.done && m.kind !== "heave-to";
+  if (!turning && !c.route && !c.task && !c.speed && !c.station && !c.underWay && v.order?.status !== "active") return false;
+  if (m?.kind === "heave-to" && !c.route) return false;
+  if (c.speed) stopSpeed(v);
+  if (c.station) stopStation(world, v);
+  if (c.task?.kind === "alongside") stopAlongside(v);
+  belay(world, v);
+  Object.assign(c, { task: null, route: null, herCourse: null, manoeuvre: null, underWay: null });
+  orderHelm(c, { kind: "rudder", angle: 0 });
+  if (v.cls.presets["bare poles"]) issueOrder(world, { kind: "make-sail", preset: "bare poles", own: true }, v);
+  return true;
 }
 
 function stepComingTo(world: World, v: Vessel): GameEvent[] {
