@@ -17,7 +17,7 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
-### The pilot's channel, PC1 and PC2 (T241, 2026-12-26)
+### The pilot's channel, PC1 to PC4 (T241, 2026-12-26)
 
 The level `pilots-channel` (`src/cli/pilots-level.ts`), by name only: the ship taken over the sands by a pilot's marks, her passengers landed, and out before the bar shuts. Plan and
 what play found: `the-pilots-channel.md`, "As built".
@@ -26,6 +26,9 @@ what play found: `the-pilots-channel.md`, "As built".
 - **What the pilot says there:** `src/orders/channel.ts`, on `World.channel`, which only this level has. Three kinds of finding, `off-the-line`, `pool-near` and `bar-water`; words in `pilot-words.ts`.
   `barWater(world)` is the hours the bar has water for her. `knownGround` keeps the chart's warnings quiet over ground that the pilot knows.
 - **The aims by stages:** `src/orders/channel-aims.ts`.
+- **Marks measured:** `src/orders/marks.ts`, the intent `measure` (a bearing, an angle, an angle waited for, how the line stands), kept on `World.channel.sights`. `ruleBearing` (`chart.ts`) draws a bearing on the
+  chart; `fixByMarks` (`departure.ts`) sets the reckoning where two cross. "What does the cove bear?" of a place that is no mark is answered by account, in every level.
+- **Calls to the helm:** a course of `steer`, `{ kind: "toward", side, deg }`: "a little more to the west", in every level.
 - **At anchor with the sweeps manned, "steer north by west" turns her head** (`turnsAtAnchor`, `src/orders/sweeps.ts`), in every level.
 - **Come to the entry from the westward.** On seed 5 the wind hauled ahead as she came to it already down-tide of the line, and she could not point high enough to win back. The written orders now say so.
 - **Found and not mended: `raid-night` once came out differently** in the golden check (ended at 40600.5 s and not 40529.5), on this branch, with eight jobs running. Twenty-nine other runs of the same code agree

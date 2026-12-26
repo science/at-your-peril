@@ -34,7 +34,9 @@ export type Role = "master" | "first-lieutenant" | "officer-of-the-watch" | "hel
 export type Course =
   | { kind: "absolute"; deg: number }
   | { kind: "relative"; deg: number }
-  | { kind: "wind"; deg: number };
+  | { kind: "wind"; deg: number }
+  /** So many degrees nearer the east or the west, as the captain calls it from the glass: "a little more to the west". */
+  | { kind: "toward"; side: "east" | "west"; deg: number };
 
 /** The questions answered at once ("ask"): who has the ship, the master's intentions and advice, the last signal, what the guns hold, the men lost. */
 export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail", "depth", "anchor", "tide", "bearing", "aground", "float", "moon", "bottom", "draught", "speed", "gun-range", "guns-bear", "guns-ready", "people", "quarters", "struck", "first", "surf", "task", "light", "party", "hidden", "arrival", "how-close", "hour", "weather", "snubbing", "pilot"] as const;
@@ -214,6 +216,8 @@ export type DeckIntent =
   /** Answer a lantern signal from the shore: `count` lights shown over the side toward it (night-and-boats.md, model 5). */
   | { kind: "show-light"; count: number }
   /** The jolly boat sent along the shore to draw off whoever is on the cliff (the-cliff-path.md; the prototype level alone): to which side, and whether she is to lie there till she is shown a light. */
+  /** The marks on the land measured by the captain (marks.ts): a bearing, the angle between two, an angle waited for, or how the marks of the line stand. */
+  | { kind: "measure"; what: "bearing" | "angle" | "wait" | "line"; of?: string; and?: string; deg?: number }
   | { kind: "draw-off"; side?: "east" | "west"; ready?: true }
   /**
    * The French fleet's night signals counterfeited (the-false-lights.md; the prototype level alone): a call and so many guns, or the signal
@@ -302,7 +306,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
-  "show-light": true, "night-signal": true, "draw-off": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
+  "show-light": true, "night-signal": true, "draw-off": true, measure: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true, "another-night": true,
   "glass-aloft": true, "wet-sails": true,
 };

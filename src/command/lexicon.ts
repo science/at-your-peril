@@ -134,6 +134,8 @@ const FRAMES: Frame[] = [
       "hold her steady", "hold your course", "as she goes", "meet her and steady"],
     read: nothing({ kind: "steer", course: { kind: "relative", deg: 0 } }),
   },
+  // The captain at the glass, calling the way to go (the-pilots-channel.md, PC4): a little is three degrees, plainly six, a good deal twelve.
+  { verb: "steer", phrases: [""], whole: true, read: callToHelm },
   // The helm orders as they went in 1796 (T27): the tiller to port sends her head to starboard. A point, as "luff".
   { verb: "steer", phrases: ["port your helm", "port the helm", "port helm"], read: nothing({ kind: "steer", course: { kind: "relative", deg: 11.25 } }) },
   { verb: "steer", phrases: ["starboard your helm", "starboard the helm", "starboard helm"], read: nothing({ kind: "steer", course: { kind: "relative", deg: -11.25 } }) },
@@ -857,6 +859,16 @@ const FRAMES: Frame[] = [
  */
 /** The courses, or one of them, by the words "up" takes (T125): nothing else is hauled up by "up" alone. */
 const COURSES_SAILS = /^(?:the )?(?:courses|foresail|mainsail|fore course|main course)$/;
+
+/** "More to the west", "a little more east", "a good deal more to the westward". */
+const TO_WAY = /^(?:(?:go|come|bring her|steer|edge|edge her) )?(?:(a little|a touch|a trifle|a shade|slightly|a bit|just a little|a good deal|a lot|much|well|far) )?(more )?(?:to )?(?:the )?(east|west)(?:ward|erly|wards)?( a little| a touch| a bit| a trifle)?$/;
+function callToHelm(rest: string): Intent | null {
+  const m = TO_WAY.exec(rest);
+  // "West" by itself, or "steer to the west", is a course.
+  if (!m || (!m[1] && !m[2] && !m[4])) return null;
+  const much = /good deal|lot|much|well|far/.test(m[1] ?? ""), little = !!m[4] || (!!m[1] && !much);
+  return { kind: "steer", course: { kind: "toward", side: m[3] as "east" | "west", deg: little ? 3 : much ? 12 : 6 } };
+}
 
 function sailWork(work: SailWork, plansFirst = false) {
   return (rest: string, ctx: ParseContext): SlotResult => {

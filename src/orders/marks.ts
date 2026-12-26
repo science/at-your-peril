@@ -1,0 +1,115 @@
+/**
+ * The marks on the land measured by the captain (docs/design/the-pilots-channel.md, PC3): a bearing by the compass, the angle
+ * between two of them by the sextant, and two of them in line. Only marks that show from the sea and can be made out just now
+ * (`World.channel`'s; no other level has any). What is measured is the truth to the instrument's fineness, and nothing is drawn
+ * from the dice.
+ *
+ * A bearing is ruled on the chart. When another mark's was taken within ten minutes and the two cross well, the first is carried
+ * on by the ship's run since, and the master sets his reckoning where they cross.
+ */
+import { bearingTo } from "../core/relative.ts";
+import { compassWords, norm180 } from "../core/angles.ts";
+import type { Landmark } from "../coast/pilots-bay.ts";
+import { ruleBearing } from "./chart.ts";
+import { marksSeen } from "./channel.ts";
+import { reckonedOf } from "./dead-reckoning.ts";
+import { crossBearings, fixByMarks } from "./departure.ts";
+import type { GameEvent } from "./types.ts";
+import { ours, type World } from "./world.ts";
+
+/** What the captain has measured, and the angle he waits for. */
+export interface Sights {
+  bearings: Record<string, { t: number; bearing: number; at: { x: number; y: number } }>;
+  angles: Record<string, { t: number; deg: number }>;
+  wait?: { a: string; b: string; deg: number; was: number };
+}
+
+/** A bearing serves for a cross with another this long (s). ESTIMATE. */
+const SERVES = 600;
+/** The sextant measures no wider than this (deg). */
+const WIDEST = 120;
+/** Marks no further apart than this are in one, to the eye at the glass (deg). ESTIMATE: a third of the mill's breadth through eight powers. */
+const IN_ONE = 0.3;
+/** Two readings of one angle must differ by this to say which way it goes (deg). */
+const MOVED = 0.5;
+
+const sights = (world: World): Sights => (world.channel!.sights ??= { bearings: {}, angles: {} });
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+const half = (d: number) => Math.round(d * 2) / 2;
+const degrees = (d: number) => `${d} degree${d === 1 ? "" : "s"}`;
+const trueBearing = (world: World, m: Landmark) => bearingTo(ours(world).ship, m);
+const between = (world: World, a: Landmark, b: Landmark) => Math.abs(norm180(trueBearing(world, a) - trueBearing(world, b)));
+
+/** The mark of that id, if the land has it; null in every other level. */
+export const markOf = (world: World, id: string): Landmark | null => world.channel?.marks.find((m) => m.id === id) ?? null;
+
+const unseen = (m: Landmark) => `I can't make out ${m.name} in this light, sir.`;
+
+/** "What does the spire bear?": the bearing, ruled on the chart, and her place if it crosses another. */
+export function takeBearing(world: World, m: Landmark): string {
+  if (!marksSeen(world)) return unseen(m);
+  const bearing = Math.round(trueBearing(world, m)) % 360, s = sights(world), at = reckonedOf(world);
+  s.bearings[m.id] = { t: world.t, bearing, at: { x: at.x, y: at.y } };
+  ruleBearing(world, m, bearing);
+  const said = `${cap(m.name)} bears ${compassWords(bearing)}, ${degrees(bearing)}, sir.`;
+  const others = world.channel!.marks.filter((o) => o.id !== m.id && s.bearings[o.id] && world.t - s.bearings[o.id]!.t <= SERVES)
+    .sort((a, b) => s.bearings[b.id]!.t - s.bearings[a.id]!.t);
+  for (const o of others) {
+    const b = s.bearings[o.id]!, run = { x: at.x - b.at.x, y: at.y - b.at.y };
+    const place = crossBearings(m, bearing, { x: o.x + run.x, y: o.y + run.y }, b.bearing);
+    if (!place) continue;
+    const by = { x: place.x - at.x, y: place.y - at.y }, shift = fixByMarks(world, place);
+    // The bearings already taken go with the reckoning they were taken by.
+    for (const k of Object.values(s.bearings)) { k.at.x += by.x; k.at.y += by.y; }
+    return `${said} It crosses with ${o.name}. ${shift}`;
+  }
+  return `${said} I've ruled it on the chart.`;
+}
+
+/** "What is the angle between the spire and the tree?": by the sextant. */
+export function measureAngle(world: World, a: Landmark, b: Landmark): string {
+  if (a.id === b.id) return "It wants two marks to measure between, sir.";
+  if (!marksSeen(world)) return unseen(a);
+  const deg = between(world, a, b), key = [a.id, b.id].sort().join(), was = sights(world).angles[key];
+  if (deg > WIDEST) return `They're too wide apart for the sextant, sir: it measures ${degrees(WIDEST)}, and no more.`;
+  sights(world).angles[key] = { t: world.t, deg };
+  const way = !was || Math.abs(deg - was.deg) < MOVED ? "" : deg > was.deg ? ", and opening" : ", and closing";
+  return `${cap(degrees(Math.round(deg)))} between ${a.name} and ${b.name}${way}, sir.`;
+}
+
+/** "Tell me when the spire and the tree are 84 degrees apart." */
+export function waitForAngle(world: World, a: Landmark, b: Landmark, deg: number): string {
+  if (a.id === b.id) return "It wants two marks to measure between, sir.";
+  if (!marksSeen(world)) return unseen(a);
+  if (deg > WIDEST) return `The sextant measures ${degrees(WIDEST)}, sir, and no more.`;
+  const now = between(world, a, b);
+  sights(world).wait = { a: a.id, b: b.id, deg, was: now };
+  return `Aye aye, sir: ${degrees(Math.round(now))} now, and I'll sing out at ${deg}.`;
+}
+
+/** The two marks of the line: the nearer, that is followed, and the farther. */
+const leading = (world: World): [Landmark, Landmark] => [markOf(world, "rock")!, markOf(world, "mill")!];
+
+/** "How do the marks stand?" */
+export function marksStand(world: World): string {
+  const [near, far] = leading(world);
+  if (!marksSeen(world)) return `I can't make out the marks in this light, sir.`;
+  const open = norm180(trueBearing(world, near) - trueBearing(world, far)), wide = Math.abs(open);
+  if (wide <= IN_ONE) return `${cap(near.name)} and ${far.name} are in one, sir.`;
+  const right = open > 0, by = wide < 1 ? "by less than a degree" : `by ${degrees(half(wide))}`;
+  // Right of the far mark as he looks at them: with the land to the southward, that is to the west.
+  const side = Math.cos((trueBearing(world, far) * Math.PI) / 180) < 0 ? (right ? "west" : "east") : right ? "east" : "west";
+  return `${cap(near.name)} is open to the ${right ? "right" : "left"} of ${far.name} ${by}, sir: she wants to go to the ${side}.`;
+}
+
+/** The angle he waits for, reached: told once. If the light goes first, that is told instead. */
+export function stepSights(world: World): GameEvent[] {
+  const w = world.channel?.sights?.wait;
+  if (!w) return [];
+  const a = markOf(world, w.a)!, b = markOf(world, w.b)!;
+  if (!marksSeen(world)) { delete world.channel!.sights!.wait; return [{ t: world.t, type: "MarksLost", significance: 2, data: { a: a.name, b: b.name } }]; }
+  const now = between(world, a, b);
+  if ((w.was - w.deg) * (now - w.deg) > 0) { w.was = now; return []; }
+  delete world.channel!.sights!.wait;
+  return [{ t: world.t, type: "MarksApart", significance: 3, data: { a: a.name, b: b.name, deg: w.deg } }];
+}

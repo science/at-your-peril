@@ -138,6 +138,15 @@ What play changed:
 - **She cannot always lie the course that would hold her against the flood.** The master offers the nearest that she can lie, and the captain must answer him: left unanswered, she is on the
   east bank in four minutes.
 
+**PC3 and PC4 (2026-12-26).** `src/orders/marks.ts`, tested in `test/orders/marks.test.ts`.
+
+- **Bearings** are told in points and degrees and ruled on the chart, the last of each mark. A second within ten minutes is crossed with the first, which is carried on by her run since, and the master sets his reckoning there.
+- **The sextant** gives the angle between two marks to the degree, up to 120, and whether it is opening. "Tell me when they are 84 degrees apart" stops the clock at it.
+- **The marks in line:** "how do the marks stand?" says which way to go.
+- **Calls:** a little is three degrees, plainly six, a good deal twelve, off the course the helmsman has, so that calls add up.
+- **The entry was found by these alone** in the acceptance test: the spire held on its bearing and the angle waited for, to within 150 metres along the line and 120 to the side.
+- **Not yet taught to Jev.** The lexicon reads them; the wordings are in the re-record queue.
+
 PC1 to PC4 make a game that can be played in the terminal. PC5 is what makes it the captain's own. The user is asked to play after PC5, and again after PC8.
 
 ## Not verified

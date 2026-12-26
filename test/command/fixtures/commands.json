@@ -6722,6 +6722,99 @@
       "model": []
     },
     {
+      "id": "measure-line",
+      "section": "deck",
+      "status": "active",
+      "canonical": "how do the marks stand?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "measure",
+          "what": "line"
+        }
+      },
+      "lexicon": [
+        "how do the marks stand?",
+        "are the marks in line?",
+        "are the rock and the mill in one?",
+        "how do the marks look now?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "call-west",
+      "section": "deck",
+      "status": "active",
+      "canonical": "more to the west",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "toward",
+            "side": "west",
+            "deg": 6
+          }
+        }
+      },
+      "lexicon": [
+        "more to the west",
+        "more west",
+        "come more to the westward"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "call-west-little",
+      "section": "deck",
+      "status": "active",
+      "canonical": "a little more to the west",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "toward",
+            "side": "west",
+            "deg": 3
+          }
+        }
+      },
+      "lexicon": [
+        "a little more to the west",
+        "a touch west",
+        "more to the west a little"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "call-east-much",
+      "section": "deck",
+      "status": "active",
+      "canonical": "a good deal more to the east",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "toward",
+            "side": "east",
+            "deg": 12
+          }
+        }
+      },
+      "lexicon": [
+        "a good deal more to the east",
+        "well to the eastward",
+        "much more east"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "draw-off",
       "section": "deck",
       "status": "active",

@@ -57,7 +57,27 @@ const landed = keptGame(() => inside().s, (s) => {
   return { said, at: hour(s) };
 });
 
+/** The entry found as the written orders say: the spire held on its bearing, and the sextant's angle waited for. */
+const found = keptGame(() => createSession(pilotsLevel(1), { scenario: "pilots-channel", seed: 1, autoPause: "normal" }), (s) => {
+  let said = say(s, "tell me when the spire and the tree are 84 degrees apart");
+  for (let i = 0; i < 80 && !/Mark!/.test(said); i++) {
+    const bears = Number(/, (\d+) degrees/.exec(say(s, "what does the spire bear?"))?.[1]);
+    // She must go to the side the bearing calls for: the spire bearing too little, she is west of the line to it, and goes east.
+    const w = s.clock.world, st = streamAt(w, me(s).ship), want = 140.6 + Math.max(-30, Math.min(30, (bears - 140.6) * 6));
+    const a = (want * Math.PI) / 180, across = st.east * Math.cos(a) - st.north * Math.sin(a);
+    said += `${say(s, `steer ${Math.round(norm360(want - (Math.asin(Math.max(-0.9, Math.min(0.9, across / Math.max(1, me(s).ship.u)))) * 180) / Math.PI))}`)}\n${say(s, "wait 1")}`;
+  }
+  return { said, at: line(s) };
+});
+
 describe("the pilot's channel, played", () => {
+  it("the entry is found by one mark held on its bearing and the angle to the other, and nothing else", () => {
+    const { played } = found();
+    expect(played.said).toMatch(/Mark! The ruined spire and the lone tree are 84 degrees apart/);
+    expect(Math.abs(played.at.off)).toBeLessThan(120);
+    expect(Math.abs(played.at.along + 2100)).toBeLessThan(150);
+  }, 60_000);
+
   it("in by the marks before the light goes, with no shoal cried and the ground never touched", () => {
     const { s, played } = inside();
     expect(played.said).not.toMatch(/taken the ground|Shoal water ahead|setting down/);

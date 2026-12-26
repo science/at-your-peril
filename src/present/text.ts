@@ -610,6 +610,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       const dx = Number(d.dx), dy = Number(d.dy), moved = `that puts her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} of where I had her, and I've moved her on the chart`;
       return `${d.how === "light" ? "Their light" : cap(String(d.mark))} bears ${compassWords(Number(d.bearing))}, sir${d.how === "light" ? ", and there's but one place it can be" : ""}: ${moved}. How far off it we are, one bearing won't tell me.`;
     }
+    case "MarksApart": return `Mark! ${d.a} and ${d.b} are ${d.deg} degrees apart, sir.`.replace("Mark! the", "Mark! The");
+    case "MarksLost": return `I can't make out ${d.a} and ${d.b} any longer, sir: the light's gone.`;
     case "DistanceDoubted": return `It's only now come in sight, sir, and such a light carries two miles and a half. I have her but ${rangeWords(Number(d.off) / NAUTICAL_MILE)} off it, and I doubt we're so near.`;
     case "LightLost": return String(d.words);
     case "Sounding": return [leadCall(d.fathoms as number | null), d.bottom ? armingWords(d.bottom as Bottom) : ""].filter(Boolean).join(" ");

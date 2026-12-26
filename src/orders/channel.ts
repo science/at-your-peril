@@ -16,6 +16,7 @@ import { tideHeight } from "../coast/coast.ts";
 import { isSet } from "../ship/ship.ts";
 import { lightNow } from "./clarity.ts";
 import { draughtOf } from "./lighten.ts";
+import type { Sights } from "./marks.ts";
 import { noticed, type FindingKind } from "./findings.ts";
 import type { Seen } from "./officers.ts";
 import { ours, type World } from "./world.ts";
@@ -25,6 +26,8 @@ export interface Channel {
   line: number;
   marks: readonly Landmark[];
   bar: { dries: number; along: number };
+  /** What the captain has measured of the marks (marks.ts). */
+  sights?: Sights;
 }
 
 export type ChannelStage = "offing" | "line" | "pool";

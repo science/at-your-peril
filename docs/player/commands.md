@@ -54,6 +54,7 @@ Type help <topic> for any of these:
   landing    a boat sent to land people on a beach or take them off; the surf and the tide
   cove       the landing level: finding the cove, and your officers' counsel on the surf
   pilot      Jean Renouf of Jersey, if you asked for him: what he knows, and what he tells you
+  marks      the bearing of a mark, the angle between two by the sextant, and two marks kept in line
   service    the landing and the pickup in plain words: what to ask, and what to say
   batteries  a battery's guns, heated shot and fire aboard, and taking a battery from the land side
   chasers    shift guns to the bow or stern ports to fire ahead or astern
@@ -125,8 +126,8 @@ ORDERS: STEERING AND MANOEUVRING
 Courses (points, quarter points or degrees; a point alone, "N", is a course, even asked a question):
   steer SW by W               steer 225               steer NW by N ¼ N    ("set course 225" too)
   steer ESE 9.3 cables | steer 330 for 2 miles | proceed 1.8 miles   (as she heads; he reports)
-  two points to starboard     ten degrees to port     (a turn from her present heading)
-  port 15 | steer starboard 10                      (a bare number in a turn is degrees)
+  two points to starboard | ten degrees to port | port 15    (a turn from her present heading)
+  a little more to the west   more to the east        (3 degrees; 6; "a good deal more", 12)
   luff a point | bear away two points               (toward the wind | away from it)
   fall off the wind 10 | head up 5 degrees          (the same, in degrees)
   steady                      (hold the heading she has now); port your helm: a point to starboard
@@ -1610,6 +1611,41 @@ He speaks without being asked, once for each matter:
 
 With no pilot the master finds the tide for himself in time, and everything can be done without one.
 Trust the lead, the land and their light, as you would have to anyhow.
+More: docs/player/landing.md
+```
+
+## help marks: Steering by marks on the land
+
+Also found by: mark, bearing, bearings, sextant, angle, leading marks, channel. The guide's page: [Steering by marks on the land](landing.md).
+
+```text
+STEERING BY MARKS ON THE LAND
+
+A pilot brings a ship to a place that no chart shows by things on the land that can be seen from the
+sea: a spire, a tree, a rock, a mill. This is used in the level pilots-channel. By day only: the
+marks must be plainly seen.
+
+  take a bearing of the spire   (what does the spire bear?): its bearing, ruled on the chart. When a
+                                second mark's is taken within ten minutes, the lines cross where the
+                                ship is, and the master sets his reckoning there
+  what is the angle between the spire and the tree?
+                                by the sextant, and whether it is opening or closing
+  tell me when the spire and the tree are 84 degrees apart
+                                he watches it, and the clock stops when it comes to that
+  how do the marks stand?       whether the rock and the mill are in one, or which way to go
+
+Finding a place: sail with one mark held on its bearing. When the angle to the other comes to the
+figure you were given, you are there.
+
+Keeping to a line: two marks, one behind the other, are in one only while you are on the line. If
+the nearer goes out to the right, go to the right. Call it to the master:
+  a little more to the west     three degrees
+  more to the west              six degrees; "a good deal more to the west" is twelve
+  steady so                     hold her there
+
+A tide across the line carries her off it though her head points straight along it. Point her up into
+the tide until the marks stay in one. If the master says that she will not lie so near the wind, say
+"yes" to the nearest course that he offers, or she keeps the old one.
 More: docs/player/landing.md
 ```
 

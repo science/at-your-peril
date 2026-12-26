@@ -93,6 +93,7 @@ import { enemyOf } from "../orders/gun-reports.ts";
 import { anchorAnswer } from "./anchor-deck.ts";
 import { giveDiscretion } from "../orders/wounded.ts";
 import { orderRally } from "../orders/remedies.ts";
+import { markOf, marksStand, measureAngle, takeBearing, waitForAngle } from "../orders/marks.ts";
 import { orderDisguise, peopleBelow } from "../orders/disguise.ts";
 
 /** Whether our ship has a mizzen mast (a brig has not). */
@@ -1019,7 +1020,7 @@ function boatInTheWay(world: World, side?: GunSide): string {
  * midshipman the flags, the first lieutenant quarters, the guns, the boats, the grapnels and the boarders.
  */
 function deckSpeaker(order: DeckIntent): Speaker {
-  if (order.kind === "make-of" || (order.kind === "disguise" && order.how === "slack") || order.kind === "sweeps" || order.kind === "yaw" || order.kind === "lead" || order.kind === "departure" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
+  if (order.kind === "make-of" || (order.kind === "disguise" && order.how === "slack") || order.kind === "sweeps" || order.kind === "yaw" || order.kind === "lead" || order.kind === "departure" || order.kind === "measure" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
   if (order.kind === "signal" || order.kind === "colours" || order.kind === "signal-vessel" || order.kind === "show-light") return "signal-midshipman";
   return "first-lieutenant";
 }
@@ -1192,6 +1193,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "departure") return [takeDeparture(world, order.by)];
   if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
   if (order.kind === "draw-off") return [drawOffAnswer(world, order.side, order.ready)];
+  if (order.kind === "measure") return [measureAnswer(world, order)];
   if (order.kind === "land" && toldTomorrow(world)) return ["First lieutenant: We've told them tomorrow, sir, and they've gone up from the beach: there's nobody to land them to. (come back tomorrow)"];
   if (order.kind === "land" || order.kind === "take-off") {
     // The surf too rough for her, and his question not answered (T178 part 2): he asks before the boat is called away.
@@ -1775,6 +1777,15 @@ function cliffLight(world: World, count: number): string | null {
   if (!lightToShore(world, count)) return "We've seen no light ashore to show it toward, sir.";
   const n = numberWords(count), lights = `${n.charAt(0).toUpperCase()}${n.slice(1)} light${count === 1 ? "" : "s"} toward the shore, aye aye, sir`;
   return count === 1 ? `${lights}: come off.` : count === LIE_CLOSE ? `${lights}: danger, lie close.` : `${lights}, though the boat has no meaning for it.`;
+}
+
+/** The marks on the land measured (marks.ts). A place that is no mark in sight is answered from the reckoning, as "where is it?" is. */
+function measureAnswer(world: World, o: Extract<DeckIntent, { kind: "measure" }>): string {
+  if (o.what === "line") return world.channel ? marksStand(world) : "I've no marks here to bring in line, sir.";
+  const a = o.of ? markOf(world, o.of) : null, b = o.and ? markOf(world, o.and) : null;
+  if (o.what === "bearing") return a ? takeBearing(world, a) : whereAnswer(world, o.of ?? "land");
+  if (!a || !b) return "I must have two marks in sight to measure between, sir, and I haven't.";
+  return o.what === "wait" ? waitForAngle(world, a, b, o.deg ?? 0) : measureAngle(world, a, b);
 }
 
 /** The jolly boat sent to draw off whoever is on the cliff: which way, how long she will be, and whether she waits for a light. */

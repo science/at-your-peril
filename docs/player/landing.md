@@ -324,3 +324,30 @@ He says how far it moves her from where he had her, or that it agrees with his r
 far he would now trust it. At the start he tells you he would not swear to her within two miles:
 the chart and the lead are how you find where she is. A bad
 fix is taken as given: he steers by it as wrongly. `take a departure` alone has him ask from what.
+
+## Steering by marks on the land
+
+In the level `pilots-channel` you take the ship herself into the cove, by things on the land that can
+be seen from the sea. The orders give the pilot's directions. `help marks` lists the words.
+
+**A bearing.** "Take a bearing of the spire" gives the direction it lies in, in points and in degrees,
+and rules the line on the chart. She is somewhere on that line. Take another mark's bearing within ten
+minutes, and she is where the two lines cross. The master sets his reckoning there.
+
+**An angle.** "What is the angle between the spire and the tree?" is measured by the sextant. "Tell me
+when the spire and the tree are 84 degrees apart" has the master watch it for you, and the clock stops
+when it comes to that. An angle by itself does not say where you are, only that you are on a certain
+curve. So hold one mark on its bearing as you sail, and wait for the angle: then you are at one place
+and no other.
+
+**A line.** Two marks, one behind the other, are in one only when you are on the line through them.
+"How do the marks stand?" says whether they are, and which way to go if they are not. Follow the nearer
+one: if it goes out to the right of the farther, go to the right. Call the way to the master, "a little
+more to the west", "more to the east", "steady so".
+
+The tide runs across the way in. A ship pointed straight along the line is carried off it, so point her
+up into the tide by as much as keeps the marks in one. She may not be able to point so high if the wind
+is there too. The master then offers the nearest course that she can lie. Answer him, for until you do
+she keeps the old course. Come to the entry from up-tide, and you have room to spare.
+
+The marks cannot be made out once the light goes. Going out you have none of this.

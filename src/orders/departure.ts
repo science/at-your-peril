@@ -70,6 +70,14 @@ export function takeDeparture(world: World, by: DepartureBy | null): string {
     if (!at) return `Those bearings cross too fine to fix her by, sir. A mark more nearly abeam of the other would serve.`;
     from = `${p.name} and ${q.name}`;
   }
+  return `Very good, sir: I take my departure from ${from}. ${setReckoning(world, at, departureDoubt(by))}`;
+}
+
+/** Two bearings of marks in sight, crossed (marks.ts): the reckoning set there. */
+export const fixByMarks = (world: World, at: Pt): string => setReckoning(world, at, FIX_DOUBT);
+
+/** His reckoning set to a place, pencilled, and what he says of the change. */
+function setReckoning(world: World, at: Pt, doubt: number): string {
   beginReckoning(world);
   const r = world.reckoned!, was = reckonedOf(world);
   r.x = at.x;
@@ -79,8 +87,8 @@ export function takeDeparture(world: World, by: DepartureBy | null): string {
   const moved = Math.hypot(at.x - was.x, at.y - was.y);
   const shift = moved < 185.2 ? "That agrees with my reckoning within a cable."
     : `That puts her ${distanceWords(moved)} ${compassWords((Math.atan2(at.x - was.x, at.y - was.y) * 180) / Math.PI)} of where I had her.`;
-  knownPoint(world, departureDoubt(by), { kind: "departure" });
-  return `Very good, sir: I take my departure from ${from}. ${shift} Within ${withinWords(doubtOf(world))}, by that.`;
+  knownPoint(world, doubt, { kind: "departure" });
+  return `${shift} Within ${withinWords(doubtOf(world))}, by that.`;
 }
 
 /**

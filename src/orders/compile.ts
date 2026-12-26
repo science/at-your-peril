@@ -222,7 +222,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     case "ask": return QUESTION_IN_SEQUENCE;
     // The orders on deck are carried out at once by those who answer them (src/cli/deck.ts), never compiled into the sequence.
     case "quarters": case "guns": case "load": case "fire": case "aim": case "cease-fire": case "grapple": case "cast-off":
-    case "boarders": case "hoist": case "boat": case "signal": case "make-of": case "trim-sail": case "colours": case "pumps": case "signal-vessel": case "bend": case "chasers": case "tow": case "hail-boat": case "gun": case "repair": case "wreck": case "lights": case "wet-sails": case "lead": case "show-light": case "night-signal": case "draw-off":
+    case "boarders": case "hoist": case "boat": case "signal": case "make-of": case "trim-sail": case "colours": case "pumps": case "signal-vessel": case "bend": case "chasers": case "tow": case "hail-boat": case "gun": case "repair": case "wreck": case "lights": case "wet-sails": case "lead": case "show-light": case "night-signal": case "draw-off": case "measure":
     case "repel-boarders": case "anchor": case "land": case "take-off": case "storm": case "withdraw": case "departure": case "discretion": case "rally": case "disguise":
     case "man-guns": case "sweeps": case "yaw": case "make-port": case "another-night": case "glass-aloft":
       return "That's an order on deck, sir: give it on its own.";
@@ -356,6 +356,11 @@ function resolveCourse(world: World, c: Course): number {
   const helm = ours(world).crew.helm.order;
   const base = helm.kind === "course" ? helm.heading : Math.round(ours(world).ship.heading);
   if (c.kind === "relative") return norm360(base + c.deg);
+  if (c.kind === "toward") {
+    // Never past due east or due west: from there he would be turning away from it again.
+    const to = norm180((c.side === "west" ? 270 : 90) - base);
+    return norm360(base + Math.sign(to) * Math.min(c.deg, Math.abs(to)));
+  }
   const windSide = norm180(envOf(world).wind.dir - ours(world).ship.heading) >= 0 ? 1 : -1; // +1: wind on the starboard side
   return norm360(base + windSide * c.deg);
 }

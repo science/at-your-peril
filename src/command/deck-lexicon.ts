@@ -677,6 +677,37 @@ function readDrawOff(said: string): DeckIntent | null {
   return { kind: "draw-off", ...(m[1] ? { side: m[1] as "east" | "west" } : {}), ...(WAITS_THERE.test(said) ? { ready: true } : {}) };
 }
 
+/**
+ * The marks on the land measured (the-pilots-channel.md, PC3): "what does the spire bear?", "take a bearing of the tree", "what is
+ * the angle between the spire and the tree?", "tell me when they are 84 degrees apart", "how do the marks stand?". Only of the
+ * places that the orders name, so a question about anything else goes on to its own frame.
+ */
+const BEARING_OF = [/^(?:what|how) (?:does|do) (.+) bear(?: now)?$/, /^(?:take|get|give me|read|shoot) (?:a |me a )?bearing (?:of|on|to|from) (.+)$/, /^what(?:'s| is) bearing (?:of|to) (.+)$/, /^bearing (?:of|on) (.+)$/];
+const ANGLE_OF = /^(?:(?:what(?:'s| is)|measure|take|give me|get|read) )?(?:sextant )?angle (?:between|from|of) (.+?) (?:and|to) (.+)$/;
+const WHEN_APART = /^(?:tell me|sing out|call out|call|let me know|say|report|hail me) when (.+?) and (.+?) (?:are|is|come to|stand|make|reach|get to) (\d+(?:\.\d+)?)(?: degrees?)?(?: apart)?$/;
+const WHEN_ANGLE = /^(?:tell me|sing out|call out|call|let me know|say|report|hail me) when angle (?:between|from) (.+?) (?:and|to) (.+?) (?:is|comes to|reaches|makes|gets to) (\d+(?:\.\d+)?)(?: degrees?)?$/;
+const MARKS_STAND = /^(?:how (?:do|are) (?:marks|leading marks) (?:stand|look|bear|lie|doing)(?: now)?|are (?:marks|leading marks|rock and mill) (?:in line|in (?:one|1)|open|closed|lined up)(?: now)?|how do rock and mill (?:stand|look|bear))$/;
+/** What a player may call a mark besides the last word of its name. */
+const MARK_WORDS: Record<string, string> = { church: "spire", steeple: "spire", "church spire": "spire", ruin: "spire", ruins: "spire", windmill: "mill", trees: "tree" };
+function placeIn(words: string, ctx: ParseContext): string | null {
+  const want = MARK_WORDS[words] ?? words, places = ctx.marks.filter((m) => m.place);
+  const plain = (n: string) => n.toLowerCase().replace(/^the /, "");
+  const last = places.filter((m) => plain(m.name).split(" ").at(-1) === want.split(" ").at(-1) && want.split(" ").every((w) => w === MARK_WORDS[words] || plain(m.name).split(" ").includes(w)));
+  return places.find((m) => plain(m.name) === want)?.id ?? (last.length === 1 ? last[0]!.id : null);
+}
+function readMeasure(said: string, ctx: ParseContext): DeckIntent | null {
+  if (MARKS_STAND.test(said)) return { kind: "measure", what: "line" };
+  for (const f of BEARING_OF) {
+    const m = f.exec(said), of = m && placeIn(m[1]!, ctx);
+    if (of) return { kind: "measure", what: "bearing", of };
+  }
+  const when = WHEN_APART.exec(said) ?? WHEN_ANGLE.exec(said), pair = when ?? ANGLE_OF.exec(said);
+  if (!pair) return null;
+  const of = placeIn(pair[1]!, ctx), and = placeIn(pair[2]!, ctx);
+  if (!of || !and) return null;
+  return when ? { kind: "measure", what: "wait", of, and, deg: Number(when[3]) } : { kind: "measure", what: "angle", of, and };
+}
+
 function readShowLight(said: string): DeckIntent | null {
   if (TELL_TOMORROW.some((f) => f.test(said))) return { kind: "show-light", count: 2 };
   if (LIE_CLOSE.test(said)) return { kind: "show-light", count: 3 };
@@ -1687,6 +1718,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (departure) return departure;
   const night = readNightSignal(said, ctx);
   if (night) return night;
+  const measured = readMeasure(said, ctx);
+  if (measured) return measured;
   const drawn = readDrawOff(said);
   if (drawn) return drawn;
   const shown = readShowLight(said);

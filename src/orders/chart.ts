@@ -114,6 +114,13 @@ export function pencilFix(world: World, at: { x: number; y: number }, was: { x: 
   add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by: "departure", kind: "position", x: at.x, y: at.y, fixed: true, ...movedFrom(was, at), ...doubted(world) });
 }
 
+/** A bearing of a mark on the land that the captain has taken, ruled back from it; the last of each mark alone is kept. */
+export function ruleBearing(world: World, m: { id: string; name: string; x: number; y: number }, bearing: number): void {
+  const c = record(world), of = `bearing of ${m.id}`;
+  c.marks = c.marks.filter((k) => k.of !== of);
+  add(world, { of, name: m.name.replace(/^the /, ""), t: world.t, seen: world.t, by: "glass", kind: "bearing", from: { x: m.x, y: m.y }, bearing: (bearing + 180) % 360 });
+}
+
 /**
  * A latitude and longitude read off the chart's printed lines, as the true one the master plots it at: the sheet's
  * graticule taken back off (Decided here 14). A click on the paper, or figures read off its margin, fall where read.
