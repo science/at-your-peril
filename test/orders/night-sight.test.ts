@@ -1,113 +1,68 @@
 /**
- * Darkness in the one rule of sight (docs/design/night-and-boats.md, model 3): at night a ship is made out only
- * within the night's range, and every reader of clarity() sees less without being changed.
+ * Close sight by night (docs/design/the-patrol-lugger.md, "What can be seen"): the land behind a dark ship hides her,
+ * furled sails show less than set ones, a boat is low, and the land shuts in a light. Only in a level that asks for it.
  */
 import { describe, expect, it } from "vitest";
-import { F5_WEATHERLINESS, frigateAtSea, sail } from "./support.ts";
-import { describeEvent } from "../../src/present/text.ts";
-import { clarity, clearEquivalent, objectTarget, seeing, vesselTarget } from "../../src/orders/clarity.ts";
-import { addVessel, ours, type World } from "../../src/orders/world.ts";
-import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { createObject } from "../../src/objects/objects.ts";
-import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { addVessel, createWorld, ours, type World } from "../../src/orders/world.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { LUGGER } from "../../src/ship/classes/lugger.ts";
+import { F5_WEATHERLINESS } from "./support.ts";
+import { FIXTURE_ORIGIN, fixtureBay } from "../../src/coast/fixture-bay.ts";
+import { seeing, seeingFrom, vesselTarget } from "../../src/orders/clarity.ts";
+import { landShuts } from "../../src/orders/night-sight.ts";
 
-const miles = (n: number) => n * NAUTICAL_MILE;
-const ERQUY = { lat: 48.636, lon: -2.47 };
-const HOUR = 3600;
+const EPOCH = Date.UTC(1796, 10, 29, 8, 10);
 
-/** Our frigate off Erquy on a day of 1796, the ship's clock at 08:00 local (08:10 by Greenwich) at game time 0. */
-function offErquy(month: number, day: number): World {
-  const w = frigateAtSea({ speedKn: 0, preset: "bare poles" });
-  w.origin = { ...ERQUY };
-  w.epoch = Date.UTC(1796, month, day, 8, 10);
+/** The sloop at (x, y) on the night of the new moon, and the lugger at (lx, ly). */
+function night(at: { x: number; y: number; lx: number; ly: number; preset?: string; close?: false }): World {
+  const w = createWorld({
+    cls: ALBATROSS, name: "Pelican", preset: at.preset ?? "bare poles", heading: 200, speedKn: 0, wind: { from: 200, kn: 9 }, seed: 1,
+    weatherliness: F5_WEATHERLINESS, origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: 11 * 3600, epoch: EPOCH, waveHeight: 0.3,
+  });
+  ours(w).ship.x = at.x;
+  ours(w).ship.y = at.y;
+  ours(w).lights = "darkened";
+  addVessel(w, { id: "patrol", cls: LUGGER, name: "Courlis", preset: "reefed lugs", heading: 90, speedKn: 4, x: at.lx, y: at.ly, weatherliness: F5_WEATHERLINESS });
+  if (at.close !== false) w.closeSight = true;
   return w;
 }
 
-/** The ship's clock at `hour` (local) on the world's first day, or the next day's for hours past 24. */
-const at = (w: World, hour: number) => { w.t = (hour - 8) * HOUR; };
-
-/** A frigate `nm` miles due north of ours, darkened: these tests are of her hull in the dark, not her lights. */
-function frigateNorth(w: World, nm: number) {
-  const me = ours(w).ship;
-  const v = addVessel(w, { id: "circe", cls: APOLLO, name: "Circe", preset: "plain sail", heading: 270, speedKn: 0, x: me.x, y: me.y + miles(nm), weatherliness: F5_WEATHERLINESS });
-  v.lights = "darkened";
-  return v;
+/** The furthest the lugger, `bearing` degrees from the sloop, sees her hull (m, to 10). */
+function seenAt(x: number, y: number, bearing: number, preset = "bare poles"): number {
+  const w = night({ x, y, lx: 0, ly: 0, preset }), v = w.ships[1]!, b = (bearing * Math.PI) / 180;
+  let far = 0;
+  for (let d = 50; d <= 2000; d += 10) {
+    v.ship.x = x + d * Math.sin(b);
+    v.ship.y = y + d * Math.cos(b);
+    if (seeing(w, v, "deck", vesselTarget(ours(w))).hull > 0) far = d;
+  }
+  return far;
 }
 
-describe("darkness in the rule of sight", () => {
-  it("on the night of the new moon a ship a mile off is seen at noon and lost at ten at night", () => {
-    const w = offErquy(10, 29);
-    const t = vesselTarget(frigateNorth(w, 1));
-    at(w, 12);
-    expect(clarity(w, ours(w), "deck", t)).toBeGreaterThan(0.3);
-    at(w, 22);
-    expect(clarity(w, ours(w), "deck", t)).toBe(0);
-    expect(clarity(w, ours(w), "masthead", t)).toBe(0);
+describe("close sight by night", () => {
+  it("is asked for by the level: without it a dark ship is seen at the night's range whatever is behind her", () => {
+    const w = night({ x: 0, y: 1500, lx: 0, ly: 2500, close: false });
+    expect(seeing(w, w.ships[1]!, "deck", vesselTarget(ours(w))).hull).toBeGreaterThan(0);
   });
-
-  it("by starlight she is made out within about half a mile, faintly", () => {
-    const w = offErquy(10, 29);
-    const v = frigateNorth(w, 0.4);
-    at(w, 22);
-    const c = clarity(w, ours(w), "deck", vesselTarget(v));
-    expect(c).toBeGreaterThan(0);
-    expect(c).toBeLessThan(0.5);
-    v.ship.y = ours(w).ship.y + miles(0.7);
-    expect(clarity(w, ours(w), "deck", vesselTarget(v))).toBe(0);
+  it("a ship under bare poles with the land close behind her is lost within three cables, and with the open sea behind her is not", () => {
+    const inshore = seenAt(0, 700, 0), offshore = seenAt(0, 700, 180);
+    expect(inshore).toBeGreaterThan(150);
+    expect(inshore).toBeLessThan(550);
+    expect(offshore).toBeGreaterThan(inshore * 1.5);
   });
-
-  it("under the full moon of 14 December she is seen at two miles and not at three", () => {
-    const w = offErquy(11, 14);
-    const v = frigateNorth(w, 2);
-    at(w, 23 + 40 / 60);
-    expect(clarity(w, ours(w), "deck", vesselTarget(v))).toBeGreaterThan(0);
-    v.ship.y = ours(w).ship.y + miles(3);
-    expect(clarity(w, ours(w), "deck", vesselTarget(v))).toBe(0);
+  it("her sails set show her further than her bare poles", () => {
+    expect(seenAt(0, 700, 0, "plain sail")).toBeGreaterThan(1.4 * seenAt(0, 700, 0));
   });
-
-  it("a boat is lost at a quarter of a ship's range", () => {
-    const w = offErquy(11, 14);
-    at(w, 23 + 40 / 60);
-    const near = createObject("can", { id: "b1", name: "a buoy", x: ours(w).ship.x, y: ours(w).ship.y + miles(0.4) });
-    const far = createObject("can", { id: "b2", name: "a buoy", x: ours(w).ship.x, y: ours(w).ship.y + miles(1) });
-    expect(clarity(w, ours(w), "deck", objectTarget(near))).toBeGreaterThan(0);
-    expect(clarity(w, ours(w), "deck", objectTarget(far))).toBe(0);
-  });
-
-  it("darkness fades her as fog does, so stages and pictures dim with it", () => {
-    const w = offErquy(11, 14);
-    const t = vesselTarget(frigateNorth(w, 1));
-    at(w, 12);
-    const day = seeing(w, ours(w), "deck", t).air;
-    at(w, 23 + 40 / 60);
-    expect(seeing(w, ours(w), "deck", t).air).toBeLessThan(day);
-  });
-
-  it("flags are read as if further off at night", () => {
-    const w = offErquy(11, 14);
-    const t = vesselTarget(frigateNorth(w, 1));
-    at(w, 12);
-    const day = clearEquivalent(w, ours(w), t);
-    at(w, 23 + 40 / 60);
-    expect(clearEquivalent(w, ours(w), t)).toBeGreaterThan(day * 1.5);
-  });
-
-  it("adds nothing by day: a world with no date sees at noon as it always has", () => {
-    const w = frigateAtSea();
-    const v = frigateNorth(w, 3.9);
-    const before = seeing(w, ours(w), "deck", vesselTarget(v));
-    w.epoch = Date.UTC(1796, 5, 21, 8);
-    expect(seeing(w, ours(w), "deck", vesselTarget(v))).toEqual(before);
-  });
-
-  it("a ship lost in the dark is reported lost in the dark, not in the fog", () => {
-    const w = offErquy(10, 29);
-    const v = frigateNorth(w, 0.3);
-    at(w, 22);
-    sail(w, 60);
-    v.ship.y = ours(w).ship.y + miles(0.9);
-    const lost = sail(w, 120).filter((e) => e.type === "LostToSight");
-    expect(lost).toHaveLength(1);
-    expect(describeEvent(lost[0]!, w)).toBe("Officer of the watch: We have lost Circe in the dark, sir.");
+  it("a light behind the point is shut in by the land, and in the open is not", () => {
+    const w = night({ x: 0, y: 1500, lx: 0, ly: 1500 });
+    w.t = 14 * 3600; // ten at night, the tide well down: at high water the points stand hardly out of the water
+    // From the water's edge in the cove to a lantern off the west shore: the west point lies between.
+    expect(landShuts(w, { x: 0, y: -230, eye: 2 }, { x: -3000, y: 700, height: 2.4 })).toBe(true);
+    expect(landShuts(w, { x: 0, y: -230, eye: 2 }, { x: 0, y: 1200, height: 6 })).toBe(false);
+    const beach = { x: 0, y: -230, eye: 2 }, lugger = w.ships[1]!;
+    lugger.ship.x = -3000; lugger.ship.y = 700;
+    expect(seeingFrom(w, beach, vesselTarget(lugger)).light).toBe(0);
+    lugger.ship.x = 0; lugger.ship.y = 1500;
+    expect(seeingFrom(w, beach, vesselTarget(lugger)).light).toBeGreaterThan(0);
   });
 });

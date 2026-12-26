@@ -21,6 +21,8 @@ import { heightsOf } from "../ship/heights.ts";
 import { LOST, USUAL_VISIBILITY, veil, veilClarity } from "../weather/visibility.ts";
 import { lightsShow, luxAt, nightRange, SMALL_AT_NIGHT } from "../weather/light.ts";
 import { DEFAULT_EPOCH, tideHeight } from "../coast/coast.ts";
+import { landShuts, nightShare } from "./night-sight.ts";
+import { isSet } from "../ship/ship.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import type { Vessel, World } from "./world.ts";
 
@@ -36,6 +38,8 @@ export interface Target {
   height: number;
   /** A light it shows at night: how far off the light is seen in clear air, and how high it stands (m). */
   light?: { range: number; height: number };
+  /** For close sight by night (night-sight.ts): what shows of a ship with no sail set (her hull's height, m); a boat, and whether she lies still. */
+  night?: { bare?: number; boat?: true; still?: boolean };
 }
 
 /** What one observer makes of one thing. */
@@ -67,9 +71,13 @@ export function showsLights(v: Vessel): boolean {
   return v.lights ? v.lights === "shown" : !v.cls.boat;
 }
 
+/** A boat with less way than this (m/s) lies on her oars. */
+const STILL_UNDER = 0.3;
+
 export function vesselTarget(v: Vessel): Target {
   const h = heightsOf(v.cls);
-  return { id: v.id, x: v.ship.x, y: v.ship.y, height: h.truck, ...(showsLights(v) ? { light: { range: LANTERN_RANGE, height: h.eye } } : {}) };
+  const night = v.cls.boat ? { boat: true as const, still: Math.abs(v.ship.u) < STILL_UNDER } : Object.values(v.ship.sails).some((s) => isSet(s)) ? undefined : { bare: h.eye };
+  return { id: v.id, x: v.ship.x, y: v.ship.y, height: h.truck, ...(night ? { night } : {}), ...(showsLights(v) ? { light: { range: LANTERN_RANGE, height: h.eye } } : {}) };
 }
 
 export function objectTarget(o: SeaObject): Target {
@@ -130,6 +138,8 @@ export function seeingFrom(world: World, at: { x: number; y: number; eye: number
   const air = Math.min(veilClarity(Math.max(v.air, v.dark)), target.height < SMALL ? sizeClarity(d) : 1);
   const horizon = hiddenHeight(d, at.eye);
   const hidden = Math.min(target.height, horizon);
+  // The land between shuts in the thing and its light alike (a level with close sight).
+  if (world.closeSight && landShuts(world, at, target)) return { clarity: 0, air, hidden: target.height, light: 0, hull: 0 };
   const above = target.height > 0 ? Math.min(1, (target.height - hidden) / (target.height * PLAIN_ABOVE)) : 0;
   const lit = target.light && v.dark > 0 ? lightClarity(world, at, { x: target.x, y: target.y, ...target.light }) : 0;
   return { clarity: Math.max(0, Math.min(air, above), lit), air, hidden, light: lit, hull: Math.max(0, Math.min(air, above)) };
@@ -144,6 +154,7 @@ export function lightClarity(world: World, at: { x: number; y: number; eye: numb
   if (!lightsShow(lightNow(world))) return 0;
   const d = Math.hypot(light.x - at.x, light.y - at.y);
   if (hiddenHeight(d, at.eye) >= light.height) return 0;
+  if (world.closeSight && landShuts(world, at, light)) return 0;
   const air = veil(world.visibility, world.t, at.x, at.y, light.x, light.y);
   return veilClarity(Math.max(air, (LOST * d) / light.range));
 }
@@ -168,12 +179,13 @@ function veilTo(world: World, from: Vessel, target: Target, dark = true): number
 }
 
 /** The air's and the fog's veil between `from` and `target`, and the dark's (0 by day, or with `dark` false). */
-function veils(world: World, from: { x: number; y: number }, target: Target, dark: boolean): { air: number; dark: number } {
+function veils(world: World, from: { x: number; y: number; eye?: number }, target: Target, dark: boolean): { air: number; dark: number } {
   const air = veil(world.visibility, world.t, from.x, from.y, target.x, target.y);
   if (!dark) return { air, dark: 0 };
   const range = nightRange(lightNow(world));
   if (range === Infinity) return { air, dark: 0 };
   const d = Math.hypot(target.x - from.x, target.y - from.y);
+  if (world.closeSight) return { air, dark: (LOST * d) / (range * nightShare(world, { x: from.x, y: from.y, eye: from.eye ?? 0 }, target)) };
   return { air, dark: (LOST * d) / (target.height < SMALL ? range * SMALL_AT_NIGHT : range) };
 }
 

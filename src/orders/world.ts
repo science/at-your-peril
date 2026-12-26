@@ -241,6 +241,8 @@ export interface World {
   pilot?: PilotAboard;
   /** Lanterns ashore showing a signal, and what our watch has made of each (lanterns.ts, night-and-boats.md, model 5). */
   lanterns?: Lantern[];
+  /** Close sight by night (night-sight.ts): the land behind a dark ship hides her, furled sails show less, the land shuts in a light. Set by the patrol lugger's level alone. */
+  closeSight?: true;
   /** Places on the shore where boats land people (beach.ts; night-and-boats.md, model 7; T85 adds its own). */
   shorePlaces?: ShorePlace[];
   /** A raid on a battery (raid-ashore.ts, batteries.md model 8), and its ground: the climbs and the troops. */
