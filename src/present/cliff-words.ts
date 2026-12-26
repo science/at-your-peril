@@ -67,7 +67,7 @@ function signsWords(level: string): string {
 function fetchWords(d: Record<string, unknown>): string {
   const out = d.out === undefined ? undefined : Number(d.out), of = Number(d.of ?? 4), sand = minutes(Number(d.sand));
   const boat = d.allOut ? "He has them all in her." : out === undefined ? `The cutter's not on the sand yet, that we know of. Once she is, they'll want ${sand} to come down to her, and then three minutes for each of the ${numberWords(of)}.`
-    : out === 0 ? `By the clock they've hardly got down to the cutter yet, and there's three minutes for each of the ${numberWords(of)} after that.` : `By the clock there should be ${out >= of ? `all ${numberWords(of)}` : numberWords(out)} of the ${numberWords(of)} in the cutter, if nothing has kept them.`;
+    : out === 0 ? `By the clock they've hardly got down to the cutter yet, and there's three minutes for each of the ${numberWords(of)} after that.` : `By the clock there should be ${out >= of ? `all ${numberWords(of)}` : `${numberWords(out)} of the ${numberWords(of)}`} in the cutter, if nothing has kept them.`;
   const decoy = d.decoy === undefined ? "" : Number(d.decoy) < 1 ? " The jolly boat's lying off the point, and would begin as soon as we showed her a light. (draw them off)" : ` The jolly boat would want ${minutes(Number(d.decoy))} to get to the ${d.side} point and begin. (draw them off)`;
   return `${d.dark ? "I don't like that, sir. If they're coming on in the dark, they'll" : "Whoever it is, sir, they'll"} be over the beach in ${minutes(Number(d.mins))}. ${boat} One light calls her off, with whoever's in her; but it may be seen from the cliff. (show one light)${decoy} Or we leave her to it. (leave her to it)`;
 }

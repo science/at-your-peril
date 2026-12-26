@@ -1321,6 +1321,33 @@ ${more("cliff.md")}`,
     examples: { orders: ["draw them off", "draw them off to the westward", "send the jolly boat to the west point to wait for a light", "call the boat off", "show one light", "show three lights"] },
   },
   {
+    id: "pickup-watched", title: "The pickup with the coast awake", aliases: ["watched pickup", "pickup watched", "attention", "the coast awake"],
+    summary: "a prototype: fetching your people off a beach that the week has roused",
+    guide: "pickup-watched.md",
+    body: `THE PICKUP WITH THE COAST AWAKE
+
+npm start pickup-watched   a prototype, started by name. The Pelican at anchor a mile off the
+cove at a quarter to eight, dark, and the four you landed hidden at the head of the beach. Erquy was
+raided two days before. Your career has nothing of it.
+  --attention 0.2          how far the coast is alarmed, 0 to 1: 0.2 the ordinary watch, 0.4 uneasy
+                           (about what the raid leaves), 0.7 roused
+
+They show three flashes every ten minutes from eight, if they think themselves alone. With no
+light and a fire that doesn't move at the head of the beach, there are men awake there. They cover
+their light for any lantern in sight, and a light left unanswered may be told of.
+
+  answer with one light; take off the passengers
+  next                      runs on to their light, or to the next thing you can act on
+  leave her to it; show one light; draw them off; any lanterns on the cliff?   as in help cliff
+  what would you advise?    an officer's mind on what can be seen
+The boat makes one flash on the sand, and two when she has them all. They come down to her and get
+in one at a time, three minutes each, and lie still for any lantern near. Called off, she brings
+whoever is in her; the rest show their light again when they dare, and you may send her again.
+  show two lights           not tonight: tomorrow
+${more("pickup-watched.md")}`,
+    examples: { orders: ["answer with one light", "take off the passengers", "show one light", "show two lights"] },
+  },
+  {
     id: "patrol", title: "The patrol lugger", aliases: ["lugger patrol", "landing-patrol", "night patrol"],
     summary: "a prototype: the landing with an armed lugger beating along the shore by night",
     guide: "patrol.md",

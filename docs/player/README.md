@@ -69,6 +69,7 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
    what the French come to know.
 30. [The patrol lugger](patrol.md): a prototype level, the landing with an armed lugger about.
 31. [Lanterns on the cliff path](cliff.md): a prototype level, the captain's part while the boat is on the sand.
+    [The pickup with the coast awake](pickup-watched.md): another, fetching your people off a beach that the week has roused.
 31. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
 32. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
 33. [Words aboard](words-aboard.md): an order in a landsman's word is carried out, and answered in

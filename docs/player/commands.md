@@ -48,6 +48,7 @@ Type help <topic> for any of these:
   night      how far things are seen at night; ships' lights; darken ship; lantern signals
   lead       the leadsman in the chains, his calls, and what water she is in
   cliff      a prototype: lanterns come along the cliff while your boat is on the sand
+  pickup-watched a prototype: fetching your people off a beach that the week has roused
   patrol     a prototype: the landing with an armed lugger beating along the shore by night
   week       six days on the coast between the landing and the pickup: a choice each morning
   landing    a boat sent to land people on a beach or take them off; the surf and the tide
@@ -1371,6 +1372,34 @@ A light you show may be seen from the cliff, and bring the round down to look.
 The noise rouses the whole coast. Soldiers sent to the beach already do not always go to it.
 Afterwards a letter tells you who they were, and what became of your passengers.
 More: docs/player/cliff.md
+```
+
+## help pickup-watched: The pickup with the coast awake
+
+Also found by: watched pickup, pickup watched, attention, the coast awake. The guide's page: [The pickup with the coast awake](pickup-watched.md).
+
+```text
+THE PICKUP WITH THE COAST AWAKE
+
+npm start pickup-watched   a prototype, started by name. The Pelican at anchor a mile off the
+cove at a quarter to eight, dark, and the four you landed hidden at the head of the beach. Erquy was
+raided two days before. Your career has nothing of it.
+  --attention 0.2          how far the coast is alarmed, 0 to 1: 0.2 the ordinary watch, 0.4 uneasy
+                           (about what the raid leaves), 0.7 roused
+
+They show three flashes every ten minutes from eight, if they think themselves alone. With no
+light and a fire that doesn't move at the head of the beach, there are men awake there. They cover
+their light for any lantern in sight, and a light left unanswered may be told of.
+
+  answer with one light; take off the passengers
+  next                      runs on to their light, or to the next thing you can act on
+  leave her to it; show one light; draw them off; any lanterns on the cliff?   as in help cliff
+  what would you advise?    an officer's mind on what can be seen
+The boat makes one flash on the sand, and two when she has them all. They come down to her and get
+in one at a time, three minutes each, and lie still for any lantern near. Called off, she brings
+whoever is in her; the rest show their light again when they dare, and you may send her again.
+  show two lights           not tonight: tomorrow
+More: docs/player/pickup-watched.md
 ```
 
 ## help patrol: The patrol lugger
