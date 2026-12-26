@@ -844,7 +844,7 @@ describe.skipIf(!RUN)("quit from the deck page, in the game as the terminal runs
 });
 
 describe.skipIf(!RUN)("the quarterdeck at night: what the ship knows, drawn (the user's UAT, 2026-12-17)", () => {
-  let browser: Browser, page: Page, server: VizServer;
+  let browser: Browser, page: Page, server: VizServer, resend: (boat: object | null) => void = () => {};
   const errors: string[] = [];
 
   beforeAll(async () => {
@@ -864,10 +864,14 @@ describe.skipIf(!RUN)("the quarterdeck at night: what the ship knows, drawn (the
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     // The master's doubt of his reckoning (ce's `reckoned.doubt`, metres): two miles where the frame has none yet.
     await page.routeWebSocket(/\/pov$/, (ws) => {
+      // With the clock standing the game sends no new frame: the last one sent again, a moment later, with a boat put in it.
+      let last = "", later = 0;
+      resend = (boat) => { const x = JSON.parse(last) as { frame: { t: number; things: object[] } }; x.frame.t += 0.01 * ++later; if (boat) x.frame.things.push(boat); ws.send(JSON.stringify(x)); };
       const server = ws.connectToServer();
       server.onMessage((m) => {
         const msg = JSON.parse(String(m)) as { type: string; frame?: { reckoned?: { doubt?: number } } };
         if (msg.type === "pov" && msg.frame?.reckoned && msg.frame.reckoned.doubt === undefined) msg.frame.reckoned.doubt = 3700;
+        if (msg.type === "pov") last = JSON.stringify(msg);
         ws.send(JSON.stringify(msg));
       });
       ws.onMessage((m) => server.send(m));
@@ -889,6 +893,34 @@ describe.skipIf(!RUN)("the quarterdeck at night: what the ship knows, drawn (the
     expect(charted.points).toBeGreaterThan(10);
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "14-night.png") }); }
     expect(errors).toEqual([]);
+  });
+
+  it("shows a dark boat close to as a dim shape on black water, not glowing, and nothing where the watch has lost her (T221)", async () => {
+    // The eye over the starboard rail, looking down at a boat twelve metres off the beam; the page's words out of the picture.
+    await page.evaluate(() => { const s = document.createElement("style"); s.id = "bare"; s.textContent = "body > *:not(canvas):not(#view) { visibility: hidden !important }"; document.head.append(s); });
+    const own = await page.evaluate(() => (window as unknown as { __deck: { latest(): { own: { heading: number } } } }).__deck.latest().own.heading), h = (own * Math.PI) / 180;
+    const at = async (air: number | null): Promise<string> => {
+      resend(air === null ? null : { id: "boat-x", kind: "vessel", name: "the cutter", shape: "cutter", dx: 12 * Math.cos(h), dy: -12 * Math.sin(h), heading: own, height: 5.9, clarity: air, air, hidden: 0, range: 0, boat: { going: "oars", oars: 8 } });
+      await page.waitForFunction((want) => (window as unknown as { __deck: { latest(): { things: { id: string; air: number }[] } } }).__deck.latest().things.find((t) => t.id === "boat-x")?.air === (want ?? undefined), air, { timeout: 10_000 });
+      await page.waitForTimeout(500);
+      return Buffer.from(await page.screenshot({})).toString("base64");
+    };
+    // Up above the rail, and turned until she is in the middle of the picture.
+    await page.evaluate((hh) => { const d = (window as unknown as { __deck: DeckHandle & { eyeOff: number[] | null } }).__deck; d.eyeOff = [4 * Math.cos(hh), 2, 4 * Math.sin(hh)]; Object.assign(d.look, { yaw: 90, pitch: -25, station: 0 }); }, h);
+    await at(0.95);
+    for (let k = 0; k < 6; k++) { await page.evaluate(() => { const d = (window as unknown as { __deck: DeckHandle & { screenOfThing(id: string): { x: number; y: number } | null } }).__deck, p = d.screenOfThing("boat-x"); if (p) { d.look.yaw += (p.x - 700) * 0.05; d.look.pitch -= (p.y - 330) * 0.05; } }); await page.waitForTimeout(250); }
+    const none = await at(null), near = await at(0.95), lost = await at(0.0001);
+    /** Of the points in the middle of `b` that differ from `a`: how many, and their brightest (0 to 255). */
+    const apart = (a: string, b: string) => page.evaluate(async ([a, b]) => {
+      const read = async (s: string) => { const i = new Image(); i.src = `data:image/png;base64,${s}`; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d")!; g.drawImage(i, 0, 0); return g.getImageData(i.width * 0.2, i.height * 0.2, i.width * 0.6, i.height * 0.6).data; };
+      const p = await read(a!), q = await read(b!), sum = (d: Uint8ClampedArray, i: number) => (d[i]! + d[i + 1]! + d[i + 2]!) / 3;
+      let n = 0, top = 0; for (let i = 0; i < p.length; i += 4) if (Math.abs(sum(p, i) - sum(q, i)) >= 6) { n++; top = Math.max(top, sum(q, i)); }
+      return { n, top };
+    }, [a, b]);
+    const seen = await apart(none, near), gone = await apart(none, lost);
+    resend(null); await page.evaluate(() => { (window as unknown as { __deck: DeckHandle & { eyeOff: number[] | null } }).__deck.eyeOff = null; }); await page.evaluate(() => document.getElementById("bare")!.remove());
+    expect(seen.n).toBeGreaterThan(4000); expect(seen.top).toBeLessThan(110);
+    expect(gone.n).toBeLessThan(seen.n / 20);
   });
 
   it("draws the master's doubt as a band about the charted shore, labels it with his doubt, and marks it at the edge when it is out of the picture (finding 14)", async () => {

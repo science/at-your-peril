@@ -2958,7 +2958,7 @@ Plan and the user's answers: `the-council.md`. C1 (the chart, the choice by plac
 - **Built: her position as a circle and not a point,** and the master telling of a fix by the land. The user: "for sailing near shore, the estimated wrongness of our position should be shown, and it should vary from reading to reading, so our position remains uncertain: while giving a plausible
   path through the water (not jumping around on the chart ...)". Hidden in the open sea.
 
-### T221. Four drawing faults on the deck page (the user's UAT of the landing, 2026-12-25)
+### T221. Five drawing faults on the deck page (the user's UAT of the landing, 2026-12-25)
 
 The user, playing the landing on the deck page. The page's drawing only: nothing in the game changes. *Built 2026-12-25
 (worktree `deck-faults`); what was found is in the handoff log.*
@@ -2971,6 +2971,8 @@ The user, playing the landing on the deck page. The page's drawing only: nothing
    the anchor hung from its head; every class.
 4. "The crosshairs for the telescope have disappeared somehow part way through playing this level." The cross was drawn all the
    time, and could not be seen: a pale hairline on a dusk sky, on the sails and on the white band. It has a dark edge now.
+5. "She was 10 meters off and I couldn't see her at all, so it seems like she was not being drawn at all." The cutter by night, black
+   on black water. A boat or a mark is a dim shape close to, by starlight only, and is gone where the watch lose her.
 
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daylight, lightLabels, moonLit, sailGlow, SAIL_NIGHT, skyVector, sunStrength } from "../../tools/deck/src/night.ts";
+import { daylight, lightLabels, moonLit, sailGlow, SAIL_NIGHT, skyVector, sunStrength, smallAtNight } from "../../tools/deck/src/night.ts";
 
 describe("the quarterdeck at night", () => {
   it("draws full day by day, nothing under starlight, and between by the log of the light", () => {
@@ -63,6 +63,23 @@ describe("the quarterdeck at night", () => {
     expect(sunStrength(-5)).toBe(0);
     expect(sunStrength(4)).toBeCloseTo(0.5);
     expect(sunStrength(30)).toBe(1);
+  });
+});
+
+// The user's UAT, 2026-12-25 (T221): "She was 10 meters off and I couldn't see her at all, so it seems like she was not being drawn at all."
+describe("a boat or a mark by starlight", () => {
+  it("gives back a little starlight close to on a dark night, and none by day or under a good moon", () => {
+    expect(smallAtNight(daylight(0.001), 0.95).lift).toBe(1);
+    expect(smallAtNight(1, 0.95)).toEqual({ lift: 0, seen: 1 });
+    expect(smallAtNight(daylight(0.3), 0.95).lift).toBe(0);
+    expect(smallAtNight(daylight(0.02), 0.95).lift).toBeGreaterThan(0.2);
+  });
+  it("is whole close to, thins out as the watch makes less of her, and is gone when they lose her", () => {
+    const at = (air: number) => smallAtNight(0, air).seen;
+    expect(at(0.95)).toBe(1); expect(at(0.6)).toBe(1); expect(at(0)).toBe(0);
+    for (let a = 0; a < 1; a += 0.01) expect(at(a + 0.01)).toBeGreaterThanOrEqual(at(a));
+    // Two thirds of the way to where they lose her there is still something to be seen; in the last of it, next to nothing.
+    expect(at(0.1)).toBeGreaterThan(0.5); expect(at(0.004)).toBeLessThan(0.2);
   });
 });
 

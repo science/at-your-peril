@@ -29,6 +29,22 @@ export function sailGlow(day: number): number {
   return SAIL_NIGHT + (1 - SAIL_NIGHT) * Math.max(0, Math.min(1, day));
 }
 
+/** The daylight (0 to 1, `daylight`) at which a boat needs no help to be seen: about a good moon's. */
+const SMALL_HELPED = 0.12;
+/** Down to this much of the game's own measure of her (`air`) she is drawn whole. */
+const SMALL_WHOLE = 0.2;
+
+/**
+ * How a boat or a mark is drawn by night (T221; the user's UAT, 2026-12-25: the cutter ten metres off, "I couldn't see her at all").
+ * Seen from a deck she has the dark water behind her and not the sky, and the page drew the two equally black. `lift`: how much of the
+ * starlight on her she is given back, 1 on a dark night and 0 by day or a good moon. `seen`: how much of her is drawn over what is
+ * behind her, by the frame's `air`: whole near at hand, and nothing where the watch lose her.
+ */
+export function smallAtNight(day: number, air: number): { lift: number; seen: number } {
+  const k = Math.max(0, Math.min(1, day / SMALL_HELPED)), lift = 1 - k * k * (3 - 2 * k);
+  return { lift, seen: 1 + (Math.min(1, Math.sqrt(Math.max(0, air) / SMALL_WHOLE)) - 1) * lift };
+}
+
 /**
  * Whether a point of the moon's face is lit (1) or dark (0): the point at (x, y) on her disc, in her radii, x to the
  * right of the picture and y up, looking toward her along `toMoon`; lit where her sphere there faces the sun. The sky's

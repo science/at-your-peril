@@ -12,6 +12,9 @@ export const SWEEP_DEG = 28;
 /** An oar: along her (m forward of midships), its side (+1 starboard), and its swing from square (deg, + its blade aft). */
 export interface OarPose { x: number; side: 1 | -1; swing: number; dip: number }
 
+/** How much water an oar's blade throws up (0 to 1): on the pull only. */
+export const splashOf = (p: OarPose): number => Math.max(0, p.dip);
+
 /** Her oars in pairs along her middle half, each pair at a thwart; swung with the stroke while pulled, square and still lying on them. */
 export function oarPoses(oars: number, lwl: number, going: "sail" | "oars" | "lying", t: number): OarPose[] {
   if (going === "sail" || oars <= 0) return [];

@@ -57,6 +57,8 @@ export const DAYLIGHT = /* glsl */ `
   #endif
 `;
 
+/** How plain the game says a ship or a mark is (`value`), and for a boat or a mark by night (night.ts, `smallAtNight`) her lift and how much of her is drawn. */
+export interface Air { value: number; star: { value: THREE.Vector2 } }
 export type Stuff = "wood" | "paint" | "deck" | "iron" | "brass" | "sail" | "cloth" | "people" | "tar" | "plain" | "side" | "bulwark" | "hammock" | "red" | "land" | "ground" | "folk" | "pane" | "lamp";
 /** Roughness, how much it shines (reflectance head on), metal or not, and how much light goes through it. */
 export const HOW: Record<Stuff, [number, number, number, number]> = {
@@ -72,12 +74,12 @@ export class Light {
   private readonly seen = new WeakSet<THREE.Material>();
   constructor(private readonly r: THREE.WebGLRenderer, sky: Sky) {
     this.gather = new Pass(GATHER, { ...sky.u, uBelow: sky.below });
-    this.u = { ...sky.u, uIrr: { value: this.irr.texture }, uHazeK: { value: 0 }, uFoggy: { value: 0 }, uAirOf: { value: -1 }, uFogLight: { value: new THREE.Vector3(1, 1, 1) }, uAO: { value: null }, uAOWas: { value: new THREE.Matrix4() }, uAOOn: { value: 0 }, uWetness: { value: 0.25 }, uLamp: { value: 0 }, uLampAt: { value: new THREE.Vector4() }, uEyeNow: { value: null }, uLampWay: { value: new THREE.Vector3(1, 0, 0) }, uGlass: { value: 0 }, uFlash: { value: new THREE.Vector4() }, uRoom: { value: new THREE.Vector4(0, 0, -1, 0) } };
+    this.u = { ...sky.u, uIrr: { value: this.irr.texture }, uHazeK: { value: 0 }, uFoggy: { value: 0 }, uAirOf: { value: -1 }, uStar: { value: new THREE.Vector2(0, 1) }, uFogLight: { value: new THREE.Vector3(1, 1, 1) }, uAO: { value: null }, uAOWas: { value: new THREE.Matrix4() }, uAOOn: { value: 0 }, uWetness: { value: 0.25 }, uLamp: { value: 0 }, uLampAt: { value: new THREE.Vector4() }, uEyeNow: { value: null }, uLampWay: { value: new THREE.Vector3(1, 0, 0) }, uGlass: { value: 0 }, uFlash: { value: new THREE.Vector4() }, uRoom: { value: new THREE.Vector4(0, 0, -1, 0) } };
   }
   refresh(): void { this.gather.to(this.r, this.irr); }
 
   /** Dress every plain material under a root. `stuffOf` says what a material is made of. */
-  dress(root: THREE.Object3D, stuffOf: (m: THREE.MeshLambertMaterial, mesh: THREE.Mesh) => Stuff, air?: { value: number }): void {
+  dress(root: THREE.Object3D, stuffOf: (m: THREE.MeshLambertMaterial, mesh: THREE.Mesh) => Stuff, air?: Air): void {
     root.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
       if (!m) return;
@@ -91,11 +93,11 @@ export class Light {
 
   /** The table of shot holes of a ship with none. */
   private readonly whole = (() => { const t = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; })();
-  fit(m: THREE.MeshLambertMaterial, stuff: Stuff, air?: { value: number }): void {
+  fit(m: THREE.MeshLambertMaterial, stuff: Stuff, air?: Air): void {
     const before = m.onBeforeCompile, [rough, f0, metal, thin] = HOW[stuff], key = m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => {
       before.call(m, sh, r);
-      Object.assign(sh.uniforms, this.u, air ? { uAirOf: air } : {});
+      Object.assign(sh.uniforms, this.u, air ? { uAirOf: air, uStar: air.star } : {});
       const h = m.userData.hull as { band: THREE.Vector4; ports: number[] } | undefined;
       if (h) { sh.uniforms.uBand = { value: h.band }; sh.uniforms.uPorts = { value: h.ports }; }
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vAt; varying vec3 vOwn;")
@@ -106,8 +108,8 @@ export class Light {
         sh.fragmentShader = sh.fragmentShader.replace("#include <shadowmap_pars_fragment>", "varying vec4 vSail; varying vec2 vSize; varying float vRow; uniform sampler2D uTorn;\n#include <shadowmap_pars_fragment>");
       }
       sh.fragmentShader = sh.fragmentShader
-        .replace("#include <shadowmap_pars_fragment>", `#include <shadowmap_pars_fragment>\nvarying vec3 vAt; varying vec3 vOwn; uniform sampler2D uAO; uniform mat4 uAOWas; uniform float uAOOn, uWetness, uLamp; uniform vec4 uLampAt; uniform vec3 uLampWay; uniform sampler2D uEyeNow; uniform vec4 uFlash, uRoom;${stuff === "folk" ? "varying vec3 vRest; varying float vStuff, vShut, vBeard; varying vec4 vTone, vFace, vSkin; varying vec3 vHair;" : ""}${stuff === "side" || stuff === "bulwark" ? "uniform vec4 uBand; uniform float uPorts[20];" : ""}\n${DAYLIGHT}\n${GRAIN}`)
-        .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n vec3 fineN = inverseTransformDirection(normal, viewMatrix); vec3 fineGlow = vec3(0.0); float fineThick = 1.0, fineR = ${rough.toFixed(3)}, fineF = ${f0.toFixed(3)};\n ${WEAR[stuff] ?? ""}`)
+        .replace("#include <shadowmap_pars_fragment>", `#include <shadowmap_pars_fragment>\nvarying vec3 vAt; varying vec3 vOwn; uniform sampler2D uAO; uniform mat4 uAOWas; uniform float uAOOn, uWetness, uLamp; uniform vec4 uLampAt; uniform vec3 uLampWay; uniform sampler2D uEyeNow; uniform vec2 uStar; uniform vec4 uFlash, uRoom;${stuff === "folk" ? "varying vec3 vRest; varying float vStuff, vShut, vBeard; varying vec4 vTone, vFace, vSkin; varying vec3 vHair;" : ""}${stuff === "side" || stuff === "bulwark" ? "uniform vec4 uBand; uniform float uPorts[20];" : ""}\n${DAYLIGHT}\n${GRAIN}`)
+        .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n vec3 fineN = inverseTransformDirection(normal, viewMatrix); vec3 fineGlow = vec3(0.0); float fineThick = 1.0, fineR = ${rough.toFixed(3)}, fineF = ${f0.toFixed(3)};\n if (uStar.y < 1.0 && h21(floor(gl_FragCoord.xy) + 17.0) >= uStar.y) discard; // thinned out into what is behind her\n ${WEAR[stuff] ?? ""}`)
         .replace("#include <lights_lambert_fragment>", "")
         .replace("#include <lights_fragment_begin>", lit(metal, thin))
         .replace("#include <fog_fragment>", "") // the haze is airBetween's, and not three.js's besides
@@ -297,6 +299,9 @@ const WEAR: Partial<Record<Stuff, string>> = {
   iron: /* glsl */ `{ if (uGlass > 0.5 && uAirOf < 0.0 && distance(vAt, cameraPosition) < 14.0) discard; /* too near for the glass to be focused on: a blur wider than itself */ float g = f2s(vOwn.xz * 14.0 + vOwn.y * 11.0); diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * vec3(1.16, 1.0, 0.82), 0.85) * (0.52 + 0.3 * g); fineR = min(1.0, fineR * (0.94 + 0.12 * g)); }` /* blacking, brown where it is worn, and matt (T221): the guns were lacquered with lamp black and tar, not polished */,
 };
 
+/** How brightly a boat shows by starlight, judged from the pictures: told from the water at ten metres, and no more. */
+const STARLIT = "0.15";
+
 /** Sun, sky and haze on a surface; `thin` how much comes through from behind. */
 function lit(metal: number, thin: number): string {
   return /* glsl */ `
@@ -314,6 +319,8 @@ function lit(metal: number, thin: number): string {
     vec3 env = mix(skyIrr(vec3(r_.x, -0.6, r_.z)) / PI, skySeen(vec3(r_.x, max(r_.y, 0.01), r_.z), 2.5 + 6.0 * fineR), smoothstep(-0.7 * fineR, 0.7 * fineR + 0.02, r_.y));
     fineLight += env * Fe * fineAO * fineAO;
     ${thin > 0 ? `{ vec3 through = diffuseColor.rgb * diffuseColor.rgb * vec3(1.0, 0.90, 0.72); fineLight = fineLight * ${(1 - thin * 0.45).toFixed(3)} + through * ${thin.toFixed(3)} * fineThick * (uSunE * max(-nl, 0.0) * fineBack + skyIrr(-fineN) * 0.8 * fineAO) / PI; }`.replace("fineBack", "fineS") : ""}
+    // A boat by starlight, with black water behind her: a little of what falls on her given back, as bright whatever the eye's opening, and with no colour, as the eye sees none by it.
+    if (uStar.x > 0.0) fineLight = max(fineLight, (dot(alb, vec3(0.15, 0.55, 0.30)) * 0.9 + 0.02) * vec3(0.85, 1.0, 1.15) * (0.65 + 0.35 * fineN.y) * uStar.x * ${STARLIT} / max(texelFetch(uEyeNow, ivec2(0), 0).r, 1e-4));
     fineLight += fineGlow;
   `;
 }

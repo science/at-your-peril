@@ -57,7 +57,9 @@ You see only what you could see from the deck, and nothing more.
   them: a darkened ship shows none, and the shore's lantern only while it flashes. Between its
   flashes, once the watch has reported it, the shore's light is marked on the horizon where it was
   reported, with its flashes and how long ago ("The light on the shore, three flashes, 4 min ago"),
-  for half an hour or until it shows again. Each light is named as your ship knows it:
+  for half an hour or until it shows again. A boat shows no light: close
+  to, she is a dim shape on the black water, with the water broken at her oars, and she thins away to
+  nothing at the distance where the watch lose sight of her. Each light is named as your ship knows it:
   a ship known by name by hers, the friends' lantern once the watch has counted its signal, and
   any other "a light", with its distance when the deck can judge it. A stranger seen only by her
   light is "a light", not "a strange sail", until her hull can be made out. On a coast at night

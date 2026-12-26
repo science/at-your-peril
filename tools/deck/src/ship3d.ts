@@ -26,7 +26,7 @@ import type { SailMaker } from "./fine/sails.ts";
 import type { HullMaker } from "./fine/hull.ts";
 import { HAMMOCKS, nettingAt, sheerAt } from "./rail.ts";
 import { blocks } from "./blocked.ts";
-import { oarPoses } from "./oars.ts";
+import { oarPoses, splashOf } from "./oars.ts";
 
 /** How each sail stands, as the page knows it. */
 export interface SailLook {
@@ -375,7 +375,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   const runningPts: P3[] = [];
   // A boat's oars (T167): made when first out, each a loom and blade turned about its rowlock; and whether her mast is stepped.
   let oarGroup: THREE.Group | null = null, stepped = true;
-  const oarLength = 0.62 * h.lwl, oarMat = lambert(COLORS.mast);
+  const oarLength = 0.62 * h.lwl, oarMat = lambert(COLORS.mast), splashMat = lambert(0xa9b6bb);
   const oarMesh = () => {
     const loom = new THREE.CylinderGeometry(0.028, 0.035, oarLength, 6);
     loom.rotateX(Math.PI / 2);
@@ -384,7 +384,10 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
     const blade = new THREE.BoxGeometry(0.02, 0.14, oarLength * 0.22);
     blade.translate(0, 0, oarLength * (over + 0.39));
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(loom, oarMat), new THREE.Mesh(blade, oarMat));
+    // The water broken at the blade (T221): by night it is what shows first of a boat pulling.
+    const splash = new THREE.SphereGeometry(1, 8, 6); splash.scale(0.24, 0.035, 0.2);
+    const broken = new THREE.Mesh(splash, splashMat); broken.position.z = oarLength * (over + 0.45);
+    g.add(new THREE.Mesh(loom, oarMat), new THREE.Mesh(blade, oarMat), broken);
     return g;
   };
   const drawOars = (going: "sail" | "oars" | "lying", count: number, time: number): number => {
@@ -406,6 +409,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       const dir = new THREE.Vector3(-Math.sin(sw), -drop, p.side * Math.cos(sw)).normalize();
       o.position.set(p.x, h.rail, p.side * half);
       o.quaternion.setFromUnitVectors(z0, dir);
+      const broken = o.children[2]!, much = splashOf(p); broken.visible = much > 0.05; broken.scale.setScalar(Math.max(0.05, much));
     });
     return poses.length;
   };

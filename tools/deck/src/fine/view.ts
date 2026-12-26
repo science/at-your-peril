@@ -8,7 +8,7 @@ import { Shore } from "./shore.ts";
 import { Finish } from "./finish.ts";
 import { farSail } from "./far.ts";
 import { GRADES, LOOKS, judge, type Grade } from "./grade.ts";
-import { Light, type Stuff } from "./light.ts";
+import { Light, type Air, type Stuff } from "./light.ts";
 import { Ocean, type HullIn } from "./ocean.ts";
 import { nightDim, nightfall, opened } from "./nightfall.ts";
 import { Ropes } from "./ropes.ts";
@@ -27,7 +27,7 @@ export class FineView {
   now = 0;
   private readonly shore = new Shore();
   private readonly timer: Timer; private lastSky = -1; private night = false; private count = 0;
-  private readonly airs = new WeakMap<THREE.Object3D, { value: number }>(); private readonly seen = new WeakSet<THREE.Material>(); private readonly bare = { uEye: { value: null as THREE.Texture | null }, uDim: { value: 1 } };
+  private readonly airs = new WeakMap<THREE.Object3D, Air>(); private readonly seen = new WeakSet<THREE.Material>(); private readonly bare = { uEye: { value: null as THREE.Texture | null }, uDim: { value: 1 } };
   constructor(private readonly r: THREE.WebGLRenderer, private readonly lamp: THREE.DirectionalLight, private readonly asked: Grade | null = null) {
     this.sky = new Sky(r, asked === "plain"); this.light = new Light(r, this.sky); this.ocean = new Ocean(r, this.sky, this.light); this.finish = new Finish(r, this.light); this.ropes = new Ropes(this.light); this.smoke = new Smoke(this.light, this.sky.stuff.texture);
     this.timer = new Timer(r.getContext() as WebGL2RenderingContext);
@@ -90,9 +90,9 @@ export class FineView {
   }
 
   /** Dress what the page has built and not yet been dressed: ships, people, marks. */
-  dress(root: THREE.Object3D, own = false, clear?: number): void {
+  dress(root: THREE.Object3D, own = false, clear?: number, small?: { lift: number; seen: number }): void {
     let air = this.airs.get(root);
-    if (clear !== undefined) { if (!air) this.airs.set(root, air = { value: 1 }); air.value = clear; }
+    if (clear !== undefined) { if (!air) this.airs.set(root, air = { value: 1, star: { value: new THREE.Vector2(0, 1) } }); air.value = clear; if (small) air.star.value.set(small.lift, small.seen); }
     this.light.dress(root, madeOf, air);
     // The shadows fall on her sails too.
     if (own) root.traverse((o) => { if (o instanceof THREE.Mesh && !(o.material instanceof THREE.ShaderMaterial)) o.receiveShadow = true; });
@@ -101,7 +101,7 @@ export class FineView {
 
   /** A sail not made out: one soft patch in place of the model's own parts. */
   unknown(root: THREE.Object3D, tall: number, clear: number): void {
-    let air = this.airs.get(root); if (!air) this.airs.set(root, air = { value: 1 }); air.value = clear;
+    let air = this.airs.get(root); if (!air) this.airs.set(root, air = { value: 1, star: { value: new THREE.Vector2(0, 1) } }); air.value = clear;
     let far = root.children.find((c) => c.name === "far sail"); if (!far) root.add(far = farSail(tall, this.light, air));
     for (const c of root.children) c.visible = c === far;
   }

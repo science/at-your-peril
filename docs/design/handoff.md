@@ -636,6 +636,12 @@ be quicker. Not tried.
 - **The cross** (`#aim`): the user's journal played again with the page watching (seed 44253, both views) showed it never hidden
   at any station, rate or hour: it was a one-pixel pale line at 0.7, lost on the dusk sky, the lit sails and the white band, and
   under the names. It has a dark edge and stands over the names. The browser test measures it on white and on black.
+- **A boat by night** (the user: "She was 10 meters off and I couldn't see her at all"): she was sent and drawn, black on black water.
+  `smallAtNight` in `night.ts` gives open boats and marks, by the sky's light and the frame's `air`, a `lift` (a little starlight given
+  back; none under a good moon or by day) and `seen` (how much of her is drawn). In the new view both reach her surfaces as `uStar`
+  (`Air.star` in `fine/light.ts`), and she is thinned out point by point into what is behind her: blended into the haze as a ship is,
+  she took the sky's colour with the sea behind her. In the older view `starlit` in `main.ts` sets her surfaces' own light. The water
+  breaks at each blade on the pull (`splashOf`, `oars.ts`), by day too. A darkened ship is left as she was: she stands against the sky.
 
 ### T227, C1: the chart of the whole bay, and the week's choice by place (2026-12-25; plan `the-council.md`)
 

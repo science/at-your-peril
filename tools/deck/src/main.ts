@@ -18,7 +18,7 @@ import { studyPlot, type Plot } from "./plot.ts";
 import { courseGlide, ribbonAt, ribbonTicks, type Glide } from "./ribbon.ts";
 import { clampPanel, collapsedLines, NARROW, readPanel, type PanelState } from "./panel.ts";
 import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
-import { daylight, lightLabels, sailGlow, skyVector, sunStrength } from "./night.ts";
+import { daylight, lightLabels, sailGlow, skyVector, smallAtNight, sunStrength } from "./night.ts";
 import { bandQuads, bandStrength, chartedOpacity, chartedReach, chartedSegments, chartedWords, lineSharpness } from "./charted.ts";
 import { CHARTED_ORDER, ChartedShore } from "./charted3d.ts";
 import { centred, GlassHold, studyAlpha, studyLines, StudyShown } from "./study.ts";
@@ -650,8 +650,10 @@ function drawFine(f: PovFrame, toSun: THREE.Vector3, seen: number, fogginess: nu
   v.dress(own!.root, true);
   // As plain to the eye as in the old view, whose fog was darker: hence the power. In clear weather no paler than the air itself makes her.
   const clearOf = (id: string) => { const t = f.things.find((x) => x.id === id); return t ? Math.max(shownAt(t.air, fogginess), Math.exp(-((Math.hypot(t.dx, t.dy) * fogDensity(seen)) ** 2))) : 1; };
-  for (const [id, x] of vessels) { const clear = clearOf(id); if (x.shape === "sail") { v.unknown(x.model.root, x.model.shape.masts[0]!.tops.at(-1)!, clear); continue; } v.dress(x.model.root, false, clear); x.model.fade(1, fogColour); x.crew?.fade(1, fogColour); x.bow.mesh.visible = false; }
-  for (const [id, x] of marks) { v.dress(x.model.root, false, clearOf(id)); x.model.fade(1, fogColour); }
+  // A boat or a mark by night thins into what is behind her, which is the sea: no haze of the sky's colour over her.
+  const smalls = new Map(f.things.map((t) => [t.id, smallOf(f, t)]));
+  for (const [id, x] of vessels) { const small = smalls.get(id), clear = THREE.MathUtils.lerp(clearOf(id), 1, small?.lift ?? 0); if (x.shape === "sail") { v.unknown(x.model.root, x.model.shape.masts[0]!.tops.at(-1)!, clear); continue; } v.dress(x.model.root, false, clear, small); x.model.fade(1, fogColour); x.crew?.fade(1, fogColour); x.bow.mesh.visible = false; }
+  for (const [id, x] of marks) { const small = smalls.get(id); v.dress(x.model.root, false, THREE.MathUtils.lerp(clearOf(id), 1, small?.lift ?? 0), small); x.model.fade(1, fogColour); }
   v.land(landView.wide, landView.rocks, landView.sent, f.land, scene);
   // Their wakes are in the water's own foam.
   for (const w of [...wakes.values(), ...(ownWake ? [ownWake] : [])]) w.mesh.mesh.visible = false;
@@ -798,11 +800,27 @@ function drawThings(f: PovFrame, wall: number): void {
     const at = offsetToScene(t.dx, t.dy);
     const y = at[1] + (Math.hypot(t.dx, t.dy) < 1400 ? sea.heightAt(at[0], at[2]) - at[1] : 0);
     if (t.kind === "vessel" && shapeDrawn(t.shape)) { drawVessel(t, at[0], y, at[2], f, wall); if (fine && !t.alongside && Math.hypot(t.dx, t.dy) < 2500) lieInSea(vessels.get(t.id)!.model, t.heading, at, y); }
-    else drawMark(t, at[0], y, at[2]);
+    else drawMark(t, at[0], y, at[2], f);
   }
   for (const [id, v] of vessels) if (!here.has(id)) { scene.remove(v.model.root); v.model.dispose(); v.bow.dispose(); v.crew?.dispose(); vessels.delete(id); }
   for (const [id, w] of wakes) if (!here.has(id)) { scene.remove(w.mesh.mesh); w.mesh.dispose(); wakes.delete(id); }
   for (const [id, m] of marks) if (!here.has(id)) { scene.remove(m.model.root); m.model.dispose(); marks.delete(id); }
+}
+
+/** How a boat or a mark is drawn by night (night.ts, `smallAtNight`); a ship, which stands against the sky, is left as she is. */
+function smallOf(f: PovFrame, t: SeenThing): { lift: number; seen: number } {
+  return t.kind === "vessel" && !shapeDrawn(t.shape)?.hull.open ? { lift: 0, seen: 1 } : smallAtNight(f.sky ? daylight(f.sky.lux) : 1, t.air);
+}
+/** The older view's share of it: how pale she is showing faintly, and no colour, as the eye sees none by starlight. */
+const STARLIT = 0.05;
+function starlit(root: THREE.Object3D, small: { lift: number; seen: number }): void {
+  const k = STARLIT * small.lift * small.seen;
+  root.traverse((o) => {
+    const m = (o as THREE.Mesh).material;
+    // Sails have a glow of their own (sailGlow).
+    if (!(m instanceof THREE.MeshLambertMaterial) || !(m.userData.starlit || (k > 0 && m.emissive.getHex() === 0))) return;
+    m.userData.starlit = true; m.emissive.setScalar((0.15 * m.color.r + 0.55 * m.color.g + 0.30 * m.color.b) * k);
+  });
 }
 
 /** A vessel's shape: the game's, or for the hoy, which it sends none for, the new view's own (fine/hoy.ts). */
@@ -868,9 +886,10 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
     });
     v.crew.fade(Math.sqrt(t.air), fogColour);
   }
+  if (!fine && model.shape.hull.open) starlit(model.root, smallOf(f, t));
 }
 
-function drawMark(t: SeenThing, x: number, y: number, z: number): void {
+function drawMark(t: SeenThing, x: number, y: number, z: number, f: PovFrame): void {
   let m = marks.get(t.id);
   if (!m || m.shape !== t.shape) {
     if (m) { scene.remove(m.model.root); m.model.dispose(); }
@@ -883,6 +902,7 @@ function drawMark(t: SeenThing, x: number, y: number, z: number): void {
   const lie = Math.hypot(t.dx, t.dy) < 1400 ? floatOn((a, b) => sea.heightAt(a, b), x, z, t.shape === "hoy" ? 5 : 1.2) : { y: 0, rx: 0, rz: 0 };
   m.model.root.rotation.set(lie.rx, yawOf(t.heading), lie.rz);
   m.model.fade(Math.sqrt(t.air), fogColour);
+  if (!fine) starlit(m.model.root, smallOf(f, t));
 }
 
 function drawGhosts(list: Ghost[]): void {
