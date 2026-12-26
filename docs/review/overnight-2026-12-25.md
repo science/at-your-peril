@@ -138,8 +138,7 @@ its week had done for the passengers. It was bored by the evenings (four looks i
 What is left is for you to decide:
 
 1. **Should a beat to windward be told more shortly?** Each tack prints four shouted lines, and ten tacks fill the page. Recommended: the first tack of a beat in full, and the others in one line.
-2. **Should the pickup be harder when the week has roused Erquy?** The officers warn of it all week, and it is not true: the pickup never looks at what the week did. The approved plan says that it should, and the piece was listed as not built. All three
-   newcomers found the pickup quiet. A prototype is being made as a level by itself, with the soldiers of `cliff-path`. Recommended: yes, once you have played it.
+2. **Should the pickup answer to what your week did at Erquy?** The officers warn of it all week, and it is not true yet. See "The pickup with the coast awake", below.
 3. **Is it enough that the count tells you at Gorey what became of the gold?** The player wanted to know. He now says it in one paragraph, and it turns on your week: noise far from the cove emptied the road
    for them, no noise left the soldiers searching every cart, and noise at Erquy put soldiers over their heads. A talk with them on the way home, in your own words, would be the larger thing. Recommended: play it first.
 
@@ -224,6 +223,29 @@ the cliff path (`cliff-path`), where you leave the boat, call her off, or draw t
 1. **What next?** Recommended: the lugger before anything else, with the lanterns coming on her night, and then the boat's officer looking for the ship where he left her.
 2. **Should each showing of the friends' light that you leave unanswered make soldiers likelier?** Recommended: yes. As it stands it is nearly always right to wait an hour before sending the boat, and it costs nothing.
 3. **Does calling the boat off with half of them landed count as landing them?** Recommended: no. Those landed go on, and the rest are landed tomorrow.
+
+### The pickup with the coast awake (`npm start pickup-watched`): tried, and dull
+
+The officers say all week that noise near Erquy will be paid for at the pickup, and it never is. I built a night on which it is. Erquy's alarm sets how many rounds walk the cliff, whether soldiers sleep at the cove, and how soon more come after a shot. The four people hidden there
+put their light out for any of them, and you must judge why there is no light. Your career and the ordinary pickup are unchanged. (`docs/design/the-pickup-watched.md`)
+
+**It should not go into mission 2 as it stands.** I played six plans over the same 16 nights at four levels of alarm, and three nights by hand.
+
+- **A roused coast makes the pickup later, and hardly more dangerous.** Two days after a raid on Erquy, 15 nights in 16 end with all four fetched if you send the boat at the first light and then do nothing. On a fully roused coast it is still 13. No cleverer plan did better by more than one night in 16.
+- **What the alarm costs is waiting.** On a coast well roused, half the nights end about two in the morning. On the one I played there was no light until twenty past five, and nothing to decide until then.
+- **I made one mistake that I have left in, so as not to tune after measuring:** the soldiers' sentry is too far from the water to see or hear the boat in the dark. The tide is a small one that night, and the beach is wide.
+- **It is not unfair.** What goes wrong can be seen coming, or is said beforehand.
+
+What is good in it: a fire at the head of the beach that does not move, and no light, does tell you something. And at the middle level, timing the boat to land just after a round has gone by is a real sum. But a wrong answer costs nothing.
+
+**Questions for you**
+
+1. **Should the pickup answer to what you did in the week?** Recommended: yes, since the officers say so every morning. Otherwise their words should be cut.
+2. **If so, by time or by danger?** Recommended: by time. On a roused coast their light comes late, the first lieutenant has told you why, and the wait is passed over in one step, so that it does not make a slow mission slower.
+   Danger needs two changes first, a sentry who walks the water's edge and a tide that can bring the boat close under him, and then another night's play.
+3. **Should the level be kept?** Recommended: keep it by name until you have answered 2.
+
+What the career would need is listed in the design page. The number itself is one line. The rest is not: the career knows only "all taken off" or "not", and this night can end with two of the four fetched and one taken.
 
 ### The turn of the stream: may the master learn it?
 
