@@ -67,6 +67,8 @@ import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import type { Alert } from "../present/alerts.ts";
 export type { Alert } from "../present/alerts.ts";
+import { NO_PILOT, pilotNowWords, pilotTideWords } from "../present/pilot-words.ts";
+import { pilotNow } from "../orders/pilot-counsel.ts";
 import { answerTo, castOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming, type Speaker } from "../present/speaker.ts";
 import { soundingLines } from "../present/soundings.ts";
 import { clockTime, damageReport, damageStatus, declinedAnswer, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
@@ -996,7 +998,9 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "depth") return [...deckSaid, spoken("master", depthAnswer(world, ours(world)))];
       if (compiled.ask === "anchor") return [...deckSaid, spoken("master", ridingAnswer(world, ours(world)))];
       if (compiled.ask === "snubbing") return [...deckSaid, spoken("master", snubbingAnswer(world, ours(world)))];
-      if (compiled.ask === "tide") return [...deckSaid, spoken("master", tideAnswer(world))];
+      // With a pilot aboard, how the tide sets is his to say (T219).
+      if (compiled.ask === "tide") return [...deckSaid, spoken("master", tideAnswer(world)), ...(world.pilot ? [spoken("pilot", pilotTideWords(pilotNow(world)!))] : [])];
+      if (compiled.ask === "pilot") return [...deckSaid, world.pilot ? spoken("pilot", pilotNowWords(pilotNow(world)!)) : spoken("master", NO_PILOT)];
       if (compiled.ask === "bearing") return [...deckSaid, spoken("master", whereAnswer(world, compiled.of ?? "land"))];
       // The ground under her and the sky (T91): from the lead, the chart, his tables and his almanac.
       if (compiled.ask === "aground") return [...deckSaid, spoken("master", agroundAnswer(world, ours(world)))];
@@ -1710,10 +1714,16 @@ function chartWords(s: Session): string[] {
   if (captainDown(world)) return [NO_CHART];
   if (c.at !== "below" || c.moving) return ["(The chart is below. Go below to work on it.)"];
   const marks = chartOf(world).marks, head = `The chart, ${clockTime(world.t)}.`;
-  const lead = castsWords(world);
+  const lead = [...pilotsPencil(world), ...castsWords(world)];
   if (!marks.length) return [`${head} Nothing in pencil: only the printed buoys.`, ...lead];
   const own = [...marks].reverse().find((m) => m.kind === "position");
   return [`${head} In pencil:`, ...marks.map((m) => `  ${m.id}. ${markWords(m, own)}, ${clockTime(m.t)}.`), ...lead];
+}
+
+/** What the pilot aboard has pencilled on the sheet (T219). */
+function pilotsPencil(world: World): string[] {
+  const p = world.pilot;
+  return p?.notes.length ? [`  In the pilot's hand: ${p.notes.map((n) => `${n.name} ("${n.words}")`).join("; ")}.`] : [];
 }
 
 /** The casts last pencilled, newest last: the time, the depth and the bottom, as the sheet has them ("18:40 9 s"). */

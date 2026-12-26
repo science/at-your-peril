@@ -37,8 +37,13 @@ export interface PilotAboard {
 
 /** His memory of a stream: its rate to this share, its turn to this many seconds. ESTIMATES. */
 const RATE_OUT = 0.15, TURN_OUT = 900;
-/** The set still allowed for with him aboard, every hour (kn), in place of the master's fifth of a knot and all he does not know of a strange shore: ESTIMATE, his RATE_OUT of a stream of a knot. */
-export const PILOT_SET_KN = 0.15;
+/**
+ * The set still allowed for every hour with him aboard, on a coast whose streams no directions give (kn), in place of all the
+ * master does not know of them. Measured: the most his memory puts her out at the cove at springs, rate and turn both at their
+ * worst, is three tenths of a mile in the first hour and one and a quarter in six; so the truth stays within it. Where the
+ * directions give the streams the master has both, and allows what he did.
+ */
+export const PILOT_SET_KN = 0.3;
 /** By day he knows a point of land this far off (m); the master is sure of it at half that. ESTIMATE. */
 export const PILOT_KNOWS_IT = 4 * NAUTICAL_MILE;
 /** The sea breaking on a rock he knows is there: seen as white water, or heard, this far off in the dark (m), if it runs this high (m). ESTIMATES. */

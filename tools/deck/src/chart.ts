@@ -175,6 +175,25 @@ export function notesWritten(notes: readonly { fathoms: number; deeper?: true }[
 
 export const CAST_CROWD = 14;
 
+/** How much room the pilot's words want beside a mark of his (px): about their length, and their height. */
+const PILOT_WORDS = { wide: 120, high: 12 };
+
+/**
+ * Where the words of each of the pilot's notes stand on the screen (T219): beside a rock; at a line's far end, where it
+ * says "to here"; for the edge of the drying ground, over its middle. Null, the mark alone, where they would lie on another
+ * note's words, as when the sheet is seen whole: the note given first keeps its own.
+ */
+export function pilotWordsAt(notes: readonly { kind: string }[], at: readonly (readonly { px: number; py: number }[])[]): ({ px: number; py: number } | null)[] {
+  const kept: { px: number; py: number }[] = [];
+  return notes.map((n, k) => {
+    const [a, b] = at[k]!, end = b ?? a!;
+    const p = n.kind === "dries" && b ? { px: (a!.px + b.px) / 2 - PILOT_WORDS.wide / 2, py: (a!.py + b.py) / 2 + 9 } : n.kind === "channel" && b ? { px: (a!.px + b.px) / 2 + 7, py: (a!.py + b.py) / 2 } : { px: end.px + 8, py: end.py };
+    if (kept.some((q) => Math.abs(q.px - p.px) < PILOT_WORDS.wide && Math.abs(q.py - p.py) < PILOT_WORDS.high)) return null;
+    kept.push(p);
+    return p;
+  });
+}
+
 /**
  * The words written beside each cast on the screen, `castLabels` thinned where they would crowd (within `CAST_CROWD`):
  * a depth found is kept over "no bottom", and among either the later (the pickup at the chart: hove to for the

@@ -175,7 +175,7 @@ export const FIX_DOUBT = NAUTICAL_MILE / 10;
 export function doubtOf(world: World): number {
   const d = world.reckoned?.doubt;
   if (!d) return 0;
-  return d.base + DOUBT_OF_RUN * d.run + (world.pilot ? PILOT_SET_KN : DOUBT_SET_KN) * KNOT * Math.max(0, world.t - d.t - (d.held ?? 0)) + strangeSet(world, Math.max(d.t, d.setFrom ?? d.t));
+  return d.base + DOUBT_OF_RUN * d.run + (world.pilot && world.coast?.streamsUncharted ? PILOT_SET_KN : DOUBT_SET_KN) * KNOT * Math.max(0, world.t - d.t - (d.held ?? 0)) + strangeSet(world, Math.max(d.t, d.setFrom ?? d.t));
 }
 
 /**

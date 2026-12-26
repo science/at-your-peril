@@ -3942,6 +3942,28 @@
       "model": []
     },
     {
+      "id": "ask-pilot",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what does the pilot say?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "pilot"
+        }
+      },
+      "lexicon": [
+        "what does the pilot say?",
+        "ask the pilot",
+        "what does Renouf say?",
+        "where does the pilot put us?",
+        "what do you say, Renouf?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-aground",
       "section": "questions",
       "status": "active",

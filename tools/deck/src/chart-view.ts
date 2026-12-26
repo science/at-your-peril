@@ -16,7 +16,7 @@ import { pencilName } from "./words.ts";
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { drawCoast, drawGrid, drawRose, drawRoseWind, drawScale, INK, PAPER, PENCIL, SERIF, TRACK } from "./chart-paper.ts";
-import { doubtCircle, pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, notesWritten, trackLegs, fit, fromLocal, fromScreen, hit, nearest, legOf, legOrder, local, panBy, readout, regionMiles, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { doubtCircle, pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, notesWritten, pilotWordsAt, trackLegs, fit, fromLocal, fromScreen, hit, nearest, legOf, legOrder, local, panBy, readout, regionMiles, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /** How far below her cross a position's time is written (px): its baseline 14 px down, as before the times were folded. */
 const TIME_DROP = 20;
@@ -358,6 +358,7 @@ export class ChartPage {
     g.beginPath(); g.rect(sw.px, ne.py, ne.px - sw.px, sw.py - ne.py); g.clip();
     if (this.coast) drawCoast(g, this.coast, at, chart.notes ?? []);
     drawNotes(g, chart.notes ?? [], at);
+    drawPilot(g, chart.pilot ?? [], at);
     drawCourse(g, chart, at);
     const names: LabelBox[] = [];
     // Every printed dot first, so that no name is written over another place's dot.
@@ -454,6 +455,30 @@ function drawNotes(g: CanvasRenderingContext2D, notes: NonNullable<ChartFrame["n
       g.lineWidth = 0.8; g.beginPath(); g.moveTo(p.px - half, p.py - 6); g.lineTo(p.px + half, p.py - 6); g.stroke();
     }
     if (n.bottom) { g.font = `7px ${SERIF}`; g.fillText(n.bottom, p.px + 8, p.py + 5); }
+  });
+  g.restore();
+}
+
+/**
+ * What the pilot has put in, in pencil and in his own upright hand (T219): a cross for a rock, one struck out where the print
+ * has a rock that is not there, a line for a ledge, broken for the edge of the drying ground and the clear water in.
+ */
+function drawPilot(g: CanvasRenderingContext2D, notes: NonNullable<ChartFrame["pilot"]>, at: (p: LatLon) => { px: number; py: number }): void {
+  if (!notes.length) return;
+  g.save();
+  g.strokeStyle = g.fillStyle = PENCIL; g.font = `11px ${SERIF}`; g.textAlign = "left"; g.textBaseline = "middle";
+  const points = notes.map((n) => n.at.map(at)), words = pilotWordsAt(notes, points);
+  notes.forEach((n, k) => {
+    const [a, b] = points[k]!, w = words[k];
+    if (b) pencilLine(g, a!, b, `pilot:${n.id}`, n.kind === "ledge" ? undefined : [2, 2]);
+    else {
+      const r = n.kind === "no-rock" ? 6 : 3.5, turn = n.kind === "no-rock" ? 1 : 0; // struck through, or a plain cross
+      const arm = (dx: number, dy: number) => pencilLine(g, { px: a!.px - dx, py: a!.py - dy }, { px: a!.px + dx, py: a!.py + dy }, `pilot:${n.id}:${dx}:${dy}`);
+      if (turn) { arm(r, r); arm(r, -r); } else { arm(r, 0); arm(0, r); }
+    }
+    if (!w) return;
+    g.lineWidth = 3; g.strokeStyle = PAPER; g.strokeText(n.words, w.px, w.py); // rimmed in paper, to read over the print
+    g.strokeStyle = PENCIL; g.fillText(n.words, w.px, w.py);
   });
   g.restore();
 }

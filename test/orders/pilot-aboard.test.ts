@@ -18,6 +18,8 @@ import type { GameEvent } from "../../src/orders/types.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { chartCoast } from "../../src/present/chart-coast.ts";
 import { chartFrame } from "../../src/present/chart-frame.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
+import { NO_PILOT } from "../../src/present/pilot-words.ts";
 import { describeEvent, inquiryWords } from "../../src/present/text.ts";
 
 const WITH = { pilot: true } as const;
@@ -162,5 +164,22 @@ describe("what he says of his own accord", () => {
 describe("the pickup", () => {
   it("has him too, for he is aboard for the whole service", () => {
     expect(pilotAboard(pickupLevel(1)).pilot).toBeDefined(); expect(pickupLevel(1).pilot).toBeUndefined();
+  });
+});
+
+describe("asked what he says", () => {
+  const ask = (w: World, line: string) => execute(createSession(w), line).join("\n");
+  it("he gives the cove's bearing and how sure he is, how the tide sets and till when, and the ground near her", () => {
+    const w = placed(landing(1, WITH), -900, 2600);
+    const said = ask(w, "what does the pilot say?");
+    expect(said).toMatch(/^Pilot: The cove's .* of us, Captain\. I'd not swear to it within a cable or two\. The tide sets to the eastward, .*, till .* in the evening\. Mind the ledge off the west point: .* of us\.$/);
+    expect(ask(w, "how is the tide setting?")).toMatch(/^Master: The tide's making.*\nPilot: The tide sets to the eastward/);
+  });
+  it("with none aboard, the master says so", () => {
+    expect(ask(landing(1), "what does the pilot say?")).toBe(`Master: ${NO_PILOT}`);
+  });
+  it("his pencil is in the chart's own words", () => {
+    const w = landing(1, WITH), s = createSession(w); execute(s, "resume"); execute(s, "go below"); run(w, 60);
+    expect(execute(s, "chart").join("\n")).toContain('the rock under the eastern cliffs ("covers at half tide")');
   });
 });

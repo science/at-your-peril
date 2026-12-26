@@ -718,6 +718,14 @@ const FRAMES: Frame[] = [
     read: nothing({ kind: "ask", about: "tide" }),
   },
   {
+    // The pilot, with one aboard (T219): where she is, how the tide sets and the ground about her, as he has it.
+    verb: "ask",
+    phrases: ["what does the pilot say", "what does the pilot think", "what does the pilot advise", "what does the pilot make of it", "ask the pilot", "ask the pilot where we are", "what would the pilot do",
+      "where does the pilot put us", "where does the pilot think we are", "what does the pilot know", "what does the pilot say of the tide", "what do you say pilot", "what do you say, pilot",
+      "what does renouf say", "what does renouf think", "what does renouf advise", "ask renouf", "ask renouf where we are", "where does renouf put us", "what do you say renouf", "what do you say, renouf", "what do you think, renouf"],
+    read: nothing({ kind: "ask", about: "pilot" }),
+  },
+  {
     // Whether she is aground (T91, T90's fault 30): the master, from where she lies and the lead.
     verb: "ask",
     phrases: ["are we aground", "is she aground", "are we on the ground", "is she on the ground", "has she taken the ground", "have we taken the ground",

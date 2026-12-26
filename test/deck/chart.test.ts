@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { doubtCircle, GRAIN, isClick, openAfter, pencilGrain, pressAction, rosePanel, seedOf, WEIGHTS } from "../../tools/deck/src/chart.ts";
-import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, pilotWordsAt, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -391,5 +391,17 @@ describe("the chart table's UAT (T228)", () => {
       expect(far.length).toBeLessThan(400);
       expect(pencilGrain({ px: -900, py: -900 }, { px: -100, py: -300 }, 7, 1400, 860)).toEqual([]);
     });
+  });
+});
+
+describe("the pilot's pencil (T219)", () => {
+  const at = [[{ px: 100, py: 300 }, { px: 100, py: 200 }], [{ px: 400, py: 210 }], [{ px: 90, py: 340 }, { px: 290, py: 340 }]];
+  const notes = [{ kind: "ledge" }, { kind: "rock" }, { kind: "dries" }];
+  it("his words stand at a ledge's far end, beside a rock, and under the middle of the drying ground's edge", () => {
+    expect(pilotWordsAt(notes, at)).toEqual([{ px: 108, py: 200 }, { px: 408, py: 210 }, { px: 130, py: 349 }]);
+  });
+  it("where they would lie on one another, the sheet seen whole, the later note keeps its mark and loses its words", () => {
+    const small = at.map((l) => l.map((p) => ({ px: p.px / 40, py: p.py / 40 })));
+    expect(pilotWordsAt(notes, small).map((p) => p !== null)).toEqual([true, false, true]);
   });
 });

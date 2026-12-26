@@ -76,6 +76,9 @@ export function pilotSetWords(type: "SetHoveTo" | "SetStemsUs", d: Record<string
   return `You're gaining nothing against this tide, Captain. ${d.more ? `More sail, or ${wait}.` : `I'd ${wait}.`}`;
 }
 
+/** The master, asked for a pilot she has not. */
+export const NO_PILOT = "We've no pilot aboard, sir: I can give you what the chart and the lead say.";
+
 /** "What does the pilot say?": the place, the tide, the ground about her, in that order. */
 export function pilotNowWords(n: PilotNow): string {
   const said: string[] = [];
