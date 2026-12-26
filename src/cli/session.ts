@@ -51,7 +51,7 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
 import { captainDown, holdLieutenant, RUNNER_S } from "../orders/wounded.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
-import { levelAim, noteCaptain } from "../orders/level-orders.ts";
+import { levelAim, noteCaptain, stepForNext } from "../orders/level-orders.ts";
 import { orderBookOf, type Told } from "../orders/order-book.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
@@ -1503,6 +1503,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     return [AUTO_PAUSE_WORDS[s.clock.autoPause]];
   }
   if (cmd === "next") {
+    const step = rest[0] === undefined ? stepForNext(world) : null;
+    if (step) return [spoken("first-lieutenant", step)];
     // With a boat away on a landing, there is something to wait for, and no need to ask (T178 part 4).
     if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || anchorInHand(world) || (world.service && !world.service.ended)) return compress(s, rest[0] !== undefined ? Number(rest[0]) * 60 : NEXT_LIMIT, true);
     s.askedNext = true;

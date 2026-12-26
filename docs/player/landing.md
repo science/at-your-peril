@@ -163,13 +163,15 @@ A way to play it:
    Hove to by your own order you go with it, a mile or more in an hour; to wait in one place, come to an anchor. Hove to by the master at the end of
    `make for the cove`, she is his to keep there: when she is set three cables off he fills and works her back, a board off the land and a board in, and
    says so the first time. Any order of yours for the helm ends that. If the stream beats him he says that too, and offers to anchor till it turns.
-   Beating against it under topsails you may gain nothing, and the master says so: `make all plain sail`, or wait for the tide to turn. If their light is late and you can lie
+   Beating against it under topsails you may gain nothing. The master asks for more sail once he knows of the stream, and says if even that will not stem it; or wait for the tide to turn. If their light is late and you can lie
    no closer, the first lieutenant offers to look for it along the shore.
+   **With nothing to do till their light,** the first lieutenant says so: when it is due, how long that is, what may come before it, and
+   what he would call you sooner for. `yes`, `call me` or `next` runs time on to it. He asks once in the night. If you say `no`, `wait for the light` does the same later.
 3. At half past five, or soon after you come within sight of it, the officer of the watch reports the light on the shore and counts its flashes. If
    it shows three, `answer with one light`. A lantern over the side carries about two and a half miles
    on a clear night, less than their light does, and only toward where their light last bore. If
-   the signal midshipman doubts it was seen he says why, and their light goes on showing: close them,
-   or wait for it to show again, and answer once more.
+   the signal midshipman doubts it was seen he says why, and their light goes on showing: close them
+   (`take us closer to the land`), or wait for it to show again, and answer once more.
    One light tells them the boat is coming. Two tell them "not tonight, tomorrow": `show two lights`, or `tell them
    tomorrow night`. They go home, and come down again the next night. Leave them with no word, or show one light and send
    no boat, and they wait on that beach until near daylight, showing their light to whoever passes. The first lieutenant
@@ -183,6 +185,7 @@ A way to play it:
    `send the passengers in to the cove in the cutter`). Ordered in with no light seen from the shore, the first
    lieutenant asks: "We've not had their light, sir. Shall we wait for it?" `wait for it` keeps them aboard;
    `send her in` sends them. He asks each time, until you have told him to send her in.
+   If you are not sure what comes next once their light is seen, say `next`: the first lieutenant names the step before time runs on.
 5. She is away an hour or two. Say `next`, and time runs on until something happens: the boat sighted again, a light, a
    change in the weather, a question ([Time](time.md)). Say it again to go on waiting.
 6. When she is back alongside, her officer's report is passed on deck. With the passengers ashore

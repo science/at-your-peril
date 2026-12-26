@@ -10,6 +10,12 @@ settled questions.
 - **The boat looks for the ship where she left her** (decided here). It is what makes standing off cost something; today's landing lets her know by herself.
 - **No new intent.** The code to the boat is `show-light` with a count, and the answer to the lugger is `show-light` and the hail that was there already.
 
+## 2026-12-26 (nothing to do till their light)
+
+- **It is asked last, and only when it is true:** not with another question open or coming within five minutes. He says what might come first, and no more than he would really call for: a strange sail, her dragging, or the stream beating him.
+- **"Next" is a yes to it,** and with their light seen "next" tells the step owed before it runs time on. Twenty idle minutes before each step is right for a captain thinking, and wrong for one who has said "next".
+- **Need goes before being unseen.** The master does not press a darkened ship to carry more sail (the pickup played by 21), but he asks for it against a stream he knows of.
+
 ## 2026-12-26 (kept off the cove)
 
 - **"Make for the cove" means be off the cove, and not only get there** (decided here, from the brief: "he should not leave her to it"). Hove to at the end of it, the master keeps her there till another order. Hove to by the captain's own order, she is let

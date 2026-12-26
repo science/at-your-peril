@@ -131,7 +131,7 @@ describe("answering the signal", () => {
     l.y = ours(w).ship.y + miles(3);
     // J6's UAT, finding 9: the answer was not seen, and nothing said why.
     expect(carryOutDeck(w, { kind: "show-light", count: 1 })).toEqual([
-      "Signal midshipman: One light toward the shore, aye aye, sir. I doubt it will carry so far: theirs is a bigger light than a lantern over the side, and we may need to close them before they see ours.",
+      "Signal midshipman: One light toward the shore, aye aye, sir. I doubt it will carry so far: theirs is a bigger light than a lantern over the side, and we may need to close them before they see ours. (take us closer to the land)",
     ]);
     expect(l.answered).toBeUndefined();
     expect(l.unseen).toEqual({ t: w.t, why: "far" });
@@ -144,7 +144,7 @@ describe("answering the signal", () => {
     expect(answerReminder(w)).toBe("There's their light from the shore, sir, and we've not answered it. One light, and they'll look for the boat; two, and they'll look for us tomorrow night. (answer with one light; or show two lights)");
     l.y = ours(w).ship.y + miles(3);
     carryOutDeck(w, { kind: "show-light", count: 1 });
-    expect(answerReminder(w)).toBe("Their light's still showing, sir: they've not seen our answer. We might close them and show it again. (answer with one light)");
+    expect(answerReminder(w)).toBe("Their light's still showing, sir: they've not seen our answer. We must close them, and show it again. (take us closer to the land; then answer with one light)");
   });
 
   it("an answer aimed at a bearing far from the lantern is not seen there", () => {

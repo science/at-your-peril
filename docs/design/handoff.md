@@ -32,6 +32,20 @@ it once after the rebase, because where both sides changed the same lines both v
   **Found:** a boat goes back to where she left the ship only in this level; elsewhere she still knows where the ship has gone. In
   `play.ts move`, "next" given as an order runs on twice, and a call for orders between the two runs is passed over: give the orders alone.
   Tests: `test/orders/night-sight.test.ts`, `patrol.test.ts`, `test/cli/patrol-demo.test.ts`.
+- **Built 2026-12-26 (nothing to do till their light; "next" with the light seen; sail against the stream; `docs/review/where-the-night-goes.md`, remedy 3):**
+  **The offer to call him.** `src/orders/call-offer.ts`, kind "call-offered", at the landing and the pickup: hove to off the cove (`lyingOff`) or brought up within a lantern's reach, nothing in hand,
+  ten minutes and more to wait. He gives the hour, how long, the turn of the tide if it comes first, and what he would call him sooner for. Asked last: not while another question is open, or due within five
+  minutes (`stepOfficers`). Yes, "call me", "next" or "wait for the light" are one thing (`waitFor`, `src/cli/session.ts`); a question on the way is answered and the wait goes on. Once a night (`LevelOrders.called`).
+  "Wait for the light" no longer heaves her to when the master is keeping her off the cove, which had ended his keeping her there.
+  **"Next" with their light seen.** `stepForNext` (`level-orders.ts`): the step owed is told at once and once, and not after twenty idle minutes. A newcomer's "next" had run past the light, and past the
+  answer to it.
+  **Sail against the stream.** Kind "sail-for-stream" (`streamAgainst`, `tide-set.ts`; the check in `officers.ts`). "could-carry-more" is silent when she is darkened, so that at the landing nobody
+  offered the sail she needed. It is asked darkened, once, with a stream of half a knot against her and a mile to go, and he says if it would not stem it.
+  **Mended with it:** he kept her off the cove only till their light was in sight; it is till our answer is seen (she drifted out of a lantern's reach). An answer that will not carry is told with what to do, "take us closer to the land".
+  **Measured.** Eight landings played by `yes`, `next`, and the order an officer gives in brackets (seeds 1 to 8): six landed the passengers before the last three of these, seven after, one to three hours
+  sooner. Seed 6 is lost to his reckoning. Asking for sail changed none of the twenty-four nights' outcomes in the other measure (nine landings of sixteen on time, all eight pickups); at seed 5 it brings the light ten minutes sooner.
+  **Not mended:** at seed 8 a light seen and then lost sight of is not spoken of, and one bearing of it leaves his distance a mile out.
+
 - **Built 2026-12-26 (kept off the cove, and the master's offer to make for it; `docs/review/where-the-night-goes.md`, remedy 1):**
   **The faults.** (1) Out by a mile or two when the level opens, his way was shifted by the whole of that error at the first step if "make for" was the first order of the
   game (`wayLaid`, `src/orders/tide-set.ts`). (2) Set outside the channel of a leg he was beating up, `outOfChannel` put her about on one board and the open water's lane on the

@@ -1420,11 +1420,13 @@ night opens he offers to make for the cove, and says how long he wants for it: y
 no leaves her to you. You may say it yourself at any time ("make for the cove"), or ask "where is
 the cove?". He heaves her to off it, as near as he would lie, and keeps her there: set off by the
 stream he works her back, standing off and on, till you give another order. If he cannot, he says
-so and offers to anchor till the tide turns. He steers by his reckoning, which starts a mile or
-two out; at five fathoms at low water with no sight of it he stands back the way she came. Find
-her place by the lead, the land and the light, and give him it: "take a departure: the cove bears
-south, two miles", two bearings ("the west point bears SW, the east point SE") or "our position is
-48 41.5 N 2 28.3 W". The watch reports the land when it is made out; at night, close in.
+so and offers to anchor till the tide turns. Lying there with nothing to do till their light, you
+are asked whether to be called: yes, or next, runs on to it. He steers by his reckoning, which
+starts a mile or two out; at five fathoms at low water with no sight of it he stands back the way
+she came. Find her place by the lead, the land and the light, and give him it: "take a departure:
+the cove bears south, two miles", two bearings ("the west point bears SW, the east point SE") or
+"our position is 48 41.5 N 2 28.3 W". The watch reports the land when it is made out; at night,
+close in.
 
 At the landing your officers say what they see of the surf as you stand in ("how is the surf?" asks
 them again). On a bad night the first lieutenant asks: "Shall we risk it, or come back tomorrow?"
@@ -1506,7 +1508,8 @@ The night's work, in the order it is done:
   take us closer                nearer the land: he goes in as far as he thinks safe
   stay here                     (heave to), or drop anchor
   wait for the light            time runs on until it shows; so too wait until dark, wait for
-                                the boat, wait until eight o'clock, and next
+                                the boat, wait until eight o'clock, and next; with the light
+                                seen, next first tells you the step to take
   answer the light              one light: the boat is coming
   show two lights               not tonight: look for us tomorrow (then come back tomorrow)
   send the boat                 the boat is hoisted out and goes in when she is manned: with the

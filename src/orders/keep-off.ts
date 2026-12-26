@@ -9,7 +9,7 @@
  * put her about, and then did it again.) Set a mile from it in spite of him, he says that he cannot keep her there, and
  * what would serve (tide-set.ts); and offers to anchor till the stream turns, if there is ground (anchor-watch.ts).
  *
- * He lets her lie where the captain hove her to himself, at anchor, with their light in sight or a boat away.
+ * He lets her lie where the captain hove her to himself, at anchor, with our answer to their light seen or a boat away.
  */
 import { angleDiff, norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
@@ -99,7 +99,8 @@ export function keepHerOff(world: World): GameEvent[] {
     return set >= LOST && !world.tideSet?.stemTold ? stemsUs(world, { keep: k.spec.name }) : [];
   }
   if (!m?.done || !knowsTheSet(world) || world.officers.inquiry || me.quarters || set < SET_OFF) return [];
-  if (me.cls.boats?.some((b) => boatVessel(world, b.id)) || (world.lanterns ?? []).some((l) => l.watch?.reported !== undefined)) return [];
+  // The boat's work begins with our light seen ashore, and not with theirs seen: till then she must lie near enough for a lantern to carry.
+  if (me.cls.boats?.some((b) => boatVessel(world, b.id)) || (world.lanterns ?? []).some((l) => l.answered !== undefined)) return [];
   if (beats && outside < OUTSIDE) works(world, { ...k, told: true }, boardOff(world, seaward), "off");
   else works(world, { ...k, told: true }, k.spec, "in");
   return k.told ? [] : [{ t: world.t, type: "WorksBack", significance: 1, data: { name: k.spec.name, off: set, toward: bearing(k, r) } }];

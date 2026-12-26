@@ -77,11 +77,26 @@ describe("hove to off the cove, and the stream carrying her from it", () => {
     }
   });
 
-  it("their light in sight, he keeps her where she lies: there is a boat to hoist out", () => {
+  it("their light in sight but our answer not seen, he works her back still: she must be near enough to be answered from (the newcomer's landing, seed 8)", () => {
     const w = offTheCove();
     arrived(w);
-    const said = run(w, HOUR, () => { for (const l of w.lanterns ?? []) l.watch = { ...(l.watch ?? { group: 0, seen: 3, lit: false, told: true }), at: w.t, reported: w.t }; });
+    let worked = false;
+    run(w, HOUR, () => {
+      worked ||= !!w.keepOff?.board;
+      for (const l of w.lanterns ?? []) l.watch = { ...(l.watch ?? { group: 0, seen: 3, lit: false, told: true }), at: w.t, reported: w.t };
+    });
+    expect(worked).toBe(true);
+  });
+
+  it("our answer seen, he keeps her where she lies: there is a boat to hoist out", () => {
+    const w = offTheCove();
+    arrived(w);
+    const at = { ...reckonedOf(w) };
+    for (const l of w.lanterns ?? []) { l.watch = { group: 0, seen: 3, lit: false, told: true, at: w.t, reported: w.t }; l.answered = w.t; }
+    const said = run(w, HOUR);
     expect(said.filter((e) => e.type === "WorksBack")).toEqual([]);
+    expect(w.keepOff?.board).toBeUndefined();
+    expect(reckonedOf(w).x).toBeGreaterThan(at.x);
   });
 
   it("in a stream too weak to speak of at first, he says it when he first works her back", () => {

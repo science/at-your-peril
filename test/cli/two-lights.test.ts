@@ -81,6 +81,24 @@ describe("two lights: not tonight, tomorrow (T225)", () => {
   });
 });
 
+describe("next, with the business of the light to go on with", () => {
+  it("he is told the step at once, and once, and the time does not run past it", () => {
+    const p = lit(1.2), t = p.w.t;
+    expect(p.say("next")).toMatch(/First lieutenant: There's their light from the shore, sir, and we've not answered it\..*\(answer with one light; or show two lights\)/);
+    expect(p.w.t).toBe(t);
+    p.say("next");
+    expect(p.w.t).toBeGreaterThan(t);
+  });
+
+  it("answered, the boat is the next of it; and while she is hoisted out, next is for that", () => {
+    const p = lit(1.2); p.light.watch!.at = p.w.t;
+    p.say("answer with one light");
+    expect(p.say("next")).toMatch(/Their light's answered, sir: shall we hoist out the \w+(?: \w+)? and send the passengers in\?/);
+    p.say("hoist out the cutter"); const t = p.w.t; p.say("next");
+    expect(p.w.t).toBeGreaterThan(t);
+  });
+});
+
 describe("what we wait for (T225)", () => {
   it("lying off the cove, he tells the captain the plan of the night once: the hour, the code, and what to say", () => {
     const p = off(1.2, 1800); let said = "";

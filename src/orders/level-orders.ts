@@ -53,6 +53,8 @@ export interface LevelOrders {
   /** He has asked to be called when their light shows, or said "wait for the light": he is not offered it again (call-offer.ts). What the offer says, and when it was worked out. */
   called?: true;
   call?: { t: number; facts: Record<string, string> };
+  /** The step last told in answer to "next" (stepForNext). */
+  nexted?: string;
   /** When the level began, and what the master made then of the way to the place. */
   began?: number;
   passage?: { seconds: number; far: number; foul: boolean };
@@ -154,6 +156,20 @@ const BEFORE_THE_LIGHT = /^(?:Close |Lie off .* until )/;
 const CLOSING = 45;
 /** The way on her (m/s through the water) for a course to close a place: a knot. */
 const CLOSING_WAY = 0.514;
+
+/**
+ * The captain says "next" with the friends' light seen and a step of the night's work his to order: the step, told at once
+ * and not after twenty minutes, and once (where-the-night-goes.md: a newcomer's "next" ran past the light, and the light was
+ * lost). Null when there is none, or the boat is being worked: then "next" runs time on.
+ */
+export function stepForNext(world: World): string | null {
+  const lo = world.levelOrders, remind = levelStep(world)?.remind;
+  if (!lo || !remind || lo.nexted === remind || world.service?.ended || ours(world).boats.work || !world.lanterns?.some((l) => l.watch?.reported !== undefined)) return null;
+  lo.nexted = remind;
+  lo.quietSince = lo.remindedAt = world.t;
+  lo.reminded = (lo.reminded ?? 0) + 1;
+  return remind;
+}
 
 /** Each step: the aim of the moment kept, and the reminder given when it is due. */
 export function stepLevelOrders(world: World): GameEvent[] {

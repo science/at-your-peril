@@ -172,7 +172,7 @@ function unseenWhy(world: World, l: Lantern, aim: number, eye: number): Unseen {
 /** The signal midshipman's word on an answer he fears was not seen: what he can judge from the deck. */
 export function unseenWords(why: Unseen): string {
   switch (why) {
-    case "far": return "I doubt it will carry so far: theirs is a bigger light than a lantern over the side, and we may need to close them before they see ours.";
+    case "far": return "I doubt it will carry so far: theirs is a bigger light than a lantern over the side, and we may need to close them before they see ours. (take us closer to the land)";
     case "aim": return "We've moved since it showed: I've aimed it where their light last bore, and they may not see it till it shows again.";
     case "air": return "It's thick toward the shore, sir: I doubt they'll make it out.";
     case "light": return "It's not full dark yet, sir: I doubt they'll make out a lantern against the sky.";
@@ -185,6 +185,7 @@ export function unseenWords(why: Unseen): string {
  */
 export function answerReminder(world: World): string {
   const l = lastSeenLantern(world);
+  if (l?.unseen?.why === "far") return "Their light's still showing, sir: they've not seen our answer. We must close them, and show it again. (take us closer to the land; then answer with one light)";
   return l?.unseen
     ? "Their light's still showing, sir: they've not seen our answer. We might close them and show it again. (answer with one light)"
     : "There's their light from the shore, sir, and we've not answered it. One light, and they'll look for the boat; two, and they'll look for us tomorrow night. (answer with one light; or show two lights)";

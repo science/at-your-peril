@@ -78,6 +78,8 @@ Start the game with a setting: `npm start -- --autopause aggressive`, or `--no-a
 
 ## Waiting for a boat
 
+With the friends' light seen and a step of the night's work yours to order, `next` first has the first lieutenant say what it is; `next` again runs on.
+
 With a boat away landing people or fetching them, there may be an hour or two with nothing to order. Say `next`. Time
 runs on until something happens, four hours at most, and then stops for you: the boat is sighted again or comes
 alongside, a light shows, the weather changes, an officer has a question. Say `next` again to go on waiting. The officers
