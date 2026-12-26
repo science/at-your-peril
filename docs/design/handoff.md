@@ -684,6 +684,9 @@ The page's alone (`tools/deck/src/chart-view.ts`, `chart.ts`); no order and noth
 - **The walk refused with the clock stopped** (T231, `goToStation` in `session.ts`) is an ordinary line, and the words panel's filter could
   hide it: F6 then seemed dead. The page shows it where the walk is counted, on deck and at the chart (`ladderRefusal` in `words.ts`,
   `showLadder` in `main.ts`), for seven seconds or until the clock goes on. It is known by its words: change the two together.
+- **A ray strikes what is hidden** (three.js does not look at `visible`): `__deck.hitAt` answered "ship" at the ensign staff, which is unshipped at sea,
+  and the charted shore's browser test failed when T224's tide moved the hatching behind it. The picture was right. `firstShown` in `blocked.ts`
+  passes hidden things over: use it for any ray that asks what is seen.
 - **A fold of positions in one minute** has one time and not "09:30–09:30" (`foldTimes`).
 - **The deck's browser tests are in five files** (2026-12-25; one file was one worker's work for nine minutes): `e2e.test.ts` (on the
   quarterdeck), `e2e-fog.test.ts` (the fog, the walk below, the words' panel), `e2e-chart.test.ts` (the chart table), `e2e-sights.test.ts` (what is

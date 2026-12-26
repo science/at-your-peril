@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { blocks, blockersOf, hiddenBehind, inTheWay } from "../../tools/deck/src/blocked.ts";
+import { blocks, blockersOf, firstShown, hiddenBehind, inTheWay } from "../../tools/deck/src/blocked.ts";
 
 /** A post 1 m thick standing 10 m ahead of the eye, on the line to her: a mast. */
 function post(x = 10): THREE.Mesh {
@@ -70,5 +70,19 @@ describe("what of our own ship stands between the eye and her (T117)", () => {
   it("the nearest part along the ray is the one named", () => {
     const root = ship(blocks(post(30), "mainmast"), blocks(post(10), "mizzenmast"));
     expect(hiddenBehind(EYE, HER, blockersOf(root))).toBe("mizzenmast");
+  });
+});
+
+describe("the first thing drawn along a ray", () => {
+  it("passes over what is hidden, itself or with what it hangs from: the ensign staff unshipped at sea is not there", () => {
+    const at = (x: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial()); m.position.x = x; return m; };
+    const root = new THREE.Group(), gone = new THREE.Group(), staff = at(5), mast = at(10), lantern = at(15);
+    gone.add(mast); root.add(staff, gone, lantern); root.updateMatrixWorld(true);
+    const hits = () => new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(1, 0, 0)).intersectObject(root, true);
+    expect(firstShown(hits())?.object).toBe(staff);
+    staff.visible = false; gone.visible = false;
+    expect(firstShown(hits())?.object).toBe(lantern);
+    lantern.visible = false;
+    expect(firstShown(hits())).toBeUndefined();
   });
 });

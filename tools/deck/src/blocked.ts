@@ -33,6 +33,8 @@ function shown(o: THREE.Object3D | null): boolean {
   for (let x = o; x; x = x.parent) if (!x.visible) return false;
   return true;
 }
+/** The nearest of a ray's hits that is drawn: three.js's rays strike hidden things as well. */
+export const firstShown = <H extends { object: THREE.Object3D }>(hits: readonly H[]): H | undefined => hits.find((h) => shown(h.object));
 
 const ray = new WeakMap<Blockers, THREE.Raycaster>();
 
@@ -46,7 +48,7 @@ function blockerOn(b: Blockers, eye: THREE.Vector3, to: THREE.Vector3): string |
   r.set(eye, dir.normalize());
   r.near = 0;
   r.far = far;
-  const hit = r.intersectObjects(b.meshes, false).find((h) => shown(h.object));
+  const hit = firstShown(r.intersectObjects(b.meshes, false));
   if (!hit) return null;
   const part = hit.object.userData[KEY] as PartName;
   return typeof part === "string" ? part : part(b.root.worldToLocal(hit.point.clone()));

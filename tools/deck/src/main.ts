@@ -34,7 +34,7 @@ import type { LandSheet } from "../../../src/present/land.ts";
 import { LandView } from "./land3d.ts";
 import { ChartPage } from "./chart-view.ts";
 import { STATIONS, goWords, nextStation, shroudsStep, stationAt, stationForKey, weatherSide } from "./stations.ts";
-import { blockersOf, hiddenBehind, inTheWay, type Blockers } from "./blocked.ts";
+import { blockersOf, firstShown, hiddenBehind, inTheWay, type Blockers } from "./blocked.ts";
 import { fadeStep, seeThroughHole, wantsFade, REST_S, type Hole } from "./sail-fade.ts";
 import { buildCrew, type Crew } from "./figures.ts";
 import { Folk, Wardrobe } from "./fine/folk.ts";
@@ -1917,12 +1917,12 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   firePuff: (dx: number, dy: number, age = 0) => { const f = feed.latest(); if (f) puffs.fire({ dx: dx + run.east, dy: dy + run.north, z: 3 }, f.t - age); },
   /** How many points each wake has, ours first. */
   wakes: () => ({ own: ownWake?.track.points.length ?? 0, ...Object.fromEntries([...wakes].map(([id, w]) => [id, w.track.points.length])) }),
-  /** What of her own ship is at a point of the picture: the point in her body axes (x forward, y starboard, z up) and the colour of its stuff. */
+  /** What of her own ship is drawn at a point of the picture: the point in her body axes (x forward, y starboard, z up) and the colour of its stuff. */
   hitAt: (px: number, py: number) => {
     if (!own) return null;
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2((px / window.innerWidth) * 2 - 1, 1 - (py / window.innerHeight) * 2), camera);
-    const hit = ray.intersectObject(own.root, true)[0];
+    const hit = firstShown(ray.intersectObject(own.root, true));
     if (!hit) return null;
     const p = own.root.worldToLocal(hit.point.clone());
     const m = (hit.object as THREE.Mesh).material as THREE.MeshLambertMaterial;
