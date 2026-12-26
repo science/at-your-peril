@@ -56,7 +56,7 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
 import { captainDown, holdLieutenant, RUNNER_S } from "../orders/wounded.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
-import { levelAim, noteCaptain, orderedPlace, stepForNext } from "../orders/level-orders.ts";
+import { levelAim, makingFor, noteCaptain, orderedPlace, stepForNext } from "../orders/level-orders.ts";
 import { orderBookOf, type Told } from "../orders/order-book.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
@@ -2039,7 +2039,7 @@ function waitFor(s: Session, w: Extract<Intent, { kind: "wait-for" }>, again = f
   if (!world.officers.inquiry || world.officers.inquiry.kind === "call-offered" || !questionCannotWait(world.officers.inquiry.kind)) closeInquiry(world);
   const m = v.crew.manoeuvre;
   // On her way to the cove, where the light is to be seen, she goes on to it and waits there (a playtest, 2026-12-26: hove to two miles and a half off, she drifted out to five).
-  const to = w.what === "light" && !w.here && v.order?.status === "active" && v.order.spec.kind === "make-for" ? orderedPlace(world, v.order.spec.target) : null;
+  const spec = v.order?.spec, to = w.what === "light" && !w.here && makingFor(world) && spec?.kind === "make-for" ? orderedPlace(world, spec.target) : null;
   // Hove to off the place already, she is the master's to keep there (keep-off.ts): an order to heave to would leave her to the stream.
   if (!to && m?.kind !== "heave-to" && !world.keepOff && !v.crew.moored && !v.ship.aground) out.push(spoken("master", issueAndAcknowledge(world, [{ kind: "heave-to" }])));
   // The hour come round while a question stood: the wait is over, not a day longer.
