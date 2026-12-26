@@ -37,7 +37,7 @@ function aimWords(r: Run): string {
   if (r.stage === "break") return r.left ? "" : "Lie here and look at the seas. When the last big one of a set has gone by, go in behind it.";
   if (r.stage === "in") return bowToSea(r.boat) ? "Back her in. Pull to meet each big sea, bow square to it." : "Stern square to every sea. Back your oars before a big one reaches you, and pull in when it has gone under.";
   if (r.stage === "ashore") return r.bag === "adrift" ? "" : nextOver(r) ? "Put them over one at a time, in between the seas. Keep her end on." : bowToSea(r.boat) ? "Shove off, when the water is quiet." : "Turn her bow to seaward (hold A or D), and shove off.";
-  if (r.stage === "out") return "Bow square to them, and pull. Save the men's breath for the break.";
+  if (r.stage === "out") return r.outer > 40 && r.boat.x < r.outer * 0.7 ? "Bow square to them. Lie inside the break while a set spends itself, and get the men's breath back." : "Bow square to them, and through it: pull hard.";
   return "";
 }
 function keysNow(r: Run): string[] {

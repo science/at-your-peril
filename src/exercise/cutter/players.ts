@@ -25,7 +25,7 @@ const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 /** An officer for one run: called every step with the run, he gives back the helm and the orders. */
 export function officer(kind: Officer, seed: number): (r: Run) => Input {
   const w = WAYS[kind], rng = new Rng(seed * 7919 + 13);
-  let think = 0, helm = 0, wrong = 0, heavies = 0, lastHeavy = -99, countedTo = -1, go = false, since = 0, said: Stroke | null = null;
+  let think = 0, helm = 0, wrong = 0, heavies = 0, lastHeavy = -99, countedTo = -1, go = false, since = 0, left = 0, said: Stroke | null = null;
   return (r) => {
     // He makes up his mind afresh so many times a second, and is a little wrong each time in the same direction for a while.
     for (const c of r.seas.crests) if (c.n > countedTo && c.x < r.outer + 12) { countedTo = c.n; if (c.heavy) { heavies++; lastHeavy = r.t; } }
@@ -89,7 +89,11 @@ export function officer(kind: Officer, seed: number): (r: Run) => Input {
     }
     if (r.stage === "out") {
       steer(Math.PI + (next && next.in < 4 ? slant : b.y * 0.012));
-      pull(kind === "careless" || kind === "hasty" ? "pull hard" : next && next.in < 6 && next.in > 1.2 && next.c.height > 0.8 && next.c.x > r.outer - 8 && b.x > r.outer - 30 && b.x < r.outer - 12 ? "oars" : b.breath > 0.25 ? "pull hard" : "give way");
+      if (left === 0) left = r.t;
+      // Inside of the place where they fall there is only the white water of them: there he waits for the smooth, and goes through it hard.
+      const inside = b.x > r.outer * 0.5 && b.x < r.outer * 0.68, set = r.seas.crests.some((c) => c.heavy && c.x > b.x + 4 && c.x < b.x + 125);
+      if (w.waits && inside && set && r.outer > 40 && r.t - left < 95) pull(b.x > r.outer * 0.62 || b.vx > 0.7 ? "oars" : "give way");
+      else pull(!w.waits ? "pull hard" : b.breath > 0.2 ? "pull hard" : "give way");
     }
     return { helm, orders };
   };

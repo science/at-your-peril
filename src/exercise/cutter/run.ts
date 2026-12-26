@@ -59,13 +59,13 @@ const PASSENGERS: readonly { id: PassengerId; name: string }[] = [
 
 export function startRun(sea: SeaName, seed: number): Run {
   const state = SEA_STATES[sea], rng = new Rng(seed), seas = startSeas(drawSeas(rng, state, 130));
-  const side = rng.next() < 0.5 ? -1 : 1, first = rng.range(26, 34), second = first + rng.range(30, 40);
-  const boat = launch(228, 0, 0);
-  boat.y = side * rng.range(16, 24);
+  const side = rng.next() < 0.5 ? -1 : 1, first = rng.range(17, 23), second = first + rng.range(23, 30);
+  const outer = breakLine(state.set * 1.05), boat = launch(outer + 128, 0, 0);
+  boat.y = side * rng.range(14, 20);
   boat.vx = -1.3; boat.stroke = boat.ordered = "give way";
   const r: Run = {
-    seed, sea: state, t: 0, seas, boat, stage: "lights", rng, outer: breakLine(state.set * 1.05), inner: breakLine(state.lull),
-    patrol: { from: 8, until: second + 22, looks: [{ at: first, for: rng.range(7, 9) }, { at: second, for: rng.range(7, 10) }], back: second + 22 + rng.range(275, 310) },
+    seed, sea: state, t: 0, seas, boat, stage: "lights", rng, outer, inner: breakLine(state.lull),
+    patrol: { from: 6, until: second + 22, looks: [{ at: first, for: rng.range(7, 9) }, { at: second, for: rng.range(7, 10) }], back: second + 22 + rng.range(275, 310) },
     noticed: 0, seen: null, nextShot: 0, helpers: false, hailed: null,
     passengers: PASSENGERS.map((p) => ({ ...p, ashore: false, knocked: false })), going: null,
     bag: "aboard", adrift: 0, fetching: null, soaked: false, grounded: null, shoving: 0, left: false,
@@ -169,7 +169,8 @@ export function stepRun(r: Run, input: Input, dt = STEP): void {
   const b = r.boat;
   stepSeas(r.seas, dt);
   const hands = r.stage === "ashore" || r.shoving > 0;
-  if (r.shoving > 0) r.shoving -= dt;
+  // They run her out till she floats, and tumble in over the sides.
+  if (r.shoving > 0) r.shoving = b.aground ? Math.max(1.5, r.shoving - dt) : r.shoving - dt;
   const line = r.kedge ? hauls(r, dt) : undefined;
   stepBoat(b, r.seas, { helm: input.helm, along: r.sea.along, ...(hands ? { hands } : {}), ...(r.shoving > 0 ? { shove: 0.75 } : {}), ...(line ? { line } : {}) }, dt);
   r.worst.slew = Math.max(r.worst.slew, r.stage === "in" || r.stage === "out" ? offSquare(b) : 0);
@@ -290,7 +291,7 @@ function theStages(r: Run): void {
     // Brand reads the lights for him till he has the way of it.
     const wide = Math.abs(b.y) > 9, s = b.y > 0 ? "starboard" : "larboard";
     if (wide) once(r, `line${s}`, "Brand", `We're to ${s} of the line, sir: they're open. Steer for the lower light till they close.`);
-    if (Math.abs(b.y) < 3 && b.x < 205) once(r, "one", "Brand", "In one, sir. The tide's setting us to starboard: keep her head a little to larboard of them.");
+    if (Math.abs(b.y) < 3) once(r, "one", "Brand", "In one, sir. The tide's setting us to starboard: keep her head a little to larboard of them.");
   }
   if (r.stage === "lights" && b.x < r.outer + 42) {
     r.stage = "break";
@@ -300,6 +301,7 @@ function theStages(r: Run): void {
   if (r.stage === "break" && !r.left && b.x < r.outer + 10 && (b.stroke === "oars" || b.stroke === "back") && !bowToSea(b)) once(r, `down${Math.floor(r.t / 25)}`, "Brand", "They're setting us down into the break, sir. Shall we back her off a little?");
   if (r.stage === "break" && b.x < r.outer - 2) { r.stage = "in"; once(r, "in", "Brand", bowToSea(b) ? "We're in it, sir. Back her down, and pull up to the big ones." : "We're in it, sir. Keep her stern square to them."); }
   if (r.stage === "in" && b.x > r.outer + 12 && r.grounded === null) r.stage = "break";
+  if (r.stage === "out" && r.outer > 40 && b.x > r.outer * 0.42 && r.seas.crests.some((c) => c.heavy && !c.broken && c.x > b.x && c.x < b.x + 110)) once(r, "smooth", "Brand", "There's a set coming, sir. If we lie here inside of it, it spends itself before it comes to us. Then pull, in the smooth.");
   if (r.hailed !== null && !r.helpers && r.t - r.hailed > 4) { r.helpers = true; say(r, "a voice ashore", "Et Saint-Cast! Venez, venez!"); say(r, "the count", "They are ours. They will come into the water to take her."); }
   if ((r.stage === "in" || r.stage === "break") && b.aground && Math.hypot(b.vx, b.vy) < 1.1) {
     r.stage = "ashore"; r.grounded = r.t; order(b, "oars");
@@ -353,7 +355,7 @@ function theEnd(r: Run): void {
     if (r.bag !== "ashore") r.bag = deep > 0.1 || r.rng.chance(0.5, "the bag lost") ? "lost" : "ashore";
     r.stage = "done"; return;
   }
-  if (r.stage === "out" && b.x > r.outer + 28) { r.finish = "off"; r.stage = "done"; say(r, "Brand", "That's the last of it, sir. We're outside."); return; }
+  if (r.stage === "out" && b.x > r.outer + 14) { r.finish = "off"; r.stage = "done"; say(r, "Brand", "That's the last of it, sir. We're outside."); return; }
   if (!r.left && b.x > 285) { r.finish = "gave up"; r.stage = "done"; return; }
   if (r.t > 600) { r.finish = r.left ? "off" : "gave up"; r.stage = "done"; }
 }

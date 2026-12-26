@@ -154,6 +154,10 @@ export function makeView(canvas: HTMLCanvasElement): View {
   const DROPS = 260, drop = new Float32Array(DROPS * 3).fill(-99), fly = Array.from({ length: DROPS }, () => new THREE.Vector3()), sprayed = new THREE.BufferGeometry(); sprayed.setAttribute("position", new THREE.BufferAttribute(drop, 3));
   const spray = new THREE.Points(sprayed, new THREE.PointsMaterial({ color: 0xb9c9d0, size: 0.05, map: dot(), transparent: true, opacity: 0.6, depthWrite: false })); spray.frustumCulled = false; scene.add(spray);
 
+  // The kedge's line, from the end of her that faces the sea, sagging into the water when it is slack.
+  const ROPE = 24, warp = new Float32Array(ROPE * 3), warped = new THREE.BufferGeometry(); warped.setAttribute("position", new THREE.BufferAttribute(warp, 3));
+  const line = new THREE.Line(warped, new THREE.LineBasicMaterial({ color: 0xa8a08c })); line.frustumCulled = false; line.visible = false; scene.add(line);
+
   let phase = 0, caught = false, lead = 0, lastWater = 0, nextDrop = 0;
   const hand = new THREE.Vector3(), eye = new THREE.Vector3(), quat = new THREE.Quaternion();
   const resize = (): void => { const w = window.innerWidth, h = window.innerHeight; renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
@@ -206,6 +210,14 @@ export function makeView(canvas: HTMLCanvasElement): View {
       });
       friends.forEach((m, i) => { m.root.visible = r.helpers && (r.stage !== "out" || b.x < 40); const z = Math.min(12, b.x - 5), x = r.stage === "ashore" ? b.y + (i ? 1.7 : -1.7) : i * 3 - 1.5; m.root.position.set(x, -Math.max(0, depthOff(z)), z); m.root.rotation.y = Math.PI; m.reach(new THREE.Vector3(0, 0.6, 0.3)); });
       void shoreEnd; void nextOver;
+
+      line.visible = r.kedge !== null;
+      if (r.kedge) {
+        const k = r.kedge; hand.set(0.25, 0.68, -3.75 * k.end).applyEuler(boat.rotation).add(boat.position);
+        const d = Math.hypot(k.y - hand.x, k.x - hand.z), slack = Math.min(1, Math.max(0, k.length - d) / 3), deep = -depthOff(k.x);
+        for (let i = 0; i < ROPE; i++) { const u = i / (ROPE - 1); warp.set([hand.x + (k.y - hand.x) * u, hand.y + (deep - hand.y) * u - (0.3 + 1.8 * slack) * Math.sin(Math.PI * u), hand.z + (k.x - hand.z) * u], i * 3); }
+        (warped.attributes["position"] as THREE.BufferAttribute).needsUpdate = true;
+      }
 
       const l = lantern(r);
       path.visible = l !== null;

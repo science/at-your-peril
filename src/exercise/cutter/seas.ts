@@ -35,17 +35,17 @@ export interface Drawn { at: number; height: number; angle: number; heavy: boole
 export interface Crest { n: number; /** Off the beach, on the line y = 0. */ x: number; height: number; speed: number; angle: number; heavy: boolean; broken: boolean; /** How high it stood when it broke. */ brokeAt: number }
 export interface Seas { t: number; coming: readonly Drawn[]; next: number; crests: Crest[] }
 
-/** So many seas, set and lull by turns. ESTIMATE: three to five in a set, six to nine small ones between, and one time in six a big one alone in the lull. */
+/** So many seas, set and lull by turns. ESTIMATE: three to five in a set, three to five small ones between, and one time in six a big one alone in the lull. */
 export function drawSeas(rng: Rng, state: SeaState, count: number): Drawn[] {
   const out: Drawn[] = [];
-  let at = -10 - rng.range(0, 6) * state.period, heavy = rng.next() < 0.4, left = heavy ? 2 + Math.floor(rng.range(0, 3)) : 3 + Math.floor(rng.range(0, 6)), alone = -1;
+  let at = -10 - rng.range(0, 6) * state.period, heavy = rng.next() < 0.4, left = heavy ? 2 + Math.floor(rng.range(0, 3)) : 2 + Math.floor(rng.range(0, 3)), alone = -1;
   while (out.length < count) {
     const big = heavy || left === alone;
     out.push({ at, height: big ? state.set * rng.range(0.85, 1.12) : state.lull * rng.range(0.6, 1.15), angle: rng.range(-0.16, 0.16), heavy: big });
     at += state.period * rng.range(0.88, 1.14);
     if (--left > 0) continue;
     heavy = !heavy;
-    left = heavy ? 3 + Math.floor(rng.range(0, 3)) : 6 + Math.floor(rng.range(0, 4));
+    left = heavy ? 3 + Math.floor(rng.range(0, 3)) : 3 + Math.floor(rng.range(0, 3));
     alone = !heavy && rng.next() < 1 / 6 ? 2 + Math.floor(rng.range(0, 2)) : -1;
   }
   return out;

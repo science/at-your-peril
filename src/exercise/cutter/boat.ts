@@ -123,7 +123,7 @@ export function stepBoat(b: Boat, seas: Seas, d: Drive, dt: number): void {
   const under = depthOff(b.x) + mid.s.up - CUTTER_BOAT.draught - 0.0003 * b.water;
   b.aground = under < 0;
   if (b.aground || d.hands) {
-    const hold = (b.aground ? (d.shove ? 0.4 : 3) : 0) + (d.hands ? 1.3 : 0), sp = Math.hypot(ahead, right) || 1, stop = Math.min(hold, sp / dt);
+    const hold = (b.aground ? (d.shove ? 0.4 : 3) : 0) + (d.hands && !d.shove ? 1.3 : 0), sp = Math.hypot(ahead, right) || 1, stop = Math.min(hold, sp / dt);
     aAhead -= (stop * ahead) / sp; aRight -= (stop * right) / sp;
     twist = twist * (b.aground ? 0.5 : 0.75) - b.turning * (b.aground ? 2.5 : 1.5) + (d.hands ? 0.75 * helm : 0);
   }

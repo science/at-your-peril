@@ -61,6 +61,17 @@ describe("the cutter under oars", () => {
   });
 });
 
+describe("shoved off", () => {
+  it("goes when the men shove, from sand that just holds her, though they have their hands on her", () => {
+    const b = launch(13.5, 0, Math.PI), s = flat();
+    stepBoat(b, s, { helm: 0, along: 0 }, DT);
+    expect(b.aground).toBe(true);
+    order(b, "pull hard");
+    for (let t = 0; t < 8; t += DT) stepBoat(b, s, { helm: 0, along: 0, hands: true, shove: 0.75 }, DT);
+    expect(b.x).toBeGreaterThan(16);
+  });
+});
+
 describe("a sea coming up astern (The Lifeboat, 1855: 'running from a sea instead of awaiting it')", () => {
   const off = 8 * Math.PI / 180;
   it("carries her with it if she runs, and passes under her if she backs her oars to it", () => {
