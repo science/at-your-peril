@@ -32,6 +32,7 @@ Each piece by itself:
 - The cutter in the surf: `npm run cutter`, then http://localhost:5190/
 - The officers' council: `npm start the-week -- --seed 1`, then `council`
 - The patrol lugger: `npm start landing-patrol -- --seed 43`
+- Called on deck, a meeting at sea in the week: `npm start called-on-deck -- --seed 47`
 - The false lights: `npm start false-lights -- --seed 88`, then http://localhost:5174/deck/
 
 ## For the interview
@@ -179,3 +180,14 @@ By its maker's account the first half is now a game: choosing the berth, watchin
 4. **In mission 2 itself, should the boat look for the ship where she left her,** and not know by magic where she has gone? Recommended: yes, with lights to call her.
 5. **When the lugger hails, do you give the French words yourself, and have them decide it?** Recommended: yes, after 1 and 2.
 6. **Should the lugger join mission 2 now?** Recommended: no, not before you have played one night of it.
+
+### Called on deck (`npm start called-on-deck -- --seed 47`, by name only)
+
+A newcomer was told in one sentence of the week that three French vessels had come out to look at the sloop, and was angry not to have been called. This is that morning: a gun-brig, a lugger and a chasse-marée, a mile and a half off, and two officers who differ about them. It is fun when they follow or
+fight. On more than half the days their captain is a careful man and goes home, and then the day is thin unless you follow him in under his guns. No plan was best every day of 16, and doing nothing never was. In all those days the sloop never lost a spar: what she loses is men. The paper is `docs/design/called-on-deck.md`.
+
+1. **Should the week have it?** Recommended: yes, once, on the morning when vessels come out, with what it cost and gained counted in the week.
+2. **Should the week choose a bold French captain more often than chance?** Recommended: not by changing him. Call the captain on deck only when they follow or fight, and tell the other days in a sentence, as now.
+3. **May men hurt, and men gone in prizes, make the boat's crew weaker on the night of the sixth?** Recommended: yes. It is what makes leaving them alone a real choice.
+4. **Should an officer propose the French colours?** They come out best on the average, and nobody mentions them. Recommended: leave it for you to find.
+5. **Shall I mend the first lieutenant's reports of the gun ports for every level?** Under all sail in a fresh breeze he says each minute that they are under water, and then that the guns are run out. Recommended: yes, as a piece by itself.

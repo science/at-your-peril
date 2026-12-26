@@ -35,6 +35,16 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
   the papers say "you" of the captain (`toCaptain`, `company.ts`), and only a regard of 4 "would follow you anywhere".
 - **A second night at the cove** is known for one (`CoveNight.again`; every pickup is): the pilot does not tell his chart over, nor does the master say that she lost Jersey.
 
+- **Built 2026-12-26 (called on deck, a prototype; `called-on-deck.md`):** the level `called-on-deck`, started by name; not in the menu, not in the career. Three French vessels come out from Binic to look at the sloop on a day of
+  mission 2's week. Everything is behind `World.sortie`, which only `src/cli/called-on-deck-level.ts` sets: without it nothing is changed (golden check).
+  **The French.** `src/orders/sortie.ts`: one mind for the three (`stepSortieMinds`, every 10 s), not a commander of `commander.ts`; the brig and the lugger are given `createCaptain` only while they fight, and it is taken from them after. `canCut` and `cutFromAll` say
+  whether a vessel can be cut off before she is under a battery, from the sail tables (`sailingTime`); the French leader and our officers read the same reckoning. `beaches`: beaten near a shore, she runs aground and does not strike (`strikesWhy` in `strike.ts` leaves her out).
+  **Our side.** `sortie-watch.ts`: the counsel, what they are seen to be about, the end (`sortieOutcome`). `sortie-pilot.ts`: the pilot turns her from a chase for shoal water and goes after them again; elsewhere a chase looks at no ground. `sortie-aims.ts`: the aim. Every line is one
+  event, `SeaMeeting`, its words and the closing report in `src/present/sortie-words.ts`.
+  **It uses the convoy** (`World.convoy`, `stranger: true`) for striking, possession and prizes. In `convoy.ts` a sortie's brig makes the private signal, and its merchant is never sent running by the convoy's own rules.
+  **Measured** by `npx tsx scripts/called-on-deck.ts [plan...] [--seeds 1-16] [-v]`, 5 to 15 seconds a day.
+  **Found, not mended:** under all sail in a fresh breeze the first lieutenant says each minute that the lee ports are under and then that the guns are run out, in any level. "The lugger" is asked about when a chasse-marée is by.
+  Tests: `test/orders/sortie.test.ts`, `test/cli/called-on-deck-demo.test.ts`.
 - **Built 2026-12-26 (the false lights, a prototype; `the-false-lights.md`, T240):** the level `false-lights`, started by name; not in the menu, not in the career. Everything
   is behind `World.nightFleet`, which only `src/cli/false-lights-level.ts` sets: without it nothing is changed (golden check).
   **The fleet.** `src/orders/night-fleet.ts`: a commander of kind `night-ship` (`commandNightShip`), his belief of where his admiral is (`flag`), what he makes of a signal (`judge`, `ended`), and the signals themselves
