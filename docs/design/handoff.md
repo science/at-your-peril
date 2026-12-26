@@ -27,7 +27,9 @@ what play found: `the-pilots-channel.md`, "As built".
   `barWater(world)` is the hours the bar has water for her. `knownGround` keeps the chart's warnings quiet over ground that the pilot knows.
 - **The aims by stages:** `src/orders/channel-aims.ts`.
 - **At anchor with the sweeps manned, "steer north by west" turns her head** (`turnsAtAnchor`, `src/orders/sweeps.ts`), in every level.
-- **Found and not mended:** seed 5 is put on the bar's east side by a scripted captain who does as he is told.
+- **Come to the entry from the westward.** On seed 5 the wind hauled ahead as she came to it already down-tide of the line, and she could not point high enough to win back. The written orders now say so.
+- **Found and not mended: `raid-night` once came out differently** in the golden check (ended at 40600.5 s and not 40529.5), on this branch, with eight jobs running. Twenty-nine other runs of the same code agree
+  with `main`, and so do thirty of `main`'s, alone, after another level and under the same load. The cause is not known; the printed lines of the odd run were not kept. If it comes again, run it with `-v`.
 
 ### Mission 2 played with fresh eyes, and mended (2026-12-26)
 

@@ -118,12 +118,16 @@ Each is built test-first, and landed when green.
 **PC1 and PC2 (2026-12-26).** `npm start pilots-channel`. The ground is `src/coast/pilots-bay.ts`, the level `src/cli/pilots-level.ts`, the pilot's matters in the
 channel `src/orders/channel.ts` and the aims `src/orders/channel-aims.ts`. The acceptance test is `test/cli/pilots-demo.test.ts`: the whole evening by typed orders.
 
-A scripted captain, who steers by how far the marks are open and does what the master and the pilot tell him, played nine nights (seeds 1 to 9) each way:
+A scripted captain, who steers by how far the marks are open and does what the master and the pilot tell him, played twelve nights (seeds 1 to 12) each way, coming to the entry
+from the westward:
 
-- **Going in:** eight of nine were in the pool by 16:38, never more than 55 metres off the line. Seed 5 was put on the east side of the bar. Why is not yet known.
-- **Going out by the sweeps alone:** all eight were clear at about seven, three quarters of an hour before the bar shuts.
-- **Going out with the topsails set as soon as she had way:** seven of the eight were clear at about twenty to seven. One was set down on the east bank. So sail is twenty minutes
-  quicker and has less room for a mistake.
+- **Going in:** all twelve were in the pool by 16:38, never more than 26 metres off the line.
+- **Going out by the sweeps alone:** eleven of the twelve were clear, most at about seven, three quarters of an hour before the bar shuts. Seed 5 went on the sand.
+- **Going out with the topsails set as soon as she had way:** eight of the twelve were clear, at about twenty to seven. Four were set down on the east bank. So sail is twenty minutes
+  quicker and a good deal more dangerous.
+
+**Come to the entry from the westward.** Steering straight for it, three of the first nine nights came to it already down-tide of the line. Two won back by taking the master's offer of the nearest course
+she could lie. On the third (seed 5) the wind had hauled ahead, and she went on the east side of the bar. The written orders now say to come from the westward.
 
 What play changed:
 
@@ -140,5 +144,4 @@ PC1 to PC4 make a game that can be played in the terminal. PC5 is what makes it 
 
 - **The sands, the channel and the tide's streams in it** are invented for this place. Channels of this kind are on that coast: the bay of Saint-Brieuc dries for miles. The width and the slopes are ESTIMATES.
 - **Whether a brig-sloop could be turned by her sweeps in such a pool** with nine knots of wind blowing. In the game it takes about ten minutes, against three in a calm.
-- **Why seed 5 touches the bar** with a captain who does as he is told: gusts, his script, or too little warning.
 - **How well a sextant serves in the last of the light.** Its mirrors lose some of it. The rule in the game will be that a mark must be plainly seen, not only made out.
