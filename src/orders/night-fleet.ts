@@ -46,6 +46,10 @@ export interface NightFleet {
   rockets: number;
   casks: Cask[];
   casksLeft: number;
+  /** The captain's order to lie between a ship named, or as many as may be, and their admiral: the course the master last steered for it, and whether he has said she is there. */
+  between?: { target?: string; heading?: number; sail?: string; there?: true; next: number; spot?: Pt & { t: number } };
+  /** The last blue light burnt for a stranger close aboard: where the stranger was, and when. */
+  alarm?: Pt & { t: number; by: string };
   /** The game time the moon rises, which ends it. */
   moonrise: number;
   watch: NightWatch;
@@ -82,6 +86,8 @@ export interface NightShip {
   lied: (Pt & { t: number })[];
   /** Whom she follows, having lost her faith in signals or her admiral. */
   follow?: string;
+  /** She has seen us, close aboard with no light, and burnt a blue light. */
+  alarmed?: number;
   nextLook: number;
   nextRound: number;
   steering?: number;
@@ -104,6 +110,8 @@ export const FIRST_GUN = 10, GUN_EVERY = 8;
 export const SIGNAL_ENDS = 30;
 /** Within this of the maker (m), the flash shows what ship made it. ESTIMATE. */
 const SEES_MAKER = 4 * CABLE;
+/** A ship with no light passing within this (m) may be seen and wondered at. ESTIMATE. */
+const SEES_STRANGER = 2.2 * CABLE;
 /** She allows a signal this far (deg) off where she thinks the admiral, besides what she may be out in his place. */
 export const ALLOWS = 18;
 /** He signals the fleet's course this way: four points. */
@@ -335,6 +343,21 @@ export function clearOf(world: World, v: Vessel, heading: number, room = 2.5 * C
   return null;
 }
 
+/**
+ * A ship with no light, close aboard: her people look twice, and burn a blue light to say so. It shows the corvette the
+ * place. One with a light at her stern is one of the fleet to them.
+ */
+function strangerNear(world: World, v: Vessel, c: NightShip): void {
+  const us = ours(world), d = rangeTo(v.ship, us.ship);
+  if (c.alarmed !== undefined || showsLights(us) || d > SEES_STRANGER) return;
+  if (rngOf(world, v).next() >= 0.8 * seeing(world, v, "deck", vesselTarget(us)).hull) return;
+  c.alarmed = world.t;
+  c.lied.push({ x: us.ship.x, y: us.ship.y, t: world.t });
+  const n = world.nightFleet!;
+  n.alarm = { x: us.ship.x, y: us.ship.y, t: world.t, by: v.id };
+  (n.watch.shown ??= []).push({ t: world.t, id: v.id, why: "alarm" });
+}
+
 /** Her captain's work at each look, before she is stepped. */
 export function commandNightShip(world: World, v: Vessel): void {
   const n = world.nightFleet, c = nightShipOf(v)!;
@@ -347,6 +370,7 @@ export function commandNightShip(world: World, v: Vessel): void {
   if (world.t + 1e-9 < c.nextLook) return;
   c.nextLook = world.t + LOOK_S;
   if (c.role === "admiral") { admiral(world, v, c); return; }
+  strangerNear(world, v, c);
   lookForFlag(world, v, c);
   if (c.act && world.t >= c.act.at) obey(world, v, c);
   if (c.doubt && world.t - c.doubt.t > DOUBT_S) delete c.doubt;

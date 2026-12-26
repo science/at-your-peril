@@ -684,6 +684,9 @@ const NIGHT_CASK = /^(?:put|drop|heave|throw|set|send|leave|let go|launch|pitch)
 const NIGHT_SLATE = /^(?:(?:read|show|give)(?: me)? (?:the |your )?slate|(?:the )?slate|what does (?:the |your )?slate say|what(?:'s| is) on (?:the |your )?slate|what do (?:their|his|french) (?:night )?signals mean|what have we (?:learned|learnt) of (?:their|his) signals|let me see (?:the |your )?slate)$/;
 const NIGHT_WHO = /^(?:who|which(?: of them)?) (?:would|will|might) (?:take us for|believe we are|believe us|think us|believe we're)(?: (?:the |their )?admiral)?$|^who would believe us$|^where (?:should|must|ought) we (?:be|lie|go)(?: to)?(?: to)? (?:deceive|fool|mislead) them$|^where would they believe us$/;
 
+const NIGHT_BETWEEN = /^(?:(?:put|get|work|keep|take|bring|place|lay) (?:us|her|ship|yourself)|get in|get|work in|go|stand in|steer)(?: in)? between (?:the )?(.+?) and (?:the |their |his |her )?(?:admiral|flagship)$/;
+const NIGHT_THEM = /^(?:them|as many (?:of them )?as (?:you|we) can|rest|others|most of them|rear|rearmost|fleet|french)$/;
+
 function meantBy(words: string): "hold" | "starboard" | "larboard" | "bring-to" | null {
   if (/^(?:(?:turn|alter|alter course|go|bear away|4 points|4 points together|turn together|come) )*(?:to )?starboard(?: together)?$/.test(words)) return "starboard";
   if (/^(?:(?:turn|alter|alter course|go|bear away|4 points|4 points together|turn together|come) )*(?:to )?(?:larboard|port)(?: together)?$/.test(words)) return "larboard";
@@ -691,7 +694,13 @@ function meantBy(words: string): "hold" | "starboard" | "larboard" | "bring-to" 
   return /^(?:to )?(?:bring to|bringing to|heave to|lie to|stop|lie by)$/.test(words) ? "bring-to" : null;
 }
 
-function readNightSignal(said: string): DeckIntent | null {
+function readNightSignal(said: string, ctx: ParseContext): DeckIntent | null {
+  const between = NIGHT_BETWEEN.exec(said);
+  if (between) {
+    if (NIGHT_THEM.test(between[1]!)) return { kind: "night-signal", what: "between" };
+    const target = readTarget(between[1]!, ctx);
+    return target ? { kind: "night-signal", what: "between", ...(target === "her" ? {} : { target }) } : null;
+  }
   const count = (w: string | undefined) => (w === undefined ? undefined : /^\d$/.test(w) ? Number(w) : 1);
   const rocket = NIGHT_ROCKET.exec(said), lanterns = rocket ? null : NIGHT_LANTERNS.exec(said), called = rocket ?? lanterns;
   if (called) { const guns = count(called[1]); return { kind: "night-signal", what: "make", call: rocket ? "rocket" : "lanterns", ...(guns ? { guns } : {}) }; }
@@ -1646,7 +1655,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (lead) return lead;
   const departure = readDeparture(said, ctx);
   if (departure) return departure;
-  const night = readNightSignal(said);
+  const night = readNightSignal(said, ctx);
   if (night) return night;
   const shown = readShowLight(said);
   if (shown) return shown;

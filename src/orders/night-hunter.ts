@@ -24,6 +24,7 @@ import { along, allows, clearOf, flagship, followers, meaningOf, nightShipOf, sa
 import { issueOrder } from "./orders.ts";
 import { speaker } from "./disguise.ts";
 import { beatToQuarters } from "./quarters.ts";
+import { ceaseFiring } from "./firing.ts";
 import { ours, rngOf, type Vessel, type World } from "./world.ts";
 
 export type HunterPhase = "enforcing" | "speaking" | "hunting" | "searching" | "chasing" | "hailing" | "fighting";
@@ -37,6 +38,12 @@ export interface NightHunter {
   /** Where the last false signal was made, as she reckons it, and when; and how many there have been. */
   mark?: Pt & { t: number };
   falses: number;
+  /** When the admiral last signalled, to her. */
+  signalled?: number;
+  /** A light she thinks is going wrong, and since when. */
+  eyes?: { id: string; t: number };
+  /** The last blue light she went to. */
+  alarm?: number;
   points?: Pt[];
   /** The ship she is going to speak, or the cask she is after. */
   after?: string;
@@ -57,6 +64,13 @@ export interface NightHunter {
 }
 
 const LOOK_S = 10;
+/**
+ * The chance at each look that her people make out a dark brig, for each part of the clearness they see her with: at three
+ * cables about once in half a minute, at four and a half once in two or three, at five and a half once in five; and, once they have her, twice as good. ESTIMATES.
+ */
+const FINDS = 2.2, HOLDS = 5;
+/** She fights so long (s) and no longer where it takes her from her charge, or so long wherever it is; and leaves us alone so long after. ESTIMATES. */
+const FIGHTS = [600, 900] as const, LEAVES_US = 900;
 /** She allows him so much of the fleet's own way since he made it. ESTIMATE. */
 const HE_GOES = 0.6;
 /** She makes out a brig at four cables or so by the flash of her guns, for so long after it (s), so far off (m). ESTIMATE. */
@@ -77,7 +91,7 @@ const SUSPECT_NEAR = 0.6 * NAUTICAL_MILE, SUSPECT_FOR = 1200;
 /** After so many false signals her lights go out while she hunts. */
 export const DARK_AFTER = 3;
 /** Her enemy out of sight so long (s), she goes back to searching. */
-const LOST_S = 120;
+const LOST_S = 90;
 
 export function hunterOf(v: Vessel | undefined | null): NightHunter | null {
   const c = v?.officer;
@@ -114,7 +128,9 @@ function carry(world: World, v: Vessel, c: NightHunter, plan: string): void {
 /** What she makes of us just now: a brig's hull, or a light that goes with a hull, or a light only. */
 function makesUsOut(world: World, v: Vessel): "hull" | "light" | null {
   const me = ours(world), t = vesselTarget(me), s = (["deck", "masthead"] as const).map((p) => seeing(world, v, p, t));
-  if (s.some((x) => x.hull > 0)) return "hull";
+  const hull = Math.max(...s.map((x) => x.hull)), c = hunterOf(v)!, knows = c.phase === "chasing" || c.phase === "hailing" || c.phase === "fighting";
+  // A dark sail is found at the edge of sight by luck and by looking; found, she is easier kept.
+  if (hull > 0 && rngOf(world, v).next() < hull * (knows ? HOLDS : FINDS)) return "hull";
   const lit = world.nightFleet!.flashes.some((f) => f.by === me.id && world.t - f.t <= FLASH_LASTS);
   if (lit && rangeTo(v.ship, me.ship) < FLASH_SHOWS) return "hull";
   return s.some((x) => x.light > 0) ? "light" : null;
@@ -145,9 +161,15 @@ export function commandHunter(world: World, v: Vessel): Said[] {
   if (!n || world.forecast) return [];
   for (const f of n.flashes) if (f.t === world.t) takeFlash(world, v, c, f);
   const done = c.heard.filter((h) => world.t - h.last > SIGNAL_ENDS);
-  if (done.length) { c.heard = c.heard.filter((h) => !done.includes(h)); for (const h of done) if (knowsFalse(world, v, c, h)) falseSignal(world, v, c, h); }
+  if (done.length) { c.heard = c.heard.filter((h) => !done.includes(h)); for (const h of done) if (knowsFalse(world, v, c, h)) falseSignal(world, v, c, h); else if (h.call) c.signalled = world.t; }
   if (world.t + 1e-9 < c.nextLook) return [];
   c.nextLook = world.t + LOOK_S;
+  // A blue light from one of the fleet: a stranger there. No doubt of the place.
+  if (n.alarm && c.alarm !== n.alarm.t && world.t - n.alarm.t < 60 && rangeTo(v.ship, n.alarm) < 4 * NAUTICAL_MILE) {
+    c.alarm = n.alarm.t;
+    c.mark = { x: n.alarm.x, y: n.alarm.y, t: world.t };
+    if (c.phase !== "chasing" && c.phase !== "hailing") { delete c.points; delete c.after; delete c.cask; turnTo(world, c, "hunting"); }
+  }
   const d = rangeTo(v.ship, me.ship), sees = makesUsOut(world, v), said: Said[] = [];
   reckonFlag(world, v, c);
   // Whoever made it is going along with the fleet, or he could not make another.
@@ -159,7 +181,7 @@ export function commandHunter(world: World, v: Vessel): Said[] {
   if (sees) { c.seenAt = world.t; if (sees === "hull" || d < 0.6 * NAUTICAL_MILE) c.last = { x: me.ship.x, y: me.ship.y, heading: me.ship.heading, t: world.t }; }
   // A brig with no light, in the middle of the fleet: she knows what that is.
   const dark = !showsLights(me);
-  if (sees === "hull" && dark && c.phase !== "chasing" && c.phase !== "hailing" && !(c.satisfied && world.t < c.satisfied)) turnTo(world, c, "chasing");
+  if (sees === "hull" && dark && c.phase !== "chasing" && c.phase !== "hailing" && !(c.satisfied && world.t < c.satisfied)) { if (!c.last) c.last = { x: me.ship.x, y: me.ship.y, heading: me.ship.heading, t: world.t }; turnTo(world, c, "chasing"); }
   if (sees && !dark && !(c.satisfied && world.t < c.satisfied) && c.mark && world.t - c.mark.t < SUSPECT_FOR && rangeTo(me.ship, c.mark) < SUSPECT_NEAR + (d < 0.5 * NAUTICAL_MILE ? CABLE * 3 : 0)
     && (c.phase === "hunting" || c.phase === "searching")) turnTo(world, c, "chasing");
   switch (c.phase) {
@@ -236,8 +258,11 @@ function reckonFlag(world: World, v: Vessel, c: NightHunter): void {
 function enforce(world: World, v: Vessel, c: NightHunter): void {
   const astray = followers(world).filter((o) => rangeTo(v.ship, o.ship) < 1.5 * NAUTICAL_MILE && seeing(world, v, "deck", vesselTarget(o)).light > 0 && Math.abs(norm180(o.ship.heading - c.flag.course)) > 30 && world.t - (nightShipOf(o)!.obeyed?.t ?? -Infinity) > 120)
     .sort((a, b) => rangeTo(v.ship, a.ship) - rangeTo(v.ship, b.ship))[0];
-  // The fleet may be turning by the admiral's own signal: she waits to see how he goes himself.
-  if (astray && world.t - c.flag.seen < 600 && world.t - c.since > 60) { c.after = astray.id; turnTo(world, c, "speaking"); return; }
+  // The fleet may be turning by the admiral's own signal: she waits to see how he goes himself, and gives the slow ones time.
+  // One going wrong for a minute and more, and not only keeping clear of her neighbour.
+  if (!astray) delete c.eyes;
+  else if (c.eyes?.id !== astray.id) c.eyes = { id: astray.id, t: world.t };
+  if (astray && world.t - c.eyes!.t >= 70 && world.t - c.flag.seen < 600 && world.t - c.since > 60 && world.t - (c.signalled ?? -Infinity) > 300) { c.after = astray.id; turnTo(world, c, "speaking"); return; }
   const to = along(c.flag, c.flag.course + 180, 0.9 * NAUTICAL_MILE), off = rangeTo(v.ship, to);
   carry(world, v, c, off > 5 * CABLE ? "plain sail" : "topsails");
   steer(world, v, c, off > 2.5 * CABLE ? bearingTo(v.ship, along(to, c.flag.course, Math.min(900, off / 2))) : c.flag.course);
@@ -291,10 +316,22 @@ export function watchTheFight(world: World): void {
   world.nightFleet!.corvetteNearest = Math.min(world.nightFleet!.corvetteNearest ?? Infinity, rangeTo(v.ship, ours(world).ship));
   if (v.rulings?.beaten) return;
   if (makesUsOut(world, v)) { c.seenAt = world.t; c.last = { x: ours(world).ship.x, y: ours(world).ship.y, heading: ours(world).ship.heading, t: world.t }; }
-  if (world.t - (c.seenAt ?? 0) <= LOST_S) return;
+  const lost = world.t - (c.seenAt ?? 0) > LOST_S, fought = world.t - c.since;
+  const recalled = fought > FIGHTS[1] || (fought > FIGHTS[0] && rangeTo(v.ship, flagship(world).ship) > 1.2 * NAUTICAL_MILE);
+  if (!lost && !recalled) return;
+  ceaseFiring(world, v);
   delete v.nightHunter;
   v.officer = c;
   delete c.sail;
+  if (!lost) {
+    // Her orders are to keep the fleet together, and it is going from her.
+    c.satisfied = world.t + LEAVES_US;
+    delete c.mark;
+    c.nextLook = world.t;
+    turnTo(world, c, "enforcing");
+    (world.nightFleet!.watch.shown ??= []).push({ t: world.t, id: v.id, why: "leaves-us" });
+    return;
+  }
   c.mark = { ...(c.last ?? v.ship), t: world.t };
   c.nextLook = world.t;
   beginSearch(world, v, c);

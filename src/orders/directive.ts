@@ -216,9 +216,10 @@ export type DeckIntent =
   /**
    * The French fleet's night signals counterfeited (the-false-lights.md; the prototype level alone): a call and so many guns, or the signal
    * whose meaning is on the slate (`means`); guns added to one just made; a cask put over with a lantern; or a question,
-   * what the slate says, and who would take us for their admiral.
+   * what the slate says, and who would take us for their admiral. "between": the master to work her in between a ship named, or as
+   * many as may be, and their admiral, and keep her there.
    */
-  | { kind: "night-signal"; what: "make" | "add" | "cask" | "slate" | "who"; call?: "rocket" | "lanterns"; guns?: number; means?: "hold" | "starboard" | "larboard" | "bring-to" }
+  | { kind: "night-signal"; what: "make" | "add" | "cask" | "slate" | "who" | "between"; target?: string; call?: "rocket" | "lanterns"; guns?: number; means?: "hold" | "starboard" | "larboard" | "bring-to" }
   /**
    * Land people on a beach, or take them off it, by boat (night-and-boats.md, model 7): the boat, and the party and
    * the place as they were said (matched to the level's on deck; left out, the only one there is).

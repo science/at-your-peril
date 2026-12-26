@@ -6653,6 +6653,45 @@
       "model": []
     },
     {
+      "id": "night-between-named",
+      "section": "deck",
+      "status": "active",
+      "canonical": "put us between the hoy and their admiral",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "between",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "put us between the hoy and their admiral",
+        "get in between the hoy and the flagship"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "night-between",
+      "section": "deck",
+      "status": "active",
+      "canonical": "put us between them and their admiral",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "between"
+        }
+      },
+      "lexicon": [
+        "put us between them and their admiral",
+        "work in between the rear and their admiral"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "glass-aloft",
       "section": "deck",
       "status": "active",

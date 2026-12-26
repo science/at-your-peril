@@ -1505,8 +1505,10 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (cmd === "next") {
     const step = rest[0] === undefined ? stepForNext(world) : null;
     if (step) return [spoken("first-lieutenant", step)];
+    // Among the French fleet by night he waits for what is seen, not for a course to be steadied on or a sail set (the-false-lights.md).
+    if (rest[0] === undefined && world.nightFleet && !world.nightFleet.ended) return compress(s, NEXT_LIMIT, !!ours(world).order && !["steer", "make-sail", "full-and-by"].includes(ours(world).order!.spec.kind));
     // With a boat away on a landing, there is something to wait for, and no need to ask (T178 part 4).
-    if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || anchorInHand(world) || (world.service && !world.service.ended) || (world.nightFleet && !world.nightFleet.ended)) return compress(s, rest[0] !== undefined ? Number(rest[0]) * 60 : NEXT_LIMIT, true);
+    if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || anchorInHand(world) || (world.service && !world.service.ended)) return compress(s, rest[0] !== undefined ? Number(rest[0]) * 60 : NEXT_LIMIT, true);
     s.askedNext = true;
     // Typed again from habit, it is no answer (the rule of 2026-12-03), and he says what is (T187, 8).
     // The night's work done, there is nothing to wait for but the run out to sea (T226).

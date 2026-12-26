@@ -53,7 +53,7 @@ const FLEET: readonly { id: string; name: string; cls: ShipClass; ahead: number;
   { id: "drunkard", name: "Drunkard", cls: TWO_DECKER, ahead: -1.85, right: -0.7 },
   { id: "penny", name: "Penny", cls: APOLLO, ahead: -2.05, right: 0.1 },
   { id: "goodwife", name: "Goodwife", cls: TWO_DECKER, ahead: -2.35, right: -0.35 },
-  { id: "widow", name: "Widow", cls: TWO_DECKER, ahead: -2.65, right: 0.45 },
+  { id: "widow", name: "Widow", cls: TWO_DECKER, ahead: -2.5, right: 0.45 },
 ];
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -66,7 +66,7 @@ const at = (ahead: number, right: number): Pt => ({
 export function falseLightsLevel(seed = 1): World {
   const dice = new Rng(seedFor(new Rng(seed), "false-lights")), wind = { from: Math.round(dice.range(70, 95)), kn: Math.round(dice.range(12, 15)) };
   const lie = (cls: ShipClass) => estimateWeatherliness(cls, "topsails", wind.kn);
-  const me0 = at(-1.5, -1.75);
+  const me0 = at(-1.2, -1.05);
   const world = createWorld({
     cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: COURSE, speedKn: 5.5, wind, seed, weatherliness: lie(ALBATROSS),
     origin: ORIGIN, t: NIGHT_START, epoch: EPOCH,
@@ -109,7 +109,9 @@ export function falseLightsLevel(seed = 1): World {
   beatToQuarters(world, me);
   me.quarters!.readyAt = NIGHT_START;
   me.quarters!.reported = true;
+  me.quarters!.sailAsked = true; // no fight is meant, and the master has his orders about sail
   me.ship.roused = Object.fromEntries(sparesBelow(me.cls, me.ship, undefined).map((id) => [id, true])); // sent up at dusk
+  world.damage = "real"; // no umpires aboard: a King's ship against the enemy (real-damage.md)
   world.officers = createOfficers(world);
   world.levelOrders = nightOrders(world);
   return world;
@@ -130,7 +132,7 @@ function plan(dice: Rng): NonNullable<NightShip["plan"]> {
     const turn = side !== 0 ? (side > 0 ? "larboard" : "starboard") : dice.next() < 0.5 ? "starboard" : "larboard";
     side += turn === "starboard" ? 1 : -1;
     out.push({ at: t, meaning: turn, call: "rocket" });
-    const next = dice.range(1500, 2100);
+    const next = dice.range(1000, 1500);
     out.push({ at: t + next * dice.range(0.38, 0.55), meaning: "hold", call: "lanterns" });
     t += next;
   }
@@ -146,7 +148,7 @@ function nightOrders(_world: World): LevelOrders {
       "A captain in the dark obeys the last plain signal that seems to come from where he thinks his admiral is. Make their signals back to them, from the right place, and send as many of them as you can the wrong way before the moon is up, at ten minutes to eight. One gun more, put in on the tail of a signal of his own, is a different number.",
       "Every gun and every light shows you to all who are near. He has a corvette in the middle of the fleet, with two lights one over the other, to make his signals good, and she will come to where a false one was made. Make it, and be somewhere else.",
       "You have eight rockets, powder for as many guns as you like, and three casks that will carry a lantern. Your midshipman keeps the slate, and has named every one of them by her light. Hereof fail not.",
-      "(A prototype: this level is in no menu and no career, and counts for nothing. What does the slate say? Who would take us for the admiral? Send up a rocket and fire two guns. Make their signal to turn to starboard. Fire another gun. Put a cask over with a lantern. Next runs on to the next report. The rest is by the orders you know.)",
+      "(A prototype: this level is in no menu and no career, and counts for nothing. What does the slate say? Who would take us for the admiral? Put us between them and their admiral. Send up a rocket and fire two guns. Make their signal to turn to starboard. Fire another gun. Put a cask over with a lantern. Next runs on to the next report. The rest is by the orders you know.)",
     ],
   };
 }

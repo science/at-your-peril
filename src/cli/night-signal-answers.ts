@@ -7,7 +7,7 @@ import { compassWords, describeRelative, norm180 } from "../core/angles.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
-import { addGuns, caskOver, counterfeit, type SignalAnswer } from "../orders/night-signals.ts";
+import { addGuns, caskOver, counterfeit, keepBetween, type SignalAnswer } from "../orders/night-signals.ts";
 import { flagship, followers, type Meaning } from "../orders/night-fleet.ts";
 import { betterPlace, weSee, wouldBelieve } from "../orders/night-fleet-watch.ts";
 import { answerCorvette, corvette } from "../orders/night-hunter.ts";
@@ -30,7 +30,7 @@ function signalWords(r: SignalAnswer): string {
   }
   if (r.added) return `${r.guns === 1 ? "One gun more" : cap(guns(r.guns) + " more")}, aye aye, sir${reads(r.means)}.`;
   const what = r.call === "rocket" ? `A rocket${r.guns ? `, and ${guns(r.guns)} after it` : ""}` : r.call === "lanterns" ? `Two lanterns together${r.guns ? `, and ${guns(r.guns)}` : ""}` : `${cap(guns(r.guns))}, and no light first`;
-  return `${what}, aye aye, sir${reads(r.means)}.${r.call === "rocket" ? ` ${rocketsLeft(r.rockets)}` : ""}`;
+  return `${what}, aye aye, sir${reads(r.means)}.${r.lies !== undefined ? ` But they can't lie so near the wind: ${compassWords(r.lies)} is the best they'll do of it.` : ""}${r.call === "rocket" ? ` ${rocketsLeft(r.rockets)}` : ""}`;
 }
 
 function slateWords(world: World): string {
@@ -41,7 +41,7 @@ function slateWords(world: World): string {
   const going = seen.filter((v) => Math.abs(norm180(v.ship.heading - a.course)) > 30);
   const said = [
     lines.length ? `${cap(lines.join("; "))}.` : "Nothing yet that I can read, sir: we want to see what they do after one.",
-    last ? `His last was ${guns(last.guns)}, ${Math.max(1, Math.round((world.t - last.t) / 60))} minutes ago${w.learned[last.guns] ? "" : ", and I can't say yet what it means"}.` : "",
+    last ? `His last was ${guns(last.guns)}, ${ago((world.t - last.t) / 60)}${w.learned[last.guns] ? "" : ", and I can't say yet what it means"}.` : "",
     `Their admiral bears ${compassWords(bearingTo(me, a))}, ${weSee(world, flagship(world)) ? `${guess(eye(rangeTo(me, a)))} off` : "by reckoning, for I've lost his lights"}, and steers ${compassWords(a.course)}.`,
     seen.length ? `In sight: ${seen.sort((x, y) => rangeTo(me, x.ship) - rangeTo(me, y.ship)).map((v) => `the ${v.ship.name}, ${compassWords(bearingTo(me, v.ship))}, ${guess(eye(rangeTo(me, v.ship)))}`).join("; ")}.` : "None of the others is in sight.",
     going.length ? `Going another way than he is: ${ships(going.map((v) => v.ship.name), 6)}.` : "",
@@ -50,12 +50,13 @@ function slateWords(world: World): string {
   ];
   return said.filter(Boolean).join(" ");
 }
+const ago = (m: number) => (m < 1.5 ? "a minute ago" : `${numberWords(Math.round(m))} minutes ago`);
 const eye = (m: number) => (m >= 0.95 * NAUTICAL_MILE ? Math.max(1, Math.round((2 * m) / NAUTICAL_MILE) / 2) : Math.max(0.1, Math.round((10 * m) / NAUTICAL_MILE) / 10));
 
 function whoWords(world: World): string {
   const who = wouldBelieve(world, ours(world).ship), p = betterPlace(world);
   const now = who.length ? `${cap(ships(who.map((v) => v.ship.name), 6))}, I think, sir: from there we lie on much the same bearing as he does, and they can't tell his lanterns so far off.` : "None that we can see, sir. Either they are near enough to tell his three lanterns, or we don't lie on a line with him.";
-  const go = p ? ` ${who.length ? "We should have" : "There would be"} ${numberWords(p.n)}${who.length ? "" : " of them"} if we were ${guess(eye(p.nm * NAUTICAL_MILE))} ${compassWords(p.bearing)} of where we are now, as they lie. They are all moving, of course.` : who.length ? " I see no better place within a mile and a half." : "";
+  const go = p ? ` ${who.length ? "We should have" : "There would be"} ${numberWords(p.n)}${who.length ? "" : " of them"} if we were ${guess(eye(p.nm * NAUTICAL_MILE))} ${compassWords(p.bearing)} of where we are now, as they lie. (put us between them and their admiral)` : who.length ? " I see no better place within a mile and a half." : "";
   return now + go;
 }
 
@@ -63,6 +64,10 @@ export function nightSignalAnswer(world: World, o: NightSignal): string {
   if (!world.nightFleet) return "First lieutenant: There's no fleet about us to be deceived, sir.";
   if (o.what === "slate") return `Signal midshipman: ${slateWords(world)}`;
   if (o.what === "who") return `First lieutenant: ${whoWords(world)}`;
+  if (o.what === "between") {
+    const r = keepBetween(world, o.target);
+    return `Master: ${r.ok ? `Between ${r.name ? `the ${r.name}` : "as many of them as I can"} and their admiral, aye aye, sir. I'll work her in and keep her there.` : r.name ? `I can't see the ${r.name}, sir.` : "I can't do that, sir."}`;
+  }
   if (o.what === "cask") {
     const r = caskOver(world);
     return `First lieutenant: ${!r.ok ? (r.why === "none" ? "The casks are all gone, sir." : "There's no use in it now, sir.") : `A cask over the side with a lantern on it, aye aye, sir. ${r.left ? `${cap(numberWords(r.left))} left.` : "That's the last."}`}`;

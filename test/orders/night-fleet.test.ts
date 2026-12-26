@@ -4,11 +4,13 @@ import { falseLightsLevel } from "../../src/cli/false-lights-level.ts";
 import { keptWorld } from "../support/kept.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { flagship, followers, makeSignal, nightShipOf, setRight } from "../../src/orders/night-fleet.ts";
-import { addGuns, caskOver, counterfeit } from "../../src/orders/night-signals.ts";
+import { addGuns, caskOver, counterfeit, keepBetween } from "../../src/orders/night-signals.ts";
 import { corvette, hunterOf } from "../../src/orders/night-hunter.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { lightNow } from "../../src/orders/clarity.ts";
-import { rangeTo } from "../../src/core/relative.ts";
+import { bearingTo, rangeTo } from "../../src/core/relative.ts";
+import { norm180 } from "../../src/core/angles.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 
 const opening = keptWorld(() => falseLightsLevel(1));
 function run(w: World, seconds: number, until: (es: GameEvent[]) => boolean = () => false): GameEvent[] {
@@ -150,5 +152,19 @@ describe("what our own people make of it", () => {
     w.nightFleet!.moonrise = w.t + 5;
     const e = run(w, 10).find((x) => x.data?.what === "ended")!;
     expect(describeEvent(e, w)).toMatch(/There is the moon, sir.*Every one of them is in company/);
+  });
+});
+
+describe("the master working her in between a ship and her admiral", () => {
+  it("brings her there, ahead of the ship named, and gives it up for another course of the captain's", () => {
+    const w = quiet(opening());
+    expect(keepBetween(w, "goodwife").ok).toBe(true);
+    const es = run(w, 2400, (x) => x.some((e) => e.data?.what === "between-there"));
+    expect(es.some((e) => e.data?.what === "between-there")).toBe(true);
+    const g = w.ships.find((v) => v.id === "goodwife")!.ship, f = flagship(w).ship, me = ours(w).ship;
+    expect(Math.abs(norm180(bearingTo(g, me) - bearingTo(g, f)))).toBeLessThan(22);
+    issueOrder(w, { kind: "steer", heading: 180 });
+    run(w, 60);
+    expect(w.nightFleet!.between).toBeUndefined();
   });
 });

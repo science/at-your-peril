@@ -4,7 +4,7 @@
  * an officer speaks of is in brackets.
  */
 import { compassWords, describeRelative } from "../core/angles.ts";
-import { numberWords } from "../core/words.ts";
+import { numberWords, possessive } from "../core/words.ts";
 import type { Meaning } from "../orders/night-fleet.ts";
 import type { Astray } from "../orders/night-fleet-watch.ts";
 
@@ -28,7 +28,7 @@ export const MEANS: Record<Meaning, string> = {
   hold: "keep your course and show a light", starboard: "four points to starboard together", larboard: "four points to larboard together", "bring-to": "bring to",
 };
 
-const callWords = (call: unknown) => (call === "rocket" ? "a rocket" : call === "lanterns" ? "two lanterns hoisted together" : "no light first");
+const callWords = (call: unknown) => (call === "rocket" ? "a rocket" : call === "lanterns" ? "two lanterns hoisted together" : "no light first that we could see");
 
 function summed(d: Record<string, unknown>): string {
   const l = (k: string) => (d[k] as string[] | undefined) ?? [], said: string[] = [];
@@ -36,11 +36,12 @@ function summed(d: Record<string, unknown>): string {
   if (s.length) said.push(`${ships(s)} ${s.length === 1 ? "has" : "have"} altered to starboard`);
   if (p.length) said.push(`${ships(p)} ${p.length === 1 ? "has" : "have"} altered to larboard`);
   if (hove.length) said.push(`${ships(hove)} ${hove.length === 1 ? "has" : "have"} brought to`);
-  if (lights.length && !s.length && !p.length) said.push(`${ships(lights)} ${lights.length === 1 ? "has" : "have"} shown a light and ${lights.length === 1 ? "stands" : "stand"} on`);
+  if (lights.length) said.push(`${ships(lights)} ${lights.length === 1 ? "has" : "have"} shown a light and ${lights.length === 1 ? "stands" : "stand"} on`);
   if (asked.length) said.push(`${ships(asked)} ${asked.length === 1 ? "asks" : "ask"} who we are, or what we mean`);
   const moved = s.length + p.length + hove.length + lights.length;
   if (on.length) said.push(moved || asked.length ? `${ships(on)} ${on.length === 1 ? "holds" : "hold"} on` : `they all hold on, ${ships(on)}, and take no notice of it`);
   const head = d.ours ? (moved ? `Our ${guns(Number(d.guns))}, sir: ` : `Nothing from our ${guns(Number(d.guns))}, sir: `) : `After ${d.added ? `his ${guns(Number(d.guns) - Number(d.added))} and our ${numberWords(Number(d.added))}` : `the admiral's ${guns(Number(d.guns))}`}, sir: `;
+  if (d.mixed) return `${head}${said.join("; ")}. I can't read it, sir: they're at two signals at once.`;
   const learned = d.learned ? ` ${cap(guns(Number(d.guns)))}, then, is ${MEANS[d.learned as Meaning]}. I have it on the slate.` : "";
   return `${head}${said.length ? said.join("; ") : "none of them is to be seen from here"}.${learned}`;
 }
@@ -66,15 +67,23 @@ export function fleetNightWords(d: Record<string, unknown>): string {
     case "taken": return `She has taken it, sir! The ${d.name}, ${where}: she is altering to ${d.way}!`;
     case "answered": return `There's a second light aboard the ${d.name}, sir, ${where}. She answers us!`;
     case "summed": return summed(d);
-    case "asks": return `The ${d.name} shows a second light, sir, ${where}, and has fired a gun. She doesn't believe it, or she doesn't know whom to believe, and she is asking.`;
-    case "spoken": return `The corvette has gone close under the ${d.name}'s stern, sir, ${where}. She'll have told her where to go.`;
+    case "asks": {
+      const who = d.names as string[], one = who.length === 1;
+      return `${cap(ships(who))}, sir${one ? `, ${where}` : ""}: ${one ? "a second light, and a gun. She doesn't believe it, or she doesn't know whom to believe, and she is asking." : "second lights, and a gun from each. They don't believe it, or they don't know whom to believe, and they are asking."} (make their signal to hold their course)`;
+    }
+    case "between-there": return `She is ${d.name ? `between the ${d.name} and their admiral` : "as well placed as I can put her"}, sir, and I'll keep her so.`;
+    case "between-lost": return `I've lost the ${d.name}'s light, sir. We're steering as we were.`;
+    case "alarm": return `The ${d.name} is burning a blue light, sir, ${where}, ${range} off. She has seen us, and doesn't like a ship with no light so near her: the corvette will have the place from that.`;
+    case "leaves-us": return `The corvette has ceased firing and hauled off, sir, ${where}. She has the fleet to look to, and it's going away from her.`;
+    case "spoken": return `The corvette has gone close under the ${possessive(d.name)} stern, sir, ${where}. She'll have told her where to go.`;
     case "believers": {
       const names = d.names as string[];
       return `From where we lie now, sir, I should say ${ships(names)} would have us and their admiral on much the same bearing, and none of them near enough to see his three lanterns.${(d.learned as string[]).length ? " (make their signal to ...; what does the slate say)" : " We don't know yet what to say to them. (send up a rocket and fire two guns)"}`;
     }
     case "corvette": return `Two lights, sir, one over the other, ${where}: ${range}, by guess, and moving fast. That will be the corvette he keeps to whip them in.`;
     case "corvette-dark": return `The corvette has put her lights out, sir. She was ${where}, ${range} off, when I had her last.`;
-    case "corvette-toward": return `${d.dark ? "The corvette, sir, with no light on her" : "The corvette"}, ${where}: ${range}, and heading for us.${d.lit ? " She can see our light, sir. (darken ship)" : ""}`;
+    case "corvette-toward": return `${d.dark ? "The corvette, sir, with no light on her" : "The corvette"}, ${where}: ${range}, and standing for us: she'll be on us in ${Number(d.minutes) === 1 ? "a minute" : `${numberWords(Number(d.minutes))} minutes`} as we go now.${d.dark || d.lit || Number(d.range) < 0.6 ? "" : " She won't make out our hull much beyond half a mile, sir, with no light on us."}${d.lit ? " She can see our light, sir. (darken ship)" : ""}`;
+    case "corvette-near": return `The corvette is only ${range} off, sir, ${where}, and standing to ${toward(Number(d.course))}. I don't believe she has seen us.${d.lit ? " (darken ship)" : ""}`;
     case "corvette-away": return d.casting ? `The corvette is casting about, sir, ${where}, ${range} off: she's looking for us where we were.` : `The corvette has gone by, sir: she is ${where}, ${range} off, and standing to ${toward(Number(d.course))}.`;
     case "cask-found": return `There goes the light on our cask, sir. The corvette is up with it, ${where}, ${range} off, and I should like to hear what they are saying.`;
     case "hail": return `The corvette is hailing us, sir, ${where}: what ship is that, and where are we bound?${d.fluent ? " Mr Lisle is ready with an answer, if you please. (hail her in French)" : ""}`;

@@ -4,12 +4,14 @@
  * one bearing, and the corvette. They tell what can be seen from the deck and the masthead, and no more; where they judge,
  * it is from that. Nothing of a French captain's mind is read here.
  */
-import { bearingTo, rangeTo, type Pt } from "../core/relative.ts";
+import { bearingTo, closestApproach, rangeTo, type Pt } from "../core/relative.ts";
+import { groundVelocity } from "../sailing/apparent.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { eyeOf, lightClarity, seeing, showsLights, vesselTarget } from "./clarity.ts";
 import { corvette, hunterOf, watchTheFight } from "./night-hunter.ts";
 import { ALLOWS, along, flagship, followers, GUN_HEARD, LANTERN_SIGNAL, nightShipOf, ROCKET_SEEN, stepSignals, TELLS_ADMIRAL, type Call, type Meaning } from "./night-fleet.ts";
+import { stepBetween } from "./night-signals.ts";
 import { beatenWhy } from "./rulings.ts";
 import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
@@ -36,8 +38,9 @@ export interface NightWatch {
   /** What each number of guns is taken to mean, from what the ships did after it. */
   learned: Record<number, Meaning>;
   /** Second lights, and other things to be seen from the deck, not yet told. */
-  shown?: { t: number; id: string; why: "answers" | "asks" | "cask" }[];
+  shown?: { t: number; id: string; why: "answers" | "asks" | "cask" | "leaves-us" | "alarm" }[];
   spoken?: { t: number; id: string }[];
+  asking?: { t: number; id: string }[];
   /** Where we take their admiral to be: seen, or run on from when he last was. */
   admiral: Pt & { course: number; speed: number; seen: number };
   believers?: { n: number; t: number };
@@ -51,6 +54,8 @@ const COUNTED = 10;
 export const SUMS_UP = 165;
 /** A ship has altered when her head is so far (deg) from where it was. */
 const ALTERED = 20;
+/** A signal so long (s) after the last is read by itself: the ships have done with the one before. */
+const CLEAR_OF_ANOTHER = 200;
 
 const relOf = (world: World, p: Pt) => norm180(bearingTo(ours(world).ship, p) - ours(world).ship.heading);
 /** Whether our deck or masthead sees her light, or herself. */
@@ -70,10 +75,13 @@ export function stepNightFleet(world: World): GameEvent[] {
   stepSignals(world);
   watchTheFight(world);
   const events: GameEvent[] = [], w = n.watch;
-  const tell: Tell = (significance, who, data) => events.push({ t: world.t, type: "FleetNight", significance, data: { who, ...data } });
+  // What he need not decide on is told and does not stop the clock ("next" stops for a report of the second degree).
+  const tell: Tell = (significance, who, data) => events.push({ t: world.t, type: "FleetNight", significance: data.stop ? significance : 1, data: { who, ...data } });
   noteFlashes(world);
   if (Math.floor(world.t) !== world.t || n.ended) return events;
   keepAdmiral(world);
+  const between = stepBetween(world);
+  if (between) tell(2, "master", { stop: true, ...between });
   for (const l of w.slate) if (!l.summed) follow(world, l, tell);
   tellShown(world, tell);
   if (world.t % 5 === 0) watchCorvette(world, tell);
@@ -146,12 +154,24 @@ function follow(world: World, l: SlateLine, tell: Tell): void {
 /** The line closed: who held on, and whether the number can now be read. Returns the meaning if it is newly learned. */
 function sumUp(world: World, l: SlateLine): Meaning | null {
   const w = world.nightFleet!.watch, s = l.saw;
+  // One come up toward the wind and losing her way has not altered: she is bringing to.
+  for (const k of ["starboard", "larboard"] as const) for (const id of [...s[k]]) {
+    const v = world.ships.find((x) => x.id === id)!;
+    if (v.ship.u < 0.75 * l.was[id]!.u && Math.abs(norm180(v.ship.heading - world.wind.meanDir)) < 85) { s[k] = s[k].filter((x) => x !== id); s.hove.push(id); }
+  }
   s.on = Object.keys(l.was).filter((id) => ![s.starboard, s.larboard, s.hove, s.lights, s.asked].some((x) => x.includes(id)) && weSee(world, world.ships.find((v) => v.id === id)!));
   if (w.learned[l.guns] || !l.call || l.guns === 0) return null;
+  // Only what followed a signal by itself can be trusted: with another just before it, or since, he can't tell which they are at.
+  // A light shown in answer is plain enough, whatever went before.
+  const turns = s.starboard.length + s.larboard.length + s.hove.length;
+  if (s.lights.length >= 2 && s.lights.length > turns && !Object.values(w.learned).includes("hold")) { w.learned[l.guns] = "hold"; return "hold"; }
+  const i = w.slate.indexOf(l), before = w.slate[i - 1], since = w.slate[i + 1];
+  if ((before && l.t - before.lastGun < CLEAR_OF_ANOTHER) || (since && since.t - l.lastGun < SUMS_UP - 30)) return null;
   const counts: [Meaning, number][] = [["starboard", s.starboard.length], ["larboard", s.larboard.length], ["bring-to", s.hove.length]];
   counts.sort((a, b) => b[1] - a[1]);
-  const best: Meaning | null = counts[0]![1] >= 2 && counts[0]![1] > 2 * counts[1]![1] ? counts[0]![0] : s.lights.length >= 2 && counts[0]![1] === 0 ? "hold" : null;
-  if (!best) return null;
+  const best: Meaning | null = counts[0]![1] >= 2 && counts[0]![1] > 2 * counts[1]![1] ? counts[0]![0] : null;
+  // No two numbers say the same thing.
+  if (!best || Object.values(w.learned).includes(best)) return null;
   w.learned[l.guns] = best;
   return best;
 }
@@ -163,11 +183,19 @@ function tellShown(world: World, tell: Tell): void {
     const v = world.ships.find((x) => x.id === s.id);
     if (!v || !weSee(world, v)) continue;
     const l = w.slate.at(-1);
-    if (s.why === "cask") tell(2, "officer-of-the-watch", { what: "cask-found", stop: true, rel: relOf(world, v.ship), range: guessed(rangeTo(ours(world).ship, v.ship)) });
+    if (s.why === "alarm") tell(2, "officer-of-the-watch", { what: "alarm", stop: true, name: v.ship.name, rel: relOf(world, v.ship), range: guessed(rangeTo(ours(world).ship, v.ship)) });
+    else if (s.why === "leaves-us") tell(2, "officer-of-the-watch", { what: "leaves-us", stop: true, rel: relOf(world, v.ship), range: guessed(rangeTo(ours(world).ship, v.ship)) });
+    else if (s.why === "cask") tell(2, "officer-of-the-watch", { what: "cask-found", stop: true, rel: relOf(world, v.ship), range: guessed(rangeTo(ours(world).ship, v.ship)) });
     else if (s.why === "answers") { if (l && !l.saw.lights.includes(s.id)) l.saw.lights.push(s.id); if (l && !l.first && (l.by === "ours" || l.added)) { l.first = true; tell(2, "signal-midshipman", { what: "answered", name: v.ship.name, rel: relOf(world, v.ship) }); } }
-    else { if (l && !l.saw.asked.includes(s.id)) l.saw.asked.push(s.id); tell(2, "signal-midshipman", { what: "asks", stop: true, name: v.ship.name, rel: relOf(world, v.ship) }); }
+    else { if (l && !l.saw.asked.includes(s.id)) l.saw.asked.push(s.id); (w.asking ??= []).push({ t: world.t, id: s.id }); }
   }
   delete w.shown;
+  // Told together, when no more have asked for a quarter of a minute.
+  if (w.asking && world.t - w.asking.at(-1)!.t >= 15) {
+    const who = w.asking.map((a) => world.ships.find((x) => x.id === a.id)!);
+    tell(2, "signal-midshipman", { what: "asks", stop: true, names: who.map((v) => v.ship.name), rel: relOf(world, who[0]!.ship) });
+    delete w.asking;
+  }
   for (const s of w.spoken ?? []) {
     const v = world.ships.find((x) => x.id === s.id);
     if (v && weSee(world, v)) tell(2, "officer-of-the-watch", { what: "spoken", name: v.ship.name, rel: relOf(world, v.ship) });
@@ -190,6 +218,7 @@ export function betterPlace(world: World): { bearing: number; nm: number; n: num
   const me = ours(world).ship, now = wouldBelieve(world, me).length;
   let best: { bearing: number; nm: number; n: number } | null = null, worth = now;
   for (const nm of [0.3, 0.5, 0.75, 1, 1.5]) for (let b = 0; b < 360; b += 22.5) {
+    if (rangeTo(along(me, b, nm * NAUTICAL_MILE), world.nightFleet!.watch.admiral) < 0.6 * NAUTICAL_MILE) continue; // under his own guns
     const n = wouldBelieve(world, along(me, b, nm * NAUTICAL_MILE)).length;
     if (n - nm > worth) { worth = n - nm; best = { bearing: b, nm, n }; }
   }
@@ -207,6 +236,7 @@ function believersTold(world: World, tell: Tell): void {
   tell(stop ? 2 : 1, "first-lieutenant", { what: "believers", stop, names: who.map((v) => v.ship.name), learned: Object.values(w.learned) });
 }
 
+const way = (v: Vessel) => { const g = groundVelocity(v.ship, { east: 0, north: 0 }); return { east: g.east, north: g.north }; };
 const BANDS = [1.25 * NAUTICAL_MILE, 7 * CABLE, 4 * CABLE] as const;
 
 /** The corvette as she can be seen: her two lights, gone out or seen again; altering for us, and drawing off. */
@@ -223,12 +253,18 @@ function watchCorvette(world: World, tell: Tell): void {
   const back = h.lost !== undefined && world.t - h.lost > 180;
   delete h.lost;
   if (showsLights(v)) delete h.dark;
-  const toUs = Math.abs(norm180(bearingTo(v.ship, me.ship) - v.ship.heading)) < 25, band = BANDS.filter((b) => d < b).length;
+  // How near she will pass as they both go now, by eye, and when.
+  const near = closestApproach({ x: v.ship.x, y: v.ship.y, ...way(v) }, { x: me.ship.x, y: me.ship.y, ...way(me) }, 1200);
+  const toUs = near.t > 30 && near.distance < 3 * CABLE, band = BANDS.filter((b) => d < b).length;
   if (!h.seen) { h.seen = true; h.band = band; h.t = world.t; tell(2, "officer-of-the-watch", { what: "corvette", rel, range, course: v.ship.heading }); return; }
   const nearer = band > (h.band ?? 0);
-  if (toUs && band > 0 && (nearer || world.t - (h.t ?? 0) > 300) && c.phase !== "enforcing" && c.phase !== "speaking") {
+  if (toUs && band > 0 && (nearer || world.t - (h.t ?? 0) > 300)) {
     h.band = band; h.t = world.t; h.phase = "toward";
-    tell(2, "officer-of-the-watch", { what: "corvette-toward", stop: true, rel, range, dark: !showsLights(v), lit: showsLights(me), back });
+    tell(2, "officer-of-the-watch", { what: "corvette-toward", stop: true, rel, range, dark: !showsLights(v), lit: showsLights(me), back, minutes: Math.max(1, Math.round(near.t / 60)) });
+  } else if (band >= 2 && nearer) {
+    // Near, and not coming at us that they can see: he should know it all the same.
+    h.band = band; h.t = world.t;
+    tell(2, "officer-of-the-watch", { what: "corvette-near", stop: true, rel, range, course: v.ship.heading, dark: !showsLights(v), lit: showsLights(me) });
   } else if (h.phase === "toward" && !toUs && world.t - (h.t ?? 0) > 60) {
     h.phase = "away"; h.t = world.t; h.band = band;
     tell(2, "officer-of-the-watch", { what: "corvette-away", rel, range, course: v.ship.heading, casting: c.phase === "searching" });
@@ -256,7 +292,7 @@ export function falseLightsStep(world: World): { aim: string } | null {
 }
 
 /** Out of company: so far from the flagship (m), or so far and going another way by three points. */
-const OUT = 3 * NAUTICAL_MILE, OUT_ASTRAY = 1.5 * NAUTICAL_MILE;
+const OUT = 3.5 * NAUTICAL_MILE, OUT_ASTRAY = 1.5 * NAUTICAL_MILE;
 
 export type Astray = { id: string; name: string; bearing: number; nm: number; course: number; hove: boolean; led: boolean };
 
