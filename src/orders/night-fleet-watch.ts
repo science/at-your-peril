@@ -57,6 +57,8 @@ export const SUMS_UP = 165;
 /** A ship has altered when her head is so far (deg) from where it was. */
 const ALTERED = 20;
 /** A signal so long (s) after the last is read by itself: the ships have done with the one before. */
+/** Two signals, his and ours, within this of each other (s): the ships may be at either. */
+const AT_TWO = 120;
 const CLEAR_OF_ANOTHER = 200;
 
 const relOf = (world: World, p: Pt) => norm180(bearingTo(ours(world).ship, p) - ours(world).ship.heading);
@@ -83,7 +85,7 @@ export function stepNightFleet(world: World): GameEvent[] {
   if (Math.floor(world.t) !== world.t || n.ended) return events;
   keepAdmiral(world);
   const between = stepBetween(world);
-  if (between) tell(2, "master", { stop: true, ...between });
+  if (between) tell(2, "master", { stop: between.what !== "between-waits", ...between });
   for (const l of w.slate) if (!l.summed) follow(world, l, tell);
   tellShown(world, tell);
   if (world.t % 5 === 0) watchCorvette(world, tell);
@@ -149,8 +151,11 @@ function follow(world: World, l: SlateLine, tell: Tell): void {
   const fresh = sumUp(world, l);
   const names = (ids: string[]) => ids.map((id) => nameOf(world, id));
   if (l.guns === 0 && !l.call) return;
+  // The other's signal so close before or after this one that what they did may be for either.
+  const i = n.watch.slate.indexOf(l), near = [n.watch.slate[i - 1], n.watch.slate[i + 1]].some((x) => x && x.by !== l.by && x.call !== null && x.guns > 0 && Math.min(Math.abs(l.t - x.lastGun), Math.abs(x.t - l.lastGun)) < AT_TWO);
+  const did = l.saw.starboard.length + l.saw.larboard.length + l.saw.hove.length > 0;
   tell(2, "signal-midshipman", {
-    what: "summed", stop: l.by === "ours" || !!l.added || fresh !== null, ours: l.by === "ours", added: l.added, guns: l.guns, call: l.call,
+    what: "summed", ...(near && did ? { mixed: true } : {}), stop: l.by === "ours" || !!l.added || fresh !== null, ours: l.by === "ours", added: l.added, guns: l.guns, call: l.call,
     starboard: names(l.saw.starboard), larboard: names(l.saw.larboard), hove: names(l.saw.hove), lights: names(l.saw.lights), asked: names(l.saw.asked), on: names(l.saw.on), ...(fresh ? { learned: fresh } : {}),
   });
 }

@@ -149,6 +149,15 @@ describe("what our own people make of it", () => {
     expect(describeEvent(es.find((e) => e.data!.what === "summed")!, w)).toMatch(/altered to starboard.*four points to starboard together/);
   });
 
+  it("does not claim for our signal what they may be doing for his", () => {
+    const w = quiet(opening()), n = w.nightFleet!;
+    nightShipOf(flagship(w))!.plan = [{ at: w.t + 5, meaning: "larboard", call: "rocket" }];
+    run(w, 95);
+    counterfeit(w, { call: "rocket", guns: n.code["bring-to"] });
+    const e = run(w, 300).find((x) => x.data?.what === "summed" && x.data.ours);
+    expect(describeEvent(e!, w)).toMatch(/^.*After our .*, sir, and his so near it: .*I can't say which of the two they are at/);
+  });
+
   it("ends at the moon's rising with how they lie", () => {
     const w = quiet(opening());
     w.nightFleet!.moonrise = w.t + 5;

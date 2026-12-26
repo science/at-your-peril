@@ -41,7 +41,7 @@ function summed(d: Record<string, unknown>): string {
   const moved = s.length + p.length + hove.length + lights.length;
   if (on.length) said.push(moved || asked.length ? `${ships(on)} ${on.length === 1 ? "holds" : "hold"} on` : `they all hold on, ${ships(on)}, and take no notice of it`);
   const head = d.ours ? (moved ? `Our ${guns(Number(d.guns))}, sir: ` : `Nothing from our ${guns(Number(d.guns))}, sir: `) : `After ${d.added ? `his ${guns(Number(d.guns) - Number(d.added))} and our ${numberWords(Number(d.added))}` : `the admiral's ${guns(Number(d.guns))}`}, sir: `;
-  if (d.mixed) return `${head}${said.join("; ")}. I can't read it, sir: they're at two signals at once.`;
+  if (d.mixed) return `After ${d.ours ? `our ${guns(Number(d.guns))}` : `the admiral's ${guns(Number(d.guns))}`}, sir, and ${d.ours ? "his" : "ours"} so near it: ${said.join("; ")}. I can't say which of the two they are at.`;
   const learned = d.learned ? ` ${cap(guns(Number(d.guns)))}, then, is ${MEANS[d.learned as Meaning]}. I have it on the slate.` : "";
   return `${head}${said.length ? said.join("; ") : "none of them is to be seen from here"}.${learned}`;
 }
@@ -80,6 +80,7 @@ export function fleetNightWords(d: Record<string, unknown>): string {
       return `${cap(ships(who))}, sir${one ? `, ${where}` : ""}: ${one ? "a second light, and a gun. She doesn't believe it, or she doesn't know whom to believe, and she is asking." : "second lights, and a gun from each. They don't believe it, or they don't know whom to believe, and they are asking."} (make their signal to hold their course)`;
     }
     case "between-there": return `She is ${d.name ? `between the ${d.name} and their admiral` : Number(d.n) > 1 ? `where ${numberWords(Number(d.n))} of them have us and him on much the same bearing` : "as well placed as I can put her, but none of them has us and him on one bearing from here"}, sir, and I'll keep her so.`;
+    case "between-waits": return "We're too far ahead of the place, sir, and it would take longer to beat back to it. I'm lying by to let them come down to us.";
     case "between-lost": return `I've lost the ${d.name}'s light, sir. We're steering as we were.`;
     case "alarm": return `The ${d.name} is burning a blue light, sir, ${where}, ${range} off. She has seen us, and doesn't like a ship with no light so near her: the corvette will have the place from that.`;
     case "leaves-us": return `The corvette has ceased firing and hauled off, sir, ${where}. She has the fleet to look to, and it's going away from her.`;

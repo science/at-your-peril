@@ -119,7 +119,7 @@ function mark(world: World): Pt | null {
 }
 
 /** Each step: the master's helm for it. He says when she is there, and gives it up when the captain orders another course. */
-export function stepBetween(world: World): { what: "between-there" | "between-lost"; name?: string; n?: number } | null {
+export function stepBetween(world: World): { what: "between-there" | "between-waits" | "between-lost"; name?: string; n?: number } | null {
   const n = world.nightFleet!, b = n.between, me = ours(world);
   if (!b || n.ended) return null;
   if (world.t < b.next) return null;
@@ -132,7 +132,7 @@ export function stepBetween(world: World): { what: "between-there" | "between-lo
   const order = (spec: OrderSpec) => { b.masters = true; issueOrder(world, spec); delete b.masters; };
   // Too far ahead of the place, on their way: he lies by and lets them come down to him, for to beat back to it would take longer.
   const early = !there && Math.abs(norm180(bearingTo(me.ship, to) - course)) > (b.lying ? 80 : 115) && off > (b.lying ? 0.6 : 1.4) * THERE;
-  if (early) { if (!b.lying) { b.lying = true; delete b.heading; delete b.sail; order({ kind: "heave-to" }); } return null; }
+  if (early) { if (!b.lying) { b.lying = true; delete b.heading; delete b.sail; order({ kind: "heave-to" }); return { what: "between-waits" }; } return null; }
   let want: number;
   if (there) want = course;
   else { const s = Math.max(me.ship.u, 2.5), rel = { x: to.x - me.ship.x, y: to.y - me.ship.y }, v = along({ x: 0, y: 0 }, course, speed), t = interceptTime(rel, { east: v.x, north: v.y }, s) ?? off / 1.5, lead = Math.min(t, 1200); want = bearingTo({ x: 0, y: 0 }, { x: rel.x + v.x * lead, y: rel.y + v.y * lead }); }
