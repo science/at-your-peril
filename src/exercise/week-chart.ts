@@ -13,7 +13,7 @@ import { numberWords } from "../core/words.ts";
 import { place } from "../coast/places.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import { BATTERY_PLACES, COVE_AT, DAY_HOURS, DISTRICTS, districtOf, passage, passageLine, stationAt, type District, type DistrictId, type Passage, type Station } from "./week-bay.ts";
-import { BATTERY_NAMES, dayDone, dayName, morningChoices, morningReport, QUIET_HARBOUR, temptationWords } from "./week-day.ts";
+import { BATTERY_NAMES, dayDone, dayName, morningChoices, morningReport, QUIET_HARBOUR, QUIET_WITHIN, temptationWords } from "./week-day.ts";
 import { patrolWords } from "./week-patrols.ts";
 import { weekDays, type Choice, type DayLog, type Week } from "./week.ts";
 
@@ -165,8 +165,8 @@ function sawIn(week: Week, log: DayLog, harbour: string): string {
 
 /** A day's doings in a district, as the ship herself knows them. */
 function doneThere(week: Week, l: DayLog): string {
-  const c = l.choice, saw = c.kind === "look" && l.outcome === "looked" ? `: ${sawIn(week, l, c.harbour)}` : "";
-  const craft = l.met?.patrols?.length ? ` ${capital(patrolWords(l.met.patrols))} ${c.kind === "raid" ? "lay under the battery" : "came out"}.` : "";
+  const c = l.choice, craftOut = !!l.met?.patrols?.length, saw = c.kind === "look" && l.outcome === "looked" ? `: ${craftOut && sawIn(week, l, c.harbour) === QUIET_HARBOUR ? QUIET_WITHIN : sawIn(week, l, c.harbour)}` : "";
+  const craft = l.met?.patrols?.length ? ` ${capital(patrolWords(l.met.patrols))} ${c.kind === "raid" ? "lay under the battery" : c.kind === "look" ? "lay outside it" : "came out"}.` : "";
   return `We ${dayDone(l, week)}${saw}.${craft}`;
 }
 

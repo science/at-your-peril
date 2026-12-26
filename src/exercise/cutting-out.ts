@@ -109,7 +109,7 @@ export function signOf(n: Night, pull: NightPlan["pull"], seen: boolean): Sign {
 }
 
 /** What the first lieutenant would do, left to it: his own lead, the hour with the water under her and the fewest awake, a mile's pull, and his own judgement; nobody makes him a signal. */
-export function hisPlan(n: Night): NightPlan {
-  const best = (["evening", "middle", "morning"] as const).filter((h) => n.water[h] !== "aground").sort((a, b) => { const v = (h: Hour) => byHour(n, h).quiet / 3 + byHour(n, h).hold; return v(b) - v(a); })[0] ?? "evening";
+export function hisPlan(n: Night, may: (h: Hour) => boolean = () => true): NightPlan {
+  const best = (["evening", "middle", "morning"] as const).filter((h) => n.water[h] !== "aground").sort((a, b) => { const v = (h: Hour) => byHour(n, h).quiet / 3 + byHour(n, h).hold; return Number(may(b)) - Number(may(a)) || v(b) - v(a); })[0] ?? "evening";
   return { who: 1, hour: best, pull: "near", awake: "judge", then: "leave" };
 }

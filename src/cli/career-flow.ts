@@ -17,7 +17,7 @@ import { asText, chosen, step, type TalkAt } from "./talk.ts";
 import { askNobody, type Ask } from "../core/questions.ts";
 import { SCENES } from "../exercise/interlude.ts";
 import { BOOKS } from "../exercise/books/index.ts";
-import { beginIn, careerAfter, frameOf, play as playSaid, type Play, type Said } from "../exercise/lightbox.ts";
+import { beginIn, careerAfter, frameOf, typedSaying, play as playSaid, type Play, type Said } from "../exercise/lightbox.ts";
 import { heardIn, keptLine, readIn } from "../exercise/own-words.ts";
 import type { SceneAt } from "./scene-server.ts";
 import { skipMission } from "../exercise/standing.ts";
@@ -105,12 +105,6 @@ function playLines(f: CareerFlow, p: Play, did?: string): string[] {
 }
 /** The numbers he may choose: "1 to 3", or "1" where there is the one. */
 const upTo = (n: number): string => (n === 1 ? "1" : `1 to ${n}`);
-/** A choice said in the very words printed for it is that choice, and nobody is asked to read it (a playtest, 2026-12-26). */
-export function choiceInItsWords(says: readonly { words: string }[], line: string): number | null {
-  const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim(), said = plain(line);
-  const i = said ? says.findIndex((x) => plain(x.words) === said) : -1;
-  return i < 0 ? null : i + 1;
-}
 /** Where he may say his own words: that he may, and who reads them; or, with nobody to read them, what is wanted. */
 const ownWords = (f: CareerFlow, n: number): string => wrap(f.own ? `(${upTo(n)}, or say it in your own words, which are sent to Jev to be read; papers to read your papers.)`
   : `(Choose ${upTo(n)}; papers to read your papers. Your own words need a key for Jev: help letter.)`).join("\n");
@@ -319,7 +313,7 @@ export async function flowSaid(f: CareerFlow, line: string, ask: Ask = askNobody
   const st = f.stage;
   if (st.kind === "talk" && !isPapers(f, line)) return talkOn(f, await step({ talk: f.career!.talk! }, line, ...(f.own ? [readerOf(ask)] : [])));
   if (st.kind === "scene" && st.play && f.own && !isPapers(f, line) && frameOf(st.play).own && line.trim() && !/^\s*\d+\s*$/.test(line)) {
-    const printed = choiceInItsWords(frameOf(st.play).says, line);
+    const printed = typedSaying(st.play, line);
     if (printed) return flowLine(f, String(printed));
     // Opened with a quotation mark, it is speech whatever it is: so a page sends it, and "quit" said to a man on the page does not leave the game.
     const heard = await readIn(st.play, line.trim().replace(/^"([\s\S]*?)"?$/, "$1"), ask, f.career!.seed ?? 0);
@@ -417,7 +411,7 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
     case "scene": {
       const b = st.beats[st.beat]!;
       if (st.play) {
-        const { says: { length: n }, own } = frameOf(st.play), k = pick(said, n), heard = own ? heardIn(said) : null;
+        const { says: { length: n }, own } = frameOf(st.play), by = typedSaying(st.play, said), k = by ? by - 1 : pick(said, n), heard = own ? heardIn(said) : null;
         return heard ? bookSaid(f, st, heard) : k === null ? { lines: [own && !f.own && said && !/^\d+$/.test(said) ? ownWords(f, n) : `(Choose 1 to ${n}.)`] } : bookSaid(f, st, k + 1);
       }
       let reply: string[] = [];

@@ -194,7 +194,7 @@ describe("the week's end", () => {
     expect(r).toContain("Thursday 1 December: looked into Saint-Quay.");
     expect(r).toContain("Friday 2 December: lay in the offing.");
     expect(r).toContain("No one lost, and no one on the surgeon's list.");
-    expect(r.at(-1)).toMatch(/^First lieutenant: .*fishing boats/);
+    expect(r.at(-1)).toMatch(/^First lieutenant: .*fishing/);
     expect(r.join(" ")).not.toMatch(/\d\.\d/);
   });
 

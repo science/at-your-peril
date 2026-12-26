@@ -152,6 +152,9 @@ Since then (2026-12-26) a vessel cut out, and a raid on any battery but Erquy's,
 3. **Should a raid that cannot be played be settled and seen as the cutting-out is?** Recommended: yes, and it is built, so that you can judge it by playing it: choose Bréhat, then "Raid", then "Settle with your officers". If you would sooner have it left to chance in a sentence, as Erquy's is, that is a small change back.
 4. **Paint the scenes' pictures in the same session as the council's 20?** Nine for the cutting-out (about $1.20) and ten for the raid (about $1.30), so about $4.50 in all with the council's. Recommended: yes. They share one ship, one cabin and one dark shore, and are cheaper to set up together.
 
+5. **When armed craft come out to look at her, should you be called on deck, and the meeting played?** A second newcomer looked into Binic, was told in the evening's report that a chasse-marée, a lugger and a gun-brig had come out and gone in again, and was annoyed: it was what he had wanted all week. Today it is one sentence.
+   Recommended: yes, as a short level of its own by day, with the ships and commanders that the game has already; it is several days' work, and would also give the week something to play besides Erquy.
+
 ### The Jersey pilot (on `main`)
 
 With Renouf aboard the officers have her place to a tenth or two of a mile, against half a mile to more than a mile without him, and he speaks two to six times a night. In the dark he is little help beyond half a mile of a point.

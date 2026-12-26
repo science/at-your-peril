@@ -50,6 +50,8 @@ lieutenant; Renouf, if you shipped him as pilot at Jersey; and Mr Rennie, the su
 - **Or say it in your own words,** once the plans have been put: "we'll do as the master says", "look into Dahouët", "how many men
   would that cost us, Mr Ashby?", "I'll think about it". They are sent to Jev, a service that reads them, so they need a key for it (see
   [Orders](orders.md)); without one, choose by the numbers. If it is not certain that you have decided, you are asked.
+- **Or type a choice as it is printed,** or a part of it that is in no other, such as the name of a place. This needs no key.
+- **What you order of yourself is what is done,** though they are against it. If she has looked into that harbour already, you are told what was there before you settle it.
 
 What you settle is a plan for the week. `go` goes on with it. On each later morning they tell you whether it still stands, must wait
 for the wind, or is off, and you may go on with it, call them again and change it, or do any other thing on the chart.
@@ -139,6 +141,11 @@ Fort-la-Latte is a castle, and is far harder than the rest. A district that you 
 
 If you change your mind in the cabin, or `leave` before the party has gone, nobody is landed and the day is still to be settled. If both of your lieutenants are hurt or lost there is nobody to settle it with, and the master's
 mate leads the party in his own way.
+
+## Getting back to the cove
+
+She is wanted off the cove at dusk on the day after the last. On the last day the master tells you if what you mean to do would leave her too long a passage back in that wind: a raid at Bréhat, twenty-four miles off, with a light wind to beat against, may do it if the party goes in early, and will not if it goes in towards morning.
+If she is late, the first of the nights is lost, and she goes in on the next.
 
 ## Each evening
 

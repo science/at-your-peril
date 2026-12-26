@@ -1,6 +1,6 @@
 /** A choice said in the words printed for it is that choice, with nobody asked to read it (a playtest, 2026-12-26: "could not be read just now"). */
 import { describe, expect, it } from "vitest";
-import { choiceInItsWords } from "../../src/cli/career-flow.ts";
+import { choiceInItsWords } from "../../src/exercise/lightbox.ts";
 
 describe("a choice in its own words", () => {
   const says = [{ words: `"I will take them, sir."` }, { words: "Say nothing, and wait." }];

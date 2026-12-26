@@ -6,6 +6,7 @@
 import { aboutTimeWords } from "../core/clock.ts";
 import { numberWords } from "../core/words.ts";
 import { place } from "../coast/places.ts";
+import { hoursWords } from "./week-chart.ts";
 import type { Company, Seat } from "./council-facts.ts";
 import type { Act, Book, Change, Line, Moment, Play, Saying, When } from "./lightbox.ts";
 import { is, pruned, toldOf, type Numbers } from "./night-book.ts";
@@ -27,7 +28,7 @@ const PARTY = "forty";
 export interface NightBook { book: Book; night: Night; names: readonly [string, string] }
 
 /** The book of the night. `guarded`: a corvette lies there, which nobody knows until they see her; `again`: the boats have been in before this week, and nobody says the same things twice. */
-export function cuttingOut(n: Night, company: Company, date: string, { guarded, again }: { guarded?: boolean; again?: boolean } = {}): NightBook {
+export function cuttingOut(n: Night, company: Company, date: string, { guarded, home, again }: { guarded?: boolean; home?: { hours: number; late: readonly string[] } | undefined; again?: boolean } = {}): NightBook {
   const seat = (s: Seat) => company.sitters.find((x) => x.seat === s)?.name, [one, two] = leadersOf(company).map((l) => l.name) as [string, string], names = [one, two] as const;
   const master = seat("master") ?? "the quartermaster", pilot = seat("pilot"), where = place(n.harbour).name, she = n.kind === "privateer" ? "the privateer" : "the gun-boat", first = n.leaders[0] === "first-lieutenant" ? one : undefined;
   const dries = Object.values(n.water).includes("aground");
@@ -80,6 +81,7 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
   moments.pull = {
     shows: "cutting-chart",
     lines: [
+      ...(home ? (["evening", "middle", "morning"] as const).flatMap((h, i) => (home.late.includes(h) ? [{ words: `"I must say too, sir, that it's ${hoursWords(home.hours)} from here to the cove," says ${master}, "and that a prize is slow company. We'd be late for those people tomorrow."`, when: is("hour", i + 1) }] : [])) : []),
       ...([1, 2] as const).map((k) => line(`"If you lower ${k === 1 ? "us" : "them"} a mile off, sir, it's twenty minutes at the oars, and the men come to her fresh," says ${one}. "You'd be near enough to see something of it, and to call ${k === 1 ? "us" : "them"} off, or to use the guns. But the ship would be near enough to be seen herself."`, undefined, is("who", k))),
       line(`"From three miles they'll not know that there's a ship in the bay," says ${master}. "But it's an hour's pull, and three boats don't keep together for an hour in the dark. And if there's trouble, sir, you'll hear of it when they come back."`),
     ],

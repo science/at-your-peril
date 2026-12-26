@@ -12,10 +12,10 @@ import { beaufortName } from "../weather/beaufort.ts";
 import { wrap } from "../exercise/intro.ts";
 import { place } from "../coast/places.ts";
 import type { DistrictId } from "../exercise/week-bay.ts";
-import { choiceLabel, weekChart, type ChartPlace, type Fact, type WeekChart } from "../exercise/week-chart.ts";
+import { hoursWords, choiceLabel, weekChart, type ChartPlace, type Fact, type WeekChart } from "../exercise/week-chart.ts";
 import { plain, readWeek } from "./week-said.ts";
 import { createWeek, isLeeShore, weekDays, type DayLog, type Week } from "../exercise/week.ts";
-import { BATTERY_NAMES, dayName, firstLieutenantAway, morningReport, NO_LANDING_FORCE, reportDay, weekReport, type Choice, type Settled } from "../exercise/week-day.ts";
+import { BATTERY_NAMES, dayName, firstLieutenantAway, morningReport, NO_LANDING_FORCE, reportDay, tooLate, weekReport, type Choice, type Settled } from "../exercise/week-day.ts";
 import type { FlowResult } from "./career-flow.ts";
 import type { InHand } from "../exercise/service.ts";
 import { PELICAN_PEOPLE, type Career } from "../exercise/career.ts";
@@ -23,6 +23,7 @@ import type { Ask } from "../core/questions.ts";
 import { CALL, callCouncil, canCall, councilHeard, councilLine, goOn, settledToday, UNREAD, type Sitting } from "./council-flow.ts";
 import { boatsLine, canSettle, openBoats, tonight, whoLeads, type Boats } from "./night-flow.ts";
 import { isStormed } from "../exercise/storming.ts";
+import { pilotsWord } from "../exercise/council-facts.ts";
 import type { SceneAt } from "./scene-server.ts";
 
 /** The level's name: `npm start the-week`. Not in the level menu yet, so that no level's number moves. */
@@ -177,9 +178,15 @@ function chanceNote(flow: WeekFlow, l: DayLog): string | undefined {
   return `(Left to chance: ${l.led === "first-lieutenant" ? `your first lieutenant${flow.firstLieutenant ? `, ${flow.firstLieutenant},` : ""}` : "the master's mate"} led ${raid}. You were not ashore.)`;
 }
 
+/** On the last day, what the master has to say of a night's work so far off that she might not be back at the cove for the first of the pickup's nights. */
+function wayHome(week: Week, c: Extract<Choice, { kind: "raid" | "take" }>): string[] {
+  const home = week.day === weekDays(week) ? tooLate(week, c.district) : undefined; if (!home) return [];
+  return [`Master: It's ${hoursWords(home.hours)} back to the cove from there, sir, as the wind is, and she's wanted off it tomorrow at dusk. ${home.late.includes("early") ? "We'd not be there, whatever hour they came off at." : "We may do it if they go in early. We can't if they go in towards morning."}`];
+}
+
 /** The question that waits on the captain's word before the day is begun, and its answers: the master's on a lee shore, how a raid is to be done, or by day or by night. */
 function questionOf(flow: WeekFlow): { words: string[]; answers: string[] } | null {
-  if (flow.asking && !flow.playing) return { words: raidAsked(flow, flow.asking), answers: raidWays(flow, flow.asking).map((w) => w.label) };
+  if (flow.asking && !flow.playing) return { words: [...raidAsked(flow, flow.asking), ...wayHome(flow.week, flow.asking)], answers: raidWays(flow, flow.asking).map((w) => w.label) };
   if (flow.asking?.kind === "raid") return {
     words: [`First lieutenant: ${capital(BATTERY_NAMES[flow.asking.battery] ?? flow.asking.battery)}, sir: by day or by night?`],
     answers: ["By day: the party lands in daylight under the guns, and sees what it is about.", "By night: the party lands in the dark, unseen if all goes well, and finds its way as it can."],
@@ -236,7 +243,7 @@ export function weekLines(week: Week): string[] {
 function doDay(flow: WeekFlow, c: Choice, settled?: Settled): FlowResult {
   delete flow.questioned; delete flow.asking;
   // Left to them, it is done by whoever is there to do it, as the first lieutenant would have it.
-  const r = reportDay(flow.week, c, settled ?? (c.kind === "raid" || (c.kind === "take" && isArmed(flow.week, c)) ? tonight(flow, c) : undefined));
+  const r = reportDay(flow.week, c, settled ?? (c.kind === "raid" || (c.kind === "take" && isArmed(flow.week, c)) ? tonight(flow, c) : undefined), !flow.career || flow.career.service?.pilot === "smuggler" ? pilotsWord(flow.week) : null);
   const note = chanceNote(flow, flow.week.log.at(-1)!);
   const evening = ["", flow.week.log.at(-1)!.night || flow.week.log.at(-1)!.raid ? "THE NIGHT" : "THE EVENING", "", ...(note ? [...wrap(note), ""] : []), ...wrap(r.words)];
   if (flow.week.day <= weekDays(flow.week)) return { lines: [...evening, ...morningLines(flow.week)] };

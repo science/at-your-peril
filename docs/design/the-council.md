@@ -171,6 +171,22 @@ Files: `src/exercise/storming.ts` (the table), `storming-words.ts` (the book), `
 
 **Not done:** the captain's own words are not heard in either of these scenes, only the numbered ones.
 
+## A second player's diary (2026-12-26)
+
+A second newcomer played the mission blind, with nothing to read his own words. What was found in the week, and mended (`test/exercise/week-diary.test.ts`):
+
+- **The captain's own order was replaced by another man's plan.** He ordered a look into Binic, which had been looked into the day before; the plan was taken as done already, and the day came out as lying in the offing. The same would have happened with an order given on a lee shore, or in too much sea. What he orders that
+  morning is now what is done that day, whatever the weather (`howItStands`); the master still questions a lee shore, as he does on the chart. Of a harbour looked into already he is told so first, when it was and what lay there, and then it is for him to say.
+- **Without a key a line may be typed as it is printed,** or by some words of it that are in no other, such as a place's name (`typedSaying`). Anything else settles nothing, and he is asked again.
+- **Getting back to the cove.** By six in the evening after the last day she must have raised the cape (`homeward`). The master says when a day's work would put that in doubt: at the council, when a raid or a cutting-out is chosen on the last day, and when its hour is settled. Left to himself the first lieutenant goes in at an hour that serves. If
+  she is late all the same, the night of the 6th is lost, and the pickup is on the 7th; if not, the passage back is told before the pickup. She was put off the cove on the 6th from wherever she had been.
+- **Things that contradicted themselves:** a harbour with "nothing armed" in it and three armed craft coming out; guns to run in under that had been blown up; two harbours looked into on different days and given one date; an objection to looking into a place that somebody meant to raid; what was seen "yesterday" on cliffs that were 24 miles
+  off, which is now had from a boat.
+- **A lee shore stood in to against advice** says what it was to get off again, and whether what Renouf had spoken of was there.
+- **The same words on two mornings** ("If we'd done it on the first day..."): six ways where there were two, and those who object to the captain's own ideas no longer count what was only written for the other choices.
+
+One line that Jev was sent last time has changed. `test/command/own-words.test.ts` looks the record up by the old line until the next paid asking, and says so.
+
 ## The people at the table
 
 For whoever makes the portraits. No two of them may be mistaken for each other by candlelight, half turned away, or as a dark shape against the stern windows; so each has an outline, a colouring and a way of sitting that nobody else has. The short form of each is in

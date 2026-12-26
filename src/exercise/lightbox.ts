@@ -207,6 +207,19 @@ export function frameOf(p: Play): PlayFrame {
   return { title: book.title, place: fill(p, book.place), at: p.at, ...(p.answer ? { answer: drawn(p.answer) } : {}), lines: p.waits ? [] : [...(p.cut ? told(book.cut!.lines) : []), ...told(m.lines), ...(p.end ? told(book.ends.find((e) => e.id === p.end)!.lines) : [])],
     shows: all(m.shows), says: sayingsOf(p).map(({ words, told: t }) => ({ words, ...(t ? { told: t } : {}) })), ...(p.end ? { end: p.end } : ownOf(p) ? { own: true as const } : {}), leave: book.leave, goals: goalsOf(p) };
 }
+const plainly = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+/** A choice said in the very words printed for it is that choice, and nobody is asked to read it (a playtest, 2026-12-26). */
+export function choiceInItsWords(says: readonly { words: string }[], line: string): number | null {
+  const said = plainly(line), i = said ? says.findIndex((x) => plainly(x.words) === said) : -1;
+  return i < 0 ? null : i + 1;
+}
+/** What of the things that may be said here a typed line is, by its own printed words, or, if `part`, by some whole words of it that are in no other (a place's name): its number, or 0. It needs nobody to read it. */
+export function typedSaying(p: Play, line: string, part = false): number {
+  const { says } = frameOf(p), same = choiceInItsWords(says, line), said = plainly(line); if (same) return same;
+  if (!part || said.length < 4) return 0;
+  const having = says.flatMap((s, i) => (` ${plainly(s.words)} `.includes(` ${said} `) ? [i + 1] : [])); return having.length === 1 ? having[0]! : 0;
+}
+
 const goalsOf = (p: Play) => p.book.goals.map((g) => ({ id: g.id, words: fill(p, g.words), won: holds(p, g.when) }));
 
 /** The career once it is over: each thing said in it an event of its own, heard by whom it was said to, and moving whom it moved; then how it ended. Nothing is, before then. */

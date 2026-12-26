@@ -1362,6 +1362,8 @@ chance, but how it is done is yours.
                             Then there is one thing to decide from the deck that night
   2. Leave it to them       the first lieutenant does it in his own way
 In force 6 or more no boat can land, or cut a vessel out: nobody is sent, and nobody is hurt.
+On the last day, mind the passage back: the master says if it is too long. If she is late, the first
+of the nights at the cove is lost.
 The other days are left to the officers and reported that evening; in a career the blow at anchor
 is sailed by you, as a level. What the French know of you is never a number: it shows in
 fishermen's news (which may be wrong), smoke and patrol craft. A corvette from Saint-Malo comes

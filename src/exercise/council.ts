@@ -32,8 +32,8 @@ function others(week: Week, plans: readonly Plan[]): Choice[] {
 
 export function councilOf(week: Week, company: Company): Council {
   const chart = weekChart(week), facts = councilFacts(week, company, chart), said = week.council?.said ?? {}, built: Record<string, number> = {}, uses: Council["uses"] = {};
-  let noted: string[] = [];
-  const use = (id: string): void => { built[id] = (built[id] ?? 0) + 1; noted.push(id); }, tired = (id: string) => (said[id] ?? 0) * 10 + (built[id] ?? 0) * 15;
+  let noted: string[] = [], shared = 1;
+  const use = (id: string): void => { built[id] = (built[id] ?? 0) + shared; noted.push(id); }, tired = (id: string) => (said[id] ?? 0) * 10 + (built[id] ?? 0) * 15;
   const stands = planStands(week), mine = proposals(week, company, facts);
   const x: W.Ctx = {
     week, company, chart, facts, mine,
@@ -99,8 +99,9 @@ export function councilOf(week: Week, company: Company): Council {
     const said = W.nothingMore(plan); acts[`doubt-${i + 1}`] = { answers: at(`said doubt-${i + 1}`, () => [o ? W.against(x, o, plan.aims[0]!) : said]), stays: true, again: o ? said : W.askedTwice(plan) };
   });
   const [soonest, ...theirs] = contra, answers = [...theirs.filter((l): l is Line => !!l), ...at("weighed", () => [W.beat(x), W.beat(x)])];
+  // What was only spoken of is not offered beside a man's plan that is for the same thing, in the same words.
   const weigh: Say[] = [
-    ...kept, ...mine.map((plan, i): Say => ({ act: `take-${i + 1}`, words: W.takes(x, plan, planStands(week, plan)), to: "settled" })),
+    ...(stands?.after && mine.some((p) => JSON.stringify(planStands(week, p).today) === JSON.stringify(stands.today) && JSON.stringify(p.aims[0]) === JSON.stringify(stands.next)) ? [] : kept), ...mine.map((plan, i): Say => ({ act: `take-${i + 1}`, words: W.takes(x, plan, planStands(week, plan)), to: "settled" })),
     { act: "against", words: `And what is to be said against the other${mine.length > 2 ? "s" : ""}?`, when: never("con"), to: "weighed" }, { act: "own", words: "I have something else in mind.", to: "own" }, { ...more, words: "Let me hear more of the bay first." }, leave,
   ];
   act("advise", at("said advise", () => [W.plansLine(x)]));
@@ -119,12 +120,15 @@ export function councilOf(week: Week, company: Company): Council {
   act("own", at("said own", () => [W.waitingLine(x)]));
   act("again", at("said again", () => [W.beat(x)]));
   moment("own", "breakfast-chart", at("own", () => [W.ownLine(x)]), [...wants.slice(0, OWN).map((c, i): Say => ({ act: `own-${i + 1}`, words: `We'll ${W.doing(week, c)}.`, to: `own-${i + 1}` })), again, leave], null);
+  // He will hear only one of these, or two: so what was said on another morning counts for more than what is written here for the others.
+  shared = 0.1;
   wants.forEach((c, i) => {
     const [o] = objections(week, company, c, "captain", facts), id = `own-${i + 1}`, plan: Plan = { by: "captain", name: captain, aims: [c], day: week.day };
     act(id, at(`said ${id}`, () => [o ? W.against(x, o, c) : W.beat(x)])); plans[id] = { plan, ...(o ? { against: o.sitter, heard: `said ${id}` } : {}) };
     moment(id, "breakfast-table", at(id, () => [W.yours(x)]), [{ act: `do-${i + 1}`, words: "I have heard you, and that is what we'll do.", to: "settled" }, { ...again, words: "Then let me think of yours again." }, leave], null);
     act(`do-${i + 1}`, at(`said do-${i + 1}`, () => [W.taken(x, plan)]), end(id));
   });
+  shared = 1;
   act("leave", at("said leave", () => [W.veryGood(x)]));
   moments.settled = { shows: "breakfast-after", lines: at("settled", () => [W.settledLine(x)]) }; moments.left = { shows: "breakfast-after", lines: at("left", () => [W.leftLine(x)]) };
 

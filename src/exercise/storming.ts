@@ -138,7 +138,8 @@ const BEACHES = ["near", "far"] as const, HOURS = ["early", "midnight", "late"] 
 export const plansOf = (n: RaidNight | null): RaidPlan[] => BEACHES.flatMap((beach) => HOURS.flatMap((hour) => (["few", "many"] as const).flatMap((stay) => (["spike", "burst"] as const).flatMap((work) => { const p = { beach, hour, stay, work }; return (["wait", "signal", n && signOf(n, p) === "nothing" ? "light" : "more"] as const).map((then) => ({ ...p, then })); }))));
 
 /** What the first lieutenant would do, left to it: the guns burst, for that is what he was sent for, and otherwise what gives him the best chance of it by what anybody can see: the ground, the tide and the moon. */
-export function hisRaid(n: RaidNight): RaidPlan {
+export function hisRaid(n: RaidNight, may: (h: LandingHour) => boolean = () => true): RaidPlan {
   const worth = (p: RaidPlan) => quietOf(n, p) / 2 + holdOf(n, p) + clearOf(n, p, false) - (p.beach === "far" ? (moonUp(n, p.hour) ? LOST_BY_MOON : LOST) : 0);
-  return plansOf(null).filter((p) => p.work === "burst" && p.then === "wait").sort((a, b) => worth(b) - worth(a))[0]!;
+  const his = plansOf(null).filter((p) => p.work === "burst" && p.then === "wait").sort((a, b) => worth(b) - worth(a));
+  return his.find((p) => may(p.hour)) ?? his[0]!;
 }

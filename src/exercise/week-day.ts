@@ -9,10 +9,11 @@ import { aboutTimeWords } from "../core/clock.ts";
 import { numberWords } from "../core/words.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import { place } from "../coast/places.ts";
-import { DISTRICTS, districtOf, passageHours, reachable, type District, type DistrictId } from "./week-bay.ts";
-import { NOISE, quietDay, raise, REST, type Attention } from "./week-attention.ts";
+import { DISTRICTS, districtOf, passage, passageHours, reachable, type District, type DistrictId, type Station } from "./week-bay.ts";
+import { COVE_DISTRICT, NOISE, quietDay, raise, REST, type Attention } from "./week-attention.ts";
 import { dayEpoch, isLeeShore, weekDays, type Choice, type DayLog, type DayWeather, type Known, type Outcome, type Temptation, type Week } from "./week.ts";
 import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
+import type { PilotsWord } from "./council-facts.ts";
 import { comes, hisPlan, HOURS, nightOf, type Came, type Leader, type Night, type NightPlan } from "./cutting-out.ts";
 import { comesOf, hisRaid, isStormed, raidNightOf, type RaidCame, type RaidNight, type RaidPlan } from "./storming.ts";
 
@@ -23,6 +24,28 @@ export const BATTERY_NAMES: Readonly<Record<string, string>> = {
   brehat: "the battery at Bréhat", "saint-quay": "the battery at Saint-Quay", roselier: "the battery on the Pointe du Roselier",
   erquy: "the battery on the Cap d'Erquy", "la-latte": "Fort-la-Latte",
 };
+
+/** The hours of a day's work, from the midnight before it: the light goes; a party that went in at seven is back in the boats; one that went in at four is. And she must have raised the cape by six in the evening of the day after the last, for it is dark after that. */
+export const DUSK = 16.5, EARLIEST = 21, LATEST = 30;
+const AT_THE_COVE = 42, RAID_DONE = { early: EARLIEST, midnight: 26, late: LATEST } as const;
+
+/** The passage back to the cove from a place left at an hour, by the master's reckoning in the day's wind: `late`, if she would not be there for the first of the pickup's nights. */
+export function homeward(week: Week, from: Station, done: number): { hours: number; arrives: number; late: boolean; beating: boolean } {
+  const { hours, beating } = passage(from, COVE_DISTRICT, week.weather[Math.min(week.day, weekDays(week)) - 1]!), arrives = done + hours;
+  return { hours, arrives, late: arrives > AT_THE_COVE, beating };
+}
+/** The same from where the last day left her: when the boats came off, if it was a night's work. */
+export function homewardAtLast(week: Week): ReturnType<typeof homeward> {
+  const l = week.log.at(-1);
+  return homeward(week, week.station, l?.raid ? RAID_DONE[l.raid.plan.hour] : l?.night ? HOURS[l.night.plan.hour] + 1 : DUSK);
+}
+/** The hours at which a party may go in on the last night and be back at the cove in time; every hour on the nights before it. */
+const inTime = (week: Week, d: DistrictId) => ({ raid: (h: keyof typeof RAID_DONE) => week.day < weekDays(week) || !homeward(week, d, RAID_DONE[h]).late, boats: (h: keyof typeof HOURS) => week.day < weekDays(week) || !homeward(week, d, HOURS[h] + 1).late });
+/** For whoever settles it with the captain: how long the passage is, and the hours that are too late for it. Nothing, if none is. */
+export function tooLate(week: Week, d: DistrictId): { hours: number; late: string[] } | undefined {
+  const may = inTime(week, d), late = [...(["early", "midnight", "late"] as const).filter((h) => !may.raid(h)), ...(["evening", "middle", "morning"] as const).filter((h) => !may.boats(h))];
+  return late.length ? { hours: homeward(week, d, 0).hours, late } : undefined;
+}
 
 /** The morning's choices: the offing always; and for each district she can reach by the evening, the rest. */
 export function morningChoices(week: Week): Choice[] {
@@ -68,6 +91,10 @@ export function temptationWords(t: Temptation): string {
 
 /** What is seen in a harbour where nothing lies that is worth a day. */
 export const QUIET_HARBOUR = "fishing boats and a coaster or two, nothing armed";
+/** The same, on a day when there was something armed outside it. */
+export const QUIET_WITHIN = "fishing boats and a coaster or two in the harbour itself";
+/** The miles that she wants between her and the land before anybody goes to dinner. */
+const SEA_ROOM = 6;
 
 /** A fisherman is stopped and questioned on a day she looks into a harbour this often (ESTIMATE). */
 const FISHERMAN = 0.5;
@@ -194,7 +221,7 @@ export type Settled = { night: Night; plan?: NightPlan } | { raid: RaidNight; pl
  * week changed by it (where she lies, the attention, the battery's state, her hurt), the quiet districts settle, the
  * day logged, and the week goes on to the next morning. The evening report in the first lieutenant's words. `settled`: how a vessel is to be cut out, or a raid made, as the captain has it; else as the first lieutenant would.
  */
-export function reportDay(week: Week, choice: Choice, settled?: Settled): { outcome: Outcome; words: string } {
+export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?: PilotsWord | null): { outcome: Outcome; words: string } {
   if (!morningChoices(week).some((c) => JSON.stringify(c) === JSON.stringify(choice))) throw new Error(`not offered this morning: ${JSON.stringify(choice)}`);
   const rng = diceOf(week), att = week.attention;
   let outcome: Outcome, said: string, met: DayLog["met"], led: DayLog["led"], done: Pick<DayLog, "night" | "raid"> = {};
@@ -219,6 +246,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled): { outc
     said = `A quiet day in the offing, sir: nothing seen, and nothing saw us.${mended ? ` ${capital(men(mended))} back to duty from the surgeon's list.` : ""}`;
   } else {
     const d = districtOf(choice.district), post = place(d.post).name, patrols = week.patrols[d.id] ?? [], there = arrives(week, d.id);
+    const ranIn = d.batteries.some((b) => week.targets[b] === "standing") ? "ran back in under the guns" : "stood away along the shore, for there are no guns there now to run to";
     if (guardedTonight(week, d.id)) {
       // Met by the officers, the corvette is kept away from: an even fight, and the orders forbid it (model 5).
       raise(att, d.id, "seen-by-day");
@@ -242,8 +270,8 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled): { outc
       raise(att, d.id, "seen-by-day");
       alarmAlong(att);
       outcome = "looked";
-      const lies = lying ? `${temptationWords(lying)}${lying.known! < week.day ? ", still there" : ""}` : QUIET_HARBOUR;
-      said = `We looked into ${place(choice.harbour).name} ${there.at}, sir: ${lies}. They saw us, and the smoke went up on ${post}.${fisherman ? ` ${fisherman.text}` : ""}`;
+      const lies = lying ? `${temptationWords(lying)}${lying.known! < week.day ? ", still there" : ""}` : patrols.length ? QUIET_WITHIN : QUIET_HARBOUR;
+      said = `We looked into ${place(choice.harbour).name} ${there.at}, sir: ${lies}.${patrols.length ? ` ${capital(patrolWords(patrols))} lay outside it, and came to look at us, and ${ranIn}.` : ""} They saw us, and the smoke went up on ${post}.${heard?.harbour === choice.harbour && lying?.kind !== heard.kind ? ` Renouf's ${heard.kind === "privateer" ? "privateer lugger" : "gun-boat"} was not there.` : ""}${fisherman ? ` ${fisherman.text}` : ""}`;
     } else if (choice.kind === "take") {
       const t = week.temptations.find((x) => x.id === choice.temptation)!, harbour = place(t.harbour).name;
       if (t.kind === "convoy") {
@@ -256,7 +284,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled): { outc
           raise(att, d.id, "seen-by-day");
           return endDay(week, choice, "reported", "withdrawn", `We stood in for ${harbour} at dusk, sir, but it blew a ${beaufortName(wind)}, and there was too much sea for the boats. We came away: nobody was sent, and nobody's hurt.`);
         }
-        const own = settled && "night" in settled ? settled : undefined, night = own?.night ?? nightFor(week, choice), plan = own?.plan ?? hisPlan(night), came = comes(night, plan), carried = came.went === "quiet" || came.went === "fight", called = came.went === "called";
+        const own = settled && "night" in settled ? settled : undefined, night = own?.night ?? nightFor(week, choice), plan = own?.plan ?? hisPlan(night, inTime(week, choice.district).boats), came = comes(night, plan), carried = came.went === "quiet" || came.went === "fight", called = came.went === "called";
         led = night.leaders[plan.who - 1]!;
         done = { night: { went: came.went, plan, ...(own?.plan ? { settled: true as const } : {}) } };
         week.wounded += came.wounded;
@@ -276,7 +304,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled): { outc
         return endDay(week, choice, "reported", "withdrawn", `We stood in for ${name} at dusk, sir, but it blew a ${beaufortName(blows)}, and there was too much sea on the shore for a boat to land. We came away: nobody was sent, and nobody's hurt. The people know that you kept them off that beach.`);
       }
       if (isStormed(choice.battery)) {
-        const own = settled && "raid" in settled ? settled : undefined, night = own?.raid ?? raidNightFor(week, choice), plan = own?.plan ?? hisRaid(night), came = comesOf(night, plan), quiet = came.state === "standing" && !came.seen && !came.fought;
+        const own = settled && "raid" in settled ? settled : undefined, night = own?.raid ?? raidNightFor(week, choice), plan = own?.plan ?? hisRaid(night, inTime(week, choice.district).raid), came = comesOf(night, plan), quiet = came.state === "standing" && !came.seen && !came.fought;
         led = night.leaders[0];
         done = { raid: { went: came.went, plan, ...(own?.plan ? { settled: true as const } : {}) } };
         week.wounded += came.wounded;
@@ -311,8 +339,11 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled): { outc
     }
     if (patrols.length && outcome !== "avoided" && choice.kind !== "raid" && choice.kind !== "take") {
       met = { patrols: [...patrols] };
-      said += ` ${capital(patrolWords(patrols))} came out to look at us, and ran back in under the guns.`;
+      if (choice.kind !== "look") said += ` ${capital(patrolWords(patrols))} came out to look at us, and ${ranIn}.`;
     }
+    // He took her in against the master's advice, and is told what came of it.
+    const wind = week.weather[week.day - 1]!;
+    if (outcome !== "avoided" && isLeeShore(wind.from)) { const out = passage(d.id, "offing", wind); said += ` The wind blew straight onto the land, as the master said that it would, and we were ${numberWords(Math.max(2, Math.round((SEA_ROOM * out.hours) / out.nm)))} hours beating off it again with the lead going. We got off, and nothing was carried away.`; }
   }
   return endDay(week, choice, "reported", outcome, said, met, led, done);
 }
@@ -506,15 +537,15 @@ export function weekReport(week: Week): string[] {
   const lost = week.killed ? `${capital(men(week.killed))} killed` : "No one lost";
   const cost = week.wounded ? `${lost}; ${men(week.wounded)} on the surgeon's list.` : `${lost}, and no one on the surgeon's list.`;
   const prizes = week.prizes.map((id) => week.temptations.find((t) => t.id === id)!).map((t) => (t.kind === "privateer" ? "the privateer lugger" : "the gun-boat"));
-  const erquy = week.attention.erquy;
-  const word = erquy < ERQUY_UNEASY ? "The fishing boats were going out of Erquy as usual yesterday, sir, and we saw nothing on the cliffs above the cove."
-    : erquy < ERQUY_ROUSED ? "The Erquy boats kept in harbour yesterday, sir, and there's a new tent on the cliff above the town."
-    : "There were soldiers on the cliffs above Erquy yesterday, sir: we saw their muskets in the sun. The post on the cape has had a man at the flagstaff at all hours.";
+  const erquy = week.attention.erquy, saw = week.station === COVE_DISTRICT;
+  const word = erquy < ERQUY_UNEASY ? (saw ? "The fishing boats were going out of Erquy as usual yesterday, sir, and we saw nothing on the cliffs above the cove." : "We stopped a boat out of Erquy this morning, sir. They all went to the fishing yesterday as usual, and he had seen nobody on the cliffs above the cove.")
+    : erquy < ERQUY_ROUSED ? (saw ? "The Erquy boats kept in harbour yesterday, sir, and there's a new tent on the cliff above the town." : "We've met no boats out of Erquy, sir, yesterday or today. There's one from Dahouët who says that they were told to stay in, and that a tent has been put up on the cliff.")
+    : saw ? "There were soldiers on the cliffs above Erquy yesterday, sir: we saw their muskets in the sun. The post on the cape has had a man at the flagstaff at all hours." : "We stopped a boat from Dahouët this morning, sir. He says that there are soldiers on the cliffs above Erquy, and a man at the flagstaff on the cape at all hours.";
   return [
     `The morning of ${dayName(week.day, true, week.first)}: the week is done.`,
     ...days,
     cost,
     ...(prizes.length ? [`Prizes: ${prizes.join(" and ")}.`] : []),
-    `First lieutenant: ${word}`,
+    `${reporter(week)}: ${word}`,
   ];
 }

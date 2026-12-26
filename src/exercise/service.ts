@@ -8,7 +8,10 @@ import { pilotOf, type Career } from "./career.ts";
 import type { ServiceEnd } from "../orders/landing.ts";
 import { recordAttempt, recordOutcome } from "./standing.ts";
 import { createWeek, type Choice, type Week } from "./week.ts";
-import { anchoragePlayed, endDay, NO_LANDING_FORCE, raidPlayed, type AnchoragePlayed, type RaidPlayed } from "./week-day.ts";
+import { districtOf } from "./week-bay.ts";
+import { hoursWords } from "./week-chart.ts";
+import { clock } from "./cutting-words.ts";
+import { anchoragePlayed, endDay, homewardAtLast, NO_LANDING_FORCE, raidPlayed, type AnchoragePlayed, type RaidPlayed } from "./week-day.ts";
 import { raise } from "./week-attention.ts";
 import { treated } from "./treatment.ts";
 import { LENT_MARINES } from "./interlude.ts";
@@ -247,7 +250,12 @@ export function weekKept(c: Career, week: Week): Career {
 
 /** The six days done: the pickup night is next (J5). */
 export function weekDone(c: Career): Career {
-  return { ...structuredClone(c), service: { ...c.service, part: "pickup" } };
+  const out = { ...structuredClone(c), service: { ...c.service, part: "pickup" as const } }, week = c.service?.week, home = week?.log.length ? homewardAtLast(week) : null;
+  // The passage back is told; and if it was too long for her, the first of the nights is gone (T227, a player's diary: she had been a day's beating away, and was off the cove by the afternoon).
+  if (!week || !home || !home.hours) return out;
+  const from = week.station === "offing" ? "from the offing" : `from ${districtOf(week.station).name}`, long = hoursWords(home.hours);
+  if (!home.late) return { ...out, service: { ...out.service, evening: `Master: We were ${long} ${home.beating ? "beating " : ""}back ${from}, sir. You may see the cape from the deck.` } };
+  return { ...out, service: { ...out.service, pickupNight: 7, evening: `Master: It was ${long}${home.beating ? " beating" : ""} back ${from}, sir, and we didn't raise the cape until ${clock(home.arrives)}, in the dark. That was no time to feel our way in and send a boat. The night of the 6th is gone; if they showed their light, they showed it to nobody. We'll go in tonight.` } };
 }
 
 /** The last night she waits for them (T170): the 9th of December, the third after the 6th. */

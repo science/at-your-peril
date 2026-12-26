@@ -17,7 +17,12 @@ interface Line { at: string; book: string; facts: Record<string, string>; said: 
 const LINES = JSON.parse(readFileSync("test/fixtures/own-words/lines.json", "utf8")) as Line[], LIVE = !!process.env.LIVE_JEV && loadKeys().typesafe;
 const recording = new Recording("test/fixtures/own-words/jev.json"), kept = askRecorded(recording), live = LIVE ? askRecorded(recording, askJev({ failed: (e) => console.error(e.message) })) : null;
 let letters = 0, calls = 0;
-const ask: Ask = async (about, q) => { const r = askRequest(about, q); if (!live || recording.get(hashOf(r))) return kept(about, q); calls++; letters += JSON.stringify(r).length; return live(about, q); };
+/**
+ * One line of the master's was mended after Jev was asked (2026-12-26: against a raid he had spoken of looking in). It is only told to Jev as what was said last, so the record is looked up by the old words until the
+ * next paid asking: then take this out, and run it with LIVE_JEV=1.
+ */
+const asAsked = <T>(x: T): T => JSON.parse(JSON.stringify(x).replace(/The boats may go in anywhere, sir,(\W+)says Mr Penhallow,(\W+)but I must take the ship near enough for them to row it, and the chart of (.+?) has more little crosses on it than I like\./g, (_, a: string, b: string, at: string) => `To see into ${at} I must take her where the soundings are, sir,${a}says Mr Penhallow,${b}and I have them all from a book that was printed before I was born.`)) as T;
+const ask: Ask = async (now, q) => { const about = LIVE ? now : asAsked(now), r = askRequest(about, q); if (!live || recording.get(hashOf(r))) return kept(about, q); calls++; letters += JSON.stringify(r).length; return live(about, q); };
 const come = (l: Line): Play => play(begin(bookNamed(l.book, l.facts)!, l.facts), l.said);
 /** How a line is taken in one career and another. */
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);

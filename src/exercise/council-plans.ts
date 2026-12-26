@@ -6,7 +6,7 @@
 import { councilFacts, type Company, type CouncilFact, type Seat, type Sitter } from "./council-facts.ts";
 import { COVE_DISTRICT } from "./week-attention.ts";
 import { DISTRICTS, passageHours, reachable, type DistrictId } from "./week-bay.ts";
-import { morningChoices, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
+import { DUSK, homeward, LATEST, morningChoices, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
 import { isLeeShore, weekDays, type DayLog, type Outcome, type Week } from "./week.ts";
 
 /**
@@ -52,7 +52,7 @@ function left(week: Week, plan: Plan): { next?: Choice; failed?: true } {
     if (aim.kind === "raid") { if (week.targets[aim.battery] !== "destroyed" && !since.some((l) => same(l.choice, aim) && spikedByNight(l))) return { next: aim, ...(tried(aim, "beaten-off") ? { failed: true as const } : {}) }; }
     else if (aim.kind === "take") { if (week.temptations.find((t) => t.id === aim.temptation)?.state === "there") return { next: aim, ...(tried(aim, "failed", "avoided") ? { failed: true as const } : {}) }; }
     else if (aim.kind === "look") {
-      if (!week.log.some((l) => same(l.choice, aim) && l.outcome === "looked")) return { next: aim };
+      if (!tried(aim, "looked")) return { next: aim };
       const t = week.temptations.find((x) => x.harbour === aim.harbour && x.known !== undefined && x.state === "there" && x.kind !== "convoy");
       if (t) { const take: Choice = { kind: "take", district: aim.district, temptation: t.id }; return { next: take, ...(tried(take, "failed") ? { failed: true as const } : {}) }; }
     } else if (!tried(aim)) return { next: aim };
@@ -73,6 +73,8 @@ export function planStands(week: Week, plan: Plan | undefined = week.plan): Stan
 export function agreeNext(week: Week): void { const s = planStands(week); if (s?.after) (week.plan!.agreed ??= []).push(s.next!); }
 
 function howItStands(week: Week, plan: Plan): Stands {
+  // What the captain has ordered this morning is what is done today: he has heard what there is against it, and another man's plan is never settled for him.
+  const own = plan.aims[0]!; if (plan.by === "captain" && plan.day === week.day && morningChoices(week).some((c) => same(c, own))) return { plan, state: "stands", next: own, today: own };
   const { next, failed } = left(week, plan), w = today(week), last = week.log.at(-1);
   if (!next) return { plan, state: "done", today: OFFING };
   if (next.kind === "offing") return { plan, state: "stands", next, today: next };
@@ -101,7 +103,9 @@ const standing = (week: Week): Raid[] => DISTRICTS.flatMap((d) => d.batteries.ma
 export function proposals(week: Week, company: Company, facts: readonly CouncilFact[] = councilFacts(week, company)): Plan[] {
   const w = today(week), sitter = (s: Seat) => company.sitters.find((x) => x.seat === s), out: Plan[] = [];
   const put = (seat: Seat, ...aims: (Choice | undefined)[]): void => {
-    const s = sitter(seat), good = aims.filter((a): a is Choice => !!a);
+    const s = sitter(seat), good = aims.filter((a): a is Choice => !!a), first = good[0];
+    // On the last day there is no waiting for a wind.
+    if (days <= 1 && first?.kind === "look" && !reachable(week.station, w).includes(first.district)) return;
     if (s && good.length && !out.some((p) => p.by === seat || same(p.aims[0]!, good[0]!))) out.push({ by: seat, name: s.name, ...(s.role ? { role: s.role } : {}), aims: good, day: week.day });
   };
   const all = nearest(week, standing(week)), far = all.filter((r) => isFar(r.district)), near = all.filter((r) => !isFar(r.district)), broken = Object.values(week.targets).filter((t) => t === "destroyed").length;
@@ -130,7 +134,7 @@ export function proposals(week: Week, company: Company, facts: readonly CouncilF
   return out.slice(0, 3);
 }
 
-export type Against = "no-landing" | "lee-shore" | "near-the-cove" | "awake" | "late" | "hurt" | "long-way" | "all-night" | "prize-crew" | "forbidden" | "wakes-them" | "shoal-water" | "nobody-looked" | "only-paint" | "a-day-lost" | "cable" | "men-on-a-beach" | "for-nothing";
+export type Against = "no-landing" | "lee-shore" | "near-the-cove" | "awake" | "late" | "hurt" | "long-way" | "all-night" | "prize-crew" | "forbidden" | "wakes-them" | "shoal-water" | "nobody-looked" | "only-paint" | "a-day-lost" | "cable" | "men-on-a-beach" | "for-nothing" | "back-in-time" | "seen-already";
 export interface Objection { sitter: Sitter; why: Against }
 
 /** What may be said against a thing, the weightiest first, each by a man whose matter it is; never by him who proposed it. */
@@ -139,6 +143,9 @@ export function objections(week: Week, company: Company, aim: Choice, by: Plan["
   const say = (why: Against, so: boolean, ...seats: Seat[]): void => { if (!so) return; const s = seats.map((x) => company.sitters.find((y) => y.seat === x)).find((x) => !!x && x.seat !== by && !out.some((o) => o.sitter === x)); if (s) out.push({ sitter: s, why }); };
   const d = "district" in aim ? aim.district : undefined, news = (id: CouncilFact["id"]) => facts.some((f) => f.id === id && f.about === d);
   say("lee-shore", !!d && isLeeShore(w.from), "master");
+  // She goes back to the cove on the night after the last day: a passage that would not bring her there is the master's to speak of, before the day is chosen.
+  say("back-in-time", !!d && ((days === 1 && homeward(week, d, noisy ? LATEST : DUSK).late) || (days === 2 && aim.kind === "stand" && homeward(week, d, LATEST).late)), "master", "order");
+  say("seen-already", aim.kind === "look" && week.log.some((l) => same(l.choice, aim) && l.outcome === "looked"), "french", "order", "master");
   say("no-landing", noisy && w.force >= NO_LANDING_FORCE, "master");
   say("forbidden", aim.kind === "take" && week.temptations.find((t) => t.id === aim.temptation)?.kind === "convoy", "order", "master");
   say("near-the-cove", !!d && !isFar(d), "order", "pilot", "master");

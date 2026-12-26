@@ -3,7 +3,7 @@
  * answers from, and put away at any time. What was settled is on the chart from then on, and gone on with at a word on any later morning.
  */
 import { wrap } from "../exercise/intro.ts";
-import { begin, frameOf, play as playSaid, type Play, type Said } from "../exercise/lightbox.ts";
+import { begin, frameOf, play as playSaid, typedSaying, type Play, type Said } from "../exercise/lightbox.ts";
 import { heardIn, keptLine, readIn } from "../exercise/own-words.ts";
 import type { Ask } from "../core/questions.ts";
 import { companyOf } from "../exercise/council-facts.ts";
@@ -48,7 +48,7 @@ export function callCouncil(flow: WeekFlow): string[] {
 
 /** One line typed while they sit. `over`: they have gone, and the chart is before him again. */
 export function councilLine(flow: WeekFlow, said: string): { lines: string[]; over?: true } {
-  const st = flow.sitting!, heard = frameOf(st.play).own ? heardIn(said.trim()) : null, line = said.trim().toLowerCase(), k = /^\d+$/.test(line) ? Number(line) : 0, n = frameOf(st.play).says.length;
+  const st = flow.sitting!, heard = frameOf(st.play).own ? heardIn(said.trim()) : null, line = said.trim().toLowerCase(), k = /^\d+$/.test(line) ? Number(line) : typedSaying(st.play, line, true), n = frameOf(st.play).says.length;
   if (/^(leave|back|chart|skip|break( it)? off)$/.test(line)) { delete flow.sitting; return { lines: ["", "(You break it off, and nothing is settled.)"], over: true }; }
   if (!heard && (k < 1 || k > n)) return { lines: [`(Choose 1 to ${n}; leave to break it off.)`] };
   const it = heard ?? k; st.play = playSaid(st.play, [it]); st.said.push(it);
@@ -65,7 +65,7 @@ export function councilLine(flow: WeekFlow, said: string): { lines: string[]; ov
  * and undefined for any other line, or where he is not heard. Opened with a quotation mark it is speech, whatever it is.
  */
 export async function councilHeard(flow: WeekFlow, line: string, ask: Ask): Promise<string | null | undefined> {
-  const st = flow.sitting, it = line.trim(); if (!st || !flow.own || !frameOf(st.play).own || !it || heardIn(it) || /^(\d+|quit|leave|back|chart|skip|break( it)? off)$/i.test(it)) return undefined;
+  const st = flow.sitting, it = line.trim(); if (!st || !flow.own || !frameOf(st.play).own || !it || heardIn(it) || /^(\d+|quit|leave|back|chart|skip|break( it)? off)$/i.test(it) || typedSaying(st.play, it)) return undefined;
   const heard = await readIn(st.play, it.replace(/^"([\s\S]*?)"?$/, "$1"), ask, flow.career?.seed ?? flow.week.seed); return heard && keptLine(heard);
 }
 /** What is said when they could not be read. */

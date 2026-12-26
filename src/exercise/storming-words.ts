@@ -13,6 +13,7 @@ import { cap, clock, leadersOf } from "./cutting-words.ts";
 import { is, only, pruned, toldOf, type Numbers } from "./night-book.ts";
 import { ashore, byDaylight, comesOf, LANDS, moonUp, plansOf, signOf, strays, waterOff, type LandingHour, type RaidCame, type RaidNight, type RaidPlan, type RaidSign } from "./storming.ts";
 import { BATTERY_PLACES } from "./week-bay.ts";
+import { hoursWords } from "./week-chart.ts";
 
 const NUMBER = { beach: { near: 1, far: 2 }, hour: { early: 1, midnight: 2, late: 3 }, stay: { few: 1, many: 2 }, work: { spike: 1, burst: 2 }, then: { wait: 1, signal: 2, more: 3, light: 4 } } as const satisfies Numbers<RaidPlan>;
 const HOURS = ["early", "midnight", "late"] as const, BEACHES = ["near", "far"] as const;
@@ -55,8 +56,8 @@ const GROUND: Readonly<Record<string, (master: string, one: string, pilot: strin
 
 export interface RaidBook { book: Book; night: RaidNight; names: readonly [string, string] }
 
-/** The book of the night. `guarded`: a corvette lies there, which nobody knows until they see her; `again`: how many raids have been settled in this way already this week; `been`: this battery has been tried before. */
-export function storming(n: RaidNight, company: Company, date: string, { guarded, again = 0, been }: { guarded?: boolean; again?: number; been?: boolean } = {}): RaidBook {
+/** The book of the night. `guarded`: a corvette lies there, which nobody knows until they see her; `again`: how many raids have been settled in this way already this week; `been`: this battery has been tried before; `home`: on the last night, how long a passage it is back to the cove, and the hours too late for it. */
+export function storming(n: RaidNight, company: Company, date: string, { guarded, again = 0, been, home }: { guarded?: boolean; again?: number; been?: boolean; home?: { hours: number; late: readonly string[] } | undefined } = {}): RaidBook {
   const seat = (s: Seat) => company.sitters.find((x) => x.seat === s)?.name, [one, two] = leadersOf(company).map((l) => l.name) as [string, string], One = cap(one), Two = cap(two), mate = n.leaders[1] === "master's-mate";
   const M = seat("master") ?? "the quartermaster", pilot = seat("pilot"), where = place(BATTERY_PLACES[n.battery]!).name, Where = cap(where), ground = GROUND[n.battery]!(M, one, pilot ?? "");
   /** One of two ways of saying a thing, by how many of these nights there have been. */
@@ -110,14 +111,18 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
       : w === "ebb" ? t(`"The water will be leaving the boats all the while that they're gone, sir," says ${M}. "Somebody will have to keep shoving them down after it."`, `"It'll be going out as they come down, sir," says ${M}, "and it won't wait to be asked."`)
       : t(`"They'll come back to more water than they left, sir," says ${M}, "and I've no more to say about it."`, `"The flood will be bringing the boats up the beach to them, sir," says ${M}. "I couldn't ask for better."`);
   };
-  for (const h of HOURS) act(`at-${h}`, [
-    ...toldOf(NUMBER, plans.filter((p) => p.hour === h), (p) => [water(h, p.beach), byDaylight(n, p) ? t(`"It'll be getting light before we're off, sir," says ${one}, "and we'll look very plain on that hillside."`, `"That's a daylight walk home, sir, I ought to say," says ${one}.`) : null]),
-  ], sets("hour", h));
+  for (const h of HOURS) act(`at-${h}`, toldOf(NUMBER, plans.filter((p) => p.hour === h), (p) => [water(h, p.beach)]), sets("hour", h));
+  // What else there is to be said of the hour that he has named: that they will walk home by daylight, and that she will be late at the cove.
+  const ofTheHour: Line[] = [
+    ...toldOf(NUMBER, plans, (p) => [byDaylight(n, p) ? t(`"It'll be getting light before we're off, sir," says ${one}, "and we'll look very plain on that hillside."`, `"That's a daylight walk home, sir, I ought to say," says ${one}.`) : null]),
+    ...(home ? HOURS.filter((h) => home.late.includes(h)).map((h) => line(`"And from ${where} it's ${hoursWords(home.hours)} back to the cove, sir," says ${M}. "If they go in at that hour we'll not be there for the light tomorrow."`, is("hour", NUMBER.hour[h]))) : []),
+  ];
 
   // Who is left with the boats.
   moments.stay = {
     shows: "battery-table",
     lines: [
+      ...ofTheHour,
       line(t(`"That leaves the boats, sir," says ${one}. "I could do with every one of the fifty at the wall."`, `"And the boats, sir?" says ${one}. "It's ten men at the wall or ten men on the beach, as it was before."`)),
       line(t(`"And when you come down with half the country behind you," says ${M}, "you could do with a boat."`, `"As it was before," says ${M}, "I say the beach."`)),
       line(mate ? t(`The master's mate has been sent for, and stands inside the door in the hope of being given something better to do than to sit in a boat.`, `The master's mate has come without being sent for, and has his pistols on.`) : t(`${Two} has begun to study the beams over his head, for he can see already who is to be left on the beach.`, `"I've minded a boat before now, sir," says ${two}, with a great effort.`)),
@@ -125,13 +130,14 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
     says: [{ act: "stay-many", words: t(`${Two} shall have the boats, and ten men with him.`, `Ten men on the beach, and ${two} with them.`) }, { act: "stay-few", words: t("Two boat-keepers. Every other man goes up.", "Take them all up. The boat-keepers must do what they can.") }],
     next: [{ to: "work" }],
   };
-  act("stay-many", [line(t(`"That's forty for the battery, then," says ${one}, and rules another line above the first.`, `"Forty of us, sir," says ${one}. "I've gone in with fewer."`)), line(t(`"I'll have them afloat for you," says ${two} to him, "if I have to hold them up myself."`, `"They'll be there, sir," says ${two}.`))], sets("stay", "many"));
+  act("stay-many", [line(t(`"That's forty for the battery, then," says ${one}, and rules another line above the first.`, `"Forty of us, sir," says ${one}. "I've gone in with fewer."`))], sets("stay", "many"));
   act("stay-few", [line(t(`"Thank you, sir," says ${one}, and takes care not to look at ${M}.`, `"They're two good men, sir, and they can both swim," says ${one}.`))], sets("stay", "few"));
 
   // What is done to the guns.
   moments.work = {
     shows: "battery-table",
     lines: [
+      line(t(`"I'll have them afloat for you," says ${two} to him, "if I have to hold them up myself."`, `"They'll be there, sir," says ${two}.`), is("stay", NUMBER.stay.many)),
       line(t(`The gunner has sent aft a canvas bag with two hammers in it, a dozen steel spikes and a coil of slow match, and ${one} turns it out upon the cloth to show you.`, `The gunner's bag is on the table once more, and there are two coils of match in it this time, for he thought that the last one was cut rather short.`)),
       line(t(`"A spike in every touch-hole is five minutes' work, sir," he says. "Sir Sidney spiked the three at Erquy in March, and one of them was firing at him again before he had got his ship out of the bay. To burst them, and lay a train to the magazine, is forty minutes, and it'll be heard at Saint-Malo."`, `"Five minutes or forty, sir," says ${one}. "We may give them a day's work with a drill, or we may give them no battery."`)),
     ],

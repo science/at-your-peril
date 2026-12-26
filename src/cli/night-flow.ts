@@ -2,13 +2,13 @@
  * A night's work with the boats, in the week (docs/design/the-council.md, "The cutting-out" and "The raid left to chance"): when the captain has said that he will settle how it is done, the scene of it is played from the chart as the
  * officers' council is, in the terminal or on its page, whichever he answers from. It may be put away until the boats have gone; after that it is seen out, and the day is reported as any other is.
  */
-import { begin, frameOf, play as playSaid, type Book, type Play } from "../exercise/lightbox.ts";
+import { begin, frameOf, play as playSaid, typedSaying, type Book, type Play } from "../exercise/lightbox.ts";
 import { companyOf } from "../exercise/council-facts.ts";
 import type { Leader, Night } from "../exercise/cutting-out.ts";
 import { cuttingOut, leadersOf, planOf } from "../exercise/cutting-words.ts";
 import { isStormed, type RaidNight } from "../exercise/storming.ts";
 import { planOf as raidPlanOf, storming } from "../exercise/storming-words.ts";
-import { dayName, guardedTonight, nightFor, raidNightFor, type Choice, type Settled } from "../exercise/week-day.ts";
+import { dayName, guardedTonight, nightFor, raidNightFor, tooLate, type Choice, type Settled } from "../exercise/week-day.ts";
 import { playLines } from "./council-flow.ts";
 import type { WeekFlow } from "./week-flow.ts";
 
@@ -31,9 +31,9 @@ export function tonight(flow: WeekFlow, c: ByNight): Tonight | undefined {
 
 /** The officers come down to settle it. */
 export function openBoats(flow: WeekFlow, choice: ByNight): string[] {
-  const { week } = flow, now = tonight(flow, choice)!, company = companyOf(flow.career ?? null, week), date = dayName(week.day, true, week.first), guarded = guardedTonight(week, choice.district);
-  const { book } = "night" in now ? cuttingOut(now.night, company, date, { guarded, again: week.log.some((l) => l.night?.settled) })
-    : storming(now.raid, company, date, { guarded, again: week.log.filter((l) => l.raid?.settled).length, been: week.log.some((l) => l.raid?.settled && l.choice.kind === "raid" && choice.kind === "raid" && l.choice.battery === choice.battery) });
+  const { week } = flow, now = tonight(flow, choice)!, company = companyOf(flow.career ?? null, week), date = dayName(week.day, true, week.first), guarded = guardedTonight(week, choice.district), home = tooLate(week, choice.district);
+  const { book } = "night" in now ? cuttingOut(now.night, company, date, { guarded, home, again: week.log.some((l) => l.night?.settled) })
+    : storming(now.raid, company, date, { guarded, home, again: week.log.filter((l) => l.raid?.settled).length, been: week.log.some((l) => l.raid?.settled && l.choice.kind === "raid" && choice.kind === "raid" && l.choice.battery === choice.battery) });
   const play = begin(book);
   flow.boats = { choice, tonight: now, book, play, said: [] };
   return ["", `${book.title.toUpperCase()}  (${book.place})`, ...playLines(play)];
@@ -44,7 +44,7 @@ const gone = (p: Play): boolean => !!(p.counts.awake || p.counts.work) && p.at !
 
 /** One line typed. `over`: put away or left alone, and the chart is before him again. `done`: the night is over, and what he settled; or, with a corvette there, nothing was. */
 export function boatsLine(flow: WeekFlow, said: string): { lines: string[]; over?: true; done?: { choice: ByNight; settled?: Settled } } {
-  const st = flow.boats!, line = said.trim().toLowerCase(), k = /^\d+$/.test(line) ? Number(line) : 0, n = frameOf(st.play).says.length, raid = st.choice.kind === "raid";
+  const st = flow.boats!, line = said.trim().toLowerCase(), k = /^\d+$/.test(line) ? Number(line) : typedSaying(st.play, line, true), n = frameOf(st.play).says.length, raid = st.choice.kind === "raid";
   if (/^(leave|back|chart|skip|break( it)? off)$/.test(line)) {
     if (gone(st.play)) return { lines: [`(${raid ? "The party has gone" : "The boats are away"}, and it must be seen out. Choose 1 to ${n}.)`] };
     delete flow.boats; return { lines: ["", `(You break it off, and ${raid ? "nobody is landed" : "no boats are sent"}. The day is still to be settled.)`], over: true };

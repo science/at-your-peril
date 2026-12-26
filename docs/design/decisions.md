@@ -3,6 +3,11 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-26 (the captain's order stands, and she must get back to the cove; `the-council.md`, "A second player's diary")
+
+- **What the captain orders of himself at the council is done that day,** whatever anybody said against it. He may be told, asked and warned; he is never given another man's plan in place of it.
+- **The week's last passage counts** (the coordinator's direction): if the master's own reckoning does not bring her back by six in the evening of the 6th, the night of the 6th is lost, and she goes in on the 7th. He is warned each time that he could still choose otherwise.
+
 ## 2026-12-26 (a raid left to chance, settled and seen; `the-council.md`, "The raid left to chance")
 
 - **Every battery but Erquy's is settled and seen as the cutting-out is** (the coordinator, on this session's question). Erquy stays the captain's choice, played or left to chance.
