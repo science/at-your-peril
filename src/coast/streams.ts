@@ -18,10 +18,18 @@ import { coefficient, harmonicHeight, type TideConstants } from "./tide.ts";
 
 export interface StreamZone {
   name: string;
-  /** Its centre in the coast's plane (m) and how far it reaches (m); none, the open bay's stream, everywhere. */
+  /**
+   * Its centre in the coast's plane (m) and how far it reaches (m); none, the open bay's stream, everywhere. With `y`
+   * and no `x`, a belt lying east and west along a straight shore, reaching so far to either side of its line.
+   */
   x?: number;
   y?: number;
   reach?: number;
+  /**
+   * Sheltered water (a cove between two points): to this far from its centre (m) the zone's stream holds alone, whatever
+   * runs past outside, giving way to it from there to its reach. None, a zone blended with its neighbours.
+   */
+  core?: number;
   /** The direction the flood runs toward (degrees true); the ebb runs the other way. */
   flood: number;
   /** Its greatest rate at mean springs (knots). */
@@ -45,6 +53,11 @@ const RAD = Math.PI / 180;
 const SLACK_DEPTH = 5;
 /** Seconds either side of a moment over which the tide's rate of rise is taken. */
 const HALF = 60;
+
+/** How far a point lies from a zone's centre, or from its belt's line (m); null, the open bay's, which has no place. */
+function awayFrom(zone: StreamZone, p: Pt): number | null {
+  return zone.y === undefined || !zone.reach ? null : zone.x === undefined ? Math.abs(p.y - zone.y) : Math.hypot(p.x - zone.x, p.y - zone.y);
+}
 
 const springsRises = new WeakMap<TideConstants, number>();
 
@@ -70,6 +83,15 @@ function springsRise(k: TideConstants): number {
   return rise;
 }
 
+/** How hard the tide is making (+) or falling (-) at a moment by the tables, as a share of its greatest rate in a mean spring tide; 0 with no tide. */
+export function tideRun(world: Streamed, pt: Pt, t: number = world.t): number {
+  const tide = world.coast?.tide;
+  return tide ? (tideHeight(world, t + HALF, pt) - tideHeight(world, t - HALF, pt)) / (2 * HALF) / springsRise(tide.constants) : 0;
+}
+
+/** The greatest rate of rise in a mean spring tide on this coast (m/s), by the tables: 0 with no tide. */
+export const springsRiseOf = (world: Streamed): number => (world.coast?.tide ? springsRise(world.coast.tide.constants) : 0);
+
 /** The tide's stream at a world position and game time (s), a Current in m/s: the world's own current where there is no coast. */
 export function streamAt(world: Streamed, pt: Pt, t: number = world.t): Current {
   const coast = world.coast, zones = coast?.streams, tide = coast?.tide;
@@ -82,14 +104,23 @@ export function streamAt(world: Streamed, pt: Pt, t: number = world.t): Current 
   // The point in the coast's own plane, where the zones are placed.
   const p = coastPoint(world, pt);
   let weights = 0, east = 0, north = 0;
-  const local: { zone: StreamZone; w: number }[] = [];
-  let open: StreamZone | undefined;
+  let local: { zone: StreamZone; w: number }[] = [];
+  let open: StreamZone | undefined, shelter: { zone: StreamZone; w: number } | undefined;
   for (const zone of zones) {
-    if (zone.x === undefined || zone.y === undefined || !zone.reach) { open ??= zone; continue; }
-    const d = Math.hypot(p.x - zone.x, p.y - zone.y);
-    if (d < zone.reach) { const w = (1 - d / zone.reach) ** 2; local.push({ zone, w }); weights += w; }
+    const d = awayFrom(zone, p);
+    if (d === null) { open ??= zone; continue; }
+    if (d >= zone.reach!) continue;
+    if (zone.core !== undefined) { shelter = { zone, w: (1 - Math.max(0, d - zone.core) / (zone.reach! - zone.core)) ** 2 }; continue; }
+    const w = (1 - d / zone.reach!) ** 2;
+    local.push({ zone, w }); weights += w;
   }
   if (open && weights < 1) { local.push({ zone: open, w: 1 - weights }); weights = 1; }
+  // Sheltered water has its share first, and what runs past outside the rest.
+  if (shelter) {
+    const outside = weights > 0 ? (1 - shelter.w) / weights : 0;
+    local = [...local.map((l) => ({ zone: l.zone, w: l.w * outside })), shelter];
+    weights = 1;
+  }
   for (const { zone, w } of local) {
     const at = t - zone.lagMinutes * 60;
     const rise = (tideHeight(world, at + HALF, pt) - tideHeight(world, at - HALF, pt)) / (2 * HALF);
@@ -106,22 +137,21 @@ export function streamAt(world: Streamed, pt: Pt, t: number = world.t): Current 
  * The stream as the master has it from the sailing directions (J7 4): in the zone he reckons her in (the nearest whose
  * reach holds the point, else the open bay's), the flood's direction to the point and its spring rate to the half knot,
  * scaled by the tide's rate of rise from his tables. He does not know a zone's lag, how far it turns, nor how it
- * slackens in shoal water, nor any current of the open sea: that is his error. Nothing on a coast without streams.
+ * slackens in shoal water, nor any current of the open sea: that is his error. Nothing on a coast without streams, nor on
+ * one whose streams no directions give (`streamsUncharted`).
  */
 export function streamByDirections(world: Streamed, pt: Pt, t: number = world.t): Current {
   const coast = world.coast, zones = coast?.streams, tide = coast?.tide;
-  if (!coast || !zones?.length || !tide) return { east: 0, north: 0 };
+  if (!coast || !zones?.length || !tide || coast.streamsUncharted) return { east: 0, north: 0 };
   const p = coastPoint(world, pt);
   let zone: StreamZone | undefined, best = Infinity;
   for (const z of zones) {
-    if (z.x === undefined || z.y === undefined || !z.reach) continue;
-    const d = Math.hypot(p.x - z.x, p.y - z.y);
-    if (d < z.reach && d < best) { zone = z; best = d; }
+    const d = awayFrom(z, p);
+    if (d !== null && d < z.reach! && d < best) { zone = z; best = d; }
   }
-  zone ??= zones.find((z) => z.x === undefined || z.y === undefined || !z.reach);
+  zone ??= zones.find((z) => awayFrom(z, p) === null);
   if (!zone) return { east: 0, north: 0 };
-  const rise = (tideHeight(world, t + HALF, pt) - tideHeight(world, t - HALF, pt)) / (2 * HALF);
   const flood = Math.round(zone.flood / 11.25) * 11.25 * RAD, kn = Math.round(zone.springsKn * 2) / 2;
-  const along = kn * KNOT * (rise / springsRise(tide.constants));
+  const along = kn * KNOT * tideRun(world, pt, t);
   return { east: along * Math.sin(flood), north: along * Math.cos(flood) };
 }

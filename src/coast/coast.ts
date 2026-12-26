@@ -63,6 +63,8 @@ export interface Coast {
   tide?: CoastTide;
   /** The tide's streams by zones (streams.ts); none, the world's current alone. */
   streams?: StreamZone[];
+  /** Its streams are in no sailing directions: the master allows nothing for them till he has found them himself (T224). */
+  streamsUncharted?: true;
   /** The captain's chart of it, with the period's errors (period-chart.ts); none, the survey is his chart. */
   chart?: PeriodChart;
 }

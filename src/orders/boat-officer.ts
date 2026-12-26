@@ -28,7 +28,7 @@ import { compassWords, norm180 } from "../core/angles.ts";
 import { tackleOf } from "./anchors.ts";
 import { rangeWords } from "../core/distance.ts";
 import { numberWords } from "../core/words.ts";
-import { bearingTo } from "../core/relative.ts";
+import { bearingTo, headingToMake } from "../core/relative.ts";
 import type { Rng } from "../core/rng.ts";
 import type { Pt } from "../core/shapes.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -651,7 +651,7 @@ function upWind(world: World, boat: Vessel, at: Pt): boolean {
  * Pulling for her side under oars, sails down: she is turned toward `at` (her side, or a point clear of a vessel in
  * the way) and driven by her oars, easing as `off`, her distance from the prize's side, closes (ticket T24).
  */
-export function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: number): void {
+export function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: number, fixed = !!o.landing || ridingToAnchor(ours(world))): void {
   const s = boat.ship;
   if (!o.oars) {
     o.oars = true;
@@ -659,9 +659,11 @@ export function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: nu
     boat.crew.manoeuvre = null;
     setSail(world, boat, "bare poles");
   }
-  const want = bearingTo(s, at), dh = norm180(want - s.heading);
-  s.heading = (s.heading + Math.max(-OARS_TURN * DT, Math.min(OARS_TURN * DT, dh)) + 360) % 360;
   const oars = ((ours(world).cls.boats?.find((b) => b.id === boat.id)?.crew ?? 10) >= 8 ? OARS_KN[0] : OARS_KN[1]) * (o.muffled ? MUFFLED : 1);
+  // For a mark that stands still (the shore, a ship at her anchor) he keeps it on against what is behind it, and lays her
+  // head up into the stream (T224); a ship adrift goes with the water as his boat does.
+  const straight = bearingTo(s, at), want = fixed ? headingToMake(straight, oars * KNOT, streamAt(world, s)) : straight, dh = norm180(want - s.heading);
+  s.heading = (s.heading + Math.max(-OARS_TURN * DT, Math.min(OARS_TURN * DT, dh)) + 360) % 360;
   const ahead = Math.max(0, Math.cos(((world.wind.meanDir - s.heading) * Math.PI) / 180)) * Math.min(1, toKnots(world.wind.meanSpeed) / 16);
   const target = Math.min(oars * (1 - OARS_HEAD_WIND * ahead) * KNOT, OARS_EASE * off + 0.3) * Math.max(0.2, Math.cos((dh * Math.PI) / 180));
   s.u += (target - s.u) * (1 - Math.exp(-DT / OARS_TAU));
@@ -686,7 +688,7 @@ export function pullOff(world: World, boat: Vessel, o: BoatOfficer, me: Vessel):
     s.rudder = s.rudderCmd = 0;
     return;
   }
-  pull(world, boat, o, bodyToWorld({ x: s.x, y: s.y, heading: o.sheer }, CLEAR, 0), Infinity);
+  pull(world, boat, o, bodyToWorld({ x: s.x, y: s.y, heading: o.sheer }, CLEAR, 0), Infinity, false);
 }
 
 /** The painter's length from the prize's stern to the boat's stem, in tow (m; ESTIMATE). */
@@ -1864,6 +1866,9 @@ function pullsToRider(world: World, boat: Vessel, o: BoatOfficer, place: Pt): bo
 
 function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Said[] {
   const me = ours(world), T = me.ship, said: Said[] = [];
+  // To a ship that lies fast in a stream he lays his course off up into it, under sail as under oars (T224).
+  if (ridingToAnchor(me)) boat.crew.allowFor = streamAt(world, boat.ship);
+  else delete boat.crew.allowFor;
   const { lee, shipTwa } = lying(world); // from the mean wind: a gust that veers must not move his marks
   const half = me.cls.hull.lwl / 2, beam = me.cls.hull.beam / 2;
   const marks = alongsideMarks(beam + boat.cls.hull.beam / 2, lee, shipTwa, o.wayIn);

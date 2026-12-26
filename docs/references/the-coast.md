@@ -239,6 +239,55 @@ the moon and the sun, and an amplitude and phase that differ from port to port.
   redistributing constants derived from it. It is too coarse for the bay's passages in any case.
   (Inference.)
 
+### The stream off an open shore looking north (T224, 2026-12-25)
+
+For the landing's cove (`src/coast/fixture-bay.ts`), an open Breton shore facing north, laid at Erquy's
+latitude and longitude. The shore between the Cap d'Erquy and Cape Frehel is the nearest real one to it.
+- **The best figures found:** SHOM's own atlas for this bay, two sheets of it, printed as figures 3 and 4
+  of a paper on the green tides (Perrot, Menesguen and Dumas, *La Houille Blanche* 5-2007, p. 51,
+  <https://doi.org/10.1051/lhb:2007059>). They are for three hours before and three hours after high water at
+  Saint-Malo. Each arrow has four figures: the rate at mean springs and at mean neaps, in tenths of a
+  knot. Read by eye from the picture enlarged; the small ones may be a tenth out.
+  - **Off that shore, two to three miles out:** 1.6 to 1.9 knots at springs and 0.7 to 0.8 at neaps before
+    high water, setting east or a little south of it; 1.2 to 1.4 and 0.5 to 0.6 after it, setting west.
+  - **The row nearest the shore:** 1.3 to 1.8 and 0.8 to 0.9 before; 1.2 to 1.5 and 0.6 to 0.7 after. So the
+    stream is only a little weaker a mile off than three miles off.
+  - **In the bay of Erquy, behind its cape:** 0.1 to 0.4 knots, before and after. Shelter behind a point
+    stops the stream almost wholly.
+- **When it turns:** the *North Coast of France Pilot* (United States Hydrographic Office, H.O. 132, second
+  edition, 1917; <https://archive.org/details/northcoastfranc00offigoog>, "Heaux Lighthouse to Cape Frehel"):
+  "Among the dangers surrounding the bay, the flood stream makes about 1/2 hour after low water at St. Malo,
+  and the ebb stream 1/2 hour after high water at that port; in the offing each stream is about 1 hour later."
+  (The fractions are half lost in the scan: **read as halves**.) The game's tide is Saint-Quay's, whose high
+  water is within some ten minutes of Saint-Malo's.
+- **Which way:** the same book, of the Erqui Channel close under that shore: "The flood stream sets about
+  eastward and the ebb westward ... at springs both streams run at a velocity of 4 knots. Round Cape Frehel it
+  runs with great strength, at least 5 knots". The American *Sailing Directions* of 2010 (Pub. 191, 3.29)
+  give 3.7 knots a mile and a half north of the cape. Those are races, between ledges and round a head: not
+  figures for an open shore.
+- **Neaps:** half the springs' rate by the atlas, and by the Pilot off Minar Point (4 knots and 2).
+- **Eddies:** the Pilot has an eddy the other way behind each point from half flood. Not modelled.
+
+**What the game uses** (`FIXTURE_STREAMS`): greatest rates at mean springs, east on the flood and west on the ebb.
+- **The offing, 1.8 knots, an hour after the tide's rise.** The mean of the atlas's flood and ebb (1.65),
+  raised for its being read a little off the stream's greatest (ESTIMATE). An hour, between the Pilot's half
+  hour inshore and hour and a half in the offing, because the level lies within three miles (ESTIMATE).
+- **Along the shore, 1.5 knots, half an hour after,** blending into the offing's by two miles off (the reach an
+  ESTIMATE).
+- **In the cove, 0.2 knots:** between the points and to about 500 m out, giving way to the shore's stream by
+  900 m (the distances an ESTIMATE).
+- **Flood and ebb run alike.** The atlas has the flood about a quarter the stronger: not modelled.
+- **In less than five metres of water** it slackens in proportion, as on the rest of the coast.
+
+**The nights, by the game's own tide** (`src/coast/tide.ts`, ship's clock). A coefficient of 95 is a mean
+spring tide and 45 a mean neap:
+- **The landing, 28 to 30 November 1796: springs, moderate ones** (coefficient 81, 82, 81; the new moon is the
+  29th). High water at 17:28, 18:03 and 18:36; low water about six hours later, at 23:37, 00:12 and 00:44. The
+  stream off the cove runs up to a knot and a half: east until about seven in the evening, then west until
+  about one.
+- **The pickup, 6 to 9 December: neaps, the deadest of them on the 8th** (coefficient 49, 45, 44, 49). High water at
+  22:24, 23:30, 00:45 and 01:57. The stream runs up to about eight tenths of a knot.
+
 ### Open observations to fit our own constants
 
 - **What is open:** SHOM's tide gauges (REFMAR, the RONIM network) publish their observed heights under

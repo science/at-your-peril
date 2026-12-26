@@ -13,6 +13,7 @@
  *   point's end a reef dries for 150 m more;
  * - a tide of the Saint-Malo kind: Saint-Quay-Portrieux's four largest constituents (data/coast/tide-saint-quay.json),
  *   about ten metres at springs (ESTIMATE: the shape of the bay's tide, not a place's).
+ * - the stream of an open shore looking north (FIXTURE_STREAMS): east on the flood, west on the ebb.
  * Its origin is Erquy's (about 48.636 N, 2.47 W), so the sun and the moon stand as they do there.
  * A battery's cells (T85) are added as new cells; the beach, the cove and the points stay as they are.
  *
@@ -25,6 +26,7 @@
  */
 import type { LatLon } from "../core/geo.ts";
 import { type Bottom, type Coast, BOTTOMS } from "./coast.ts";
+import type { StreamZone } from "./streams.ts";
 
 export const FIXTURE_ORIGIN: LatLon = { lat: 48.636, lon: -2.47 };
 
@@ -103,6 +105,20 @@ function pointHeight(p: { x: number; to: number; height: number; half: number },
   return p.height - (p.height - 4) * along;
 }
 
+/**
+ * The tide's stream along the bay's shore (T224, the user, 2026-12-25: "Realistic: runs along the shore, strongest at
+ * mid-tide, slack near high and low water, weaker close in"). The figures and their sources: docs/references/the-coast.md,
+ * "The stream off an open shore". It lies along the shore: east on the flood, west on the ebb.
+ */
+export const FIXTURE_STREAMS: readonly StreamZone[] = [
+  { name: "the offing", flood: 90, springsKn: 1.8, lagMinutes: 60, turn: 0,
+    source: "SHOM's atlas north of the shore from Erquy to Cape Frehel, two to three miles off: 1.6 to 1.9 knots three hours before high water at Saint-Malo, 1.2 to 1.4 three hours after, at mean springs; the greatest rate between, and the lag, estimates (the North Coast of France Pilot of 1917 has the offing's streams turn an hour and a half after the tide, those among the dangers half an hour)" },
+  { name: "along the shore", y: 300, reach: 3700, flood: 90, springsKn: 1.5, lagMinutes: 30, turn: 0,
+    source: "SHOM's atlas, the row nearest the same shore: 1.3 to 1.8 knots before, 1.2 to 1.5 after, at mean springs; the lag the 1917 Pilot's half hour" },
+  { name: "the cove", x: 0, y: 0, core: 500, reach: 900, flood: 90, springsKn: 0.2, lagMinutes: 0, turn: 0,
+    source: "SHOM's atlas in Erquy's bay, sheltered behind its cape: 0.1 to 0.4 knots; how far the shelter reaches, an estimate from the two points" },
+];
+
 export function fixtureBay(origin: LatLon = FIXTURE_ORIGIN): Coast {
   // From a kilometre inland to seven out, three and a half either side: the landing begins three miles out.
   const cell = 25, x0 = -3500, y0 = -1000, cols = 280, rows = 320;
@@ -129,6 +145,7 @@ export function fixtureBay(origin: LatLon = FIXTURE_ORIGIN): Coast {
   return {
     name: "the fixture bay", origin, cell, cols, rows, x0, y0, depth, bottom,
     dangers: [{ x: EAST_ROCK.x, y: EAST_ROCK.y, least: -EAST_ROCK.dries, radius: EAST_ROCK.radius, bottom: "rock" }],
+    streams: FIXTURE_STREAMS.map((z) => ({ ...z })), streamsUncharted: true,
     tide: {
       port: "Saint-Quay-Portrieux (four constituents)", minutes: 0, ratio: 1, z0: 6.491,
       constants: {

@@ -4,9 +4,24 @@
  * which of two lies to windward.
  */
 import { describe, expect, it } from "vitest";
-import { aspect, bearingTo, closestApproach, closingRate, interceptTime, rangeTo, relativeBearing, windwardOf } from "../../src/core/relative.ts";
+import { aspect, bearingTo, closestApproach, closingRate, interceptTime, rangeTo, relativeBearing, windwardOf, headingToMake } from "../../src/core/relative.ts";
 
 const close = (a: number, b: number, eps = 1e-9) => expect(Math.abs(a - b)).toBeLessThan(eps);
+
+describe("headingToMake (T224): the heading that makes good a bearing across a stream", () => {
+  it("is the bearing itself in still water", () => {
+    expect(headingToMake(180, 2, { east: 0, north: 0 })).toBe(180);
+  });
+  it("points up into the stream, so that she and it together go along the bearing", () => {
+    const h = headingToMake(180, 2, { east: 0.7, north: 0 }), r = (h * Math.PI) / 180;
+    expect(h).toBeGreaterThan(180);
+    expect(2 * Math.sin(r) + 0.7).toBeCloseTo(0, 6);
+  });
+  it("against a stream stronger than she is, heads mostly up into it and still toward the mark", () => {
+    expect(headingToMake(180, 1, { east: 2, north: 0 })).toBeCloseTo(245, 0);
+    expect(headingToMake(0, 0, { east: 1, north: 0 })).toBe(0);
+  });
+});
 
 describe("range and bearing", () => {
   it("gives the true bearing from one point to another, 0 to 360, x east and y north", () => {

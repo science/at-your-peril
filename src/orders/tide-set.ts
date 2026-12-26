@@ -1,0 +1,174 @@
+/**
+ * The set of a tide's stream that no sailing directions give, found out by the master himself (T224; the user, 2026-12-25:
+ * "It swings you at anchor, pushes the cutter sideways, and puts the master's reckoning out. ... without him you find out").
+ *
+ * Out of sight of everything fixed a stream cannot be felt: the ship and the water go together, and only the reckoning
+ * suffers. He finds it when he has something that stands still to judge her by (`Means`):
+ * - the land in sight: he sees her go by it, and the log does not account for all of it;
+ * - a light on the shore, borne twice;
+ * - the lead on the bottom while she lies with little way: the line trends away as she is set over it;
+ * - her own anchor: the stream runs past her, and the log streamed over the taffrail measures it.
+ *
+ * Having found it he says so once, and again when it has turned (`SetNoticed`); he allows for it in the reckoning and the
+ * course, scaled by the tide's rate of rise from his tables, as he does a stream the directions give (`setAllowed`). He
+ * does not know how it lags the tide nor how it slackens inshore: that stays his error.
+ *
+ * What he finds is the truth over the look, out by what such a judgement is out (`OUT`), in the quarter knots and points he
+ * would say it in. Nothing is drawn from the world's own chances. The figures marked ESTIMATE are decided here.
+ */
+import { compassWords, norm360, POINT } from "../core/angles.ts";
+import { Rng } from "../core/rng.ts";
+import type { Pt } from "../core/relative.ts";
+import { CABLE, KNOT } from "../core/units.ts";
+import { knotsWords } from "../core/words.ts";
+import { streamAt, streamByDirections, tideRun } from "../coast/streams.ts";
+import type { Current } from "../sea/effects.ts";
+import { reckonedOf, setLearned, shiftReckoned } from "./dead-reckoning.ts";
+import { LOOK_EVERY } from "./land-watch.ts";
+import { orderedPlace } from "./level-orders.ts";
+import type { GameEvent } from "./types.ts";
+import { ours, seedFor, type World } from "./world.ts";
+
+/** What stood still, that he judged the set by. */
+export type Means = "anchor" | "land" | "light" | "lead";
+
+/** A stream as the master found it: when, and its set (m/s, as he judged it). */
+export interface SetKnown { t: number; east: number; north: number; by: Means }
+
+export interface SetWatch {
+  /** The look in hand: since when, by what, and what the water has carried her in it, with what he allowed (m). */
+  look?: { since: number; by: Means; east: number; north: number; allowedEast: number; allowedNorth: number };
+  known?: SetKnown;
+  /** How far she lay from where he reckoned her at the last step (m): the measure of his error, kept to lay his course by it. */
+  off?: Pt;
+  /** What he last told the captain: when, and the way it set (deg true). */
+  told?: { t: number; toward: number };
+}
+
+/** A look lasts at least so long (s), and until the water has carried her so far beyond his allowance (m), or `MOST_LOOK`: ESTIMATES. */
+const LOOKS: Record<Means, { s: number; m: number }> = {
+  anchor: { s: 300, m: 0 }, land: { s: 600, m: 2 * CABLE }, light: { s: 600, m: 2 * CABLE }, lead: { s: 600, m: CABLE },
+};
+const MOST_LOOK = 1800;
+/** How far out his judgement of its rate may be (a share), and of its set (deg), by each means: ESTIMATES. */
+const OUT: Record<Means, { rate: number; deg: number }> = {
+  anchor: { rate: 0.1, deg: 5 }, land: { rate: 0.2, deg: 10 }, light: { rate: 0.25, deg: 10 }, lead: { rate: 0.25, deg: 15 },
+};
+/** Less than this is not worth the captain's ear (kn): ESTIMATE. */
+export const SET_WORTH_TELLING = 0.5;
+/** Found near slack water, a set tells little of the next: under this share of a spring tide's rate he does not scale it. */
+const SLACK_RUN = 0.3;
+/** Nor holds it as found for longer than this (s). */
+const HOLDS = 3600;
+/** With little way she lies over her lead (kn). */
+const OVER_THE_LEAD = 1;
+
+const rad = (d: number) => (d * Math.PI) / 180;
+const toward = (c: Current) => norm360((Math.atan2(c.east, c.north) * 180) / Math.PI);
+const knots = (c: Current) => Math.hypot(c.east, c.north) / KNOT;
+
+/** Whether the master must find this coast's streams for himself. */
+export const findsTheSet = (world: World): boolean => !!world.coast?.streamsUncharted && !world.forecast;
+
+/** The stream the master allows for where he reckons her: the directions', or the one he has found, by his tables. */
+export function setAllowed(world: World, t: number = world.t): Current {
+  if (!world.coast) return { east: 0, north: 0 };
+  if (!world.coast.streamsUncharted) return streamByDirections(world, reckonedOf(world), t);
+  const k = world.tideSet?.known;
+  if (!k) return { east: 0, north: 0 };
+  const at = reckonedOf(world), then = tideRun(world, at, k.t);
+  if (Math.abs(then) < SLACK_RUN) return t - k.t <= HOLDS ? { east: k.east, north: k.north } : { east: 0, north: 0 };
+  const share = tideRun(world, at, t) / then;
+  return { east: k.east * share, north: k.north * share };
+}
+
+/** What she has by her now that stands still, or null. */
+function meansNow(world: World): Means | null {
+  const me = ours(world);
+  if (me.ship.aground) return null;
+  const down = (me.anchors ?? []).find((a) => a.where === "down" && !a.lead);
+  if (down) return down.bitten && !down.dragging ? "anchor" : null;
+  const seen = world.landWatch?.lastSeen;
+  if (seen !== undefined && world.t - seen <= LOOK_EVERY + 1) return "land";
+  if ((world.lanterns ?? []).some((l) => l.watch?.at !== undefined && world.t - l.watch.at <= 660)) return "light";
+  const cast = [...(me.casts ?? [])].reverse().find((c) => c.fathoms !== null);
+  if (cast && world.t - cast.t <= 600 && Math.hypot(me.ship.u, me.ship.v) < OVER_THE_LEAD * KNOT) return "lead";
+  return null;
+}
+
+/** What he makes of a set (m/s): out by its means' share, in quarter knots and points. */
+function judged(world: World, true_: Current, by: Means): Current {
+  const rng = new Rng(seedFor(world.rng, `set:${by}:${Math.round(world.t)}`)), out = () => 2 * rng.next() - 1;
+  const kn = Math.round(knots(true_) * (1 + OUT[by].rate * out()) * 4) / 4;
+  const deg = Math.round((toward(true_) + OUT[by].deg * out()) / POINT) * POINT;
+  return { east: kn * KNOT * Math.sin(rad(deg)), north: kn * KNOT * Math.cos(rad(deg)) };
+}
+
+/** After each step: he looks for a set by what stands still, allows for what he finds, and tells the captain of it once. */
+export function watchTheSet(world: World, dt: number): GameEvent[] {
+  if (!findsTheSet(world) || dt <= 0) return [];
+  const w = (world.tideSet ??= {}), by = meansNow(world);
+  if (!by) { delete w.look; return []; }
+  if (w.look?.by !== by) w.look = { since: world.t, by, east: 0, north: 0, allowedEast: 0, allowedNorth: 0 };
+  const l = w.look!, s = streamAt(world, ours(world).ship), a = setAllowed(world);
+  l.east += s.east * dt; l.north += s.north * dt;
+  l.allowedEast += a.east * dt; l.allowedNorth += a.north * dt;
+  const lasted = world.t - l.since;
+  if (lasted < LOOKS[by].s || (lasted < MOST_LOOK && Math.hypot(l.east - l.allowedEast, l.north - l.allowedNorth) < LOOKS[by].m)) return [];
+  const found = judged(world, { east: l.east / lasted, north: l.north / lasted }, by);
+  // What it carried her while he looked goes into the reckoning now; at anchor it carried her nowhere.
+  if (by !== "anchor") shiftReckoned(world, found.east * lasted - l.allowedEast, found.north * lasted - l.allowedNorth);
+  setLearned(world, l.since);
+  w.known = { t: world.t - lasted / 2, east: found.east, north: found.north, by };
+  delete w.look;
+  return told(world, w, found, by);
+}
+
+/** Told once when it is worth it, and once more when it has turned. */
+function told(world: World, w: SetWatch, found: Current, by: Means): GameEvent[] {
+  const kn = knots(found), deg = toward(found);
+  if (kn < SET_WORTH_TELLING) return [];
+  const turned = !!w.told && Math.cos(rad(deg - w.told.toward)) < 0;
+  if (w.told && !turned) return [];
+  w.told = { t: world.t, toward: deg };
+  return [{ t: world.t, type: "SetNoticed", significance: turned ? 1 : 2, data: { kn, toward: deg, by, ...(turned ? { turned: true } : {}) } }];
+}
+
+/**
+ * Each step, while he makes for a place in the orders on such a coast. The place lies where he reckons it to, so a set he
+ * does not know carries the water he steers for along with her, and a fix that mends his reckoning mends his course: the
+ * route, laid when the order was given, is kept to his reckoning. And the stream he has found he allows for: he keeps the
+ * place on its bearing and lays her head up into it. Not in a chase, for she he chases is set too.
+ */
+export function layByReckoning(world: World): void {
+  const me = ours(world), spec = me.order?.status === "active" ? me.order.spec : null, w = (world.tideSet ??= {}), r = reckonedOf(world);
+  const off = { x: me.ship.x - r.x, y: me.ship.y - r.y }, dx = off.x - (w.off?.x ?? off.x), dy = off.y - (w.off?.y ?? off.y);
+  w.off = off;
+  delete me.crew.allowFor;
+  if (spec?.kind !== "make-for" || !orderedPlace(world, spec.target)) return;
+  const by = (p: Pt): Pt => ({ x: p.x + dx, y: p.y + dy }), route = me.crew.route;
+  if (route && (dx || dy)) {
+    route.legs = route.legs.map((l) => (l.kind === "reach" ? { ...l, point: by(l.point), ...(l.from ? { from: by(l.from) } : {}) } : l));
+    if (me.order!.end) me.order!.end = by(me.order!.end);
+  }
+  if (w.known) me.crew.allowFor = setAllowed(world);
+}
+
+/** "about half a knot", "near a knot", "over a knot": a rate as he would say it, from the quarter knot. */
+export function rateWords(kn: number): string {
+  const q = Math.round(kn * 4), whole = Math.floor(q / 4), part = q % 4;
+  if (part === 3) return `near ${knotsWords(whole + 1).replace(/^one knot$/, "a knot")}`;
+  return `${part === 1 && whole ? `over ${knotsWords(whole)}` : `about ${knotsWords(q / 4)}`}`.replace("one knot", "a knot").replace(/one and (.*) knots$/, "a knot and $1");
+}
+
+/** "to the eastward": the eight points a stream is spoken of by. */
+export const setTowards = (deg: number): string => `to the ${compassWords(Math.round(norm360(deg) / 45) * 45)}ward`;
+
+/** "How is the tide setting?" on a coast whose streams no directions give: what he has found, and how it should go on; or that he cannot say. */
+export function tideSetAnswer(world: World): string {
+  const k = world.tideSet?.known;
+  if (!k) return "The directions say nothing of how it sets along this shore, sir, and I can't say myself till I've something that stands still to judge it by: the land, or the lead, or our own anchor.";
+  const now = setAllowed(world), kn = knots(now), turns = tideRun(world, reckonedOf(world)) >= 0 ? "high" : "low";
+  if (kn < 0.25) return "It's near slack, sir, by what I've seen of it.";
+  return `By what I've seen of it, it sets ${setTowards(toward(now))}, sir, ${rateWords(kn)}. It should turn at ${turns} water, or somewhat after.`;
+}

@@ -8,6 +8,8 @@ import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { F5_WEATHERLINESS } from "../orders/support.ts";
 import { clockTime } from "../../src/present/text.ts";
 import { bottomAt, chartedDepth, tideHeight } from "../../src/coast/coast.ts";
+import { streamAt, streamByDirections } from "../../src/coast/streams.ts";
+import { KNOT } from "../../src/core/units.ts";
 import { EAST_ROCK, FIXTURE_BEACH, FIXTURE_ORIGIN, FIXTURE_POINTS, LEDGE, fixtureBay } from "../../src/coast/fixture-bay.ts";
 
 const DUSK = 9 * 3600; // 17:00 on the ship's clock
@@ -84,6 +86,42 @@ describe("the fixture bay", () => {
   it("opens to the north into deep water", () => {
     expect(chartedDepth(w, { x: 0, y: 2000 })).toBeGreaterThan(25);
     expect(bottomAt(w, { x: 2000, y: 0 })).toBe("rock");
+  });
+});
+
+// T224 (the user, 2026-12-25): "Runs along the shore, strongest at mid-tide, slack near high and low water, weaker close in."
+describe("the stream along the shore (the-coast.md, 'The stream off an open shore')", () => {
+  const night = (month: number, day: number) => ({ origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: 0, epoch: Date.UTC(1796, month, day, 8, 10), current: { east: 0, north: 0 } });
+  const OFFING = { x: 0, y: 5556 }, MILE = { x: 0, y: 2150 }, IN_COVE = { x: 0, y: 100 };
+  const east = (on: ReturnType<typeof night>, p: { x: number; y: number }, t: number) => streamAt(on, p, t).east / KNOT;
+  const most = (on: ReturnType<typeof night>, p: { x: number; y: number }) => Math.max(...Array.from({ length: 150 }, (_, i) => Math.abs(east(on, p, i * 300))));
+  const landing = night(10, 29), pickup = night(11, 8);
+
+  it("sets east on the flood and west on the ebb, along the shore and not on to it", () => {
+    // High water on the 29th is about 18:03, low water about 00:12.
+    expect(east(landing, MILE, 7.5 * 3600)).toBeGreaterThan(1);
+    expect(east(landing, MILE, 13.5 * 3600)).toBeLessThan(-1);
+    for (const h of [8, 12, 14]) expect(Math.abs(streamAt(landing, MILE, h * 3600).north)).toBeLessThan(0.02);
+  });
+
+  it("is slack within the hour after high water, later in the offing than close in", () => {
+    const turns = (p: { x: number; y: number }) => { for (let t = 9 * 3600; t < 14 * 3600; t += 60) if (east(landing, p, t) < 0) return (t - 10.05 * 3600) / 60; return Infinity; };
+    expect(turns(MILE)).toBeGreaterThan(20);
+    expect(turns(OFFING)).toBeGreaterThan(turns(MILE));
+    expect(turns(OFFING)).toBeLessThan(75);
+  });
+
+  it("runs near a knot and a half off the cove at the landing's tides, half that at the pickup's neaps, and next to nothing in the cove", () => {
+    expect(most(landing, OFFING)).toBeGreaterThan(1.3);
+    expect(most(landing, OFFING)).toBeLessThan(1.8);
+    expect(most(landing, MILE)).toBeGreaterThan(1.1);
+    expect(most(pickup, OFFING)).toBeLessThan(1);
+    expect(most(pickup, OFFING)).toBeGreaterThan(0.6);
+    expect(most(landing, IN_COVE)).toBeLessThan(0.25);
+  });
+
+  it("is not in the sailing directions: the master allows nothing for it", () => {
+    expect(streamByDirections({ ...landing, t: 7.5 * 3600 }, MILE)).toEqual({ east: 0, north: 0 });
   });
 });
 

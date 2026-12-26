@@ -706,7 +706,14 @@ const FRAMES: Frame[] = [
     phrases: ["when is high water", "when's high water", "what time is high water", "when will it be high water", "when is it high water", "when is low water",
       "when's low water", "what time is low water", "when will it be low water", "when is the tide high", "when does the tide turn", "when will the tide turn",
       "when does the tide make", "how is the tide", "how's the tide", "what is the tide doing", "what's the tide doing", "is the tide rising", "is the tide falling",
-      "is the tide making", "is the tide ebbing", "is it flood or ebb", "high water", "low water"],
+      "is the tide making", "is the tide ebbing", "is it flood or ebb", "high water", "low water",
+      // How it sets (T224): the same answer, for he says both.
+      "how is the tide setting", "how's the tide setting", "how does the tide set", "how is the stream setting", "how does the stream set", "how is the current setting",
+      "which way is the tide setting", "which way does the tide set", "which way is the tide running", "which way is the stream setting", "which way is the current running",
+      "what is the set of the tide", "what's the set of the tide", "what is the current doing", "what's the current doing", "what is the stream doing", "what is the current", "what's the current",
+      "is there a current", "is there a current here", "is there any current", "is there a stream", "is there a stream here", "is there a tide running", "is there a set here",
+      "how strong is the current", "how strong is the stream", "how strong is the tide", "how fast is the tide running", "how fast is the current",
+      "are we being set", "is the tide setting us", "are we being carried along the shore", "is the tide carrying us", "is the current carrying us", "are we drifting along the shore"],
     read: nothing({ kind: "ask", about: "tide" }),
   },
   {

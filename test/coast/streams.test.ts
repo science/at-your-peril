@@ -108,6 +108,26 @@ describe("the tide's streams (the-coast.md, CS4)", () => {
     expect(speedKn(streamAt(w, shoal, rising))).toBeLessThan(deep);
   });
 
+  it("runs in a belt along a straight shore where a zone has a line and no place on it", () => {
+    const w = bay([OPEN, { ...OPEN, name: "along the shore", y: 900, reach: 400, springsKn: 3 }]);
+    const { rising } = moments(w), kn = (x: number, y: number) => speedKn(streamAt(w, { x, y }, rising));
+    expect(kn(-800, 900)).toBeCloseTo(kn(800, 900), 5);
+    expect(kn(0, 900)).toBeGreaterThan(2 * kn(0, 1400));
+    expect(kn(0, 1100)).toBeLessThan(kn(0, 900));
+  });
+
+  it("is a sheltered cove's own within its core, whatever runs past it, and the stream's again outside its reach", () => {
+    const race = { ...OPEN, name: "along the shore", y: 900, reach: 800, springsKn: 3 };
+    const cove = { ...OPEN, name: "the cove", x: 0, y: 900, core: 200, reach: 400, springsKn: 0.2 };
+    const without = bay([OPEN, race]), w = bay([OPEN, race, cove]);
+    const { rising } = moments(w), kn = (on: typeof w, x: number) => speedKn(streamAt(on, { x, y: 900 }, rising));
+    expect(kn(w, 0)).toBeLessThan(0.3);
+    expect(kn(w, 200)).toBeCloseTo(kn(w, 0), 5);
+    expect(kn(w, 300)).toBeGreaterThan(kn(w, 0));
+    expect(kn(w, 300)).toBeLessThan(kn(without, 300));
+    expect(kn(w, 400)).toBeCloseTo(kn(without, 400), 5);
+  });
+
   it("adds the world's own current to the tide's", () => {
     const { rising } = moments(bay([OPEN]));
     const a = streamAt(bay([OPEN]), { x: 0, y: 900 }, rising), b = streamAt(bay([OPEN], { east: 0, north: 0.4 }), { x: 0, y: 900 }, rising);

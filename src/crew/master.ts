@@ -73,6 +73,8 @@ export interface CrewState {
   helmAmidships?: boolean;
   /** Riding to an anchor (set by orders/anchors.ts each step): she surges back on her cable, and that is no sternway to report. */
   moored?: boolean;
+  /** The stream he allows for in the courses he lays, one he has found out for himself (m/s; orders/tide-set.ts, T224); none, he steers straight. */
+  allowFor?: { east: number; north: number };
   /** Getting her under way, "get her under way" (crew/under-way.ts): the master has the ship until she is under command. */
   underWay: UnderWayTask | null;
   /** The helm order to take up once the manoeuvre in hand is done: an order on the other tack, gone about for (ticket T1). */

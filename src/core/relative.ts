@@ -18,6 +18,20 @@ export function bearingTo(from: Pt, to: Pt): number {
   return norm360(toDeg(Math.atan2(to.x - from.x, to.y - from.y)));
 }
 
+/** The most a course is laid off up into a stream (deg): against a stronger one she still heads toward her mark. ESTIMATE. */
+const MOST_LAID_OFF = 65;
+
+/**
+ * The heading (deg true) that makes good a bearing over the ground at a speed through the water (m/s) in a stream (m/s east
+ * and north): laid off up into it, as a seaman ferries a boat across a tide (T224). Lying still, the bearing itself.
+ */
+export function headingToMake(bearing: number, speed: number, stream: { east: number; north: number }): number {
+  const b = (bearing * Math.PI) / 180, across = stream.east * Math.cos(b) - stream.north * Math.sin(b);
+  if (speed <= 0 || across === 0) return bearing;
+  const off = Math.min(MOST_LAID_OFF, toDeg(Math.asin(Math.min(1, Math.abs(across) / speed))));
+  return norm360(bearing - Math.sign(across) * off);
+}
+
 /** The range (m) from one point to another. */
 export function rangeTo(from: Pt, to: Pt): number {
   return Math.hypot(to.x - from.x, to.y - from.y);

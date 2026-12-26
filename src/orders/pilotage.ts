@@ -34,6 +34,7 @@ import { noticed } from "./findings.ts";
 import { landInSight } from "./land-watch.ts";
 import { BEND_S, plannedScope, tackleOf, type AnchorState } from "./anchors.ts";
 import type { Seen } from "./officers.ts";
+import { findsTheSet, tideSetAnswer } from "./tide-set.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 import { issueOrder, stopSpeed } from "./orders.ts";
 import type { OrderSpec } from "./types.ts";
@@ -812,5 +813,6 @@ export function tideAnswer(world: World): string {
   if (!his) return "There's no tide to speak of here, sir.";
   const making = his.high < his.low;
   const [first, second] = making ? (["high", "low"] as const) : (["low", "high"] as const);
-  return `The tide's ${making ? "making" : "ebbing"}, sir: ${first} water about ${aboutTimeWords(his[first])}, and ${second} water about ${aboutTimeWords(his[second])}.`;
+  const turns = `The tide's ${making ? "making" : "ebbing"}, sir: ${first} water about ${aboutTimeWords(his[first])}, and ${second} water about ${aboutTimeWords(his[second])}.`;
+  return findsTheSet(world) ? `${turns} ${tideSetAnswer(world)}` : turns; // how it sets, where he has had to find it out (T224)
 }

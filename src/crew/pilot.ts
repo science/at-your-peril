@@ -21,7 +21,7 @@ import { setHelmOrder, type HelmOrder } from "./helmsman.ts";
 import { lookAhead } from "./look-ahead.ts";
 import { goAbout, heaveToCarry, startHeaveTo } from "./manoeuvres.ts";
 import type { CrewState } from "./master.ts";
-import { bearingTo } from "../core/relative.ts";
+import { bearingTo, headingToMake } from "../core/relative.ts";
 
 export type RouteLeg =
   /** Round a mark on a side, circling it at `clearance`; `ray` is its rounding ray (deg true). */
@@ -488,13 +488,17 @@ function aimFor(leg: RouteLeg, pos: Pt): Pt {
   }
 }
 
+/** Laying a course off across a stream, he reckons on this way at least (m/s, two knots): gathering way she will soon have it. ESTIMATE. */
+const LAYS_AT = 1.03;
+
 /**
  * Steer for a point: straight for it if she can lie the course (tacking first if the shortest
  * turn would take her through the wind; turning through the stern is left to the helm and the
  * yards), or beat up to it.
  */
 export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: Pt, lane: number, cls?: ShipClass): void {
-  const bearing = bearingTo(ship, target);
+  // Knowing of a stream, he lays his course off up into it, at the way she has or a little to come (T224).
+  const straight = bearingTo(ship, target), bearing = crew.allowFor ? headingToMake(straight, Math.max(ship.u, LAYS_AT), crew.allowFor) : straight;
   // No wind (under a knot): straight for it, her sweeps' work if she has them out; there is no wind's eye to work up to.
   if (env.wind.speed < BECALMED) { keep(crew, { kind: "course", heading: bearing }); return; }
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
