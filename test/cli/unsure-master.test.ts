@@ -11,7 +11,7 @@ import { doubtOf, fixHer, reckonedOf, shiftReckoned, widenDoubt } from "../../sr
 import { depthAt } from "../../src/coast/coast.ts";
 import { FIXTURE_POINTS } from "../../src/coast/fixture-bay.ts";
 import { FATHOM } from "../../src/orders/lead.ts";
-import { CABLE, toKnots } from "../../src/core/units.ts";
+import { CABLE, NAUTICAL_MILE, toKnots } from "../../src/core/units.ts";
 import { keptGame } from "../support/kept.ts";
 
 const say = (s: Session, line: string) => execute(s, line).join("\n");
@@ -45,6 +45,12 @@ const nearerThanHeThinks = (s: Session) => {
   // And the points of the cove not to be made out: by daylight, within two miles, he would have her place by them (T220), and nothing to ask.
   const o = world(s).levelOrders!; o.places = o.places!.filter((p) => !p.id.endsWith("-point"));
 };
+
+/**
+ * And surer of it than he should be: he looks for a cast only as far off as he doubts her place (lead-reckoning.ts), so at this doubt
+ * the soundings do not tell him where she is, as they would at the level's own, and it is the lead that stops her.
+ */
+const surerThanHeShouldBe = (s: Session) => { world(s).reckoned!.doubt!.base += 1.2 * NAUTICAL_MILE - doubtOf(world(s)); };
 
 describe("the master unsure of her place, standing in", () => {
   it("he asks before he does anything, with deep water under her yet, and the clock stops for it, normal and aggressive", () => {
@@ -150,7 +156,7 @@ describe("the master unsure of her place, standing in", () => {
   it("the lead having stopped her, the five knots are over with the way in: she stands back under what she carries, and he may ask again", () => {
     const s = createSession(landingLevel(2, 28), { scenario: "landing", seed: 2, autoPause: "off" }), w = world(s);
     w.officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more");
-    nearerThanHeThinks(s);
+    nearerThanHeThinks(s); surerThanHeShouldBe(s);
     say(s, "make for the cove");
     let said = "";
     for (let i = 0; i < 150 && !/I'm putting her about/.test(said); i++) said = say(s, w.officers.inquiry?.kind === "sound-in" ? "yes" : "wait 1");
@@ -163,7 +169,7 @@ describe("the master unsure of her place, standing in", () => {
   it("he does not ask while he is putting her about to stand off again", () => {
     const s = createSession(landingLevel(2, 28), { scenario: "landing", seed: 2, autoPause: "off" }), w = world(s);
     w.officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more");
-    nearerThanHeThinks(s); w.lanterns = []; // their light's bearing would tell him where she is (T226)
+    nearerThanHeThinks(s); surerThanHeShouldBe(s); w.lanterns = []; // their light's bearing would tell him where she is (T226)
     say(s, "make for the cove");
     let said = "";
     for (let i = 0; i < 150 && !/I'm putting her about/.test(said); i++) said = say(s, w.officers.inquiry?.kind === "sound-in" ? "yes" : "wait 1");
