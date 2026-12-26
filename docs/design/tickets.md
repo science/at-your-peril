@@ -2942,6 +2942,8 @@ Plan and the user's answers: `the-council.md`. C1 (the chart, the choice by plac
 ### T226. "Next" with work in hand, the night's work done, a course given mid-tack, the cutter's marks (the user's playtest, 2026-12-25)
 
 - **Built.** `anchorInHand` and the stops at up and down and a-weigh, the end of the night told (`src/cli/session.ts`); `questionCourse` in the middle of a manoeuvre (`officers.ts`); the boat's marks rubbed out (`boats.ts`); `Known.again`.
+- **Found, small, not mended:** ordered to a course a few degrees inside the wind, he says "She'll not lie NW by W: NW by W is as near as she'll go" (300 with the wind north: both round to one point); and ordered in the middle of a tack to a
+  course on the tack she is going to, he says he will wear her round, when finishing the tack would bring her there.
 - **To build:** the master fixes by one bearing: the friends' light, or a single mark on the shore (the user: yes).
 
 ### T225. The two lights, and the plan of the night told (the user's playtest, 2026-12-25)
