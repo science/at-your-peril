@@ -61,13 +61,14 @@ holding her back at the same time; and a one-foot sea could roll a boat over on 
 **I think there is a game in it, and that the run in is a good one. I have not felt it, and that is what the user must judge.** I cannot play in real time. I played one night in the heavy sea by hand, over and over: I gave orders by the clock, looked at pictures of the view ahead and astern at the moments
 that mattered, and for the rest read only what the player would hear.
 
-Four tries at that one night, in order:
+Five tries at that one night, in order:
 
 1. I backed off for each sea till I lay too far out, used up half the smooth getting to the break, and the next set caught me inside. She took the sand all the same, by luck.
 2. I lay closer, gave way one sea too soon, and was rolled over by the fifth of the set.
 3. I waited for the fifth, but the tide had carried me nineteen metres off the line of the lights while I waited; I came in beside the rocks, crooked, and broached at the edge of the sand.
 4. I steered for the lights sooner, heard "Big one astern, sir, and another behind it!", backed, heard "Went under us like a lamb, sir", backed for the second, and she took the sand straight. I put them over in the smooth. Then I went out into a set that Brand had just warned me of, with the lantern back on the cliff, and
    filled.
+5. I lay inside the break for a whole set while the lantern came along the cliff, was hailed as Brand said "Five. And I see nothing behind it, sir", and pulled out hard under his musket. All four landed, a man hurt, and seen.
 
 Two boats lost and one broached, and each time I could say what I had done, and it was a different thing, and the next try was better for knowing it. That is the best evidence I have that it is worth playing. Three things make it so:
 

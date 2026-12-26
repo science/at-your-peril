@@ -20,7 +20,7 @@ export function drawPlan(canvas: HTMLCanvasElement, r: Run): void {
   for (const p of r.track) if (Math.round(p.t) % 5 === 0 && p.x < r.outer + 25) { const c = Math.cos(p.heading) * 6.5, s = Math.sin(p.heading) * 6.5; g.strokeStyle = "rgba(255,245,220,.75)"; g.beginPath(); g.moveTo(px(p.y) - s, py(p.x) + c); g.lineTo(px(p.y) + s, py(p.x) - c); g.stroke(); }
   const worst = worstBlow(r);
   for (const w of r.blows) if (w.heavy && w !== worst && w.x < r.outer + 20) { g.fillStyle = "rgba(200,225,235,.8)"; g.beginPath(); g.arc(px(w.y), py(w.x), 3, 0, 7); g.fill(); }
-  if (worst && (r.boat.over || worst.ran > 1 || worst.slew > 35 || worst.water > 260)) {
+  if (worst && (r.boat.over || worst.x < r.outer + 20 && (worst.ran > 1 || worst.slew > 35 || worst.water > 260))) {
     const x = px(worst.y), y = py(worst.x), right = x < W * 0.55; g.strokeStyle = "#ff7a55"; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke(); g.fillStyle = "#ffb49c"; g.textAlign = right ? "left" : "right";
     const say = [`a sea of ${feetHigh(worst.height)}`, worst.ran > 1 ? `she ran with it ${Math.round(worst.ran)} s` : worst.off > 25 ? `${Math.round(worst.off)}° across it` : "it came aboard", ...(worst.slew > 35 && worst.ran > 1 ? [`and slewed ${Math.round(worst.slew)}°`] : [])];
     say.forEach((words, i) => g.fillText(words, x + (right ? 15 : -15), y + 5 + (i - (say.length - 1) / 2) * 17)); g.textAlign = "left";

@@ -6,7 +6,7 @@
  * &hold stops it there; &astern looks over the shoulder. &log=12:s,20:w,22:d+,24:d- plays those keys at those seconds (d+ pressed, d- let go), and `cutter.log`
  * in the browser's console is the log of the run being played, in the same form.
  */
-import { bowToSea, inHand, lantern, nextOver, startRun, STEP, stepRun, type Order, type Run } from "../../../src/exercise/cutter/run.ts";
+import { bowToSea, inHand, lantern, nextOver, offSquare, startRun, STEP, stepRun, type Order, type Run } from "../../../src/exercise/cutter/run.ts";
 import { officer, OFFICERS, type Officer } from "../../../src/exercise/cutter/players.ts";
 import { reckon } from "../../../src/exercise/cutter/report.ts";
 import { SEA_STATES, stepSeas, surfaceAt, type SeaName } from "../../../src/exercise/cutter/seas.ts";
@@ -35,6 +35,7 @@ function aimWords(r: Run): string {
   if (r.stage === "lights") return "Bring the two lights in one, the upper over the lower, and keep them so. When the lantern on the cliff stops, lie on your oars.";
   if (r.stage === "break" && lantern(r) && !r.left) return "The lantern is still on the cliff: lie on your oars when it stops. And look astern: count the seas in a set.";
   if (r.stage === "break") return r.left ? "" : "Lie here and look at the seas. When the last big one of a set has gone by, go in behind it.";
+  if ((r.stage === "in" || r.stage === "out") && offSquare(r.boat) > 0.7) return "She lies across the sea. Get her end on, whichever end is nearest.";
   if (r.stage === "in") return bowToSea(r.boat) ? "Back her in. Pull to meet each big sea, bow square to it." : "Stern square to every sea. Back your oars before a big one reaches you, and pull in when it has gone under.";
   if (r.stage === "ashore") return r.bag === "adrift" ? "" : nextOver(r) ? "Put them over one at a time, in between the seas. Keep her end on." : bowToSea(r.boat) ? "Shove off, when the water is quiet." : "Turn her bow to seaward (hold A or D), and shove off.";
   if (r.stage === "out") return r.outer > 40 && r.boat.x < r.outer * 0.7 ? "Bow square to them. Lie inside the break while a set spends itself, and get the men's breath back." : "Bow square to them, and through it: pull hard.";
