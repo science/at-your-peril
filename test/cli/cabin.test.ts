@@ -46,7 +46,7 @@ describe("with the clock stopped (T231, the user: \"it should tell the player: r
 
   it("stopped for an officer's question, that is what he is told", () => {
     const s = stopped(), w = s.clock.world; s.clock.autoPause = "aggressive";
-    w.officers.inquiry = { kind: "could-carry-more", role: "master", nature: "advice", facts: {}, proposal: { kind: "make-sail", preset: "topsails" }, at: w.t, matter: "could-carry-more" } as never;
+    w.officers.inquiry = { kind: "could-carry-more", role: "master", nature: "advice", facts: { proposed: "topsails", gainKn: "1.0" }, proposal: { kind: "make-sail", preset: "topsails" }, at: w.t, matter: "could-carry-more" } as never;
     expect(execute(s, "go below").at(-1)).toMatch(/^\(The clock is stopped for the master's question: answer it first, then go below\.\)$/i);
   });
 });
