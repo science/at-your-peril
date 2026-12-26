@@ -391,6 +391,10 @@ describe("a word in the line settles what Jev had wrong (the re-record of 2026-1
     ["run in the starboard side's guns", "run_in_guns", { kind: "guns", work: "run-in", side: "starboard" }],
     ["get a buoy on that cable", "buoy_cable", { kind: "anchor", what: "buoy" }],
     ["take us off this coast", "stand_out", { kind: "stand-out" }],
+    ["get the anchor to dig in", "lay_back", { kind: "anchor", what: "lay-back" }],
+    ["that's enough cable, hold it there", "make_cable_fast", { kind: "anchor", what: "make-fast" }],
+    ["why does she keep pulling up short?", "ask_snubbing", { kind: "ask", about: "snubbing" }],
+    ["have a word with Renouf about these rocks", "ask_pilot", { kind: "ask", about: "pilot" }],
     ["has the hoy given in?", "ask_struck", { kind: "ask", about: "struck", of: "hoy" }],
   ] as const)("%s", (line, verb, intent) => {
     expect(read(line, jev(verb))).toEqual(exact(intent));

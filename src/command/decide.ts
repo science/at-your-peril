@@ -99,13 +99,15 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   ask_people: "ask", rally_people: "rally", use_discretion: "discretion", disguise_ship: "disguise", make_for_port: "make-port", glass_aloft: "glass-aloft",
   // Taught at the re-record of 2026-12-25 (T218 and the queue before it).
   stand_out: "stand-out", stand_in: "stand-in", wait_for: "wait-for", leave_for_tonight: "another-night", wet_sails: "wet-sails", run_in_guns: "guns", buoy_cable: "anchor", ask_surf: "ask", ask_task: "ask", ask_light: "ask", ask_party: "ask", ask_hidden: "ask", ask_arrival: "ask", ask_how_close: "ask", ask_hour: "ask", ask_weather: "ask", ask_first: "ask", ask_quarters: "ask", ask_struck: "ask",
+  // Taught at the re-record of 2026-12-26 (T219, T223, T224).
+  lay_back: "anchor", make_cable_fast: "anchor", ask_snubbing: "ask", ask_pilot: "ask",
 };
 /** The verbs that are questions the officers answer: a question is sent up the tiers only when it is none of these. */
 const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions", "ask_advice", "ask_signal", "ask_guns", "ask_losses", "sound_well", "ask_damage",
   "ask_sight", "ask_prizes", "ask_position", "ask_work", "ask_boats",
   "ask_which", "ask_sail", "ask_depth", "ask_anchor", "ask_tide", "ask_bearing", "ask_aground", "ask_float", "ask_moon", "ask_bottom", "ask_draught",
   "ask_our_speed", "ask_gun_range", "ask_guns_bear", "ask_guns_ready", "ask_people",
-  "ask_surf", "ask_task", "ask_light", "ask_party", "ask_hidden", "ask_arrival", "ask_how_close", "ask_hour", "ask_weather", "ask_first", "ask_quarters", "ask_struck"];
+  "ask_surf", "ask_task", "ask_light", "ask_party", "ask_hidden", "ask_arrival", "ask_how_close", "ask_hour", "ask_weather", "ask_first", "ask_quarters", "ask_struck", "ask_snubbing", "ask_pilot"];
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
@@ -141,6 +143,7 @@ const SAY: Record<Verb, string> = {
   ask_guns_ready: "tell you when the guns will be ready", sweeps: "see to the sweeps",
   ask_people: "tell you how the people are", rally_people: "steady the people", use_discretion: "fight her as I see fit", disguise_ship: "disguise her", make_for_port: "make for the rendezvous", glass_aloft: "send an officer aloft with a glass",
   stand_out: "stand out to sea", stand_in: "stand in for the land", wait_for: "lie to and wait", leave_for_tonight: "come back tomorrow night", wet_sails: "wet the sails", run_in_guns: "run in the guns", buoy_cable: "buoy the cable", ask_surf: "tell you how the surf is", ask_task: "tell you what is asked of us", ask_light: "tell you about their light", ask_party: "tell you about the passengers", ask_hidden: "tell you whether we are seen", ask_arrival: "tell you when we'll be there", ask_how_close: "tell you how near we may go", ask_hour: "tell you the time", ask_weather: "tell you the weather", ask_first: "tell you which I'd fight first", ask_quarters: "tell you whether we are at quarters", ask_struck: "tell you whether she has struck",
+  lay_back: "lay her back on her cable", make_cable_fast: "make the cable fast", ask_snubbing: "tell you what will ease her at her cable", ask_pilot: "ask the pilot",
 };
 
 export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: { single: boolean }): JevOutcome {
@@ -642,12 +645,14 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "deep_sea_lead": return ok({ kind: "lead", what: "deep" });
     case "ask_depth": return ok({ kind: "ask", about: "depth" });
     case "bend_cables": case "come_to_anchor": case "let_go_anchor": case "veer_cable": case "heave_in_cable": case "weigh_anchor":
-    case "buoy_cable": case "slip_cable": case "cut_cable": case "spring": case "lay_out_anchor": case "recover_anchor": {
+    case "buoy_cable": case "slip_cable": case "cut_cable": case "spring": case "lay_out_anchor": case "recover_anchor": case "lay_back": case "make_cable_fast": {
       const what = ({ bend_cables: "bend", come_to_anchor: "come-to", let_go_anchor: "let-go", veer_cable: "veer", heave_in_cable: "heave-in", weigh_anchor: "weigh",
-        buoy_cable: "buoy", slip_cable: "slip", cut_cable: "cut", spring: "spring", lay_out_anchor: "kedge", recover_anchor: "recover" } as const)[verb];
+        buoy_cable: "buoy", slip_cable: "slip", cut_cable: "cut", spring: "spring", lay_out_anchor: "kedge", recover_anchor: "recover", lay_back: "lay-back", make_cable_fast: "make-fast" } as const)[verb];
       return ok(anchorValues(what, clause, ctx, findMark(clause, ctx)));
     }
     case "ask_anchor": return ok({ kind: "ask", about: "anchor" });
+    case "ask_snubbing": return ok({ kind: "ask", about: "snubbing" });
+    case "ask_pilot": return ok({ kind: "ask", about: "pilot" });
     case "land_party": return ok(landingValues("land", clause, ctx));
     case "take_off_party": return ok(landingValues("take-off", clause, ctx));
     case "storm_battery": return ok(stormValues(clause, ctx));

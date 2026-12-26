@@ -2318,7 +2318,8 @@
       "jev": [
         "i want four knots out of her",
         "get her down to four knots",
-        "let her run at four knots"
+        "let her run at four knots",
+        "about four knots"
       ],
       "model": [
         "four knots and no more, if you please"
@@ -3752,7 +3753,10 @@
         "has it bitten?",
         "has the anchor bitten?"
       ],
-      "jev": [],
+      "jev": [
+        "are we stuck fast to the bottom yet?",
+        "is the anchor doing its job?"
+      ],
       "model": []
     },
     {
@@ -3772,7 +3776,10 @@
         "she's snubbing",
         "how do we ease the cable?"
       ],
-      "jev": [],
+      "jev": [
+        "why does she keep pulling up short?",
+        "what can we do about this jerking at the anchor?"
+      ],
       "model": []
     },
     {
@@ -3937,7 +3944,10 @@
         "are we being set along the shore?"
       ],
       "jev": [
-        "will we have the flood under us this afternoon"
+        "will we have the flood under us this afternoon",
+        "is the water carrying us off",
+        "why do we keep ending up east of where we want to be",
+        "do we have to worry about currents tonight"
       ],
       "model": []
     },
@@ -3960,7 +3970,11 @@
         "where does the pilot put us?",
         "what do you say, Renouf?"
       ],
-      "jev": [],
+      "jev": [
+        "does our smuggler know where we are",
+        "have a word with Renouf about these rocks",
+        "is the Jerseyman happy with where we are"
+      ],
       "model": []
     },
     {
@@ -10127,7 +10141,11 @@
         "set the anchor",
         "make the anchor bite"
       ],
-      "jev": [],
+      "jev": [
+        "use the sail to put a strain on the cable",
+        "ease her back till the anchor takes hold",
+        "get the anchor to dig in"
+      ],
       "model": []
     },
     {
@@ -10148,7 +10166,10 @@
         "stop veering",
         "no more cable"
       ],
-      "jev": [],
+      "jev": [
+        "that's enough cable, hold it there",
+        "tie off the anchor cable"
+      ],
       "model": []
     },
     {
