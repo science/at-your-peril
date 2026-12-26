@@ -1399,7 +1399,7 @@ master's hours to it in this wind, what the chart prints there and what has been
                             two or three put plans to you, and you settle one, your own or none
                             (by number; in the chart's words, look into binic; or with a key for
                             Jev in your own). Ask there: shall we be back at the cove in time?
-  go                        go on with what was settled; each morning they say if it still stands
+  go                        go on with what was settled (or yes, straight after the council)
 The game prints the address of the chart itself: press a place on it, then what is to be done.
 What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles

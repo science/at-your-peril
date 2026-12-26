@@ -7,6 +7,7 @@
  * blowing onto the land the master questions standing in. The day is left to the officers and reported that evening, or
  * in the career played as a level (`inHand`). The seventh morning, the week's report.
  */
+import { replyOffline } from "../command/replies.ts";
 import { numberWords } from "../core/words.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import { wrap } from "../exercise/intro.ts";
@@ -55,6 +56,8 @@ export interface WeekFlow {
   boats?: Boats;
   /** The last council, or night's boats, as it ended: for its page, which said the last thing in it. */
   sat?: SceneAt;
+  /** The council has just settled something and offered it: a plain yes said next goes on with it, and at no other time. */
+  offered?: true;
   /** Somebody can read what the captain says for himself (a key for Jev). */
   own?: true;
 }
@@ -258,6 +261,8 @@ export async function weekSaid(flow: WeekFlow, line: string, ask: Ask): Promise<
 export function weekLine(flow: WeekFlow, said: string): FlowResult {
   const line = said.trim().toLowerCase();
   if (line === "quit") return { lines: ["", "(The week is left where it stands.)"], then: MENU };
+  const agreed = flow.offered && replyOffline(line) === "yes"; delete flow.offered;
+  if (agreed) return weekLine(flow, "go");
   if (flow.sitting) { const r = councilLine(flow, said); return { lines: r.over ? [...r.lines, ...back(flow).lines] : r.lines }; }
   if (flow.boats) { const r = boatsLine(flow, said); return r.done ? closed(r.lines, doDay(flow, r.done.choice, r.done.settled)) : { lines: r.over ? [...r.lines, ...back(flow).lines] : r.lines }; }
   if (flow.asking && !flow.playing) {

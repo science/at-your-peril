@@ -34,6 +34,11 @@ describe("calling the officers to council", () => {
     const f = week(), end = text(settle(f).lines); expect(end).toMatch(/Settled: go in against the battery at .*\. Type go for that/); expect(f.week.plan).toMatchObject({ by: "order" });
     expect(text(weekLine(f, "chart").lines)).toMatch(/8\. Go on with what was settled: go in against the battery/); expect(text(weekLine(f, "go").lines)).toMatch(/The battery at .*, sir, tonight/);
   });
+  it("takes a plain yes, said straight after it is settled, for going on with it, and at no other time", () => {
+    for (const yes of ["yes", "Yes.", "aye", "very well", "make it so"]) { const f = week(); settle(f); expect(text(weekLine(f, yes).lines), yes).toMatch(/The battery at .*, sir, tonight/); }
+    const f = week(); settle(f); weekLine(f, "chart"); expect(text(weekLine(f, "yes").lines)).not.toMatch(/sir, tonight/); expect(f.asking).toBeUndefined();
+    const none = week(); weekLine(none, "council"); weekLine(none, "leave"); expect(text(weekLine(none, "yes").lines)).not.toMatch(/sir, tonight/);
+  });
   it("is held once in a morning, and again on the next, when the plan is reported on with the wind", () => {
     const f = week(); settle(f); expect(text(weekLine(f, "council").lines)).toMatch(/gone to their duties/); expect(weekOpen(f)!.council).toBeUndefined();
     const next = text(weekLine(f, "lie in the offing").lines); expect(next).toMatch(/First lieutenant: What we settled .*stands/i); expect(next).toMatch(/8\. Call the officers.*9\. Go on with what was settled/);

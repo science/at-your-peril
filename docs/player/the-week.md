@@ -55,7 +55,7 @@ lieutenant; Renouf, if you shipped him as pilot at Jersey; and Mr Rennie, the su
 - **Ask whether you will be back in time:** "shall we be back at the cove by tomorrow night?" The master answers from the wind he has.
 - **What you order of yourself is what is done,** though they are against it. If she has looked into that harbour already, you are told what was there before you settle it.
 
-What you settle is a plan for the week. `go` goes on with it. On each later morning they tell you whether it still stands, must wait
+What you settle is a plan for the week. `go` goes on with it, and so does a plain `yes` straight after the council. On each later morning they tell you whether it still stands, must wait
 for the wind, or is off, and you may go on with it, call them again and change it, or do any other thing on the chart.
 
 Hearing a man and deciding otherwise costs you nothing with him. How it turns out does: a man whose advice you took, and who was

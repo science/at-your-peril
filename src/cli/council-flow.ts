@@ -83,7 +83,7 @@ export function councilLine(flow: WeekFlow, said: string): { lines: string[]; ov
   if (!st.play.end) return { lines };
   councilClosed(flow.week, st.council, st.play);
   flow.sat = councilAt(flow)!; delete flow.sitting;
-  const now = settledToday(flow.week);
+  const now = settledToday(flow.week); if (now?.choice) flow.offered = true;
   return { lines: [...lines, "", ...wrap(now?.choice ? `(Settled: ${doing(flow.week, now.choice)}. Type go for that, or chart for the chart of the bay: any other day's work may still be chosen.)` : "(Nothing is settled. The chart of the bay is before you: type chart to see it again.)")] };
 }
 
