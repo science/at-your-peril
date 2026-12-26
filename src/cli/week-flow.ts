@@ -136,7 +136,7 @@ function raidAsked(flow: WeekFlow, c: Extract<Choice, { kind: "raid" }>): string
   return [
     `(Outside the story) How is the raid on ${BATTERY_NAMES[c.battery] ?? c.battery} to be done?`,
     ...(played ? [] : [flow.inHand ? `It can't be played yet: only the raid on ${erquy} can.` : `It can't be played from the week by itself. In your career the raid on ${erquy} can.`]),
-    ...(force >= NO_LANDING_FORCE ? [`It blows a ${beaufortName(force)}, force ${force}. In force ${NO_LANDING_FORCE} or more no boat can land a party on this coast: left to chance, they come back with nobody sent and nobody hurt.${played ? " Play it, and you will find the same sea on the beach." : ""}`] : []),
+    ...(force >= NO_LANDING_FORCE ? [`It blows a ${beaufortName(force)}, force ${force}. In force ${NO_LANDING_FORCE} or more no boat can land a party on this coast, or cut a vessel out: left to chance, they come back with nobody sent and nobody hurt.${played ? " Play it, and you will find the same sea on the beach." : ""}`] : []),
   ];
 }
 

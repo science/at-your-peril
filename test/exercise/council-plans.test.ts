@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { companyOf } from "../../src/exercise/council-facts.ts";
 import { judged, objections, planStands, proposals, settled, type Plan } from "../../src/exercise/council-plans.ts";
+import { standsReport } from "../../src/exercise/council-words.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { endDay, morningChoices, raidPlayed, reportDay, type Choice } from "../../src/exercise/week-day.ts";
 import { createWeek, type Week } from "../../src/exercise/week.ts";
@@ -75,6 +76,12 @@ describe("a plan from morning to morning", () => {
     w.weather[1] = { from: 0, force: 5 }; expect(planStands(w)).toMatchObject({ state: "wait", why: "lee-shore", today: OFFING });
     w.weather[1] = { from: 270, force: 6 }; expect(planStands(w)).toMatchObject({ state: "wait", why: "no-landing" });
     w.weather[1] = { from: 270, force: 4 }; raidPlayed(w, QUAY, { ended: "back", state: "destroyed", killed: 0, wounded: 0, missing: 0 }); expect(planStands(w)).toMatchObject({ state: "done", today: OFFING });
+  });
+  it("waits for the sea to cut a vessel out, as it does to land (T236)", () => {
+    const w = westerly(1, [{ ...PRIVATEER, known: 1 }]); w.plan = plan([{ kind: "take", district: "saint-quay", temptation: "privateer" }]);
+    w.weather[0] = { from: 270, force: 4 }; expect(planStands(w)).toMatchObject({ state: "stands" });
+    w.weather[0] = { from: 270, force: 6 }; const s = planStands(w)!; expect(s).toMatchObject({ state: "wait", why: "no-landing" });
+    expect(standsReport(w, s, "First lieutenant")).toMatch(/must wait for the sea to go down, sir\./);
   });
   it("is off when they are beaten off, or the corvette is there; and in doubt when there is news of soldiers", () => {
     const w = westerly(); w.plan = plan([BREHAT]); raidPlayed(w, BREHAT, { ended: "back", state: "standing", killed: 1, wounded: 1, missing: 0 }); expect(planStands(w)).toMatchObject({ state: "broken", why: "beaten" });

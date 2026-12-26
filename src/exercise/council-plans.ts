@@ -68,7 +68,7 @@ export function planStands(week: Week, plan: Plan | undefined = week.plan): Stan
   if (daysLeft(week) <= 1 && plan.day < week.day) return off("late");
   if (isLeeShore(w.from)) return wait("lee-shore", OFFING);
   if (!reachable(week.station, w).includes(next.district)) { const stand: Choice = { kind: "stand", district: next.district }; return morningChoices(week).some((c) => same(c, stand)) ? wait("far", stand) : wait("too-far", OFFING); }
-  if (w.force >= NO_LANDING_FORCE && next.kind === "raid") return wait("no-landing", shelters(w) ? { kind: "anchorage" } : OFFING);
+  if (w.force >= NO_LANDING_FORCE && (next.kind === "raid" || next.kind === "take")) return wait("no-landing", shelters(w) ? { kind: "anchorage" } : OFFING);
   if (week.known.some((k) => k.how === "fisherman" && k.about === next.district && k.day >= plan.day)) return { plan, state: "doubt", next, why: "soldiers", today: next };
   return { plan, state: "stands", next, today: next };
 }
