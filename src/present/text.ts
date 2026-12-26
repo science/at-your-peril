@@ -5,6 +5,7 @@
  * presentation cannot change what happens.
  */
 import { patrolWords } from "./patrol-words.ts";
+import { fleetNightWords } from "./fleet-night-words.ts";
 import { orderedDistanceWords } from "../orders/bearing-words.ts";
 import { PILOTS_MATTERS } from "../orders/findings.ts";
 import { pilotFixWords, pilotSetWords, pilotWords } from "./pilot-words.ts";
@@ -860,6 +861,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "CaptainCalled": return `My compliments, sir, and ${calledFor(d)}. Will you come on deck?`;
     case "BoatOverdue": return `The ${d.name} is overdue, sir. ${cap(String(d.officer))} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;
     case "NightPatrol": return patrolWords(d);
+    case "FleetNight": return fleetNightWords(d);
     case "ServiceEnded": return d.how === "landed" && d.roused
       ? `${cap(String(d.party))} are ashore, sir, and the boat is back; but the coast is up${d.overtaken ? ", and I don't like their chances with soldiers on that beach" : ". They had a fair start of the soldiers"}.`
       : d.how === "landed"

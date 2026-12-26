@@ -59,6 +59,9 @@ import { watchTheSky, type SkyWatch } from "./sky-watch.ts";
 import { watchLanterns, type Lantern } from "./lanterns.ts";
 import type { PatrolNight } from "./patrol.ts";
 import { stepPatrolNight } from "./patrol-watch.ts";
+import type { NightFleet } from "./night-fleet.ts";
+import type { NightHunter } from "./night-hunter.ts";
+import { stepNightFleet } from "./night-fleet-watch.ts";
 import { watchTheLand, type LandWatch } from "./land-watch.ts";
 import { markSearched } from "./light-search.ts";
 import type { PilotAboard } from "./pilot-aboard.ts";
@@ -252,6 +255,8 @@ export interface World {
   closeSight?: true;
   /** The patrol lugger's night (patrol.ts): what she, the friends ashore, our boat and our watch share of it. Her level alone. */
   patrol?: PatrolNight;
+  /** The French fleet standing out by night, its signals and what our people make of them (night-fleet.ts). The false lights' level alone. */
+  nightFleet?: NightFleet;
   /** Places on the shore where boats land people (beach.ts; night-and-boats.md, model 7; T85 adds its own). */
   shorePlaces?: ShorePlace[];
   /** A raid on a battery (raid-ashore.ts, batteries.md model 8), and its ground: the climbs and the troops. */
@@ -365,6 +370,8 @@ export interface Vessel {
   boatRope?: BoatRope | null;
   /** Her commander, if she is not ours and anyone commands her: a boat's officer (orders/commander.ts). */
   officer?: Commander | null;
+  /** The corvette of the false lights: her hunt, kept while the coded captain fights her (night-hunter.ts). */
+  nightHunter?: NightHunter;
   /** The umpires' rulings against her (orders/rulings.ts, gunnery.md D8); absent until she is first struck. */
   rulings?: Rulings;
   /** Work parties drawn off their stations (parties.ts): absent until the first is drawn. */
@@ -794,6 +801,8 @@ export function stepWorld(world: World): GameEvent[] {
   if (!world.forecast && world.lanterns) events.push(...watchLanterns(world));
   // A night with a patrol lugger about: the friends, and what our watch makes of her (the-patrol-lugger.md).
   if (!world.forecast && world.patrol) events.push(...stepPatrolNight(world));
+  // The French fleet by night: the signals made, and what our watch makes of them (the-false-lights.md).
+  if (!world.forecast && world.nightFleet) events.push(...stepNightFleet(world));
   // The land made out, and made out again after it was lost to sight (night-and-boats.md, NB12).
   if (!world.forecast && world.coast) events.push(...watchTheLand(world, DT));
   // The master's reckoning of her own position: the run by log and compass, and a fix at the turn of the glass.

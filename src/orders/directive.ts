@@ -214,6 +214,12 @@ export type DeckIntent =
   /** Answer a lantern signal from the shore: `count` lights shown over the side toward it (night-and-boats.md, model 5). */
   | { kind: "show-light"; count: number }
   /**
+   * The French fleet's night signals counterfeited (the-false-lights.md; the prototype level alone): a call and so many guns, or the signal
+   * whose meaning is on the slate (`means`); guns added to one just made; a cask put over with a lantern; or a question,
+   * what the slate says, and who would take us for their admiral.
+   */
+  | { kind: "night-signal"; what: "make" | "add" | "cask" | "slate" | "who"; call?: "rocket" | "lanterns"; guns?: number; means?: "hold" | "starboard" | "larboard" | "bring-to" }
+  /**
    * Land people on a beach, or take them off it, by boat (night-and-boats.md, model 7): the boat, and the party and
    * the place as they were said (matched to the level's on deck; left out, the only one there is).
    */
@@ -293,7 +299,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
-  "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
+  "show-light": true, "night-signal": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true, "another-night": true,
   "glass-aloft": true, "wet-sails": true,
 };

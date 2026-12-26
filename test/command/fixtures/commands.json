@@ -6399,6 +6399,260 @@
       "model": []
     },
     {
+      "id": "night-rocket-guns",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send up a rocket and fire three guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "make",
+          "call": "rocket",
+          "guns": 3
+        }
+      },
+      "lexicon": [
+        "send up a rocket and fire three guns",
+        "a rocket and three guns",
+        "fire a rocket followed by three guns",
+        "Mr Hext, let off a rocket and three guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "night-rocket",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send up a rocket",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "make",
+          "call": "rocket"
+        }
+      },
+      "lexicon": [
+        "send up a rocket",
+        "fire a rocket",
+        "another rocket"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "night-lanterns-guns",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hoist two lanterns and fire one gun",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "make",
+          "call": "lanterns",
+          "guns": 1
+        }
+      },
+      "lexicon": [
+        "hoist two lanterns and fire one gun",
+        "two lanterns and one gun",
+        "two lights at the masthead and a gun"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "night-means-starboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "make their signal to turn to starboard",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "make",
+          "means": "starboard"
+        }
+      },
+      "lexicon": [
+        "make their signal to turn to starboard",
+        "make the signal for starboard",
+        "signal them to alter to starboard",
+        "turn them to starboard"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "night-means-hold",
+      "section": "deck",
+      "status": "active",
+      "canonical": "make his signal to hold their course",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "make",
+          "means": "hold"
+        }
+      },
+      "lexicon": [
+        "make his signal to hold their course",
+        "signal them to hold their course",
+        "make their signal to keep their course and show a light"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "night-means-larboard-rocket",
+      "section": "deck",
+      "status": "active",
+      "canonical": "make their signal to turn to larboard with a rocket",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "make",
+          "means": "larboard",
+          "call": "rocket"
+        }
+      },
+      "lexicon": [
+        "make their signal to turn to larboard with a rocket",
+        "make the signal for port with a rocket"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "night-means-bring-to",
+      "section": "deck",
+      "status": "active",
+      "canonical": "make their signal to bring to",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "make",
+          "means": "bring-to"
+        }
+      },
+      "lexicon": [
+        "make their signal to bring to",
+        "signal them to heave to"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "night-add-gun",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire another gun",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "add",
+          "guns": 1
+        }
+      },
+      "lexicon": [
+        "fire another gun",
+        "add a gun",
+        "one more gun",
+        "another gun",
+        "add a gun to his signal"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "night-add-guns",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire two more guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "add",
+          "guns": 2
+        }
+      },
+      "lexicon": [
+        "fire two more guns",
+        "two guns more"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "night-cask",
+      "section": "deck",
+      "status": "active",
+      "canonical": "put a cask over with a lantern",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "cask"
+        }
+      },
+      "lexicon": [
+        "put a cask over with a lantern",
+        "drop a cask with a lantern on it",
+        "heave a lighted cask overboard",
+        "cask over the side"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "night-slate",
+      "section": "deck",
+      "status": "active",
+      "canonical": "what does the slate say",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "slate"
+        }
+      },
+      "lexicon": [
+        "what does the slate say",
+        "read me the slate",
+        "what do their signals mean"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "night-who",
+      "section": "deck",
+      "status": "active",
+      "canonical": "who would take us for the admiral",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "night-signal",
+          "what": "who"
+        }
+      },
+      "lexicon": [
+        "who would take us for the admiral",
+        "who would believe us",
+        "where should we lie to deceive them"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "glass-aloft",
       "section": "deck",
       "status": "active",

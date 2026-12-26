@@ -669,6 +669,44 @@ function readShowLight(said: string): DeckIntent | null {
   return null;
 }
 
+/**
+ * The French fleet's night signals made back to them (the-false-lights.md): "send up a rocket and fire three guns", "two
+ * lanterns and one gun", "make their signal to turn to starboard", "fire another gun", "put a cask over with a lantern",
+ * "what does the slate say?", "who would take us for the admiral?". The numbers are digits by now.
+ */
+const NIGHT_GUNS = "(?:(?:and|with|followed by|and then) )*(?:fire |make )?(\\d|a|1) (?:blank )?guns?(?: after (?:it|them))?";
+const NIGHT_ROCKET = new RegExp(`^(?:(?:send up|fire|let off|let go|put up|set off|make|throw up|light) )?(?:a |an |1 |another )?rocket(?: up)?(?: ${NIGHT_GUNS})?$`);
+const NIGHT_LANTERNS = new RegExp(`^(?:(?:show|hoist|make|put up|send up|run up) )?(?:up )?(?:2 |a pair of |our |signal )?(?:lanterns|lights)(?: (?:up|together|aloft|at (?:the )?(?:masthead|main masthead|main)))* ${NIGHT_GUNS}$|^hoist (?:up )?2 (?:lanterns|lights)(?: (?:together|aloft|at (?:the )?(?:masthead|main masthead|main)))*$`);
+const NIGHT_GUNS_ONLY = /^(?:fire|make|let off|give them) ([2-9]) (?:blank )?guns$/;
+const NIGHT_ADD = /^(?:(?:fire|add|make|put in|give them|let off) )?(?:(another|1 more|an extra|a) gun(?: more)?|([1-9]) (?:more guns?|guns? more))(?: to (?:it|his|their signal|his signal|that))?$/;
+const NIGHT_MEANS = /^(?:(?:make|give|send|repeat|fly|show)(?: them)? (?:the |their |his |admiral's |admirals )*(?:own )?signal (?:to|for|that says) |signal (?:them |fleet |french |frenchmen )?(?:to |for )|(?:turn|send|order) (?:them|fleet|french) (?:to )?)(.+?)(?: (?:with|by) (?:a |2 )?(rocket|lanterns|lights))?$/;
+const NIGHT_CASK = /^(?:put|drop|heave|throw|set|send|leave|let go|launch|pitch) (?:(?:over|overboard|down|out) )?(?:a |1 |another |the |our )?(?:lighted |lit )?(?:cask|barrel)(?: (?:over|overboard|adrift|astern|off|over (?:the )?side|in (?:the )?water))*(?: with (?:a |1 )?(?:lighted )?(?:lantern|light)(?: (?:on|in) it)?)?(?: (?:over|overboard|adrift|astern|over (?:the )?side))*$|^(?:a |1 |another )?(?:cask|barrel) (?:over|overboard|adrift)(?: (?:the )?side)?(?: with (?:a |1 )?(?:lantern|light)(?: on it)?)?$/;
+const NIGHT_SLATE = /^(?:(?:read|show|give)(?: me)? (?:the |your )?slate|(?:the )?slate|what does (?:the |your )?slate say|what(?:'s| is) on (?:the |your )?slate|what do (?:their|his|french) (?:night )?signals mean|what have we (?:learned|learnt) of (?:their|his) signals|let me see (?:the |your )?slate)$/;
+const NIGHT_WHO = /^(?:who|which(?: of them)?) (?:would|will|might) (?:take us for|believe we are|believe us|think us|believe we're)(?: (?:the |their )?admiral)?$|^who would believe us$|^where (?:should|must|ought) we (?:be|lie|go)(?: to)?(?: to)? (?:deceive|fool|mislead) them$|^where would they believe us$/;
+
+function meantBy(words: string): "hold" | "starboard" | "larboard" | "bring-to" | null {
+  if (/^(?:(?:turn|alter|alter course|go|bear away|4 points|4 points together|turn together|come) )*(?:to )?starboard(?: together)?$/.test(words)) return "starboard";
+  if (/^(?:(?:turn|alter|alter course|go|bear away|4 points|4 points together|turn together|come) )*(?:to )?(?:larboard|port)(?: together)?$/.test(words)) return "larboard";
+  if (/^(?:to )?(?:hold|keep|stand)(?: on)?(?: (?:their|your|her|his|steady))?(?: course)?(?: and show (?:a )?light)?$/.test(words)) return "hold";
+  return /^(?:to )?(?:bring to|bringing to|heave to|lie to|stop|lie by)$/.test(words) ? "bring-to" : null;
+}
+
+function readNightSignal(said: string): DeckIntent | null {
+  const count = (w: string | undefined) => (w === undefined ? undefined : /^\d$/.test(w) ? Number(w) : 1);
+  const rocket = NIGHT_ROCKET.exec(said), lanterns = rocket ? null : NIGHT_LANTERNS.exec(said), called = rocket ?? lanterns;
+  if (called) { const guns = count(called[1]); return { kind: "night-signal", what: "make", call: rocket ? "rocket" : "lanterns", ...(guns ? { guns } : {}) }; }
+  const only = NIGHT_GUNS_ONLY.exec(said);
+  if (only) return { kind: "night-signal", what: "make", guns: Number(only[1]) };
+  const more = NIGHT_ADD.exec(said);
+  if (more && !/^(?:(?:fire|make|let off) )?a gun$/.test(said)) return { kind: "night-signal", what: "add", guns: count(more[2]) ?? 1 };
+  if (NIGHT_CASK.test(said)) return { kind: "night-signal", what: "cask" };
+  if (NIGHT_SLATE.test(said)) return { kind: "night-signal", what: "slate" };
+  if (NIGHT_WHO.test(said)) return { kind: "night-signal", what: "who" };
+  const m = NIGHT_MEANS.exec(said), means = m && meantBy(m[1]!);
+  if (means) return { kind: "night-signal", what: "make", means, ...(m![2] ? { call: m![2] === "rocket" ? "rocket" as const : "lanterns" as const } : {}) };
+  return null;
+}
+
 function readStorm(said: string): DeckIntent | null {
   if (STORM_ON.some((f) => f.test(said))) return { kind: "bend", storm: true };
   if (STORM_OFF.some((f) => f.test(said))) return { kind: "bend", storm: false };
@@ -1608,6 +1646,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (lead) return lead;
   const departure = readDeparture(said, ctx);
   if (departure) return departure;
+  const night = readNightSignal(said);
+  if (night) return night;
   const shown = readShowLight(said);
   if (shown) return shown;
   const anchor = readAnchor(said, ctx);

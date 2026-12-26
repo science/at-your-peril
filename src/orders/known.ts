@@ -156,7 +156,7 @@ export function knownDue(world: World, dt: number): boolean {
 }
 
 /** With the patrol lugger about, her lights and our boat come and go in the dark: the watch on them tells it (patrol-watch.ts). */
-export const toldByNight = (world: World, id: string): boolean => !!world.patrol && (id === world.patrol.id || isOurBoat(world, id));
+export const toldByNight = (world: World, id: string): boolean => (!!world.patrol && (id === world.patrol.id || isOurBoat(world, id))) || !!world.nightFleet;
 
 /** Bring `v`'s book up to date; the reports, for our ship. */
 export function keepKnown(world: World, v: Vessel): GameEvent[] {
@@ -179,9 +179,10 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
       } else {
         const noticed = notice(world, book, target.id, seen);
         if (!noticed) continue;
-        k = book.list[target.id] = record(world, v, target, kind, noticed, false);
+        // The French ships by night go by the names the midshipman has given their lanterns (the-false-lights.md).
+        k = book.list[target.id] = record(world, v, target, kind, noticed, ours && !!world.nightFleet);
         if (ours) giveTag(book, k);
-        if (ours && k.id !== world.patrol?.id) events.push(sightedEvent(world, v, target, noticed));
+        if (ours && k.id !== world.patrol?.id && !world.nightFleet) events.push(sightedEvent(world, v, target, noticed));
       }
     }
     // The bearing she is named by, held (T157).

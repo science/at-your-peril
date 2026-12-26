@@ -755,7 +755,7 @@ function repair(world: World, v: Vessel): boolean {
 export const BRACED: ReadonlySet<TrimGroupId> = new Set(["fore", "main", "mizzen"]);
 
 /** Whether she is ruled beaten now. */
-function beatenWhy(v: Vessel): NonNullable<Rulings["beaten"]>["why"] | null {
+export function beatenWhy(v: Vessel): NonNullable<Rulings["beaten"]>["why"] | null {
   const r = v.rulings!;
   if (totalOut(r) >= BEATEN_MEN * v.cls.complement) return "men";
   // Disabled by the water in her (real damage only: nothing else fills her).

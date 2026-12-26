@@ -197,7 +197,7 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   if (e.type === "PenaltyTaken" && world.exercise?.kind === "engage" && d.object === world.exercise.engage.enemy) return "first-lieutenant";
   // What the ship sees: the masthead hails it, or the officer of the watch reports it from the deck.
   if (e.type === "Sighted" || e.type === "SightedAgain" || e.type === "MadeOut") return d.by === "masthead" ? "lookout" : "officer-of-the-watch";
-  if (e.type === "NightPatrol") return (d.who as Speaker | undefined) ?? "officer-of-the-watch";
+  if (e.type === "NightPatrol" || e.type === "FleetNight") return (d.who as Speaker | undefined) ?? "officer-of-the-watch";
   if (e.type === "LostToSight") return "officer-of-the-watch";
   if (e.type === "CaptainCalled") return "officer-of-the-watch";
   if (e.type === "MasterStandsOff") return "master";

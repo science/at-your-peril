@@ -18,14 +18,14 @@ const NO_JEV_VERB = new Set<IntentKind>(["shift-sail" /* named make_sail: the st
  * verb changes the key of every recorded answer, so they are added together just before the run. Each must be
  * in the queue; empty the set as the run is made.
  */
-const WAITING_FOR_RERECORD = new Set<IntentKind>([]);
+const WAITING_FOR_RERECORD = new Set<IntentKind>(["night-signal"]);
 
 const KINDS: Record<IntentKind, true> = {
   steer: true, "full-and-by": true, tack: true, wear: true, "heave-to": true, "make-sail": true, "carry-sail": true, "shift-sail": true,
   "handle-sail": true, "beat-to": true, "sail-course": true, round: true, "make-for": true, "bring-to": true, "lay-aboard": true,
   "keep-station": true, "keep-speed": true, "match-course": true, belay: true, ask: true, "under-way": true,
   quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
-  gauge: true, rake: true, hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true, bend: true, intercept: true, chasers: true, tow: true, gun: true, refit: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "show-light": true, "repel-boarders": true, departure: true,
+  gauge: true, rake: true, hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true, bend: true, intercept: true, chasers: true, tow: true, gun: true, refit: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "show-light": true, "night-signal": true, "repel-boarders": true, departure: true,
   anchor: true, land: true, "take-off": true, storm: true, withdraw: true, discretion: true, rally: true, disguise: true,
   "man-guns": true, sweeps: true, yaw: true, "make-port": true, "another-night": true, "stand-out": true, "stand-in": true, "wait-for": true, "glass-aloft": true, "wet-sails": true,
 };

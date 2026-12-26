@@ -179,7 +179,7 @@ function withinHail(w: World): Vessel[] {
 }
 
 /** The officers aboard who could hail in French, best first: his short name and how well he speaks it. */
-function speaker(w: World): { short: string; french: "fluent" | "poor" } | null {
+export function speaker(w: World): { short: string; french: "fluent" | "poor" } | null {
   const me = ours(w), away = new Set((me.cls.boats ?? []).filter((b) => officerAway(w, b.id)).map((b) => boatOfficerName(me.cls, b.id)));
   const aboard = (w.people ?? []).filter((p) => p.french && !away.has(p.short));
   const p = aboard.find((x) => x.french === "fluent") ?? aboard.find((x) => x.french === "poor");

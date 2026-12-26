@@ -6,6 +6,7 @@
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
 import { errandBoat } from "../orders/landing.ts";
+import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
 import { coloursExcused, escortsNotStruck, mayMakeForPort, summon } from "../orders/convoy.ts";
@@ -1185,6 +1186,9 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   }
   if ((order.kind === "land" || order.kind === "take-off") && offerToWaitForLight(world, order)) return [`First lieutenant: ${inquiryWords(world.officers.inquiry!, world)}`];
   if (order.kind === "land" || order.kind === "take-off") return [landAnswer(world, order.kind, order.boat, order.party, order.place)];
+  if (order.kind === "night-signal") return [nightSignalAnswer(world, order)];
+  // Among their fleet by night any gun of ours is heard as one of a signal (the-false-lights.md).
+  if (order.kind === "gun" && world.nightFleet) return [nightSignalAnswer(world, { kind: "night-signal", what: "add", guns: 1 })];
   if (order.kind === "gun") return [signalGunAnswer(world, order.to)];
   if (order.kind === "repair") return repairDeckAnswer(world, order);
   if (order.kind === "wreck") return [wreckAnswer(world, order.how)];
@@ -1210,6 +1214,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "rally" && order.how === "cheer" && !(world.nerve && ours(world).quarters)) return [orderDisguise(world, { kind: "disguise", how: "wave" })];
   if (order.kind === "rally") return [orderRally(world, order)];
   if (order.kind === "disguise" && order.how === "hail-french" && world.patrol) return [nightHail(world)];
+  if (order.kind === "disguise" && order.how === "hail-french" && world.nightFleet) return [hailAnswer(world)];
   if (order.kind === "disguise") return [orderDisguise(world, order)];
   if (order.kind === "sweeps") {
     const me = ours(world), said = orderSweeps(world, me, order.work);

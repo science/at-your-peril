@@ -1,5 +1,6 @@
 /** Scenario set-ups for the REPL and the demo. */
 import { patrolLevel } from "./patrol-level.ts";
+import { falseLightsLevel } from "./false-lights-level.ts";
 import type { CoveNight } from "../exercise/career.ts";
 import { BECALMED } from "../weather/beaufort.ts";
 import { raidDescribed, raidLevel, type RaidDay } from "./raid-level.ts";
@@ -140,6 +141,16 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "the passengers aboard. An armed lugger keeps this shore by night. Land them, and be here, unseen, when the boat comes off. "
       + "help patrol for the lugger and the lights.",
     create: (seed?: number) => patrolLevel(seed ?? 1),
+  },
+  // Their night signals counterfeited (the-false-lights.md): a prototype for the third mission, started by name, in no menu and no career.
+  "false-lights": {
+    title: "The false lights: a French fleet led astray by night (a prototype)",
+    kind: "sailing",
+    hidden: true,
+    describe: "The false lights: a prototype, in no menu and no career.\n"
+      + "HMS Pelican, 18, brig-sloop, at six in the evening, the 16th of December 1796, dark, at quarters, on the weather quarter of a French fleet "
+      + "standing out before an easterly wind. Learn their night signals by what the ships do, and make them back.",
+    create: (seed?: number) => falseLightsLevel(seed ?? 1),
   },
   anchorage: {
     title: "The anchorage: to an anchor in a cove, and a gale",
