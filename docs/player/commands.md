@@ -50,7 +50,7 @@ Type help <topic> for any of these:
   week       six days on the coast between the landing and the pickup: a choice each morning
   landing    a boat sent to land people on a beach or take them off; the surf and the tide
   cove       the landing level: finding the cove, and your officers' counsel on the surf
-  pilot      Jean Renouf of Jersey, if you asked for a pilot: what he knows, and what he will tell you
+  pilot      Jean Renouf of Jersey, if you asked for him: what he knows, and what he tells you
   service    the landing and the pickup in plain words: what to ask, and what to say
   batteries  a battery's guns, heated shot and fire aboard, and taking a battery from the land side
   chasers    shift guns to the bow or stern ports to fire ahead or astern
@@ -467,7 +467,7 @@ More: docs/player/sea-trials.md
 
 ## help pilotage: Pilotage: into Erquy roads
 
-Also found by: erquy, erquy roads, roads, berth, plateau, pilot, directions, sailing directions, faden. The guide's page: [Pilotage: into Erquy roads](sea-trials.md).
+Also found by: erquy, erquy roads, roads, berth, plateau, directions, sailing directions, faden. The guide's page: [Pilotage: into Erquy roads](sea-trials.md).
 
 ```text
 PILOTAGE: INTO ERQUY ROADS
@@ -1461,7 +1461,7 @@ More: docs/player/landing.md
 
 ## help pilot: The pilot
 
-Also found by: renouf, jean renouf, pilotage. The guide's page: [The pilot](landing.md).
+Also found by: renouf, jean renouf. The guide's page: [The pilot](landing.md).
 
 ```text
 THE PILOT

@@ -432,7 +432,7 @@ ${more("sea-trials.md")}`,
     examples: { orders: ["round No. 1 to larboard", "make for No. 2", "make for two cables east of the pin", "bring to by the mark boat", "sail the course", "round the weather mark to larboard"], commands: ["orders", "course", "marks"] },
   },
   {
-    id: "pilotage", title: "Pilotage: into Erquy roads", aliases: ["erquy", "erquy roads", "roads", "berth", "plateau", "pilot", "directions", "sailing directions", "faden"],
+    id: "pilotage", title: "Pilotage: into Erquy roads", aliases: ["erquy", "erquy roads", "roads", "berth", "plateau", "directions", "sailing directions", "faden"],
     summary: "the pilotage trial: into Erquy roads among the rocks on a falling tide",
     guide: "sea-trials.md",
     body: `PILOTAGE: INTO ERQUY ROADS
@@ -1407,8 +1407,8 @@ ${more("landing.md")}`,
     examples: { orders: ["come back tomorrow", "where is the cove?", "where away is the land?", "take a departure: the cove bears south, two miles", "where is the west point?"] },
   },
   {
-    id: "pilot", title: "The pilot", aliases: ["renouf", "jean renouf", "pilotage"],
-    summary: "Jean Renouf of Jersey, if you asked for a pilot: what he knows, and what he will tell you",
+    id: "pilot", title: "The pilot", aliases: ["renouf", "jean renouf"],
+    summary: "Jean Renouf of Jersey, if you asked for him: what he knows, and what he tells you",
     guide: "landing.md",
     body: `THE PILOT
 

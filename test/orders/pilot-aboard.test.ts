@@ -5,13 +5,14 @@
  */
 import { describe, expect, it } from "vitest";
 import { landingLevel, pickupLevel } from "../../src/cli/landing-level.ts";
+import type { CoveNight } from "../../src/exercise/career.ts";
 import { chartDangers, chartSays, chartedDepth } from "../../src/coast/coast.ts";
 import { FIXTURE_POINTS, LEDGE } from "../../src/coast/fixture-bay.ts";
 import { streamAt } from "../../src/coast/streams.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { doubtOf, knownPoint, reckonedOf, takeFix } from "../../src/orders/dead-reckoning.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { pilotSet, shipPilot } from "../../src/orders/pilot-aboard.ts";
+import { pilotSet } from "../../src/orders/pilot-aboard.ts";
 import { pilotChecks } from "../../src/orders/pilot-counsel.ts";
 import { pilotageChecks } from "../../src/orders/pilotage.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
@@ -23,8 +24,7 @@ import { NO_PILOT } from "../../src/present/pilot-words.ts";
 import { describeEvent, inquiryWords } from "../../src/present/text.ts";
 
 const WITH = { pilot: true } as const;
-const pilotAboard = (w: World): World => { shipPilot(w); return w; };
-const landing = (seed: number, cove?: { pilot?: true }): World => (cove?.pilot ? pilotAboard(landingLevel(seed)) : landingLevel(seed));
+const landing = (seed: number, cove: CoveNight = {}): World => landingLevel(seed, 29, "flood", cove);
 const run = (w: World, s: number): GameEvent[] => { const out: GameEvent[] = []; for (const end = w.t + s; w.t < end - 1e-9;) out.push(...stepWorld(w)); return out; };
 const off = (w: World) => { const s = ours(w).ship, r = reckonedOf(w); return Math.hypot(r.x - s.x, r.y - s.y); };
 /** She lies at a place, and he has her there. */
@@ -163,7 +163,7 @@ describe("what he says of his own accord", () => {
 
 describe("the pickup", () => {
   it("has him too, for he is aboard for the whole service", () => {
-    expect(pilotAboard(pickupLevel(1)).pilot).toBeDefined(); expect(pickupLevel(1).pilot).toBeUndefined();
+    expect(pickupLevel(1, 6, {}, WITH).pilot).toBeDefined(); expect(pickupLevel(1).pilot).toBeUndefined();
   });
 });
 

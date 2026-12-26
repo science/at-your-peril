@@ -5,7 +5,10 @@
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { raidDayOf, raidLevel, raidOptionsFor } from "../../src/cli/raid-level.ts";
-import { newCareer, type Career, type Service } from "../../src/exercise/career.ts";
+import { execute } from "../../src/cli/session.ts";
+import { newGame } from "../../src/cli/play.ts";
+import { answering } from "../../src/present/speaker.ts";
+import { coveNightOf, newCareer, type Career, type Service } from "../../src/exercise/career.ts";
 import { anchorageOptionsFor, dayInHand } from "../../src/exercise/service.ts";
 import { createWeek } from "../../src/exercise/week.ts";
 import { chartSays } from "../../src/coast/coast.ts";
@@ -20,6 +23,38 @@ const started = (name: string, o: object) => {
   if ("error" in r) throw new Error(r.error);
   return r.session;
 };
+
+describe("the pilot on the two nights", () => {
+  const night = (service: Service): Career => ({ ...newCareer("Thomas Hale"), service });
+  it("is what the career brings to the cove, by the landing and the pickup both; with the master alone, nothing is", () => {
+    expect(coveNightOf(night({ pilot: "smuggler" }))).toEqual({ pilot: true });
+    expect(coveNightOf(night({ part: "pickup", pilot: "smuggler", nephewKilled: true }))).toEqual({ nephewKilled: true, pilot: true });
+    for (const part of ["landing", "pickup"] as const) expect(coveNightOf(night({ part, pilot: "master" }))).toBeNull();
+  });
+
+  it("speaks by his name, and is answered by it", () => {
+    for (const name of ["landing", "pickup"]) {
+      const s = started(name, { cove: { pilot: true } });
+      expect(execute(s, "what does the pilot say?").join("\n"), name).toMatch(/^Jean Renouf, pilot: The cove's /);
+      expect(execute(s, "ask the pilot").join("\n"), name).toMatch(/^Renouf \(Pilot\): /);
+    }
+    expect(answering("Answer Renouf: yes; no; or a new order")).toBe(true);
+  });
+
+  it("is in the command log's header, and the game played again from it is the same game", () => {
+    const g = newGame("landing", 1, { night: 28, cove: { pilot: true } } as never);
+    expect(g.log.header.cove).toEqual({ pilot: true });
+    const again = started("landing", { replay: g.log }).clock.world;
+    expect(again.pilot).toBeDefined(); expect(again.pilot!.out).toEqual(started("landing", { night: 28, cove: { pilot: true } }).clock.world.pilot!.out);
+    const none = newGame("landing", 1, { night: 28 } as never);
+    expect(none.log.header).not.toHaveProperty("cove"); expect(started("landing", { replay: none.log }).clock.world.pilot).toBeUndefined();
+  });
+
+  it("is kept with a game kept between moves", () => {
+    const w = started("landing", { cove: { pilot: true } }).clock.world;
+    expect(structuredClone(w.pilot)).toEqual(w.pilot);
+  });
+});
 
 describe("the pilot in the week's days", () => {
   it("is in the raid's options and the anchorage's when he was shipped, and they are as they were when he was not", () => {
