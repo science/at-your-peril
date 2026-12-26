@@ -80,4 +80,4 @@ Its questions:
 
 **A second newcomer, on the mended lugger (seeds 43 and 5).** "Once more, to try the inner berth. Working out what her lights mean is good. But most of the night is waiting, the advice usually misleads, and I had little to do for the boat."
 And: "Biggest improvement: make the boat's fate something I witness and can affect." Seed 5 ended with the passengers landed and the boat back. On seed 43 it refused the anchor, drifted ten miles from the cove with nobody saying so, and
-the boat was taken eight miles off, out of sight. The faults in that night (the drift not told, a night that could not be ended) were being mended when this was written.
+the boat was taken eight miles off, out of sight. The faults in that night (the drift not told, a night that could not be ended) are mended since.

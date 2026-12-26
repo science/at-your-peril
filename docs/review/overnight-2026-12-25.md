@@ -133,7 +133,7 @@ its week had done for the passengers. It was bored by the evenings (four looks i
 
 - **Mended:** "wait for the light", said on the way to the cove, hove her to two miles and a half off, and she drifted out to five. Now she goes on to the cove and waits there. The first lieutenant asked again about two lights that he had agreed to show.
   The count gave the wrong day and reason for the guard's marching off, and Captain d'Auvergne then took it back.
-- **With the council's agent:** the council moving on without saying so, what you order in the night not being told afterwards, and some contradictions.
+- **Mended by the council's agent:** the council moving on without saying so, what you order in the night not being told afterwards, and the officers and reports contradicting one another.
 
 What is left is for you to decide:
 
